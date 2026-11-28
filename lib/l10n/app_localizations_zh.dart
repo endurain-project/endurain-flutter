@@ -593,6 +593,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityAutoPauseDelayHelperText => '选择在暂停前等待多长时间没有移动。';
 
   @override
+  String get activityAutoPauseWearOsNote => 'Wear OS 应用也使用此设置。你一停下就会暂停，没有延迟。';
+
+  @override
+  String get activityAutoPauseAppleWatchNote => 'Apple Watch 应用也使用这些设置。';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds 秒';
   }
@@ -2019,6 +2025,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get activityAutoPauseDelayHelperText => '選擇在暫停前等待多長時間沒有移動。';
+
+  @override
+  String get activityAutoPauseWearOsNote => 'Wear OS 應用程式也使用此設定。你一停下就會暫停，沒有延遲。';
+
+  @override
+  String get activityAutoPauseAppleWatchNote => 'Apple Watch 應用程式也使用這些設定。';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {

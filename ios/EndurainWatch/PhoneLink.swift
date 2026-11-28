@@ -15,9 +15,14 @@ import WatchConnectivity
 /// exponential backoff (doubling up to [maxRedeliveryDelay]) rather than at a
 /// fixed rate, and is never dropped.
 ///
+/// The phone's auto-pause setting arrives as the application context, also
+/// while the app is not running, and is kept in `UserDefaults` for the next
+/// workout to start with.
+///
 /// Main-actor isolated for SwiftUI. WatchConnectivity calls the delegate on a
 /// background queue, so the delegate methods and the transfer logic are
-/// nonisolated: they only touch `WCSession` and the self-locking outbox.
+/// nonisolated: they only touch `WCSession`, the self-locking outbox and
+/// `UserDefaults`.
 @MainActor
 @Observable
 final class PhoneLink: NSObject, WCSessionDelegate {
@@ -40,9 +45,35 @@ final class PhoneLink: NSObject, WCSessionDelegate {
 
     @ObservationIgnored nonisolated let outbox: HandoffFileStore
 
-    init(outbox: HandoffFileStore = HandoffFileStore(directory: PhoneLink.defaultOutboxDirectory())) {
+    // `UserDefaults` is documented as thread-safe but is not marked Sendable.
+    @ObservationIgnored nonisolated(unsafe) private let defaults: UserDefaults
+    nonisolated private static let autoPauseSettingsKey = "autoPauseSettings"
+
+    init(
+        outbox: HandoffFileStore = HandoffFileStore(directory: PhoneLink.defaultOutboxDirectory()),
+        defaults: UserDefaults = .standard
+    ) {
         self.outbox = outbox
+        self.defaults = defaults
         super.init()
+    }
+
+    /// The phone's auto-pause setting as last received, or
+    /// `WatchAutoPauseSettings.disabled` before the phone has sent one.
+    nonisolated var autoPauseSettings: WatchAutoPauseSettings {
+        return defaults.dictionary(forKey: Self.autoPauseSettingsKey)
+            .flatMap(WatchProtocol.autoPauseSettings(in:))
+            ?? .disabled
+    }
+
+    /// Keeps the setting in a received application context. One that cannot
+    /// be read (from a newer phone app, or without the setting) leaves the
+    /// previous setting in place.
+    nonisolated func receive(applicationContext: [String: Any]) {
+        guard let settings = WatchProtocol.autoPauseSettings(in: applicationContext) else {
+            return
+        }
+        defaults.set(WatchProtocol.settingsContext(settings), forKey: Self.autoPauseSettingsKey)
     }
 
     nonisolated static func defaultOutboxDirectory() -> URL {
@@ -101,7 +132,16 @@ final class PhoneLink: NSObject, WCSessionDelegate {
         activationDidCompleteWith activationState: WCSessionActivationState,
         error: Error?
     ) {
+        // Picks up a context that arrived while this app was not running.
+        receive(applicationContext: session.receivedApplicationContext)
         sendPending()
+    }
+
+    nonisolated func session(
+        _ session: WCSession,
+        didReceiveApplicationContext applicationContext: [String: Any]
+    ) {
+        receive(applicationContext: applicationContext)
     }
 
     nonisolated func session(

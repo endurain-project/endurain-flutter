@@ -4,6 +4,7 @@ import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecordedPoint
 import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchRecordingStore
+import com.endurain.endurain.watchlink.WatchSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -34,6 +35,7 @@ class WorkoutRecorderTest {
     private val handoffs = mutableListOf<String>()
     private val lastWorkouts = mutableListOf<WorkoutSummary>()
     private val setting = FakeCountdownSetting()
+    private val phoneSettings = FakeWatchSettingsStore()
 
     @Before
     fun setUp() {
@@ -57,6 +59,7 @@ class WorkoutRecorderTest {
         lastWorkout = LastWorkoutSink { lastWorkouts += it },
         platform = platform,
         countdownSetting = setting,
+        phoneSettings = phoneSettings,
         scope = scope,
         restoreBackoffMillis = listOf(1_000, 2_000, 4_000),
         ioDispatcher = StandardTestDispatcher(testScheduler),
@@ -652,5 +655,58 @@ class WorkoutRecorderTest {
             runCurrent()
 
             assertEquals(setOf(WorkoutMetric.DISTANCE, WorkoutMetric.SPEED), recorder.state.value.missingMetrics)
+        }
+
+    @Test
+    fun autoPauseFollowsThePhoneWhenTheWatchCanAutoPause() =
+        runTest {
+            phoneSettings.settings = WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 10)
+            val recorder = recorder(this)
+
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+
+            assertEquals(true, gateway.startedAutoPause)
+            assertTrue(store.load()!!.first.autoPauseEnabled)
+        }
+
+    @Test
+    fun autoPauseStaysOffWhenTheWatchCannotAutoPauseThisActivity() =
+        runTest {
+            phoneSettings.settings = WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 10)
+            gateway.autoPauseSupported = false
+            val recorder = recorder(this)
+
+            recorder.start(WatchActivityType.RIDE)
+            runCurrent()
+
+            assertEquals(false, gateway.startedAutoPause)
+            assertEquals(false, store.load()!!.first.autoPauseEnabled)
+        }
+
+    @Test
+    fun autoPauseStaysOffUntilThePhoneSharesItsChoice() =
+        runTest {
+            val recorder = recorder(this)
+
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+
+            assertEquals(false, gateway.startedAutoPause)
+        }
+
+    @Test
+    fun autoPauseIsReadWhenTheCountdownEnds() =
+        runTest {
+            setting.seconds = 3
+            val recorder = recorder(this)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            phoneSettings.settings = WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 10)
+
+            recorder.skipCountdown()
+            runCurrent()
+
+            assertEquals(true, gateway.startedAutoPause)
         }
 }

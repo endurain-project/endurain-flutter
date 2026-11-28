@@ -1,6 +1,7 @@
 package com.endurain.endurain.wear
 
 import com.endurain.endurain.watchlink.WatchActivityType
+import com.endurain.endurain.watchlink.WatchSettings
 
 // Fakes of the recorder's collaborators, shared by the JVM tests.
 
@@ -21,7 +22,10 @@ internal class FakeGateway : ExerciseGateway {
     var registered: ExerciseListener? = null
     var startedMetrics: Set<WorkoutMetric>? = null
 
-    override suspend fun supportedMetrics(type: WatchActivityType) = supported
+    var autoPauseSupported = true
+    var startedAutoPause: Boolean? = null
+
+    override suspend fun support(type: WatchActivityType) = supported?.let { ExerciseSupport(it, autoPauseSupported) }
 
     override suspend fun prepare(type: WatchActivityType, metrics: Set<WorkoutMetric>) {
         registeredBeforePrepare = registered != null
@@ -31,10 +35,12 @@ internal class FakeGateway : ExerciseGateway {
     override suspend fun start(
         type: WatchActivityType,
         metrics: Set<WorkoutMetric>,
+        autoPause: Boolean,
     ) {
         startFailure?.let { throw it }
         started++
         startedMetrics = metrics
+        startedAutoPause = autoPause
     }
 
     override suspend fun pause() {
@@ -110,3 +116,11 @@ internal class FakePlatform(private val clock: () -> Long) : WorkoutPlatform {
 }
 
 internal class FakeCountdownSetting(override var seconds: Int = 0) : CountdownSetting
+
+internal class FakeWatchSettingsStore(var settings: WatchSettings? = null) : WatchSettingsStore {
+    override fun load(): WatchSettings? = settings
+
+    override fun save(settings: WatchSettings) {
+        this.settings = settings
+    }
+}

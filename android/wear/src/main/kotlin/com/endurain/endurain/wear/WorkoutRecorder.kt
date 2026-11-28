@@ -34,19 +34,26 @@ class WorkoutRecorder(
     lastWorkout: LastWorkoutSink,
     private val platform: WorkoutPlatform,
     private val countdownSetting: CountdownSetting,
+    phoneSettings: WatchSettingsStore,
     private val scope: CoroutineScope,
     restoreBackoffMillis: List<Long> = RESTORE_BACKOFF_MILLIS,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     endTimeoutMillis: Long = END_TIMEOUT_MILLIS,
     countdownTickMillis: Long = CountdownController.TICK_MILLIS,
 ) {
-    constructor(context: Context, phoneLink: PhoneLink, lastWorkout: LastWorkoutSink) : this(
+    constructor(
+        context: Context,
+        phoneLink: PhoneLink,
+        lastWorkout: LastWorkoutSink,
+        phoneSettings: WatchSettingsStore,
+    ) : this(
         gateway = HealthServicesExerciseGateway(context),
         store = WatchRecordingStore(File(context.applicationContext.noBackupFilesDir, "watch_recording")),
         handoffs = phoneLink,
         lastWorkout = lastWorkout,
         platform = AndroidWorkoutPlatform(context),
         countdownSetting = StartCountdownSettings(context),
+        phoneSettings = phoneSettings,
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
     )
 
@@ -104,6 +111,7 @@ class WorkoutRecorder(
             platform = platform,
             subscription = subscription,
             countdownSeconds = countdownSeconds,
+            phoneSettings = phoneSettings,
             scope = scope,
             countdownTickMillis = countdownTickMillis,
         )

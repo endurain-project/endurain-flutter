@@ -36,6 +36,8 @@ data class WatchRecording(
     val currentRunStartedAtMillis: Long? = startedAtMillis,
     /** Last total distance reported, so a re-attached recording does not show 0. */
     val lastDistanceMeters: Double? = null,
+    /** Whether Health Services pauses and resumes this workout on its own. */
+    val autoPauseEnabled: Boolean = false,
 ) {
     val isPaused: Boolean
         get() = currentRunStartedAtMillis == null
@@ -65,6 +67,7 @@ data class WatchRecording(
             put("activeMillisBeforeCurrentRun", activeMillisBeforeCurrentRun)
             currentRunStartedAtMillis?.let { put("currentRunStartedAt", it) }
             lastDistanceMeters?.let { put("lastDistanceMeters", it) }
+            put("autoPauseEnabled", autoPauseEnabled)
         }
 
     companion object {
@@ -82,6 +85,8 @@ data class WatchRecording(
                     if (json.has("currentRunStartedAt")) json.optLong("currentRunStartedAt") else null,
                 lastDistanceMeters =
                     json.optDouble("lastDistanceMeters", Double.NaN).takeIf { it.isFinite() },
+                // Recordings saved before auto-pause existed ran without it.
+                autoPauseEnabled = json.optBoolean("autoPauseEnabled", false),
             )
         }
     }

@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A Wear OS complication that shows how many workouts are waiting to sync with the phone, or otherwise the last workout. Tapping it opens the app.
 - During a Wear OS workout, the ongoing activity on the watch face and in recents shows the elapsed time, distance and heart rate, and whether the workout is paused.
 - Starting a workout on Wear OS while another app is recording one asks for confirmation first, because Health Services ends the other app's workout.
+- Workouts recorded on Wear OS and Apple Watch follow the phone app's auto-pause setting, which the auto-pause settings screen now mentions. Wear OS uses Health Services auto-pause, which pauses as soon as you stop, without the delay. The Apple Watch app pauses after the chosen delay, resumes when you move again, and shows "Auto-paused".
 - The Wear OS workout screen shows the current pace, or the speed for a ride.
 - When Precise Location is off, the iPhone and Apple Watch apps ask for temporary precise location while recording. Recording continues if the user declines.
 - On iPhone, a recording in progress shows its elapsed time, distance and pace (or speed) on the Lock Screen and in the Dynamic Island, and whether it is paused. It can be turned off in the iPhone's Settings for Endurain under Live Activities.

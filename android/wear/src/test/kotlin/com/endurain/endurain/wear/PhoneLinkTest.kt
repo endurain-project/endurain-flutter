@@ -3,6 +3,7 @@ package com.endurain.endurain.wear
 import com.endurain.endurain.watchlink.HandoffFileStore
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecordingStore
+import com.endurain.endurain.watchlink.WatchSettings
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -26,6 +27,7 @@ private class FakePhoneDataLayer : PhoneDataLayer {
     var acknowledged: List<String> = emptyList()
     var publishFailure: Exception? = null
     var acknowledgementFailure: Exception? = null
+    var settings: WatchSettings? = null
 
     override suspend fun publishHandoff(
         sessionId: String,
@@ -39,6 +41,8 @@ private class FakePhoneDataLayer : PhoneDataLayer {
         deleted += sessionId
     }
 
+    override suspend fun settings(): WatchSettings? = settings
+
     override suspend fun acknowledgedSessionIds(): List<String> {
         acknowledgementFailure?.let { throw it }
         return acknowledged
@@ -51,6 +55,7 @@ class PhoneLinkTest {
     private lateinit var outbox: HandoffFileStore
     private val dataLayer = FakePhoneDataLayer()
     private var countChanges = 0
+    private val phoneSettings = FakeWatchSettingsStore()
 
     @Before
     fun setUp() {
@@ -68,6 +73,7 @@ class PhoneLinkTest {
             outbox = outbox,
             dataLayer = dataLayer,
             scope = TestScope(StandardTestDispatcher(testScheduler)),
+            settingsStore = phoneSettings,
             nowMillis = { NOW },
             onWaitingCountChanged = { countChanges++ },
         )
@@ -168,6 +174,30 @@ class PhoneLinkTest {
         }
 
     @Test
+    fun theLaunchPicksUpTheSettingsThePhoneLastPublished() =
+        runTest {
+            dataLayer.settings = WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 15)
+            val link = phoneLink()
+
+            link.republishPending()
+            runCurrent()
+
+            assertEquals(dataLayer.settings, phoneSettings.settings)
+        }
+
+    @Test
+    fun noPublishedSettingsKeepWhatTheWatchHas() =
+        runTest {
+            phoneSettings.settings = WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 5)
+            val link = phoneLink()
+
+            link.republishPending()
+            runCurrent()
+
+            assertEquals(WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 5), phoneSettings.settings)
+        }
+
+    @Test
     fun aRecordedWorkoutTravelsToThePhoneAndLeavesOnceAcknowledged() =
         runTest {
             val link = phoneLink()
@@ -180,6 +210,7 @@ class PhoneLinkTest {
                     lastWorkout = LastWorkoutSink {},
                     platform = FakePlatform { NOW + testScheduler.currentTime },
                     countdownSetting = FakeCountdownSetting(),
+                    phoneSettings = FakeWatchSettingsStore(),
                     scope = this,
                     ioDispatcher = StandardTestDispatcher(testScheduler),
                 )

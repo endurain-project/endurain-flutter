@@ -663,6 +663,14 @@ class AppLocalizationsCa extends AppLocalizations {
       'Trieu quant de temps sense moviment cal esperar abans de fer una pausa.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'L\'app de Wear OS també fa servir aquest ajust. Es posa en pausa tan bon punt t\'atures, sense l\'espera.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'L\'app de l\'Apple Watch també fa servir aquests ajustos.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds segons';
   }

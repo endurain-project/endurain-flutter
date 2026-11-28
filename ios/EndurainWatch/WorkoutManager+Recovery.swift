@@ -62,7 +62,8 @@ extension WorkoutManager {
             recording = WatchRecording(
                 sessionId: UUID().uuidString,
                 activityType: WorkoutHealthKit.activityType(for: session.workoutConfiguration),
-                startedAt: session.startDate ?? Date()
+                startedAt: session.startDate ?? Date(),
+                autoPause: PhoneLink.shared.autoPauseSettings
             )
             try? store.begin(recording)
             savedPoints = []
@@ -89,6 +90,10 @@ extension WorkoutManager {
         switch session.state {
         case .paused:
             phase = .paused
+            if recording.pausedAutomatically {
+                // Movement ends an automatic pause, so it needs the GPS.
+                location.start()
+            }
         case .ended, .stopped:
             phase = .ending
             Task { await finish(at: session.endDate ?? now) }

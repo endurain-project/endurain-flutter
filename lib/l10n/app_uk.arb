@@ -170,6 +170,8 @@
   "activityAutoPauseToggleLabel": "Автоматично призупиняти",
   "activityAutoPauseToggleDescription": "Запис автоматично призупиняється, коли ви припиняєте рух, і відновлюється, щойно ви знову починаєте рухатися.",
   "activityAutoPauseDelayHelperText": "Виберіть, скільки часу без руху чекати перед призупиненням.",
+  "activityAutoPauseWearOsNote": "Застосунок для Wear OS також використовує це налаштування. Він ставить на паузу, щойно ви зупинитеся, без затримки.",
+  "activityAutoPauseAppleWatchNote": "Застосунок для Apple Watch також використовує ці налаштування.",
   "activityAutoPauseDelayOptionLabel": "{seconds} с",
   "activityAutoPausedIndicator": "Автоматично призупинено",
   "activityPausedIndicator": "Призупинено",

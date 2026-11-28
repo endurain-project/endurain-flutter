@@ -663,6 +663,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle, wie lange ohne Bewegung gewartet werden soll, bevor pausiert wird.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'Die Wear OS-App nutzt diese Einstellung ebenfalls. Sie pausiert, sobald du stehen bleibst, ohne die Wartezeit.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Die Apple Watch-App nutzt diese Einstellungen ebenfalls.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds Sekunden';
   }

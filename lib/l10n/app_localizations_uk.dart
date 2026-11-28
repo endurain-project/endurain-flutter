@@ -653,6 +653,14 @@ class AppLocalizationsUk extends AppLocalizations {
       'Виберіть, скільки часу без руху чекати перед призупиненням.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'Застосунок для Wear OS також використовує це налаштування. Він ставить на паузу, щойно ви зупинитеся, без затримки.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Застосунок для Apple Watch також використовує ці налаштування.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds с';
   }

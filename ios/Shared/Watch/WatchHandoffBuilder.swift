@@ -22,8 +22,8 @@ enum WatchHandoffBuilder {
             "endedAt": WatchProtocol.timestamp(max(endedAt, recording.startedAt)),
             "elapsedDurationSeconds": max(0, Int(elapsedSeconds.rounded())),
             "currentSegmentIndex": recording.segmentIndex,
-            "autoPauseEnabled": false,
-            "autoPauseDelaySeconds": 5,
+            "autoPauseEnabled": recording.autoPause.enabled,
+            "autoPauseDelaySeconds": recording.autoPause.delaySeconds,
             "pausedAutomatically": false,
         ]
         var envelope: [String: Any] = [

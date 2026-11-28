@@ -88,15 +88,19 @@
                 android:value="0" />
         </service>
 
-        <!-- Receives the phone's acknowledgements. -->
+        <!-- Receives the phone's acknowledgements and settings. -->
         <service
-            android:name=".AcknowledgementListenerService"
+            android:name=".PhoneListenerService"
             android:exported="true">
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
                 <data
                     android:host="*"
                     android:pathPrefix="/endurain/ack"
+                    android:scheme="wear" />
+                <data
+                    android:host="*"
+                    android:path="/endurain/settings"
                     android:scheme="wear" />
             </intent-filter>
         </service>

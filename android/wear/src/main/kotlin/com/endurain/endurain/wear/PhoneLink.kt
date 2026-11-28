@@ -3,6 +3,7 @@ package com.endurain.endurain.wear
 import android.content.Context
 import android.util.Log
 import com.endurain.endurain.watchlink.HandoffFileStore
+import com.endurain.endurain.watchlink.WatchSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,18 +28,23 @@ import java.util.concurrent.TimeUnit
  * cannot store yet (for example one without a GPS route) is never lost on
  * the watch. Workouts the phone never confirms are dropped after
  * [RETENTION_MILLIS]; by then the phone has long had its own copy.
+ *
+ * It also keeps the [WatchSettingsStore] in step with the settings item the
+ * phone publishes (the listener service handles changes while it runs).
  */
 class PhoneLink(
     val outbox: HandoffFileStore,
     private val dataLayer: PhoneDataLayer,
+    private val settingsStore: WatchSettingsStore,
     private val scope: CoroutineScope,
     private val nowMillis: () -> Long,
     private val onWaitingCountChanged: () -> Unit,
 ) : HandoffSink {
-    constructor(context: Context) : this(
+    constructor(context: Context, settingsStore: WatchSettingsStore) : this(
         // noBackupFilesDir keeps workout routes out of device backups.
         outbox = HandoffFileStore(File(context.applicationContext.noBackupFilesDir, "watch_outbox")),
         dataLayer = WearablePhoneDataLayer(context),
+        settingsStore = settingsStore,
         scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
         nowMillis = System::currentTimeMillis,
         onWaitingCountChanged = { WorkoutGlance.requestUpdate(context.applicationContext) },
@@ -66,6 +72,7 @@ class PhoneLink(
      */
     fun republishPending() {
         scope.launch {
+            readSettings()?.let(settingsStore::save)
             readAcknowledgedSessions().forEach { acknowledged(it) }
             val cutoff = nowMillis() - RETENTION_MILLIS
             outbox.pruneSavedBefore(cutoff).forEach { deleteHandoffItem(it) }
@@ -99,6 +106,17 @@ class PhoneLink(
             Log.w(TAG, "Could not publish a workout to the phone", error)
         }
     }
+
+    /** Settings changed while the app was not running reach no listener, so they are read at launch. */
+    private suspend fun readSettings(): WatchSettings? =
+        try {
+            dataLayer.settings()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Log.w(TAG, "Could not read the phone's settings", error)
+            null
+        }
 
     private suspend fun readAcknowledgedSessions(): List<String> =
         try {

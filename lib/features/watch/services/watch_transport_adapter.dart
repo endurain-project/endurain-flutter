@@ -1,5 +1,6 @@
 import 'package:endurain/features/watch/models/watch_link_status.dart';
 import 'package:endurain/features/watch/models/watch_session_handoff.dart';
+import 'package:endurain/features/watch/models/watch_settings.dart';
 import 'package:endurain/features/watch/models/watch_transport_event.dart';
 
 /// Injectable seam between the phone and a paired companion watch.
@@ -26,6 +27,10 @@ abstract class WatchTransportAdapter {
   /// native side (and in turn the watch) to drop its copy.
   Future<void> acknowledgeHandoff(String sessionId);
 
+  /// Sends [settings] to the paired watch, which keeps the latest and applies
+  /// them to the next workout it records.
+  Future<void> publishSettings(WatchSettings settings);
+
   Future<void> dispose();
 }
 
@@ -44,6 +49,9 @@ class UnsupportedWatchTransport implements WatchTransportAdapter {
 
   @override
   Future<void> acknowledgeHandoff(String sessionId) async {}
+
+  @override
+  Future<void> publishSettings(WatchSettings settings) async {}
 
   @override
   Future<void> dispose() async {}

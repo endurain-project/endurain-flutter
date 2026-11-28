@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/features/watch/models/watch_link_status.dart';
 import 'package:endurain/features/watch/models/watch_session_handoff.dart';
+import 'package:endurain/features/watch/models/watch_settings.dart';
 import 'package:endurain/features/watch/models/watch_transport_event.dart';
 import 'package:endurain/features/watch/repositories/watch_ingestion_ledger.dart';
 import 'package:endurain/features/watch/services/watch_companion_service.dart';
@@ -60,6 +61,17 @@ class FakeWatchTransport implements WatchTransportAdapter {
     return snapshot;
   }
 
+  final List<WatchSettings> publishedSettings = <WatchSettings>[];
+  bool failPublish = false;
+
+  @override
+  Future<void> publishSettings(WatchSettings settings) async {
+    if (failPublish) {
+      throw StateError('publish failed');
+    }
+    publishedSettings.add(settings);
+  }
+
   @override
   Future<void> acknowledgeHandoff(String sessionId) async {
     acknowledged.add(sessionId);
@@ -113,6 +125,12 @@ void main() {
     });
   }
 
+  const settings = WatchSettings(
+    autoPauseEnabled: true,
+    autoPauseDelaySeconds: 10,
+  );
+  Future<WatchSettings> readSettings() async => settings;
+
   setUp(() async {
     supportDirectory = await Directory.systemTemp.createTemp('watch_companion');
     final repository = createTestLocalActivityRepository(supportDirectory);
@@ -129,12 +147,43 @@ void main() {
     }
   });
 
+  test('publishes the settings the watch apps follow', () async {
+    final transport = FakeWatchTransport();
+    final service = WatchCompanionService(
+      transport: transport,
+      ingestionService: ingestion,
+      readSettings: readSettings,
+    );
+
+    await service.publishSettings();
+
+    expect(transport.publishedSettings, [settings]);
+    await service.dispose();
+  });
+
+  test('a failed settings publish is recorded, not thrown', () async {
+    final transport = FakeWatchTransport()..failPublish = true;
+    final diagnostics = RecordingDiagnostics();
+    final service = WatchCompanionService(
+      transport: transport,
+      ingestionService: ingestion,
+      readSettings: readSettings,
+      diagnostics: diagnostics,
+    );
+
+    await service.publishSettings();
+
+    expect(diagnostics.events, [DiagnosticsEvents.watchSettingsFailed]);
+    await service.dispose();
+  });
+
   test('ingests pending sessions and acknowledges them', () async {
     final transport = FakeWatchTransport(handoffs: [buildHandoff()]);
     var uploadDrains = 0;
     final service = WatchCompanionService(
       transport: transport,
       ingestionService: ingestion,
+      readSettings: readSettings,
       onActivitiesIngested: () async => uploadDrains++,
     );
 
@@ -155,6 +204,7 @@ void main() {
     final service = WatchCompanionService(
       transport: transport,
       ingestionService: ingestion,
+      readSettings: readSettings,
       onActivitiesIngested: () async => uploadDrains++,
     );
 
@@ -184,6 +234,7 @@ void main() {
     final service = WatchCompanionService(
       transport: transport,
       ingestionService: ingestion,
+      readSettings: readSettings,
     );
 
     final summary = await service.syncPendingSessions();
@@ -199,6 +250,7 @@ void main() {
     final service = WatchCompanionService(
       transport: FakeWatchTransport(),
       ingestionService: ingestion,
+      readSettings: readSettings,
       diagnostics: diagnostics,
     );
 
@@ -213,6 +265,7 @@ void main() {
     final service = WatchCompanionService(
       transport: FakeWatchTransport(handoffs: [buildHandoff()]),
       ingestionService: ingestion,
+      readSettings: readSettings,
       diagnostics: diagnostics,
     );
 
@@ -233,6 +286,7 @@ void main() {
     final service = WatchCompanionService(
       transport: transport,
       ingestionService: ingestion,
+      readSettings: readSettings,
     );
 
     await service.syncPendingSessions();
@@ -249,6 +303,7 @@ void main() {
     final service = WatchCompanionService(
       transport: transport,
       ingestionService: ingestion,
+      readSettings: readSettings,
       onActivitiesIngested: () async => throw StateError('upload failed'),
     );
 
@@ -264,6 +319,7 @@ void main() {
     final service = WatchCompanionService(
       transport: transport,
       ingestionService: ingestion,
+      readSettings: readSettings,
     );
 
     transport.controller.addError(StateError('native failure'));
@@ -281,6 +337,7 @@ void main() {
     final service = WatchCompanionService(
       transport: transport,
       ingestionService: ingestion,
+      readSettings: readSettings,
     );
 
     final summary = await service.syncPendingSessions();
@@ -295,6 +352,7 @@ void main() {
     final service = WatchCompanionService(
       transport: transport,
       ingestionService: ingestion,
+      readSettings: readSettings,
     );
 
     final first = service.syncPendingSessions();
@@ -320,6 +378,7 @@ void main() {
     final service = WatchCompanionService(
       transport: transport,
       ingestionService: ingestion,
+      readSettings: readSettings,
     );
 
     final first = service.syncPendingSessions();
@@ -345,6 +404,7 @@ void main() {
     final service = WatchCompanionService(
       transport: transport,
       ingestionService: ingestion,
+      readSettings: readSettings,
     );
 
     transport.controller.add(const WatchTransportEvent.handoffAvailable());
@@ -361,6 +421,7 @@ void main() {
     final service = WatchCompanionService(
       transport: transport,
       ingestionService: ingestion,
+      readSettings: readSettings,
     );
 
     transport.controller.add(
@@ -377,6 +438,7 @@ void main() {
     final service = WatchCompanionService(
       transport: transport,
       ingestionService: ingestion,
+      readSettings: readSettings,
     );
 
     transport.controller.add(
@@ -393,6 +455,7 @@ void main() {
     final service = WatchCompanionService(
       transport: transport,
       ingestionService: ingestion,
+      readSettings: readSettings,
     );
 
     await service.dispose();

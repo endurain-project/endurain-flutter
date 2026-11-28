@@ -50,6 +50,13 @@ data class ExerciseSnapshot(
     val locations: List<GatewayLocation> = emptyList(),
 )
 
+/** What this watch can record for an activity. */
+data class ExerciseSupport(
+    val metrics: Set<WorkoutMetric>,
+    /** Whether Health Services can pause and resume this activity on its own. */
+    val autoPause: Boolean,
+)
+
 /** How well a sensor delivers right now. */
 enum class SensorStatus { UNKNOWN, AVAILABLE, ACQUIRING, UNAVAILABLE }
 
@@ -69,8 +76,8 @@ interface ExerciseListener {
  * implementation wraps [ExerciseClient]; tests use a fake.
  */
 interface ExerciseGateway {
-    /** The metrics this watch can record for [type], or null when it cannot record it at all. */
-    suspend fun supportedMetrics(type: WatchActivityType): Set<WorkoutMetric>?
+    /** What this watch can record for [type], or null when it cannot record it at all. */
+    suspend fun support(type: WatchActivityType): ExerciseSupport?
 
     /** Warms the sensors up for a countdown. */
     suspend fun prepare(
@@ -78,9 +85,11 @@ interface ExerciseGateway {
         metrics: Set<WorkoutMetric>,
     )
 
+    /** Starts recording [metrics]; with [autoPause], Health Services pauses while the user stands still. */
     suspend fun start(
         type: WatchActivityType,
         metrics: Set<WorkoutMetric>,
+        autoPause: Boolean,
     )
 
     suspend fun pause()
@@ -111,12 +120,16 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
     private val client: ExerciseClient by lazy { HealthServices.getClient(context.applicationContext).exerciseClient }
     private var registered: ExerciseUpdateCallback? = null
 
-    override suspend fun supportedMetrics(type: WatchActivityType): Set<WorkoutMetric>? {
+    override suspend fun support(type: WatchActivityType): ExerciseSupport? {
         val exerciseType = exerciseType(type)
         val capabilities = client.getCapabilitiesAsync().await()
         if (exerciseType !in capabilities.supportedExerciseTypes) return null
-        val supported = capabilities.getExerciseTypeCapabilities(exerciseType).supportedDataTypes
-        return WorkoutMetric.entries.filter { dataType(it) in supported }.toSet()
+        val typeCapabilities = capabilities.getExerciseTypeCapabilities(exerciseType)
+        val supported = typeCapabilities.supportedDataTypes
+        return ExerciseSupport(
+            metrics = WorkoutMetric.entries.filter { dataType(it) in supported }.toSet(),
+            autoPause = typeCapabilities.supportsAutoPauseAndResume,
+        )
     }
 
     override suspend fun prepare(
@@ -137,12 +150,13 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
     override suspend fun start(
         type: WatchActivityType,
         metrics: Set<WorkoutMetric>,
+        autoPause: Boolean,
     ) {
         val dataTypes = metrics.map(Companion::dataType).toSet()
         val config =
             ExerciseConfig.builder(exerciseType(type))
                 .setDataTypes(dataTypes)
-                .setIsAutoPauseAndResumeEnabled(false)
+                .setIsAutoPauseAndResumeEnabled(autoPause)
                 .setIsGpsEnabled(DataType.LOCATION in dataTypes)
                 .build()
         client.startExerciseAsync(config).await()

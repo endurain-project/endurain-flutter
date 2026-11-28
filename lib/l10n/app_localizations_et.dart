@@ -652,6 +652,14 @@ class AppLocalizationsEt extends AppLocalizations {
       'Valige, kui kaua ilma liikumiseta enne peatamist oodata.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'Wear OS-i rakendus kasutab samuti seda seadet. See peatub kohe, kui seisma jääd, ilma viivituseta.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Apple Watchi rakendus kasutab samuti neid seadeid.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds sekundit';
   }

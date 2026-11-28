@@ -170,6 +170,8 @@
   "activityAutoPauseToggleLabel": "Pausa automatiskt",
   "activityAutoPauseToggleDescription": "Pausar inspelningen när du slutar röra dig och återupptar den när du börjar röra dig igen.",
   "activityAutoPauseDelayHelperText": "Välj hur länge utan rörelse den ska vänta innan pausning.",
+  "activityAutoPauseWearOsNote": "Wear OS-appen använder också den här inställningen. Den pausar så fort du stannar, utan fördröjningen.",
+  "activityAutoPauseAppleWatchNote": "Apple Watch-appen använder också de här inställningarna.",
   "activityAutoPauseDelayOptionLabel": "{seconds} sekunder",
   "activityAutoPausedIndicator": "Automatiskt pausad",
   "activityPausedIndicator": "Pausad",

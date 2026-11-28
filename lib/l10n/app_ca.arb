@@ -170,6 +170,8 @@
   "activityAutoPauseToggleLabel": "Pausa automàticament",
   "activityAutoPauseToggleDescription": "Posa en pausa l'enregistrament quan deixeu de moure-us i el reprèn quan us torneu a moure.",
   "activityAutoPauseDelayHelperText": "Trieu quant de temps sense moviment cal esperar abans de fer una pausa.",
+  "activityAutoPauseWearOsNote": "L'app de Wear OS també fa servir aquest ajust. Es posa en pausa tan bon punt t'atures, sense l'espera.",
+  "activityAutoPauseAppleWatchNote": "L'app de l'Apple Watch també fa servir aquests ajustos.",
   "activityAutoPauseDelayOptionLabel": "{seconds} segons",
   "activityAutoPausedIndicator": "En pausa automàtica",
   "activityPausedIndicator": "En pausa",

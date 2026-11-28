@@ -7,12 +7,13 @@ import os
 /// Serves the Dart `WatchTransportChannelContract` from
 /// [WatchConnectivityBridge].
 ///
-/// Methods: `linkStatus`, `drainHandoffs` and `acknowledgeHandoff`, each with
-/// a `version` argument that must match [WatchProtocol.payloadVersion].
+/// Methods: `linkStatus`, `drainHandoffs`, `acknowledgeHandoff` and
+/// `publishSettings`, each with a `version` argument that must match
+/// [WatchProtocol.payloadVersion].
 /// Events: `linkStatusChanged` and `handoffAvailable`.
 ///
-/// Main-actor isolated like the Flutter channels it serves; inbox reads and
-/// acknowledgements run off the main actor.
+/// Main-actor isolated like the Flutter channels it serves; inbox reads,
+/// acknowledgements and settings run off the main actor.
 @MainActor
 final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandler {
     nonisolated private static let log = AppLogger.make(category: "WatchTransportChannel")
@@ -64,7 +65,7 @@ final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandle
 
     func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let arguments = call.arguments as? [String: Any]
-        let knownMethods = ["linkStatus", "drainHandoffs", "acknowledgeHandoff"]
+        let knownMethods = ["linkStatus", "drainHandoffs", "acknowledgeHandoff", "publishSettings"]
         guard knownMethods.contains(call.method) else {
             result(FlutterMethodNotImplemented)
             return
@@ -94,6 +95,20 @@ final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandle
                         details: nil
                     ))
                 }
+            }
+        case "publishSettings":
+            guard let arguments, let settings = WatchProtocol.autoPauseSettings(in: arguments) else {
+                result(FlutterError(
+                    code: Self.errorInvalidArguments,
+                    message: "Missing or malformed auto-pause settings",
+                    details: nil
+                ))
+                return
+            }
+            let bridge = bridge
+            Task {
+                await Self.publishInBackground(bridge, settings: settings)
+                result(nil)
             }
         default:
             guard let sessionId = arguments?["sessionId"] as? String, !sessionId.isEmpty else {
@@ -125,6 +140,14 @@ final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandle
         sessionId: String
     ) async {
         bridge.acknowledge(sessionId: sessionId)
+    }
+
+    @concurrent
+    nonisolated private static func publishInBackground(
+        _ bridge: WatchConnectivityBridge,
+        settings: WatchAutoPauseSettings
+    ) async {
+        bridge.publishSettings(settings)
     }
 
     /// Every readable envelope in [inbox]. An unreadable file, or one from a

@@ -659,6 +659,14 @@ class AppLocalizationsRo extends AppLocalizations {
       'Alegeți cât timp fără mișcare se așteaptă înainte de pauză.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'Aplicația Wear OS folosește și ea această setare. Pune pauză imediat ce te oprești, fără întârziere.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Aplicația Apple Watch folosește și ea aceste setări.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     String _temp0 = intl.Intl.pluralLogic(
       seconds,
