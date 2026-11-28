@@ -90,6 +90,8 @@ android {
         // The recorder logs through android.util.Log, which the unit-test
         // android.jar stubs out.
         unitTests.isReturnDefaultValues = true
+        // The Compose screen tests run on Robolectric and read the string resources.
+        unitTests.isIncludeAndroidResources = true
     }
 
     sourceSets {
@@ -130,4 +132,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.org.json)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
