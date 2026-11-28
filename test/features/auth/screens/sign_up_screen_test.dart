@@ -1,13 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/models/server_settings.dart';
 import 'package:endurain/core/network/base_http_client.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/auth/controllers/sign_up_controller.dart';
+import 'package:endurain/features/auth/models/sign_up_result.dart';
 import 'package:endurain/features/auth/screens/sign_up_screen.dart';
 import 'package:endurain/features/auth/services/sign_up_service.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
+import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -53,7 +56,8 @@ void main() {
         body = jsonDecode(request.body) as Map<String, dynamic>;
         return http.Response('{"next_step":"sign_in"}', 200);
       });
-      await tester.pumpWidget(_app(controller));
+      final signedUp = <SignUpResult>[];
+      await tester.pumpWidget(_app(controller, onSignedUp: signedUp.add));
 
       await _fill(tester, l10n);
       await _tapSubmit(tester, l10n);
@@ -63,6 +67,8 @@ void main() {
       expect(find.text(l10n.signUpReady), findsOneWidget);
       expect(find.text(l10n.signUpBackToLogin), findsOneWidget);
       expect(find.text(l10n.signUpResendVerification), findsNothing);
+      // Handed over as soon as the account exists, not only on the button.
+      expect(signedUp.single.username, 'alex');
       controller.dispose();
     });
 
@@ -104,6 +110,65 @@ void main() {
 
       expect(paths.last, endsWith('/public/sign-up/resend'));
       expect(find.text(l10n.signUpResendSent), findsOneWidget);
+      controller.dispose();
+    });
+
+    testWidgets('the iOS swipe still leads back after the sign-up', (
+      tester,
+    ) async {
+      PlatformUtils.debugIsApplePlatformOverride = true;
+      // Room for the whole Cupertino form, so the submit button is on screen.
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final controller = _controller(
+        (_) async => http.Response('{"next_step":"sign_in"}', 200),
+      );
+      final signedUp = <SignUpResult>[];
+      await tester.pumpWidget(
+        TestMaterialApp(
+          child: Builder(
+            builder: (context) => Center(
+              child: TextButton(
+                onPressed: () => adaptivePush<void>(
+                  context,
+                  (_) => SignUpScreen(
+                    controller: controller,
+                    onSignedUp: signedUp.add,
+                  ),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      final fields = find.byType(CupertinoTextField);
+      for (final (index, value) in [
+        'Alex',
+        'alex',
+        'alex@example.com',
+        'secret1234',
+        'secret1234',
+      ].indexed) {
+        await tester.enterText(fields.at(index), value);
+      }
+      final submit = find.widgetWithText(
+        CupertinoButton,
+        l10n.signUpCreateAccount,
+      );
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.signUpReady), findsOneWidget);
+
+      await tester.dragFrom(const Offset(5, 300), const Offset(700, 0));
+      await tester.pumpAndSettle();
+
+      expect(find.text('open'), findsOneWidget);
+      expect(find.text(l10n.signUpReady), findsNothing);
+      expect(signedUp.single.username, 'alex');
       controller.dispose();
     });
 
@@ -160,7 +225,8 @@ void main() {
       final controller = _controller(
         (_) async => http.Response('{"detail":"Taken"}', 409),
       );
-      await tester.pumpWidget(_app(controller));
+      final signedUp = <SignUpResult>[];
+      await tester.pumpWidget(_app(controller, onSignedUp: signedUp.add));
 
       await _fill(tester, l10n);
       await _tapSubmit(tester, l10n);
@@ -169,13 +235,18 @@ void main() {
       await tester.tap(find.text(l10n.ok));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(TextFormField, 'alex'), findsOneWidget);
+      expect(signedUp, isEmpty);
       controller.dispose();
     });
   });
 }
 
-Widget _app(SignUpController controller) =>
-    TestMaterialApp(child: SignUpScreen(controller: controller));
+Widget _app(
+  SignUpController controller, {
+  ValueChanged<SignUpResult>? onSignedUp,
+}) => TestMaterialApp(
+  child: SignUpScreen(controller: controller, onSignedUp: onSignedUp ?? (_) {}),
+);
 
 SignUpController _controller(
   MockClientHandler handler, {

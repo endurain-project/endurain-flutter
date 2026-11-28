@@ -13,20 +13,27 @@ import 'package:material_ui/material_ui.dart';
 /// Creates an account on the server the login screen connected to, then
 /// says what the account needs before it can sign in.
 ///
-/// Every way back to the login screen from a finished sign-up (its button,
-/// the app-bar back button, the system back action) pops with the
-/// [SignUpResult], so the login form can be filled in.
+/// The result goes to [onSignedUp] as soon as the account exists, so every
+/// way back to the login screen (its button, the back button, the system back
+/// action, the iOS swipe) is a plain pop.
 class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key, this.controller, this.createController})
-    : assert(
-        controller != null || createController != null,
-        'Pass a controller or a factory for one.',
-      );
+  const SignUpScreen({
+    super.key,
+    required this.onSignedUp,
+    this.controller,
+    this.createController,
+  }) : assert(
+         controller != null || createController != null,
+         'Pass a controller or a factory for one.',
+       );
 
   /// Injected controller (tests); otherwise one is built with
   /// [createController] and owned by the screen.
   final SignUpController? controller;
   final SignUpController Function()? createController;
+
+  /// Called with the finished sign-up, for the login form to be filled in.
+  final ValueChanged<SignUpResult> onSignedUp;
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
@@ -79,6 +86,10 @@ class _SignUpScreenState extends State<SignUpScreen> with OwnedControllers {
         // The account's emails and interface start in the app's language.
         preferredLanguage: Localizations.localeOf(context).toLanguageTag(),
       );
+      final result = _controller.result;
+      if (result != null) {
+        widget.onSignedUp(result);
+      }
     } catch (error) {
       if (mounted) {
         await DialogUtils.showErrorDialog(context, error);
@@ -108,30 +119,20 @@ class _SignUpScreenState extends State<SignUpScreen> with OwnedControllers {
     final l10n = AppLocalizations.of(context)!;
     final result = _controller.result;
 
-    return PopScope<SignUpResult>(
-      // Once the account exists, a plain pop is turned into one that carries
-      // the result.
-      canPop: result == null,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && result != null) {
-          Navigator.pop(context, result);
-        }
-      },
-      child: AdaptiveScaffold(
-        title: l10n.signUpCreateAccount,
-        body: _controller.isLoading
-            ? const Center(child: AdaptiveLoadingIndicator())
-            : ListView(
-                padding: readableContentPadding(context),
-                children: [
-                  const SizedBox(height: UIConstants.paddingLarge),
-                  if (result == null)
-                    _buildForm(l10n)
-                  else
-                    ..._buildResult(l10n, result),
-                ],
-              ),
-      ),
+    return AdaptiveScaffold(
+      title: l10n.signUpCreateAccount,
+      body: _controller.isLoading
+          ? const Center(child: AdaptiveLoadingIndicator())
+          : ListView(
+              padding: readableContentPadding(context),
+              children: [
+                const SizedBox(height: UIConstants.paddingLarge),
+                if (result == null)
+                  _buildForm(l10n)
+                else
+                  ..._buildResult(l10n, result),
+              ],
+            ),
     );
   }
 
@@ -259,7 +260,7 @@ class _SignUpScreenState extends State<SignUpScreen> with OwnedControllers {
       const SizedBox(height: UIConstants.paddingLarge),
       AdaptiveButton(
         label: l10n.signUpBackToLogin,
-        onPressed: () => Navigator.pop(context, result),
+        onPressed: () => Navigator.pop(context),
         expand: true,
       ),
       if (result.nextStep == SignUpNextStep.checkEmail) ...[

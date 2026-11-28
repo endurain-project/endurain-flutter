@@ -10,7 +10,6 @@ import 'package:endurain/core/utils/error_localizations.dart';
 import 'package:endurain/core/utils/validators.dart';
 import 'package:endurain/features/auth/controllers/login_controller.dart';
 import 'package:endurain/features/auth/controllers/sign_up_controller.dart';
-import 'package:endurain/features/auth/models/sign_up_result.dart';
 import 'package:endurain/features/auth/screens/sign_up_screen.dart';
 import 'package:endurain/features/auth/widgets/mfa_step.dart';
 import 'package:endurain/features/auth/widgets/server_protocol_selector.dart';
@@ -145,16 +144,14 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
   Future<void> _openSignUp() async {
     final serverUrl = _serverUrlFor(_serverHostController.text);
     final settings = _controller.serverSettings!;
-    final result = await adaptivePush<SignUpResult>(
+    await adaptivePush<void>(
       context,
       (_) => SignUpScreen(
         createController: () =>
             widget.createSignUpController(serverUrl, settings),
+        onSignedUp: (result) => _usernameController.text = result.username,
       ),
     );
-    if (result != null && mounted) {
-      _usernameController.text = result.username;
-    }
   }
 
   Future<void> _handleLogin() async {
