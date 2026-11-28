@@ -42,8 +42,8 @@ internal fun CountdownScreen(
     }
     val remaining = StartCountdown.remainingSeconds(endsAtMillis, now)
     val remainingDescription = stringResource(R.string.countdown_seconds_left, remaining)
-    ScreenScaffold {
-        CenteredColumn(Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
+    ScreenScaffold { contentPadding ->
+        CenteredColumn(contentPadding, Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
             state.activityType?.let {
                 Text(stringResource(it.label), style = MaterialTheme.typography.labelMedium)
             }

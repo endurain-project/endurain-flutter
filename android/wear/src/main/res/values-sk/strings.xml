@@ -16,7 +16,9 @@
     <string name="summary_uploads">Endurain v telefóne ho nahrá pri ďalšom otvorení.</string>
     <string name="summary_no_route">Nebola zaznamenaná žiadna trasa GPS, preto tento tréning zatiaľ nemožno nahrať.</string>
     <string name="waiting_for_phone">Čaká na Endurain v telefóne: %1$d</string>
-    <string name="permissions_needed">Endurain potrebuje prístup k polohe a tepu, aby mohol zaznamenávať tréningy.</string>
+    <string name="permissions_needed">Endurain potrebuje na záznam tréningu presnú polohu.</string>
+    <string name="permissions_blocked">Poloha je pre Endurain vypnutá. Zapnite ju v Nastaveniach, aby ste mohli zaznamenávať tréningy.</string>
+    <string name="open_settings">Otvoriť nastavenia</string>
     <string name="start_failed">Tréning sa nepodarilo spustiť.</string>
     <string name="exercise_unsupported">Tieto hodinky nemôžu zaznamenať túto aktivitu.</string>
     <string name="queue_failed">Tréning sa nepodarilo zaradiť do frontu pre telefón. Akcia sa zopakuje.</string>
@@ -31,9 +33,15 @@
     <string name="countdown_start_now">Spustiť hneď</string>
     <string name="distance_km">%1$s km</string>
     <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
     <string name="gps_acquiring">Hľadanie GPS…</string>
     <string name="gps_lost">Signál GPS stratený</string>
     <string name="hr_unavailable">Tepová frekvencia nie je k dispozícii</string>
+    <string name="hr_not_recorded">Tep sa nezaznamenáva: chýba povolenie</string>
+    <string name="distance_not_recorded">Vzdialenosť a rýchlosť sa nezaznamenávajú: chýba povolenie</string>
     <string name="restore_failed">Tréning sa nepodarilo skontrolovať. Klepnutím na OK to skúste znova.</string>
     <string name="takeover_confirm">Iná aplikácia zaznamenáva tréning. Spustením tu ho ukončíte.</string>
     <string name="takeover_start">Napriek tomu spustiť</string>

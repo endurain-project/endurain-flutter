@@ -16,7 +16,9 @@
     <string name="summary_uploads">Endurain de pe telefon îl va încărca la următoarea deschidere.</string>
     <string name="summary_no_route">Nu s-a înregistrat niciun traseu GPS, așa că acest antrenament nu poate fi încărcat încă.</string>
     <string name="waiting_for_phone">Se așteaptă Endurain pe telefon: %1$d</string>
-    <string name="permissions_needed">Endurain are nevoie de acces la locație și la ritmul cardiac pentru a înregistra antrenamente.</string>
+    <string name="permissions_needed">Endurain are nevoie de locația exactă pentru a înregistra un antrenament.</string>
+    <string name="permissions_blocked">Locația este dezactivată pentru Endurain. Activeaz-o în Setări pentru a înregistra antrenamente.</string>
+    <string name="open_settings">Deschide setările</string>
     <string name="start_failed">Antrenamentul nu a putut fi pornit.</string>
     <string name="exercise_unsupported">Acest ceas nu poate înregistra această activitate.</string>
     <string name="queue_failed">Antrenamentul nu a putut fi pus în coadă pentru telefon. Se va reîncerca.</string>
@@ -31,9 +33,15 @@
     <string name="countdown_start_now">Pornește acum</string>
     <string name="distance_km">%1$s km</string>
     <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
     <string name="gps_acquiring">Se caută GPS…</string>
     <string name="gps_lost">Semnal GPS pierdut</string>
     <string name="hr_unavailable">Ritmul cardiac nu este disponibil</string>
+    <string name="hr_not_recorded">Pulsul nu se înregistrează: fără permisiune</string>
+    <string name="distance_not_recorded">Distanța și viteza nu se înregistrează: fără permisiune</string>
     <string name="restore_failed">Antrenamentul nu a putut fi verificat. Atingeți OK pentru a încerca din nou.</string>
     <string name="takeover_confirm">Altă aplicație înregistrează un antrenament. Dacă pornești aici, acesta se va încheia.</string>
     <string name="takeover_start">Pornește oricum</string>

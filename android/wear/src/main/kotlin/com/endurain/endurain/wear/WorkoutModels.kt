@@ -43,6 +43,9 @@ data class WorkoutUiState(
     val recording: WatchRecording? = null,
     val distanceMeters: Double? = null,
     val heartRateBpm: Int? = null,
+    val speedMetersPerSecond: Double? = null,
+    /** Metrics the workout leaves out because their permission is denied. */
+    val missingMetrics: Set<WorkoutMetric> = emptySet(),
     val locationStatus: SensorStatus = SensorStatus.UNKNOWN,
     val heartRateStatus: SensorStatus = SensorStatus.UNKNOWN,
     @StringRes val errorMessage: Int? = null,

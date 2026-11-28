@@ -16,7 +16,9 @@
     <string name="summary_uploads">Telefonis olev Endurain laadib selle üles järgmisel avamisel.</string>
     <string name="summary_no_route">GPS-marsruuti ei salvestatud, seega ei saa seda treeningut veel üles laadida.</string>
     <string name="waiting_for_phone">Ootab telefonis Endurain\'i: %1$d</string>
-    <string name="permissions_needed">Endurain vajab treeningute salvestamiseks juurdepääsu asukohale ja pulsile.</string>
+    <string name="permissions_needed">Endurain vajab treeningu salvestamiseks täpset asukohta.</string>
+    <string name="permissions_blocked">Endurain\'i asukoht on välja lülitatud. Lülita see seadetes sisse, et treeninguid salvestada.</string>
+    <string name="open_settings">Ava seaded</string>
     <string name="start_failed">Treeningut ei õnnestunud alustada.</string>
     <string name="exercise_unsupported">See kell ei saa seda tegevust salvestada.</string>
     <string name="queue_failed">Treeningut ei õnnestunud telefoni jaoks järjekorda panna. Proovitakse uuesti.</string>
@@ -31,9 +33,15 @@
     <string name="countdown_start_now">Alusta kohe</string>
     <string name="distance_km">%1$s km</string>
     <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
     <string name="gps_acquiring">GPS-i otsimine…</string>
     <string name="gps_lost">GPS-signaal kadus</string>
     <string name="hr_unavailable">Pulss pole saadaval</string>
+    <string name="hr_not_recorded">Pulssi ei salvestata: luba puudub</string>
+    <string name="distance_not_recorded">Vahemaad ja kiirust ei salvestata: luba puudub</string>
     <string name="restore_failed">Treeningut ei õnnestunud kontrollida. Proovimiseks puuduta OK.</string>
     <string name="takeover_confirm">Mõni teine rakendus salvestab treeningut. Siin alustamine lõpetab selle.</string>
     <string name="takeover_start">Alusta ikkagi</string>

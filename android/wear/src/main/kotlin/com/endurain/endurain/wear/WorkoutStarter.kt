@@ -58,6 +58,7 @@ internal class WorkoutStarter(
                     ExercisePermissions.permitted(platform.sdkInt, platform::isGranted)
                         .filter { it in supported }
                         .toSet()
+                session.noteMissingPermissions(supported)
 
                 if (gateway.otherAppHasExerciseOrFalse()) {
                     // Starting would end that workout: ask first.

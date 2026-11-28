@@ -16,7 +16,9 @@
     <string name="summary_uploads">Endurain en tu teléfono lo subirá la próxima vez que se abra.</string>
     <string name="summary_no_route">No se grabó ninguna ruta GPS, así que este entrenamiento aún no se puede subir.</string>
     <string name="waiting_for_phone">Esperando a Endurain en tu teléfono: %1$d</string>
-    <string name="permissions_needed">Endurain necesita acceso a la ubicación y a la frecuencia cardíaca para grabar entrenamientos.</string>
+    <string name="permissions_needed">Endurain necesita la ubicación precisa para registrar un entrenamiento.</string>
+    <string name="permissions_blocked">La ubicación está desactivada para Endurain. Actívala en Ajustes para registrar entrenamientos.</string>
+    <string name="open_settings">Abrir ajustes</string>
     <string name="start_failed">No se pudo iniciar el entrenamiento.</string>
     <string name="exercise_unsupported">Este reloj no puede grabar esta actividad.</string>
     <string name="queue_failed">No se pudo poner el entrenamiento en cola para tu teléfono. Se volverá a intentar.</string>
@@ -31,9 +33,15 @@
     <string name="countdown_start_now">Empezar ahora</string>
     <string name="distance_km">%1$s km</string>
     <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
     <string name="gps_acquiring">Buscando GPS…</string>
     <string name="gps_lost">Señal GPS perdida</string>
     <string name="hr_unavailable">Frecuencia cardíaca no disponible</string>
+    <string name="hr_not_recorded">No se registra la frecuencia cardíaca: sin permiso</string>
+    <string name="distance_not_recorded">No se registran la distancia ni la velocidad: sin permiso</string>
     <string name="restore_failed">No se pudo comprobar el entrenamiento. Toca Aceptar para reintentarlo.</string>
     <string name="takeover_confirm">Otra aplicación está grabando un entrenamiento. Si empiezas aquí, se finalizará.</string>
     <string name="takeover_start">Empezar de todos modos</string>

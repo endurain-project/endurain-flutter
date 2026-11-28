@@ -16,7 +16,9 @@
     <string name="summary_uploads">Endurain al telèfon el pujarà la propera vegada que s\'obri.</string>
     <string name="summary_no_route">No s\'ha enregistrat cap ruta GPS, així que encara no es pot pujar aquest entrenament.</string>
     <string name="waiting_for_phone">Esperant Endurain al telèfon: %1$d</string>
-    <string name="permissions_needed">Endurain necessita accés a la ubicació i a la freqüència cardíaca per enregistrar entrenaments.</string>
+    <string name="permissions_needed">Endurain necessita la ubicació precisa per enregistrar un entrenament.</string>
+    <string name="permissions_blocked">La ubicació està desactivada per a Endurain. Activa-la a Configuració per enregistrar entrenaments.</string>
+    <string name="open_settings">Obre la configuració</string>
     <string name="start_failed">No s\'ha pogut iniciar l\'entrenament.</string>
     <string name="exercise_unsupported">Aquest rellotge no pot enregistrar aquesta activitat.</string>
     <string name="queue_failed">No s\'ha pogut posar l\'entrenament a la cua per al telèfon. Es tornarà a provar.</string>
@@ -31,9 +33,15 @@
     <string name="countdown_start_now">Comença ara</string>
     <string name="distance_km">%1$s km</string>
     <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
     <string name="gps_acquiring">Cercant el GPS…</string>
     <string name="gps_lost">S\'ha perdut el senyal GPS</string>
     <string name="hr_unavailable">Freqüència cardíaca no disponible</string>
+    <string name="hr_not_recorded">No es registra la freqüència cardíaca: sense permís</string>
+    <string name="distance_not_recorded">No es registren la distància ni la velocitat: sense permís</string>
     <string name="restore_failed">No s\'ha pogut comprovar l\'entrenament. Toca D\'acord per tornar-ho a provar.</string>
     <string name="takeover_confirm">Una altra aplicació està enregistrant un entrenament. Si l\'inicies aquí, finalitzarà.</string>
     <string name="takeover_start">Inicia igualment</string>

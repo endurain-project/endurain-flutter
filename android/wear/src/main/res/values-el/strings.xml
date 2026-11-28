@@ -16,7 +16,9 @@
     <string name="summary_uploads">Το Endurain στο τηλέφωνό σας θα τη μεταφορτώσει την επόμενη φορά που θα ανοίξει.</string>
     <string name="summary_no_route">Δεν καταγράφηκε διαδρομή GPS, οπότε αυτή η προπόνηση δεν μπορεί ακόμη να μεταφορτωθεί.</string>
     <string name="waiting_for_phone">Αναμονή για το Endurain στο τηλέφωνο: %1$d</string>
-    <string name="permissions_needed">Το Endurain χρειάζεται πρόσβαση στην τοποθεσία και στον καρδιακό ρυθμό για την καταγραφή προπονήσεων.</string>
+    <string name="permissions_needed">Το Endurain χρειάζεται ακριβή τοποθεσία για να καταγράψει μια προπόνηση.</string>
+    <string name="permissions_blocked">Η τοποθεσία είναι απενεργοποιημένη για το Endurain. Ενεργοποιήστε την στις Ρυθμίσεις για να καταγράφετε προπονήσεις.</string>
+    <string name="open_settings">Άνοιγμα ρυθμίσεων</string>
     <string name="start_failed">Δεν ήταν δυνατή η έναρξη της προπόνησης.</string>
     <string name="exercise_unsupported">Αυτό το ρολόι δεν μπορεί να καταγράψει αυτήν τη δραστηριότητα.</string>
     <string name="queue_failed">Δεν ήταν δυνατή η προετοιμασία της προπόνησης για το τηλέφωνό σας. Θα γίνει νέα προσπάθεια.</string>
@@ -31,9 +33,15 @@
     <string name="countdown_start_now">Έναρξη τώρα</string>
     <string name="distance_km">%1$s χλμ</string>
     <string name="distance_mi">%1$s μί</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
     <string name="gps_acquiring">Αναζήτηση GPS…</string>
     <string name="gps_lost">Χάθηκε το σήμα GPS</string>
     <string name="hr_unavailable">Ο καρδιακός ρυθμός δεν είναι διαθέσιμος</string>
+    <string name="hr_not_recorded">Δεν καταγράφεται ο καρδιακός ρυθμός: χωρίς άδεια</string>
+    <string name="distance_not_recorded">Δεν καταγράφονται απόσταση και ταχύτητα: χωρίς άδεια</string>
     <string name="restore_failed">Δεν ήταν δυνατός ο έλεγχος της προπόνησης. Πατήστε OK για νέα προσπάθεια.</string>
     <string name="takeover_confirm">Μια άλλη εφαρμογή καταγράφει προπόνηση. Αν ξεκινήσεις εδώ, θα τερματιστεί.</string>
     <string name="takeover_start">Έναρξη ούτως ή άλλως</string>

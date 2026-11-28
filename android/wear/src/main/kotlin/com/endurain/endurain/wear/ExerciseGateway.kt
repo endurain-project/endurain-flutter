@@ -45,6 +45,7 @@ data class ExerciseSnapshot(
     val heartRateBpm: Int? = null,
     val heartRateAtMillis: Long? = null,
     val distanceTotalMeters: Double? = null,
+    val speedMetersPerSecond: Double? = null,
     val activeDurationMillis: Long? = null,
     val locations: List<GatewayLocation> = emptyList(),
 )
@@ -122,7 +123,14 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
         type: WatchActivityType,
         metrics: Set<WorkoutMetric>,
     ) {
-        val warmUpTypes = metrics.map(Companion::dataType).filterIsInstance<DeltaDataType<*, *>>().toSet()
+        // Health Services warms up only heart rate and location; the other
+        // metrics (distance, speed) need nothing before the start.
+        val warmUpTypes =
+            metrics
+                .filter { it == WorkoutMetric.HEART_RATE || it == WorkoutMetric.LOCATION }
+                .map(Companion::dataType)
+                .filterIsInstance<DeltaDataType<*, *>>()
+                .toSet()
         client.prepareExerciseAsync(WarmUpConfig(exerciseType(type), warmUpTypes)).await()
     }
 
@@ -213,6 +221,7 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
             heartRateBpm = heartRate?.value?.roundToInt(),
             heartRateAtMillis = heartRate?.getTimeInstant(bootInstant)?.toEpochMilli(),
             distanceTotalMeters = metrics.getData(DataType.DISTANCE_TOTAL)?.total,
+            speedMetersPerSecond = metrics.getData(DataType.SPEED).lastOrNull()?.value,
             activeDurationMillis = update.activeDurationCheckpoint?.activeDuration?.toMillis(),
             locations =
                 metrics.getData(DataType.LOCATION).map { sample ->
@@ -251,6 +260,7 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
             DataType.HEART_RATE_BPM -> WorkoutMetric.HEART_RATE
             DataType.LOCATION -> WorkoutMetric.LOCATION
             DataType.DISTANCE_TOTAL -> WorkoutMetric.DISTANCE
+            DataType.SPEED -> WorkoutMetric.SPEED
             else -> null
         }
 
@@ -260,6 +270,7 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
                 WorkoutMetric.HEART_RATE -> DataType.HEART_RATE_BPM
                 WorkoutMetric.LOCATION -> DataType.LOCATION
                 WorkoutMetric.DISTANCE -> DataType.DISTANCE_TOTAL
+                WorkoutMetric.SPEED -> DataType.SPEED
             }
 
         fun exerciseType(type: WatchActivityType): ExerciseType =

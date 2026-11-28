@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A Wear OS complication that shows how many workouts are waiting to sync with the phone, or otherwise the last workout. Tapping it opens the app.
 - During a Wear OS workout, the ongoing activity on the watch face and in recents shows the elapsed time, distance and heart rate, and whether the workout is paused.
 - Starting a workout on Wear OS while another app is recording one asks for confirmation first, because Health Services ends the other app's workout.
+- The Wear OS workout screen shows the current pace, or the speed for a ride.
 - When Precise Location is off, the iPhone and Apple Watch apps ask for temporary precise location while recording. Recording continues if the user declines.
 - On iPhone, a recording in progress shows its elapsed time, distance and pace (or speed) on the Lock Screen and in the Dynamic Island, and whether it is paused. It can be turned off in the iPhone's Settings for Endurain under Live Activities.
 - Health Sync can import new workouts in the background, without the app being opened. The "Import automatically" toggle (formerly "Auto-sync on resume") also covers background imports.
@@ -38,6 +39,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - TalkBack reads heart rate as "Heart rate, N beats per minute".
   - The countdown shows the GPS status while Health Services warms up.
   - The app uses Material 3 components with a transforming list, and the "Start workout" tile uses the Material 3 tile layout.
+  - The screens use the Material 3 round-screen margins, a share of the screen size, instead of a fixed 24 dp padding.
+  - The crown or bezel turns the workout pages.
+  - When location is denied, the start screen says precise location is needed. If Android will no longer ask, it offers an "Open settings" button.
+  - When heart rate or motion access is denied, the workout screen says which metrics are not recorded instead of showing empty values.
 - In the Apple Watch app:
   - VoiceOver reads each metric with its label.
   - With the always-on display dimmed, the metrics refresh once a minute and the countdown once a second.

@@ -50,6 +50,7 @@ internal class WorkoutSession(
                 // The warm-up may already have reported the sensors' availability.
                 locationStatus = it.locationStatus,
                 heartRateStatus = it.heartRateStatus,
+                missingMetrics = it.missingMetrics,
                 recording = newRecording,
                 // Health Services only sends the total when it changes, so
                 // keep the last one known instead of showing 0.
@@ -135,6 +136,12 @@ internal class WorkoutSession(
             fun of(status: RecordingStatus) =
                 ShownMetrics(status.distanceMeters?.let { WorkoutFormat.distance(it) }, status.heartRateBpm)
         }
+    }
+
+    /** Records which of [metrics] the workout leaves out because their permission is denied. */
+    fun noteMissingPermissions(metrics: Set<WorkoutMetric>) {
+        val missing = ExercisePermissions.missing(metrics, platform.sdkInt, platform::isGranted)
+        state.update { it.copy(missingMetrics = missing) }
     }
 
     fun queueFailed() {

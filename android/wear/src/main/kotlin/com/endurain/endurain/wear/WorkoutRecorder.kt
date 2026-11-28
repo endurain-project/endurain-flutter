@@ -75,7 +75,7 @@ class WorkoutRecorder(
                     when (metric) {
                         WorkoutMetric.LOCATION -> mutableState.update { it.copy(locationStatus = status) }
                         WorkoutMetric.HEART_RATE -> mutableState.update { it.copy(heartRateStatus = status) }
-                        WorkoutMetric.DISTANCE -> Unit
+                        WorkoutMetric.DISTANCE, WorkoutMetric.SPEED -> Unit
                     }
                 }
 
@@ -189,6 +189,9 @@ class WorkoutRecorder(
         }
         snapshot.distanceTotalMeters?.let { total ->
             mutableState.update { it.copy(distanceMeters = total) }
+        }
+        snapshot.speedMetersPerSecond?.let { speed ->
+            mutableState.update { it.copy(speedMetersPerSecond = speed) }
         }
         snapshot.activeDurationMillis?.let { session.activeDurationMillis = it }
 

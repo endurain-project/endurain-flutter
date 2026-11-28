@@ -16,7 +16,9 @@
     <string name="summary_uploads">Endurain sul telefono lo caricherà alla prossima apertura.</string>
     <string name="summary_no_route">Non è stato registrato alcun percorso GPS, quindi questo allenamento non può ancora essere caricato.</string>
     <string name="waiting_for_phone">In attesa di Endurain sul telefono: %1$d</string>
-    <string name="permissions_needed">Endurain ha bisogno dell\'accesso a posizione e frequenza cardiaca per registrare gli allenamenti.</string>
+    <string name="permissions_needed">Endurain ha bisogno della posizione precisa per registrare un allenamento.</string>
+    <string name="permissions_blocked">La posizione è disattivata per Endurain. Attivala nelle Impostazioni per registrare gli allenamenti.</string>
+    <string name="open_settings">Apri impostazioni</string>
     <string name="start_failed">Impossibile avviare l\'allenamento.</string>
     <string name="exercise_unsupported">Questo orologio non può registrare questa attività.</string>
     <string name="queue_failed">Impossibile mettere in coda l\'allenamento per il telefono. Verrà ritentato.</string>
@@ -31,9 +33,15 @@
     <string name="countdown_start_now">Inizia ora</string>
     <string name="distance_km">%1$s km</string>
     <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
     <string name="gps_acquiring">Ricerca GPS…</string>
     <string name="gps_lost">Segnale GPS perso</string>
     <string name="hr_unavailable">Frequenza cardiaca non disponibile</string>
+    <string name="hr_not_recorded">Frequenza cardiaca non registrata: nessuna autorizzazione</string>
+    <string name="distance_not_recorded">Distanza e velocità non registrate: nessuna autorizzazione</string>
     <string name="restore_failed">Impossibile controllare l\'allenamento. Tocca OK per riprovare.</string>
     <string name="takeover_confirm">Un\'altra app sta registrando un allenamento. Avviarne uno qui lo terminerà.</string>
     <string name="takeover_start">Avvia comunque</string>

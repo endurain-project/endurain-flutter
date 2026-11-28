@@ -16,7 +16,9 @@
     <string name="summary_uploads">Puhelimesi Endurain lataa sen, kun se avataan seuraavan kerran.</string>
     <string name="summary_no_route">GPS-reittiä ei tallennettu, joten harjoitusta ei voi vielä ladata.</string>
     <string name="waiting_for_phone">Odottaa puhelimen Endurainia: %1$d</string>
-    <string name="permissions_needed">Endurain tarvitsee sijainnin ja sykkeen käyttöoikeuden harjoitusten tallentamiseen.</string>
+    <string name="permissions_needed">Endurain tarvitsee tarkan sijainnin harjoituksen tallentamiseen.</string>
+    <string name="permissions_blocked">Sijainti on pois päältä Endurainilta. Ota se käyttöön asetuksista tallentaaksesi harjoituksia.</string>
+    <string name="open_settings">Avaa asetukset</string>
     <string name="start_failed">Harjoitusta ei voitu aloittaa.</string>
     <string name="exercise_unsupported">Tämä kello ei voi tallentaa tätä aktiviteettia.</string>
     <string name="queue_failed">Harjoitusta ei voitu lisätä puhelimen jonoon. Yritetään uudelleen.</string>
@@ -31,9 +33,15 @@
     <string name="countdown_start_now">Aloita nyt</string>
     <string name="distance_km">%1$s km</string>
     <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
     <string name="gps_acquiring">Haetaan GPS:ää…</string>
     <string name="gps_lost">GPS-signaali katosi</string>
     <string name="hr_unavailable">Syke ei ole saatavilla</string>
+    <string name="hr_not_recorded">Sykettä ei tallenneta: ei lupaa</string>
+    <string name="distance_not_recorded">Matkaa ja nopeutta ei tallenneta: ei lupaa</string>
     <string name="restore_failed">Harjoitusta ei voitu tarkistaa. Yritä uudelleen napauttamalla OK.</string>
     <string name="takeover_confirm">Toinen sovellus tallentaa harjoitusta. Jos aloitat täällä, se päättyy.</string>
     <string name="takeover_start">Aloita silti</string>

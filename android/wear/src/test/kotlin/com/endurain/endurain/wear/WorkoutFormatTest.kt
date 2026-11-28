@@ -58,4 +58,32 @@ class WorkoutFormatTest {
         }
         throw AssertionError("imperial_regions.json not found")
     }
+
+    @Test
+    fun paceIsMinutesPerKilometreOrMile() {
+        // 4 m/s: 250 s per km, 402 s per mile.
+        assertEquals("4:10", WorkoutFormat.pace(4.0, imperial = false))
+        assertEquals("6:42", WorkoutFormat.pace(4.0, imperial = true))
+        assertEquals("1:00:00", WorkoutFormat.pace(1000.0 / 3600, imperial = false))
+    }
+
+    @Test
+    fun paceIsUnknownWhileStandingStill() {
+        assertEquals(null, WorkoutFormat.pace(null, imperial = false))
+        assertEquals(null, WorkoutFormat.pace(0.0, imperial = false))
+        assertEquals(null, WorkoutFormat.pace(0.2, imperial = false))
+    }
+
+    @Test
+    fun speedIsKilometresOrMilesPerHour() {
+        assertEquals("36,0", WorkoutFormat.speed(10.0, imperial = false, locale = Locale.GERMANY))
+        assertEquals("22.4", WorkoutFormat.speed(10.0, imperial = true, locale = Locale.US))
+        assertEquals("0.0", WorkoutFormat.speed(null, imperial = false, locale = Locale.US))
+    }
+
+    @Test
+    fun imperialRegionsUseMiles() {
+        assertTrue(WorkoutFormat.imperial(Locale.US))
+        assertFalse(WorkoutFormat.imperial(Locale.GERMANY))
+    }
 }

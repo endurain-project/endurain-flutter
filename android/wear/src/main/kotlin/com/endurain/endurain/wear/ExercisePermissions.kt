@@ -7,6 +7,16 @@ enum class WorkoutMetric {
     HEART_RATE,
     LOCATION,
     DISTANCE,
+    SPEED,
+}
+
+/** What the start screen offers after the user declined location, which a workout needs. */
+enum class LocationDenial {
+    /** The system prompt can be shown again. */
+    ASK_AGAIN,
+
+    /** Android no longer shows the prompt: only the app's system settings can grant it. */
+    OPEN_SETTINGS,
 }
 
 /**
@@ -29,7 +39,7 @@ object ExercisePermissions {
         when (metric) {
             WorkoutMetric.HEART_RATE -> heartRate(sdkInt)
             WorkoutMetric.LOCATION -> Manifest.permission.ACCESS_FINE_LOCATION
-            WorkoutMetric.DISTANCE -> Manifest.permission.ACTIVITY_RECOGNITION
+            WorkoutMetric.DISTANCE, WorkoutMetric.SPEED -> Manifest.permission.ACTIVITY_RECOGNITION
         }
 
     /**
@@ -51,4 +61,19 @@ object ExercisePermissions {
         sdkInt: Int,
         isGranted: (String) -> Boolean,
     ): Set<WorkoutMetric> = WorkoutMetric.entries.filter { isGranted(required(it, sdkInt)) }.toSet()
+
+    /** The [supported] metrics a workout leaves out because their permission is denied. */
+    fun missing(
+        supported: Set<WorkoutMetric>,
+        sdkInt: Int,
+        isGranted: (String) -> Boolean,
+    ): Set<WorkoutMetric> = supported - permitted(sdkInt, isGranted)
+
+    /**
+     * Right after the prompt denied location, Android reports no rationale
+     * only when it will not show the prompt again (the user chose "Don't
+     * allow" twice, or "Don't ask again").
+     */
+    fun locationDenial(shouldShowRationale: Boolean): LocationDenial =
+        if (shouldShowRationale) LocationDenial.ASK_AGAIN else LocationDenial.OPEN_SETTINGS
 }
