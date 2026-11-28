@@ -248,6 +248,28 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'No s\'ha pogut crear el compte';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'No s\'ha pogut crear el compte: $details';
+  }
+
+  @override
+  String get errorSignUpUsernameTaken => 'Aquest nom d\'usuari ja està agafat';
+
+  @override
+  String get errorSignUpDisabled => 'Aquest servidor no accepta comptes nous';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'El servidor ha respost al registre amb un pas que aquesta versió de l\'aplicació no admet. Actualitzeu l\'aplicació i torneu-ho a provar.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Nom d\'usuari o contrasenya incorrectes. Un compte nou no pot iniciar la sessió fins que se\'n verifiqui l\'adreça electrònica o un administrador l\'aprovi.';
+
+  @override
   String get loginTitle => 'Inici de sessió';
 
   @override
@@ -423,6 +445,61 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get verify => 'Verifica';
+
+  @override
+  String get signUpLink => 'No teniu compte? Registreu-vos';
+
+  @override
+  String get signUpCreateAccount => 'Crea un compte';
+
+  @override
+  String get signUpName => 'Nom';
+
+  @override
+  String get signUpEmail => 'Correu electrònic';
+
+  @override
+  String get signUpConfirmPassword => 'Confirmeu la contrasenya';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Triareu la contrasenya des de l\'enllaç que us enviarem per correu electrònic.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Feu servir només lletres, números, punts, guionets i guions baixos';
+
+  @override
+  String get signUpInvalidEmail => 'Introduïu una adreça electrònica vàlida';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Feu servir almenys $min caràcters';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Consulteu el correu. Obriu l\'enllaç que hem enviat a $email per verificar l\'adreça i triar la contrasenya.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'S\'ha creat el compte. Un administrador l\'ha d\'aprovar abans que pugueu iniciar la sessió.';
+
+  @override
+  String get signUpReady =>
+      'S\'ha creat el compte. Ja podeu iniciar la sessió.';
+
+  @override
+  String get signUpBackToLogin => 'Torna a l\'inici de sessió';
+
+  @override
+  String get signUpResendVerification =>
+      'Torna a enviar el correu de verificació';
+
+  @override
+  String get signUpResendSent =>
+      'Si aquesta adreça està pendent de verificació, us arribarà un correu nou.';
 
   @override
   String get activityDiscard => 'Descarta';

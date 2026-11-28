@@ -244,6 +244,28 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'No se pudo crear la cuenta';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'No se pudo crear la cuenta: $details';
+  }
+
+  @override
+  String get errorSignUpUsernameTaken => 'Ese nombre de usuario ya está en uso';
+
+  @override
+  String get errorSignUpDisabled => 'Este servidor no acepta cuentas nuevas';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'El servidor respondió al registro con un paso que esta versión de la aplicación no admite. Actualiza la aplicación e inténtalo de nuevo.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Nombre de usuario o contraseña incorrectos. Una cuenta nueva no puede iniciar sesión hasta que se verifique su correo o un administrador la apruebe.';
+
+  @override
   String get loginTitle => 'Iniciar sesión';
 
   @override
@@ -418,6 +440,59 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get verify => 'Verificar';
+
+  @override
+  String get signUpLink => '¿No tienes cuenta? Regístrate';
+
+  @override
+  String get signUpCreateAccount => 'Crear cuenta';
+
+  @override
+  String get signUpName => 'Nombre';
+
+  @override
+  String get signUpEmail => 'Correo electrónico';
+
+  @override
+  String get signUpConfirmPassword => 'Confirmar contraseña';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Elegirás tu contraseña desde el enlace que te enviaremos por correo.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Usa solo letras, números, puntos, guiones y guiones bajos';
+
+  @override
+  String get signUpInvalidEmail => 'Introduce una dirección de correo válida';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Usa al menos $min caracteres';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Revisa tu correo. Abre el enlace que enviamos a $email para verificar tu dirección y elegir tu contraseña.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Tu cuenta se ha creado. Un administrador debe aprobarla antes de que puedas iniciar sesión.';
+
+  @override
+  String get signUpReady => 'Tu cuenta se ha creado. Ya puedes iniciar sesión.';
+
+  @override
+  String get signUpBackToLogin => 'Volver al inicio de sesión';
+
+  @override
+  String get signUpResendVerification => 'Reenviar correo de verificación';
+
+  @override
+  String get signUpResendSent =>
+      'Si esta dirección está pendiente de verificación, un correo nuevo va de camino.';
 
   @override
   String get activityDiscard => 'Descartar';

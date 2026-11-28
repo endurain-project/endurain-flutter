@@ -246,6 +246,28 @@ class AppLocalizationsGl extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Non se puido crear a conta';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Non se puido crear a conta: $details';
+  }
+
+  @override
+  String get errorSignUpUsernameTaken => 'Ese nome de usuario xa está en uso';
+
+  @override
+  String get errorSignUpDisabled => 'Este servidor non acepta contas novas';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'O servidor respondeu ao rexistro cun paso que esta versión da aplicación non admite. Actualiza a aplicación e téntao de novo.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Nome de usuario ou contrasinal incorrectos. Unha conta nova non pode iniciar sesión ata que se verifique o seu correo ou a aprobe un administrador.';
+
+  @override
   String get loginTitle => 'Inicio de sesión';
 
   @override
@@ -420,6 +442,59 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get verify => 'Verificar';
+
+  @override
+  String get signUpLink => 'Non tes conta? Rexístrate';
+
+  @override
+  String get signUpCreateAccount => 'Crear conta';
+
+  @override
+  String get signUpName => 'Nome';
+
+  @override
+  String get signUpEmail => 'Correo electrónico';
+
+  @override
+  String get signUpConfirmPassword => 'Confirmar contrasinal';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Escollerás o contrasinal desde a ligazón que che enviaremos por correo.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Usa só letras, números, puntos, guións e guións baixos';
+
+  @override
+  String get signUpInvalidEmail => 'Introduce un enderezo de correo válido';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Usa polo menos $min caracteres';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Revisa o teu correo. Abre a ligazón que enviamos a $email para verificar o enderezo e escoller o contrasinal.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Creouse a túa conta. Un administrador debe aprobala antes de que poidas iniciar sesión.';
+
+  @override
+  String get signUpReady => 'Creouse a túa conta. Xa podes iniciar sesión.';
+
+  @override
+  String get signUpBackToLogin => 'Volver ao inicio de sesión';
+
+  @override
+  String get signUpResendVerification => 'Reenviar o correo de verificación';
+
+  @override
+  String get signUpResendSent =>
+      'Se este enderezo está pendente de verificación, un correo novo vai de camiño.';
 
   @override
   String get activityDiscard => 'Descartar';

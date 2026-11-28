@@ -3,11 +3,15 @@ import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/diagnostics/diagnostics_scope.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/identity_provider.dart';
+import 'package:endurain/core/models/server_settings.dart';
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/core/utils/error_localizations.dart';
 import 'package:endurain/core/utils/validators.dart';
 import 'package:endurain/features/auth/controllers/login_controller.dart';
+import 'package:endurain/features/auth/controllers/sign_up_controller.dart';
+import 'package:endurain/features/auth/models/sign_up_result.dart';
+import 'package:endurain/features/auth/screens/sign_up_screen.dart';
 import 'package:endurain/features/auth/widgets/mfa_step.dart';
 import 'package:endurain/features/auth/widgets/server_protocol_selector.dart';
 import 'package:endurain/l10n/app_localizations.dart';
@@ -23,6 +27,7 @@ class LoginScreen extends StatefulWidget {
     this.onLoginSuccess,
     this.onCancel,
     required this.urlLauncherService,
+    required this.createSignUpController,
     this.controller,
     this.createController,
   }) : assert(
@@ -37,6 +42,10 @@ class LoginScreen extends StatefulWidget {
   final VoidCallback? onCancel;
 
   final UrlLauncherService urlLauncherService;
+
+  /// Builds the sign-up form's controller for the connected server.
+  final SignUpController Function(String serverUrl, ServerSettings settings)
+  createSignUpController;
 
   /// Injected controller (tests); otherwise one is built with
   /// [createController] and owned by the screen.
@@ -128,6 +137,23 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
       final l10n = AppLocalizations.of(context)!;
       _controller.ssoBrowserLaunchFailed();
       await _showError(l10n.ssoBrowserLaunchFailed);
+    }
+  }
+
+  /// Opens the sign-up form for the connected server; a finished sign-up
+  /// fills in the username to sign in with.
+  Future<void> _openSignUp() async {
+    final serverUrl = _serverUrlFor(_serverHostController.text);
+    final settings = _controller.serverSettings!;
+    final result = await adaptivePush<SignUpResult>(
+      context,
+      (_) => SignUpScreen(
+        createController: () =>
+            widget.createSignUpController(serverUrl, settings),
+      ),
+    );
+    if (result != null && mounted) {
+      _usernameController.text = result.username;
     }
   }
 
@@ -434,6 +460,15 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
           onPressed: _handleLogin,
           expand: true,
         ),
+        if (_controller.signUpEnabled) ...[
+          const SizedBox(height: UIConstants.paddingStandard),
+          AdaptiveButton(
+            label: l10n.signUpLink,
+            onPressed: _openSignUp,
+            variant: AdaptiveButtonVariant.secondary,
+            expand: true,
+          ),
+        ],
       ],
       if (_controller.availableIdPs.isNotEmpty) ...[
         if (_controller.localLoginEnabled) ...[

@@ -243,6 +243,28 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Tiliä ei voitu luoda';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Tiliä ei voitu luoda: $details';
+  }
+
+  @override
+  String get errorSignUpUsernameTaken => 'Käyttäjätunnus on jo varattu';
+
+  @override
+  String get errorSignUpDisabled => 'Tämä palvelin ei ota vastaan uusia tilejä';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Palvelin vastasi rekisteröitymiseen vaiheella, jota tämä sovellusversio ei tue. Päivitä sovellus ja yritä uudelleen.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Väärä käyttäjätunnus tai salasana. Uudella tilillä voi kirjautua vasta, kun sen sähköpostiosoite on vahvistettu tai ylläpitäjä on hyväksynyt sen.';
+
+  @override
   String get loginTitle => 'Kirjaudu sisään';
 
   @override
@@ -415,6 +437,59 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get verify => 'Vahvista';
+
+  @override
+  String get signUpLink => 'Eikö sinulla ole tiliä? Rekisteröidy';
+
+  @override
+  String get signUpCreateAccount => 'Luo tili';
+
+  @override
+  String get signUpName => 'Nimi';
+
+  @override
+  String get signUpEmail => 'Sähköposti';
+
+  @override
+  String get signUpConfirmPassword => 'Vahvista salasana';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Valitset salasanasi linkistä, jonka lähetämme sinulle sähköpostitse.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Käytä vain kirjaimia, numeroita, pisteitä, yhdysmerkkejä ja alaviivoja';
+
+  @override
+  String get signUpInvalidEmail => 'Anna kelvollinen sähköpostiosoite';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Käytä vähintään $min merkkiä';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Tarkista sähköpostisi. Avaa linkki, jonka lähetimme osoitteeseen $email, vahvistaaksesi osoitteen ja valitaksesi salasanan.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Tilisi on luotu. Ylläpitäjän on hyväksyttävä se, ennen kuin voit kirjautua sisään.';
+
+  @override
+  String get signUpReady => 'Tilisi on luotu. Voit nyt kirjautua sisään.';
+
+  @override
+  String get signUpBackToLogin => 'Takaisin kirjautumiseen';
+
+  @override
+  String get signUpResendVerification => 'Lähetä vahvistusviesti uudelleen';
+
+  @override
+  String get signUpResendSent =>
+      'Jos tämä osoite odottaa vahvistusta, uusi viesti on tulossa.';
 
   @override
   String get activityDiscard => 'Hylkää';

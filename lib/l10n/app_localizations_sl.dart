@@ -241,6 +241,28 @@ class AppLocalizationsSl extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Računa ni bilo mogoče ustvariti';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Računa ni bilo mogoče ustvariti: $details';
+  }
+
+  @override
+  String get errorSignUpUsernameTaken => 'To uporabniško ime je že zasedeno';
+
+  @override
+  String get errorSignUpDisabled => 'Ta strežnik ne sprejema novih računov';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Strežnik je na registracijo odgovoril s korakom, ki ga ta različica aplikacije ne podpira. Posodobite aplikacijo in poskusite znova.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Napačno uporabniško ime ali geslo. Nov račun se ne more prijaviti, dokler njegov e-poštni naslov ni potrjen ali ga ne odobri skrbnik.';
+
+  @override
   String get loginTitle => 'Prijava';
 
   @override
@@ -413,6 +435,59 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get verify => 'Preveri';
+
+  @override
+  String get signUpLink => 'Še nimate računa? Registrirajte se';
+
+  @override
+  String get signUpCreateAccount => 'Ustvari račun';
+
+  @override
+  String get signUpName => 'Ime';
+
+  @override
+  String get signUpEmail => 'E-pošta';
+
+  @override
+  String get signUpConfirmPassword => 'Potrdite geslo';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Geslo boste izbrali prek povezave, ki vam jo bomo poslali po e-pošti.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Uporabite samo črke, številke, pike, vezaje in podčrtaje';
+
+  @override
+  String get signUpInvalidEmail => 'Vnesite veljaven e-poštni naslov';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Uporabite vsaj $min znakov';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Preverite e-pošto. Odprite povezavo, ki smo jo poslali na $email, da potrdite naslov in izberete geslo.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Račun je ustvarjen. Preden se lahko prijavite, ga mora odobriti skrbnik.';
+
+  @override
+  String get signUpReady => 'Račun je ustvarjen. Zdaj se lahko prijavite.';
+
+  @override
+  String get signUpBackToLogin => 'Nazaj na prijavo';
+
+  @override
+  String get signUpResendVerification => 'Znova pošlji potrditveno e-pošto';
+
+  @override
+  String get signUpResendSent =>
+      'Če ta naslov čaka na potrditev, je novo sporočilo na poti.';
 
   @override
   String get activityDiscard => 'Zavrzi';

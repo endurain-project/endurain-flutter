@@ -243,6 +243,29 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Účet se nepodařilo vytvořit';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Účet se nepodařilo vytvořit: $details';
+  }
+
+  @override
+  String get errorSignUpUsernameTaken =>
+      'Toto uživatelské jméno je už obsazené';
+
+  @override
+  String get errorSignUpDisabled => 'Tento server nepřijímá nové účty';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Server odpověděl na registraci krokem, který tato verze aplikace nepodporuje. Aktualizujte aplikaci a zkuste to znovu.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Nesprávné uživatelské jméno nebo heslo. Nový účet se nemůže přihlásit, dokud není ověřena jeho e-mailová adresa nebo ho neschválí správce.';
+
+  @override
   String get loginTitle => 'Přihlášení';
 
   @override
@@ -414,6 +437,59 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get verify => 'Ověřit';
+
+  @override
+  String get signUpLink => 'Nemáte účet? Zaregistrujte se';
+
+  @override
+  String get signUpCreateAccount => 'Vytvořit účet';
+
+  @override
+  String get signUpName => 'Jméno';
+
+  @override
+  String get signUpEmail => 'E-mail';
+
+  @override
+  String get signUpConfirmPassword => 'Potvrďte heslo';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Heslo si zvolíte pomocí odkazu, který vám pošleme e-mailem.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Používejte jen písmena, číslice, tečky, spojovníky a podtržítka';
+
+  @override
+  String get signUpInvalidEmail => 'Zadejte platnou e-mailovou adresu';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Použijte alespoň $min znaků';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Zkontrolujte e-mail. Otevřete odkaz, který jsme poslali na $email, ověřte adresu a zvolte heslo.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Účet byl vytvořen. Než se budete moci přihlásit, musí ho schválit správce.';
+
+  @override
+  String get signUpReady => 'Účet byl vytvořen. Nyní se můžete přihlásit.';
+
+  @override
+  String get signUpBackToLogin => 'Zpět na přihlášení';
+
+  @override
+  String get signUpResendVerification => 'Znovu odeslat ověřovací e-mail';
+
+  @override
+  String get signUpResendSent =>
+      'Pokud tato adresa čeká na ověření, je nový e-mail na cestě.';
 
   @override
   String get activityDiscard => 'Zahodit';

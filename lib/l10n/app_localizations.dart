@@ -513,6 +513,42 @@ abstract class AppLocalizations {
   /// **'Unsupported HTTP method: {details}'**
   String errorUnsupportedHttpMethodWithDetails(String details);
 
+  /// Error when the server refuses a sign-up or a verification-email resend - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the account'**
+  String get errorSignUpFailed;
+
+  /// Same error with the server's reason - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the account: {details}'**
+  String errorSignUpFailedWithDetails(String details);
+
+  /// Sign-up error when another account has the username - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'That username is already taken'**
+  String get errorSignUpUsernameTaken;
+
+  /// Sign-up error when the server has sign-up turned off - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This server doesn\'t accept new accounts'**
+  String get errorSignUpDisabled;
+
+  /// Error when the server answers a sign-up with a next step the app does not know - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This server answered the sign-up with a step this version of the app doesn\'t support. Update the app and try again.'**
+  String get errorSignUpStepUnsupported;
+
+  /// Password sign-in error for a wrong username or password, which the server also answers for an account awaiting email verification or approval - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect username or password. A new account can\'t sign in until its email address is verified or an administrator approves it.'**
+  String get errorLoginInvalidCredentials;
+
   /// Title for login screen
   ///
   /// In en, this message translates to:
@@ -812,6 +848,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verify'**
   String get verify;
+
+  /// Button under the login button that opens the sign-up form - Used in: login_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account? Sign up'**
+  String get signUpLink;
+
+  /// Title of the sign-up screen and its submit button - Used in: sign_up_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get signUpCreateAccount;
+
+  /// Label of the new account's full name field - Used in: sign_up_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get signUpName;
+
+  /// Label of the new account's email address field - Used in: sign_up_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get signUpEmail;
+
+  /// Label of the field that repeats the new account's password - Used in: sign_up_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get signUpConfirmPassword;
+
+  /// Shown instead of the password fields when the server has the password chosen from the verification email - Used in: sign_up_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll choose your password from the link we email you.'**
+  String get signUpPasswordFromEmail;
+
+  /// Validation error for a username with characters the server refuses - Used in: validators.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Use only letters, numbers, dots, hyphens and underscores'**
+  String get signUpInvalidUsername;
+
+  /// Validation error for a malformed email address - Used in: validators.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address'**
+  String get signUpInvalidEmail;
+
+  /// Validation error for a new password shorter than the server's minimum - Used in: validators.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {min} characters'**
+  String signUpPasswordTooShort(int min);
+
+  /// Shown after signing up when a verification email was sent - Used in: sign_up_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email. Open the link we sent to {email} to verify your address and choose your password.'**
+  String signUpCheckEmail(String email);
+
+  /// Shown after signing up when an administrator must approve the account - Used in: sign_up_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was created. An administrator must approve it before you can sign in.'**
+  String get signUpAwaitApproval;
+
+  /// Shown after signing up when the account can sign in straight away - Used in: sign_up_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was created. You can sign in now.'**
+  String get signUpReady;
+
+  /// Button that returns from the finished sign-up to the login screen - Used in: sign_up_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Back to login'**
+  String get signUpBackToLogin;
+
+  /// Button that sends the sign-up's verification email again - Used in: sign_up_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Resend verification email'**
+  String get signUpResendVerification;
+
+  /// Shown after asking for the verification email again; the server does not say whether the address awaits verification - Used in: sign_up_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'If this address is waiting for verification, a new email is on its way.'**
+  String get signUpResendSent;
 
   /// Discard activity button label - Used in: activity_stop_confirmation_dialog.dart
   ///

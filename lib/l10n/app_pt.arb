@@ -306,6 +306,36 @@
       }
     }
   },
+  "errorSignUpFailed": "Não foi possível criar a conta",
+  "@errorSignUpFailed": {
+    "description": "Error when the server refuses a sign-up or a verification-email resend - Used in: error_localizations.dart"
+  },
+  "errorSignUpFailedWithDetails": "Não foi possível criar a conta: {details}",
+  "@errorSignUpFailedWithDetails": {
+    "description": "Same error with the server's reason - Used in: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Password is too short"
+      }
+    }
+  },
+  "errorSignUpUsernameTaken": "Esse nome de utilizador já está a ser usado",
+  "@errorSignUpUsernameTaken": {
+    "description": "Sign-up error when another account has the username - Used in: error_localizations.dart"
+  },
+  "errorSignUpDisabled": "Este servidor não aceita novas contas",
+  "@errorSignUpDisabled": {
+    "description": "Sign-up error when the server has sign-up turned off - Used in: error_localizations.dart"
+  },
+  "errorSignUpStepUnsupported": "Este servidor respondeu ao registo com um passo que esta versão da aplicação não suporta. Atualize a aplicação e tente novamente.",
+  "@errorSignUpStepUnsupported": {
+    "description": "Error when the server answers a sign-up with a next step the app does not know - Used in: error_localizations.dart"
+  },
+  "errorLoginInvalidCredentials": "Nome de utilizador ou palavra-passe incorretos. Uma conta nova só pode iniciar sessão depois de o email ser verificado ou de um administrador a aprovar.",
+  "@errorLoginInvalidCredentials": {
+    "description": "Password sign-in error for a wrong username or password, which the server also answers for an account awaiting email verification or approval - Used in: error_localizations.dart"
+  },
   "@sectionAuth": "=== AUTENTICAÇÃO (features/auth/screens/login_screen.dart) ===",
   "loginTitle": "Iniciar sessão",
   "@loginTitle": {
@@ -524,6 +554,78 @@
   "verify": "Verificar",
   "@verify": {
     "description": "Rótulo do botão de verificação MFA"
+  },
+  "signUpLink": "Não tem conta? Registe-se",
+  "@signUpLink": {
+    "description": "Button under the login button that opens the sign-up form - Used in: login_screen.dart"
+  },
+  "signUpCreateAccount": "Criar conta",
+  "@signUpCreateAccount": {
+    "description": "Title of the sign-up screen and its submit button - Used in: sign_up_screen.dart"
+  },
+  "signUpName": "Nome",
+  "@signUpName": {
+    "description": "Label of the new account's full name field - Used in: sign_up_screen.dart"
+  },
+  "signUpEmail": "Email",
+  "@signUpEmail": {
+    "description": "Label of the new account's email address field - Used in: sign_up_screen.dart"
+  },
+  "signUpConfirmPassword": "Confirmar palavra-passe",
+  "@signUpConfirmPassword": {
+    "description": "Label of the field that repeats the new account's password - Used in: sign_up_screen.dart"
+  },
+  "signUpPasswordFromEmail": "Vai escolher a palavra-passe através da ligação que lhe enviamos por email.",
+  "@signUpPasswordFromEmail": {
+    "description": "Shown instead of the password fields when the server has the password chosen from the verification email - Used in: sign_up_screen.dart"
+  },
+  "signUpInvalidUsername": "Use apenas letras, números, pontos, hífenes e sublinhados",
+  "@signUpInvalidUsername": {
+    "description": "Validation error for a username with characters the server refuses - Used in: validators.dart"
+  },
+  "signUpInvalidEmail": "Introduza um endereço de email válido",
+  "@signUpInvalidEmail": {
+    "description": "Validation error for a malformed email address - Used in: validators.dart"
+  },
+  "signUpPasswordTooShort": "Use pelo menos {min} caracteres",
+  "@signUpPasswordTooShort": {
+    "description": "Validation error for a new password shorter than the server's minimum - Used in: validators.dart",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "signUpCheckEmail": "Verifique o seu email. Abra a ligação que enviámos para {email} para verificar o endereço e escolher a palavra-passe.",
+  "@signUpCheckEmail": {
+    "description": "Shown after signing up when a verification email was sent - Used in: sign_up_screen.dart",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "alex@example.com"
+      }
+    }
+  },
+  "signUpAwaitApproval": "A sua conta foi criada. Um administrador tem de a aprovar antes de poder iniciar sessão.",
+  "@signUpAwaitApproval": {
+    "description": "Shown after signing up when an administrator must approve the account - Used in: sign_up_screen.dart"
+  },
+  "signUpReady": "A sua conta foi criada. Já pode iniciar sessão.",
+  "@signUpReady": {
+    "description": "Shown after signing up when the account can sign in straight away - Used in: sign_up_screen.dart"
+  },
+  "signUpBackToLogin": "Voltar ao início de sessão",
+  "@signUpBackToLogin": {
+    "description": "Button that returns from the finished sign-up to the login screen - Used in: sign_up_screen.dart"
+  },
+  "signUpResendVerification": "Reenviar email de verificação",
+  "@signUpResendVerification": {
+    "description": "Button that sends the sign-up's verification email again - Used in: sign_up_screen.dart"
+  },
+  "signUpResendSent": "Se este endereço estiver a aguardar verificação, um novo email está a caminho.",
+  "@signUpResendSent": {
+    "description": "Shown after asking for the verification email again; the server does not say whether the address awaits verification - Used in: sign_up_screen.dart"
   },
   "@sectionActivity": "=== ATIVIDADE (features/activity/) ===",
   "activityDiscard": "Descartar",

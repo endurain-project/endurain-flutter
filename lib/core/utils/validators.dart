@@ -15,6 +15,48 @@ class Validators {
     return null;
   }
 
+  /// The characters the server accepts in a username.
+  static final _username = RegExp(r'^[a-zA-Z0-9._-]+$');
+
+  /// One `@` between a local part and a dotted domain, with no spaces. The
+  /// server checks the address fully; this catches typing mistakes early.
+  static final _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  /// Validate a new account's username: letters, digits, dots, hyphens and
+  /// underscores only, as the server requires.
+  static String? validateUsername(String? value, AppLocalizations l10n) {
+    final username = value?.trim() ?? '';
+    if (username.isEmpty) {
+      return l10n.requiredField;
+    }
+    return _username.hasMatch(username) ? null : l10n.signUpInvalidUsername;
+  }
+
+  /// Validate the shape of an email address.
+  static String? validateEmail(String? value, AppLocalizations l10n) {
+    final email = value?.trim() ?? '';
+    if (email.isEmpty) {
+      return l10n.requiredField;
+    }
+    return _email.hasMatch(email) ? null : l10n.signUpInvalidEmail;
+  }
+
+  /// Validate a new password against the server's minimum length, counted
+  /// in characters (Unicode code points) as the server counts it.
+  static String? validateNewPassword(
+    String? value,
+    AppLocalizations l10n, {
+    required int minLength,
+  }) {
+    final password = value ?? '';
+    if (password.isEmpty) {
+      return l10n.requiredField;
+    }
+    return password.runes.length < minLength
+        ? l10n.signUpPasswordTooShort(minLength)
+        : null;
+  }
+
   /// Validate that a URL is properly formatted.
   ///
   /// Self-hosted instances accept both `http://` and `https://` URLs. For the

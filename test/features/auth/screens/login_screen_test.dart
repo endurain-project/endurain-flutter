@@ -6,11 +6,15 @@ import 'package:endurain/core/auth/server_settings_service.dart';
 import 'package:endurain/core/auth/sso_service.dart';
 import 'package:endurain/core/config/api_endpoints.dart';
 import 'package:endurain/core/config/app_config.dart';
+import 'package:endurain/core/models/server_settings.dart';
+import 'package:endurain/core/network/base_http_client.dart';
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/auth/controllers/login_controller.dart';
+import 'package:endurain/features/auth/controllers/sign_up_controller.dart';
 import 'package:endurain/features/auth/screens/login_screen.dart';
 import 'package:endurain/features/auth/services/auth_coordinator.dart';
+import 'package:endurain/features/auth/services/sign_up_service.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,7 +74,68 @@ void main() {
       expect(find.text(l10n.password), findsOneWidget);
       expect(find.text(l10n.showPassword), findsOneWidget);
       expect(find.text(l10n.ssoSignInWith('Keycloak')), findsOneWidget);
+      // The server does not take sign-ups.
+      expect(find.text(l10n.signUpLink), findsNothing);
 
+      controller.dispose();
+    });
+
+    testWidgets('signs up and comes back with the username filled in', (
+      tester,
+    ) async {
+      final client = MockClient((request) async {
+        final path = request.url.path;
+        if (path == ApiEndpoints.defaults.serverSettingsEndpoint) {
+          return http.Response(
+            '{"local_login_enabled":true,"signup_enabled":true,'
+            '"password_length_regular_users":8}',
+            200,
+          );
+        }
+        if (path == ApiEndpoints.defaults.signUpRequestEndpoint) {
+          return http.Response('{"next_step":"sign_in"}', 200);
+        }
+        fail('Unexpected request to ${request.url}');
+      });
+      final controller = _controller(client: client);
+
+      await tester.pumpWidget(
+        _loginScreen(controller: controller, signUpClient: client),
+      );
+      await tester.enterText(find.byType(TextFormField), 'example.test');
+      await tester.tap(find.text(l10n.next));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text(l10n.signUpLink));
+      await tester.tap(find.text(l10n.signUpLink));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.signUpCreateAccount), findsWidgets);
+
+      for (final (label, value) in [
+        (l10n.signUpName, 'Alex'),
+        (l10n.username, 'Alex'),
+        (l10n.signUpEmail, 'alex@example.com'),
+        (l10n.password, 'secret1234'),
+        (l10n.signUpConfirmPassword, 'secret1234'),
+      ]) {
+        await tester.enterText(
+          find.widgetWithText(TextFormField, label),
+          value,
+        );
+      }
+      final submit = find.widgetWithText(
+        FilledButton,
+        l10n.signUpCreateAccount,
+      );
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(l10n.signUpBackToLogin));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.signUpLink), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'alex'), findsOneWidget);
       controller.dispose();
     });
 
@@ -400,12 +465,25 @@ Widget _loginScreen({
   required LoginController controller,
   UrlLauncherService urlLauncherService = const UrlLauncherService(),
   VoidCallback? onCancel,
+  http.Client? signUpClient,
 }) {
   return TestMaterialApp(
     child: LoginScreen(
       controller: controller,
       urlLauncherService: urlLauncherService,
       onCancel: onCancel,
+      createSignUpController: (String serverUrl, ServerSettings settings) =>
+          SignUpController(
+            signUpService: SignUpService(
+              http: BaseHttpClient(
+                httpClient:
+                    signUpClient ??
+                    MockClient((_) async => fail('No sign-up expected')),
+              ),
+            ),
+            serverUrl: serverUrl,
+            serverSettings: settings,
+          ),
     ),
   );
 }

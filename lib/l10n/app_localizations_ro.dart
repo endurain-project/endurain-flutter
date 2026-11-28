@@ -244,6 +244,29 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Contul nu a putut fi creat';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Contul nu a putut fi creat: $details';
+  }
+
+  @override
+  String get errorSignUpUsernameTaken =>
+      'Acest nume de utilizator este deja folosit';
+
+  @override
+  String get errorSignUpDisabled => 'Acest server nu acceptă conturi noi';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Serverul a răspuns la înregistrare cu un pas pe care această versiune a aplicației nu îl acceptă. Actualizați aplicația și încercați din nou.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Nume de utilizator sau parolă incorecte. Un cont nou nu se poate autentifica până când adresa de e-mail nu este verificată sau un administrator nu îl aprobă.';
+
+  @override
   String get loginTitle => 'Autentificare';
 
   @override
@@ -418,6 +441,59 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get verify => 'Verifică';
+
+  @override
+  String get signUpLink => 'Nu aveți cont? Înregistrați-vă';
+
+  @override
+  String get signUpCreateAccount => 'Creați un cont';
+
+  @override
+  String get signUpName => 'Nume';
+
+  @override
+  String get signUpEmail => 'E-mail';
+
+  @override
+  String get signUpConfirmPassword => 'Confirmați parola';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Veți alege parola din linkul pe care vi-l trimitem prin e-mail.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Folosiți doar litere, cifre, puncte, cratime și caractere de subliniere';
+
+  @override
+  String get signUpInvalidEmail => 'Introduceți o adresă de e-mail validă';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Folosiți cel puțin $min caractere';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Verificați e-mailul. Deschideți linkul trimis la $email pentru a confirma adresa și a alege parola.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Contul a fost creat. Un administrator trebuie să-l aprobe înainte să vă puteți autentifica.';
+
+  @override
+  String get signUpReady => 'Contul a fost creat. Acum vă puteți autentifica.';
+
+  @override
+  String get signUpBackToLogin => 'Înapoi la autentificare';
+
+  @override
+  String get signUpResendVerification => 'Retrimiteți e-mailul de verificare';
+
+  @override
+  String get signUpResendSent =>
+      'Dacă această adresă așteaptă verificarea, un e-mail nou este pe drum.';
 
   @override
   String get activityDiscard => 'Renunță';

@@ -19,6 +19,52 @@ void main() {
       expect(Validators.validateRequired('joao', l10n, 'Username'), isNull);
     });
 
+    test('validates a new username against the server pattern', () {
+      expect(Validators.validateUsername(' ', l10n), l10n.requiredField);
+      expect(
+        Validators.validateUsername('alex smith', l10n),
+        l10n.signUpInvalidUsername,
+      );
+      expect(
+        Validators.validateUsername('al@x', l10n),
+        l10n.signUpInvalidUsername,
+      );
+      expect(Validators.validateUsername(' Alex.S-m_1 ', l10n), isNull);
+    });
+
+    test('validates the shape of an email address', () {
+      expect(Validators.validateEmail(null, l10n), l10n.requiredField);
+      expect(
+        Validators.validateEmail('alex@example', l10n),
+        l10n.signUpInvalidEmail,
+      );
+      expect(
+        Validators.validateEmail('alex example.com', l10n),
+        l10n.signUpInvalidEmail,
+      );
+      expect(Validators.validateEmail(' alex@example.com ', l10n), isNull);
+    });
+
+    test('validates a new password against the minimum length', () {
+      expect(
+        Validators.validateNewPassword('', l10n, minLength: 8),
+        l10n.requiredField,
+      );
+      expect(
+        Validators.validateNewPassword('1234567', l10n, minLength: 8),
+        l10n.signUpPasswordTooShort(8),
+      );
+      // Counted in characters, as the server counts them, not UTF-16 units.
+      expect(
+        Validators.validateNewPassword('😀😀😀', l10n, minLength: 4),
+        l10n.signUpPasswordTooShort(4),
+      );
+      expect(
+        Validators.validateNewPassword('12345678', l10n, minLength: 8),
+        isNull,
+      );
+    });
+
     group('validateUrl (self-hosted, default)', () {
       test('rejects null or empty', () {
         expect(

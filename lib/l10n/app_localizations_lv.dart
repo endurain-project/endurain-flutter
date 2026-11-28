@@ -239,6 +239,28 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Neizdevās izveidot kontu';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Neizdevās izveidot kontu: $details';
+  }
+
+  @override
+  String get errorSignUpUsernameTaken => 'Šis lietotājvārds jau ir aizņemts';
+
+  @override
+  String get errorSignUpDisabled => 'Šis serveris nepieņem jaunus kontus';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Serveris atbildēja uz reģistrāciju ar soli, ko šī lietotnes versija neatbalsta. Atjauniniet lietotni un mēģiniet vēlreiz.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Nepareizs lietotājvārds vai parole. Jauns konts nevar pieteikties, kamēr tā e-pasta adrese nav apstiprināta vai administrators to nav apstiprinājis.';
+
+  @override
   String get loginTitle => 'Pieteikšanās';
 
   @override
@@ -413,6 +435,60 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get verify => 'Pārbaudīt';
+
+  @override
+  String get signUpLink => 'Nav konta? Reģistrējieties';
+
+  @override
+  String get signUpCreateAccount => 'Izveidot kontu';
+
+  @override
+  String get signUpName => 'Vārds';
+
+  @override
+  String get signUpEmail => 'E-pasts';
+
+  @override
+  String get signUpConfirmPassword => 'Apstipriniet paroli';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Paroli izvēlēsieties, izmantojot saiti, ko nosūtīsim jums e-pastā.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Izmantojiet tikai burtus, ciparus, punktus, defises un pasvītras';
+
+  @override
+  String get signUpInvalidEmail => 'Ievadiet derīgu e-pasta adresi';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Izmantojiet vismaz $min rakstzīmes';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Pārbaudiet e-pastu. Atveriet saiti, ko nosūtījām uz $email, lai apstiprinātu adresi un izvēlētos paroli.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Konts ir izveidots. Administratoram tas jāapstiprina, pirms varat pieteikties.';
+
+  @override
+  String get signUpReady => 'Konts ir izveidots. Tagad varat pieteikties.';
+
+  @override
+  String get signUpBackToLogin => 'Atpakaļ uz pieteikšanos';
+
+  @override
+  String get signUpResendVerification =>
+      'Atkārtoti sūtīt apstiprinājuma e-pastu';
+
+  @override
+  String get signUpResendSent =>
+      'Ja šī adrese gaida apstiprinājumu, jauns e-pasts jau ir ceļā.';
 
   @override
   String get activityDiscard => 'Atmest';

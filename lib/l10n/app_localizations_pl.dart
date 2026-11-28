@@ -245,6 +245,28 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Nie udało się utworzyć konta';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Nie udało się utworzyć konta: $details';
+  }
+
+  @override
+  String get errorSignUpUsernameTaken => 'Ta nazwa użytkownika jest już zajęta';
+
+  @override
+  String get errorSignUpDisabled => 'Ten serwer nie przyjmuje nowych kont';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Serwer odpowiedział na rejestrację krokiem, którego ta wersja aplikacji nie obsługuje. Zaktualizuj aplikację i spróbuj ponownie.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Nieprawidłowa nazwa użytkownika lub hasło. Nowe konto nie może się zalogować, dopóki jego adres e-mail nie zostanie potwierdzony lub administrator go nie zatwierdzi.';
+
+  @override
   String get loginTitle => 'Logowanie';
 
   @override
@@ -418,6 +440,60 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get verify => 'Zweryfikuj';
+
+  @override
+  String get signUpLink => 'Nie masz konta? Zarejestruj się';
+
+  @override
+  String get signUpCreateAccount => 'Utwórz konto';
+
+  @override
+  String get signUpName => 'Imię i nazwisko';
+
+  @override
+  String get signUpEmail => 'E-mail';
+
+  @override
+  String get signUpConfirmPassword => 'Potwierdź hasło';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Hasło wybierzesz za pomocą linku, który wyślemy Ci e-mailem.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Używaj tylko liter, cyfr, kropek, łączników i podkreśleń';
+
+  @override
+  String get signUpInvalidEmail => 'Wpisz prawidłowy adres e-mail';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Użyj co najmniej $min znaków';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Sprawdź pocztę. Otwórz link wysłany na adres $email, aby potwierdzić adres i wybrać hasło.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Konto zostało utworzone. Administrator musi je zatwierdzić, zanim będzie można się zalogować.';
+
+  @override
+  String get signUpReady =>
+      'Konto zostało utworzone. Możesz się teraz zalogować.';
+
+  @override
+  String get signUpBackToLogin => 'Wróć do logowania';
+
+  @override
+  String get signUpResendVerification => 'Wyślij ponownie e-mail weryfikacyjny';
+
+  @override
+  String get signUpResendSent =>
+      'Jeśli ten adres czeka na weryfikację, nowa wiadomość jest już w drodze.';
 
   @override
   String get activityDiscard => 'Odrzuć';

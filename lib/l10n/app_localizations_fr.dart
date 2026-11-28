@@ -245,6 +245,29 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Impossible de créer le compte';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Impossible de créer le compte : $details';
+  }
+
+  @override
+  String get errorSignUpUsernameTaken => 'Ce nom d\'utilisateur est déjà pris';
+
+  @override
+  String get errorSignUpDisabled =>
+      'Ce serveur n\'accepte pas de nouveaux comptes';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Le serveur a répondu à l\'inscription par une étape que cette version de l\'application ne prend pas en charge. Mettez l\'application à jour et réessayez.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Nom d\'utilisateur ou mot de passe incorrect. Un nouveau compte ne peut pas se connecter tant que son adresse e-mail n\'est pas vérifiée ou qu\'un administrateur ne l\'a pas approuvé.';
+
+  @override
   String get loginTitle => 'Connexion';
 
   @override
@@ -419,6 +442,60 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get verify => 'Vérifier';
+
+  @override
+  String get signUpLink => 'Pas de compte ? Inscrivez-vous';
+
+  @override
+  String get signUpCreateAccount => 'Créer un compte';
+
+  @override
+  String get signUpName => 'Nom';
+
+  @override
+  String get signUpEmail => 'E-mail';
+
+  @override
+  String get signUpConfirmPassword => 'Confirmer le mot de passe';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Vous choisirez votre mot de passe depuis le lien que nous vous enverrons par e-mail.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Utilisez uniquement des lettres, des chiffres, des points, des tirets et des tirets bas';
+
+  @override
+  String get signUpInvalidEmail => 'Saisissez une adresse e-mail valide';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Utilisez au moins $min caractères';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Consultez vos e-mails. Ouvrez le lien envoyé à $email pour vérifier votre adresse et choisir votre mot de passe.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Votre compte a été créé. Un administrateur doit l\'approuver avant que vous puissiez vous connecter.';
+
+  @override
+  String get signUpReady =>
+      'Votre compte a été créé. Vous pouvez vous connecter.';
+
+  @override
+  String get signUpBackToLogin => 'Retour à la connexion';
+
+  @override
+  String get signUpResendVerification => 'Renvoyer l\'e-mail de vérification';
+
+  @override
+  String get signUpResendSent =>
+      'Si cette adresse attend sa vérification, un nouvel e-mail est en route.';
 
   @override
   String get activityDiscard => 'Ignorer';

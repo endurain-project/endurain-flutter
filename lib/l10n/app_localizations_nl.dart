@@ -241,6 +241,29 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Het account kon niet worden aangemaakt';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Het account kon niet worden aangemaakt: $details';
+  }
+
+  @override
+  String get errorSignUpUsernameTaken => 'Die gebruikersnaam is al in gebruik';
+
+  @override
+  String get errorSignUpDisabled =>
+      'Deze server accepteert geen nieuwe accounts';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'De server beantwoordde de registratie met een stap die deze versie van de app niet ondersteunt. Werk de app bij en probeer het opnieuw.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Onjuiste gebruikersnaam of wachtwoord. Een nieuw account kan pas aanmelden als het e-mailadres is bevestigd of een beheerder het heeft goedgekeurd.';
+
+  @override
   String get loginTitle => 'Aanmelden';
 
   @override
@@ -414,6 +437,59 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get verify => 'Verifiëren';
+
+  @override
+  String get signUpLink => 'Nog geen account? Registreer je';
+
+  @override
+  String get signUpCreateAccount => 'Account aanmaken';
+
+  @override
+  String get signUpName => 'Naam';
+
+  @override
+  String get signUpEmail => 'E-mail';
+
+  @override
+  String get signUpConfirmPassword => 'Wachtwoord bevestigen';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Je kiest je wachtwoord via de link die we je per e-mail sturen.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Gebruik alleen letters, cijfers, punten, koppeltekens en underscores';
+
+  @override
+  String get signUpInvalidEmail => 'Voer een geldig e-mailadres in';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Gebruik minstens $min tekens';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Controleer je e-mail. Open de link die we naar $email hebben gestuurd om je adres te bevestigen en je wachtwoord te kiezen.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Je account is aangemaakt. Een beheerder moet het goedkeuren voordat je kunt aanmelden.';
+
+  @override
+  String get signUpReady => 'Je account is aangemaakt. Je kunt nu aanmelden.';
+
+  @override
+  String get signUpBackToLogin => 'Terug naar aanmelden';
+
+  @override
+  String get signUpResendVerification => 'Verificatie-e-mail opnieuw sturen';
+
+  @override
+  String get signUpResendSent =>
+      'Als dit adres op verificatie wacht, is er een nieuwe e-mail onderweg.';
 
   @override
   String get activityDiscard => 'Weggooien';

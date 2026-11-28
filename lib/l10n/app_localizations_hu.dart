@@ -246,6 +246,28 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Nem sikerült létrehozni a fiókot';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Nem sikerült létrehozni a fiókot: $details';
+  }
+
+  @override
+  String get errorSignUpUsernameTaken => 'Ez a felhasználónév már foglalt';
+
+  @override
+  String get errorSignUpDisabled => 'Ez a kiszolgáló nem fogad új fiókokat';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'A kiszolgáló olyan lépéssel válaszolt a regisztrációra, amelyet az alkalmazás ezen verziója nem támogat. Frissítse az alkalmazást, és próbálja újra.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Hibás felhasználónév vagy jelszó. Egy új fiók csak akkor jelentkezhet be, ha az e-mail-címét megerősítették, vagy egy rendszergazda jóváhagyta.';
+
+  @override
   String get loginTitle => 'Bejelentkezés';
 
   @override
@@ -420,6 +442,59 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get verify => 'Ellenőrzés';
+
+  @override
+  String get signUpLink => 'Nincs még fiókja? Regisztráljon';
+
+  @override
+  String get signUpCreateAccount => 'Fiók létrehozása';
+
+  @override
+  String get signUpName => 'Név';
+
+  @override
+  String get signUpEmail => 'E-mail';
+
+  @override
+  String get signUpConfirmPassword => 'Jelszó megerősítése';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'A jelszót az e-mailben küldött hivatkozással választja ki.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Csak betűket, számokat, pontokat, kötőjeleket és aláhúzásjeleket használjon';
+
+  @override
+  String get signUpInvalidEmail => 'Adjon meg egy érvényes e-mail-címet';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Legalább $min karaktert használjon';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Nézze meg az e-mailjeit. Nyissa meg a(z) $email címre küldött hivatkozást a cím megerősítéséhez és a jelszó kiválasztásához.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'A fiókja létrejött. Egy rendszergazdának jóvá kell hagynia, mielőtt bejelentkezhet.';
+
+  @override
+  String get signUpReady => 'A fiókja létrejött. Most már bejelentkezhet.';
+
+  @override
+  String get signUpBackToLogin => 'Vissza a bejelentkezéshez';
+
+  @override
+  String get signUpResendVerification => 'Megerősítő e-mail újraküldése';
+
+  @override
+  String get signUpResendSent =>
+      'Ha ez a cím megerősítésre vár, egy új e-mail már úton van.';
 
   @override
   String get activityDiscard => 'Elvetés';
