@@ -1,0 +1,174 @@
+package com.endurain.endurain.wear
+
+import android.app.Application
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performRotaryScrollInput
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
+import androidx.wear.compose.material3.AppScaffold
+import androidx.wear.compose.material3.MaterialTheme
+import com.endurain.endurain.watchlink.WatchActivityType
+import com.endurain.endurain.watchlink.WatchRecording
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(
+    sdk = [35],
+    application = Application::class,
+    qualifiers = "w227dp-h227dp-small-notlong-round-watch-xhdpi-keyshidden-nonav",
+)
+class WorkoutScreensTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private fun string(id: Int, vararg args: Any): String = compose.activity.getString(id, *args)
+
+    private fun show(content: @Composable () -> Unit) =
+        compose.setContent { MaterialTheme { AppScaffold { content() } } }
+
+    private fun scrollTo(text: String) {
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText(text))
+    }
+
+    private fun activeState(
+        paused: Boolean = false,
+        missing: Set<WorkoutMetric> = emptySet(),
+    ) = WorkoutUiState(
+        phase = WorkoutPhase.Active(paused),
+        activityType = WatchActivityType.RUN,
+        recording = WatchRecording("s", WatchActivityType.RUN, System.currentTimeMillis()),
+        distanceMeters = 2_400.0,
+        heartRateBpm = 142,
+        speedMetersPerSecond = 3.0,
+        missingMetrics = missing,
+    )
+
+    private fun showActive(
+        state: WorkoutUiState,
+        ambient: AmbientState = AmbientState(),
+        onPause: () -> Unit = {},
+        onEnd: () -> Unit = {},
+    ) = show { ActiveScreen(state, ambient, onPause = onPause, onResume = {}, onEnd = onEnd) }
+
+    @Test
+    fun theStartScreenOffersEveryActivityAndTheWaitingWorkouts() {
+        show { StartScreen(enabled = true, waitingCount = 2, countdownSeconds = 0, onStart = {}, onCycleCountdown = {}) }
+
+        compose.onNode(hasText(string(R.string.activity_run))).assertIsEnabled()
+        scrollTo(string(R.string.waiting_for_phone, 2))
+        compose.onNode(hasText(string(R.string.waiting_for_phone, 2))).assertExists()
+    }
+
+    @Test
+    fun theStartScreenIsDisabledWhileAWorkoutStarts() {
+        show { StartScreen(enabled = false, waitingCount = 0, countdownSeconds = 0, onStart = {}, onCycleCountdown = {}) }
+
+        compose.onNode(hasText(string(R.string.activity_run))).assertIsNotEnabled()
+    }
+
+    @Test
+    fun theCountdownButtonCyclesTheSetting() {
+        var cycles = 0
+        show { StartScreen(enabled = true, waitingCount = 0, countdownSeconds = 5, onStart = {}, onCycleCountdown = { cycles++ }) }
+        val label = string(R.string.countdown_setting, string(R.string.countdown_seconds, 5))
+
+        scrollTo(label)
+        compose.onNode(hasText(label)).performClick()
+
+        assertEquals(1, cycles)
+    }
+
+    @Test
+    fun theSummaryShowsTheWorkoutAndCloses() {
+        var done = 0
+        val summary = WorkoutSummary(WatchActivityType.RUN, 0, 65_000, 1_500.0, hasRoute = false)
+        show { SummaryScreen(summary) { done++ } }
+
+        compose.onNode(hasText("01:05")).assertExists()
+        compose.onNode(hasText(compose.activity.resources.distanceText(1_500.0))).assertExists()
+        scrollTo(string(R.string.done))
+        compose.onNode(hasText(string(R.string.summary_no_route))).assertExists()
+        compose.onNode(hasText(string(R.string.done))).performClick()
+
+        assertEquals(1, done)
+    }
+
+    @Test
+    fun theMetricsPageShowsDistancePaceAndHeartRate() {
+        showActive(activeState())
+        val resources = compose.activity.resources
+
+        compose.onNode(hasText(resources.distanceText(2_400.0))).assertExists()
+        compose.onNode(hasText(resources.paceOrSpeedText(WatchActivityType.RUN, 3.0))).assertExists()
+        compose.onNode(hasText(string(R.string.heart_rate_display, 142))).assertExists()
+    }
+
+    @Test
+    fun aMissingPermissionIsNamedInsteadOfItsMetric() {
+        showActive(activeState(missing = setOf(WorkoutMetric.HEART_RATE, WorkoutMetric.DISTANCE, WorkoutMetric.SPEED)))
+
+        compose.onNode(hasText(string(R.string.hr_not_recorded))).assertExists()
+        compose.onNode(hasText(string(R.string.distance_not_recorded))).assertExists()
+        compose.onNode(hasText(string(R.string.heart_rate_display, 142))).assertDoesNotExist()
+        compose.onNode(hasText(compose.activity.resources.distanceText(2_400.0))).assertDoesNotExist()
+    }
+
+    @Test
+    fun ambientModeShowsOnlyTheElapsedTime() {
+        showActive(activeState(), ambient = AmbientState(isAmbient = true))
+
+        compose.onNode(hasText(compose.activity.resources.distanceText(2_400.0))).assertDoesNotExist()
+        compose.onNode(hasText(string(R.string.pause))).assertDoesNotExist()
+    }
+
+    @Test
+    fun endingAWorkoutAsksFirst() {
+        var ended = 0
+        showActive(activeState(), onEnd = { ended++ })
+
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNode(hasText(string(R.string.end))).performClick()
+        compose.onNode(hasText(string(R.string.end_confirm))).assertExists()
+        compose.onNode(hasText(string(R.string.end_workout))).performClick()
+
+        assertEquals(1, ended)
+    }
+
+    @Test
+    fun thePauseButtonPausesTheWorkout() {
+        var pauses = 0
+        showActive(activeState(), onPause = { pauses++ })
+
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNode(hasText(string(R.string.pause))).performClick()
+
+        assertEquals(1, pauses)
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun theCrownTurnsThePages() {
+        showActive(activeState())
+        compose.onNode(hasText(string(R.string.pause))).assertDoesNotExist()
+
+        compose.onRoot().performRotaryScrollInput { rotateToScrollHorizontally(-500f) }
+        compose.waitForIdle()
+
+        compose.onNode(hasText(string(R.string.pause))).assertExists()
+    }
+}

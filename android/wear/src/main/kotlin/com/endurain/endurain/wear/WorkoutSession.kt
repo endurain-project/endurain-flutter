@@ -30,6 +30,9 @@ internal class WorkoutSession(
     /** The distance last handed to the writer, so an unchanged one is not saved again. */
     private var persistedDistance: Double? = null
 
+    /** The metrics as the ongoing activity last showed them, so an unchanged status is not posted again. */
+    private var shownMetrics: ShownMetrics? = null
+
     /** Makes [newRecording], with its already saved [savedPoints], the workout being recorded. */
     fun attach(
         newRecording: WatchRecording,
@@ -39,6 +42,7 @@ internal class WorkoutSession(
         track.reset(savedPoints)
         activeDurationMillis = null
         persistedDistance = newRecording.lastDistanceMeters
+        shownMetrics = null
         state.update {
             WorkoutUiState(
                 phase = it.phase,
@@ -46,6 +50,7 @@ internal class WorkoutSession(
                 // The warm-up may already have reported the sensors' availability.
                 locationStatus = it.locationStatus,
                 heartRateStatus = it.heartRateStatus,
+                missingMetrics = it.missingMetrics,
                 recording = newRecording,
                 // Health Services only sends the total when it changes, so
                 // keep the last one known instead of showing 0.
@@ -59,6 +64,7 @@ internal class WorkoutSession(
         track.reset()
         activeDurationMillis = null
         persistedDistance = null
+        shownMetrics = null
     }
 
     /** Replaces the timing state (a pause or resume) and saves it. */
@@ -88,18 +94,54 @@ internal class WorkoutSession(
         writer.postPoints(batch, updated)
     }
 
-    /** Shows the active time and paused state in the ongoing activity. */
+    /** Shows the active time, paused state and metrics in the ongoing activity, restarting the service. */
     fun updateServiceStatus() {
-        val current = recording ?: return
+        val status = currentStatus() ?: return
+        shownMetrics = ShownMetrics.of(status)
         try {
-            platform.startService(
-                activeMillis = current.elapsedMillis(platform.nowMillis()),
-                paused = current.isPaused,
-            )
+            platform.startService(status = status)
         } catch (error: Exception) {
             // Android can refuse this from the background; the workout goes on.
             Log.w(TAG, "Could not update the workout foreground service", error)
         }
+    }
+
+    /**
+     * Shows new metrics in the ongoing activity. Only a change in what it
+     * shows (the rounded distance or the heart rate) re-posts its
+     * notification, so a distance creeping by a few metres posts nothing.
+     */
+    fun updateServiceMetrics() {
+        val status = currentStatus() ?: return
+        val shown = ShownMetrics.of(status)
+        if (shown == shownMetrics) return
+        shownMetrics = shown
+        platform.updateStatus(status)
+    }
+
+    private fun currentStatus(): RecordingStatus? {
+        val current = recording ?: return null
+        val value = state.value
+        return RecordingStatus(
+            activeMillis = current.elapsedMillis(platform.nowMillis()),
+            paused = current.isPaused,
+            distanceMeters = value.distanceMeters,
+            heartRateBpm = value.heartRateBpm,
+        )
+    }
+
+    /** The metrics of a [RecordingStatus] as the ongoing activity shows them. */
+    private data class ShownMetrics(val distance: WorkoutFormat.Distance?, val heartRateBpm: Int?) {
+        companion object {
+            fun of(status: RecordingStatus) =
+                ShownMetrics(status.distanceMeters?.let { WorkoutFormat.distance(it) }, status.heartRateBpm)
+        }
+    }
+
+    /** Records which of [metrics] the workout leaves out because their permission is denied. */
+    fun noteMissingPermissions(metrics: Set<WorkoutMetric>) {
+        val missing = ExercisePermissions.missing(metrics, platform.sdkInt, platform::isGranted)
+        state.update { it.copy(missingMetrics = missing) }
     }
 
     fun queueFailed() {

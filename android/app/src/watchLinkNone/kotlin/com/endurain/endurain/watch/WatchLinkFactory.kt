@@ -2,6 +2,7 @@ package com.endurain.endurain.watch
 
 import android.content.Context
 import com.endurain.endurain.watchlink.HandoffFileStore
+import com.endurain.endurain.watchlink.WatchSettings
 
 /**
  * Build without the Wear OS link (`-Pendurain.wearable=false`, which leaves
@@ -21,6 +22,8 @@ private object UnsupportedWatchLink : WatchLink {
     override fun pullPendingHandoffs(inbox: HandoffFileStore) {}
 
     override fun acknowledge(sessionId: String) {}
+
+    override fun publishSettings(settings: WatchSettings) {}
 
     override fun startObserving(onLinkStatusChanged: (String) -> Unit) {}
 

@@ -31,13 +31,32 @@ class ExercisePermissionsTest {
     fun bodySensorsDoesNotCoverHeartRateFromApi36() {
         val granted = setOf(location, activityRecognition, bodySensors)
         assertEquals(
-            setOf(WorkoutMetric.LOCATION, WorkoutMetric.DISTANCE),
+            setOf(WorkoutMetric.LOCATION, WorkoutMetric.DISTANCE, WorkoutMetric.SPEED),
             ExercisePermissions.permitted(36, granted::contains),
         )
         assertEquals(
             WorkoutMetric.entries.toSet(),
             ExercisePermissions.permitted(36, (granted + readHeartRate)::contains),
         )
+    }
+
+    @Test
+    fun speedNeedsActivityRecognitionLikeDistance() {
+        assertEquals(activityRecognition, ExercisePermissions.required(WorkoutMetric.SPEED, 34))
+    }
+
+    @Test
+    fun missingMetricsAreTheSupportedOnesWithoutTheirPermission() {
+        val supported = setOf(WorkoutMetric.LOCATION, WorkoutMetric.HEART_RATE, WorkoutMetric.DISTANCE)
+        val granted = setOf(location, activityRecognition)
+        assertEquals(setOf(WorkoutMetric.HEART_RATE), ExercisePermissions.missing(supported, 34, granted::contains))
+        assertEquals(emptySet<WorkoutMetric>(), ExercisePermissions.missing(supported, 34) { true })
+    }
+
+    @Test
+    fun aLocationDenialWithoutARationaleCanOnlyBeUndoneInSettings() {
+        assertEquals(LocationDenial.ASK_AGAIN, ExercisePermissions.locationDenial(shouldShowRationale = true))
+        assertEquals(LocationDenial.OPEN_SETTINGS, ExercisePermissions.locationDenial(shouldShowRationale = false))
     }
 
     @Test

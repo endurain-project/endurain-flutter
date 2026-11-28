@@ -17,7 +17,9 @@
     <string name="summary_uploads">Endurain on your phone uploads it the next time it opens.</string>
     <string name="summary_no_route">No GPS route was recorded, so this workout can\'t be uploaded yet.</string>
     <string name="waiting_for_phone">Waiting for Endurain on your phone: %1$d</string>
-    <string name="permissions_needed">Endurain needs location and heart rate access to record workouts.</string>
+    <string name="permissions_needed">Endurain needs precise location to record a workout.</string>
+    <string name="permissions_blocked">Location is off for Endurain. Turn it on in Settings to record a workout.</string>
+    <string name="open_settings">Open settings</string>
     <string name="start_failed">The workout could not be started.</string>
     <string name="exercise_unsupported">This watch can\'t record this activity.</string>
     <string name="queue_failed">The workout could not be queued for your phone. It will be retried.</string>
@@ -32,14 +34,27 @@
     <string name="countdown_start_now">Start now</string>
     <string name="distance_km">%1$s km</string>
     <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
+    <string name="pace_none" translatable="false">--:--</string>
     <string name="gps_acquiring">Acquiring GPS…</string>
     <string name="gps_lost">GPS signal lost</string>
     <string name="hr_unavailable">Heart rate unavailable</string>
+    <string name="hr_not_recorded">Heart rate not recorded: no permission</string>
+    <string name="distance_not_recorded">Distance and speed not recorded: no permission</string>
     <string name="restore_failed">Couldn\'t check your workout. Tap OK to try again.</string>
     <string name="takeover_confirm">Another app is recording a workout. Starting here ends it.</string>
     <string name="takeover_start">Start anyway</string>
     <string name="notification_paused">Workout paused</string>
     <string name="tile_label">Start workout</string>
+    <string name="tile_start">Start</string>
+    <string name="last_workout_none">No workouts yet</string>
+    <string name="waiting_to_sync">Waiting to sync: %1$d</string>
+    <string name="complication_label">Last workout</string>
+    <string name="complication_to_sync">To sync</string>
+    <string name="metric_separator" translatable="false">" · "</string>
     <string name="heart_rate_display" translatable="false">♥ %1$d</string>
     <string name="heart_rate_none" translatable="false">♥ --</string>
     <string name="heart_rate_description" tools:ignore="PluralsCandidate">Heart rate %1$d beats per minute</string>

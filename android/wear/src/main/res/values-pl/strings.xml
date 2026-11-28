@@ -16,7 +16,9 @@
     <string name="summary_uploads">Endurain na telefonie prześle go przy następnym otwarciu.</string>
     <string name="summary_no_route">Nie nagrano trasy GPS, więc tego treningu nie można jeszcze przesłać.</string>
     <string name="waiting_for_phone">Oczekuje na Endurain w telefonie: %1$d</string>
-    <string name="permissions_needed">Endurain potrzebuje dostępu do lokalizacji i tętna, aby nagrywać treningi.</string>
+    <string name="permissions_needed">Endurain potrzebuje dokładnej lokalizacji, aby nagrać trening.</string>
+    <string name="permissions_blocked">Lokalizacja jest wyłączona dla Endurain. Włącz ją w Ustawieniach, aby nagrywać treningi.</string>
+    <string name="open_settings">Otwórz ustawienia</string>
     <string name="start_failed">Nie udało się rozpocząć treningu.</string>
     <string name="exercise_unsupported">Ten zegarek nie może nagrać tej aktywności.</string>
     <string name="queue_failed">Nie udało się dodać treningu do kolejki dla telefonu. Nastąpi ponowna próba.</string>
@@ -31,13 +33,24 @@
     <string name="countdown_start_now">Rozpocznij teraz</string>
     <string name="distance_km">%1$s km</string>
     <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
     <string name="gps_acquiring">Szukanie GPS…</string>
     <string name="gps_lost">Utracono sygnał GPS</string>
     <string name="hr_unavailable">Tętno niedostępne</string>
+    <string name="hr_not_recorded">Tętno nie jest zapisywane: brak uprawnienia</string>
+    <string name="distance_not_recorded">Dystans i prędkość nie są zapisywane: brak uprawnienia</string>
     <string name="restore_failed">Nie można sprawdzić treningu. Dotknij OK, aby spróbować ponownie.</string>
     <string name="takeover_confirm">Inna aplikacja rejestruje trening. Rozpoczęcie tutaj zakończy go.</string>
     <string name="takeover_start">Rozpocznij mimo to</string>
     <string name="notification_paused">Trening wstrzymany</string>
     <string name="tile_label">Rozpocznij trening</string>
+    <string name="tile_start">Start</string>
+    <string name="last_workout_none">Brak treningów</string>
+    <string name="waiting_to_sync">Czeka na synchronizację: %1$d</string>
+    <string name="complication_label">Ostatni trening</string>
+    <string name="complication_to_sync">Do synchr.</string>
     <string name="heart_rate_description">Tętno %1$d uderzeń na minutę</string>
 </resources>

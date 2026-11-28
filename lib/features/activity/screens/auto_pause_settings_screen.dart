@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:endurain/core/constants/ui_constants.dart';
+import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/auto_pause_settings_controller.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
@@ -75,6 +76,15 @@ class _AutoPauseSettingsScreenState extends State<AutoPauseSettingsScreen>
                 onChanged: _controller.isLoaded ? _controller.setEnabled : null,
               ),
             ],
+          ),
+          Padding(
+            padding: const EdgeInsets.all(UIConstants.paddingStandard),
+            child: Text(
+              PlatformUtils.isApplePlatform
+                  ? l10n.activityAutoPauseAppleWatchNote
+                  : l10n.activityAutoPauseWearOsNote,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ),
           if (_controller.isLoaded && _controller.enabled) ...[
             const SizedBox(height: UIConstants.paddingStandard),

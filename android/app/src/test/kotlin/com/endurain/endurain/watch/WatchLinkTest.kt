@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.Looper
 import com.endurain.endurain.watchlink.HandoffFileStore
 import com.endurain.endurain.watchlink.WatchProtocol
+import com.endurain.endurain.watchlink.WatchSettings
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -210,6 +211,26 @@ class WatchTransportChannelTest {
     }
 
     @Test
+    fun publishedSettingsReachTheWatch() {
+        val result =
+            call(
+                "publishSettings",
+                mapOf("version" to 1, "autoPauseEnabled" to true, "autoPauseDelaySeconds" to 15),
+            )
+
+        assertTrue(result.succeeded)
+        assertEquals(listOf(WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 15)), link.published)
+    }
+
+    @Test
+    fun publishingSettingsRequiresBothValues() {
+        val result = call("publishSettings", mapOf("version" to 1, "autoPauseEnabled" to true))
+
+        assertEquals(WatchTransportChannel.ERROR_INVALID_ARGUMENTS, result.errorCode)
+        assertTrue(link.published.isEmpty())
+    }
+
+    @Test
     fun unregisteringAnOlderChannelKeepsTheNewerEnginesHandoffListener() {
         val newer = WatchTransportChannel(FakeWatchLink(), inbox, DirectExecutor())
         channel.register(NoopMessenger())
@@ -242,8 +263,13 @@ class WatchTransportChannelTest {
         var status = "connected"
         var pending: Map<String, ByteArray> = emptyMap()
         val acknowledged = mutableListOf<String>()
+        val published = mutableListOf<WatchSettings>()
 
         override fun linkStatus(): String = status
+
+        override fun publishSettings(settings: WatchSettings) {
+            published += settings
+        }
 
         override fun pullPendingHandoffs(inbox: HandoffFileStore) {
             pending.forEach { (id, data) -> inbox.save(data, id) }

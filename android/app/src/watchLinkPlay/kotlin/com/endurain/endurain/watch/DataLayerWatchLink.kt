@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.endurain.endurain.watchlink.HandoffFileStore
 import com.endurain.endurain.watchlink.WatchProtocol
+import com.endurain.endurain.watchlink.WatchSettings
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.CapabilityClient
@@ -79,6 +80,17 @@ class DataLayerWatchLink(private val context: Context) : WatchLink {
             }
         // Stored locally by Play Services right away and synced when the
         // watch connects, so it survives the app closing in between.
+        await(dataClient.putDataItem(request.asPutDataRequest().setUrgent()))
+    }
+
+    override fun publishSettings(settings: WatchSettings) {
+        val request =
+            PutDataMapRequest.create(WatchProtocol.SETTINGS_PATH).apply {
+                dataMap.putInt(WatchProtocol.KEY_VERSION, WatchProtocol.PAYLOAD_VERSION)
+                dataMap.putBoolean(WatchProtocol.KEY_AUTO_PAUSE_ENABLED, settings.autoPauseEnabled)
+                dataMap.putInt(WatchProtocol.KEY_AUTO_PAUSE_DELAY_SECONDS, settings.autoPauseDelaySeconds)
+            }
+        // An unchanged item is not synced again, so publishing at every launch is cheap.
         await(dataClient.putDataItem(request.asPutDataRequest().setUrgent()))
     }
 

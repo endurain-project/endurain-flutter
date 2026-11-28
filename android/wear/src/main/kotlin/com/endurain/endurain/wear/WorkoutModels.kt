@@ -31,6 +31,7 @@ sealed interface WorkoutPhase {
 
 data class WorkoutSummary(
     val activityType: WatchActivityType,
+    val endedAtMillis: Long,
     val elapsedMillis: Long,
     val distanceMeters: Double?,
     val hasRoute: Boolean,
@@ -42,6 +43,9 @@ data class WorkoutUiState(
     val recording: WatchRecording? = null,
     val distanceMeters: Double? = null,
     val heartRateBpm: Int? = null,
+    val speedMetersPerSecond: Double? = null,
+    /** Metrics the workout leaves out because their permission is denied. */
+    val missingMetrics: Set<WorkoutMetric> = emptySet(),
     val locationStatus: SensorStatus = SensorStatus.UNKNOWN,
     val heartRateStatus: SensorStatus = SensorStatus.UNKNOWN,
     @StringRes val errorMessage: Int? = null,
@@ -54,4 +58,9 @@ fun interface HandoffSink {
         data: ByteArray,
         sessionId: String,
     )
+}
+
+/** Keeps the summary of the last workout queued for the phone, which the tile and complication show. */
+fun interface LastWorkoutSink {
+    fun save(summary: WorkoutSummary)
 }

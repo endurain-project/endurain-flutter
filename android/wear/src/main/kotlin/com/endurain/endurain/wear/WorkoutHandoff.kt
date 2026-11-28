@@ -7,22 +7,29 @@ import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchRecordingStore
 import java.io.IOException
 
-/** Turns a recorded workout into a handoff envelope and queues it for the phone. */
+/**
+ * Turns a recorded workout into a handoff envelope and queues it for the
+ * phone, then keeps its summary as the last workout.
+ */
 internal class WorkoutHandoff(
     private val store: WatchRecordingStore,
     private val handoffs: HandoffSink,
+    private val lastWorkout: LastWorkoutSink,
 ) {
-    /** Queues the workout and clears its saved recording; false when it could not be queued. */
+    /**
+     * Queues the workout [summary] describes and clears its saved recording;
+     * false when it could not be queued.
+     */
     fun enqueue(
         recording: WatchRecording,
         points: List<WatchRecordedPoint>,
-        endedAtMillis: Long,
-        elapsedMillis: Long,
+        summary: WorkoutSummary,
     ): Boolean =
         try {
-            val data = WatchHandoffBuilder.bytes(recording, points, endedAtMillis, elapsedMillis)
+            val data = WatchHandoffBuilder.bytes(recording, points, summary.endedAtMillis, summary.elapsedMillis)
             handoffs.enqueue(data, recording.sessionId)
             store.clear()
+            lastWorkout.save(summary)
             true
         } catch (error: IOException) {
             // The recording stays on disk; the next launch finishes it again.
@@ -41,6 +48,14 @@ internal class WorkoutHandoff(
             store.clear()
             return true
         }
-        return enqueue(saved, savedPoints, end, elapsed)
+        val summary =
+            WorkoutSummary(
+                activityType = saved.activityType,
+                endedAtMillis = end,
+                elapsedMillis = elapsed,
+                distanceMeters = saved.lastDistanceMeters,
+                hasRoute = savedPoints.isNotEmpty(),
+            )
+        return enqueue(saved, savedPoints, summary)
     }
 }

@@ -106,6 +106,7 @@ class DiagnosticsEvents {
   static const String watchSyncStarted = 'watch.sync_started';
   static const String watchSyncFinished = 'watch.sync_finished';
   static const String watchSyncFailed = 'watch.sync_failed';
+  static const String watchSettingsFailed = 'watch.settings_failed';
   static const String watchSessionIngested = 'watch.session_ingested';
   static const String watchSessionIngestFailed = 'watch.session_ingest_failed';
   static const String watchSessionDeferred = 'watch.session_deferred';

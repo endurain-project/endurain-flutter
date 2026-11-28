@@ -1,12 +1,25 @@
 import Foundation
 
+/// The phone's auto-pause setting (the Dart `AutoPauseSettingsRepository`),
+/// as the watch records a workout with it.
+struct WatchAutoPauseSettings: Codable, Equatable {
+    var enabled: Bool
+    var delaySeconds: Int
+
+    /// Used until the phone has sent its setting, and for a recording saved
+    /// before workouts kept one.
+    static let disabled = WatchAutoPauseSettings(enabled: false, delaySeconds: 5)
+}
+
 /// Wire contract between the Endurain iPhone app and its Apple Watch app.
 ///
 /// Compiled into both targets. The watch sends each finished session as a
 /// JSON file (`WCSession.transferFile`) whose body is exactly the envelope the
 /// Dart `WatchSessionHandoff.fromJson` reads. The phone keeps the file until
 /// Dart has stored the activity, then sends an acknowledgement back
-/// (`WCSession.transferUserInfo`) so the watch can drop its copy.
+/// (`WCSession.transferUserInfo`) so the watch can drop its copy. The phone's
+/// settings travel the other way as the application context
+/// (`WCSession.updateApplicationContext`), where the latest value wins.
 enum WatchProtocol {
     /// Mirrors `WatchSessionHandoff.currentPayloadVersion` in Dart. Bump both
     /// together when the envelope changes shape.
@@ -29,6 +42,11 @@ enum WatchProtocol {
     /// A user-info transfer confirming the phone stored a session.
     static let kindAcknowledgement = "ack"
 
+    // Keys of the settings application context. They are also the argument
+    // names of the Dart `publishSettings` channel call, with `keyVersion`.
+    static let keyAutoPauseEnabled = "autoPauseEnabled"
+    static let keyAutoPauseDelaySeconds = "autoPauseDelaySeconds"
+
     static func handoffMetadata(sessionId: String) -> [String: Any] {
         return [
             keyKind: kindHandoff,
@@ -43,6 +61,28 @@ enum WatchProtocol {
             keyVersion: payloadVersion,
             keySessionId: sessionId,
         ]
+    }
+
+    static func settingsContext(_ settings: WatchAutoPauseSettings) -> [String: Any] {
+        return [
+            keyVersion: payloadVersion,
+            keyAutoPauseEnabled: settings.enabled,
+            keyAutoPauseDelaySeconds: settings.delaySeconds,
+        ]
+    }
+
+    /// The auto-pause setting in a settings context or `publishSettings`
+    /// arguments, or nil when one is missing, malformed (a delay below one
+    /// second) or of a newer version.
+    static func autoPauseSettings(in payload: [String: Any]) -> WatchAutoPauseSettings? {
+        guard isSupported(version: payload[keyVersion]),
+              let enabled = payload[keyAutoPauseEnabled] as? Bool,
+              let delay = payload[keyAutoPauseDelaySeconds] as? NSNumber,
+              delay.intValue >= 1
+        else {
+            return nil
+        }
+        return WatchAutoPauseSettings(enabled: enabled, delaySeconds: delay.intValue)
     }
 
     /// Whether a payload stamped with [version] can be read by this build.

@@ -1,6 +1,8 @@
 import 'package:endurain/app/app_infrastructure.dart';
 import 'package:endurain/app/modules/activity_module.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
+import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
+import 'package:endurain/features/watch/models/watch_settings.dart';
 import 'package:endurain/features/watch/repositories/watch_ingestion_ledger.dart';
 import 'package:endurain/features/watch/services/watch_companion_service.dart';
 import 'package:endurain/features/watch/services/watch_session_ingestion_service.dart';
@@ -44,9 +46,21 @@ class WatchModule {
   late final WatchCompanionService companion = WatchCompanionService(
     transport: createTransportAdapter(),
     ingestionService: ingestion,
+    readSettings: _readSettings,
     onActivitiesIngested: _activity.uploadQueue.drain,
     diagnostics: _infra.diagnostics,
   );
+
+  /// The phone's auto-pause choice, which the watch apps follow.
+  Future<WatchSettings> _readSettings() async =>
+      watchSettingsFor(await _activity.autoPauseSettings.getConfig());
+
+  /// The [WatchSettings] that carry the phone's [autoPause] configuration.
+  static WatchSettings watchSettingsFor(MovementAutoPauseConfig autoPause) =>
+      WatchSettings(
+        autoPauseEnabled: autoPause.enabled,
+        autoPauseDelaySeconds: autoPause.pauseDelay.inSeconds,
+      );
 
   /// Builds the watch transport for the current platform.
   ///

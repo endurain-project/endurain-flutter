@@ -3,19 +3,16 @@ package com.endurain.endurain.wear
 import android.content.Context
 import android.util.Log
 import com.endurain.endurain.watchlink.HandoffFileStore
-import com.endurain.endurain.watchlink.WatchProtocol
-import com.google.android.gms.wearable.Asset
-import com.google.android.gms.wearable.PutDataMapRequest
-import com.google.android.gms.wearable.DataClient
-import com.google.android.gms.wearable.Wearable
+import com.endurain.endurain.watchlink.WatchSettings
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -24,21 +21,34 @@ import java.util.concurrent.TimeUnit
  * Watch end of the link to the Endurain phone app.
  *
  * Every finished workout is kept in a durable outbox and published as a
- * Wearable Data Layer item. Google Play Services stores the item and syncs
- * it whenever the phone connects, so a workout finished out of range still
- * arrives. The outbox copy and the item stay until the phone confirms that
- * Endurain stored the workout, so a session the phone cannot store yet (for
- * example one without a GPS route) is never lost on the watch. Workouts the
- * phone never confirms are dropped after [RETENTION_MILLIS]; by then the
- * phone has long had its own copy.
+ * Wearable Data Layer item ([PhoneDataLayer]). Google Play Services stores
+ * the item and syncs it whenever the phone connects, so a workout finished
+ * out of range still arrives. The outbox copy and the item stay until the
+ * phone confirms that Endurain stored the workout, so a session the phone
+ * cannot store yet (for example one without a GPS route) is never lost on
+ * the watch. Workouts the phone never confirms are dropped after
+ * [RETENTION_MILLIS]; by then the phone has long had its own copy.
+ *
+ * It also keeps the [WatchSettingsStore] in step with the settings item the
+ * phone publishes (the listener service handles changes while it runs).
  */
-class PhoneLink(context: Context) : HandoffSink {
-    private val appContext = context.applicationContext
-    private val dataClient by lazy { Wearable.getDataClient(appContext) }
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
-    /** `noBackupFilesDir` keeps workout routes out of device backups. */
-    val outbox = HandoffFileStore(File(appContext.noBackupFilesDir, "watch_outbox"))
+class PhoneLink(
+    val outbox: HandoffFileStore,
+    private val dataLayer: PhoneDataLayer,
+    private val settingsStore: WatchSettingsStore,
+    private val scope: CoroutineScope,
+    private val nowMillis: () -> Long,
+    private val onWaitingCountChanged: () -> Unit,
+) : HandoffSink {
+    constructor(context: Context, settingsStore: WatchSettingsStore) : this(
+        // noBackupFilesDir keeps workout routes out of device backups.
+        outbox = HandoffFileStore(File(context.applicationContext.noBackupFilesDir, "watch_outbox")),
+        dataLayer = WearablePhoneDataLayer(context),
+        settingsStore = settingsStore,
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+        nowMillis = System::currentTimeMillis,
+        onWaitingCountChanged = { WorkoutGlance.requestUpdate(context.applicationContext) },
+    )
 
     private val waiting = MutableStateFlow(0)
 
@@ -62,8 +72,9 @@ class PhoneLink(context: Context) : HandoffSink {
      */
     fun republishPending() {
         scope.launch {
+            readSettings()?.let(settingsStore::save)
             readAcknowledgedSessions().forEach { acknowledged(it) }
-            val cutoff = System.currentTimeMillis() - RETENTION_MILLIS
+            val cutoff = nowMillis() - RETENTION_MILLIS
             outbox.pruneSavedBefore(cutoff).forEach { deleteHandoffItem(it) }
             for (entry in outbox.entries()) {
                 val data =
@@ -86,47 +97,51 @@ class PhoneLink(context: Context) : HandoffSink {
     }
 
     private suspend fun publish(sessionId: String, data: ByteArray) {
-        val request =
-            PutDataMapRequest.create(WatchProtocol.handoffPath(sessionId)).apply {
-                dataMap.putString(WatchProtocol.KEY_SESSION_ID, sessionId)
-                dataMap.putInt(WatchProtocol.KEY_VERSION, WatchProtocol.PAYLOAD_VERSION)
-                dataMap.putAsset(WatchProtocol.KEY_PAYLOAD, Asset.createFromBytes(data))
-            }
         try {
-            dataClient.putDataItem(request.asPutDataRequest().setUrgent()).await()
+            dataLayer.publishHandoff(sessionId, data)
+        } catch (error: CancellationException) {
+            throw error
         } catch (error: Exception) {
             // Retried by republishPending() at the next launch.
             Log.w(TAG, "Could not publish a workout to the phone", error)
         }
     }
 
-    /** Session ids of the acknowledgement items the phone left in the Data Layer. */
-    private suspend fun readAcknowledgedSessions(): List<String> {
-        val uri = WatchProtocol.dataLayerUri(WatchProtocol.ACK_PATH_PREFIX)
-        return try {
-            val buffer = dataClient.getDataItems(uri, DataClient.FILTER_PREFIX).await()
-            try {
-                AcknowledgementReader.sessionIds(buffer.map { it.uri.path })
-            } finally {
-                buffer.release()
-            }
+    /** Settings changed while the app was not running reach no listener, so they are read at launch. */
+    private suspend fun readSettings(): WatchSettings? =
+        try {
+            dataLayer.settings()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Log.w(TAG, "Could not read the phone's settings", error)
+            null
+        }
+
+    private suspend fun readAcknowledgedSessions(): List<String> =
+        try {
+            dataLayer.acknowledgedSessionIds()
+        } catch (error: CancellationException) {
+            throw error
         } catch (error: Exception) {
             Log.w(TAG, "Could not read the phone's acknowledgements", error)
             emptyList()
         }
-    }
 
     private suspend fun deleteHandoffItem(sessionId: String) {
-        val uri = WatchProtocol.dataLayerUri(WatchProtocol.handoffPath(sessionId))
         try {
-            dataClient.deleteDataItems(uri).await()
+            dataLayer.deleteHandoff(sessionId)
+        } catch (error: CancellationException) {
+            throw error
         } catch (error: Exception) {
             Log.w(TAG, "Could not delete a delivered workout item", error)
         }
     }
 
+    /** Recounts the outbox, and reports a changed count (the tile and complication show it). */
     private fun refreshWaitingCount() {
-        waiting.value = outbox.entries().size
+        val count = outbox.entries().size
+        if (waiting.getAndUpdate { count } != count) onWaitingCountChanged()
     }
 
     companion object {

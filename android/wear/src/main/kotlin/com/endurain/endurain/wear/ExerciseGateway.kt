@@ -45,8 +45,16 @@ data class ExerciseSnapshot(
     val heartRateBpm: Int? = null,
     val heartRateAtMillis: Long? = null,
     val distanceTotalMeters: Double? = null,
+    val speedMetersPerSecond: Double? = null,
     val activeDurationMillis: Long? = null,
     val locations: List<GatewayLocation> = emptyList(),
+)
+
+/** What this watch can record for an activity. */
+data class ExerciseSupport(
+    val metrics: Set<WorkoutMetric>,
+    /** Whether Health Services can pause and resume this activity on its own. */
+    val autoPause: Boolean,
 )
 
 /** How well a sensor delivers right now. */
@@ -68,8 +76,8 @@ interface ExerciseListener {
  * implementation wraps [ExerciseClient]; tests use a fake.
  */
 interface ExerciseGateway {
-    /** The metrics this watch can record for [type], or null when it cannot record it at all. */
-    suspend fun supportedMetrics(type: WatchActivityType): Set<WorkoutMetric>?
+    /** What this watch can record for [type], or null when it cannot record it at all. */
+    suspend fun support(type: WatchActivityType): ExerciseSupport?
 
     /** Warms the sensors up for a countdown. */
     suspend fun prepare(
@@ -77,9 +85,11 @@ interface ExerciseGateway {
         metrics: Set<WorkoutMetric>,
     )
 
+    /** Starts recording [metrics]; with [autoPause], Health Services pauses while the user stands still. */
     suspend fun start(
         type: WatchActivityType,
         metrics: Set<WorkoutMetric>,
+        autoPause: Boolean,
     )
 
     suspend fun pause()
@@ -110,31 +120,43 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
     private val client: ExerciseClient by lazy { HealthServices.getClient(context.applicationContext).exerciseClient }
     private var registered: ExerciseUpdateCallback? = null
 
-    override suspend fun supportedMetrics(type: WatchActivityType): Set<WorkoutMetric>? {
+    override suspend fun support(type: WatchActivityType): ExerciseSupport? {
         val exerciseType = exerciseType(type)
         val capabilities = client.getCapabilitiesAsync().await()
         if (exerciseType !in capabilities.supportedExerciseTypes) return null
-        val supported = capabilities.getExerciseTypeCapabilities(exerciseType).supportedDataTypes
-        return WorkoutMetric.entries.filter { dataType(it) in supported }.toSet()
+        val typeCapabilities = capabilities.getExerciseTypeCapabilities(exerciseType)
+        val supported = typeCapabilities.supportedDataTypes
+        return ExerciseSupport(
+            metrics = WorkoutMetric.entries.filter { dataType(it) in supported }.toSet(),
+            autoPause = typeCapabilities.supportsAutoPauseAndResume,
+        )
     }
 
     override suspend fun prepare(
         type: WatchActivityType,
         metrics: Set<WorkoutMetric>,
     ) {
-        val warmUpTypes = metrics.map(Companion::dataType).filterIsInstance<DeltaDataType<*, *>>().toSet()
+        // Health Services warms up only heart rate and location; the other
+        // metrics (distance, speed) need nothing before the start.
+        val warmUpTypes =
+            metrics
+                .filter { it == WorkoutMetric.HEART_RATE || it == WorkoutMetric.LOCATION }
+                .map(Companion::dataType)
+                .filterIsInstance<DeltaDataType<*, *>>()
+                .toSet()
         client.prepareExerciseAsync(WarmUpConfig(exerciseType(type), warmUpTypes)).await()
     }
 
     override suspend fun start(
         type: WatchActivityType,
         metrics: Set<WorkoutMetric>,
+        autoPause: Boolean,
     ) {
         val dataTypes = metrics.map(Companion::dataType).toSet()
         val config =
             ExerciseConfig.builder(exerciseType(type))
                 .setDataTypes(dataTypes)
-                .setIsAutoPauseAndResumeEnabled(false)
+                .setIsAutoPauseAndResumeEnabled(autoPause)
                 .setIsGpsEnabled(DataType.LOCATION in dataTypes)
                 .build()
         client.startExerciseAsync(config).await()
@@ -213,6 +235,7 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
             heartRateBpm = heartRate?.value?.roundToInt(),
             heartRateAtMillis = heartRate?.getTimeInstant(bootInstant)?.toEpochMilli(),
             distanceTotalMeters = metrics.getData(DataType.DISTANCE_TOTAL)?.total,
+            speedMetersPerSecond = metrics.getData(DataType.SPEED).lastOrNull()?.value,
             activeDurationMillis = update.activeDurationCheckpoint?.activeDuration?.toMillis(),
             locations =
                 metrics.getData(DataType.LOCATION).map { sample ->
@@ -251,6 +274,7 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
             DataType.HEART_RATE_BPM -> WorkoutMetric.HEART_RATE
             DataType.LOCATION -> WorkoutMetric.LOCATION
             DataType.DISTANCE_TOTAL -> WorkoutMetric.DISTANCE
+            DataType.SPEED -> WorkoutMetric.SPEED
             else -> null
         }
 
@@ -260,6 +284,7 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
                 WorkoutMetric.HEART_RATE -> DataType.HEART_RATE_BPM
                 WorkoutMetric.LOCATION -> DataType.LOCATION
                 WorkoutMetric.DISTANCE -> DataType.DISTANCE_TOTAL
+                WorkoutMetric.SPEED -> DataType.SPEED
             }
 
         fun exerciseType(type: WatchActivityType): ExerciseType =

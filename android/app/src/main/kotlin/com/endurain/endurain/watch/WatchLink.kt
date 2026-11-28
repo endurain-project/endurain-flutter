@@ -2,6 +2,7 @@ package com.endurain.endurain.watch
 
 import android.content.Context
 import com.endurain.endurain.watchlink.HandoffFileStore
+import com.endurain.endurain.watchlink.WatchSettings
 import java.io.File
 
 /**
@@ -27,6 +28,9 @@ interface WatchLink {
 
     /** Tells the watch it may delete its copy of [sessionId]. */
     fun acknowledge(sessionId: String)
+
+    /** Replaces the settings the watch records with; it reads them when it next connects. */
+    fun publishSettings(settings: WatchSettings)
 
     /** Starts reporting link changes to [onLinkStatusChanged]. */
     fun startObserving(onLinkStatusChanged: (String) -> Unit)

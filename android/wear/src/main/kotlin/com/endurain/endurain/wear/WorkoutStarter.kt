@@ -23,6 +23,7 @@ internal class WorkoutStarter(
     private val platform: WorkoutPlatform,
     private val subscription: ExerciseSubscription,
     private val countdownSeconds: StateFlow<Int>,
+    private val phoneSettings: WatchSettingsStore,
     private val scope: CoroutineScope,
     countdownTickMillis: Long,
 ) {
@@ -35,7 +36,14 @@ internal class WorkoutStarter(
             tickMillis = countdownTickMillis,
         )
 
-    private var pendingStart: Pair<WatchActivityType, Set<WorkoutMetric>>? = null
+    /** A start waiting for the takeover confirmation or the countdown. */
+    private data class PlannedStart(
+        val type: WatchActivityType,
+        val metrics: Set<WorkoutMetric>,
+        val autoPauseSupported: Boolean,
+    )
+
+    private var pendingStart: PlannedStart? = null
 
     /** Whether the start flow prepared or started an exercise that [failStart] must end. */
     private var exerciseNeedsEnding = false
@@ -45,8 +53,8 @@ internal class WorkoutStarter(
         exerciseNeedsEnding = false
         scope.launch {
             try {
-                val supported = gateway.supportedMetrics(type)
-                if (supported == null) {
+                val support = gateway.support(type)
+                if (support == null) {
                     session.fail(R.string.exercise_unsupported)
                     return@launch
                 }
@@ -56,16 +64,18 @@ internal class WorkoutStarter(
                 // types derive from these, so they are filtered too.
                 val metrics =
                     ExercisePermissions.permitted(platform.sdkInt, platform::isGranted)
-                        .filter { it in supported }
+                        .filter { it in support.metrics }
                         .toSet()
+                session.noteMissingPermissions(support.metrics)
+                val plan = PlannedStart(type, metrics, support.autoPause)
 
                 if (gateway.otherAppHasExerciseOrFalse()) {
                     // Starting would end that workout: ask first.
-                    pendingStart = type to metrics
+                    pendingStart = plan
                     session.state.update { it.copy(phase = WorkoutPhase.ConfirmingTakeover, activityType = type) }
                     return@launch
                 }
-                proceedStart(type, metrics)
+                proceedStart(plan)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -77,12 +87,12 @@ internal class WorkoutStarter(
     /** Starts the workout that [start] held back until the user agreed to end the other app's. */
     fun confirmTakeover() {
         if (session.state.value.phase != WorkoutPhase.ConfirmingTakeover) return
-        val (type, metrics) = pendingStart ?: return
+        val plan = pendingStart ?: return
         pendingStart = null
         session.state.update { it.copy(phase = WorkoutPhase.Starting) }
         scope.launch {
             try {
-                proceedStart(type, metrics)
+                proceedStart(plan)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -98,15 +108,12 @@ internal class WorkoutStarter(
         session.state.update { WorkoutUiState() }
     }
 
-    private suspend fun proceedStart(
-        type: WatchActivityType,
-        metrics: Set<WorkoutMetric>,
-    ) {
+    private suspend fun proceedStart(plan: PlannedStart) {
         val seconds = countdownSeconds.value
         if (seconds > 0) {
-            beginCountdown(type, metrics, seconds)
+            beginCountdown(plan, seconds)
         } else {
-            beginExercise(type, metrics)
+            beginExercise(plan)
         }
     }
 
@@ -132,14 +139,13 @@ internal class WorkoutStarter(
     }
 
     private suspend fun beginCountdown(
-        type: WatchActivityType,
-        metrics: Set<WorkoutMetric>,
+        plan: PlannedStart,
         seconds: Int,
     ) {
         // Registered first so the warm-up's GPS availability reaches the screen.
         subscription.register()
         try {
-            gateway.prepare(type, metrics)
+            gateway.prepare(plan.type, plan.metrics)
             exerciseNeedsEnding = true
         } catch (error: CancellationException) {
             throw error
@@ -149,21 +155,21 @@ internal class WorkoutStarter(
         }
         // Keeps the app alive while the wrist is down during the countdown.
         platform.startService(countingDown = true)
-        pendingStart = type to metrics
+        pendingStart = plan
         val endsAt = platform.nowMillis() + seconds * 1000L
         session.state.update {
-            it.copy(phase = WorkoutPhase.CountingDown(endsAt), activityType = type)
+            it.copy(phase = WorkoutPhase.CountingDown(endsAt), activityType = plan.type)
         }
         countdown.start(endsAt)
     }
 
     private suspend fun finishCountdown() {
         if (session.state.value.phase !is WorkoutPhase.CountingDown) return
-        val (type, metrics) = pendingStart ?: return
+        val plan = pendingStart ?: return
         pendingStart = null
         session.state.update { it.copy(phase = WorkoutPhase.Starting) }
         try {
-            beginExercise(type, metrics)
+            beginExercise(plan)
             platform.vibrateStart()
         } catch (error: CancellationException) {
             throw error
@@ -174,15 +180,21 @@ internal class WorkoutStarter(
 
     // MARK: - Starting
 
-    private suspend fun beginExercise(
-        type: WatchActivityType,
-        metrics: Set<WorkoutMetric>,
-    ) {
-        val newRecording = WatchRecording(UUID.randomUUID().toString(), type, platform.nowMillis())
+    private suspend fun beginExercise(plan: PlannedStart) {
+        // The phone's choice is read now, so one that arrived during the
+        // countdown applies; until the phone shares one, auto-pause stays off.
+        val autoPause = plan.autoPauseSupported && phoneSettings.load()?.autoPauseEnabled == true
+        val newRecording =
+            WatchRecording(
+                UUID.randomUUID().toString(),
+                plan.type,
+                platform.nowMillis(),
+                autoPauseEnabled = autoPause,
+            )
         session.writer.submit { store.begin(newRecording) }
         session.attach(newRecording, emptyList())
         subscription.register()
-        gateway.start(type, metrics)
+        gateway.start(plan.type, plan.metrics, autoPause)
         exerciseNeedsEnding = true
         // After a countdown the service is already in the foreground; this
         // only switches its notification to "recording". Android can refuse

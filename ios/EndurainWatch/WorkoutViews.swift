@@ -216,6 +216,11 @@ struct MetricsView: View {
                 .foregroundStyle(.red)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(heartRateAccessibilityLabel)
+                if workout.isPausedAutomatically {
+                    Text("Auto-paused")
+                        .font(.footnote)
+                        .foregroundStyle(.yellow)
+                }
                 if workout.phase == .ending {
                     Text("Saving…")
                         .font(.footnote)

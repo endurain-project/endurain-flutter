@@ -1,7 +1,13 @@
 package com.endurain.endurain.wear
 
 import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +18,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
@@ -33,20 +43,37 @@ internal fun StartScreen(
     onStart: (WatchActivityType) -> Unit,
     onCycleCountdown: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val activity = LocalActivity.current
     var pendingType by remember { mutableStateOf<WatchActivityType?>(null) }
-    var permissionsDenied by remember { mutableStateOf(false) }
+    var locationDenial by remember { mutableStateOf<LocationDenial?>(null) }
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
             val type = pendingType
             pendingType = null
-            // Location is required for a route; the rest only adds data.
+            // Location is required for a route; the rest only adds data, and
+            // the workout screen names what a declined permission leaves out.
             if (results[Manifest.permission.ACCESS_FINE_LOCATION] == true && type != null) {
-                permissionsDenied = false
+                locationDenial = null
                 onStart(type)
             } else {
-                permissionsDenied = true
+                val showRationale =
+                    activity == null ||
+                        ActivityCompat.shouldShowRequestPermissionRationale(
+                            activity,
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                        )
+                locationDenial = ExercisePermissions.locationDenial(showRationale)
             }
         }
+    // Back from the system settings with location allowed: drop the message.
+    LifecycleResumeEffect(Unit) {
+        val granted =
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
+        if (granted) locationDenial = null
+        onPauseOrDispose {}
+    }
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
     ScreenScaffold(scrollState = listState) { contentPadding ->
@@ -91,13 +118,32 @@ internal fun StartScreen(
                     label = { Text(stringResource(R.string.countdown_setting, value)) },
                 )
             }
-            if (permissionsDenied) {
-                item {
-                    FootnoteText(
-                        stringResource(R.string.permissions_needed),
-                        Modifier.transformedHeight(this, transformationSpec),
-                    )
+            when (locationDenial) {
+                LocationDenial.ASK_AGAIN ->
+                    item {
+                        FootnoteText(
+                            stringResource(R.string.permissions_needed),
+                            Modifier.transformedHeight(this, transformationSpec),
+                        )
+                    }
+                LocationDenial.OPEN_SETTINGS -> {
+                    item {
+                        FootnoteText(
+                            stringResource(R.string.permissions_blocked),
+                            Modifier.transformedHeight(this, transformationSpec),
+                        )
+                    }
+                    item {
+                        Button(
+                            onClick = { context.startActivity(appSettingsIntent(context)) },
+                            colors = ButtonDefaults.filledTonalButtonColors(),
+                            modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                            transformation = SurfaceTransformation(transformationSpec),
+                            label = { Text(stringResource(R.string.open_settings)) },
+                        )
+                    }
                 }
+                null -> Unit
             }
             if (waitingCount > 0) {
                 item {
@@ -110,3 +156,7 @@ internal fun StartScreen(
         }
     }
 }
+
+/** The app's page in the system settings, where a permission Android no longer asks for can be allowed. */
+private fun appSettingsIntent(context: Context): Intent =
+    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))

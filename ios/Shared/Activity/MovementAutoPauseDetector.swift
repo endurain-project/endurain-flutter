@@ -30,7 +30,8 @@ enum MovementAutoPauseTransition {
 /// A single location sample as seen by the detector.
 ///
 /// Deliberately independent of `CLLocation` so this type (and
-/// `MovementAutoPauseDetector`) stay plain, easily unit-testable Swift.
+/// `MovementAutoPauseDetector`) stay plain, easily unit-testable Swift; a fix
+/// becomes a sample through `MovementSample(_:millis:)`.
 struct MovementSample {
     let timestampMillis: Int64
     let latitude: Double
@@ -41,6 +42,9 @@ struct MovementSample {
 
 /// Detects when an active recording should auto-pause due to inactivity, and
 /// when it should auto-resume once movement is observed again.
+///
+/// Compiled into the iPhone and Apple Watch apps: the iPhone recorder and the
+/// watch workout run the same detector.
 ///
 /// Mirrors `MovementAutoPauseDetector` in
 /// test/helpers/movement_auto_pause_detector.dart (the Dart

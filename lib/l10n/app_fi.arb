@@ -170,6 +170,8 @@
   "activityAutoPauseToggleLabel": "Keskeytä automaattisesti",
   "activityAutoPauseToggleDescription": "Tallennus keskeytyy automaattisesti, kun lopetat liikkumisen, ja jatkuu, kun aloitat liikkumisen uudelleen.",
   "activityAutoPauseDelayHelperText": "Valitse, kuinka kauan ilman liikettä odotetaan ennen keskeytystä.",
+  "activityAutoPauseWearOsNote": "Myös Wear OS -sovellus käyttää tätä asetusta. Se keskeyttää heti, kun pysähdyt, ilman viivettä.",
+  "activityAutoPauseAppleWatchNote": "Myös Apple Watch -sovellus käyttää näitä asetuksia.",
   "activityAutoPauseDelayOptionLabel": "{seconds} sekuntia",
   "activityAutoPausedIndicator": "Automaattisesti keskeytetty",
   "activityPausedIndicator": "Keskeytetty",

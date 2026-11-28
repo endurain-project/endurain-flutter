@@ -16,7 +16,9 @@
     <string name="summary_uploads">Endurain v telefonu ho nahraje při příštím otevření.</string>
     <string name="summary_no_route">Nebyla zaznamenána žádná trasa GPS, proto tento trénink zatím nelze nahrát.</string>
     <string name="waiting_for_phone">Čeká na Endurain v telefonu: %1$d</string>
-    <string name="permissions_needed">Endurain potřebuje přístup k poloze a tepu, aby mohl zaznamenávat tréninky.</string>
+    <string name="permissions_needed">Endurain potřebuje k záznamu tréninku přesnou polohu.</string>
+    <string name="permissions_blocked">Poloha je pro Endurain vypnutá. Zapněte ji v Nastavení, abyste mohli zaznamenávat tréninky.</string>
+    <string name="open_settings">Otevřít nastavení</string>
     <string name="start_failed">Trénink se nepodařilo spustit.</string>
     <string name="exercise_unsupported">Tyto hodinky nemohou zaznamenat tuto aktivitu.</string>
     <string name="queue_failed">Trénink se nepodařilo zařadit do fronty pro telefon. Akce se zopakuje.</string>
@@ -31,13 +33,24 @@
     <string name="countdown_start_now">Spustit hned</string>
     <string name="distance_km">%1$s km</string>
     <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
     <string name="gps_acquiring">Hledání GPS…</string>
     <string name="gps_lost">Signál GPS ztracen</string>
     <string name="hr_unavailable">Tepová frekvence není k dispozici</string>
+    <string name="hr_not_recorded">Tep se nezaznamenává: chybí oprávnění</string>
+    <string name="distance_not_recorded">Vzdálenost a rychlost se nezaznamenávají: chybí oprávnění</string>
     <string name="restore_failed">Trénink se nepodařilo zkontrolovat. Klepnutím na OK to zkuste znovu.</string>
     <string name="takeover_confirm">Jiná aplikace zaznamenává trénink. Spuštěním zde ho ukončíte.</string>
     <string name="takeover_start">Přesto spustit</string>
     <string name="notification_paused">Trénink je pozastaven</string>
     <string name="tile_label">Spustit trénink</string>
+    <string name="tile_start">Start</string>
+    <string name="last_workout_none">Zatím žádné tréninky</string>
+    <string name="waiting_to_sync">Čeká na synchronizaci: %1$d</string>
+    <string name="complication_label">Poslední trénink</string>
+    <string name="complication_to_sync">K synchr.</string>
     <string name="heart_rate_description">Tepová frekvence %1$d tepů za minutu</string>
 </resources>

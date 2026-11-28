@@ -656,6 +656,14 @@ class AppLocalizationsSr extends AppLocalizations {
       'Изаберите колико дуго без покрета треба сачекати пре паузирања.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'Апликација за Wear OS такође користи ово подешавање. Паузира чим станете, без одлагања.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Апликација за Apple Watch такође користи ова подешавања.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     String _temp0 = intl.Intl.pluralLogic(
       seconds,

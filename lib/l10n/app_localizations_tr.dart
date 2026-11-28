@@ -646,6 +646,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'Duraklatmadan önce hareketsiz geçecek süreyi seçin.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'Wear OS uygulaması da bu ayarı kullanır. Durduğunuz anda, gecikme olmadan duraklatır.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Apple Watch uygulaması da bu ayarları kullanır.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds saniye';
   }

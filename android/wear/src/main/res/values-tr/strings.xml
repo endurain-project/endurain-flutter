@@ -16,7 +16,9 @@
     <string name="summary_uploads">Telefonunuzdaki Endurain bir sonraki açılışta yükleyecek.</string>
     <string name="summary_no_route">GPS rotası kaydedilmedi, bu yüzden bu antrenman henüz yüklenemiyor.</string>
     <string name="waiting_for_phone">Telefondaki Endurain bekleniyor: %1$d</string>
-    <string name="permissions_needed">Endurain\'in antrenman kaydetmek için konum ve nabız erişimine ihtiyacı var.</string>
+    <string name="permissions_needed">Endurain\'in antrenman kaydetmek için tam konuma ihtiyacı var.</string>
+    <string name="permissions_blocked">Endurain için konum kapalı. Antrenman kaydetmek için Ayarlar\'dan açın.</string>
+    <string name="open_settings">Ayarları aç</string>
     <string name="start_failed">Antrenman başlatılamadı.</string>
     <string name="exercise_unsupported">Bu saat bu etkinliği kaydedemiyor.</string>
     <string name="queue_failed">Antrenman telefonunuz için sıraya alınamadı. Yeniden denenecek.</string>
@@ -31,13 +33,24 @@
     <string name="countdown_start_now">Şimdi başlat</string>
     <string name="distance_km">%1$s km</string>
     <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
     <string name="gps_acquiring">GPS aranıyor…</string>
     <string name="gps_lost">GPS sinyali kaybedildi</string>
     <string name="hr_unavailable">Kalp atış hızı kullanılamıyor</string>
+    <string name="hr_not_recorded">Nabız kaydedilmiyor: izin yok</string>
+    <string name="distance_not_recorded">Mesafe ve hız kaydedilmiyor: izin yok</string>
     <string name="restore_failed">Antrenman kontrol edilemedi. Tekrar denemek için Tamam\'a dokunun.</string>
     <string name="takeover_confirm">Başka bir uygulama antrenman kaydediyor. Burada başlatırsan o sona erer.</string>
     <string name="takeover_start">Yine de başlat</string>
     <string name="notification_paused">Antrenman duraklatıldı</string>
     <string name="tile_label">Antrenmanı başlat</string>
+    <string name="tile_start">Başlat</string>
+    <string name="last_workout_none">Henüz antrenman yok</string>
+    <string name="waiting_to_sync">Eşitleme bekliyor: %1$d</string>
+    <string name="complication_label">Son antrenman</string>
+    <string name="complication_to_sync">Eşitlenecek</string>
     <string name="heart_rate_description">Kalp atış hızı dakikada %1$d atım</string>
 </resources>

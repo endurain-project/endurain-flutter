@@ -660,6 +660,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Válassza ki, mennyi ideig várjon mozgás nélkül szüneteltetés előtt.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'A Wear OS-alkalmazás is ezt a beállítást használja. Azonnal szünetel, amint megállsz, késleltetés nélkül.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Az Apple Watch-alkalmazás is ezeket a beállításokat használja.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds másodperc';
   }

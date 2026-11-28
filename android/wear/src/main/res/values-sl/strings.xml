@@ -16,7 +16,9 @@
     <string name="summary_uploads">Endurain v telefonu jo bo naložil ob naslednjem odprtju.</string>
     <string name="summary_no_route">Pot GPS ni bila posneta, zato te vadbe še ni mogoče naložiti.</string>
     <string name="waiting_for_phone">Čakanje na Endurain v telefonu: %1$d</string>
-    <string name="permissions_needed">Endurain potrebuje dostop do lokacije in srčnega utripa za snemanje vadb.</string>
+    <string name="permissions_needed">Endurain za snemanje vadbe potrebuje natančno lokacijo.</string>
+    <string name="permissions_blocked">Lokacija je za Endurain izklopljena. Vklopite jo v Nastavitvah, da boste lahko snemali vadbe.</string>
+    <string name="open_settings">Odpri nastavitve</string>
     <string name="start_failed">Vadbe ni bilo mogoče začeti.</string>
     <string name="exercise_unsupported">Ta ura ne more posneti te aktivnosti.</string>
     <string name="queue_failed">Vadbe ni bilo mogoče uvrstiti v čakalno vrsto za telefon. Poskus bo ponovljen.</string>
@@ -31,13 +33,24 @@
     <string name="countdown_start_now">Začni zdaj</string>
     <string name="distance_km">%1$s km</string>
     <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
     <string name="gps_acquiring">Iskanje GPS…</string>
     <string name="gps_lost">Signal GPS izgubljen</string>
     <string name="hr_unavailable">Srčni utrip ni na voljo</string>
+    <string name="hr_not_recorded">Srčni utrip se ne beleži: ni dovoljenja</string>
+    <string name="distance_not_recorded">Razdalja in hitrost se ne beležita: ni dovoljenja</string>
     <string name="restore_failed">Vadbe ni bilo mogoče preveriti. Tapnite V redu za ponoven poskus.</string>
     <string name="takeover_confirm">Druga aplikacija beleži vadbo. Če začnete tukaj, se bo ta končala.</string>
     <string name="takeover_start">Vseeno začni</string>
     <string name="notification_paused">Vadba je začasno ustavljena</string>
     <string name="tile_label">Začni vadbo</string>
+    <string name="tile_start">Začni</string>
+    <string name="last_workout_none">Še ni vadb</string>
+    <string name="waiting_to_sync">Čaka na sinhronizacijo: %1$d</string>
+    <string name="complication_label">Zadnja vadba</string>
+    <string name="complication_to_sync">Za sinhr.</string>
     <string name="heart_rate_description">Srčni utrip: %1$d utripov na minuto</string>
 </resources>

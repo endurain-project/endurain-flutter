@@ -170,6 +170,8 @@
   "activityAutoPauseToggleLabel": "Pausar automáticamente",
   "activityAutoPauseToggleDescription": "Pausa la grabación cuando dejas de moverte y la reanuda en cuanto vuelves a moverte.",
   "activityAutoPauseDelayHelperText": "Elige cuánto tiempo sin movimiento se debe esperar antes de pausar.",
+  "activityAutoPauseWearOsNote": "La app de Wear OS también usa este ajuste. Se pausa en cuanto te detienes, sin la espera.",
+  "activityAutoPauseAppleWatchNote": "La app del Apple Watch también usa estos ajustes.",
   "activityAutoPauseDelayOptionLabel": "{seconds} segundos",
   "activityAutoPausedIndicator": "En pausa automática",
   "activityPausedIndicator": "En pausa",

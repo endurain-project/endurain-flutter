@@ -8,9 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- A "Start workout" tile on Wear OS that opens the app.
-- During a Wear OS workout, the ongoing activity on the watch face and in recents shows the elapsed time and whether the workout is paused.
+- A Wear OS tile that shows the last workout and how many workouts are waiting to sync with the phone, with a button that opens the app to start one.
+- A Wear OS complication that shows how many workouts are waiting to sync with the phone, or otherwise the last workout. Tapping it opens the app.
+- During a Wear OS workout, the ongoing activity on the watch face and in recents shows the elapsed time, distance and heart rate, and whether the workout is paused.
 - Starting a workout on Wear OS while another app is recording one asks for confirmation first, because Health Services ends the other app's workout.
+- Workouts recorded on Wear OS and Apple Watch follow the phone app's auto-pause setting, which the auto-pause settings screen now mentions. Wear OS uses Health Services auto-pause, which pauses as soon as you stop, without the delay. The Apple Watch app pauses after the chosen delay, resumes when you move again, and shows "Auto-paused".
+- The Wear OS workout screen shows the current pace, or the speed for a ride.
 - When Precise Location is off, the iPhone and Apple Watch apps ask for temporary precise location while recording. Recording continues if the user declines.
 - On iPhone, a recording in progress shows its elapsed time, distance and pace (or speed) on the Lock Screen and in the Dynamic Island, and whether it is paused. It can be turned off in the iPhone's Settings for Endurain under Live Activities.
 - Health Sync can import new workouts in the background, without the app being opened. The "Import automatically" toggle (formerly "Auto-sync on resume") also covers background imports.
@@ -37,6 +40,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - TalkBack reads heart rate as "Heart rate, N beats per minute".
   - The countdown shows the GPS status while Health Services warms up.
   - The app uses Material 3 components with a transforming list, and the "Start workout" tile uses the Material 3 tile layout.
+  - The screens use the Material 3 round-screen margins, a share of the screen size, instead of a fixed 24 dp padding.
+  - The crown or bezel turns the workout pages.
+  - When location is denied, the start screen says precise location is needed. If Android will no longer ask, it offers an "Open settings" button.
+  - When heart rate or motion access is denied, the workout screen says which metrics are not recorded instead of showing empty values.
 - In the Apple Watch app:
   - VoiceOver reads each metric with its label.
   - With the always-on display dimmed, the metrics refresh once a minute and the countdown once a second.
@@ -63,6 +70,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Auto-pause handling moved out of the recording service, and import and discovery out of the Health Sync service.
   - Files that grew past the size limit are split, including the Android recorder service, the Wear OS main screen and recorder, the Apple Watch workout manager and the health platform adapter. The file-size guard checks the native sources too.
   - `android/watch_shared` is split into `common` (compiled by the phone and Wear OS builds) and `watch` (Wear OS only).
+  - The Wear OS `PhoneLink` reaches the Data Layer through an interface, so its outbox and the handoff flow have JVM tests. The Wear OS screens have Compose UI tests that run on Robolectric in the existing unit-test task.
   - `MapSettingsRepository` moved to `lib/core/services`. A shared map tile layer and a shared adaptive choice picker replace duplicated code.
 - The README, CONTRIBUTING, SECURITY, the localization guide and the contributor instructions match the code again. The fixes cover project structure, schema version, HealthKit write access, the Kotlin version, build commands, CI checks, minimum OS versions and architecture rules. `dart-defines.json` is git-ignored as documented.
 

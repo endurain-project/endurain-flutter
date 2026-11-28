@@ -659,6 +659,14 @@ class AppLocalizationsPl extends AppLocalizations {
       'Wybierz, jak długo bez ruchu czekać przed wstrzymaniem.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'Aplikacja na Wear OS też korzysta z tego ustawienia. Wstrzymuje się, gdy tylko się zatrzymasz, bez opóźnienia.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Aplikacja na Apple Watch też korzysta z tych ustawień.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds s';
   }

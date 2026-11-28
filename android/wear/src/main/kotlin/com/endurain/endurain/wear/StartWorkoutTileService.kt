@@ -2,7 +2,6 @@ package com.endurain.endurain.wear
 
 import androidx.wear.protolayout.ActionBuilders
 import androidx.wear.protolayout.DeviceParametersBuilders
-import androidx.wear.protolayout.DimensionBuilders.expand
 import androidx.wear.protolayout.LayoutElementBuilders
 import androidx.wear.protolayout.ModifiersBuilders
 import androidx.wear.protolayout.ResourceBuilders
@@ -10,39 +9,57 @@ import androidx.wear.protolayout.TimelineBuilders
 import androidx.wear.protolayout.material3.materialScope
 import androidx.wear.protolayout.material3.primaryLayout
 import androidx.wear.protolayout.material3.text
-import androidx.wear.protolayout.material3.textButton
+import androidx.wear.protolayout.material3.textEdgeButton
+import androidx.wear.protolayout.material3.titleCard
 import androidx.wear.protolayout.types.layoutString
 import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.guava.future
 
 /**
- * A tile with one button that opens the app, so a workout starts a swipe
- * away from the watch face.
+ * A tile with the last workout, how many workouts wait for the phone, and a
+ * button that opens the app, so a workout starts a swipe away from the watch
+ * face. [WorkoutGlance.requestUpdate] asks for a new one when those change.
  *
- * Built with the Material 3 ProtoLayout components, so the button follows the
- * system's dynamic colour theme and the tile's layout margins. Nothing here
- * waits on I/O, so the futures are already completed.
+ * Built with the Material 3 ProtoLayout components, so it follows the
+ * system's dynamic colour theme and the tile's layout margins. The glance is
+ * read off the main thread, since it lists the outbox.
  */
 class StartWorkoutTileService : TileService() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> =
-        Futures.immediateFuture(
+        scope.future {
+            val glance = WorkoutGlance.load(this@StartWorkoutTileService)
             TileBuilders.Tile.Builder()
                 .setResourcesVersion(RESOURCES_VERSION)
                 .setTileTimeline(
-                    TimelineBuilders.Timeline.fromLayoutElement(layout(requestParams.deviceConfiguration)),
+                    TimelineBuilders.Timeline.fromLayoutElement(layout(requestParams.deviceConfiguration, glance)),
                 )
-                .build(),
-        )
+                .build()
+        }
 
     override fun onTileResourcesRequest(
         requestParams: RequestBuilders.ResourcesRequest,
     ): ListenableFuture<ResourceBuilders.Resources> =
         Futures.immediateFuture(ResourceBuilders.Resources.Builder().setVersion(RESOURCES_VERSION).build())
 
-    private fun layout(deviceParameters: DeviceParametersBuilders.DeviceParameters): LayoutElementBuilders.LayoutElement {
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private fun layout(
+        deviceParameters: DeviceParametersBuilders.DeviceParameters,
+        glance: WorkoutGlance,
+    ): LayoutElementBuilders.LayoutElement {
         val opensApp =
             ModifiersBuilders.Clickable.Builder()
                 .setId(CLICKABLE_ID)
@@ -57,14 +74,32 @@ class StartWorkoutTileService : TileService() {
                         .build(),
                 )
                 .build()
+        val last = glance.lastWorkout
         return materialScope(this, deviceParameters) {
             primaryLayout(
+                titleSlot = { text(getString(R.string.app_name).layoutString) },
                 mainSlot = {
-                    textButton(
+                    if (last == null) {
+                        text(getString(R.string.last_workout_none).layoutString)
+                    } else {
+                        titleCard(
+                            onClick = opensApp,
+                            title = { text(getString(last.activityType.label).layoutString) },
+                            content = { text(resources.workoutMetrics(last).layoutString) },
+                            time = { text(workoutDate(last).layoutString) },
+                        )
+                    }
+                },
+                labelForBottomSlot =
+                    if (glance.waitingCount > 0) {
+                        { text(getString(R.string.waiting_to_sync, glance.waitingCount).layoutString) }
+                    } else {
+                        null
+                    },
+                bottomSlot = {
+                    textEdgeButton(
                         onClick = opensApp,
-                        labelContent = { text(getString(R.string.tile_label).layoutString) },
-                        width = expand(),
-                        height = expand(),
+                        labelContent = { text(getString(R.string.tile_start).layoutString) },
                     )
                 },
             )

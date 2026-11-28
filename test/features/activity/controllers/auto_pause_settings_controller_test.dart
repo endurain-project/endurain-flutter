@@ -21,10 +21,15 @@ void main() {
   late FakePreferencesStore preferences;
   late AutoPauseSettingsRepository repository;
 
-  AutoPauseSettingsController buildController() =>
-      AutoPauseSettingsController(repository: repository);
+  var saves = 0;
+
+  AutoPauseSettingsController buildController() => AutoPauseSettingsController(
+    repository: repository,
+    onSaved: () async => saves++,
+  );
 
   setUp(() {
+    saves = 0;
     preferences = FakePreferencesStore();
     repository = AutoPauseSettingsRepository(preferences: preferences);
   });
@@ -64,6 +69,7 @@ void main() {
 
       expect(controller.enabled, isFalse);
       expect(await repository.isEnabled(), isFalse);
+      expect(saves, 1);
     });
 
     test('setEnabled rolls back when persistence fails', () async {
@@ -73,12 +79,23 @@ void main() {
             backend: _ThrowingPreferencesBackend(),
           ),
         ),
+        onSaved: () async => saves++,
       );
       addTearDown(controller.dispose);
 
       await controller.setEnabled(false);
 
       expect(controller.enabled, isTrue);
+      expect(saves, 0);
+    });
+
+    test('setDelaySeconds reports the saved setting', () async {
+      final controller = buildController();
+      addTearDown(controller.dispose);
+
+      await controller.setDelaySeconds(30);
+
+      expect(saves, 1);
     });
 
     test(
@@ -107,6 +124,7 @@ void main() {
             backend: _ThrowingPreferencesBackend(),
           ),
         ),
+        onSaved: () async => saves++,
       );
       addTearDown(controller.dispose);
 
@@ -116,6 +134,7 @@ void main() {
         controller.delaySeconds,
         AutoPauseSettingsRepository.defaultDelaySeconds,
       );
+      expect(saves, 0);
     });
   });
 }

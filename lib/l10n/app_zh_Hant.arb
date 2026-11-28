@@ -170,6 +170,8 @@
   "activityAutoPauseToggleLabel": "自動暫停",
   "activityAutoPauseToggleDescription": "當您停止移動時自動暫停記錄，一旦您重新開始移動即恢復。",
   "activityAutoPauseDelayHelperText": "選擇在暫停前等待多長時間沒有移動。",
+  "activityAutoPauseWearOsNote": "Wear OS 應用程式也使用此設定。你一停下就會暫停，沒有延遲。",
+  "activityAutoPauseAppleWatchNote": "Apple Watch 應用程式也使用這些設定。",
   "activityAutoPauseDelayOptionLabel": "{seconds} 秒",
   "activityAutoPausedIndicator": "自動暫停中",
   "activityPausedIndicator": "已暫停",

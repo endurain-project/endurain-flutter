@@ -170,6 +170,8 @@
   "activityAutoPauseToggleLabel": "Otomatik duraklat",
   "activityAutoPauseToggleDescription": "Hareket etmeyi bıraktığınızda kayıt otomatik olarak duraklatılır ve tekrar hareket etmeye başladığınızda devam eder.",
   "activityAutoPauseDelayHelperText": "Duraklatmadan önce hareketsiz geçecek süreyi seçin.",
+  "activityAutoPauseWearOsNote": "Wear OS uygulaması da bu ayarı kullanır. Durduğunuz anda, gecikme olmadan duraklatır.",
+  "activityAutoPauseAppleWatchNote": "Apple Watch uygulaması da bu ayarları kullanır.",
   "activityAutoPauseDelayOptionLabel": "{seconds} saniye",
   "activityAutoPausedIndicator": "Otomatik duraklatıldı",
   "activityPausedIndicator": "Duraklatıldı",
