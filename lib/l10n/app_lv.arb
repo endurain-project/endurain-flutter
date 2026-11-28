@@ -191,6 +191,8 @@
   "activityAutoPauseToggleLabel": "Automātiski pauzēt",
   "activityAutoPauseToggleDescription": "Ierakstīšana automātiski tiek apturēta, kad pārstājat kustēties, un atsākta, tiklīdz atkal sākat kustēties.",
   "activityAutoPauseDelayHelperText": "Izvēlieties, cik ilgi bez kustības gaidīt pirms pauzes.",
+  "activityAutoPauseWearOsNote": "Arī Wear OS lietotne izmanto šo iestatījumu. Tā pauzē, tiklīdz apstājaties, bez aizkaves.",
+  "activityAutoPauseAppleWatchNote": "Arī Apple Watch lietotne izmanto šos iestatījumus.",
   "activityAutoPauseDelayOptionLabel": "{seconds} sekundes",
   "activityAutoPausedIndicator": "Automātiski pauzēts",
   "activityPausedIndicator": "Pauzēts",

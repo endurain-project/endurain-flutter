@@ -3,12 +3,14 @@ package com.endurain.endurain.wear
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -38,8 +40,8 @@ internal fun ConfirmScreen(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    ScreenScaffold {
-        CenteredColumn {
+    ScreenScaffold { contentPadding ->
+        CenteredColumn(contentPadding) {
             Text(message, textAlign = TextAlign.Center)
             Button(
                 onClick = onConfirm,
@@ -61,22 +63,27 @@ internal fun MessageScreen(
     message: String,
     onDismiss: () -> Unit,
 ) {
-    ScreenScaffold {
-        CenteredColumn {
+    ScreenScaffold { contentPadding ->
+        CenteredColumn(contentPadding) {
             Text(message, textAlign = TextAlign.Center)
             Button(onClick = onDismiss, label = { Text(stringResource(android.R.string.ok)) })
         }
     }
 }
 
-/** The full-screen, centered layout of the workout screens. */
+/**
+ * The full-screen, centered layout of the workout screens, inset by the
+ * [ScreenScaffold]'s [contentPadding]: the Material 3 margins, a share of
+ * the screen size, that keep the content inside a round display.
+ */
 @Composable
 internal fun CenteredColumn(
+    contentPadding: PaddingValues,
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp),
+        modifier = Modifier.fillMaxSize().padding(contentPadding),
         verticalArrangement = verticalArrangement,
         horizontalAlignment = Alignment.CenterHorizontally,
         content = content,
@@ -99,10 +106,7 @@ internal fun FootnoteText(
 
 /** [WorkoutFormat.distance] with its localized unit, such as "1.50 km". */
 @Composable
-internal fun distanceText(meters: Double?): String {
-    val distance = WorkoutFormat.distance(meters)
-    return stringResource(if (distance.imperial) R.string.distance_mi else R.string.distance_km, distance.value)
-}
+internal fun distanceText(meters: Double?): String = LocalResources.current.distanceText(meters)
 
 internal val WatchActivityType.label: Int
     get() =

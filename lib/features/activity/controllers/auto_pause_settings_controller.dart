@@ -8,10 +8,16 @@ import 'package:endurain/shared/state/safe_notifier.dart';
 /// `MeasurementSystemController`-style controllers, this one only needs to
 /// exist for the lifetime of the settings screen.
 class AutoPauseSettingsController extends SafeNotifier {
-  AutoPauseSettingsController({required AutoPauseSettingsRepository repository})
-    : _repository = repository;
+  AutoPauseSettingsController({
+    required AutoPauseSettingsRepository repository,
+    required Future<void> Function() onSaved,
+  }) : _repository = repository,
+       _onSaved = onSaved;
 
   final AutoPauseSettingsRepository _repository;
+
+  /// Runs after a setting is saved, so the watch apps get the new choice.
+  final Future<void> Function() _onSaved;
 
   bool _enabled = AutoPauseSettingsRepository.defaultEnabled;
   int _delaySeconds = AutoPauseSettingsRepository.defaultDelaySeconds;
@@ -48,7 +54,9 @@ class AutoPauseSettingsController extends SafeNotifier {
         _enabled = previous;
         notify();
       }
+      return;
     }
+    await _onSaved();
   }
 
   Future<void> setDelaySeconds(int seconds) async {
@@ -66,6 +74,8 @@ class AutoPauseSettingsController extends SafeNotifier {
         _delaySeconds = previous;
         notify();
       }
+      return;
     }
+    await _onSaved();
   }
 }

@@ -137,6 +137,9 @@ Future<void> main() async {
       // watch push events; app resume alone would miss a cold launch. Inert
       // and silent on builds and platforms without a watch transport.
       unawaited(services.watch.companion.syncPendingSessions());
+      // Send the auto-pause choice the watch apps follow; the watch keeps the
+      // latest one, and a change made in the settings is sent right away.
+      unawaited(services.watch.companion.publishSettings());
     },
     (error, stackTrace) {
       diagnostics.recordErrorSync(

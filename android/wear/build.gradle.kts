@@ -90,6 +90,8 @@ android {
         // The recorder logs through android.util.Log, which the unit-test
         // android.jar stubs out.
         unitTests.isReturnDefaultValues = true
+        // The Compose screen tests run on Robolectric and read the string resources.
+        unitTests.isIncludeAndroidResources = true
     }
 
     sourceSets {
@@ -120,6 +122,7 @@ dependencies {
     implementation(libs.androidx.wear.protolayout)
     implementation(libs.androidx.wear.protolayout.material3)
     implementation(libs.androidx.wear.tiles)
+    implementation(libs.androidx.wear.watchface.complications.data.source.ktx)
     implementation(libs.androidx.health.services.client)
     implementation(libs.play.services.wearable)
     implementation(libs.kotlinx.coroutines.android)
@@ -129,4 +132,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.org.json)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

@@ -731,6 +731,14 @@ class AppLocalizationsSv extends AppLocalizations {
       'Välj hur länge utan rörelse den ska vänta innan pausning.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'Wear OS-appen använder också den här inställningen. Den pausar så fort du stannar, utan fördröjningen.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Apple Watch-appen använder också de här inställningarna.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds sekunder';
   }

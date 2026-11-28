@@ -733,6 +733,14 @@ class AppLocalizationsBg extends AppLocalizations {
       'Изберете колко дълго да чака без движение, преди да постави записа на пауза.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'Приложението за Wear OS също използва тази настройка. То прави пауза веднага щом спрете, без забавянето.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Приложението за Apple Watch също използва тези настройки.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds секунди';
   }

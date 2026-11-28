@@ -16,6 +16,9 @@ import java.time.format.DateTimeParseException
  * Dart has stored the activity, the phone publishes an item at [ackPath];
  * the watch then deletes its copy and its handoff item, and the phone drops
  * the acknowledgement when it sees the handoff item deleted.
+ *
+ * The phone also keeps one item at [SETTINGS_PATH] with the [WatchSettings]
+ * the watch records with; the watch reads the latest one.
  */
 object WatchProtocol {
     /** Mirrors `WatchSessionHandoff.currentPayloadVersion` in Dart. */
@@ -29,10 +32,15 @@ object WatchProtocol {
 
     const val HANDOFF_PATH_PREFIX = "/endurain/handoff/"
     const val ACK_PATH_PREFIX = "/endurain/ack/"
+    const val SETTINGS_PATH = "/endurain/settings"
 
     const val KEY_SESSION_ID = "sessionId"
     const val KEY_VERSION = "version"
     const val KEY_PAYLOAD = "payload"
+
+    /** Mirror the Dart `WatchTransportChannelContract` argument names. */
+    const val KEY_AUTO_PAUSE_ENABLED = "autoPauseEnabled"
+    const val KEY_AUTO_PAUSE_DELAY_SECONDS = "autoPauseDelaySeconds"
 
     /** `PutDataRequest.WEAR_URI_SCHEME`, spelled out so the build without Play Services compiles too. */
     private const val DATA_LAYER_SCHEME = "wear"
@@ -98,3 +106,13 @@ object WatchProtocol {
     private val isoFormatter: DateTimeFormatter =
         DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)
 }
+
+/**
+ * The recording settings the phone shares with the watch (the Dart
+ * `WatchSettings`): the phone's auto-pause choice. Health Services has no
+ * pause delay, so the Wear OS app uses only [autoPauseEnabled].
+ */
+data class WatchSettings(
+    val autoPauseEnabled: Boolean,
+    val autoPauseDelaySeconds: Int,
+)

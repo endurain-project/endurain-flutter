@@ -31,20 +31,29 @@ class WorkoutRecorder(
     private val gateway: ExerciseGateway,
     private val store: WatchRecordingStore,
     handoffs: HandoffSink,
+    lastWorkout: LastWorkoutSink,
     private val platform: WorkoutPlatform,
     private val countdownSetting: CountdownSetting,
+    phoneSettings: WatchSettingsStore,
     private val scope: CoroutineScope,
     restoreBackoffMillis: List<Long> = RESTORE_BACKOFF_MILLIS,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     endTimeoutMillis: Long = END_TIMEOUT_MILLIS,
     countdownTickMillis: Long = CountdownController.TICK_MILLIS,
 ) {
-    constructor(context: Context, phoneLink: PhoneLink) : this(
+    constructor(
+        context: Context,
+        phoneLink: PhoneLink,
+        lastWorkout: LastWorkoutSink,
+        phoneSettings: WatchSettingsStore,
+    ) : this(
         gateway = HealthServicesExerciseGateway(context),
         store = WatchRecordingStore(File(context.applicationContext.noBackupFilesDir, "watch_recording")),
         handoffs = phoneLink,
+        lastWorkout = lastWorkout,
         platform = AndroidWorkoutPlatform(context),
         countdownSetting = StartCountdownSettings(context),
+        phoneSettings = phoneSettings,
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
     )
 
@@ -73,7 +82,7 @@ class WorkoutRecorder(
                     when (metric) {
                         WorkoutMetric.LOCATION -> mutableState.update { it.copy(locationStatus = status) }
                         WorkoutMetric.HEART_RATE -> mutableState.update { it.copy(heartRateStatus = status) }
-                        WorkoutMetric.DISTANCE -> Unit
+                        WorkoutMetric.DISTANCE, WorkoutMetric.SPEED -> Unit
                     }
                 }
 
@@ -87,7 +96,7 @@ class WorkoutRecorder(
         WorkoutFinisher(
             session = session,
             gateway = gateway,
-            handoff = WorkoutHandoff(store, handoffs),
+            handoff = WorkoutHandoff(store, handoffs, lastWorkout),
             platform = platform,
             subscription = subscription,
             scope = scope,
@@ -102,6 +111,7 @@ class WorkoutRecorder(
             platform = platform,
             subscription = subscription,
             countdownSeconds = countdownSeconds,
+            phoneSettings = phoneSettings,
             scope = scope,
             countdownTickMillis = countdownTickMillis,
         )
@@ -188,6 +198,9 @@ class WorkoutRecorder(
         snapshot.distanceTotalMeters?.let { total ->
             mutableState.update { it.copy(distanceMeters = total) }
         }
+        snapshot.speedMetersPerSecond?.let { speed ->
+            mutableState.update { it.copy(speedMetersPerSecond = speed) }
+        }
         snapshot.activeDurationMillis?.let { session.activeDurationMillis = it }
 
         if (!current.isPaused && snapshot.state == GatewayExerciseState.ACTIVE) {
@@ -208,6 +221,8 @@ class WorkoutRecorder(
                 mutableState.update { it.copy(phase = WorkoutPhase.Active(paused = false)) }
                 session.updateServiceStatus()
             }
+            // A pause or resume above already showed the new metrics.
+            else -> session.updateServiceMetrics()
         }
     }
 

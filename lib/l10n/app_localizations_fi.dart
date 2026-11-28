@@ -731,6 +731,14 @@ class AppLocalizationsFi extends AppLocalizations {
       'Valitse, kuinka kauan ilman liikettä odotetaan ennen keskeytystä.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'Myös Wear OS -sovellus käyttää tätä asetusta. Se keskeyttää heti, kun pysähdyt, ilman viivettä.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Myös Apple Watch -sovellus käyttää näitä asetuksia.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds sekuntia';
   }

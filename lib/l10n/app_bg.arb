@@ -191,6 +191,8 @@
   "activityAutoPauseToggleLabel": "Автоматична пауза",
   "activityAutoPauseToggleDescription": "Записът се поставя на пауза автоматично, когато спрете да се движите, и се възобновява, щом отново започнете да се движите.",
   "activityAutoPauseDelayHelperText": "Изберете колко дълго да чака без движение, преди да постави записа на пауза.",
+  "activityAutoPauseWearOsNote": "Приложението за Wear OS също използва тази настройка. То прави пауза веднага щом спрете, без забавянето.",
+  "activityAutoPauseAppleWatchNote": "Приложението за Apple Watch също използва тези настройки.",
   "activityAutoPauseDelayOptionLabel": "{seconds} секунди",
   "activityAutoPausedIndicator": "Автоматична пауза",
   "activityPausedIndicator": "На пауза",

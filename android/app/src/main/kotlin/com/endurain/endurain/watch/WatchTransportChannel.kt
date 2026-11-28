@@ -5,6 +5,7 @@ import android.os.Looper
 import android.util.Log
 import com.endurain.endurain.watchlink.HandoffFileStore
 import com.endurain.endurain.watchlink.WatchProtocol
+import com.endurain.endurain.watchlink.WatchSettings
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
@@ -19,8 +20,9 @@ import java.util.concurrent.Executors
  * Serves the Dart `WatchTransportChannelContract` from a [WatchLink] and the
  * phone's durable inbox.
  *
- * Methods: `linkStatus`, `drainHandoffs` and `acknowledgeHandoff`, each with
- * a `version` argument that must match [WatchProtocol.PAYLOAD_VERSION].
+ * Methods: `linkStatus`, `drainHandoffs`, `acknowledgeHandoff` and
+ * `publishSettings`, each with a `version` argument that must match
+ * [WatchProtocol.PAYLOAD_VERSION].
  * Events: `linkStatusChanged` and `handoffAvailable`.
  */
 class WatchTransportChannel(
@@ -81,6 +83,18 @@ class WatchTransportChannel(
                         }
                     mainHandler.post { result.success(handoffs) }
                 }
+            "publishSettings" -> {
+                val enabled = call.argument<Any>(WatchProtocol.KEY_AUTO_PAUSE_ENABLED) as? Boolean
+                val delaySeconds = (call.argument<Any>(WatchProtocol.KEY_AUTO_PAUSE_DELAY_SECONDS) as? Number)?.toInt()
+                if (enabled == null || delaySeconds == null) {
+                    result.error(ERROR_INVALID_ARGUMENTS, "Missing auto-pause settings", null)
+                    return
+                }
+                runInBackground(result) {
+                    link.publishSettings(WatchSettings(enabled, delaySeconds))
+                    null
+                }
+            }
             else -> {
                 val sessionId = call.argument<String>("sessionId")
                 if (sessionId.isNullOrEmpty()) {
@@ -139,7 +153,7 @@ class WatchTransportChannel(
         const val ERROR_INVALID_ARGUMENTS = "invalid_arguments"
         const val ERROR_UNSUPPORTED_VERSION = "unsupported_version"
         const val ERROR_STORE_READ_FAILED = "store_read_failed"
-        private val KNOWN_METHODS = setOf("linkStatus", "drainHandoffs", "acknowledgeHandoff")
+        private val KNOWN_METHODS = setOf("linkStatus", "drainHandoffs", "acknowledgeHandoff", "publishSettings")
 
         /**
          * Every readable envelope in [inbox], as plain maps and lists the

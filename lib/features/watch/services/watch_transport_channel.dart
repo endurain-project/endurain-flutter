@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:endurain/features/watch/models/watch_link_status.dart';
 import 'package:endurain/features/watch/models/watch_session_handoff.dart';
+import 'package:endurain/features/watch/models/watch_settings.dart';
 import 'package:endurain/features/watch/models/watch_transport_event.dart';
 import 'package:endurain/features/watch/services/watch_transport_adapter.dart';
 import 'package:flutter/services.dart';
@@ -26,10 +27,13 @@ class WatchTransportChannelContract {
   static const String linkStatus = 'linkStatus';
   static const String drainHandoffs = 'drainHandoffs';
   static const String acknowledgeHandoff = 'acknowledgeHandoff';
+  static const String publishSettings = 'publishSettings';
 
   // Method argument keys.
   static const String argVersion = 'version';
   static const String argSessionId = 'sessionId';
+  static const String argAutoPauseEnabled = 'autoPauseEnabled';
+  static const String argAutoPauseDelaySeconds = 'autoPauseDelaySeconds';
 
   // Event payload keys.
   static const String eventType = 'type';
@@ -195,6 +199,25 @@ class MethodChannelWatchTransport implements WatchTransportAdapter {
           WatchTransportChannelContract.argVersion:
               WatchTransportChannelContract.payloadVersion,
           WatchTransportChannelContract.argSessionId: sessionId,
+        },
+      );
+    } on MissingPluginException {
+      return;
+    }
+  }
+
+  @override
+  Future<void> publishSettings(WatchSettings settings) async {
+    try {
+      await _methodChannel.invokeMethod<void>(
+        WatchTransportChannelContract.publishSettings,
+        {
+          WatchTransportChannelContract.argVersion:
+              WatchTransportChannelContract.payloadVersion,
+          WatchTransportChannelContract.argAutoPauseEnabled:
+              settings.autoPauseEnabled,
+          WatchTransportChannelContract.argAutoPauseDelaySeconds:
+              settings.autoPauseDelaySeconds,
         },
       );
     } on MissingPluginException {

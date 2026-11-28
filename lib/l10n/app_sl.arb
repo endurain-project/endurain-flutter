@@ -191,6 +191,8 @@
   "activityAutoPauseToggleLabel": "Samodejno prekini",
   "activityAutoPauseToggleDescription": "Snemanje se samodejno prekine, ko se prenehate premikati, in nadaljuje, ko se znova začnete premikati.",
   "activityAutoPauseDelayHelperText": "Izberite, kako dolgo brez gibanja počakati pred premorom.",
+  "activityAutoPauseWearOsNote": "Tudi aplikacija za Wear OS uporablja to nastavitev. Začasno ustavi takoj, ko se ustavite, brez zamika.",
+  "activityAutoPauseAppleWatchNote": "Tudi aplikacija za Apple Watch uporablja te nastavitve.",
   "activityAutoPauseDelayOptionLabel": "{seconds, plural, one{{seconds} sekunda} two{{seconds} sekundi} few{{seconds} sekunde} other{{seconds} sekund}}",
   "activityAutoPausedIndicator": "Samodejno prekinjeno",
   "activityPausedIndicator": "Prekinjeno",

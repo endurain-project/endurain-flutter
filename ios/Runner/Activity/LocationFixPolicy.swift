@@ -78,18 +78,6 @@ enum LocationFixPolicy {
         return Int64(Date().timeIntervalSince1970 * 1000)
     }
 
-    static func movementSample(_ location: CLLocation, millis: Int64) -> MovementSample {
-        return MovementSample(
-            timestampMillis: millis,
-            latitude: location.coordinate.latitude,
-            longitude: location.coordinate.longitude,
-            speedMetersPerSecond: location.speed >= 0 ? location.speed : nil,
-            horizontalAccuracyMeters: location.horizontalAccuracy >= 0
-                ? location.horizontalAccuracy
-                : nil
-        )
-    }
-
     static func makePoint(
         _ location: CLLocation,
         millis: Int64,

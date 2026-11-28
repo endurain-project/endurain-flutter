@@ -730,6 +730,14 @@ class AppLocalizationsCs extends AppLocalizations {
       'Vyberte, jak dlouho čekat bez pohybu, než dojde k pozastavení.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'Aplikace pro Wear OS toto nastavení používá také. Pozastaví se hned, jak se zastavíte, bez prodlevy.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Aplikace pro Apple Watch tato nastavení používá také.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     String _temp0 = intl.Intl.pluralLogic(
       seconds,

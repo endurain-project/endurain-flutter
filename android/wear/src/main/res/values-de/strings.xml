@@ -16,7 +16,9 @@
     <string name="summary_uploads">Endurain auf deinem Smartphone lädt es beim nächsten Öffnen hoch.</string>
     <string name="summary_no_route">Es wurde keine GPS-Route aufgezeichnet, daher kann dieses Training noch nicht hochgeladen werden.</string>
     <string name="waiting_for_phone">Wartet auf Endurain auf dem Smartphone: %1$d</string>
-    <string name="permissions_needed">Endurain braucht Zugriff auf Standort und Herzfrequenz, um Trainings aufzuzeichnen.</string>
+    <string name="permissions_needed">Endurain benötigt den genauen Standort, um ein Training aufzuzeichnen.</string>
+    <string name="permissions_blocked">Der Standort ist für Endurain deaktiviert. Aktiviere ihn in den Einstellungen, um Trainings aufzuzeichnen.</string>
+    <string name="open_settings">Einstellungen öffnen</string>
     <string name="start_failed">Das Training konnte nicht gestartet werden.</string>
     <string name="exercise_unsupported">Diese Uhr kann diese Aktivität nicht aufzeichnen.</string>
     <string name="queue_failed">Das Training konnte nicht für dein Smartphone eingereiht werden. Es wird erneut versucht.</string>
@@ -31,13 +33,24 @@
     <string name="countdown_start_now">Jetzt starten</string>
     <string name="distance_km">%1$s km</string>
     <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
     <string name="gps_acquiring">GPS wird gesucht…</string>
     <string name="gps_lost">GPS-Signal verloren</string>
     <string name="hr_unavailable">Herzfrequenz nicht verfügbar</string>
+    <string name="hr_not_recorded">Herzfrequenz wird nicht aufgezeichnet: keine Berechtigung</string>
+    <string name="distance_not_recorded">Distanz und Geschwindigkeit werden nicht aufgezeichnet: keine Berechtigung</string>
     <string name="restore_failed">Das Training konnte nicht geprüft werden. Tippe auf OK, um es erneut zu versuchen.</string>
     <string name="takeover_confirm">Eine andere App zeichnet gerade ein Training auf. Wenn du hier startest, wird es beendet.</string>
     <string name="takeover_start">Trotzdem starten</string>
     <string name="notification_paused">Training pausiert</string>
     <string name="tile_label">Training starten</string>
+    <string name="tile_start">Starten</string>
+    <string name="last_workout_none">Noch keine Trainings</string>
+    <string name="waiting_to_sync">Warten auf Synchronisierung: %1$d</string>
+    <string name="complication_label">Letztes Training</string>
+    <string name="complication_to_sync">Zu synchr.</string>
     <string name="heart_rate_description">Herzfrequenz %1$d Schläge pro Minute</string>
 </resources>

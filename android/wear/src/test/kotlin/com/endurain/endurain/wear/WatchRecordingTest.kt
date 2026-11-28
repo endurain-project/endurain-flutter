@@ -45,6 +45,15 @@ class WatchRecordingTest {
     }
 
     @Test
+    fun autoPauseRoundTripsAndOlderRecordingsHaveItOff() {
+        val recording = WatchRecording("s", WatchActivityType.RUN, START, autoPauseEnabled = true)
+        assertEquals(recording, WatchRecording.fromJson(JSONObject(recording.toJson().toString())))
+
+        val older = JSONObject().put("sessionId", "s").put("activityType", "run").put("startedAt", START)
+        assertEquals(false, WatchRecording.fromJson(older)?.autoPauseEnabled)
+    }
+
+    @Test
     fun recordingRoundTripsThroughJson() {
         val recording = WatchRecording("s", WatchActivityType.HIKE, START).paused(START + 5_000)
         assertEquals(recording, WatchRecording.fromJson(JSONObject(recording.toJson().toString())))
@@ -207,8 +216,18 @@ class WatchHandoffBuilderTest {
         assertEquals("2027-01-15T08:01:30.000Z", session.getString("endedAt"))
         assertEquals(60, session.getInt("elapsedDurationSeconds"))
         assertEquals(1, session.getInt("currentSegmentIndex"))
+        assertFalse(session.getBoolean("autoPauseEnabled"))
         val encoded = envelope.getJSONArray("points")
         assertEquals(listOf(0, 1), (0 until encoded.length()).map { encoded.getJSONObject(it).getInt("seg") })
+    }
+
+    @Test
+    fun theEnvelopeSaysWhetherTheWorkoutAutoPaused() {
+        val recording = WatchRecording("s", WatchActivityType.RUN, START, autoPauseEnabled = true)
+
+        val session = WatchHandoffBuilder.envelope(recording, emptyList(), START + 1_000, 1_000).getJSONObject("session")
+
+        assertTrue(session.getBoolean("autoPauseEnabled"))
     }
 
     @Test

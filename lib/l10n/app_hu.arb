@@ -191,6 +191,8 @@
   "activityAutoPauseToggleLabel": "Automatikus szüneteltetés",
   "activityAutoPauseToggleDescription": "A rögzítés automatikusan szünetel, ha megáll, és folytatódik, amint újra mozogni kezd.",
   "activityAutoPauseDelayHelperText": "Válassza ki, mennyi ideig várjon mozgás nélkül szüneteltetés előtt.",
+  "activityAutoPauseWearOsNote": "A Wear OS-alkalmazás is ezt a beállítást használja. Azonnal szünetel, amint megállsz, késleltetés nélkül.",
+  "activityAutoPauseAppleWatchNote": "Az Apple Watch-alkalmazás is ezeket a beállításokat használja.",
   "activityAutoPauseDelayOptionLabel": "{seconds} másodperc",
   "activityAutoPausedIndicator": "Automatikusan szüneteltetve",
   "activityPausedIndicator": "Szüneteltetve",

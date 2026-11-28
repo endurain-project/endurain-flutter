@@ -16,7 +16,9 @@
     <string name="summary_uploads">Endurain telefone ją įkels kitą kartą atidarius programą.</string>
     <string name="summary_no_route">GPS maršrutas neįrašytas, todėl šios treniruotės dar negalima įkelti.</string>
     <string name="waiting_for_phone">Laukiama Endurain telefone: %1$d</string>
-    <string name="permissions_needed">Endurain reikia prieigos prie vietos ir pulso, kad galėtų įrašyti treniruotes.</string>
+    <string name="permissions_needed">Endurain reikia tikslios vietos treniruotei įrašyti.</string>
+    <string name="permissions_blocked">Endurain vietos nustatymas išjungtas. Įjunkite jį nustatymuose, kad galėtumėte įrašyti treniruotes.</string>
+    <string name="open_settings">Atidaryti nustatymus</string>
     <string name="start_failed">Nepavyko pradėti treniruotės.</string>
     <string name="exercise_unsupported">Šis laikrodis negali įrašyti šios veiklos.</string>
     <string name="queue_failed">Nepavyko įtraukti treniruotės į telefono eilę. Bus bandoma dar kartą.</string>
@@ -31,13 +33,24 @@
     <string name="countdown_start_now">Pradėti dabar</string>
     <string name="distance_km">%1$s km</string>
     <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
     <string name="gps_acquiring">Ieškoma GPS…</string>
     <string name="gps_lost">GPS signalas prarastas</string>
     <string name="hr_unavailable">Pulsas nepasiekiamas</string>
+    <string name="hr_not_recorded">Pulsas neįrašomas: nėra leidimo</string>
+    <string name="distance_not_recorded">Atstumas ir greitis neįrašomi: nėra leidimo</string>
     <string name="restore_failed">Nepavyko patikrinti treniruotės. Palieskite Gerai, kad bandytumėte dar kartą.</string>
     <string name="takeover_confirm">Kita programa įrašo treniruotę. Pradėjus čia ji bus baigta.</string>
     <string name="takeover_start">Vis tiek pradėti</string>
     <string name="notification_paused">Treniruotė pristabdyta</string>
     <string name="tile_label">Pradėti treniruotę</string>
+    <string name="tile_start">Pradėti</string>
+    <string name="last_workout_none">Treniruočių dar nėra</string>
+    <string name="waiting_to_sync">Laukia sinchronizavimo: %1$d</string>
+    <string name="complication_label">Paskutinė treniruotė</string>
+    <string name="complication_to_sync">Sinchr.</string>
     <string name="heart_rate_description">Pulsas: %1$d dūžių per minutę</string>
 </resources>

@@ -17,7 +17,7 @@ extension CoreLocationActivityRecorder {
         }
         let effectiveMillis = LocationFixPolicy.effectiveMillis(location)
         let transition = detector.onAutoPausedPoint(
-            LocationFixPolicy.movementSample(location, millis: effectiveMillis)
+            MovementSample(location, millis: effectiveMillis)
         )
         guard case .autoResume = transition else {
             return

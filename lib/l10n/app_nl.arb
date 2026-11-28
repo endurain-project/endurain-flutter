@@ -191,6 +191,8 @@
   "activityAutoPauseToggleLabel": "Automatisch pauzeren",
   "activityAutoPauseToggleDescription": "Pauzeert de opname wanneer je stopt met bewegen en hervat zodra je weer beweegt.",
   "activityAutoPauseDelayHelperText": "Kies hoe lang zonder beweging gewacht moet worden voordat er wordt gepauzeerd.",
+  "activityAutoPauseWearOsNote": "De Wear OS-app gebruikt deze instelling ook. Die pauzeert zodra je stilstaat, zonder de vertraging.",
+  "activityAutoPauseAppleWatchNote": "De Apple Watch-app gebruikt deze instellingen ook.",
   "activityAutoPauseDelayOptionLabel": "{seconds} seconden",
   "activityAutoPausedIndicator": "Automatisch gepauzeerd",
   "activityPausedIndicator": "Gepauzeerd",

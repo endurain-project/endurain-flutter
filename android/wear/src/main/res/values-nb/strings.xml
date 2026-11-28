@@ -16,7 +16,9 @@
     <string name="summary_uploads">Endurain på telefonen laster den opp neste gang appen åpnes.</string>
     <string name="summary_no_route">Ingen GPS-rute ble registrert, så denne treningen kan ikke lastes opp ennå.</string>
     <string name="waiting_for_phone">Venter på Endurain på telefonen: %1$d</string>
-    <string name="permissions_needed">Endurain trenger tilgang til posisjon og puls for å registrere treninger.</string>
+    <string name="permissions_needed">Endurain trenger nøyaktig posisjon for å registrere en treningsøkt.</string>
+    <string name="permissions_blocked">Posisjon er slått av for Endurain. Slå den på i Innstillinger for å registrere treningsøkter.</string>
+    <string name="open_settings">Åpne innstillinger</string>
     <string name="start_failed">Treningen kunne ikke startes.</string>
     <string name="exercise_unsupported">Denne klokken kan ikke registrere denne aktiviteten.</string>
     <string name="queue_failed">Treningen kunne ikke settes i kø for telefonen. Det blir prøvd på nytt.</string>
@@ -31,13 +33,24 @@
     <string name="countdown_start_now">Start nå</string>
     <string name="distance_km">%1$s km</string>
     <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
     <string name="gps_acquiring">Søker etter GPS…</string>
     <string name="gps_lost">GPS-signal tapt</string>
     <string name="hr_unavailable">Puls utilgjengelig</string>
+    <string name="hr_not_recorded">Puls registreres ikke: ingen tillatelse</string>
+    <string name="distance_not_recorded">Distanse og hastighet registreres ikke: ingen tillatelse</string>
     <string name="restore_failed">Kunne ikke kontrollere treningsøkten. Trykk OK for å prøve igjen.</string>
     <string name="takeover_confirm">En annen app registrerer en trening. Starter du her, avsluttes den.</string>
     <string name="takeover_start">Start likevel</string>
     <string name="notification_paused">Trening satt på pause</string>
     <string name="tile_label">Start trening</string>
+    <string name="tile_start">Start</string>
+    <string name="last_workout_none">Ingen treningsøkter ennå</string>
+    <string name="waiting_to_sync">Venter på synkronisering: %1$d</string>
+    <string name="complication_label">Siste trening</string>
+    <string name="complication_to_sync">Til synk</string>
     <string name="heart_rate_description">Puls %1$d slag per minutt</string>
 </resources>

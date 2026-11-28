@@ -191,6 +191,8 @@
   "activityAutoPauseToggleLabel": "Wstrzymuj automatycznie",
   "activityAutoPauseToggleDescription": "Nagrywanie jest automatycznie wstrzymywane, gdy przestaniesz się poruszać, i wznawiane, gdy znów zaczniesz się poruszać.",
   "activityAutoPauseDelayHelperText": "Wybierz, jak długo bez ruchu czekać przed wstrzymaniem.",
+  "activityAutoPauseWearOsNote": "Aplikacja na Wear OS też korzysta z tego ustawienia. Wstrzymuje się, gdy tylko się zatrzymasz, bez opóźnienia.",
+  "activityAutoPauseAppleWatchNote": "Aplikacja na Apple Watch też korzysta z tych ustawień.",
   "activityAutoPauseDelayOptionLabel": "{seconds} s",
   "activityAutoPausedIndicator": "Automatycznie wstrzymano",
   "activityPausedIndicator": "Wstrzymano",

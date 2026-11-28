@@ -4,6 +4,7 @@ import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecordedPoint
 import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchRecordingStore
+import com.endurain.endurain.watchlink.WatchSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -26,112 +27,15 @@ import java.nio.file.Files
 private const val BASE_TIME = 1_800_000_000_000L
 private const val END_TIMEOUT = 20_000L
 
-private class FakeGateway : ExerciseGateway {
-    var supported: Set<WorkoutMetric>? = WorkoutMetric.entries.toSet()
-    val ownership = ArrayDeque<Result<Boolean>>()
-    var ownershipCalls = 0
-    var prepared = 0
-    var started = 0
-    var paused = 0
-    var ended = 0
-    var startFailure: Exception? = null
-    var endFailure: Exception? = null
-    var endReportsEnded = true
-    var otherApp = false
-    var otherAppFailure: Exception? = null
-    var registeredBeforePrepare: Boolean? = null
-    var registered: ExerciseListener? = null
-
-    override suspend fun supportedMetrics(type: WatchActivityType) = supported
-
-    override suspend fun prepare(type: WatchActivityType, metrics: Set<WorkoutMetric>) {
-        registeredBeforePrepare = registered != null
-        prepared++
-    }
-
-    override suspend fun start(type: WatchActivityType, metrics: Set<WorkoutMetric>) {
-        startFailure?.let { throw it }
-        started++
-    }
-
-    override suspend fun pause() {
-        paused++
-    }
-
-    override suspend fun resume() {}
-
-    override suspend fun end() {
-        ended++
-        endFailure?.let { throw it }
-        if (endReportsEnded) registered?.onUpdate(ExerciseSnapshot(GatewayExerciseState.ENDED))
-    }
-
-    override suspend fun ownsRunningExercise(): Boolean {
-        ownershipCalls++
-        return ownership.removeFirst().getOrThrow()
-    }
-
-    override suspend fun otherAppHasExercise(): Boolean {
-        otherAppFailure?.let { throw it }
-        return otherApp
-    }
-
-    override fun setListener(listener: ExerciseListener) {
-        registered = listener
-    }
-
-    override suspend fun clearListener() {
-        registered = null
-    }
-}
-
-private class FakePlatform(private val clock: () -> Long) : WorkoutPlatform {
-    override val sdkInt = 34
-    var services = 0
-    var serviceStops = 0
-    var ticks = 0
-    var startVibrations = 0
-    var lastActiveMillis: Long? = null
-    var lastPaused = false
-
-    override fun isGranted(permission: String) = true
-
-    override fun startService(
-        countingDown: Boolean,
-        activeMillis: Long?,
-        paused: Boolean,
-    ) {
-        services++
-        if (activeMillis != null) {
-            lastActiveMillis = activeMillis
-            lastPaused = paused
-        }
-    }
-
-    override fun stopService() {
-        serviceStops++
-    }
-
-    override fun vibrateTick() {
-        ticks++
-    }
-
-    override fun vibrateStart() {
-        startVibrations++
-    }
-
-    override fun nowMillis() = clock()
-}
-
-private class FakeCountdownSetting(override var seconds: Int = 0) : CountdownSetting
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkoutRecorderTest {
     private lateinit var directory: File
     private lateinit var store: WatchRecordingStore
     private val gateway = FakeGateway()
     private val handoffs = mutableListOf<String>()
+    private val lastWorkouts = mutableListOf<WorkoutSummary>()
     private val setting = FakeCountdownSetting()
+    private val phoneSettings = FakeWatchSettingsStore()
 
     @Before
     fun setUp() {
@@ -152,8 +56,10 @@ class WorkoutRecorderTest {
         gateway = gateway,
         store = store,
         handoffs = sink,
+        lastWorkout = LastWorkoutSink { lastWorkouts += it },
         platform = platform,
         countdownSetting = setting,
+        phoneSettings = phoneSettings,
         scope = scope,
         restoreBackoffMillis = listOf(1_000, 2_000, 4_000),
         ioDispatcher = StandardTestDispatcher(testScheduler),
@@ -259,6 +165,8 @@ class WorkoutRecorderTest {
             assertEquals(1, handoffs.size)
             assertEquals(false, store.hasRecording())
             assertEquals(1, platform.serviceStops)
+            assertEquals(listOf(phase.summary), lastWorkouts)
+            assertEquals(BASE_TIME + testScheduler.currentTime, phase.summary.endedAtMillis)
         }
 
     @Test
@@ -341,6 +249,10 @@ class WorkoutRecorderTest {
             assertEquals(WorkoutPhase.Idle, recorder.state.value.phase)
             assertEquals(listOf("saved"), handoffs)
             assertEquals(false, store.hasRecording())
+            assertEquals(
+                listOf(WorkoutSummary(WatchActivityType.RUN, BASE_TIME - 300_000, 300_000, null, hasRoute = true)),
+                lastWorkouts,
+            )
         }
 
     @Test
@@ -536,15 +448,57 @@ class WorkoutRecorderTest {
             val recorder = recorder(this, platform)
             recorder.start(WatchActivityType.RUN)
             runCurrent()
-            assertEquals(false, platform.lastPaused)
+            assertEquals(false, platform.lastStatus?.paused)
 
             advanceTimeBy(5_000)
             gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED))
-            assertEquals(true, platform.lastPaused)
-            assertEquals(5_000L, platform.lastActiveMillis)
+            assertEquals(true, platform.lastStatus?.paused)
+            assertEquals(5_000L, platform.lastStatus?.activeMillis)
 
             gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE))
-            assertEquals(false, platform.lastPaused)
+            assertEquals(false, platform.lastStatus?.paused)
+        }
+
+    @Test
+    fun metricsReachTheOngoingActivityOnlyWhenTheShownValuesChange() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRateBpm = 120, distanceTotalMeters = 1000.0),
+            )
+            assertEquals(1, platform.statusUpdates)
+            assertEquals(RecordingStatus(0, false, 1000.0, 120), platform.lastStatus)
+
+            // 1.00 km and 120 bpm are still what is shown.
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRateBpm = 120, distanceTotalMeters = 1001.0),
+            )
+            assertEquals(1, platform.statusUpdates)
+
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRateBpm = 121))
+            assertEquals(2, platform.statusUpdates)
+            assertEquals(121, platform.lastStatus?.heartRateBpm)
+            assertEquals(1001.0, platform.lastStatus?.distanceMeters)
+        }
+
+    @Test
+    fun pausingKeepsTheMetricsInTheOngoingActivity() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRateBpm = 130, distanceTotalMeters = 2500.0),
+            )
+
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED))
+
+            assertEquals(RecordingStatus(0, true, 2500.0, 130), platform.lastStatus)
         }
 
     @Test
@@ -657,5 +611,102 @@ class WorkoutRecorderTest {
             assertTrue(recorder.state.value.phase is WorkoutPhase.Finished)
             assertEquals(R.string.queue_failed, recorder.state.value.errorMessage)
             assertTrue(store.hasRecording())
+            assertTrue(lastWorkouts.isEmpty())
+        }
+
+    @Test
+    fun speedReachesTheState() =
+        runTest {
+            val recorder = recorder(this)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, speedMetersPerSecond = 3.5))
+
+            assertEquals(3.5, recorder.state.value.speedMetersPerSecond)
+        }
+
+    @Test
+    fun metricsLeftOutForAMissingPermissionReachTheState() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            platform.denied = setOf(ExercisePermissions.heartRate(platform.sdkInt))
+            gateway.supported = setOf(WorkoutMetric.LOCATION, WorkoutMetric.HEART_RATE, WorkoutMetric.DISTANCE)
+            val recorder = recorder(this, platform)
+
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+
+            assertEquals(WorkoutPhase.Active(paused = false), recorder.state.value.phase)
+            assertEquals(setOf(WorkoutMetric.HEART_RATE), recorder.state.value.missingMetrics)
+            assertEquals(setOf(WorkoutMetric.LOCATION, WorkoutMetric.DISTANCE), gateway.startedMetrics)
+        }
+
+    @Test
+    fun aRestoredWorkoutStillReportsTheMetricsWithoutPermission() =
+        runTest {
+            saveRecording()
+            gateway.ownership += Result.success(true)
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            platform.denied = setOf("android.permission.ACTIVITY_RECOGNITION")
+            val recorder = recorder(this, platform)
+
+            recorder.restoreUnfinishedRecording()
+            runCurrent()
+
+            assertEquals(setOf(WorkoutMetric.DISTANCE, WorkoutMetric.SPEED), recorder.state.value.missingMetrics)
+        }
+
+    @Test
+    fun autoPauseFollowsThePhoneWhenTheWatchCanAutoPause() =
+        runTest {
+            phoneSettings.settings = WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 10)
+            val recorder = recorder(this)
+
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+
+            assertEquals(true, gateway.startedAutoPause)
+            assertTrue(store.load()!!.first.autoPauseEnabled)
+        }
+
+    @Test
+    fun autoPauseStaysOffWhenTheWatchCannotAutoPauseThisActivity() =
+        runTest {
+            phoneSettings.settings = WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 10)
+            gateway.autoPauseSupported = false
+            val recorder = recorder(this)
+
+            recorder.start(WatchActivityType.RIDE)
+            runCurrent()
+
+            assertEquals(false, gateway.startedAutoPause)
+            assertEquals(false, store.load()!!.first.autoPauseEnabled)
+        }
+
+    @Test
+    fun autoPauseStaysOffUntilThePhoneSharesItsChoice() =
+        runTest {
+            val recorder = recorder(this)
+
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+
+            assertEquals(false, gateway.startedAutoPause)
+        }
+
+    @Test
+    fun autoPauseIsReadWhenTheCountdownEnds() =
+        runTest {
+            setting.seconds = 3
+            val recorder = recorder(this)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            phoneSettings.settings = WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 10)
+
+            recorder.skipCountdown()
+            runCurrent()
+
+            assertEquals(true, gateway.startedAutoPause)
         }
 }

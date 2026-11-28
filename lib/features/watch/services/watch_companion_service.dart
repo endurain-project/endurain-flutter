@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/utils/single_flight.dart';
 import 'package:endurain/features/watch/models/watch_session_handoff.dart';
+import 'package:endurain/features/watch/models/watch_settings.dart';
 import 'package:endurain/features/watch/models/watch_transport_event.dart';
 import 'package:endurain/features/watch/services/watch_session_ingestion_service.dart';
 import 'package:endurain/features/watch/services/watch_transport_adapter.dart';
@@ -56,10 +57,12 @@ class WatchCompanionService {
   WatchCompanionService({
     required WatchTransportAdapter transport,
     required WatchSessionIngestionService ingestionService,
+    required Future<WatchSettings> Function() readSettings,
     Future<void> Function()? onActivitiesIngested,
     DiagnosticsRecorder? diagnostics,
   }) : _transport = transport,
        _ingestionService = ingestionService,
+       _readSettings = readSettings,
        _onActivitiesIngested = onActivitiesIngested,
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder() {
     _eventSubscription = _transport.events.listen(
@@ -72,6 +75,7 @@ class WatchCompanionService {
 
   final WatchTransportAdapter _transport;
   final WatchSessionIngestionService _ingestionService;
+  final Future<WatchSettings> Function() _readSettings;
   final Future<void> Function()? _onActivitiesIngested;
   final DiagnosticsRecorder _diagnostics;
 
@@ -173,6 +177,26 @@ class WatchCompanionService {
       }
     }
     return summary;
+  }
+
+  /// Sends the settings the watch apps follow (auto-pause) to the paired
+  /// watch. Called at launch and after the user changes them; the watch keeps
+  /// the latest value, so a watch out of range catches up when it reconnects.
+  ///
+  /// Never throws: a failure is recorded as a breadcrumb and the next call
+  /// sends the settings again.
+  Future<void> publishSettings() async {
+    if (_disposed) {
+      return;
+    }
+    try {
+      await _transport.publishSettings(await _readSettings());
+    } catch (error) {
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.watchSettingsFailed,
+        details: {'type': error.runtimeType.toString()},
+      );
+    }
   }
 
   /// Returns `null` when the transport could not be read, so the caller can

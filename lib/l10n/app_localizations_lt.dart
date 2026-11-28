@@ -725,6 +725,14 @@ class AppLocalizationsLt extends AppLocalizations {
       'Pasirinkite, kiek laiko be judėjimo laukti prieš pristabdant.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'Wear OS programa taip pat naudoja šį nustatymą. Ji pristabdo vos sustojus, be delsos.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Apple Watch programa taip pat naudoja šiuos nustatymus.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds sek.';
   }

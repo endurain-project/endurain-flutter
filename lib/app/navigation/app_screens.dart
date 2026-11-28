@@ -180,8 +180,10 @@ class AppScreens {
         ),
       ),
       autoPause: (context) => AutoPauseSettingsScreen(
-        createController: () =>
-            AutoPauseSettingsController(repository: activity.autoPauseSettings),
+        createController: () => AutoPauseSettingsController(
+          repository: activity.autoPauseSettings,
+          onSaved: _services.watch.companion.publishSettings,
+        ),
       ),
       audioAnnouncements: (context) => AudioAnnouncementSettingsScreen(
         controller: activity.audioAnnouncementSettingsController,

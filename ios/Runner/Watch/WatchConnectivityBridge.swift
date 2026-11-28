@@ -11,11 +11,15 @@ import os
 /// whenever it runs and acknowledges what it stored, and only then is the
 /// watch told it may delete its copy.
 ///
+/// The phone's settings go the other way as the application context, which
+/// the watch receives even when its app is not running.
+///
 /// WatchConnectivity calls the delegate on a background queue, Dart's
-/// acknowledgements arrive on an I/O queue, and the Flutter callbacks run on
-/// the main actor. The bridge is `Sendable`: the callbacks are main-actor
-/// state, the inbox locks itself, and the queued acknowledgements are only
-/// read and written under [acknowledgementLock].
+/// acknowledgements and settings arrive on an I/O queue, and the Flutter
+/// callbacks run on the main actor. The bridge is `Sendable`: the callbacks
+/// are main-actor state, the inbox locks itself, and the queued
+/// acknowledgements and settings are only read and written under
+/// [acknowledgementLock] and [settingsLock].
 final class WatchConnectivityBridge: NSObject, WCSessionDelegate, Sendable {
     private static let log = AppLogger.make(category: "WatchConnectivityBridge")
 
@@ -41,6 +45,8 @@ final class WatchConnectivityBridge: NSObject, WCSessionDelegate, Sendable {
     nonisolated(unsafe) private let defaults: UserDefaults
     private static let pendingAcknowledgementsKey = "endurain.watch.pending_acknowledgements"
     private let acknowledgementLock = NSLock()
+    private static let pendingSettingsKey = "endurain.watch.pending_settings"
+    private let settingsLock = NSLock()
 
     init(
         inbox: HandoffFileStore = HandoffFileStore(directory: WatchConnectivityBridge.defaultInboxDirectory()),
@@ -145,6 +151,57 @@ final class WatchConnectivityBridge: NSObject, WCSessionDelegate, Sendable {
         }
     }
 
+    /// Sends [settings] to the watch as its application context. The latest
+    /// value is queued durably and sent once the session is usable, like an
+    /// acknowledgement.
+    func publishSettings(_ settings: WatchAutoPauseSettings) {
+        settingsLock.lock()
+        defaults.set(WatchProtocol.settingsContext(settings), forKey: Self.pendingSettingsKey)
+        settingsLock.unlock()
+        flushSettings()
+    }
+
+    /// The setting queued for the watch, or nil when it has none.
+    func pendingSettings() -> WatchAutoPauseSettings? {
+        return defaults.dictionary(forKey: Self.pendingSettingsKey)
+            .flatMap(WatchProtocol.autoPauseSettings(in:))
+    }
+
+    /// Hands the queued setting to WatchConnectivity, which delivers the
+    /// latest application context to the watch even when its app is not
+    /// running.
+    func flushSettings() {
+        guard WCSession.isSupported() else {
+            return
+        }
+        let session = WCSession.default
+        guard session.activationState == .activated,
+              session.isPaired,
+              session.isWatchAppInstalled
+        else {
+            return
+        }
+        transferPendingSettings { context in
+            try session.updateApplicationContext(context)
+        }
+    }
+
+    /// Passes the queued settings context to [transfer] and drops it once
+    /// handed over. One [transfer] refuses stays queued for the next flush.
+    func transferPendingSettings(_ transfer: ([String: Any]) throws -> Void) {
+        settingsLock.lock()
+        defer { settingsLock.unlock() }
+        guard let context = defaults.dictionary(forKey: Self.pendingSettingsKey) else {
+            return
+        }
+        do {
+            try transfer(context)
+            defaults.removeObject(forKey: Self.pendingSettingsKey)
+        } catch {
+            Self.log.error("Could not send the settings to the watch: \(error.localizedDescription, privacy: .private)")
+        }
+    }
+
     /// What happened to a file received from the watch.
     enum ReceiveOutcome: Equatable {
         /// Stored in the inbox for Dart.
@@ -236,6 +293,7 @@ final class WatchConnectivityBridge: NSObject, WCSessionDelegate, Sendable {
         error: Error?
     ) {
         flushAcknowledgements()
+        flushSettings()
         notifyLinkStatus()
     }
 
@@ -250,6 +308,7 @@ final class WatchConnectivityBridge: NSObject, WCSessionDelegate, Sendable {
 
     func sessionWatchStateDidChange(_ session: WCSession) {
         flushAcknowledgements()
+        flushSettings()
         notifyLinkStatus()
     }
 

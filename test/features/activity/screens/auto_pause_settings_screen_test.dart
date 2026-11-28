@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/auto_pause_settings_controller.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:endurain/features/activity/screens/auto_pause_settings_screen.dart';
@@ -36,10 +37,16 @@ void main() {
     repository = AutoPauseSettingsRepository(
       preferences: FakePreferencesStore(),
     );
-    controller = AutoPauseSettingsController(repository: repository);
+    controller = AutoPauseSettingsController(
+      repository: repository,
+      onSaved: () async {},
+    );
   });
 
-  tearDown(() => controller.dispose());
+  tearDown(() {
+    controller.dispose();
+    PlatformUtils.debugResetOverrides();
+  });
 
   Future<void> pumpScreen(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -50,6 +57,26 @@ void main() {
       ),
     );
   }
+
+  testWidgets('says the Wear OS app follows the setting without the delay', (
+    tester,
+  ) async {
+    PlatformUtils.debugIsApplePlatformOverride = false;
+    await pumpScreen(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.activityAutoPauseWearOsNote), findsOneWidget);
+    expect(find.text(l10n.activityAutoPauseAppleWatchNote), findsNothing);
+  });
+
+  testWidgets('says the Apple Watch app follows the setting', (tester) async {
+    PlatformUtils.debugIsApplePlatformOverride = true;
+    await pumpScreen(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.activityAutoPauseAppleWatchNote), findsOneWidget);
+    expect(find.text(l10n.activityAutoPauseWearOsNote), findsNothing);
+  });
 
   testWidgets('shows the toggle enabled by default with delay options', (
     tester,
@@ -74,7 +101,10 @@ void main() {
     controller.dispose();
     final blockingRepository = _BlockingAutoPauseSettingsRepository();
     repository = blockingRepository;
-    controller = AutoPauseSettingsController(repository: repository);
+    controller = AutoPauseSettingsController(
+      repository: repository,
+      onSaved: () async {},
+    );
 
     await pumpScreen(tester);
     await tester.pump();

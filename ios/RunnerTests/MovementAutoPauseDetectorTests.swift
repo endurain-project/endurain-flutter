@@ -1,8 +1,16 @@
 import XCTest
 
+#if os(watchOS)
+@testable import EndurainWatch
+#else
 @testable import Runner
+#endif
 
 /// Unit tests for `MovementAutoPauseDetector`.
+///
+/// The detector is compiled into the iPhone and Apple Watch apps, so these
+/// tests (the shared vectors included) run in RunnerTests and
+/// EndurainWatchTests.
 ///
 /// Mirrors the Dart test suite for
 /// `test/helpers/movement_auto_pause_detector.dart` and the

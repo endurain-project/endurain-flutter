@@ -55,6 +55,9 @@ internal class WorkoutRestorer(
                     session.state.update { WorkoutUiState(errorMessage = it.errorMessage) }
                 }
                 true -> {
+                    // What Health Services supports is not asked again here; a
+                    // metric without its permission is missing either way.
+                    session.noteMissingPermissions(WorkoutMetric.entries.toSet())
                     session.attach(saved, savedPoints)
                     subscription.register()
                     session.updateServiceStatus()

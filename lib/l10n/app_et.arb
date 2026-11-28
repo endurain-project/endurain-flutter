@@ -191,6 +191,8 @@
   "activityAutoPauseToggleLabel": "Automaatne peatamine",
   "activityAutoPauseToggleDescription": "Salvestus peatub automaatselt, kui lõpetate liikumise, ja jätkub, kui hakkate uuesti liikuma.",
   "activityAutoPauseDelayHelperText": "Valige, kui kaua ilma liikumiseta enne peatamist oodata.",
+  "activityAutoPauseWearOsNote": "Wear OS-i rakendus kasutab samuti seda seadet. See peatub kohe, kui seisma jääd, ilma viivituseta.",
+  "activityAutoPauseAppleWatchNote": "Apple Watchi rakendus kasutab samuti neid seadeid.",
   "activityAutoPauseDelayOptionLabel": "{seconds} sekundit",
   "activityAutoPausedIndicator": "Automaatselt peatatud",
   "activityPausedIndicator": "Peatatud",

@@ -733,6 +733,14 @@ class AppLocalizationsHr extends AppLocalizations {
       'Odaberite koliko dugo bez kretanja treba pričekati prije pauze.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'Aplikacija za Wear OS također koristi ovu postavku. Pauzira čim stanete, bez odgode.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Aplikacija za Apple Watch također koristi ove postavke.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     String _temp0 = intl.Intl.pluralLogic(
       seconds,

@@ -191,6 +191,8 @@
   "activityAutoPauseToggleLabel": "Аутоматски паузирај",
   "activityAutoPauseToggleDescription": "Снимање се аутоматски паузира када престанете да се крећете и наставља чим поново почнете да се крећете.",
   "activityAutoPauseDelayHelperText": "Изаберите колико дуго без покрета треба сачекати пре паузирања.",
+  "activityAutoPauseWearOsNote": "Апликација за Wear OS такође користи ово подешавање. Паузира чим станете, без одлагања.",
+  "activityAutoPauseAppleWatchNote": "Апликација за Apple Watch такође користи ова подешавања.",
   "activityAutoPauseDelayOptionLabel": "{seconds, plural, one{{seconds} секунда} few{{seconds} секунде} other{{seconds} секунди}}",
   "activityAutoPausedIndicator": "Аутоматски паузирано",
   "activityPausedIndicator": "Паузирано",

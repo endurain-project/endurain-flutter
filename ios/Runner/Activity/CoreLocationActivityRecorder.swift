@@ -355,7 +355,7 @@ final class CoreLocationActivityRecorder:
         // so stillness timing advances from wall-clock progress on every fix
         // (including noisy ones the detector itself discounts as movement
         // evidence), matching the Android/Dart recorders.
-        let sample = LocationFixPolicy.movementSample(location, millis: effectiveMillis)
+        let sample = MovementSample(location, millis: effectiveMillis)
         let transition: MovementAutoPauseTransition
         if let detector = autoPauseDetector {
             transition = detector.onActivePoint(sample)

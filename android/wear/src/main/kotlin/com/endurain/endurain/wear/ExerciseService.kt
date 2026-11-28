@@ -3,7 +3,6 @@ package com.endurain.endurain.wear
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -13,6 +12,7 @@ import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -36,23 +36,9 @@ class ExerciseService : Service() {
             return START_NOT_STICKY
         }
         val countingDown = intent?.getBooleanExtra(EXTRA_COUNTING_DOWN, false) == true
-        val paused = intent?.getBooleanExtra(EXTRA_PAUSED, false) == true
-        val activeMillis = intent?.getLongExtra(EXTRA_ACTIVE_MILLIS, NO_ACTIVE_TIME)?.takeIf { it >= 0 }
-        val title =
-            getString(
-                when {
-                    countingDown -> R.string.notification_starting
-                    paused -> R.string.notification_paused
-                    else -> R.string.notification_recording
-                },
-            )
-        val openApp =
-            PendingIntent.getActivity(
-                this,
-                0,
-                Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
+        val status = intent?.recordingStatus()
+        val title = getString(titleRes(countingDown, paused = status?.paused == true))
+        val openApp = MainActivity.openAppIntent(this)
         val notification =
             NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_workout)
@@ -64,7 +50,7 @@ class ExerciseService : Service() {
         OngoingActivity.Builder(applicationContext, NOTIFICATION_ID, notification)
             .setStaticIcon(R.drawable.ic_workout)
             .setTouchIntent(openApp)
-            .setStatus(status(title, activeMillis, paused))
+            .setStatus(ongoingStatus(this, title, status))
             .build()
             .apply(applicationContext)
 
@@ -79,25 +65,14 @@ class ExerciseService : Service() {
         return START_STICKY
     }
 
-    /** The ongoing activity's text, with a stopwatch of the active time when it is known. */
-    private fun status(
-        title: String,
-        activeMillis: Long?,
-        paused: Boolean,
-    ): Status {
-        val builder = Status.Builder().addPart("state", Status.TextPart(title))
-        if (activeMillis == null) return builder.addTemplate("#state#").build()
-        val now = SystemClock.elapsedRealtime()
-        val stopwatch =
-            if (paused) {
-                // (timeZero, pausedAt): frozen at the active time. The third
-                // constructor argument is a target duration, which a workout
-                // stopwatch does not have.
-                Status.StopwatchPart(now - activeMillis, now)
-            } else {
-                Status.StopwatchPart(now - activeMillis)
-            }
-        return builder.addPart("time", stopwatch).addTemplate("#state# #time#").build()
+    private fun Intent.recordingStatus(): RecordingStatus? {
+        if (!hasExtra(EXTRA_ACTIVE_MILLIS)) return null
+        return RecordingStatus(
+            activeMillis = getLongExtra(EXTRA_ACTIVE_MILLIS, 0),
+            paused = getBooleanExtra(EXTRA_PAUSED, false),
+            distanceMeters = if (hasExtra(EXTRA_DISTANCE)) getDoubleExtra(EXTRA_DISTANCE, 0.0) else null,
+            heartRateBpm = if (hasExtra(EXTRA_HEART_RATE)) getIntExtra(EXTRA_HEART_RATE, 0) else null,
+        )
     }
 
     private fun foregroundTypes(): Int {
@@ -123,7 +98,8 @@ class ExerciseService : Service() {
         private const val EXTRA_COUNTING_DOWN = "countingDown"
         private const val EXTRA_ACTIVE_MILLIS = "activeMillis"
         private const val EXTRA_PAUSED = "paused"
-        private const val NO_ACTIVE_TIME = -1L
+        private const val EXTRA_DISTANCE = "distanceMeters"
+        private const val EXTRA_HEART_RATE = "heartRateBpm"
 
         /** Creates the notification channel; once per process, from the Application. */
         fun createNotificationChannel(context: Context) {
@@ -139,19 +115,88 @@ class ExerciseService : Service() {
         fun start(
             context: Context,
             countingDown: Boolean = false,
-            activeMillis: Long? = null,
-            paused: Boolean = false,
+            status: RecordingStatus? = null,
         ) {
             val intent =
                 Intent(context, ExerciseService::class.java)
                     .putExtra(EXTRA_COUNTING_DOWN, countingDown)
-                    .putExtra(EXTRA_ACTIVE_MILLIS, activeMillis ?: NO_ACTIVE_TIME)
-                    .putExtra(EXTRA_PAUSED, paused)
+            if (status != null) {
+                intent.putExtra(EXTRA_ACTIVE_MILLIS, status.activeMillis).putExtra(EXTRA_PAUSED, status.paused)
+                status.distanceMeters?.let { intent.putExtra(EXTRA_DISTANCE, it) }
+                status.heartRateBpm?.let { intent.putExtra(EXTRA_HEART_RATE, it) }
+            }
             ContextCompat.startForegroundService(context, intent)
+        }
+
+        /**
+         * Shows [status] in the ongoing activity the running service posted,
+         * by re-posting its notification. Does nothing when none is shown, or
+         * when notifications are not allowed and the re-post would be dropped.
+         */
+        fun updateStatus(
+            context: Context,
+            status: RecordingStatus,
+        ) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                return
+            }
+            val activity = OngoingActivity.recoverOngoingActivity(context) ?: return
+            val title = context.getString(titleRes(countingDown = false, paused = status.paused))
+            activity.update(context, ongoingStatus(context, title, status))
         }
 
         fun stop(context: Context) {
             context.stopService(Intent(context, ExerciseService::class.java))
+        }
+
+        @StringRes
+        private fun titleRes(
+            countingDown: Boolean,
+            paused: Boolean,
+        ): Int =
+            when {
+                countingDown -> R.string.notification_starting
+                paused -> R.string.notification_paused
+                else -> R.string.notification_recording
+            }
+
+        /**
+         * The ongoing activity's text: [title], then for a recording a
+         * stopwatch of its active time and the metrics known so far.
+         */
+        private fun ongoingStatus(
+            context: Context,
+            title: String,
+            status: RecordingStatus?,
+        ): Status {
+            val builder = Status.Builder().addPart("state", Status.TextPart(title))
+            if (status == null) return builder.addTemplate("#state#").build()
+            val now = SystemClock.elapsedRealtime()
+            val stopwatch =
+                if (status.paused) {
+                    // (timeZero, pausedAt): frozen at the active time. The third
+                    // constructor argument is a target duration, which a workout
+                    // stopwatch does not have.
+                    Status.StopwatchPart(now - status.activeMillis, now)
+                } else {
+                    Status.StopwatchPart(now - status.activeMillis)
+                }
+            builder.addPart("time", stopwatch)
+            val parts = mutableListOf("#time#")
+            status.distanceMeters?.let {
+                builder.addPart("distance", Status.TextPart(context.resources.distanceText(it)))
+                parts += "#distance#"
+            }
+            status.heartRateBpm?.let {
+                builder.addPart("heartRate", Status.TextPart(context.resources.heartRateText(it)))
+                parts += "#heartRate#"
+            }
+            return builder
+                .addTemplate("#state# " + parts.joinToString(context.getString(R.string.metric_separator)))
+                .build()
         }
     }
 }

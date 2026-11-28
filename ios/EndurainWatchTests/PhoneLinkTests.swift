@@ -9,15 +9,24 @@ import XCTest
 final class PhoneLinkTests: XCTestCase {
     private var directory: URL!
     private var outbox: HandoffFileStore!
+    private var defaults: UserDefaults!
+    private var suiteName: String!
 
     override func setUp() async throws {
         directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("PhoneLinkTests-\(UUID().uuidString)", isDirectory: true)
         outbox = HandoffFileStore(directory: directory)
+        suiteName = "PhoneLinkTests-\(UUID().uuidString)"
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
     }
 
     override func tearDown() async throws {
         try? FileManager.default.removeItem(at: directory)
+        defaults.removePersistentDomain(forName: suiteName)
+    }
+
+    private func makeLink() -> PhoneLink {
+        return PhoneLink(outbox: outbox, defaults: defaults)
     }
 
     private func due(after seconds: TimeInterval, from now: Date) -> Bool {
@@ -93,6 +102,37 @@ final class PhoneLinkTests: XCTestCase {
         )
 
         XCTAssertNil(outbox.data(for: "done"))
+    }
+
+    // MARK: - Settings from the phone
+
+    func testAutoPauseIsOffUntilThePhoneSendsItsSetting() {
+        XCTAssertEqual(makeLink().autoPauseSettings, .disabled)
+        XCTAssertEqual(WatchAutoPauseSettings.disabled, WatchAutoPauseSettings(enabled: false, delaySeconds: 5))
+    }
+
+    func testTheReceivedSettingIsKeptAcrossLaunches() {
+        let settings = WatchAutoPauseSettings(enabled: true, delaySeconds: 20)
+        makeLink().session(
+            .default,
+            didReceiveApplicationContext: WatchProtocol.settingsContext(settings)
+        )
+
+        XCTAssertEqual(makeLink().autoPauseSettings, settings)
+    }
+
+    func testAnUnreadableContextKeepsThePreviousSetting() {
+        let link = makeLink()
+        let settings = WatchAutoPauseSettings(enabled: true, delaySeconds: 10)
+        link.receive(applicationContext: WatchProtocol.settingsContext(settings))
+
+        var newer = WatchProtocol.settingsContext(.disabled)
+        newer[WatchProtocol.keyVersion] = WatchProtocol.payloadVersion + 1
+        link.receive(applicationContext: newer)
+        link.receive(applicationContext: ["autoPauseEnabled": false])
+        link.receive(applicationContext: [:])
+
+        XCTAssertEqual(link.autoPauseSettings, settings)
     }
 
     func testTheDefaultStorageDirectoriesAreNamedAsTheyAlwaysWere() {

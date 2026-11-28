@@ -8,6 +8,18 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.content.ContextCompat
 
+/**
+ * What the ongoing activity shows while a workout records: a stopwatch of
+ * [activeMillis] of active time, frozen while [paused], and the latest
+ * metrics, each left out while unknown.
+ */
+data class RecordingStatus(
+    val activeMillis: Long,
+    val paused: Boolean,
+    val distanceMeters: Double?,
+    val heartRateBpm: Int?,
+)
+
 /** What the recorder needs from the Android framework, so its state machine runs on the JVM. */
 interface WorkoutPlatform {
     val sdkInt: Int
@@ -16,14 +28,15 @@ interface WorkoutPlatform {
 
     /**
      * Puts [ExerciseService] in the foreground (or only switches its
-     * notification). With [activeMillis] the ongoing activity shows a
-     * stopwatch of that much active time, frozen while [paused].
+     * notification). With a [status] the ongoing activity shows it.
      */
     fun startService(
         countingDown: Boolean = false,
-        activeMillis: Long? = null,
-        paused: Boolean = false,
+        status: RecordingStatus? = null,
     )
+
+    /** Shows [status] in the ongoing activity without restarting [ExerciseService]. */
+    fun updateStatus(status: RecordingStatus)
 
     fun stopService()
 
@@ -53,9 +66,10 @@ class AndroidWorkoutPlatform(context: Context) : WorkoutPlatform {
 
     override fun startService(
         countingDown: Boolean,
-        activeMillis: Long?,
-        paused: Boolean,
-    ) = ExerciseService.start(appContext, countingDown, activeMillis, paused)
+        status: RecordingStatus?,
+    ) = ExerciseService.start(appContext, countingDown, status)
+
+    override fun updateStatus(status: RecordingStatus) = ExerciseService.updateStatus(appContext, status)
 
     override fun stopService() = ExerciseService.stop(appContext)
 

@@ -14,10 +14,13 @@ enum WatchActivityType: String, CaseIterable, Codable {
 /// Persisted on every pause and resume, so a session interrupted by a crash
 /// can still be finished with the right duration. Each resume starts a new
 /// segment, matching the phone recorders, so a pause shows as a track break.
+/// It also keeps the auto-pause setting the workout started with, so a
+/// recovered workout behaves as it did and the handoff reports it.
 struct WatchRecording: Codable, Equatable {
     let sessionId: String
     let activityType: WatchActivityType
     let startedAt: Date
+    let autoPause: WatchAutoPauseSettings
     private(set) var segmentIndex: Int = 0
 
     /// Active time accumulated before the current run of the clock.
@@ -26,11 +29,40 @@ struct WatchRecording: Codable, Equatable {
     /// When the clock last started; nil while paused.
     private(set) var currentRunStartedAt: Date?
 
-    init(sessionId: String, activityType: WatchActivityType, startedAt: Date) {
+    /// Whether the current pause was made by auto-pause rather than the user.
+    /// Only such a pause is ended by movement.
+    private(set) var pausedAutomatically = false
+
+    init(
+        sessionId: String,
+        activityType: WatchActivityType,
+        startedAt: Date,
+        autoPause: WatchAutoPauseSettings = .disabled
+    ) {
         self.sessionId = sessionId
         self.activityType = activityType
         self.startedAt = startedAt
+        self.autoPause = autoPause
         self.currentRunStartedAt = startedAt
+    }
+
+    /// Reads a saved recording. One saved before workouts kept the auto-pause
+    /// setting ran without it, so it decodes with auto-pause off.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        sessionId = try container.decode(String.self, forKey: .sessionId)
+        activityType = try container.decode(WatchActivityType.self, forKey: .activityType)
+        startedAt = try container.decode(Date.self, forKey: .startedAt)
+        autoPause = try container.decodeIfPresent(WatchAutoPauseSettings.self, forKey: .autoPause)
+            ?? .disabled
+        segmentIndex = try container.decode(Int.self, forKey: .segmentIndex)
+        activeSecondsBeforeCurrentRun = try container.decode(
+            TimeInterval.self,
+            forKey: .activeSecondsBeforeCurrentRun
+        )
+        currentRunStartedAt = try container.decodeIfPresent(Date.self, forKey: .currentRunStartedAt)
+        pausedAutomatically = try container.decodeIfPresent(Bool.self, forKey: .pausedAutomatically)
+            ?? false
     }
 
     var isPaused: Bool {
@@ -45,16 +77,20 @@ struct WatchRecording: Codable, Equatable {
         return activeSecondsBeforeCurrentRun + max(0, date.timeIntervalSince(runStart))
     }
 
-    mutating func pause(at date: Date) {
+    /// Stops the clock at [date]; [automatically] says auto-pause made the
+    /// pause.
+    mutating func pause(at date: Date, automatically: Bool = false) {
         guard !isPaused else { return }
         activeSecondsBeforeCurrentRun = elapsedSeconds(at: date)
         currentRunStartedAt = nil
+        pausedAutomatically = automatically
     }
 
     mutating func resume(at date: Date) {
         guard isPaused else { return }
         currentRunStartedAt = date
         segmentIndex += 1
+        pausedAutomatically = false
     }
 }
 

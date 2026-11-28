@@ -191,6 +191,8 @@
   "activityAutoPauseToggleLabel": "Sæt automatisk pause",
   "activityAutoPauseToggleDescription": "Sætter optagelsen på pause, når du holder op med at bevæge dig, og genoptager den, når du bevæger dig igen.",
   "activityAutoPauseDelayHelperText": "Vælg, hvor længe der skal gå uden bevægelse, før der sættes pause.",
+  "activityAutoPauseWearOsNote": "Wear OS-appen bruger også denne indstilling. Den sætter på pause, så snart du stopper, uden forsinkelsen.",
+  "activityAutoPauseAppleWatchNote": "Apple Watch-appen bruger også disse indstillinger.",
   "activityAutoPauseDelayOptionLabel": "{seconds} sekunder",
   "activityAutoPausedIndicator": "Automatisk pause",
   "activityPausedIndicator": "Sat på pause",

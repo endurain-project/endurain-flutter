@@ -729,6 +729,14 @@ class AppLocalizationsLv extends AppLocalizations {
       'Izvēlieties, cik ilgi bez kustības gaidīt pirms pauzes.';
 
   @override
+  String get activityAutoPauseWearOsNote =>
+      'Arī Wear OS lietotne izmanto šo iestatījumu. Tā pauzē, tiklīdz apstājaties, bez aizkaves.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Arī Apple Watch lietotne izmanto šos iestatījumus.';
+
+  @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds sekundes';
   }
