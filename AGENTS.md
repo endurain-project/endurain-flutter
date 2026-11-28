@@ -109,5 +109,6 @@ Android, Wear OS, iOS and watchOS commands are in the `endurain-native` skill.
 
 - The method-channel contract is mirrored in Dart, Kotlin and Swift; a payload change ships on all three together, with `payloadVersion` bumped.
 - Logic implemented on more than one platform is pinned by the shared vectors in `test/fixtures/`; Dart, Kotlin and Swift tests all read them.
+- The Android and iPhone apps keep feature parity, and so do the Wear OS and Apple Watch apps: a feature ships on both platforms of the pair in the same change. When one platform cannot support it, or it is split into a later change, the PR description names the gap and the reason.
 - Permission declarations match what the app does; request and describe background location only as the native recorder uses it.
 - File, database and sensor work runs off the main thread.
