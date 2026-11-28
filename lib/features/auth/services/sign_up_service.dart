@@ -41,13 +41,18 @@ class SignUpService {
   }) async {
     final normalizedUsername = username.trim().toLowerCase();
     final normalizedEmail = email.trim().toLowerCase();
-    final data = await _post(serverUrl, _endpoints.signUpRequestEndpoint, {
-      'name': name.trim(),
-      'username': normalizedUsername,
-      'email': normalizedEmail,
-      'password': ?password,
-      'preferred_language': preferredLanguage,
-    });
+    final data = await _post(
+      serverUrl,
+      _endpoints.signUpRequestEndpoint,
+      AppErrorCode.signUpFailed,
+      {
+        'name': name.trim(),
+        'username': normalizedUsername,
+        'email': normalizedEmail,
+        'password': ?password,
+        'preferred_language': preferredLanguage,
+      },
+    );
     return SignUpResult(
       nextStep: SignUpNextStep.parse(data['next_step']),
       username: normalizedUsername,
@@ -59,26 +64,30 @@ class SignUpService {
   /// used [email] again. The server answers the same whether or not the
   /// address awaits verification, so success says nothing about the account.
   ///
-  /// Throws [AppErrorCode.signUpFailed] when the server refuses.
+  /// Throws [AppErrorCode.signUpResendFailed] when the server refuses.
   Future<void> resendVerification({
     required String serverUrl,
     required String email,
   }) async {
-    await _post(serverUrl, _endpoints.signUpResendEndpoint, {
-      'email': email.trim().toLowerCase(),
-    });
+    await _post(
+      serverUrl,
+      _endpoints.signUpResendEndpoint,
+      AppErrorCode.signUpResendFailed,
+      {'email': email.trim().toLowerCase()},
+    );
   }
 
   Future<Map<String, dynamic>> _post(
     String serverUrl,
     String path,
+    AppErrorCode failureCode,
     Map<String, dynamic> body,
   ) async {
     final origin = ServerUrlResolver.normalize(serverUrl, config: _config);
     return _http.postJsonObject(
       Uri.parse('$origin$path'),
       jsonBody: body,
-      failureCode: AppErrorCode.signUpFailed,
+      failureCode: failureCode,
     );
   }
 }

@@ -25,6 +25,7 @@ void main() {
         AppErrorCode.mfaVerificationFailed,
         AppErrorCode.passwordChangeFailed,
         AppErrorCode.signUpFailed,
+        AppErrorCode.signUpResendFailed,
         AppErrorCode.tokenExchangeFailed,
       ]) {
         expect(
@@ -82,6 +83,22 @@ void main() {
         l10n.errorSignUpFailedWithDetails('Password is too short'),
       );
       expect(message(500), l10n.errorSignUpFailed);
+      // A failed resend comes after the account exists, so it never says
+      // the account could not be created.
+      expect(
+        localizedErrorMessage(
+          const AppException(AppErrorCode.signUpResendFailed, statusCode: 500),
+          l10n,
+        ),
+        l10n.errorSignUpResendFailed,
+      );
+      expect(
+        localizedErrorMessage(
+          const AppException(AppErrorCode.signUpResendFailed, statusCode: 403),
+          l10n,
+        ),
+        l10n.errorSignUpDisabled,
+      );
       expect(
         localizedErrorMessage(
           const AppException(AppErrorCode.signUpStepUnsupported),

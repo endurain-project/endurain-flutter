@@ -256,6 +256,10 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Δεν ήταν δυνατή η επανάληψη αποστολής του email επαλήθευσης. Δοκιμάστε ξανά αργότερα.';
+
+  @override
   String get errorSignUpUsernameTaken =>
       'Αυτό το όνομα χρήστη χρησιμοποιείται ήδη';
 
@@ -269,7 +273,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Λάθος όνομα χρήστη ή κωδικός πρόσβασης. Ένας νέος λογαριασμός δεν μπορεί να συνδεθεί μέχρι να επαληθευτεί η διεύθυνση email του ή να τον εγκρίνει ένας διαχειριστής.';
+      'Λάθος όνομα χρήστη ή κωδικός πρόσβασης. Αν εγγραφήκατε πρόσφατα, ο λογαριασμός σας ίσως περιμένει ακόμη επαλήθευση του email ή έγκριση από διαχειριστή.';
 
   @override
   String get loginTitle => 'Σύνδεση';
@@ -470,7 +474,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Χρησιμοποιήστε μόνο γράμματα, αριθμούς, τελείες, παύλες και κάτω παύλες';
+      'Χρησιμοποιήστε μόνο λατινικά γράμματα a–z χωρίς τόνους, αριθμούς, τελείες, παύλες και κάτω παύλες';
 
   @override
   String get signUpInvalidEmail => 'Εισαγάγετε μια έγκυρη διεύθυνση email';

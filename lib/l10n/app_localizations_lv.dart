@@ -247,6 +247,10 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Neizdevās atkārtoti nosūtīt apstiprinājuma e-pastu. Mēģiniet vēlāk vēlreiz.';
+
+  @override
   String get errorSignUpUsernameTaken => 'Šis lietotājvārds jau ir aizņemts';
 
   @override
@@ -258,7 +262,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Nepareizs lietotājvārds vai parole. Jauns konts nevar pieteikties, kamēr tā e-pasta adrese nav apstiprināta vai administrators to nav apstiprinājis.';
+      'Nepareizs lietotājvārds vai parole. Ja nesen reģistrējāties, jūsu konts, iespējams, vēl gaida e-pasta apstiprināšanu vai administratora apstiprinājumu.';
 
   @override
   String get loginTitle => 'Pieteikšanās';
@@ -457,7 +461,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Izmantojiet tikai burtus, ciparus, punktus, defises un pasvītras';
+      'Izmantojiet tikai burtus a–z bez diakritiskajām zīmēm, ciparus, punktus, defises un pasvītras';
 
   @override
   String get signUpInvalidEmail => 'Ievadiet derīgu e-pasta adresi';

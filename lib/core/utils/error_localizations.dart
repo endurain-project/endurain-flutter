@@ -84,6 +84,7 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
     AppErrorCode.mfaVerificationFailed ||
     AppErrorCode.passwordChangeFailed ||
     AppErrorCode.signUpFailed ||
+    AppErrorCode.signUpResendFailed ||
     AppErrorCode.tokenExchangeFailed when error.statusCode == 429 =>
       l10n.errorTooManyRequests,
     // The server answers an account that awaits email verification or an
@@ -126,6 +127,9 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
       _ when details != null => l10n.errorSignUpFailedWithDetails(details),
       _ => l10n.errorSignUpFailed,
     },
+    AppErrorCode.signUpResendFailed when error.statusCode == 403 =>
+      l10n.errorSignUpDisabled,
+    AppErrorCode.signUpResendFailed => l10n.errorSignUpResendFailed,
     AppErrorCode.signUpStepUnsupported => l10n.errorSignUpStepUnsupported,
     // Only the server's documented codes reach [details]; anything else in
     // the deep link was dropped, since any app can fire it.

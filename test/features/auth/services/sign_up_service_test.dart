@@ -172,7 +172,7 @@ void main() {
       expect(jsonDecode(sent.body), {'email': 'alex@example.com'});
     });
 
-    test('reports a refusal as a sign-up failure', () async {
+    test('reports a refusal as a resend failure', () async {
       final service = _service(
         (_) async => http.Response('{"detail":"Slow down"}', 429),
       );
@@ -184,7 +184,7 @@ void main() {
         ),
         throwsA(
           isA<AppException>()
-              .having((e) => e.code, 'code', AppErrorCode.signUpFailed)
+              .having((e) => e.code, 'code', AppErrorCode.signUpResendFailed)
               .having((e) => e.statusCode, 'statusCode', 429),
         ),
       );

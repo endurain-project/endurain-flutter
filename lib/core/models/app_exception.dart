@@ -47,10 +47,14 @@ enum AppErrorCode {
   serverUrlNotConfigured,
   sessionExpired,
 
-  /// A sign-up, or the resend of its verification email, was refused.
-  /// [AppException.statusCode] says why: `403` sign-up is off, `409` the
-  /// username is taken, `429` rate limited; otherwise the server's detail.
+  /// A sign-up was refused. [AppException.statusCode] says why: `403`
+  /// sign-up is off, `409` the username is taken, `429` rate limited;
+  /// otherwise the server's detail.
   signUpFailed,
+
+  /// Sending a sign-up's verification email again was refused. The account
+  /// was already created, so the message must not say it was not.
+  signUpResendFailed,
 
   /// The server answered a sign-up `next_step` this app version does not
   /// know, so it cannot tell the user what happens next.

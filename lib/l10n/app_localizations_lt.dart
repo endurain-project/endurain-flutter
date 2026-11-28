@@ -246,6 +246,10 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Nepavyko iš naujo išsiųsti patvirtinimo laiško. Bandykite vėliau.';
+
+  @override
   String get errorSignUpUsernameTaken => 'Šis naudotojo vardas jau užimtas';
 
   @override
@@ -257,7 +261,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Neteisingas naudotojo vardas arba slaptažodis. Nauja paskyra negali prisijungti, kol nepatvirtintas jos el. pašto adresas arba jos nepatvirtino administratorius.';
+      'Neteisingas naudotojo vardas arba slaptažodis. Jei neseniai užsiregistravote, jūsų paskyra gali vis dar laukti el. pašto patvirtinimo arba administratoriaus pritarimo.';
 
   @override
   String get loginTitle => 'Prisijungimas';
@@ -456,7 +460,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Naudokite tik raides, skaitmenis, taškus, brūkšnelius ir pabraukimus';
+      'Naudokite tik raides a–z be diakritinių ženklų, skaitmenis, taškus, brūkšnelius ir pabraukimus';
 
   @override
   String get signUpInvalidEmail => 'Įveskite galiojantį el. pašto adresą';

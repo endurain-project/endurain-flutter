@@ -250,6 +250,10 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Имејл за потврду није могуће поново послати. Покушајте поново касније.';
+
+  @override
   String get errorSignUpUsernameTaken => 'То корисничко име је већ заузето';
 
   @override
@@ -261,7 +265,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Погрешно корисничко име или лозинка. Нови налог не може да се пријави док му имејл адреса не буде потврђена или га администратор не одобри.';
+      'Погрешно корисничко име или лозинка. Ако сте се недавно регистровали, ваш налог можда још чека потврду имејла или одобрење администратора.';
 
   @override
   String get loginTitle => 'Пријава';
@@ -460,7 +464,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Користите само слова, бројеве, тачке, цртице и доње црте';
+      'Користите само латинична слова a–z без дијакритика, бројеве, тачке, цртице и доње црте';
 
   @override
   String get signUpInvalidEmail => 'Унесите исправну имејл адресу';

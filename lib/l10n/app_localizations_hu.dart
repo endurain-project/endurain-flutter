@@ -254,6 +254,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Nem sikerült újra elküldeni a megerősítő e-mailt. Próbálja újra később.';
+
+  @override
   String get errorSignUpUsernameTaken => 'Ez a felhasználónév már foglalt';
 
   @override
@@ -265,7 +269,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Hibás felhasználónév vagy jelszó. Egy új fiók csak akkor jelentkezhet be, ha az e-mail-címét megerősítették, vagy egy rendszergazda jóváhagyta.';
+      'Hibás felhasználónév vagy jelszó. Ha nemrég regisztrált, a fiókja talán még az e-mail-cím megerősítésére vagy egy rendszergazda jóváhagyására vár.';
 
   @override
   String get loginTitle => 'Bejelentkezés';
@@ -464,7 +468,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Csak betűket, számokat, pontokat, kötőjeleket és aláhúzásjeleket használjon';
+      'Csak ékezet nélküli a–z betűket, számokat, pontokat, kötőjeleket és aláhúzásjeleket használjon';
 
   @override
   String get signUpInvalidEmail => 'Adjon meg egy érvényes e-mail-címet';

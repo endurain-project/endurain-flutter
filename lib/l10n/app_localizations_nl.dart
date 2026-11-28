@@ -249,6 +249,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'De verificatie-e-mail kon niet opnieuw worden verstuurd. Probeer het later opnieuw.';
+
+  @override
   String get errorSignUpUsernameTaken => 'Die gebruikersnaam is al in gebruik';
 
   @override
@@ -261,7 +265,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Onjuiste gebruikersnaam of wachtwoord. Een nieuw account kan pas aanmelden als het e-mailadres is bevestigd of een beheerder het heeft goedgekeurd.';
+      'Onjuiste gebruikersnaam of wachtwoord. Als je je net hebt geregistreerd, wacht je account misschien nog op bevestiging van het e-mailadres of goedkeuring door een beheerder.';
 
   @override
   String get loginTitle => 'Aanmelden';
@@ -459,7 +463,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Gebruik alleen letters, cijfers, punten, koppeltekens en underscores';
+      'Gebruik alleen de letters a–z zonder accenten, cijfers, punten, koppeltekens en underscores';
 
   @override
   String get signUpInvalidEmail => 'Voer een geldig e-mailadres in';

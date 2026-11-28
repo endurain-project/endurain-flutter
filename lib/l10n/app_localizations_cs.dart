@@ -251,6 +251,10 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Ověřovací e-mail se nepodařilo znovu odeslat. Zkuste to později.';
+
+  @override
   String get errorSignUpUsernameTaken =>
       'Toto uživatelské jméno je už obsazené';
 
@@ -263,7 +267,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Nesprávné uživatelské jméno nebo heslo. Nový účet se nemůže přihlásit, dokud není ověřena jeho e-mailová adresa nebo ho neschválí správce.';
+      'Nesprávné uživatelské jméno nebo heslo. Pokud jste se nedávno zaregistrovali, váš účet možná stále čeká na ověření e-mailu nebo na schválení správcem.';
 
   @override
   String get loginTitle => 'Přihlášení';
@@ -459,7 +463,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Používejte jen písmena, číslice, tečky, spojovníky a podtržítka';
+      'Používejte jen písmena a–z bez diakritiky, číslice, tečky, spojovníky a podtržítka';
 
   @override
   String get signUpInvalidEmail => 'Zadejte platnou e-mailovou adresu';

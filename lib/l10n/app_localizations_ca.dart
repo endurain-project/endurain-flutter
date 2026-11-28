@@ -256,6 +256,10 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'No s\'ha pogut tornar a enviar el correu de verificació. Torneu-ho a provar més tard.';
+
+  @override
   String get errorSignUpUsernameTaken => 'Aquest nom d\'usuari ja està agafat';
 
   @override
@@ -267,7 +271,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Nom d\'usuari o contrasenya incorrectes. Un compte nou no pot iniciar la sessió fins que se\'n verifiqui l\'adreça electrònica o un administrador l\'aprovi.';
+      'El nom d\'usuari o la contrasenya són incorrectes. Si us heu registrat fa poc, pot ser que el compte encara estigui pendent de la verificació del correu o de l\'aprovació d\'un administrador.';
 
   @override
   String get loginTitle => 'Inici de sessió';
@@ -467,7 +471,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Feu servir només lletres, números, punts, guionets i guions baixos';
+      'Feu servir només les lletres a–z sense accents, números, punts, guionets i guions baixos';
 
   @override
   String get signUpInvalidEmail => 'Introduïu una adreça electrònica vàlida';

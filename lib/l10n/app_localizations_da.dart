@@ -248,6 +248,10 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Bekræftelsesmailen kunne ikke sendes igen. Prøv igen senere.';
+
+  @override
   String get errorSignUpUsernameTaken => 'Det brugernavn er allerede taget';
 
   @override
@@ -259,7 +263,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Forkert brugernavn eller adgangskode. En ny konto kan ikke logge ind, før dens e-mailadresse er bekræftet, eller en administrator har godkendt den.';
+      'Forkert brugernavn eller adgangskode. Hvis du har tilmeldt dig for nylig, venter din konto måske stadig på bekræftelse af e-mailen eller godkendelse fra en administrator.';
 
   @override
   String get loginTitle => 'Log ind';
@@ -455,7 +459,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Brug kun bogstaver, tal, punktummer, bindestreger og understregninger';
+      'Brug kun bogstaverne a–z uden accenter, tal, punktummer, bindestreger og understregninger';
 
   @override
   String get signUpInvalidEmail => 'Indtast en gyldig e-mailadresse';

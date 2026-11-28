@@ -220,6 +220,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed => '无法重新发送验证邮件。请稍后再试。';
+
+  @override
   String get errorSignUpUsernameTaken => '该用户名已被占用';
 
   @override
@@ -230,7 +233,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      '用户名或密码错误。新账户在电子邮件地址验证完成或管理员批准之前无法登录。';
+      '用户名或密码错误。如果你刚刚注册，你的账户可能仍在等待邮箱验证或管理员批准。';
 
   @override
   String get loginTitle => '登录';
@@ -411,7 +414,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signUpPasswordFromEmail => '你将通过我们发送到你邮箱的链接设置密码。';
 
   @override
-  String get signUpInvalidUsername => '只能使用字母、数字、点、连字符和下划线';
+  String get signUpInvalidUsername => '只能使用不带重音的拉丁字母 a–z、数字、点、连字符和下划线';
 
   @override
   String get signUpInvalidEmail => '请输入有效的电子邮件地址';
@@ -1723,6 +1726,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get errorSignUpResendFailed => '無法重新寄送驗證郵件。請稍後再試。';
+
+  @override
   String get errorSignUpUsernameTaken => '此使用者名稱已被使用';
 
   @override
@@ -1734,7 +1740,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get errorLoginInvalidCredentials =>
-      '使用者名稱或密碼錯誤。新帳號在電子郵件地址驗證完成或管理員核准之前無法登入。';
+      '使用者名稱或密碼錯誤。如果你剛註冊，你的帳號可能仍在等待電子郵件驗證或管理員核准。';
 
   @override
   String get loginTitle => '登入';
@@ -1915,7 +1921,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get signUpPasswordFromEmail => '你將透過我們寄到你信箱的連結設定密碼。';
 
   @override
-  String get signUpInvalidUsername => '只能使用字母、數字、點、連字號和底線';
+  String get signUpInvalidUsername => '只能使用不帶重音的拉丁字母 a–z、數字、點、連字號和底線';
 
   @override
   String get signUpInvalidEmail => '請輸入有效的電子郵件地址';

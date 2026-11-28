@@ -13,8 +13,9 @@ import 'package:material_ui/material_ui.dart';
 /// Creates an account on the server the login screen connected to, then
 /// says what the account needs before it can sign in.
 ///
-/// Pops with the [SignUpResult] when the user goes back to the login screen
-/// from the finished sign-up, so the login form can be filled in.
+/// Every way back to the login screen from a finished sign-up (its button,
+/// the app-bar back button, the system back action) pops with the
+/// [SignUpResult], so the login form can be filled in.
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key, this.controller, this.createController})
     : assert(
@@ -65,7 +66,8 @@ class _SignUpScreenState extends State<SignUpScreen> with OwnedControllers {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) {
+    // A second tap can land before the loading state rebuilds the screen.
+    if (_controller.isLoading || !_formKey.currentState!.validate()) {
       return;
     }
     try {
@@ -85,6 +87,9 @@ class _SignUpScreenState extends State<SignUpScreen> with OwnedControllers {
   }
 
   Future<void> _resendVerification() async {
+    if (_controller.isLoading) {
+      return;
+    }
     final l10n = AppLocalizations.of(context)!;
     try {
       await _controller.resendVerification();
@@ -103,20 +108,30 @@ class _SignUpScreenState extends State<SignUpScreen> with OwnedControllers {
     final l10n = AppLocalizations.of(context)!;
     final result = _controller.result;
 
-    return AdaptiveScaffold(
-      title: l10n.signUpCreateAccount,
-      body: _controller.isLoading
-          ? const Center(child: AdaptiveLoadingIndicator())
-          : ListView(
-              padding: readableContentPadding(context),
-              children: [
-                const SizedBox(height: UIConstants.paddingLarge),
-                if (result == null)
-                  _buildForm(l10n)
-                else
-                  ..._buildResult(l10n, result),
-              ],
-            ),
+    return PopScope<SignUpResult>(
+      // Once the account exists, a plain pop is turned into one that carries
+      // the result.
+      canPop: result == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && result != null) {
+          Navigator.pop(context, result);
+        }
+      },
+      child: AdaptiveScaffold(
+        title: l10n.signUpCreateAccount,
+        body: _controller.isLoading
+            ? const Center(child: AdaptiveLoadingIndicator())
+            : ListView(
+                padding: readableContentPadding(context),
+                children: [
+                  const SizedBox(height: UIConstants.paddingLarge),
+                  if (result == null)
+                    _buildForm(l10n)
+                  else
+                    ..._buildResult(l10n, result),
+                ],
+              ),
+      ),
     );
   }
 

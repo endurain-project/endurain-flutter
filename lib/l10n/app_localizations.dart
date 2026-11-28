@@ -525,6 +525,12 @@ abstract class AppLocalizations {
   /// **'Could not create the account: {details}'**
   String errorSignUpFailedWithDetails(String details);
 
+  /// Error when the server refuses to send a sign-up's verification email again; the account already exists - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the verification email again. Try again later.'**
+  String get errorSignUpResendFailed;
+
   /// Sign-up error when another account has the username - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
@@ -546,7 +552,7 @@ abstract class AppLocalizations {
   /// Password sign-in error for a wrong username or password, which the server also answers for an account awaiting email verification or approval - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
-  /// **'Incorrect username or password. A new account can\'t sign in until its email address is verified or an administrator approves it.'**
+  /// **'Username or password is incorrect. If you signed up recently, your account may still be waiting for email verification or administrator approval.'**
   String get errorLoginInvalidCredentials;
 
   /// Title for login screen
@@ -888,7 +894,7 @@ abstract class AppLocalizations {
   /// Validation error for a username with characters the server refuses - Used in: validators.dart
   ///
   /// In en, this message translates to:
-  /// **'Use only letters, numbers, dots, hyphens and underscores'**
+  /// **'Use only the letters a–z without accents, numbers, dots, hyphens and underscores'**
   String get signUpInvalidUsername;
 
   /// Validation error for a malformed email address - Used in: validators.dart

@@ -248,6 +248,10 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Kunne ikke sende bekreftelses-e-posten på nytt. Prøv igjen senere.';
+
+  @override
   String get errorSignUpUsernameTaken => 'Det brukernavnet er allerede tatt';
 
   @override
@@ -259,7 +263,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Feil brukernavn eller passord. En ny konto kan ikke logge inn før e-postadressen er bekreftet eller en administrator har godkjent den.';
+      'Feil brukernavn eller passord. Hvis du nylig registrerte deg, venter kontoen kanskje fortsatt på bekreftelse av e-posten eller godkjenning fra en administrator.';
 
   @override
   String get loginTitle => 'Logg inn';
@@ -456,7 +460,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Bruk bare bokstaver, tall, punktum, bindestrek og understrek';
+      'Bruk bare bokstavene a–z uten aksenter eller æ, ø og å, tall, punktum, bindestrek og understrek';
 
   @override
   String get signUpInvalidEmail => 'Skriv inn en gyldig e-postadresse';

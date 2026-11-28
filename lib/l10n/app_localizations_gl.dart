@@ -254,6 +254,10 @@ class AppLocalizationsGl extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Non se puido reenviar o correo de verificación. Téntao de novo máis tarde.';
+
+  @override
   String get errorSignUpUsernameTaken => 'Ese nome de usuario xa está en uso';
 
   @override
@@ -265,7 +269,7 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Nome de usuario ou contrasinal incorrectos. Unha conta nova non pode iniciar sesión ata que se verifique o seu correo ou a aprobe un administrador.';
+      'Nome de usuario ou contrasinal incorrectos. Se te rexistraches hai pouco, pode que a túa conta aínda estea pendente de verificar o correo ou da aprobación dun administrador.';
 
   @override
   String get loginTitle => 'Inicio de sesión';
@@ -464,7 +468,7 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Usa só letras, números, puntos, guións e guións baixos';
+      'Usa só as letras a–z sen acentos nin eñes, números, puntos, guións e guións baixos';
 
   @override
   String get signUpInvalidEmail => 'Introduce un enderezo de correo válido';

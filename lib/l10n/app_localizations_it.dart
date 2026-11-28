@@ -253,6 +253,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Impossibile inviare di nuovo l\'email di verifica. Riprova più tardi.';
+
+  @override
   String get errorSignUpUsernameTaken => 'Questo nome utente è già in uso';
 
   @override
@@ -264,7 +268,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Nome utente o password errati. Un nuovo account non può accedere finché il suo indirizzo email non è verificato o un amministratore non lo approva.';
+      'Nome utente o password errati. Se ti sei registrato da poco, il tuo account potrebbe essere ancora in attesa della verifica dell\'email o dell\'approvazione di un amministratore.';
 
   @override
   String get loginTitle => 'Accesso';
@@ -463,7 +467,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Usa solo lettere, numeri, punti, trattini e trattini bassi';
+      'Usa solo le lettere a–z senza accenti, numeri, punti, trattini e trattini bassi';
 
   @override
   String get signUpInvalidEmail => 'Inserisci un indirizzo email valido';

@@ -323,6 +323,10 @@
       }
     }
   },
+  "errorSignUpResendFailed": "Couldn't send the verification email again. Try again later.",
+  "@errorSignUpResendFailed": {
+    "description": "Error when the server refuses to send a sign-up's verification email again; the account already exists - Used in: error_localizations.dart"
+  },
   "errorSignUpUsernameTaken": "That username is already taken",
   "@errorSignUpUsernameTaken": {
     "description": "Sign-up error when another account has the username - Used in: error_localizations.dart"
@@ -335,7 +339,7 @@
   "@errorSignUpStepUnsupported": {
     "description": "Error when the server answers a sign-up with a next step the app does not know - Used in: error_localizations.dart"
   },
-  "errorLoginInvalidCredentials": "Incorrect username or password. A new account can't sign in until its email address is verified or an administrator approves it.",
+  "errorLoginInvalidCredentials": "Username or password is incorrect. If you signed up recently, your account may still be waiting for email verification or administrator approval.",
   "@errorLoginInvalidCredentials": {
     "description": "Password sign-in error for a wrong username or password, which the server also answers for an account awaiting email verification or approval - Used in: error_localizations.dart"
   },
@@ -582,7 +586,7 @@
   "@signUpPasswordFromEmail": {
     "description": "Shown instead of the password fields when the server has the password chosen from the verification email - Used in: sign_up_screen.dart"
   },
-  "signUpInvalidUsername": "Use only letters, numbers, dots, hyphens and underscores",
+  "signUpInvalidUsername": "Use only the letters a–z without accents, numbers, dots, hyphens and underscores",
   "@signUpInvalidUsername": {
     "description": "Validation error for a username with characters the server refuses - Used in: validators.dart"
   },

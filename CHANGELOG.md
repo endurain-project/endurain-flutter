@@ -32,7 +32,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- A wrong username or password at sign-in is reported in the app's language, and the message adds that a new account cannot sign in until its email address is verified or an administrator approves it, since the server answers both the same way.
+- A wrong username or password at sign-in is reported in the app's language, and the message adds that a recently created account may still be waiting for email verification or an administrator's approval, since the server answers both the same way.
 - The minimum iOS version is now 17.0. The Apple Watch app still needs watchOS 10.0.
 - The iPhone recorder uses the newer Core Location live updates. After iOS terminates the app during a recording, iOS now relaunches it by resuming those updates instead of by a significant location change. With auto-pause on, a recording still auto-pauses when the iPhone stops reporting fixes because it is standing still.
 - The two-factor sign-in step shows one box per character. An authenticator code takes six digits only, and "Use a backup code" switches to eight boxes of letters and digits, which the app sends as `XXXX-XXXX`. Pasted or autofilled codes with spaces or a dash fill the boxes, and password managers can still fill authenticator codes. The code is sent as soon as the last box is filled. If the server rejects it, the boxes clear and the reason shows under them, so the user can type the next code straight away.

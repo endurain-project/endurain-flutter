@@ -255,6 +255,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Die Bestätigungs-E-Mail konnte nicht erneut gesendet werden. Versuche es später noch einmal.';
+
+  @override
   String get errorSignUpUsernameTaken =>
       'Dieser Benutzername ist bereits vergeben';
 
@@ -267,7 +271,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Benutzername oder Passwort ist falsch. Ein neues Konto kann sich erst anmelden, wenn seine E-Mail-Adresse bestätigt oder es von einem Administrator freigegeben wurde.';
+      'Benutzername oder Passwort ist falsch. Wenn du dich gerade registriert hast, wartet dein Konto vielleicht noch auf die Bestätigung der E-Mail-Adresse oder die Freigabe durch einen Administrator.';
 
   @override
   String get loginTitle => 'Anmeldung';
@@ -466,7 +470,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Verwende nur Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche';
+      'Verwende nur die Buchstaben a–z ohne Akzente oder Umlaute, Ziffern, Punkte, Bindestriche und Unterstriche';
 
   @override
   String get signUpInvalidEmail => 'Gib eine gültige E-Mail-Adresse ein';

@@ -251,6 +251,10 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Vahvistusviestiä ei voitu lähettää uudelleen. Yritä myöhemmin uudelleen.';
+
+  @override
   String get errorSignUpUsernameTaken => 'Käyttäjätunnus on jo varattu';
 
   @override
@@ -262,7 +266,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Väärä käyttäjätunnus tai salasana. Uudella tilillä voi kirjautua vasta, kun sen sähköpostiosoite on vahvistettu tai ylläpitäjä on hyväksynyt sen.';
+      'Väärä käyttäjätunnus tai salasana. Jos rekisteröidyit äskettäin, tilisi saattaa vielä odottaa sähköpostin vahvistusta tai ylläpitäjän hyväksyntää.';
 
   @override
   String get loginTitle => 'Kirjaudu sisään';
@@ -459,7 +463,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Käytä vain kirjaimia, numeroita, pisteitä, yhdysmerkkejä ja alaviivoja';
+      'Käytä vain kirjaimia a–z ilman ääkkösiä tai aksentteja, numeroita, pisteitä, yhdysmerkkejä ja alaviivoja';
 
   @override
   String get signUpInvalidEmail => 'Anna kelvollinen sähköpostiosoite';

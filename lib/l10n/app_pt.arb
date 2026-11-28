@@ -320,6 +320,10 @@
       }
     }
   },
+  "errorSignUpResendFailed": "Não foi possível reenviar o email de verificação. Tente novamente mais tarde.",
+  "@errorSignUpResendFailed": {
+    "description": "Error when the server refuses to send a sign-up's verification email again; the account already exists - Used in: error_localizations.dart"
+  },
   "errorSignUpUsernameTaken": "Esse nome de utilizador já está a ser usado",
   "@errorSignUpUsernameTaken": {
     "description": "Sign-up error when another account has the username - Used in: error_localizations.dart"
@@ -332,7 +336,7 @@
   "@errorSignUpStepUnsupported": {
     "description": "Error when the server answers a sign-up with a next step the app does not know - Used in: error_localizations.dart"
   },
-  "errorLoginInvalidCredentials": "Nome de utilizador ou palavra-passe incorretos. Uma conta nova só pode iniciar sessão depois de o email ser verificado ou de um administrador a aprovar.",
+  "errorLoginInvalidCredentials": "Nome de utilizador ou palavra-passe incorretos. Se se registou recentemente, a sua conta pode ainda estar a aguardar a verificação do email ou a aprovação de um administrador.",
   "@errorLoginInvalidCredentials": {
     "description": "Password sign-in error for a wrong username or password, which the server also answers for an account awaiting email verification or approval - Used in: error_localizations.dart"
   },
@@ -579,7 +583,7 @@
   "@signUpPasswordFromEmail": {
     "description": "Shown instead of the password fields when the server has the password chosen from the verification email - Used in: sign_up_screen.dart"
   },
-  "signUpInvalidUsername": "Use apenas letras, números, pontos, hífenes e sublinhados",
+  "signUpInvalidUsername": "Use apenas as letras a–z sem acentos, números, pontos, hífenes e sublinhados",
   "@signUpInvalidUsername": {
     "description": "Validation error for a username with characters the server refuses - Used in: validators.dart"
   },

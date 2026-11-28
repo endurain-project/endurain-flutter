@@ -51,7 +51,7 @@ class SignUpController extends SafeNotifier {
     required String preferredLanguage,
   }) {
     return _busy(() async {
-      _result = await _signUpService.requestSignUp(
+      final result = await _signUpService.requestSignUp(
         serverUrl: _serverUrl,
         name: name,
         username: username,
@@ -59,6 +59,9 @@ class SignUpController extends SafeNotifier {
         password: passwordRequired ? password : null,
         preferredLanguage: preferredLanguage,
       );
+      if (!isDisposed) {
+        _result = result;
+      }
     });
   }
 
@@ -80,8 +83,11 @@ class SignUpController extends SafeNotifier {
     try {
       await action();
     } finally {
-      _isLoading = false;
-      notify();
+      // The screen may have closed while the request was in flight.
+      if (!isDisposed) {
+        _isLoading = false;
+        notify();
+      }
     }
   }
 }

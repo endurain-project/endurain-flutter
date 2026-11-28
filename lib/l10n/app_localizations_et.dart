@@ -249,6 +249,10 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Kinnituskirja ei õnnestunud uuesti saata. Proovige hiljem uuesti.';
+
+  @override
   String get errorSignUpUsernameTaken => 'See kasutajanimi on juba võetud';
 
   @override
@@ -260,7 +264,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Vale kasutajanimi või parool. Uus konto ei saa sisse logida enne, kui selle e-posti aadress on kinnitatud või administraator on selle heaks kiitnud.';
+      'Vale kasutajanimi või parool. Kui registreerusite hiljuti, võib teie konto alles oodata e-posti kinnitamist või administraatori heakskiitu.';
 
   @override
   String get loginTitle => 'Sisselogimine';
@@ -457,7 +461,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Kasutage ainult tähti, numbreid, punkte, sidekriipse ja alakriipse';
+      'Kasutage ainult tähti a–z ilma täppide ja märkideta, numbreid, punkte, sidekriipse ja alakriipse';
 
   @override
   String get signUpInvalidEmail => 'Sisestage kehtiv e-posti aadress';

@@ -242,6 +242,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Doğrulama e-postası yeniden gönderilemedi. Daha sonra yeniden deneyin.';
+
+  @override
   String get errorSignUpUsernameTaken => 'Bu kullanıcı adı zaten alınmış';
 
   @override
@@ -253,7 +257,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Kullanıcı adı veya parola yanlış. Yeni bir hesap, e-posta adresi doğrulanana veya bir yönetici onaylayana kadar oturum açamaz.';
+      'Kullanıcı adı veya parola yanlış. Yakın zamanda kaydolduysanız hesabınız hâlâ e-posta doğrulamasını veya bir yöneticinin onayını bekliyor olabilir.';
 
   @override
   String get loginTitle => 'Oturum aç';
@@ -452,7 +456,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Yalnızca harf, rakam, nokta, kısa çizgi ve alt çizgi kullanın';
+      'Yalnızca Türkçe karakter içermeyen a–z harflerini, rakam, nokta, kısa çizgi ve alt çizgi kullanın';
 
   @override
   String get signUpInvalidEmail => 'Geçerli bir e-posta adresi girin';

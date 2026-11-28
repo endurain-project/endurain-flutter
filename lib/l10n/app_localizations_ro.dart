@@ -252,6 +252,10 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'E-mailul de verificare nu a putut fi retrimis. Încercați din nou mai târziu.';
+
+  @override
   String get errorSignUpUsernameTaken =>
       'Acest nume de utilizator este deja folosit';
 
@@ -264,7 +268,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Nume de utilizator sau parolă incorecte. Un cont nou nu se poate autentifica până când adresa de e-mail nu este verificată sau un administrator nu îl aprobă.';
+      'Nume de utilizator sau parolă incorecte. Dacă v-ați înregistrat recent, contul poate încă aștepta verificarea e-mailului sau aprobarea unui administrator.';
 
   @override
   String get loginTitle => 'Autentificare';
@@ -463,7 +467,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Folosiți doar litere, cifre, puncte, cratime și caractere de subliniere';
+      'Folosiți doar literele a–z fără diacritice, cifre, puncte, cratime și caractere de subliniere';
 
   @override
   String get signUpInvalidEmail => 'Introduceți o adresă de e-mail validă';

@@ -252,6 +252,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Verifieringsmejlet kunde inte skickas igen. Försök igen senare.';
+
+  @override
   String get errorSignUpUsernameTaken => 'Det användarnamnet är redan upptaget';
 
   @override
@@ -263,7 +267,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Fel användarnamn eller lösenord. Ett nytt konto kan inte logga in förrän dess e-postadress har bekräftats eller en administratör har godkänt det.';
+      'Fel användarnamn eller lösenord. Om du nyss registrerade dig kan kontot fortfarande vänta på att e-postadressen bekräftas eller på en administratörs godkännande.';
 
   @override
   String get loginTitle => 'Logga in';
@@ -460,7 +464,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Använd bara bokstäver, siffror, punkter, bindestreck och understreck';
+      'Använd bara bokstäverna a–z utan accenter eller å, ä och ö, siffror, punkter, bindestreck och understreck';
 
   @override
   String get signUpInvalidEmail => 'Ange en giltig e-postadress';

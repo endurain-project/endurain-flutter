@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:endurain/core/models/server_settings.dart';
@@ -103,6 +104,53 @@ void main() {
 
       expect(paths.last, endsWith('/public/sign-up/resend'));
       expect(find.text(l10n.signUpResendSent), findsOneWidget);
+      controller.dispose();
+    });
+
+    testWidgets('sends one request for a double tap', (tester) async {
+      var requests = 0;
+      final response = Completer<http.Response>();
+      final controller = _controller((_) {
+        requests++;
+        return response.future;
+      });
+      await tester.pumpWidget(_app(controller));
+
+      await _fill(tester, l10n);
+      final submit = find.widgetWithText(
+        FilledButton,
+        l10n.signUpCreateAccount,
+      );
+      await tester.ensureVisible(submit);
+      // The second tap lands while the first request is still in flight.
+      await tester.tap(submit);
+      await tester.tap(submit, warnIfMissed: false);
+      response.complete(http.Response('{"next_step":"sign_in"}', 200));
+      await tester.pumpAndSettle();
+
+      expect(requests, 1);
+      expect(find.text(l10n.signUpReady), findsOneWidget);
+      controller.dispose();
+    });
+
+    testWidgets('a failed resend does not say the account was not created', (
+      tester,
+    ) async {
+      final controller = _controller((request) async {
+        if (request.url.path.endsWith('/resend')) {
+          return http.Response('{"detail":"Mail is down"}', 503);
+        }
+        return http.Response('{"next_step":"check_email"}', 200);
+      }, requireEmailVerification: true);
+      await tester.pumpWidget(_app(controller));
+
+      await _fill(tester, l10n, password: null);
+      await _tapSubmit(tester, l10n);
+      await tester.tap(find.text(l10n.signUpResendVerification));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.errorSignUpResendFailed), findsOneWidget);
+      expect(find.textContaining(l10n.errorSignUpFailed), findsNothing);
       controller.dispose();
     });
 

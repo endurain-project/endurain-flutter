@@ -80,64 +80,70 @@ void main() {
       controller.dispose();
     });
 
-    testWidgets('signs up and comes back with the username filled in', (
-      tester,
-    ) async {
-      final client = MockClient((request) async {
-        final path = request.url.path;
-        if (path == ApiEndpoints.defaults.serverSettingsEndpoint) {
-          return http.Response(
-            '{"local_login_enabled":true,"signup_enabled":true,'
-            '"password_length_regular_users":8}',
-            200,
+    for (final (way, leave) in <(String, Future<void> Function(WidgetTester))>[
+      ('its button', (tester) => tester.tap(find.text(l10n.signUpBackToLogin))),
+      ('the back button', (tester) => tester.pageBack()),
+    ]) {
+      testWidgets(
+        'signs up and comes back by $way with the username filled in',
+        (tester) async {
+          final client = MockClient((request) async {
+            final path = request.url.path;
+            if (path == ApiEndpoints.defaults.serverSettingsEndpoint) {
+              return http.Response(
+                '{"local_login_enabled":true,"signup_enabled":true,'
+                '"password_length_regular_users":8}',
+                200,
+              );
+            }
+            if (path == ApiEndpoints.defaults.signUpRequestEndpoint) {
+              return http.Response('{"next_step":"sign_in"}', 200);
+            }
+            fail('Unexpected request to ${request.url}');
+          });
+          final controller = _controller(client: client);
+
+          await tester.pumpWidget(
+            _loginScreen(controller: controller, signUpClient: client),
           );
-        }
-        if (path == ApiEndpoints.defaults.signUpRequestEndpoint) {
-          return http.Response('{"next_step":"sign_in"}', 200);
-        }
-        fail('Unexpected request to ${request.url}');
-      });
-      final controller = _controller(client: client);
+          await tester.enterText(find.byType(TextFormField), 'example.test');
+          await tester.tap(find.text(l10n.next));
+          await tester.pumpAndSettle();
 
-      await tester.pumpWidget(
-        _loginScreen(controller: controller, signUpClient: client),
+          await tester.ensureVisible(find.text(l10n.signUpLink));
+          await tester.tap(find.text(l10n.signUpLink));
+          await tester.pumpAndSettle();
+          expect(find.text(l10n.signUpCreateAccount), findsWidgets);
+
+          for (final (label, value) in [
+            (l10n.signUpName, 'Alex'),
+            (l10n.username, 'Alex'),
+            (l10n.signUpEmail, 'alex@example.com'),
+            (l10n.password, 'secret1234'),
+            (l10n.signUpConfirmPassword, 'secret1234'),
+          ]) {
+            await tester.enterText(
+              find.widgetWithText(TextFormField, label),
+              value,
+            );
+          }
+          final submit = find.widgetWithText(
+            FilledButton,
+            l10n.signUpCreateAccount,
+          );
+          await tester.ensureVisible(submit);
+          await tester.tap(submit);
+          await tester.pumpAndSettle();
+
+          await leave(tester);
+          await tester.pumpAndSettle();
+
+          expect(find.text(l10n.signUpLink), findsOneWidget);
+          expect(find.widgetWithText(TextFormField, 'alex'), findsOneWidget);
+          controller.dispose();
+        },
       );
-      await tester.enterText(find.byType(TextFormField), 'example.test');
-      await tester.tap(find.text(l10n.next));
-      await tester.pumpAndSettle();
-
-      await tester.ensureVisible(find.text(l10n.signUpLink));
-      await tester.tap(find.text(l10n.signUpLink));
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.signUpCreateAccount), findsWidgets);
-
-      for (final (label, value) in [
-        (l10n.signUpName, 'Alex'),
-        (l10n.username, 'Alex'),
-        (l10n.signUpEmail, 'alex@example.com'),
-        (l10n.password, 'secret1234'),
-        (l10n.signUpConfirmPassword, 'secret1234'),
-      ]) {
-        await tester.enterText(
-          find.widgetWithText(TextFormField, label),
-          value,
-        );
-      }
-      final submit = find.widgetWithText(
-        FilledButton,
-        l10n.signUpCreateAccount,
-      );
-      await tester.ensureVisible(submit);
-      await tester.tap(submit);
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text(l10n.signUpBackToLogin));
-      await tester.pumpAndSettle();
-
-      expect(find.text(l10n.signUpLink), findsOneWidget);
-      expect(find.widgetWithText(TextFormField, 'alex'), findsOneWidget);
-      controller.dispose();
-    });
+    }
 
     testWidgets('uses the selected HTTP protocol for a self-hosted server', (
       tester,

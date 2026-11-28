@@ -251,6 +251,10 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Имейлът за потвърждение не можа да бъде изпратен отново. Опитайте по-късно.';
+
+  @override
   String get errorSignUpUsernameTaken => 'Това потребителско име вече е заето';
 
   @override
@@ -262,7 +266,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Грешно потребителско име или парола. Нов акаунт не може да влезе, докато имейл адресът му не бъде потвърден или администратор не го одобри.';
+      'Грешно потребителско име или парола. Ако наскоро сте се регистрирали, акаунтът ви може все още да очаква потвърждение на имейла или одобрение от администратор.';
 
   @override
   String get loginTitle => 'Вход';
@@ -460,7 +464,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Използвайте само букви, цифри, точки, тирета и долни черти';
+      'Използвайте само латинските букви a–z без диакритика, цифри, точки, тирета и долни черти';
 
   @override
   String get signUpInvalidEmail => 'Въведете валиден имейл адрес';

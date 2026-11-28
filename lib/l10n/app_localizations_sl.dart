@@ -249,6 +249,10 @@ class AppLocalizationsSl extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Potrditvene e-pošte ni bilo mogoče znova poslati. Poskusite znova pozneje.';
+
+  @override
   String get errorSignUpUsernameTaken => 'To uporabniško ime je že zasedeno';
 
   @override
@@ -260,7 +264,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Napačno uporabniško ime ali geslo. Nov račun se ne more prijaviti, dokler njegov e-poštni naslov ni potrjen ali ga ne odobri skrbnik.';
+      'Napačno uporabniško ime ali geslo. Če ste se nedavno registrirali, vaš račun morda še čaka na potrditev e-pošte ali odobritev skrbnika.';
 
   @override
   String get loginTitle => 'Prijava';
@@ -457,7 +461,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Uporabite samo črke, številke, pike, vezaje in podčrtaje';
+      'Uporabite samo črke a–z brez strešic, številke, pike, vezaje in podčrtaje';
 
   @override
   String get signUpInvalidEmail => 'Vnesite veljaven e-poštni naslov';

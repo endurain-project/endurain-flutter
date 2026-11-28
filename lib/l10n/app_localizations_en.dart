@@ -244,6 +244,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Couldn\'t send the verification email again. Try again later.';
+
+  @override
   String get errorSignUpUsernameTaken => 'That username is already taken';
 
   @override
@@ -255,7 +259,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Incorrect username or password. A new account can\'t sign in until its email address is verified or an administrator approves it.';
+      'Username or password is incorrect. If you signed up recently, your account may still be waiting for email verification or administrator approval.';
 
   @override
   String get loginTitle => 'Login';
@@ -451,7 +455,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Use only letters, numbers, dots, hyphens and underscores';
+      'Use only the letters a–z without accents, numbers, dots, hyphens and underscores';
 
   @override
   String get signUpInvalidEmail => 'Enter a valid email address';

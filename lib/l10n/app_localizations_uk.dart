@@ -249,6 +249,10 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Не вдалося повторно надіслати лист підтвердження. Спробуйте пізніше.';
+
+  @override
   String get errorSignUpUsernameTaken => 'Це ім\'я користувача вже зайняте';
 
   @override
@@ -261,7 +265,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Неправильне ім\'я користувача або пароль. Новий обліковий запис не може увійти, доки його адресу електронної пошти не підтверджено або адміністратор його не схвалив.';
+      'Неправильне ім\'я користувача або пароль. Якщо ви нещодавно зареєструвалися, ваш обліковий запис, можливо, ще очікує підтвердження пошти або схвалення адміністратора.';
 
   @override
   String get loginTitle => 'Вхід';
@@ -459,7 +463,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Використовуйте лише літери, цифри, крапки, дефіси та підкреслення';
+      'Використовуйте лише латинські літери a–z без діакритики, цифри, крапки, дефіси та підкреслення';
 
   @override
   String get signUpInvalidEmail => 'Введіть дійсну адресу електронної пошти';

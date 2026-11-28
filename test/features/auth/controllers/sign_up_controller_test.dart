@@ -74,6 +74,23 @@ void main() {
       controller.dispose();
     });
 
+    test('leaves its state alone when closed mid-request', () async {
+      final response = Completer<http.Response>();
+      final controller = _controller(_settings(), (_) => response.future);
+      var notified = 0;
+      controller.addListener(() => notified++);
+
+      final submitted = _submit(controller);
+      final before = notified;
+      controller.dispose();
+      response.complete(http.Response('{"next_step":"sign_in"}', 200));
+      await submitted;
+
+      expect(controller.result, isNull);
+      expect(controller.isLoading, isTrue);
+      expect(notified, before);
+    });
+
     test('rethrows a refusal and keeps the form', () async {
       final controller = _controller(
         _settings(),

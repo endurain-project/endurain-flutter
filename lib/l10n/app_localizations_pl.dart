@@ -253,6 +253,10 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpResendFailed =>
+      'Nie udało się ponownie wysłać e-maila weryfikacyjnego. Spróbuj ponownie później.';
+
+  @override
   String get errorSignUpUsernameTaken => 'Ta nazwa użytkownika jest już zajęta';
 
   @override
@@ -264,7 +268,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get errorLoginInvalidCredentials =>
-      'Nieprawidłowa nazwa użytkownika lub hasło. Nowe konto nie może się zalogować, dopóki jego adres e-mail nie zostanie potwierdzony lub administrator go nie zatwierdzi.';
+      'Nieprawidłowa nazwa użytkownika lub hasło. Jeśli niedawno się zarejestrowano, konto może nadal czekać na potwierdzenie adresu e-mail lub zatwierdzenie przez administratora.';
 
   @override
   String get loginTitle => 'Logowanie';
@@ -462,7 +466,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get signUpInvalidUsername =>
-      'Używaj tylko liter, cyfr, kropek, łączników i podkreśleń';
+      'Używaj tylko liter a–z bez polskich znaków, cyfr, kropek, łączników i podkreśleń';
 
   @override
   String get signUpInvalidEmail => 'Wpisz prawidłowy adres e-mail';
