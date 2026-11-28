@@ -91,21 +91,22 @@ private class FakePlatform(private val clock: () -> Long) : WorkoutPlatform {
     var serviceStops = 0
     var ticks = 0
     var startVibrations = 0
-    var lastActiveMillis: Long? = null
-    var lastPaused = false
+    var statusUpdates = 0
+    var lastStatus: RecordingStatus? = null
 
     override fun isGranted(permission: String) = true
 
     override fun startService(
         countingDown: Boolean,
-        activeMillis: Long?,
-        paused: Boolean,
+        status: RecordingStatus?,
     ) {
         services++
-        if (activeMillis != null) {
-            lastActiveMillis = activeMillis
-            lastPaused = paused
-        }
+        if (status != null) lastStatus = status
+    }
+
+    override fun updateStatus(status: RecordingStatus) {
+        statusUpdates++
+        lastStatus = status
     }
 
     override fun stopService() {
@@ -536,15 +537,57 @@ class WorkoutRecorderTest {
             val recorder = recorder(this, platform)
             recorder.start(WatchActivityType.RUN)
             runCurrent()
-            assertEquals(false, platform.lastPaused)
+            assertEquals(false, platform.lastStatus?.paused)
 
             advanceTimeBy(5_000)
             gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED))
-            assertEquals(true, platform.lastPaused)
-            assertEquals(5_000L, platform.lastActiveMillis)
+            assertEquals(true, platform.lastStatus?.paused)
+            assertEquals(5_000L, platform.lastStatus?.activeMillis)
 
             gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE))
-            assertEquals(false, platform.lastPaused)
+            assertEquals(false, platform.lastStatus?.paused)
+        }
+
+    @Test
+    fun metricsReachTheOngoingActivityOnlyWhenTheShownValuesChange() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRateBpm = 120, distanceTotalMeters = 1000.0),
+            )
+            assertEquals(1, platform.statusUpdates)
+            assertEquals(RecordingStatus(0, false, 1000.0, 120), platform.lastStatus)
+
+            // 1.00 km and 120 bpm are still what is shown.
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRateBpm = 120, distanceTotalMeters = 1001.0),
+            )
+            assertEquals(1, platform.statusUpdates)
+
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRateBpm = 121))
+            assertEquals(2, platform.statusUpdates)
+            assertEquals(121, platform.lastStatus?.heartRateBpm)
+            assertEquals(1001.0, platform.lastStatus?.distanceMeters)
+        }
+
+    @Test
+    fun pausingKeepsTheMetricsInTheOngoingActivity() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRateBpm = 130, distanceTotalMeters = 2500.0),
+            )
+
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED))
+
+            assertEquals(RecordingStatus(0, true, 2500.0, 130), platform.lastStatus)
         }
 
     @Test

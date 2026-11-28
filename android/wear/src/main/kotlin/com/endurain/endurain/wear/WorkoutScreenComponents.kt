@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -99,10 +100,7 @@ internal fun FootnoteText(
 
 /** [WorkoutFormat.distance] with its localized unit, such as "1.50 km". */
 @Composable
-internal fun distanceText(meters: Double?): String {
-    val distance = WorkoutFormat.distance(meters)
-    return stringResource(if (distance.imperial) R.string.distance_mi else R.string.distance_km, distance.value)
-}
+internal fun distanceText(meters: Double?): String = LocalResources.current.distanceText(meters)
 
 internal val WatchActivityType.label: Int
     get() =

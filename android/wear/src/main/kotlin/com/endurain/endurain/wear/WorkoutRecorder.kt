@@ -208,6 +208,8 @@ class WorkoutRecorder(
                 mutableState.update { it.copy(phase = WorkoutPhase.Active(paused = false)) }
                 session.updateServiceStatus()
             }
+            // A pause or resume above already showed the new metrics.
+            else -> session.updateServiceMetrics()
         }
     }
 
