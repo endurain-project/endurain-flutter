@@ -39,5 +39,10 @@
     <string name="takeover_start">Усе одно почати</string>
     <string name="notification_paused">Тренування призупинено</string>
     <string name="tile_label">Почати тренування</string>
+    <string name="tile_start">Почати</string>
+    <string name="last_workout_none">Тренувань ще немає</string>
+    <string name="waiting_to_sync">Очікує синхронізації: %1$d</string>
+    <string name="complication_label">Останнє тренування</string>
+    <string name="complication_to_sync">До синхр.</string>
     <string name="heart_rate_description">Пульс %1$d ударів на хвилину</string>
 </resources>

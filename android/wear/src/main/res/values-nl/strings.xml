@@ -39,5 +39,10 @@
     <string name="takeover_start">Toch starten</string>
     <string name="notification_paused">Training gepauzeerd</string>
     <string name="tile_label">Training starten</string>
+    <string name="tile_start">Starten</string>
+    <string name="last_workout_none">Nog geen trainingen</string>
+    <string name="waiting_to_sync">Wacht op synchronisatie: %1$d</string>
+    <string name="complication_label">Laatste training</string>
+    <string name="complication_to_sync">Te sync.</string>
     <string name="heart_rate_description">Hartslag %1$d slagen per minuut</string>
 </resources>

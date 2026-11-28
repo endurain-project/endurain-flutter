@@ -39,5 +39,10 @@
     <string name="takeover_start">Έναρξη ούτως ή άλλως</string>
     <string name="notification_paused">Η προπόνηση σε παύση</string>
     <string name="tile_label">Έναρξη προπόνησης</string>
+    <string name="tile_start">Έναρξη</string>
+    <string name="last_workout_none">Δεν υπάρχουν ακόμη προπονήσεις</string>
+    <string name="waiting_to_sync">Αναμονή συγχρονισμού: %1$d</string>
+    <string name="complication_label">Τελευταία προπόνηση</string>
+    <string name="complication_to_sync">Για συγχρ.</string>
     <string name="heart_rate_description">Καρδιακός ρυθμός %1$d παλμοί ανά λεπτό</string>
 </resources>

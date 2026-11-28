@@ -81,11 +81,19 @@ internal class WorkoutFinisher(
         session.detach()
         session.state.update { it.copy(phase = WorkoutPhase.Ending) }
 
+        val summary =
+            WorkoutSummary(
+                activityType = current.activityType,
+                endedAtMillis = end,
+                elapsedMillis = elapsed,
+                distanceMeters = distance,
+                hasRoute = recorded.isNotEmpty(),
+            )
         val queued =
             try {
                 session.writer.submit {
                     session.writer.appendInOrder(unsaved)
-                    handoff.enqueue(current, recorded, end, elapsed)
+                    handoff.enqueue(current, recorded, summary)
                 }
             } catch (error: CancellationException) {
                 throw error
@@ -93,13 +101,6 @@ internal class WorkoutFinisher(
                 Log.w(TAG, "Could not queue the workout", error)
                 false
             }
-        val summary =
-            WorkoutSummary(
-                activityType = current.activityType,
-                elapsedMillis = elapsed,
-                distanceMeters = distance,
-                hasRoute = recorded.isNotEmpty(),
-            )
         session.state.update {
             WorkoutUiState(
                 phase = WorkoutPhase.Finished(summary),

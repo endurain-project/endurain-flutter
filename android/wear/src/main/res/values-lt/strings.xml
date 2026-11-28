@@ -39,5 +39,10 @@
     <string name="takeover_start">Vis tiek pradėti</string>
     <string name="notification_paused">Treniruotė pristabdyta</string>
     <string name="tile_label">Pradėti treniruotę</string>
+    <string name="tile_start">Pradėti</string>
+    <string name="last_workout_none">Treniruočių dar nėra</string>
+    <string name="waiting_to_sync">Laukia sinchronizavimo: %1$d</string>
+    <string name="complication_label">Paskutinė treniruotė</string>
+    <string name="complication_to_sync">Sinchr.</string>
     <string name="heart_rate_description">Pulsas: %1$d dūžių per minutę</string>
 </resources>

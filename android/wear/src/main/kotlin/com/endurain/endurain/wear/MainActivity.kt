@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        /** Opens the app, or brings it to the front, from a notification. */
+        /** Opens the app, or brings it to the front, from a notification or complication. */
         fun openAppIntent(context: Context): PendingIntent =
             PendingIntent.getActivity(
                 context,

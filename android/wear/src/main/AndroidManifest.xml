@@ -54,7 +54,8 @@
             android:exported="false"
             android:foregroundServiceType="health|location" />
 
-        <!-- Tile that opens the app, to start a workout from the watch face carousel. -->
+        <!-- Tile with the last workout and the sync state that opens the app, to
+             start a workout from the watch face carousel. -->
         <service
             android:name=".StartWorkoutTileService"
             android:exported="true"
@@ -66,6 +67,25 @@
             <meta-data
                 android:name="androidx.wear.tiles.PREVIEW"
                 android:resource="@drawable/tile_preview" />
+        </service>
+
+        <!-- Complication with the workouts waiting for the phone or the last
+             workout. Updates are pushed (WorkoutGlance.requestUpdate), never polled. -->
+        <service
+            android:name=".WorkoutComplicationService"
+            android:exported="true"
+            android:icon="@drawable/ic_workout"
+            android:label="@string/complication_label"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="SHORT_TEXT,LONG_TEXT" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="0" />
         </service>
 
         <!-- Receives the phone's acknowledgements. -->

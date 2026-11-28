@@ -39,5 +39,10 @@
     <string name="takeover_start">仍然開始</string>
     <string name="notification_paused">鍛鍊已暫停</string>
     <string name="tile_label">開始鍛鍊</string>
+    <string name="tile_start">開始</string>
+    <string name="last_workout_none">還沒有鍛鍊</string>
+    <string name="waiting_to_sync">等待同步：%1$d</string>
+    <string name="complication_label">上次鍛鍊</string>
+    <string name="complication_to_sync">待同步</string>
     <string name="heart_rate_description">心率每分鐘%1$d次</string>
 </resources>

@@ -132,6 +132,7 @@ class WorkoutRecorderTest {
     private lateinit var store: WatchRecordingStore
     private val gateway = FakeGateway()
     private val handoffs = mutableListOf<String>()
+    private val lastWorkouts = mutableListOf<WorkoutSummary>()
     private val setting = FakeCountdownSetting()
 
     @Before
@@ -153,6 +154,7 @@ class WorkoutRecorderTest {
         gateway = gateway,
         store = store,
         handoffs = sink,
+        lastWorkout = LastWorkoutSink { lastWorkouts += it },
         platform = platform,
         countdownSetting = setting,
         scope = scope,
@@ -260,6 +262,8 @@ class WorkoutRecorderTest {
             assertEquals(1, handoffs.size)
             assertEquals(false, store.hasRecording())
             assertEquals(1, platform.serviceStops)
+            assertEquals(listOf(phase.summary), lastWorkouts)
+            assertEquals(BASE_TIME + testScheduler.currentTime, phase.summary.endedAtMillis)
         }
 
     @Test
@@ -342,6 +346,10 @@ class WorkoutRecorderTest {
             assertEquals(WorkoutPhase.Idle, recorder.state.value.phase)
             assertEquals(listOf("saved"), handoffs)
             assertEquals(false, store.hasRecording())
+            assertEquals(
+                listOf(WorkoutSummary(WatchActivityType.RUN, BASE_TIME - 300_000, 300_000, null, hasRoute = true)),
+                lastWorkouts,
+            )
         }
 
     @Test
@@ -700,5 +708,6 @@ class WorkoutRecorderTest {
             assertTrue(recorder.state.value.phase is WorkoutPhase.Finished)
             assertEquals(R.string.queue_failed, recorder.state.value.errorMessage)
             assertTrue(store.hasRecording())
+            assertTrue(lastWorkouts.isEmpty())
         }
 }

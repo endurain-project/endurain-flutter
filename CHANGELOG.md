@@ -8,7 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- A "Start workout" tile on Wear OS that opens the app.
+- A Wear OS tile that shows the last workout and how many workouts are waiting to sync with the phone, with a button that opens the app to start one.
+- A Wear OS complication that shows how many workouts are waiting to sync with the phone, or otherwise the last workout. Tapping it opens the app.
 - During a Wear OS workout, the ongoing activity on the watch face and in recents shows the elapsed time, distance and heart rate, and whether the workout is paused.
 - Starting a workout on Wear OS while another app is recording one asks for confirmation first, because Health Services ends the other app's workout.
 - When Precise Location is off, the iPhone and Apple Watch apps ask for temporary precise location while recording. Recording continues if the user declines.

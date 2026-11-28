@@ -31,6 +31,7 @@ sealed interface WorkoutPhase {
 
 data class WorkoutSummary(
     val activityType: WatchActivityType,
+    val endedAtMillis: Long,
     val elapsedMillis: Long,
     val distanceMeters: Double?,
     val hasRoute: Boolean,
@@ -54,4 +55,9 @@ fun interface HandoffSink {
         data: ByteArray,
         sessionId: String,
     )
+}
+
+/** Keeps the summary of the last workout queued for the phone, which the tile and complication show. */
+fun interface LastWorkoutSink {
+    fun save(summary: WorkoutSummary)
 }

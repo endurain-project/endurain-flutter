@@ -39,5 +39,10 @@
     <string name="takeover_start">Alusta ikkagi</string>
     <string name="notification_paused">Treening on peatatud</string>
     <string name="tile_label">Alusta treeningut</string>
+    <string name="tile_start">Alusta</string>
+    <string name="last_workout_none">Treeninguid veel pole</string>
+    <string name="waiting_to_sync">Ootab sünkroonimist: %1$d</string>
+    <string name="complication_label">Viimane treening</string>
+    <string name="complication_to_sync">Sünkr.</string>
     <string name="heart_rate_description">Pulss %1$d lööki minutis</string>
 </resources>

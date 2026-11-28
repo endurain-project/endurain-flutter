@@ -31,6 +31,7 @@ class WorkoutRecorder(
     private val gateway: ExerciseGateway,
     private val store: WatchRecordingStore,
     handoffs: HandoffSink,
+    lastWorkout: LastWorkoutSink,
     private val platform: WorkoutPlatform,
     private val countdownSetting: CountdownSetting,
     private val scope: CoroutineScope,
@@ -39,10 +40,11 @@ class WorkoutRecorder(
     endTimeoutMillis: Long = END_TIMEOUT_MILLIS,
     countdownTickMillis: Long = CountdownController.TICK_MILLIS,
 ) {
-    constructor(context: Context, phoneLink: PhoneLink) : this(
+    constructor(context: Context, phoneLink: PhoneLink, lastWorkout: LastWorkoutSink) : this(
         gateway = HealthServicesExerciseGateway(context),
         store = WatchRecordingStore(File(context.applicationContext.noBackupFilesDir, "watch_recording")),
         handoffs = phoneLink,
+        lastWorkout = lastWorkout,
         platform = AndroidWorkoutPlatform(context),
         countdownSetting = StartCountdownSettings(context),
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
@@ -87,7 +89,7 @@ class WorkoutRecorder(
         WorkoutFinisher(
             session = session,
             gateway = gateway,
-            handoff = WorkoutHandoff(store, handoffs),
+            handoff = WorkoutHandoff(store, handoffs, lastWorkout),
             platform = platform,
             subscription = subscription,
             scope = scope,

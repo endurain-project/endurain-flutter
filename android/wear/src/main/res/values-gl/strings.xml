@@ -39,5 +39,10 @@
     <string name="takeover_start">Comezar igualmente</string>
     <string name="notification_paused">Adestramento en pausa</string>
     <string name="tile_label">Iniciar adestramento</string>
+    <string name="tile_start">Iniciar</string>
+    <string name="last_workout_none">Aínda non hai adestramentos</string>
+    <string name="waiting_to_sync">Pendentes de sincronizar: %1$d</string>
+    <string name="complication_label">Último adestramento</string>
+    <string name="complication_to_sync">Pendentes</string>
     <string name="heart_rate_description">Frecuencia cardíaca: %1$d pulsacións por minuto</string>
 </resources>

@@ -39,5 +39,10 @@
     <string name="takeover_start">Tomēr sākt</string>
     <string name="notification_paused">Treniņš ir apturēts</string>
     <string name="tile_label">Sākt treniņu</string>
+    <string name="tile_start">Sākt</string>
+    <string name="last_workout_none">Vēl nav treniņu</string>
+    <string name="waiting_to_sync">Gaida sinhronizāciju: %1$d</string>
+    <string name="complication_label">Pēdējais treniņš</string>
+    <string name="complication_to_sync">Sinhr.</string>
     <string name="heart_rate_description">Pulss: %1$d sitieni minūtē</string>
 </resources>

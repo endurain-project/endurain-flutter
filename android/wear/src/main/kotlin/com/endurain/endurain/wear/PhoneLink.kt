@@ -14,6 +14,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.io.File
@@ -125,8 +126,10 @@ class PhoneLink(context: Context) : HandoffSink {
         }
     }
 
+    /** Recounts the outbox, and has the tile and complication show a changed count. */
     private fun refreshWaitingCount() {
-        waiting.value = outbox.entries().size
+        val count = outbox.entries().size
+        if (waiting.getAndUpdate { count } != count) WorkoutGlance.requestUpdate(appContext)
     }
 
     companion object {

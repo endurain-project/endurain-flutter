@@ -120,6 +120,7 @@ dependencies {
     implementation(libs.androidx.wear.protolayout)
     implementation(libs.androidx.wear.protolayout.material3)
     implementation(libs.androidx.wear.tiles)
+    implementation(libs.androidx.wear.watchface.complications.data.source.ktx)
     implementation(libs.androidx.health.services.client)
     implementation(libs.play.services.wearable)
     implementation(libs.kotlinx.coroutines.android)

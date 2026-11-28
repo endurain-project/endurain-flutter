@@ -40,6 +40,11 @@
     <string name="takeover_start">Start anyway</string>
     <string name="notification_paused">Workout paused</string>
     <string name="tile_label">Start workout</string>
+    <string name="tile_start">Start</string>
+    <string name="last_workout_none">No workouts yet</string>
+    <string name="waiting_to_sync">Waiting to sync: %1$d</string>
+    <string name="complication_label">Last workout</string>
+    <string name="complication_to_sync">To sync</string>
     <string name="metric_separator" translatable="false">" · "</string>
     <string name="heart_rate_display" translatable="false">♥ %1$d</string>
     <string name="heart_rate_none" translatable="false">♥ --</string>

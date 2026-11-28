@@ -39,5 +39,10 @@
     <string name="takeover_start">Start alligevel</string>
     <string name="notification_paused">Træning sat på pause</string>
     <string name="tile_label">Start træning</string>
+    <string name="tile_start">Start</string>
+    <string name="last_workout_none">Ingen træninger endnu</string>
+    <string name="waiting_to_sync">Venter på synkronisering: %1$d</string>
+    <string name="complication_label">Seneste træning</string>
+    <string name="complication_to_sync">Til synk</string>
     <string name="heart_rate_description">Puls %1$d slag i minuttet</string>
 </resources>

@@ -39,5 +39,10 @@
     <string name="takeover_start">Přesto spustit</string>
     <string name="notification_paused">Trénink je pozastaven</string>
     <string name="tile_label">Spustit trénink</string>
+    <string name="tile_start">Start</string>
+    <string name="last_workout_none">Zatím žádné tréninky</string>
+    <string name="waiting_to_sync">Čeká na synchronizaci: %1$d</string>
+    <string name="complication_label">Poslední trénink</string>
+    <string name="complication_to_sync">K synchr.</string>
     <string name="heart_rate_description">Tepová frekvence %1$d tepů za minutu</string>
 </resources>

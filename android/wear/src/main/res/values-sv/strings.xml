@@ -39,5 +39,10 @@
     <string name="takeover_start">Starta ändå</string>
     <string name="notification_paused">Träningspasset är pausat</string>
     <string name="tile_label">Starta träningspass</string>
+    <string name="tile_start">Starta</string>
+    <string name="last_workout_none">Inga träningspass än</string>
+    <string name="waiting_to_sync">Väntar på synkronisering: %1$d</string>
+    <string name="complication_label">Senaste träningspass</string>
+    <string name="complication_to_sync">Att synka</string>
     <string name="heart_rate_description">Puls %1$d slag per minut</string>
 </resources>

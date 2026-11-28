@@ -1,9 +1,11 @@
 package com.endurain.endurain.wear
 
+import android.content.Context
 import android.content.res.Resources
+import android.text.format.DateUtils
 
-// Workout values as localized text, for the screens and for the ongoing
-// activity outside the app.
+// Workout values as localized text, for the screens and for the surfaces
+// outside the app (ongoing activity, tile, complication).
 
 /** [WorkoutFormat.distance] with its localized unit, such as "1.50 km". */
 internal fun Resources.distanceText(meters: Double?): String {
@@ -12,3 +14,16 @@ internal fun Resources.distanceText(meters: Double?): String {
 }
 
 internal fun Resources.heartRateText(bpm: Int): String = getString(R.string.heart_rate_display, bpm)
+
+/** The distance (when known) and duration of [summary], such as "5.20 km · 32:10". */
+internal fun Resources.workoutMetrics(summary: WorkoutSummary): String =
+    listOfNotNull(summary.distanceMeters?.let { distanceText(it) }, WorkoutFormat.duration(summary.elapsedMillis))
+        .joinToString(getString(R.string.metric_separator))
+
+/** The activity and metrics of [summary], such as "Run · 5.20 km · 32:10". */
+internal fun Resources.workoutLine(summary: WorkoutSummary): String =
+    getString(summary.activityType.label) + getString(R.string.metric_separator) + workoutMetrics(summary)
+
+/** The day [summary] ended, such as "Nov 27", with the year when it is not this one. */
+internal fun Context.workoutDate(summary: WorkoutSummary): String =
+    DateUtils.formatDateTime(this, summary.endedAtMillis, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH)
