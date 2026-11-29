@@ -1139,6 +1139,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get sourceCodeSubtitle => 'github.com/endurain-project';
 
   @override
+  String get privacyPolicy => 'Zásady ochrany osobních údajů';
+
+  @override
+  String get privacyPolicySubtitle => 'Jak Endurain nakládá s vašimi daty';
+
+  @override
   String get openLinkFailed => 'Odkaz se nepodařilo otevřít';
 
   @override

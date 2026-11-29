@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Místní kontext pádů",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Zásady ochrany osobních údajů",
+  "privacyPolicySubtitle": "Jak Endurain nakládá s vašimi daty",
   "openLinkFailed": "Odkaz se nepodařilo otevřít",
   "diagnosticsTitle": "Diagnostika",
   "diagnosticsCollection": "Shromažďování",

@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Contexte local des plantages",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Politique de confidentialité",
+  "privacyPolicySubtitle": "Comment Endurain traite vos données",
   "openLinkFailed": "Impossible d'ouvrir le lien",
   "diagnosticsTitle": "Diagnostics",
   "diagnosticsCollection": "Collecte",

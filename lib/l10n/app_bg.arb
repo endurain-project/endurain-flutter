@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Локален контекст на сривове",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Политика за поверителност",
+  "privacyPolicySubtitle": "Как Endurain обработва вашите данни",
   "openLinkFailed": "Връзката не може да бъде отворена",
   "diagnosticsTitle": "Диагностика",
   "diagnosticsCollection": "Събиране",

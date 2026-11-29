@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Lokālais avāriju konteksts",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Privātuma politika",
+  "privacyPolicySubtitle": "Kā Endurain apstrādā jūsu datus",
   "openLinkFailed": "Neizdevās atvērt saiti",
   "diagnosticsTitle": "Diagnostika",
   "diagnosticsCollection": "Vākšana",

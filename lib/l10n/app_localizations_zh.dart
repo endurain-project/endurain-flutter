@@ -1035,6 +1035,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sourceCodeSubtitle => 'github.com/endurain-project';
 
   @override
+  String get privacyPolicy => '隐私政策';
+
+  @override
+  String get privacyPolicySubtitle => 'Endurain 如何处理你的数据';
+
+  @override
   String get openLinkFailed => '无法打开链接';
 
   @override
@@ -2563,6 +2569,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => '隱私權政策';
+
+  @override
+  String get privacyPolicySubtitle => 'Endurain 如何處理你的資料';
 
   @override
   String get openLinkFailed => '無法開啟連結';

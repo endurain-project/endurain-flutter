@@ -1133,6 +1133,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get sourceCodeSubtitle => 'github.com/endurain-project';
 
   @override
+  String get privacyPolicy => 'Adatvédelmi szabályzat';
+
+  @override
+  String get privacyPolicySubtitle => 'Hogyan kezeli az Endurain az adatait';
+
+  @override
   String get openLinkFailed => 'A hivatkozás nem nyitható meg';
 
   @override

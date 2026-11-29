@@ -1369,6 +1369,14 @@
   "diagnosticsSubtitle": "Contexto local de falhas",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Política de privacidade",
+  "@privacyPolicy": {
+    "description": "Entrada de definições que abre a política de privacidade da aplicação no navegador - Usado em: settings_screen.dart"
+  },
+  "privacyPolicySubtitle": "Como o Endurain trata os seus dados",
+  "@privacyPolicySubtitle": {
+    "description": "Subtítulo da entrada da política de privacidade - Usado em: settings_screen.dart"
+  },
   "openLinkFailed": "Não foi possível abrir a ligação",
   "@diagnosticsSubtitle": {
     "description": "Subtítulo de navegação para diagnóstico - Usado em: settings_screen.dart"

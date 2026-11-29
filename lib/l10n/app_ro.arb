@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Context local de blocare",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Politica de confidențialitate",
+  "privacyPolicySubtitle": "Cum gestionează Endurain datele dvs.",
   "openLinkFailed": "Linkul nu a putut fi deschis",
   "diagnosticsTitle": "Diagnosticare",
   "diagnosticsCollection": "Colectare",

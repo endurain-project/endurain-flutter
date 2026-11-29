@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Локальний контекст збоїв",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Політика конфіденційності",
+  "privacyPolicySubtitle": "Як Endurain обробляє ваші дані",
   "openLinkFailed": "Не вдалося відкрити посилання",
   "diagnosticsTitle": "Діагностика",
   "diagnosticsCollection": "Збір",

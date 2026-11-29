@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Kohalik krahhikontekst",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Privaatsuspoliitika",
+  "privacyPolicySubtitle": "Kuidas Endurain sinu andmeid käsitleb",
   "openLinkFailed": "Lingi avamine ebaõnnestus",
   "diagnosticsTitle": "Diagnostika",
   "diagnosticsCollection": "Kogumine",

@@ -1133,6 +1133,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sourceCodeSubtitle => 'github.com/endurain-project';
 
   @override
+  String get privacyPolicy => 'Polityka prywatności';
+
+  @override
+  String get privacyPolicySubtitle => 'Jak Endurain przetwarza Twoje dane';
+
+  @override
   String get openLinkFailed => 'Nie można otworzyć linku';
 
   @override

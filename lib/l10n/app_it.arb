@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Contesto locale degli arresti anomali",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Informativa sulla privacy",
+  "privacyPolicySubtitle": "Come Endurain gestisce i tuoi dati",
   "openLinkFailed": "Impossibile aprire il collegamento",
   "diagnosticsTitle": "Diagnostica",
   "diagnosticsCollection": "Raccolta",

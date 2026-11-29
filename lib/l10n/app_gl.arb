@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Contexto local de fallos",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Política de privacidade",
+  "privacyPolicySubtitle": "Como xestiona Endurain os teus datos",
   "openLinkFailed": "Non foi posible abrir a ligazón",
   "diagnosticsTitle": "Diagnósticos",
   "diagnosticsCollection": "Recompilación",

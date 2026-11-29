@@ -1447,6 +1447,14 @@
   "@sourceCodeSubtitle": {
     "description": "Subtitle showing the destination of the source code entry; the GitHub organization is not translated - Used in: settings_screen.dart"
   },
+  "privacyPolicy": "Privacy policy",
+  "@privacyPolicy": {
+    "description": "Settings entry that opens the app's privacy policy in the browser - Used in: settings_screen.dart"
+  },
+  "privacyPolicySubtitle": "How Endurain handles your data",
+  "@privacyPolicySubtitle": {
+    "description": "Subtitle of the privacy policy entry - Used in: settings_screen.dart"
+  },
   "openLinkFailed": "Could not open the link",
   "@openLinkFailed": {
     "description": "Error shown when an external link cannot be opened in the browser - Used in: settings_screen.dart"

@@ -1128,6 +1128,12 @@ class AppLocalizationsBg extends AppLocalizations {
   String get sourceCodeSubtitle => 'github.com/endurain-project';
 
   @override
+  String get privacyPolicy => 'Политика за поверителност';
+
+  @override
+  String get privacyPolicySubtitle => 'Как Endurain обработва вашите данни';
+
+  @override
   String get openLinkFailed => 'Връзката не може да бъде отворена';
 
   @override

@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Helyi összeomlási kontextus",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Adatvédelmi szabályzat",
+  "privacyPolicySubtitle": "Hogyan kezeli az Endurain az adatait",
   "openLinkFailed": "A hivatkozás nem nyitható meg",
   "diagnosticsTitle": "Diagnosztika",
   "diagnosticsCollection": "Gyűjtés",

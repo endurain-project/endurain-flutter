@@ -2073,6 +2073,18 @@ abstract class AppLocalizations {
   /// **'github.com/endurain-project'**
   String get sourceCodeSubtitle;
 
+  /// Settings entry that opens the app's privacy policy in the browser - Used in: settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// Subtitle of the privacy policy entry - Used in: settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'How Endurain handles your data'**
+  String get privacyPolicySubtitle;
+
   /// Error shown when an external link cannot be opened in the browser - Used in: settings_screen.dart
   ///
   /// In en, this message translates to:

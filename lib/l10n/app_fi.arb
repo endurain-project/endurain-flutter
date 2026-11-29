@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Paikallinen kaatumiskonteksti",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Tietosuojakäytäntö",
+  "privacyPolicySubtitle": "Miten Endurain käsittelee tietojasi",
   "openLinkFailed": "Linkkiä ei voitu avata",
   "diagnosticsTitle": "Diagnostiikka",
   "diagnosticsCollection": "Kerääminen",

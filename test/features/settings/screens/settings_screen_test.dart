@@ -156,6 +156,7 @@ void main() {
       l10n.settingsSectionPrivacySupport: [
         l10n.deviceAccessTitle,
         l10n.diagnostics,
+        l10n.privacyPolicy,
         l10n.sourceCode,
       ],
     };
@@ -204,6 +205,39 @@ void main() {
 
     expect(launcher.launchedUris, [
       Uri.parse('https://github.com/endurain-project'),
+    ]);
+  });
+
+  testWidgets('SettingsScreen opens the privacy policy', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final localeController = buildLocaleController();
+    addTearDown(localeController.dispose);
+    final launcher = FakeUrlLauncherService(launched: true);
+
+    await tester.pumpWidget(
+      AdaptiveApp(
+        title: 'Test',
+        home: SettingsScreen(
+          destinations: placeholderSettingsDestinations(),
+          healthSyncEnabled: true,
+          controller: buildSettingsController(),
+          localeController: localeController,
+          urlLauncherService: launcher,
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text(l10n.privacyPolicy), 200);
+    await tester.ensureVisible(find.text(l10n.privacyPolicy));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.privacyPolicy));
+    await tester.pumpAndSettle();
+
+    expect(launcher.launchedUris, [
+      Uri.parse('https://docs.endurain.com/privacy/mobile-app-privacy-policy/'),
     ]);
   });
 

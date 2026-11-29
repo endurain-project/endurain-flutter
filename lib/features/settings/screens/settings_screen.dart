@@ -18,6 +18,11 @@ import 'package:material_ui/material_ui.dart';
 /// Public GitHub organization for the project, opened from the settings screen.
 const String _sourceCodeUrl = 'https://github.com/endurain-project';
 
+/// The app's privacy policy, opened from the settings screen. The Android
+/// Health Connect rationale screen opens the same page.
+const String _privacyPolicyUrl =
+    'https://docs.endurain.com/privacy/mobile-app-privacy-policy/';
+
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
@@ -82,10 +87,10 @@ class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
     }
   }
 
-  Future<void> _openSourceCode() async {
+  Future<void> _openLink(String url) async {
     final l10n = AppLocalizations.of(context)!;
     final launched = await widget.urlLauncherService.launchExternalApplication(
-      Uri.parse(_sourceCodeUrl),
+      Uri.parse(url),
     );
     if (!launched && mounted) {
       await DialogUtils.showErrorDialog(context, l10n.openLinkFailed);
@@ -252,12 +257,19 @@ class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
                       destination: widget.destinations.diagnostics,
                     ),
                     _SettingsNavTile(
+                      materialIcon: Icons.privacy_tip_outlined,
+                      cupertinoIcon: CupertinoIcons.hand_raised,
+                      title: l10n.privacyPolicy,
+                      subtitle: l10n.privacyPolicySubtitle,
+                      onTap: () => _openLink(_privacyPolicyUrl),
+                    ),
+                    _SettingsNavTile(
                       materialIcon: Icons.code,
                       cupertinoIcon:
                           CupertinoIcons.chevron_left_slash_chevron_right,
                       title: l10n.sourceCode,
                       subtitle: l10n.sourceCodeSubtitle,
-                      onTap: _openSourceCode,
+                      onTap: () => _openLink(_sourceCodeUrl),
                     ),
                   ],
                 ),

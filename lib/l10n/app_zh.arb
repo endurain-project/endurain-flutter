@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "本地崩溃上下文",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "隐私政策",
+  "privacyPolicySubtitle": "Endurain 如何处理你的数据",
   "openLinkFailed": "无法打开链接",
   "diagnosticsTitle": "诊断",
   "diagnosticsCollection": "收集",

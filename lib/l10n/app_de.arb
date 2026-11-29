@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Lokaler Absturzkontext",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Datenschutzerklärung",
+  "privacyPolicySubtitle": "So geht Endurain mit deinen Daten um",
   "openLinkFailed": "Der Link konnte nicht geöffnet werden",
   "diagnosticsTitle": "Diagnose",
   "diagnosticsCollection": "Erfassung",

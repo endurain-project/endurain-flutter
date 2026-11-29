@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Lokal nedbrudskontekst",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Privatlivspolitik",
+  "privacyPolicySubtitle": "Sådan håndterer Endurain dine data",
   "openLinkFailed": "Linket kunne ikke åbnes",
   "diagnosticsTitle": "Diagnostik",
   "diagnosticsCollection": "Indsamling",

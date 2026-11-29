@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Τοπικό πλαίσιο σφαλμάτων",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Πολιτική απορρήτου",
+  "privacyPolicySubtitle": "Πώς το Endurain διαχειρίζεται τα δεδομένα σας",
   "openLinkFailed": "Δεν ήταν δυνατό το άνοιγμα του συνδέσμου",
   "diagnosticsTitle": "Διαγνωστικά",
   "diagnosticsCollection": "Συλλογή",

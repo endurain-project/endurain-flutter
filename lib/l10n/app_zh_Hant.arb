@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "本機當機內容",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "隱私權政策",
+  "privacyPolicySubtitle": "Endurain 如何處理你的資料",
   "openLinkFailed": "無法開啟連結",
   "diagnosticsTitle": "診斷",
   "diagnosticsCollection": "收集",

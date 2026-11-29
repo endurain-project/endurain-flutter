@@ -1121,6 +1121,12 @@ class AppLocalizationsLv extends AppLocalizations {
   String get sourceCodeSubtitle => 'github.com/endurain-project';
 
   @override
+  String get privacyPolicy => 'Privātuma politika';
+
+  @override
+  String get privacyPolicySubtitle => 'Kā Endurain apstrādā jūsu datus';
+
+  @override
   String get openLinkFailed => 'Neizdevās atvērt saiti';
 
   @override

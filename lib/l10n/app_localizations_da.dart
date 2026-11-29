@@ -1119,6 +1119,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get sourceCodeSubtitle => 'github.com/endurain-project';
 
   @override
+  String get privacyPolicy => 'Privatlivspolitik';
+
+  @override
+  String get privacyPolicySubtitle => 'Sådan håndterer Endurain dine data';
+
+  @override
   String get openLinkFailed => 'Linket kunne ikke åbnes';
 
   @override

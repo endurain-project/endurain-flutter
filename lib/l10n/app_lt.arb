@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Vietinis strigčių kontekstas",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Privatumo politika",
+  "privacyPolicySubtitle": "Kaip Endurain tvarko jūsų duomenis",
   "openLinkFailed": "Nepavyko atidaryti nuorodos",
   "diagnosticsTitle": "Diagnostika",
   "diagnosticsCollection": "Rinkimas",

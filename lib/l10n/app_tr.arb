@@ -282,6 +282,8 @@
   "diagnosticsSubtitle": "Yerel çökme bağlamı",
   "sourceCode": "GitHub",
   "sourceCodeSubtitle": "github.com/endurain-project",
+  "privacyPolicy": "Gizlilik politikası",
+  "privacyPolicySubtitle": "Endurain verilerinizi nasıl işler",
   "openLinkFailed": "Bağlantı açılamadı",
   "diagnosticsTitle": "Tanılama",
   "diagnosticsCollection": "Toplama",
