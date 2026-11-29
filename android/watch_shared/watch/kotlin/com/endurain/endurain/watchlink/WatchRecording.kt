@@ -4,7 +4,6 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
-import java.io.RandomAccessFile
 
 /** Activity types the watch can record, by their Endurain API value. */
 enum class WatchActivityType(val apiValue: String) {
@@ -207,19 +206,7 @@ class WatchRecordingStore(val directory: File) {
     fun append(points: List<WatchRecordedPoint>) {
         if (points.isEmpty()) return
         val lines = points.joinToString(separator = "") { it.toJson().toString() + "\n" }
-        RandomAccessFile(pointsFile, "rw").use { file ->
-            val end = file.length()
-            val prefix =
-                if (end > 0) {
-                    file.seek(end - 1)
-                    if (file.read() == NEWLINE) "" else "\n"
-                } else {
-                    ""
-                }
-            file.seek(end)
-            file.write((prefix + lines).toByteArray(Charsets.UTF_8))
-            file.fd.sync()
-        }
+        appendLogData(pointsFile, lines.toByteArray(Charsets.UTF_8))
     }
 
     /** Whether an unfinished recording is on disk, without reading its points. */
@@ -269,9 +256,5 @@ class WatchRecordingStore(val directory: File) {
 
     fun clear() {
         directory.deleteRecursively()
-    }
-
-    private companion object {
-        const val NEWLINE = '\n'.code
     }
 }

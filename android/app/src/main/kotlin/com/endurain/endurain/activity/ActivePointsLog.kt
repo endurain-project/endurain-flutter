@@ -1,9 +1,9 @@
 package com.endurain.endurain.activity
 
+import com.endurain.endurain.watchlink.appendLogData
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
-import java.io.RandomAccessFile
 
 /**
  * Append-only, file-backed log of recorded points for the active recording.
@@ -69,7 +69,7 @@ internal class ActivePointsLog(private val pointsFile: File) {
         for (line in lines) {
             builder.append(line).append('\n')
         }
-        appendDurably(builder.toString().toByteArray(Charsets.UTF_8))
+        appendLogData(pointsFile, builder.toString().toByteArray(Charsets.UTF_8))
         // After a partial last line (a crash mid-write) the cache is rebuilt
         // by the next read.
         if (cached == null || !cached.endsWithNewline) {
@@ -86,26 +86,6 @@ internal class ActivePointsLog(private val pointsFile: File) {
         cached.length = offset
         cached.modified = pointsFile.lastModified()
         index = cached
-    }
-
-    /**
-     * Appends [payload], first ending a partial last line (a crash mid-write)
-     * so the payload starts on a line of its own, and syncs it to disk.
-     */
-    private fun appendDurably(payload: ByteArray) {
-        RandomAccessFile(pointsFile, "rw").use { file ->
-            val end = file.length()
-            val endsLine = end == 0L || file.run {
-                seek(end - 1)
-                read() == NEWLINE.toInt()
-            }
-            file.seek(end)
-            if (!endsLine) {
-                file.write(NEWLINE.toInt())
-            }
-            file.write(payload)
-            file.fd.sync()
-        }
     }
 
     /**
