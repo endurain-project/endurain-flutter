@@ -1,5 +1,6 @@
 package com.endurain.endurain.wear
 
+import com.endurain.endurain.watchlink.WatchActivityType
 import java.util.Locale
 import kotlin.math.roundToLong
 
@@ -51,6 +52,9 @@ object WorkoutFormat {
         }
     }
 
+    /** Whether [type] shows a pace; a ride shows a speed. */
+    fun showsPace(type: WatchActivityType): Boolean = type != WatchActivityType.RIDE
+
     /** Kilometres, or miles with [imperial], per hour with one decimal, without the unit. */
     fun speed(
         metersPerSecond: Double?,
@@ -61,8 +65,11 @@ object WorkoutFormat {
         return String.format(locale, "%.1f", perHour)
     }
 
+    // The rules here are pinned by test/fixtures/pace_speed_vectors.json,
+    // which the phone and the Apple Watch are tested against too.
+
     /** 0.25 m/s, a pace of about 67 minutes per kilometre: slower than that is standing still. */
-    private const val MIN_PACE_SPEED = 0.25
+    internal const val MIN_PACE_SPEED = 0.25
     private const val METERS_PER_MILE = 1609.344
 
     // Mirrors MeasurementSystem.forLocale in the phone app; both are checked

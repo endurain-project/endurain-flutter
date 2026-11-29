@@ -1,5 +1,6 @@
 package com.endurain.endurain.wear
 
+import com.endurain.endurain.watchlink.WatchActivityType
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -43,20 +44,48 @@ class WorkoutFormatTest {
 
     @Test
     fun imperialRegionsMatchTheSharedFixture() {
-        val regions = JSONObject(findFixture().readText()).getJSONArray("regions")
+        val regions = fixture("imperial_regions.json").getJSONArray("regions")
         val fixture = (0 until regions.length()).map { regions.getString(it) }.toSet()
         assertEquals(fixture, WorkoutFormat.IMPERIAL_REGIONS)
     }
 
-    /** Gradle's working directory is android/wear; walk up to the repo root. */
-    private fun findFixture(): File {
+    @Test
+    fun paceAndSpeedMatchTheSharedVectors() {
+        val vectors = fixture("pace_speed_vectors.json")
+        assertEquals(vectors.getDouble("minPaceMetersPerSecond"), WorkoutFormat.MIN_PACE_SPEED, 0.0)
+        val showsPace = vectors.getJSONObject("showsPace")
+        WatchActivityType.entries.forEach { type ->
+            assertEquals(type.apiValue, showsPace.getBoolean(type.apiValue), WorkoutFormat.showsPace(type))
+        }
+        vectors.cases("pace").forEach { case ->
+            val expected = if (case.isNull("expected")) null else case.getString("expected")
+            assertEquals(case.getString("name"), expected, WorkoutFormat.pace(case.speed(), case.getBoolean("imperial")))
+        }
+        vectors.cases("speed").forEach { case ->
+            assertEquals(
+                case.getString("name"),
+                case.getString("expected"),
+                WorkoutFormat.speed(case.speed(), case.getBoolean("imperial"), Locale.ROOT),
+            )
+        }
+    }
+
+    private fun JSONObject.cases(key: String): List<JSONObject> {
+        val array = getJSONArray(key)
+        return (0 until array.length()).map { array.getJSONObject(it) }
+    }
+
+    private fun JSONObject.speed(): Double? = if (isNull("metersPerSecond")) null else getDouble("metersPerSecond")
+
+    /** Reads test/fixtures/[name]; Gradle's working directory is android/wear, so walk up to the repo root. */
+    private fun fixture(name: String): JSONObject {
         var dir: File? = File(System.getProperty("user.dir")!!).absoluteFile
         while (dir != null) {
-            val candidate = File(dir, "test/fixtures/imperial_regions.json")
-            if (candidate.isFile) return candidate
+            val candidate = File(dir, "test/fixtures/$name")
+            if (candidate.isFile) return JSONObject(candidate.readText())
             dir = dir.parentFile
         }
-        throw AssertionError("imperial_regions.json not found")
+        throw AssertionError("$name not found")
     }
 
     @Test

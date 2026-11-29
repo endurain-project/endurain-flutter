@@ -1,0 +1,33 @@
+{
+  "description": "Pace and speed rules shared by the phone (ActivityStatsFormatter, Dart), Wear OS (WorkoutFormat, Kotlin) and Apple Watch (WorkoutFormat, Swift). Values are formatted without a unit and with ASCII digits; each platform adds the localized unit and its own placeholder. Pace is seconds per kilometre or mile rounded to the nearest second, shown as m:ss, or h:mm:ss from an hour; below minPaceMetersPerSecond there is no pace (expected null). Speed is kilometres or miles per hour with one decimal.",
+  "minPaceMetersPerSecond": 0.25,
+  "showsPace": {
+    "run": true,
+    "walk": true,
+    "hike": true,
+    "ride": false
+  },
+  "pace": [
+    { "name": "4 m/s per km", "metersPerSecond": 4.0, "imperial": false, "expected": "4:10" },
+    { "name": "4 m/s per mile", "metersPerSecond": 4.0, "imperial": true, "expected": "6:42" },
+    { "name": "rounds down", "metersPerSecond": 3.0, "imperial": false, "expected": "5:33" },
+    { "name": "rounds up", "metersPerSecond": 3.35, "imperial": false, "expected": "4:59" },
+    { "name": "seconds keep two digits", "metersPerSecond": 3.3, "imperial": false, "expected": "5:03" },
+    { "name": "just under an hour", "metersPerSecond": 0.2779, "imperial": false, "expected": "59:58" },
+    { "name": "rounds up to an hour", "metersPerSecond": 0.2778, "imperial": false, "expected": "1:00:00" },
+    { "name": "over an hour per mile", "metersPerSecond": 0.4, "imperial": true, "expected": "1:07:03" },
+    { "name": "at the threshold", "metersPerSecond": 0.25, "imperial": false, "expected": "1:06:40" },
+    { "name": "below the threshold", "metersPerSecond": 0.2, "imperial": false, "expected": null },
+    { "name": "standing still", "metersPerSecond": 0.0, "imperial": false, "expected": null },
+    { "name": "negative", "metersPerSecond": -1.0, "imperial": true, "expected": null },
+    { "name": "unknown", "metersPerSecond": null, "imperial": false, "expected": null }
+  ],
+  "speed": [
+    { "name": "10 m/s in km/h", "metersPerSecond": 10.0, "imperial": false, "expected": "36.0" },
+    { "name": "10 m/s in mph", "metersPerSecond": 10.0, "imperial": true, "expected": "22.4" },
+    { "name": "rounds down", "metersPerSecond": 6.7, "imperial": false, "expected": "24.1" },
+    { "name": "rounds up", "metersPerSecond": 6.74, "imperial": false, "expected": "24.3" },
+    { "name": "slow", "metersPerSecond": 0.1, "imperial": false, "expected": "0.4" },
+    { "name": "standing still", "metersPerSecond": 0.0, "imperial": true, "expected": "0.0" }
+  ]
+}
