@@ -451,13 +451,30 @@ void main() {
       adapter.addPosition(recordingPosition(latitude: 41.1, longitude: -8.6));
       await pumpEventQueue();
 
-      final drained = await recorder.drain(sinceOffset: 0);
+      final drained = await recorder.drain(sinceOffset: 0, limit: 1000);
 
       expect(drained, hasLength(1));
       final details = diagnostics.detailsFor(
         DiagnosticsEvents.activityPointBatchDrained,
       );
       expect(details, {'pointCount': 1, 'sinceOffset': 0});
+    });
+
+    test('drain returns at most one page from an offset', () async {
+      await recorder.start(request());
+      for (var i = 0; i < 4; i++) {
+        adapter.addPosition(
+          recordingPosition(latitude: 41.1 + i * 0.001, longitude: -8.6),
+        );
+        await pumpEventQueue();
+      }
+
+      final page = await recorder.drain(sinceOffset: 1, limit: 2);
+
+      expect(page.map((point) => point.latitude), [
+        closeTo(41.101, 1e-9),
+        closeTo(41.102, 1e-9),
+      ]);
     });
 
     test('tracking stall diagnostics contain no coordinates', () async {

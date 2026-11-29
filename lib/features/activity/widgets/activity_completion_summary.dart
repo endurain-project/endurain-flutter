@@ -2,7 +2,6 @@ import 'package:endurain/core/utils/date_time_formatting.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/services/activity_duration.dart';
-import 'package:endurain/features/activity/services/activity_stats_calculator.dart';
 import 'package:endurain/features/activity/services/activity_stats_formatter.dart';
 import 'package:endurain/features/activity/services/activity_stats_formatter_scope.dart';
 import 'package:endurain/features/activity/widgets/activity_type_label.dart';
@@ -14,15 +13,13 @@ import 'package:material_ui/material_ui.dart';
 /// [ActivityRecordingState] track so it works even when the persisted record
 /// has not been reloaded yet.
 class ActivityCompletionSummary extends StatelessWidget {
-  ActivityCompletionSummary({
+  const ActivityCompletionSummary({
     super.key,
     required this.state,
-    ActivityStatsCalculator? calculator,
     this.formatter,
-  }) : calculator = calculator ?? ActivityStatsCalculator();
+  });
 
   final ActivityRecordingState state;
-  final ActivityStatsCalculator calculator;
 
   /// Optional override (tests). When null the formatter is resolved from the
   /// active locale and unit preference.
@@ -34,10 +31,7 @@ class ActivityCompletionSummary extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final formatter = this.formatter ?? context.statsFormatter;
     final theme = Theme.of(context);
-    final stats = calculator.calculate(
-      state.segments,
-      activityType: state.activityType,
-    );
+    final stats = state.track.stats;
     final activityType = state.activityType ?? ActivityType.other;
     final durationSeconds = reportedActivityDurationSeconds(
       statsDurationSeconds: stats.durationSeconds,
@@ -102,7 +96,7 @@ class ActivityCompletionSummary extends StatelessWidget {
         ),
       _SummaryMetricTile(
         label: l10n.activityHistoryPointCount,
-        value: state.points.length.toString(),
+        value: state.track.pointCount.toString(),
       ),
     ];
 

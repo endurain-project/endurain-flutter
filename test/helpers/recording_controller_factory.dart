@@ -38,7 +38,7 @@ ActivityRecordingController createTestRecordingController({
     localActivityRepository: repository,
     finalizer: ActivityFinalizer(
       repository: repository,
-      summaryBuilder: LocalActivitySummaryBuilder(),
+      summaryBuilder: const LocalActivitySummaryBuilder(),
       gpxBuilder: gpxBuilder,
       now: now,
     ),
@@ -61,7 +61,7 @@ ActivityFinalizer createTestFinalizer(
   ActivityGpxBuilder gpxBuilder = const ActivityGpxBuilder(),
 }) => ActivityFinalizer(
   repository: repository,
-  summaryBuilder: LocalActivitySummaryBuilder(),
+  summaryBuilder: const LocalActivitySummaryBuilder(),
   gpxBuilder: gpxBuilder,
   now: now,
 );

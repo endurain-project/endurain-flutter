@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 const int _maxLines = 500;
 
 const Map<String, int> _legacyCaps = {
-  'lib/features/activity/services/activity_recording_service.dart': 812,
+  'lib/features/activity/services/activity_recording_service.dart': 803,
   'lib/features/activity/services/activity_upload_service.dart': 556,
   'lib/features/auth/screens/login_screen.dart': 572,
   'lib/features/health/services/health_sync_service.dart': 580,

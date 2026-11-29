@@ -88,15 +88,16 @@ internal class ActivePointsLog(private val pointsFile: File) {
     }
 
     /**
-     * Reads stored points, skipping the first [sinceOffset] valid points.
+     * Reads up to [limit] stored points, skipping the first [sinceOffset]
+     * valid points, so a long track is read one page at a time.
      *
      * Malformed lines are ignored and do not advance the offset, so a corrupt
      * entry cannot cause a still-pending point to be skipped when draining.
      * Lines before the closest checkpoint at or below [sinceOffset] are not
-     * parsed again.
+     * parsed again, and reading stops once [limit] points are collected.
      */
-    fun read(sinceOffset: Int = 0): List<RecordedActivityPointData> {
-        if (!pointsFile.exists()) {
+    fun read(sinceOffset: Int = 0, limit: Int = Int.MAX_VALUE): List<RecordedActivityPointData> {
+        if (!pointsFile.exists() || limit <= 0) {
             return emptyList()
         }
         val result = ArrayList<RecordedActivityPointData>()
@@ -104,7 +105,7 @@ internal class ActivePointsLog(private val pointsFile: File) {
         if (cached == null) {
             var validIndex = 0
             scan { point ->
-                if (validIndex >= sinceOffset) {
+                if (validIndex >= sinceOffset && result.size < limit) {
                     result.add(point)
                 }
                 validIndex++
@@ -124,7 +125,7 @@ internal class ActivePointsLog(private val pointsFile: File) {
                 }
                 validIndex++
             }
-            true
+            result.size < limit
         }
         return result
     }

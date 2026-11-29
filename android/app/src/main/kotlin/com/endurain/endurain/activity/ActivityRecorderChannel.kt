@@ -314,8 +314,17 @@ class ActivityRecorderChannel(
     }
 
     private fun handleDrain(call: MethodCall, result: MethodChannel.Result) {
+        if (!isSupportedVersion(call)) {
+            result.error(ERROR_VERSION, "Unsupported payload version", null)
+            return
+        }
         val sinceOffset = call.argument<Int>("sinceOffset") ?: 0
-        result.success(store.readPoints(sinceOffset).map { it.toMap() })
+        val limit = call.argument<Int>("limit")
+        if (limit == null || limit <= 0) {
+            result.error(ERROR_ARGS, "Missing or invalid limit", null)
+            return
+        }
+        result.success(store.readPoints(sinceOffset, limit).map { it.toMap() })
     }
 
     private fun handleRecover(result: MethodChannel.Result) {
@@ -449,7 +458,7 @@ class ActivityRecorderChannel(
     }
 
     companion object {
-        const val PAYLOAD_VERSION = 2
+        const val PAYLOAD_VERSION = 3
 
         const val METHOD_CHANNEL = "endurain/activity_recorder/methods"
         const val EVENT_CHANNEL = "endurain/activity_recorder/events"

@@ -94,16 +94,15 @@ class _MapScreenState extends State<MapScreen>
   // What the map layers were last built from. The recording controller
   // notifies every second for the elapsed time, which only the stats overlay
   // shows, so the map rebuilds only when one of these changes.
-  Object? _builtPoints;
-  Object? _builtSegments;
+  Object? _builtTrack;
   bool _builtIsActive = false;
 
   List<Polyline> _routePolylines = const [];
   Object? _polylinesSource;
 
-  /// One polyline per segment, reused while the segment is unchanged: a new
-  /// GPS point only replaces the last segment, so finished segments are never
-  /// converted to [LatLng] again.
+  /// One polyline per route chunk, reused while the chunk is unchanged: a new
+  /// GPS point only replaces the last chunk, so the map never rebuilds or
+  /// re-projects the rest of a long route.
   final Expando<Polyline> _polylineCache = Expando<Polyline>();
 
   @override
@@ -192,8 +191,7 @@ class _MapScreenState extends State<MapScreen>
     }
     final state = _activityController.state;
     final mapChanged =
-        !identical(state.points, _builtPoints) ||
-        !identical(state.segments, _builtSegments) ||
+        !identical(state.track, _builtTrack) ||
         state.isActive != _builtIsActive;
     if (mapChanged) {
       _handleControllerChanged();
@@ -202,8 +200,7 @@ class _MapScreenState extends State<MapScreen>
 
   void _rememberBuiltTrack() {
     final state = _activityController.state;
-    _builtPoints = state.points;
-    _builtSegments = state.segments;
+    _builtTrack = state.track;
     _builtIsActive = state.isActive;
   }
 
@@ -296,19 +293,16 @@ class _MapScreenState extends State<MapScreen>
   }
 
   List<Polyline> _polylines() {
-    final segments = _activityController.state.segments;
-    if (identical(segments, _polylinesSource)) {
+    final route = _activityController.state.track.route;
+    if (identical(route, _polylinesSource)) {
       return _routePolylines;
     }
-    _polylinesSource = segments;
+    _polylinesSource = route;
     return _routePolylines = [
-      for (final segment in segments)
-        if (segment.points.length > 1)
-          _polylineCache[segment] ??= Polyline(
-            points: [
-              for (final point in segment.points)
-                LatLng(point.latitude, point.longitude),
-            ],
+      for (final chunk in route)
+        if (chunk.length > 1)
+          _polylineCache[chunk] ??= Polyline(
+            points: chunk,
             strokeWidth: ActivityRouteConstants.strokeWidth,
             color: LocationMarkerConstants.activityBlue,
           ),
@@ -317,24 +311,23 @@ class _MapScreenState extends State<MapScreen>
 
   bool get _shouldShowLocationMarker {
     return _controller.hasLocationPermission ||
-        _activityController.state.points.isNotEmpty;
+        _activityController.state.track.lastPoint != null;
   }
 
   LatLng get _displayLocation {
-    final points = _activityController.state.points;
-    if (points.isEmpty) {
+    final lastPoint = _activityController.state.track.lastPoint;
+    if (lastPoint == null) {
       return _controller.currentLocation;
     }
-    final lastPoint = points.last;
     return LatLng(lastPoint.latitude, lastPoint.longitude);
   }
 
   double get _displayHeading {
-    final points = _activityController.state.points;
-    if (points.isEmpty) {
+    final lastPoint = _activityController.state.track.lastPoint;
+    if (lastPoint == null) {
       return _controller.heading;
     }
-    return points.last.headingDegrees ?? _controller.heading;
+    return lastPoint.headingDegrees ?? _controller.heading;
   }
 
   @override

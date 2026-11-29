@@ -137,8 +137,8 @@ void main() {
           expect(service.state.status, ActivityRecordingStatus.paused);
           expect(service.state.activityType, ActivityType.ride);
           expect(service.state.elapsedDurationSeconds, 120);
-          expect(service.state.points, hasLength(3));
-          expect(service.state.segments, hasLength(2));
+          expect(service.state.track.pointCount, 3);
+          expect(service.state.track.segmentCount, 2);
         },
       );
 
@@ -176,7 +176,7 @@ void main() {
         expect(await service.recoverActiveSession(), isTrue);
         expect(service.state.status, ActivityRecordingStatus.completed);
         expect(service.localSessionId, 'session_1');
-        expect(service.state.points, hasLength(1));
+        expect(service.state.track.pointCount, 1);
         expect(store.session, isNotNull);
       });
     });
@@ -214,14 +214,14 @@ void main() {
         await pumpEventQueue();
         // Simulate a backgrounded recording where the event sink was detached:
         // the in-memory state never received any points.
-        expect(service.state.points, isEmpty);
+        expect(service.state.track.pointCount, 0);
 
         await service.stop();
         await pumpEventQueue();
 
         expect(service.state.status, ActivityRecordingStatus.completed);
-        expect(service.state.points, hasLength(3));
-        expect(service.state.segments, hasLength(2));
+        expect(service.state.track.pointCount, 3);
+        expect(service.state.track.segmentCount, 2);
         expect(recorder.stopCount, 1);
         expect(recorder.discardCount, 0);
       },
@@ -282,15 +282,15 @@ void main() {
         final recovered = await service.recoverActiveSession();
         expect(recovered, isTrue);
         expect(service.state.status, ActivityRecordingStatus.paused);
-        expect(service.state.points, hasLength(2));
+        expect(service.state.track.pointCount, 2);
 
         await service.resume();
         await service.stop();
         await pumpEventQueue();
 
         expect(service.state.status, ActivityRecordingStatus.completed);
-        expect(service.state.points, hasLength(2));
-        expect(service.state.segments, hasLength(2));
+        expect(service.state.track.pointCount, 2);
+        expect(service.state.track.segmentCount, 2);
         expect(recorder.stopCount, 1);
       },
     );
@@ -361,11 +361,15 @@ class _StoreBackedRecorder implements ActivityLocationRecorder {
   }
 
   @override
-  Future<List<RecordedActivityPoint>> drain({int sinceOffset = 0}) async {
+  Future<List<RecordedActivityPoint>> drain({
+    int sinceOffset = 0,
+    required int limit,
+  }) async {
     if (drainError case final error?) {
       Error.throwWithStackTrace(error, StackTrace.current);
     }
-    return _points.sublist(sinceOffset.clamp(0, _points.length));
+    final start = sinceOffset.clamp(0, _points.length);
+    return _points.sublist(start, (start + limit).clamp(0, _points.length));
   }
 
   @override

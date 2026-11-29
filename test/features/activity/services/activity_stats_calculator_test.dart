@@ -1,22 +1,20 @@
+import 'package:endurain/features/activity/models/activity_recording_stats.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
-import 'package:endurain/features/activity/models/activity_track_segment.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
-import 'package:endurain/features/activity/services/activity_stats_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/elevation_profile.dart';
+import '../../../helpers/recorded_track_builders.dart';
 
 void main() {
-  group('ActivityStatsCalculator', () {
-    final calculator = ActivityStatsCalculator();
-
+  group('ActivityStatsAccumulator', () {
     // Convenience: wrap flat points in one segment (single-segment tests).
-    List<ActivityTrackSegment> oneSegment(List<ActivityTrackPoint> pts) => [
-      ActivityTrackSegment(points: pts),
+    List<List<ActivityTrackPoint>> oneSegment(List<ActivityTrackPoint> pts) => [
+      pts,
     ];
 
     test('returns zero stats for an empty segment list', () {
-      final stats = calculator.calculate([]);
+      final stats = _statsOf([]);
 
       expect(stats.distanceMeters, 0);
       expect(stats.durationSeconds, 0);
@@ -25,9 +23,7 @@ void main() {
     });
 
     test('returns zero stats for a single-point segment', () {
-      final stats = calculator.calculate(
-        oneSegment([_point(latitude: 0, longitude: 0)]),
-      );
+      final stats = _statsOf(oneSegment([_point(latitude: 0, longitude: 0)]));
 
       expect(stats.distanceMeters, 0);
       expect(stats.durationSeconds, 0);
@@ -36,7 +32,7 @@ void main() {
     });
 
     test('handles duplicate points within a segment', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           _point(latitude: 41, longitude: -8, seconds: 0),
           _point(latitude: 41, longitude: -8, seconds: 60),
@@ -50,7 +46,7 @@ void main() {
     });
 
     test('calculates distance, duration and speed for multiple points', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           _point(latitude: 0, longitude: 0, seconds: 0),
           _point(latitude: 0, longitude: 0.001, seconds: 60),
@@ -65,7 +61,7 @@ void main() {
     });
 
     test('ignores non-monotonic timestamp pairs for duration', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           _point(latitude: 0, longitude: 0, seconds: 60),
           _point(latitude: 0, longitude: 0.001, seconds: 30),
@@ -87,21 +83,17 @@ void main() {
     test('does not count the gap between two segments as distance', () {
       // Segment 1: walk ~111m east over 60s.
       // Segment 2: resume 5° away (teleportation during pause), walk ~111m east.
-      final seg1 = ActivityTrackSegment(
-        points: [
-          _point(latitude: 0, longitude: 0, seconds: 0),
-          _point(latitude: 0, longitude: 0.001, seconds: 60),
-        ],
-      );
-      final seg2 = ActivityTrackSegment(
-        points: [
-          // 5° longitude jump that should NOT be counted.
-          _point(latitude: 0, longitude: 5, seconds: 120),
-          _point(latitude: 0, longitude: 5.001, seconds: 180),
-        ],
-      );
+      final seg1 = [
+        _point(latitude: 0, longitude: 0, seconds: 0),
+        _point(latitude: 0, longitude: 0.001, seconds: 60),
+      ];
+      final seg2 = [
+        // 5° longitude jump that should NOT be counted.
+        _point(latitude: 0, longitude: 5, seconds: 120),
+        _point(latitude: 0, longitude: 5.001, seconds: 180),
+      ];
 
-      final stats = calculator.calculate([seg1, seg2]);
+      final stats = _statsOf([seg1, seg2]);
 
       // Only ~222m total (two 111m legs), NOT ~555km (including the 5° gap).
       expect(stats.distanceMeters, closeTo(222, 1));
@@ -110,29 +102,23 @@ void main() {
     });
 
     test('accumulates distance from multiple segments correctly', () {
-      final seg1 = ActivityTrackSegment(
-        points: [
+      final seg1 = [
+        _point(latitude: 0, longitude: 0, seconds: 0),
+        _point(latitude: 0, longitude: 0.001, seconds: 30),
+      ];
+      final seg2 = [
+        _point(latitude: 0, longitude: 10, seconds: 60),
+        _point(latitude: 0, longitude: 10.001, seconds: 90),
+      ];
+
+      final single = _statsOf([
+        [
           _point(latitude: 0, longitude: 0, seconds: 0),
           _point(latitude: 0, longitude: 0.001, seconds: 30),
         ],
-      );
-      final seg2 = ActivityTrackSegment(
-        points: [
-          _point(latitude: 0, longitude: 10, seconds: 60),
-          _point(latitude: 0, longitude: 10.001, seconds: 90),
-        ],
-      );
-
-      final single = calculator.calculate([
-        ActivityTrackSegment(
-          points: [
-            _point(latitude: 0, longitude: 0, seconds: 0),
-            _point(latitude: 0, longitude: 0.001, seconds: 30),
-          ],
-        ),
       ]);
 
-      final stats = calculator.calculate([seg1, seg2]);
+      final stats = _statsOf([seg1, seg2]);
 
       // Distance should be double that of a single-segment walk of the same length.
       expect(stats.distanceMeters, closeTo(single.distanceMeters * 2, 1));
@@ -145,7 +131,7 @@ void main() {
     test('derives max speed from movement, not the reported GPS speed', () {
       // The uploaded GPX carries no speed field, so the server derives speed
       // from position deltas. Reported GPS speed must not change the summary.
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           _point(latitude: 0, longitude: 0, seconds: 0, speed: 2),
           _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 50),
@@ -158,7 +144,7 @@ void main() {
     });
 
     test('derives max speed from movement when GPS speed is missing', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           _point(latitude: 0, longitude: 0, seconds: 0),
           _point(latitude: 0, longitude: 0.001, seconds: 60),
@@ -171,7 +157,7 @@ void main() {
     });
 
     test('uses sub-second timestamp deltas when deriving speed', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           ActivityTrackPoint(
             latitude: 0,
@@ -201,7 +187,7 @@ void main() {
           _point(latitude: 0, longitude: i * 0.00003, seconds: i),
       ];
 
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment(points),
         activityType: ActivityType.run,
       );
@@ -213,7 +199,7 @@ void main() {
       // 10 m/s blip (36 km/h) among ~3 m/s samples: plausible for a runner,
       // so only the median window keeps it from becoming the max.
       final longitudes = [0.0, 0.00003, 0.00006, 0.00009, 0.00018, 0.00021];
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           for (var i = 0; i < longitudes.length; i++)
             _point(latitude: 0, longitude: longitudes[i], seconds: i),
@@ -228,7 +214,7 @@ void main() {
 
     test('floors very short intervals when deriving speed', () {
       // 10 m in 0.1 s must not read as 100 m/s.
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           ActivityTrackPoint(
             latitude: 0,
@@ -253,26 +239,19 @@ void main() {
       // median window and report a max of zero.
       final segments = [
         for (var s = 0; s < 5; s++)
-          ActivityTrackSegment(
-            points: [
-              _point(latitude: 0, longitude: 0, seconds: s * 100),
-              _point(latitude: 0, longitude: 0.00003, seconds: s * 100 + 1),
-            ],
-          ),
+          [
+            _point(latitude: 0, longitude: 0, seconds: s * 100),
+            _point(latitude: 0, longitude: 0.00003, seconds: s * 100 + 1),
+          ],
       ];
 
-      final stats = calculator.calculate(
-        segments,
-        activityType: ActivityType.run,
-      );
+      final stats = _statsOf(segments, activityType: ActivityType.run);
 
       expect(stats.maxSpeedMetersPerSecond, closeTo(3.3, 0.2));
     });
 
     test('reports zero max speed for a single-point segment', () {
-      final stats = calculator.calculate(
-        oneSegment([_point(latitude: 0, longitude: 0)]),
-      );
+      final stats = _statsOf(oneSegment([_point(latitude: 0, longitude: 0)]));
 
       expect(stats.maxSpeedMetersPerSecond, 0);
     });
@@ -280,15 +259,13 @@ void main() {
     test('rejects altimeter spikes instead of counting them as climb', () {
       final elevations = List<double>.filled(12, 100)..[6] = 130;
 
-      final stats = calculator.calculate(
-        oneSegment(_elevationProfile(elevations)),
-      );
+      final stats = _statsOf(oneSegment(_elevationProfile(elevations)));
 
       expect(stats.elevationGainMeters, 0);
     });
 
     test('sums a sustained climb after smoothing', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment(_elevationProfile(climbElevationProfile())),
       );
 
@@ -299,7 +276,7 @@ void main() {
     });
 
     test('ignores non-finite and implausible elevation samples', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment(
           _elevationProfile([
             ...climbElevationProfile(),
@@ -318,7 +295,7 @@ void main() {
     });
 
     test('reports zero elevation gain for a pure descent', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment(
           _elevationProfile(
             climbElevationProfile().reversed.toList(growable: false),
@@ -330,7 +307,7 @@ void main() {
     });
 
     test('reports null elevation gain without elevation data', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           _point(latitude: 0, longitude: 0, seconds: 0),
           _point(latitude: 0, longitude: 0.001, seconds: 60),
@@ -349,26 +326,20 @@ void main() {
           100 + 0.5 * index + (index.isEven ? 4 : -4),
       ];
 
-      final stats = calculator.calculate(
-        oneSegment(_elevationProfile(elevations)),
-      );
+      final stats = _statsOf(oneSegment(_elevationProfile(elevations)));
 
       expect(stats.elevationGainMeters, closeTo(22.3956043956, 1e-6));
     });
 
     test('smooths the flattened GPX elevation stream across segments', () {
-      final seg1 = ActivityTrackSegment(
-        points: _elevationProfile(climbElevationProfile()),
-      );
-      final seg2 = ActivityTrackSegment(
-        points: _elevationProfile(
-          climbElevationProfile(base: 500),
-          startSecond: 600,
-          startLongitude: 5,
-        ),
+      final seg1 = _elevationProfile(climbElevationProfile());
+      final seg2 = _elevationProfile(
+        climbElevationProfile(base: 500),
+        startSecond: 600,
+        startLongitude: 5,
       );
 
-      final stats = calculator.calculate([seg1, seg2]);
+      final stats = _statsOf([seg1, seg2]);
 
       // The backend flattens elevation waypoints before smoothing, so this is
       // 100 m + the 300 m segment-boundary rise + another 100 m.
@@ -380,7 +351,7 @@ void main() {
     // -------------------------------------------------------------------------
 
     test('reports null heart rate when no point carries a reading', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           _point(latitude: 0, longitude: 0, seconds: 0),
           _point(latitude: 0, longitude: 0.001, seconds: 60),
@@ -392,20 +363,16 @@ void main() {
     });
 
     test('tracks the latest and average heart rate across segments', () {
-      final seg1 = ActivityTrackSegment(
-        points: [
-          _point(latitude: 0, longitude: 0, seconds: 0, heartRate: 100),
-          _point(latitude: 0, longitude: 0.001, seconds: 60, heartRate: 120),
-        ],
-      );
-      final seg2 = ActivityTrackSegment(
-        points: [
-          _point(latitude: 0, longitude: 5, seconds: 120, heartRate: 140),
-          _point(latitude: 0, longitude: 5.001, seconds: 180, heartRate: 160),
-        ],
-      );
+      final seg1 = [
+        _point(latitude: 0, longitude: 0, seconds: 0, heartRate: 100),
+        _point(latitude: 0, longitude: 0.001, seconds: 60, heartRate: 120),
+      ];
+      final seg2 = [
+        _point(latitude: 0, longitude: 5, seconds: 120, heartRate: 140),
+        _point(latitude: 0, longitude: 5.001, seconds: 180, heartRate: 160),
+      ];
 
-      final stats = calculator.calculate([seg1, seg2]);
+      final stats = _statsOf([seg1, seg2]);
 
       // Latest reading is the last point's; average is (100+120+140+160)/4.
       expect(stats.currentHeartRateBpm, 160);
@@ -413,7 +380,7 @@ void main() {
     });
 
     test('rounds the average heart rate and ignores points without one', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           _point(latitude: 0, longitude: 0, seconds: 0, heartRate: 100),
           _point(latitude: 0, longitude: 0.001, seconds: 60),
@@ -428,7 +395,7 @@ void main() {
     });
 
     test('treats zero heart rate and power as sensor dropouts', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           _point(
             latitude: 0,
@@ -460,7 +427,7 @@ void main() {
     });
 
     test('reports null power and cadence when no point carries them', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           _point(latitude: 0, longitude: 0, seconds: 0),
           _point(latitude: 0, longitude: 0.001, seconds: 60),
@@ -474,7 +441,7 @@ void main() {
     });
 
     test('keeps an all-zero cadence out of the summary', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           _point(latitude: 0, longitude: 0, seconds: 0, cadence: 0),
           _point(latitude: 0, longitude: 0.001, seconds: 60, cadence: 0),
@@ -486,7 +453,7 @@ void main() {
     });
 
     test('tracks the latest and average power and cadence', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           _point(
             latitude: 0,
@@ -516,7 +483,7 @@ void main() {
     });
 
     test('uses backend ties-to-even rounding for average power', () {
-      final stats = calculator.calculate(
+      final stats = _statsOf(
         oneSegment([
           _point(latitude: 0, longitude: 0, power: 200),
           _point(latitude: 0, longitude: 0.001, power: 201),
@@ -566,3 +533,9 @@ List<ActivityTrackPoint> _elevationProfile(
       ),
   ];
 }
+
+/// The stats of a track holding [segments], as the app computes them.
+ActivityRecordingStats _statsOf(
+  List<List<ActivityTrackPoint>> segments, {
+  ActivityType? activityType,
+}) => trackOf(segments, activityType: activityType).stats;

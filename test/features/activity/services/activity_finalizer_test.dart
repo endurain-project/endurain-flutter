@@ -1,15 +1,17 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
-import 'package:endurain/features/activity/models/activity_track_segment.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/recorded_track.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_finalizer.dart';
 import 'package:endurain/features/activity/services/local_activity_summary_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../helpers/recorded_track_builders.dart';
 import '../../../helpers/sqlite_local_activity_repository.dart';
 
 void main() {
@@ -27,40 +29,50 @@ void main() {
     }
   });
 
-  ActivityRecordingState completedState(int pointCount) {
+  List<ActivityTrackPoint> points(int count) {
+    final start = DateTime.utc(2026, 6, 3, 9);
+    return [
+      for (var i = 0; i < count; i++)
+        ActivityTrackPoint(
+          latitude: 41 + i * 0.0001,
+          longitude: -8,
+          timestamp: start.add(Duration(seconds: i)),
+        ),
+    ];
+  }
+
+  ActivityRecordingState completedState(List<ActivityTrackPoint> points) {
     final start = DateTime.utc(2026, 6, 3, 9);
     return ActivityRecordingState(
       status: ActivityRecordingStatus.completed,
       activityType: ActivityType.run,
       startedAt: start,
-      endedAt: start.add(Duration(seconds: pointCount)),
-      elapsedDurationSeconds: pointCount,
-      segments: [
-        ActivityTrackSegment(
-          points: [
-            for (var i = 0; i < pointCount; i++)
-              ActivityTrackPoint(
-                latitude: 41 + i * 0.0001,
-                longitude: -8,
-                timestamp: start.add(Duration(seconds: i)),
-              ),
-          ],
-        ),
-      ],
+      endedAt: start.add(Duration(seconds: points.length)),
+      elapsedDurationSeconds: points.length,
+      track: trackOfPoints(points, activityType: ActivityType.run),
     );
   }
 
-  ActivityFinalizer finalizer({int isolateThresholdPoints = 2000}) =>
-      ActivityFinalizer(
-        repository: repository,
-        summaryBuilder: LocalActivitySummaryBuilder(),
-        now: () => DateTime.utc(2026, 6, 3, 10),
-        isolateThresholdPoints: isolateThresholdPoints,
-      );
+  /// [points] as pages of [pageSize], as a recorder store yields them.
+  Stream<List<TrackRun>> pagesOf(
+    List<ActivityTrackPoint> points, {
+    int pageSize = 3,
+  }) => Stream.fromIterable([
+    for (var i = 0; i < points.length; i += pageSize)
+      [TrackRun(points.sublist(i, math.min(points.length, i + pageSize)))],
+  ]);
+
+  ActivityFinalizer finalizer() => ActivityFinalizer(
+    repository: repository,
+    summaryBuilder: const LocalActivitySummaryBuilder(),
+    now: () => DateTime.utc(2026, 6, 3, 10),
+  );
 
   test('finalize stores the GPX and a pending record', () async {
+    final track = points(5);
     final record = await finalizer().finalize(
-      state: completedState(5),
+      state: completedState(track),
+      pages: pagesOf(track),
       id: 'a1',
       connectionOrigin: 'https://example.test',
       connectionProfileId: 'p1',
@@ -71,15 +83,52 @@ void main() {
     expect(record.connectionOrigin, 'https://example.test');
     expect(record.createdAt, DateTime.utc(2026, 6, 3, 10));
     expect(await repository.get('a1'), isNotNull);
+    final gpx = await repository.readGpxContents(record);
+    expect(RegExp('<trkpt').allMatches(gpx), hasLength(5));
+    expect(gpx, endsWith('</gpx>\n'));
   });
 
-  test('builds identical GPX inline and on a worker isolate', () async {
-    final state = completedState(30);
+  test('writes the same GPX however the points are paged', () async {
+    final track = points(40);
+    final state = completedState(track);
 
-    final inline = await finalizer().buildGpx(state);
-    final isolated = await finalizer(isolateThresholdPoints: 1).buildGpx(state);
+    final single = await finalizer().writeGpx(
+      state: state,
+      pages: pagesOf(track, pageSize: 40),
+      id: 'single',
+    );
+    final paged = await finalizer().writeGpx(
+      state: state,
+      pages: pagesOf(track, pageSize: 7),
+      id: 'paged',
+    );
 
-    expect(isolated, inline);
-    expect(inline, contains('<trkpt'));
+    String contents(String fileName) => directory
+        .listSync(recursive: true)
+        .whereType<File>()
+        .singleWhere((file) => file.path.endsWith('/$fileName'))
+        .readAsStringSync();
+    expect(contents(paged), contents(single));
+    expect(RegExp('<trkpt').allMatches(contents(paged)), hasLength(40));
+  });
+
+  test('leaves no GPX behind when the points cannot be read', () async {
+    final failing = Stream<List<TrackRun>>.error(StateError('store'));
+
+    await expectLater(
+      finalizer().writeGpx(
+        state: completedState(points(3)),
+        pages: failing,
+        id: 'broken',
+      ),
+      throwsStateError,
+    );
+
+    final files = directory
+        .listSync(recursive: true)
+        .whereType<File>()
+        .map((file) => file.path)
+        .where((path) => path.contains('broken'));
+    expect(files, isEmpty);
   });
 }

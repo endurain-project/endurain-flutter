@@ -15,7 +15,7 @@ import Foundation
 final class ActivityRecorderCoordinator {
     static let shared = ActivityRecorderCoordinator()
 
-    private let payloadVersion = 2
+    private let payloadVersion = ActivityRecorderChannel.payloadVersion
 
     private var eventSink: FlutterEventSink?
 

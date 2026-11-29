@@ -9,6 +9,7 @@ import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_recording_live_activity_adapter.dart';
+import '../../../helpers/recorded_track_builders.dart';
 import '../../../helpers/recording_diagnostics.dart';
 
 void main() {
@@ -41,14 +42,14 @@ void main() {
     activityType: type,
     startedAt: start,
     isAutoPaused: isAutoPaused,
-    points: [
+    track: trackOfPoints([
       ActivityTrackPoint(latitude: 41.1, longitude: -8, timestamp: start),
       ActivityTrackPoint(
         latitude: 41.11,
         longitude: -8,
         timestamp: start.add(const Duration(seconds: 100)),
       ),
-    ],
+    ], activityType: type),
   );
 
   late FakeRecordingLiveActivityAdapter adapter;

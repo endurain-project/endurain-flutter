@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
-import 'package:endurain/features/activity/models/activity_track_segment.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
+import 'package:endurain/features/activity/services/recorded_track_reader.dart';
 
 /// Folds the recorder's point batches into the live [ActivityRecordingState],
 /// reconciling them with the recorder's stored-entry offsets so that no point
 /// is applied twice and gaps (batches missed while backgrounded) are drained.
 class RecordingPointBatcher {
   RecordingPointBatcher({
-    required ActivityLocationRecorder recorder,
+    required RecordedTrackReader reader,
     required ActivityTrackPoint Function(RecordedActivityPoint) toTrackPoint,
     required ActivityRecordingState Function() readState,
     required void Function(ActivityRecordingState) emit,
@@ -19,7 +19,7 @@ class RecordingPointBatcher {
     required void Function(Object error, StackTrace stackTrace) onSaveFailed,
     required void Function() onSaveGap,
     required void Function(int pointCount) onApplied,
-  }) : _recorder = recorder,
+  }) : _reader = reader,
        _toTrackPoint = toTrackPoint,
        _readState = readState,
        _emit = emit,
@@ -28,7 +28,7 @@ class RecordingPointBatcher {
        _onSaveGap = onSaveGap,
        _onApplied = onApplied;
 
-  final ActivityLocationRecorder _recorder;
+  final RecordedTrackReader _reader;
   final ActivityTrackPoint Function(RecordedActivityPoint) _toTrackPoint;
   final ActivityRecordingState Function() _readState;
   final void Function(ActivityRecordingState) _emit;
@@ -39,18 +39,18 @@ class RecordingPointBatcher {
 
   Future<void> _queue = Future<void>.value();
   int _nextPointOffset = 0;
-  int? _lastRecordedSegmentIndex;
+  TrackRunSplitter _splitter = TrackRunSplitter();
 
   /// Forgets all offsets, for a new or discarded recording.
   void reset() {
     _nextPointOffset = 0;
-    _lastRecordedSegmentIndex = null;
+    _splitter = TrackRunSplitter();
   }
 
-  /// Resumes from a recovered recording that already holds [recordedPoints].
-  void restore(List<RecordedActivityPoint> recordedPoints) {
-    _nextPointOffset = recordedPoints.length;
-    _lastRecordedSegmentIndex = recordedPoints.lastOrNull?.segmentIndex;
+  /// Resumes from a recovered recording rebuilt from [stored].
+  void restore(StoredTrack stored) {
+    _nextPointOffset = stored.storedCount;
+    _splitter = TrackRunSplitter(lastSegmentIndex: stored.lastSegmentIndex);
   }
 
   /// Batches are applied strictly in arrival order.
@@ -66,14 +66,17 @@ class RecordingPointBatcher {
     }
     try {
       if (pointOffset > _nextPointOffset) {
-        final offset = _nextPointOffset;
-        final points = await _recorder.drain(sinceOffset: offset);
-        // A pause or stop that landed during the drain leaves the gap for the
-        // next batch or the final drain; it is not a save failure.
+        await for (final page in _reader.pages(sinceOffset: _nextPointOffset)) {
+          // A pause or stop that landed during the drain leaves the gap for
+          // the next batch or the final drain; it is not a save failure.
+          if (!_isLiveFor(sessionId)) {
+            return;
+          }
+          _apply(page.points, pointOffset: page.offset);
+        }
         if (!_isLiveFor(sessionId)) {
           return;
         }
-        _apply(points, pointOffset: offset);
       }
       if (pointOffset <= _nextPointOffset) {
         _apply(event.points, pointOffset: pointOffset);
@@ -116,54 +119,16 @@ class RecordingPointBatcher {
     }
 
     // Apply the whole batch with a single state emission: a background drain
-    // can deliver hundreds of points at once. Appending to the last segment
-    // keeps the cost proportional to the batch, not to the whole track.
-    final runs = <TrackRun>[];
-    var current = <ActivityTrackPoint>[];
-    var startsNewSegment = false;
-    var segmentHasPoints =
-        state.segments.lastOrNull?.points.isNotEmpty ?? false;
-    for (final recordedPoint in newPoints) {
-      if (_lastRecordedSegmentIndex != recordedPoint.segmentIndex &&
-          segmentHasPoints) {
-        if (current.isNotEmpty) {
-          runs.add(TrackRun(current, startsNewSegment: startsNewSegment));
-        }
-        current = <ActivityTrackPoint>[];
-        startsNewSegment = true;
-      }
-      current.add(_toTrackPoint(recordedPoint));
-      segmentHasPoints = true;
-      _lastRecordedSegmentIndex = recordedPoint.segmentIndex;
-    }
-    runs.add(TrackRun(current, startsNewSegment: startsNewSegment));
-    final updated = state.appendTrackRuns(runs);
+    // can deliver hundreds of points at once. Appending costs time
+    // proportional to the batch, not to the whole track.
+    final updated = state.appendTrackRuns(
+      _splitter.split(
+        newPoints,
+        segmentHasPoints: state.track.lastSegmentHasPoints,
+        toTrackPoint: _toTrackPoint,
+      ),
+    );
     _emit(updated);
-    _onApplied(updated.points.length);
-  }
-
-  /// Groups [points] into one segment per change of segment index.
-  List<ActivityTrackSegment> segmentsFromRecorded(
-    List<RecordedActivityPoint> points,
-  ) {
-    if (points.isEmpty) {
-      return [ActivityTrackSegment()];
-    }
-    final segments = <ActivityTrackSegment>[];
-    var currentSegmentIndex = points.first.segmentIndex;
-    var currentPoints = <ActivityTrackPoint>[];
-    for (final point in points) {
-      if (point.segmentIndex != currentSegmentIndex &&
-          currentPoints.isNotEmpty) {
-        segments.add(ActivityTrackSegment(points: currentPoints));
-        currentPoints = <ActivityTrackPoint>[];
-        currentSegmentIndex = point.segmentIndex;
-      }
-      currentPoints.add(_toTrackPoint(point));
-    }
-    if (currentPoints.isNotEmpty) {
-      segments.add(ActivityTrackSegment(points: currentPoints));
-    }
-    return segments;
+    _onApplied(updated.track.pointCount);
   }
 }

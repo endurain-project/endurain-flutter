@@ -8,14 +8,15 @@ import 'package:endurain/core/utils/serial_task_queue.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
-import 'package:endurain/features/activity/models/activity_track_segment.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
 import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
+import 'package:endurain/features/activity/models/recorded_track.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:endurain/features/activity/services/native_activity_recorder_channel.dart';
+import 'package:endurain/features/activity/services/recorded_track_reader.dart';
 import 'package:endurain/features/activity/services/recording_auto_pause_coordinator.dart';
 import 'package:endurain/features/activity/services/recording_elapsed_clock.dart';
 import 'package:endurain/features/activity/services/recording_permission_gate.dart';
@@ -69,8 +70,13 @@ class ActivityRecordingService {
   late final RecordingElapsedClock _clock;
   late final RecordingPermissionGate _permissions;
 
-  late final RecordingPointBatcher _batcher = RecordingPointBatcher(
+  late final RecordedTrackReader _reader = RecordedTrackReader(
     recorder: _recorder,
+    toTrackPoint: _toTrackPointWithSensors,
+  );
+
+  late final RecordingPointBatcher _batcher = RecordingPointBatcher(
+    reader: _reader,
     toTrackPoint: _toTrackPointWithSensors,
     readState: () => _state,
     emit: _emit,
@@ -87,6 +93,7 @@ class ActivityRecordingService {
 
   late final RecordingSessionRecovery _recovery = RecordingSessionRecovery(
     recorder: _recorder,
+    reader: _reader,
     sensors: _sensors,
     clock: _clock,
     batcher: _batcher,
@@ -153,6 +160,10 @@ class ActivityRecordingService {
   String? get connectionProfileId => _connectionProfileId;
 
   Stream<ActivityRecordingState> get stateStream => _stateController.stream;
+
+  /// The stored points of the current recording, page by page, as the runs
+  /// its [ActivityRecordingState.track] was rebuilt from on completion.
+  Stream<List<TrackRun>> storedTrackRuns() => _reader.runs();
 
   void configureBackgroundTracking(BackgroundLocationConfig config) {
     _backgroundConfig = config;
@@ -274,7 +285,7 @@ class ActivityRecordingService {
         status: ActivityRecordingStatus.recording,
         activityType: activityType,
         startedAt: startedAt,
-        segments: [ActivityTrackSegment()],
+        track: RecordedTrack(activityType: activityType).startSegment(),
       ),
     );
     _recordBreadcrumb(
@@ -373,8 +384,8 @@ class ActivityRecordingService {
       DiagnosticsEvents.activityPaused,
       details: {
         'elapsedSeconds': elapsedDurationSeconds,
-        'pointCount': _state.points.length,
-        'segmentCount': _state.segments.length,
+        'pointCount': _state.track.pointCount,
+        'segmentCount': _state.track.segmentCount,
       },
     );
     if (!await _sensors.flush()) {
@@ -395,8 +406,8 @@ class ActivityRecordingService {
       DiagnosticsEvents.activityPaused,
       details: {
         'elapsedSeconds': _state.elapsedDurationSeconds,
-        'pointCount': _state.points.length,
-        'segmentCount': _state.segments.length,
+        'pointCount': _state.track.pointCount,
+        'segmentCount': _state.track.segmentCount,
       },
     );
     await _runRecorderCommand(
@@ -450,8 +461,8 @@ class ActivityRecordingService {
       DiagnosticsEvents.activityResumed,
       details: {
         'elapsedSeconds': _state.elapsedDurationSeconds,
-        'pointCount': _state.points.length,
-        'segmentCount': _state.segments.length,
+        'pointCount': _state.track.pointCount,
+        'segmentCount': _state.track.segmentCount,
       },
     );
     _startElapsedTimer();
@@ -498,7 +509,7 @@ class ActivityRecordingService {
       return;
     }
 
-    if (!await _finalizeStateFromStore()) {
+    if (!await _recovery.rebuildForCompletion(_state)) {
       _emit(
         _state.copyWith(
           status: ActivityRecordingStatus.failed,
@@ -509,7 +520,7 @@ class ActivityRecordingService {
       );
       return;
     }
-    if (_state.points.isEmpty) {
+    if (_state.track.pointCount == 0) {
       _recordBreadcrumb(
         DiagnosticsEvents.activityStopFailed,
         details: {
@@ -533,8 +544,8 @@ class ActivityRecordingService {
       DiagnosticsEvents.activityStopped,
       details: {
         'elapsedSeconds': elapsedDurationSeconds,
-        'pointCount': _state.points.length,
-        'segmentCount': _state.segments.length,
+        'pointCount': _state.track.pointCount,
+        'segmentCount': _state.track.segmentCount,
       },
     );
     _emit(
@@ -620,7 +631,7 @@ class ActivityRecordingService {
         DiagnosticsEvents.activityPointMilestone,
         details: {
           'pointCount': pointCount,
-          'segmentCount': _state.segments.length,
+          'segmentCount': _state.track.segmentCount,
           'elapsedSeconds': _state.elapsedDurationSeconds,
         },
       );
@@ -692,7 +703,7 @@ class ActivityRecordingService {
       if (await _recovery.recoverNow()) {
         return;
       }
-      if ((await _recorder.drain()).isNotEmpty) {
+      if (await _reader.hasPoints()) {
         rethrow;
       }
       _recordBreadcrumb(
@@ -716,26 +727,6 @@ class ActivityRecordingService {
     unawaited(_recorder.dispose().catchError(_recordRecorderError));
   }
 
-  /// Rebuilds the in-memory recording state from the durable store before
-  /// completion so points persisted while the app was backgrounded (with a
-  /// detached event sink) are included in the finalized activity.
-  Future<bool> _finalizeStateFromStore() async {
-    try {
-      await _sensors.restore();
-      final recordedPoints = await _recorder.drain();
-      if (recordedPoints.isEmpty) {
-        return true;
-      }
-      final segments = _batcher.segmentsFromRecorded(recordedPoints);
-      _lastBreadcrumbPointCount = recordedPoints.length;
-      _emit(_state.copyWith(segments: segments));
-      return true;
-    } catch (error, stackTrace) {
-      _recordRecorderError(error, stackTrace);
-      return false;
-    }
-  }
-
   bool get _requiresAppleBackgroundPermission {
     return _backgroundConfig != null &&
         defaultTargetPlatform == TargetPlatform.iOS;
@@ -750,7 +741,7 @@ class ActivityRecordingService {
     final elapsedDurationSeconds = _clock.freeze();
     _recordBreadcrumb(
       DiagnosticsEvents.activityFailed,
-      details: {'reason': errorKey.name, 'pointCount': _state.points.length},
+      details: {'reason': errorKey.name, 'pointCount': _state.track.pointCount},
     );
     _emit(
       _state.copyWith(

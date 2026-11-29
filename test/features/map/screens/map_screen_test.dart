@@ -434,7 +434,7 @@ void main() {
       platform.addPosition(testPosition(latitude: 41.11, longitude: -8.61));
       await tester.pump();
 
-      expect(activityController.state.points, hasLength(2));
+      expect(activityController.state.track.pointCount, 2);
       await _completeRecorderCommand(tester, activityController.pause);
       await _completeRecorderCommand(tester, activityController.resume);
 
