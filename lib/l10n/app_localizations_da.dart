@@ -573,6 +573,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Placeringstilladelsen er blokeret. Åbn indstillingerne for at tillade placeringsadgang.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Registrering kræver præcis placering. Åbn indstillingerne for at tillade præcis placering.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Placeringstjenester er deaktiveret.';
 
@@ -1020,6 +1024,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get deviceAccessLocationWhileUsing => 'Tilladt, mens du bruger appen';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Tilladt, kun omtrentlig placering';
 
   @override
   String get deviceAccessLocationBlocked => 'Blokeret i systemindstillinger';

@@ -720,6 +720,10 @@
   "@activityLocationPermissionDeniedForever": {
     "description": "Erro exibido quando a permissão de localização foi negada permanentemente - Usado em: activity_recording_controls.dart"
   },
+  "activityLocationPrecisionRequired": "A gravação precisa da localização exata. Abra as definições para permitir a localização exata.",
+  "@activityLocationPrecisionRequired": {
+    "description": "Erro exibido quando o acesso à localização é apenas aproximado - Usado em: activity_recording_controls.dart"
+  },
   "activityLocationServiceDisabled": "Os serviços de localização estão desativados.",
   "@activityLocationServiceDisabled": {
     "description": "Erro exibido quando os serviços de localização do dispositivo estão desativados - Usado em: activity_recording_controls.dart"
@@ -1250,6 +1254,10 @@
   "deviceAccessLocationWhileUsing": "Permitido ao usar o aplicativo",
   "@deviceAccessLocationWhileUsing": {
     "description": "Location permission status - Used in: device_access_screen.dart"
+  },
+  "deviceAccessLocationApproximate": "Permitido, apenas localização aproximada",
+  "@deviceAccessLocationApproximate": {
+    "description": "Estado da permissão de localização quando o acesso é apenas aproximado - Usado em: device_access_screen.dart"
   },
   "deviceAccessLocationBlocked": "Bloqueado nas configurações do sistema",
   "@deviceAccessLocationBlocked": {

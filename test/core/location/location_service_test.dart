@@ -115,4 +115,14 @@ class _FakeLocationPlatformAdapter implements LocationPlatformAdapter {
     permission = requestedPermission;
     return permission;
   }
+
+  @override
+  Future<LocationAccuracyStatus> getLocationAccuracy() async {
+    return LocationAccuracyStatus.precise;
+  }
+
+  @override
+  Future<LocationAccuracyStatus> requestPreciseAccuracy() async {
+    return LocationAccuracyStatus.precise;
+  }
 }

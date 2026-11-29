@@ -102,7 +102,8 @@ final class CoreLocationActivityRecorder:
 
     /// Starts (or resumes) location collection. Restores the last persisted
     /// point timestamp so gap-based segmentation survives an app restart.
-    /// Returns false and emits a typed failure when location use is denied.
+    /// Returns false and emits a typed failure when location use is denied
+    /// or approximate only.
     @discardableResult
     func startCollection() -> Bool {
         if isCollecting {
@@ -127,9 +128,15 @@ final class CoreLocationActivityRecorder:
         default:
             break
         }
-        if #unavailable(iOS 18.0) {
-            // From iOS 18 the source's `CLServiceSession` asks instead.
+        if manager.accuracyAuthorization == .reducedAccuracy {
+            // Approximate fixes all fail `LocationFixPolicy`'s accuracy gate,
+            // so the recording would have no route. Ask for precise location
+            // and let the user retry once the prompt is answered.
             requestFullAccuracyIfNeeded()
+            ActivityRecorderCoordinator.shared.emitFailed(
+                ActivityRecorderCoordinator.reasonPrecisionRequired
+            )
+            return false
         }
 
         announcements.restore()
@@ -158,9 +165,8 @@ final class CoreLocationActivityRecorder:
         return true
     }
 
-    /// A track recorded with approximate location is useless, so when the
-    /// user turned Precise Location off, asks once per launch to turn it on
-    /// for now. Recording starts either way, with whatever accuracy results.
+    /// When the user turned Precise Location off, asks once per launch to
+    /// turn it on for now; recording refuses to start until it is on.
     private func requestFullAccuracyIfNeeded() {
         guard !didRequestFullAccuracy else { return }
         didRequestFullAccuracy = manager.requestPreciseLocationIfNeeded(

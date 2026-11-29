@@ -89,4 +89,5 @@ final class ActivityRecorderCoordinator {
 
     static let reasonPermissionLost = "permissionLost"
     static let reasonPersistenceFailed = "persistenceFailed"
+    static let reasonPrecisionRequired = "precisionRequired"
 }

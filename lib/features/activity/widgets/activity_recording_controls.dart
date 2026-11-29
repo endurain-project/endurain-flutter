@@ -81,8 +81,11 @@ class ActivityRecordingControls extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall,
             textAlign: TextAlign.center,
           ),
+          // Only the system settings can grant these.
           if (state.lastError ==
-              ActivityRecordingError.locationPermissionDeniedForever) ...[
+                  ActivityRecordingError.locationPermissionDeniedForever ||
+              state.lastError ==
+                  ActivityRecordingError.locationPrecisionRequired) ...[
             const SizedBox(height: 8),
             AdaptiveButton(
               label: l10n.activityOpenSettings,

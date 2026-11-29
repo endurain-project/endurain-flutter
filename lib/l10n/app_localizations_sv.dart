@@ -578,6 +578,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Platsbehörigheten är blockerad. Öppna inställningarna för att tillåta platsåtkomst.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Inspelning kräver exakt plats. Öppna inställningarna för att tillåta exakt plats.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Platstjänster är inaktiverade.';
 
@@ -1023,6 +1027,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get deviceAccessLocationWhileUsing => 'Tillåtet när du använder appen';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Tillåtet, endast ungefärlig plats';
 
   @override
   String get deviceAccessLocationBlocked => 'Blockerad i systeminställningar';

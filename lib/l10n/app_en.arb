@@ -723,6 +723,10 @@
   "@activityLocationPermissionDeniedForever": {
     "description": "Recording error shown when location permission is permanently denied - Used in: activity_recording_controls.dart"
   },
+  "activityLocationPrecisionRequired": "Recording needs precise location. Open settings to allow precise location.",
+  "@activityLocationPrecisionRequired": {
+    "description": "Recording error shown when location access is approximate only - Used in: activity_recording_controls.dart"
+  },
   "activityLocationServiceDisabled": "Location services are disabled.",
   "@activityLocationServiceDisabled": {
     "description": "Recording error shown when device location services are disabled - Used in: activity_recording_controls.dart"
@@ -1316,6 +1320,10 @@
   "deviceAccessLocationWhileUsing": "Allowed while using the app",
   "@deviceAccessLocationWhileUsing": {
     "description": "Location permission status - Used in: device_access_screen.dart"
+  },
+  "deviceAccessLocationApproximate": "Allowed, approximate location only",
+  "@deviceAccessLocationApproximate": {
+    "description": "Location permission status when access is approximate only - Used in: device_access_screen.dart"
   },
   "deviceAccessLocationBlocked": "Blocked in system settings",
   "@deviceAccessLocationBlocked": {

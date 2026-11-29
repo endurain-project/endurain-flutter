@@ -575,6 +575,10 @@ class AppLocalizationsEt extends AppLocalizations {
       'Asukohaluba on blokeeritud. Avage sätted, et lubada juurdepääs asukohale.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Salvestamiseks on vaja täpset asukohta. Avage sätted, et lubada täpne asukoht.';
+
+  @override
   String get activityLocationServiceDisabled => 'Asukohateenused on keelatud.';
 
   @override
@@ -1021,6 +1025,10 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Rakenduse kasutamise ajal lubatud';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Lubatud, ainult ligikaudne asukoht';
 
   @override
   String get deviceAccessLocationBlocked => 'Süsteemi seadetes blokeeritud';

@@ -585,6 +585,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Standortberechtigung ist blockiert. Öffne die Einstellungen, um den Standortzugriff zu erlauben.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Für die Aufzeichnung ist der genaue Standort erforderlich. Öffne die Einstellungen, um den genauen Standort zu erlauben.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Die Standortdienste sind deaktiviert.';
 
@@ -1036,6 +1040,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Während der Nutzung der App erlaubt';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Erlaubt, nur ungefährer Standort';
 
   @override
   String get deviceAccessLocationBlocked =>

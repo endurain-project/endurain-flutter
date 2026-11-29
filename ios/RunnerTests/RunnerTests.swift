@@ -653,6 +653,46 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     XCTAssertFalse(source.isRunning)
   }
 
+  func testApproximateLocationAsksForPreciseAndRecordsNothing() throws {
+    let store = makeStore()
+    XCTAssertTrue(store.saveSession(session()))
+    let manager = RecoveryLocationManager()
+    manager.permission = .authorizedWhenInUse
+    manager.accuracy = .reducedAccuracy
+    let source = FakeLiveLocationSource()
+    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
+    var events: [[String: Any]] = []
+    ActivityRecorderCoordinator.shared.attach { payload in
+      if let event = payload as? [String: Any] {
+        events.append(event)
+      }
+    }
+    defer { ActivityRecorderCoordinator.shared.detach() }
+
+    XCTAssertFalse(recorder.startCollection())
+    // Asked once per launch; the user retries once the prompt is answered.
+    XCTAssertFalse(recorder.startCollection())
+
+    XCTAssertEqual(manager.fullAccuracyRequests, 1)
+    XCTAssertFalse(source.isRunning)
+    XCTAssertEqual(
+      events.compactMap { $0["reason"] as? String },
+      Array(repeating: ActivityRecorderCoordinator.reasonPrecisionRequired, count: 2))
+  }
+
+  func testApproximateLocationKeepsARecoveredSessionPaused() throws {
+    let store = makeStore()
+    XCTAssertTrue(store.saveSession(session()))
+    let manager = RecoveryLocationManager()
+    manager.accuracy = .reducedAccuracy
+    let source = FakeLiveLocationSource()
+    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
+
+    XCTAssertEqual(recorder.recoverActiveSession()?.status, ActiveActivitySessionData.statusPaused)
+    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusPaused)
+    XCTAssertEqual(source.startCount, 0)
+  }
+
   func testDowngradeToWhenInUseKeepsRecording() throws {
     let store = makeStore()
     XCTAssertTrue(store.saveSession(session()))
@@ -832,16 +872,22 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
   }
 }
 
-/// Grants location access without touching Core Location, and counts the
-/// authorization requests the recorder makes.
+/// Grants precise location access without touching Core Location, and counts
+/// the authorization requests the recorder makes.
 private final class RecoveryLocationManager: CLLocationManager {
   var permission = CLAuthorizationStatus.authorizedAlways
+  var accuracy = CLAccuracyAuthorization.fullAccuracy
   private(set) var whenInUseRequests = 0
   private(set) var alwaysRequests = 0
+  private(set) var fullAccuracyRequests = 0
 
   override var authorizationStatus: CLAuthorizationStatus { permission }
+  override var accuracyAuthorization: CLAccuracyAuthorization { accuracy }
   override func requestWhenInUseAuthorization() { whenInUseRequests += 1 }
   override func requestAlwaysAuthorization() { alwaysRequests += 1 }
+  override func requestTemporaryFullAccuracyAuthorization(withPurposeKey purposeKey: String) {
+    fullAccuracyRequests += 1
+  }
 }
 
 /// Live location stream the tests push fixes through.

@@ -581,6 +581,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El permiso de ubicación está bloqueado. Abre la configuración para permitir el acceso a la ubicación.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Para registrar se necesita la ubicación precisa. Abre la configuración para permitir la ubicación precisa.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Los servicios de ubicación están desactivados.';
 
@@ -1030,6 +1034,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Permitido mientras se usa la aplicación';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Permitido, solo ubicación aproximada';
 
   @override
   String get deviceAccessLocationBlocked =>

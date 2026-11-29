@@ -516,6 +516,9 @@ class AppLocalizationsZh extends AppLocalizations {
       '位置权限已被阻止。请打开设置以允许位置访问。';
 
   @override
+  String get activityLocationPrecisionRequired => '记录需要精确位置。请打开设置以允许精确位置。';
+
+  @override
   String get activityLocationServiceDisabled => '位置服务已禁用。';
 
   @override
@@ -936,6 +939,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deviceAccessLocationWhileUsing => '使用应用期间允许';
+
+  @override
+  String get deviceAccessLocationApproximate => '已允许，仅限大致位置';
 
   @override
   String get deviceAccessLocationBlocked => '已在系统设置中阻止';
@@ -2072,6 +2078,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '位置權限已遭封鎖。請開啟設定以允許位置存取。';
 
   @override
+  String get activityLocationPrecisionRequired => '記錄需要精確位置。請開啟設定以允許精確位置。';
+
+  @override
   String get activityLocationServiceDisabled => '定位服務已停用。';
 
   @override
@@ -2493,6 +2502,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get deviceAccessLocationWhileUsing => '使用應用程式期間允許';
+
+  @override
+  String get deviceAccessLocationApproximate => '已允許，僅限概略位置';
 
   @override
   String get deviceAccessLocationBlocked => '已在系統設定中封鎖';

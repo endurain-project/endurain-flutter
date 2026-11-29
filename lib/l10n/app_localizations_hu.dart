@@ -583,6 +583,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A helymeghatározási engedély le van tiltva. Nyissa meg a beállításokat a helyhozzáférés engedélyezéséhez.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'A rögzítéshez pontos helymeghatározás szükséges. Nyissa meg a beállításokat a pontos helymeghatározás engedélyezéséhez.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'A helymeghatározási szolgáltatások le vannak tiltva.';
 
@@ -1033,6 +1037,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Az alkalmazás használata során engedélyezett';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Engedélyezett, csak hozzávetőleges hely';
 
   @override
   String get deviceAccessLocationBlocked => 'Letiltva a rendszerbeállításokban';

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:endurain/core/services/platform/location_platform_adapter.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
@@ -35,6 +36,13 @@ void main() {
     expect(
       AudioAnnouncementInterval.maxTimeSeconds,
       constants['announcementMaxTimeIntervalSeconds'],
+    );
+  });
+
+  test('the precise location purpose key matches the iPhone recorder', () {
+    expect(
+      GeolocatorLocationPlatformAdapter.fullAccuracyPurposeKey,
+      constants['phoneFullAccuracyPurposeKey'],
     );
   });
 }

@@ -578,6 +578,10 @@ class AppLocalizationsSk extends AppLocalizations {
       'Povolenie polohy je zablokované. Otvorte nastavenia a povoľte prístup k polohe.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Záznam vyžaduje presnú polohu. Otvorte nastavenia a povoľte presnú polohu.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Služby určovania polohy sú vypnuté.';
 
@@ -1042,6 +1046,10 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Povolené pri používaní aplikácie';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Povolené, iba približná poloha';
 
   @override
   String get deviceAccessLocationBlocked =>

@@ -577,6 +577,10 @@ class AppLocalizationsSr extends AppLocalizations {
       'Дозвола за локацију је блокирана. Отворите подешавања да бисте дозволили приступ локацији.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'За снимање је потребна прецизна локација. Отворите подешавања да бисте дозволили прецизну локацију.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Услуге локације су онемогућене.';
 
@@ -1037,6 +1041,10 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Дозвољено док користите апликацију';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Дозвољено, само приближна локација';
 
   @override
   String get deviceAccessLocationBlocked =>

@@ -578,6 +578,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Locatietoestemming is geblokkeerd. Open de instellingen om locatietoegang toe te staan.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Opnemen vereist een exacte locatie. Open de instellingen om exacte locatie toe te staan.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Locatievoorzieningen zijn uitgeschakeld.';
 
@@ -1026,6 +1030,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Toegestaan tijdens het gebruik van de app';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Toegestaan, alleen geschatte locatie';
 
   @override
   String get deviceAccessLocationBlocked =>

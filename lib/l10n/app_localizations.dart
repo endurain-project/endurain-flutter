@@ -1077,6 +1077,12 @@ abstract class AppLocalizations {
   /// **'Location permission is blocked. Open settings to allow location access.'**
   String get activityLocationPermissionDeniedForever;
 
+  /// Recording error shown when location access is approximate only - Used in: activity_recording_controls.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Recording needs precise location. Open settings to allow precise location.'**
+  String get activityLocationPrecisionRequired;
+
   /// Recording error shown when device location services are disabled - Used in: activity_recording_controls.dart
   ///
   /// In en, this message translates to:
@@ -1886,6 +1892,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allowed while using the app'**
   String get deviceAccessLocationWhileUsing;
+
+  /// Location permission status when access is approximate only - Used in: device_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed, approximate location only'**
+  String get deviceAccessLocationApproximate;
 
   /// Location permission status - Used in: device_access_screen.dart
   ///

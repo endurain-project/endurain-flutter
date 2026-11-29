@@ -40,7 +40,7 @@ internal class RecorderLocationCollector(
     private val looper: Looper = Looper.getMainLooper(),
 ) {
     /** Why a subscription could not start. */
-    enum class Failure { PERMISSION_LOST, LOCATION_UNAVAILABLE }
+    enum class Failure { PERMISSION_LOST, PRECISION_REQUIRED, LOCATION_UNAVAILABLE }
 
     private var warmUpListener: LocationListener? = null
     private var activeListener: LocationListener? = null
@@ -52,12 +52,10 @@ internal class RecorderLocationCollector(
     /** The reason no subscription is possible right now, or `null` when one is. */
     fun unavailability(): Failure? {
         val manager = manager ?: return Failure.LOCATION_UNAVAILABLE
-        val hasFine = hasFine()
-        val hasCoarse = hasCoarse()
-        if (!hasFine && !hasCoarse) {
-            return Failure.PERMISSION_LOST
+        if (!hasFine()) {
+            return if (hasCoarse()) Failure.PRECISION_REQUIRED else Failure.PERMISSION_LOST
         }
-        return if (selectProviders(manager, hasFine, hasCoarse).isEmpty()) {
+        return if (selectProviders(manager).isEmpty()) {
             Failure.LOCATION_UNAVAILABLE
         } else {
             null
@@ -69,7 +67,7 @@ internal class RecorderLocationCollector(
         val manager = manager ?: return
         // Dropped on purpose: nothing is recorded before the countdown ends.
         val listener = ForwardingLocationListener(onFix = {}, onProviderToggled = {})
-        for (provider in selectProviders(manager, hasFine(), hasCoarse())) {
+        for (provider in selectProviders(manager)) {
             try {
                 manager.requestLocationUpdates(
                     provider,
@@ -110,7 +108,7 @@ internal class RecorderLocationCollector(
         val listener = ForwardingLocationListener(onFix, onProviderToggled)
         var registered = false
         var permissionFailure = false
-        for (provider in selectProviders(manager, hasFine(), hasCoarse())) {
+        for (provider in selectProviders(manager)) {
             try {
                 manager.requestLocationUpdates(
                     provider,
@@ -152,18 +150,18 @@ internal class RecorderLocationCollector(
      * hundreds of meters to kilometers off the real track (the network fixes
      * also lack altitude). Picking one provider avoids that artifact; the
      * accuracy gate in the service guards the remaining fallback case.
+     *
+     * None without fine location: approximate fixes all fail that gate, so
+     * the recorder refuses to collect them (see [unavailability]).
      */
-    private fun selectProviders(
-        manager: LocationManager,
-        hasFine: Boolean,
-        hasCoarse: Boolean,
-    ): List<String> {
-        if (hasFine && isProviderEnabled(manager, LocationManager.GPS_PROVIDER)) {
+    private fun selectProviders(manager: LocationManager): List<String> {
+        if (!hasFine()) {
+            return emptyList()
+        }
+        if (isProviderEnabled(manager, LocationManager.GPS_PROVIDER)) {
             return listOf(LocationManager.GPS_PROVIDER)
         }
-        if ((hasFine || hasCoarse) &&
-            isProviderEnabled(manager, LocationManager.NETWORK_PROVIDER)
-        ) {
+        if (isProviderEnabled(manager, LocationManager.NETWORK_PROVIDER)) {
             return listOf(LocationManager.NETWORK_PROVIDER)
         }
         return emptyList()

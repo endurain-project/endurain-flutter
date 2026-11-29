@@ -574,6 +574,10 @@ class AppLocalizationsLt extends AppLocalizations {
       'Vietos nustatymo leidimas užblokuotas. Atidarykite nustatymus, kad leistumėte prieigą prie vietos.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Įrašymui reikia tikslios vietos. Atidarykite nustatymus, kad leistumėte tikslią vietą.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Vietos nustatymo paslaugos išjungtos.';
 
@@ -1018,6 +1022,10 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get deviceAccessLocationWhileUsing => 'Leidžiama naudojant programą';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Leidžiama, tik apytikslė vieta';
 
   @override
   String get deviceAccessLocationBlocked => 'Užblokuota sistemos nustatymuose';

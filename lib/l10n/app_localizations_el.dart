@@ -591,6 +591,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Η άδεια τοποθεσίας είναι αποκλεισμένη. Ανοίξτε τις ρυθμίσεις για να επιτρέψετε την πρόσβαση στην τοποθεσία.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Η καταγραφή απαιτεί ακριβή τοποθεσία. Ανοίξτε τις ρυθμίσεις για να επιτρέψετε την ακριβή τοποθεσία.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Οι υπηρεσίες τοποθεσίας είναι απενεργοποιημένες.';
 
@@ -1043,6 +1047,10 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Επιτρέπεται κατά τη χρήση της εφαρμογής';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Επιτρέπεται, μόνο κατά προσέγγιση τοποθεσία';
 
   @override
   String get deviceAccessLocationBlocked =>

@@ -588,6 +588,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'El permís d\'ubicació està bloquejat. Obriu la configuració per permetre l\'accés a la ubicació.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Per enregistrar cal la ubicació precisa. Obriu la configuració per permetre la ubicació precisa.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Els serveis d\'ubicació estan desactivats.';
 
@@ -1039,6 +1043,10 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Permès mentre s\'utilitza l\'aplicació';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Permès, només ubicació aproximada';
 
   @override
   String get deviceAccessLocationBlocked =>

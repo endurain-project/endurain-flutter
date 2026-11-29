@@ -577,6 +577,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Sijaintilupa on estetty. Avaa asetukset salliaksesi sijainnin käytön.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Tallentaminen edellyttää tarkkaa sijaintia. Avaa asetukset salliaksesi tarkan sijainnin.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Sijaintipalvelut on poistettu käytöstä.';
 
@@ -1026,6 +1030,10 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Sallittu sovellusta käytettäessä';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Sallittu, vain likimääräinen sijainti';
 
   @override
   String get deviceAccessLocationBlocked => 'Estetty järjestelmäasetuksissa';

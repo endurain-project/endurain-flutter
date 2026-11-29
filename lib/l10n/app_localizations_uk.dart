@@ -576,6 +576,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Дозвіл на геопозицію заблоковано. Відкрийте налаштування, щоб дозволити доступ до геопозиції.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Для запису потрібна точна геопозиція. Відкрийте налаштування, щоб дозволити точну геопозицію.';
+
+  @override
   String get activityLocationServiceDisabled => 'Служби геопозиції вимкнено.';
 
   @override
@@ -1021,6 +1025,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Дозволено під час використання застосунку';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Дозволено, лише приблизна геопозиція';
 
   @override
   String get deviceAccessLocationBlocked =>

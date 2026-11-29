@@ -35,12 +35,18 @@ class RecordingLocationPlatformAdapter implements LocationPlatformAdapter {
     this.serviceEnabled = true,
     this.permission = LocationPermission.whileInUse,
     this.requestedPermission = LocationPermission.whileInUse,
+    this.accuracy = LocationAccuracyStatus.precise,
+    this.requestedAccuracy = LocationAccuracyStatus.precise,
   });
 
   final List<StreamController<Position>> _controllers = [];
   final bool serviceEnabled;
   LocationPermission permission;
   final LocationPermission requestedPermission;
+
+  /// The accuracy granted now, and after a request for precise location.
+  LocationAccuracyStatus accuracy;
+  final LocationAccuracyStatus requestedAccuracy;
   int listenCount = 0;
   int cancelCount = 0;
   bool requestPermissionCalled = false;
@@ -105,5 +111,16 @@ class RecordingLocationPlatformAdapter implements LocationPlatformAdapter {
     requestPermissionCalled = true;
     permission = requestedPermission;
     return permission;
+  }
+
+  @override
+  Future<LocationAccuracyStatus> getLocationAccuracy() async {
+    return accuracy;
+  }
+
+  @override
+  Future<LocationAccuracyStatus> requestPreciseAccuracy() async {
+    accuracy = requestedAccuracy;
+    return accuracy;
   }
 }

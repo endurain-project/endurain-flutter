@@ -584,6 +584,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'autorisation de localisation est bloquée. Ouvrez les réglages pour autoriser l\'accès à la localisation.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'L\'enregistrement nécessite une localisation précise. Ouvrez les réglages pour autoriser la localisation précise.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Les services de localisation sont désactivés.';
 
@@ -1036,6 +1040,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Autorisé lors de l\'utilisation de l\'application';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Autorisé, localisation approximative uniquement';
 
   @override
   String get deviceAccessLocationBlocked =>

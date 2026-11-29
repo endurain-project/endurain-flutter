@@ -568,6 +568,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Konum izni engellendi. Konum erişimine izin vermek için ayarları açın.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Kayıt için hassas konum gerekir. Hassas konuma izin vermek için ayarları açın.';
+
+  @override
   String get activityLocationServiceDisabled => 'Konum hizmetleri devre dışı.';
 
   @override
@@ -1009,6 +1013,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Uygulama kullanılırken izin verilir';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'İzin verildi, yalnızca yaklaşık konum';
 
   @override
   String get deviceAccessLocationBlocked => 'Sistem ayarlarında engellendi';

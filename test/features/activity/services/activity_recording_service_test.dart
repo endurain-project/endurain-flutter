@@ -678,6 +678,53 @@ void main() {
       expect(recorder.startCount, 0);
     });
 
+    test('does not start with approximate location only', () async {
+      final recorder = _ControllableRecorder();
+      final service = _buildService(
+        recorder: recorder,
+        locationService: LocationService(
+          platformAdapter: RecordingLocationPlatformAdapter(
+            accuracy: LocationAccuracyStatus.reduced,
+            requestedAccuracy: LocationAccuracyStatus.reduced,
+          ),
+        ),
+      );
+      addTearDown(service.dispose);
+
+      await service.start(activityType: ActivityType.run);
+
+      expect(service.state.status, ActivityRecordingStatus.failed);
+      expect(
+        service.state.lastError,
+        ActivityRecordingError.locationPrecisionRequired,
+      );
+      expect(recorder.startCount, 0);
+    });
+
+    test('does not resume once location became approximate', () async {
+      final recorder = _ControllableRecorder();
+      final adapter = RecordingLocationPlatformAdapter(
+        requestedAccuracy: LocationAccuracyStatus.reduced,
+      );
+      final service = _buildService(
+        recorder: recorder,
+        locationService: LocationService(platformAdapter: adapter),
+      );
+      addTearDown(service.dispose);
+      await service.start(activityType: ActivityType.run);
+      await service.pause();
+
+      adapter.accuracy = LocationAccuracyStatus.reduced;
+      await service.resume();
+
+      expect(service.state.status, ActivityRecordingStatus.paused);
+      expect(
+        service.state.lastError,
+        ActivityRecordingError.locationPrecisionRequired,
+      );
+      expect(recorder.resumeCount, 0);
+    });
+
     test('records recorder point batches as track points', () async {
       final recorder = _ControllableRecorder();
       final diagnostics = _FakeDiagnosticsRecorder();

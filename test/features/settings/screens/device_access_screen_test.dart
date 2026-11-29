@@ -110,6 +110,37 @@ void main() {
     expect(adapter.openAppSettingsCalled, isTrue);
   });
 
+  testWidgets('shows approximate location and opens app settings', (
+    tester,
+  ) async {
+    final adapter = _FakeLocationPlatformAdapter(
+      permission: LocationPermission.whileInUse,
+      requestedPermission: LocationPermission.whileInUse,
+      accuracy: LocationAccuracyStatus.reduced,
+    );
+    final controller = DeviceAccessController(
+      locationService: LocationService(platformAdapter: adapter),
+    );
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      AdaptiveApp(
+        title: 'Test',
+        home: DeviceAccessScreen(
+          controller: controller,
+          healthController: _idleHealthController(),
+          healthSyncEnabled: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.deviceAccessLocationApproximate), findsOneWidget);
+
+    await tester.tap(find.text(l10n.deviceAccessLocationTitle));
+    expect(adapter.openAppSettingsCalled, isTrue);
+  });
+
   testWidgets('shows unavailable health access through the health section', (
     tester,
   ) async {
@@ -217,11 +248,13 @@ class _FakeLocationPlatformAdapter implements LocationPlatformAdapter {
     required this.permission,
     required this.requestedPermission,
     this.locationServiceEnabled = true,
+    this.accuracy = LocationAccuracyStatus.precise,
   });
 
   LocationPermission permission;
   final LocationPermission requestedPermission;
   final bool locationServiceEnabled;
+  final LocationAccuracyStatus accuracy;
   bool requestPermissionCalled = false;
   bool openAppSettingsCalled = false;
   bool openLocationSettingsCalled = false;
@@ -264,6 +297,12 @@ class _FakeLocationPlatformAdapter implements LocationPlatformAdapter {
     permission = requestedPermission;
     return permission;
   }
+
+  @override
+  Future<LocationAccuracyStatus> getLocationAccuracy() async => accuracy;
+
+  @override
+  Future<LocationAccuracyStatus> requestPreciseAccuracy() async => accuracy;
 }
 
 /// A health controller for screens that take one but do not show it (Health

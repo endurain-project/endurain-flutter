@@ -574,6 +574,10 @@ class AppLocalizationsNb extends AppLocalizations {
       'Posisjonstillatelsen er blokkert. Åpne innstillingene for å tillate posisjonstilgang.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Registrering krever nøyaktig posisjon. Åpne innstillingene for å tillate nøyaktig posisjon.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Posisjonstjenester er deaktivert.';
 
@@ -1020,6 +1024,10 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get deviceAccessLocationWhileUsing => 'Tillatt mens du bruker appen';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Tillatt, bare omtrentlig posisjon';
 
   @override
   String get deviceAccessLocationBlocked => 'Blokkert i systeminnstillingene';

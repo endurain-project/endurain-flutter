@@ -569,6 +569,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Location permission is blocked. Open settings to allow location access.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Recording needs precise location. Open settings to allow precise location.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Location services are disabled.';
 
@@ -1011,6 +1015,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceAccessLocationWhileUsing => 'Allowed while using the app';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Allowed, approximate location only';
 
   @override
   String get deviceAccessLocationBlocked => 'Blocked in system settings';

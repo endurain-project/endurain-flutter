@@ -574,6 +574,10 @@ class AppLocalizationsLv extends AppLocalizations {
       'Atrašanās vietas atļauja ir bloķēta. Atveriet iestatījumus, lai atļautu piekļuvi atrašanās vietai.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Ierakstīšanai nepieciešama precīza atrašanās vieta. Atveriet iestatījumus, lai atļautu precīzu atrašanās vietu.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Atrašanās vietas pakalpojumi ir atspējoti.';
 
@@ -1022,6 +1026,10 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Atļauts lietotnes lietošanas laikā';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Atļauts, tikai aptuvena atrašanās vieta';
 
   @override
   String get deviceAccessLocationBlocked => 'Bloķēts sistēmas iestatījumos';

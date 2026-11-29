@@ -582,6 +582,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Permisiunea de localizare este blocată. Deschideți setările pentru a permite accesul la locație.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Înregistrarea necesită locația exactă. Deschideți setările pentru a permite locația exactă.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Serviciile de localizare sunt dezactivate.';
 
@@ -1046,6 +1050,10 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Permis în timpul utilizării aplicației';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Permis, doar locația aproximativă';
 
   @override
   String get deviceAccessLocationBlocked => 'Blocat în setările sistemului';

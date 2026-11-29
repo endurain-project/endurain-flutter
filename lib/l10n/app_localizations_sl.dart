@@ -573,6 +573,10 @@ class AppLocalizationsSl extends AppLocalizations {
       'Dovoljenje za lokacijo je blokirano. Odprite nastavitve, da omogočite dostop do lokacije.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Snemanje zahteva natančno lokacijo. Odprite nastavitve, da omogočite natančno lokacijo.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Lokacijske storitve so onemogočene.';
 
@@ -1037,6 +1041,10 @@ class AppLocalizationsSl extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Dovoljeno med uporabo aplikacije';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Dovoljeno, samo približna lokacija';
 
   @override
   String get deviceAccessLocationBlocked =>

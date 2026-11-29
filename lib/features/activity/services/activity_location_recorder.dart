@@ -17,6 +17,10 @@ enum ActivityRecorderFailureReason {
   locationUnavailable,
   permissionLost,
   persistenceFailed,
+
+  /// Location access is approximate only; the recorder refuses to collect
+  /// fixes that would all fail its accuracy gate.
+  precisionRequired,
 }
 
 /// The kind of [ActivityRecorderEvent] emitted by an [ActivityLocationRecorder].

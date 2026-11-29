@@ -579,6 +579,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'Разрешението за местоположение е блокирано. Отворете настройките, за да разрешите достъп до местоположението.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'За записване е необходимо точно местоположение. Отворете настройките, за да разрешите точно местоположение.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Услугите за местоположение са изключени.';
 
@@ -1029,6 +1033,10 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Разрешено при използване на приложението';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Разрешено, само приблизително местоположение';
 
   @override
   String get deviceAccessLocationBlocked => 'Блокирано в системните настройки';

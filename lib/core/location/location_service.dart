@@ -24,6 +24,16 @@ class LocationService {
     return _platformAdapter.requestPermission();
   }
 
+  /// Whether granted location access is precise or approximate.
+  Future<LocationAccuracyStatus> getLocationAccuracy() {
+    return _platformAdapter.getLocationAccuracy();
+  }
+
+  /// Asks the user to allow precise location; returns the resulting accuracy.
+  Future<LocationAccuracyStatus> requestPreciseAccuracy() {
+    return _platformAdapter.requestPreciseAccuracy();
+  }
+
   /// Get current position
   /// Returns null if permission is denied or location service is disabled
   Future<Position?> getCurrentPosition() async {

@@ -580,6 +580,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Uprawnienie do lokalizacji jest zablokowane. Otwórz ustawienia, aby zezwolić na dostęp do lokalizacji.';
 
   @override
+  String get activityLocationPrecisionRequired =>
+      'Rejestrowanie wymaga dokładnej lokalizacji. Otwórz ustawienia, aby zezwolić na dokładną lokalizację.';
+
+  @override
   String get activityLocationServiceDisabled =>
       'Usługi lokalizacji są wyłączone.';
 
@@ -1030,6 +1034,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Dozwolone podczas korzystania z aplikacji';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Dozwolone, tylko przybliżona lokalizacja';
 
   @override
   String get deviceAccessLocationBlocked =>

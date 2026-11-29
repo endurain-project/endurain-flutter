@@ -141,8 +141,8 @@ class ActivityRecorderChannel(
         }
         // Before anything is persisted: nothing was recorded, so no session
         // may be left behind to block the next start.
-        if (!hasLocationPermission()) {
-            replyLocationPermissionMissing(result)
+        locationAccessFailure()?.let {
+            replyLocationAccessFailure(result, it)
             return
         }
         val activityType = call.argument<String>("activityType") ?: ""
@@ -247,8 +247,8 @@ class ActivityRecorderChannel(
             return
         }
         // The session stays paused, so it resumes once permission is back.
-        if (!hasLocationPermission()) {
-            replyLocationPermissionMissing(result)
+        locationAccessFailure()?.let {
+            replyLocationAccessFailure(result, it)
             return
         }
         val nowMillis = System.currentTimeMillis()
@@ -332,26 +332,22 @@ class ActivityRecorderChannel(
     }
 
     /**
-     * Whether the recorder may be started with `startForegroundService`.
-     * Without location it cannot claim its `location` foreground type on
-     * Android 14+, so it could never satisfy the `startForeground` contract
-     * and the app would crash. The service keeps its own check for a
-     * permission revoked after this one.
+     * Why the recorder may not be started with `startForegroundService`, or
+     * null when it may (see [ActivityRecorderService.locationAccessFailure]).
+     * The service keeps its own check for a permission revoked after this one.
      */
-    private fun hasLocationPermission(): Boolean =
-        ActivityRecorderService.hasLocationPermission(appContext)
+    private fun locationAccessFailure(): String? =
+        ActivityRecorderService.locationAccessFailure(appContext)
 
     /**
-     * Rejects a recorder start for missing location permission. The event
-     * lets Dart report the permission problem (`permissionLost` maps to
-     * `locationPermissionDenied`), not a generic stream failure; it is
-     * delivered after the reply, so it is the error Dart is left showing.
+     * Rejects a recorder start for location access that does not allow
+     * recording. The event lets Dart report why (`permissionLost`,
+     * `precisionRequired`), not a generic stream failure; it is delivered
+     * after the reply, so it is the error Dart is left showing.
      */
-    private fun replyLocationPermissionMissing(result: MethodChannel.Result) {
-        ActivityRecorderCoordinator.emitFailed(
-            ActivityRecorderCoordinator.REASON_PERMISSION_LOST,
-        )
-        result.error(ERROR_SERVICE, "Location permission is not granted", null)
+    private fun replyLocationAccessFailure(result: MethodChannel.Result, reason: String) {
+        ActivityRecorderCoordinator.emitFailed(reason)
+        result.error(ERROR_SERVICE, "Precise location permission is not granted", null)
     }
 
     private fun isSupportedVersion(call: MethodCall): Boolean {
@@ -399,9 +395,9 @@ class ActivityRecorderChannel(
             result.success(null)
             return
         }
-        if (!hasLocationPermission()) {
+        if (locationAccessFailure() != null) {
             // No `failed` event: no recording exists for Dart to fail.
-            result.error(ERROR_SERVICE, "Location permission is not granted", null)
+            result.error(ERROR_SERVICE, "Precise location permission is not granted", null)
             return
         }
         try {
@@ -458,7 +454,7 @@ class ActivityRecorderChannel(
     }
 
     companion object {
-        const val PAYLOAD_VERSION = 4
+        const val PAYLOAD_VERSION = 5
 
         const val METHOD_CHANNEL = "endurain/activity_recorder/methods"
         const val EVENT_CHANNEL = "endurain/activity_recorder/events"
