@@ -111,11 +111,36 @@ final class WorkoutAutoPauseTests: XCTestCase {
 
     func testPausesWhenFixesStopArrivingWhileStill() {
         let autoPause = WorkoutAutoPause(settings: enabled, now: start)
-        XCTAssertEqual(autoPause.handle([fix(10, speed: 3)], for: recording(enabled)).transition, .none)
+        let fixes = [fix(10, speed: 3), fix(11, speed: 0)]
+        XCTAssertEqual(autoPause.handle(fixes, for: recording(enabled)).transition, .none)
 
         XCTAssertEqual(autoPause.pauseDueDate, start.addingTimeInterval(15))
         XCTAssertEqual(autoPause.stationary(at: start.addingTimeInterval(14)), .none)
         XCTAssertEqual(autoPause.stationary(at: start.addingTimeInterval(15)), .autoPause)
+    }
+
+    func testAGpsOutageWhileMovingDoesNotPause() {
+        let autoPause = WorkoutAutoPause(settings: enabled, now: start)
+        XCTAssertEqual(autoPause.handle([fix(10, speed: 3)], for: recording(enabled)).transition, .none)
+
+        XCTAssertNil(autoPause.pauseDueDate, "no fix since the movement says the user stopped")
+        XCTAssertEqual(autoPause.stationary(at: start.addingTimeInterval(60)), .none)
+    }
+
+    func testNoFixAtAllDoesNotPause() {
+        let autoPause = WorkoutAutoPause(settings: enabled, now: start)
+
+        XCTAssertNil(autoPause.pauseDueDate)
+        XCTAssertEqual(autoPause.stationary(at: start.addingTimeInterval(60)), .none)
+    }
+
+    func testMovementAgainEndsTheFixlessPauseWait() {
+        let autoPause = WorkoutAutoPause(settings: enabled, now: start)
+        _ = autoPause.handle([fix(10, speed: 0)], for: recording(enabled))
+        XCTAssertNotNil(autoPause.pauseDueDate)
+
+        _ = autoPause.handle([fix(12, speed: 3)], for: recording(enabled))
+        XCTAssertNil(autoPause.pauseDueDate)
     }
 
     func testNeverPausesWithoutFixesWhenAutoPauseIsOff() {

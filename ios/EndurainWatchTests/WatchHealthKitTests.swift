@@ -48,4 +48,31 @@ final class WatchHealthKitTests: XCTestCase {
             XCTAssertEqual(WorkoutHealthKit.activityType(for: configuration), type)
         }
     }
+
+    // MARK: - Recovered pause history
+
+    private let start = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func event(_ type: HKWorkoutEventType, at second: TimeInterval) -> HKWorkoutEvent {
+        return HKWorkoutEvent(
+            type: type,
+            dateInterval: DateInterval(start: start.addingTimeInterval(second), duration: 0),
+            metadata: nil
+        )
+    }
+
+    func testARecoveredPauseStartsAtTheNewestPauseEvent() {
+        let events = [
+            event(.pause, at: 100), event(.resume, at: 200),
+            event(.motionPaused, at: 600), event(.lap, at: 650),
+        ]
+
+        XCTAssertEqual(WorkoutHealthKit.lastTransition(in: events, pausing: true), start.addingTimeInterval(600))
+        XCTAssertEqual(WorkoutHealthKit.lastTransition(in: events, pausing: false), start.addingTimeInterval(200))
+    }
+
+    func testNoPauseHistoryGivesNoDate() {
+        XCTAssertNil(WorkoutHealthKit.lastTransition(in: [], pausing: true))
+        XCTAssertNil(WorkoutHealthKit.lastTransition(in: [event(.pause, at: 5)], pausing: false))
+    }
 }

@@ -1,5 +1,5 @@
 {
-  "description": "Pace and speed rules shared by the phone (ActivityStatsFormatter, Dart), Wear OS (WorkoutFormat, Kotlin) and Apple Watch (WorkoutFormat, Swift). Values are formatted without a unit and with ASCII digits; each platform adds the localized unit and its own placeholder. Pace is seconds per kilometre or mile rounded to the nearest second, shown as m:ss, or h:mm:ss from an hour; below minPaceMetersPerSecond there is no pace (expected null). Speed is kilometres or miles per hour with one decimal.",
+  "description": "Pace and speed rules shared by the phone (ActivityStatsFormatter, Dart), Wear OS (WorkoutFormat, Kotlin) and Apple Watch (WorkoutFormat, Swift). Values are formatted without a unit and with ASCII digits; each platform adds the localized unit and its own placeholder. Pace is seconds per kilometre or mile rounded to the nearest second, shown as m:ss, or h:mm:ss from an hour; below minPaceMetersPerSecond there is no pace (expected null). Speed is kilometres or miles per hour with one decimal, an exact tie rounding up (half away from zero).",
   "minPaceMetersPerSecond": 0.25,
   "showsPace": {
     "run": true,
@@ -27,6 +27,7 @@
     { "name": "10 m/s in mph", "metersPerSecond": 10.0, "imperial": true, "expected": "22.4" },
     { "name": "rounds down", "metersPerSecond": 6.7, "imperial": false, "expected": "24.1" },
     { "name": "rounds up", "metersPerSecond": 6.74, "imperial": false, "expected": "24.3" },
+    { "name": "an exact tie rounds up", "metersPerSecond": 0.625, "imperial": false, "expected": "2.3" },
     { "name": "slow", "metersPerSecond": 0.1, "imperial": false, "expected": "0.4" },
     { "name": "standing still", "metersPerSecond": 0.0, "imperial": true, "expected": "0.0" }
   ]

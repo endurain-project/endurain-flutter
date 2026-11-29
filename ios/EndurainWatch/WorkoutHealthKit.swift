@@ -33,4 +33,13 @@ enum WorkoutHealthKit {
         ]
         try await healthStore.requestAuthorization(toShare: share, read: read)
     }
+
+    /// When the session last paused ([pausing]) or resumed according to its
+    /// builder's [events], or nil when it never did. After a relaunch this
+    /// is when the pause or resume really happened, which the app may not
+    /// have saved before it was terminated.
+    static func lastTransition(in events: [HKWorkoutEvent], pausing: Bool) -> Date? {
+        let types: Set<HKWorkoutEventType> = pausing ? [.pause, .motionPaused] : [.resume, .motionResumed]
+        return events.filter { types.contains($0.type) }.map(\.dateInterval.start).max()
+    }
 }

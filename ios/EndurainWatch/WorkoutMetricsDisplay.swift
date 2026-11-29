@@ -10,6 +10,14 @@ struct WorkoutMetricsDisplay: Equatable {
     struct Line: Equatable {
         var value: String
         var unit: String?
+        /// False for a placeholder shown while the value is not known.
+        var isKnown = true
+
+        /// What VoiceOver reads after the line's label, such as "142 bpm".
+        var spokenValue: String {
+            guard isKnown else { return String(localized: "Not available") }
+            return [value, unit].compactMap { $0 }.joined(separator: " ")
+        }
     }
 
     /// One short line below the metrics; the most important one wins.
@@ -60,9 +68,11 @@ struct WorkoutMetricsDisplay: Equatable {
         // A paused workout is not moving.
         let speed = state.isRunning ? state.speedMetersPerSecond : nil
         if showsPace {
+            let pace = WorkoutFormat.pace(speed, imperial: imperial)
             paceOrSpeed = Line(
-                value: WorkoutFormat.pace(speed, imperial: imperial) ?? Self.paceNone,
-                unit: imperial ? String(localized: "/mi") : String(localized: "/km")
+                value: pace ?? Self.paceNone,
+                unit: imperial ? String(localized: "/mi") : String(localized: "/km"),
+                isKnown: pace != nil
             )
         } else {
             paceOrSpeed = Line(
@@ -72,7 +82,8 @@ struct WorkoutMetricsDisplay: Equatable {
         }
         heartRate = Line(
             value: state.heartRateBpm.map { "\($0)" } ?? Self.none,
-            unit: String(localized: "bpm")
+            unit: String(localized: "bpm"),
+            isKnown: state.heartRateBpm != nil
         )
         distance = Line(
             value: WorkoutFormat.distanceValue(state.distanceMeters, imperial: imperial, locale: locale),

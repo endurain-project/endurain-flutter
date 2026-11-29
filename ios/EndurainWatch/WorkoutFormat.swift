@@ -92,7 +92,7 @@ enum WorkoutFormat {
     /// Kilometres, or miles with [imperial], with two decimals and no unit.
     static func distanceValue(_ meters: Double?, imperial: Bool, locale: Locale = .current) -> String {
         let value = (meters ?? 0) / (imperial ? metersPerMile : 1000)
-        return value.formatted(.number.precision(.fractionLength(2)).grouping(.never).locale(locale))
+        return value.formatted(decimals(fractionLength: 2, locale: locale))
     }
 
     /// Time per kilometre, or per mile with [imperial], such as "5:12", or
@@ -113,7 +113,17 @@ enum WorkoutFormat {
     /// no unit; 0 when unknown.
     static func speed(_ metersPerSecond: Double?, imperial: Bool, locale: Locale = .current) -> String {
         let perHour = (metersPerSecond ?? 0) * 3600 / (imperial ? metersPerMile : 1000)
-        return perHour.formatted(.number.precision(.fractionLength(1)).grouping(.never).locale(locale))
+        return perHour.formatted(decimals(fractionLength: 1, locale: locale))
+    }
+
+    /// A number with [fractionLength] decimals, an exact tie rounded up as
+    /// on the phone and Wear OS (`FormatStyle` rounds ties to even).
+    private static func decimals(fractionLength: Int, locale: Locale) -> FloatingPointFormatStyle<Double> {
+        return .number
+            .precision(.fractionLength(fractionLength))
+            .rounded(rule: .toNearestOrAwayFromZero)
+            .grouping(.never)
+            .locale(locale)
     }
 
     private static func distanceMeasurement(_ meters: Double?) -> Measurement<UnitLength> {

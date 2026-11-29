@@ -71,6 +71,16 @@ final class WorkoutMetricsDisplayTests: XCTestCase {
 
         XCTAssertEqual(shown.paceOrSpeed.value, "--:--")
         XCTAssertEqual(shown.heartRate.value, "--")
+        XCTAssertEqual(shown.paceOrSpeed.spokenValue, "Not available")
+        XCTAssertEqual(shown.heartRate.spokenValue, "Not available")
+    }
+
+    func testVoiceOverReadsTheValueWithItsUnit() {
+        let shown = display(state(.run))
+
+        XCTAssertEqual(shown.paceOrSpeed.spokenValue, "4:10 /km")
+        XCTAssertEqual(shown.heartRate.spokenValue, "142 bpm")
+        XCTAssertEqual(display(state(.ride, speed: nil)).paceOrSpeed.spokenValue, "0.0 km/h")
     }
 
     func testAPausedWorkoutShowsNoPace() {

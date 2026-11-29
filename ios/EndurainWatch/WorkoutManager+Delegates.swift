@@ -35,25 +35,38 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
         _ workoutBuilder: HKLiveWorkoutBuilder,
         didCollectDataOf collectedTypes: Set<HKSampleType>
     ) {
-        let bpmUnit = HKUnit.count().unitDivided(by: .minute())
-        let heartRate = workoutBuilder
-            .statistics(for: HKQuantityType(.heartRate))?
-            .mostRecentQuantity()?
-            .doubleValue(for: bpmUnit)
+        // The statistics keep earlier samples, and this is also called for
+        // distance alone: only a new heart-rate sample counts as a reading,
+        // at the time it was taken, so a sensor that stops is noticed.
+        let heartRateType = HKQuantityType(.heartRate)
+        let heartRate = collectedTypes.contains(heartRateType)
+            ? workoutBuilder.statistics(for: heartRateType).flatMap { Self.latestHeartRate(in: $0) }
+            : nil
         let distance = [HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling)]
             .compactMap { workoutBuilder.statistics(for: $0)?.sumQuantity()?.doubleValue(for: .meter()) }
             .max()
-        let now = Date()
         Task { @MainActor in
             if let heartRate {
-                let bpm = Int(heartRate.rounded())
-                self.heartRateBpm = bpm
-                self.signals.noteHeartRate(at: now)
-                self.route.noteHeartRate(bpm, at: now)
+                self.heartRateBpm = heartRate.bpm
+                self.signals.noteHeartRate(at: heartRate.at)
+                self.route.noteHeartRate(heartRate.bpm, at: heartRate.at)
             }
             if let distance {
                 self.distanceMeters = distance
             }
         }
+    }
+}
+
+extension WorkoutManager {
+    /// The newest heart rate in [statistics], rounded, and when it was taken.
+    nonisolated static func latestHeartRate(in statistics: HKStatistics) -> (bpm: Int, at: Date)? {
+        guard let quantity = statistics.mostRecentQuantity(),
+              let interval = statistics.mostRecentQuantityDateInterval()
+        else {
+            return nil
+        }
+        let bpm = quantity.doubleValue(for: HKUnit.count().unitDivided(by: .minute()))
+        return (Int(bpm.rounded()), interval.end)
     }
 }
