@@ -4,8 +4,8 @@ import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
-import 'package:endurain/features/activity/models/recorded_activity_point.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
+import 'package:endurain/features/activity/services/recorded_track_reader.dart';
 import 'package:endurain/features/activity/services/recording_elapsed_clock.dart';
 import 'package:endurain/features/activity/services/recording_point_batcher.dart';
 import 'package:endurain/features/activity/services/recording_sensor_session.dart';
@@ -16,6 +16,7 @@ import 'package:endurain/features/activity/services/recording_sensor_session.dar
 class RecordingSessionRecovery {
   RecordingSessionRecovery({
     required ActivityLocationRecorder recorder,
+    required RecordedTrackReader reader,
     required RecordingSensorSession sensors,
     required RecordingElapsedClock clock,
     required RecordingPointBatcher batcher,
@@ -29,6 +30,7 @@ class RecordingSessionRecovery {
     required void Function(int pointCount) onPointsRestored,
     required void Function(ActivityRecorderEvent event) replayEvent,
   }) : _recorder = recorder,
+       _reader = reader,
        _sensors = sensors,
        _clock = clock,
        _batcher = batcher,
@@ -43,6 +45,7 @@ class RecordingSessionRecovery {
        _replayEvent = replayEvent;
 
   final ActivityLocationRecorder _recorder;
+  final RecordedTrackReader _reader;
   final RecordingSensorSession _sensors;
   final RecordingElapsedClock _clock;
   final RecordingPointBatcher _batcher;
@@ -109,20 +112,20 @@ class RecordingSessionRecovery {
       }
       _adoptSession(session);
       await _sensors.restore();
-      final recordedPoints = await _recorder.drain();
+      final stored = await _reader.read(session.activityType);
       if (_isDisposed()) {
         return false;
       }
       final completed =
           session.status == ActiveActivityStatus.completed ||
           session.status == ActiveActivityStatus.stopping;
-      if (completed && recordedPoints.isEmpty) {
+      if (completed && stored.storedCount == 0) {
         await _recorder.discard();
         return false;
       }
       return _restore(
         session,
-        recordedPoints,
+        stored,
         status: completed
             ? ActivityRecordingStatus.completed
             : session.status == ActiveActivityStatus.recording
@@ -158,29 +161,52 @@ class RecordingSessionRecovery {
     }
   }
 
+  /// Rebuilds [state]'s track from the durable store before completion, so
+  /// points persisted while the app was backgrounded (with a detached event
+  /// sink) are included in the finalized activity. Returns false when the
+  /// store could not be read.
+  Future<bool> rebuildForCompletion(ActivityRecordingState state) async {
+    try {
+      await _sensors.restore();
+      final stored = await _reader.read(state.activityType);
+      if (stored.storedCount > 0) {
+        _onPointsRestored(stored.track.pointCount);
+        _emit(state.copyWith(track: stored.track));
+      }
+      return true;
+    } catch (error, stackTrace) {
+      _diagnostics.recordErrorSync(
+        error,
+        stackTrace,
+        source: DiagnosticsSources.activityRecorder,
+      );
+      return false;
+    }
+  }
+
   /// Rebuilds and emits recording state from a recovered durable [session] and
-  /// its persisted [recordedPoints].
+  /// its [stored] track.
   ///
   /// A `completed` recovery stamps [ActivityRecordingState.endedAt] (the
   /// session's own end time, or now as a fallback) so the finished activity can
   /// be finalized; a `paused` recovery leaves it unset so recording can resume.
   bool _restore(
     ActiveActivitySession session,
-    List<RecordedActivityPoint> recordedPoints, {
+    StoredTrack stored, {
     required ActivityRecordingStatus status,
   }) {
     final isCompleted = status == ActivityRecordingStatus.completed;
     final isRecording = status == ActivityRecordingStatus.recording;
     _adoptSession(session);
-    final segments = _batcher.segmentsFromRecorded(recordedPoints);
+    final track = stored.track;
     _clock.restore(
       elapsedBeforeSeconds: session.elapsedDurationSeconds,
       segmentStartedAt: isRecording
           ? session.resumedAt ?? session.startedAt
           : null,
     );
-    _onPointsRestored(recordedPoints.length);
-    _batcher.restore(recordedPoints);
+    _onPointsRestored(track.pointCount);
+    _batcher.restore(stored);
     _sensors.startCapture(isRecording ? session.localSessionId : null);
     _emit(
       ActivityRecordingState(
@@ -192,7 +218,7 @@ class RecordingSessionRecovery {
             status == ActivityRecordingStatus.paused &&
             session.pausedAutomatically,
         elapsedDurationSeconds: _clock.currentSeconds,
-        segments: segments,
+        track: track,
       ),
     );
     if (isRecording) {
@@ -203,8 +229,8 @@ class RecordingSessionRecovery {
     _diagnostics.recordBreadcrumbSync(
       DiagnosticsEvents.activityActiveSessionRecovered,
       details: {
-        'pointCount': recordedPoints.length,
-        'segmentCount': segments.length,
+        'pointCount': track.pointCount,
+        'segmentCount': track.segmentCount,
         'recovered': true,
         if (isCompleted) 'completed': true,
       },

@@ -2,11 +2,8 @@ import 'dart:async';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
-import 'package:endurain/features/activity/models/activity_recording_stats.dart';
-import 'package:endurain/features/activity/models/activity_track_segment.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/recording_live_activity_content.dart';
-import 'package:endurain/features/activity/services/activity_stats_calculator.dart';
 import 'package:endurain/features/activity/services/activity_stats_formatter.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_adapter.dart';
 
@@ -52,25 +49,17 @@ class RecordingLiveActivityLabels {
 class RecordingLiveActivityPublisher {
   RecordingLiveActivityPublisher({
     required RecordingLiveActivityAdapter adapter,
-    ActivityStatsCalculator? calculator,
     DiagnosticsRecorder? diagnostics,
   }) : _adapter = adapter,
-       _calculator = calculator ?? ActivityStatsCalculator(),
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder();
 
   final RecordingLiveActivityAdapter _adapter;
-  final ActivityStatsCalculator _calculator;
   final DiagnosticsRecorder _diagnostics;
 
   RecordingLiveActivityLabels? _labels;
   ActivityRecordingState? _state;
   String? _localSessionId;
   RecordingLiveActivityContent? _lastSent;
-
-  /// The stats of the last track, which only changes when a point lands.
-  List<ActivityTrackSegment>? _statsSegments;
-  ActivityType? _statsActivityType;
-  ActivityRecordingStats? _stats;
 
   /// Supplies the labels, for example after the language or the unit
   /// preference changed, and republishes with them.
@@ -97,7 +86,7 @@ class RecordingLiveActivityPublisher {
             state.status != ActivityRecordingStatus.paused)) {
       return;
     }
-    final stats = _statsFor(state);
+    final stats = state.track.stats;
     final formatter = labels.formatter;
     final content = RecordingLiveActivityContent(
       localSessionId: localSessionId,
@@ -140,23 +129,5 @@ class RecordingLiveActivityPublisher {
         details: diagnosticErrorDetails(error),
       );
     }
-  }
-
-  ActivityRecordingStats _statsFor(ActivityRecordingState state) {
-    final segments = state.segments;
-    final cached = _stats;
-    if (cached != null &&
-        identical(segments, _statsSegments) &&
-        state.activityType == _statsActivityType) {
-      return cached;
-    }
-    final stats = _calculator.calculate(
-      segments,
-      activityType: state.activityType,
-    );
-    _statsSegments = segments;
-    _statsActivityType = state.activityType;
-    _stats = stats;
-    return stats;
   }
 }

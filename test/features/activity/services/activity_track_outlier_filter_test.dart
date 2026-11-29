@@ -1,5 +1,4 @@
 import 'package:endurain/features/activity/models/activity_track_point.dart';
-import 'package:endurain/features/activity/models/activity_track_segment.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/services/activity_track_outlier_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,10 +21,7 @@ void main() {
       List<ActivityTrackPoint> points, [
       ActivityType? type = ActivityType.run,
     ]) {
-      return filter
-          .filter([ActivityTrackSegment(points: points)], type)
-          .expand((segment) => segment.points)
-          .toList();
+      return filterSegments(filter, [points], type).expand((s) => s).toList();
     }
 
     test('keeps a steady run untouched', () {
@@ -68,15 +64,13 @@ void main() {
         for (var i = 0; i < 3; i++) point(i * 3.0, i.toDouble()),
         for (var i = 3; i <= 8; i++) point(500 + i * 3.0, i.toDouble()),
       ];
-      final segments = filter.filter([
-        ActivityTrackSegment(points: points),
-      ], ActivityType.run);
+      final segments = filterSegments(filter, [points], ActivityType.run);
 
       expect(segments, hasLength(2));
-      expect(segments[0].points, hasLength(3));
+      expect(segments[0], hasLength(3));
       // Three fixes are dropped, the fourth starts the new segment.
-      expect(segments[1].points.first.timestamp.second, 6);
-      expect(segments[1].points.last.timestamp.second, 8);
+      expect(segments[1].first.timestamp.second, 6);
+      expect(segments[1].last.timestamp.second, 8);
     });
 
     test('allows cycling speeds that would be impossible for a run', () {
@@ -88,12 +82,75 @@ void main() {
     });
 
     test('keeps empty and single-point segments', () {
-      final result = filter.filter([
-        ActivityTrackSegment(),
-        ActivityTrackSegment(points: [point(0, 0)]),
+      final result = filterSegments(filter, [
+        [],
+        [point(0, 0)],
       ], ActivityType.run);
       expect(result, hasLength(2));
-      expect(result[1].points, hasLength(1));
+      expect(result[1], hasLength(1));
+    });
+
+    test('holds back a segment head until the fixes after it settle it', () {
+      final stream = filter.start(ActivityType.run);
+      final sink = _CollectingSink();
+      stream
+        ..startSegment(sink)
+        ..addPoint(point(60, 0), sink)
+        ..addPoint(point(0, 1), sink);
+      // 60 m in one second breaks a runner's limit, but the first fix may
+      // still be the bad one, so nothing is passed on yet.
+      expect(sink.segments.single, isEmpty);
+
+      // A copy settles its head for a provisional result; the original keeps
+      // waiting for more fixes.
+      final provisional = _CollectingSink()..startSegment();
+      stream.copy().finish(provisional);
+      expect(provisional.segments.single.map((p) => p.timestamp.second), [0]);
+      expect(sink.segments.single, isEmpty);
+
+      stream.finish(sink);
+      // Ended here, the head is kept and the jump after it dropped.
+      expect(sink.segments.single.map((p) => p.timestamp.second), [0]);
+    });
+
+    test('drops a bad first fix once the next fixes arrive', () {
+      final stream = filter.start(ActivityType.run);
+      final sink = _CollectingSink();
+      stream.startSegment(sink);
+      for (final p in [point(60, 0), point(0, 1), point(3, 2)]) {
+        stream.addPoint(p, sink);
+      }
+
+      expect(sink.segments.single.map((p) => p.timestamp.second), [1, 2]);
     });
   });
+}
+
+/// [segments] filtered by [filter] as one track, collected per output
+/// segment.
+List<List<ActivityTrackPoint>> filterSegments(
+  ActivityTrackOutlierFilter filter,
+  List<List<ActivityTrackPoint>> segments,
+  ActivityType? type,
+) {
+  final stream = filter.start(type);
+  final sink = _CollectingSink();
+  for (final segment in segments) {
+    stream.startSegment(sink);
+    for (final point in segment) {
+      stream.addPoint(point, sink);
+    }
+  }
+  stream.finish(sink);
+  return sink.segments;
+}
+
+class _CollectingSink implements TrackPointSink {
+  final segments = <List<ActivityTrackPoint>>[];
+
+  @override
+  void startSegment() => segments.add([]);
+
+  @override
+  void addPoint(ActivityTrackPoint point) => segments.last.add(point);
 }

@@ -19,6 +19,7 @@ final class ActiveActivityStore {
     private let fileManager = FileManager.default
 
     private let activeDirectory: URL
+    private let pointsLog: ActivePointsLog
     private let directoryRemover: (URL) throws -> Void
     private let sessionWriter: (Data, URL) throws -> Void
 
@@ -54,6 +55,9 @@ final class ActiveActivityStore {
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
                 .appendingPathComponent("activity_records", isDirectory: true)
                 .appendingPathComponent("active", isDirectory: true)
+        self.pointsLog = ActivePointsLog(
+            file: self.activeDirectory.appendingPathComponent("points.jsonl", isDirectory: false)
+        )
         self.directoryRemover = directoryRemover
         self.sessionWriter = sessionWriter
     }
@@ -162,17 +166,7 @@ final class ActiveActivityStore {
             return
         }
         try ensureDirectory()
-        var payload = Data()
-        for point in points {
-            guard let line = point.toJsonLine() else { continue }
-            if let lineData = (line + "\n").data(using: .utf8) {
-                payload.append(lineData)
-            }
-        }
-        if payload.isEmpty {
-            return
-        }
-        try appendLogData(payload, to: pointsFile)
+        try pointsLog.append(points)
     }
 
     enum SensorError: Error {
@@ -207,72 +201,19 @@ final class ActiveActivityStore {
         }
     }
 
-    private func appendLogData(_ payload: Data, to file: URL) throws {
-        if !fileManager.fileExists(atPath: file.path) {
-            guard fileManager.createFile(atPath: file.path, contents: nil) else {
-                throw CocoaError(.fileWriteUnknown)
-            }
-        }
-        let handle = try FileHandle(forUpdating: file)
-        defer { try? handle.close() }
-        let endOffset = try handle.seekToEnd()
-        if endOffset > 0 {
-            try handle.seek(toOffset: endOffset - 1)
-            let lastByte = try handle.read(upToCount: 1)
-            try handle.seekToEnd()
-            if lastByte != Data([10]) {
-                try handle.write(contentsOf: Data([10]))
-            }
-        }
-        try handle.write(contentsOf: payload)
-        try handle.synchronize()
-    }
-
-    /// Reads persisted points, skipping malformed lines, returning entries at or
-    /// after `sinceOffset` (counted across valid points only).
-    func readPoints(sinceOffset: Int = 0) throws -> [RecordedActivityPointData] {
-        guard fileManager.fileExists(atPath: pointsFile.path) else {
-            return []
-        }
-        let content = try String(contentsOf: pointsFile, encoding: .utf8)
-        var result: [RecordedActivityPointData] = []
-        var validIndex = 0
-        for rawLine in content.split(separator: "\n", omittingEmptySubsequences: false) {
-            guard let point = RecordedActivityPointData.tryParseLine(String(rawLine)) else {
-                continue
-            }
-            if validIndex >= sinceOffset {
-                result.append(point)
-            }
-            validIndex += 1
-        }
-        return result
+    /// Reads up to `limit` persisted points, skipping malformed lines,
+    /// returning entries at or after `sinceOffset` (counted across valid
+    /// points only).
+    func readPoints(sinceOffset: Int = 0, limit: Int = Int.max) throws -> [RecordedActivityPointData] {
+        return try pointsLog.read(sinceOffset: sinceOffset, limit: limit)
     }
 
     func pointCount() -> Int {
-        guard let content = try? String(contentsOf: pointsFile, encoding: .utf8) else {
-            return 0
-        }
-        var count = 0
-        for rawLine in content.split(separator: "\n", omittingEmptySubsequences: false) {
-            if RecordedActivityPointData.tryParseLine(String(rawLine)) != nil {
-                count += 1
-            }
-        }
-        return count
+        return pointsLog.count()
     }
 
     func lastPoint() -> RecordedActivityPointData? {
-        guard let content = try? String(contentsOf: pointsFile, encoding: .utf8) else {
-            return nil
-        }
-        var last: RecordedActivityPointData?
-        for rawLine in content.split(separator: "\n", omittingEmptySubsequences: false) {
-            if let point = RecordedActivityPointData.tryParseLine(String(rawLine)) {
-                last = point
-            }
-        }
-        return last
+        return pointsLog.last()
     }
 
     @discardableResult
@@ -323,15 +264,7 @@ final class ActiveActivityStore {
     }
 
     private func orphanedSession() -> ActiveActivitySessionData? {
-        guard
-            let content = try? String(contentsOf: pointsFile, encoding: .utf8)
-        else {
-            return nil
-        }
-        let points = content
-            .split(separator: "\n", omittingEmptySubsequences: false)
-            .compactMap { RecordedActivityPointData.tryParseLine(String($0)) }
-        guard let first = points.first, let last = points.last else {
+        guard let first = pointsLog.first(), let last = pointsLog.last() else {
             return nil
         }
         let firstMillis = IsoTime.toEpochMillis(first.timestamp) ?? 0

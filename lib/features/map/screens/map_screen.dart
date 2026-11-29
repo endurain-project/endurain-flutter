@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/map_constants.dart';
+import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/location/location_service.dart';
 import 'package:endurain/core/location/location_settings_builder.dart';
 import 'package:endurain/core/services/map_settings_repository.dart';
@@ -15,6 +16,7 @@ import 'package:endurain/features/sensors/models/sensor_measurement.dart';
 import 'package:endurain/features/sensors/services/sensor_service.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
+import 'package:endurain/shared/layout/pane_divider.dart';
 import 'package:endurain/shared/map/map_tile_layer.dart';
 import 'package:endurain/shared/state/owned_controllers.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -43,13 +45,16 @@ class MapScreen extends StatefulWidget {
   /// only observes it.
   final ActivityRecordingController activityController;
 
-  /// Builds the recording UI laid over the map, so the map does not depend on
-  /// the activity feature's widgets.
+  /// Builds the recording UI, so the map does not depend on the activity
+  /// feature's widgets. It floats over the map, keeping
+  /// `trailingReservedWidth` free for the location button, or on a wide
+  /// window fills a panel docked beside the map when `docked` is set.
   final Widget Function(
     BuildContext context,
-    ActivityRecordingController controller,
-    double trailingReservedWidth,
-  )
+    ActivityRecordingController controller, {
+    required double trailingReservedWidth,
+    required bool docked,
+  })
   recordingOverlayBuilder;
 
   /// Injected controller (tests); otherwise one is built from
@@ -85,6 +90,7 @@ class _MapScreenState extends State<MapScreen>
       LocationMarkerConstants.buttonOuterPadding * 2;
 
   final MapController _mapController = MapController();
+  final GlobalKey _recordingOverlayKey = GlobalKey();
   late final MapStateController _controller;
   late final ActivityRecordingController _activityController;
   late final Map<SensorMeasurementKind, MapSensorController> _sensorControllers;
@@ -94,16 +100,15 @@ class _MapScreenState extends State<MapScreen>
   // What the map layers were last built from. The recording controller
   // notifies every second for the elapsed time, which only the stats overlay
   // shows, so the map rebuilds only when one of these changes.
-  Object? _builtPoints;
-  Object? _builtSegments;
+  Object? _builtTrack;
   bool _builtIsActive = false;
 
   List<Polyline> _routePolylines = const [];
   Object? _polylinesSource;
 
-  /// One polyline per segment, reused while the segment is unchanged: a new
-  /// GPS point only replaces the last segment, so finished segments are never
-  /// converted to [LatLng] again.
+  /// One polyline per route chunk, reused while the chunk is unchanged: a new
+  /// GPS point only replaces the last chunk, so the map never rebuilds or
+  /// re-projects the rest of a long route.
   final Expando<Polyline> _polylineCache = Expando<Polyline>();
 
   @override
@@ -192,8 +197,7 @@ class _MapScreenState extends State<MapScreen>
     }
     final state = _activityController.state;
     final mapChanged =
-        !identical(state.points, _builtPoints) ||
-        !identical(state.segments, _builtSegments) ||
+        !identical(state.track, _builtTrack) ||
         state.isActive != _builtIsActive;
     if (mapChanged) {
       _handleControllerChanged();
@@ -202,8 +206,7 @@ class _MapScreenState extends State<MapScreen>
 
   void _rememberBuiltTrack() {
     final state = _activityController.state;
-    _builtPoints = state.points;
-    _builtSegments = state.segments;
+    _builtTrack = state.track;
     _builtIsActive = state.isActive;
   }
 
@@ -296,19 +299,16 @@ class _MapScreenState extends State<MapScreen>
   }
 
   List<Polyline> _polylines() {
-    final segments = _activityController.state.segments;
-    if (identical(segments, _polylinesSource)) {
+    final route = _activityController.state.track.route;
+    if (identical(route, _polylinesSource)) {
       return _routePolylines;
     }
-    _polylinesSource = segments;
+    _polylinesSource = route;
     return _routePolylines = [
-      for (final segment in segments)
-        if (segment.points.length > 1)
-          _polylineCache[segment] ??= Polyline(
-            points: [
-              for (final point in segment.points)
-                LatLng(point.latitude, point.longitude),
-            ],
+      for (final chunk in route)
+        if (chunk.length > 1)
+          _polylineCache[chunk] ??= Polyline(
+            points: chunk,
             strokeWidth: ActivityRouteConstants.strokeWidth,
             color: LocationMarkerConstants.activityBlue,
           ),
@@ -317,24 +317,84 @@ class _MapScreenState extends State<MapScreen>
 
   bool get _shouldShowLocationMarker {
     return _controller.hasLocationPermission ||
-        _activityController.state.points.isNotEmpty;
+        _activityController.state.track.lastPoint != null;
   }
 
   LatLng get _displayLocation {
-    final points = _activityController.state.points;
-    if (points.isEmpty) {
+    final lastPoint = _activityController.state.track.lastPoint;
+    if (lastPoint == null) {
       return _controller.currentLocation;
     }
-    final lastPoint = points.last;
     return LatLng(lastPoint.latitude, lastPoint.longitude);
   }
 
   double get _displayHeading {
-    final points = _activityController.state.points;
-    if (points.isEmpty) {
+    final lastPoint = _activityController.state.track.lastPoint;
+    if (lastPoint == null) {
       return _controller.heading;
     }
-    return points.last.headingDegrees ?? _controller.heading;
+    return lastPoint.headingDegrees ?? _controller.heading;
+  }
+
+  /// The map with its layers, status and, unless [docked] beside it, the
+  /// floating recording controls.
+  Widget _buildMapStack(BuildContext context, {required bool docked}) {
+    return Stack(
+      children: [
+        Semantics(
+          container: true,
+          label: AppLocalizations.of(context)!.mapSemanticsLabel,
+          child: FlutterMap(
+            mapController: _mapController,
+            options: _buildMapOptions(),
+            children: _buildMapLayers(context),
+          ),
+        ),
+        if (_controller.isLoadingLocation)
+          const Center(child: AdaptiveLoadingIndicator()),
+        if (!_activityController.state.isActive)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(
+                  LocationMarkerConstants.buttonOuterPadding,
+                ),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ListenableBuilder(
+                    listenable: Listenable.merge(
+                      _sensorControllers.values.toList(),
+                    ),
+                    builder: (context, _) => MapSensorIndicators(
+                      controllers: _sensorControllers.values.toList(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        if (!docked) _recordingOverlay(context, docked: false),
+      ],
+    );
+  }
+
+  /// The recording UI, keyed so it keeps its state (a start flow in progress)
+  /// when a resize moves it between the map and the docked panel.
+  Widget _recordingOverlay(BuildContext context, {required bool docked}) {
+    return KeyedSubtree(
+      key: _recordingOverlayKey,
+      child: widget.recordingOverlayBuilder(
+        context,
+        _activityController,
+        trailingReservedWidth: docked
+            ? 0
+            : _activityOverlayTrailingReservedWidth,
+        docked: docked,
+      ),
+    );
   }
 
   @override
@@ -349,45 +409,29 @@ class _MapScreenState extends State<MapScreen>
 
     return AdaptiveScaffold(
       safeArea: false,
-      body: Stack(
-        children: [
-          FlutterMap(
-            mapController: _mapController,
-            options: _buildMapOptions(),
-            children: _buildMapLayers(context),
-          ),
-          if (_controller.isLoadingLocation)
-            const Center(child: AdaptiveLoadingIndicator()),
-          if (!_activityController.state.isActive)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(
-                    LocationMarkerConstants.buttonOuterPadding,
-                  ),
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ListenableBuilder(
-                      listenable: Listenable.merge(
-                        _sensorControllers.values.toList(),
-                      ),
-                      builder: (context, _) => MapSensorIndicators(
-                        controllers: _sensorControllers.values.toList(),
-                      ),
-                    ),
-                  ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          // On a wide window the recording UI is docked beside the map. The
+          // map keeps its place in the tree either way, so a resize (an
+          // unfolded or rotated device) never rebuilds it.
+          final docked = constraints.maxWidth >= UIConstants.twoPaneMinWidth;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (docked) ...[
+                SizedBox(
+                  width: UIConstants.listPaneWidth,
+                  child: _recordingOverlay(context, docked: true),
                 ),
+                const PaneDivider(),
+              ],
+              Expanded(
+                key: const ValueKey('mapPane'),
+                child: _buildMapStack(context, docked: docked),
               ),
-            ),
-          widget.recordingOverlayBuilder(
-            context,
-            _activityController,
-            _activityOverlayTrailingReservedWidth,
-          ),
-        ],
+            ],
+          );
+        },
       ),
       floatingActionButton: AdaptiveFloatingActionButton(
         onPressed: _toggleLocationLock,

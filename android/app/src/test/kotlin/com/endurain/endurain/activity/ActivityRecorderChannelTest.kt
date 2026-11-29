@@ -16,6 +16,7 @@ import java.util.Date
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -98,7 +99,13 @@ class ActivityRecorderChannelTest {
         })
         val result = CapturingResult()
 
-        channel().callAndWait(MethodCall("drain", mapOf("sinceOffset" to 1)), result)
+        channel().callAndWait(
+            MethodCall(
+                "drain",
+                mapOf("version" to ActivityRecorderChannel.PAYLOAD_VERSION, "sinceOffset" to 1, "limit" to 1),
+            ),
+            result,
+        )
         repeat(200) {
             if (result.done) return@repeat
             Thread.sleep(10)
@@ -109,7 +116,25 @@ class ActivityRecorderChannelTest {
         assertEquals(Looper.getMainLooper().thread, result.thread)
         @Suppress("UNCHECKED_CAST")
         val points = result.value as List<Map<String, Any?>>
-        assertEquals(listOf(1, 2), points.map { it["seg"] })
+        assertEquals(listOf(1), points.map { it["seg"] })
+    }
+
+    @Test
+    fun drainRejectsAMissingLimitAndAnOtherPayloadVersion() {
+        for (arguments in listOf(
+            mapOf("version" to ActivityRecorderChannel.PAYLOAD_VERSION, "sinceOffset" to 0),
+            mapOf("version" to ActivityRecorderChannel.PAYLOAD_VERSION - 1, "sinceOffset" to 0, "limit" to 10),
+        )) {
+            val result = CapturingResult()
+            channel().callAndWait(MethodCall("drain", arguments), result)
+            repeat(200) {
+                if (result.done) return@repeat
+                Thread.sleep(10)
+                shadowOf(Looper.getMainLooper()).idle()
+            }
+            assertTrue(result.done)
+            assertNotNull(result.errorCode)
+        }
     }
 
     @Test

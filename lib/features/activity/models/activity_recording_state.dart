@@ -1,10 +1,8 @@
 import 'package:endurain/core/utils/copy_with.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';
-import 'package:endurain/features/activity/models/activity_track_point.dart';
-import 'package:endurain/features/activity/models/activity_track_segment.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
-import 'package:endurain/features/activity/models/append_only_list.dart';
 import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
+import 'package:endurain/features/activity/models/recorded_track.dart';
 
 /// Ephemeral UI/recording status used by [ActivityRecordingState], the live
 /// state pushed to the controller/screen during a session. The durable,
@@ -21,15 +19,6 @@ enum ActivityRecordingStatus {
   failed,
 }
 
-/// Consecutive points to append to a recording's track: they continue the last
-/// segment, or open a new one when [startsNewSegment] is set.
-class TrackRun {
-  const TrackRun(this.points, {this.startsNewSegment = false});
-
-  final List<ActivityTrackPoint> points;
-  final bool startsNewSegment;
-}
-
 class ActivityRecordingState {
   ActivityRecordingState({
     this.status = ActivityRecordingStatus.idle,
@@ -43,29 +32,8 @@ class ActivityRecordingState {
     this.currentPowerWatts,
     this.currentCadenceRpm,
     this.isAutoPaused = false,
-    List<ActivityTrackPoint> points = const [],
-    List<ActivityTrackSegment> segments = const [],
-  }) : _segments = _frozenSegments(points, segments),
-       _points = _frozenPoints(points, segments);
-
-  /// Takes the track as already-frozen lists, so [copyWith] can share them
-  /// with the source state instead of copying them again.
-  ActivityRecordingState._({
-    required this.status,
-    required this.activityType,
-    required this.startedAt,
-    required this.endedAt,
-    required this.localActivityId,
-    required this.lastError,
-    required this.elapsedDurationSeconds,
-    required this.currentHeartRateBpm,
-    required this.currentPowerWatts,
-    required this.currentCadenceRpm,
-    required this.isAutoPaused,
-    required AppendOnlyList<ActivityTrackPoint> frozenPoints,
-    required List<ActivityTrackSegment> frozenSegments,
-  }) : _points = frozenPoints,
-       _segments = frozenSegments;
+    RecordedTrack? track,
+  }) : track = track ?? RecordedTrack(activityType: activityType);
 
   final ActivityRecordingStatus status;
   final ActivityType? activityType;
@@ -102,21 +70,10 @@ class ActivityRecordingState {
   /// that this pause may resume on its own once movement is detected again.
   final bool isAutoPaused;
 
-  final AppendOnlyList<ActivityTrackPoint> _points;
-  final List<ActivityTrackSegment> _segments;
-
-  /// The track points, unmodifiable. The same list instance is returned for
-  /// as long as the track is unchanged, also across [copyWith] calls that do
-  /// not replace it, so callers can cache work derived from it by identity.
-  List<ActivityTrackPoint> get points => _points;
-
-  /// The track segments, unmodifiable and identity-stable like [points].
-  ///
-  /// Contract for caches keyed by identity: a segment instance never changes,
-  /// and a segment that gained points is a new instance (see
-  /// [ActivityTrackSegment]), while untouched segments keep their instance
-  /// across [appendTrackRuns], [addPoint] and [startNewSegment].
-  List<ActivityTrackSegment> get segments => _segments;
+  /// The recorded track. The same instance is kept for as long as the track
+  /// is unchanged, also across [copyWith] calls that do not replace it, so
+  /// callers can cache work derived from it by identity.
+  final RecordedTrack track;
 
   bool get isActive {
     return status == ActivityRecordingStatus.recording ||
@@ -140,15 +97,9 @@ class ActivityRecordingState {
     Object? currentPowerWatts = kUnset,
     Object? currentCadenceRpm = kUnset,
     bool? isAutoPaused,
-    List<ActivityTrackPoint>? points,
-    List<ActivityTrackSegment>? segments,
+    RecordedTrack? track,
   }) {
-    // Share the frozen track when it is unchanged: the 1 Hz elapsed tick and
-    // live sensor updates must not re-copy every recorded point.
-    final keepsTrack = points == null && segments == null;
-    final newPoints = points ?? _points;
-    final newSegments = segments ?? (points == null ? _segments : const []);
-    return ActivityRecordingState._(
+    return ActivityRecordingState(
       status: status ?? this.status,
       activityType: identical(activityType, kUnset)
           ? this.activityType
@@ -175,80 +126,20 @@ class ActivityRecordingState {
           ? this.currentCadenceRpm
           : currentCadenceRpm as int?,
       isAutoPaused: isAutoPaused ?? this.isAutoPaused,
-      frozenPoints: keepsTrack
-          ? _points
-          : _frozenPoints(newPoints, newSegments),
-      frozenSegments: keepsTrack
-          ? _segments
-          : _frozenSegments(newPoints, newSegments),
+      track: track ?? this.track,
     );
   }
 
-  ActivityRecordingState addPoint(ActivityTrackPoint point) => appendTrackRuns([
-    TrackRun([point]),
-  ]);
-
-  /// Appends points to the track without copying the existing ones, in time
-  /// proportional to the points added (plus the segment count).
-  ///
-  /// Each [TrackRun] either continues the last segment or opens a new one.
-  /// Only the segments that receive points change identity.
+  /// This state with [runs] appended to the track (see
+  /// [RecordedTrack.append]), or this state when they hold no point.
   ActivityRecordingState appendTrackRuns(List<TrackRun> runs) {
-    var segments = _segments;
-    final added = <ActivityTrackPoint>[];
-    for (final run in runs) {
-      if (run.points.isEmpty) {
-        continue;
-      }
-      added.addAll(run.points);
-      if (run.startsNewSegment || segments.isEmpty) {
-        segments = [...segments, ActivityTrackSegment(points: run.points)];
-      } else {
-        segments = [
-          ...segments.take(segments.length - 1),
-          segments.last.addPoints(run.points),
-        ];
-      }
-    }
-    if (added.isEmpty) {
-      return this;
-    }
-    return _withTrack(
-      _points.appended(added),
-      List<ActivityTrackSegment>.unmodifiable(segments),
-    );
+    final appended = track.append(runs);
+    return identical(appended, track) ? this : copyWith(track: appended);
   }
 
-  ActivityRecordingState startNewSegment() {
-    return _withTrack(
-      _points,
-      List<ActivityTrackSegment>.unmodifiable([
-        ..._segments,
-        ActivityTrackSegment(),
-      ]),
-    );
-  }
-
-  ActivityRecordingState _withTrack(
-    AppendOnlyList<ActivityTrackPoint> points,
-    List<ActivityTrackSegment> segments,
-  ) {
-    return ActivityRecordingState._(
-      status: status,
-      activityType: activityType,
-      startedAt: startedAt,
-      endedAt: endedAt,
-      localActivityId: localActivityId,
-      lastError: lastError,
-      elapsedDurationSeconds: elapsedDurationSeconds,
-      currentHeartRateBpm: currentHeartRateBpm,
-      currentPowerWatts: currentPowerWatts,
-      currentCadenceRpm: currentCadenceRpm,
-      isAutoPaused: isAutoPaused,
-      frozenPoints: points,
-      frozenSegments: segments,
-    );
-  }
+  /// This state with a new, empty track segment opened.
+  ActivityRecordingState startNewSegment() =>
+      copyWith(track: track.startSegment());
 
   /// The current live value for [kind], or `null` when none has been reported.
   int? currentSensorValue(RecordedSensorKind kind) {
@@ -269,38 +160,5 @@ class ActivityRecordingState {
       RecordedSensorKind.power => copyWith(currentPowerWatts: value),
       RecordedSensorKind.cadence => copyWith(currentCadenceRpm: value),
     };
-  }
-
-  static List<ActivityTrackSegment> _frozenSegments(
-    List<ActivityTrackPoint> points,
-    List<ActivityTrackSegment> segments,
-  ) {
-    return List<ActivityTrackSegment>.unmodifiable(
-      segments.isEmpty ? _segmentsFromPoints(points) : segments,
-    );
-  }
-
-  static AppendOnlyList<ActivityTrackPoint> _frozenPoints(
-    List<ActivityTrackPoint> points,
-    List<ActivityTrackSegment> segments,
-  ) {
-    return AppendOnlyList<ActivityTrackPoint>.of(
-      segments.isEmpty ? points : _flattenSegments(segments),
-    );
-  }
-
-  static List<ActivityTrackSegment> _segmentsFromPoints(
-    List<ActivityTrackPoint> points,
-  ) {
-    if (points.isEmpty) {
-      return const [];
-    }
-    return [ActivityTrackSegment(points: points)];
-  }
-
-  static List<ActivityTrackPoint> _flattenSegments(
-    List<ActivityTrackSegment> segments,
-  ) {
-    return [for (final segment in segments) ...segment.points];
   }
 }

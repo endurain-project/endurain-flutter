@@ -902,6 +902,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get activityHistoryGpxStatus => 'GPX datoteka';
 
   @override
+  String get activityRouteMapSemanticsLabel => 'Karta rute aktivnosti';
+
+  @override
   String get activityHistoryGpxAvailable => 'Spremljeno na ovom uređaju';
 
   @override
@@ -912,6 +915,9 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get myLocation => 'Moja lokacija';
+
+  @override
+  String get mapSemanticsLabel => 'Karta vaše lokacije i snimljene rute';
 
   @override
   String get settingsTab => 'Postavke';

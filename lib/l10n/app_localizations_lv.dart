@@ -884,6 +884,9 @@ class AppLocalizationsLv extends AppLocalizations {
   String get activityHistoryGpxStatus => 'GPX fails';
 
   @override
+  String get activityRouteMapSemanticsLabel => 'Aktivitātes maršruta karte';
+
+  @override
   String get activityHistoryGpxAvailable => 'Saglabāts šajā ierīcē';
 
   @override
@@ -894,6 +897,10 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get myLocation => 'Mana atrašanās vieta';
+
+  @override
+  String get mapSemanticsLabel =>
+      'Jūsu atrašanās vietas un ierakstītā maršruta karte';
 
   @override
   String get settingsTab => 'Iestatījumi';

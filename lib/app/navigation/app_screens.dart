@@ -53,10 +53,16 @@ class AppScreens {
       sensorServices: _services.sensors.services,
       // The real app resumes a recording the OS killed mid-activity.
       recoverActiveRecordingOnOpen: true,
-      recordingOverlayBuilder: (context, controller, trailingReservedWidth) =>
-          ActivityRecordingOverlay(
+      recordingOverlayBuilder:
+          (
+            context,
+            controller, {
+            required trailingReservedWidth,
+            required docked,
+          }) => ActivityRecordingOverlay(
             controller: controller,
             trailingReservedWidth: trailingReservedWidth,
+            docked: docked,
             startCountdownSettings: activity.startCountdownSettings,
             startCountdownPlatform: activity.startCountdownPlatform,
             readAudioAnnouncementSettings: () =>

@@ -7,10 +7,11 @@ import 'package:endurain/features/activity/services/local_activity_summary_build
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/elevation_profile.dart';
+import '../../../helpers/recorded_track_builders.dart';
 
 void main() {
   group('LocalActivitySummaryBuilder', () {
-    final builder = LocalActivitySummaryBuilder();
+    const builder = LocalActivitySummaryBuilder();
 
     test('builds coordinate-free summary values for populated recordings', () {
       final state = ActivityRecordingState(
@@ -19,11 +20,11 @@ void main() {
         startedAt: DateTime.utc(2026, 6, 2, 10),
         endedAt: DateTime.utc(2026, 6, 2, 10, 2),
         elapsedDurationSeconds: 120,
-        points: [
+        track: trackOfPoints([
           _point(latitude: 0, longitude: 0, seconds: 0),
           _point(latitude: 0, longitude: 0.001, seconds: 60),
           _point(latitude: 0, longitude: 0.002, seconds: 120),
-        ],
+        ], activityType: ActivityType.run),
       );
 
       final record = builder.build(
@@ -49,10 +50,10 @@ void main() {
         final state = ActivityRecordingState(
           status: ActivityRecordingStatus.completed,
           activityType: ActivityType.walk,
-          points: [
+          track: trackOfPoints([
             _point(latitude: 0, longitude: 0, seconds: 10),
             _point(latitude: 0, longitude: 0, seconds: 70),
-          ],
+          ], activityType: ActivityType.walk),
         );
 
         final record = builder.build(
@@ -74,7 +75,9 @@ void main() {
         status: ActivityRecordingStatus.completed,
         activityType: ActivityType.other,
         elapsedDurationSeconds: 0,
-        points: [_point(latitude: 0, longitude: 0)],
+        track: trackOfPoints([
+          _point(latitude: 0, longitude: 0),
+        ], activityType: ActivityType.other),
       );
 
       final record = builder.build(
@@ -96,7 +99,7 @@ void main() {
         startedAt: DateTime.utc(2026, 6, 2, 10),
         endedAt: DateTime.utc(2026, 6, 2, 10, 2),
         elapsedDurationSeconds: 120,
-        points: [
+        track: trackOfPoints([
           for (var index = 0; index < elevations.length; index += 1)
             _point(
               latitude: 0,
@@ -105,7 +108,7 @@ void main() {
               speed: 6,
               elevation: elevations[index],
             ),
-        ],
+        ], activityType: ActivityType.ride),
       );
 
       final record = builder.build(

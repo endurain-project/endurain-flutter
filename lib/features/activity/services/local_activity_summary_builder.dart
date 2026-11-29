@@ -3,13 +3,9 @@ import 'package:endurain/features/activity/models/activity_recording_state.dart'
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/services/activity_duration.dart';
-import 'package:endurain/features/activity/services/activity_stats_calculator.dart';
 
 class LocalActivitySummaryBuilder {
-  LocalActivitySummaryBuilder({ActivityStatsCalculator? statsCalculator})
-    : _statsCalculator = statsCalculator ?? ActivityStatsCalculator();
-
-  final ActivityStatsCalculator _statsCalculator;
+  const LocalActivitySummaryBuilder();
 
   LocalActivityRecord build({
     required ActivityRecordingState state,
@@ -21,20 +17,15 @@ class LocalActivitySummaryBuilder {
       throw const AppException(AppErrorCode.activityLocalRecordInvalid);
     }
 
-    final points = state.points;
+    final track = state.track;
     final startedAt =
-        state.startedAt ??
-        (points.isEmpty ? createdAt : points.first.timestamp);
-    var endedAt =
-        state.endedAt ?? (points.isEmpty ? startedAt : points.last.timestamp);
+        state.startedAt ?? track.firstPoint?.timestamp ?? createdAt;
+    var endedAt = state.endedAt ?? track.lastPoint?.timestamp ?? startedAt;
     if (endedAt.isBefore(startedAt)) {
       endedAt = startedAt;
     }
 
-    final stats = _statsCalculator.calculate(
-      state.segments,
-      activityType: state.activityType,
-    );
+    final stats = track.stats;
     final elapsedDurationSeconds = reportedActivityDurationSeconds(
       statsDurationSeconds: stats.durationSeconds,
       elapsedDurationSeconds: state.elapsedDurationSeconds,
@@ -50,7 +41,7 @@ class LocalActivitySummaryBuilder {
       averageSpeedMetersPerSecond: stats.averageSpeedMetersPerSecond,
       maxSpeedMetersPerSecond: stats.maxSpeedMetersPerSecond,
       elevationGainMeters: stats.elevationGainMeters,
-      pointCount: points.length,
+      pointCount: track.pointCount,
       gpxFileName: gpxFileName,
       uploadStatus: LocalActivityUploadStatus.pending,
       createdAt: createdAt.toUtc(),

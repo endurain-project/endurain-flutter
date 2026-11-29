@@ -44,9 +44,9 @@ void main() {
         ),
       );
 
-      expect(find.byTooltip(l10n.activityStart), findsNothing);
-      await tester.tap(find.byTooltip(l10n.activityResume));
-      await tester.tap(find.byTooltip(l10n.activityStop));
+      expect(_startButton, findsNothing);
+      await tester.tap(find.text(l10n.activityResume));
+      await tester.tap(find.text(l10n.activityStop));
       expect(resumed, isTrue);
       expect(stopped, isTrue);
     });
@@ -68,12 +68,9 @@ void main() {
         ),
       );
 
-      expect(
-        find.byTooltip(AppLocalizationsEn().activityStart),
-        findsOneWidget,
-      );
+      expect(_startButton, findsOneWidget);
 
-      await tester.tap(find.byTooltip(AppLocalizationsEn().activityStart));
+      await tester.tap(_startButton);
 
       expect(startedType, ActivityType.run);
     });
@@ -165,10 +162,7 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
-      expect(
-        find.byTooltip(AppLocalizationsEn().activityStart),
-        findsOneWidget,
-      );
+      expect(_startButton, findsOneWidget);
       expect(
         tester.widget<Icon>(find.byIcon(CupertinoIcons.play_arrow)).color,
         CupertinoColors.white,
@@ -515,3 +509,7 @@ class _TestApp extends StatelessWidget {
     );
   }
 }
+
+/// The start button, found by key: its tooltip stays out of the semantics
+/// tree so a screen reader does not repeat the label.
+final _startButton = find.byKey(const ValueKey('activityStartButton'));

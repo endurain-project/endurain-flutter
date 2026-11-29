@@ -33,7 +33,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - CI lints the Android phone app (`:app:lintDebug`), as it already did for the Wear OS app.
   - A dead-code check (`tool/check_dead_code.dart`) fails when a public declaration in `lib/` is referenced nowhere in `lib/`. Justified exceptions are listed, each with a reason, in `.github/dead-code-allowlist.txt`.
   - The iOS workflow also runs on pull requests that change iOS, watchOS, `lib/` or the shared test vectors, and it runs the new Apple Watch unit tests (`ios/EndurainWatchTests`).
+  - The coverage gate counts every file in `lib/`, so a file no test loads now counts as 0% instead of being left out. An architecture test keeps the list of loaded files complete. The launch steps moved from `lib/main.dart` to the tested `lib/app/app_startup.dart`.
 - Architecture tests that stop the sign-in feature from importing the map feature, the settings feature from importing activity code or health internals, and the activity feature from importing the map feature.
+- On a tablet, an unfolded foldable or a phone in landscape (840 dp or wider):
+  - The activity details show the route map in a column of its own beside the summary.
+  - The map screen docks the recording controls in a panel beside the map instead of floating them over it.
+- Screen readers announce the map and the route preview, read each live recording stat as its name and value together, and announce when a recording pauses itself.
 
 ### Changed
 
@@ -85,6 +90,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - The Wear OS `PhoneLink` reaches the Data Layer through an interface, so its outbox and the handoff flow have JVM tests. The Wear OS screens have Compose UI tests that run on Robolectric in the existing unit-test task.
   - `MapSettingsRepository` moved to `lib/core/services`. A shared map tile layer and a shared adaptive choice picker replace duplicated code.
 - The README, CONTRIBUTING, SECURITY, the localization guide and the contributor instructions match the code again. The fixes cover project structure, schema version, HealthKit write access, the Kotlin version, build commands, CI checks, minimum OS versions and architecture rules. `dart-defines.json` is git-ignored as documented.
+- Long recordings stay responsive. The app no longer keeps every recorded point in memory, the live stats update with each new point instead of being recalculated over the whole track, and the map redraws only the newest part of the route. Finishing a recording streams the GPX file page by page from the recorder's store.
+- The recorder channel reads stored points in pages. On iPhone the points file is indexed, as on Android, so reading a page no longer parses the whole file. The channel payload version is now 3.
+- On iPad and foldables the share sheet for "Export GPX" points at the Export GPX row instead of the middle of the screen.
 
 ### Fixed
 
@@ -98,6 +106,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A BLE sensor scan stops when it times out, including when the scan is cancelled while it is still starting, and a second tap or leaving the screen no longer starts a scan that is never stopped.
 - GPX files are written atomically, so an interrupted write can no longer leave a truncated file.
 - Two parts of the app opening the same database at once share one connection.
+- The activity type picker opens from anywhere in its box, not only from the value line, and the start row grows with large text instead of cutting it off.
+- The recording control buttons and the start button are read once by screen readers, without their tooltip repeating the name.
+- The map attribution button is 48 dp, the minimum tap target size.
 
 ### Security
 

@@ -31,67 +31,37 @@ class ActivityTypePicker extends StatelessWidget {
       );
     }
 
-    final theme = Theme.of(context);
     final disabled = !enabled || onChanged == null;
-    final borderColor = theme.colorScheme.outline;
-    final labelColor = disabled
-        ? theme.disabledColor
-        : theme.colorScheme.onSurfaceVariant;
-    final valueColor = disabled
-        ? theme.disabledColor
-        : theme.colorScheme.onSurface;
 
-    return Semantics(
-      button: true,
-      label: l10n.activityTypeLabel,
-      value: selectedType.localizedLabel(l10n),
-      child: Container(
-        key: const ValueKey('activityTypePickerMaterialField'),
-        decoration: BoxDecoration(
-          border: Border.all(color: borderColor),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.activityTypeLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(color: labelColor),
-            ),
-            DropdownButtonHideUnderline(
-              child: DropdownButton<ActivityType>(
-                value: selectedType,
-                isExpanded: true,
-                isDense: true,
-                borderRadius: BorderRadius.circular(8),
-                iconEnabledColor: valueColor,
-                iconDisabledColor: theme.disabledColor,
-                style: theme.textTheme.bodyLarge?.copyWith(color: valueColor),
-                onChanged: disabled
-                    ? null
-                    : (value) {
-                        if (value != null) {
-                          onChanged!(value);
-                        }
-                      },
-                items: ActivityType.values
-                    .map((type) {
-                      return DropdownMenuItem<ActivityType>(
-                        value: type,
-                        child: Text(type.localizedLabel(l10n)),
-                      );
-                    })
-                    .toList(growable: false),
-              ),
-            ),
-          ],
+    // A form field, so the whole outlined box (not just the value row) opens
+    // the menu: the tap target is the field's full height.
+    return DropdownButtonFormField<ActivityType>(
+      key: const ValueKey('activityTypePickerMaterialField'),
+      initialValue: selectedType,
+      isExpanded: true,
+      borderRadius: BorderRadius.circular(8),
+      decoration: InputDecoration(
+        labelText: l10n.activityTypeLabel,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 16,
         ),
       ),
+      onChanged: disabled
+          ? null
+          : (value) {
+              if (value != null) {
+                onChanged!(value);
+              }
+            },
+      items: [
+        for (final type in ActivityType.values)
+          DropdownMenuItem<ActivityType>(
+            value: type,
+            child: Text(type.localizedLabel(l10n)),
+          ),
+      ],
     );
   }
 }

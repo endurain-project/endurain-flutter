@@ -224,4 +224,52 @@ final class NativeSharedVectorsTests: XCTestCase {
         actual.elapsedDurationSeconds, int(expect["elapsedDurationSeconds"]), name)
     }
   }
+
+  func testActivePointsLogPagedReadVectors() throws {
+    let json = try load("active_points_log_vectors.json")
+    let lines = try XCTUnwrap(json["lines"] as? [String])
+    let reads = try array(json, "reads")
+    for warm in [false, true] {
+      let directory = FileManager.default.temporaryDirectory
+        .appendingPathComponent(UUID().uuidString, isDirectory: true)
+      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+      defer { try? FileManager.default.removeItem(at: directory) }
+      let file = directory.appendingPathComponent("points.jsonl")
+      try Data((lines.joined(separator: "\n") + "\n").utf8).write(to: file)
+      let log = ActivePointsLog(file: file)
+      if warm {
+        // Builds the checkpoint index, so reads seek instead of scanning.
+        XCTAssertEqual(log.count(), int(json["count"]))
+      }
+      for read in reads {
+        let expected = try XCTUnwrap(read["segments"] as? [NSNumber]).map(\.intValue)
+        let actual = try log.read(
+          sinceOffset: int(read["sinceOffset"]), limit: int(read["limit"])
+        ).map(\.segmentIndex)
+        XCTAssertEqual(actual, expected, "warm=\(warm) read=\(read)")
+      }
+    }
+  }
+
+  func testActivePointsLogExtendsItsIndexOnAppend() throws {
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let log = ActivePointsLog(file: directory.appendingPathComponent("points.jsonl"))
+    func point(_ index: Int) -> RecordedActivityPointData {
+      RecordedActivityPointData(
+        timestamp: "2026-01-01T00:00:\(String(format: "%02d", index % 60)).000Z",
+        latitude: 41, longitude: -8, segmentIndex: index
+      )
+    }
+
+    try log.append((0..<100).map(point))
+    try log.append((100..<150).map(point))
+
+    XCTAssertEqual(log.count(), 150)
+    XCTAssertEqual(log.first()?.segmentIndex, 0)
+    XCTAssertEqual(log.last()?.segmentIndex, 149)
+    XCTAssertEqual(try log.read(sinceOffset: 126, limit: 3).map(\.segmentIndex), [126, 127, 128])
+  }
 }

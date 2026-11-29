@@ -14,6 +14,7 @@ import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/activity_upload_state.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
+import 'package:endurain/features/activity/models/recorded_track.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
@@ -162,8 +163,8 @@ void main() {
         expect(controller.state.status, ActivityRecordingStatus.paused);
         expect(controller.state.activityType, ActivityType.ride);
         expect(controller.selectedActivityType, ActivityType.ride);
-        expect(controller.state.points, hasLength(2));
-        expect(controller.state.segments, hasLength(2));
+        expect(controller.state.track.pointCount, 2);
+        expect(controller.state.track.segmentCount, 2);
       });
 
       test('recovers a recording session as paused', () async {
@@ -211,6 +212,51 @@ void main() {
           expect(controller.state.status, ActivityRecordingStatus.completed);
           expect(controller.state.localActivityId, 'session_1');
           expect(store.session, isNull);
+        },
+      );
+
+      test(
+        'streams every stored point of a long session into its GPX',
+        () async {
+          final tempDirectory = await Directory.systemTemp.createTemp(
+            'endurain_recover_long_',
+          );
+          addTearDown(() => tempDirectory.deleteSync(recursive: true));
+          final repository = _repositoryFor(tempDirectory);
+          final store = InMemoryActiveActivityStore();
+          store.session = _activeSession(ActiveActivityStatus.completed)
+              .copyWith(endedAt: DateTime.utc(2026, 6, 3, 10));
+          // More than two recorder pages, at a plausible riding speed.
+          await store.appendPoints([
+            for (var i = 0; i < 2300; i++)
+              RecordedActivityPoint(
+                timestamp: DateTime.utc(
+                  2026,
+                  6,
+                  3,
+                  9,
+                ).add(Duration(seconds: i)),
+                latitude: 41 + i * 0.00005,
+                longitude: -8,
+                segmentIndex: 0,
+              ),
+          ]);
+          final controller = _controllerWithActiveStore(
+            store,
+            repository: repository,
+          );
+          addTearDown(controller.dispose);
+
+          expect(await controller.recoverActiveRecording(), isTrue);
+
+          final record = (await repository.get('session_1'))!;
+          expect(record.pointCount, 2300);
+          final gpx = await repository.readGpxContents(record);
+          expect('<trkpt '.allMatches(gpx), hasLength(2300));
+          expect(gpx, contains('<trkpt lat="41" lon="-8">'));
+          expect(gpx, contains('<trkpt lat="41.11495" lon="-8">'));
+          expect(gpx.trimRight(), endsWith('</gpx>'));
+          expect(controller.state.status, ActivityRecordingStatus.completed);
         },
       );
 
@@ -461,11 +507,17 @@ void main() {
     });
 
     test('surfaces GPX generation failures as recording failures', () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'endurain_gpx_failure_',
+      );
+      addTearDown(() => directory.deleteSync(recursive: true));
       final adapter = RecordingLocationPlatformAdapter();
       final service = _recordingService(adapter: adapter);
       final diagnostics = _CapturingDiagnosticsRecorder();
+      final repository = _repositoryFor(directory);
       final controller = createTestRecordingController(
         recordingService: service,
+        localActivityRepository: repository,
         gpxBuilder: const _ThrowingGpxBuilder(),
         diagnostics: diagnostics,
       );
@@ -482,6 +534,17 @@ void main() {
         ActivityRecordingError.gpxGenerationFailed,
       );
       expect(controller.uploadStatus, ActivityUploadStatus.idle);
+      // Neither a record nor a partial GPX (or its staging file) is left.
+      expect(await repository.list(), isEmpty);
+      expect(
+        directory
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where(
+              (file) => file.path.contains('${Platform.pathSeparator}gpx'),
+            ),
+        isEmpty,
+      );
       // M2: a sanitized breadcrumb (error type only, no coordinates) is
       // recorded so the failure is observable in a field report.
       final breadcrumb = diagnostics.breadcrumbs.singleWhere(
@@ -1085,20 +1148,24 @@ class _ThrowingGpxBuilder extends ActivityGpxBuilder {
   const _ThrowingGpxBuilder();
 
   @override
-  String build(ActivityRecordingState state, {String? trackName}) {
-    throw StateError('GPX generation failed');
-  }
+  Stream<String> chunks({
+    required ActivityRecordingState state,
+    required Stream<List<TrackRun>> pages,
+  }) => Stream.error(StateError('GPX generation failed'));
 }
 
 class _RetryableGpxBuilder extends ActivityGpxBuilder {
   bool fail = true;
 
   @override
-  String build(ActivityRecordingState state, {String? trackName}) {
+  Stream<String> chunks({
+    required ActivityRecordingState state,
+    required Stream<List<TrackRun>> pages,
+  }) {
     if (fail) {
-      throw StateError('GPX generation failed');
+      return Stream.error(StateError('GPX generation failed'));
     }
-    return super.build(state, trackName: trackName);
+    return super.chunks(state: state, pages: pages);
   }
 }
 
@@ -1132,6 +1199,14 @@ class _ThrowingLocalActivityRepository extends LocalActivityRepository {
 
   @override
   Future<String> writeGpx({required String id, required String gpx}) {
+    throw const AppException(AppErrorCode.activityLocalSaveFailed);
+  }
+
+  @override
+  Future<String> writeGpxChunks({
+    required String id,
+    required Stream<String> chunks,
+  }) {
     throw const AppException(AppErrorCode.activityLocalSaveFailed);
   }
 }
@@ -1186,8 +1261,10 @@ class _InertActivityLocationRecorder implements ActivityLocationRecorder {
   Future<void> discard() async {}
 
   @override
-  Future<List<RecordedActivityPoint>> drain({int sinceOffset = 0}) async =>
-      const [];
+  Future<List<RecordedActivityPoint>> drain({
+    int sinceOffset = 0,
+    required int limit,
+  }) async => const [];
 
   @override
   Future<ActiveActivitySession?> recoverActiveSession() async => null;

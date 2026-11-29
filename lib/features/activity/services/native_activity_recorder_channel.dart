@@ -14,7 +14,7 @@ class NativeActivityRecorderChannelContract {
 
   /// Schema version for method arguments and event payloads. Native code must
   /// reject or migrate mismatched versions.
-  static const int payloadVersion = 2;
+  static const int payloadVersion = 3;
 
   static const String methodChannelName = 'endurain/activity_recorder/methods';
   static const String eventChannelName = 'endurain/activity_recorder/events';
@@ -191,10 +191,17 @@ class NativeActivityRecorderChannel
   }
 
   @override
-  Future<List<RecordedActivityPoint>> drain({int sinceOffset = 0}) async {
+  Future<List<RecordedActivityPoint>> drain({
+    int sinceOffset = 0,
+    required int limit,
+  }) async {
     final result = await _methodChannel.invokeMethod<List<Object?>>(
       NativeActivityRecorderChannelContract.drain,
-      {'sinceOffset': sinceOffset},
+      {
+        'version': NativeActivityRecorderChannelContract.payloadVersion,
+        'sinceOffset': sinceOffset,
+        'limit': limit,
+      },
     );
     return _parsePoints(result);
   }
