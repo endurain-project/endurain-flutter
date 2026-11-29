@@ -102,6 +102,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- After signing in with SSO, the server settings screen shows the account's username instead of "Not logged in". The username now comes from the server profile on every sign-in.
 - Android and Wear OS no longer lose the first point written after a crash cut the last line of the recording file short. The Android, Wear OS and Apple Watch apps now sync each batch of points to disk, as the iPhone already did.
 - Pausing or stopping a recording that had failed no longer adds the time since the failure to its duration, on Android and iPhone.
 - After finishing an activity while signed out, the summary no longer leaves the map without a way to start a new recording. It says the activity is saved on the device and uploads after sign-in, and every settled upload state (including a failed one) offers Done, View history and Delete. Starting a new recording also dismisses a finished activity's summary.

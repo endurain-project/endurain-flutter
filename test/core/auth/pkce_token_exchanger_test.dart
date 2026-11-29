@@ -90,6 +90,24 @@ void main() {
       expect(session?.profileId, 'https://example.test#42');
     });
 
+    test('stores the username from the profile', () async {
+      final storage = SecureStorageService();
+      final client = MockClient(
+        (request) async => http.Response('{"id":42,"username":"joao"}', 200),
+      );
+
+      // An SSO sign-in has no login form, so no username is passed in.
+      await makeExchanger(storage, client).saveTokens(
+        serverUrl: 'https://example.test',
+        body: tokens,
+        failureCode: AppErrorCode.tokenExchangeFailed,
+      );
+
+      final session = await AuthSessionStore(storage: storage).readSession();
+      expect(session?.username, 'joao');
+      expect(await storage.getUsername(), 'joao');
+    });
+
     test('accepts the UUID account id of a v0.21 server', () async {
       final storage = SecureStorageService();
       final client = MockClient(

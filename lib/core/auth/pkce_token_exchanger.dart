@@ -4,6 +4,7 @@ import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/network/api_response.dart';
 import 'package:endurain/core/network/base_http_client.dart';
+import 'package:endurain/core/utils/json_parsing.dart';
 
 /// The two server calls that end a sign-in: the PKCE exchange of a sign-in
 /// session, and saving the tokens a `tokens` step carries.
@@ -62,14 +63,14 @@ class PkceTokenExchanger {
   }
 
   /// Saves the tokens of a mobile `tokens` step [body] as the session for
-  /// [serverUrl], after reading the account id from the profile.
+  /// [serverUrl], after reading the account id and username from the profile.
   ///
-  /// [username] is stored only for a password sign-in. Nothing is saved when
-  /// the body or the profile is unusable.
+  /// The username comes from the profile, not the login form, so an SSO
+  /// sign-in stores it too. Nothing is saved when the body or the profile is
+  /// unusable.
   Future<void> saveTokens({
     required String serverUrl,
     required Map<String, dynamic> body,
-    String? username,
     required AppErrorCode failureCode,
   }) async {
     try {
@@ -89,7 +90,7 @@ class PkceTokenExchanger {
         refreshToken: refreshToken,
         sessionId: sessionId,
         accountId: _accountIdOf(profile),
-        username: username,
+        username: jsonString(profile['username']),
         expiresInSeconds: expiresIn,
       );
     } on AppException {

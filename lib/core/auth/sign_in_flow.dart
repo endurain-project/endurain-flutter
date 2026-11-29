@@ -103,7 +103,6 @@ class SignInFlow {
     final pending = _pending = _PendingSignIn(
       serverUrl: serverUrl,
       verifier: pkce.verifier,
-      username: username,
     );
     return _run(pending, fallbackCode: AppErrorCode.loginError, () async {
       final data = await _http.postJsonObject(
@@ -309,7 +308,6 @@ class SignInFlow {
         await _exchanger.saveTokens(
           serverUrl: pending.serverUrl,
           body: data,
-          username: pending.username,
           failureCode: failureCode,
         );
         await _rememberDeviceId(pending.serverUrl, data['device_id']);
@@ -360,13 +358,12 @@ class SignInFlow {
 }
 
 class _PendingSignIn {
-  _PendingSignIn({required this.serverUrl, this.verifier, this.username});
+  _PendingSignIn({required this.serverUrl, this.verifier});
 
   final String serverUrl;
 
   /// The PKCE verifier of a password sign-in, until its session is exchanged.
   String? verifier;
-  final String? username;
   _Challenge? challenge;
 
   /// Whether a failed step answer can be retried. Turns false once the
