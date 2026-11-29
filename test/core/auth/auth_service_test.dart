@@ -76,7 +76,7 @@ void main() {
         expect(session?.refreshToken, 'refresh-1');
         expect(session?.sessionId, 'session-2');
         expect(session?.accountId, _uuid);
-        expect(await storage.getUsername(), 'joao');
+        expect(session?.username, 'joao');
         expect(await storage.getDeviceId('https://example.test'), _deviceId);
         expect(requests, hasLength(3));
       },

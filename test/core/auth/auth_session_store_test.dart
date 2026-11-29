@@ -31,7 +31,7 @@ void main() {
       expect(await storage.getAccessToken(), isNull);
       expect(await storage.getRefreshToken(), isNull);
       expect(await storage.read(key: 'session_id'), isNull);
-      expect(await storage.getUsername(), 'joao');
+      expect(await storage.read(key: 'username'), isNull);
       expect(await storage.read(key: 'access_token_expires_at'), isNull);
       expect(await storage.getAuthSession(), isNotNull);
       final session = await store.readSession();
@@ -166,30 +166,25 @@ void main() {
       expect((await store.readSession())?.accessToken, 'access-1');
     });
 
-    test(
-      'a failed legacy cleanup or username write keeps the session',
-      () async {
-        final fake = _ConfigurableStorage()
-          ..failingDeletes.add('access_token')
-          ..damagedKeys.add('username');
-        final store = _storeOver(fake);
+    test('a failed legacy cleanup keeps the session', () async {
+      final fake = _ConfigurableStorage()..failingDeletes.add('access_token');
+      final store = _storeOver(fake);
 
-        await _save(store, username: 'joao');
-        final saved = (await store.readSession())!;
-        final replaced = await store.replaceSessionIfCurrent(
-          expected: saved,
-          accessToken: 'access-2',
-          refreshToken: 'refresh-2',
-          sessionId: 'session-2',
-          expiresInSeconds: 3600,
-        );
+      await _save(store, username: 'joao');
+      final saved = (await store.readSession())!;
+      final replaced = await store.replaceSessionIfCurrent(
+        expected: saved,
+        accessToken: 'access-2',
+        refreshToken: 'refresh-2',
+        sessionId: 'session-2',
+        expiresInSeconds: 3600,
+      );
 
-        expect(replaced.replaced, isTrue);
-        expect(replaced.persistError, isNull);
-        expect(fake.deleteAllCalls, 0);
-        expect((await store.readSession())?.accessToken, 'access-2');
-      },
-    );
+      expect(replaced.replaced, isTrue);
+      expect(replaced.persistError, isNull);
+      expect(fake.deleteAllCalls, 0);
+      expect((await store.readSession())?.accessToken, 'access-2');
+    });
 
     group('a refresh secure storage rejects', () {
       test('stays the current session in memory', () async {

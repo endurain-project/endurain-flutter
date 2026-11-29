@@ -172,24 +172,14 @@ void main() {
       expect(await storage.read(key: 'access_token_expires_at'), isNull);
     });
 
-    test('round-trips server and username preferences', () async {
+    test('clearLegacyAuthTokens removes the legacy username key', () async {
       final storage = SecureStorageService();
-
+      await storage.write(key: 'username', value: 'joao');
       await storage.setServerUrl('https://example.test');
-      await storage.setUsername('joao');
 
-      expect(await storage.getServerUrl(), 'https://example.test');
-      expect(await storage.getUsername(), 'joao');
-    });
+      await storage.clearLegacyAuthTokens();
 
-    test('deleteUsername forgets the username and keeps the server', () async {
-      final storage = SecureStorageService();
-      await storage.setServerUrl('https://example.test');
-      await storage.setUsername('joao');
-
-      await storage.deleteUsername();
-
-      expect(await storage.getUsername(), isNull);
+      expect(await storage.read(key: 'username'), isNull);
       expect(await storage.getServerUrl(), 'https://example.test');
     });
 
