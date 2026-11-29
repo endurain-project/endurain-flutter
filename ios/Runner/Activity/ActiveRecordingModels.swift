@@ -42,7 +42,7 @@ struct ActiveActivitySessionData {
         elapsedDurationSeconds: Int = 0,
         currentSegmentIndex: Int = 0,
         autoPauseEnabled: Bool = false,
-        autoPauseDelaySeconds: Int = 5,
+        autoPauseDelaySeconds: Int = ActiveActivitySessionData.defaultAutoPauseDelaySeconds,
         pausedAutomatically: Bool = false,
         schemaVersion: Int = ActiveActivitySessionData.schemaVersionValue
     ) {
@@ -171,13 +171,16 @@ struct ActiveActivitySessionData {
             // in-flight recording recovered after an app update never
             // silently starts auto-pausing.
             autoPauseEnabled: (json["autoPauseEnabled"] as? Bool) ?? false,
-            autoPauseDelaySeconds: JsonScalar.int(json["autoPauseDelaySeconds"]) ?? 5,
+            autoPauseDelaySeconds: JsonScalar.int(json["autoPauseDelaySeconds"]) ?? defaultAutoPauseDelaySeconds,
             pausedAutomatically: (json["pausedAutomatically"] as? Bool) ?? false,
             schemaVersion: JsonScalar.int(json["schemaVersion"]) ?? schemaVersionValue
         )
     }
 
     static let schemaVersionValue = 3
+
+    /// The Dart `AutoPauseSettingsRepository.defaultDelaySeconds`.
+    static let defaultAutoPauseDelaySeconds = 5
 
     static let statusRecording = "recording"
     static let statusPaused = "paused"

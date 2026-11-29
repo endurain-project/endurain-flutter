@@ -30,7 +30,7 @@ data class ActiveActivitySessionData(
     val elapsedDurationSeconds: Int = 0,
     val currentSegmentIndex: Int = 0,
     val autoPauseEnabled: Boolean = false,
-    val autoPauseDelaySeconds: Int = 5,
+    val autoPauseDelaySeconds: Int = DEFAULT_AUTO_PAUSE_DELAY_SECONDS,
     val pausedAutomatically: Boolean = false,
     val schemaVersion: Int = SCHEMA_VERSION,
 ) {
@@ -104,6 +104,9 @@ data class ActiveActivitySessionData(
     companion object {
         const val SCHEMA_VERSION = 3
 
+        /** The Dart `AutoPauseSettingsRepository.defaultDelaySeconds`. */
+        const val DEFAULT_AUTO_PAUSE_DELAY_SECONDS = 5
+
         const val STATUS_RECORDING = "recording"
         const val STATUS_PAUSED = "paused"
         const val STATUS_COMPLETED = "completed"
@@ -135,7 +138,7 @@ data class ActiveActivitySessionData(
                 // in-flight recording recovered after an app update never
                 // silently starts auto-pausing.
                 autoPauseEnabled = json.optBoolean("autoPauseEnabled", false),
-                autoPauseDelaySeconds = json.optInt("autoPauseDelaySeconds", 5),
+                autoPauseDelaySeconds = json.optInt("autoPauseDelaySeconds", DEFAULT_AUTO_PAUSE_DELAY_SECONDS),
                 pausedAutomatically = json.optBoolean("pausedAutomatically", false),
                 schemaVersion = json.optInt("schemaVersion", SCHEMA_VERSION),
             )

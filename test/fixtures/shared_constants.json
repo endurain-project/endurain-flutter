@@ -1,0 +1,16 @@
+{
+  "description": "Constants written in more than one language or app that no behaviour vector pins. Each side's tests compare their own constants with these values: Dart (test/features/activity/shared_constants_test.dart), the Android phone (SharedConstantsTest.kt), Wear OS (SharedConstantsTest.kt), the iPhone (NativeSharedVectorsTests.swift) and the Apple Watch (WorkoutFormatTests.swift). Change a value here and on every side together.",
+  "autoPauseDefaultDelaySeconds": 5,
+  "watchSettingsMinAutoPauseDelaySeconds": 1,
+  "sessionSchemaVersion": 3,
+  "announcementMinTimeIntervalSeconds": 60,
+  "announcementMaxTimeIntervalSeconds": 3600,
+  "announcementCheckpointIntervalSeconds": 60,
+  "phoneDistanceFilterMeters": 3,
+  "watchMaxHorizontalAccuracyMeters": 50,
+  "watchHeartRateFreshnessSeconds": 10,
+  "watchPointFlushThreshold": 10,
+  "watchHandoffRetentionDays": 90,
+  "watchHandoffMaxSessionIdBytes": 120,
+  "watchHandoffMaxPayloadBytes": 33554432
+}

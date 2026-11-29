@@ -46,6 +46,9 @@ object WatchProtocol {
     /** The shortest auto-pause delay a settings payload may carry, as `WatchProtocol.swift` checks. */
     const val MIN_AUTO_PAUSE_DELAY_SECONDS = 1
 
+    /** The Dart `AutoPauseSettingsRepository.defaultDelaySeconds`. */
+    const val DEFAULT_AUTO_PAUSE_DELAY_SECONDS = 5
+
     /** `PutDataRequest.WEAR_URI_SCHEME`, spelled out so the build without Play Services compiles too. */
     private const val DATA_LAYER_SCHEME = "wear"
 

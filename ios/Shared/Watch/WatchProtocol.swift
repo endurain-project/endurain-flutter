@@ -8,7 +8,10 @@ struct WatchAutoPauseSettings: Codable, Equatable {
 
     /// Used until the phone has sent its setting, and for a recording saved
     /// before workouts kept one.
-    static let disabled = WatchAutoPauseSettings(enabled: false, delaySeconds: 5)
+    static let disabled = WatchAutoPauseSettings(enabled: false, delaySeconds: defaultDelaySeconds)
+
+    /// The Dart `AutoPauseSettingsRepository.defaultDelaySeconds`.
+    static let defaultDelaySeconds = 5
 }
 
 /// Wire contract between the Endurain iPhone app and its Apple Watch app.

@@ -10,8 +10,8 @@ import Foundation
 /// trigger or skip one.
 @MainActor
 final class ActivityAnnouncementController {
-    private static let minTimeAnnouncementIntervalSeconds = 60
-    private static let maxTimeAnnouncementIntervalSeconds = 3600
+    static let minTimeAnnouncementIntervalSeconds = 60
+    static let maxTimeAnnouncementIntervalSeconds = 3600
 
     private let store: ActiveActivityStore
     private let stateCache = AnnouncementStateCache()

@@ -31,9 +31,9 @@ object WatchHandoffBuilder {
                 put("elapsedDurationSeconds", maxOf(0L, (elapsedMillis / 1000.0).roundToLong()))
                 put("currentSegmentIndex", recording.segmentIndex)
                 put("autoPauseEnabled", recording.autoPauseEnabled)
-                // Health Services decides when to pause on its own; 5 s is the
-                // phone's default delay, recorded for the session's shape only.
-                put("autoPauseDelaySeconds", 5)
+                // Health Services decides when to pause on its own; the
+                // phone's default delay is recorded for the session's shape only.
+                put("autoPauseDelaySeconds", WatchProtocol.DEFAULT_AUTO_PAUSE_DELAY_SECONDS)
                 put("pausedAutomatically", false)
             }
         return JSONObject().apply {

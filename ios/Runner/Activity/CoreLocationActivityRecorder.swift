@@ -139,7 +139,7 @@ final class CoreLocationActivityRecorder:
         let nowMillis = LocationFixPolicy.nowMillis()
         autoPauseDetector = MovementAutoPauseDetector(config: MovementAutoPauseConfig(
             enabled: session?.autoPauseEnabled ?? false,
-            pauseDelayMillis: Int64((session?.autoPauseDelaySeconds ?? 5)) * 1000
+            pauseDelayMillis: Int64((session?.autoPauseDelaySeconds ?? ActiveActivitySessionData.defaultAutoPauseDelaySeconds)) * 1000
         ))
         // Anchor stillness to this collection (re)start, not the last stored
         // point: that point can predate a manual pause, which would let the

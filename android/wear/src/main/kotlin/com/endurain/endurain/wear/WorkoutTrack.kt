@@ -62,7 +62,7 @@ internal class WorkoutTrack {
         return batch
     }
 
-    private companion object {
+    internal companion object {
         const val POINT_FLUSH_THRESHOLD = 10
     }
 }

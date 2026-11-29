@@ -434,4 +434,36 @@ final class NativeSharedVectorsTests: XCTestCase {
       ]),
       try iosEntries(contract, "errorCodes"))
   }
+
+  /// test/fixtures/shared_constants.json, which Dart, Android, Wear OS and
+  /// the Apple Watch tests also read.
+  @MainActor
+  func testConstantsMatchTheSharedConstants() throws {
+    let constants = try load("shared_constants.json")
+    XCTAssertEqual(
+      ActiveActivitySessionData.defaultAutoPauseDelaySeconds,
+      int(constants["autoPauseDefaultDelaySeconds"]))
+    XCTAssertEqual(
+      WatchAutoPauseSettings.defaultDelaySeconds, int(constants["autoPauseDefaultDelaySeconds"]))
+    XCTAssertEqual(
+      WatchProtocol.minAutoPauseDelaySeconds,
+      int(constants["watchSettingsMinAutoPauseDelaySeconds"]))
+    XCTAssertEqual(
+      ActiveActivitySessionData.schemaVersionValue, int(constants["sessionSchemaVersion"]))
+    XCTAssertEqual(WatchProtocol.sessionSchemaVersion, int(constants["sessionSchemaVersion"]))
+    XCTAssertEqual(
+      ActivityAnnouncementController.minTimeAnnouncementIntervalSeconds,
+      int(constants["announcementMinTimeIntervalSeconds"]))
+    XCTAssertEqual(
+      ActivityAnnouncementController.maxTimeAnnouncementIntervalSeconds,
+      int(constants["announcementMaxTimeIntervalSeconds"]))
+    XCTAssertEqual(
+      AnnouncementStateCache.defaultCheckpointInterval,
+      double(constants["announcementCheckpointIntervalSeconds"]))
+    XCTAssertEqual(
+      LocationFixPolicy.distanceFilterMeters, double(constants["phoneDistanceFilterMeters"]))
+    XCTAssertEqual(WatchProtocol.maxPayloadBytes, int(constants["watchHandoffMaxPayloadBytes"]))
+    XCTAssertEqual(
+      HandoffFileStore.maxSessionIdBytes, int(constants["watchHandoffMaxSessionIdBytes"]))
+  }
 }

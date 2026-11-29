@@ -99,3 +99,24 @@ final class WorkoutFormatTests: XCTestCase {
         XCTAssertEqual(WorkoutFormat.distanceValue(1500, imperial: false, locale: Locale(identifier: "de_DE")), "1,50")
     }
 }
+
+/// test/fixtures/shared_constants.json, which Dart, Android, Wear OS and the
+/// iPhone tests also read.
+@MainActor
+final class SharedConstantsTests: XCTestCase {
+    func testConstantsMatchTheSharedConstants() throws {
+        let constants = try sharedFixture("shared_constants.json")
+        func number(_ key: String) throws -> Double {
+            try XCTUnwrap((constants[key] as? NSNumber)?.doubleValue, key)
+        }
+        XCTAssertEqual(
+            WorkoutRouteRecorder.maxHorizontalAccuracyMeters, try number("watchMaxHorizontalAccuracyMeters"))
+        XCTAssertEqual(WorkoutRouteRecorder.heartRateFreshness, try number("watchHeartRateFreshnessSeconds"))
+        XCTAssertEqual(Double(WorkoutRouteRecorder.pointFlushThreshold), try number("watchPointFlushThreshold"))
+        XCTAssertEqual(PhoneLink.retention, try number("watchHandoffRetentionDays") * 24 * 60 * 60)
+        XCTAssertEqual(
+            Double(WatchAutoPauseSettings.defaultDelaySeconds), try number("autoPauseDefaultDelaySeconds"))
+        XCTAssertEqual(Double(WatchProtocol.sessionSchemaVersion), try number("sessionSchemaVersion"))
+        XCTAssertEqual(Double(HandoffFileStore.maxSessionIdBytes), try number("watchHandoffMaxSessionIdBytes"))
+    }
+}
