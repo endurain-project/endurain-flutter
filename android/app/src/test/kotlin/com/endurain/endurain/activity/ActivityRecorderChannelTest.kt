@@ -89,7 +89,8 @@ class ActivityRecorderChannelTest {
 
     @Test
     fun drainSkipsPointsBeforeTheOffsetAndRepliesOnTheMainThread() {
-        store.appendPoints((0 until 3).map { index ->
+        store.saveSession(pausedSession())
+        store.appendPoints(pausedSession().localSessionId, (0 until 3).map { index ->
             RecordedActivityPointData(
                 timestamp = IsoTime.format(Date(1_700_000_000_000L + index * 1000L)),
                 latitude = 41.0,

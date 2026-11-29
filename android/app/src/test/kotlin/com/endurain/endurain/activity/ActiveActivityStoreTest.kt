@@ -3,6 +3,8 @@ package com.endurain.endurain.activity
 import android.app.Application
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -97,5 +99,67 @@ class ActiveActivityStoreTest {
 
         assertEquals(false, called)
         assertNull(store.loadSession())
+    }
+
+    private fun point() = RecordedActivityPointData(
+        timestamp = "2026-07-15T10:00:01.000Z",
+        latitude = 41.0,
+        longitude = -8.0,
+        segmentIndex = 0,
+    )
+
+    @Test
+    fun appendPointsStoresThemWhileTheSessionIsStillStored() {
+        store.saveSession(session(ActiveActivitySessionData.STATUS_RECORDING))
+
+        assertTrue(store.appendPoints("s1", listOf(point())))
+
+        assertEquals(1, store.pointCount())
+    }
+
+    @Test
+    fun appendPointsAfterClearLeavesNothingToRecover() {
+        store.saveSession(session(ActiveActivitySessionData.STATUS_RECORDING))
+        store.clear()
+
+        assertFalse(store.appendPoints("s1", listOf(point())))
+
+        assertFalse(store.hasRecoverableData())
+        assertNull(store.loadSession())
+        assertEquals(0, store.pointCount())
+    }
+
+    @Test
+    fun appendPointsForAnotherSessionIsRefused() {
+        store.saveSession(session(ActiveActivitySessionData.STATUS_RECORDING))
+
+        assertFalse(store.appendPoints("other", listOf(point())))
+
+        assertEquals(0, store.pointCount())
+    }
+
+    @Test
+    fun announcementStateAfterClearLeavesNothingToRecover() {
+        store.saveSession(session(ActiveActivitySessionData.STATUS_RECORDING))
+        store.clear()
+
+        store.saveAnnouncementState(
+            AnnouncementStateData(
+                enabled = true,
+                duckOtherAudio = true,
+                intervalUnit = AnnouncementStateData.UNIT_DISTANCE,
+                distanceIntervalMeters = 1000.0,
+                timeIntervalSeconds = 300,
+                useImperialUnits = false,
+                metric = AnnouncementStateData.METRIC_PACE,
+                languageTag = "en-US",
+                distanceUnitTemplate = "{value} km",
+                metricUnitTemplate = "{value} min/km",
+                metricLabel = "Pace",
+                messageTemplate = "{distance}",
+            ),
+        )
+
+        assertFalse(store.hasRecoverableData())
     }
 }

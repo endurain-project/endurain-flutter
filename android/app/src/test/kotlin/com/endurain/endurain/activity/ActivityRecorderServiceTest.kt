@@ -258,7 +258,7 @@ class ActivityRecorderServiceTest {
         shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         val startedMillis = System.currentTimeMillis() - 600_000
         store.saveSession(session().copy(startedAt = IsoTime.format(Date(startedMillis))))
-        store.appendPoints(listOf(RecordedActivityPointData(
+        store.appendPoints("existing_session", listOf(RecordedActivityPointData(
             timestamp = IsoTime.format(Date(startedMillis + 60_000)),
             latitude = 41.1,
             longitude = -8.0,
@@ -286,7 +286,7 @@ class ActivityRecorderServiceTest {
         shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         val startedMillis = System.currentTimeMillis() - 600_000
         store.saveSession(session().copy(startedAt = IsoTime.format(Date(startedMillis))))
-        store.appendPoints(listOf(RecordedActivityPointData(
+        store.appendPoints("existing_session", listOf(RecordedActivityPointData(
             timestamp = IsoTime.format(Date(startedMillis + 120_000)),
             latitude = 41.1,
             longitude = -8.0,
@@ -394,7 +394,7 @@ class ActivityRecorderServiceTest {
     fun recoveryRestartsCollectionAndBeginsANewSegment() {
         val original = session()
         store.saveSession(original)
-        store.appendPoints(listOf(RecordedActivityPointData(
+        store.appendPoints("existing_session", listOf(RecordedActivityPointData(
             timestamp = IsoTime.format(Date(System.currentTimeMillis() - 1_000)),
             latitude = 41.1,
             longitude = -8.0,
@@ -455,7 +455,7 @@ class ActivityRecorderServiceTest {
     @Test
     fun recoveryWithoutPermissionStartsNoServiceAndKeepsDurablePoints() {
         store.saveSession(session())
-        store.appendPoints(listOf(RecordedActivityPointData(
+        store.appendPoints("existing_session", listOf(RecordedActivityPointData(
             timestamp = IsoTime.nowUtc(), latitude = 41.1, longitude = -8.0, segmentIndex = 0,
         )))
         shadowOf(application).denyPermissions(
@@ -476,7 +476,7 @@ class ActivityRecorderServiceTest {
         // A permission revoked after recover() checked it: the reconnect
         // intent still arrives, and the service must fail safely on its own.
         store.saveSession(session())
-        store.appendPoints(listOf(RecordedActivityPointData(
+        store.appendPoints("existing_session", listOf(RecordedActivityPointData(
             timestamp = IsoTime.nowUtc(), latitude = 41.1, longitude = -8.0, segmentIndex = 0,
         )))
         shadowOf(application).denyPermissions(
