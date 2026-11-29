@@ -1,0 +1,132 @@
+import Foundation
+
+/// What the metrics page shows at a moment: elapsed time, pace or speed,
+/// heart rate and distance, in the order the built-in workout apps use, and
+/// at most one note below them.
+///
+/// Built from plain values so the tests can check what the page shows
+/// without a running workout.
+struct WorkoutMetricsDisplay: Equatable {
+    struct Line: Equatable {
+        var value: String
+        var unit: String?
+        /// False for a placeholder shown while the value is not known.
+        var isKnown = true
+
+        /// What VoiceOver reads after the line's label, such as "142 bpm".
+        var spokenValue: String {
+            guard isKnown else { return String(localized: "Not available") }
+            return [value, unit].compactMap { $0 }.joined(separator: " ")
+        }
+    }
+
+    /// One short line below the metrics; the most important one wins.
+    enum Note: Equatable, CaseIterable {
+        case saving
+        case autoPaused
+        /// Location access is off, so no route or pace is recorded.
+        case locationOff
+        case gpsAcquiring
+        case gpsLost
+        /// No heart rate ever arrived; Health access may be off.
+        case heartRateMissing
+        case heartRateUnavailable
+    }
+
+    struct State {
+        var activityType: WatchActivityType
+        var elapsedSeconds: TimeInterval
+        var isRunning: Bool
+        var isPausedAutomatically: Bool
+        var isEnding: Bool
+        var distanceMeters: Double?
+        var speedMetersPerSecond: Double?
+        var heartRateBpm: Int?
+        var gps: WorkoutSignal
+        var heartRate: WorkoutSignal
+        var isLocationDenied: Bool
+    }
+
+    /// The placeholder for a pace or heart rate not known.
+    static let none = "--"
+    static let paceNone = "--:--"
+
+    let time: String
+    let paceOrSpeed: Line
+    let heartRate: Line
+    let distance: Line
+    let showsPace: Bool
+    let note: Note?
+
+    /// [alwaysOn] shows the time in whole minutes, as the always-on display
+    /// refreshes once a minute.
+    init(_ state: State, alwaysOn: Bool, imperial: Bool, locale: Locale = .current) {
+        time = alwaysOn
+            ? WorkoutFormat.durationInMinutes(state.elapsedSeconds)
+            : WorkoutFormat.duration(state.elapsedSeconds)
+        showsPace = state.activityType.showsPace
+        // A paused workout is not moving.
+        let speed = state.isRunning ? state.speedMetersPerSecond : nil
+        if showsPace {
+            let pace = WorkoutFormat.pace(speed, imperial: imperial)
+            paceOrSpeed = Line(
+                value: pace ?? Self.paceNone,
+                unit: imperial ? String(localized: "/mi") : String(localized: "/km"),
+                isKnown: pace != nil
+            )
+        } else {
+            paceOrSpeed = Line(
+                value: WorkoutFormat.speed(speed, imperial: imperial, locale: locale),
+                unit: imperial ? String(localized: "mph") : String(localized: "km/h")
+            )
+        }
+        heartRate = Line(
+            value: state.heartRateBpm.map { "\($0)" } ?? Self.none,
+            unit: String(localized: "bpm"),
+            isKnown: state.heartRateBpm != nil
+        )
+        distance = Line(
+            value: WorkoutFormat.distanceValue(state.distanceMeters, imperial: imperial, locale: locale),
+            unit: imperial ? String(localized: "mi") : String(localized: "km")
+        )
+        note = Self.note(for: state)
+    }
+
+    /// The note of the start countdown, while GPS warms up.
+    static func countdownNote(gps: WorkoutSignal, isLocationDenied: Bool) -> Note? {
+        if isLocationDenied { return .locationOff }
+        return gps == .acquiring ? .gpsAcquiring : nil
+    }
+
+    private static func note(for state: State) -> Note? {
+        if state.isEnding { return .saving }
+        if state.isPausedAutomatically { return .autoPaused }
+        if state.isLocationDenied { return .locationOff }
+        // Sensors stop while paused, so their state says nothing then.
+        guard state.isRunning else { return nil }
+        switch state.gps {
+        case .acquiring: return .gpsAcquiring
+        case .lost: return .gpsLost
+        case .available, .missing: break
+        }
+        switch state.heartRate {
+        case .missing: return .heartRateMissing
+        case .lost: return .heartRateUnavailable
+        case .acquiring, .available: return nil
+        }
+    }
+}
+
+extension WorkoutMetricsDisplay.Note {
+    var text: String {
+        switch self {
+        case .saving: return String(localized: "Saving…")
+        case .autoPaused: return String(localized: "Auto-paused")
+        case .locationOff: return String(localized: "No route or pace: location is off")
+        case .gpsAcquiring: return String(localized: "Acquiring GPS…")
+        case .gpsLost: return String(localized: "GPS signal lost")
+        case .heartRateMissing: return String(localized: "No heart rate: check Health access")
+        case .heartRateUnavailable: return String(localized: "Heart rate unavailable")
+        }
+    }
+}

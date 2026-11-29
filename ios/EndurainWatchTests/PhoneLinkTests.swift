@@ -26,7 +26,7 @@ final class PhoneLinkTests: XCTestCase {
     }
 
     private func makeLink() -> PhoneLink {
-        return PhoneLink(outbox: outbox, defaults: defaults)
+        return PhoneLink(outbox: outbox, defaults: defaults, glance: WorkoutGlanceStore(defaults: defaults) {})
     }
 
     private func due(after seconds: TimeInterval, from now: Date) -> Bool {
@@ -77,7 +77,7 @@ final class PhoneLinkTests: XCTestCase {
     }
 
     func testEnqueueKeepsTheWorkoutAndCountsItAsWaiting() async throws {
-        let link = PhoneLink(outbox: outbox)
+        let link = makeLink()
         try link.enqueue(Data("w".utf8), sessionId: "queued")
 
         XCTAssertEqual(outbox.data(for: "queued"), Data("w".utf8))
@@ -87,13 +87,13 @@ final class PhoneLinkTests: XCTestCase {
     }
 
     func testEnqueueRejectsAnUnusableSessionId() {
-        let link = PhoneLink(outbox: outbox)
+        let link = makeLink()
         XCTAssertThrowsError(try link.enqueue(Data("w".utf8), sessionId: ""))
         XCTAssertEqual(link.waitingCount, 0)
     }
 
     func testAnAcknowledgementDropsTheWorkout() throws {
-        let link = PhoneLink(outbox: outbox)
+        let link = makeLink()
         try outbox.save(Data("w".utf8), sessionId: "done")
 
         link.session(

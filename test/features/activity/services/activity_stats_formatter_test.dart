@@ -49,11 +49,13 @@ void main() {
   });
 
   group('ActivityStatsFormatter (live pace or speed)', () {
-    test('shows pace only for a run', () {
+    test('shows pace for a run, walk or hike and speed otherwise', () {
       for (final type in [...ActivityType.values, null]) {
         expect(
           ActivityStatsFormatter.showsPace(type),
-          type == ActivityType.run,
+          type == ActivityType.run ||
+              type == ActivityType.walk ||
+              type == ActivityType.hike,
         );
       }
     });
@@ -100,10 +102,12 @@ void main() {
       expect(metric.formatSpeed(2, locale: 'pt-PT'), '7,2 km/h');
     });
 
-    test('formats pace only for positive speeds', () {
+    test('formats pace only while moving', () {
       expect(metric.formatPace(null), '-');
       expect(metric.formatPace(0), '-');
       expect(metric.formatPace(-1), '-');
+      expect(metric.formatPace(0.2), '-');
+      expect(metric.formatPace(0.25), '1:06:40 min/km');
       expect(metric.formatPace(2.5), '6:40 min/km');
     });
 

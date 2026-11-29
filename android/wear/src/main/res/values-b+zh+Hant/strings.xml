@@ -40,6 +40,7 @@
     <string name="gps_acquiring">正在取得 GPS…</string>
     <string name="gps_lost">GPS 訊號遺失</string>
     <string name="hr_unavailable">無法取得心率</string>
+    <string name="auto_paused">自動暫停中</string>
     <string name="hr_not_recorded">未記錄心率：沒有權限</string>
     <string name="distance_not_recorded">未記錄距離和速度：沒有權限</string>
     <string name="restore_failed">無法檢查你的運動。點按「確定」重試。</string>

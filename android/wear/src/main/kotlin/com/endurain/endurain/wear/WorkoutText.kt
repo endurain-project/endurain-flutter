@@ -8,31 +8,50 @@ import android.text.format.DateUtils
 // Workout values as localized text, for the screens and for the surfaces
 // outside the app (ongoing activity, tile, complication).
 
+/**
+ * A metric as shown: the whole localized [text] with its unit, such as
+ * "1.50 km", and the [value] inside it ("1.50"), which the workout screen
+ * sets larger than the unit wherever the language puts it.
+ */
+internal data class MetricText(val text: String, val value: String)
+
 /** [WorkoutFormat.distance] with its localized unit, such as "1.50 km". */
-internal fun Resources.distanceText(meters: Double?): String {
+internal fun Resources.distanceMetric(meters: Double?): MetricText {
     val distance = WorkoutFormat.distance(meters)
-    return getString(if (distance.imperial) R.string.distance_mi else R.string.distance_km, distance.value)
+    return MetricText(
+        getString(if (distance.imperial) R.string.distance_mi else R.string.distance_km, distance.value),
+        distance.value,
+    )
 }
+
+internal fun Resources.distanceText(meters: Double?): String = distanceMetric(meters).text
 
 internal fun Resources.heartRateText(bpm: Int): String = getString(R.string.heart_rate_display, bpm)
 
+/** The heart rate, such as "♥ 142", or "♥ --" before there is one. */
+internal fun Resources.heartRateMetric(bpm: Int?): MetricText =
+    if (bpm != null) {
+        MetricText(heartRateText(bpm), bpm.toString())
+    } else {
+        MetricText(getString(R.string.heart_rate_none), getString(R.string.heart_rate_none_value))
+    }
+
 /**
- * Speed for a ride and pace for the other activities, with the localized
- * unit, such as "24.3 km/h" or "5:12 /km"; "--:--" while standing still.
+ * Pace for the activities that [WorkoutFormat.showsPace] and speed for a
+ * ride, with the localized unit, such as "5:12 /km" or "24.3 km/h"; the pace
+ * is "--:--" while standing still.
  */
-internal fun Resources.paceOrSpeedText(
+internal fun Resources.paceOrSpeedMetric(
     type: WatchActivityType,
     metersPerSecond: Double?,
-): String {
+): MetricText {
     val imperial = WorkoutFormat.imperial()
-    if (type == WatchActivityType.RIDE) {
-        return getString(
-            if (imperial) R.string.speed_mph else R.string.speed_kmh,
-            WorkoutFormat.speed(metersPerSecond, imperial),
-        )
+    if (!WorkoutFormat.showsPace(type)) {
+        val speed = WorkoutFormat.speed(metersPerSecond, imperial)
+        return MetricText(getString(if (imperial) R.string.speed_mph else R.string.speed_kmh, speed), speed)
     }
     val pace = WorkoutFormat.pace(metersPerSecond, imperial) ?: getString(R.string.pace_none)
-    return getString(if (imperial) R.string.pace_mi else R.string.pace_km, pace)
+    return MetricText(getString(if (imperial) R.string.pace_mi else R.string.pace_km, pace), pace)
 }
 
 /** The distance (when known) and duration of [summary], such as "5.20 km · 32:10". */

@@ -76,11 +76,16 @@ extension WorkoutManager {
             )
         }
         let now = Date()
+        // A pause or resume the app had no time to save happened when the
+        // builder's events say, not now: the recording's clock is what the
+        // handoff reports.
         switch session.state {
         case .paused:
-            recording.pause(at: now)
+            let pausedAt = WorkoutHealthKit.lastTransition(in: builder.workoutEvents, pausing: true)
+            recording.pause(at: min(pausedAt ?? now, now))
         case .running:
-            recording.resume(at: now)
+            let resumedAt = WorkoutHealthKit.lastTransition(in: builder.workoutEvents, pausing: false)
+            recording.resume(at: min(resumedAt ?? now, now))
         default:
             break
         }
@@ -99,7 +104,9 @@ extension WorkoutManager {
             Task { await finish(at: session.endDate ?? now) }
         default:
             phase = .running
+            signals.expectHeartRate(from: now)
             location.start()
+            scheduleStationaryAutoPause()
         }
     }
 
@@ -117,6 +124,8 @@ extension WorkoutManager {
             points: points,
             endedAt: end,
             elapsedSeconds: elapsed,
+            // Only the live builder knew the distance.
+            distanceMeters: nil,
             healthWorkoutId: nil
         )
     }

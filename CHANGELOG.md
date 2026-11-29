@@ -14,6 +14,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Starting a workout on Wear OS while another app is recording one asks for confirmation first, because Health Services ends the other app's workout.
 - Workouts recorded on Wear OS and Apple Watch follow the phone app's auto-pause setting, which the auto-pause settings screen now mentions. Wear OS uses Health Services auto-pause, which pauses as soon as you stop, without the delay. The Apple Watch app pauses after the chosen delay, resumes when you move again, and shows "Auto-paused".
 - The Wear OS workout screen shows the current pace, or the speed for a ride.
+- The Apple Watch workout screen shows the current pace, or the speed for a ride, worked out from the GPS speed of the last few seconds.
+- Apple Watch complications and a Smart Stack widget show how many workouts are waiting for the iPhone, or otherwise the last workout. With no workout yet, they offer to start one. Tapping one opens the app.
+- During the countdown and the workout, the Apple Watch shows "Acquiring GPS…", "GPS signal lost" or "Heart rate unavailable", as Wear OS does. It also says when location is off, and when no heart rate arrives at all, which usually means Health access to heart rate is off.
+- The Wear OS workout screen shows "Auto-paused" when auto-pause paused the workout.
+- The Wear OS app vibrates when auto-pause pauses or resumes a workout, as the Apple Watch app does.
 - When Precise Location is off, the iPhone and Apple Watch apps ask for temporary precise location while recording. Recording continues if the user declines.
 - On iPhone, a recording in progress shows its elapsed time, distance and pace (or speed) on the Lock Screen and in the Dynamic Island, and whether it is paused. It can be turned off in the iPhone's Settings for Endurain under Live Activities.
 - Health Sync can import new workouts in the background, without the app being opened. The "Import automatically" toggle (formerly "Auto-sync on resume") also covers background imports.
@@ -41,6 +46,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The minimum iOS version is now 17.0. The Apple Watch app still needs watchOS 10.0.
 - The iPhone recorder uses the newer Core Location live updates. After iOS terminates the app during a recording, iOS now relaunches it by resuming those updates instead of by a significant location change. With auto-pause on, a recording still auto-pauses when the iPhone stops reporting fixes because it is standing still.
 - The two-factor sign-in step shows one box per character. An authenticator code takes six digits only, and "Use a backup code" switches to eight boxes of letters and digits, which the app sends as `XXXX-XXXX`. Pasted or autofilled codes with spaces or a dash fill the boxes, and password managers can still fill authenticator codes. The code is sent as soon as the last box is filled. If the server rejects it, the boxes clear and the reason shows under them, so the user can type the next code straight away.
+- Both watch apps show the workout in four large lines, in the order the built-in workout apps use: elapsed time, pace or speed, heart rate and distance, with at most one note below them.
+- Pace now shows for a walk or hike in the phone app too, not only for a run, as on the watches. The phone, Wear OS and Apple Watch apps share the same pace rules: no pace below 0.25 m/s, and hours from an hour per kilometre or mile (for example "1:02:05 min/km").
 - In the Wear OS app:
   - In ambient mode the workout screen shows only the elapsed time. Heart rate and distance arrive in batches while the screen is dimmed, so they could be out of date.
   - The workout pager shows a page indicator, so the pause and end page is easier to find.
@@ -52,6 +59,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - When location is denied, the start screen says precise location is needed. If Android will no longer ask, it offers an "Open settings" button.
   - When heart rate or motion access is denied, the workout screen says which metrics are not recorded instead of showing empty values.
 - In the Apple Watch app:
+  - The Digital Crown moves between the workout pages, and the activity name sits next to the clock.
+  - An automatic pause starts when you stopped moving, as on the iPhone, so the auto-pause delay no longer counts as workout time. The uploaded duration is the one the watch showed.
+  - Auto-pause also pauses when the watch stops getting GPS fixes while you stand still. The fix that resumes the workout is kept in the route.
   - VoiceOver reads each metric with its label.
   - With the always-on display dimmed, the metrics refresh once a minute and the countdown once a second.
   - The countdown number scales with Dynamic Type.

@@ -1,8 +1,8 @@
 package com.endurain.endurain.wear
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -13,11 +13,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
@@ -97,6 +100,10 @@ internal fun ActiveScreen(
     }
 }
 
+/**
+ * Four large lines, in the order the built-in workout apps use: elapsed
+ * time, pace or speed, heart rate, distance; then at most one note.
+ */
 @Composable
 private fun MetricsPage(
     state: WorkoutUiState,
@@ -114,73 +121,100 @@ private fun MetricsPage(
             now = System.currentTimeMillis()
         }
     }
-    val elapsed = state.recording?.elapsedMillis(now) ?: 0
-    val dimmed = MaterialTheme.colorScheme.onSurfaceVariant
+    val elapsed = WorkoutFormat.duration(state.recording?.elapsedMillis(now) ?: 0)
+    val resources = LocalResources.current
     CenteredColumn(contentPadding, Arrangement.Center) {
         state.activityType?.let {
-            Text(stringResource(it.label), style = MaterialTheme.typography.labelMedium)
+            Text(
+                stringResource(it.label),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Text(
-            WorkoutFormat.duration(elapsed),
-            style = MaterialTheme.typography.displaySmall,
+        MetricLine(
+            MetricText(elapsed, elapsed),
+            style = MaterialTheme.typography.numeralSmall,
             color =
                 when {
-                    ambient.isAmbient -> dimmed
+                    ambient.isAmbient -> MaterialTheme.colorScheme.onSurfaceVariant
                     paused -> MaterialTheme.colorScheme.tertiary
-                    else -> MaterialTheme.colorScheme.onSurface
+                    else -> MaterialTheme.colorScheme.primary
                 },
         )
-        // Ambient mode shows the elapsed time only: the distance and heart rate
-        // Health Services batches there could be stale.
+        // Ambient mode shows the elapsed time only: the other metrics Health
+        // Services batches there could be stale.
         if (ambient.isAmbient) return@CenteredColumn
         val missing = state.missingMetrics
-        if (WorkoutMetric.DISTANCE !in missing) {
-            Text(distanceText(state.distanceMeters), style = MaterialTheme.typography.titleMedium)
+        if (WorkoutMetric.SPEED !in missing) {
+            state.activityType?.let { MetricLine(resources.paceOrSpeedMetric(it, state.speedMetersPerSecond)) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (WorkoutMetric.SPEED !in missing) {
-                state.activityType?.let {
-                    Text(
-                        LocalResources.current.paceOrSpeedText(it, state.speedMetersPerSecond),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                }
-            }
-            if (WorkoutMetric.HEART_RATE !in missing) HeartRateText(state.heartRateBpm)
+        if (WorkoutMetric.HEART_RATE !in missing) {
+            val bpm = state.heartRateBpm
+            MetricLine(
+                resources.heartRateMetric(bpm),
+                description =
+                    if (bpm != null) {
+                        stringResource(R.string.heart_rate_description, bpm)
+                    } else {
+                        stringResource(R.string.hr_unavailable)
+                    },
+            )
         }
-        LocationStatusNote(state.locationStatus)
-        // A missing permission explains the gap; otherwise say when the sensor fails.
-        if (WorkoutMetric.HEART_RATE in missing) {
-            FootnoteText(stringResource(R.string.hr_not_recorded))
-        } else if (state.heartRateStatus == SensorStatus.UNAVAILABLE) {
-            FootnoteText(stringResource(R.string.hr_unavailable))
-        }
-        if (WorkoutMetric.DISTANCE in missing || WorkoutMetric.SPEED in missing) {
-            FootnoteText(stringResource(R.string.distance_not_recorded))
-        }
-        if (ending) {
-            Text(stringResource(R.string.saving), style = MaterialTheme.typography.labelSmall)
-        }
+        if (WorkoutMetric.DISTANCE !in missing) MetricLine(resources.distanceMetric(state.distanceMeters))
+        workoutNote(state, ending)?.let { FootnoteText(stringResource(it), maxLines = 1) }
     }
 }
 
+/**
+ * One metric on a single line: the number in [style], with tabular figures
+ * so it does not shift as it changes, and the unit around it smaller.
+ */
 @Composable
-private fun HeartRateText(bpm: Int?) {
+private fun MetricLine(
+    metric: MetricText,
+    style: TextStyle = MaterialTheme.typography.numeralExtraSmall,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+    description: String? = null,
+) {
+    val unit = SpanStyle(fontSize = MaterialTheme.typography.labelMedium.fontSize)
     val text =
-        if (bpm != null) {
-            stringResource(R.string.heart_rate_display, bpm)
-        } else {
-            stringResource(R.string.heart_rate_none)
-        }
-    val description =
-        if (bpm != null) {
-            stringResource(R.string.heart_rate_description, bpm)
-        } else {
-            stringResource(R.string.hr_unavailable)
+        buildAnnotatedString {
+            append(metric.text)
+            val start = metric.text.indexOf(metric.value)
+            if (start >= 0) {
+                val end = start + metric.value.length
+                if (start > 0) addStyle(unit, 0, start)
+                if (end < metric.text.length) addStyle(unit, end, metric.text.length)
+            }
         }
     Text(
         text,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.semantics { contentDescription = description },
+        style = style,
+        color = color,
+        maxLines = 1,
+        modifier = if (description != null) Modifier.semantics { contentDescription = description } else Modifier,
     )
+}
+
+/**
+ * The one note the metrics page has room for, the most pressing first:
+ * saving, an automatic pause, the GPS signal, a metric left out for a
+ * missing permission, then a heart-rate sensor that fails.
+ */
+@StringRes
+internal fun workoutNote(
+    state: WorkoutUiState,
+    ending: Boolean,
+): Int? {
+    val missing = state.missingMetrics
+    return when {
+        ending -> R.string.saving
+        state.recording?.pausedAutomatically == true -> R.string.auto_paused
+        state.locationStatus == SensorStatus.ACQUIRING -> R.string.gps_acquiring
+        state.locationStatus == SensorStatus.UNAVAILABLE -> R.string.gps_lost
+        WorkoutMetric.HEART_RATE in missing -> R.string.hr_not_recorded
+        WorkoutMetric.DISTANCE in missing || WorkoutMetric.SPEED in missing -> R.string.distance_not_recorded
+        state.heartRateStatus == SensorStatus.UNAVAILABLE -> R.string.hr_unavailable
+        else -> null
+    }
 }

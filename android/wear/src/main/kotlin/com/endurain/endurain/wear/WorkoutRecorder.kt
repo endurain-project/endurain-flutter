@@ -157,11 +157,15 @@ class WorkoutRecorder(
     /** Stops the countdown without recording anything. */
     fun cancelCountdown() = starter.cancelCountdown()
 
+    /** Set from the user's resume until the exercise runs again, so that resume does not vibrate as an automatic one. */
+    private var resumeRequested = false
+
     fun pause() {
         scope.launchLogged("pause the exercise") { gateway.pause() }
     }
 
     fun resume() {
+        resumeRequested = true
         scope.launchLogged("resume the exercise") { gateway.resume() }
     }
 
@@ -208,18 +212,25 @@ class WorkoutRecorder(
         }
 
         val now = platform.nowMillis()
+        val pausing = snapshot.state == GatewayExerciseState.PAUSED || snapshot.state == GatewayExerciseState.AUTO_PAUSED
         when {
             snapshot.state == GatewayExerciseState.ENDED -> scope.launch { finisher.finish() }
-            snapshot.state == GatewayExerciseState.PAUSED && !current.isPaused -> {
+            pausing && !current.isPaused -> {
+                val automatically = snapshot.state == GatewayExerciseState.AUTO_PAUSED
+                resumeRequested = false
                 session.flushPoints()
-                session.setRecording(current.paused(now))
+                session.setRecording(current.paused(now, automatically))
                 mutableState.update { it.copy(phase = WorkoutPhase.Active(paused = true)) }
                 session.updateServiceStatus()
+                if (automatically) platform.vibrateAutoPause()
             }
             snapshot.state == GatewayExerciseState.ACTIVE && current.isPaused -> {
+                val automatically = current.pausedAutomatically && !resumeRequested
+                resumeRequested = false
                 session.setRecording(current.resumed(now))
                 mutableState.update { it.copy(phase = WorkoutPhase.Active(paused = false)) }
                 session.updateServiceStatus()
+                if (automatically) platform.vibrateStart()
             }
             // A pause or resume above already showed the new metrics.
             else -> session.updateServiceMetrics()

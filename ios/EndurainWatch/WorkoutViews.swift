@@ -107,6 +107,12 @@ struct CountdownView: View {
                     .font(.system(size: countdownFontSize, weight: .bold, design: .rounded).monospacedDigit())
                     .contentTransition(.numericText(countsDown: true))
                     .accessibilityLabel(Text("Seconds left: \(remaining)"))
+                if let note = WorkoutMetricsDisplay.countdownNote(
+                    gps: workout.signals.gps(at: context.date),
+                    isLocationDenied: workout.isLocationDenied
+                ) {
+                    NoteText(note: note)
+                }
                 HStack {
                     Button {
                         workout.cancelCountdown()
@@ -133,11 +139,15 @@ struct ActiveWorkoutView: View {
     @State private var confirmingEnd = false
 
     var body: some View {
-        TabView(selection: $page) {
-            controls.tag(0)
-            MetricsView().tag(1)
+        NavigationStack {
+            // Vertical pages, so the Digital Crown moves between them.
+            TabView(selection: $page) {
+                controls.tag(0)
+                MetricsView().tag(1)
+            }
+            .tabViewStyle(.verticalPage)
+            .navigationTitle(workout.activityType.map { Text($0.title) } ?? Text(verbatim: ""))
         }
-        .tabViewStyle(.page)
         .onChange(of: workout.phase) { _, phase in
             // Show the metrics again after resuming.
             if phase == .running {
@@ -180,6 +190,8 @@ struct ActiveWorkoutView: View {
     }
 }
 
+/// The four metrics of a running workout, large enough to read at a glance,
+/// and one note below them.
 struct MetricsView: View {
     @Environment(WorkoutManager.self) private var workout
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
@@ -188,57 +200,78 @@ struct MetricsView: View {
         // The always-on display refreshes once a minute, so it shows whole
         // minutes and the timeline does not wake the app every second.
         TimelineView(.periodic(from: .now, by: isLuminanceReduced ? 60 : 1)) { context in
-            VStack(alignment: .leading, spacing: 2) {
-                if let type = workout.activityType {
-                    Label(type.title, systemImage: type.symbolName)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                let elapsed = workout.elapsedSeconds(at: context.date)
-                Text(isLuminanceReduced
-                    ? WorkoutFormat.durationInMinutes(elapsed)
-                    : WorkoutFormat.duration(elapsed))
-                    .font(.system(.title, design: .rounded).monospacedDigit())
-                    .foregroundStyle(workout.phase == .paused ? .yellow : .primary)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text("Elapsed time"))
-                    .accessibilityValue(Text(WorkoutFormat.spokenDuration(elapsed)))
-                Text(WorkoutFormat.distance(workout.distanceMeters))
-                    .font(.system(.title3, design: .rounded).monospacedDigit())
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text("Distance"))
-                    .accessibilityValue(Text(WorkoutFormat.spokenDistance(workout.distanceMeters)))
-                Label(
-                    workout.heartRateBpm.map { "\($0)" } ?? "--",
-                    systemImage: "heart.fill"
+            if let state = workout.metricsState(at: context.date) {
+                let display = WorkoutMetricsDisplay(
+                    state,
+                    alwaysOn: isLuminanceReduced,
+                    imperial: WorkoutFormat.usesMiles
                 )
-                .font(.system(.title3, design: .rounded).monospacedDigit())
-                .foregroundStyle(.red)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(heartRateAccessibilityLabel)
-                if workout.isPausedAutomatically {
-                    Text("Auto-paused")
-                        .font(.footnote)
-                        .foregroundStyle(.yellow)
+                VStack(alignment: .leading, spacing: 0) {
+                    MetricLine(line: .init(value: display.time), color: timeColor)
+                        .accessibilityLabel(Text("Elapsed time"))
+                        .accessibilityValue(Text(WorkoutFormat.spokenDuration(state.elapsedSeconds)))
+                    MetricLine(line: display.paceOrSpeed)
+                        .accessibilityLabel(display.showsPace ? Text("Pace") : Text("Speed"))
+                        .accessibilityValue(Text(display.paceOrSpeed.spokenValue))
+                    MetricLine(line: display.heartRate, color: .red)
+                        .accessibilityLabel(Text("Heart rate"))
+                        .accessibilityValue(Text(display.heartRate.spokenValue))
+                    MetricLine(line: display.distance)
+                        .accessibilityLabel(Text("Distance"))
+                        .accessibilityValue(Text(WorkoutFormat.spokenDistance(state.distanceMeters)))
+                    if let note = display.note {
+                        NoteText(note: note)
+                    }
                 }
-                if workout.phase == .ending {
-                    Text("Saving…")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal)
         }
+    }
+
+    private var timeColor: Color {
+        return workout.phase == .paused ? .secondary : .yellow
     }
 }
 
-extension MetricsView {
-    private var heartRateAccessibilityLabel: Text {
-        guard let bpm = workout.heartRateBpm else {
-            return Text("Heart rate, not available")
+/// One metric: the number in a large rounded font, the unit smaller after it.
+struct MetricLine: View {
+    let line: WorkoutMetricsDisplay.Line
+    var color: Color = .primary
+    @ScaledMetric(relativeTo: .title2) private var valueSize: CGFloat = 32
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(line.value)
+                .font(.system(size: valueSize, weight: .semibold, design: .rounded).monospacedDigit())
+                .foregroundStyle(color)
+            if let unit = line.unit {
+                Text(unit)
+                    .font(.system(.footnote, design: .rounded).weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
         }
-        return Text("Heart rate, \(bpm) beats per minute")
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension WorkoutMetricsDisplay.Line {
+    init(value: String) {
+        self.init(value: value, unit: nil)
+    }
+}
+
+/// A note below the metrics or the countdown, on one short line.
+struct NoteText: View {
+    let note: WorkoutMetricsDisplay.Note
+
+    var body: some View {
+        Text(note.text)
+            .font(.footnote)
+            .foregroundStyle(note == .autoPaused ? .yellow : .secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
     }
 }
 
@@ -271,80 +304,5 @@ struct SummaryView: View {
                 }
             }
         }
-    }
-}
-
-extension WatchActivityType {
-    var title: LocalizedStringKey {
-        switch self {
-        case .run: return "Run"
-        case .ride: return "Ride"
-        case .walk: return "Walk"
-        case .hike: return "Hike"
-        }
-    }
-
-    var symbolName: String {
-        switch self {
-        case .run: return "figure.run"
-        case .ride: return "figure.outdoor.cycle"
-        case .walk: return "figure.walk"
-        case .hike: return "figure.hiking"
-        }
-    }
-}
-
-enum WorkoutFormat {
-    static func duration(_ seconds: TimeInterval) -> String {
-        let total = max(0, Int(seconds))
-        let hours = total / 3600
-        let minutes = (total % 3600) / 60
-        let secs = total % 60
-        if hours > 0 {
-            return String(format: "%d:%02d:%02d", hours, minutes, secs)
-        }
-        return String(format: "%02d:%02d", minutes, secs)
-    }
-
-    /// Elapsed time as whole minutes (for example "1h 12m"), for the
-    /// always-on display, which does not show seconds.
-    static func durationInMinutes(_ seconds: TimeInterval) -> String {
-        let minutes = max(0, Int(seconds)) / 60
-        return Duration.seconds(minutes * 60).formatted(
-            .units(allowed: [.hours, .minutes], width: .narrow)
-        )
-    }
-
-    /// Elapsed time as words for VoiceOver (for example "1 hour, 2 minutes").
-    static func spokenDuration(_ seconds: TimeInterval) -> String {
-        let total = max(0, Int(seconds))
-        // Zero units are hidden, which would leave nothing to read at 0:00.
-        return Duration.seconds(total).formatted(
-            .units(
-                allowed: [.hours, .minutes, .seconds],
-                width: .wide,
-                zeroValueUnits: total == 0 ? .show(length: 1) : .hide
-            )
-        )
-    }
-
-    /// Distance as words for VoiceOver (for example "1.25 kilometers").
-    static func spokenDistance(_ meters: Double?) -> String {
-        let measurement = Measurement(value: meters ?? 0, unit: UnitLength.meters)
-        let usesMetric = Locale.current.measurementSystem == .metric
-        let converted = measurement.converted(to: usesMetric ? .kilometers : .miles)
-        return converted.formatted(
-            .measurement(width: .wide, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(2)))
-        )
-    }
-
-    /// Kilometres or miles, following the watch's region settings.
-    static func distance(_ meters: Double?) -> String {
-        let measurement = Measurement(value: meters ?? 0, unit: UnitLength.meters)
-        let usesMetric = Locale.current.measurementSystem == .metric
-        let converted = measurement.converted(to: usesMetric ? .kilometers : .miles)
-        return converted.formatted(
-            .measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(2)))
-        )
     }
 }

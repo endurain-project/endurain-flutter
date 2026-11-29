@@ -40,6 +40,7 @@
     <string name="gps_acquiring">Тражење GPS-а…</string>
     <string name="gps_lost">GPS сигнал је изгубљен</string>
     <string name="hr_unavailable">Пулс није доступан</string>
+    <string name="auto_paused">Аутоматски паузирано</string>
     <string name="hr_not_recorded">Пулс се не бележи: нема дозволе</string>
     <string name="distance_not_recorded">Удаљеност и брзина се не бележе: нема дозволе</string>
     <string name="restore_failed">Тренинг није могуће проверити. Додирните У реду за поновни покушај.</string>

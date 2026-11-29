@@ -18,7 +18,9 @@ import WatchKit
 /// [WorkoutLocationSource], and the HealthKit mapping by [WorkoutHealthKit].
 /// With the phone's auto-pause setting on, [WorkoutAutoPause] pauses and
 /// resumes the workout from the GPS fixes, through the same `HKWorkoutSession`
-/// pause and resume as the buttons.
+/// pause and resume as the buttons (see `WorkoutManager+AutoPause.swift`).
+/// [WorkoutSignals] and [WorkoutSpeed] follow the GPS and heart-rate
+/// readings for the screens.
 ///
 /// Crash and relaunch recovery lives in `WorkoutManager+Recovery.swift`,
 /// finishing a workout in `WorkoutManager+Finishing.swift`, and the HealthKit
@@ -63,6 +65,9 @@ final class WorkoutManager: NSObject {
     private(set) var activityType: WatchActivityType?
     var distanceMeters: Double?
     var heartRateBpm: Int?
+    /// Whether GPS fixes and heart-rate readings arrive, from the countdown on.
+    var signals = WorkoutSignals()
+    var speed = WorkoutSpeed()
     /// Whether auto-pause, not the user, paused the workout.
     private(set) var isPausedAutomatically = false
     private(set) var locationAuthorization: CLAuthorizationStatus
@@ -71,26 +76,38 @@ final class WorkoutManager: NSObject {
     @ObservationIgnored let healthStore = HKHealthStore()
     @ObservationIgnored let location = WorkoutLocationSource()
     @ObservationIgnored let store: WatchRecordingStore
+    @ObservationIgnored let glance: WorkoutGlanceStore
     @ObservationIgnored let route: WorkoutRouteRecorder
     @ObservationIgnored var session: HKWorkoutSession?
     @ObservationIgnored var builder: HKLiveWorkoutBuilder?
     @ObservationIgnored var recording: WatchRecording?
-    @ObservationIgnored private var autoPause: WorkoutAutoPause?
+    @ObservationIgnored var autoPause: WorkoutAutoPause?
     /// Set while a pause or resume auto-pause asked for waits for HealthKit
     /// to apply it, so the state change is known to be automatic.
-    @ObservationIgnored private var awaitingAutomaticTransition = false
+    @ObservationIgnored var awaitingAutomaticTransition = false
+    /// The fix that ended an automatic pause, recorded once HealthKit has
+    /// resumed the workout and the new segment begins.
+    @ObservationIgnored var resumeFixes: [CLLocation] = []
+    /// Pauses a still workout when Core Location stops delivering fixes.
+    @ObservationIgnored var stationaryAutoPauseTask: Task<Void, Never>?
     @ObservationIgnored private var pendingStart: (session: HKWorkoutSession, builder: HKLiveWorkoutBuilder, type: WatchActivityType)?
     @ObservationIgnored private var countdownTask: Task<Void, Never>?
 
-    init(store: WatchRecordingStore = WatchRecordingStore(directory: WorkoutManager.defaultRecordingDirectory())) {
+    init(
+        store: WatchRecordingStore = WatchRecordingStore(directory: WorkoutManager.defaultRecordingDirectory()),
+        glance: WorkoutGlanceStore = .shared
+    ) {
         self.store = store
+        self.glance = glance
         self.route = WorkoutRouteRecorder(healthStore: healthStore, store: store)
         self.locationAuthorization = location.authorizationStatus
         let savedCountdown = UserDefaults.standard.integer(forKey: Self.countdownSecondsKey)
         self.countdownSeconds = WorkoutCountdown.options.contains(savedCountdown) ? savedCountdown : 0
         super.init()
         location.onLocations = { [weak self] locations in
-            self?.record(locations)
+            guard let self else { return }
+            self.signals.noteFixes(locations)
+            self.record(locations)
         }
         location.onAuthorizationChange = { [weak self] status in
             self?.locationAuthorization = status
@@ -111,6 +128,24 @@ final class WorkoutManager: NSObject {
         return locationAuthorization == .denied || locationAuthorization == .restricted
     }
 
+    /// What the metrics page shows at [date], while a workout is recorded.
+    func metricsState(at date: Date) -> WorkoutMetricsDisplay.State? {
+        guard let activityType else { return nil }
+        return WorkoutMetricsDisplay.State(
+            activityType: activityType,
+            elapsedSeconds: elapsedSeconds(at: date),
+            isRunning: phase == .running,
+            isPausedAutomatically: isPausedAutomatically,
+            isEnding: phase == .ending,
+            distanceMeters: distanceMeters,
+            speedMetersPerSecond: speed.metersPerSecond(at: date),
+            heartRateBpm: heartRateBpm,
+            gps: signals.gps(at: date),
+            heartRate: signals.heartRate(at: date),
+            isLocationDenied: isLocationDenied
+        )
+    }
+
     // MARK: - Controls
 
     func start(_ type: WatchActivityType) async {
@@ -120,6 +155,7 @@ final class WorkoutManager: NSObject {
             return
         }
         phase = .starting
+        signals = WorkoutSignals()
         var startedSession: HKWorkoutSession?
         do {
             try await WorkoutHealthKit.requestAuthorization(healthStore)
@@ -226,6 +262,7 @@ final class WorkoutManager: NSObject {
         attach(session: session, builder: builder, recording: recording, points: [])
         session.startActivity(with: start)
         try await builder.beginCollection(at: start)
+        signals.expectHeartRate(from: start)
         phase = .running
         location.start()
     }
@@ -241,11 +278,14 @@ final class WorkoutManager: NSObject {
 
     func pause() {
         awaitingAutomaticTransition = false
+        resumeFixes = []
+        cancelStationaryAutoPause()
         session?.pause()
     }
 
     func resume() {
         awaitingAutomaticTransition = false
+        resumeFixes = []
         session?.resume()
     }
 
@@ -277,19 +317,24 @@ final class WorkoutManager: NSObject {
         activityType = recording.activityType
         distanceMeters = nil
         heartRateBpm = nil
+        speed.reset()
         autoPause = WorkoutAutoPause(settings: recording.autoPause, now: Date())
         awaitingAutomaticTransition = false
+        resumeFixes = []
         isPausedAutomatically = recording.isPaused && recording.pausedAutomatically
         route.begin(with: points)
     }
 
     func detach() {
         location.stop()
+        cancelStationaryAutoPause()
         session = nil
         builder = nil
         recording = nil
         autoPause = nil
         awaitingAutomaticTransition = false
+        resumeFixes = []
+        speed.reset()
         isPausedAutomatically = false
         route.reset()
     }
@@ -306,17 +351,27 @@ final class WorkoutManager: NSObject {
                     // must not pause the workout again at once.
                     autoPause?.restart(at: date)
                 }
+                route.record(resumeFixes, for: recording)
+                signals.expectHeartRate(from: date)
             }
+            resumeFixes = []
             awaitingAutomaticTransition = false
             isPausedAutomatically = false
             if phase == .paused || phase == .starting {
                 phase = .running
             }
             location.start()
+            scheduleStationaryAutoPause()
         case .paused:
+            cancelStationaryAutoPause()
             route.flush()
             if var recording {
-                recording.pause(at: date, automatically: awaitingAutomaticTransition)
+                // An automatic pause starts when movement stopped, as on the
+                // iPhone, so the stillness delay is not active time.
+                let pausedAt = awaitingAutomaticTransition
+                    ? autoPause?.pauseDate(at: date, runStartedAt: recording.currentRunStartedAt) ?? date
+                    : date
+                recording.pause(at: pausedAt, automatically: awaitingAutomaticTransition)
                 self.recording = recording
                 persistRecording()
             }
@@ -326,34 +381,6 @@ final class WorkoutManager: NSObject {
         case .ended:
             Task { await finish(at: date) }
         default:
-            break
-        }
-    }
-
-    // MARK: - Location
-
-    /// Adds the fixes of a running workout to the track and lets auto-pause
-    /// pause or resume it. Fixes keep arriving while paused, so movement can
-    /// end an automatic pause.
-    private func record(_ locations: [CLLocation]) {
-        guard phase == .running || phase == .paused, let recording, let autoPause else {
-            return
-        }
-        let outcome = autoPause.handle(locations, for: recording)
-        if phase == .running {
-            route.record(outcome.fixesToRecord, for: recording)
-        }
-        guard !awaitingAutomaticTransition else { return }
-        switch outcome.transition {
-        case .autoPause:
-            awaitingAutomaticTransition = true
-            session?.pause()
-            WKInterfaceDevice.current().play(.stop)
-        case .autoResume:
-            awaitingAutomaticTransition = true
-            session?.resume()
-            WKInterfaceDevice.current().play(.start)
-        case .none:
             break
         }
     }

@@ -80,6 +80,7 @@ internal class FakePlatform(private val clock: () -> Long) : WorkoutPlatform {
     var serviceStops = 0
     var ticks = 0
     var startVibrations = 0
+    var autoPauseVibrations = 0
     var statusUpdates = 0
     var lastStatus: RecordingStatus? = null
 
@@ -110,6 +111,10 @@ internal class FakePlatform(private val clock: () -> Long) : WorkoutPlatform {
 
     override fun vibrateStart() {
         startVibrations++
+    }
+
+    override fun vibrateAutoPause() {
+        autoPauseVibrations++
     }
 
     override fun nowMillis() = clock()

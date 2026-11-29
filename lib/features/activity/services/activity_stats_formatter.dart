@@ -141,24 +141,33 @@ class ActivityStatsFormatter {
     return labels.meter(_formatInteger(meters.round(), locale));
   }
 
+  /// Slowest speed with a pace, 0.25 m/s (about 67 minutes per kilometre):
+  /// slower than that is standing still, and the pace shows the placeholder.
+  /// The watch apps use the same rules (test/fixtures/pace_speed_vectors.json).
+  static const double minPaceMetersPerSecond = 0.25;
+
+  /// Time per kilometre or mile, as m:ss, or h:mm:ss from an hour.
   String formatPace(double? metersPerSecond) {
-    if (metersPerSecond == null || metersPerSecond <= 0) {
+    if (metersPerSecond == null || metersPerSecond < minPaceMetersPerSecond) {
       return _placeholder;
     }
 
     if (_isImperial) {
       final secondsPerMile = (UnitConversions.metersPerMile / metersPerSecond)
           .round();
-      return labels.minutesPerMile(_minutesAndSeconds(secondsPerMile));
+      return labels.minutesPerMile(formatDuration(secondsPerMile));
     }
     final secondsPerKilometer =
         (UnitConversions.metersPerKilometer / metersPerSecond).round();
-    return labels.minutesPerKilometer(_minutesAndSeconds(secondsPerKilometer));
+    return labels.minutesPerKilometer(formatDuration(secondsPerKilometer));
   }
 
-  /// Whether a recording of [activityType] shows pace rather than speed.
-  static bool showsPace(ActivityType? activityType) =>
-      activityType == ActivityType.run;
+  /// Whether a recording of [activityType] shows pace rather than speed: a
+  /// run, walk or hike shows pace, a ride or other activity speed.
+  static bool showsPace(ActivityType? activityType) => switch (activityType) {
+    ActivityType.run || ActivityType.walk || ActivityType.hike => true,
+    ActivityType.ride || ActivityType.other || null => false,
+  };
 
   /// The live pace (a run) or speed (any other activity) of [stats]: the
   /// current speed, or the average one before there is a current speed.
@@ -205,11 +214,6 @@ class ActivityStatsFormatter {
       return _placeholder;
     }
     return labels.rpm('$rpm');
-  }
-
-  String _minutesAndSeconds(int totalSeconds) {
-    return '${totalSeconds ~/ Duration.secondsPerMinute}:'
-        '${_twoDigits(totalSeconds % Duration.secondsPerMinute)}';
   }
 
   String _twoDigits(int value) {

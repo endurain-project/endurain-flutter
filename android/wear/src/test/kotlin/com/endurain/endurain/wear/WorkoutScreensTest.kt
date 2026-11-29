@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
@@ -47,11 +48,15 @@ class WorkoutScreensTest {
 
     private fun activeState(
         paused: Boolean = false,
+        pausedAutomatically: Boolean = false,
         missing: Set<WorkoutMetric> = emptySet(),
     ) = WorkoutUiState(
         phase = WorkoutPhase.Active(paused),
         activityType = WatchActivityType.RUN,
-        recording = WatchRecording("s", WatchActivityType.RUN, System.currentTimeMillis()),
+        recording =
+            WatchRecording("s", WatchActivityType.RUN, System.currentTimeMillis()).let {
+                if (paused) it.paused(System.currentTimeMillis(), pausedAutomatically) else it
+            },
         distanceMeters = 2_400.0,
         heartRateBpm = 142,
         speedMetersPerSecond = 3.0,
@@ -108,24 +113,63 @@ class WorkoutScreensTest {
         assertEquals(1, done)
     }
 
+    private fun top(text: String) = compose.onNode(hasText(text)).fetchSemanticsNode().boundsInRoot.top
+
     @Test
-    fun theMetricsPageShowsDistancePaceAndHeartRate() {
+    fun theMetricsPageShowsTimePaceHeartRateAndDistanceInThatOrder() {
         showActive(activeState())
         val resources = compose.activity.resources
+        val tops =
+            listOf(
+                "00:00",
+                resources.paceOrSpeedMetric(WatchActivityType.RUN, 3.0).text,
+                string(R.string.heart_rate_display, 142),
+                resources.distanceText(2_400.0),
+            ).map { top(it) }
 
-        compose.onNode(hasText(resources.distanceText(2_400.0))).assertExists()
-        compose.onNode(hasText(resources.paceOrSpeedText(WatchActivityType.RUN, 3.0))).assertExists()
-        compose.onNode(hasText(string(R.string.heart_rate_display, 142))).assertExists()
+        assertEquals(tops.sorted(), tops)
+        assertEquals(tops.size, tops.toSet().size)
+        compose.onNode(hasText(resources.distanceText(2_400.0))).assertIsDisplayed()
     }
 
     @Test
     fun aMissingPermissionIsNamedInsteadOfItsMetric() {
         showActive(activeState(missing = setOf(WorkoutMetric.HEART_RATE, WorkoutMetric.DISTANCE, WorkoutMetric.SPEED)))
 
+        // One note fits: the heart rate's comes first.
         compose.onNode(hasText(string(R.string.hr_not_recorded))).assertExists()
-        compose.onNode(hasText(string(R.string.distance_not_recorded))).assertExists()
+        compose.onNode(hasText(string(R.string.distance_not_recorded))).assertDoesNotExist()
         compose.onNode(hasText(string(R.string.heart_rate_display, 142))).assertDoesNotExist()
         compose.onNode(hasText(compose.activity.resources.distanceText(2_400.0))).assertDoesNotExist()
+    }
+
+    @Test
+    fun anAutomaticPauseIsLabelled() {
+        showActive(activeState(paused = true, pausedAutomatically = true))
+
+        compose.onNode(hasText(string(R.string.auto_paused))).assertExists()
+    }
+
+    @Test
+    fun theUsersPauseIsNotLabelledAutomatic() {
+        showActive(activeState(paused = true))
+
+        compose.onNode(hasText(string(R.string.auto_paused))).assertDoesNotExist()
+    }
+
+    @Test
+    fun theNoteShowsTheMostPressingStateFirst() {
+        val paused = activeState(paused = true, pausedAutomatically = true)
+        assertEquals(R.string.saving, workoutNote(paused, ending = true))
+        assertEquals(R.string.auto_paused, workoutNote(paused.copy(locationStatus = SensorStatus.UNAVAILABLE), ending = false))
+        val running = activeState(missing = setOf(WorkoutMetric.HEART_RATE))
+        assertEquals(R.string.gps_lost, workoutNote(running.copy(locationStatus = SensorStatus.UNAVAILABLE), ending = false))
+        assertEquals(R.string.hr_not_recorded, workoutNote(running, ending = false))
+        assertEquals(
+            R.string.hr_unavailable,
+            workoutNote(activeState().copy(heartRateStatus = SensorStatus.UNAVAILABLE), ending = false),
+        )
+        assertEquals(null, workoutNote(activeState(), ending = false))
     }
 
     @Test
