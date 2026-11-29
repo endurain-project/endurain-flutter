@@ -43,6 +43,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The iPhone privacy manifest declares the name, email address and user ID that signing up and signing in send to the Endurain server.
 - A wrong username or password at sign-in is reported in the app's language, and the message adds that a recently created account may still be waiting for email verification or an administrator's approval, since the server answers both the same way.
 - The minimum iOS version is now 17.0. The Apple Watch app still needs watchOS 10.0.
 - The iPhone recorder uses the newer Core Location live updates. After iOS terminates the app during a recording, iOS now relaunches it by resuming those updates instead of by a significant location change. With auto-pause on, a recording still auto-pauses when the iPhone stops reporting fixes because it is standing still.
