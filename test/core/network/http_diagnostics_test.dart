@@ -83,7 +83,14 @@ void main() {
         }),
       );
 
-      await expectLater(client.get(url), throwsA(isA<SocketException>()));
+      await expectLater(
+        client.get(url),
+        throwsA(
+          isA<AppException>()
+              .having((e) => e.code, 'code', AppErrorCode.networkUnavailable)
+              .having((e) => e.cause, 'cause', isA<SocketException>()),
+        ),
+      );
 
       final details = diagnostics.single(DiagnosticsEvents.httpRequestFailed);
       expect(details['type'], 'SocketException');

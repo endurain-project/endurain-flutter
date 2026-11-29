@@ -240,6 +240,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The request timed out. Check your connection and try again.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Could not reach the server. Check your connection and the server address';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Unable to delete from secure storage. Your device storage may be unavailable.';
 

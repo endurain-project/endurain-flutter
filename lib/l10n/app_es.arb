@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Error en el intercambio de tokens",
   "errorTokenExchangeFailedWithDetails": "Error en el intercambio de tokens: {details}",
   "errorRequestTimeout": "Se agotó el tiempo de espera de la solicitud. Comprueba tu conexión e inténtalo de nuevo.",
+  "errorNetworkUnavailable": "No se pudo conectar con el servidor. Comprueba tu conexión y la dirección del servidor",
   "errorSecureStorageDeleteFailed": "No se puede eliminar del almacenamiento seguro. Es posible que el almacenamiento del dispositivo no esté disponible.",
   "errorSecureStorageReadFailed": "No se puede leer del almacenamiento seguro. Es posible que el almacenamiento del dispositivo no esté disponible.",
   "errorSecureStorageWriteFailed": "No se puede escribir en el almacenamiento seguro. Es posible que el almacenamiento del dispositivo no esté disponible.",

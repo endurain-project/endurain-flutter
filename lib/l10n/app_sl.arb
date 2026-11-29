@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Izmenjava žetonov ni uspela",
   "errorTokenExchangeFailedWithDetails": "Izmenjava žetonov ni uspela: {details}",
   "errorRequestTimeout": "Zahteva je potekla. Preverite povezavo in poskusite znova.",
+  "errorNetworkUnavailable": "Strežnika ni bilo mogoče doseči. Preverite povezavo in naslov strežnika",
   "errorSecureStorageDeleteFailed": "Iz varne shrambe ni mogoče izbrisati. Shramba naprave morda ni na voljo.",
   "errorSecureStorageReadFailed": "Iz varne shrambe ni mogoče brati. Shramba naprave morda ni na voljo.",
   "errorSecureStorageWriteFailed": "V varno shrambo ni mogoče pisati. Shramba naprave morda ni na voljo.",

@@ -251,6 +251,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zeitüberschreitung der Anfrage. Überprüfe deine Verbindung und versuche es erneut.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Server nicht erreichbar. Überprüfe deine Verbindung und die Serveradresse';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Löschen aus dem sicheren Speicher nicht möglich. Der Gerätespeicher ist möglicherweise nicht verfügbar.';
 

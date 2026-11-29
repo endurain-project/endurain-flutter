@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Échec de l'échange de jetons",
   "errorTokenExchangeFailedWithDetails": "Échec de l'échange de jetons : {details}",
   "errorRequestTimeout": "La requête a expiré. Vérifiez votre connexion et réessayez.",
+  "errorNetworkUnavailable": "Impossible de joindre le serveur. Vérifiez votre connexion et l'adresse du serveur",
   "errorSecureStorageDeleteFailed": "Impossible de supprimer du stockage sécurisé. Le stockage de l'appareil est peut-être indisponible.",
   "errorSecureStorageReadFailed": "Impossible de lire depuis le stockage sécurisé. Le stockage de l'appareil est peut-être indisponible.",
   "errorSecureStorageWriteFailed": "Impossible d'écrire dans le stockage sécurisé. Le stockage de l'appareil est peut-être indisponible.",

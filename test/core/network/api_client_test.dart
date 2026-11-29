@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:endurain/core/auth/auth_service.dart';
 import 'package:endurain/core/auth/auth_session_store.dart';
@@ -335,6 +336,30 @@ void main() {
       await expectLater(uploadAdapter.abortTriggers.single, completes);
     });
 
+    test('reports an unreachable server as a typed error', () async {
+      final storage = SecureStorageService();
+      await _seedSession(storage);
+      const offline = SocketException('Network is unreachable');
+      final client = ApiClient(
+        storage: storage,
+        authService: AuthService(storage: storage),
+        uploadAdapter: _FakeMultipartUploadAdapter(failure: offline),
+      );
+
+      await expectLater(
+        client.uploadFile('/api/files', '/tmp/activity.gpx', 'file'),
+        throwsA(
+          isA<AppException>()
+              .having(
+                (exception) => exception.code,
+                'code',
+                AppErrorCode.networkUnavailable,
+              )
+              .having((exception) => exception.cause, 'cause', same(offline)),
+        ),
+      );
+    });
+
     test(
       'gives the upload retried after a 401 its own abort trigger',
       () async {
@@ -375,14 +400,18 @@ void main() {
   });
 }
 
-/// Answers with the given status codes in turn, or never when [hangs];
-/// records each upload's abort trigger.
+/// Answers with the given status codes in turn, never when [hangs], or
+/// throws [failure]; records each upload's abort trigger.
 class _FakeMultipartUploadAdapter implements MultipartUploadAdapter {
-  _FakeMultipartUploadAdapter({List<int>? statusCodes, this.hangs = false})
-    : _statusCodes = statusCodes ?? [200];
+  _FakeMultipartUploadAdapter({
+    List<int>? statusCodes,
+    this.hangs = false,
+    this.failure,
+  }) : _statusCodes = statusCodes ?? [200];
 
   final List<int> _statusCodes;
   final bool hangs;
+  final Exception? failure;
   late Uri url;
   late Map<String, String> headers;
   late String filePath;
@@ -407,6 +436,9 @@ class _FakeMultipartUploadAdapter implements MultipartUploadAdapter {
     abortTriggers.add(abortTrigger);
     if (hangs) {
       return Completer<http.StreamedResponse>().future;
+    }
+    if (failure case final failure?) {
+      throw failure;
     }
     authorizationHeaders.add(headers['Authorization']);
     final statusCode = _statusCodes.length > authorizationHeaders.length - 1

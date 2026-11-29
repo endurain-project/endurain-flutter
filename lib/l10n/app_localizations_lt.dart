@@ -241,6 +241,10 @@ class AppLocalizationsLt extends AppLocalizations {
       'Baigėsi užklausos laikas. Patikrinkite ryšį ir bandykite dar kartą.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Nepavyko pasiekti serverio. Patikrinkite ryšį ir serverio adresą';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nepavyksta ištrinti iš saugios saugyklos. Įrenginio saugykla gali būti nepasiekiama.';
 

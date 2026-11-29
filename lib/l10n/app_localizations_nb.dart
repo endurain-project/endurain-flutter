@@ -244,6 +244,10 @@ class AppLocalizationsNb extends AppLocalizations {
       'Forespørselen ble tidsavbrutt. Sjekk tilkoblingen og prøv igjen.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Kunne ikke nå serveren. Sjekk tilkoblingen og serveradressen';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Kan ikke slette fra sikker lagring. Enhetens lagring er kanskje ikke tilgjengelig.';
 

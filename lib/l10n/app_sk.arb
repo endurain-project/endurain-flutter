@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Výmena tokenov zlyhala",
   "errorTokenExchangeFailedWithDetails": "Výmena tokenov zlyhala: {details}",
   "errorRequestTimeout": "Vypršal časový limit požiadavky. Skontrolujte pripojenie a skúste to znova.",
+  "errorNetworkUnavailable": "Server nie je dostupný. Skontrolujte pripojenie a adresu servera",
   "errorSecureStorageDeleteFailed": "Zo zabezpečeného úložiska nie je možné odstrániť. Úložisko zariadenia nemusí byť dostupné.",
   "errorSecureStorageReadFailed": "Zo zabezpečeného úložiska nie je možné čítať. Úložisko zariadenia nemusí byť dostupné.",
   "errorSecureStorageWriteFailed": "Do zabezpečeného úložiska nie je možné zapisovať. Úložisko zariadenia nemusí byť dostupné.",

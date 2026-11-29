@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Wymiana tokenów nie powiodła się",
   "errorTokenExchangeFailedWithDetails": "Wymiana tokenów nie powiodła się: {details}",
   "errorRequestTimeout": "Upłynął limit czasu żądania. Sprawdź połączenie i spróbuj ponownie.",
+  "errorNetworkUnavailable": "Nie można połączyć się z serwerem. Sprawdź połączenie i adres serwera",
   "errorSecureStorageDeleteFailed": "Nie można usunąć z bezpiecznego magazynu. Magazyn urządzenia może być niedostępny.",
   "errorSecureStorageReadFailed": "Nie można odczytać z bezpiecznego magazynu. Magazyn urządzenia może być niedostępny.",
   "errorSecureStorageWriteFailed": "Nie można zapisać w bezpiecznym magazynie. Magazyn urządzenia może być niedostępny.",

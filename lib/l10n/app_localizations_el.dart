@@ -251,6 +251,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Το αίτημα έληξε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Δεν ήταν δυνατή η σύνδεση με τον διακομιστή. Ελέγξτε τη σύνδεσή σας και τη διεύθυνση του διακομιστή';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Δεν είναι δυνατή η διαγραφή από τον ασφαλή χώρο αποθήκευσης. Ο χώρος αποθήκευσης της συσκευής ενδέχεται να μην είναι διαθέσιμος.';
 

@@ -250,6 +250,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A kérés időtúllépést eredményezett. Ellenőrizze a kapcsolatot, és próbálja újra.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'A kiszolgáló nem érhető el. Ellenőrizze a kapcsolatot és a kiszolgáló címét';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nem lehet törölni a biztonságos tárolóból. Előfordulhat, hogy az eszköz tárhelye nem érhető el.';
 

@@ -249,6 +249,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O pedido expirou. Verifique a sua ligação e tente novamente.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Não foi possível contactar o servidor. Verifique a sua ligação e o endereço do servidor';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Não foi possível eliminar do armazenamento seguro. O armazenamento do seu dispositivo pode estar indisponível.';
 

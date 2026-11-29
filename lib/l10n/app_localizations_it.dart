@@ -249,6 +249,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'La richiesta è scaduta. Controlla la connessione e riprova.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Impossibile raggiungere il server. Controlla la connessione e l\'indirizzo del server';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Impossibile eliminare dall\'archivio sicuro. L\'archivio del dispositivo potrebbe non essere disponibile.';
 

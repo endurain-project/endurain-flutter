@@ -247,6 +247,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'Времето за заявката изтече. Проверете връзката си и опитайте отново.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Не може да се установи връзка със сървъра. Проверете връзката си и адреса на сървъра';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Не може да се изтрие от защитеното хранилище. Хранилището на устройството може да не е налично.';
 

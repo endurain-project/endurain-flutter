@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Výměna tokenů se nezdařila",
   "errorTokenExchangeFailedWithDetails": "Výměna tokenů se nezdařila: {details}",
   "errorRequestTimeout": "Vypršel časový limit požadavku. Zkontrolujte připojení a zkuste to znovu.",
+  "errorNetworkUnavailable": "Server není dostupný. Zkontrolujte připojení a adresu serveru",
   "errorSecureStorageDeleteFailed": "Ze zabezpečeného úložiště nelze odstranit. Úložiště zařízení nemusí být dostupné.",
   "errorSecureStorageReadFailed": "Ze zabezpečeného úložiště nelze číst. Úložiště zařízení nemusí být dostupné.",
   "errorSecureStorageWriteFailed": "Do zabezpečeného úložiště nelze zapisovat. Úložiště zařízení nemusí být dostupné.",

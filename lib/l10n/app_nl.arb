@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Tokenuitwisseling mislukt",
   "errorTokenExchangeFailedWithDetails": "Tokenuitwisseling mislukt: {details}",
   "errorRequestTimeout": "De aanvraag is verlopen. Controleer je verbinding en probeer het opnieuw.",
+  "errorNetworkUnavailable": "Kan de server niet bereiken. Controleer je verbinding en het serveradres",
   "errorSecureStorageDeleteFailed": "Kan niet verwijderen uit beveiligde opslag. De opslag van je apparaat is mogelijk niet beschikbaar.",
   "errorSecureStorageReadFailed": "Kan niet lezen uit beveiligde opslag. De opslag van je apparaat is mogelijk niet beschikbaar.",
   "errorSecureStorageWriteFailed": "Kan niet schrijven naar beveiligde opslag. De opslag van je apparaat is mogelijk niet beschikbaar.",

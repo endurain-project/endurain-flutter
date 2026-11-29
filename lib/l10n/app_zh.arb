@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "令牌交换失败",
   "errorTokenExchangeFailedWithDetails": "令牌交换失败：{details}",
   "errorRequestTimeout": "请求超时。请检查您的连接并重试。",
+  "errorNetworkUnavailable": "无法连接到服务器。请检查您的连接和服务器地址",
   "errorSecureStorageDeleteFailed": "无法从安全存储中删除。您的设备存储可能不可用。",
   "errorSecureStorageReadFailed": "无法从安全存储中读取。您的设备存储可能不可用。",
   "errorSecureStorageWriteFailed": "无法写入安全存储。您的设备存储可能不可用。",

@@ -248,6 +248,10 @@ class AppLocalizationsHr extends AppLocalizations {
       'Zahtjev je istekao. Provjerite vezu i pokušajte ponovno.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Poslužitelj nije dostupan. Provjerite vezu i adresu poslužitelja';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nije moguće izbrisati iz sigurne pohrane. Pohrana uređaja možda nije dostupna.';
 

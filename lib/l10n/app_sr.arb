@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Размена токена није успела",
   "errorTokenExchangeFailedWithDetails": "Размена токена није успела: {details}",
   "errorRequestTimeout": "Захтев је истекао. Проверите везу и покушајте поново.",
+  "errorNetworkUnavailable": "Сервер није доступан. Проверите везу и адресу сервера",
   "errorSecureStorageDeleteFailed": "Није могуће брисати из безбедног складишта. Складиште уређаја можда није доступно.",
   "errorSecureStorageReadFailed": "Није могуће читати из безбедног складишта. Складиште уређаја можда није доступно.",
   "errorSecureStorageWriteFailed": "Није могуће уписивати у безбедно складиште. Складиште уређаја можда није доступно.",

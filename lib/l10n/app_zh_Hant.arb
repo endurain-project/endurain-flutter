@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "權杖交換失敗",
   "errorTokenExchangeFailedWithDetails": "權杖交換失敗：{details}",
   "errorRequestTimeout": "要求逾時。請檢查您的連線並重試。",
+  "errorNetworkUnavailable": "無法連線到伺服器。請檢查您的連線和伺服器位址",
   "errorSecureStorageDeleteFailed": "無法從安全儲存空間刪除。您的裝置儲存空間可能無法使用。",
   "errorSecureStorageReadFailed": "無法從安全儲存空間讀取。您的裝置儲存空間可能無法使用。",
   "errorSecureStorageWriteFailed": "無法寫入安全儲存空間。您的裝置儲存空間可能無法使用。",

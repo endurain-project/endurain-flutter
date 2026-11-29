@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Scambio di token non riuscito",
   "errorTokenExchangeFailedWithDetails": "Scambio di token non riuscito: {details}",
   "errorRequestTimeout": "La richiesta è scaduta. Controlla la connessione e riprova.",
+  "errorNetworkUnavailable": "Impossibile raggiungere il server. Controlla la connessione e l'indirizzo del server",
   "errorSecureStorageDeleteFailed": "Impossibile eliminare dall'archivio sicuro. L'archivio del dispositivo potrebbe non essere disponibile.",
   "errorSecureStorageReadFailed": "Impossibile leggere dall'archivio sicuro. L'archivio del dispositivo potrebbe non essere disponibile.",
   "errorSecureStorageWriteFailed": "Impossibile scrivere nell'archivio sicuro. L'archivio del dispositivo potrebbe non essere disponibile.",

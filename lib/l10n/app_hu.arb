@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "A tokencsere sikertelen",
   "errorTokenExchangeFailedWithDetails": "A tokencsere sikertelen: {details}",
   "errorRequestTimeout": "A kérés időtúllépést eredményezett. Ellenőrizze a kapcsolatot, és próbálja újra.",
+  "errorNetworkUnavailable": "A kiszolgáló nem érhető el. Ellenőrizze a kapcsolatot és a kiszolgáló címét",
   "errorSecureStorageDeleteFailed": "Nem lehet törölni a biztonságos tárolóból. Előfordulhat, hogy az eszköz tárhelye nem érhető el.",
   "errorSecureStorageReadFailed": "Nem lehet olvasni a biztonságos tárolóból. Előfordulhat, hogy az eszköz tárhelye nem érhető el.",
   "errorSecureStorageWriteFailed": "Nem lehet írni a biztonságos tárolóba. Előfordulhat, hogy az eszköz tárhelye nem érhető el.",

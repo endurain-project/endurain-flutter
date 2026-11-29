@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Tunnusten vaihto epäonnistui",
   "errorTokenExchangeFailedWithDetails": "Tunnusten vaihto epäonnistui: {details}",
   "errorRequestTimeout": "Pyyntö aikakatkaistiin. Tarkista yhteytesi ja yritä uudelleen.",
+  "errorNetworkUnavailable": "Palvelimeen ei saatu yhteyttä. Tarkista yhteytesi ja palvelimen osoite",
   "errorSecureStorageDeleteFailed": "Suojatusta tallennustilasta ei voi poistaa. Laitteen tallennustila ei ehkä ole käytettävissä.",
   "errorSecureStorageReadFailed": "Suojatusta tallennustilasta ei voi lukea. Laitteen tallennustila ei ehkä ole käytettävissä.",
   "errorSecureStorageWriteFailed": "Suojattuun tallennustilaan ei voi kirjoittaa. Laitteen tallennustila ei ehkä ole käytettävissä.",

@@ -246,6 +246,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Vypršel časový limit požadavku. Zkontrolujte připojení a zkuste to znovu.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Server není dostupný. Zkontrolujte připojení a adresu serveru';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Ze zabezpečeného úložiště nelze odstranit. Úložiště zařízení nemusí být dostupné.';
 

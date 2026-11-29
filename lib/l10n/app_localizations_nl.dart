@@ -245,6 +245,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De aanvraag is verlopen. Controleer je verbinding en probeer het opnieuw.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Kan de server niet bereiken. Controleer je verbinding en het serveradres';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Kan niet verwijderen uit beveiligde opslag. De opslag van je apparaat is mogelijk niet beschikbaar.';
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
@@ -8,6 +9,27 @@ import 'package:endurain/core/network/api_response.dart';
 import 'package:endurain/core/network/http_diagnostics.dart';
 import 'package:endurain/core/network/redirect_policy_client.dart';
 import 'package:http/http.dart' as http;
+
+/// Returns [error] as an [AppException] with [AppErrorCode.networkUnavailable]
+/// (transient, with [error] as its cause) when it is a transport failure: a
+/// socket, TLS or HTTP-protocol error, or an [http.ClientException]. Any other
+/// error is returned unchanged.
+///
+/// An [http.RequestAbortedException] reaching a caller is never its own
+/// timeout: that abort fails a request the timeout has already given up on.
+Object asNetworkUnavailable(Object error) {
+  if (error is SocketException ||
+      error is TlsException ||
+      error is HttpException ||
+      error is http.ClientException) {
+    return AppException(
+      AppErrorCode.networkUnavailable,
+      cause: error,
+      isTransient: true,
+    );
+  }
+  return error;
+}
 
 /// A thin wrapper around [http.Client] that provides standard unauthenticated
 /// request helpers used by auth, SSO, and server-settings services.
@@ -18,9 +40,9 @@ import 'package:http/http.dart' as http;
 /// - Throws [AppException] with a caller-supplied [AppErrorCode] on non-2xx
 ///   responses so callers never have to hand-roll the status/decode branch.
 ///
-/// Network-level exceptions are intentionally NOT caught here — callers own
-/// the outer try/catch and supply the appropriate typed error code for their
-/// context (e.g. `loginError`, `ssoTokenExchangeError`).
+/// A transport failure (the server could not be reached, or the connection
+/// broke) becomes [AppErrorCode.networkUnavailable] with the original error
+/// as its cause, so every caller reports it the same way.
 ///
 /// Every request goes through [RedirectPolicyClient], so a redirect can never
 /// carry the bearer token to a different origin or downgrade to plain HTTP.
@@ -79,7 +101,8 @@ class BaseHttpClient {
   /// caller's responsibility (or use the high-level helpers below).
   ///
   /// Throws [AppException] with [AppErrorCode.unsupportedHttpMethod] for an
-  /// unrecognized [method].
+  /// unrecognized [method], and with [AppErrorCode.networkUnavailable] when
+  /// the server cannot be reached (see [asNetworkUnavailable]).
   Future<http.Response> send(
     String method,
     Uri url, {
@@ -127,7 +150,10 @@ class BaseHttpClient {
               elapsed: stopwatch.elapsed,
               error: error,
             );
-            return Future<http.Response>.error(error, stackTrace);
+            return Future<http.Response>.error(
+              asNetworkUnavailable(error),
+              stackTrace,
+            );
           },
         );
   }
@@ -159,7 +185,7 @@ class BaseHttpClient {
   /// Throws [AppException] with [failureCode] when the server returns a
   /// non-2xx status. Throws [AppException] with
   /// [AppErrorCode.unexpectedResponseFormat] when the body is not a JSON
-  /// object. Network errors propagate unchanged.
+  /// object.
   Future<Map<String, dynamic>> getJsonObject(
     Uri url, {
     Map<String, String>? extraHeaders,

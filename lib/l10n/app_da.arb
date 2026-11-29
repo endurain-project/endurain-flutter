@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Tokenudveksling mislykkedes",
   "errorTokenExchangeFailedWithDetails": "Tokenudveksling mislykkedes: {details}",
   "errorRequestTimeout": "Anmodningen fik timeout. Tjek din forbindelse, og prøv igen.",
+  "errorNetworkUnavailable": "Kunne ikke nå serveren. Tjek din forbindelse og serveradressen",
   "errorSecureStorageDeleteFailed": "Kan ikke slette fra sikker lagring. Enhedens lagring er muligvis ikke tilgængelig.",
   "errorSecureStorageReadFailed": "Kan ikke læse fra sikker lagring. Enhedens lagring er muligvis ikke tilgængelig.",
   "errorSecureStorageWriteFailed": "Kan ikke skrive til sikker lagring. Enhedens lagring er muligvis ikke tilgængelig.",

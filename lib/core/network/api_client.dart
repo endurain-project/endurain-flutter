@@ -74,7 +74,9 @@ class ApiClient {
   /// de-duplicate retried uploads of the same activity.
   ///
   /// A final `4xx`/`5xx` answer or a transport error is recorded to
-  /// diagnostics, as `BaseHttpClient` does for the JSON verbs.
+  /// diagnostics, and a transport error becomes
+  /// [AppErrorCode.networkUnavailable], as `BaseHttpClient` does for the JSON
+  /// verbs.
   Future<http.StreamedResponse> uploadFile(
     String endpoint,
     String filePath,
@@ -105,7 +107,7 @@ class ApiClient {
         );
       }
       return response;
-    } catch (error) {
+    } catch (error, stackTrace) {
       recordHttpFailure(
         _diagnostics,
         method: 'POST',
@@ -113,7 +115,7 @@ class ApiClient {
         elapsed: stopwatch.elapsed,
         error: error,
       );
-      rethrow;
+      Error.throwWithStackTrace(asNetworkUnavailable(error), stackTrace);
     }
   }
 

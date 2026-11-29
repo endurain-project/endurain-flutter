@@ -248,6 +248,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se agotó el tiempo de espera de la solicitud. Comprueba tu conexión e inténtalo de nuevo.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'No se pudo conectar con el servidor. Comprueba tu conexión y la dirección del servidor';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'No se puede eliminar del almacenamiento seguro. Es posible que el almacenamiento del dispositivo no esté disponible.';
 

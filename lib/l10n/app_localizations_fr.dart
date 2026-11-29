@@ -249,6 +249,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'La requête a expiré. Vérifiez votre connexion et réessayez.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Impossible de joindre le serveur. Vérifiez votre connexion et l\'adresse du serveur';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Impossible de supprimer du stockage sécurisé. Le stockage de l\'appareil est peut-être indisponible.';
 

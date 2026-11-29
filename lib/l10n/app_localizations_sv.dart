@@ -248,6 +248,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Begäran tog för lång tid. Kontrollera din anslutning och försök igen.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Det gick inte att nå servern. Kontrollera din anslutning och serveradressen';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Det går inte att ta bort från säker lagring. Enhetens lagring kanske inte är tillgänglig.';
 

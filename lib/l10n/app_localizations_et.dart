@@ -244,6 +244,10 @@ class AppLocalizationsEt extends AppLocalizations {
       'Päring aegus. Kontrollige ühendust ja proovige uuesti.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Serveriga ei saanud ühendust. Kontrollige ühendust ja serveri aadressi';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Turvamälust ei saa kustutada. Seadme mälu ei pruugi olla saadaval.';
 

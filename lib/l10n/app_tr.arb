@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Belirteç değişimi başarısız oldu",
   "errorTokenExchangeFailedWithDetails": "Belirteç değişimi başarısız oldu: {details}",
   "errorRequestTimeout": "İstek zaman aşımına uğradı. Bağlantınızı kontrol edip tekrar deneyin.",
+  "errorNetworkUnavailable": "Sunucuya ulaşılamadı. Bağlantınızı ve sunucu adresini kontrol edin",
   "errorSecureStorageDeleteFailed": "Güvenli depolamadan silinemiyor. Cihaz depolamanız kullanılamıyor olabilir.",
   "errorSecureStorageReadFailed": "Güvenli depolamadan okunamıyor. Cihaz depolamanız kullanılamıyor olabilir.",
   "errorSecureStorageWriteFailed": "Güvenli depolamaya yazılamıyor. Cihaz depolamanız kullanılamıyor olabilir.",

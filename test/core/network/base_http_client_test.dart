@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/models/app_exception.dart';
@@ -307,6 +308,61 @@ void main() {
 
         expect(inner.sawAbortable, isTrue);
         expect(inner.aborted, isTrue);
+      });
+    });
+
+    group('transport failures', () {
+      for (final error in <Exception>[
+        const SocketException('Connection refused'),
+        http.ClientException('Connection reset by peer'),
+        const HandshakeException('Bad certificate'),
+      ]) {
+        test('reports ${error.runtimeType} as an unreachable server', () async {
+          final client = BaseHttpClient(
+            httpClient: MockClient((_) async => throw error),
+          );
+
+          await expectLater(
+            client.get(Uri.parse('https://example.test/endpoint')),
+            throwsA(
+              isA<AppException>()
+                  .having(
+                    (e) => e.code,
+                    'code',
+                    AppErrorCode.networkUnavailable,
+                  )
+                  .having((e) => e.cause, 'cause', same(error))
+                  .having((e) => e.isTransient, 'isTransient', isTrue),
+            ),
+          );
+        });
+      }
+
+      test('reports an abort it did not cause as an unreachable server', () {
+        final aborted = http.RequestAbortedException();
+        final client = BaseHttpClient(
+          httpClient: MockClient((_) async => throw aborted),
+        );
+
+        expect(
+          client.get(Uri.parse('https://example.test/endpoint')),
+          throwsA(
+            isA<AppException>()
+                .having((e) => e.code, 'code', AppErrorCode.networkUnavailable)
+                .having((e) => e.cause, 'cause', same(aborted)),
+          ),
+        );
+      });
+
+      test('passes any other error through unchanged', () {
+        final client = BaseHttpClient(
+          httpClient: MockClient((_) async => throw StateError('bug')),
+        );
+
+        expect(
+          client.get(Uri.parse('https://example.test/endpoint')),
+          throwsA(isA<StateError>()),
+        );
       });
     });
 

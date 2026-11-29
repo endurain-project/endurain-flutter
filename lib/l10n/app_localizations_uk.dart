@@ -244,6 +244,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Час очікування запиту вичерпано. Перевірте з\'єднання й повторіть спробу.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Не вдалося зв\'язатися із сервером. Перевірте з\'єднання й адресу сервера';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Не вдалося видалити з безпечного сховища. Сховище пристрою може бути недоступним.';
 

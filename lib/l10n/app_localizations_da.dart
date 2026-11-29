@@ -244,6 +244,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Anmodningen fik timeout. Tjek din forbindelse, og prøv igen.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Kunne ikke nå serveren. Tjek din forbindelse og serveradressen';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Kan ikke slette fra sikker lagring. Enhedens lagring er muligvis ikke tilgængelig.';
 

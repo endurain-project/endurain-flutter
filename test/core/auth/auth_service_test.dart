@@ -336,11 +336,17 @@ void main() {
       await expectLater(
         service.login('joao', 'secret', serverUrl: 'https://example.test'),
         throwsA(
-          isA<AppException>().having(
-            (exception) => exception.code,
-            'code',
-            AppErrorCode.loginError,
-          ),
+          isA<AppException>()
+              .having(
+                (exception) => exception.code,
+                'code',
+                AppErrorCode.networkUnavailable,
+              )
+              .having(
+                (exception) => exception.cause,
+                'cause',
+                isA<http.ClientException>(),
+              ),
         ),
       );
     });

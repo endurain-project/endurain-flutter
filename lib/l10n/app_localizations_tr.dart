@@ -235,6 +235,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'İstek zaman aşımına uğradı. Bağlantınızı kontrol edip tekrar deneyin.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Sunucuya ulaşılamadı. Bağlantınızı ve sunucu adresini kontrol edin';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Güvenli depolamadan silinemiyor. Cihaz depolamanız kullanılamıyor olabilir.';
 

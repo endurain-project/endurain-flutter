@@ -2,8 +2,7 @@ enum AppErrorCode {
   /// The server is already deleting this account.
   accountDeletionAlreadyPending,
 
-  /// The account could not be deleted (an unexpected refusal, or the server
-  /// could not be reached).
+  /// The account could not be deleted (an unexpected refusal or response).
   accountDeletionFailed,
 
   /// The account is the server's only administrator, which the server does not
@@ -57,6 +56,11 @@ enum AppErrorCode {
   mfaVerificationError,
   mfaSessionMissing,
   mfaVerificationFailed,
+
+  /// The server could not be reached, or the connection to it failed (no
+  /// network, a refused connection or unknown host, a TLS failure, a dropped
+  /// connection). [AppException.cause] holds the transport error.
+  networkUnavailable,
   noSessionIdReceived,
   notAuthenticated,
 

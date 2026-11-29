@@ -246,6 +246,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Pyyntö aikakatkaistiin. Tarkista yhteytesi ja yritä uudelleen.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Palvelimeen ei saatu yhteyttä. Tarkista yhteytesi ja palvelimen osoite';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Suojatusta tallennustilasta ei voi poistaa. Laitteen tallennustila ei ehkä ole käytettävissä.';
 

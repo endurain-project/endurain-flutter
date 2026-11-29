@@ -248,6 +248,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Cererea a expirat. Verificați conexiunea și încercați din nou.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Serverul nu a putut fi contactat. Verificați conexiunea și adresa serverului';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nu se poate șterge din stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.';
 

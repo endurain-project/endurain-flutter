@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Lubade vahetus ebaõnnestus",
   "errorTokenExchangeFailedWithDetails": "Lubade vahetus ebaõnnestus: {details}",
   "errorRequestTimeout": "Päring aegus. Kontrollige ühendust ja proovige uuesti.",
+  "errorNetworkUnavailable": "Serveriga ei saanud ühendust. Kontrollige ühendust ja serveri aadressi",
   "errorSecureStorageDeleteFailed": "Turvamälust ei saa kustutada. Seadme mälu ei pruugi olla saadaval.",
   "errorSecureStorageReadFailed": "Turvamälust ei saa lugeda. Seadme mälu ei pruugi olla saadaval.",
   "errorSecureStorageWriteFailed": "Turvamällu ei saa kirjutada. Seadme mälu ei pruugi olla saadaval.",

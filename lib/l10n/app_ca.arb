@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Ha fallat l'intercanvi de testimonis",
   "errorTokenExchangeFailedWithDetails": "Ha fallat l'intercanvi de testimonis: {details}",
   "errorRequestTimeout": "La sol·licitud ha esgotat el temps d'espera. Comproveu la connexió i torneu-ho a provar.",
+  "errorNetworkUnavailable": "No s'ha pogut connectar amb el servidor. Comproveu la connexió i l'adreça del servidor",
   "errorSecureStorageDeleteFailed": "No es pot suprimir de l'emmagatzematge segur. És possible que l'emmagatzematge del dispositiu no estigui disponible.",
   "errorSecureStorageReadFailed": "No es pot llegir de l'emmagatzematge segur. És possible que l'emmagatzematge del dispositiu no estigui disponible.",
   "errorSecureStorageWriteFailed": "No es pot escriure a l'emmagatzematge segur. És possible que l'emmagatzematge del dispositiu no estigui disponible.",

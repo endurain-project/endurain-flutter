@@ -252,6 +252,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'La sol·licitud ha esgotat el temps d\'espera. Comproveu la connexió i torneu-ho a provar.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'No s\'ha pogut connectar amb el servidor. Comproveu la connexió i l\'adreça del servidor';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'No es pot suprimir de l\'emmagatzematge segur. És possible que l\'emmagatzematge del dispositiu no estigui disponible.';
 

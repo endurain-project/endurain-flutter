@@ -241,6 +241,10 @@ class AppLocalizationsLv extends AppLocalizations {
       'Pieprasījuma noildze. Pārbaudiet savienojumu un mēģiniet vēlreiz.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Neizdevās sasniegt serveri. Pārbaudiet savienojumu un servera adresi';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nevar izdzēst no drošās krātuves. Ierīces krātuve, iespējams, nav pieejama.';
 

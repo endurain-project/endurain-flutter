@@ -519,6 +519,12 @@ abstract class AppLocalizations {
   /// **'The request timed out. Check your connection and try again.'**
   String get errorRequestTimeout;
 
+  /// Error shown when the server cannot be reached or the connection to it fails - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your connection and the server address'**
+  String get errorNetworkUnavailable;
+
   /// Error shown when the platform keychain or secure storage fails to delete - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:

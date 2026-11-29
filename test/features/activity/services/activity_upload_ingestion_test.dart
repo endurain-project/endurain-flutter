@@ -142,6 +142,9 @@ void main() {
             );
           }
           if (fetches == 2) {
+            throw const AppException(AppErrorCode.networkUnavailable);
+          }
+          if (fetches == 3) {
             throw const SocketException('offline');
           }
           return {
@@ -154,7 +157,7 @@ void main() {
 
       await service.uploadGpx(_request());
 
-      expect(fetches, 3);
+      expect(fetches, 4);
     });
 
     test('stops on a permanent status check error', () async {

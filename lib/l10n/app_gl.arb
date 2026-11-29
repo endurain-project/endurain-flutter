@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Produciuse un erro no intercambio de tokens",
   "errorTokenExchangeFailedWithDetails": "Produciuse un erro no intercambio de tokens: {details}",
   "errorRequestTimeout": "A solicitude esgotou o tempo de espera. Comproba a túa conexión e téntao de novo.",
+  "errorNetworkUnavailable": "Non se puido conectar co servidor. Comproba a túa conexión e o enderezo do servidor",
   "errorSecureStorageDeleteFailed": "Non se pode eliminar do almacenamento seguro. É posible que o almacenamento do dispositivo non estea dispoñible.",
   "errorSecureStorageReadFailed": "Non se pode ler do almacenamento seguro. É posible que o almacenamento do dispositivo non estea dispoñible.",
   "errorSecureStorageWriteFailed": "Non se pode escribir no almacenamento seguro. É posible que o almacenamento do dispositivo non estea dispoñible.",

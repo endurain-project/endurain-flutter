@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Schimbul de token-uri a eșuat",
   "errorTokenExchangeFailedWithDetails": "Schimbul de token-uri a eșuat: {details}",
   "errorRequestTimeout": "Cererea a expirat. Verificați conexiunea și încercați din nou.",
+  "errorNetworkUnavailable": "Serverul nu a putut fi contactat. Verificați conexiunea și adresa serverului",
   "errorSecureStorageDeleteFailed": "Nu se poate șterge din stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.",
   "errorSecureStorageReadFailed": "Nu se poate citi din stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.",
   "errorSecureStorageWriteFailed": "Nu se poate scrie în stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.",

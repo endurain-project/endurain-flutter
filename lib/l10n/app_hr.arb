@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Razmjena tokena nije uspjela",
   "errorTokenExchangeFailedWithDetails": "Razmjena tokena nije uspjela: {details}",
   "errorRequestTimeout": "Zahtjev je istekao. Provjerite vezu i pokušajte ponovno.",
+  "errorNetworkUnavailable": "Poslužitelj nije dostupan. Provjerite vezu i adresu poslužitelja",
   "errorSecureStorageDeleteFailed": "Nije moguće izbrisati iz sigurne pohrane. Pohrana uređaja možda nije dostupna.",
   "errorSecureStorageReadFailed": "Nije moguće čitati iz sigurne pohrane. Pohrana uređaja možda nije dostupna.",
   "errorSecureStorageWriteFailed": "Nije moguće pisati u sigurnu pohranu. Pohrana uređaja možda nije dostupna.",

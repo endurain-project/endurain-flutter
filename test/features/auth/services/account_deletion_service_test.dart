@@ -60,14 +60,14 @@ void main() {
       );
     });
 
-    test('reports an unreachable server as a load failure', () async {
+    test('reports an unreachable server as a typed error', () async {
       final service = await _service(
         (_) async => throw http.ClientException('offline'),
       );
 
       await expectLater(
         service.loadRequirements(),
-        _throwsCode(AppErrorCode.accountDeletionLoadFailed),
+        _throwsCode(AppErrorCode.networkUnavailable),
       );
     });
   });
@@ -158,7 +158,7 @@ void main() {
 
       await expectLater(
         service.deleteAccount(password: 'secret'),
-        _throwsCode(AppErrorCode.accountDeletionFailed),
+        _throwsCode(AppErrorCode.networkUnavailable),
       );
     });
   });

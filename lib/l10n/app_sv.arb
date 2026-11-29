@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Tokenutbytet misslyckades",
   "errorTokenExchangeFailedWithDetails": "Tokenutbytet misslyckades: {details}",
   "errorRequestTimeout": "Begäran tog för lång tid. Kontrollera din anslutning och försök igen.",
+  "errorNetworkUnavailable": "Det gick inte att nå servern. Kontrollera din anslutning och serveradressen",
   "errorSecureStorageDeleteFailed": "Det går inte att ta bort från säker lagring. Enhetens lagring kanske inte är tillgänglig.",
   "errorSecureStorageReadFailed": "Det går inte att läsa från säker lagring. Enhetens lagring kanske inte är tillgänglig.",
   "errorSecureStorageWriteFailed": "Det går inte att skriva till säker lagring. Enhetens lagring kanske inte är tillgänglig.",

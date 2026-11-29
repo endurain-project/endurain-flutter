@@ -57,6 +57,7 @@
   "errorTokenExchangeFailed": "Помилка обміну токенів",
   "errorTokenExchangeFailedWithDetails": "Помилка обміну токенів: {details}",
   "errorRequestTimeout": "Час очікування запиту вичерпано. Перевірте з'єднання й повторіть спробу.",
+  "errorNetworkUnavailable": "Не вдалося зв'язатися із сервером. Перевірте з'єднання й адресу сервера",
   "errorSecureStorageDeleteFailed": "Не вдалося видалити з безпечного сховища. Сховище пристрою може бути недоступним.",
   "errorSecureStorageReadFailed": "Не вдалося прочитати з безпечного сховища. Сховище пристрою може бути недоступним.",
   "errorSecureStorageWriteFailed": "Не вдалося записати в безпечне сховище. Сховище пристрою може бути недоступним.",

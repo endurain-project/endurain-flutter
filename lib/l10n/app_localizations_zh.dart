@@ -214,6 +214,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorRequestTimeout => '请求超时。请检查您的连接并重试。';
 
   @override
+  String get errorNetworkUnavailable => '无法连接到服务器。请检查您的连接和服务器地址';
+
+  @override
   String get errorSecureStorageDeleteFailed => '无法从安全存储中删除。您的设备存储可能不可用。';
 
   @override
@@ -1764,6 +1767,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get errorRequestTimeout => '要求逾時。請檢查您的連線並重試。';
+
+  @override
+  String get errorNetworkUnavailable => '無法連線到伺服器。請檢查您的連線和伺服器位址';
 
   @override
   String get errorSecureStorageDeleteFailed => '無法從安全儲存空間刪除。您的裝置儲存空間可能無法使用。';

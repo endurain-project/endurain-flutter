@@ -243,6 +243,10 @@ class AppLocalizationsSl extends AppLocalizations {
       'Zahteva je potekla. Preverite povezavo in poskusite znova.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Strežnika ni bilo mogoče doseči. Preverite povezavo in naslov strežnika';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Iz varne shrambe ni mogoče izbrisati. Shramba naprave morda ni na voljo.';
 
