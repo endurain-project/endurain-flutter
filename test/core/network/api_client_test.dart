@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:endurain/core/auth/auth_service.dart';
@@ -309,19 +310,85 @@ void main() {
       expect(uploadAdapter.uploadCalls, 1);
       expect((await _readSession(storage))?.accessToken, 'access-1');
     });
+
+    test('aborts an upload that gets no answer in time', () async {
+      final storage = SecureStorageService();
+      await _seedSession(storage);
+      final uploadAdapter = _FakeMultipartUploadAdapter(hangs: true);
+      final client = ApiClient(
+        storage: storage,
+        authService: AuthService(storage: storage),
+        uploadAdapter: uploadAdapter,
+        uploadTimeout: const Duration(milliseconds: 1),
+      );
+
+      await expectLater(
+        client.uploadFile('/api/files', '/tmp/activity.gpx', 'file'),
+        throwsA(
+          isA<AppException>().having(
+            (exception) => exception.code,
+            'code',
+            AppErrorCode.requestTimeout,
+          ),
+        ),
+      );
+      await expectLater(uploadAdapter.abortTriggers.single, completes);
+    });
+
+    test(
+      'gives the upload retried after a 401 its own abort trigger',
+      () async {
+        final storage = SecureStorageService();
+        await _seedSession(storage);
+        final uploadAdapter = _FakeMultipartUploadAdapter(
+          statusCodes: [401, 201],
+        );
+        final authService = AuthService(
+          storage: storage,
+          httpClient: MockClient(
+            (_) async => http.Response(
+              jsonEncode({
+                'access_token': 'access-2',
+                'refresh_token': 'refresh-2',
+                'session_id': 'session-2',
+                'expires_in': 3600,
+              }),
+              200,
+            ),
+          ),
+        );
+        final client = ApiClient(
+          storage: storage,
+          authService: authService,
+          uploadAdapter: uploadAdapter,
+        );
+
+        await client.uploadFile('/api/files', '/tmp/activity.gpx', 'file');
+
+        final triggers = uploadAdapter.abortTriggers;
+        expect(triggers, hasLength(2));
+        expect(triggers[0], isNotNull);
+        expect(triggers[1], isNotNull);
+        expect(triggers[0], isNot(same(triggers[1])));
+      },
+    );
   });
 }
 
+/// Answers with the given status codes in turn, or never when [hangs];
+/// records each upload's abort trigger.
 class _FakeMultipartUploadAdapter implements MultipartUploadAdapter {
-  _FakeMultipartUploadAdapter({List<int>? statusCodes})
+  _FakeMultipartUploadAdapter({List<int>? statusCodes, this.hangs = false})
     : _statusCodes = statusCodes ?? [200];
 
   final List<int> _statusCodes;
+  final bool hangs;
   late Uri url;
   late Map<String, String> headers;
   late String filePath;
   late String fieldName;
   final List<String?> authorizationHeaders = [];
+  final List<Future<void>?> abortTriggers = [];
   int uploadCalls = 0;
 
   @override
@@ -330,12 +397,17 @@ class _FakeMultipartUploadAdapter implements MultipartUploadAdapter {
     required Map<String, String> headers,
     required String filePath,
     required String fieldName,
+    Future<void>? abortTrigger,
   }) async {
     uploadCalls++;
     this.url = url;
     this.headers = headers;
     this.filePath = filePath;
     this.fieldName = fieldName;
+    abortTriggers.add(abortTrigger);
+    if (hangs) {
+      return Completer<http.StreamedResponse>().future;
+    }
     authorizationHeaders.add(headers['Authorization']);
     final statusCode = _statusCodes.length > authorizationHeaders.length - 1
         ? _statusCodes[authorizationHeaders.length - 1]

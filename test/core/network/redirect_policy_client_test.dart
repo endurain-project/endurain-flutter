@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:endurain/core/models/app_exception.dart';
@@ -262,6 +263,27 @@ void main() {
 
       expect(response.statusCode, 302);
       expect(inner.requests, hasLength(1));
+    });
+
+    test('carries the abort trigger to the next hop', () async {
+      final inner = _ScriptedClient([
+        _redirect(302, 'https://a.test/moved'),
+        _ok('done'),
+      ]);
+      final client = RedirectPolicyClient(inner);
+      final abort = Completer<void>();
+
+      await client.send(
+        http.AbortableRequest(
+          'GET',
+          Uri.parse('https://a.test/x'),
+          abortTrigger: abort.future,
+        ),
+      );
+
+      final followed = inner.requests[1];
+      expect(followed, isA<http.Abortable>());
+      expect((followed as http.Abortable).abortTrigger, same(abort.future));
     });
 
     test('disables transport-level redirect following', () async {

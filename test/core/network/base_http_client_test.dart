@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/network/base_http_client.dart';
@@ -274,6 +276,122 @@ void main() {
           );
         },
       );
+
+      test('aborts a request that gets no answer in time', () async {
+        final inner = _AbortRecordingClient();
+        final client = BaseHttpClient(
+          httpClient: inner,
+          timeout: const Duration(milliseconds: 1),
+        );
+
+        await expectLater(
+          client.post(Uri.parse('https://example.test/slow'), body: 'x'),
+          _throwsCode(AppErrorCode.requestTimeout),
+        );
+
+        expect(inner.sawAbortable, isTrue);
+        expect(inner.aborted, isTrue);
+      });
+
+      test('aborts a request whose body stops arriving', () async {
+        final inner = _AbortRecordingClient(answerHeaders: true);
+        final client = BaseHttpClient(
+          httpClient: inner,
+          timeout: const Duration(milliseconds: 1),
+        );
+
+        await expectLater(
+          client.get(Uri.parse('https://example.test/slow')),
+          _throwsCode(AppErrorCode.requestTimeout),
+        );
+
+        expect(inner.sawAbortable, isTrue);
+        expect(inner.aborted, isTrue);
+      });
+    });
+
+    group('request body', () {
+      test('sends a byte list as the body', () async {
+        List<int>? captured;
+        final client = BaseHttpClient(
+          httpClient: MockClient((request) async {
+            captured = request.bodyBytes;
+            return http.Response('', 204);
+          }),
+        );
+
+        await client.post(
+          Uri.parse('https://example.test/bytes'),
+          body: [1, 2],
+        );
+
+        expect(captured, [1, 2]);
+      });
+
+      test('sends a map as form fields', () async {
+        Map<String, String>? captured;
+        final client = BaseHttpClient(
+          httpClient: MockClient((request) async {
+            captured = request.bodyFields;
+            return http.Response('', 204);
+          }),
+        );
+
+        await client.post(
+          Uri.parse('https://example.test/form'),
+          body: {'grant_type': 'refresh_token'},
+        );
+
+        expect(captured, {'grant_type': 'refresh_token'});
+      });
+    });
+
+    test('rejects an unsupported method', () {
+      final client = BaseHttpClient(
+        httpClient: MockClient((_) async => http.Response('', 200)),
+      );
+
+      expect(
+        () => client.send('PATCH', Uri.parse('https://example.test/x')),
+        _throwsCode(AppErrorCode.unsupportedHttpMethod),
+      );
     });
   });
+}
+
+Matcher _throwsCode(AppErrorCode code) =>
+    throwsA(isA<AppException>().having((e) => e.code, 'code', code));
+
+/// Never answers on its own: it records whether the request can be aborted
+/// and, once its abort trigger fires, fails the way `IOClient` does, before
+/// the headers or (with [answerHeaders]) in the response body.
+class _AbortRecordingClient extends http.BaseClient {
+  _AbortRecordingClient({this.answerHeaders = false});
+
+  final bool answerHeaders;
+  bool? sawAbortable;
+  bool aborted = false;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    sawAbortable = request is http.Abortable;
+    final trigger = request is http.Abortable ? request.abortTrigger : null;
+    if (trigger == null) {
+      return Completer<http.StreamedResponse>().future;
+    }
+    if (!answerHeaders) {
+      await trigger;
+      aborted = true;
+      throw http.RequestAbortedException(request.url);
+    }
+    final body = StreamController<List<int>>();
+    unawaited(
+      trigger.then((_) {
+        aborted = true;
+        body.addError(http.RequestAbortedException(request.url));
+        return body.close();
+      }),
+    );
+    return http.StreamedResponse(body.stream, 200);
+  }
 }

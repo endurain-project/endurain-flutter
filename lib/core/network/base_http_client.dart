@@ -68,6 +68,13 @@ class BaseHttpClient {
   /// headers, applying the configured timeout, and converting a timeout into
   /// an [AppException] with [AppErrorCode.requestTimeout].
   ///
+  /// The timeout covers the whole exchange, up to the last byte of the body,
+  /// and aborts the request when it fires so the connection is not left open
+  /// for an answer nobody reads.
+  ///
+  /// A `POST` [body] is a [String], a `List<int>` or a `Map<String, String>`
+  /// of form fields, as [http.Client.post] takes it; a `GET` sends none.
+  ///
   /// Returns the raw [http.Response]; status checking and JSON decoding are the
   /// caller's responsibility (or use the high-level helpers below).
   ///
@@ -79,22 +86,25 @@ class BaseHttpClient {
     Map<String, String>? extraHeaders,
     Object? body,
   }) {
-    final headers = _mergeHeaders(extraHeaders);
-    final Future<http.Response> request;
-    switch (method) {
-      case 'GET':
-        request = _client.get(url, headers: headers);
-      case 'POST':
-        request = _client.post(url, headers: headers, body: body);
-      default:
-        throw AppException(AppErrorCode.unsupportedHttpMethod, details: method);
+    if (method != 'GET' && method != 'POST') {
+      throw AppException(AppErrorCode.unsupportedHttpMethod, details: method);
     }
+    final abort = Completer<void>();
+    final request = http.AbortableRequest(
+      method,
+      url,
+      abortTrigger: abort.future,
+    )..headers.addAll(_mergeHeaders(extraHeaders));
     final stopwatch = Stopwatch()..start();
-    return request
+    // The abort makes the abandoned exchange fail later; `timeout` keeps
+    // listening to it, so that failure is consumed rather than unhandled.
+    return _sendAndRead(request, method == 'POST' ? body : null)
         .timeout(
           _timeout,
-          onTimeout: () =>
-              throw const AppException(AppErrorCode.requestTimeout),
+          onTimeout: () {
+            abort.complete();
+            throw const AppException(AppErrorCode.requestTimeout);
+          },
         )
         .then(
           (response) {
@@ -120,6 +130,24 @@ class BaseHttpClient {
             return Future<http.Response>.error(error, stackTrace);
           },
         );
+  }
+
+  Future<http.Response> _sendAndRead(http.Request request, Object? body) async {
+    switch (body) {
+      case null:
+        break;
+      case String():
+        request.body = body;
+      case List<Object?>():
+        request.bodyBytes = body.cast<int>();
+      case Map<Object?, Object?>():
+        request.bodyFields = body.cast<String, String>();
+      default:
+        throw ArgumentError(
+          'Unsupported request body type ${body.runtimeType}',
+        );
+    }
+    return http.Response.fromStream(await _client.send(request));
   }
 
   // ---------------------------------------------------------------------------

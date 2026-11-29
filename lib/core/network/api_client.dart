@@ -142,18 +142,28 @@ class ApiClient {
         ApiConstants.idempotencyKeyHeader: idempotencyKey,
     };
 
-    Future<http.StreamedResponse> upload() => _uploadAdapter
-        .uploadFile(
-          url: url,
-          headers: headers,
-          filePath: filePath,
-          fieldName: fieldName,
-        )
-        .timeout(
-          _uploadTimeout,
-          onTimeout: () =>
-              throw const AppException(AppErrorCode.requestTimeout),
-        );
+    // An upload with no response headers within the timeout is aborted. Each
+    // attempt has its own trigger, so the retry after a `401` is never aborted
+    // by the first attempt's. A retry of an upload the server processed
+    // before the abort is safe: it carries the same Idempotency-Key.
+    Future<http.StreamedResponse> upload() {
+      final abort = Completer<void>();
+      return _uploadAdapter
+          .uploadFile(
+            url: url,
+            headers: headers,
+            filePath: filePath,
+            fieldName: fieldName,
+            abortTrigger: abort.future,
+          )
+          .timeout(
+            _uploadTimeout,
+            onTimeout: () {
+              abort.complete();
+              throw const AppException(AppErrorCode.requestTimeout);
+            },
+          );
+    }
 
     http.StreamedResponse response = await upload();
 

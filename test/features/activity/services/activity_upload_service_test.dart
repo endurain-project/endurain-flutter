@@ -140,6 +140,49 @@ void main() {
       );
     });
 
+    for (final status in [200, 401]) {
+      test('reads a $status answer to the end of its body', () async {
+        var listened = false;
+        final body = StreamController<List<int>>();
+        body.onListen = () {
+          listened = true;
+          unawaited(body.close());
+        };
+        final service = ActivityUploadService(
+          config: const ActivityUploadConfig(
+            endpoint: '/upload',
+            fieldName: 'file',
+          ),
+          uploadFile: (
+            _,
+            _,
+            _, {
+            idempotencyKey,
+            expectedOrigin,
+            expectedProfileId,
+          }) => Future.value(http.StreamedResponse(body.stream, status)),
+        );
+
+        final upload = service.uploadGpx(_request());
+
+        if (status == 401) {
+          await expectLater(
+            upload,
+            throwsA(
+              isA<AppException>().having(
+                (exception) => exception.code,
+                'code',
+                AppErrorCode.sessionExpired,
+              ),
+            ),
+          );
+        } else {
+          await upload;
+        }
+        expect(listened, isTrue);
+      });
+    }
+
     test(
       'maps validation failures without raw server response details',
       () async {

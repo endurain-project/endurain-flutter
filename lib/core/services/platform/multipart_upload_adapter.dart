@@ -2,11 +2,14 @@ import 'package:endurain/core/network/redirect_policy_client.dart';
 import 'package:http/http.dart' as http;
 
 abstract class MultipartUploadAdapter {
+  /// Uploads [filePath] as the multipart field [fieldName]; completing
+  /// [abortTrigger] aborts the upload, before or after the response headers.
   Future<http.StreamedResponse> uploadFile({
     required Uri url,
     required Map<String, String> headers,
     required String filePath,
     required String fieldName,
+    Future<void>? abortTrigger,
   });
 }
 
@@ -25,8 +28,13 @@ class HttpMultipartUploadAdapter implements MultipartUploadAdapter {
     required Map<String, String> headers,
     required String filePath,
     required String fieldName,
+    Future<void>? abortTrigger,
   }) async {
-    final request = http.MultipartRequest('POST', url);
+    final request = http.AbortableMultipartRequest(
+      'POST',
+      url,
+      abortTrigger: abortTrigger,
+    );
     request.headers.addAll(headers);
     request.files.add(await http.MultipartFile.fromPath(fieldName, filePath));
 
