@@ -58,7 +58,7 @@ void main() {
             }
             if (path == ApiEndpoints.defaults.profileEndpoint) {
               expect(request.headers['Authorization'], 'Bearer access-1');
-              return http.Response('{"id":"$_uuid"}', 200);
+              return http.Response('{"id":"$_uuid","username":"joao"}', 200);
             }
             fail('Unexpected request to ${request.url}');
           }),
