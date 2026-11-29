@@ -8,8 +8,10 @@ import 'package:endurain/features/activity/screens/auto_pause_settings_screen.da
 import 'package:endurain/features/activity/screens/start_countdown_settings_screen.dart';
 import 'package:endurain/features/activity/widgets/activity_recording_overlay.dart';
 import 'package:endurain/features/auth/controllers/login_controller.dart';
+import 'package:endurain/features/auth/controllers/sign_up_controller.dart';
 import 'package:endurain/features/auth/screens/login_screen.dart';
 import 'package:endurain/features/auth/services/auth_coordinator.dart';
+import 'package:endurain/features/auth/services/sign_up_service.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
 import 'package:endurain/features/map/controllers/tile_server_settings_controller.dart';
 import 'package:endurain/features/map/screens/map_screen.dart';
@@ -102,6 +104,15 @@ class AppScreens {
       onLoginSuccess: onLoginSuccess,
       onCancel: onCancel,
       urlLauncherService: infra.urlLauncher,
+      createSignUpController: (serverUrl, settings) => SignUpController(
+        signUpService: SignUpService(
+          http: auth.http,
+          config: _services.config,
+          endpoints: infra.endpoints,
+        ),
+        serverUrl: serverUrl,
+        serverSettings: settings,
+      ),
       createController: () => LoginController(
         authCoordinator: AuthCoordinator(
           authService: auth.service,

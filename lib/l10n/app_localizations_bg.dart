@@ -243,6 +243,32 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Акаунтът не можа да бъде създаден';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Акаунтът не можа да бъде създаден: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Имейлът за потвърждение не можа да бъде изпратен отново. Опитайте по-късно.';
+
+  @override
+  String get errorSignUpUsernameTaken => 'Това потребителско име вече е заето';
+
+  @override
+  String get errorSignUpDisabled => 'Този сървър не приема нови акаунти';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Сървърът отговори на регистрацията със стъпка, която тази версия на приложението не поддържа. Обновете приложението и опитайте отново.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Грешно потребителско име или парола. Ако наскоро сте се регистрирали, акаунтът ви може все още да очаква потвърждение на имейла или одобрение от администратор.';
+
+  @override
   String get loginTitle => 'Вход';
 
   @override
@@ -416,6 +442,60 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get verify => 'Потвърди';
+
+  @override
+  String get signUpLink => 'Нямате акаунт? Регистрирайте се';
+
+  @override
+  String get signUpCreateAccount => 'Създаване на акаунт';
+
+  @override
+  String get signUpName => 'Име';
+
+  @override
+  String get signUpEmail => 'Имейл';
+
+  @override
+  String get signUpConfirmPassword => 'Потвърдете паролата';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Ще изберете паролата си чрез връзката, която ще ви изпратим по имейл.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Използвайте само латинските букви a–z без диакритика, цифри, точки, тирета и долни черти';
+
+  @override
+  String get signUpInvalidEmail => 'Въведете валиден имейл адрес';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Използвайте поне $min знака';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Проверете имейла си. Отворете връзката, изпратена до $email, за да потвърдите адреса си и да изберете парола.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Акаунтът ви е създаден. Администратор трябва да го одобри, преди да можете да влезете.';
+
+  @override
+  String get signUpReady => 'Акаунтът ви е създаден. Вече можете да влезете.';
+
+  @override
+  String get signUpBackToLogin => 'Обратно към входа';
+
+  @override
+  String get signUpResendVerification =>
+      'Изпрати отново имейла за потвърждение';
+
+  @override
+  String get signUpResendSent =>
+      'Ако този адрес очаква потвърждение, нов имейл е на път.';
 
   @override
   String get activityDiscard => 'Отхвърли';

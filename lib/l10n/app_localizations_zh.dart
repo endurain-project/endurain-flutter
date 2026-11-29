@@ -212,6 +212,30 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => '无法创建账户';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return '无法创建账户：$details';
+  }
+
+  @override
+  String get errorSignUpResendFailed => '无法重新发送验证邮件。请稍后再试。';
+
+  @override
+  String get errorSignUpUsernameTaken => '该用户名已被占用';
+
+  @override
+  String get errorSignUpDisabled => '此服务器不接受新账户';
+
+  @override
+  String get errorSignUpStepUnsupported => '服务器以此版本应用不支持的步骤回应了注册。请更新应用后重试。';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      '用户名或密码错误。如果你刚刚注册，你的账户可能仍在等待邮箱验证或管理员批准。';
+
+  @override
   String get loginTitle => '登录';
 
   @override
@@ -370,6 +394,55 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get verify => '验证';
+
+  @override
+  String get signUpLink => '还没有账户？注册';
+
+  @override
+  String get signUpCreateAccount => '创建账户';
+
+  @override
+  String get signUpName => '姓名';
+
+  @override
+  String get signUpEmail => '电子邮件';
+
+  @override
+  String get signUpConfirmPassword => '确认密码';
+
+  @override
+  String get signUpPasswordFromEmail => '你将通过我们发送到你邮箱的链接设置密码。';
+
+  @override
+  String get signUpInvalidUsername => '只能使用不带重音的拉丁字母 a–z、数字、点、连字符和下划线';
+
+  @override
+  String get signUpInvalidEmail => '请输入有效的电子邮件地址';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return '至少使用 $min 个字符';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return '请查收邮件。打开我们发送到 $email 的链接，验证你的地址并设置密码。';
+  }
+
+  @override
+  String get signUpAwaitApproval => '你的账户已创建。管理员批准后你才能登录。';
+
+  @override
+  String get signUpReady => '你的账户已创建。现在可以登录了。';
+
+  @override
+  String get signUpBackToLogin => '返回登录';
+
+  @override
+  String get signUpResendVerification => '重新发送验证邮件';
+
+  @override
+  String get signUpResendSent => '如果此地址正在等待验证，新的邮件已在路上。';
 
   @override
   String get activityDiscard => '放弃';
@@ -1651,6 +1724,31 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get errorSignUpFailed => '無法建立帳號';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return '無法建立帳號：$details';
+  }
+
+  @override
+  String get errorSignUpResendFailed => '無法重新寄送驗證郵件。請稍後再試。';
+
+  @override
+  String get errorSignUpUsernameTaken => '此使用者名稱已被使用';
+
+  @override
+  String get errorSignUpDisabled => '此伺服器不接受新帳號';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      '伺服器以此版本 App 不支援的步驟回應了註冊。請更新 App 後再試一次。';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      '使用者名稱或密碼錯誤。如果你剛註冊，你的帳號可能仍在等待電子郵件驗證或管理員核准。';
+
+  @override
   String get loginTitle => '登入';
 
   @override
@@ -1809,6 +1907,55 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get verify => '驗證';
+
+  @override
+  String get signUpLink => '還沒有帳號？註冊';
+
+  @override
+  String get signUpCreateAccount => '建立帳號';
+
+  @override
+  String get signUpName => '姓名';
+
+  @override
+  String get signUpEmail => '電子郵件';
+
+  @override
+  String get signUpConfirmPassword => '確認密碼';
+
+  @override
+  String get signUpPasswordFromEmail => '你將透過我們寄到你信箱的連結設定密碼。';
+
+  @override
+  String get signUpInvalidUsername => '只能使用不帶重音的拉丁字母 a–z、數字、點、連字號和底線';
+
+  @override
+  String get signUpInvalidEmail => '請輸入有效的電子郵件地址';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return '至少使用 $min 個字元';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return '請查收郵件。開啟我們寄到 $email 的連結，驗證你的地址並設定密碼。';
+  }
+
+  @override
+  String get signUpAwaitApproval => '你的帳號已建立。管理員核准後你才能登入。';
+
+  @override
+  String get signUpReady => '你的帳號已建立。現在可以登入了。';
+
+  @override
+  String get signUpBackToLogin => '返回登入';
+
+  @override
+  String get signUpResendVerification => '重新寄送驗證郵件';
+
+  @override
+  String get signUpResendSent => '如果此地址正在等待驗證，新的郵件已在路上。';
 
   @override
   String get activityDiscard => '捨棄';

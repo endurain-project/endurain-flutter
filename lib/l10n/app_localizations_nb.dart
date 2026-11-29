@@ -240,6 +240,32 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Kunne ikke opprette kontoen';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Kunne ikke opprette kontoen: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Kunne ikke sende bekreftelses-e-posten på nytt. Prøv igjen senere.';
+
+  @override
+  String get errorSignUpUsernameTaken => 'Det brukernavnet er allerede tatt';
+
+  @override
+  String get errorSignUpDisabled => 'Denne serveren tar ikke imot nye kontoer';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Serveren svarte på registreringen med et trinn denne versjonen av appen ikke støtter. Oppdater appen og prøv igjen.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Feil brukernavn eller passord. Hvis du nylig registrerte deg, venter kontoen kanskje fortsatt på bekreftelse av e-posten eller godkjenning fra en administrator.';
+
+  @override
   String get loginTitle => 'Logg inn';
 
   @override
@@ -412,6 +438,59 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get verify => 'Verifiser';
+
+  @override
+  String get signUpLink => 'Har du ikke en konto? Registrer deg';
+
+  @override
+  String get signUpCreateAccount => 'Opprett konto';
+
+  @override
+  String get signUpName => 'Navn';
+
+  @override
+  String get signUpEmail => 'E-post';
+
+  @override
+  String get signUpConfirmPassword => 'Bekreft passord';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Du velger passordet ditt via lenken vi sender deg på e-post.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Bruk bare bokstavene a–z uten aksenter eller æ, ø og å, tall, punktum, bindestrek og understrek';
+
+  @override
+  String get signUpInvalidEmail => 'Skriv inn en gyldig e-postadresse';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Bruk minst $min tegn';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Sjekk e-posten din. Åpne lenken vi sendte til $email for å bekrefte adressen og velge passord.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Kontoen din er opprettet. En administrator må godkjenne den før du kan logge inn.';
+
+  @override
+  String get signUpReady => 'Kontoen din er opprettet. Du kan logge inn nå.';
+
+  @override
+  String get signUpBackToLogin => 'Tilbake til innlogging';
+
+  @override
+  String get signUpResendVerification => 'Send bekreftelses-e-posten på nytt';
+
+  @override
+  String get signUpResendSent =>
+      'Hvis denne adressen venter på bekreftelse, er en ny e-post på vei.';
 
   @override
   String get activityDiscard => 'Forkast';

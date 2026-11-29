@@ -244,6 +244,32 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Kontot kunde inte skapas';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Kontot kunde inte skapas: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Verifieringsmejlet kunde inte skickas igen. Försök igen senare.';
+
+  @override
+  String get errorSignUpUsernameTaken => 'Det användarnamnet är redan upptaget';
+
+  @override
+  String get errorSignUpDisabled => 'Den här servern tar inte emot nya konton';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Servern svarade på registreringen med ett steg som den här versionen av appen inte stöder. Uppdatera appen och försök igen.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Fel användarnamn eller lösenord. Om du nyss registrerade dig kan kontot fortfarande vänta på att e-postadressen bekräftas eller på en administratörs godkännande.';
+
+  @override
   String get loginTitle => 'Logga in';
 
   @override
@@ -416,6 +442,59 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get verify => 'Verifiera';
+
+  @override
+  String get signUpLink => 'Har du inget konto? Registrera dig';
+
+  @override
+  String get signUpCreateAccount => 'Skapa konto';
+
+  @override
+  String get signUpName => 'Namn';
+
+  @override
+  String get signUpEmail => 'E-post';
+
+  @override
+  String get signUpConfirmPassword => 'Bekräfta lösenord';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Du väljer ditt lösenord via länken vi skickar till dig per e-post.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Använd bara bokstäverna a–z utan accenter eller å, ä och ö, siffror, punkter, bindestreck och understreck';
+
+  @override
+  String get signUpInvalidEmail => 'Ange en giltig e-postadress';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Använd minst $min tecken';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Kolla din e-post. Öppna länken vi skickade till $email för att bekräfta adressen och välja lösenord.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Ditt konto har skapats. En administratör måste godkänna det innan du kan logga in.';
+
+  @override
+  String get signUpReady => 'Ditt konto har skapats. Du kan logga in nu.';
+
+  @override
+  String get signUpBackToLogin => 'Tillbaka till inloggningen';
+
+  @override
+  String get signUpResendVerification => 'Skicka verifieringsmejlet igen';
+
+  @override
+  String get signUpResendSent =>
+      'Om den här adressen väntar på verifiering är ett nytt mejl på väg.';
 
   @override
   String get activityDiscard => 'Släng';

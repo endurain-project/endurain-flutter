@@ -59,6 +59,14 @@ void main() {
         );
       });
 
+      test('sign-up endpoints', () {
+        expect(
+          endpoints.signUpRequestEndpoint,
+          '/api/v1/public/sign-up/request',
+        );
+        expect(endpoints.signUpResendEndpoint, '/api/v1/public/sign-up/resend');
+      });
+
       test('activityUploadEndpoint', () {
         expect(endpoints.activityUploadEndpoint, '/api/v1/activities/upload');
       });

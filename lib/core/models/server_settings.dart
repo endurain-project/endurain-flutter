@@ -10,6 +10,7 @@ class ServerSettings {
     required this.currency,
     required this.numRecordsPerPage,
     required this.signupEnabled,
+    this.signupRequireEmailVerification = false,
     required this.ssoEnabled,
     required this.localLoginEnabled,
     required this.ssoAutoRedirect,
@@ -28,6 +29,11 @@ class ServerSettings {
   final String currency;
   final int numRecordsPerPage;
   final bool signupEnabled;
+
+  /// Whether a new account verifies its email address before it can sign in.
+  /// The password is then chosen from the emailed link, so a sign-up request
+  /// must not carry one.
+  final bool signupRequireEmailVerification;
   final bool ssoEnabled;
   final bool localLoginEnabled;
   final bool ssoAutoRedirect;
@@ -51,6 +57,8 @@ class ServerSettings {
       currency: jsonString(json['currency']) ?? 'euro',
       numRecordsPerPage: jsonInt(json['num_records_per_page']) ?? 25,
       signupEnabled: jsonBool(json['signup_enabled']) ?? false,
+      signupRequireEmailVerification:
+          jsonBool(json['signup_require_email_verification']) ?? false,
       ssoEnabled: jsonBool(json['sso_enabled']) ?? false,
       localLoginEnabled: jsonBool(json['local_login_enabled']) ?? true,
       ssoAutoRedirect: jsonBool(json['sso_auto_redirect']) ?? false,
@@ -77,6 +85,7 @@ class ServerSettings {
       'currency': currency,
       'num_records_per_page': numRecordsPerPage,
       'signup_enabled': signupEnabled,
+      'signup_require_email_verification': signupRequireEmailVerification,
       'sso_enabled': ssoEnabled,
       'local_login_enabled': localLoginEnabled,
       'sso_auto_redirect': ssoAutoRedirect,

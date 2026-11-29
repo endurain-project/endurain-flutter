@@ -43,6 +43,10 @@ class ApiEndpoints {
   // Authenticated profile endpoint.
   String get profileEndpoint => '$_base/profile';
 
+  // Self-service sign-up, and sending its verification email again.
+  String get signUpRequestEndpoint => '$_base/public/sign-up/request';
+  String get signUpResendEndpoint => '$_base/public/sign-up/resend';
+
   // Server settings public endpoint
   String get serverSettingsEndpoint => '$_base/public/server-settings';
 
