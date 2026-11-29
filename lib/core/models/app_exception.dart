@@ -28,6 +28,14 @@ enum AppErrorCode {
   insecureRedirectRejected,
   insecureTransportNotAllowed,
   invalidTileServerUrl,
+
+  /// Signing out and deleting the local data finished signing out, but some
+  /// of the data could not be deleted.
+  localDataDeleteFailed,
+
+  /// The local data cannot be deleted while a recording is in progress (or
+  /// stopped and recoverable); nothing was signed out or deleted.
+  localDataDeleteRecordingInProgress,
   loginError,
   loginFailed,
   mfaVerificationError,

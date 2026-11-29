@@ -79,6 +79,14 @@ class AppLocalizationsFi extends AppLocalizations {
       'Paikallista aktiviteettia ei voitu poistaa';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Uloskirjautuminen onnistui, mutta osaa paikallisista tiedoista ei voitu poistaa';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Lopeta tai hylkää nykyinen tallennus ennen paikallisten tietojen poistamista';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Paikallinen GPX-tiedosto ei ole käytettävissä';
 
@@ -384,6 +392,14 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Palvelimelta ei voitu kirjautua ulos, mutta uloskirjautuminen tehtiin paikallisesti';
+
+  @override
+  String get logoutAndDeleteLocalData =>
+      'Kirjaudu ulos ja poista paikalliset tiedot';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Tälle laitteelle tallennetut aktiviteetit, reitit, terveystietojen tuonnit ja kellon istunnot poistetaan, myös aktiviteetit, joita ei ole vielä lähetetty. Tätä ei voi kumota.';
 
   @override
   String get ssoBrowserLaunchFailed =>

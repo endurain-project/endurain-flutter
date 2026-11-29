@@ -80,6 +80,14 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att ta bort den lokala aktiviteten';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Du loggades ut, men vissa lokala data kunde inte tas bort';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Avsluta eller förkasta den pågående inspelningen innan du tar bort lokala data';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Den lokala GPX-filen är inte tillgänglig';
 
@@ -384,6 +392,13 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Det gick inte att logga ut från servern, men du loggades ut lokalt';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Logga ut och ta bort lokala data';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Aktiviteter, rutter, hälsoimporter och klocksessioner som sparats på den här enheten tas bort, även aktiviteter som inte har laddats upp ännu. Det går inte att ångra.';
 
   @override
   String get ssoBrowserLaunchFailed =>

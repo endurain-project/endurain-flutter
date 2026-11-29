@@ -104,31 +104,16 @@ void main() {
       final repository = ServerSettingsRepository(
         storage: storage,
         authService: _FailingLogoutAuthService(storage),
+        logoutAndDeleteLocalData: () async => true,
       );
 
-      // The screen is pushed, so the scope sits above the navigator.
-      await tester.pumpWidget(
-        TestMaterialApp(
-          child: Scaffold(
-            body: Builder(
-              builder: (context) => TextButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => ServerSettingsScreen(
-                      repository: repository,
-                      onLogout: () => loggedOut = true,
-                    ),
-                  ),
-                ),
-                child: const Text('open'),
-              ),
-            ),
-          ),
+      await _pumpPushed(
+        tester,
+        ServerSettingsScreen(
+          repository: repository,
+          onLogout: () => loggedOut = true,
         ),
       );
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
 
       await tester.tap(find.text(l10n.logout));
       await tester.pumpAndSettle();
@@ -139,6 +124,77 @@ void main() {
       expect(loggedOut, isTrue);
       expect(find.text(l10n.errorSecureStorageDeleteFailed), findsOneWidget);
       expect(find.byType(ServerSettingsScreen), findsNothing);
+    });
+
+    testWidgets('logs out and deletes local data once confirmed', (
+      tester,
+    ) async {
+      final storage = SecureStorageService();
+      var loggedOut = false;
+      var deletions = 0;
+      final repository = ServerSettingsRepository(
+        storage: storage,
+        authService: AuthService(storage: storage),
+        logoutAndDeleteLocalData: () async {
+          deletions++;
+          return true;
+        },
+      );
+
+      await _pumpPushed(
+        tester,
+        ServerSettingsScreen(
+          repository: repository,
+          onLogout: () => loggedOut = true,
+        ),
+      );
+
+      await tester.tap(find.text(l10n.logoutAndDeleteLocalData));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(l10n.logoutAndDeleteLocalDataConfirmMessage),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(l10n.logoutAndDeleteLocalData).last);
+      await tester.pumpAndSettle();
+
+      expect(deletions, 1);
+      expect(loggedOut, isTrue);
+      expect(find.byType(ServerSettingsScreen), findsNothing);
+    });
+
+    testWidgets('keeps the session while a recording is in progress', (
+      tester,
+    ) async {
+      final storage = SecureStorageService();
+      var loggedOut = false;
+      final repository = ServerSettingsRepository(
+        storage: storage,
+        authService: AuthService(storage: storage),
+        logoutAndDeleteLocalData: () async => throw const AppException(
+          AppErrorCode.localDataDeleteRecordingInProgress,
+        ),
+      );
+
+      await _pumpPushed(
+        tester,
+        ServerSettingsScreen(
+          repository: repository,
+          onLogout: () => loggedOut = true,
+        ),
+      );
+
+      await tester.tap(find.text(l10n.logoutAndDeleteLocalData));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.logoutAndDeleteLocalData).last);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(l10n.errorLocalDataDeleteRecordingInProgress),
+        findsOneWidget,
+      );
+      expect(loggedOut, isFalse);
+      expect(find.byType(ServerSettingsScreen), findsOneWidget);
     });
   });
 }
@@ -158,7 +214,30 @@ ServerSettingsRepository _repository(SecureStorageService storage) {
   return ServerSettingsRepository(
     storage: storage,
     authService: AuthService(storage: storage),
+    logoutAndDeleteLocalData: () async => true,
   );
+}
+
+/// Pushes [screen] over a page, as the settings tab does, so the scope sits
+/// above the navigator and a logout can pop it.
+Future<void> _pumpPushed(WidgetTester tester, Widget screen) async {
+  await tester.pumpWidget(
+    TestMaterialApp(
+      child: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => screen),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('open'));
+  await tester.pumpAndSettle();
 }
 
 class _SettingsTestApp extends StatelessWidget {

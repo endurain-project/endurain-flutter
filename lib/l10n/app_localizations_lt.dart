@@ -79,6 +79,14 @@ class AppLocalizationsLt extends AppLocalizations {
       'Nepavyko ištrinti vietinės veiklos';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Atsijungta, bet kai kurių vietinių duomenų nepavyko ištrinti';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Prieš ištrindami vietinius duomenis užbaikite arba atmeskite dabartinį įrašą';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Vietinis GPX failas nepasiekiamas';
 
@@ -379,6 +387,14 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Nepavyko atsijungti nuo serverio, bet atsijungta vietoje';
+
+  @override
+  String get logoutAndDeleteLocalData =>
+      'Atsijungti ir ištrinti vietinius duomenis';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Šiame įrenginyje saugomos veiklos, maršrutai, sveikatos duomenų importai ir laikrodžio sesijos bus ištrinti, įskaitant dar neįkeltas veiklas. Šio veiksmo atšaukti negalima.';
 
   @override
   String get ssoBrowserLaunchFailed =>

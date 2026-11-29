@@ -69,6 +69,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorActivityLocalDeleteFailed => '无法删除本地活动';
 
   @override
+  String get errorLocalDataDeleteFailed => '已退出登录，但部分本地数据无法删除';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress => '请先完成或放弃当前记录，再删除本地数据';
+
+  @override
   String get errorActivityLocalGpxMissing => '本地 GPX 文件不可用';
 
   @override
@@ -338,6 +344,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get logoutServerFailedWarning => '无法从服务器退出登录，但已在本地退出';
+
+  @override
+  String get logoutAndDeleteLocalData => '退出登录并删除本地数据';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      '此设备上存储的活动、路线、健康导入记录和手表会话将被删除，包括尚未上传的活动。此操作无法撤销。';
 
   @override
   String get ssoBrowserLaunchFailed => '无法在系统浏览器中打开 SSO 登录';
@@ -1584,6 +1597,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get errorActivityLocalDeleteFailed => '無法刪除本機活動';
 
   @override
+  String get errorLocalDataDeleteFailed => '已登出，但部分本機資料無法刪除';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress => '請先完成或捨棄目前的記錄，再刪除本機資料';
+
+  @override
   String get errorActivityLocalGpxMissing => '本機 GPX 檔案無法使用';
 
   @override
@@ -1854,6 +1873,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get logoutServerFailedWarning => '無法從伺服器登出，但已在本機登出';
+
+  @override
+  String get logoutAndDeleteLocalData => '登出並刪除本機資料';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      '此裝置上儲存的活動、路線、健康匯入記錄和手錶工作階段將被刪除，包括尚未上傳的活動。此操作無法復原。';
 
   @override
   String get ssoBrowserLaunchFailed => '無法在系統瀏覽器中開啟 SSO 登入';

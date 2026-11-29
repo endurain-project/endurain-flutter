@@ -442,6 +442,45 @@ void main() {
     });
   });
 
+  group('deleteLocalData', () {
+    test('forgets every profile and stops the background trigger', () async {
+      const otherProfileId = 'profile-2';
+      await enable();
+      await settings.setConnected(profile.id, true);
+      await settings.setWorkoutChangesToken(profile.id, 'token');
+      await settings.setAutoSyncEnabled(otherProfileId, true);
+      await importStore.markImported(
+        profileId: otherProfileId,
+        sourceId: 'workout-1',
+        localActivityId: 'local-1',
+      );
+      // The wipe runs after sign-out, so the signed-out profile is passed in.
+      activeProfile = null;
+
+      await service.deleteLocalData(signedOutProfileId: profile.id);
+
+      expect(await settings.isAutoSyncEnabled(profile.id), isFalse);
+      expect(await settings.isConnected(profile.id), isFalse);
+      expect(await settings.workoutChangesToken(profile.id), isNull);
+      expect(await settings.isAutoSyncEnabled(otherProfileId), isFalse);
+      expect(await importStore.listProfileIds(), isEmpty);
+      expect(background.scheduled, [false]);
+    });
+
+    test('runs with no signed-out profile', () async {
+      await importStore.markImported(
+        profileId: profile.id,
+        sourceId: 'workout-1',
+        localActivityId: 'local-1',
+      );
+
+      await service.deleteLocalData(signedOutProfileId: null);
+
+      expect(await importStore.listProfileIds(), isEmpty);
+      expect(background.scheduled, [false]);
+    });
+  });
+
   group('syncInBackground', () {
     test('imports and waits for the uploads', () async {
       await enable();

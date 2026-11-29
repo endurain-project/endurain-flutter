@@ -182,6 +182,17 @@ void main() {
       expect(await storage.getUsername(), 'joao');
     });
 
+    test('deleteUsername forgets the username and keeps the server', () async {
+      final storage = SecureStorageService();
+      await storage.setServerUrl('https://example.test');
+      await storage.setUsername('joao');
+
+      await storage.deleteUsername();
+
+      expect(await storage.getUsername(), isNull);
+      expect(await storage.getServerUrl(), 'https://example.test');
+    });
+
     test('read returns null for a missing key', () async {
       final storage = SecureStorageService();
 

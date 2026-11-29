@@ -312,6 +312,15 @@ class ActivityModule {
         status != ActivityRecordingStatus.stopping;
   }
 
+  /// Whether a recording is active, stopping, or failed and recoverable, so
+  /// deleting the local data now would miss the track it is about to store.
+  bool hasRecordingInProgress() {
+    final state = recordingController.state;
+    return state.isActive ||
+        state.status == ActivityRecordingStatus.stopping ||
+        state.canRecover;
+  }
+
   ActivityRecordingStatus? _previousRecordingStatus;
 
   /// Reconnects the remembered external sensors when a recording leaves the

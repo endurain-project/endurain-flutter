@@ -79,6 +79,14 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się usunąć lokalnej aktywności';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Wylogowano, ale nie udało się usunąć części danych lokalnych';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Zakończ lub odrzuć bieżące nagrywanie przed usunięciem danych lokalnych';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Lokalny plik GPX jest niedostępny';
 
@@ -385,6 +393,13 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Nie udało się wylogować z serwera, ale wylogowano lokalnie';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Wyloguj się i usuń dane lokalne';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Aktywności, trasy, zaimportowane dane zdrowotne i sesje z zegarka zapisane na tym urządzeniu zostaną usunięte, w tym aktywności, które nie zostały jeszcze przesłane. Tej operacji nie można cofnąć.';
 
   @override
   String get ssoBrowserLaunchFailed =>

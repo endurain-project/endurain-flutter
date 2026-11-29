@@ -286,6 +286,12 @@ class SqfliteActivityStore implements LocalActivityStore {
   }
 
   @override
+  Future<void> deleteAll() async {
+    final db = await _open();
+    await db.delete(_tableActivity);
+  }
+
+  @override
   Future<List<LocalActivityRecord>> listPage({
     required int offset,
     required int limit,

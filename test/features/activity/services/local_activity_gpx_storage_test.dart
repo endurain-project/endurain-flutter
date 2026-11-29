@@ -117,5 +117,37 @@ void main() {
         ),
       );
     });
+
+    test(
+      'deleteAll removes every GPX file and leaves the active log',
+      () async {
+        final first = await storage.write(id: 'activity_1', gpx: '<gpx />');
+        final second = await storage.write(id: 'activity_2', gpx: '<gpx />');
+        final active = Directory(
+          '${tempDirectory.path}/activity_records/active',
+        )..createSync(recursive: true);
+
+        await storage.deleteAll();
+
+        expect(await storage.exists(first), isFalse);
+        expect(await storage.exists(second), isFalse);
+        expect(active.existsSync(), isTrue);
+      },
+    );
+
+    test('deleteAll succeeds when nothing was ever written', () async {
+      await storage.deleteAll();
+
+      expect(await storage.exists('activity_1.gpx'), isFalse);
+    });
+
+    test('a write after deleteAll recreates the directory', () async {
+      await storage.write(id: 'activity_1', gpx: '<gpx />');
+      await storage.deleteAll();
+
+      final fileName = await storage.write(id: 'activity_2', gpx: '<gpx />');
+
+      expect(await storage.read(fileName), '<gpx />');
+    });
   });
 }

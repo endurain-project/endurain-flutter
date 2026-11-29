@@ -79,6 +79,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível apagar a atividade local';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Saiu, mas não foi possível apagar alguns dados locais';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Termine ou descarte a gravação atual antes de apagar os dados locais';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'O ficheiro GPX local não está disponível';
 
@@ -388,6 +396,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Não foi possível sair do servidor, mas saiu localmente';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Sair e apagar dados locais';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'As atividades, percursos, importações de saúde e sessões do relógio guardadas neste dispositivo serão apagadas, incluindo atividades ainda não enviadas. Esta ação não pode ser anulada.';
 
   @override
   String get ssoBrowserLaunchFailed =>

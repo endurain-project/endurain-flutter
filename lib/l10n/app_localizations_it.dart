@@ -79,6 +79,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile eliminare l\'attività locale';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Disconnessione effettuata, ma non è stato possibile eliminare alcuni dati locali';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Termina o scarta la registrazione in corso prima di eliminare i dati locali';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Il file GPX locale non è disponibile';
 
@@ -386,6 +394,13 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Impossibile uscire dal server, ma disconnessione locale effettuata';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Esci ed elimina i dati locali';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Le attività, i percorsi, le importazioni dei dati sanitari e le sessioni dell\'orologio salvati su questo dispositivo verranno eliminati, comprese le attività non ancora caricate. L\'operazione non può essere annullata.';
 
   @override
   String get ssoBrowserLaunchFailed =>

@@ -79,6 +79,14 @@ class AppLocalizationsDa extends AppLocalizations {
       'Den lokale aktivitet kunne ikke slettes';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Logget ud, men nogle lokale data kunne ikke slettes';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Afslut eller kassér den aktuelle optagelse, før du sletter lokale data';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Den lokale GPX-fil er ikke tilgængelig';
 
@@ -380,6 +388,13 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Kunne ikke logge ud fra serveren, men loggede ud lokalt';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Log ud og slet lokale data';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Aktiviteter, ruter, sundhedsimporter og ursessioner gemt på denne enhed bliver slettet, også aktiviteter, der endnu ikke er uploadet. Dette kan ikke fortrydes.';
 
   @override
   String get ssoBrowserLaunchFailed =>

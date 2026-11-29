@@ -79,6 +79,14 @@ class AppLocalizationsRo extends AppLocalizations {
       'Activitatea locală nu a putut fi ștearsă';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'V-ați deconectat, dar unele date locale nu au putut fi șterse';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Finalizați sau renunțați la înregistrarea curentă înainte de a șterge datele locale';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Fișierul GPX local nu este disponibil';
 
@@ -386,6 +394,14 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Deconectarea de la server nu a reușit, dar v-ați deconectat local';
+
+  @override
+  String get logoutAndDeleteLocalData =>
+      'Deconectare și ștergerea datelor locale';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Activitățile, traseele, importurile de sănătate și sesiunile de pe ceas stocate pe acest dispozitiv vor fi șterse, inclusiv activitățile care nu au fost încă încărcate. Această acțiune nu poate fi anulată.';
 
   @override
   String get ssoBrowserLaunchFailed =>

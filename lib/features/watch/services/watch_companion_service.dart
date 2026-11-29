@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/core/utils/serial_task_queue.dart';
 import 'package:endurain/core/utils/single_flight.dart';
 import 'package:endurain/features/watch/models/watch_session_handoff.dart';
 import 'package:endurain/features/watch/models/watch_settings.dart';
@@ -52,7 +53,8 @@ class WatchSyncSummary {
 /// [syncPendingSessions] is single-flight, so a link-status change, a push
 /// event, and an app-resume cannot start overlapping drains. A request that
 /// arrives while a drain is running schedules one follow-up pass, so a handoff
-/// queued after the running pass read the list is still picked up.
+/// queued after the running pass read the list is still picked up. Sync passes
+/// and [discardPendingSessions] take turns on the inbox, never overlapping.
 class WatchCompanionService {
   WatchCompanionService({
     required WatchTransportAdapter transport,
@@ -80,9 +82,12 @@ class WatchCompanionService {
   final DiagnosticsRecorder _diagnostics;
 
   StreamSubscription<WatchTransportEvent>? _eventSubscription;
+
+  /// Serializes the work that reads the inbox: sync passes and discards.
+  final SerialTaskQueue _inboxWork = SerialTaskQueue();
   late final SingleFlight<WatchSyncSummary> _syncFlight =
       SingleFlight<WatchSyncSummary>(
-        pass: _runSync,
+        pass: () => _inboxWork.run(_runSync),
         combine: (total, next) => total + next,
         canContinue: () => !_disposed,
       );
@@ -97,6 +102,25 @@ class WatchCompanionService {
   /// A call made while a drain is running joins it, and also schedules one
   /// more pass once it finishes; the returned summary covers both passes.
   Future<WatchSyncSummary> syncPendingSessions() => _syncFlight.run();
+
+  /// Acknowledges every pending handoff without storing it, so neither the
+  /// phone nor the watch keeps those sessions. Used when the user deletes the
+  /// local data at sign-out.
+  ///
+  /// Runs after a sync pass in progress, so whatever that pass stored is
+  /// already in the local activities the caller deletes next. A watch out of
+  /// reach keeps its own copies until the acknowledgements reach it.
+  ///
+  /// Unlike [syncPendingSessions], a transport failure is thrown, so the
+  /// caller can report that some sessions were not discarded.
+  Future<void> discardPendingSessions() {
+    return _inboxWork.run(() async {
+      final handoffs = await _transport.drainPendingHandoffs();
+      for (final handoff in handoffs) {
+        await _transport.acknowledgeHandoff(handoff.sessionId);
+      }
+    });
+  }
 
   Future<WatchSyncSummary> _runSync() async {
     if (_disposed) {

@@ -71,6 +71,21 @@ void main() {
       expect(result, isFalse);
       expect(repository.logoutCallCount, 1);
     });
+
+    test('logoutAndDeleteLocalData delegates to the repository', () async {
+      final repository = _FakeServerSettingsRepository(
+        settings: settingsFor(),
+        logoutResult: false,
+      );
+      final controller = controllerFor(repository);
+      addTearDown(controller.dispose);
+
+      final result = await controller.logoutAndDeleteLocalData();
+
+      expect(result, isFalse);
+      expect(repository.deleteLocalDataCallCount, 1);
+      expect(repository.logoutCallCount, 0);
+    });
   });
 }
 
@@ -83,6 +98,7 @@ class _FakeServerSettingsRepository implements ServerSettingsRepository {
   final StoredServerSettings settings;
   final bool logoutResult;
   int logoutCallCount = 0;
+  int deleteLocalDataCallCount = 0;
 
   @override
   Future<StoredServerSettings> loadSettings() async => settings;
@@ -90,6 +106,12 @@ class _FakeServerSettingsRepository implements ServerSettingsRepository {
   @override
   Future<bool> logout() async {
     logoutCallCount++;
+    return logoutResult;
+  }
+
+  @override
+  Future<bool> logoutAndDeleteLocalData() async {
+    deleteLocalDataCallCount++;
     return logoutResult;
   }
 }

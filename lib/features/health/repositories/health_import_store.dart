@@ -78,6 +78,9 @@ abstract class HealthImportStore {
   /// Removes all imported-workout dedup rows and sync state for [profileId].
   Future<void> clearForProfile(String profileId);
 
+  /// Removes every imported-workout row and sync state of every profile.
+  Future<void> deleteAll();
+
   Future<List<HealthImportedWorkout>> listImported({
     required String profileId,
     required int offset,

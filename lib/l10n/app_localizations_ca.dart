@@ -79,6 +79,14 @@ class AppLocalizationsCa extends AppLocalizations {
       'No s\'ha pogut suprimir l\'activitat local';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'S\'ha tancat la sessió, però no s\'han pogut suprimir algunes dades locals';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Acabeu o descarteu l\'enregistrament actual abans de suprimir les dades locals';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'El fitxer GPX local no està disponible';
 
@@ -390,6 +398,14 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'No s\'ha pogut tancar la sessió al servidor, però s\'ha tancat localment';
+
+  @override
+  String get logoutAndDeleteLocalData =>
+      'Tanca la sessió i suprimeix les dades locals';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Se suprimiran les activitats, les rutes, les importacions de salut i les sessions del rellotge desades en aquest dispositiu, incloses les activitats que encara no s\'han pujat. Aquesta acció no es pot desfer.';
 
   @override
   String get ssoBrowserLaunchFailed =>

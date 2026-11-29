@@ -72,6 +72,8 @@ class HealthImportRepository {
   Future<void> clearForProfile(String profileId) =>
       _run(() => _store.clearForProfile(profileId));
 
+  Future<void> deleteAll() => _run(_store.deleteAll);
+
   Future<List<HealthImportedWorkout>> listImported({
     required String profileId,
     required int offset,

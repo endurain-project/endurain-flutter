@@ -44,4 +44,12 @@ class ServerSettingsController extends SafeNotifier {
   Future<bool> logout() {
     return _repository.logout();
   }
+
+  /// Signs out like [logout], then deletes the local activities, tracks,
+  /// health imports, watch sessions and diagnostics. Throws when a recording
+  /// in progress blocks it (nothing was signed out) or when some data could
+  /// not be deleted (the sign-out still happened).
+  Future<bool> logoutAndDeleteLocalData() {
+    return _repository.logoutAndDeleteLocalData();
+  }
 }
