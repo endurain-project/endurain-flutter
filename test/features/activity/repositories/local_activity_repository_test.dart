@@ -67,6 +67,21 @@ void main() {
       expect(await repository.list(), isEmpty);
       expect(await repository.hasGpx(record), isFalse);
     });
+
+    test('deleteAll removes every record and its GPX', () async {
+      final fileName = await repository.writeGpx(
+        id: 'activity_1',
+        gpx: '<gpx />',
+      );
+      final record = _record(id: 'activity_1', gpxFileName: fileName);
+      await repository.upsert(record);
+      await repository.upsert(_record(id: 'activity_2'));
+
+      await repository.deleteAll();
+
+      expect(await repository.list(), isEmpty);
+      expect(await repository.hasGpx(record), isFalse);
+    });
   });
 }
 

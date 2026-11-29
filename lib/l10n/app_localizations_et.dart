@@ -79,6 +79,14 @@ class AppLocalizationsEt extends AppLocalizations {
       'Kohalikku tegevust ei õnnestunud kustutada';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Välja logitud, kuid mõningaid kohalikke andmeid ei õnnestunud kustutada';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Lõpeta või loobu praegusest salvestusest enne kohalike andmete kustutamist';
+
+  @override
   String get errorActivityLocalGpxMissing => 'Kohalik GPX-fail pole saadaval';
 
   @override
@@ -381,6 +389,14 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Serverist väljalogimine ebaõnnestus, kuid väljalogimine tehti kohapeal';
+
+  @override
+  String get logoutAndDeleteLocalData =>
+      'Logi välja ja kustuta kohalikud andmed';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Selles seadmes salvestatud tegevused, marsruudid, terviseandmete impordid ja kella seansid kustutatakse, sealhulgas veel üles laadimata tegevused. Seda ei saa tagasi võtta.';
 
   @override
   String get ssoBrowserLaunchFailed =>

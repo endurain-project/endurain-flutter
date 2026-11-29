@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/core/utils/error_localizations.dart';
 import 'package:endurain/core/utils/server_url_resolver.dart';
@@ -42,27 +43,49 @@ class _ServerSettingsScreenState extends State<ServerSettingsScreen>
     unawaited(_controller.load());
   }
 
-  Future<void> _handleLogout() async {
+  /// Logs out, after a confirmation; with [deleteLocalData], also deletes
+  /// what this device keeps for its users.
+  Future<void> _handleLogout({required bool deleteLocalData}) async {
     final l10n = AppLocalizations.of(context)!;
 
     final confirmed = await DialogUtils.showConfirmDialog(
       context,
-      title: l10n.logoutConfirmTitle,
-      message: l10n.logoutConfirmMessage,
-      confirmText: l10n.logout,
+      title: deleteLocalData
+          ? l10n.logoutAndDeleteLocalData
+          : l10n.logoutConfirmTitle,
+      message: deleteLocalData
+          ? l10n.logoutAndDeleteLocalDataConfirmMessage
+          : l10n.logoutConfirmMessage,
+      confirmText: deleteLocalData
+          ? l10n.logoutAndDeleteLocalData
+          : l10n.logout,
       isDestructive: true,
     );
 
     if (confirmed && mounted) {
-      // The local clear can fail when secure storage is unavailable. The user
-      // asked to sign out, so the app still leaves the session; the message
-      // says what went wrong.
+      // The local clear can fail when secure storage is unavailable, and some
+      // local data may fail to delete. The user asked to sign out, so the app
+      // still leaves the session; the message says what went wrong.
       String? warning;
       try {
-        if (!await _controller.logout()) {
+        final signedOutOfServer = deleteLocalData
+            ? await _controller.logoutAndDeleteLocalData()
+            : await _controller.logout();
+        if (!signedOutOfServer) {
           warning = l10n.logoutServerFailedWarning;
         }
       } catch (error) {
+        if (error is AppException &&
+            error.code == AppErrorCode.localDataDeleteRecordingInProgress) {
+          // Refused before anything happened: the session stays.
+          if (mounted) {
+            await DialogUtils.showMessage(
+              context,
+              localizedErrorMessage(error, l10n),
+            );
+          }
+          return;
+        }
         warning = localizedErrorMessage(error, l10n);
       }
       if (warning != null && mounted) {
@@ -121,7 +144,17 @@ class _ServerSettingsScreenState extends State<ServerSettingsScreen>
                     ),
                     title: l10n.logout,
                     destructive: true,
-                    onTap: _handleLogout,
+                    onTap: () => _handleLogout(deleteLocalData: false),
+                  ),
+                  AdaptiveListTile(
+                    leading: AdaptiveIcon(
+                      materialIcon: Icons.delete_forever,
+                      cupertinoIcon: CupertinoIcons.trash,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                    title: l10n.logoutAndDeleteLocalData,
+                    destructive: true,
+                    onTap: () => _handleLogout(deleteLocalData: true),
                   ),
                 ],
               ),

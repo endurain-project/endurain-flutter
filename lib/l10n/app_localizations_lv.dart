@@ -79,6 +79,14 @@ class AppLocalizationsLv extends AppLocalizations {
       'Neizdevās izdzēst lokālo aktivitāti';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Atteikšanās veikta, bet dažus lokālos datus neizdevās dzēst';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Pirms lokālo datu dzēšanas pabeidziet vai atmetiet pašreizējo ierakstu';
+
+  @override
   String get errorActivityLocalGpxMissing => 'Lokālais GPX fails nav pieejams';
 
   @override
@@ -380,6 +388,13 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Neizdevās atteikties no servera, bet atteikšanās veikta lokāli';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Atteikties un dzēst lokālos datus';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Šajā ierīcē saglabātās aktivitātes, maršruti, veselības datu importi un pulksteņa sesijas tiks dzēstas, ieskaitot vēl neaugšupielādētās aktivitātes. Šo darbību nevar atsaukt.';
 
   @override
   String get ssoBrowserLaunchFailed =>

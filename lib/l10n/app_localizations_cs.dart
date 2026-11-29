@@ -79,6 +79,14 @@ class AppLocalizationsCs extends AppLocalizations {
       'Místní aktivitu se nepodařilo odstranit';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Odhlášení proběhlo, ale některá místní data se nepodařilo odstranit';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Před odstraněním místních dat dokončete nebo zahoďte aktuální záznam';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Místní soubor GPX není k dispozici';
 
@@ -383,6 +391,13 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Odhlášení ze serveru se nezdařilo, ale odhlášení proběhlo místně';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Odhlásit se a odstranit místní data';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Aktivity, trasy, importy zdravotních dat a relace z hodinek uložené v tomto zařízení budou odstraněny, včetně aktivit, které ještě nebyly nahrány. Tuto akci nelze vrátit zpět.';
 
   @override
   String get ssoBrowserLaunchFailed =>

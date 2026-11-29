@@ -112,4 +112,14 @@ class LocalActivityRepository {
     await _gpxStorage.delete(record.gpxFileName);
     await _store.delete(id);
   }
+
+  /// Deletes every record and every GPX file.
+  ///
+  /// The records go first: a GPX file left by a failed file delete is no
+  /// longer listed anywhere, whereas a record left without its file would
+  /// show an activity that cannot be opened.
+  Future<void> deleteAll() async {
+    await _store.deleteAll();
+    await _gpxStorage.deleteAll();
+  }
 }

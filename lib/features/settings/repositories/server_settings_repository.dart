@@ -10,9 +10,10 @@ class StoredServerSettings {
 
 /// Screen-scoped facade for the server & account settings screen.
 ///
-/// Composes the two auth concerns that screen needs — the stored server URL
-/// and username (`SecureStorageService`) and logout (`AuthService`) — behind
-/// one dependency so the screen stays thin. It is deliberately NOT a
+/// Composes the concerns that screen needs — the stored server URL and
+/// username (`SecureStorageService`), logout (`AuthService`), and logout with
+/// deleting the local data (injected by the composition root, since it spans
+/// other features) — behind one dependency so the screen stays thin. It is deliberately NOT a
 /// general-purpose repository: each concern still lives in its own owner. The
 /// tile-server URL is a map concern and has its own screen
 /// (`TileServerSettingsScreen`).
@@ -20,10 +21,12 @@ class ServerSettingsRepository {
   const ServerSettingsRepository({
     required this._storage,
     required AuthService authService,
+    required this._logoutAndDeleteLocalData,
   }) : _authService = authService;
 
   final SecureStorageService _storage;
   final AuthService _authService;
+  final Future<bool> Function() _logoutAndDeleteLocalData;
 
   Future<StoredServerSettings> loadSettings() async {
     final serverUrl = await _storage.getServerUrl();
@@ -35,4 +38,8 @@ class ServerSettingsRepository {
   Future<bool> logout() {
     return _authService.logout();
   }
+
+  /// Logs out like [logout], then deletes the data this device keeps for its
+  /// users.
+  Future<bool> logoutAndDeleteLocalData() => _logoutAndDeleteLocalData();
 }

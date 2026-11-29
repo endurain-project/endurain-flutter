@@ -79,6 +79,14 @@ class AppLocalizationsUk extends AppLocalizations {
       'Не вдалося видалити локальну активність';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Вихід виконано, але деякі локальні дані не вдалося видалити';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Завершіть або скасуйте поточний запис, перш ніж видаляти локальні дані';
+
+  @override
   String get errorActivityLocalGpxMissing => 'Локальний файл GPX недоступний';
 
   @override
@@ -382,6 +390,13 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Не вдалося вийти із сервера, але вихід виконано локально';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Вийти та видалити локальні дані';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Активності, маршрути, імпортовані дані про здоров\'я та сеанси з годинника, збережені на цьому пристрої, буде видалено, зокрема активності, які ще не вивантажено. Цю дію неможливо скасувати.';
 
   @override
   String get ssoBrowserLaunchFailed =>

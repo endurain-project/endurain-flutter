@@ -1,4 +1,5 @@
 import 'package:endurain/app/app_infrastructure.dart';
+import 'package:endurain/app/local_data_deletion.dart';
 import 'package:endurain/app/modules/activity_module.dart';
 import 'package:endurain/app/modules/auth_module.dart';
 import 'package:endurain/app/modules/health_module.dart';
@@ -121,15 +122,37 @@ class AppServices {
   /// Moves the local data of a pre-v0.21 account (integer id) onto the UUID
   /// profile id the same account has after the server upgrade. It spans the
   /// activity and health features, so it is wired here.
+  late final LegacyProfileAliasRepository _legacyProfileAliases =
+      LegacyProfileAliasRepository(preferences: _infra.preferences);
+
   late final LegacyProfileAdoptionService legacyProfileAdoption =
       LegacyProfileAdoptionService(
         readSession: _auth.session.readSession,
-        aliases: LegacyProfileAliasRepository(preferences: _infra.preferences),
+        aliases: _legacyProfileAliases,
         localActivities: _activity.localActivities,
         healthImports: _health.importRepository,
         healthSettings: _health.syncSettings,
         diagnostics: _infra.diagnostics,
       );
+
+  // ── Sign-out ───────────────────────────────────────────────────────────────
+
+  /// Signs out and deletes the data this device keeps for its users. It
+  /// spans the activity, health, watch and account-migration features, so it
+  /// is wired here.
+  late final LocalDataDeletion localDataDeletion = LocalDataDeletion(
+    isRecordingInProgress: _activity.hasRecordingInProgress,
+    readActiveProfile: _auth.session.getConnectionProfile,
+    signOut: _auth.service.logout,
+    discardWatchSessions: _watch.companion.discardPendingSessions,
+    deleteHealthData: (profileId) =>
+        _health.autoSyncService.deleteLocalData(signedOutProfileId: profileId),
+    deleteActivities: _activity.localActivities.deleteAll,
+    clearWatchLedger: _watch.ledger.clear,
+    clearLegacyProfileAliases: _legacyProfileAliases.clear,
+    clearUsername: _infra.secureStorage.deleteUsername,
+    clearDiagnostics: _infra.diagnostics.clearReport,
+  );
 
   // ── Map ────────────────────────────────────────────────────────────────────
 

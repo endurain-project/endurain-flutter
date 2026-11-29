@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/watch/models/watch_link_status.dart';
 import 'package:endurain/features/watch/models/watch_session_handoff.dart';
 import 'package:endurain/features/watch/models/watch_settings.dart';
@@ -89,6 +90,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late Directory supportDirectory;
+  late LocalActivityRepository repository;
   late WatchSessionIngestionService ingestion;
 
   WatchSessionHandoff buildHandoff({
@@ -133,7 +135,7 @@ void main() {
 
   setUp(() async {
     supportDirectory = await Directory.systemTemp.createTemp('watch_companion');
-    final repository = createTestLocalActivityRepository(supportDirectory);
+    repository = createTestLocalActivityRepository(supportDirectory);
     ingestion = WatchSessionIngestionService(
       repository: repository,
       ledger: WatchIngestionLedger(preferences: FakePreferencesStore()),
@@ -396,6 +398,65 @@ void main() {
     expect(transport.drainCount, 2);
     expect(summary.ingested, 1);
     expect(transport.acknowledged, ['watch_session_1']);
+    await service.dispose();
+  });
+
+  test('discarding acknowledges every pending session unstored', () async {
+    final transport = FakeWatchTransport(
+      handoffs: [
+        buildHandoff(),
+        buildHandoff(sessionId: 'watch_session_2', isComplete: false),
+      ],
+    );
+    final service = WatchCompanionService(
+      transport: transport,
+      ingestionService: ingestion,
+      readSettings: readSettings,
+    );
+
+    await service.discardPendingSessions();
+
+    expect(transport.acknowledged, ['watch_session_1', 'watch_session_2']);
+    expect(await repository.count(), 0);
+    await service.dispose();
+  });
+
+  test('discarding waits for the sync pass in progress', () async {
+    final gate = Completer<void>();
+    final transport = FakeWatchTransport(handoffs: [buildHandoff()])
+      ..drainGate = gate;
+    final service = WatchCompanionService(
+      transport: transport,
+      ingestionService: ingestion,
+      readSettings: readSettings,
+    );
+
+    final sync = service.syncPendingSessions();
+    await pumpEventQueue();
+    final discard = service.discardPendingSessions();
+    await pumpEventQueue();
+
+    // The discard has not read the inbox while the sync still holds it.
+    expect(transport.drainCount, 1);
+
+    transport.drainGate = null;
+    gate.complete();
+    await sync;
+    await discard;
+
+    expect(transport.drainCount, 2);
+    expect(await repository.count(), 1);
+    await service.dispose();
+  });
+
+  test('a transport failure fails the discard', () async {
+    final service = WatchCompanionService(
+      transport: FakeWatchTransport(failDrain: true),
+      ingestionService: ingestion,
+      readSettings: readSettings,
+    );
+
+    await expectLater(service.discardPendingSessions(), throwsStateError);
     await service.dispose();
   });
 

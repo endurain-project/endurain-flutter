@@ -85,6 +85,14 @@
   "@errorActivityLocalDeleteFailed": {
     "description": "Erro ao apagar atividade local sem expor caminhos de ficheiros - Usado em: error_localizations.dart"
   },
+  "errorLocalDataDeleteFailed": "Saiu, mas não foi possível apagar alguns dados locais",
+  "@errorLocalDataDeleteFailed": {
+    "description": "Mostrado quando a sessão terminou mas alguns dados locais não foram apagados - Usado em: error_localizations.dart"
+  },
+  "errorLocalDataDeleteRecordingInProgress": "Termine ou descarte a gravação atual antes de apagar os dados locais",
+  "@errorLocalDataDeleteRecordingInProgress": {
+    "description": "Mostrado quando os dados locais não podem ser apagados por haver uma gravação em curso; a sessão mantém-se - Usado em: error_localizations.dart"
+  },
   "errorActivityLocalGpxMissing": "O ficheiro GPX local não está disponível",
   "@errorActivityLocalGpxMissing": {
     "description": "Erro de GPX local indisponível sem expor caminhos de ficheiros - Usado em: error_localizations.dart"
@@ -480,6 +488,14 @@
   "logoutServerFailedWarning": "Não foi possível sair do servidor, mas saiu localmente",
   "@logoutServerFailedWarning": {
     "description": "Aviso exibido quando o logout do servidor falha mas o logout local é bem-sucedido - Usado em: server_settings_screen.dart"
+  },
+  "logoutAndDeleteLocalData": "Sair e apagar dados locais",
+  "@logoutAndDeleteLocalData": {
+    "description": "Rótulo do botão e título do diálogo que terminam a sessão e apagam os dados guardados no dispositivo - Usado em: server_settings_screen.dart"
+  },
+  "logoutAndDeleteLocalDataConfirmMessage": "As atividades, percursos, importações de saúde e sessões do relógio guardadas neste dispositivo serão apagadas, incluindo atividades ainda não enviadas. Esta ação não pode ser anulada.",
+  "@logoutAndDeleteLocalDataConfirmMessage": {
+    "description": "Mensagem de confirmação antes de terminar a sessão e apagar os dados locais - Usado em: server_settings_screen.dart"
   },
   "ssoBrowserLaunchFailed": "Não foi possível abrir o login SSO no navegador do sistema",
   "@ssoBrowserLaunchFailed": {

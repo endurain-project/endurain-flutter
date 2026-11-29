@@ -348,6 +348,15 @@ class SqfliteHealthImportStore implements HealthImportStore {
   }
 
   @override
+  Future<void> deleteAll() async {
+    final db = await _open();
+    await db.transaction((txn) async {
+      await txn.delete(_tableImported);
+      await txn.delete(_tableSync);
+    });
+  }
+
+  @override
   Future<void> clearForProfile(String profileId) async {
     final db = await _open();
     await db.transaction((txn) async {

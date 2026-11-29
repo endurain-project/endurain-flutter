@@ -11,6 +11,9 @@ abstract interface class LocalActivityStore {
   Future<bool> updateIfPresent(LocalActivityRecord record);
   Future<void> delete(String id);
 
+  /// Removes every record.
+  Future<void> deleteAll();
+
   /// Returns at most [limit] records ordered newest-first, skipping the
   /// first [offset] records. Used for incremental history loading.
   Future<List<LocalActivityRecord>> listPage({

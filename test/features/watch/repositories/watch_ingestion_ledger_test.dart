@@ -56,4 +56,17 @@ void main() {
     await ledger.record('watch_wearOs_1');
     expect(await ledger.contains('watch_wearOs_1'), isTrue);
   });
+
+  test('clear forgets every recorded session', () async {
+    final preferences = FakePreferencesStore();
+    final ledger = WatchIngestionLedger(preferences: preferences);
+    await ledger.record('watch_wearOs_1', healthWorkoutId: 'hk-1');
+
+    await ledger.clear();
+
+    expect(await ledger.contains('watch_wearOs_1'), isFalse);
+    expect(await ledger.containsHealthWorkout('hk-1'), isFalse);
+    final reloaded = WatchIngestionLedger(preferences: preferences);
+    expect(await reloaded.contains('watch_wearOs_1'), isFalse);
+  });
 }

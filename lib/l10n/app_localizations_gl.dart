@@ -79,6 +79,14 @@ class AppLocalizationsGl extends AppLocalizations {
       'Non se puido eliminar a actividade local';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Pechouse a sesión, pero non se puideron eliminar algúns datos locais';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Remata ou descarta a gravación actual antes de eliminar os datos locais';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'O ficheiro GPX local non está dispoñible';
 
@@ -387,6 +395,14 @@ class AppLocalizationsGl extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Non se puido pechar a sesión no servidor, pero pechouse localmente';
+
+  @override
+  String get logoutAndDeleteLocalData =>
+      'Pechar sesión e eliminar os datos locais';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Eliminaranse as actividades, as rutas, as importacións de saúde e as sesións do reloxo gardadas neste dispositivo, incluídas as actividades que aínda non se subiron. Esta acción non se pode desfacer.';
 
   @override
   String get ssoBrowserLaunchFailed =>

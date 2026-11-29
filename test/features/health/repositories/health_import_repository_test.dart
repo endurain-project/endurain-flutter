@@ -39,5 +39,18 @@ void main() {
       await repo.setLastSyncAt(profileId, ts);
       expect(await repo.lastSyncAt(profileId), ts);
     });
+
+    test('deleteAll delegates to store', () async {
+      final repo = makeRepo();
+      await repo.markImported(
+        profileId: profileId,
+        sourceId: 'uuid-x',
+        localActivityId: 'local-y',
+      );
+
+      await repo.deleteAll();
+
+      expect(await repo.listProfileIds(), isEmpty);
+    });
   });
 }

@@ -85,6 +85,14 @@
   "@errorActivityLocalDeleteFailed": {
     "description": "Local activity delete error without exposing file paths - Used in: error_localizations.dart"
   },
+  "errorLocalDataDeleteFailed": "Logged out, but some local data could not be deleted",
+  "@errorLocalDataDeleteFailed": {
+    "description": "Shown when logout succeeded but some local data could not be deleted - Used in: error_localizations.dart"
+  },
+  "errorLocalDataDeleteRecordingInProgress": "Finish or discard the current recording before deleting local data",
+  "@errorLocalDataDeleteRecordingInProgress": {
+    "description": "Shown when local data cannot be deleted because a recording is in progress; the user stays logged in - Used in: error_localizations.dart"
+  },
   "errorActivityLocalGpxMissing": "The local GPX file is not available",
   "@errorActivityLocalGpxMissing": {
     "description": "Local activity GPX missing error without exposing file paths - Used in: error_localizations.dart"
@@ -483,6 +491,14 @@
   "logoutServerFailedWarning": "Could not logout from server, but logged out locally",
   "@logoutServerFailedWarning": {
     "description": "Warning shown when server logout fails but local logout succeeds - Used in: server_settings_screen.dart"
+  },
+  "logoutAndDeleteLocalData": "Logout and delete local data",
+  "@logoutAndDeleteLocalData": {
+    "description": "Label of the button and title of the dialog that log out and delete the data stored on the device - Used in: server_settings_screen.dart"
+  },
+  "logoutAndDeleteLocalDataConfirmMessage": "Activities, routes, health imports and watch sessions stored on this device will be deleted, including activities not uploaded yet. This cannot be undone.",
+  "@logoutAndDeleteLocalDataConfirmMessage": {
+    "description": "Confirmation message before logging out and deleting the local data - Used in: server_settings_screen.dart"
   },
   "ssoBrowserLaunchFailed": "Could not open SSO sign-in in the system browser",
   "@ssoBrowserLaunchFailed": {

@@ -11,6 +11,7 @@ export 'package:endurain/app.dart';
 export 'package:endurain/app/app_infrastructure.dart';
 export 'package:endurain/app/app_services.dart';
 export 'package:endurain/app/app_startup.dart';
+export 'package:endurain/app/local_data_deletion.dart';
 export 'package:endurain/app/measurement_system_scope.dart';
 export 'package:endurain/app/modules/activity_module.dart';
 export 'package:endurain/app/modules/auth_module.dart';

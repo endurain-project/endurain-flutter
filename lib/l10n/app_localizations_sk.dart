@@ -79,6 +79,14 @@ class AppLocalizationsSk extends AppLocalizations {
       'Miestnu aktivitu sa nepodarilo odstrániť';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Odhlásenie prebehlo, ale niektoré miestne údaje sa nepodarilo odstrániť';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Pred odstránením miestnych údajov dokončite alebo zahoďte aktuálny záznam';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Miestny súbor GPX nie je k dispozícii';
 
@@ -384,6 +392,14 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Odhlásenie zo servera zlyhalo, ale odhlásenie prebehlo miestne';
+
+  @override
+  String get logoutAndDeleteLocalData =>
+      'Odhlásiť sa a odstrániť miestne údaje';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Aktivity, trasy, importy zdravotných údajov a relácie z hodiniek uložené v tomto zariadení budú odstránené vrátane aktivít, ktoré ešte neboli nahrané. Túto akciu nie je možné vrátiť späť.';
 
   @override
   String get ssoBrowserLaunchFailed =>

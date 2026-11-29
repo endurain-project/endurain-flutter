@@ -112,4 +112,8 @@ class LegacyProfileAliasRepository {
   Future<void> save(LegacyProfileAliases aliases) {
     return _preferences.write(key: _key, value: jsonEncode(aliases.toJson()));
   }
+
+  /// Forgets every alias, including the hints that would match a later
+  /// sign-in to data recorded before the upgrade.
+  Future<void> clear() => _preferences.delete(key: _key);
 }

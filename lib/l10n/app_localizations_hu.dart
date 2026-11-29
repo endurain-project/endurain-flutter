@@ -80,6 +80,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem sikerült törölni a helyi tevékenységet';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Kijelentkezett, de néhány helyi adatot nem sikerült törölni';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'A helyi adatok törlése előtt fejezze be vagy vesse el az aktuális rögzítést';
+
+  @override
   String get errorActivityLocalGpxMissing => 'A helyi GPX-fájl nem érhető el';
 
   @override
@@ -387,6 +395,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Nem sikerült kijelentkezni a kiszolgálóból, de a helyi kijelentkezés megtörtént';
+
+  @override
+  String get logoutAndDeleteLocalData =>
+      'Kijelentkezés és a helyi adatok törlése';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Az eszközön tárolt tevékenységek, útvonalak, egészségügyi importok és óramenetek törlődnek, a még fel nem töltött tevékenységekkel együtt. Ez nem vonható vissza.';
 
   @override
   String get ssoBrowserLaunchFailed =>

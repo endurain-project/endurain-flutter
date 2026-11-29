@@ -20,12 +20,29 @@ void main() {
       final repository = ServerSettingsRepository(
         storage: storage,
         authService: AuthService(storage: storage),
+        logoutAndDeleteLocalData: () async => true,
       );
 
       final settings = await repository.loadSettings();
 
       expect(settings.serverUrl, 'https://endurain.example.test');
       expect(settings.username, 'joao');
+    });
+
+    test('delegates logout and delete local data', () async {
+      final storage = SecureStorageService();
+      var calls = 0;
+      final repository = ServerSettingsRepository(
+        storage: storage,
+        authService: AuthService(storage: storage),
+        logoutAndDeleteLocalData: () async {
+          calls++;
+          return false;
+        },
+      );
+
+      expect(await repository.logoutAndDeleteLocalData(), isFalse);
+      expect(calls, 1);
     });
   });
 }

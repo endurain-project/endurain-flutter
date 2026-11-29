@@ -137,6 +137,22 @@ class LocalActivityGpxStorage {
     }
   }
 
+  /// Deletes every stored GPX file, and any staging file a killed write left.
+  ///
+  /// The directory itself goes, so nothing of a track survives; the next
+  /// write creates it again. The recorder's active-session log beside it is
+  /// left alone.
+  Future<void> deleteAll() async {
+    try {
+      final directory = await _gpxDirectory();
+      if (await directory.exists()) {
+        await directory.delete(recursive: true);
+      }
+    } catch (error) {
+      throw AppException(AppErrorCode.activityLocalDeleteFailed, cause: error);
+    }
+  }
+
   Future<Directory> _gpxDirectory({bool create = false}) async {
     final supportDirectory = await _supportDirectoryProvider();
     final root = activityStorageRoot(supportDirectory);

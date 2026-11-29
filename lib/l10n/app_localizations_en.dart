@@ -79,6 +79,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not delete the local activity';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Logged out, but some local data could not be deleted';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Finish or discard the current recording before deleting local data';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'The local GPX file is not available';
 
@@ -376,6 +384,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Could not logout from server, but logged out locally';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Logout and delete local data';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Activities, routes, health imports and watch sessions stored on this device will be deleted, including activities not uploaded yet. This cannot be undone.';
 
   @override
   String get ssoBrowserLaunchFailed =>

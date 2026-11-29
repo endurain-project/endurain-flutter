@@ -77,6 +77,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorActivityLocalDeleteFailed => 'Yerel etkinlik silinemedi';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Oturum kapatıldı, ancak bazı yerel veriler silinemedi';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Yerel verileri silmeden önce geçerli kaydı bitirin veya atın';
+
+  @override
   String get errorActivityLocalGpxMissing => 'Yerel GPX dosyası kullanılamıyor';
 
   @override
@@ -375,6 +383,13 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Sunucudan oturum kapatılamadı, ancak yerel olarak kapatıldı';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Oturumu kapat ve yerel verileri sil';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Bu cihazda saklanan etkinlikler, rotalar, sağlık içe aktarımları ve saat oturumları, henüz yüklenmemiş etkinlikler dahil silinecek. Bu işlem geri alınamaz.';
 
   @override
   String get ssoBrowserLaunchFailed =>

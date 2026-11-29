@@ -79,6 +79,14 @@ class AppLocalizationsSl extends AppLocalizations {
       'Lokalne aktivnosti ni bilo mogoče izbrisati';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Odjavljeni ste, vendar nekaterih lokalnih podatkov ni bilo mogoče izbrisati';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Pred izbrisom lokalnih podatkov dokončajte ali zavrzite trenutno snemanje';
+
+  @override
   String get errorActivityLocalGpxMissing => 'Lokalna datoteka GPX ni na voljo';
 
   @override
@@ -380,6 +388,13 @@ class AppLocalizationsSl extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Odjava s strežnika ni uspela, vendar ste odjavljeni lokalno';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Odjava in izbris lokalnih podatkov';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Dejavnosti, poti, uvoženi zdravstveni podatki in seje z ure, shranjeni v tej napravi, bodo izbrisani, vključno z dejavnostmi, ki še niso naložene. Tega ni mogoče razveljaviti.';
 
   @override
   String get ssoBrowserLaunchFailed =>

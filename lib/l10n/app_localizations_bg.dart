@@ -79,6 +79,14 @@ class AppLocalizationsBg extends AppLocalizations {
       'Локалната дейност не можа да бъде изтрита';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Излязохте, но някои локални данни не можаха да бъдат изтрити';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Завършете или отхвърлете текущия запис, преди да изтриете локалните данни';
+
+  @override
   String get errorActivityLocalGpxMissing => 'Локалният GPX файл не е наличен';
 
   @override
@@ -383,6 +391,13 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Изходът от сървъра не бе успешен, но излязохте локално';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Изход и изтриване на локалните данни';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Дейностите, маршрутите, импортираните здравни данни и сесиите от часовника, съхранени на това устройство, ще бъдат изтрити, включително дейностите, които още не са качени. Това действие не може да бъде отменено.';
 
   @override
   String get ssoBrowserLaunchFailed =>

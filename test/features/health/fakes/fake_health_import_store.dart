@@ -104,6 +104,14 @@ class FakeHealthImportStore implements HealthImportStore {
   }
 
   @override
+  Future<void> deleteAll() async {
+    _imported.clear();
+    _localIds.clear();
+    _importedAt.clear();
+    _lastSyncAt = null;
+  }
+
+  @override
   Future<void> clearForProfile(String profileId) async {
     _imported.removeWhere((value) => value.startsWith('$profileId::'));
     _localIds.removeWhere((key, _) => key.startsWith('$profileId::'));

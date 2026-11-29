@@ -197,6 +197,7 @@ class SecureStorageService {
   Future<String?> getUsername() => read(key: _usernameKey);
   Future<void> setUsername(String username) =>
       write(key: _usernameKey, value: username);
+  Future<void> deleteUsername() => delete(key: _usernameKey);
 
   // Token-specific methods. Only the pre-v2 credential keys are handled here;
   // the session lives in the `auth_session_v2` blob.

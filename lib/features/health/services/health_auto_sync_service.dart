@@ -80,6 +80,28 @@ class HealthAutoSyncService {
     });
   }
 
+  /// Forgets what health sync stored on this device, for every profile: the
+  /// imported-workout records, and the auto-sync, connected and changes-token
+  /// settings. Also cancels the background trigger.
+  ///
+  /// Called after sign-out, so the profile that just signed out is passed as
+  /// [signedOutProfileId]: its settings may exist without any import. Runs
+  /// behind any automatic pass in progress, so a pass cannot store an import
+  /// after the delete.
+  Future<void> deleteLocalData({required String? signedOutProfileId}) {
+    return _queue.run(() async {
+      final profileIds = {
+        ...await _importRepository.listProfileIds(),
+        ?signedOutProfileId,
+      };
+      for (final profileId in profileIds) {
+        await _settings.clearForProfile(profileId);
+      }
+      await _importRepository.deleteAll();
+      await _schedule(false);
+    });
+  }
+
   /// Runs one pass when the app returns to the foreground, and brings the
   /// background trigger in line with the setting, the health authorization
   /// and the background permission, which may all have changed meanwhile.

@@ -359,6 +359,32 @@ void main() {
     });
   });
 
+  group('deleteAll', () {
+    test('removes every import and sync state of every profile', () async {
+      final store = makeStore();
+      await store.markImported(
+        profileId: profileA,
+        sourceId: 'uuid-1',
+        localActivityId: 'local-a',
+      );
+      await store.markImported(
+        profileId: profileB,
+        sourceId: 'uuid-2',
+        localActivityId: 'local-b',
+      );
+      await store.setLastSyncAt(profileA, DateTime.utc(2026, 1, 2));
+
+      await store.deleteAll();
+
+      expect(await store.listProfileIds(), isEmpty);
+      expect(
+        await store.isImported(profileId: profileA, sourceId: 'uuid-1'),
+        isFalse,
+      );
+      expect(await store.lastSyncAt(profileA), isNull);
+    });
+  });
+
   group('profile re-keying', () {
     test('listProfileIds covers imports and sync state', () async {
       final store = makeStore();

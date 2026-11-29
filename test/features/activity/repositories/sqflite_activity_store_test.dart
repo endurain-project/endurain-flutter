@@ -776,6 +776,17 @@ void main() {
         await store.close();
       },
     );
+
+    test('deleteAll removes every record', () async {
+      final store = makeStore();
+      await store.upsert(_record(id: 'a'));
+      await store.upsert(_record(id: 'b'));
+
+      await store.deleteAll();
+
+      expect(await store.count(), 0);
+      await store.close();
+    });
   });
 }
 

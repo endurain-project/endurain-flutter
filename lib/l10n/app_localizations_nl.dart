@@ -79,6 +79,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kan de lokale activiteit niet verwijderen';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Afgemeld, maar sommige lokale gegevens konden niet worden verwijderd';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Voltooi of verwijder de huidige opname voordat je lokale gegevens verwijdert';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Het lokale GPX-bestand is niet beschikbaar';
 
@@ -382,6 +390,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Kan niet afmelden bij de server, maar lokaal afgemeld';
+
+  @override
+  String get logoutAndDeleteLocalData =>
+      'Afmelden en lokale gegevens verwijderen';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Activiteiten, routes, gezondheidsimports en horlogesessies die op dit apparaat zijn opgeslagen, worden verwijderd, ook activiteiten die nog niet zijn geüpload. Dit kan niet ongedaan worden gemaakt.';
 
   @override
   String get ssoBrowserLaunchFailed =>

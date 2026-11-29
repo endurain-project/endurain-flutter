@@ -80,6 +80,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die lokale Aktivität konnte nicht gelöscht werden';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Abgemeldet, aber einige lokale Daten konnten nicht gelöscht werden';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Beende oder verwirf die aktuelle Aufzeichnung, bevor du lokale Daten löschst';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Die lokale GPX-Datei ist nicht verfügbar';
 
@@ -389,6 +397,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Abmeldung vom Server nicht möglich, aber lokal abgemeldet';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Abmelden und lokale Daten löschen';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Auf diesem Gerät gespeicherte Aktivitäten, Routen, Gesundheitsimporte und Uhr-Sitzungen werden gelöscht, auch noch nicht hochgeladene Aktivitäten. Dies kann nicht rückgängig gemacht werden.';
 
   @override
   String get ssoBrowserLaunchFailed =>

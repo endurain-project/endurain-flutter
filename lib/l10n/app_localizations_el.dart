@@ -80,6 +80,14 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν ήταν δυνατή η διαγραφή της τοπικής δραστηριότητας';
 
   @override
+  String get errorLocalDataDeleteFailed =>
+      'Έγινε αποσύνδεση, αλλά ορισμένα τοπικά δεδομένα δεν ήταν δυνατό να διαγραφούν';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Ολοκληρώστε ή απορρίψτε την τρέχουσα καταγραφή πριν διαγράψετε τα τοπικά δεδομένα';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Το τοπικό αρχείο GPX δεν είναι διαθέσιμο';
 
@@ -393,6 +401,14 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get logoutServerFailedWarning =>
       'Δεν ήταν δυνατή η αποσύνδεση από τον διακομιστή, αλλά έγινε αποσύνδεση τοπικά';
+
+  @override
+  String get logoutAndDeleteLocalData =>
+      'Αποσύνδεση και διαγραφή τοπικών δεδομένων';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Οι δραστηριότητες, οι διαδρομές, οι εισαγωγές δεδομένων υγείας και οι συνεδρίες ρολογιού που είναι αποθηκευμένες σε αυτή τη συσκευή θα διαγραφούν, μαζί με τις δραστηριότητες που δεν έχουν μεταφορτωθεί ακόμη. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.';
 
   @override
   String get ssoBrowserLaunchFailed =>

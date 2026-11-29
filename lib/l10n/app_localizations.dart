@@ -267,6 +267,18 @@ abstract class AppLocalizations {
   /// **'Could not delete the local activity'**
   String get errorActivityLocalDeleteFailed;
 
+  /// Shown when logout succeeded but some local data could not be deleted - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Logged out, but some local data could not be deleted'**
+  String get errorLocalDataDeleteFailed;
+
+  /// Shown when local data cannot be deleted because a recording is in progress; the user stays logged in - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Finish or discard the current recording before deleting local data'**
+  String get errorLocalDataDeleteRecordingInProgress;
+
   /// Local activity GPX missing error without exposing file paths - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
@@ -746,6 +758,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not logout from server, but logged out locally'**
   String get logoutServerFailedWarning;
+
+  /// Label of the button and title of the dialog that log out and delete the data stored on the device - Used in: server_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Logout and delete local data'**
+  String get logoutAndDeleteLocalData;
+
+  /// Confirmation message before logging out and deleting the local data - Used in: server_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Activities, routes, health imports and watch sessions stored on this device will be deleted, including activities not uploaded yet. This cannot be undone.'**
+  String get logoutAndDeleteLocalDataConfirmMessage;
 
   /// Error shown when SSO system browser launch fails - Used in: login_screen.dart
   ///

@@ -54,6 +54,12 @@ class WatchIngestionLedger {
     _entries = entries;
   }
 
+  /// Forgets every ingested session.
+  Future<void> clear() async {
+    await _preferences.delete(key: storageKey);
+    _entries = <_LedgerEntry>[];
+  }
+
   Future<List<_LedgerEntry>> _load() async {
     final cached = _entries;
     if (cached != null) {
