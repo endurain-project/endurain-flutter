@@ -1,0 +1,279 @@
+{
+  "description": "GPS fix filtering and track segmentation shared by the phone recorders: Kotlin LocationFixProcessor.process and Swift LocationFixPolicy.hasUsableAccuracy + TrackSegmenter (isImplausible, then segment). Each sequence starts a fresh filter with 'lastPointMillis' (the restored last stored point, or null) and the session's 'currentSegmentIndex', then feeds 'fixes' in order; 'resumeBefore' marks a resume from a pause just before that fix. 'expect' is null for a dropped fix, else the fix's segment and whether it opens one; an accepted fix's segment becomes the current one. A fix is dropped when its horizontal accuracy is over maxAccuracyMeters, or when its speed is over maxSpeedMetersPerSecond and it is later than the last accepted point. A resume opens a new segment only after a stored point, and stays pending across dropped fixes; otherwise a gap over maxTimeGapMillis opens one. A null speed is unknown (Swift's -1). iOS-only checks are left out: stale and cached first fixes, the 3 m distance filter and negative (invalid) accuracy; Android accepts a fix with no accuracy.",
+  "maxAccuracyMeters": 100.0,
+  "maxSpeedMetersPerSecond": 90.0,
+  "maxTimeGapMillis": 30000,
+  "sequences": [
+    {
+      "name": "accuracy over 100 m is dropped",
+      "lastPointMillis": null,
+      "currentSegmentIndex": 0,
+      "fixes": [
+        {
+          "timeMillis": 0,
+          "accuracyMeters": 100.0,
+          "speedMetersPerSecond": null,
+          "expect": {
+            "segmentIndex": 0,
+            "isNewSegment": false
+          }
+        },
+        {
+          "timeMillis": 1000,
+          "accuracyMeters": 100.5,
+          "speedMetersPerSecond": null,
+          "expect": null
+        },
+        {
+          "timeMillis": 2000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": null,
+          "expect": {
+            "segmentIndex": 0,
+            "isNewSegment": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "the first fix is never dropped for its speed",
+      "lastPointMillis": null,
+      "currentSegmentIndex": 0,
+      "fixes": [
+        {
+          "timeMillis": 0,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": 120.0,
+          "expect": {
+            "segmentIndex": 0,
+            "isNewSegment": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "an impossible speed is dropped only when later than the last point",
+      "lastPointMillis": null,
+      "currentSegmentIndex": 0,
+      "fixes": [
+        {
+          "timeMillis": 1000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": 1.0,
+          "expect": {
+            "segmentIndex": 0,
+            "isNewSegment": false
+          }
+        },
+        {
+          "timeMillis": 2000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": 90.0,
+          "expect": {
+            "segmentIndex": 0,
+            "isNewSegment": false
+          }
+        },
+        {
+          "timeMillis": 3000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": 90.5,
+          "expect": null
+        },
+        {
+          "timeMillis": 2000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": 120.0,
+          "expect": {
+            "segmentIndex": 0,
+            "isNewSegment": false
+          }
+        },
+        {
+          "timeMillis": 4000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": null,
+          "expect": {
+            "segmentIndex": 0,
+            "isNewSegment": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a gap over 30 s opens a new segment",
+      "lastPointMillis": null,
+      "currentSegmentIndex": 0,
+      "fixes": [
+        {
+          "timeMillis": 0,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": null,
+          "expect": {
+            "segmentIndex": 0,
+            "isNewSegment": false
+          }
+        },
+        {
+          "timeMillis": 30000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": null,
+          "expect": {
+            "segmentIndex": 0,
+            "isNewSegment": false
+          }
+        },
+        {
+          "timeMillis": 60001,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": null,
+          "expect": {
+            "segmentIndex": 1,
+            "isNewSegment": true
+          }
+        },
+        {
+          "timeMillis": 61000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": null,
+          "expect": {
+            "segmentIndex": 1,
+            "isNewSegment": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a gap after the restored last point opens a new segment",
+      "lastPointMillis": 0,
+      "currentSegmentIndex": 4,
+      "fixes": [
+        {
+          "timeMillis": 45000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": null,
+          "expect": {
+            "segmentIndex": 5,
+            "isNewSegment": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "a resume after a stored point opens a new segment",
+      "lastPointMillis": 1000,
+      "currentSegmentIndex": 2,
+      "fixes": [
+        {
+          "timeMillis": 5000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": null,
+          "resumeBefore": true,
+          "expect": {
+            "segmentIndex": 3,
+            "isNewSegment": true
+          }
+        },
+        {
+          "timeMillis": 6000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": null,
+          "expect": {
+            "segmentIndex": 3,
+            "isNewSegment": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a resume before any point keeps the segment",
+      "lastPointMillis": null,
+      "currentSegmentIndex": 0,
+      "fixes": [
+        {
+          "timeMillis": 0,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": null,
+          "resumeBefore": true,
+          "expect": {
+            "segmentIndex": 0,
+            "isNewSegment": false
+          }
+        },
+        {
+          "timeMillis": 1000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": null,
+          "expect": {
+            "segmentIndex": 0,
+            "isNewSegment": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a dropped fix keeps the pending resume",
+      "lastPointMillis": 1000,
+      "currentSegmentIndex": 0,
+      "fixes": [
+        {
+          "timeMillis": 5000,
+          "accuracyMeters": 150.0,
+          "speedMetersPerSecond": null,
+          "resumeBefore": true,
+          "expect": null
+        },
+        {
+          "timeMillis": 5500,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": 95.0,
+          "expect": null
+        },
+        {
+          "timeMillis": 6000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": null,
+          "expect": {
+            "segmentIndex": 1,
+            "isNewSegment": true
+          }
+        },
+        {
+          "timeMillis": 7000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": null,
+          "expect": {
+            "segmentIndex": 1,
+            "isNewSegment": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a resume and a gap open one segment",
+      "lastPointMillis": 0,
+      "currentSegmentIndex": 0,
+      "fixes": [
+        {
+          "timeMillis": 100000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": null,
+          "resumeBefore": true,
+          "expect": {
+            "segmentIndex": 1,
+            "isNewSegment": true
+          }
+        },
+        {
+          "timeMillis": 101000,
+          "accuracyMeters": 5.0,
+          "speedMetersPerSecond": null,
+          "expect": {
+            "segmentIndex": 1,
+            "isNewSegment": false
+          }
+        }
+      ]
+    }
+  ]
+}

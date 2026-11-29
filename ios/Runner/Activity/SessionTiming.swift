@@ -1,13 +1,14 @@
 import Foundation
 
 /// Accumulated elapsed-recording-seconds for a session, shared by
-/// `ActivityRecorderChannel` (pause/resume/stop/recover) and
-/// `CoreLocationActivityRecorder` (GPS and timer scheduling) so the
-/// two never drift apart.
+/// `ActivityRecorderChannel` (pause/stop), `CoreLocationActivityRecorder`
+/// (recovery, failures and auto-pause) and the announcement controller, so
+/// they never drift apart.
 ///
-/// Mirrors the Android `SessionTiming` object and the Dart geolocator
-/// recorder: a paused session keeps its stored value; an active one adds the
-/// current segment's running time measured from `resumedAt ?? startedAt`.
+/// Mirrors the Android `SessionTiming` object (shared
+/// session_timing_vectors.json): only a recording session adds the current
+/// segment's running time, measured from `resumedAt ?? startedAt`; any other
+/// status keeps its stored value.
 enum SessionTiming {
     static func elapsedSeconds(
         _ session: ActiveActivitySessionData,

@@ -414,7 +414,9 @@ final class CoreLocationActivityRecorder:
             pointOffset: nextPointOffset
         )
         nextPointOffset += 1
-        announcements.announce([point], isNewSegmentFlags: [isNewSegment], session: session)
+        announcements.announce(
+            point, atMillis: effectiveMillis, isNewSegment: isNewSegment, session: session
+        )
     }
 
     // MARK: - CLLocationManagerDelegate

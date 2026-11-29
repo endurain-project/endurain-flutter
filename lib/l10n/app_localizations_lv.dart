@@ -1629,4 +1629,7 @@ class AppLocalizationsLv extends AppLocalizations {
   ) {
     return 'Attālums $distance. Laiks $duration. Aplis: $lapMetric. Kopā: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Nav tempa';
 }

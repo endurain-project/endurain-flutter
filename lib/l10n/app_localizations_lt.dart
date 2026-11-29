@@ -1619,4 +1619,7 @@ class AppLocalizationsLt extends AppLocalizations {
   ) {
     return 'Atstumas $distance. Laikas $duration. Ratas: $lapMetric. Iš viso: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Nėra tempo';
 }

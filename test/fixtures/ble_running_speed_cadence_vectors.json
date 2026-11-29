@@ -1,0 +1,38 @@
+{
+  "description": "Shared BLE GATT parse vectors for the RSC Measurement. Loaded by the Dart parser tests and the Kotlin GATT client unit tests, so both decoders agree on the wire format. 'hex' is the raw characteristic value, two hex digits per byte, no separators (empty string = empty payload); 'spm' is the instantaneous cadence in steps per minute, null when the parser must return null. Speed, stride length and total distance are not decoded by either layer.",
+  "characteristic": "0x2A53 RSC Measurement",
+  "kotlinFunction": "CadenceGattClient.parseRscCadenceSpm",
+  "dartFunction": "RunningSpeedCadenceMeasurementParser.parseInstantaneousCadenceSpm",
+  "cases": [
+    {
+      "name": "speed and cadence only",
+      "hex": "000003B4",
+      "spm": 180
+    },
+    {
+      "name": "stride length and total distance present",
+      "hex": "03000350780010000000",
+      "spm": 80
+    },
+    {
+      "name": "cadence at its UINT8 maximum",
+      "hex": "000000FF",
+      "spm": 255
+    },
+    {
+      "name": "zero cadence",
+      "hex": "00000300",
+      "spm": 0
+    },
+    {
+      "name": "truncated before the cadence",
+      "hex": "000003",
+      "spm": null
+    },
+    {
+      "name": "empty payload",
+      "hex": "",
+      "spm": null
+    }
+  ]
+}

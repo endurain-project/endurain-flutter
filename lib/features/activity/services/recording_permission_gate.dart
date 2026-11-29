@@ -93,7 +93,6 @@ ActivityRecordingError recordingErrorForRecorderFailure(
       ActivityRecordingError.locationPermissionDenied,
     ActivityRecorderFailureReason.persistenceFailed =>
       ActivityRecordingError.localSaveFailed,
-    ActivityRecorderFailureReason.unsupportedPlatform ||
     ActivityRecorderFailureReason.locationStreamFailed ||
     null => ActivityRecordingError.locationStreamFailed,
   };

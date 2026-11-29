@@ -1657,4 +1657,7 @@ class AppLocalizationsRo extends AppLocalizations {
   ) {
     return 'Distanță $distance. Timp $duration. Tură: $lapMetric. Total: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Fără ritm';
 }

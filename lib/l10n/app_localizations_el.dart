@@ -1657,4 +1657,7 @@ class AppLocalizationsEl extends AppLocalizations {
   ) {
     return 'Απόσταση $distance. Χρόνος $duration. Γύρος: $lapMetric. Συνολικά: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Χωρίς ρυθμό';
 }

@@ -23,6 +23,66 @@ class LocationFixProcessorTest {
     private fun LocationFixProcessor.Outcome.accepted() =
         this as LocationFixProcessor.Outcome.Accepted
 
+    /** Runs test/fixtures/location_fix_vectors.json, which the Swift tests also run. */
+    @Test
+    fun matchesTheSharedLocationFixVectors() {
+        val vectors = SharedFixtures.load("location_fix_vectors.json")
+        assertEquals(
+            vectors.getDouble("maxAccuracyMeters"),
+            LocationFixProcessor.MAX_ACCURACY_METERS.toDouble(),
+            0.0,
+        )
+        assertEquals(
+            vectors.getDouble("maxSpeedMetersPerSecond"),
+            LocationFixProcessor.MAX_SPEED_METERS_PER_SECOND.toDouble(),
+            0.0,
+        )
+        assertEquals(vectors.getLong("maxTimeGapMillis"), LocationFixProcessor.MAX_TIME_GAP_MILLIS)
+        val sequences = vectors.getJSONArray("sequences")
+        assertTrue(sequences.length() > 0)
+        for (i in 0 until sequences.length()) {
+            val sequence = sequences.getJSONObject(i)
+            val filter = LocationFixProcessor()
+            filter.lastPointEpochMillis =
+                if (sequence.isNull("lastPointMillis")) null else sequence.getLong("lastPointMillis")
+            var segment = sequence.getInt("currentSegmentIndex")
+            val fixes = sequence.getJSONArray("fixes")
+            for (j in 0 until fixes.length()) {
+                val spec = fixes.getJSONObject(j)
+                if (spec.optBoolean("resumeBefore", false)) {
+                    filter.resumedFromPause = true
+                }
+                val outcome = filter.process(
+                    fix(
+                        spec.getLong("timeMillis"),
+                        accuracy = spec.getDouble("accuracyMeters").toFloat(),
+                        speed = if (spec.isNull("speedMetersPerSecond")) {
+                            null
+                        } else {
+                            spec.getDouble("speedMetersPerSecond").toFloat()
+                        },
+                    ),
+                    segment,
+                )
+                val name = "${sequence.getString("name")} fix $j"
+                if (spec.isNull("expect")) {
+                    assertEquals(name, LocationFixProcessor.Outcome.Rejected, outcome)
+                    continue
+                }
+                val expect = spec.getJSONObject("expect")
+                assertEquals(
+                    name,
+                    LocationFixProcessor.Outcome.Accepted(
+                        expect.getInt("segmentIndex"),
+                        expect.getBoolean("isNewSegment"),
+                    ),
+                    outcome,
+                )
+                segment = expect.getInt("segmentIndex")
+            }
+        }
+    }
+
     @Test
     fun acceptsTheFirstFixInTheCurrentSegmentAndRemembersItsTime() {
         val outcome = processor.process(fix(1_000), currentSegmentIndex = 3)

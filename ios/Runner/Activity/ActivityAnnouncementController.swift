@@ -88,39 +88,31 @@ final class ActivityAnnouncementController {
         timeAnnouncementTask = nil
     }
 
-    /// Advances announcement progress for the stored points and speaks
-    /// crossings.
+    /// Advances announcement progress for a stored point recorded at
+    /// `millis` (the fix's own time) and speaks crossings.
     func announce(
-        _ points: [RecordedActivityPointData],
-        isNewSegmentFlags: [Bool],
+        _ point: RecordedActivityPointData,
+        atMillis millis: Int64,
+        isNewSegment: Bool,
         session: ActiveActivitySessionData
     ) {
         guard
-            var announcementState = currentState(),
+            let announcementState = currentState(),
             announcementState.enabled
         else {
             return
         }
-        var announcements: [String] = []
-        for (index, point) in points.enumerated() {
-            guard let millis = IsoTime.toEpochMillis(point.timestamp) else {
-                continue
-            }
-            let elapsedSeconds = SessionTiming.elapsedSeconds(session, referenceMillis: millis)
-            let result = AnnouncementScheduler.onFix(
-                state: announcementState,
-                latitude: point.latitude,
-                longitude: point.longitude,
-                elapsedSeconds: elapsedSeconds,
-                isNewSegment: isNewSegmentFlags[index]
-            )
-            announcementState = result.state
-            announcements.append(contentsOf: result.announcements)
-        }
-        guard checkpoint(announcementState, persistBeforeSpeech: !announcements.isEmpty) else {
+        let result = AnnouncementScheduler.onFix(
+            state: announcementState,
+            latitude: point.latitude,
+            longitude: point.longitude,
+            elapsedSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: millis),
+            isNewSegment: isNewSegment
+        )
+        guard checkpoint(result.state, persistBeforeSpeech: !result.announcements.isEmpty) else {
             return
         }
-        speak(announcements, state: announcementState)
+        speak(result.announcements, state: announcementState)
     }
 
     /// Speaks the auto-pause or auto-resume cue, when configured.

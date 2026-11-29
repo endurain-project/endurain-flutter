@@ -15,6 +15,11 @@ enum AnnouncementSpeechBuilder {
     /// Roughly 10.8 km/h; only ever used to render a settings preview.
     private static let sampleSpeedMetersPerSecond = 3.0
 
+    /// Slowest speed with a spoken pace, 0.25 m/s (about 67 minutes per
+    /// kilometre): slower is standing still, as on the recording screen
+    /// (`ActivityStatsFormatter.minPaceMetersPerSecond`).
+    private static let minPaceMetersPerSecond = 0.25
+
     private static let placeholderValue = "{value}"
     private static let placeholderDistance = "{distance}"
     private static let placeholderDuration = "{duration}"
@@ -82,9 +87,17 @@ enum AnnouncementSpeechBuilder {
         distanceMeters: Double,
         elapsedSeconds: Int
     ) -> String {
-        let value = state.metric == AnnouncementStateData.metricSpeed
-            ? formatSpeed(state, distanceMeters: distanceMeters, elapsedSeconds: elapsedSeconds)
-            : formatPace(state, distanceMeters: distanceMeters, elapsedSeconds: elapsedSeconds)
+        let isPace = state.metric != AnnouncementStateData.metricSpeed
+        // A pace slower than the cutoff is standing still: say so instead.
+        if isPace, elapsedSeconds > 0,
+           distanceMeters / Double(elapsedSeconds) < minPaceMetersPerSecond {
+            return state.noPaceMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ? state.metricLabel
+                : state.noPaceMessage
+        }
+        let value = isPace
+            ? formatPace(state, distanceMeters: distanceMeters, elapsedSeconds: elapsedSeconds)
+            : formatSpeed(state, distanceMeters: distanceMeters, elapsedSeconds: elapsedSeconds)
         guard let value else {
             return state.metricLabel
         }

@@ -178,6 +178,7 @@ void main() {
       expect(map['messageTemplate'], isA<String>());
       expect(map['autoPausedMessage'], 'Recording paused');
       expect(map['autoResumedMessage'], 'Recording resumed');
+      expect(map['noPaceMessage'], l10n.audioAnnouncementsNoPace);
     });
   });
 }

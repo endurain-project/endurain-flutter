@@ -31,6 +31,7 @@ class AnnouncementModelsTest {
                 "Tour {lapMetric}. Total {overallMetric}.",
         autoPausedMessage = "Enregistrement en pause",
         autoResumedMessage = "Enregistrement repris",
+        noPaceMessage = "Pas d'allure",
         cumulativeDistanceMeters = 4321.5,
         lastAnnouncedDistanceIndex = 4,
         lastAnnouncedTimeIndex = 2,
@@ -95,6 +96,7 @@ class AnnouncementModelsTest {
                 "Lap {lapMetric}. Overall {overallMetric}.",
             "autoPausedMessage" to "Recording paused",
             "autoResumedMessage" to "Recording resumed",
+            "noPaceMessage" to "No pace",
         )
 
         val state = AnnouncementStateData.fromStartArguments(args)
@@ -105,6 +107,7 @@ class AnnouncementModelsTest {
         assertEquals(AnnouncementStateData.METRIC_PACE, state?.metric)
         assertEquals("Recording paused", state?.transitionMessage(autoPaused = true))
         assertEquals("Recording resumed", state?.transitionMessage(autoPaused = false))
+        assertEquals("No pace", state?.noPaceMessage)
         // Progress fields always start clean for a brand-new recording.
         assertEquals(0.0, state?.cumulativeDistanceMeters ?: -1.0, 0.0)
         assertEquals(0, state?.lastAnnouncedDistanceIndex)
@@ -137,6 +140,14 @@ class AnnouncementModelsTest {
 
         assertNull(state?.transitionMessage(autoPaused = true))
         assertNull(state?.transitionMessage(autoPaused = false))
+    }
+
+    @Test
+    fun stateSavedBeforeTheNoPacePhraseLoadsWithoutOne() {
+        val json = sampleState().toJson()
+        json.remove("noPaceMessage")
+
+        assertEquals("", AnnouncementStateData.fromJson(json)?.noPaceMessage)
     }
 
     @Test

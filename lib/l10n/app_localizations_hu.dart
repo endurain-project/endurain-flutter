@@ -1636,4 +1636,7 @@ class AppLocalizationsHu extends AppLocalizations {
   ) {
     return 'Távolság $distance. Idő $duration. Kör: $lapMetric. Összesen: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Nincs tempó';
 }

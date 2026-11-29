@@ -424,6 +424,28 @@ class ActivityRecorderChannelTest {
     }
 
     @Test
+    fun stoppingAFailedSessionKeepsTheElapsedTimeStoredAtTheFailure() {
+        store.saveSession(
+            ActiveActivitySessionData(
+                localSessionId = "failed_session",
+                activityType = "run",
+                status = ActiveActivitySessionData.STATUS_FAILED,
+                startedAt = IsoTime.format(Date(System.currentTimeMillis() - 600_000)),
+                pausedAt = IsoTime.nowUtc(),
+                elapsedDurationSeconds = 120,
+            ),
+        )
+        val result = CapturingResult()
+
+        channel().callAndWait(MethodCall("stop", null), result)
+
+        assertTrue(result.done)
+        val stopped = store.loadSession()!!
+        assertEquals(ActiveActivitySessionData.STATUS_COMPLETED, stopped.status)
+        assertEquals(120, stopped.elapsedDurationSeconds)
+    }
+
+    @Test
     fun pauseWithoutASessionRepliesWithAnInvalidStateError() {
         val result = CapturingResult()
 

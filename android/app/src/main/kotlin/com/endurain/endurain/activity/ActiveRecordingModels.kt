@@ -4,7 +4,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
-import kotlin.math.max
 import org.json.JSONObject
 
 /**
@@ -53,22 +52,6 @@ data class ActiveActivitySessionData(
         return !heartRateDeviceId.isNullOrEmpty() ||
             !powerDeviceId.isNullOrEmpty() ||
             !cadenceDeviceId.isNullOrEmpty()
-    }
-
-    /**
-     * Accumulated elapsed seconds as of [referenceMillis]: a paused session
-     * keeps its stored value; otherwise adds the current segment's running
-     * time from `resumedAt ?? startedAt`. Mirrors the iOS recorder's
-     * elapsed-time rule (see [SessionTiming]); shared by [ActivityRecorderChannel]
-     * (manual pause/stop/recover) and [ActivityRecorderService] (auto-pause).
-     */
-    fun elapsedSecondsAt(referenceMillis: Long): Int {
-        if (status == STATUS_PAUSED) {
-            return elapsedDurationSeconds
-        }
-        val anchor = IsoTime.toEpochMillis(resumedAt ?: startedAt) ?: return elapsedDurationSeconds
-        val segmentSeconds = ((referenceMillis - anchor) / 1000L).toInt()
-        return elapsedDurationSeconds + max(0, segmentSeconds)
     }
 
     fun toJson(): JSONObject {

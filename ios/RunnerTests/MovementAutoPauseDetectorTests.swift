@@ -111,7 +111,7 @@ final class MovementAutoPauseDetectorTests: XCTestCase {
   func testUnreliableAccuracyIsNeverCountedAsMovement() {
     let detector = MovementAutoPauseDetector(
       config: MovementAutoPauseConfig(
-        enabled: true, pauseDelayMillis: 5_000, maxAccuracyMeters: 30.0))
+        enabled: true, pauseDelayMillis: 5_000))
     detector.reset(movementAtMillis: baseMillis)
 
     // A fast-looking but inaccurate fix must not reset the stillness timer.
@@ -124,8 +124,7 @@ final class MovementAutoPauseDetectorTests: XCTestCase {
   func testDisplacementDerivedSpeedIsUsedWhenReportedSpeedIsAbsent() {
     let detector = MovementAutoPauseDetector(
       config: MovementAutoPauseConfig(
-        enabled: true, pauseDelayMillis: 5_000,
-        movingSpeedThresholdMetersPerSecond: 0.6))
+        enabled: true, pauseDelayMillis: 5_000))
     detector.reset(movementAtMillis: baseMillis)
 
     // ~0.0009 degrees of latitude is roughly 100 meters; moving that far in
@@ -168,7 +167,7 @@ final class MovementAutoPauseDetectorTests: XCTestCase {
   func testAutoResumesOnlyAfterEnoughConsecutiveMovingSamples() {
     let detector = MovementAutoPauseDetector(
       config: MovementAutoPauseConfig(
-        enabled: true, consecutiveMovingSamplesToResume: 3))
+        enabled: true))
     detector.reset(movementAtMillis: baseMillis)
 
     guard case .none = detector.onAutoPausedPoint(sample(1, speed: 2.0)) else {
@@ -186,7 +185,7 @@ final class MovementAutoPauseDetectorTests: XCTestCase {
   func testASingleStillSampleResetsTheConsecutiveMovingCounter() {
     let detector = MovementAutoPauseDetector(
       config: MovementAutoPauseConfig(
-        enabled: true, consecutiveMovingSamplesToResume: 3))
+        enabled: true))
     detector.reset(movementAtMillis: baseMillis)
 
     _ = detector.onAutoPausedPoint(sample(1, speed: 2.0))
@@ -253,9 +252,12 @@ final class MovementAutoPauseDetectorTests: XCTestCase {
       let detector = MovementAutoPauseDetector(
         config: MovementAutoPauseConfig(
           enabled: config["enabled"] as? Bool ?? false,
-          pauseDelayMillis: Int64(config["pauseDelaySeconds"] as? Int ?? 5) * 1000,
-          consecutiveMovingSamplesToResume:
-            config["consecutiveMovingSamplesToResume"] as? Int ?? 3))
+          pauseDelayMillis: Int64(config["pauseDelaySeconds"] as? Int ?? 5) * 1000))
+      // The Dart reference detector takes the count as a setting.
+      XCTAssertEqual(
+        config["consecutiveMovingSamplesToResume"] as? Int
+          ?? MovementAutoPauseConfig().consecutiveMovingSamplesToResume,
+        MovementAutoPauseConfig().consecutiveMovingSamplesToResume, name)
       detector.reset(movementAtMillis: baseMillis)
       for step in try XCTUnwrap(spec["steps"] as? [[String: Any]]) {
         let t = step["t"] as? Int ?? 0

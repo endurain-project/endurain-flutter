@@ -2148,5 +2148,9 @@
         "example": "Pace 5:30 min/km"
       }
     }
+  },
+  "audioAnnouncementsNoPace": "No pace",
+  "@audioAnnouncementsNoPace": {
+    "description": "Spoken in place of the lap or overall pace in audioAnnouncementsSpokenMessage when it is slower than the slowest pace the app shows (standing still) - Used in: audio_announcement_config.dart"
   }
 }

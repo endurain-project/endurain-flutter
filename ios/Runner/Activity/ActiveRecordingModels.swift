@@ -76,23 +76,6 @@ struct ActiveActivitySessionData {
             || (status == ActiveActivitySessionData.statusPaused && pausedAutomatically)
     }
 
-    /// Accumulated elapsed seconds as of `referenceMillis`: a paused session
-    /// keeps its stored value; otherwise adds the current segment's running
-    /// time from `resumedAt ?? startedAt`. Mirrors the Dart geolocator
-    /// recorder and the Android `elapsedSecondsAt`; shared by
-    /// `ActivityRecorderChannel` (manual pause/stop/recover) and
-    /// `CoreLocationActivityRecorder` (auto-pause).
-    func elapsedSecondsAt(_ referenceMillis: Int64) -> Int {
-        if status == ActiveActivitySessionData.statusPaused {
-            return elapsedDurationSeconds
-        }
-        guard let anchor = IsoTime.toEpochMillis(resumedAt ?? startedAt) else {
-            return elapsedDurationSeconds
-        }
-        let segmentSeconds = Int((referenceMillis - anchor) / 1000)
-        return elapsedDurationSeconds + max(0, segmentSeconds)
-    }
-
     /// Channel-safe / JSON-safe dictionary using the same keys the Dart model
     /// expects. Optional fields are omitted when nil.
     func toMap() -> [String: Any] {

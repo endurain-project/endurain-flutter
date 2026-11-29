@@ -41,6 +41,7 @@ class NativeSharedVectorsTest {
             metricUnitTemplate = config.getString("metricUnitTemplate"),
             metricLabel = config.getString("metricLabel"),
             messageTemplate = config.getString("messageTemplate"),
+            noPaceMessage = config.optString("noPaceMessage", ""),
         )
         if (initial == null) {
             return base

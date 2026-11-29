@@ -66,10 +66,6 @@ final class ActiveActivityStore {
         return activeDirectory.appendingPathComponent("session.json", isDirectory: false)
     }
 
-    private var pointsFile: URL {
-        return activeDirectory.appendingPathComponent("points.jsonl", isDirectory: false)
-    }
-
     private var sensorFile: URL {
         return activeDirectory.appendingPathComponent("sensors.jsonl", isDirectory: false)
     }
@@ -115,10 +111,10 @@ final class ActiveActivityStore {
             let data = try? Data(contentsOf: sessionFile),
             let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
         else {
-            return orphanedSession()
+            return pointsLog.orphanedSession()
         }
         guard let session = ActiveActivitySessionData.fromJson(object) else {
-            return orphanedSession()
+            return pointsLog.orphanedSession()
         }
         cachedSession = session
         cachedStamp = stamp
@@ -261,29 +257,5 @@ final class ActiveActivityStore {
             return nil
         }
         return AnnouncementStateData.fromJson(object)
-    }
-
-    private func orphanedSession() -> ActiveActivitySessionData? {
-        guard let first = pointsLog.first(), let last = pointsLog.last() else {
-            return nil
-        }
-        let firstMillis = IsoTime.toEpochMillis(first.timestamp) ?? 0
-        let lastMillis = IsoTime.toEpochMillis(last.timestamp) ?? firstMillis
-        return ActiveActivitySessionData(
-            localSessionId: "recovered_\(Int(fileManager.modificationDate(pointsFile).timeIntervalSince1970))",
-            activityType: "other",
-            status: ActiveActivitySessionData.statusFailed,
-            startedAt: first.timestamp,
-            endedAt: last.timestamp,
-            elapsedDurationSeconds: max(0, Int((lastMillis - firstMillis) / 1000)),
-            currentSegmentIndex: last.segmentIndex
-        )
-    }
-}
-
-private extension FileManager {
-    func modificationDate(_ url: URL) -> Date {
-        let attributes = try? attributesOfItem(atPath: url.path)
-        return attributes?[.modificationDate] as? Date ?? Date(timeIntervalSince1970: 0)
     }
 }

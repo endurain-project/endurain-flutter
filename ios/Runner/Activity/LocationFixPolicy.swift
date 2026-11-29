@@ -6,7 +6,9 @@ import Foundation
 ///
 /// Pure functions of the fix and the recorder's timing, kept apart from
 /// `CoreLocationActivityRecorder` so the rules can be tested without a
-/// location manager.
+/// location manager. The accuracy and speed gates and `TrackSegmenter` match
+/// the Android `LocationFixProcessor` (shared location_fix_vectors.json); the
+/// stale-fix, first-fix-age and distance-filter checks are iOS only.
 enum LocationFixPolicy {
     /// Time gap (ms) beyond which a new track segment is started.
     static let maxTimeGapMillis: Int64 = 30_000

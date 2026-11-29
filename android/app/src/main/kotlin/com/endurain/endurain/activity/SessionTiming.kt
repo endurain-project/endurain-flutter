@@ -4,13 +4,13 @@ import kotlin.math.max
 
 /**
  * Accumulated elapsed-recording-seconds for a session, shared by
- * [ActivityRecorderChannel] (pause/resume/stop/recover) and
- * [ActivityRecorderService] (GPS and timer announcement scheduling) so the two
- * never drift apart.
+ * [ActivityRecorderChannel] (pause/stop), [SessionRecovery] (recovery and
+ * failures), [RecordingFixPipeline] (auto-pause) and the announcement driver,
+ * so they never drift apart.
  *
- * Mirrors the iOS recorder (shared session_timing_vectors.json): a paused session keeps its stored
- * value; an active one adds the current segment's running time measured from
- * `resumedAt ?? startedAt`.
+ * Mirrors the iOS `SessionTiming` (shared session_timing_vectors.json): only a
+ * recording session adds the current segment's running time, measured from
+ * `resumedAt ?? startedAt`; any other status keeps its stored value.
  */
 object SessionTiming {
     fun elapsedSeconds(

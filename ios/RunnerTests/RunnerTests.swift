@@ -146,6 +146,35 @@ final class ActivityRecorderChannelPersistenceTests: XCTestCase {
     )
   }
 
+  func testStoppingAFailedSessionKeepsTheElapsedTimeStoredAtTheFailure() throws {
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent(UUID().uuidString, isDirectory: true)
+    addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+    let store = ActiveActivityStore(activeDirectory: directory)
+    XCTAssertTrue(store.saveSession(ActiveActivitySessionData(
+      localSessionId: "failed_session",
+      activityType: "run",
+      status: ActiveActivitySessionData.statusFailed,
+      startedAt: IsoTime.format(Date().addingTimeInterval(-600)),
+      pausedAt: IsoTime.nowUtc(),
+      elapsedDurationSeconds: 120
+    )))
+    let recorder = CoreLocationActivityRecorder(
+      store: store, manager: RecoveryLocationManager(), locationSource: FakeLiveLocationSource()
+    )
+    let channel = ActivityRecorderChannel(store: store, recorder: recorder)
+    var reply: Any? = "pending"
+
+    channel.handle(FlutterMethodCall(methodName: ActivityRecorderChannel.methodStop, arguments: nil)) {
+      reply = $0
+    }
+
+    XCTAssertNil(reply)
+    let stopped = try XCTUnwrap(store.loadSession())
+    XCTAssertEqual(stopped.status, ActiveActivitySessionData.statusCompleted)
+    XCTAssertEqual(stopped.elapsedDurationSeconds, 120)
+  }
+
   func testDiscardRetainsTheRecordingAndReportsDeletionFailure() throws {
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -383,10 +412,23 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     let source = FakeLiveLocationSource()
     manager.permission = .denied
     let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
+    var events: [[String: Any]] = []
+    ActivityRecorderCoordinator.shared.attach { payload in
+      if let event = payload as? [String: Any] {
+        events.append(event)
+      }
+    }
+    defer { ActivityRecorderCoordinator.shared.detach() }
 
     XCTAssertEqual(recorder.recoverActiveSession()?.status, ActiveActivitySessionData.statusPaused)
     XCTAssertEqual(store.loadSession()?.localSessionId, "existing_session")
+    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusPaused)
     XCTAssertEqual(source.startCount, 0)
+    // Like the Android `SessionRecovery`, a recording that cannot reconnect
+    // reports why.
+    XCTAssertEqual(events.map { $0["type"] as? String }, [ActivityRecorderCoordinator.eventFailed])
+    XCTAssertEqual(
+      events.first?["reason"] as? String, ActivityRecorderCoordinator.reasonPermissionLost)
   }
 
   func testFailedRecoveryWriteDoesNotStartCollectionOrErasePoints() throws {

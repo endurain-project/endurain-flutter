@@ -6,8 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Runs the BLE wire-format vectors in test/fixtures/ble_*_vectors.json, which
- * the Dart parser tests also run, so both decoders agree on the wire format.
+ * Runs the BLE vectors in test/fixtures/ble_*_vectors.json (wire format and
+ * crank cadence derivation), which the Dart tests also run, so both decoders
+ * agree.
  */
 class BleSharedVectorsTest {
 
@@ -37,6 +38,46 @@ class BleSharedVectorsTest {
             )
             assertEquals(name, expectedInt(spec, "crankRevolutions"), actual?.first)
             assertEquals(name, expectedInt(spec, "lastCrankEventTime"), actual?.second)
+        }
+    }
+
+    @Test
+    fun crankCadenceSequences() {
+        val sequences = SharedFixtures.load("ble_cycling_speed_cadence_vectors.json")
+            .getJSONArray("cadenceSequences")
+        assertTrue(sequences.length() > 0)
+        for (i in 0 until sequences.length()) {
+            val sequence = sequences.getJSONObject(i)
+            val calculator = CrankCadenceCalculator()
+            val steps = sequence.getJSONArray("steps")
+            for (j in 0 until steps.length()) {
+                val step = steps.getJSONObject(j)
+                // What CadenceGattClient does with each CSC notification.
+                val actual = CadenceGattClient.parseCscCrank(
+                    SharedFixtures.hexToBytes(step.getString("hex")),
+                )?.let { (revolutions, eventTime) ->
+                    calculator.onMeasurement(revolutions, eventTime, step.getLong("receivedAtMillis"))
+                }
+                assertEquals(
+                    "${sequence.getString("name")} at ${step.getLong("receivedAtMillis")} ms",
+                    expectedInt(step, "rpm"),
+                    actual,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun runningSpeedCadenceVectors() {
+        val cases = SharedFixtures.load("ble_running_speed_cadence_vectors.json")
+            .getJSONArray("cases")
+        assertTrue(cases.length() > 0)
+        for (i in 0 until cases.length()) {
+            val spec = cases.getJSONObject(i)
+            val actual = CadenceGattClient.parseRscCadenceSpm(
+                SharedFixtures.hexToBytes(spec.getString("hex")),
+            )
+            assertEquals(spec.getString("name"), expectedInt(spec, "spm"), actual)
         }
     }
 

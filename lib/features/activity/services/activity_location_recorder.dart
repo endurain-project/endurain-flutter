@@ -17,7 +17,6 @@ enum ActivityRecorderFailureReason {
   locationUnavailable,
   permissionLost,
   persistenceFailed,
-  unsupportedPlatform,
 }
 
 /// The kind of [ActivityRecorderEvent] emitted by an [ActivityLocationRecorder].

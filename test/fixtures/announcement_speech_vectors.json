@@ -1,5 +1,5 @@
 {
-  "description": "Shared AnnouncementSpeechBuilder vectors. Loaded by the Kotlin and Swift tests. 'config' uses the field names of AnnouncementStateData; templates are literal here so only the structured parts are checked (rounding, units, clock format, decimal separator, label fallbacks), not translated wording. A case with 'preview': true runs buildPreview(config); otherwise build(config, distanceMeters, elapsedSeconds) with the lastAnnouncement* fields applied to the config. Decimals round the value's shortest decimal form with ties to even (Foundation's %.1f behaviour), so 1.25 is '1.2', 0.15 is '0.2' and 1.75 is '1.8'; Java's String.format rounds half up instead and was replaced in the Kotlin builder.",
+  "description": "Shared AnnouncementSpeechBuilder vectors. Loaded by the Kotlin and Swift tests. 'config' uses the field names of AnnouncementStateData; templates are literal here so only the structured parts are checked (rounding, units, clock format, decimal separator, label fallbacks), not translated wording. A case with 'preview': true runs buildPreview(config); otherwise build(config, distanceMeters, elapsedSeconds) with the lastAnnouncement* fields applied to the config. Below 0.25 m/s (minPaceMetersPerSecond in pace_speed_vectors.json) a pace fragment is the config's 'noPaceMessage' instead, or the metric label when that is empty; speed is unaffected. Decimals round the value's shortest decimal form with ties to even (Foundation's %.1f behaviour), so 1.25 is '1.2', 0.15 is '0.2' and 1.75 is '1.8'; Java's String.format rounds half up instead and was replaced in the Kotlin builder.",
   "cases": [
     {
       "name": "one kilometre in five minutes",
@@ -567,6 +567,115 @@
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
       "expect": "D[1.0 km] T[0:00] L[Pace 0:00 min/km] O[Pace]"
+    },
+    {
+      "name": "a lap slower than the pace cutoff speaks the no-pace phrase",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "noPaceMessage": "No pace"
+      },
+      "distanceMeters": 1010.0,
+      "elapsedSeconds": 360,
+      "lastAnnouncementDistanceMeters": 1000.0,
+      "lastAnnouncementElapsedSeconds": 300,
+      "expect": "D[1.0 km] T[6:00] L[No pace] O[Pace 5:56 min/km]"
+    },
+    {
+      "name": "an overall pace slower than the cutoff speaks the no-pace phrase",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "noPaceMessage": "No pace"
+      },
+      "distanceMeters": 55.0,
+      "elapsedSeconds": 240,
+      "lastAnnouncementDistanceMeters": 0.0,
+      "lastAnnouncementElapsedSeconds": 0,
+      "expect": "D[0.1 km] T[4:00] L[No pace] O[No pace]"
+    },
+    {
+      "name": "exactly the pace cutoff still speaks the pace",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "noPaceMessage": "No pace"
+      },
+      "distanceMeters": 60.0,
+      "elapsedSeconds": 240,
+      "lastAnnouncementDistanceMeters": 0.0,
+      "lastAnnouncementElapsedSeconds": 0,
+      "expect": "D[0.1 km] T[4:00] L[Pace 1:06:40 min/km] O[Pace 1:06:40 min/km]"
+    },
+    {
+      "name": "speed is spoken below the pace cutoff",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "speed",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} km/h",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "noPaceMessage": "No pace"
+      },
+      "distanceMeters": 40.0,
+      "elapsedSeconds": 240,
+      "lastAnnouncementDistanceMeters": 0.0,
+      "lastAnnouncementElapsedSeconds": 0,
+      "expect": "D[0.0 km] T[4:00] L[Pace 0.6 km/h] O[Pace 0.6 km/h]"
+    },
+    {
+      "name": "a state saved without the no-pace phrase leaves only the label",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
+      },
+      "distanceMeters": 55.0,
+      "elapsedSeconds": 240,
+      "lastAnnouncementDistanceMeters": 0.0,
+      "lastAnnouncementElapsedSeconds": 0,
+      "expect": "D[0.1 km] T[4:00] L[Pace] O[Pace]"
     },
     {
       "name": "distance based preview",

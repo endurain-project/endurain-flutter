@@ -133,6 +133,35 @@ final class ActivePointsLog {
         return ((try? indexOrScan()) ?? nil)?.last
     }
 
+    /// Rebuilds a recoverable session from orphaned points, for when the
+    /// session file is missing or unreadable (the process died after points
+    /// were flushed but before the session was persisted). Mirrors the
+    /// Android `ActivePointsLog.orphanedSession`.
+    ///
+    /// Returns a `statusFailed` session spanning the first and last valid
+    /// points, with no elapsed time when either timestamp does not parse, or
+    /// `nil` when no valid point remains. Its ID carries the log's
+    /// modification time in epoch milliseconds.
+    func orphanedSession() -> ActiveActivitySessionData? {
+        guard let first = first(), let last = last(), let stamp = stamp() else {
+            return nil
+        }
+        var elapsedSeconds = 0
+        if let startedMillis = IsoTime.toEpochMillis(first.timestamp),
+           let endedMillis = IsoTime.toEpochMillis(last.timestamp) {
+            elapsedSeconds = max(0, Int((endedMillis - startedMillis) / 1000))
+        }
+        return ActiveActivitySessionData(
+            localSessionId: "recovered_\(Int64(stamp.modified.timeIntervalSince1970 * 1000))",
+            activityType: "other",
+            status: ActiveActivitySessionData.statusFailed,
+            startedAt: first.timestamp,
+            endedAt: last.timestamp,
+            elapsedDurationSeconds: elapsedSeconds,
+            currentSegmentIndex: last.segmentIndex
+        )
+    }
+
     /// The cache, rebuilt by a full scan when missing or out of date; `nil`
     /// without a file.
     private func indexOrScan() throws -> Index? {

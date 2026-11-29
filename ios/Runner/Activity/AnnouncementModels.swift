@@ -32,6 +32,8 @@ struct AnnouncementStateData: Equatable {
     let messageTemplate: String
     let autoPausedMessage: String
     let autoResumedMessage: String
+    /// Spoken in place of a pace below the cutoff (see `AnnouncementSpeechBuilder`).
+    let noPaceMessage: String
     // Scheduler progress, checkpointed from GPS fixes and the elapsed-time timer.
     var cumulativeDistanceMeters: Double
     var lastAnnouncedDistanceIndex: Int
@@ -62,6 +64,7 @@ struct AnnouncementStateData: Equatable {
         messageTemplate: String,
         autoPausedMessage: String = "",
         autoResumedMessage: String = "",
+        noPaceMessage: String = "",
         cumulativeDistanceMeters: Double = 0,
         lastAnnouncedDistanceIndex: Int = 0,
         lastAnnouncedTimeIndex: Int = 0,
@@ -85,6 +88,7 @@ struct AnnouncementStateData: Equatable {
         self.messageTemplate = messageTemplate
         self.autoPausedMessage = autoPausedMessage
         self.autoResumedMessage = autoResumedMessage
+        self.noPaceMessage = noPaceMessage
         self.cumulativeDistanceMeters = cumulativeDistanceMeters
         self.lastAnnouncedDistanceIndex = lastAnnouncedDistanceIndex
         self.lastAnnouncedTimeIndex = lastAnnouncedTimeIndex
@@ -134,6 +138,7 @@ struct AnnouncementStateData: Equatable {
             messageTemplate: messageTemplate,
             autoPausedMessage: autoPausedMessage,
             autoResumedMessage: autoResumedMessage,
+            noPaceMessage: noPaceMessage,
             cumulativeDistanceMeters: cumulativeDistanceMeters ?? self.cumulativeDistanceMeters,
             lastAnnouncedDistanceIndex: lastAnnouncedDistanceIndex ?? self.lastAnnouncedDistanceIndex,
             lastAnnouncedTimeIndex: lastAnnouncedTimeIndex ?? self.lastAnnouncedTimeIndex,
@@ -163,6 +168,7 @@ struct AnnouncementStateData: Equatable {
         map["messageTemplate"] = messageTemplate
         map["autoPausedMessage"] = autoPausedMessage
         map["autoResumedMessage"] = autoResumedMessage
+        map["noPaceMessage"] = noPaceMessage
         map["cumulativeDistanceMeters"] = cumulativeDistanceMeters
         map["lastAnnouncedDistanceIndex"] = lastAnnouncedDistanceIndex
         map["lastAnnouncedTimeIndex"] = lastAnnouncedTimeIndex
@@ -204,6 +210,8 @@ struct AnnouncementStateData: Equatable {
                 ?? "{distance} {duration} {lapMetric} {overallMetric}",
             autoPausedMessage: (json["autoPausedMessage"] as? String) ?? "",
             autoResumedMessage: (json["autoResumedMessage"] as? String) ?? "",
+            // Absent from state saved before the phrase existed.
+            noPaceMessage: (json["noPaceMessage"] as? String) ?? "",
             cumulativeDistanceMeters: JsonScalar.double(json["cumulativeDistanceMeters"]) ?? 0,
             lastAnnouncedDistanceIndex: JsonScalar.int(json["lastAnnouncedDistanceIndex"]) ?? 0,
             lastAnnouncedTimeIndex: JsonScalar.int(json["lastAnnouncedTimeIndex"]) ?? 0,
@@ -240,7 +248,8 @@ struct AnnouncementStateData: Equatable {
             messageTemplate: (map["messageTemplate"] as? String)
                 ?? "{distance} {duration} {lapMetric} {overallMetric}",
             autoPausedMessage: (map["autoPausedMessage"] as? String) ?? "",
-            autoResumedMessage: (map["autoResumedMessage"] as? String) ?? ""
+            autoResumedMessage: (map["autoResumedMessage"] as? String) ?? "",
+            noPaceMessage: (map["noPaceMessage"] as? String) ?? ""
         )
     }
 }

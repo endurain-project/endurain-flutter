@@ -1,12 +1,8 @@
 package com.endurain.endurain.activity
 
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
-
 /**
- * Configuration for [MovementAutoPauseDetector].
+ * The per-recording settings of [MovementAutoPauseDetector]; its movement
+ * thresholds are the fixed constants in its companion.
  *
  * Mirrors the Dart `MovementAutoPauseConfig`
  * (test/helpers/movement_auto_pause_detector.dart); keep the
@@ -15,9 +11,6 @@ import kotlin.math.sqrt
 data class MovementAutoPauseConfig(
     val enabled: Boolean = false,
     val pauseDelayMillis: Long = 5_000L,
-    val movingSpeedThresholdMetersPerSecond: Double = 0.6,
-    val maxAccuracyMeters: Double = 30.0,
-    val consecutiveMovingSamplesToResume: Int = 3,
 )
 
 /** The result of feeding a sample into [MovementAutoPauseDetector]. */
@@ -119,14 +112,14 @@ class MovementAutoPauseDetector(private val config: MovementAutoPauseConfig) {
      * Feeds [sample] while the recording is auto-paused (monitoring continues
      * so movement can be detected without user interaction). Returns
      * [MovementAutoPauseTransition.AUTO_RESUME] once
-     * [MovementAutoPauseConfig.consecutiveMovingSamplesToResume] consecutive
+     * [CONSECUTIVE_MOVING_SAMPLES_TO_RESUME] consecutive
      * reliable samples show movement.
      */
     fun onAutoPausedPoint(sample: MovementSample): MovementAutoPauseTransition {
         val isMoving = isReliableMovement(sample)
         rememberIfReliable(sample)
         consecutiveMovingSamples = if (isMoving) consecutiveMovingSamples + 1 else 0
-        return if (consecutiveMovingSamples >= config.consecutiveMovingSamplesToResume) {
+        return if (consecutiveMovingSamples >= CONSECUTIVE_MOVING_SAMPLES_TO_RESUME) {
             consecutiveMovingSamples = 0
             lastMovementAtMillis = sample.timestampMillis
             MovementAutoPauseTransition.AUTO_RESUME
@@ -143,7 +136,7 @@ class MovementAutoPauseDetector(private val config: MovementAutoPauseConfig) {
 
     private fun hasReliableAccuracy(sample: MovementSample): Boolean {
         val accuracy = sample.horizontalAccuracyMeters ?: return true
-        return accuracy <= config.maxAccuracyMeters
+        return accuracy <= MAX_ACCURACY_METERS
     }
 
     private fun isReliableMovement(sample: MovementSample): Boolean {
@@ -152,14 +145,14 @@ class MovementAutoPauseDetector(private val config: MovementAutoPauseConfig) {
         }
         val reportedSpeed = sample.speedMetersPerSecond
         if (reportedSpeed != null) {
-            return reportedSpeed >= config.movingSpeedThresholdMetersPerSecond
+            return reportedSpeed >= MOVING_SPEED_THRESHOLD_METERS_PER_SECOND
         }
         val previous = lastReliableSample ?: return false
         val seconds = (sample.timestampMillis - previous.timestampMillis) / 1000.0
         if (seconds <= 0) {
             return false
         }
-        val meters = haversineMeters(
+        val meters = GeoDistance.haversineMeters(
             previous.latitude,
             previous.longitude,
             sample.latitude,
@@ -172,29 +165,20 @@ class MovementAutoPauseDetector(private val config: MovementAutoPauseConfig) {
         if (meters <= uncertainty) {
             return false
         }
-        return (meters / seconds) >= config.movingSpeedThresholdMetersPerSecond
+        return (meters / seconds) >= MOVING_SPEED_THRESHOLD_METERS_PER_SECOND
     }
 
     companion object {
-        private const val EARTH_RADIUS_METERS = 6_371_000.0
+        /** Speed at or above which a sample counts as moving (about 2.2 km/h). */
+        const val MOVING_SPEED_THRESHOLD_METERS_PER_SECOND = 0.6
 
         /**
-         * Great-circle distance in meters between two coordinates.
-         *
-         * Kept dependency-free (no `android.location.Location.distanceBetween`)
-         * so this class is a plain JVM unit, testable without Robolectric.
-         * Precision is more than sufficient for the short displacements this
-         * detector evaluates.
+         * Horizontal accuracy (meters) worse than this is never counted as
+         * movement, so coarse fixes cannot drive a pause or resume.
          */
-        fun haversineMeters(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-            val dLat = Math.toRadians(lat2 - lat1)
-            val dLon = Math.toRadians(lon2 - lon1)
-            val sinHalfLat = sin(dLat / 2)
-            val sinHalfLon = sin(dLon / 2)
-            val a = sinHalfLat * sinHalfLat +
-                cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sinHalfLon * sinHalfLon
-            val c = 2 * atan2(sqrt(a), sqrt(1 - a))
-            return EARTH_RADIUS_METERS * c
-        }
+        const val MAX_ACCURACY_METERS = 30.0
+
+        /** Consecutive moving samples needed to auto-resume. */
+        const val CONSECUTIVE_MOVING_SAMPLES_TO_RESUME = 3
     }
 }

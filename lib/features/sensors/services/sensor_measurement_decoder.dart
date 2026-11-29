@@ -95,7 +95,8 @@ class CyclingSpeedCadenceMeasurementDecoder
   /// How long the crank event time may stand still before the rider is
   /// treated as coasting and 0 rpm is reported. Sensors notify about once a
   /// second, so this spans a few notifications and is longer than one crank
-  /// revolution at any realistic cadence.
+  /// revolution at any realistic cadence. Matches the Kotlin
+  /// `CrankCadenceCalculator` (test/fixtures/ble_cycling_speed_cadence_vectors.json).
   static const Duration coastingTimeout = Duration(milliseconds: 2500);
 
   int? _previousCrankRevolutions;
@@ -103,9 +104,6 @@ class CyclingSpeedCadenceMeasurementDecoder
 
   /// When the crank event time last advanced (or the baseline was taken).
   DateTime? _lastAdvanceAt;
-
-  /// Whether 0 rpm was already reported for the current coasting stretch.
-  bool _reportedCoasting = false;
 
   @override
   List<SensorMeasurement> decode(List<int> data, DateTime timestamp) {
@@ -132,14 +130,12 @@ class CyclingSpeedCadenceMeasurementDecoder
     if (deltaTime == 0) {
       // No time elapsed: a duplicate notification, or the rider is coasting
       // and the crank event time has not advanced. Once it has stood still
-      // for [coastingTimeout], report 0 rpm (once) so the last cadence does
-      // not stay on screen.
+      // for [coastingTimeout], every notification reports 0 rpm, so the last
+      // cadence neither stays on screen nor ages out of the recording.
       final lastAdvanceAt = _lastAdvanceAt ??= timestamp;
-      if (_reportedCoasting ||
-          timestamp.difference(lastAdvanceAt) < coastingTimeout) {
+      if (timestamp.difference(lastAdvanceAt) < coastingTimeout) {
         return const <SensorMeasurement>[];
       }
-      _reportedCoasting = true;
       return <SensorMeasurement>[
         SensorMeasurement(
           kind: SensorMeasurementKind.cadence,
@@ -149,7 +145,6 @@ class CyclingSpeedCadenceMeasurementDecoder
       ];
     }
     _lastAdvanceAt = timestamp;
-    _reportedCoasting = false;
 
     final rpm = (deltaRevolutions * _ticksPerMinute) ~/ deltaTime;
     return <SensorMeasurement>[

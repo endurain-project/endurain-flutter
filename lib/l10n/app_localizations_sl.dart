@@ -1650,4 +1650,7 @@ class AppLocalizationsSl extends AppLocalizations {
   ) {
     return 'Razdalja $distance. Čas $duration. Krog: $lapMetric. Skupaj: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Ni tempa';
 }

@@ -26,6 +26,7 @@ final class AnnouncementModelsTests: XCTestCase {
         "Distance {distance}. Temps {duration}. Tour {lapMetric}. Total {overallMetric}.",
       autoPausedMessage: "Enregistrement en pause",
       autoResumedMessage: "Enregistrement repris",
+      noPaceMessage: "Pas d'allure",
       cumulativeDistanceMeters: 4321.5,
       lastAnnouncedDistanceIndex: 4,
       lastAnnouncedTimeIndex: 2,
@@ -100,6 +101,7 @@ final class AnnouncementModelsTests: XCTestCase {
         "Distance {distance}. Time {duration}. Lap {lapMetric}. Overall {overallMetric}.",
       "autoPausedMessage": "Recording paused",
       "autoResumedMessage": "Recording resumed",
+      "noPaceMessage": "No pace",
     ]
 
     let state = AnnouncementStateData.fromStartArguments(args)
@@ -110,6 +112,7 @@ final class AnnouncementModelsTests: XCTestCase {
     XCTAssertEqual(state?.metric, AnnouncementStateData.metricPace)
     XCTAssertEqual(state?.transitionMessage(autoPaused: true), "Recording paused")
     XCTAssertEqual(state?.transitionMessage(autoPaused: false), "Recording resumed")
+    XCTAssertEqual(state?.noPaceMessage, "No pace")
     XCTAssertEqual(state?.cumulativeDistanceMeters, 0)
     XCTAssertEqual(state?.lastAnnouncedDistanceIndex, 0)
   }
@@ -144,6 +147,13 @@ final class AnnouncementModelsTests: XCTestCase {
 
     XCTAssertNil(state?.transitionMessage(autoPaused: true))
     XCTAssertNil(state?.transitionMessage(autoPaused: false))
+  }
+
+  func testStateSavedBeforeTheNoPacePhraseLoadsWithoutOne() {
+    var map = sampleState().toMap()
+    map.removeValue(forKey: "noPaceMessage")
+
+    XCTAssertEqual(AnnouncementStateData.fromJson(map)?.noPaceMessage, "")
   }
 
   func testToMapOmitsAbsentOptionalLastPoint() {

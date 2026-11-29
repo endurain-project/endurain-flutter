@@ -6,7 +6,8 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * Great-circle distance helper used by the on-device announcement scheduler.
+ * Great-circle distance helper used by the on-device announcement scheduler
+ * and the movement auto-pause detector.
  *
  * Pure math, no Android dependencies, so it is covered by plain JVM unit
  * tests. Same haversine as the iOS `GeoDistance` (shared vectors in

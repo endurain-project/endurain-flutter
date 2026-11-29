@@ -1619,4 +1619,7 @@ class AppLocalizationsDa extends AppLocalizations {
   ) {
     return 'Distance $distance. Tid $duration. Omgang: $lapMetric. Samlet: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Intet tempo';
 }
