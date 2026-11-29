@@ -636,6 +636,23 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     XCTAssertEqual(store.pointCount(), 1)
   }
 
+  func testUndecidedPermissionAsksForWhenInUseOnly() throws {
+    let store = makeStore()
+    XCTAssertTrue(store.saveSession(session()))
+    let manager = RecoveryLocationManager()
+    manager.permission = .notDetermined
+    let source = FakeLiveLocationSource()
+    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
+
+    XCTAssertFalse(recorder.startCollection())
+
+    // The background activity session keeps a recording going with the
+    // screen locked under When In Use, so Always is never asked for.
+    XCTAssertEqual(manager.whenInUseRequests, 1)
+    XCTAssertEqual(manager.alwaysRequests, 0)
+    XCTAssertFalse(source.isRunning)
+  }
+
   func testDowngradeToWhenInUseKeepsRecording() throws {
     let store = makeStore()
     XCTAssertTrue(store.saveSession(session()))
@@ -815,12 +832,16 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
   }
 }
 
-/// Grants location access without touching Core Location.
+/// Grants location access without touching Core Location, and counts the
+/// authorization requests the recorder makes.
 private final class RecoveryLocationManager: CLLocationManager {
   var permission = CLAuthorizationStatus.authorizedAlways
+  private(set) var whenInUseRequests = 0
+  private(set) var alwaysRequests = 0
 
   override var authorizationStatus: CLAuthorizationStatus { permission }
-  override func requestAlwaysAuthorization() {}
+  override func requestWhenInUseAuthorization() { whenInUseRequests += 1 }
+  override func requestAlwaysAuthorization() { alwaysRequests += 1 }
 }
 
 /// Live location stream the tests push fixes through.

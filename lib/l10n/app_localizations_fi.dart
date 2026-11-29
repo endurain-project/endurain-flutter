@@ -87,6 +87,25 @@ class AppLocalizationsFi extends AppLocalizations {
       'Lopeta tai hylkää nykyinen tallennus ennen paikallisten tietojen poistamista';
 
   @override
+  String get errorAccountDeletionAlreadyPending => 'Tätä tiliä poistetaan jo';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Tiliä ei voitu poistaa. Yritä uudelleen';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Olet tämän palvelimen ainoa ylläpitäjä. Tee toisesta käyttäjästä ylläpitäjä ennen tilisi poistamista';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Tilisi tietoja ei voitu ladata. Yritä uudelleen';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Salasana tai koodi on virheellinen';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Paikallinen GPX-tiedosto ei ole käytettävissä';
 
@@ -402,6 +421,30 @@ class AppLocalizationsFi extends AppLocalizations {
       'Tälle laitteelle tallennetut aktiviteetit, reitit, terveystietojen tuonnit ja kellon istunnot poistetaan, myös aktiviteetit, joita ei ole vielä lähetetty. Tätä ei voi kumota.';
 
   @override
+  String get deleteAccount => 'Poista tili';
+
+  @override
+  String get deleteAccountWarning =>
+      'Tämä poistaa pysyvästi Endurain-tilisi ja kaiken, mitä palvelin siitä säilyttää: aktiviteetit, terveystiedot, varusteet ja asetukset. Myös tälle laitteelle tallennetut aktiviteetit ja terveystietojen tuonnit poistetaan.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Tilisi kirjautuu identiteettipalvelun kautta, joten poisto vahvistetaan uudella kirjautumisella Endurainin verkkosovelluksessa. Avaa verkkosovellus ja poista tili sen suojausasetuksista. Poista sen jälkeen tämän laitteen tallentamat tiedot valitsemalla täällä ”Kirjaudu ulos ja poista paikalliset tiedot”.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Avaa verkkosovellus';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Poistetaanko tilisi?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Tilisi ja kaikki sen tiedot poistetaan pysyvästi. Tätä ei voi peruuttaa.';
+
+  @override
+  String get deleteAccountDone => 'Tilisi poistettiin.';
+
+  @override
   String get ssoBrowserLaunchFailed =>
       'SSO-kirjautumista ei voitu avata järjestelmän selaimessa';
 
@@ -588,29 +631,6 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get activityStart => 'Aloita';
-
-  @override
-  String get activityBackgroundPermissionTitle =>
-      'Sallitaanko seuranta taustalla?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain tarvitsee taustasijainnin asetettuna arvoon Aina, jotta tallennus jatkuu, kun sovellus on taustalla, näyttö on lukittu tai vaihdat sovellusta.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Jatka';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Taustaseuranta iPhonessa ja iPadissa edellyttää, että Sijainti on asetettu arvoon Aina.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Taustaseuranta on pois käytöstä';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Jotta tallennus toimii luotettavasti taustalla tai näytön ollessa lukittuna, avaa Asetukset ja aseta Sijainti arvoon Aina Endurainille.';
 
   @override
   String get activityTrackingNotificationTitle => 'Tallennetaan aktiviteettia';
@@ -1124,6 +1144,12 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => 'Tietosuojakäytäntö';
+
+  @override
+  String get privacyPolicySubtitle => 'Miten Endurain käsittelee tietojasi';
 
   @override
   String get openLinkFailed => 'Linkkiä ei voitu avata';

@@ -87,6 +87,25 @@ class AppLocalizationsSk extends AppLocalizations {
       'Pred odstránením miestnych údajov dokončite alebo zahoďte aktuálny záznam';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Tento účet sa už odstraňuje';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Účet sa nepodarilo odstrániť. Skúste to znova';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Ste jediným správcom tohto servera. Pred odstránením účtu nastavte za správcu iného používateľa';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Údaje o vašom účte sa nepodarilo načítať. Skúste to znova';
+
+  @override
+  String get errorAccountDeletionStepUpFailed => 'Heslo alebo kód je nesprávne';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Miestny súbor GPX nie je k dispozícii';
 
@@ -402,6 +421,30 @@ class AppLocalizationsSk extends AppLocalizations {
       'Aktivity, trasy, importy zdravotných údajov a relácie z hodiniek uložené v tomto zariadení budú odstránené vrátane aktivít, ktoré ešte neboli nahrané. Túto akciu nie je možné vrátiť späť.';
 
   @override
+  String get deleteAccount => 'Odstrániť účet';
+
+  @override
+  String get deleteAccountWarning =>
+      'Týmto sa natrvalo odstráni váš účet Endurain a všetko, čo o ňom server uchováva: aktivity, zdravotné údaje, vybavenie a nastavenia. Odstránia sa aj aktivity a zdravotné importy uložené v tomto zariadení.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Váš účet sa prihlasuje cez poskytovateľa identity, takže odstránenie sa potvrdzuje novým prihlásením vo webovej aplikácii Endurain. Otvorte webovú aplikáciu a účet odstráňte v jej nastaveniach zabezpečenia. Potom tu pomocou „Odhlásiť sa a odstrániť miestne údaje“ odstráňte údaje uložené v tomto zariadení.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Otvoriť webovú aplikáciu';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Odstrániť váš účet?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Váš účet a všetky jeho údaje budú natrvalo odstránené. Túto akciu nie je možné vrátiť späť.';
+
+  @override
+  String get deleteAccountDone => 'Váš účet bol odstránený.';
+
+  @override
   String get ssoBrowserLaunchFailed =>
       'Prihlásenie cez SSO sa nepodarilo otvoriť v systémovom prehliadači';
 
@@ -588,29 +631,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get activityStart => 'Spustiť';
-
-  @override
-  String get activityBackgroundPermissionTitle =>
-      'Povoliť sledovanie na pozadí?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain vyžaduje polohu na pozadí nastavenú na Vždy, aby záznam pokračoval, keď je aplikácia na pozadí, obrazovka je uzamknutá alebo prepnete aplikáciu.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Pokračovať';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Sledovanie na pozadí na iPhone a iPad vyžaduje polohu nastavenú na Vždy.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Sledovanie na pozadí je vypnuté';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Ak chcete spoľahlivo zaznamenávať na pozadí alebo pri uzamknutej obrazovke, otvorte Nastavenia a nastavte Polohu na Vždy pre Endurain.';
 
   @override
   String get activityTrackingNotificationTitle => 'Zaznamenávanie aktivity';
@@ -1142,6 +1162,12 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => 'Zásady ochrany osobných údajov';
+
+  @override
+  String get privacyPolicySubtitle => 'Ako Endurain nakladá s vašimi údajmi';
 
   @override
   String get openLinkFailed => 'Odkaz sa nepodarilo otvoriť';

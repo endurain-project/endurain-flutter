@@ -87,6 +87,25 @@ class AppLocalizationsSr extends AppLocalizations {
       'Завршите или одбаците тренутно снимање пре брисања локалних података';
 
   @override
+  String get errorAccountDeletionAlreadyPending => 'Овај налог се већ брише';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Налог није било могуће избрисати. Покушајте поново';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Ви сте једини администратор овог сервера. Поставите другог корисника за администратора пре брисања налога';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Податке о вашем налогу није било могуће учитати. Покушајте поново';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Лозинка или кôд нису исправни';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Локална GPX датотека није доступна';
 
@@ -400,6 +419,30 @@ class AppLocalizationsSr extends AppLocalizations {
       'Активности, руте, увезени здравствени подаци и сесије са сата сачувани на овом уређају биће избрисани, укључујући активности које још нису отпремљене. Ово се не може опозвати.';
 
   @override
+  String get deleteAccount => 'Избриши налог';
+
+  @override
+  String get deleteAccountWarning =>
+      'Ово трајно брише ваш Endurain налог и све што сервер чува о њему: активности, здравствене податке, опрему и подешавања. Бришу се и активности и здравствени увози сачувани на овом уређају.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Ваш налог се пријављује преко провајдера идентитета, па се брисање потврђује новом пријавом у Endurain веб апликацији. Отворите веб апликацију и избришите налог у њеним безбедносним подешавањима. Затим овде користите „Одјава и брисање локалних података“ да уклоните оно што овај уређај чува.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Отвори веб апликацију';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Избрисати ваш налог?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Ваш налог и сви његови подаци биће трајно избрисани. Ово се не може опозвати.';
+
+  @override
+  String get deleteAccountDone => 'Ваш налог је избрисан.';
+
+  @override
   String get ssoBrowserLaunchFailed =>
       'Није могуће отворити SSO пријаву у системском прегледачу';
 
@@ -587,29 +630,6 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get activityStart => 'Започни';
-
-  @override
-  String get activityBackgroundPermissionTitle =>
-      'Дозволити праћење у позадини?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain захтева да локација у позадини буде подешена на Увек, како би се снимање наставило када је апликација у позадини, екран је закључан или промените апликацију.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Настави';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Праћење у позадини на iPhone-у и iPad-у захтева да локација буде подешена на Увек.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Праћење у позадини је искључено';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'За поуздано снимање у позадини или са закључаним екраном, отворите Подешавања и подесите Локацију на Увек за Endurain.';
 
   @override
   String get activityTrackingNotificationTitle => 'Снимање активности';
@@ -1135,6 +1155,12 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => 'Политика приватности';
+
+  @override
+  String get privacyPolicySubtitle => 'Како Endurain поступа са вашим подацима';
 
   @override
   String get openLinkFailed => 'Није могуће отворити везу';

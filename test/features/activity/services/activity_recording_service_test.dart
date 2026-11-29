@@ -444,7 +444,7 @@ void main() {
       expect(recorder.lastStartRequest?.backgroundConfig, isNotNull);
     });
 
-    test('requires always permission for background tracking on iOS', () async {
+    test('records in the background on iOS with while-in-use access', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
 
@@ -463,12 +463,8 @@ void main() {
         ),
       );
 
-      expect(service.state.status, ActivityRecordingStatus.failed);
-      expect(
-        service.state.lastError,
-        ActivityRecordingError.backgroundPermissionRequired,
-      );
-      expect(recorder.startCount, 0);
+      expect(service.state.status, ActivityRecordingStatus.recording);
+      expect(recorder.startCount, 1);
     });
 
     // ── Stale native session self-heal (B2) ────────────────────────────────

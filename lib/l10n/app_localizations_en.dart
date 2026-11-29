@@ -87,6 +87,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Finish or discard the current recording before deleting local data';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'This account is already being deleted';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'The account could not be deleted. Try again';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'You are this server\'s only administrator. Make another user an administrator before deleting your account';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Could not load your account details. Try again';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'The password or code is incorrect';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'The local GPX file is not available';
 
@@ -393,6 +413,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Activities, routes, health imports and watch sessions stored on this device will be deleted, including activities not uploaded yet. This cannot be undone.';
 
   @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountWarning =>
+      'This permanently deletes your Endurain account and everything the server keeps for it: activities, health data, gear and settings. The activities and health imports stored on this device are deleted too.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Your account signs in through an identity provider, so the deletion is confirmed with a new sign-in in the Endurain web app. Open the web app and delete the account in its security settings. Then use “Logout and delete local data” here to remove what this device keeps.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Open the web app';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Your account and all of its data will be deleted permanently. This cannot be undone.';
+
+  @override
+  String get deleteAccountDone => 'Your account was deleted.';
+
+  @override
   String get ssoBrowserLaunchFailed =>
       'Could not open SSO sign-in in the system browser';
 
@@ -578,28 +622,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activityStart => 'Start';
-
-  @override
-  String get activityBackgroundPermissionTitle => 'Allow background tracking?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain needs background location set to Always so recording continues when the app is in the background, the screen is locked, or you switch apps.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Continue';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Background tracking on iPhone and iPad needs Location set to Always.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Background tracking is off';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'To record reliably in the background or with the screen locked, open Settings and set Location to Always for Endurain.';
 
   @override
   String get activityTrackingNotificationTitle => 'Recording activity';
@@ -1106,6 +1128,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyPolicySubtitle => 'How Endurain handles your data';
 
   @override
   String get openLinkFailed => 'Could not open the link';

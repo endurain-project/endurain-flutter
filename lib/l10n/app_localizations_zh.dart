@@ -75,6 +75,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorLocalDataDeleteRecordingInProgress => '请先完成或放弃当前记录，再删除本地数据';
 
   @override
+  String get errorAccountDeletionAlreadyPending => '此账户已在删除中';
+
+  @override
+  String get errorAccountDeletionFailed => '无法删除账户，请重试';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      '你是此服务器唯一的管理员。请先将其他用户设为管理员，再删除你的账户';
+
+  @override
+  String get errorAccountDeletionLoadFailed => '无法加载你的账户信息，请重试';
+
+  @override
+  String get errorAccountDeletionStepUpFailed => '密码或验证码不正确';
+
+  @override
   String get errorActivityLocalGpxMissing => '本地 GPX 文件不可用';
 
   @override
@@ -353,6 +369,29 @@ class AppLocalizationsZh extends AppLocalizations {
       '此设备上存储的活动、路线、健康导入记录和手表会话将被删除，包括尚未上传的活动。此操作无法撤销。';
 
   @override
+  String get deleteAccount => '删除账户';
+
+  @override
+  String get deleteAccountWarning =>
+      '这将永久删除你的 Endurain 账户以及服务器为其保存的所有内容：活动、健康数据、装备和设置。存储在此设备上的活动和健康导入数据也会一并删除。';
+
+  @override
+  String get deleteAccountInWebApp =>
+      '你的账户通过身份提供商登录，因此需要在 Endurain 网页应用中重新登录来确认删除。请打开网页应用，在其安全设置中删除账户。然后在此处使用“退出登录并删除本地数据”，清除此设备保存的内容。';
+
+  @override
+  String get deleteAccountOpenWebApp => '打开网页应用';
+
+  @override
+  String get deleteAccountConfirmTitle => '要删除你的账户吗？';
+
+  @override
+  String get deleteAccountConfirmMessage => '你的账户及其所有数据将被永久删除，且无法撤销。';
+
+  @override
+  String get deleteAccountDone => '你的账户已删除。';
+
+  @override
   String get ssoBrowserLaunchFailed => '无法在系统浏览器中打开 SSO 登录';
 
   @override
@@ -526,27 +565,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get activityStart => '开始';
-
-  @override
-  String get activityBackgroundPermissionTitle => '允许后台跟踪？';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain 需要将后台位置设置为“始终”，以便在应用处于后台、屏幕锁定或切换应用时继续记录。';
-
-  @override
-  String get activityBackgroundPermissionContinue => '继续';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      '在 iPhone 和 iPad 上进行后台跟踪需要将位置设置为“始终”。';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle => '后台跟踪已关闭';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      '若要在后台或锁屏时可靠地记录，请打开“设置”并将 Endurain 的位置设置为“始终”。';
 
   @override
   String get activityTrackingNotificationTitle => '正在记录活动';
@@ -1033,6 +1051,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => '隐私政策';
+
+  @override
+  String get privacyPolicySubtitle => 'Endurain 如何处理你的数据';
 
   @override
   String get openLinkFailed => '无法打开链接';
@@ -1603,6 +1627,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get errorLocalDataDeleteRecordingInProgress => '請先完成或捨棄目前的記錄，再刪除本機資料';
 
   @override
+  String get errorAccountDeletionAlreadyPending => '此帳號已在刪除中';
+
+  @override
+  String get errorAccountDeletionFailed => '無法刪除帳號，請重試';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      '你是此伺服器唯一的管理員。請先將其他使用者設為管理員，再刪除你的帳號';
+
+  @override
+  String get errorAccountDeletionLoadFailed => '無法載入你的帳號資訊，請重試';
+
+  @override
+  String get errorAccountDeletionStepUpFailed => '密碼或驗證碼不正確';
+
+  @override
   String get errorActivityLocalGpxMissing => '本機 GPX 檔案無法使用';
 
   @override
@@ -1882,6 +1922,29 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '此裝置上儲存的活動、路線、健康匯入記錄和手錶工作階段將被刪除，包括尚未上傳的活動。此操作無法復原。';
 
   @override
+  String get deleteAccount => '刪除帳號';
+
+  @override
+  String get deleteAccountWarning =>
+      '這將永久刪除你的 Endurain 帳號，以及伺服器為其保存的所有內容：活動、健康資料、裝備和設定。儲存在此裝置上的活動和健康匯入資料也會一併刪除。';
+
+  @override
+  String get deleteAccountInWebApp =>
+      '你的帳號透過身分提供者登入，因此需要在 Endurain 網頁應用程式中重新登入來確認刪除。請開啟網頁應用程式，在其安全性設定中刪除帳號。然後在此處使用「登出並刪除本機資料」，清除此裝置保存的內容。';
+
+  @override
+  String get deleteAccountOpenWebApp => '開啟網頁應用程式';
+
+  @override
+  String get deleteAccountConfirmTitle => '要刪除你的帳號嗎？';
+
+  @override
+  String get deleteAccountConfirmMessage => '你的帳號及其所有資料將被永久刪除，且無法復原。';
+
+  @override
+  String get deleteAccountDone => '你的帳號已刪除。';
+
+  @override
   String get ssoBrowserLaunchFailed => '無法在系統瀏覽器中開啟 SSO 登入';
 
   @override
@@ -2055,27 +2118,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get activityStart => '開始';
-
-  @override
-  String get activityBackgroundPermissionTitle => '允許背景追蹤？';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain 需要將背景位置設定為「永遠」，以便在應用程式處於背景、螢幕鎖定或切換應用程式時繼續記錄。';
-
-  @override
-  String get activityBackgroundPermissionContinue => '繼續';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      '在 iPhone 和 iPad 上進行背景追蹤需要將位置設定為「永遠」。';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle => '背景追蹤已關閉';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      '若要在背景或鎖定螢幕時可靠地記錄，請開啟「設定」並將 Endurain 的位置設定為「永遠」。';
 
   @override
   String get activityTrackingNotificationTitle => '正在記錄活動';
@@ -2563,6 +2605,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => '隱私權政策';
+
+  @override
+  String get privacyPolicySubtitle => 'Endurain 如何處理你的資料';
 
   @override
   String get openLinkFailed => '無法開啟連結';

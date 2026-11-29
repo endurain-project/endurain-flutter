@@ -87,6 +87,25 @@ class AppLocalizationsLt extends AppLocalizations {
       'Prieš ištrindami vietinius duomenis užbaikite arba atmeskite dabartinį įrašą';
 
   @override
+  String get errorAccountDeletionAlreadyPending => 'Ši paskyra jau trinama';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Paskyros ištrinti nepavyko. Bandykite dar kartą';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Esate vienintelis šio serverio administratorius. Prieš ištrindami paskyrą paskirkite administratoriumi kitą naudotoją';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Paskyros informacijos įkelti nepavyko. Bandykite dar kartą';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Slaptažodis arba kodas neteisingas';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Vietinis GPX failas nepasiekiamas';
 
@@ -397,6 +416,30 @@ class AppLocalizationsLt extends AppLocalizations {
       'Šiame įrenginyje saugomos veiklos, maršrutai, sveikatos duomenų importai ir laikrodžio sesijos bus ištrinti, įskaitant dar neįkeltas veiklas. Šio veiksmo atšaukti negalima.';
 
   @override
+  String get deleteAccount => 'Ištrinti paskyrą';
+
+  @override
+  String get deleteAccountWarning =>
+      'Tai visam laikui ištrina jūsų Endurain paskyrą ir viską, ką serveris apie ją saugo: veiklas, sveikatos duomenis, įrangą ir nustatymus. Taip pat ištrinamos šiame įrenginyje saugomos veiklos ir sveikatos importai.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Jūsų paskyra prisijungia per tapatybės teikėją, todėl ištrynimas patvirtinamas naujai prisijungus Endurain žiniatinklio programoje. Atidarykite žiniatinklio programą ir ištrinkite paskyrą jos saugos nustatymuose. Tada čia naudokite „Atsijungti ir ištrinti vietinius duomenis“, kad pašalintumėte tai, ką saugo šis įrenginys.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Atidaryti žiniatinklio programą';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Ištrinti paskyrą?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Jūsų paskyra ir visi jos duomenys bus ištrinti visam laikui. Šio veiksmo atšaukti negalima.';
+
+  @override
+  String get deleteAccountDone => 'Jūsų paskyra ištrinta.';
+
+  @override
   String get ssoBrowserLaunchFailed =>
       'Nepavyko atidaryti SSO prisijungimo sistemos naršyklėje';
 
@@ -584,28 +627,6 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get activityStart => 'Pradėti';
-
-  @override
-  String get activityBackgroundPermissionTitle => 'Leisti stebėjimą fone?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain reikia, kad vietos nustatymas fone būtų nustatytas į Visada, kad įrašymas tęstųsi, kai programa veikia fone, ekranas užrakintas arba perjungiate programas.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Tęsti';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Stebėjimui fone „iPhone“ ir „iPad“ įrenginiuose vietos nustatymas turi būti nustatytas į Visada.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Stebėjimas fone išjungtas';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Kad įrašymas patikimai veiktų fone arba užrakintu ekranu, atidarykite Nustatymus ir nustatykite Vietą į Visada, skirta Endurain.';
 
   @override
   String get activityTrackingNotificationTitle => 'Įrašoma veikla';
@@ -1117,6 +1138,12 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => 'Privatumo politika';
+
+  @override
+  String get privacyPolicySubtitle => 'Kaip Endurain tvarko jūsų duomenis';
 
   @override
   String get openLinkFailed => 'Nepavyko atidaryti nuorodos';

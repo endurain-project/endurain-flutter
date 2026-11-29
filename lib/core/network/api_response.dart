@@ -25,14 +25,15 @@ class ApiResponse {
     throw const AppException(AppErrorCode.unexpectedResponseFormat);
   }
 
-  /// Decodes [response] with [decode] when its status is `200`; any other
-  /// status throws [failure] with [code].
+  /// Decodes [response] with [decode] when its status is `2xx`, such as the
+  /// `202 Accepted` of a queued job; any other status throws [failure] with
+  /// [code].
   static T decodeOk<T>(
     http.Response response,
     AppErrorCode code,
     T Function(http.Response response) decode,
   ) {
-    if (response.statusCode == 200) {
+    if (response.statusCode >= 200 && response.statusCode < 300) {
       return decode(response);
     }
     throw failure(response, code);
@@ -43,7 +44,25 @@ class ApiResponse {
       code,
       details: errorDetail(response),
       statusCode: response.statusCode,
+      problemType: problemType(response),
     );
+  }
+
+  /// The RFC 9457 problem `type` of [response], or `null` when its body is not
+  /// a problem document.
+  static String? problemType(http.Response response) {
+    try {
+      final data = json.decode(response.body);
+      if (data is Map) {
+        final type = data['type'];
+        if (type is String && type.isNotEmpty) {
+          return type;
+        }
+      }
+    } catch (_) {
+      // Not JSON: no problem document to read.
+    }
+    return null;
   }
 
   static String requiredString(Map<String, dynamic> data, String key) {

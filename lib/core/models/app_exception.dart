@@ -1,4 +1,20 @@
 enum AppErrorCode {
+  /// The server is already deleting this account.
+  accountDeletionAlreadyPending,
+
+  /// The account could not be deleted (an unexpected refusal, or the server
+  /// could not be reached).
+  accountDeletionFailed,
+
+  /// The account is the server's only administrator, which the server does not
+  /// delete.
+  accountDeletionLastAdministrator,
+
+  /// What the account needs to confirm its deletion could not be read.
+  accountDeletionLoadFailed,
+
+  /// The password or MFA code confirming the deletion was refused.
+  accountDeletionStepUpFailed,
   activeActivityStoreReadFailed,
   activeActivityStoreWriteFailed,
   activityGpxCleanupFailed,
@@ -116,6 +132,7 @@ class AppException implements Exception {
     this.details,
     this.cause,
     this.statusCode,
+    this.problemType,
     this.isTransient = false,
     this.retryAfter,
   });
@@ -126,6 +143,11 @@ class AppException implements Exception {
 
   /// HTTP status of the failed response, when the failure came from one.
   final int? statusCode;
+
+  /// The RFC 9457 problem `type` of the failed response (for example
+  /// `urn:endurain:error:step-up-failed`), when it carried one. Stable across
+  /// server releases and languages, unlike [details].
+  final String? problemType;
 
   /// Whether the same call may succeed if retried later (a rate limit, a busy
   /// platform service, a locked device). Callers use it to avoid treating a

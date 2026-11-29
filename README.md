@@ -64,7 +64,7 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Optional start countdown (with a spoken option) and movement-based auto-pause, both configured in Settings
 - Metric or imperial units, chosen in Settings
 - GPS track capture with elapsed-time tracking across pauses and resumes
-- Background location tracking while a recording is active, including Android foreground-service notification support (the Android 13+ notification permission is requested right before the first recording or start countdown, not at launch) and iOS Always-location guidance
+- Background location tracking while a recording is active, including Android foreground-service notification support (the Android 13+ notification permission is requested right before the first recording or start countdown, not at launch) and, on iOS, a background activity session that needs only While Using location access
 - Location permission and disabled-location error handling, including app settings shortcut
 - Stop confirmation flow with discard option
 - GPX 1.1 generation from completed tracks
@@ -348,7 +348,7 @@ Use these steps to validate provider changes on a physical or emulated Android d
 5. Revoke location permission, reopen, and verify the track is retained without an upload. Restore permission and resume, or explicitly stop and save or discard.
 6. Stop and save normally. Verify exactly one local activity with the original session ID and connection ownership, and no duplicated points around reconnection.
 
-On iOS, recording works with While Using location access, including with the screen locked; Always access is only needed for iOS to relaunch a terminated app and continue the recording, and a downgrade from Always to While Using keeps the recording going without that recovery. iOS force-quit suppresses background location relaunch until the user opens the app again. Android force-stop and manufacturer battery restrictions can also stop collection. The app preserves the session and restarts when permitted; it cannot reconstruct missing GPS points. Time spent without collection is excluded on restart, using the last persisted fix as the available checkpoint.
+On iOS, recording works with While Using location access, including with the screen locked: the recorder holds a background activity session, and the app never asks for Always. If iOS terminates the app during a recording, it relaunches it in the background when location updates are available, and the recorder recreates the session to rejoin it. iOS force-quit suppresses background location relaunch until the user opens the app again. Android force-stop and manufacturer battery restrictions can also stop collection. The app preserves the session and restarts when permitted; it cannot reconstruct missing GPS points. Time spent without collection is excluded on restart, using the last persisted fix as the available checkpoint.
 
 ## Development Workflow
 

@@ -19,6 +19,15 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
   final details = error.details;
 
   return switch (error.code) {
+    AppErrorCode.accountDeletionAlreadyPending =>
+      l10n.errorAccountDeletionAlreadyPending,
+    AppErrorCode.accountDeletionFailed => l10n.errorAccountDeletionFailed,
+    AppErrorCode.accountDeletionLastAdministrator =>
+      l10n.errorAccountDeletionLastAdministrator,
+    AppErrorCode.accountDeletionLoadFailed =>
+      l10n.errorAccountDeletionLoadFailed,
+    AppErrorCode.accountDeletionStepUpFailed =>
+      l10n.errorAccountDeletionStepUpFailed,
     AppErrorCode.activeActivityStoreReadFailed =>
       l10n.errorActivityLocalLoadFailed,
     AppErrorCode.activeActivityStoreWriteFailed =>

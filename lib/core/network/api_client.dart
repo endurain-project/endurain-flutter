@@ -176,7 +176,7 @@ class ApiClient {
 
   /// Sends an authenticated `GET` and returns the decoded JSON object.
   ///
-  /// Throws [AppException] with [failureCode] on a non-200 response.
+  /// Throws [AppException] with [failureCode] on a non-2xx response.
   Future<Map<String, dynamic>> getJsonObject(
     String endpoint, {
     required AppErrorCode failureCode,
@@ -197,7 +197,7 @@ class ApiClient {
   /// response headers (lower-cased names), for reads whose headers matter,
   /// such as the `Retry-After` of a job.
   ///
-  /// Throws [AppException] with [failureCode] on a non-200 response.
+  /// Throws [AppException] with [failureCode] on a non-2xx response.
   Future<({Map<String, dynamic> body, Map<String, String> headers})>
   getJsonObjectWithHeaders(
     String endpoint, {
@@ -221,7 +221,7 @@ class ApiClient {
   /// Sends an authenticated `GET` and returns the decoded JSON value (object or
   /// list).
   ///
-  /// Throws [AppException] with [failureCode] on a non-200 response.
+  /// Throws [AppException] with [failureCode] on a non-2xx response.
   Future<Object?> getJson(
     String endpoint, {
     required AppErrorCode failureCode,
@@ -280,7 +280,7 @@ class ApiClient {
   }
 
   /// Sends an authorized request and decodes the response with [decode] when
-  /// its status is `200`; any other status throws [ApiResponse.failure] with
+  /// its status is `2xx`; any other status throws [ApiResponse.failure] with
   /// [failureCode].
   Future<T> _sendAndDecode<T>(
     String method,

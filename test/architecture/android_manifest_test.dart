@@ -63,6 +63,20 @@ void main() {
     expect(manifest, contains('android:enableOnBackInvokedCallback="true"'));
   });
 
+  test('iOS asks for location only while in use', () {
+    // geolocator asks for Always whenever an Always usage string is declared.
+    // The recorder's background activity session keeps a recording going
+    // with the screen locked under When In Use, so Always is never needed.
+    final plist = File('ios/Runner/Info.plist').readAsStringSync();
+
+    expect(plist, contains('<key>NSLocationWhenInUseUsageDescription</key>'));
+    expect(
+      plist,
+      isNot(contains('NSLocationAlwaysAndWhenInUseUsageDescription')),
+    );
+    expect(plist, isNot(contains('NSLocationAlwaysUsageDescription')));
+  });
+
   test('Android references the network security config', () {
     final manifest = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();

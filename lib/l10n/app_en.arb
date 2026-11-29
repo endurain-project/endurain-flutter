@@ -93,6 +93,26 @@
   "@errorLocalDataDeleteRecordingInProgress": {
     "description": "Shown when local data cannot be deleted because a recording is in progress; the user stays logged in - Used in: error_localizations.dart"
   },
+  "errorAccountDeletionAlreadyPending": "This account is already being deleted",
+  "@errorAccountDeletionAlreadyPending": {
+    "description": "Shown when the server is already deleting the account - Used in: error_localizations.dart"
+  },
+  "errorAccountDeletionFailed": "The account could not be deleted. Try again",
+  "@errorAccountDeletionFailed": {
+    "description": "Shown when the account deletion failed for an unexpected reason or the server could not be reached - Used in: error_localizations.dart"
+  },
+  "errorAccountDeletionLastAdministrator": "You are this server's only administrator. Make another user an administrator before deleting your account",
+  "@errorAccountDeletionLastAdministrator": {
+    "description": "Shown when the server refuses to delete its only administrator - Used in: error_localizations.dart"
+  },
+  "errorAccountDeletionLoadFailed": "Could not load your account details. Try again",
+  "@errorAccountDeletionLoadFailed": {
+    "description": "Shown when the delete-account screen cannot read what the deletion needs - Used in: error_localizations.dart"
+  },
+  "errorAccountDeletionStepUpFailed": "The password or code is incorrect",
+  "@errorAccountDeletionStepUpFailed": {
+    "description": "Shown when the password or MFA code confirming the account deletion is refused - Used in: error_localizations.dart"
+  },
   "errorActivityLocalGpxMissing": "The local GPX file is not available",
   "@errorActivityLocalGpxMissing": {
     "description": "Local activity GPX missing error without exposing file paths - Used in: error_localizations.dart"
@@ -500,6 +520,34 @@
   "@logoutAndDeleteLocalDataConfirmMessage": {
     "description": "Confirmation message before logging out and deleting the local data - Used in: server_settings_screen.dart"
   },
+  "deleteAccount": "Delete account",
+  "@deleteAccount": {
+    "description": "Entry, screen title, button and confirm action that delete the signed-in account on the server - Used in: server_settings_screen.dart, delete_account_screen.dart"
+  },
+  "deleteAccountWarning": "This permanently deletes your Endurain account and everything the server keeps for it: activities, health data, gear and settings. The activities and health imports stored on this device are deleted too.",
+  "@deleteAccountWarning": {
+    "description": "Explanation at the top of the delete-account screen - Used in: delete_account_screen.dart"
+  },
+  "deleteAccountInWebApp": "Your account signs in through an identity provider, so the deletion is confirmed with a new sign-in in the Endurain web app. Open the web app and delete the account in its security settings. Then use “Logout and delete local data” here to remove what this device keeps.",
+  "@deleteAccountInWebApp": {
+    "description": "Shown instead of the password form for an account without a password (single sign-on only); “Logout and delete local data” is the label of that entry - Used in: delete_account_screen.dart"
+  },
+  "deleteAccountOpenWebApp": "Open the web app",
+  "@deleteAccountOpenWebApp": {
+    "description": "Button that opens the server's web app in the browser to delete an account without a password - Used in: delete_account_screen.dart"
+  },
+  "deleteAccountConfirmTitle": "Delete your account?",
+  "@deleteAccountConfirmTitle": {
+    "description": "Title of the confirmation dialog before deleting the account - Used in: delete_account_screen.dart"
+  },
+  "deleteAccountConfirmMessage": "Your account and all of its data will be deleted permanently. This cannot be undone.",
+  "@deleteAccountConfirmMessage": {
+    "description": "Message of the confirmation dialog before deleting the account - Used in: delete_account_screen.dart"
+  },
+  "deleteAccountDone": "Your account was deleted.",
+  "@deleteAccountDone": {
+    "description": "Shown once the server accepted the account deletion - Used in: delete_account_screen.dart"
+  },
   "ssoBrowserLaunchFailed": "Could not open SSO sign-in in the system browser",
   "@ssoBrowserLaunchFailed": {
     "description": "Error shown when SSO system browser launch fails - Used in: login_screen.dart"
@@ -742,30 +790,6 @@
   "activityStart": "Start",
   "@activityStart": {
     "description": "Start recording button label and tooltip - Used in: activity_recording_controls.dart"
-  },
-  "activityBackgroundPermissionTitle": "Allow background tracking?",
-  "@activityBackgroundPermissionTitle": {
-    "description": "Dialog title explaining why background location is required before recording - Used in: map_screen.dart"
-  },
-  "activityBackgroundPermissionMessage": "Endurain needs background location set to Always so recording continues when the app is in the background, the screen is locked, or you switch apps.",
-  "@activityBackgroundPermissionMessage": {
-    "description": "Dialog message explaining why background location is required before recording - Used in: map_screen.dart"
-  },
-  "activityBackgroundPermissionContinue": "Continue",
-  "@activityBackgroundPermissionContinue": {
-    "description": "Dialog action to continue with the background location permission request - Used in: map_screen.dart"
-  },
-  "activityBackgroundPermissionRequired": "Background tracking on iPhone and iPad needs Location set to Always.",
-  "@activityBackgroundPermissionRequired": {
-    "description": "Recording error shown when Apple background permission is not strong enough for uninterrupted tracking - Used in: activity_recording_controls.dart"
-  },
-  "activityBackgroundPermissionSettingsTitle": "Background tracking is off",
-  "@activityBackgroundPermissionSettingsTitle": {
-    "description": "Dialog title shown when the user needs to open settings to enable Always location - Used in: map_screen.dart"
-  },
-  "activityBackgroundPermissionSettingsMessage": "To record reliably in the background or with the screen locked, open Settings and set Location to Always for Endurain.",
-  "@activityBackgroundPermissionSettingsMessage": {
-    "description": "Dialog message shown when the user needs to open settings to enable Always location - Used in: map_screen.dart"
   },
   "activityTrackingNotificationTitle": "Recording activity",
   "@activityTrackingNotificationTitle": {
@@ -1446,6 +1470,14 @@
   "sourceCodeSubtitle": "github.com/endurain-project",
   "@sourceCodeSubtitle": {
     "description": "Subtitle showing the destination of the source code entry; the GitHub organization is not translated - Used in: settings_screen.dart"
+  },
+  "privacyPolicy": "Privacy policy",
+  "@privacyPolicy": {
+    "description": "Settings entry that opens the app's privacy policy in the browser - Used in: settings_screen.dart"
+  },
+  "privacyPolicySubtitle": "How Endurain handles your data",
+  "@privacyPolicySubtitle": {
+    "description": "Subtitle of the privacy policy entry - Used in: settings_screen.dart"
   },
   "openLinkFailed": "Could not open the link",
   "@openLinkFailed": {

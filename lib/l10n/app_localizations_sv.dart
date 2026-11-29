@@ -88,6 +88,26 @@ class AppLocalizationsSv extends AppLocalizations {
       'Avsluta eller förkasta den pågående inspelningen innan du tar bort lokala data';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Det här kontot håller redan på att tas bort';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Kontot kunde inte tas bort. Försök igen';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Du är serverns enda administratör. Gör en annan användare till administratör innan du tar bort ditt konto';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Det gick inte att läsa in dina kontouppgifter. Försök igen';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Lösenordet eller koden är felaktig';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Den lokala GPX-filen är inte tillgänglig';
 
@@ -401,6 +421,30 @@ class AppLocalizationsSv extends AppLocalizations {
       'Aktiviteter, rutter, hälsoimporter och klocksessioner som sparats på den här enheten tas bort, även aktiviteter som inte har laddats upp ännu. Det går inte att ångra.';
 
   @override
+  String get deleteAccount => 'Ta bort kontot';
+
+  @override
+  String get deleteAccountWarning =>
+      'Detta tar permanent bort ditt Endurain-konto och allt som servern lagrar om det: aktiviteter, hälsodata, utrustning och inställningar. Aktiviteter och hälsoimporter som är lagrade på den här enheten tas också bort.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Ditt konto loggar in via en identitetsleverantör, så borttagningen bekräftas med en ny inloggning i Endurains webbapp. Öppna webbappen och ta bort kontot i dess säkerhetsinställningar. Använd sedan ”Logga ut och ta bort lokala data” här för att ta bort det som den här enheten lagrar.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Öppna webbappen';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Vill du ta bort kontot?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Ditt konto och alla dess data tas bort permanent. Det går inte att ångra.';
+
+  @override
+  String get deleteAccountDone => 'Ditt konto har tagits bort.';
+
+  @override
   String get ssoBrowserLaunchFailed =>
       'Det gick inte att öppna SSO-inloggningen i systemets webbläsare';
 
@@ -587,29 +631,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get activityStart => 'Starta';
-
-  @override
-  String get activityBackgroundPermissionTitle =>
-      'Tillåt spårning i bakgrunden?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain behöver bakgrundsplats inställd på Alltid så att inspelningen fortsätter när appen är i bakgrunden, skärmen är låst eller du byter app.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Fortsätt';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Spårning i bakgrunden på iPhone och iPad kräver att Plats är inställt på Alltid.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Spårning i bakgrunden är av';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'För att spela in tillförlitligt i bakgrunden eller med låst skärm, öppna Inställningar och ställ in Plats på Alltid för Endurain.';
 
   @override
   String get activityTrackingNotificationTitle => 'Spelar in aktivitet';
@@ -1122,6 +1143,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => 'Integritetspolicy';
+
+  @override
+  String get privacyPolicySubtitle => 'Så hanterar Endurain dina data';
 
   @override
   String get openLinkFailed => 'Det gick inte att öppna länken';

@@ -87,6 +87,26 @@ class AppLocalizationsRo extends AppLocalizations {
       'Finalizați sau renunțați la înregistrarea curentă înainte de a șterge datele locale';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Acest cont este deja în curs de ștergere';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Contul nu a putut fi șters. Încercați din nou';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Sunteți singurul administrator al acestui server. Numiți alt utilizator administrator înainte de a vă șterge contul';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Detaliile contului dvs. nu au putut fi încărcate. Încercați din nou';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Parola sau codul este incorect';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Fișierul GPX local nu este disponibil';
 
@@ -404,6 +424,30 @@ class AppLocalizationsRo extends AppLocalizations {
       'Activitățile, traseele, importurile de sănătate și sesiunile de pe ceas stocate pe acest dispozitiv vor fi șterse, inclusiv activitățile care nu au fost încă încărcate. Această acțiune nu poate fi anulată.';
 
   @override
+  String get deleteAccount => 'Șterge contul';
+
+  @override
+  String get deleteAccountWarning =>
+      'Aceasta șterge definitiv contul dvs. Endurain și tot ce păstrează serverul pentru el: activități, date de sănătate, echipament și setări. Sunt șterse și activitățile și importurile de sănătate stocate pe acest dispozitiv.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Contul dvs. se autentifică printr-un furnizor de identitate, așadar ștergerea se confirmă cu o nouă autentificare în aplicația web Endurain. Deschideți aplicația web și ștergeți contul din setările ei de securitate. Apoi folosiți aici „Deconectare și ștergerea datelor locale” pentru a elimina ce păstrează acest dispozitiv.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Deschide aplicația web';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Ștergeți contul?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Contul dvs. și toate datele sale vor fi șterse definitiv. Acțiunea nu poate fi anulată.';
+
+  @override
+  String get deleteAccountDone => 'Contul dvs. a fost șters.';
+
+  @override
   String get ssoBrowserLaunchFailed =>
       'Autentificarea SSO nu a putut fi deschisă în browserul de sistem';
 
@@ -592,29 +636,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get activityStart => 'Începe';
-
-  @override
-  String get activityBackgroundPermissionTitle =>
-      'Permiteți urmărirea în fundal?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain necesită locația în fundal setată la Întotdeauna, pentru ca înregistrarea să continue când aplicația este în fundal, ecranul este blocat sau schimbați aplicația.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Continuă';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Urmărirea în fundal pe iPhone și iPad necesită locația setată la Întotdeauna.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Urmărirea în fundal este dezactivată';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Pentru a înregistra fiabil în fundal sau cu ecranul blocat, deschideți Setările și setați Locația la Întotdeauna pentru Endurain.';
 
   @override
   String get activityTrackingNotificationTitle =>
@@ -1146,6 +1167,12 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => 'Politica de confidențialitate';
+
+  @override
+  String get privacyPolicySubtitle => 'Cum gestionează Endurain datele dvs.';
 
   @override
   String get openLinkFailed => 'Linkul nu a putut fi deschis';

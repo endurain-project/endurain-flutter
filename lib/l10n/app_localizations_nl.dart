@@ -87,6 +87,26 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voltooi of verwijder de huidige opname voordat je lokale gegevens verwijdert';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Dit account wordt al verwijderd';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Het account kan niet worden verwijderd. Probeer het opnieuw';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Je bent de enige beheerder van deze server. Maak een andere gebruiker beheerder voordat je je account verwijdert';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Je accountgegevens konden niet worden geladen. Probeer het opnieuw';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Het wachtwoord of de code is onjuist';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Het lokale GPX-bestand is niet beschikbaar';
 
@@ -400,6 +420,30 @@ class AppLocalizationsNl extends AppLocalizations {
       'Activiteiten, routes, gezondheidsimports en horlogesessies die op dit apparaat zijn opgeslagen, worden verwijderd, ook activiteiten die nog niet zijn geüpload. Dit kan niet ongedaan worden gemaakt.';
 
   @override
+  String get deleteAccount => 'Account verwijderen';
+
+  @override
+  String get deleteAccountWarning =>
+      'Hiermee worden je Endurain-account en alles wat de server ervoor bewaart definitief verwijderd: activiteiten, gezondheidsgegevens, uitrusting en instellingen. De activiteiten en gezondheidsimports die op dit apparaat zijn opgeslagen, worden ook verwijderd.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Je account meldt zich aan via een identiteitsprovider, dus het verwijderen wordt bevestigd met een nieuwe aanmelding in de Endurain-webapp. Open de webapp en verwijder het account in de beveiligingsinstellingen. Gebruik hier daarna “Afmelden en lokale gegevens verwijderen” om te wissen wat dit apparaat bewaart.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Webapp openen';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Je account verwijderen?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Je account en alle bijbehorende gegevens worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String get deleteAccountDone => 'Je account is verwijderd.';
+
+  @override
   String get ssoBrowserLaunchFailed =>
       'Kan SSO-aanmelding niet openen in de systeembrowser';
 
@@ -588,29 +632,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get activityStart => 'Starten';
-
-  @override
-  String get activityBackgroundPermissionTitle =>
-      'Tracken op de achtergrond toestaan?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain heeft de achtergrondlocatie ingesteld op Altijd nodig zodat de opname doorgaat wanneer de app op de achtergrond is, het scherm vergrendeld is of je van app wisselt.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Doorgaan';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Tracken op de achtergrond op iPhone en iPad vereist Locatie ingesteld op Altijd.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Tracken op de achtergrond staat uit';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Om betrouwbaar op de achtergrond of met vergrendeld scherm op te nemen, open Instellingen en zet Locatie op Altijd voor Endurain.';
 
   @override
   String get activityTrackingNotificationTitle => 'Activiteit opnemen';
@@ -1126,6 +1147,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => 'Privacybeleid';
+
+  @override
+  String get privacyPolicySubtitle => 'Hoe Endurain met je gegevens omgaat';
 
   @override
   String get openLinkFailed => 'Kan de link niet openen';

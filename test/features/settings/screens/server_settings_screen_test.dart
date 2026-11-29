@@ -51,6 +51,38 @@ void main() {
       expect(find.text(l10n.save), findsNothing);
     });
 
+    testWidgets('opens the account deletion when it is wired', (tester) async {
+      final storage = SecureStorageService();
+
+      await _pumpPushed(
+        tester,
+        ServerSettingsScreen(
+          repository: _repository(storage),
+          deleteAccount: (_) => const Text('delete-account-screen'),
+        ),
+      );
+
+      await tester.tap(find.text(l10n.deleteAccount));
+      await tester.pumpAndSettle();
+
+      expect(find.text('delete-account-screen'), findsOneWidget);
+    });
+
+    testWidgets('hides the account deletion when it is not wired', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _SettingsTestApp(
+          child: ServerSettingsScreen(
+            repository: _repository(SecureStorageService()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.deleteAccount), findsNothing);
+    });
+
     testWidgets('falls back to placeholders when nothing is stored', (
       tester,
     ) async {

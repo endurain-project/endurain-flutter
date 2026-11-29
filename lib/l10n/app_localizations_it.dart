@@ -87,6 +87,26 @@ class AppLocalizationsIt extends AppLocalizations {
       'Termina o scarta la registrazione in corso prima di eliminare i dati locali';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Questo account è già in fase di eliminazione';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Impossibile eliminare l\'account. Riprova';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Sei l\'unico amministratore di questo server. Nomina amministratore un altro utente prima di eliminare il tuo account';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Impossibile caricare i dettagli del tuo account. Riprova';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'La password o il codice non è corretto';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Il file GPX locale non è disponibile';
 
@@ -403,6 +423,30 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le attività, i percorsi, le importazioni dei dati sanitari e le sessioni dell\'orologio salvati su questo dispositivo verranno eliminati, comprese le attività non ancora caricate. L\'operazione non può essere annullata.';
 
   @override
+  String get deleteAccount => 'Elimina account';
+
+  @override
+  String get deleteAccountWarning =>
+      'Questa azione elimina definitivamente il tuo account Endurain e tutto ciò che il server conserva: attività, dati sanitari, attrezzatura e impostazioni. Vengono eliminate anche le attività e le importazioni sanitarie salvate su questo dispositivo.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Il tuo account accede tramite un provider di identità, quindi l\'eliminazione si conferma con un nuovo accesso nell\'app web di Endurain. Apri l\'app web ed elimina l\'account nelle sue impostazioni di sicurezza. Poi usa qui «Esci ed elimina i dati locali» per rimuovere ciò che questo dispositivo conserva.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Apri l\'app web';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Eliminare il tuo account?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Il tuo account e tutti i suoi dati verranno eliminati definitivamente. Questa azione non può essere annullata.';
+
+  @override
+  String get deleteAccountDone => 'Il tuo account è stato eliminato.';
+
+  @override
   String get ssoBrowserLaunchFailed =>
       'Impossibile aprire l\'accesso SSO nel browser di sistema';
 
@@ -590,29 +634,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get activityStart => 'Avvia';
-
-  @override
-  String get activityBackgroundPermissionTitle =>
-      'Consentire il tracciamento in background?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain necessita della posizione in background impostata su Sempre affinché la registrazione continui quando l\'app è in background, lo schermo è bloccato o cambi app.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Continua';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Il tracciamento in background su iPhone e iPad richiede la posizione impostata su Sempre.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Il tracciamento in background è disattivato';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Per registrare in modo affidabile in background o con lo schermo bloccato, apri Impostazioni e imposta la Posizione su Sempre per Endurain.';
 
   @override
   String get activityTrackingNotificationTitle =>
@@ -1134,6 +1155,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => 'Informativa sulla privacy';
+
+  @override
+  String get privacyPolicySubtitle => 'Come Endurain gestisce i tuoi dati';
 
   @override
   String get openLinkFailed => 'Impossibile aprire il collegamento';

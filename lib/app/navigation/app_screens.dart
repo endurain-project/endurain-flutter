@@ -7,8 +7,10 @@ import 'package:endurain/features/activity/screens/audio_announcement_settings_s
 import 'package:endurain/features/activity/screens/auto_pause_settings_screen.dart';
 import 'package:endurain/features/activity/screens/start_countdown_settings_screen.dart';
 import 'package:endurain/features/activity/widgets/activity_recording_overlay.dart';
+import 'package:endurain/features/auth/controllers/account_deletion_controller.dart';
 import 'package:endurain/features/auth/controllers/login_controller.dart';
 import 'package:endurain/features/auth/controllers/sign_up_controller.dart';
+import 'package:endurain/features/auth/screens/delete_account_screen.dart';
 import 'package:endurain/features/auth/screens/login_screen.dart';
 import 'package:endurain/features/auth/services/auth_coordinator.dart';
 import 'package:endurain/features/auth/services/sign_up_service.dart';
@@ -170,6 +172,18 @@ class AppScreens {
           logoutAndDeleteLocalData:
               _services.localDataDeletion.signOutAndDelete,
         ),
+        deleteAccount: onLogout == null
+            ? null
+            : (context) => DeleteAccountScreen(
+                urlLauncherService: infra.urlLauncher,
+                onAccountDeleted: onLogout,
+                createController: () => AccountDeletionController(
+                  service: _services.auth.accountDeletion,
+                  isRecordingInProgress: activity.hasRecordingInProgress,
+                  signOutAndDeleteLocalData:
+                      _services.localDataDeletion.signOutAndDelete,
+                ),
+              ),
       ),
       language: (context) =>
           LanguageSettingsScreen(localeController: infra.localeController),

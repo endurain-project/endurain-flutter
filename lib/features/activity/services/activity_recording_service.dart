@@ -23,7 +23,6 @@ import 'package:endurain/features/activity/services/recording_permission_gate.da
 import 'package:endurain/features/activity/services/recording_point_batcher.dart';
 import 'package:endurain/features/activity/services/recording_sensor_session.dart';
 import 'package:endurain/features/activity/services/recording_session_recovery.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show PlatformException;
 
 class ActivityRecordingService {
@@ -45,10 +44,7 @@ class ActivityRecordingService {
        _sensorFreshness = sensorFreshness,
        _prepareSensorSources = prepareSensorSources {
     _clock = RecordingElapsedClock(_now);
-    _permissions = RecordingPermissionGate(
-      _locationService,
-      requiresBackground: () => _requiresAppleBackgroundPermission,
-    );
+    _permissions = RecordingPermissionGate(_locationService);
     _sensorSubscription = sensorReadings?.listen(_sensors.onReading);
   }
 
@@ -251,24 +247,6 @@ class ActivityRecordingService {
     if (audioAnnouncementConfig != null) {
       _audioAnnouncementConfig = audioAnnouncementConfig;
     }
-    final backgroundErrorKey = await _permissions.backgroundTrackingError();
-    if (backgroundErrorKey != null) {
-      _recordBreadcrumb(
-        DiagnosticsEvents.activityStartFailed,
-        details: {
-          'reason': backgroundErrorKey.name,
-          'activityType': activityType.name,
-        },
-      );
-      _emit(
-        ActivityRecordingState(
-          status: ActivityRecordingStatus.failed,
-          activityType: activityType,
-          lastError: backgroundErrorKey,
-        ),
-      );
-      return;
-    }
     final startedAt = _now();
     final resolvedSessionId = localSessionId ?? recordingSessionId();
     _localSessionId = resolvedSessionId;
@@ -344,11 +322,6 @@ class ActivityRecordingService {
   }
 
   Future<bool> openAppSettings() => _permissions.openAppSettings();
-
-  Future<bool> isBackgroundTrackingReady() => _permissions.isBackgroundReady();
-
-  Future<bool> requestBackgroundTrackingPermission() =>
-      _permissions.requestBackgroundPermission();
 
   /// Whether location is on and permitted, asking for permission first when
   /// it was never decided. Lets the start countdown settle the permission
@@ -436,9 +409,7 @@ class ActivityRecordingService {
     }
 
     final sessionId = _localSessionId;
-    final locationError =
-        await _permissions.locationError() ??
-        await _permissions.backgroundTrackingError();
+    final locationError = await _permissions.locationError();
     if (_isDisposed ||
         _state.status != ActivityRecordingStatus.paused ||
         sessionId != _localSessionId) {
@@ -725,11 +696,6 @@ class ActivityRecordingService {
 
   void _disposeRecorderWithoutThrow() {
     unawaited(_recorder.dispose().catchError(_recordRecorderError));
-  }
-
-  bool get _requiresAppleBackgroundPermission {
-    return _backgroundConfig != null &&
-        defaultTargetPlatform == TargetPlatform.iOS;
   }
 
   void _failInvalidTransition() {

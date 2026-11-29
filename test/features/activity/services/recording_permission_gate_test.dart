@@ -73,55 +73,6 @@ void main() {
     });
   });
 
-  group('RecordingPermissionGate background access', () {
-    test('backgroundError is null when not required', () async {
-      expect(await _gate().backgroundError(required: false), isNull);
-    });
-
-    test('backgroundError requires always permission when required', () async {
-      expect(
-        await _gate().backgroundError(required: true),
-        ActivityRecordingError.backgroundPermissionRequired,
-      );
-      expect(
-        await _gate(permission: LocationPermission.always)
-            .backgroundError(required: true),
-        isNull,
-      );
-    });
-
-    test('requestBackground succeeds trivially when not required', () async {
-      expect(await _gate().requestBackground(required: false), isTrue);
-    });
-
-    test('requestBackground asks when undecided', () async {
-      expect(
-        await _gate(
-          permission: LocationPermission.denied,
-          requested: LocationPermission.always,
-        ).requestBackground(required: true),
-        isTrue,
-      );
-      expect(
-        await _gate(
-          permission: LocationPermission.denied,
-          requested: LocationPermission.whileInUse,
-        ).requestBackground(required: true),
-        isFalse,
-      );
-    });
-
-    test('requestBackground does not re-ask after a firm answer', () async {
-      expect(
-        await _gate(
-          permission: LocationPermission.deniedForever,
-          requested: LocationPermission.always,
-        ).requestBackground(required: true),
-        isFalse,
-      );
-    });
-  });
-
   group('recordingErrorForRecorderFailure', () {
     test('maps each reason', () {
       expect(

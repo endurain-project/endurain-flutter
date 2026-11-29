@@ -87,6 +87,26 @@ class AppLocalizationsBg extends AppLocalizations {
       'Завършете или отхвърлете текущия запис, преди да изтриете локалните данни';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Този акаунт вече се изтрива';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Акаунтът не можа да бъде изтрит. Опитайте отново';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Вие сте единственият администратор на този сървър. Направете друг потребител администратор, преди да изтриете акаунта си';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Данните за акаунта ви не можаха да бъдат заредени. Опитайте отново';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Паролата или кодът са неправилни';
+
+  @override
   String get errorActivityLocalGpxMissing => 'Локалният GPX файл не е наличен';
 
   @override
@@ -400,6 +420,30 @@ class AppLocalizationsBg extends AppLocalizations {
       'Дейностите, маршрутите, импортираните здравни данни и сесиите от часовника, съхранени на това устройство, ще бъдат изтрити, включително дейностите, които още не са качени. Това действие не може да бъде отменено.';
 
   @override
+  String get deleteAccount => 'Изтриване на акаунта';
+
+  @override
+  String get deleteAccountWarning =>
+      'Това изтрива за постоянно вашия акаунт в Endurain и всичко, което сървърът съхранява за него: дейности, здравни данни, екипировка и настройки. Дейностите и здравните импорти, съхранени на това устройство, също се изтриват.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Акаунтът ви влиза чрез доставчик на идентичност, затова изтриването се потвърждава с нов вход в уеб приложението на Endurain. Отворете уеб приложението и изтрийте акаунта в неговите настройки за сигурност. След това използвайте тук „Изход и изтриване на локалните данни“, за да премахнете данните, които това устройство съхранява.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Отваряне на уеб приложението';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Да изтриете ли акаунта си?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Акаунтът ви и всички негови данни ще бъдат изтрити за постоянно. Това не може да бъде отменено.';
+
+  @override
+  String get deleteAccountDone => 'Акаунтът ви беше изтрит.';
+
+  @override
   String get ssoBrowserLaunchFailed =>
       'Входът чрез SSO не можа да бъде отворен в системния браузър';
 
@@ -589,29 +633,6 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get activityStart => 'Старт';
-
-  @override
-  String get activityBackgroundPermissionTitle =>
-      'Да се разреши ли проследяване във фонов режим?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain изисква местоположението във фонов режим да е зададено на Винаги, за да продължи записването, когато приложението е във фонов режим, екранът е заключен или превключвате приложения.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Продължи';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Проследяването във фонов режим на iPhone и iPad изисква местоположението да е зададено на Винаги.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Проследяването във фонов режим е изключено';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'За да записвате надеждно във фонов режим или при заключен екран, отворете Настройки и задайте Местоположение на Винаги за Endurain.';
 
   @override
   String get activityTrackingNotificationTitle => 'Записване на дейност';
@@ -1126,6 +1147,12 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => 'Политика за поверителност';
+
+  @override
+  String get privacyPolicySubtitle => 'Как Endurain обработва вашите данни';
 
   @override
   String get openLinkFailed => 'Връзката не може да бъде отворена';

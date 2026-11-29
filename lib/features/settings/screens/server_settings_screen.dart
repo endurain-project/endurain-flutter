@@ -18,10 +18,15 @@ class ServerSettingsScreen extends StatefulWidget {
     super.key,
     required this.repository,
     this.onLogout,
+    this.deleteAccount,
   });
 
   final VoidCallback? onLogout;
   final ServerSettingsRepository repository;
+
+  /// Builds the screen that deletes the account; the entry is hidden without
+  /// it. Composed by the app, since that screen belongs to the auth feature.
+  final WidgetBuilder? deleteAccount;
 
   @override
   State<ServerSettingsScreen> createState() => _ServerSettingsScreenState();
@@ -156,6 +161,18 @@ class _ServerSettingsScreenState extends State<ServerSettingsScreen>
                     destructive: true,
                     onTap: () => _handleLogout(deleteLocalData: true),
                   ),
+                  if (widget.deleteAccount case final deleteAccount?)
+                    AdaptiveListTile(
+                      leading: AdaptiveIcon(
+                        materialIcon: Icons.person_remove,
+                        cupertinoIcon:
+                            CupertinoIcons.person_crop_circle_badge_xmark,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      title: l10n.deleteAccount,
+                      destructive: true,
+                      onTap: () => adaptivePush<void>(context, deleteAccount),
+                    ),
                 ],
               ),
             ],

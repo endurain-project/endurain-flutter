@@ -116,8 +116,10 @@ final class CoreLocationActivityRecorder:
             )
             return false
         case .notDetermined:
-            // Request Always and let the user retry once it is answered.
-            manager.requestAlwaysAuthorization()
+            // When In Use is enough: the background activity session keeps
+            // updates coming with the screen locked. Let the user retry once
+            // the prompt is answered.
+            manager.requestWhenInUseAuthorization()
             ActivityRecorderCoordinator.shared.emitFailed(
                 ActivityRecorderCoordinator.reasonPermissionLost
             )
@@ -423,7 +425,8 @@ final class CoreLocationActivityRecorder:
 
     /// Stops the recording when location access is revoked. Any other grant
     /// keeps it running: the background activity session keeps updates
-    /// coming in the background under When In Use as well as Always.
+    /// coming in the background under When In Use, and under Always for a
+    /// user who granted it in Settings.
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         guard isCollecting else {
             return

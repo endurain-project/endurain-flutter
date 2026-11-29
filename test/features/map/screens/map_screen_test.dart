@@ -490,11 +490,15 @@ void main() {
       await platform.close();
     });
 
-    testWidgets('explains iOS background permission before recording', (
+    testWidgets('starts an iOS recording with while-in-use access', (
       tester,
     ) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       PlatformUtils.debugIsApplePlatformOverride = true;
+      addTearDown(() {
+        debugDefaultTargetPlatformOverride = null;
+        PlatformUtils.debugIsApplePlatformOverride = false;
+      });
       final platform = FakeLocationPlatformAdapter(
         currentPosition: testPosition(latitude: 41.1579, longitude: -8.6291),
         permission: LocationPermission.whileInUse,
@@ -515,28 +519,22 @@ void main() {
       await _pumpMapFrame(tester);
 
       await tester.tap(_startButton);
-      await _pumpMapFrame(tester);
-
-      expect(find.text(l10n.activityBackgroundPermissionTitle), findsOneWidget);
-      expect(activityController.state.status, ActivityRecordingStatus.idle);
-
-      await tester.tap(find.text(l10n.activityBackgroundPermissionContinue));
-      await _pumpMapFrame(tester);
-
-      expect(
-        find.text(l10n.activityBackgroundPermissionSettingsTitle),
-        findsOneWidget,
+      await _pumpUntil(
+        tester,
+        () =>
+            activityController.state.status ==
+            ActivityRecordingStatus.recording,
       );
 
-      await tester.tap(find.text(l10n.activityOpenSettings));
-      await tester.pumpAndSettle();
+      // No Always prompt and no detour to Settings: the native recorder keeps
+      // recording with the screen locked under while-in-use access.
+      expect(
+        activityController.state.status,
+        ActivityRecordingStatus.recording,
+      );
+      expect(platform.openAppSettingsCallCount, 0);
 
-      expect(platform.openAppSettingsCallCount, 1);
-      expect(activityController.state.status, ActivityRecordingStatus.idle);
-
-      debugDefaultTargetPlatformOverride = null;
-      PlatformUtils.debugIsApplePlatformOverride = false;
-
+      await _completeRecorderCommand(tester, activityController.discard);
       activityController.dispose();
       mapController.dispose();
       await platform.close();

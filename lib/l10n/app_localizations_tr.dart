@@ -85,6 +85,23 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yerel verileri silmeden önce geçerli kaydı bitirin veya atın';
 
   @override
+  String get errorAccountDeletionAlreadyPending => 'Bu hesap zaten siliniyor';
+
+  @override
+  String get errorAccountDeletionFailed => 'Hesap silinemedi. Tekrar deneyin';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Bu sunucunun tek yöneticisi sizsiniz. Hesabınızı silmeden önce başka bir kullanıcıyı yönetici yapın';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Hesap bilgileriniz yüklenemedi. Tekrar deneyin';
+
+  @override
+  String get errorAccountDeletionStepUpFailed => 'Parola veya kod yanlış';
+
+  @override
   String get errorActivityLocalGpxMissing => 'Yerel GPX dosyası kullanılamıyor';
 
   @override
@@ -392,6 +409,30 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu cihazda saklanan etkinlikler, rotalar, sağlık içe aktarımları ve saat oturumları, henüz yüklenmemiş etkinlikler dahil silinecek. Bu işlem geri alınamaz.';
 
   @override
+  String get deleteAccount => 'Hesabı sil';
+
+  @override
+  String get deleteAccountWarning =>
+      'Bu işlem Endurain hesabınızı ve sunucunun hesabınız için tuttuğu her şeyi kalıcı olarak siler: etkinlikler, sağlık verileri, ekipman ve ayarlar. Bu cihazda saklanan etkinlikler ve sağlık içe aktarmaları da silinir.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Hesabınız bir kimlik sağlayıcı üzerinden oturum açtığından, silme işlemi Endurain web uygulamasında yeniden oturum açılarak onaylanır. Web uygulamasını açın ve hesabı güvenlik ayarlarından silin. Ardından bu cihazın sakladıklarını kaldırmak için burada “Oturumu kapat ve yerel verileri sil” seçeneğini kullanın.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Web uygulamasını aç';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Hesabınız silinsin mi?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Hesabınız ve tüm verileri kalıcı olarak silinecek. Bu işlem geri alınamaz.';
+
+  @override
+  String get deleteAccountDone => 'Hesabınız silindi.';
+
+  @override
   String get ssoBrowserLaunchFailed =>
       'SSO oturum açma sistem tarayıcısında açılamadı';
 
@@ -578,29 +619,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get activityStart => 'Başlat';
-
-  @override
-  String get activityBackgroundPermissionTitle =>
-      'Arka planda izlemeye izin verilsin mi?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain, uygulama arka plandayken, ekran kilitliyken veya uygulama değiştirdiğinizde kaydın devam etmesi için arka plan konumunun Her zaman olarak ayarlanmasını gerektirir.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Devam et';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'iPhone ve iPad\'de arka planda izleme, Konumun Her zaman olarak ayarlanmasını gerektirir.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Arka planda izleme kapalı';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Arka planda veya ekran kilitliyken güvenilir şekilde kaydetmek için Ayarlar\'ı açın ve Endurain için Konumu Her zaman olarak ayarlayın.';
 
   @override
   String get activityTrackingNotificationTitle => 'Etkinlik kaydediliyor';
@@ -1110,6 +1128,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => 'Gizlilik politikası';
+
+  @override
+  String get privacyPolicySubtitle => 'Endurain verilerinizi nasıl işler';
 
   @override
   String get openLinkFailed => 'Bağlantı açılamadı';

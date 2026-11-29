@@ -69,8 +69,8 @@ class MfaCodeEntry extends ChangeNotifier {
   }
 }
 
-/// The MFA step of the login screen: the code boxes, the switch to a backup
-/// code, and the Verify and Back buttons.
+/// The MFA step of the login screen: the code entry and the Verify and Back
+/// buttons.
 class MfaStep extends StatelessWidget {
   const MfaStep({
     super.key,
@@ -92,6 +92,57 @@ class MfaStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MfaCodeInput(
+          entry: entry,
+          acceptsBackupCodes: acceptsBackupCodes,
+          autofocus: true,
+          onCompleted: onSubmit,
+          onSubmitted: onSubmit,
+        ),
+        const SizedBox(height: UIConstants.paddingLarge),
+        AdaptiveButton(label: l10n.verify, onPressed: onSubmit, expand: true),
+        const SizedBox(height: UIConstants.paddingStandard),
+        AdaptiveButton(
+          label: l10n.back,
+          onPressed: onBack,
+          variant: AdaptiveButtonVariant.secondary,
+          expand: true,
+        ),
+      ],
+    );
+  }
+}
+
+/// The code boxes for [entry] and the switch between an authenticator code
+/// and a backup code.
+class MfaCodeInput extends StatelessWidget {
+  const MfaCodeInput({
+    super.key,
+    required this.entry,
+    required this.acceptsBackupCodes,
+    this.autofocus = false,
+    this.onCompleted,
+    this.onSubmitted,
+  });
+
+  final MfaCodeEntry entry;
+
+  /// Whether the server takes a backup code, which offers the switch.
+  final bool acceptsBackupCodes;
+  final bool autofocus;
+
+  /// Runs once the last box is filled.
+  final VoidCallback? onCompleted;
+
+  /// Runs on the keyboard's done action.
+  final VoidCallback? onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ListenableBuilder(
       listenable: entry,
       builder: (context, _) {
@@ -109,9 +160,9 @@ class MfaStep extends StatelessWidget {
                   ? l10n.mfaBackupCodeHint
                   : l10n.mfaCodeHint,
               errorText: entry.error,
-              autofocus: true,
-              onCompleted: onSubmit,
-              onSubmitted: onSubmit,
+              autofocus: autofocus,
+              onCompleted: onCompleted,
+              onSubmitted: onSubmitted,
             ),
             if (acceptsBackupCodes || usingBackupCode) ...[
               const SizedBox(height: UIConstants.paddingCompact),
@@ -125,19 +176,6 @@ class MfaStep extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(height: UIConstants.paddingLarge),
-            AdaptiveButton(
-              label: l10n.verify,
-              onPressed: onSubmit,
-              expand: true,
-            ),
-            const SizedBox(height: UIConstants.paddingStandard),
-            AdaptiveButton(
-              label: l10n.back,
-              onPressed: onBack,
-              variant: AdaptiveButtonVariant.secondary,
-              expand: true,
-            ),
           ],
         );
       },

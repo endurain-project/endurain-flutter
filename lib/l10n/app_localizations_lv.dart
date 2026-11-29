@@ -87,6 +87,24 @@ class AppLocalizationsLv extends AppLocalizations {
       'Pirms lokālo datu dzēšanas pabeidziet vai atmetiet pašreizējo ierakstu';
 
   @override
+  String get errorAccountDeletionAlreadyPending => 'Šis konts jau tiek dzēsts';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Kontu neizdevās izdzēst. Mēģiniet vēlreiz';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Jūs esat šī servera vienīgais administrators. Pirms konta dzēšanas iestatiet citu lietotāju par administratoru';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Neizdevās ielādēt jūsu konta informāciju. Mēģiniet vēlreiz';
+
+  @override
+  String get errorAccountDeletionStepUpFailed => 'Parole vai kods nav pareizs';
+
+  @override
   String get errorActivityLocalGpxMissing => 'Lokālais GPX fails nav pieejams';
 
   @override
@@ -397,6 +415,30 @@ class AppLocalizationsLv extends AppLocalizations {
       'Šajā ierīcē saglabātās aktivitātes, maršruti, veselības datu importi un pulksteņa sesijas tiks dzēstas, ieskaitot vēl neaugšupielādētās aktivitātes. Šo darbību nevar atsaukt.';
 
   @override
+  String get deleteAccount => 'Dzēst kontu';
+
+  @override
+  String get deleteAccountWarning =>
+      'Tas neatgriezeniski izdzēš jūsu Endurain kontu un visu, ko serveris par to glabā: aktivitātes, veselības datus, aprīkojumu un iestatījumus. Tiek izdzēstas arī šajā ierīcē saglabātās aktivitātes un veselības importi.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Jūsu konts piesakās, izmantojot identitātes pakalpojumu sniedzēju, tāpēc dzēšana tiek apstiprināta ar jaunu pieteikšanos Endurain tīmekļa lietotnē. Atveriet tīmekļa lietotni un izdzēsiet kontu tās drošības iestatījumos. Pēc tam šeit izmantojiet „Atteikties un dzēst lokālos datus“, lai noņemtu to, ko glabā šī ierīce.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Atvērt tīmekļa lietotni';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Vai dzēst jūsu kontu?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Jūsu konts un visi tā dati tiks neatgriezeniski izdzēsti. Šo darbību nevar atsaukt.';
+
+  @override
+  String get deleteAccountDone => 'Jūsu konts tika izdzēsts.';
+
+  @override
   String get ssoBrowserLaunchFailed =>
       'Neizdevās atvērt SSO pieteikšanos sistēmas pārlūkā';
 
@@ -585,28 +627,6 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get activityStart => 'Sākt';
-
-  @override
-  String get activityBackgroundPermissionTitle => 'Atļaut izsekošanu fonā?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain nepieciešams, lai fona atrašanās vieta būtu iestatīta uz Vienmēr, lai ierakstīšana turpinātos, kad lietotne ir fonā, ekrāns ir bloķēts vai jūs pārslēdzat lietotnes.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Turpināt';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Izsekošanai fonā iPhone un iPad ierīcēs atrašanās vietai jābūt iestatītai uz Vienmēr.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Izsekošana fonā ir izslēgta';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Lai droši ierakstītu fonā vai ar bloķētu ekrānu, atveriet Iestatījumus un iestatiet Atrašanās vietu uz Vienmēr Endurain lietotnei.';
 
   @override
   String get activityTrackingNotificationTitle =>
@@ -1119,6 +1139,12 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => 'Privātuma politika';
+
+  @override
+  String get privacyPolicySubtitle => 'Kā Endurain apstrādā jūsu datus';
 
   @override
   String get openLinkFailed => 'Neizdevās atvērt saiti';

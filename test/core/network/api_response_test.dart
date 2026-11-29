@@ -49,6 +49,65 @@ void main() {
       expect(error.details, 'Server unavailable');
     });
 
+    test('decodeOk decodes any 2xx answer, such as a 202 Accepted', () {
+      final response = http.Response('{"id":"job-1"}', 202);
+
+      final data = ApiResponse.decodeOk(
+        response,
+        AppErrorCode.loginFailed,
+        ApiResponse.decodeJsonObject,
+      );
+
+      expect(data, {'id': 'job-1'});
+    });
+
+    test('decodeOk throws the failure code outside 2xx', () {
+      final response = http.Response('{"detail":"Moved"}', 302);
+
+      expect(
+        () => ApiResponse.decodeOk(
+          response,
+          AppErrorCode.loginFailed,
+          ApiResponse.decodeJsonObject,
+        ),
+        throwsA(
+          isA<AppException>()
+              .having((e) => e.code, 'code', AppErrorCode.loginFailed)
+              .having((e) => e.statusCode, 'statusCode', 302),
+        ),
+      );
+    });
+
+    test('keeps the problem type of an RFC 9457 refusal', () {
+      final response = http.Response(
+        '{"type":"urn:endurain:error:step-up-failed","title":"Forbidden",'
+        '"status":403,"detail":"Verification failed"}',
+        403,
+      );
+
+      final error = ApiResponse.failure(response, AppErrorCode.loginFailed);
+
+      expect(error.problemType, 'urn:endurain:error:step-up-failed');
+      expect(error.details, 'Verification failed');
+    });
+
+    test('has no problem type for a body that is not a problem document', () {
+      expect(
+        ApiResponse.failure(
+          http.Response('Server unavailable', 503),
+          AppErrorCode.loginFailed,
+        ).problemType,
+        isNull,
+      );
+      expect(
+        ApiResponse.failure(
+          http.Response('{"type":42}', 400),
+          AppErrorCode.loginFailed,
+        ).problemType,
+        isNull,
+      );
+    });
+
     group('errorDetail — bounding and sanitisation', () {
       test('returns null for an empty body', () {
         final response = http.Response('', 500);

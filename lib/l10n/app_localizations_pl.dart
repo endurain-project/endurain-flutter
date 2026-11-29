@@ -87,6 +87,25 @@ class AppLocalizationsPl extends AppLocalizations {
       'Zakończ lub odrzuć bieżące nagrywanie przed usunięciem danych lokalnych';
 
   @override
+  String get errorAccountDeletionAlreadyPending => 'To konto jest już usuwane';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Nie udało się usunąć konta. Spróbuj ponownie';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Jesteś jedynym administratorem tego serwera. Przed usunięciem konta ustaw innego użytkownika jako administratora';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Nie udało się wczytać danych konta. Spróbuj ponownie';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Hasło lub kod jest nieprawidłowe';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Lokalny plik GPX jest niedostępny';
 
@@ -402,6 +421,30 @@ class AppLocalizationsPl extends AppLocalizations {
       'Aktywności, trasy, zaimportowane dane zdrowotne i sesje z zegarka zapisane na tym urządzeniu zostaną usunięte, w tym aktywności, które nie zostały jeszcze przesłane. Tej operacji nie można cofnąć.';
 
   @override
+  String get deleteAccount => 'Usuń konto';
+
+  @override
+  String get deleteAccountWarning =>
+      'Spowoduje to trwałe usunięcie Twojego konta Endurain i wszystkiego, co serwer dla niego przechowuje: aktywności, danych zdrowotnych, sprzętu i ustawień. Usunięte zostaną także aktywności i importy danych zdrowotnych zapisane na tym urządzeniu.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Twoje konto loguje się przez dostawcę tożsamości, więc usunięcie potwierdza się nowym logowaniem w aplikacji internetowej Endurain. Otwórz aplikację internetową i usuń konto w jej ustawieniach zabezpieczeń. Następnie użyj tutaj opcji „Wyloguj się i usuń dane lokalne”, aby usunąć to, co przechowuje to urządzenie.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Otwórz aplikację internetową';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Usunąć konto?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Twoje konto i wszystkie jego dane zostaną trwale usunięte. Tej operacji nie można cofnąć.';
+
+  @override
+  String get deleteAccountDone => 'Twoje konto zostało usunięte.';
+
+  @override
   String get ssoBrowserLaunchFailed =>
       'Nie udało się otworzyć logowania SSO w przeglądarce systemowej';
 
@@ -591,29 +634,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get activityStart => 'Rozpocznij';
-
-  @override
-  String get activityBackgroundPermissionTitle =>
-      'Zezwolić na śledzenie w tle?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain wymaga lokalizacji w tle ustawionej na Zawsze, aby nagrywanie było kontynuowane, gdy aplikacja działa w tle, ekran jest zablokowany lub przełączasz aplikacje.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Kontynuuj';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Śledzenie w tle na iPhonie i iPadzie wymaga lokalizacji ustawionej na Zawsze.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Śledzenie w tle jest wyłączone';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Aby niezawodnie nagrywać w tle lub przy zablokowanym ekranie, otwórz Ustawienia i ustaw Lokalizację na Zawsze dla Endurain.';
 
   @override
   String get activityTrackingNotificationTitle => 'Nagrywanie aktywności';
@@ -1131,6 +1151,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => 'Polityka prywatności';
+
+  @override
+  String get privacyPolicySubtitle => 'Jak Endurain przetwarza Twoje dane';
 
   @override
   String get openLinkFailed => 'Nie można otworzyć linku';

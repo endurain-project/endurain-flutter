@@ -87,6 +87,26 @@ class AppLocalizationsNb extends AppLocalizations {
       'Fullfør eller forkast det gjeldende opptaket før du sletter lokale data';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Denne kontoen slettes allerede';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Kontoen kunne ikke slettes. Prøv igjen';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Du er den eneste administratoren på denne serveren. Gjør en annen bruker til administrator før du sletter kontoen din';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Kunne ikke laste inn kontodetaljene dine. Prøv igjen';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Passordet eller koden er feil';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Den lokale GPX-filen er ikke tilgjengelig';
 
@@ -397,6 +417,30 @@ class AppLocalizationsNb extends AppLocalizations {
       'Aktiviteter, ruter, helseimporter og klokkeøkter lagret på denne enheten blir slettet, også aktiviteter som ikke er lastet opp ennå. Dette kan ikke angres.';
 
   @override
+  String get deleteAccount => 'Slett konto';
+
+  @override
+  String get deleteAccountWarning =>
+      'Dette sletter Endurain-kontoen din permanent, sammen med alt serveren lagrer om den: aktiviteter, helsedata, utstyr og innstillinger. Aktiviteter og helseimporter som er lagret på denne enheten, slettes også.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Kontoen din logger på via en identitetsleverandør, så slettingen bekreftes med en ny pålogging i Endurain-nettappen. Åpne nettappen og slett kontoen i sikkerhetsinnstillingene. Bruk deretter «Logg ut og slett lokale data» her for å fjerne det denne enheten lagrer.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Åpne nettappen';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Vil du slette kontoen din?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Kontoen din og alle dataene i den slettes permanent. Dette kan ikke angres.';
+
+  @override
+  String get deleteAccountDone => 'Kontoen din er slettet.';
+
+  @override
   String get ssoBrowserLaunchFailed =>
       'Kunne ikke åpne SSO-pålogging i systemnettleseren';
 
@@ -583,29 +627,6 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get activityStart => 'Start';
-
-  @override
-  String get activityBackgroundPermissionTitle =>
-      'Tillate sporing i bakgrunnen?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain trenger bakgrunnsposisjon satt til Alltid slik at registreringen fortsetter når appen er i bakgrunnen, skjermen er låst eller du bytter app.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Fortsett';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Sporing i bakgrunnen på iPhone og iPad krever at Posisjon er satt til Alltid.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Sporing i bakgrunnen er av';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'For å registrere pålitelig i bakgrunnen eller med låst skjerm, åpne Innstillinger og sett Posisjon til Alltid for Endurain.';
 
   @override
   String get activityTrackingNotificationTitle => 'Registrerer aktivitet';
@@ -1119,6 +1140,12 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => 'Personvernerklæring';
+
+  @override
+  String get privacyPolicySubtitle => 'Hvordan Endurain behandler dataene dine';
 
   @override
   String get openLinkFailed => 'Kunne ikke åpne lenken';

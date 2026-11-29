@@ -87,6 +87,26 @@ class AppLocalizationsCa extends AppLocalizations {
       'Acabeu o descarteu l\'enregistrament actual abans de suprimir les dades locals';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Aquest compte ja s\'està suprimint';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'No s\'ha pogut suprimir el compte. Torneu-ho a provar';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Sou l\'únic administrador d\'aquest servidor. Feu que un altre usuari sigui administrador abans de suprimir el vostre compte';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'No s\'han pogut carregar les dades del compte. Torneu-ho a provar';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'La contrasenya o el codi no són correctes';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'El fitxer GPX local no està disponible';
 
@@ -408,6 +428,30 @@ class AppLocalizationsCa extends AppLocalizations {
       'Se suprimiran les activitats, les rutes, les importacions de salut i les sessions del rellotge desades en aquest dispositiu, incloses les activitats que encara no s\'han pujat. Aquesta acció no es pot desfer.';
 
   @override
+  String get deleteAccount => 'Suprimeix el compte';
+
+  @override
+  String get deleteAccountWarning =>
+      'Això suprimeix de manera permanent el vostre compte d\'Endurain i tot el que el servidor en conserva: activitats, dades de salut, equipament i configuració. Les activitats i les importacions de salut emmagatzemades en aquest dispositiu també se suprimeixen.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'El vostre compte inicia la sessió mitjançant un proveïdor d\'identitat, de manera que la supressió es confirma amb un nou inici de sessió a l\'aplicació web d\'Endurain. Obriu l\'aplicació web i suprimiu el compte a la configuració de seguretat. Després, useu aquí «Tanca la sessió i suprimeix les dades locals» per eliminar el que conserva aquest dispositiu.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Obre l\'aplicació web';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Voleu suprimir el compte?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'El vostre compte i totes les seves dades se suprimiran de manera permanent. Aquesta acció no es pot desfer.';
+
+  @override
+  String get deleteAccountDone => 'S\'ha suprimit el compte.';
+
+  @override
   String get ssoBrowserLaunchFailed =>
       'No s\'ha pogut obrir l\'inici de sessió SSO al navegador del sistema';
 
@@ -598,29 +642,6 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get activityStart => 'Inicia';
-
-  @override
-  String get activityBackgroundPermissionTitle =>
-      'Voleu permetre el seguiment en segon pla?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain necessita la ubicació en segon pla configurada com a Sempre perquè l\'enregistrament continuï quan l\'aplicació estigui en segon pla, la pantalla estigui bloquejada o canvieu d\'aplicació.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Continua';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'El seguiment en segon pla a l\'iPhone i l\'iPad requereix la ubicació configurada com a Sempre.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'El seguiment en segon pla està desactivat';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Per enregistrar de manera fiable en segon pla o amb la pantalla bloquejada, obriu la Configuració i establiu la Ubicació com a Sempre per a Endurain.';
 
   @override
   String get activityTrackingNotificationTitle => 'Enregistrant activitat';
@@ -1138,6 +1159,12 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get sourceCodeSubtitle => 'github.com/endurain-project';
+
+  @override
+  String get privacyPolicy => 'Política de privadesa';
+
+  @override
+  String get privacyPolicySubtitle => 'Com gestiona Endurain les teves dades';
 
   @override
   String get openLinkFailed => 'No s\'ha pogut obrir l\'enllaç';
