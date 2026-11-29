@@ -709,4 +709,95 @@ class WorkoutRecorderTest {
 
             assertEquals(true, gateway.startedAutoPause)
         }
+
+    @Test
+    fun anAutomaticPauseIsMarkedAndVibrates() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.AUTO_PAUSED))
+            // Health Services repeats the state in later updates; only the change vibrates.
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.AUTO_PAUSED, heartRateBpm = 120))
+
+            assertEquals(WorkoutPhase.Active(paused = true), recorder.state.value.phase)
+            assertEquals(true, recorder.state.value.recording?.pausedAutomatically)
+            assertEquals(1, platform.autoPauseVibrations)
+            runCurrent()
+            assertTrue(store.load()!!.first.pausedAutomatically)
+        }
+
+    @Test
+    fun anAutomaticResumeVibrates() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            val startVibrations = platform.startVibrations
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.AUTO_PAUSED))
+
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE))
+
+            assertEquals(WorkoutPhase.Active(paused = false), recorder.state.value.phase)
+            assertEquals(false, recorder.state.value.recording?.pausedAutomatically)
+            assertEquals(startVibrations + 1, platform.startVibrations)
+        }
+
+    @Test
+    fun theUsersPauseAndResumeDoNotVibrate() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            val startVibrations = platform.startVibrations
+
+            recorder.pause()
+            runCurrent()
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED))
+            assertEquals(false, recorder.state.value.recording?.pausedAutomatically)
+            recorder.resume()
+            runCurrent()
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE))
+
+            assertEquals(0, platform.autoPauseVibrations)
+            assertEquals(startVibrations, platform.startVibrations)
+        }
+
+    @Test
+    fun resumingAnAutomaticPauseByHandDoesNotVibrate() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            val startVibrations = platform.startVibrations
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.AUTO_PAUSED))
+
+            recorder.resume()
+            runCurrent()
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE))
+
+            assertEquals(startVibrations, platform.startVibrations)
+        }
+
+    @Test
+    fun aRestoredAutomaticPauseStaysAutomatic() =
+        runTest {
+            val saved =
+                WatchRecording("saved", WatchActivityType.RUN, BASE_TIME - 600_000)
+                    .paused(BASE_TIME - 60_000, automatically = true)
+            store.begin(saved)
+            gateway.ownership += Result.success(true)
+            val recorder = recorder(this)
+
+            recorder.restoreUnfinishedRecording()
+            runCurrent()
+
+            assertEquals(WorkoutPhase.Active(paused = true), recorder.state.value.phase)
+            assertEquals(true, recorder.state.value.recording?.pausedAutomatically)
+        }
 }

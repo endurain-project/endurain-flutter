@@ -40,6 +40,7 @@
     <string name="gps_acquiring">Пошук GPS…</string>
     <string name="gps_lost">Сигнал GPS втрачено</string>
     <string name="hr_unavailable">Пульс недоступний</string>
+    <string name="auto_paused">Автоматично призупинено</string>
     <string name="hr_not_recorded">Пульс не записується: немає дозволу</string>
     <string name="distance_not_recorded">Відстань і швидкість не записуються: немає дозволу</string>
     <string name="restore_failed">Не вдалося перевірити тренування. Торкніться OK, щоб повторити.</string>

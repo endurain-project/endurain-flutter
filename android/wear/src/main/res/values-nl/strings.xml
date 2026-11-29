@@ -40,6 +40,7 @@
     <string name="gps_acquiring">GPS zoeken…</string>
     <string name="gps_lost">GPS-signaal verloren</string>
     <string name="hr_unavailable">Hartslag niet beschikbaar</string>
+    <string name="auto_paused">Automatisch gepauzeerd</string>
     <string name="hr_not_recorded">Hartslag wordt niet vastgelegd: geen toestemming</string>
     <string name="distance_not_recorded">Afstand en snelheid worden niet vastgelegd: geen toestemming</string>
     <string name="restore_failed">De training kon niet worden gecontroleerd. Tik op OK om het opnieuw te proberen.</string>

@@ -40,6 +40,7 @@
     <string name="gps_acquiring">Ieškoma GPS…</string>
     <string name="gps_lost">GPS signalas prarastas</string>
     <string name="hr_unavailable">Pulsas nepasiekiamas</string>
+    <string name="auto_paused">Automatiškai pristabdyta</string>
     <string name="hr_not_recorded">Pulsas neįrašomas: nėra leidimo</string>
     <string name="distance_not_recorded">Atstumas ir greitis neįrašomi: nėra leidimo</string>
     <string name="restore_failed">Nepavyko patikrinti treniruotės. Palieskite Gerai, kad bandytumėte dar kartą.</string>

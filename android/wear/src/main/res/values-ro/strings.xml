@@ -40,6 +40,7 @@
     <string name="gps_acquiring">Se caută GPS…</string>
     <string name="gps_lost">Semnal GPS pierdut</string>
     <string name="hr_unavailable">Ritmul cardiac nu este disponibil</string>
+    <string name="auto_paused">În pauză automată</string>
     <string name="hr_not_recorded">Pulsul nu se înregistrează: fără permisiune</string>
     <string name="distance_not_recorded">Distanța și viteza nu se înregistrează: fără permisiune</string>
     <string name="restore_failed">Antrenamentul nu a putut fi verificat. Atingeți OK pentru a încerca din nou.</string>

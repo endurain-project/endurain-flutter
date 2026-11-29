@@ -40,6 +40,7 @@
     <string name="gps_acquiring">GPS-i otsimine…</string>
     <string name="gps_lost">GPS-signaal kadus</string>
     <string name="hr_unavailable">Pulss pole saadaval</string>
+    <string name="auto_paused">Automaatselt peatatud</string>
     <string name="hr_not_recorded">Pulssi ei salvestata: luba puudub</string>
     <string name="distance_not_recorded">Vahemaad ja kiirust ei salvestata: luba puudub</string>
     <string name="restore_failed">Treeningut ei õnnestunud kontrollida. Proovimiseks puuduta OK.</string>

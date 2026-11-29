@@ -40,6 +40,7 @@
     <string name="gps_acquiring">Hľadanie GPS…</string>
     <string name="gps_lost">Signál GPS stratený</string>
     <string name="hr_unavailable">Tepová frekvencia nie je k dispozícii</string>
+    <string name="auto_paused">Automaticky pozastavené</string>
     <string name="hr_not_recorded">Tep sa nezaznamenáva: chýba povolenie</string>
     <string name="distance_not_recorded">Vzdialenosť a rýchlosť sa nezaznamenávajú: chýba povolenie</string>
     <string name="restore_failed">Tréning sa nepodarilo skontrolovať. Klepnutím na OK to skúste znova.</string>

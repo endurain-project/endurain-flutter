@@ -38,6 +38,8 @@ data class WatchRecording(
     val lastDistanceMeters: Double? = null,
     /** Whether Health Services pauses and resumes this workout on its own. */
     val autoPauseEnabled: Boolean = false,
+    /** Whether the current pause was made by auto-pause rather than the user. */
+    val pausedAutomatically: Boolean = false,
 ) {
     val isPaused: Boolean
         get() = currentRunStartedAtMillis == null
@@ -48,15 +50,27 @@ data class WatchRecording(
         return activeMillisBeforeCurrentRun + maxOf(0L, nowMillis - runStart)
     }
 
-    fun paused(atMillis: Long): WatchRecording =
+    /** Stops the clock at [atMillis]; [automatically] says auto-pause made the pause. */
+    fun paused(
+        atMillis: Long,
+        automatically: Boolean = false,
+    ): WatchRecording =
         if (isPaused) {
             this
         } else {
-            copy(activeMillisBeforeCurrentRun = elapsedMillis(atMillis), currentRunStartedAtMillis = null)
+            copy(
+                activeMillisBeforeCurrentRun = elapsedMillis(atMillis),
+                currentRunStartedAtMillis = null,
+                pausedAutomatically = automatically,
+            )
         }
 
     fun resumed(atMillis: Long): WatchRecording =
-        if (!isPaused) this else copy(currentRunStartedAtMillis = atMillis, segmentIndex = segmentIndex + 1)
+        if (!isPaused) {
+            this
+        } else {
+            copy(currentRunStartedAtMillis = atMillis, segmentIndex = segmentIndex + 1, pausedAutomatically = false)
+        }
 
     fun toJson(): JSONObject =
         JSONObject().apply {
@@ -68,6 +82,7 @@ data class WatchRecording(
             currentRunStartedAtMillis?.let { put("currentRunStartedAt", it) }
             lastDistanceMeters?.let { put("lastDistanceMeters", it) }
             put("autoPauseEnabled", autoPauseEnabled)
+            put("pausedAutomatically", pausedAutomatically)
         }
 
     companion object {
@@ -87,6 +102,7 @@ data class WatchRecording(
                     json.optDouble("lastDistanceMeters", Double.NaN).takeIf { it.isFinite() },
                 // Recordings saved before auto-pause existed ran without it.
                 autoPauseEnabled = json.optBoolean("autoPauseEnabled", false),
+                pausedAutomatically = json.optBoolean("pausedAutomatically", false),
             )
         }
     }

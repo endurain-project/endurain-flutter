@@ -54,6 +54,22 @@ class WatchRecordingTest {
     }
 
     @Test
+    fun anAutomaticPauseIsKeptUntilTheResume() {
+        val paused = WatchRecording("s", WatchActivityType.RUN, START).paused(START + 5_000, automatically = true)
+        assertTrue(paused.pausedAutomatically)
+        assertEquals(paused, WatchRecording.fromJson(JSONObject(paused.toJson().toString())))
+
+        assertFalse(paused.resumed(START + 10_000).pausedAutomatically)
+        assertFalse(WatchRecording("s", WatchActivityType.RUN, START).paused(START + 5_000).pausedAutomatically)
+    }
+
+    @Test
+    fun olderRecordingsWereNotPausedAutomatically() {
+        val older = JSONObject().put("sessionId", "s").put("activityType", "run").put("startedAt", START)
+        assertEquals(false, WatchRecording.fromJson(older)?.pausedAutomatically)
+    }
+
+    @Test
     fun recordingRoundTripsThroughJson() {
         val recording = WatchRecording("s", WatchActivityType.HIKE, START).paused(START + 5_000)
         assertEquals(recording, WatchRecording.fromJson(JSONObject(recording.toJson().toString())))

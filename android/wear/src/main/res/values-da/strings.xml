@@ -40,6 +40,7 @@
     <string name="gps_acquiring">Søger efter GPS…</string>
     <string name="gps_lost">GPS-signal mistet</string>
     <string name="hr_unavailable">Puls ikke tilgængelig</string>
+    <string name="auto_paused">Automatisk pause</string>
     <string name="hr_not_recorded">Puls optages ikke: ingen tilladelse</string>
     <string name="distance_not_recorded">Distance og hastighed optages ikke: ingen tilladelse</string>
     <string name="restore_failed">Træningen kunne ikke kontrolleres. Tryk på OK for at prøve igen.</string>

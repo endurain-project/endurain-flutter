@@ -40,6 +40,7 @@
     <string name="gps_acquiring">Buscando GPS…</string>
     <string name="gps_lost">Perdeuse o sinal GPS</string>
     <string name="hr_unavailable">Frecuencia cardíaca non dispoñible</string>
+    <string name="auto_paused">En pausa automática</string>
     <string name="hr_not_recorded">Non se rexistra a frecuencia cardíaca: sen permiso</string>
     <string name="distance_not_recorded">Non se rexistran a distancia nin a velocidade: sen permiso</string>
     <string name="restore_failed">Non se puido comprobar o adestramento. Toca Aceptar para tentalo de novo.</string>

@@ -36,8 +36,11 @@ data class GatewayLocation(
     val verticalErrorMeters: Double?,
 )
 
-/** Where the exercise is in its life, reduced to what the recorder acts on. */
-enum class GatewayExerciseState { ACTIVE, PAUSED, ENDED, OTHER }
+/**
+ * Where the exercise is in its life, reduced to what the recorder acts on.
+ * [AUTO_PAUSED] is a pause Health Services made on its own; [PAUSED] is the user's.
+ */
+enum class GatewayExerciseState { ACTIVE, PAUSED, AUTO_PAUSED, ENDED, OTHER }
 
 /** One Health Services update, free of Health Services types so the recorder is testable on the JVM. */
 data class ExerciseSnapshot(
@@ -228,6 +231,7 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
             state =
                 when {
                     state.isEnded -> GatewayExerciseState.ENDED
+                    state == ExerciseState.AUTO_PAUSED -> GatewayExerciseState.AUTO_PAUSED
                     state.isPaused -> GatewayExerciseState.PAUSED
                     state == ExerciseState.ACTIVE -> GatewayExerciseState.ACTIVE
                     else -> GatewayExerciseState.OTHER

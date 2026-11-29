@@ -40,6 +40,7 @@
     <string name="gps_acquiring">Търсене на GPS…</string>
     <string name="gps_lost">GPS сигналът е изгубен</string>
     <string name="hr_unavailable">Пулсът не е наличен</string>
+    <string name="auto_paused">Автоматична пауза</string>
     <string name="hr_not_recorded">Пулсът не се записва: няма разрешение</string>
     <string name="distance_not_recorded">Разстоянието и скоростта не се записват: няма разрешение</string>
     <string name="restore_failed">Тренировката не можа да бъде проверена. Докоснете OK, за да опитате отново.</string>

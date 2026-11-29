@@ -42,7 +42,11 @@ interface WorkoutPlatform {
 
     fun vibrateTick()
 
+    /** Recording started, or auto-pause resumed it. */
     fun vibrateStart()
+
+    /** Auto-pause paused the workout. */
+    fun vibrateAutoPause()
 
     fun nowMillis(): Long
 }
@@ -77,6 +81,8 @@ class AndroidWorkoutPlatform(context: Context) : WorkoutPlatform {
 
     override fun vibrateStart() =
         vibrate(VibrationEffect.createOneShot(START_VIBRATION_MILLIS, VibrationEffect.DEFAULT_AMPLITUDE))
+
+    override fun vibrateAutoPause() = vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_DOUBLE_CLICK))
 
     override fun nowMillis(): Long = System.currentTimeMillis()
 

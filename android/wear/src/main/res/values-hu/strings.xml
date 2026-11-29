@@ -40,6 +40,7 @@
     <string name="gps_acquiring">GPS keresése…</string>
     <string name="gps_lost">GPS-jel elveszett</string>
     <string name="hr_unavailable">A pulzus nem érhető el</string>
+    <string name="auto_paused">Automatikusan szüneteltetve</string>
     <string name="hr_not_recorded">A pulzus nincs rögzítve: nincs engedély</string>
     <string name="distance_not_recorded">A távolság és a sebesség nincs rögzítve: nincs engedély</string>
     <string name="restore_failed">Az edzést nem sikerült ellenőrizni. Koppintson az OK gombra az újrapróbáláshoz.</string>

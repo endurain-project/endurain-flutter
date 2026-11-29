@@ -40,6 +40,7 @@
     <string name="gps_acquiring">Αναζήτηση GPS…</string>
     <string name="gps_lost">Χάθηκε το σήμα GPS</string>
     <string name="hr_unavailable">Ο καρδιακός ρυθμός δεν είναι διαθέσιμος</string>
+    <string name="auto_paused">Αυτόματη παύση</string>
     <string name="hr_not_recorded">Δεν καταγράφεται ο καρδιακός ρυθμός: χωρίς άδεια</string>
     <string name="distance_not_recorded">Δεν καταγράφονται απόσταση και ταχύτητα: χωρίς άδεια</string>
     <string name="restore_failed">Δεν ήταν δυνατός ο έλεγχος της προπόνησης. Πατήστε OK για νέα προσπάθεια.</string>
