@@ -590,29 +590,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activityStart => 'Aloita';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Sallitaanko seuranta taustalla?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain tarvitsee taustasijainnin asetettuna arvoon Aina, jotta tallennus jatkuu, kun sovellus on taustalla, näyttö on lukittu tai vaihdat sovellusta.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Jatka';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Taustaseuranta iPhonessa ja iPadissa edellyttää, että Sijainti on asetettu arvoon Aina.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Taustaseuranta on pois käytöstä';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Jotta tallennus toimii luotettavasti taustalla tai näytön ollessa lukittuna, avaa Asetukset ja aseta Sijainti arvoon Aina Endurainille.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Tallennetaan aktiviteettia';
 
   @override

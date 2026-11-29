@@ -585,29 +585,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get activityStart => 'Start';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Tillad sporing i baggrunden?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain skal have baggrundsplacering indstillet til Altid, så registreringen fortsætter, når appen er i baggrunden, skærmen er låst, eller du skifter app.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Fortsæt';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Sporing i baggrunden på iPhone og iPad kræver, at Placering er indstillet til Altid.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Sporing i baggrunden er slået fra';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'For at registrere pålideligt i baggrunden eller med låst skærm skal du åbne Indstillinger og indstille Placering til Altid for Endurain.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Registrerer aktivitet';
 
   @override

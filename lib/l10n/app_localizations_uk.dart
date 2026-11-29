@@ -587,29 +587,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityStart => 'Почати';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Дозволити відстеження у фоновому режимі?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain потребує, щоб фонова геопозиція була встановлена на «Завжди», щоб запис тривав, коли застосунок у фоні, екран заблоковано або ви перемикаєте застосунки.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Продовжити';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Відстеження у фоновому режимі на iPhone та iPad потребує геопозиції, встановленої на «Завжди».';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Фонове відстеження вимкнено';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Щоб надійно записувати у фоновому режимі або із заблокованим екраном, відкрийте Налаштування та встановіть Геопозицію на «Завжди» для Endurain.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Запис активності';
 
   @override

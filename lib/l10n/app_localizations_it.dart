@@ -592,29 +592,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get activityStart => 'Avvia';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Consentire il tracciamento in background?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain necessita della posizione in background impostata su Sempre affinché la registrazione continui quando l\'app è in background, lo schermo è bloccato o cambi app.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Continua';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Il tracciamento in background su iPhone e iPad richiede la posizione impostata su Sempre.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Il tracciamento in background è disattivato';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Per registrare in modo affidabile in background o con lo schermo bloccato, apri Impostazioni e imposta la Posizione su Sempre per Endurain.';
-
-  @override
   String get activityTrackingNotificationTitle =>
       'Registrazione dell\'attività';
 

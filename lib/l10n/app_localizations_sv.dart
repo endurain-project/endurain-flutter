@@ -589,29 +589,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get activityStart => 'Starta';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Tillåt spårning i bakgrunden?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain behöver bakgrundsplats inställd på Alltid så att inspelningen fortsätter när appen är i bakgrunden, skärmen är låst eller du byter app.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Fortsätt';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Spårning i bakgrunden på iPhone och iPad kräver att Plats är inställt på Alltid.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Spårning i bakgrunden är av';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'För att spela in tillförlitligt i bakgrunden eller med låst skärm, öppna Inställningar och ställ in Plats på Alltid för Endurain.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Spelar in aktivitet';
 
   @override

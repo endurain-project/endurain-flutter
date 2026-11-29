@@ -594,29 +594,6 @@ class AppLocalizationsGl extends AppLocalizations {
   String get activityStart => 'Iniciar';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Permitir o seguimento en segundo plano?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain necesita a localización en segundo plano configurada como Sempre para que a gravación continúe cando a aplicación estea en segundo plano, a pantalla estea bloqueada ou cambies de aplicación.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Continuar';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'O seguimento en segundo plano no iPhone e no iPad require a localización configurada como Sempre.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'O seguimento en segundo plano está desactivado';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Para gravar de forma fiable en segundo plano ou coa pantalla bloqueada, abre a Configuración e establece a Localización como Sempre para Endurain.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Gravando a actividade';
 
   @override

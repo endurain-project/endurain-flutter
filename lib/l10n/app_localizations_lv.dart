@@ -587,28 +587,6 @@ class AppLocalizationsLv extends AppLocalizations {
   String get activityStart => 'Sākt';
 
   @override
-  String get activityBackgroundPermissionTitle => 'Atļaut izsekošanu fonā?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain nepieciešams, lai fona atrašanās vieta būtu iestatīta uz Vienmēr, lai ierakstīšana turpinātos, kad lietotne ir fonā, ekrāns ir bloķēts vai jūs pārslēdzat lietotnes.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Turpināt';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Izsekošanai fonā iPhone un iPad ierīcēs atrašanās vietai jābūt iestatītai uz Vienmēr.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Izsekošana fonā ir izslēgta';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Lai droši ierakstītu fonā vai ar bloķētu ekrānu, atveriet Iestatījumus un iestatiet Atrašanās vietu uz Vienmēr Endurain lietotnei.';
-
-  @override
   String get activityTrackingNotificationTitle =>
       'Notiek aktivitātes ierakstīšana';
 

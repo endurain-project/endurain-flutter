@@ -298,14 +298,6 @@ class ActivityRecordingController extends SafeNotifier {
     return _recordingService.openAppSettings();
   }
 
-  Future<bool> isBackgroundTrackingReady() {
-    return _recordingService.isBackgroundTrackingReady();
-  }
-
-  Future<bool> requestBackgroundTrackingPermission() {
-    return _recordingService.requestBackgroundTrackingPermission();
-  }
-
   /// See [ActivityRecordingService.isLocationReady].
   Future<bool> isLocationReady() {
     return _recordingService.isLocationReady();

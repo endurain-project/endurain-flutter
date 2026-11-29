@@ -603,29 +603,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get activityStart => 'Έναρξη';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Να επιτρέπεται η παρακολούθηση στο παρασκήνιο;';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Το Endurain χρειάζεται την τοποθεσία στο παρασκήνιο ρυθμισμένη σε «Πάντα», ώστε η καταγραφή να συνεχίζεται όταν η εφαρμογή βρίσκεται στο παρασκήνιο, η οθόνη είναι κλειδωμένη ή αλλάζετε εφαρμογή.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Συνέχεια';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Η παρακολούθηση στο παρασκήνιο σε iPhone και iPad απαιτεί την τοποθεσία ρυθμισμένη σε «Πάντα».';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Η παρακολούθηση στο παρασκήνιο είναι απενεργοποιημένη';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Για αξιόπιστη καταγραφή στο παρασκήνιο ή με κλειδωμένη οθόνη, ανοίξτε τις Ρυθμίσεις και ορίστε την Τοποθεσία σε «Πάντα» για το Endurain.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Καταγραφή δραστηριότητας';
 
   @override

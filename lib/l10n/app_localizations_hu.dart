@@ -594,29 +594,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityStart => 'Indítás';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Engedélyezi a háttérben történő követést?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Az Endurainnek a háttérben lévő helymeghatározást Mindig értékre kell állítani, hogy a rögzítés folytatódjon, amikor az alkalmazás a háttérben van, a képernyő zárolva van, vagy alkalmazást vált.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Folytatás';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'A háttérben történő követéshez iPhone-on és iPaden a Helymeghatározást Mindig értékre kell állítani.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'A háttérben történő követés ki van kapcsolva';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'A háttérben vagy zárolt képernyővel történő megbízható rögzítéshez nyissa meg a Beállításokat, és állítsa a Helymeghatározást Mindig értékre az Endurain számára.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Tevékenység rögzítése';
 
   @override

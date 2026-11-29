@@ -590,29 +590,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get activityStart => 'Starten';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Tracken op de achtergrond toestaan?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain heeft de achtergrondlocatie ingesteld op Altijd nodig zodat de opname doorgaat wanneer de app op de achtergrond is, het scherm vergrendeld is of je van app wisselt.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Doorgaan';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Tracken op de achtergrond op iPhone en iPad vereist Locatie ingesteld op Altijd.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Tracken op de achtergrond staat uit';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Om betrouwbaar op de achtergrond of met vergrendeld scherm op te nemen, open Instellingen en zet Locatie op Altijd voor Endurain.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Activiteit opnemen';
 
   @override

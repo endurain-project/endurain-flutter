@@ -94,10 +94,12 @@
 	<string>Endurain reads your heart rate from Health during a recording (for example from AirPods Pro 3) and your workout history to import activities and keep your training log in sync.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Endurain starts a temporary workout session during a recording to receive live heart rate. It is never saved to Health. Workout history is also used to import activities.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>This app uses location to show your position on the map and record activities, including while the app is in the background.</string>
+	<!-- Only When In Use is requested: the recorder's background activity
+	     session keeps a recording going in the background and with the
+	     screen locked. Declaring the Always key would make geolocator ask
+	     for Always. -->
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app uses location to show your position on the map and record activities while you are using the app.</string>
+	<string>This app uses location to show your position on the map and record activities, including while the app is in the background.</string>
 	<!-- A recording in progress shows its elapsed time, distance and pace or
 	     speed on the Lock Screen and in the Dynamic Island (see
 	     WorkoutLiveActivity.swift and the EndurainLiveActivity extension). -->

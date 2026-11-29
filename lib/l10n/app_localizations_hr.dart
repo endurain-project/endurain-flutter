@@ -591,29 +591,6 @@ class AppLocalizationsHr extends AppLocalizations {
   String get activityStart => 'Započni';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Dopustiti praćenje u pozadini?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain treba lokaciju u pozadini postavljenu na Uvijek kako bi se snimanje nastavilo kada je aplikacija u pozadini, zaslon je zaključan ili promijenite aplikaciju.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Nastavi';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Praćenje u pozadini na iPhoneu i iPadu zahtijeva lokaciju postavljenu na Uvijek.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Praćenje u pozadini je isključeno';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Za pouzdano snimanje u pozadini ili sa zaključanim zaslonom otvorite Postavke i postavite Lokaciju na Uvijek za Endurain.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Snimanje aktivnosti';
 
   @override

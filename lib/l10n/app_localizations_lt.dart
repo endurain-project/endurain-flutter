@@ -586,28 +586,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get activityStart => 'Pradėti';
 
   @override
-  String get activityBackgroundPermissionTitle => 'Leisti stebėjimą fone?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain reikia, kad vietos nustatymas fone būtų nustatytas į Visada, kad įrašymas tęstųsi, kai programa veikia fone, ekranas užrakintas arba perjungiate programas.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Tęsti';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Stebėjimui fone „iPhone“ ir „iPad“ įrenginiuose vietos nustatymas turi būti nustatytas į Visada.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Stebėjimas fone išjungtas';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Kad įrašymas patikimai veiktų fone arba užrakintu ekranu, atidarykite Nustatymus ir nustatykite Vietą į Visada, skirta Endurain.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Įrašoma veikla';
 
   @override

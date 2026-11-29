@@ -580,29 +580,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get activityStart => 'Başlat';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Arka planda izlemeye izin verilsin mi?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain, uygulama arka plandayken, ekran kilitliyken veya uygulama değiştirdiğinizde kaydın devam etmesi için arka plan konumunun Her zaman olarak ayarlanmasını gerektirir.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Devam et';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'iPhone ve iPad\'de arka planda izleme, Konumun Her zaman olarak ayarlanmasını gerektirir.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Arka planda izleme kapalı';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Arka planda veya ekran kilitliyken güvenilir şekilde kaydetmek için Ayarlar\'ı açın ve Endurain için Konumu Her zaman olarak ayarlayın.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Etkinlik kaydediliyor';
 
   @override

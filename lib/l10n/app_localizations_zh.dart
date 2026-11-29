@@ -528,27 +528,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityStart => '开始';
 
   @override
-  String get activityBackgroundPermissionTitle => '允许后台跟踪？';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain 需要将后台位置设置为“始终”，以便在应用处于后台、屏幕锁定或切换应用时继续记录。';
-
-  @override
-  String get activityBackgroundPermissionContinue => '继续';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      '在 iPhone 和 iPad 上进行后台跟踪需要将位置设置为“始终”。';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle => '后台跟踪已关闭';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      '若要在后台或锁屏时可靠地记录，请打开“设置”并将 Endurain 的位置设置为“始终”。';
-
-  @override
   String get activityTrackingNotificationTitle => '正在记录活动';
 
   @override
@@ -2061,27 +2040,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get activityStart => '開始';
-
-  @override
-  String get activityBackgroundPermissionTitle => '允許背景追蹤？';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain 需要將背景位置設定為「永遠」，以便在應用程式處於背景、螢幕鎖定或切換應用程式時繼續記錄。';
-
-  @override
-  String get activityBackgroundPermissionContinue => '繼續';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      '在 iPhone 和 iPad 上進行背景追蹤需要將位置設定為「永遠」。';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle => '背景追蹤已關閉';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      '若要在背景或鎖定螢幕時可靠地記錄，請開啟「設定」並將 Endurain 的位置設定為「永遠」。';
 
   @override
   String get activityTrackingNotificationTitle => '正在記錄活動';

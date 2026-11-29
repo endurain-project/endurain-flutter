@@ -593,29 +593,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get activityStart => 'Rozpocznij';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Zezwolić na śledzenie w tle?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain wymaga lokalizacji w tle ustawionej na Zawsze, aby nagrywanie było kontynuowane, gdy aplikacja działa w tle, ekran jest zablokowany lub przełączasz aplikacje.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Kontynuuj';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Śledzenie w tle na iPhonie i iPadzie wymaga lokalizacji ustawionej na Zawsze.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Śledzenie w tle jest wyłączone';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Aby niezawodnie nagrywać w tle lub przy zablokowanym ekranie, otwórz Ustawienia i ustaw Lokalizację na Zawsze dla Endurain.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Nagrywanie aktywności';
 
   @override

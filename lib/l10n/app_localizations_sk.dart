@@ -590,29 +590,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get activityStart => 'Spustiť';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Povoliť sledovanie na pozadí?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain vyžaduje polohu na pozadí nastavenú na Vždy, aby záznam pokračoval, keď je aplikácia na pozadí, obrazovka je uzamknutá alebo prepnete aplikáciu.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Pokračovať';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Sledovanie na pozadí na iPhone a iPad vyžaduje polohu nastavenú na Vždy.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Sledovanie na pozadí je vypnuté';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Ak chcete spoľahlivo zaznamenávať na pozadí alebo pri uzamknutej obrazovke, otvorte Nastavenia a nastavte Polohu na Vždy pre Endurain.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Zaznamenávanie aktivity';
 
   @override

@@ -600,29 +600,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get activityStart => 'Inicia';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Voleu permetre el seguiment en segon pla?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain necessita la ubicació en segon pla configurada com a Sempre perquè l\'enregistrament continuï quan l\'aplicació estigui en segon pla, la pantalla estigui bloquejada o canvieu d\'aplicació.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Continua';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'El seguiment en segon pla a l\'iPhone i l\'iPad requereix la ubicació configurada com a Sempre.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'El seguiment en segon pla està desactivat';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Per enregistrar de manera fiable en segon pla o amb la pantalla bloquejada, obriu la Configuració i establiu la Ubicació com a Sempre per a Endurain.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Enregistrant activitat';
 
   @override

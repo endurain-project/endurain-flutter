@@ -9,7 +9,6 @@ enum ActivityRecordingError {
   locationServiceDisabled,
   locationPermissionDenied,
   locationPermissionDeniedForever,
-  backgroundPermissionRequired,
 }
 
 /// Localized, user-facing message for a recording error. Co-located with the
@@ -26,8 +25,6 @@ extension ActivityRecordingErrorL10n on ActivityRecordingError {
         l10n.activityLocationPermissionDenied,
       ActivityRecordingError.locationPermissionDeniedForever =>
         l10n.activityLocationPermissionDeniedForever,
-      ActivityRecordingError.backgroundPermissionRequired =>
-        l10n.activityBackgroundPermissionRequired,
       ActivityRecordingError.locationServiceDisabled =>
         l10n.activityLocationServiceDisabled,
       ActivityRecordingError.locationStreamFailed =>

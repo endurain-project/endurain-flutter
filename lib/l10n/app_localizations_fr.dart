@@ -596,29 +596,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get activityStart => 'Démarrer';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Autoriser le suivi en arrière-plan ?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain a besoin de la localisation en arrière-plan réglée sur Toujours pour que l\'enregistrement continue lorsque l\'application est en arrière-plan, que l\'écran est verrouillé ou que vous changez d\'application.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Continuer';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Le suivi en arrière-plan sur iPhone et iPad nécessite la localisation réglée sur Toujours.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Le suivi en arrière-plan est désactivé';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Pour enregistrer de façon fiable en arrière-plan ou écran verrouillé, ouvrez les Réglages et réglez la Localisation sur Toujours pour Endurain.';
-
-  @override
   String get activityTrackingNotificationTitle =>
       'Enregistrement de l\'activité';
 

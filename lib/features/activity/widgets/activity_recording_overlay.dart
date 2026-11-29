@@ -137,42 +137,6 @@ class _ActivityRecordingOverlayState extends State<ActivityRecordingOverlay> {
 
   Future<void> _runStartFlow(ActivityType type) async {
     final l10n = AppLocalizations.of(context)!;
-    final backgroundTrackingReady = await _activityController
-        .isBackgroundTrackingReady();
-    if (!mounted) {
-      return;
-    }
-
-    if (!backgroundTrackingReady) {
-      final shouldContinue = await DialogUtils.showConfirmDialog(
-        context,
-        title: l10n.activityBackgroundPermissionTitle,
-        message: l10n.activityBackgroundPermissionMessage,
-        confirmText: l10n.activityBackgroundPermissionContinue,
-      );
-      if (!mounted || !shouldContinue) {
-        return;
-      }
-
-      final permissionReady = await _activityController
-          .requestBackgroundTrackingPermission();
-      if (!mounted) {
-        return;
-      }
-      if (!permissionReady) {
-        final openSettings = await DialogUtils.showConfirmDialog(
-          context,
-          title: l10n.activityBackgroundPermissionSettingsTitle,
-          message: l10n.activityBackgroundPermissionSettingsMessage,
-          confirmText: l10n.activityOpenSettings,
-        );
-        if (mounted && openSettings) {
-          await _activityController.openLocationSettings();
-        }
-        return;
-      }
-    }
-
     final announcements = AudioAnnouncementConfig.build(
       l10n: l10n,
       settings: widget.readAudioAnnouncementSettings(),

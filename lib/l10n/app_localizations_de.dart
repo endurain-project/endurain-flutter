@@ -597,29 +597,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get activityStart => 'Start';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Hintergrund-Tracking erlauben?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain benötigt den Hintergrundstandort auf „Immer“, damit die Aufzeichnung fortgesetzt wird, wenn die App im Hintergrund ist, der Bildschirm gesperrt ist oder du die App wechselst.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Weiter';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Hintergrund-Tracking auf iPhone und iPad erfordert den Standort auf „Immer“.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Hintergrund-Tracking ist aus';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Um im Hintergrund oder bei gesperrtem Bildschirm zuverlässig aufzuzeichnen, öffne die Einstellungen und setze den Standort für Endurain auf „Immer“.';
-
-  @override
   String get activityTrackingNotificationTitle =>
       'Aktivität wird aufgezeichnet';
 

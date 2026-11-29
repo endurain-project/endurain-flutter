@@ -594,29 +594,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get activityStart => 'Începe';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Permiteți urmărirea în fundal?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain necesită locația în fundal setată la Întotdeauna, pentru ca înregistrarea să continue când aplicația este în fundal, ecranul este blocat sau schimbați aplicația.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Continuă';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Urmărirea în fundal pe iPhone și iPad necesită locația setată la Întotdeauna.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Urmărirea în fundal este dezactivată';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Pentru a înregistra fiabil în fundal sau cu ecranul blocat, deschideți Setările și setați Locația la Întotdeauna pentru Endurain.';
-
-  @override
   String get activityTrackingNotificationTitle =>
       'Se înregistrează activitatea';
 

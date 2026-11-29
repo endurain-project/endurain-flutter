@@ -82,9 +82,7 @@ class ActivityRecordingControls extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           if (state.lastError ==
-                  ActivityRecordingError.locationPermissionDeniedForever ||
-              state.lastError ==
-                  ActivityRecordingError.backgroundPermissionRequired) ...[
+              ActivityRecordingError.locationPermissionDeniedForever) ...[
             const SizedBox(height: 8),
             AdaptiveButton(
               label: l10n.activityOpenSettings,

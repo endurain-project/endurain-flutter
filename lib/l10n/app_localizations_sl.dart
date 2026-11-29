@@ -587,28 +587,6 @@ class AppLocalizationsSl extends AppLocalizations {
   String get activityStart => 'Začni';
 
   @override
-  String get activityBackgroundPermissionTitle => 'Dovolite sledenje v ozadju?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain potrebuje lokacijo v ozadju nastavljeno na Vedno, da se snemanje nadaljuje, ko je aplikacija v ozadju, je zaslon zaklenjen ali preklopite aplikacijo.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Nadaljuj';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Sledenje v ozadju na iPhonu in iPadu zahteva lokacijo, nastavljeno na Vedno.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Sledenje v ozadju je izklopljeno';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Za zanesljivo snemanje v ozadju ali ob zaklenjenem zaslonu odprite Nastavitve in nastavite Lokacijo na Vedno za Endurain.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Snemanje aktivnosti';
 
   @override

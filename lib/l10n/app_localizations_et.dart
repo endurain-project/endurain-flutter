@@ -586,29 +586,6 @@ class AppLocalizationsEt extends AppLocalizations {
   String get activityStart => 'Alusta';
 
   @override
-  String get activityBackgroundPermissionTitle =>
-      'Kas lubada jälgimine taustal?';
-
-  @override
-  String get activityBackgroundPermissionMessage =>
-      'Endurain vajab, et taustaasukoht oleks seatud väärtusele Alati, et salvestamine jätkuks, kui rakendus on taustal, ekraan on lukus või vahetate rakendust.';
-
-  @override
-  String get activityBackgroundPermissionContinue => 'Jätka';
-
-  @override
-  String get activityBackgroundPermissionRequired =>
-      'Jälgimine taustal iPhone\'is ja iPadis nõuab, et asukoht oleks seatud väärtusele Alati.';
-
-  @override
-  String get activityBackgroundPermissionSettingsTitle =>
-      'Jälgimine taustal on väljas';
-
-  @override
-  String get activityBackgroundPermissionSettingsMessage =>
-      'Et salvestada usaldusväärselt taustal või lukustatud ekraaniga, avage Sätted ja seadke Asukoht väärtusele Alati Enduraini jaoks.';
-
-  @override
   String get activityTrackingNotificationTitle => 'Tegevuse salvestamine';
 
   @override
