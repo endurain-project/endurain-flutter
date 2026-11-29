@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/device_locale.dart';
 import '../../../helpers/elevation_profile.dart';
+import '../../../helpers/recorded_track_builders.dart';
 
 void main() {
   // Unit rendering follows the device region, and the test harness
@@ -32,7 +33,7 @@ void main() {
               status: ActivityRecordingStatus.completed,
               activityType: ActivityType.ride,
               startedAt: DateTime.utc(2026, 6, 2, 14, 30),
-              points: [
+              track: trackOfPoints([
                 for (var index = 0; index < elevations.length; index += 1)
                   _point(
                     latitude: 0,
@@ -40,7 +41,7 @@ void main() {
                     seconds: index,
                     elevation: elevations[index],
                   ),
-              ],
+              ], activityType: ActivityType.ride),
             ),
           ),
         ),
@@ -70,10 +71,10 @@ void main() {
             state: ActivityRecordingState(
               status: ActivityRecordingStatus.completed,
               activityType: ActivityType.run,
-              points: [
+              track: trackOfPoints([
                 _point(latitude: 0, longitude: 0, seconds: 0, speed: 2),
                 _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 2),
-              ],
+              ], activityType: ActivityType.run),
             ),
           ),
         ),
@@ -91,10 +92,10 @@ void main() {
             state: ActivityRecordingState(
               status: ActivityRecordingStatus.completed,
               activityType: ActivityType.walk,
-              points: [
+              track: trackOfPoints([
                 _point(latitude: 0, longitude: 0, seconds: 0, speed: 1),
                 _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 1),
-              ],
+              ], activityType: ActivityType.walk),
             ),
           ),
         ),
@@ -112,7 +113,7 @@ void main() {
             state: ActivityRecordingState(
               status: ActivityRecordingStatus.completed,
               activityType: ActivityType.ride,
-              points: [
+              track: trackOfPoints([
                 _point(
                   latitude: 0,
                   longitude: 0,
@@ -127,7 +128,7 @@ void main() {
                   speed: 3,
                   heartRate: 150,
                 ),
-              ],
+              ], activityType: ActivityType.ride),
             ),
           ),
         ),
@@ -146,7 +147,7 @@ void main() {
             state: ActivityRecordingState(
               status: ActivityRecordingStatus.completed,
               activityType: ActivityType.ride,
-              points: [
+              track: trackOfPoints([
                 _point(
                   latitude: 0,
                   longitude: 0,
@@ -163,7 +164,7 @@ void main() {
                   power: 300,
                   cadence: 90,
                 ),
-              ],
+              ], activityType: ActivityType.ride),
             ),
           ),
         ),
@@ -182,10 +183,10 @@ void main() {
             state: ActivityRecordingState(
               status: ActivityRecordingStatus.completed,
               activityType: ActivityType.ride,
-              points: [
+              track: trackOfPoints([
                 _point(latitude: 0, longitude: 0, seconds: 0, speed: 2),
                 _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 3),
-              ],
+              ], activityType: ActivityType.ride),
             ),
           ),
         ),

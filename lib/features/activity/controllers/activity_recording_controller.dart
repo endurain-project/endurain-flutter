@@ -237,11 +237,7 @@ class ActivityRecordingController extends SafeNotifier {
   Future<void> _finalizeCompletedState(
     ActivityRecordingState completedState,
   ) async {
-    final gpx = await _buildCompletedGpx(completedState);
-    if (gpx == null) {
-      return;
-    }
-    final localRecord = await _saveCompletedActivity(completedState, gpx);
+    final localRecord = await _saveCompletedActivity(completedState);
     if (localRecord == null) {
       return;
     }
@@ -315,33 +311,8 @@ class ActivityRecordingController extends SafeNotifier {
     return _recordingService.isLocationReady();
   }
 
-  Future<String?> _buildCompletedGpx(
-    ActivityRecordingState completedState,
-  ) async {
-    try {
-      final gpx = await _finalizer.buildGpx(completedState);
-      return gpx;
-    } catch (error) {
-      // Sanitized breadcrumb only — record the error type, never coordinates,
-      // so a field report can pinpoint a GPX-generation failure (the one path
-      // that can lose a just-finished workout) without leaking GPS data.
-      _diagnostics.recordBreadcrumbSync(
-        DiagnosticsEvents.activityGpxGenerationFailed,
-        details: diagnosticErrorDetails(error),
-      );
-      _setState(
-        completedState.copyWith(
-          status: ActivityRecordingStatus.failed,
-          lastError: ActivityRecordingError.gpxGenerationFailed,
-        ),
-      );
-      return null;
-    }
-  }
-
   Future<LocalActivityRecord?> _saveCompletedActivity(
     ActivityRecordingState completedState,
-    String gpx,
   ) async {
     try {
       final localActivityId =
@@ -356,10 +327,17 @@ class ActivityRecordingController extends SafeNotifier {
         _completedLocalActivityRecord = existing;
         return existing;
       }
+      final gpxFileName = await _writeCompletedGpx(
+        completedState,
+        localActivityId,
+      );
+      if (gpxFileName == null) {
+        return null;
+      }
       final localRecord = await _finalizer.persist(
         state: completedState,
         id: localActivityId,
-        gpx: gpx,
+        gpxFileName: gpxFileName,
         connectionOrigin: _recordingService.connectionOrigin,
         connectionProfileId: _recordingService.connectionProfileId,
       );
@@ -373,6 +351,39 @@ class ActivityRecordingController extends SafeNotifier {
       _failLocalSave(
         completedState,
         AppException(AppErrorCode.activityLocalSaveFailed, cause: error),
+      );
+      return null;
+    }
+  }
+
+  /// Streams the GPX from the recorder's store. A file that cannot be stored
+  /// fails like any local save (rethrown); a document that cannot be built
+  /// fails as a GPX generation failure and returns null.
+  Future<String?> _writeCompletedGpx(
+    ActivityRecordingState completedState,
+    String localActivityId,
+  ) async {
+    try {
+      return await _finalizer.writeGpx(
+        state: completedState,
+        pages: _recordingService.storedTrackRuns(),
+        id: localActivityId,
+      );
+    } on AppException {
+      rethrow;
+    } catch (error) {
+      // Sanitized breadcrumb only — record the error type, never coordinates,
+      // so a field report can pinpoint a GPX-generation failure (the one path
+      // that can lose a just-finished workout) without leaking GPS data.
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.activityGpxGenerationFailed,
+        details: diagnosticErrorDetails(error),
+      );
+      _setState(
+        completedState.copyWith(
+          status: ActivityRecordingStatus.failed,
+          lastError: ActivityRecordingError.gpxGenerationFailed,
+        ),
       );
       return null;
     }

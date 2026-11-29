@@ -2,17 +2,13 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
-import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
-import 'package:endurain/core/utils/date_time_formatting.dart';
 import 'package:endurain/core/utils/dialog_utils.dart';
-import 'package:endurain/core/utils/error_localizations.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
-import 'package:endurain/features/activity/services/activity_stats_formatter_scope.dart';
 import 'package:endurain/features/activity/services/gpx_route_parser.dart';
+import 'package:endurain/features/activity/widgets/activity_details_summary.dart';
 import 'package:endurain/features/activity/widgets/activity_route_map.dart';
-import 'package:endurain/features/activity/widgets/activity_type_label.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:endurain/shared/layout/readable_content.dart';
@@ -93,16 +89,11 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
     }
   }
 
-  Future<void> _export(LocalActivityRecord record) async {
+  /// Shares the GPX. [origin] is the tapped control's rect in global
+  /// coordinates, which the share popover points at on a tablet or an
+  /// unfolded foldable.
+  Future<void> _export(LocalActivityRecord record, Rect origin) async {
     final l10n = AppLocalizations.of(context)!;
-    // iOS UIActivityViewController requires a non-zero anchor rect.
-    // Use the screen centre as a safe fallback for all device sizes.
-    final screenSize = MediaQuery.of(context).size;
-    final origin = Rect.fromCenter(
-      center: screenSize.center(Offset.zero),
-      width: 1,
-      height: 1,
-    );
     try {
       await _controller.exportGpx(
         record.id,
@@ -163,37 +154,37 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
           return _DetailsMessage(message: l10n.activityHistoryDetailsMissing);
         }
 
-        return ListView(
-          // As a pane, leave the route's primary scroll controller (status
-          // bar tap to scroll to top, keyboard paging) to the history list:
-          // the controller supports one scroll view at a time.
-          primary: widget.embedded ? false : null,
-          padding: readableContentPadding(context),
-          children: [
-            _RouteMapSection(
-              future: _routeMapFor(record),
-              urlLauncher: widget.urlLauncher,
+        final details = [
+          ActivityDetailsSummary(record: record, controller: _controller),
+          const SizedBox(height: UIConstants.paddingStandard),
+          FutureBuilder<bool>(
+            future: _controller.hasGpx(record),
+            builder: (context, snapshot) {
+              return _ActionsSection(
+                record: record,
+                isBusy: _controller.isBusy(record.id),
+                onRetry:
+                    record.uploadStatus == LocalActivityUploadStatus.uploaded
+                    ? null
+                    : () => _retry(record),
+                onExport: (snapshot.data ?? false)
+                    ? (origin) => _export(record, origin)
+                    : null,
+                onDelete: () => _delete(record),
+              );
+            },
+          ),
+        ];
+        return FutureBuilder<_ActivityRouteMapData?>(
+          future: _routeMapFor(record),
+          builder: (context, snapshot) => LayoutBuilder(
+            builder: (context, constraints) => _layout(
+              context,
+              width: constraints.maxWidth,
+              routeMap: snapshot.data,
+              details: details,
             ),
-            _SummarySection(record: record, controller: _controller),
-            const SizedBox(height: UIConstants.paddingStandard),
-            FutureBuilder<bool>(
-              future: _controller.hasGpx(record),
-              builder: (context, snapshot) {
-                return _ActionsSection(
-                  record: record,
-                  isBusy: _controller.isBusy(record.id),
-                  onRetry:
-                      record.uploadStatus == LocalActivityUploadStatus.uploaded
-                      ? null
-                      : () => _retry(record),
-                  onExport: (snapshot.data ?? false)
-                      ? () => _export(record)
-                      : null,
-                  onDelete: () => _delete(record),
-                );
-              },
-            ),
-          ],
+          ),
         );
       },
     );
@@ -203,6 +194,68 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
     return AdaptiveScaffold(
       title: l10n.activityHistoryDetailsTitle,
       body: body,
+    );
+  }
+
+  /// The route map above the details, or on a wide window the route map
+  /// filling one column beside the details.
+  Widget _layout(
+    BuildContext context, {
+    required double width,
+    required _ActivityRouteMapData? routeMap,
+    required List<Widget> details,
+  }) {
+    // As a pane, leave the route's primary scroll controller (status bar tap
+    // to scroll to top, keyboard paging) to the history list: the controller
+    // supports one scroll view at a time.
+    final primary = widget.embedded ? false : null;
+    if (routeMap == null || width < UIConstants.twoPaneMinWidth) {
+      return ListView(
+        primary: primary,
+        padding: readableContentPadding(context),
+        children: [
+          if (routeMap != null)
+            Padding(
+              padding: const EdgeInsets.only(
+                bottom: UIConstants.paddingStandard,
+              ),
+              child: _routeMap(routeMap),
+            ),
+          ...details,
+        ],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(UIConstants.paddingStandard),
+            child: LayoutBuilder(
+              builder: (context, constraints) =>
+                  _routeMap(routeMap, height: constraints.maxHeight),
+            ),
+          ),
+        ),
+        SizedBox(
+          width: UIConstants.listPaneWidth,
+          child: ListView(
+            primary: primary,
+            padding: readableContentPaddingFor(UIConstants.listPaneWidth),
+            children: details,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _routeMap(_ActivityRouteMapData data, {double? height}) {
+    return ActivityRouteMap(
+      route: data.route,
+      tileServerUrl: data.tileServerUrl,
+      tileAttribution: data.tileAttribution,
+      urlLauncher: widget.urlLauncher,
+      height: height ?? ActivityRouteMap.defaultHeight,
     );
   }
 
@@ -256,35 +309,6 @@ class _DetailsMessage extends StatelessWidget {
   }
 }
 
-class _RouteMapSection extends StatelessWidget {
-  const _RouteMapSection({required this.future, required this.urlLauncher});
-
-  final Future<_ActivityRouteMapData?> future;
-  final UrlLauncherService urlLauncher;
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<_ActivityRouteMapData?>(
-      future: future,
-      builder: (context, snapshot) {
-        final data = snapshot.data;
-        if (data == null) {
-          return const SizedBox.shrink();
-        }
-        return Padding(
-          padding: const EdgeInsets.only(bottom: UIConstants.paddingStandard),
-          child: ActivityRouteMap(
-            route: data.route,
-            tileServerUrl: data.tileServerUrl,
-            tileAttribution: data.tileAttribution,
-            urlLauncher: urlLauncher,
-          ),
-        );
-      },
-    );
-  }
-}
-
 class _ActivityRouteMapData {
   const _ActivityRouteMapData({
     required this.route,
@@ -295,92 +319,6 @@ class _ActivityRouteMapData {
   final GpxRoute route;
   final String tileServerUrl;
   final String? tileAttribution;
-}
-
-class _SummarySection extends StatelessWidget {
-  const _SummarySection({required this.record, required this.controller});
-
-  final LocalActivityRecord record;
-  final LocalActivityHistoryController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final formatter = context.statsFormatter;
-
-    return AdaptiveListSection(
-      header: l10n.activityHistorySummary,
-      children: [
-        AdaptiveListTile(
-          title: l10n.activityHistoryType,
-          subtitle: record.activityType.localizedLabel(l10n),
-        ),
-        AdaptiveListTile(
-          title: l10n.activityHistoryStartedAt,
-          subtitle: formatLocalDateTime(context, record.startedAt),
-        ),
-        AdaptiveListTile(
-          title: l10n.activityHistoryEndedAt,
-          subtitle: formatLocalDateTime(context, record.endedAt),
-        ),
-        AdaptiveListTile(
-          title: l10n.activityHistoryDurationLabel,
-          subtitle: formatter.formatDuration(record.elapsedDurationSeconds),
-        ),
-        AdaptiveListTile(
-          title: l10n.activityHistoryDistanceLabel,
-          subtitle: formatter.formatDistance(
-            record.distanceMeters,
-            locale: locale,
-          ),
-        ),
-        AdaptiveListTile(
-          title: l10n.activityHistoryAverageSpeed,
-          subtitle: formatter.formatSpeed(
-            record.averageSpeedMetersPerSecond,
-            locale: locale,
-          ),
-        ),
-        if (record.maxSpeedMetersPerSecond != null)
-          AdaptiveListTile(
-            title: l10n.activityStatMaxSpeed,
-            subtitle: formatter.formatSpeed(
-              record.maxSpeedMetersPerSecond,
-              locale: locale,
-            ),
-          ),
-        if (record.elevationGainMeters != null)
-          AdaptiveListTile(
-            title: l10n.activityStatElevationGain,
-            subtitle: formatter.formatElevation(
-              record.elevationGainMeters,
-              locale: locale,
-            ),
-          ),
-        AdaptiveListTile(
-          title: l10n.activityHistoryPointCount,
-          subtitle: record.pointCount.toString(),
-        ),
-        AdaptiveListTile(
-          title: l10n.activityHistoryUploadStatusLabel,
-          subtitle: _uploadStatusDetails(context, l10n, record),
-        ),
-        FutureBuilder<bool>(
-          future: controller.hasGpx(record),
-          builder: (context, snapshot) {
-            final hasGpx = snapshot.data ?? false;
-            return AdaptiveListTile(
-              title: l10n.activityHistoryGpxStatus,
-              subtitle: hasGpx
-                  ? l10n.activityHistoryGpxAvailable
-                  : l10n.activityHistoryGpxMissing,
-            );
-          },
-        ),
-      ],
-    );
-  }
 }
 
 class _ActionsSection extends StatelessWidget {
@@ -395,7 +333,9 @@ class _ActionsSection extends StatelessWidget {
   final LocalActivityRecord record;
   final bool isBusy;
   final VoidCallback? onRetry;
-  final VoidCallback? onExport;
+
+  /// Shares the GPX, given the export control's rect in global coordinates.
+  final ValueChanged<Rect>? onExport;
   final VoidCallback onDelete;
 
   @override
@@ -420,14 +360,16 @@ class _ActionsSection extends StatelessWidget {
               title: l10n.activityRetryUpload,
               onTap: onRetry,
             ),
-          if (onExport != null)
-            AdaptiveListTile(
-              leading: const AdaptiveIcon(
-                materialIcon: Icons.ios_share,
-                cupertinoIcon: CupertinoIcons.share,
+          if (onExport case final onExport?)
+            Builder(
+              builder: (tileContext) => AdaptiveListTile(
+                leading: const AdaptiveIcon(
+                  materialIcon: Icons.ios_share,
+                  cupertinoIcon: CupertinoIcons.share,
+                ),
+                title: l10n.activityExportGpx,
+                onTap: () => onExport(_globalRectOf(tileContext)),
               ),
-              title: l10n.activityExportGpx,
-              onTap: onExport,
             ),
           AdaptiveListTile(
             leading: const AdaptiveIcon(
@@ -444,28 +386,8 @@ class _ActionsSection extends StatelessWidget {
   }
 }
 
-String _uploadStatusDetails(
-  BuildContext context,
-  AppLocalizations l10n,
-  LocalActivityRecord record,
-) {
-  final details = <String>[_uploadStatusLabel(l10n, record.uploadStatus)];
-  if (record.lastUploadAttemptAt != null) {
-    details.add(formatLocalDateTime(context, record.lastUploadAttemptAt!));
-  }
-  if (record.lastUploadErrorCode case final code?) {
-    details.add(localizedErrorMessage(AppException(code), l10n));
-  }
-  return details.join('\n');
-}
-
-String _uploadStatusLabel(
-  AppLocalizations l10n,
-  LocalActivityUploadStatus status,
-) {
-  return switch (status) {
-    LocalActivityUploadStatus.pending => l10n.activityUploadStatusPending,
-    LocalActivityUploadStatus.uploaded => l10n.activityUploadStatusUploaded,
-    LocalActivityUploadStatus.failed => l10n.activityUploadStatusFailed,
-  };
+/// The rect [context]'s widget occupies, in global coordinates.
+Rect _globalRectOf(BuildContext context) {
+  final box = context.findRenderObject()! as RenderBox;
+  return box.localToGlobal(Offset.zero) & box.size;
 }

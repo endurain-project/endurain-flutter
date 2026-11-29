@@ -7,6 +7,7 @@ import 'package:endurain/core/location/location_settings_builder.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
+import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
@@ -21,6 +22,7 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart' hide ActivityType;
 
+import '../../../helpers/recorded_track_builders.dart';
 import '../../../helpers/recording_location_platform_adapter.dart';
 
 void main() {
@@ -41,9 +43,9 @@ void main() {
       expect(service.state.status, ActivityRecordingStatus.recording);
       expect(service.state.activityType, ActivityType.run);
       expect(service.state.startedAt, startedAt);
-      expect(service.state.points, isEmpty);
-      expect(service.state.segments, hasLength(1));
-      expect(service.state.segments.single.points, isEmpty);
+      expect(service.state.track.pointCount, 0);
+      expect(service.state.track.segmentCount, 1);
+      expect(service.state.track.lastSegmentHasPoints, isFalse);
       expect(recorder.startCount, 1);
       expect(
         diagnostics.events,
@@ -94,7 +96,7 @@ void main() {
         ]);
         await pumpEventQueue();
 
-        expect(service.state.points, hasLength(2));
+        expect(service.state.track.pointCount, 2);
         expect(recorder.startCount, 0);
         expect(recorder.pauseCount, 0);
         expect(recorder.resumeCount, 0);
@@ -133,7 +135,7 @@ void main() {
                 : ActivityRecordingStatus.paused,
           );
           expect(service.localSessionId, 'existing_session');
-          expect(service.state.points, isEmpty);
+          expect(service.state.track.pointCount, 0);
           expect(service.state.endedAt, isNull);
           expect(recorder.discardCount, 0);
         });
@@ -159,11 +161,7 @@ void main() {
         expect(await recovery, isTrue);
         await pumpEventQueue();
 
-        expect(service.state.points.map((point) => point.latitude), [
-          41.1,
-          41.2,
-          41.3,
-        ]);
+        expect(_latitudes(service.state), [41.1, 41.2, 41.3]);
         expect(recorder.discardCount, 0);
       });
 
@@ -177,10 +175,7 @@ void main() {
         recorder.emitPoints([_point(latitude: 41.2, longitude: -8.7)]);
         await pumpEventQueue();
 
-        expect(service.state.points.map((point) => point.latitude), [
-          41.1,
-          41.2,
-        ]);
+        expect(_latitudes(service.state), [41.1, 41.2]);
         expect(service.state.status, ActivityRecordingStatus.recording);
       });
 
@@ -199,7 +194,7 @@ void main() {
         );
         await pumpEventQueue();
 
-        expect(service.state.points, isEmpty);
+        expect(service.state.track.pointCount, 0);
         expect(service.localSessionId, 'existing_session');
       });
 
@@ -222,7 +217,7 @@ void main() {
           service.state.lastError,
           ActivityRecordingError.locationPermissionDenied,
         );
-        expect(service.state.points, hasLength(1));
+        expect(service.state.track.pointCount, 1);
         expect(recorder.discardCount, 0);
       });
 
@@ -263,7 +258,7 @@ void main() {
           expect(service.localSessionId, 'existing_session');
           expect(service.state.status, ActivityRecordingStatus.recording);
           expect(service.state.activityType, ActivityType.run);
-          expect(service.state.points, hasLength(1));
+          expect(service.state.track.pointCount, 1);
         },
       );
 
@@ -635,9 +630,9 @@ void main() {
       recorder.emitPoints([_point(latitude: 41.1, longitude: -8.6)]);
       await pumpEventQueue();
 
-      expect(service.state.points, hasLength(1));
-      expect(service.state.points.single.latitude, 41.1);
-      expect(service.state.points.single.longitude, -8.6);
+      expect(service.state.track.pointCount, 1);
+      expect(_onlyPoint(service.state).latitude, 41.1);
+      expect(_onlyPoint(service.state).longitude, -8.6);
       expect(
         diagnostics.events,
         contains(DiagnosticsEvents.activityPointMilestone),
@@ -663,9 +658,9 @@ void main() {
       // The whole 10-point batch must produce exactly one emission, not one
       // per point.
       expect(states, hasLength(1));
-      expect(states.single.points, hasLength(10));
-      expect(service.state.points, hasLength(10));
-      expect(service.state.segments, hasLength(1));
+      expect(states.single.track.pointCount, 10);
+      expect(service.state.track.pointCount, 10);
+      expect(service.state.track.segmentCount, 1);
     });
 
     test('updates elapsed duration while recording without GPS points', () {
@@ -685,7 +680,7 @@ void main() {
         async.elapse(const Duration(seconds: 1));
 
         expect(service.state.status, ActivityRecordingStatus.recording);
-        expect(service.state.points, isEmpty);
+        expect(service.state.track.pointCount, 0);
         expect(service.state.elapsedDurationSeconds, 1);
 
         service.dispose();
@@ -758,10 +753,11 @@ void main() {
       ]);
       await pumpEventQueue();
 
-      expect(service.state.points, hasLength(2));
-      expect(service.state.segments, hasLength(2));
-      expect(service.state.segments.first.points.single.latitude, 41.1);
-      expect(service.state.segments.last.points.single.latitude, 41.2);
+      expect(service.state.track.pointCount, 2);
+      expect(service.state.track.segmentCount, 2);
+      final route = service.state.track.route;
+      expect(route.first.single.latitude, 41.1);
+      expect(route.last.single.latitude, 41.2);
     });
 
     group('auto-pause bridging', () {
@@ -846,7 +842,7 @@ void main() {
 
         expect(service.state.status, ActivityRecordingStatus.recording);
         expect(service.state.isAutoPaused, isFalse);
-        expect(service.state.segments, hasLength(2));
+        expect(service.state.track.segmentCount, 2);
       });
 
       test(
@@ -1044,6 +1040,75 @@ void main() {
         expect(service.state.lastError, isNull);
       });
 
+      test('drains a gap longer than one page in pages', () async {
+        final recorder = _ControllableRecorder();
+        final service = _buildService(recorder: recorder);
+        addTearDown(service.dispose);
+        await service.start(activityType: ActivityType.run);
+        final sessionId = service.localSessionId!;
+
+        // 2500 points persisted while no batch reached Dart, then a batch.
+        final missed = _walk(2500);
+        recorder._drained.addAll(missed);
+        final last = _walk(1, startIndex: 2500);
+        recorder._drained.addAll(last);
+        recorder._controller.add(
+          ActivityRecorderEvent.pointBatchAvailable(
+            last,
+            localSessionId: sessionId,
+            pointOffset: 2500,
+          ),
+        );
+        await pumpEventQueue();
+
+        expect(service.state.lastError, isNull);
+        expect(service.state.track.pointCount, 2501);
+        expect(recorder.drainLimits, hasLength(greaterThan(1)));
+        expect(recorder.drainLimits, everyElement(1000));
+        final expected = trackOfPoints([
+          for (final point in [...missed, ...last]) point.toTrackPoint(),
+        ], activityType: ActivityType.run);
+        expect(
+          service.state.track.stats.distanceMeters,
+          expected.stats.distanceMeters,
+        );
+        expect(service.state.track.lastPoint!.timestamp, last.single.timestamp);
+      });
+
+      test('recovery rebuilds a track longer than one page', () async {
+        final startedAt = DateTime.utc(2026, 5, 30, 10);
+        final points = _walk(2300);
+        final recorder = _ControllableRecorder()
+          ..recoveredSession = ActiveActivitySession(
+            localSessionId: 'long_session',
+            activityType: ActivityType.run,
+            status: ActiveActivityStatus.paused,
+            startedAt: startedAt,
+            elapsedDurationSeconds: 2300,
+          );
+        recorder._drained.addAll(points);
+        final service = _buildService(recorder: recorder);
+        addTearDown(service.dispose);
+
+        expect(await service.recoverActiveSession(), isTrue);
+
+        expect(service.state.status, ActivityRecordingStatus.paused);
+        expect(service.state.track.pointCount, 2300);
+        expect(recorder.drainLimits, [1000, 1000, 1000]);
+        final expected = trackOfPoints([
+          for (final point in points) point.toTrackPoint(),
+        ], activityType: ActivityType.run);
+        expect(
+          service.state.track.stats.distanceMeters,
+          expected.stats.distanceMeters,
+        );
+        expect(
+          service.state.track.stats.durationSeconds,
+          expected.stats.durationSeconds,
+        );
+        expect(service.state.track.lastPoint!.timestamp, points.last.timestamp);
+      });
+
       test(
         'offsets advance by the stored count when entries are skipped',
         () async {
@@ -1079,7 +1144,7 @@ void main() {
 
           expect(drains, 0);
           expect(service.state.status, ActivityRecordingStatus.recording);
-          expect(service.state.points, hasLength(2));
+          expect(service.state.track.pointCount, 2);
         },
       );
 
@@ -1123,10 +1188,7 @@ void main() {
           await pumpEventQueue();
 
           expect(service.state.status, ActivityRecordingStatus.recording);
-          expect(service.state.points.map((point) => point.latitude), [
-            41.1,
-            41.2,
-          ]);
+          expect(_latitudes(service.state), [41.1, 41.2]);
         },
       );
 
@@ -1150,33 +1212,37 @@ void main() {
 
           deliver([_point(latitude: 41.1, longitude: -8.6)], 0);
           await pumpEventQueue();
-          final firstSegment = service.state.segments.single;
-          final firstPoints = service.state.points;
+          final firstTrack = service.state.track;
+          final firstChunk = firstTrack.route.single;
 
           deliver([
             _point(latitude: 41.2, longitude: -8.6),
             _point(latitude: 41.3, longitude: -8.6, segmentIndex: 1),
           ], 1);
           await pumpEventQueue();
-          final secondSegment = service.state.segments.last;
+          final secondTrack = service.state.track;
+          final secondChunk = secondTrack.route.last;
 
           deliver([
             _point(latitude: 41.4, longitude: -8.6, segmentIndex: 1),
           ], 3);
           await pumpEventQueue();
 
-          final segments = service.state.segments;
-          expect(segments, hasLength(2));
+          final route = service.state.track.route;
+          expect(service.state.track.segmentCount, 2);
+          expect(route, hasLength(2));
           // The first segment grew once, then stayed put.
-          expect(segments.first.points.map((p) => p.latitude), [41.1, 41.2]);
-          expect(identical(segments.first, firstSegment), isFalse);
-          expect(segments.last.points.map((p) => p.latitude), [41.3, 41.4]);
-          expect(identical(segments.last, secondSegment), isFalse);
+          expect(route.first.map((c) => c.latitude), [41.1, 41.2]);
+          expect(identical(route.first, firstChunk), isFalse);
+          expect(identical(route.first, secondTrack.route.first), isTrue);
+          expect(route.last.map((c) => c.latitude), [41.3, 41.4]);
+          expect(identical(route.last, secondChunk), isFalse);
           // Earlier snapshots keep exactly the points they had.
-          expect(firstSegment.points, hasLength(1));
-          expect(secondSegment.points, hasLength(1));
-          expect(firstPoints, hasLength(1));
-          expect(service.state.points, hasLength(4));
+          expect(firstChunk, hasLength(1));
+          expect(secondChunk, hasLength(1));
+          expect(firstTrack.pointCount, 1);
+          expect(secondTrack.pointCount, 3);
+          expect(service.state.track.pointCount, 4);
         },
       );
 
@@ -1205,10 +1271,7 @@ void main() {
         );
         await pumpEventQueue();
 
-        expect(service.state.points.map((point) => point.latitude), [
-          41.1,
-          41.2,
-        ]);
+        expect(_latitudes(service.state), [41.1, 41.2]);
       });
     });
 
@@ -1266,8 +1329,8 @@ void main() {
       await service.stop();
 
       expect(service.state.status, ActivityRecordingStatus.completed);
-      expect(service.state.points, hasLength(1));
-      expect(service.state.points.single.latitude, 41.1);
+      expect(service.state.track.pointCount, 1);
+      expect(_onlyPoint(service.state).latitude, 41.1);
       expect(recorder.stopCount, 1);
     });
 
@@ -1368,7 +1431,7 @@ void main() {
 
       expect(service.state.status, ActivityRecordingStatus.idle);
       expect(service.state.activityType, isNull);
-      expect(service.state.points, isEmpty);
+      expect(service.state.track.pointCount, 0);
       expect(recorder.discardCount, greaterThanOrEqualTo(1));
     });
 
@@ -1464,7 +1527,7 @@ void main() {
         ]);
         await pumpEventQueue();
 
-        expect(service.state.points.single.heartRateBpm, 142);
+        expect(_onlyPoint(service.state).heartRateBpm, 142);
       });
 
       test('exposes the live bpm immediately, before any point', () async {
@@ -1485,7 +1548,7 @@ void main() {
         await pumpEventQueue();
 
         // No GPS point recorded yet, but the live bpm is already surfaced.
-        expect(service.state.points, isEmpty);
+        expect(service.state.track.pointCount, 0);
         expect(service.state.currentHeartRateBpm, 142);
 
         heartRate.add((timestamp: pointTime, bpm: 150));
@@ -1518,7 +1581,7 @@ void main() {
           ]);
           await pumpEventQueue();
 
-          expect(service.state.points.single.heartRateBpm, isNull);
+          expect(_onlyPoint(service.state).heartRateBpm, isNull);
         },
       );
 
@@ -1545,7 +1608,7 @@ void main() {
         await pumpEventQueue();
 
         expect(service.state.status, ActivityRecordingStatus.completed);
-        expect(service.state.points.single.heartRateBpm, 150);
+        expect(_onlyPoint(service.state).heartRateBpm, 150);
       });
 
       test('leaves heart rate null without a heart-rate source', () async {
@@ -1559,7 +1622,7 @@ void main() {
         ]);
         await pumpEventQueue();
 
-        expect(service.state.points.single.heartRateBpm, isNull);
+        expect(_onlyPoint(service.state).heartRateBpm, isNull);
       });
 
       test(
@@ -1705,14 +1768,14 @@ void main() {
         );
         addTearDown(restored.dispose);
         expect(await restored.recoverActiveSession(), isTrue);
-        expect(restored.state.points.single.heartRateBpm, 142);
-        expect(restored.state.points.single.powerWatts, 230);
-        expect(restored.state.points.single.cadenceRpm, 88);
+        expect(_onlyPoint(restored.state).heartRateBpm, 142);
+        expect(_onlyPoint(restored.state).powerWatts, 230);
+        expect(_onlyPoint(restored.state).cadenceRpm, 88);
         await restored.stop();
         expect(restored.state.status, ActivityRecordingStatus.completed);
-        expect(restored.state.points.single.heartRateBpm, 142);
-        expect(restored.state.points.single.powerWatts, 230);
-        expect(restored.state.points.single.cadenceRpm, 88);
+        expect(_onlyPoint(restored.state).heartRateBpm, 142);
+        expect(_onlyPoint(restored.state).powerWatts, 230);
+        expect(_onlyPoint(restored.state).cadenceRpm, 88);
         expect(restored.localSessionId, sessionId);
       });
 
@@ -1818,7 +1881,7 @@ void main() {
         sensorRecorder.readError = null;
         expect(await service.recoverActiveSession(), isTrue);
         expect(service.state.status, ActivityRecordingStatus.paused);
-        expect(service.state.points, hasLength(1));
+        expect(service.state.track.pointCount, 1);
       });
     });
 
@@ -1849,8 +1912,8 @@ void main() {
         ]);
         await pumpEventQueue();
 
-        expect(service.state.points.single.powerWatts, 240);
-        expect(service.state.points.single.cadenceRpm, 88);
+        expect(_onlyPoint(service.state).powerWatts, 240);
+        expect(_onlyPoint(service.state).cadenceRpm, 88);
       });
 
       test('exposes live power and cadence before any point', () async {
@@ -1876,7 +1939,7 @@ void main() {
         cadence.add((timestamp: pointTime, rpm: 88));
         await pumpEventQueue();
 
-        expect(service.state.points, isEmpty);
+        expect(service.state.track.pointCount, 0);
         expect(service.state.currentPowerWatts, 240);
         expect(service.state.currentCadenceRpm, 88);
       });
@@ -1912,8 +1975,8 @@ void main() {
         ]);
         await pumpEventQueue();
 
-        expect(service.state.points.single.powerWatts, isNull);
-        expect(service.state.points.single.cadenceRpm, isNull);
+        expect(_onlyPoint(service.state).powerWatts, isNull);
+        expect(_onlyPoint(service.state).cadenceRpm, isNull);
       });
 
       test('leaves power and cadence null without a source', () async {
@@ -1927,8 +1990,8 @@ void main() {
         ]);
         await pumpEventQueue();
 
-        expect(service.state.points.single.powerWatts, isNull);
-        expect(service.state.points.single.cadenceRpm, isNull);
+        expect(_onlyPoint(service.state).powerWatts, isNull);
+        expect(_onlyPoint(service.state).cadenceRpm, isNull);
       });
     });
   });
@@ -2016,6 +2079,29 @@ RecordedActivityPoint _point({
   );
 }
 
+/// [count] fixes of a steady 2.5 m/s run, one per second, numbered from
+/// [startIndex].
+List<RecordedActivityPoint> _walk(int count, {int startIndex = 0}) => [
+  for (var i = startIndex; i < startIndex + count; i++)
+    _point(
+      latitude: 41,
+      longitude: -8.6 + i * 0.00003,
+      timestamp: DateTime.utc(2026, 5, 30, 10).add(Duration(seconds: i)),
+    ),
+];
+
+/// The latitudes of [state]'s route, in order (tracks under one route chunk).
+List<double> _latitudes(ActivityRecordingState state) => [
+  for (final chunk in state.track.route)
+    for (final coordinate in chunk) coordinate.latitude,
+];
+
+/// The only point of [state]'s track.
+ActivityTrackPoint _onlyPoint(ActivityRecordingState state) {
+  expect(state.track.pointCount, 1);
+  return state.track.lastPoint!;
+}
+
 /// A controllable [ActivityLocationRecorder] fake for service-level tests.
 ///
 /// Lets tests drive recorder events (point batches, failures, stream errors)
@@ -2030,6 +2116,9 @@ class _ControllableRecorder implements ActivityLocationRecorder {
   ActivityRecorderStartRequest? lastStartRequest;
   ActiveActivitySession? recoveredSession;
   Future<List<RecordedActivityPoint>> Function(int)? drainOverride;
+
+  /// The `limit` of every drain call, in order.
+  final List<int> drainLimits = [];
   int recoverCount = 0;
 
   /// Errors thrown by successive `start` calls. An entry of `null` (or an
@@ -2079,12 +2168,16 @@ class _ControllableRecorder implements ActivityLocationRecorder {
   }
 
   @override
-  Future<List<RecordedActivityPoint>> drain({int sinceOffset = 0}) async {
+  Future<List<RecordedActivityPoint>> drain({
+    int sinceOffset = 0,
+    required int limit,
+  }) async {
+    drainLimits.add(limit);
     final override = drainOverride;
-    if (override != null) {
-      return override(sinceOffset);
-    }
-    return _drained.sublist(sinceOffset.clamp(0, _drained.length));
+    final points = override != null
+        ? await override(sinceOffset)
+        : _drained.sublist(sinceOffset.clamp(0, _drained.length));
+    return points.length > limit ? points.sublist(0, limit) : points;
   }
 
   @override

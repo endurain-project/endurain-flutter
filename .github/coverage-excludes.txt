@@ -32,3 +32,8 @@ lib/features/sensors/services/universal_ble_sensor_connection_adapter.dart
 
 # Diagnostics source and event name constants only; no logic to execute.
 lib/core/diagnostics/diagnostics_events.dart
+
+# The process entry points only: they build the production AppServices, enter
+# the guarded zone and call runApp, which a unit test cannot do. The launch
+# steps they run live in lib/app/app_startup.dart, which is tested.
+lib/main.dart

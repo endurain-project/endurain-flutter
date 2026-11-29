@@ -96,6 +96,31 @@ class ActivePointsLogTest {
     }
 
     @Test
+    fun pagedReadsMatchTheSharedVector() {
+        val vectors = SharedFixtures.load("active_points_log_vectors.json")
+        val lines = vectors.getJSONArray("lines")
+        val reads = vectors.getJSONArray("reads")
+        for (warm in listOf(false, true)) {
+            val file = File(tempFolder.newFolder("vector-$warm"), "points.jsonl")
+            val log = ActivePointsLog(file)
+            file.writeText((0 until lines.length()).joinToString("\n") { lines.getString(it) } + "\n")
+            if (warm) {
+                // Builds the checkpoint index, so reads seek instead of scanning.
+                assertEquals(vectors.getInt("count"), log.count())
+            }
+            for (index in 0 until reads.length()) {
+                val read = reads.getJSONObject(index)
+                val expected = read.getJSONArray("segments")
+                assertEquals(
+                    "warm=$warm read=$read",
+                    (0 until expected.length()).map { expected.getInt(it) },
+                    log.read(read.getInt("sinceOffset"), read.getInt("limit")).map { it.segmentIndex },
+                )
+            }
+        }
+    }
+
+    @Test
     fun malformedLinesAreSkippedWithoutConsumingTheOffset() {
         val (log, file) = newLog()
         log.append(listOf(point(0, segment = 0)))

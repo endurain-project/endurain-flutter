@@ -321,9 +321,17 @@ final class ActivityRecorderChannel:
 
     private func handleDrain(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let arguments = call.arguments as? [String: Any]
+        guard isSupportedVersion(arguments) else {
+            result(FlutterError(code: Self.errorVersion, message: "Unsupported payload version", details: nil))
+            return
+        }
         let sinceOffset = JsonScalar.int(arguments?["sinceOffset"]) ?? 0
+        guard let limit = JsonScalar.int(arguments?["limit"]), limit > 0 else {
+            result(FlutterError(code: Self.errorArgs, message: "Missing or invalid limit", details: nil))
+            return
+        }
         do {
-            let points = try store.readPoints(sinceOffset: sinceOffset).map { $0.toMap() }
+            let points = try store.readPoints(sinceOffset: sinceOffset, limit: limit).map { $0.toMap() }
             result(points)
         } catch {
             result(FlutterError(
@@ -457,7 +465,7 @@ final class ActivityRecorderChannel:
         result(nil)
     }
 
-    static let payloadVersion = 2
+    static let payloadVersion = 3
 
     static let methodChannelName = "endurain/activity_recorder/methods"
     static let eventChannelName = "endurain/activity_recorder/events"

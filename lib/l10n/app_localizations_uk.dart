@@ -883,6 +883,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityHistoryGpxStatus => 'Файл GPX';
 
   @override
+  String get activityRouteMapSemanticsLabel => 'Карта маршруту активності';
+
+  @override
   String get activityHistoryGpxAvailable => 'Збережено на цьому пристрої';
 
   @override
@@ -893,6 +896,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get myLocation => 'Моє місцеположення';
+
+  @override
+  String get mapSemanticsLabel =>
+      'Карта вашого місцезнаходження та записаного маршруту';
 
   @override
   String get settingsTab => 'Налаштування';

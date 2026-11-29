@@ -236,11 +236,15 @@ abstract class ActivityLocationRecorder {
   /// Cancels collection and clears the active session and its points.
   Future<void> discard();
 
-  /// Returns persisted points from [sinceOffset] for incremental syncing.
+  /// Returns up to [limit] persisted points from [sinceOffset], so a long
+  /// track is read one page at a time.
   ///
   /// When stored entries may be skipped while reading, return a
   /// [RecordedActivityPointBatch] so offsets still advance by the stored count.
-  Future<List<RecordedActivityPoint>> drain({int sinceOffset = 0});
+  Future<List<RecordedActivityPoint>> drain({
+    int sinceOffset = 0,
+    required int limit,
+  });
 
   /// Reconnects to the existing session without pausing a live recorder.
   /// Returns `recording` only when collection is running or being restarted,

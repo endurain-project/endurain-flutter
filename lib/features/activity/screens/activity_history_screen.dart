@@ -5,7 +5,6 @@ import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/services/map_settings_repository.dart';
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/core/utils/dialog_utils.dart';
-import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/screens/activity_details_screen.dart';
@@ -14,6 +13,7 @@ import 'package:endurain/features/activity/widgets/activity_record_tile.dart';
 import 'package:endurain/features/activity/widgets/lazy_list_section.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
+import 'package:endurain/shared/layout/pane_divider.dart';
 import 'package:endurain/shared/layout/readable_content.dart';
 import 'package:endurain/shared/state/owned_controllers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -210,7 +210,7 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen>
                   width: UIConstants.listPaneWidth,
                   child: ReadableWidthScope(child: list),
                 ),
-                const _PaneDivider(),
+                const PaneDivider(),
                 Expanded(
                   child: ReadableWidthScope(
                     child: ActivityDetailsScreen(
@@ -378,26 +378,5 @@ class _HistoryMessage extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// The line between the list and details panes.
-class _PaneDivider extends StatelessWidget {
-  const _PaneDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    if (PlatformUtils.isApplePlatform) {
-      return SizedBox(
-        width: 0.5,
-        child: ColoredBox(
-          color: CupertinoDynamicColor.resolve(
-            CupertinoColors.separator,
-            context,
-          ),
-        ),
-      );
-    }
-    return const VerticalDivider(width: 1);
   }
 }

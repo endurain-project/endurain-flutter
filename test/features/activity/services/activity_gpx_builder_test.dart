@@ -1,24 +1,55 @@
+import 'dart:math' as math;
+
+import 'package:endurain/core/utils/gpx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
-import 'package:endurain/features/activity/models/activity_track_segment.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/recorded_track.dart';
 import 'package:endurain/features/activity/services/activity_gpx_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../helpers/recorded_track_builders.dart';
+import '../../../helpers/reference_track_stats.dart';
 
 void main() {
   group('ActivityGpxBuilder', () {
     const builder = ActivityGpxBuilder();
 
-    test('builds GPX for valid points', () {
-      final gpx = builder.build(
+    /// The document [builder] streams for [state] holding [segments], read
+    /// one point per page so every chunk boundary is exercised.
+    Future<String> buildGpx(
+      ActivityRecordingState state,
+      List<List<ActivityTrackPoint>> segments,
+    ) async {
+      final chunks = await builder
+          .chunks(
+            state: state.copyWith(
+              track: trackOf(segments, activityType: state.activityType),
+            ),
+            pages: Stream.fromIterable([
+              for (final segment in segments)
+                for (final (index, point) in segment.indexed)
+                  [
+                    TrackRun([point], startsNewSegment: index == 0),
+                  ],
+            ]),
+          )
+          .toList();
+      return chunks.join();
+    }
+
+    test('builds GPX for valid points', () async {
+      final gpx = await buildGpx(
         ActivityRecordingState(
           status: ActivityRecordingStatus.completed,
           activityType: ActivityType.run,
-          points: [
+        ),
+        [
+          [
             _point(latitude: 41.1, longitude: -8.6, elevationMeters: 20),
             _point(latitude: 41.2, longitude: -8.7, elevationMeters: 25),
           ],
-        ),
+        ],
       );
 
       expect(gpx, startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
@@ -49,19 +80,21 @@ void main() {
       expect(gpx, contains('</gpx>'));
     });
 
-    test('formats decimal values for GPX output', () {
-      final gpx = builder.build(
+    test('formats decimal values for GPX output', () async {
+      final gpx = await buildGpx(
         ActivityRecordingState(
           status: ActivityRecordingStatus.completed,
           activityType: ActivityType.ride,
-          points: [
+        ),
+        [
+          [
             _point(
               latitude: 38.938779999999994,
               longitude: -8.8569227,
               elevationMeters: 66,
             ),
           ],
-        ),
+        ],
       );
 
       expect(gpx, contains('<type>ride</type>'));
@@ -69,21 +102,22 @@ void main() {
       expect(gpx, contains('<ele>66.0</ele>'));
     });
 
-    test('omits elevation when missing', () {
-      final gpx = builder.build(
-        ActivityRecordingState(
-          status: ActivityRecordingStatus.completed,
-          points: [_point(elevationMeters: null)],
-        ),
+    test('omits elevation when missing', () async {
+      final gpx = await buildGpx(
+        ActivityRecordingState(status: ActivityRecordingStatus.completed),
+        [
+          [_point(elevationMeters: null)],
+        ],
       );
 
       expect(gpx, isNot(contains('<ele>')));
       expect(gpx, contains('<time>2026-05-30T10:00:00.000Z</time>'));
     });
 
-    test('builds well-formed empty track segments', () {
-      final gpx = builder.build(
+    test('builds well-formed empty track segments', () async {
+      final gpx = await buildGpx(
         ActivityRecordingState(status: ActivityRecordingStatus.completed),
+        [],
       );
 
       expect(gpx, contains('<trkseg>'));
@@ -92,45 +126,32 @@ void main() {
       expect(gpx, isNot(contains('<bounds')));
     });
 
-    test('preserves pause and resume boundaries as separate GPX segments', () {
-      final gpx = builder.build(
-        ActivityRecordingState(
-          status: ActivityRecordingStatus.completed,
-          segments: [
-            ActivityTrackSegment(
-              points: [_point(latitude: 41.1, longitude: -8.6)],
-            ),
-            ActivityTrackSegment(
-              points: [_point(latitude: 41.2, longitude: -8.7)],
-            ),
+    test(
+      'preserves pause and resume boundaries as separate GPX segments',
+      () async {
+        final gpx = await buildGpx(
+          ActivityRecordingState(status: ActivityRecordingStatus.completed),
+          [
+            [_point(latitude: 41.1, longitude: -8.6)],
+            [_point(latitude: 41.2, longitude: -8.7)],
           ],
-        ),
-      );
+        );
 
-      expect(RegExp('<trkseg>').allMatches(gpx), hasLength(2));
-      expect(gpx, contains('<trkpt lat="41.1" lon="-8.6">'));
-      expect(gpx, contains('<trkpt lat="41.2" lon="-8.7">'));
-    });
+        expect(RegExp('<trkseg>').allMatches(gpx), hasLength(2));
+        expect(gpx, contains('<trkpt lat="41.1" lon="-8.6">'));
+        expect(gpx, contains('<trkpt lat="41.2" lon="-8.7">'));
+      },
+    );
 
-    test('escapes XML metadata values', () {
-      final gpx = builder.build(
-        ActivityRecordingState(status: ActivityRecordingStatus.completed),
-        trackName: 'A&B "run" <test>',
-      );
-
-      expect(
-        gpx,
-        contains('<name>A&amp;B &quot;run&quot; &lt;test&gt;</name>'),
-      );
-    });
-
-    test('emits heart rate as a Garmin TrackPointExtension', () {
-      final gpx = builder.build(
+    test('emits heart rate as a Garmin TrackPointExtension', () async {
+      final gpx = await buildGpx(
         ActivityRecordingState(
           status: ActivityRecordingStatus.completed,
           activityType: ActivityType.run,
-          points: [_point(latitude: 41.1, longitude: -8.6, heartRateBpm: 142)],
         ),
+        [
+          [_point(latitude: 41.1, longitude: -8.6, heartRateBpm: 142)],
+        ],
       );
 
       expect(
@@ -143,12 +164,14 @@ void main() {
       expect(gpx, contains('<gpxtpx:hr>142</gpxtpx:hr>'));
     });
 
-    test('emits cadence and power extensions from track points', () {
-      final gpx = builder.build(
+    test('emits cadence and power extensions from track points', () async {
+      final gpx = await buildGpx(
         ActivityRecordingState(
           status: ActivityRecordingStatus.completed,
           activityType: ActivityType.ride,
-          points: [
+        ),
+        [
+          [
             _point(
               latitude: 41.1,
               longitude: -8.6,
@@ -157,13 +180,76 @@ void main() {
               cadenceRpm: 82,
             ),
           ],
-        ),
+        ],
       );
 
       expect(gpx, contains('<gpxtpx:cad>82</gpxtpx:cad>'));
       expect(gpx, contains('<ns3:power>250</ns3:power>'));
     });
+
+    test('streams the document the batch builder built, for random '
+        'tracks', () async {
+      for (var seed = 0; seed < 40; seed++) {
+        final random = math.Random(seed);
+        final type =
+            ActivityType.values[random.nextInt(ActivityType.values.length)];
+        var seconds = 0;
+        final segments = [
+          for (var s = 1 + random.nextInt(3); s > 0; s--)
+            [
+              for (var p = random.nextInt(60); p > 0; p--)
+                ActivityTrackPoint(
+                  latitude: 41 + random.nextDouble() * 0.001,
+                  longitude: -8 + (seconds += 1 + random.nextInt(2)) * 3e-5,
+                  timestamp: DateTime.utc(2026).add(Duration(seconds: seconds)),
+                  elevationMeters: random.nextBool() ? 100.0 + p : null,
+                  heartRateBpm: random.nextInt(4) == 0 ? 140 : null,
+                ),
+            ],
+        ];
+        final state = ActivityRecordingState(
+          status: ActivityRecordingStatus.completed,
+          activityType: type,
+          startedAt: DateTime.utc(2026),
+        );
+
+        final expected = _batchDocument(state, segments);
+
+        expect(await buildGpx(state, segments), expected, reason: 'seed $seed');
+      }
+    });
   });
+}
+
+/// The document the builder produced before it streamed: the whole track
+/// filtered at once and passed to [buildGpxDocument].
+String _batchDocument(
+  ActivityRecordingState state,
+  List<List<ActivityTrackPoint>> segments,
+) {
+  final kept = const ReferenceOutlierFilter()
+      .filter(segments, state.activityType)
+      .where((segment) => segment.isNotEmpty)
+      .toList();
+  GpxTrackPoint gpxPoint(ActivityTrackPoint p) => GpxTrackPoint(
+    latitude: p.latitude,
+    longitude: p.longitude,
+    elevationMeters: p.elevationMeters,
+    time: p.timestamp,
+    heartRate: p.heartRateBpm,
+    cadence: p.cadenceRpm,
+    powerWatts: p.powerWatts,
+  );
+  final type = (state.activityType ?? ActivityType.other).apiValue;
+  return buildGpxDocument(
+    name: type,
+    type: type,
+    metadataTime: state.startedAt,
+    bounds: GpxBounds.fromPoints(kept.expand((s) => s).map(gpxPoint)),
+    segments: kept.isEmpty
+        ? [<GpxTrackPoint>[]]
+        : [for (final segment in kept) segment.map(gpxPoint).toList()],
+  );
 }
 
 ActivityTrackPoint _point({

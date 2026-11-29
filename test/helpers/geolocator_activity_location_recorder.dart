@@ -184,9 +184,13 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
   }
 
   @override
-  Future<List<RecordedActivityPoint>> drain({int sinceOffset = 0}) async {
+  Future<List<RecordedActivityPoint>> drain({
+    int sinceOffset = 0,
+    required int limit,
+  }) async {
     await _waitForPendingPositions();
-    final points = await _store.readPoints(sinceOffset: sinceOffset);
+    final stored = await _store.readPoints(sinceOffset: sinceOffset);
+    final points = stored.length > limit ? stored.sublist(0, limit) : stored;
     _diagnostics.recordBreadcrumbSync(
       DiagnosticsEvents.activityPointBatchDrained,
       details: {'pointCount': points.length, 'sinceOffset': sinceOffset},

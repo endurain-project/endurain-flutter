@@ -132,14 +132,15 @@ class ActiveActivityStore private constructor(appContext: Context) {
     }
 
     /**
-     * Reads stored points, skipping the first [sinceOffset] valid points.
+     * Reads up to [limit] stored points, skipping the first [sinceOffset]
+     * valid points.
      *
      * Malformed lines are ignored and do not advance the offset, matching the
-     * Dart store's drain semantics.
+     * iOS store's drain semantics.
      */
-    fun readPoints(sinceOffset: Int = 0): List<RecordedActivityPointData> {
+    fun readPoints(sinceOffset: Int = 0, limit: Int = Int.MAX_VALUE): List<RecordedActivityPointData> {
         synchronized(lock) {
-            return pointsLog.read(sinceOffset)
+            return pointsLog.read(sinceOffset, limit)
         }
     }
 

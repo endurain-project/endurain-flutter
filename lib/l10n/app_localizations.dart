@@ -1629,6 +1629,12 @@ abstract class AppLocalizations {
   /// **'GPX file'**
   String get activityHistoryGpxStatus;
 
+  /// Screen reader label for the route preview map of a recorded activity - Used in: activity_route_map.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Map of the activity\'s route'**
+  String get activityRouteMapSemanticsLabel;
+
   /// Local activity details GPX available status - Used in: activity_details_screen.dart
   ///
   /// In en, this message translates to:
@@ -1652,6 +1658,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My Location'**
   String get myLocation;
+
+  /// Screen reader label for the map on the map screen - Used in: map_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Map of your location and recorded route'**
+  String get mapSemanticsLabel;
 
   /// Settings tab label - Used in: app_bottom_nav.dart
   ///

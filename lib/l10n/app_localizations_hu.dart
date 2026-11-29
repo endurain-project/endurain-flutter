@@ -890,6 +890,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityHistoryGpxStatus => 'GPX-fájl';
 
   @override
+  String get activityRouteMapSemanticsLabel =>
+      'A tevékenység útvonalának térképe';
+
+  @override
   String get activityHistoryGpxAvailable => 'Az eszközön mentve';
 
   @override
@@ -900,6 +904,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get myLocation => 'Saját hely';
+
+  @override
+  String get mapSemanticsLabel =>
+      'Térkép a helyzetedről és a rögzített útvonalról';
 
   @override
   String get settingsTab => 'Beállítások';

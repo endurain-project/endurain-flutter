@@ -232,7 +232,7 @@ void main() {
     });
 
     test('parses drained points', () async {
-      final points = await channel.drain(sinceOffset: 0);
+      final points = await channel.drain(limit: 1000);
 
       expect(points, hasLength(1));
       expect(points.single.latitude, 41.0);
@@ -457,8 +457,21 @@ void main() {
       ]);
     });
 
+    test('drains a versioned page from an offset', () async {
+      await channel.drain(sinceOffset: 2000, limit: 1000);
+
+      final call = calls.single;
+      expect(call.method, NativeActivityRecorderChannelContract.drain);
+      expect(call.arguments, {
+        'version': NativeActivityRecorderChannelContract.payloadVersion,
+        'sinceOffset': 2000,
+        'limit': 1000,
+      });
+      expect(NativeActivityRecorderChannelContract.payloadVersion, 3);
+    });
+
     test('drain keeps the stored entry count', () async {
-      final points = await channel.drain();
+      final points = await channel.drain(limit: 1000);
 
       expect(points, hasLength(1));
       expect(RecordedActivityPointBatch.sourceCountOf(points), 1);

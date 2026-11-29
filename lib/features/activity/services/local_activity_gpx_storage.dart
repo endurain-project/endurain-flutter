@@ -29,21 +29,60 @@ class LocalActivityGpxStorage {
   ///
   /// The content is flushed to `<name>.tmp` and renamed over the final name,
   /// so a crash mid-write never leaves a truncated GPX under the real name.
-  Future<String> write({required String id, required String gpx}) async {
-    try {
+  Future<String> write({required String id, required String gpx}) =>
+      writeChunks(id: id, chunks: Stream.value(gpx));
+
+  /// Writes the document [chunks] yields for [id], one chunk at a time, and
+  /// returns the stored file name. Written atomically like [write].
+  ///
+  /// File errors become [AppErrorCode.activityLocalSaveFailed]; an error
+  /// from [chunks] itself is rethrown unchanged, so the caller can tell a
+  /// document that could not be built from one that could not be stored.
+  Future<String> writeChunks({
+    required String id,
+    required Stream<String> chunks,
+  }) async {
+    final fileName = _fileNameForId(id);
+    final path = await _storageCall(() async {
       final directory = await _gpxDirectory(create: true);
       await (_staleSweep ??= _deleteStaleStagingFiles(directory));
-      final fileName = _fileNameForId(id);
-      final path = '${directory.path}${Platform.pathSeparator}$fileName';
-      final staging = File('$path$_stagingExtension');
-      await staging.writeAsString(gpx, flush: true);
-      await staging.rename(path);
-      return fileName;
+      return '${directory.path}${Platform.pathSeparator}$fileName';
+    });
+    final staging = File('$path$_stagingExtension');
+    final file = await _storageCall(() => staging.open(mode: FileMode.write));
+    var written = false;
+    try {
+      await for (final chunk in chunks) {
+        await _storageCall(() => file.writeString(chunk));
+      }
+      await _storageCall(file.flush);
+      written = true;
+    } finally {
+      await _storageCall(file.close);
+      if (!written) {
+        await _deleteQuietly(staging);
+      }
+    }
+    await _storageCall(() => staging.rename(path));
+    return fileName;
+  }
+
+  Future<T> _storageCall<T>(Future<T> Function() call) async {
+    try {
+      return await call();
     } catch (error) {
       if (error is AppException) {
         rethrow;
       }
       throw AppException(AppErrorCode.activityLocalSaveFailed, cause: error);
+    }
+  }
+
+  Future<void> _deleteQuietly(File file) async {
+    try {
+      await file.delete();
+    } catch (_) {
+      // Best effort: the sweep before the next write removes it.
     }
   }
 

@@ -92,106 +92,137 @@ String buildGpxDocument({
   GpxBounds? bounds,
   required List<List<GpxTrackPoint>> segments,
 }) {
-  final hasHeartRate = segments.any(
-    (segment) => segment.any((point) => point.heartRate != null),
-  );
-  final hasCadence = segments.any(
-    (segment) => segment.any((point) => point.cadence != null),
-  );
-  final hasPower = segments.any(
-    (segment) => segment.any((point) => point.powerWatts != null),
-  );
-  final escapedName = gpxEscapeXml(name);
-
-  final buffer = StringBuffer()
-    ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
-    ..write('<gpx version="1.1" creator="Endurain mobile app" ')
-    ..write('xmlns="http://www.topografix.com/GPX/1/1"');
-  if (hasHeartRate || hasCadence) {
-    buffer.write(' $_gpxtpxNamespace');
-  }
-  if (hasPower) {
-    buffer.write(' $_powerNamespace');
-  }
-
-  buffer
-    ..writeln('>')
-    ..writeln('  <metadata>')
-    ..writeln('    <name>$escapedName</name>')
-    ..writeln('    <link href="$gpxProjectUrl">')
-    ..writeln('      <text>Endurain Project</text>')
-    ..writeln('    </link>');
-
-  if (metadataTime != null) {
-    buffer.writeln('    <time>${gpxFormatTimestamp(metadataTime)}</time>');
-  }
-
-  if (bounds != null) {
-    buffer.writeln(
-      '    <bounds minlat="${gpxFormatCoordinate(bounds.minLatitude)}" '
-      'minlon="${gpxFormatCoordinate(bounds.minLongitude)}" '
-      'maxlat="${gpxFormatCoordinate(bounds.maxLatitude)}" '
-      'maxlon="${gpxFormatCoordinate(bounds.maxLongitude)}" />',
+  bool any(bool Function(GpxTrackPoint point) test) =>
+      segments.any((segment) => segment.any(test));
+  final buffer = StringBuffer();
+  final writer = GpxDocumentWriter(buffer)
+    ..writeHeader(
+      name: name,
+      type: type,
+      metadataTime: metadataTime,
+      bounds: bounds,
+      hasHeartRate: any((point) => point.heartRate != null),
+      hasCadence: any((point) => point.cadence != null),
+      hasPower: any((point) => point.powerWatts != null),
     );
-  }
-
-  buffer
-    ..writeln('  </metadata>')
-    ..writeln('  <trk>')
-    ..writeln('    <name>$escapedName</name>')
-    ..writeln('    <type>${gpxEscapeXml(type)}</type>');
-
   for (final segment in segments) {
-    buffer.writeln('    <trkseg>');
-    for (final point in segment) {
-      _writeTrackPoint(buffer, point);
-    }
-    buffer.writeln('    </trkseg>');
+    writer.beginSegment();
+    segment.forEach(writer.writePoint);
+    writer.endSegment();
   }
-
-  buffer
-    ..writeln('  </trk>')
-    ..writeln('</gpx>');
-
+  writer.writeFooter();
   return buffer.toString();
 }
 
-void _writeTrackPoint(StringBuffer buffer, GpxTrackPoint point) {
-  buffer.writeln(
-    '      <trkpt lat="${gpxFormatCoordinate(point.latitude)}" '
-    'lon="${gpxFormatCoordinate(point.longitude)}">',
-  );
+/// Writes the document [buildGpxDocument] builds piece by piece to a
+/// [StringSink], so a long track can be streamed to a file instead of being
+/// held in memory as one string.
+///
+/// Call [writeHeader], then [beginSegment], [writePoint] and [endSegment] for
+/// each segment, then [writeFooter]. The header declares the extension
+/// namespaces, so whether any point carries a heart rate, cadence or power
+/// must be known before the first point is written.
+class GpxDocumentWriter {
+  GpxDocumentWriter(this._sink);
 
-  final elevation = point.elevationMeters;
-  if (elevation != null) {
-    buffer.writeln('        <ele>${gpxFormatElevation(elevation)}</ele>');
+  final StringSink _sink;
+
+  void writeHeader({
+    required String name,
+    required String type,
+    DateTime? metadataTime,
+    GpxBounds? bounds,
+    required bool hasHeartRate,
+    required bool hasCadence,
+    required bool hasPower,
+  }) {
+    final escapedName = gpxEscapeXml(name);
+    _sink
+      ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
+      ..write('<gpx version="1.1" creator="Endurain mobile app" ')
+      ..write('xmlns="http://www.topografix.com/GPX/1/1"');
+    if (hasHeartRate || hasCadence) {
+      _sink.write(' $_gpxtpxNamespace');
+    }
+    if (hasPower) {
+      _sink.write(' $_powerNamespace');
+    }
+
+    _sink
+      ..writeln('>')
+      ..writeln('  <metadata>')
+      ..writeln('    <name>$escapedName</name>')
+      ..writeln('    <link href="$gpxProjectUrl">')
+      ..writeln('      <text>Endurain Project</text>')
+      ..writeln('    </link>');
+
+    if (metadataTime != null) {
+      _sink.writeln('    <time>${gpxFormatTimestamp(metadataTime)}</time>');
+    }
+
+    if (bounds != null) {
+      _sink.writeln(
+        '    <bounds minlat="${gpxFormatCoordinate(bounds.minLatitude)}" '
+        'minlon="${gpxFormatCoordinate(bounds.minLongitude)}" '
+        'maxlat="${gpxFormatCoordinate(bounds.maxLatitude)}" '
+        'maxlon="${gpxFormatCoordinate(bounds.maxLongitude)}" />',
+      );
+    }
+
+    _sink
+      ..writeln('  </metadata>')
+      ..writeln('  <trk>')
+      ..writeln('    <name>$escapedName</name>')
+      ..writeln('    <type>${gpxEscapeXml(type)}</type>');
   }
 
-  buffer.writeln('        <time>${gpxFormatTimestamp(point.time)}</time>');
+  void beginSegment() => _sink.writeln('    <trkseg>');
 
-  final heartRate = point.heartRate;
-  final cadence = point.cadence;
-  final power = point.powerWatts;
-  if (heartRate != null || cadence != null || power != null) {
-    buffer
-      ..writeln('        <extensions>')
-      ..writeln('          <gpxtpx:TrackPointExtension>');
-    if (heartRate != null) {
-      buffer.writeln('            <gpxtpx:hr>$heartRate</gpxtpx:hr>');
-    }
-    if (cadence != null) {
-      buffer.writeln('            <gpxtpx:cad>$cadence</gpxtpx:cad>');
-    }
-    if (power != null) {
-      buffer
-        ..writeln('            <ns3:wrapper>')
-        ..writeln('              <ns3:power>$power</ns3:power>')
-        ..writeln('            </ns3:wrapper>');
-    }
-    buffer
-      ..writeln('          </gpxtpx:TrackPointExtension>')
-      ..writeln('        </extensions>');
+  void endSegment() => _sink.writeln('    </trkseg>');
+
+  void writeFooter() {
+    _sink
+      ..writeln('  </trk>')
+      ..writeln('</gpx>');
   }
 
-  buffer.writeln('      </trkpt>');
+  void writePoint(GpxTrackPoint point) {
+    _sink.writeln(
+      '      <trkpt lat="${gpxFormatCoordinate(point.latitude)}" '
+      'lon="${gpxFormatCoordinate(point.longitude)}">',
+    );
+
+    final elevation = point.elevationMeters;
+    if (elevation != null) {
+      _sink.writeln('        <ele>${gpxFormatElevation(elevation)}</ele>');
+    }
+
+    _sink.writeln('        <time>${gpxFormatTimestamp(point.time)}</time>');
+
+    final heartRate = point.heartRate;
+    final cadence = point.cadence;
+    final power = point.powerWatts;
+    if (heartRate != null || cadence != null || power != null) {
+      _sink
+        ..writeln('        <extensions>')
+        ..writeln('          <gpxtpx:TrackPointExtension>');
+      if (heartRate != null) {
+        _sink.writeln('            <gpxtpx:hr>$heartRate</gpxtpx:hr>');
+      }
+      if (cadence != null) {
+        _sink.writeln('            <gpxtpx:cad>$cadence</gpxtpx:cad>');
+      }
+      if (power != null) {
+        _sink
+          ..writeln('            <ns3:wrapper>')
+          ..writeln('              <ns3:power>$power</ns3:power>')
+          ..writeln('            </ns3:wrapper>');
+      }
+      _sink
+        ..writeln('          </gpxtpx:TrackPointExtension>')
+        ..writeln('        </extensions>');
+    }
+
+    _sink.writeln('      </trkpt>');
+  }
 }

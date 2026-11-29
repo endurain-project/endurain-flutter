@@ -900,6 +900,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get activityHistoryGpxStatus => 'Αρχείο GPX';
 
   @override
+  String get activityRouteMapSemanticsLabel =>
+      'Χάρτης της διαδρομής της δραστηριότητας';
+
+  @override
   String get activityHistoryGpxAvailable => 'Αποθηκευμένο σε αυτήν τη συσκευή';
 
   @override
@@ -910,6 +914,10 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get myLocation => 'Η τοποθεσία μου';
+
+  @override
+  String get mapSemanticsLabel =>
+      'Χάρτης της τοποθεσίας σας και της καταγεγραμμένης διαδρομής';
 
   @override
   String get settingsTab => 'Ρυθμίσεις';

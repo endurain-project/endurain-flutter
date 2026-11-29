@@ -31,6 +31,13 @@ class LocalActivityRepository {
   Future<String> writeGpx({required String id, required String gpx}) =>
       _gpxStorage.write(id: id, gpx: gpx);
 
+  /// Writes the GPX document [chunks] yields; see
+  /// [LocalActivityGpxStorage.writeChunks].
+  Future<String> writeGpxChunks({
+    required String id,
+    required Stream<String> chunks,
+  }) => _gpxStorage.writeChunks(id: id, chunks: chunks);
+
   Future<String> readGpxFilePath(LocalActivityRecord record) =>
       _gpxStorage.readFilePath(record.gpxFileName);
 

@@ -1,10 +1,10 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
-import 'package:endurain/features/activity/models/activity_track_point.dart';
-import 'package:endurain/features/activity/models/activity_track_segment.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
+import 'package:endurain/features/activity/models/recorded_track.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_finalizer.dart';
+import 'package:endurain/features/activity/services/recorded_track_reader.dart';
 import 'package:endurain/features/watch/models/watch_session_handoff.dart';
 import 'package:endurain/features/watch/repositories/watch_ingestion_ledger.dart';
 import 'package:flutter/foundation.dart';
@@ -138,8 +138,13 @@ class WatchSessionIngestionService {
         );
       }
 
-      final state = _stateFor(handoff, localActivityId);
-      if (state.points.isEmpty) {
+      final runs = TrackRunSplitter().split(
+        handoff.points,
+        segmentHasPoints: false,
+        toTrackPoint: (point) => point.toTrackPoint(),
+      );
+      final state = _stateFor(handoff, localActivityId, runs);
+      if (state.track.pointCount == 0) {
         final outcome = _outcomeForTracklessSession(handoff);
         _diagnostics.recordBreadcrumbSync(
           DiagnosticsEvents.watchSessionDeferred,
@@ -150,6 +155,7 @@ class WatchSessionIngestionService {
 
       await _finalizer.finalize(
         state: state,
+        pages: Stream.value(runs),
         id: localActivityId,
         connectionOrigin: handoff.session.connectionOrigin,
         connectionProfileId: handoff.session.connectionProfileId,
@@ -165,7 +171,7 @@ class WatchSessionIngestionService {
         DiagnosticsEvents.watchSessionIngested,
         details: {
           'source': handoff.source.name,
-          'points': state.points.length,
+          'points': state.track.pointCount,
           'dropped_points': handoff.droppedPointCount,
         },
       );
@@ -206,16 +212,16 @@ class WatchSessionIngestionService {
   }
 
   /// Rebuilds the completed recording state the GPX and summary builders
-  /// expect, reusing the same segment semantics as the phone recorders:
-  /// consecutive points sharing a [RecordedActivityPoint.segmentIndex] form one
-  /// track segment, so pauses and gaps stay visible as track breaks.
+  /// expect from [runs], split with the same segment semantics as the phone
+  /// recorders: consecutive points sharing a
+  /// [RecordedActivityPoint.segmentIndex] form one track segment, so pauses and
+  /// gaps stay visible as track breaks.
   ActivityRecordingState _stateFor(
     WatchSessionHandoff handoff,
     String localActivityId,
+    List<TrackRun> runs,
   ) {
     final session = handoff.session;
-    final segments = _segmentsFrom(handoff.points);
-    final startedAt = session.startedAt;
     var endedAt = session.endedAt;
     if (endedAt == null && handoff.points.isNotEmpty) {
       endedAt = handoff.points.last.timestamp;
@@ -224,33 +230,11 @@ class WatchSessionIngestionService {
     return ActivityRecordingState(
       status: ActivityRecordingStatus.completed,
       activityType: session.activityType,
-      startedAt: startedAt,
+      startedAt: session.startedAt,
       endedAt: endedAt,
       localActivityId: localActivityId,
       elapsedDurationSeconds: session.elapsedDurationSeconds,
-      segments: segments,
+      track: RecordedTrack(activityType: session.activityType).append(runs),
     );
-  }
-
-  List<ActivityTrackSegment> _segmentsFrom(List<RecordedActivityPoint> points) {
-    if (points.isEmpty) {
-      return const <ActivityTrackSegment>[];
-    }
-    final segments = <ActivityTrackSegment>[];
-    var currentSegmentIndex = points.first.segmentIndex;
-    var currentPoints = <ActivityTrackPoint>[];
-    for (final point in points) {
-      if (point.segmentIndex != currentSegmentIndex &&
-          currentPoints.isNotEmpty) {
-        segments.add(ActivityTrackSegment(points: currentPoints));
-        currentPoints = <ActivityTrackPoint>[];
-      }
-      currentSegmentIndex = point.segmentIndex;
-      currentPoints.add(point.toTrackPoint());
-    }
-    if (currentPoints.isNotEmpty) {
-      segments.add(ActivityTrackSegment(points: currentPoints));
-    }
-    return segments;
   }
 }

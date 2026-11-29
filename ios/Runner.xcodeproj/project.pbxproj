@@ -17,6 +17,7 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		AA00000000000000000000B1 /* ActiveRecordingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A1 /* ActiveRecordingModels.swift */; };
 		AA00000000000000000000B2 /* ActiveActivityStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A2 /* ActiveActivityStore.swift */; };
+		AB0000000000000000000A02 /* ActivePointsLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000A01 /* ActivePointsLog.swift */; };
 		AA00000000000000000000B3 /* ActivityRecorderCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A3 /* ActivityRecorderCoordinator.swift */; };
 		AA00000000000000000000B4 /* CoreLocationActivityRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A4 /* CoreLocationActivityRecorder.swift */; };
 		AA00000000000000000000B5 /* ActivityRecorderChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A5 /* ActivityRecorderChannel.swift */; };
@@ -208,6 +209,7 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA00000000000000000000A1 /* ActiveRecordingModels.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/ActiveRecordingModels.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A2 /* ActiveActivityStore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/ActiveActivityStore.swift; sourceTree = "<group>"; };
+		AB0000000000000000000A01 /* ActivePointsLog.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/ActivePointsLog.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A3 /* ActivityRecorderCoordinator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/ActivityRecorderCoordinator.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A4 /* CoreLocationActivityRecorder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/CoreLocationActivityRecorder.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A5 /* ActivityRecorderChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/ActivityRecorderChannel.swift; sourceTree = "<group>"; };
@@ -406,6 +408,7 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				AA00000000000000000000A1 /* ActiveRecordingModels.swift */,
 				AA00000000000000000000A2 /* ActiveActivityStore.swift */,
+				AB0000000000000000000A01 /* ActivePointsLog.swift */,
 				AA00000000000000000000A3 /* ActivityRecorderCoordinator.swift */,
 				AA00000000000000000000A4 /* CoreLocationActivityRecorder.swift */,
 				AA00000000000000000000A5 /* ActivityRecorderChannel.swift */,
@@ -802,6 +805,7 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				AA00000000000000000000B1 /* ActiveRecordingModels.swift in Sources */,
 				AA00000000000000000000B2 /* ActiveActivityStore.swift in Sources */,
+				AB0000000000000000000A02 /* ActivePointsLog.swift in Sources */,
 				AA00000000000000000000B3 /* ActivityRecorderCoordinator.swift in Sources */,
 				AA00000000000000000000B4 /* CoreLocationActivityRecorder.swift in Sources */,
 				AA00000000000000000000B5 /* ActivityRecorderChannel.swift in Sources */,

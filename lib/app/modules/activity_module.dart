@@ -96,7 +96,7 @@ class ActivityModule {
   /// by the phone recorder and the watch ingestion.
   late final ActivityFinalizer finalizer = ActivityFinalizer(
     repository: localActivities,
-    summaryBuilder: LocalActivitySummaryBuilder(),
+    summaryBuilder: const LocalActivitySummaryBuilder(),
   );
 
   late final ActivityRetentionSettingsRepository retentionSettings =

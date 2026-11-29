@@ -87,8 +87,8 @@ class RecordingAutoPauseCoordinator {
       DiagnosticsEvents.activityAutoPaused,
       details: {
         'elapsedSeconds': elapsedDurationSeconds,
-        'pointCount': state.points.length,
-        'segmentCount': state.segments.length,
+        'pointCount': state.track.pointCount,
+        'segmentCount': state.track.segmentCount,
       },
     );
   }
@@ -117,8 +117,8 @@ class RecordingAutoPauseCoordinator {
       DiagnosticsEvents.activityAutoResumed,
       details: {
         'elapsedSeconds': state.elapsedDurationSeconds,
-        'pointCount': state.points.length,
-        'segmentCount': state.segments.length,
+        'pointCount': state.track.pointCount,
+        'segmentCount': state.track.segmentCount,
       },
     );
     _startElapsedTimer();

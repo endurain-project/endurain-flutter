@@ -6,12 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/widget_test_app.dart';
+
 void main() {
   group('ActivityRouteMap', () {
     testWidgets('renders a map with a route polyline', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const TestMaterialApp(
+          child: Scaffold(
             body: ActivityRouteMap(
               urlLauncher: UrlLauncherService(),
               route: GpxRoute(
@@ -37,8 +39,8 @@ void main() {
 
     testWidgets('credits the tile source', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const TestMaterialApp(
+          child: Scaffold(
             body: ActivityRouteMap(
               urlLauncher: UrlLauncherService(),
               route: GpxRoute(segments: []),
@@ -56,8 +58,8 @@ void main() {
 
     testWidgets('renders safely for a single-point route', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        const TestMaterialApp(
+          child: Scaffold(
             body: ActivityRouteMap(
               urlLauncher: UrlLauncherService(),
               route: GpxRoute(
