@@ -67,7 +67,7 @@ final class HandoffFileStore: Sendable {
         lock.lock()
         defer { lock.unlock() }
         try ensureDirectory()
-        try data.write(to: pendingURL(stem: name), options: .atomic)
+        try writeFileAtomically(data, to: pendingURL(stem: name))
         removeIfPresent(deliveredURL(stem: name))
         removeIfPresent(attemptsURL(stem: name))
     }
@@ -272,7 +272,7 @@ final class HandoffFileStore: Sendable {
 
     /// Called with [lock] held.
     private func writeAttempts(_ count: Int, stem: String) throws {
-        try Data(String(count).utf8).write(to: attemptsURL(stem: stem), options: .atomic)
+        try writeFileAtomically(Data(String(count).utf8), to: attemptsURL(stem: stem))
     }
 
     private func ensureDirectory() throws {

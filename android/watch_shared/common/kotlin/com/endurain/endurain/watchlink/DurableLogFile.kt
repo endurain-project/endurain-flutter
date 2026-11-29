@@ -1,6 +1,7 @@
 package com.endurain.endurain.watchlink
 
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.io.RandomAccessFile
 
@@ -24,6 +25,29 @@ internal fun appendLogData(file: File, payload: ByteArray) {
         log.seek(log.length())
         log.write(payload)
         log.fd.sync()
+    }
+}
+
+/**
+ * Replaces [file] with [payload]: the bytes go to `<name>.tmp`, are synced to
+ * disk, and the temporary file is renamed onto [file]. A crash or power loss
+ * leaves either the previous file or the complete new one, never a torn one.
+ * On failure the temporary file is deleted and [file] keeps its old content.
+ */
+@Throws(IOException::class)
+internal fun writeFileAtomically(file: File, payload: ByteArray) {
+    val temporary = File(file.parentFile, "${file.name}.tmp")
+    try {
+        FileOutputStream(temporary).use { stream ->
+            stream.write(payload)
+            stream.fd.sync()
+        }
+        if (!temporary.renameTo(file)) {
+            throw IOException("Could not replace ${file.name}")
+        }
+    } catch (error: IOException) {
+        temporary.delete()
+        throw error
     }
 }
 
