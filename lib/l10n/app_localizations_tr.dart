@@ -795,6 +795,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get activityHistoryGpxStatus => 'GPX dosyası';
 
   @override
+  String get activityRouteMapSemanticsLabel => 'Etkinliğin rotasının haritası';
+
+  @override
   String get activityHistoryGpxAvailable => 'Bu cihaza kaydedildi';
 
   @override
@@ -805,6 +808,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get myLocation => 'Konumum';
+
+  @override
+  String get mapSemanticsLabel => 'Konumunuzun ve kaydedilen rotanın haritası';
 
   @override
   String get settingsTab => 'Ayarlar';

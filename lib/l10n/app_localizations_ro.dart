@@ -825,6 +825,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get activityHistoryGpxStatus => 'Fișier GPX';
 
   @override
+  String get activityRouteMapSemanticsLabel => 'Harta traseului activității';
+
+  @override
   String get activityHistoryGpxAvailable => 'Salvat pe acest dispozitiv';
 
   @override
@@ -835,6 +838,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get myLocation => 'Locația mea';
+
+  @override
+  String get mapSemanticsLabel =>
+      'Harta locației tale și a traseului înregistrat';
 
   @override
   String get settingsTab => 'Setări';

@@ -795,6 +795,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityHistoryGpxStatus => 'GPX file';
 
   @override
+  String get activityRouteMapSemanticsLabel => 'Map of the activity\'s route';
+
+  @override
   String get activityHistoryGpxAvailable => 'Saved on this device';
 
   @override
@@ -805,6 +808,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myLocation => 'My Location';
+
+  @override
+  String get mapSemanticsLabel => 'Map of your location and recorded route';
 
   @override
   String get settingsTab => 'Settings';

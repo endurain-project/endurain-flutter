@@ -67,8 +67,10 @@ void main() {
     final overlay = map.recordingOverlayBuilder(
       context,
       map.activityController,
-      0,
+      trailingReservedWidth: 0,
+      docked: true,
     ) as ActivityRecordingOverlay;
+    expect(overlay.docked, isTrue);
     expect(
       overlay.readAudioAnnouncementSettings(),
       services.activity.audioAnnouncementSettingsController.settings,

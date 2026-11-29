@@ -95,8 +95,8 @@ class _AttributionButton extends StatelessWidget {
     return IconButton(
       icon: Icon(icon),
       tooltip: label,
+      // Standard density keeps the 48 dp tap target accessibility asks for.
       onPressed: onPressed,
-      visualDensity: VisualDensity.compact,
     );
   }
 }

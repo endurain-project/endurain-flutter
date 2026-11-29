@@ -808,6 +808,10 @@ class AppLocalizationsBg extends AppLocalizations {
   String get activityHistoryGpxStatus => 'GPX файл';
 
   @override
+  String get activityRouteMapSemanticsLabel =>
+      'Карта на маршрута на активността';
+
+  @override
   String get activityHistoryGpxAvailable => 'Записано на това устройство';
 
   @override
@@ -818,6 +822,10 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get myLocation => 'Моето местоположение';
+
+  @override
+  String get mapSemanticsLabel =>
+      'Карта на местоположението ви и записания маршрут';
 
   @override
   String get settingsTab => 'Настройки';

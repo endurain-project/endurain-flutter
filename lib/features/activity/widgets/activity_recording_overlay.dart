@@ -36,6 +36,7 @@ class ActivityRecordingOverlay extends StatefulWidget {
     required this.readAudioAnnouncementSettings,
     required this.historyBuilder,
     this.trailingReservedWidth = 0,
+    this.docked = false,
     this.countdownClock,
   });
 
@@ -43,6 +44,10 @@ class ActivityRecordingOverlay extends StatefulWidget {
 
   /// Width kept free at the trailing edge for the map's floating button.
   final double trailingReservedWidth;
+
+  /// Whether the controls fill a panel docked beside the map instead of
+  /// floating over it; see [ActivityRecordingControls.docked].
+  final bool docked;
 
   final StartCountdownSettingsRepository startCountdownSettings;
   final StartCountdownPlatformAdapter startCountdownPlatform;
@@ -306,6 +311,7 @@ class _ActivityRecordingOverlayState extends State<ActivityRecordingOverlay> {
         state: _activityController.state,
         selectedActivityType: _activityController.selectedActivityType,
         trailingReservedWidth: widget.trailingReservedWidth,
+        docked: widget.docked,
         onActivityTypeChanged: _activityController.selectActivityType,
         onStart: _startActivity,
         onPause: _activityController.pause,

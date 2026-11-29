@@ -36,6 +36,7 @@ class ActivityRecordingControls extends StatelessWidget {
     this.onViewHistory,
     this.onOpenLocationSettings,
     this.trailingReservedWidth = 0,
+    this.docked = false,
   });
 
   final ActivityRecordingState state;
@@ -54,6 +55,10 @@ class ActivityRecordingControls extends StatelessWidget {
   final VoidCallback? onOpenLocationSettings;
   final double trailingReservedWidth;
 
+  /// Whether the controls fill a panel docked beside the map (a wide window)
+  /// instead of floating over its bottom edge.
+  final bool docked;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -66,6 +71,97 @@ class ActivityRecordingControls extends StatelessWidget {
             context,
           )
         : Theme.of(context).colorScheme.surface;
+
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (errorMessage != null) ...[
+          Text(
+            errorMessage,
+            style: Theme.of(context).textTheme.bodySmall,
+            textAlign: TextAlign.center,
+          ),
+          if (state.lastError ==
+                  ActivityRecordingError.locationPermissionDeniedForever ||
+              state.lastError ==
+                  ActivityRecordingError.backgroundPermissionRequired) ...[
+            const SizedBox(height: 8),
+            AdaptiveButton(
+              label: l10n.activityOpenSettings,
+              onPressed: onOpenLocationSettings,
+              variant: AdaptiveButtonVariant.secondary,
+              icon: const AdaptiveIcon(
+                materialIcon: Icons.settings,
+                cupertinoIcon: CupertinoIcons.settings,
+                size: 20,
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+        ],
+        if (state.status == ActivityRecordingStatus.completed)
+          ActivityCompletionSummary(state: state)
+        else
+          ActivityStatsDisplay(state: state),
+        if (state.status == ActivityRecordingStatus.paused &&
+            state.isAutoPaused) ...[
+          const SizedBox(height: 4),
+          // Announced when it appears: the recorder paused on its own, so
+          // nothing the user did would otherwise tell a screen reader.
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.activityAutoPausedIndicator,
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: Theme.of(context).colorScheme.primary),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+        if (state.isActive ||
+            state.status == ActivityRecordingStatus.stopping ||
+            state.status == ActivityRecordingStatus.completed)
+          const SizedBox(height: 8),
+        if (state.status == ActivityRecordingStatus.completed) ...[
+          ActivityUploadStatusPanel(
+            status: uploadStatus,
+            error: uploadError,
+            onRetry: onRetryUpload,
+            onDone: onDone,
+            onDelete: onDelete,
+            onViewHistory: onViewHistory,
+          ),
+          const SizedBox(height: 8),
+        ],
+        Wrap(
+          alignment: WrapAlignment.center,
+          runAlignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: controls,
+        ),
+      ],
+    );
+
+    if (docked) {
+      // A full-height panel beside the map on a wide window. It sits at the
+      // leading edge, so only that side and the top and bottom insets apply.
+      final isLtr = Directionality.of(context) == TextDirection.ltr;
+      return ColoredBox(
+        key: const ValueKey('activityRecordingControlsPanel'),
+        color: overlayColor,
+        child: SafeArea(
+          left: isLtr,
+          right: !isLtr,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(
+              LocationMarkerConstants.buttonOuterPadding,
+            ),
+            child: content,
+          ),
+        ),
+      );
+    }
 
     final overlay = LayoutBuilder(
       builder: (context, constraints) {
@@ -105,76 +201,7 @@ class ActivityRecordingControls extends StatelessWidget {
               child: SingleChildScrollView(
                 child: Padding(
                   padding: const EdgeInsets.all(8),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (errorMessage != null) ...[
-                        Text(
-                          errorMessage,
-                          style: Theme.of(context).textTheme.bodySmall,
-                          textAlign: TextAlign.center,
-                        ),
-                        if (state.lastError ==
-                                ActivityRecordingError
-                                    .locationPermissionDeniedForever ||
-                            state.lastError ==
-                                ActivityRecordingError
-                                    .backgroundPermissionRequired) ...[
-                          const SizedBox(height: 8),
-                          AdaptiveButton(
-                            label: l10n.activityOpenSettings,
-                            onPressed: onOpenLocationSettings,
-                            variant: AdaptiveButtonVariant.secondary,
-                            icon: const AdaptiveIcon(
-                              materialIcon: Icons.settings,
-                              cupertinoIcon: CupertinoIcons.settings,
-                              size: 20,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 8),
-                      ],
-                      if (state.status == ActivityRecordingStatus.completed)
-                        ActivityCompletionSummary(state: state)
-                      else
-                        ActivityStatsDisplay(state: state),
-                      if (state.status == ActivityRecordingStatus.paused &&
-                          state.isAutoPaused) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          l10n.activityAutoPausedIndicator,
-                          style: Theme.of(context).textTheme.labelMedium
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                      if (state.isActive ||
-                          state.status == ActivityRecordingStatus.stopping ||
-                          state.status == ActivityRecordingStatus.completed)
-                        const SizedBox(height: 8),
-                      if (state.status ==
-                          ActivityRecordingStatus.completed) ...[
-                        ActivityUploadStatusPanel(
-                          status: uploadStatus,
-                          error: uploadError,
-                          onRetry: onRetryUpload,
-                          onDone: onDone,
-                          onDelete: onDelete,
-                          onViewHistory: onViewHistory,
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        runAlignment: WrapAlignment.center,
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: controls,
-                      ),
-                    ],
-                  ),
+                  child: content,
                 ),
               ),
             ),
@@ -280,8 +307,12 @@ class ActivityRecordingControls extends StatelessWidget {
     AdaptiveButtonVariant variant = AdaptiveButtonVariant.primary,
     bool destructive = false,
   }) {
+    // The button's own text is its label; the tooltip only helps a mouse or
+    // long-press user, so it stays out of the semantics tree instead of
+    // making a screen reader say the label twice.
     return Tooltip(
       message: label,
+      excludeFromSemantics: true,
       child: AdaptiveButton(
         label: label,
         onPressed: onPressed,
@@ -318,23 +349,29 @@ class _IdleStartControls extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: ActivityRecordingControls._idleControlHeight,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: ActivityTypePicker(
-                    selectedType: selectedActivityType,
-                    onChanged: onActivityTypeChanged,
+          // At least the standard control height, and taller when large text
+          // needs it, with the start button matching the picker's height.
+          ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: ActivityRecordingControls._idleControlHeight,
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: ActivityTypePicker(
+                      selectedType: selectedActivityType,
+                      onChanged: onActivityTypeChanged,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                _StartActivityIconButton(
-                  onPressed: onStart,
-                  label: l10n.activityStart,
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  _StartActivityIconButton(
+                    onPressed: onStart,
+                    label: l10n.activityStart,
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -397,7 +434,9 @@ class _StartActivityIconButton extends StatelessWidget {
     return Tooltip(
       message: label,
       // The icon's semanticLabel names the button itself; wrapping it in a
-      // separate Semantics node would leave the real button unlabeled.
+      // separate Semantics node would leave the real button unlabeled, and
+      // the tooltip would repeat the label.
+      excludeFromSemantics: true,
       child: SizedBox.square(
         dimension: ActivityRecordingControls._idleControlHeight,
         child: button,

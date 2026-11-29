@@ -1037,6 +1037,10 @@
   "@activityHistoryGpxStatus": {
     "description": "Local activity details GPX availability label - Used in: activity_details_screen.dart"
   },
+  "activityRouteMapSemanticsLabel": "Map of the activity's route",
+  "@activityRouteMapSemanticsLabel": {
+    "description": "Screen reader label for the route preview map of a recorded activity - Used in: activity_route_map.dart"
+  },
   "activityHistoryGpxAvailable": "Saved on this device",
   "@activityHistoryGpxAvailable": {
     "description": "Local activity details GPX available status - Used in: activity_details_screen.dart"
@@ -1053,6 +1057,10 @@
   "myLocation": "My Location",
   "@myLocation": {
     "description": "Tooltip for the map button that centers on the user's location - Used in: map_screen.dart"
+  },
+  "mapSemanticsLabel": "Map of your location and recorded route",
+  "@mapSemanticsLabel": {
+    "description": "Screen reader label for the map on the map screen - Used in: map_screen.dart"
   },
   "@sectionSettings": "=== SETTINGS (features/settings/) ===",
   "settingsTab": "Settings",

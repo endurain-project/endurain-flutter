@@ -3,6 +3,7 @@ import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/core/theme/app_theme_tokens.dart';
 import 'package:endurain/features/activity/services/gpx_route_parser.dart';
+import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/map/map_tile_layer.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -18,8 +19,11 @@ class ActivityRouteMap extends StatelessWidget {
     required this.tileServerUrl,
     required this.urlLauncher,
     this.tileAttribution,
-    this.height = 220,
+    this.height = defaultHeight,
   });
+
+  /// The preview's height above the details list.
+  static const double defaultHeight = 220;
 
   final GpxRoute route;
   final String tileServerUrl;
@@ -38,31 +42,36 @@ class ActivityRouteMap extends StatelessWidget {
     final theme = Theme.of(context);
     final points = route.points;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppThemeTokens.radiusCard),
-      child: SizedBox(
-        height: height,
-        child: FlutterMap(
-          options: _mapOptions(points),
-          children: [
-            ...buildMapTileLayers(
-              tileServerUrl: tileServerUrl,
-              attribution: tileAttribution,
-              urlLauncher: urlLauncher,
-            ),
-            PolylineLayer(
-              polylines: [
-                for (final segment in route.segments)
-                  if (segment.length > 1)
-                    Polyline(
-                      points: segment,
-                      strokeWidth: ActivityRouteConstants.strokeWidth,
-                      color: LocationMarkerConstants.activityBlue,
-                    ),
-              ],
-            ),
-            MarkerLayer(markers: _endpointMarkers(theme)),
-          ],
+    return Semantics(
+      container: true,
+      image: true,
+      label: AppLocalizations.of(context)!.activityRouteMapSemanticsLabel,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppThemeTokens.radiusCard),
+        child: SizedBox(
+          height: height,
+          child: FlutterMap(
+            options: _mapOptions(points),
+            children: [
+              ...buildMapTileLayers(
+                tileServerUrl: tileServerUrl,
+                attribution: tileAttribution,
+                urlLauncher: urlLauncher,
+              ),
+              PolylineLayer(
+                polylines: [
+                  for (final segment in route.segments)
+                    if (segment.length > 1)
+                      Polyline(
+                        points: segment,
+                        strokeWidth: ActivityRouteConstants.strokeWidth,
+                        color: LocationMarkerConstants.activityBlue,
+                      ),
+                ],
+              ),
+              MarkerLayer(markers: _endpointMarkers(theme)),
+            ],
+          ),
         ),
       ),
     );

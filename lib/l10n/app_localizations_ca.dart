@@ -815,6 +815,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get activityHistoryGpxStatus => 'Fitxer GPX';
 
   @override
+  String get activityRouteMapSemanticsLabel =>
+      'Mapa de la ruta de l\'activitat';
+
+  @override
   String get activityHistoryGpxAvailable => 'Desat en aquest dispositiu';
 
   @override
@@ -825,6 +829,10 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get myLocation => 'La meva ubicació';
+
+  @override
+  String get mapSemanticsLabel =>
+      'Mapa de la vostra ubicació i de la ruta enregistrada';
 
   @override
   String get settingsTab => 'Configuració';

@@ -803,6 +803,9 @@ class AppLocalizationsEt extends AppLocalizations {
   String get activityHistoryGpxStatus => 'GPX-fail';
 
   @override
+  String get activityRouteMapSemanticsLabel => 'Tegevuse teekonna kaart';
+
+  @override
   String get activityHistoryGpxAvailable => 'Salvestatud sellesse seadmesse';
 
   @override
@@ -813,6 +816,10 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get myLocation => 'Minu asukoht';
+
+  @override
+  String get mapSemanticsLabel =>
+      'Kaart sinu asukoha ja salvestatud teekonnaga';
 
   @override
   String get settingsTab => 'Sätted';

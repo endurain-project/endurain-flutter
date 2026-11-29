@@ -821,6 +821,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get activityHistoryGpxStatus => 'Soubor GPX';
 
   @override
+  String get activityRouteMapSemanticsLabel => 'Mapa trasy aktivity';
+
+  @override
   String get activityHistoryGpxAvailable => 'Uloženo v tomto zařízení';
 
   @override
@@ -831,6 +834,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get myLocation => 'Moje poloha';
+
+  @override
+  String get mapSemanticsLabel => 'Mapa vaší polohy a zaznamenané trasy';
 
   @override
   String get settingsTab => 'Nastavení';

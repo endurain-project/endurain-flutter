@@ -4,6 +4,7 @@ import 'package:endurain/features/activity/models/activity_recording_state.dart'
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/widgets/activity_recording_controls.dart';
 import 'package:endurain/l10n/app_localizations.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +17,34 @@ void main() {
 
   tearDown(PlatformUtils.debugResetOverrides);
 
+  final l10n = lookupAppLocalizations(const Locale('en'));
+
+  Widget app(
+    ActivityRecordingState state, {
+    double width = 400,
+    bool docked = false,
+  }) => MaterialApp(
+    localizationsDelegates: appLocalizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(
+      body: Center(
+        child: SizedBox(
+          width: width,
+          child: ActivityRecordingControls(
+            state: state,
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: (_) {},
+            onStart: (_) {},
+            onPause: () {},
+            onResume: () {},
+            onStop: () {},
+            docked: docked,
+          ),
+        ),
+      ),
+    ),
+  );
+
   final states = <String, ActivityRecordingState>{
     'idle': ActivityRecordingState(),
     'recording': ActivityRecordingState(
@@ -25,6 +54,11 @@ void main() {
     'paused': ActivityRecordingState(
       status: ActivityRecordingStatus.paused,
       startedAt: DateTime.utc(2026, 9, 11),
+    ),
+    'auto-paused': ActivityRecordingState(
+      status: ActivityRecordingStatus.paused,
+      startedAt: DateTime.utc(2026, 9, 11),
+      isAutoPaused: true,
     ),
   };
 
@@ -57,4 +91,82 @@ void main() {
       handle.dispose();
     });
   }
+
+  for (final entry in states.entries) {
+    for (final docked in [false, true]) {
+      testWidgets('${entry.key} state lays out at twice the text size '
+          '${docked ? 'docked' : 'floating'} on a narrow screen', (
+        tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        await tester.pumpWidget(app(entry.value, width: 300, docked: docked));
+
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('reads each control button once, without repeating the '
+      'tooltip', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(app(states['recording']!));
+
+    expect(
+      tester.getSemantics(find.text(l10n.activityPause)),
+      matchesSemantics(
+        label: l10n.activityPause,
+        tooltip: '',
+        isButton: true,
+        hasTapAction: true,
+        hasFocusAction: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        isFocusable: true,
+      ),
+    );
+    // Nor does a node around the button repeat the label as a tooltip.
+    final tooltips = <String>[];
+    for (
+      SemanticsNode? node = tester.getSemantics(find.text(l10n.activityPause));
+      node != null;
+      node = node.parent
+    ) {
+      tooltips.add(node.getSemanticsData().tooltip);
+    }
+    expect(tooltips, everyElement(isEmpty));
+    handle.dispose();
+  });
+
+  testWidgets('announces an automatic pause', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(app(states['auto-paused']!));
+
+    expect(
+      tester.getSemantics(find.text(l10n.activityAutoPausedIndicator)),
+      matchesSemantics(
+        label: l10n.activityAutoPausedIndicator,
+        isLiveRegion: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('reads each live stat as its label and value together', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(app(states['recording']!));
+
+    expect(
+      find.bySemanticsLabel(RegExp('^${l10n.activityStatDuration}\n')),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp('^${l10n.activityStatDistance}\n')),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
 }

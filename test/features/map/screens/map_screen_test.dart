@@ -514,7 +514,7 @@ void main() {
       );
       await _pumpMapFrame(tester);
 
-      await tester.tap(find.byTooltip(l10n.activityStart));
+      await tester.tap(_startButton);
       await _pumpMapFrame(tester);
 
       expect(find.text(l10n.activityBackgroundPermissionTitle), findsOneWidget);
@@ -559,10 +559,16 @@ void main() {
             urlLauncher: const UrlLauncherService(),
             controller: mapController,
             activityController: activityController,
-            recordingOverlayBuilder: (context, controller, reserved) =>
-                ActivityRecordingOverlay(
+            recordingOverlayBuilder:
+                (
+                  context,
+                  controller, {
+                  required trailingReservedWidth,
+                  required docked,
+                }) => ActivityRecordingOverlay(
                   controller: controller,
-                  trailingReservedWidth: reserved,
+                  trailingReservedWidth: trailingReservedWidth,
+                  docked: docked,
                   startCountdownSettings: countdownSettings,
                   startCountdownPlatform: countdownPlatform,
                   readAudioAnnouncementSettings:
@@ -575,7 +581,7 @@ void main() {
       );
       await _pumpMapFrame(tester);
 
-      await tester.tap(find.byTooltip(l10n.activityStart));
+      await tester.tap(_startButton);
       await _pumpUntil(
         tester,
         () => find
@@ -637,10 +643,16 @@ void main() {
               urlLauncher: const UrlLauncherService(),
               controller: mapController,
               activityController: activityController,
-              recordingOverlayBuilder: (context, controller, reserved) =>
-                  ActivityRecordingOverlay(
+              recordingOverlayBuilder:
+                  (
+                    context,
+                    controller, {
+                    required trailingReservedWidth,
+                    required docked,
+                  }) => ActivityRecordingOverlay(
                     controller: controller,
-                    trailingReservedWidth: reserved,
+                    trailingReservedWidth: trailingReservedWidth,
+                    docked: docked,
                     startCountdownSettings: countdownSettings,
                     startCountdownPlatform: countdownPlatform,
                     readAudioAnnouncementSettings:
@@ -654,8 +666,8 @@ void main() {
         await _pumpMapFrame(tester);
 
         // Both taps land before the first one has finished its awaits.
-        await tester.tap(find.byTooltip(l10n.activityStart));
-        await tester.tap(find.byTooltip(l10n.activityStart));
+        await tester.tap(_startButton);
+        await tester.tap(_startButton);
         await _pumpUntil(
           tester,
           () => find
@@ -693,10 +705,16 @@ void main() {
             urlLauncher: const UrlLauncherService(),
             controller: mapController,
             activityController: activityController,
-            recordingOverlayBuilder: (context, controller, reserved) =>
-                ActivityRecordingOverlay(
+            recordingOverlayBuilder:
+                (
+                  context,
+                  controller, {
+                  required trailingReservedWidth,
+                  required docked,
+                }) => ActivityRecordingOverlay(
                   controller: controller,
-                  trailingReservedWidth: reserved,
+                  trailingReservedWidth: trailingReservedWidth,
+                  docked: docked,
                   startCountdownSettings: countdownSettings,
                   startCountdownPlatform: countdownPlatform,
                   readAudioAnnouncementSettings:
@@ -709,7 +727,7 @@ void main() {
       );
       await _pumpMapFrame(tester);
 
-      await tester.tap(find.byTooltip(l10n.activityStart));
+      await tester.tap(_startButton);
       await _pumpUntil(
         tester,
         () => find
@@ -752,10 +770,16 @@ void main() {
             urlLauncher: const UrlLauncherService(),
             controller: mapController,
             activityController: activityController,
-            recordingOverlayBuilder: (context, controller, reserved) =>
-                ActivityRecordingOverlay(
+            recordingOverlayBuilder:
+                (
+                  context,
+                  controller, {
+                  required trailingReservedWidth,
+                  required docked,
+                }) => ActivityRecordingOverlay(
                   controller: controller,
-                  trailingReservedWidth: reserved,
+                  trailingReservedWidth: trailingReservedWidth,
+                  docked: docked,
                   startCountdownSettings: countdownSettings,
                   startCountdownPlatform: countdownPlatform,
                   readAudioAnnouncementSettings:
@@ -768,7 +792,7 @@ void main() {
       );
       await _pumpMapFrame(tester);
 
-      await tester.tap(find.byTooltip(l10n.activityStart));
+      await tester.tap(_startButton);
       await _pumpUntil(
         tester,
         () => activityController.state.lastError != null,
@@ -895,6 +919,120 @@ void main() {
       },
     );
   });
+
+  group('MapScreen large screens and accessibility', () {
+    Future<
+      ({
+        MapStateController map,
+        ActivityRecordingController activity,
+        FakeLocationPlatformAdapter platform,
+      })
+    >
+    pumpMap(WidgetTester tester, Size size) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final platform = FakeLocationPlatformAdapter(
+        currentPosition: testPosition(latitude: 41.1579, longitude: -8.6291),
+      );
+      final map = await _mapController(platform);
+      final activity = _activityController(platform);
+      addTearDown(() async {
+        activity.dispose();
+        map.dispose();
+        await platform.close();
+      });
+      await tester.pumpWidget(
+        _MapTestApp(
+          child: MapScreen(
+            urlLauncher: const UrlLauncherService(),
+            recordingOverlayBuilder: _defaultOverlay,
+            controller: map,
+            activityController: activity,
+          ),
+        ),
+      );
+      await _pumpMapFrame(tester);
+      return (map: map, activity: activity, platform: platform);
+    }
+
+    testWidgets('floats the recording controls over the map on a phone', (
+      tester,
+    ) async {
+      await pumpMap(tester, const Size(390, 844));
+
+      expect(
+        find.byKey(const ValueKey('activityRecordingControlsSurface')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('activityRecordingControlsPanel')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('docks the recording controls beside the map on a wide '
+        'window', (tester) async {
+      await pumpMap(tester, const Size(1200, 800));
+
+      final panel = tester.getRect(
+        find.byKey(const ValueKey('activityRecordingControlsPanel')),
+      );
+      final map = tester.getRect(find.byType(FlutterMap));
+      expect(panel.right, lessThanOrEqualTo(map.left));
+      expect(panel.height, 800);
+      expect(
+        find.byKey(const ValueKey('activityRecordingControlsSurface')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('keeps the map and the recording UI across a resize', (
+      tester,
+    ) async {
+      await pumpMap(tester, const Size(390, 844));
+      final mapState = tester.state(find.byType(FlutterMap));
+      final overlayState = tester.state(find.byType(ActivityRecordingOverlay));
+
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
+      await _pumpMapFrame(tester);
+
+      expect(tester.state(find.byType(FlutterMap)), same(mapState));
+      expect(
+        tester.state(find.byType(ActivityRecordingOverlay)),
+        same(overlayState),
+      );
+    });
+
+    testWidgets('labels the map for screen readers', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpMap(tester, const Size(390, 844));
+
+      expect(find.bySemanticsLabel(l10n.mapSemanticsLabel), findsOneWidget);
+      handle.dispose();
+    });
+
+    for (final size in const [Size(390, 844), Size(1200, 800)]) {
+      testWidgets('meets the tap target and label guidelines at $size', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await pumpMap(tester, size);
+
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        handle.dispose();
+      });
+
+      testWidgets('lays out at twice the text size at $size', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        await pumpMap(tester, size);
+
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
 }
 
 Future<StartCountdownSettingsRepository> _countdownSettings({
@@ -984,12 +1122,14 @@ ActivityRecordingController _activityController(
 /// nothing, for tests that are not about the recording flow.
 Widget _defaultOverlay(
   BuildContext context,
-  ActivityRecordingController controller,
-  double trailingReservedWidth,
-) {
+  ActivityRecordingController controller, {
+  required double trailingReservedWidth,
+  required bool docked,
+}) {
   return ActivityRecordingOverlay(
     controller: controller,
     trailingReservedWidth: trailingReservedWidth,
+    docked: docked,
     startCountdownSettings: StartCountdownSettingsRepository(
       preferences: FakePreferencesStore(),
     ),
@@ -1044,3 +1184,7 @@ double _markerHeading(WidgetTester tester) {
   final marker = markerLayer.markers.single;
   return (marker.child as LocationMarker).heading;
 }
+
+/// The start button, found by key: its tooltip stays out of the semantics
+/// tree so a screen reader does not repeat the label.
+final _startButton = find.byKey(const ValueKey('activityStartButton'));

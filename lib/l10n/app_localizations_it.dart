@@ -811,6 +811,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get activityHistoryGpxStatus => 'File GPX';
 
   @override
+  String get activityRouteMapSemanticsLabel =>
+      'Mappa del percorso dell\'attività';
+
+  @override
   String get activityHistoryGpxAvailable => 'Salvato su questo dispositivo';
 
   @override
@@ -822,6 +826,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get myLocation => 'La mia posizione';
+
+  @override
+  String get mapSemanticsLabel =>
+      'Mappa della tua posizione e del percorso registrato';
 
   @override
   String get settingsTab => 'Impostazioni';

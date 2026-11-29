@@ -807,6 +807,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activityHistoryGpxStatus => 'GPX-tiedosto';
 
   @override
+  String get activityRouteMapSemanticsLabel => 'Kartta aktiviteetin reitistä';
+
+  @override
   String get activityHistoryGpxAvailable => 'Tallennettu tälle laitteelle';
 
   @override
@@ -817,6 +820,10 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get myLocation => 'Oma sijainti';
+
+  @override
+  String get mapSemanticsLabel =>
+      'Kartta sijainnistasi ja tallennetusta reitistä';
 
   @override
   String get settingsTab => 'Asetukset';

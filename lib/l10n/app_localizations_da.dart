@@ -803,6 +803,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get activityHistoryGpxStatus => 'GPX-fil';
 
   @override
+  String get activityRouteMapSemanticsLabel => 'Kort over aktivitetens rute';
+
+  @override
   String get activityHistoryGpxAvailable => 'Gemt på denne enhed';
 
   @override
@@ -813,6 +816,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get myLocation => 'Min placering';
+
+  @override
+  String get mapSemanticsLabel => 'Kort over din position og den optagede rute';
 
   @override
   String get settingsTab => 'Indstillinger';

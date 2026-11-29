@@ -971,6 +971,10 @@
   "@activityHistoryGpxStatus": {
     "description": "Rótulo de disponibilidade do GPX nos detalhes da atividade local - Usado em: activity_details_screen.dart"
   },
+  "activityRouteMapSemanticsLabel": "Mapa do percurso da atividade",
+  "@activityRouteMapSemanticsLabel": {
+    "description": "Rótulo do leitor de ecrã para o mapa de pré-visualização do percurso de uma atividade gravada - Usado em: activity_route_map.dart"
+  },
   "activityHistoryGpxAvailable": "Guardado neste dispositivo",
   "@activityHistoryGpxAvailable": {
     "description": "Estado de GPX disponível nos detalhes da atividade local - Usado em: activity_details_screen.dart"
@@ -987,6 +991,10 @@
   "myLocation": "A minha localização",
   "@myLocation": {
     "description": "Dica do botão do mapa que centra na localização do utilizador - Usado em: map_screen.dart"
+  },
+  "mapSemanticsLabel": "Mapa da sua localização e do percurso gravado",
+  "@mapSemanticsLabel": {
+    "description": "Rótulo do leitor de ecrã para o mapa no ecrã do mapa - Usado em: map_screen.dart"
   },
   "@sectionSettings": "=== CONFIGURAÇÕES (features/settings/) ===",
   "settingsTab": "Configurações",

@@ -820,6 +820,9 @@ class AppLocalizationsSl extends AppLocalizations {
   String get activityHistoryGpxStatus => 'Datoteka GPX';
 
   @override
+  String get activityRouteMapSemanticsLabel => 'Zemljevid poti dejavnosti';
+
+  @override
   String get activityHistoryGpxAvailable => 'Shranjeno v tej napravi';
 
   @override
@@ -830,6 +833,9 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get myLocation => 'Moja lokacija';
+
+  @override
+  String get mapSemanticsLabel => 'Zemljevid vaše lokacije in posnete poti';
 
   @override
   String get settingsTab => 'Nastavitve';

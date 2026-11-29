@@ -735,6 +735,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityHistoryGpxStatus => 'GPX 文件';
 
   @override
+  String get activityRouteMapSemanticsLabel => '活动路线地图';
+
+  @override
   String get activityHistoryGpxAvailable => '已保存在此设备上';
 
   @override
@@ -745,6 +748,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get myLocation => '我的位置';
+
+  @override
+  String get mapSemanticsLabel => '显示您的位置和已记录路线的地图';
 
   @override
   String get settingsTab => '设置';
@@ -2169,6 +2175,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get activityHistoryGpxStatus => 'GPX 檔案';
 
   @override
+  String get activityRouteMapSemanticsLabel => '活動路線地圖';
+
+  @override
   String get activityHistoryGpxAvailable => '已儲存在此裝置上';
 
   @override
@@ -2179,6 +2188,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get myLocation => '我的位置';
+
+  @override
+  String get mapSemanticsLabel => '顯示您的位置與已記錄路線的地圖';
 
   @override
   String get settingsTab => '設定';
