@@ -91,14 +91,30 @@ final class WorkoutManager: NSObject {
     /// Pauses a still workout when Core Location stops delivering fixes.
     @ObservationIgnored var stationaryAutoPauseTask: Task<Void, Never>?
     @ObservationIgnored private var pendingStart: (session: HKWorkoutSession, builder: HKLiveWorkoutBuilder, type: WatchActivityType)?
+    /// The session `start()` created, from then until it is attached or the
+    /// start is abandoned; its callbacks belong to this workout too.
+    @ObservationIgnored var startingSession: HKWorkoutSession?
     @ObservationIgnored private var countdownTask: Task<Void, Never>?
+    @ObservationIgnored let phoneLink: PhoneLink
+    /// How long `end()` waits for HealthKit to report the end before it
+    /// finishes with what was recorded (`END_TIMEOUT_MILLIS` in the Wear OS
+    /// `WorkoutRecorder`).
+    @ObservationIgnored let endTimeout: Duration
+    /// Finishes the workout when HealthKit never reports the end.
+    @ObservationIgnored var endTimeoutTask: Task<Void, Never>?
+    /// Set while `finish` runs, so a second call cannot queue the workout twice.
+    @ObservationIgnored var isFinishing = false
 
     init(
         store: WatchRecordingStore = WatchRecordingStore(directory: WorkoutManager.defaultRecordingDirectory()),
-        glance: WorkoutGlanceStore = .shared
+        glance: WorkoutGlanceStore = .shared,
+        phoneLink: PhoneLink = .shared,
+        endTimeout: Duration = .seconds(20)
     ) {
         self.store = store
         self.glance = glance
+        self.phoneLink = phoneLink
+        self.endTimeout = endTimeout
         self.route = WorkoutRouteRecorder(healthStore: healthStore, store: store)
         self.locationAuthorization = location.authorizationStatus
         let savedCountdown = UserDefaults.standard.integer(forKey: Self.countdownSecondsKey)
@@ -166,6 +182,7 @@ final class WorkoutManager: NSObject {
                 configuration: configuration
             )
             startedSession = session
+            startingSession = session
             let builder = session.associatedWorkoutBuilder()
             builder.dataSource = HKLiveWorkoutDataSource(
                 healthStore: healthStore,
@@ -198,6 +215,7 @@ final class WorkoutManager: NSObject {
         countdownTask = nil
         pendingStart?.session.end()
         pendingStart = nil
+        startingSession = nil
         location.stop()
         activityType = nil
         phase = .idle
@@ -256,7 +274,7 @@ final class WorkoutManager: NSObject {
             sessionId: UUID().uuidString,
             activityType: type,
             startedAt: start,
-            autoPause: PhoneLink.shared.autoPauseSettings
+            autoPause: phoneLink.autoPauseSettings
         )
         try store.begin(recording)
         attach(session: session, builder: builder, recording: recording, points: [])
@@ -267,9 +285,10 @@ final class WorkoutManager: NSObject {
         location.start()
     }
 
-    private func failStart(session: HKWorkoutSession?, error: Error) {
+    func failStart(session: HKWorkoutSession?, error: Error) {
         Self.log.error("Could not start a workout: \(error.localizedDescription, privacy: .private)")
         session?.end()
+        startingSession = nil
         store.clear()
         detach()
         phase = .idle
@@ -293,6 +312,20 @@ final class WorkoutManager: NSObject {
         guard let session, phase == .running || phase == .paused else { return }
         phase = .ending
         session.end()
+        scheduleEndTimeout()
+    }
+
+    /// Finishes with what was recorded when the `.ended` state never arrives.
+    private func scheduleEndTimeout() {
+        endTimeoutTask?.cancel()
+        endTimeoutTask = Task { [weak self, endTimeout] in
+            try? await Task.sleep(for: endTimeout)
+            guard !Task.isCancelled, let self, self.phase == .ending else { return }
+            Self.log.warning("The workout end was never reported")
+            // finish() cancels the pending timeout; this task must not cancel itself.
+            self.endTimeoutTask = nil
+            await self.finish(at: Date())
+        }
     }
 
     func dismissSummary() {
@@ -310,6 +343,7 @@ final class WorkoutManager: NSObject {
         points: [WatchRecordedPoint]
     ) {
         self.session = session
+        startingSession = nil
         self.builder = builder
         session.delegate = self
         builder.delegate = self
@@ -339,7 +373,15 @@ final class WorkoutManager: NSObject {
         route.reset()
     }
 
-    func handle(state: HKWorkoutSessionState, date: Date) {
+    /// Whether [sessionId] is the session this workout is recording or
+    /// starting. Callbacks of an earlier, ended session must not touch a
+    /// newer workout.
+    func isCurrent(_ sessionId: ObjectIdentifier) -> Bool {
+        return [session, startingSession].contains { $0.map(ObjectIdentifier.init) == sessionId }
+    }
+
+    func handle(state: HKWorkoutSessionState, date: Date, from sessionId: ObjectIdentifier) {
+        guard isCurrent(sessionId) else { return }
         switch state {
         case .running:
             if var recording, recording.isPaused {

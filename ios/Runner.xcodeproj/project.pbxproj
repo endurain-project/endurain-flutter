@@ -126,6 +126,7 @@
 		7B000000000000000000001C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 7B0000000000000000000009 /* Localizable.xcstrings */; };
 		7B000000000000000000001D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000A /* PrivacyInfo.xcprivacy */; };
 		7B000000000000000000001E /* EndurainWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000B /* EndurainWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		7B00000000000000000000F2 /* WorkoutManagerFailureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B00000000000000000000F1 /* WorkoutManagerFailureTests.swift */; };
 		7B000000000000000000001F /* WorkoutSignalsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000C /* WorkoutSignalsTests.swift */; };
 		7B0000000000000000000020 /* WorkoutMetricsDisplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000D /* WorkoutMetricsDisplayTests.swift */; };
 		7B0000000000000000000021 /* WorkoutGlanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000E /* WorkoutGlanceTests.swift */; };
@@ -330,6 +331,7 @@
 		7B0000000000000000000009 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		7B000000000000000000000A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		7B000000000000000000000B /* EndurainWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = EndurainWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		7B00000000000000000000F1 /* WorkoutManagerFailureTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutManagerFailureTests.swift; sourceTree = "<group>"; };
 		7B000000000000000000000C /* WorkoutSignalsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutSignalsTests.swift; sourceTree = "<group>"; };
 		7B000000000000000000000D /* WorkoutMetricsDisplayTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutMetricsDisplayTests.swift; sourceTree = "<group>"; };
 		7B000000000000000000000E /* WorkoutGlanceTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutGlanceTests.swift; sourceTree = "<group>"; };
@@ -391,6 +393,7 @@
 				AB0000000000000000000009 /* WorkoutFormatTests.swift */,
 				AB000000000000000000000A /* PhoneLinkTests.swift */,
 				5A0000000000000000000007 /* WorkoutAutoPauseTests.swift */,
+				7B00000000000000000000F1 /* WorkoutManagerFailureTests.swift */,
 				7B000000000000000000000C /* WorkoutSignalsTests.swift */,
 				7B000000000000000000000D /* WorkoutMetricsDisplayTests.swift */,
 				7B000000000000000000000E /* WorkoutGlanceTests.swift */,
@@ -889,6 +892,7 @@
 				AB000000000000000000001A /* PhoneLinkTests.swift in Sources */,
 				5A0000000000000000000008 /* WorkoutAutoPauseTests.swift in Sources */,
 				5A0000000000000000000009 /* MovementAutoPauseDetectorTests.swift in Sources */,
+				7B00000000000000000000F2 /* WorkoutManagerFailureTests.swift in Sources */,
 				7B000000000000000000001F /* WorkoutSignalsTests.swift in Sources */,
 				7B0000000000000000000020 /* WorkoutMetricsDisplayTests.swift in Sources */,
 				7B0000000000000000000021 /* WorkoutGlanceTests.swift in Sources */,
