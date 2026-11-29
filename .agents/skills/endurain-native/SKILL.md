@@ -26,7 +26,8 @@ Build, signing and release steps are in `README.md` ("Building from Source"); th
 - A cross-language contract has one Dart source and a Kotlin and Swift mirror that names it (`NativeActivityRecorderChannelContract` and `ActivityRecorderChannel.kt`/`.swift`; the watch handoff `payloadVersion` and `sessionSchemaVersion` in `WatchProtocol.swift`).
   Change all sides in the same change and bump the version a payload carries; never accept an unknown version silently.
 - A method-channel error code is a contract constant on every side; the Dart constants are listed in `.github/dead-code-allowlist.txt`.
-- Logic computed natively and in Dart (distance, auto-pause, timing, BLE parsing, announcements) is pinned by `test/fixtures/*.json`; change the vectors and make the Dart, Kotlin (`SharedFixtures.kt`) and Swift (`NativeSharedVectorsTests.swift`) tests pass.
+- Logic written on more than one side (distance, auto-pause, timing, fix filtering, BLE parsing, announcements, the recorder channel contract, the watch handoff, watch notes, countdown, activity types) is pinned by `test/fixtures/*.json`, and constants written on several sides by `test/fixtures/shared_constants.json`.
+  Each file's `description` names the tests that read it; change the fixture and make every one of them pass (Dart; Kotlin through `SharedFixtures.kt` in the phone and Wear OS builds; Swift through `NativeSharedVectorsTests.swift` and the watch tests' `sharedFixture`).
 - File, database, sensor and network work runs off the main thread; the main thread only touches UI and platform APIs that require it.
 - A recorder owns its active-session log: write it durably before reporting a point or state, and keep a paused or failed session paused on recovery.
 - Kotlin and Swift sources stay under 500 lines (`test/architecture/file_size_guard_test.dart` checks them); split by responsibility.
