@@ -2,7 +2,6 @@ package com.endurain.endurain.watch
 
 import android.content.Context
 import com.endurain.endurain.watchlink.HandoffFileStore
-import com.endurain.endurain.watchlink.WatchSettings
 
 /**
  * Build without the Wear OS link (`-Pendurain.wearable=false`, which leaves

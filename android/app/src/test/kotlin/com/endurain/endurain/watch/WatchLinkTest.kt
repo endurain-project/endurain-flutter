@@ -4,7 +4,6 @@ import android.app.Application
 import android.os.Looper
 import com.endurain.endurain.watchlink.HandoffFileStore
 import com.endurain.endurain.watchlink.WatchProtocol
-import com.endurain.endurain.watchlink.WatchSettings
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -227,6 +226,20 @@ class WatchTransportChannelTest {
         val result = call("publishSettings", mapOf("version" to 1, "autoPauseEnabled" to true))
 
         assertEquals(WatchTransportChannel.ERROR_INVALID_ARGUMENTS, result.errorCode)
+        assertTrue(link.published.isEmpty())
+    }
+
+    @Test
+    fun publishingSettingsRejectsADelayUnderASecond() {
+        for (delay in listOf(0, -5)) {
+            val result =
+                call(
+                    "publishSettings",
+                    mapOf("version" to 1, "autoPauseEnabled" to true, "autoPauseDelaySeconds" to delay),
+                )
+
+            assertEquals(WatchTransportChannel.ERROR_INVALID_ARGUMENTS, result.errorCode)
+        }
         assertTrue(link.published.isEmpty())
     }
 

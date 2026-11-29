@@ -1,7 +1,17 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:endurain/features/watch/models/watch_session_handoff.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  /// test/fixtures/watch_handoff_payload_vectors.json, which the Wear OS
+  /// (WatchProtocolTest.kt, WatchHandoffBuilderTest) and Apple Watch
+  /// (PhoneLinkTests.swift) tests also read.
+  final vectors = jsonDecode(
+    File('test/fixtures/watch_handoff_payload_vectors.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
+
   Map<String, Object?> validPayload() => {
     'version': WatchSessionHandoff.currentPayloadVersion,
     'source': 'appleWatch',
@@ -30,8 +40,48 @@ void main() {
       expect(handoff.session.elapsedDurationSeconds, 1800);
     });
 
-    test('rejects an unsupported payload version', () {
-      final payload = validPayload()..['version'] = 99;
+    test('reads the current version the native receivers do', () {
+      expect(
+        WatchSessionHandoff.currentPayloadVersion,
+        vectors['currentVersion'],
+      );
+    });
+
+    test('accepts the payload versions the native receivers accept', () {
+      for (final vector
+          in (vectors['versions'] as List).cast<Map<String, dynamic>>()) {
+        final version = vector['version'];
+        final payload = validPayload();
+        if (version == null) {
+          payload.remove('version');
+        } else {
+          payload['version'] = version;
+        }
+
+        if (vector['accepted'] == true) {
+          expect(
+            WatchSessionHandoff.fromJson(payload).sessionId,
+            'watch_session_1',
+            reason: vector['name'] as String,
+          );
+        } else {
+          expect(
+            () => WatchSessionHandoff.fromJson(payload),
+            throwsA(isA<FormatException>()),
+            reason: vector['name'] as String,
+          );
+        }
+      }
+    });
+
+    test('reads a missing payload version as the first one', () {
+      final payload = validPayload()..remove('version');
+
+      expect(WatchSessionHandoff.fromJson(payload).payloadVersion, 1);
+    });
+
+    test('rejects a payload version that is not a number', () {
+      final payload = validPayload()..['version'] = '1';
 
       expect(
         () => WatchSessionHandoff.fromJson(payload),
@@ -39,13 +89,28 @@ void main() {
       );
     });
 
-    test('rejects a missing payload version', () {
-      final payload = validPayload()..remove('version');
+    test('reads every envelope the watch builders write', () {
+      for (final vector
+          in (vectors['payloads'] as List).cast<Map<String, dynamic>>()) {
+        final expected = vector['expected'] as Map;
+        final handoff = WatchSessionHandoff.fromJson(expected);
+        final recording = vector['recording'] as Map;
 
-      expect(
-        () => WatchSessionHandoff.fromJson(payload),
-        throwsA(isA<FormatException>()),
-      );
+        expect(
+          handoff.sessionId,
+          recording['sessionId'],
+          reason: '${vector['name']}',
+        );
+        expect(
+          handoff.source.name,
+          vector['platform'] == 'wear' ? 'wearOs' : 'appleWatch',
+        );
+        expect(handoff.isComplete, isTrue);
+        expect(handoff.healthWorkoutId, recording['healthWorkoutId']);
+        expect(handoff.droppedPointCount, 0);
+        expect(handoff.points, hasLength((expected['points'] as List).length));
+        expect(handoff.toJson(), expected, reason: '${vector['name']}');
+      }
     });
 
     test('rejects an unknown source', () {

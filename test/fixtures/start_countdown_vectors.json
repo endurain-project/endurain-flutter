@@ -1,0 +1,22 @@
+{
+  "description": "The start countdown. options and sanitize are the watches' (StartCountdown.kt on Wear OS, WorkoutCountdown.swift on the Apple Watch): the lengths offered, 0 meaning no countdown, and a stored length that is not one of them reading as 0. The phone (StartCountdown, Dart) offers its own range of lengths and shares only the rest: the seconds shown are the time left rounded up, so 1 shows until the very end and 0 once it has passed, and each of the last cueSeconds seconds is cued.",
+  "options": [0, 3, 5, 10],
+  "cueSeconds": 3,
+  "sanitize": [
+    { "stored": 0, "expected": 0 },
+    { "stored": 3, "expected": 3 },
+    { "stored": 5, "expected": 5 },
+    { "stored": 10, "expected": 10 },
+    { "stored": 7, "expected": 0 },
+    { "stored": 60, "expected": 0 },
+    { "stored": -1, "expected": 0 }
+  ],
+  "remainingSeconds": [
+    { "name": "whole seconds left", "millisLeft": 3000, "expected": 3 },
+    { "name": "part of a second rounds up", "millisLeft": 2001, "expected": 3 },
+    { "name": "just under ten seconds", "millisLeft": 9999, "expected": 10 },
+    { "name": "the last millisecond still shows 1", "millisLeft": 1, "expected": 1 },
+    { "name": "the end", "millisLeft": 0, "expected": 0 },
+    { "name": "past the end", "millisLeft": -500, "expected": 0 }
+  ]
+}

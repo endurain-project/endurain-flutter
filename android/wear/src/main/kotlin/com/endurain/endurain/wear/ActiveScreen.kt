@@ -146,7 +146,7 @@ private fun MetricsPage(
         if (ambient.isAmbient) return@CenteredColumn
         val missing = state.missingMetrics
         if (WorkoutMetric.SPEED !in missing) {
-            state.activityType?.let { MetricLine(resources.paceOrSpeedMetric(it, state.speedMetersPerSecond)) }
+            state.activityType?.let { MetricLine(resources.paceOrSpeedMetric(it, shownSpeed(state))) }
         }
         if (WorkoutMetric.HEART_RATE !in missing) {
             val bpm = state.heartRateBpm
@@ -196,25 +196,55 @@ private fun MetricLine(
     )
 }
 
+private val WorkoutUiState.isRunning: Boolean
+    get() = phase == WorkoutPhase.Active(paused = false)
+
+/** The speed the pace or speed line shows: none unless the workout runs, since a paused one is not moving. */
+internal fun shownSpeed(state: WorkoutUiState): Double? = if (state.isRunning) state.speedMetersPerSecond else null
+
 /**
- * The one note the metrics page has room for, the most pressing first:
- * saving, an automatic pause, the GPS signal, a metric left out for a
- * missing permission, then a heart-rate sensor that fails.
+ * Whether distance and speed are left out for a missing activity-recognition
+ * permission: the Apple Watch's "location off" note, as location itself is
+ * required to start on Wear OS.
+ */
+private val WorkoutUiState.isRouteMetricMissing: Boolean
+    get() = WorkoutMetric.DISTANCE in missingMetrics || WorkoutMetric.SPEED in missingMetrics
+
+/**
+ * The one note the metrics page has room for, the most pressing first, in
+ * the Apple Watch app's order (`test/fixtures/watch_note_vectors.json`):
+ * saving, an automatic pause, distance and speed left out for a missing
+ * permission, then, only while the workout runs (the sensors stop while
+ * paused, so their state says nothing then), the GPS signal, no heart rate
+ * for a missing permission, and a heart-rate sensor that fails.
  */
 @StringRes
 internal fun workoutNote(
     state: WorkoutUiState,
     ending: Boolean,
-): Int? {
-    val missing = state.missingMetrics
-    return when {
+): Int? =
+    when {
         ending -> R.string.saving
         state.recording?.pausedAutomatically == true -> R.string.auto_paused
+        state.isRouteMetricMissing -> R.string.distance_not_recorded
+        !state.isRunning -> null
         state.locationStatus == SensorStatus.ACQUIRING -> R.string.gps_acquiring
         state.locationStatus == SensorStatus.UNAVAILABLE -> R.string.gps_lost
-        WorkoutMetric.HEART_RATE in missing -> R.string.hr_not_recorded
-        WorkoutMetric.DISTANCE in missing || WorkoutMetric.SPEED in missing -> R.string.distance_not_recorded
+        WorkoutMetric.HEART_RATE in state.missingMetrics -> R.string.hr_not_recorded
         state.heartRateStatus == SensorStatus.UNAVAILABLE -> R.string.hr_unavailable
         else -> null
     }
-}
+
+/**
+ * The note of the start countdown while GPS warms up, as on the Apple Watch
+ * (`countdownNotes` in `test/fixtures/watch_note_vectors.json`): distance and
+ * speed left out for a missing permission, then the GPS warm-up. No fix yet
+ * is not a lost signal, since no workout runs.
+ */
+@StringRes
+internal fun countdownNote(state: WorkoutUiState): Int? =
+    when {
+        state.isRouteMetricMissing -> R.string.distance_not_recorded
+        state.locationStatus == SensorStatus.ACQUIRING -> R.string.gps_acquiring
+        else -> null
+    }

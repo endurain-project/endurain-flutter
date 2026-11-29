@@ -96,7 +96,7 @@ struct CountdownView: View {
     var body: some View {
         // The always-on display refreshes about once a second at most.
         TimelineView(.periodic(from: .now, by: isLuminanceReduced ? 1 : 0.25)) { context in
-            let remaining = max(0, Int(endsAt.timeIntervalSince(context.date).rounded(.up)))
+            let remaining = WorkoutCountdown.remainingSeconds(until: endsAt, now: context.date)
             VStack(spacing: 6) {
                 if let type = workout.activityType {
                     Label(type.title, systemImage: type.symbolName)

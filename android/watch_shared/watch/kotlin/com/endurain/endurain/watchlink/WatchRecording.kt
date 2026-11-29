@@ -4,6 +4,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.io.RandomAccessFile
 
 /** Activity types the watch can record, by their Endurain API value. */
 enum class WatchActivityType(val apiValue: String) {
@@ -112,7 +113,8 @@ data class WatchRecording(
  * One GPS fix recorded on the watch.
  *
  * Serializes with the short keys of the Dart `RecordedActivityPoint`, so the
- * phone can hand the points to Dart unchanged.
+ * phone can hand the points to Dart unchanged. Health Services location
+ * samples carry no speed, so unlike the Apple Watch's points these have none.
  */
 data class WatchRecordedPoint(
     val timestampMillis: Long,
@@ -123,7 +125,6 @@ data class WatchRecordedPoint(
     val horizontalAccuracyMeters: Double? = null,
     val verticalAccuracyMeters: Double? = null,
     val headingDegrees: Double? = null,
-    val speedMetersPerSecond: Double? = null,
     val heartRateBpm: Int? = null,
 ) {
     fun toJson(): JSONObject =
@@ -136,7 +137,6 @@ data class WatchRecordedPoint(
             horizontalAccuracyMeters?.let { put("hAcc", it) }
             verticalAccuracyMeters?.let { put("vAcc", it) }
             headingDegrees?.let { put("head", it) }
-            speedMetersPerSecond?.let { put("spd", it) }
             heartRateBpm?.let { put("hr", it) }
         }
 
@@ -155,7 +155,6 @@ data class WatchRecordedPoint(
                 horizontalAccuracyMeters = json.finiteDouble("hAcc"),
                 verticalAccuracyMeters = json.finiteDouble("vAcc"),
                 headingDegrees = json.finiteDouble("head"),
-                speedMetersPerSecond = json.finiteDouble("spd"),
                 heartRateBpm = if (json.has("hr")) json.optInt("hr") else null,
             )
         }
@@ -199,11 +198,28 @@ class WatchRecordingStore(val directory: File) {
         }
     }
 
+    /**
+     * Appends [points], one line each, and flushes them to disk before
+     * returning. A crash can cut the last line short; it is ended first, or
+     * the first new point would be glued onto it and lost with it on load.
+     */
     @Throws(IOException::class)
     fun append(points: List<WatchRecordedPoint>) {
         if (points.isEmpty()) return
         val lines = points.joinToString(separator = "") { it.toJson().toString() + "\n" }
-        pointsFile.appendText(lines)
+        RandomAccessFile(pointsFile, "rw").use { file ->
+            val end = file.length()
+            val prefix =
+                if (end > 0) {
+                    file.seek(end - 1)
+                    if (file.read() == NEWLINE) "" else "\n"
+                } else {
+                    ""
+                }
+            file.seek(end)
+            file.write((prefix + lines).toByteArray(Charsets.UTF_8))
+            file.fd.sync()
+        }
     }
 
     /** Whether an unfinished recording is on disk, without reading its points. */
@@ -253,5 +269,9 @@ class WatchRecordingStore(val directory: File) {
 
     fun clear() {
         directory.deleteRecursively()
+    }
+
+    private companion object {
+        const val NEWLINE = '\n'.code
     }
 }

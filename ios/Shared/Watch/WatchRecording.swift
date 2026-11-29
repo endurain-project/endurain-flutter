@@ -237,14 +237,24 @@ final class WatchRecordingStore {
             try handle.seekToEnd()
         }
         try handle.write(contentsOf: lines)
+        try handle.synchronize()
     }
 
     /// The unfinished recording and its points, or nil when there is none.
     /// A corrupt line (for example one cut short by a crash) is skipped.
+    ///
+    /// A `recording.json` that exists but cannot be read or decoded is
+    /// unrecoverable (the timing state is lost), so it is cleared here, as
+    /// the Wear OS store does: left on disk, it would be read and rejected at
+    /// every launch, and its route would stay on the watch for nothing.
     func load() -> (recording: WatchRecording, points: [WatchRecordedPoint])? {
+        guard fileManager.fileExists(atPath: recordingURL.path) else {
+            return nil
+        }
         guard let data = try? Data(contentsOf: recordingURL),
               let recording = try? decoder.decode(WatchRecording.self, from: data)
         else {
+            clear()
             return nil
         }
         var points: [WatchRecordedPoint] = []

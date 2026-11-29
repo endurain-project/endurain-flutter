@@ -102,7 +102,7 @@ final class WorkoutManager: NSObject {
         self.route = WorkoutRouteRecorder(healthStore: healthStore, store: store)
         self.locationAuthorization = location.authorizationStatus
         let savedCountdown = UserDefaults.standard.integer(forKey: Self.countdownSecondsKey)
-        self.countdownSeconds = WorkoutCountdown.options.contains(savedCountdown) ? savedCountdown : 0
+        self.countdownSeconds = WorkoutCountdown.sanitize(savedCountdown)
         super.init()
         location.onLocations = { [weak self] locations in
             guard let self else { return }

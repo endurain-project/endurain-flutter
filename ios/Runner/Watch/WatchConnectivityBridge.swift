@@ -25,11 +25,6 @@ final class WatchConnectivityBridge: NSObject, WCSessionDelegate, Sendable {
 
     static let shared = WatchConnectivityBridge()
 
-    /// Largest watch session file read into memory. A workout point is about
-    /// 220 bytes of JSON at one fix per second, so this holds about 40 hours;
-    /// anything bigger is not a session the watch app writes.
-    static let maxHandoffBytes = 32 * 1024 * 1024
-
     /// Sessions received from the watch and not yet acknowledged by Dart.
     let inbox: HandoffFileStore
 
@@ -240,9 +235,9 @@ final class WatchConnectivityBridge: NSObject, WCSessionDelegate, Sendable {
     }
 
     /// The file's contents, or nil when it cannot be read or is larger than
-    /// [maxHandoffBytes]. Reads at most one byte past the limit, so an
-    /// oversized file is never loaded whole.
-    static func readHandoff(at fileURL: URL, maxBytes: Int = maxHandoffBytes) -> Data? {
+    /// `WatchProtocol.maxPayloadBytes`. Reads at most one byte past the limit,
+    /// so an oversized file is never loaded whole.
+    static func readHandoff(at fileURL: URL, maxBytes: Int = WatchProtocol.maxPayloadBytes) -> Data? {
         do {
             let handle = try FileHandle(forReadingFrom: fileURL)
             defer { try? handle.close() }

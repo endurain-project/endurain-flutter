@@ -6,7 +6,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 import java.util.Locale
 
 class WorkoutFormatTest {
@@ -44,14 +43,14 @@ class WorkoutFormatTest {
 
     @Test
     fun imperialRegionsMatchTheSharedFixture() {
-        val regions = fixture("imperial_regions.json").getJSONArray("regions")
+        val regions = SharedFixtures.load("imperial_regions.json").getJSONArray("regions")
         val fixture = (0 until regions.length()).map { regions.getString(it) }.toSet()
         assertEquals(fixture, WorkoutFormat.IMPERIAL_REGIONS)
     }
 
     @Test
     fun paceAndSpeedMatchTheSharedVectors() {
-        val vectors = fixture("pace_speed_vectors.json")
+        val vectors = SharedFixtures.load("pace_speed_vectors.json")
         assertEquals(vectors.getDouble("minPaceMetersPerSecond"), WorkoutFormat.MIN_PACE_SPEED, 0.0)
         val showsPace = vectors.getJSONObject("showsPace")
         WatchActivityType.entries.forEach { type ->
@@ -70,23 +69,9 @@ class WorkoutFormatTest {
         }
     }
 
-    private fun JSONObject.cases(key: String): List<JSONObject> {
-        val array = getJSONArray(key)
-        return (0 until array.length()).map { array.getJSONObject(it) }
-    }
+    private fun JSONObject.cases(key: String): List<JSONObject> = objects(key)
 
-    private fun JSONObject.speed(): Double? = if (isNull("metersPerSecond")) null else getDouble("metersPerSecond")
-
-    /** Reads test/fixtures/[name]; Gradle's working directory is android/wear, so walk up to the repo root. */
-    private fun fixture(name: String): JSONObject {
-        var dir: File? = File(System.getProperty("user.dir")!!).absoluteFile
-        while (dir != null) {
-            val candidate = File(dir, "test/fixtures/$name")
-            if (candidate.isFile) return JSONObject(candidate.readText())
-            dir = dir.parentFile
-        }
-        throw AssertionError("$name not found")
-    }
+    private fun JSONObject.speed(): Double? = optionalDouble("metersPerSecond")
 
     @Test
     fun paceIsMinutesPerKilometreOrMile() {

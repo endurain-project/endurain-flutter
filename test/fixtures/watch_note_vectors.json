@@ -1,0 +1,118 @@
+{
+  "description": "The one note below a workout's metrics on the Wear OS app (workoutNote, ActiveScreen.kt) and the Apple Watch app (WorkoutMetricsDisplay.swift). The most pressing state wins, in this order: saving (the workout is ending), autoPaused (auto-pause made the current pause), locationOff (location access is off, so no route, distance or pace is recorded), then, only while the workout runs (sensors stop while paused, so their state says nothing then): gpsAcquiring, gpsLost, heartRateMissing (no heart rate is recorded: on Wear OS its permission is off, on the Apple Watch none ever arrived), heartRateUnavailable (the sensor stopped delivering). expected is null when no note shows. paceWhilePaused: a workout that is not running is not moving, so the pace or speed line formats no speed (shownMetersPerSecond null), whatever the last reading was. countdownNotes: the note of the start countdown (countdownNote on both watches), while GPS warms up: locationOff, then gpsAcquiring; a lost signal shows nothing, as no workout runs yet.",
+  "notes": [
+    {
+      "name": "saving wins over everything",
+      "ending": true,
+      "pausedAutomatically": true,
+      "running": false,
+      "locationDenied": true,
+      "gps": "lost",
+      "heartRate": "missing",
+      "expected": "saving"
+    },
+    {
+      "name": "an automatic pause wins over location off",
+      "ending": false,
+      "pausedAutomatically": true,
+      "running": false,
+      "locationDenied": true,
+      "gps": "lost",
+      "heartRate": "unavailable",
+      "expected": "autoPaused"
+    },
+    {
+      "name": "location off wins over the GPS warm-up",
+      "ending": false,
+      "pausedAutomatically": false,
+      "running": true,
+      "locationDenied": true,
+      "gps": "acquiring",
+      "heartRate": "missing",
+      "expected": "locationOff"
+    },
+    {
+      "name": "location off shows during a pause the user made",
+      "ending": false,
+      "pausedAutomatically": false,
+      "running": false,
+      "locationDenied": true,
+      "gps": "lost",
+      "heartRate": "available",
+      "expected": "locationOff"
+    },
+    {
+      "name": "the GPS warm-up wins over a missing heart rate",
+      "ending": false,
+      "pausedAutomatically": false,
+      "running": true,
+      "locationDenied": false,
+      "gps": "acquiring",
+      "heartRate": "missing",
+      "expected": "gpsAcquiring"
+    },
+    {
+      "name": "a lost GPS signal wins over an unavailable heart rate",
+      "ending": false,
+      "pausedAutomatically": false,
+      "running": true,
+      "locationDenied": false,
+      "gps": "lost",
+      "heartRate": "unavailable",
+      "expected": "gpsLost"
+    },
+    {
+      "name": "a missing heart rate",
+      "ending": false,
+      "pausedAutomatically": false,
+      "running": true,
+      "locationDenied": false,
+      "gps": "available",
+      "heartRate": "missing",
+      "expected": "heartRateMissing"
+    },
+    {
+      "name": "an unavailable heart rate",
+      "ending": false,
+      "pausedAutomatically": false,
+      "running": true,
+      "locationDenied": false,
+      "gps": "available",
+      "heartRate": "unavailable",
+      "expected": "heartRateUnavailable"
+    },
+    {
+      "name": "good signals show no note",
+      "ending": false,
+      "pausedAutomatically": false,
+      "running": true,
+      "locationDenied": false,
+      "gps": "available",
+      "heartRate": "available",
+      "expected": null
+    },
+    {
+      "name": "a pause the user made shows no sensor note",
+      "ending": false,
+      "pausedAutomatically": false,
+      "running": false,
+      "locationDenied": false,
+      "gps": "lost",
+      "heartRate": "missing",
+      "expected": null
+    }
+  ],
+  "paceWhilePaused": [
+    { "name": "a running run shows its pace", "activityType": "run", "running": true, "metersPerSecond": 4.0, "shownMetersPerSecond": 4.0 },
+    { "name": "a paused run shows no pace", "activityType": "run", "running": false, "metersPerSecond": 4.0, "shownMetersPerSecond": null },
+    { "name": "a running ride shows its speed", "activityType": "ride", "running": true, "metersPerSecond": 10.0, "shownMetersPerSecond": 10.0 },
+    { "name": "a paused ride shows no speed", "activityType": "ride", "running": false, "metersPerSecond": 10.0, "shownMetersPerSecond": null }
+  ],
+  "countdownNotes": [
+    { "name": "a missing location permission wins over the GPS warm-up", "locationDenied": true, "gps": "acquiring", "expected": "locationOff" },
+    { "name": "a missing location permission shows with no GPS", "locationDenied": true, "gps": "lost", "expected": "locationOff" },
+    { "name": "the GPS warm-up shows while acquiring", "locationDenied": false, "gps": "acquiring", "expected": "gpsAcquiring" },
+    { "name": "no fix yet is not a lost signal before the workout starts", "locationDenied": false, "gps": "lost", "expected": null },
+    { "name": "nothing shows once GPS is available", "locationDenied": false, "gps": "available", "expected": null }
+  ]
+}

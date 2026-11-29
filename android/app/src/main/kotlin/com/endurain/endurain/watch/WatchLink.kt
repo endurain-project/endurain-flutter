@@ -2,7 +2,6 @@ package com.endurain.endurain.watch
 
 import android.content.Context
 import com.endurain.endurain.watchlink.HandoffFileStore
-import com.endurain.endurain.watchlink.WatchSettings
 import java.io.File
 
 /**
@@ -37,6 +36,17 @@ interface WatchLink {
 
     fun stopObserving()
 }
+
+/**
+ * The recording settings the phone shares with the watch (the Dart
+ * `WatchSettings`). The Wear OS app reads only [autoPauseEnabled]: Health
+ * Services pauses on its own, with no delay to set. The delay stays in the
+ * item, which Wear OS apps released before this one require.
+ */
+data class WatchSettings(
+    val autoPauseEnabled: Boolean,
+    val autoPauseDelaySeconds: Int,
+)
 
 /** Maps the link state to a Dart `WatchLinkStatus` name. */
 object WatchLinkState {

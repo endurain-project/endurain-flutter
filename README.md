@@ -485,7 +485,8 @@ are in `ios/Shared/Platform`.
   yet. The watch keeps every workout until the phone confirms it, and sends a
   delivered workout again if the phone has not confirmed it, the next time
   the watch syncs (the phone ignores duplicates). The first resend waits 10
-  minutes and each later one twice as long, up to 24 hours.
+  minutes and each later one twice as long, up to 24 hours. Workouts the phone
+  never confirms are dropped from the watch after 90 days, as on Wear OS.
 - Health Sync skips every workout the watch app saved to Health, so a watch
   workout is never imported twice.
 

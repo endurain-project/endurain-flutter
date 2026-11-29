@@ -17,6 +17,14 @@ final class HandoffFileStoreTests: XCTestCase {
         try? FileManager.default.removeItem(at: directory)
     }
 
+    private func entry(_ sessionId: String) -> HandoffFileStore.Entry? {
+        return ((try? store.entries()) ?? []).first { $0.sessionId == sessionId }
+    }
+
+    private func storedData(_ sessionId: String) -> Data? {
+        return entry(sessionId).flatMap { try? Data(contentsOf: $0.url) }
+    }
+
     func testMissingDirectoryIsAnEmptyStore() throws {
         XCTAssertTrue(try store.entries().isEmpty)
         XCTAssertTrue(store.isEmpty)
@@ -28,7 +36,7 @@ final class HandoffFileStoreTests: XCTestCase {
 
         let ids = try store.entries().map { $0.sessionId }
         XCTAssertEqual(Set(ids), ["session-a", "session/b"])
-        XCTAssertEqual(store.data(for: "session/b"), Data("b".utf8))
+        XCTAssertEqual(storedData("session/b"), Data("b".utf8))
         XCTAssertTrue(try store.entries().allSatisfy { $0.deliveredAt == nil })
     }
 
@@ -40,7 +48,7 @@ final class HandoffFileStoreTests: XCTestCase {
         let entries = try store.entries()
         XCTAssertEqual(entries.count, 1)
         XCTAssertNil(entries[0].deliveredAt)
-        XCTAssertEqual(store.data(for: "s"), Data("second".utf8))
+        XCTAssertEqual(storedData("s"), Data("second".utf8))
     }
 
     func testFileNamesAreInjective() throws {
@@ -52,7 +60,7 @@ final class HandoffFileStoreTests: XCTestCase {
         }
         XCTAssertEqual(Set(try store.entries().map { $0.sessionId }), Set(ids))
         for id in ids {
-            XCTAssertEqual(store.data(for: id), Data(id.utf8))
+            XCTAssertEqual(storedData(id), Data(id.utf8))
         }
     }
 
@@ -67,13 +75,13 @@ final class HandoffFileStoreTests: XCTestCase {
         let deliveredAt = Date(timeIntervalSince1970: 1_800_000_000)
         store.markDelivered("s", at: deliveredAt)
 
-        let entry = try XCTUnwrap(store.entry(for: "s"))
+        let entry = try XCTUnwrap(entry("s"))
         XCTAssertEqual(
             try XCTUnwrap(entry.deliveredAt).timeIntervalSince1970,
             deliveredAt.timeIntervalSince1970,
             accuracy: 1
         )
-        XCTAssertEqual(store.data(for: "s"), Data("a".utf8))
+        XCTAssertEqual(storedData("s"), Data("a".utf8))
     }
 
     func testRemoveDropsPendingAndDeliveredCopies() throws {
@@ -98,7 +106,7 @@ final class HandoffFileStoreTests: XCTestCase {
         let toSend = store.entriesToTransfer(at: now, baseDelay: 600, maxDelay: 86_400)
 
         XCTAssertEqual(Set(toSend.map { $0.sessionId }), ["pending", "unacknowledged"])
-        // Nothing unacknowledged is ever dropped.
+        // Choosing what to transfer drops nothing.
         XCTAssertEqual(try store.entries().count, 3)
     }
 
@@ -110,9 +118,9 @@ final class HandoffFileStoreTests: XCTestCase {
 
         store.markDelivered("s", at: now)
 
-        let entry = try XCTUnwrap(store.entry(for: "s"))
+        let entry = try XCTUnwrap(entry("s"))
         XCTAssertEqual(try XCTUnwrap(entry.deliveredAt).timeIntervalSince(now), 0, accuracy: 1)
-        XCTAssertEqual(store.data(for: "s"), Data("route".utf8))
+        XCTAssertEqual(storedData("s"), Data("route".utf8))
         XCTAssertTrue(store.entriesToTransfer(at: now, baseDelay: 600, maxDelay: 86_400).isEmpty)
     }
 
@@ -138,11 +146,11 @@ final class HandoffFileStoreTests: XCTestCase {
         try store.save(Data("route".utf8), sessionId: "s")
 
         store.markDelivered("s", at: now)
-        XCTAssertEqual(try XCTUnwrap(store.entry(for: "s")).deliveryAttempts, 1)
+        XCTAssertEqual(try XCTUnwrap(entry("s")).deliveryAttempts, 1)
         store.markDelivered("s", at: now)
-        XCTAssertEqual(try XCTUnwrap(store.entry(for: "s")).deliveryAttempts, 2)
+        XCTAssertEqual(try XCTUnwrap(entry("s")).deliveryAttempts, 2)
         store.markDelivered("s", at: now)
-        XCTAssertEqual(try XCTUnwrap(store.entry(for: "s")).deliveryAttempts, 3)
+        XCTAssertEqual(try XCTUnwrap(entry("s")).deliveryAttempts, 3)
 
         // After three deliveries the wait is 4 x the base delay.
         func due(after seconds: TimeInterval) -> Bool {
@@ -154,8 +162,8 @@ final class HandoffFileStoreTests: XCTestCase {
         }
         XCTAssertFalse(due(after: 2_399))
         XCTAssertTrue(due(after: 2_400))
-        // Never deleted, however long it stays unacknowledged.
-        XCTAssertEqual(store.data(for: "s"), Data("route".utf8))
+        // Redelivering it never deletes it.
+        XCTAssertEqual(storedData("s"), Data("route".utf8))
     }
 
     func testAttemptsSurviveANewStoreInstanceAndResetOnSave() throws {
@@ -165,12 +173,12 @@ final class HandoffFileStoreTests: XCTestCase {
         store.markDelivered("s", at: now)
 
         let reopened = HandoffFileStore(directory: directory)
-        XCTAssertEqual(try XCTUnwrap(reopened.entry(for: "s")).deliveryAttempts, 2)
+        XCTAssertEqual(try XCTUnwrap(reopened.entries().first).deliveryAttempts, 2)
 
         try store.save(Data("b".utf8), sessionId: "s")
-        XCTAssertEqual(try XCTUnwrap(store.entry(for: "s")).deliveryAttempts, 0)
+        XCTAssertEqual(try XCTUnwrap(entry("s")).deliveryAttempts, 0)
         store.markDelivered("s", at: now)
-        XCTAssertEqual(try XCTUnwrap(store.entry(for: "s")).deliveryAttempts, 1)
+        XCTAssertEqual(try XCTUnwrap(entry("s")).deliveryAttempts, 1)
     }
 
     func testRemoveAlsoDropsTheAttemptCount() throws {
@@ -181,6 +189,39 @@ final class HandoffFileStoreTests: XCTestCase {
         XCTAssertTrue(store.isEmpty)
         let leftovers = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
         XCTAssertTrue(leftovers.isEmpty)
+    }
+
+    func testPruneDropsWhatWasSavedBeforeTheCutoff() throws {
+        let cutoff = Date().addingTimeInterval(-60 * 60)
+        try store.save(Data("old".utf8), sessionId: "old")
+        try store.save(Data("old".utf8), sessionId: "old-delivered")
+        try store.save(Data("new".utf8), sessionId: "new")
+        for id in ["old", "old-delivered"] {
+            try FileManager.default.setAttributes(
+                [.creationDate: cutoff.addingTimeInterval(-1)],
+                ofItemAtPath: try XCTUnwrap(entry(id)).url.path
+            )
+        }
+        // A later delivery does not make an old workout new.
+        store.markDelivered("old-delivered", at: cutoff.addingTimeInterval(60))
+
+        XCTAssertEqual(Set(store.pruneSavedBefore(cutoff)), ["old", "old-delivered"])
+        XCTAssertEqual(try store.entries().map { $0.sessionId }, ["new"])
+        XCTAssertTrue(store.pruneSavedBefore(cutoff).isEmpty)
+    }
+
+    func testSavingAgainRestartsTheSavedClock() throws {
+        let cutoff = Date().addingTimeInterval(-60 * 60)
+        try store.save(Data("a".utf8), sessionId: "s")
+        try FileManager.default.setAttributes(
+            [.creationDate: cutoff.addingTimeInterval(-1)],
+            ofItemAtPath: try XCTUnwrap(entry("s")).url.path
+        )
+
+        try store.save(Data("b".utf8), sessionId: "s")
+
+        XCTAssertTrue(store.pruneSavedBefore(cutoff).isEmpty)
+        XCTAssertEqual(storedData("s"), Data("b".utf8))
     }
 
     func testMarkDeliveredIgnoresAnUnknownSession() throws {
@@ -311,6 +352,15 @@ final class WatchRecordingStoreTests: XCTestCase {
         )
     }
 
+    func testLoadClearsARecordingThatCannotBeRead() throws {
+        try store.begin(WatchRecording(sessionId: "s", activityType: .run, startedAt: start))
+        try store.append([point(at: 1)])
+        try Data("{not json".utf8).write(to: directory.appendingPathComponent("recording.json"))
+
+        XCTAssertNil(store.load())
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
+    }
+
     func testBeginDiscardsThePreviousRecording() throws {
         try store.begin(WatchRecording(sessionId: "old", activityType: .run, startedAt: start))
         try store.append([point(at: 1)])
@@ -399,6 +449,37 @@ final class WatchHandoffBuilderTests: XCTestCase {
 }
 
 final class WatchProtocolTests: XCTestCase {
+    func testTimestampsAreWrittenWithMillisecondsAndReadWithOrWithout() throws {
+        let date = Date(timeIntervalSince1970: 1_800_000_000.25)
+        XCTAssertEqual(WatchProtocol.timestamp(date), "2027-01-15T08:00:00.250Z")
+
+        XCTAssertEqual(
+            try XCTUnwrap(WatchProtocol.date(fromTimestamp: "2027-01-15T08:00:00.250Z")).timeIntervalSince1970,
+            date.timeIntervalSince1970,
+            accuracy: 0.0005
+        )
+        XCTAssertEqual(
+            WatchProtocol.date(fromTimestamp: "2027-01-15T08:00:00Z"),
+            Date(timeIntervalSince1970: 1_800_000_000)
+        )
+        XCTAssertNil(WatchProtocol.date(fromTimestamp: "2027-01-15"))
+        XCTAssertNil(WatchProtocol.date(fromTimestamp: ""))
+    }
+
+    func testAutoPauseSettingsNeedADelayOfASecondOrMore() {
+        func settings(delay: Int) -> WatchAutoPauseSettings? {
+            return WatchProtocol.autoPauseSettings(in: [
+                WatchProtocol.keyVersion: WatchProtocol.payloadVersion,
+                WatchProtocol.keyAutoPauseEnabled: true,
+                WatchProtocol.keyAutoPauseDelaySeconds: delay,
+            ])
+        }
+        XCTAssertEqual(WatchProtocol.minAutoPauseDelaySeconds, 1)
+        XCTAssertEqual(settings(delay: 1), WatchAutoPauseSettings(enabled: true, delaySeconds: 1))
+        XCTAssertNil(settings(delay: 0))
+        XCTAssertNil(settings(delay: -5))
+    }
+
     func testAcknowledgementRoundTrips() {
         let ack = WatchProtocol.acknowledgement(sessionId: "s1")
         XCTAssertEqual(WatchProtocol.acknowledgedSessionId(in: ack), "s1")

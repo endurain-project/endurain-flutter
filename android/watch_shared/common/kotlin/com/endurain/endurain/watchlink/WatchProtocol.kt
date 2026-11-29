@@ -17,8 +17,9 @@ import java.time.format.DateTimeParseException
  * the watch then deletes its copy and its handoff item, and the phone drops
  * the acknowledgement when it sees the handoff item deleted.
  *
- * The phone also keeps one item at [SETTINGS_PATH] with the [WatchSettings]
- * the watch records with; the watch reads the latest one.
+ * The phone also keeps one item at [SETTINGS_PATH] with its auto-pause
+ * settings ([KEY_AUTO_PAUSE_ENABLED], [KEY_AUTO_PAUSE_DELAY_SECONDS]); the
+ * watch reads the latest one.
  */
 object WatchProtocol {
     /** Mirrors `WatchSessionHandoff.currentPayloadVersion` in Dart. */
@@ -41,6 +42,9 @@ object WatchProtocol {
     /** Mirror the Dart `WatchTransportChannelContract` argument names. */
     const val KEY_AUTO_PAUSE_ENABLED = "autoPauseEnabled"
     const val KEY_AUTO_PAUSE_DELAY_SECONDS = "autoPauseDelaySeconds"
+
+    /** The shortest auto-pause delay a settings payload may carry, as `WatchProtocol.swift` checks. */
+    const val MIN_AUTO_PAUSE_DELAY_SECONDS = 1
 
     /** `PutDataRequest.WEAR_URI_SCHEME`, spelled out so the build without Play Services compiles too. */
     private const val DATA_LAYER_SCHEME = "wear"
@@ -65,11 +69,13 @@ object WatchProtocol {
     fun dataLayerUri(path: String): Uri = Uri.Builder().scheme(DATA_LAYER_SCHEME).path(path).build()
 
     /**
-     * Whether a receiver can process an item written with [version]. Older
-     * versions stay readable; a newer one comes from an app this build does not
-     * understand yet, so it is neither processed nor acknowledged.
+     * Whether a receiver can process an item written with [version], null
+     * when the item carries none. Older versions stay readable, and so does a
+     * missing one (written before items carried it); a newer one comes from
+     * an app this build does not understand yet, so it is neither processed
+     * nor acknowledged. Dart and Swift apply the same rule.
      */
-    fun isSupportedVersion(version: Int): Boolean = version <= PAYLOAD_VERSION
+    fun isSupportedVersion(version: Int?): Boolean = version == null || version <= PAYLOAD_VERSION
 
     /**
      * Reads [stream] fully, or returns null once it holds more than
@@ -106,13 +112,3 @@ object WatchProtocol {
     private val isoFormatter: DateTimeFormatter =
         DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)
 }
-
-/**
- * The recording settings the phone shares with the watch (the Dart
- * `WatchSettings`): the phone's auto-pause choice. Health Services has no
- * pause delay, so the Wear OS app uses only [autoPauseEnabled].
- */
-data class WatchSettings(
-    val autoPauseEnabled: Boolean,
-    val autoPauseDelaySeconds: Int,
-)

@@ -1,7 +1,6 @@
 package com.endurain.endurain.wear
 
 import com.endurain.endurain.watchlink.WatchActivityType
-import com.endurain.endurain.watchlink.WatchSettings
 
 // Fakes of the recorder's collaborators, shared by the JVM tests.
 
@@ -122,10 +121,10 @@ internal class FakePlatform(private val clock: () -> Long) : WorkoutPlatform {
 
 internal class FakeCountdownSetting(override var seconds: Int = 0) : CountdownSetting
 
-internal class FakeWatchSettingsStore(var settings: WatchSettings? = null) : WatchSettingsStore {
-    override fun load(): WatchSettings? = settings
+internal class FakeWatchSettingsStore(var autoPauseEnabled: Boolean? = null) : WatchSettingsStore {
+    override fun autoPauseEnabled(): Boolean? = autoPauseEnabled
 
-    override fun save(settings: WatchSettings) {
-        this.settings = settings
+    override fun saveAutoPauseEnabled(enabled: Boolean) {
+        autoPauseEnabled = enabled
     }
 }
