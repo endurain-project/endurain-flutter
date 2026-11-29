@@ -10,8 +10,10 @@ import Foundation
 final class WorkoutAutoPause {
     /// What a batch of fixes means for the workout.
     struct Outcome {
-        /// Fixes of a running workout to add to the track. The fix that
-        /// triggers an automatic pause, and those after it, are left out.
+        /// Fixes to add to the track. For a running workout the fix that
+        /// triggers an automatic pause, and those after it, are left out;
+        /// for an automatic resume it is the fix that triggered it, the
+        /// first of the new segment, as on the iPhone.
         var fixesToRecord: [CLLocation] = []
         var transition: MovementAutoPauseTransition = .none
     }
@@ -45,10 +47,35 @@ final class WorkoutAutoPause {
         for location in locations {
             let transition = detector.onAutoPausedPoint(Self.sample(location))
             if case .autoResume = transition {
-                return Outcome(transition: transition)
+                return Outcome(fixesToRecord: [location], transition: transition)
             }
         }
         return Outcome()
+    }
+
+    /// When stillness reaches the pause delay if no movement arrives first,
+    /// or nil with auto-pause off. Core Location can stop delivering fixes
+    /// while the watch stands still, so the workout schedules [stationary]
+    /// for this time instead of waiting for a fix.
+    var pauseDueDate: Date? {
+        return detector.autoPauseDueAtMillis.map(Self.date(fromMillis:))
+    }
+
+    /// Times stillness to [date] without a fix; `.autoPause` once it reached
+    /// the delay.
+    func stationary(at date: Date) -> MovementAutoPauseTransition {
+        return detector.onStationary(atMillis: Self.millis(date))
+    }
+
+    /// When an automatic pause reported at [date] starts: when movement
+    /// last stopped, so the stillness delay is not counted as active time,
+    /// but not before the current run of the clock, [runStartedAt].
+    func pauseDate(at date: Date, runStartedAt: Date?) -> Date {
+        var pausedAt = min(detector.lastMovementAtMillis.map(Self.date(fromMillis:)) ?? date, date)
+        if let runStartedAt {
+            pausedAt = max(pausedAt, min(runStartedAt, date))
+        }
+        return pausedAt
     }
 
     private func running(_ locations: [CLLocation]) -> Outcome {
@@ -70,5 +97,9 @@ final class WorkoutAutoPause {
 
     private static func millis(_ date: Date) -> Int64 {
         return Int64(date.timeIntervalSince1970 * 1000)
+    }
+
+    private static func date(fromMillis millis: Int64) -> Date {
+        return Date(timeIntervalSince1970: Double(millis) / 1000)
     }
 }

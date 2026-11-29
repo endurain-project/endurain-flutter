@@ -21,4 +21,70 @@ final class WorkoutFormatTests: XCTestCase {
     func testDurationDropsFractionsOfASecond() {
         XCTAssertEqual(WorkoutFormat.duration(59.9), "00:59")
     }
+
+    // MARK: - Shared vectors (test/fixtures/pace_speed_vectors.json)
+
+    /// The vectors the phone (Dart) and Wear OS (Kotlin) tests also read.
+    /// Located relative to this source file, so they need no resource wiring.
+    private func vectors() throws -> [String: Any] {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()  // EndurainWatchTests
+            .deletingLastPathComponent()  // ios
+            .deletingLastPathComponent()  // repo root
+            .appendingPathComponent("test/fixtures/pace_speed_vectors.json")
+        return try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+    }
+
+    private func cases(_ key: String) throws -> [[String: Any]] {
+        let items = try XCTUnwrap(try vectors()[key] as? [[String: Any]])
+        XCTAssertFalse(items.isEmpty)
+        return items
+    }
+
+    private let posix = Locale(identifier: "en_US_POSIX")
+
+    func testPaceMatchesTheSharedVectors() throws {
+        for vector in try cases("pace") {
+            let speed = (vector["metersPerSecond"] as? NSNumber)?.doubleValue
+            let imperial = try XCTUnwrap(vector["imperial"] as? Bool)
+            XCTAssertEqual(
+                WorkoutFormat.pace(speed, imperial: imperial),
+                vector["expected"] as? String,
+                vector["name"] as? String ?? ""
+            )
+        }
+    }
+
+    func testSpeedMatchesTheSharedVectors() throws {
+        for vector in try cases("speed") {
+            let speed = try XCTUnwrap((vector["metersPerSecond"] as? NSNumber)?.doubleValue)
+            let imperial = try XCTUnwrap(vector["imperial"] as? Bool)
+            XCTAssertEqual(
+                WorkoutFormat.speed(speed, imperial: imperial, locale: posix),
+                vector["expected"] as? String,
+                vector["name"] as? String ?? ""
+            )
+        }
+    }
+
+    func testNoPaceBelowTheSharedThreshold() throws {
+        let threshold = try XCTUnwrap(try vectors()["minPaceMetersPerSecond"] as? NSNumber)
+        XCTAssertEqual(WorkoutFormat.minPaceMetersPerSecond, threshold.doubleValue)
+    }
+
+    func testActivitiesThatShowPaceMatchTheSharedVectors() throws {
+        let showsPace = try XCTUnwrap(try vectors()["showsPace"] as? [String: Bool])
+        XCTAssertEqual(Set(showsPace.keys), Set(WatchActivityType.allCases.map(\.rawValue)))
+        for type in WatchActivityType.allCases {
+            XCTAssertEqual(type.showsPace, showsPace[type.rawValue], type.rawValue)
+        }
+    }
+
+    func testDistanceValueHasTwoDecimalsWithoutAUnit() {
+        XCTAssertEqual(WorkoutFormat.distanceValue(1500, imperial: false, locale: posix), "1.50")
+        XCTAssertEqual(WorkoutFormat.distanceValue(1609.344, imperial: true, locale: posix), "1.00")
+        XCTAssertEqual(WorkoutFormat.distanceValue(nil, imperial: false, locale: posix), "0.00")
+        XCTAssertEqual(WorkoutFormat.distanceValue(1500, imperial: false, locale: Locale(identifier: "de_DE")), "1,50")
+    }
 }

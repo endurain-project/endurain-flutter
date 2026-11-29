@@ -48,6 +48,7 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
             if let heartRate {
                 let bpm = Int(heartRate.rounded())
                 self.heartRateBpm = bpm
+                self.signals.noteHeartRate(at: now)
                 self.route.noteHeartRate(bpm, at: now)
             }
             if let distance {

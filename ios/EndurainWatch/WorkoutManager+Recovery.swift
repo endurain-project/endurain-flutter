@@ -99,7 +99,9 @@ extension WorkoutManager {
             Task { await finish(at: session.endDate ?? now) }
         default:
             phase = .running
+            signals.expectHeartRate(from: now)
             location.start()
+            scheduleStationaryAutoPause()
         }
     }
 
@@ -117,6 +119,8 @@ extension WorkoutManager {
             points: points,
             endedAt: end,
             elapsedSeconds: elapsed,
+            // Only the live builder knew the distance.
+            distanceMeters: nil,
             healthWorkoutId: nil
         )
     }

@@ -1,14 +1,5 @@
 import Foundation
 
-/// Activity types the watch can record, by their Endurain API value (the Dart
-/// `ActivityType.apiValue`).
-enum WatchActivityType: String, CaseIterable, Codable {
-    case run
-    case ride
-    case walk
-    case hike
-}
-
 /// Timing state of a workout being recorded on the watch.
 ///
 /// Persisted on every pause and resume, so a session interrupted by a crash

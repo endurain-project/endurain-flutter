@@ -60,13 +60,17 @@
 				<string>C617.1</string>
 			</array>
 		</dict>
-		<!-- WorkoutManager keeps the start countdown setting in the app's own defaults. -->
+		<!-- WorkoutManager keeps the start countdown setting in the app's own
+		     defaults (CA92.1). WorkoutGlanceStore keeps the last workout and the
+		     waiting count in the App Group shared with the widget extension
+		     (1C8F.1). -->
 		<dict>
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>CA92.1</string>
+				<string>1C8F.1</string>
 			</array>
 		</dict>
 	</array>

@@ -44,6 +44,8 @@ final class PhoneLink: NSObject, WCSessionDelegate {
     private(set) var waitingCount = 0
 
     @ObservationIgnored nonisolated let outbox: HandoffFileStore
+    /// Shows the waiting count in the complications.
+    @ObservationIgnored nonisolated private let glance: WorkoutGlanceStore
 
     // `UserDefaults` is documented as thread-safe but is not marked Sendable.
     @ObservationIgnored nonisolated(unsafe) private let defaults: UserDefaults
@@ -51,10 +53,12 @@ final class PhoneLink: NSObject, WCSessionDelegate {
 
     init(
         outbox: HandoffFileStore = HandoffFileStore(directory: PhoneLink.defaultOutboxDirectory()),
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        glance: WorkoutGlanceStore = .shared
     ) {
         self.outbox = outbox
         self.defaults = defaults
+        self.glance = glance
         super.init()
     }
 
@@ -121,7 +125,9 @@ final class PhoneLink: NSObject, WCSessionDelegate {
     nonisolated private func refreshWaitingCount() {
         let count = ((try? outbox.entries()) ?? []).count
         Task { @MainActor [weak self] in
-            self?.waitingCount = count
+            guard let self else { return }
+            self.waitingCount = count
+            self.glance.saveWaitingCount(count)
         }
     }
 

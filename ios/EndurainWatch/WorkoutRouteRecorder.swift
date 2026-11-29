@@ -13,7 +13,7 @@ final class WorkoutRouteRecorder {
     nonisolated private static let log = AppLogger.make(category: "WorkoutRouteRecorder")
 
     /// GPS fixes less accurate than this are not recorded.
-    static let maxHorizontalAccuracyMeters: CLLocationAccuracy = 50
+    nonisolated static let maxHorizontalAccuracyMeters: CLLocationAccuracy = 50
 
     /// A heart rate reading older than this is not attached to a point.
     static let heartRateFreshness: TimeInterval = 10
