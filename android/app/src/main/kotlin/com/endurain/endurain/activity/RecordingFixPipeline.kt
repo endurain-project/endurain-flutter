@@ -164,7 +164,7 @@ internal class RecordingFixPipeline(
             session.copy(
                 status = ActiveActivitySessionData.STATUS_PAUSED,
                 pausedAt = IsoTime.format(Date(pausedAtMillis)),
-                elapsedDurationSeconds = session.elapsedSecondsAt(pausedAtMillis),
+                elapsedDurationSeconds = SessionTiming.elapsedSeconds(session, pausedAtMillis),
                 pausedAutomatically = true,
             )
         } ?: return

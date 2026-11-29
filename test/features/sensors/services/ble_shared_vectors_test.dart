@@ -4,10 +4,13 @@ import 'dart:io';
 import 'package:endurain/features/sensors/services/cycling_power_measurement_parser.dart';
 import 'package:endurain/features/sensors/services/cycling_speed_cadence_measurement_parser.dart';
 import 'package:endurain/features/sensors/services/heart_rate_measurement_parser.dart';
+import 'package:endurain/features/sensors/services/running_speed_cadence_measurement_parser.dart';
+import 'package:endurain/features/sensors/services/sensor_measurement_decoder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // The same vectors run against the Kotlin GATT clients (see the
-// `kotlinFunction` key in each file), keeping both decoders on one wire format.
+// `kotlinFunction` key in each file), keeping both decoders on one wire format
+// and one crank cadence derivation.
 
 Map<String, dynamic> _load(String name) =>
     jsonDecode(File('test/fixtures/$name').readAsStringSync())
@@ -57,6 +60,43 @@ void main() {
         );
         expect(crank?.cumulativeCrankRevolutions, spec['crankRevolutions']);
         expect(crank?.lastCrankEventTime, spec['lastCrankEventTime']);
+      });
+    }
+  });
+
+  group('shared BLE crank cadence sequences', () {
+    final json = _load('ble_cycling_speed_cadence_vectors.json');
+    for (final sequence in _list(json, 'cadenceSequences')) {
+      test(sequence['name'] as String, () {
+        final decoder = CyclingSpeedCadenceMeasurementDecoder();
+        for (final step in _list(sequence, 'steps')) {
+          final measurements = decoder.decode(
+            _bytes(step['hex'] as String),
+            DateTime.fromMillisecondsSinceEpoch(
+              step['receivedAtMillis'] as int,
+              isUtc: true,
+            ),
+          );
+          expect(
+            measurements.isEmpty ? null : measurements.single.value,
+            step['rpm'],
+            reason: 'at ${step['receivedAtMillis']} ms',
+          );
+        }
+      });
+    }
+  });
+
+  group('shared BLE running speed and cadence vectors', () {
+    final json = _load('ble_running_speed_cadence_vectors.json');
+    for (final spec in _list(json, 'cases')) {
+      test(spec['name'] as String, () {
+        expect(
+          RunningSpeedCadenceMeasurementParser.parseInstantaneousCadenceSpm(
+            _bytes(spec['hex'] as String),
+          ),
+          spec['spm'],
+        );
       });
     }
   });

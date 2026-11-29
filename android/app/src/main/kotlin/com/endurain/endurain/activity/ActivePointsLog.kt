@@ -1,5 +1,6 @@
 package com.endurain.endurain.activity
 
+import com.endurain.endurain.watchlink.appendLogData
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
@@ -68,9 +69,9 @@ internal class ActivePointsLog(private val pointsFile: File) {
         for (line in lines) {
             builder.append(line).append('\n')
         }
-        pointsFile.appendText(builder.toString())
-        // A partial last line (a crash mid-write) merges with the first new
-        // line, so only extend the cache when the file ended cleanly.
+        appendLogData(pointsFile, builder.toString().toByteArray(Charsets.UTF_8))
+        // After a partial last line (a crash mid-write) the cache is rebuilt
+        // by the next read.
         if (cached == null || !cached.endsWithNewline) {
             return
         }

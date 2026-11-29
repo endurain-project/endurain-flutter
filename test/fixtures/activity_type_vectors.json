@@ -1,0 +1,14 @@
+{
+  "description": "Activity type wire values (the Endurain API value) and what each side maps them to. dart: the phone's ActivityType, which reads anything it does not know (or a missing value) as other. watch: the type the Wear OS (WatchActivityType.kt) and Apple Watch (WatchActivityType.swift) apps can record, null when the watch cannot record it. healthKit: the HKWorkoutActivityType a recorded workout is saved as (HealthKitActivityMapping.swift), null when it has none; the phone saves those as .other. healthServices: the Health Services ExerciseType the Wear OS app starts (HealthServicesExerciseGateway.exerciseType), null when the watch cannot record it. Values are case-sensitive.",
+  "types": [
+    { "apiValue": "run", "dart": "run", "watch": "run", "healthKit": "running", "healthServices": "RUNNING" },
+    { "apiValue": "ride", "dart": "ride", "watch": "ride", "healthKit": "cycling", "healthServices": "BIKING" },
+    { "apiValue": "walk", "dart": "walk", "watch": "walk", "healthKit": "walking", "healthServices": "WALKING" },
+    { "apiValue": "hike", "dart": "hike", "watch": "hike", "healthKit": "hiking", "healthServices": "HIKING" },
+    { "apiValue": "other", "dart": "other", "watch": null, "healthKit": null, "healthServices": null },
+    { "apiValue": "swim", "dart": "other", "watch": null, "healthKit": null, "healthServices": null },
+    { "apiValue": "Run", "dart": "other", "watch": null, "healthKit": null, "healthServices": null },
+    { "apiValue": "", "dart": "other", "watch": null, "healthKit": null, "healthServices": null },
+    { "apiValue": null, "dart": "other", "watch": null, "healthKit": null, "healthServices": null }
+  ]
+}

@@ -122,6 +122,58 @@ final class WorkoutMetricsDisplayTests: XCTestCase {
         XCTAssertNil(display(state(isRunning: false, gps: .lost, heartRate: .lost)).note)
     }
 
+    // MARK: - Shared vectors (test/fixtures/watch_note_vectors.json)
+
+    /// The cases the Wear OS (Kotlin) tests also read, so both watches show
+    /// the same note for the same state.
+    private func vectors() throws -> [String: Any] {
+        return try sharedFixture("watch_note_vectors.json")
+    }
+
+    func testTheMostImportantNoteWinsAsOnWearOS() throws {
+        let gps: [String: WorkoutSignal] = ["acquiring": .acquiring, "lost": .lost, "available": .available]
+        let heartRate: [String: WorkoutSignal] = ["missing": .missing, "unavailable": .lost, "available": .available]
+        for vector in try sharedCases(try vectors(), "notes") {
+            let name = vector["name"] as? String ?? ""
+            let shown = display(state(
+                isRunning: try XCTUnwrap(vector["running"] as? Bool),
+                isPausedAutomatically: try XCTUnwrap(vector["pausedAutomatically"] as? Bool),
+                isEnding: try XCTUnwrap(vector["ending"] as? Bool),
+                gps: try XCTUnwrap(gps[vector["gps"] as? String ?? ""]),
+                heartRate: try XCTUnwrap(heartRate[vector["heartRate"] as? String ?? ""]),
+                isLocationDenied: try XCTUnwrap(vector["locationDenied"] as? Bool)
+            ))
+            XCTAssertEqual(shown.note.map { "\($0)" }, vector["expected"] as? String, name)
+        }
+    }
+
+    func testAWorkoutThatIsNotRunningShowsNoPaceOrSpeedAsOnWearOS() throws {
+        for vector in try sharedCases(try vectors(), "paceWhilePaused") {
+            let type = try XCTUnwrap(WatchActivityType(rawValue: vector["activityType"] as? String ?? ""))
+            let shownSpeed = (vector["shownMetersPerSecond"] as? NSNumber)?.doubleValue
+            let shown = display(state(
+                type,
+                isRunning: try XCTUnwrap(vector["running"] as? Bool),
+                speed: (vector["metersPerSecond"] as? NSNumber)?.doubleValue
+            ))
+            let expected = type.showsPace
+                ? WorkoutFormat.pace(shownSpeed, imperial: false) ?? WorkoutMetricsDisplay.paceNone
+                : WorkoutFormat.speed(shownSpeed, imperial: false, locale: posix)
+            XCTAssertEqual(shown.paceOrSpeed.value, expected, vector["name"] as? String ?? "")
+        }
+    }
+
+    func testTheCountdownNoteMatchesWearOS() throws {
+        let gps: [String: WorkoutSignal] = ["acquiring": .acquiring, "lost": .lost, "available": .available]
+        for vector in try sharedCases(try vectors(), "countdownNotes") {
+            let note = WorkoutMetricsDisplay.countdownNote(
+                gps: try XCTUnwrap(gps[vector["gps"] as? String ?? ""]),
+                isLocationDenied: try XCTUnwrap(vector["locationDenied"] as? Bool)
+            )
+            XCTAssertEqual(note.map { "\($0)" }, vector["expected"] as? String, vector["name"] as? String ?? "")
+        }
+    }
+
     func testEveryNoteHasText() {
         for note in WorkoutMetricsDisplay.Note.allCases {
             XCTAssertFalse(note.text.isEmpty)

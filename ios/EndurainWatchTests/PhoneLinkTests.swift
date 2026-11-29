@@ -2,9 +2,10 @@ import XCTest
 
 @testable import EndurainWatch
 
-/// The watch's outbox policy: what is resent, when, and that nothing is lost.
-/// The store's own behaviour is covered by `HandoffFileStoreTests` in
-/// RunnerTests; these pin the schedule the watch app configures it with.
+/// The watch's outbox policy: what is resent, when, and how long an
+/// unconfirmed workout is kept. The store's own behaviour is covered by
+/// `HandoffFileStoreTests` in RunnerTests; these pin the schedule the watch
+/// app configures it with.
 @MainActor
 final class PhoneLinkTests: XCTestCase {
     private var directory: URL!
@@ -27,6 +28,11 @@ final class PhoneLinkTests: XCTestCase {
 
     private func makeLink() -> PhoneLink {
         return PhoneLink(outbox: outbox, defaults: defaults, glance: WorkoutGlanceStore(defaults: defaults) {})
+    }
+
+    private func storedData(_ sessionId: String) -> Data? {
+        let entry = ((try? outbox.entries()) ?? []).first { $0.sessionId == sessionId }
+        return entry.flatMap { try? Data(contentsOf: $0.url) }
     }
 
     private func due(after seconds: TimeInterval, from now: Date) -> Bool {
@@ -68,19 +74,48 @@ final class PhoneLinkTests: XCTestCase {
         XCTAssertTrue(due(after: 1_200, from: now))
     }
 
-    func testAnUnconfirmedWorkoutIsNeverDropped() throws {
+    func testRedeliveringNeverDropsAWorkout() throws {
         try outbox.save(Data("w".utf8), sessionId: "s")
         for _ in 0..<30 {
             outbox.markDelivered("s")
         }
-        XCTAssertEqual(outbox.data(for: "s"), Data("w".utf8))
+        XCTAssertEqual(storedData("s"), Data("w".utf8))
+    }
+
+    func testAnUnconfirmedWorkoutIsKeptForNinetyDaysAsOnWearOS() async throws {
+        XCTAssertEqual(PhoneLink.retention, 90 * 24 * 60 * 60)
+        let now = Date()
+        try outbox.save(Data("w".utf8), sessionId: "old")
+        try outbox.save(Data("w".utf8), sessionId: "kept")
+        outbox.markDelivered("old", at: now)
+        let old = try XCTUnwrap(outbox.entries().first { $0.sessionId == "old" })
+        try FileManager.default.setAttributes(
+            [.creationDate: now.addingTimeInterval(-PhoneLink.retention - 1)],
+            ofItemAtPath: old.url.path
+        )
+        let kept = try XCTUnwrap(outbox.entries().first { $0.sessionId == "kept" })
+        try FileManager.default.setAttributes(
+            [.creationDate: now.addingTimeInterval(-PhoneLink.retention + 60)],
+            ofItemAtPath: kept.url.path
+        )
+        let glance = WorkoutGlanceStore(defaults: defaults) {}
+        glance.saveWaitingCount(2)
+        let link = PhoneLink(outbox: outbox, defaults: defaults, glance: glance)
+
+        link.pruneExpired(now: now)
+
+        XCTAssertEqual(try outbox.entries().map { $0.sessionId }, ["kept"])
+        // The count is published from a task hopped to the main actor.
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(link.waitingCount, 1)
+        XCTAssertEqual(glance.load().waitingCount, 1)
     }
 
     func testEnqueueKeepsTheWorkoutAndCountsItAsWaiting() async throws {
         let link = makeLink()
         try link.enqueue(Data("w".utf8), sessionId: "queued")
 
-        XCTAssertEqual(outbox.data(for: "queued"), Data("w".utf8))
+        XCTAssertEqual(storedData("queued"), Data("w".utf8))
         // The count is published from a task hopped to the main actor.
         try await Task.sleep(for: .milliseconds(200))
         XCTAssertEqual(link.waitingCount, 1)
@@ -101,7 +136,7 @@ final class PhoneLinkTests: XCTestCase {
             didReceiveUserInfo: WatchProtocol.acknowledgement(sessionId: "done")
         )
 
-        XCTAssertNil(outbox.data(for: "done"))
+        XCTAssertNil(storedData("done"))
     }
 
     // MARK: - Settings from the phone
@@ -141,5 +176,87 @@ final class PhoneLinkTests: XCTestCase {
             WorkoutManager.defaultRecordingDirectory().lastPathComponent,
             "watch_recording"
         )
+    }
+}
+
+/// test/fixtures/watch_handoff_payload_vectors.json: the Dart tests read the
+/// expected payloads and the Wear OS tests build theirs, so the envelope the
+/// watch writes cannot drift from what the phone reads.
+final class WatchHandoffVectorsTests: XCTestCase {
+    private func vectors() throws -> [String: Any] {
+        return try sharedFixture("watch_handoff_payload_vectors.json")
+    }
+
+    private func date(_ value: Any?) throws -> Date {
+        return try XCTUnwrap(WatchProtocol.date(fromTimestamp: try XCTUnwrap(value as? String)))
+    }
+
+    private func double(_ value: Any?) -> Double? {
+        return (value as? NSNumber)?.doubleValue
+    }
+
+    func testBuildsTheSharedPayloads() throws {
+        let payloads = try sharedCases(try vectors(), "payloads").filter { $0["platform"] as? String == "apple_watch" }
+        XCTAssertFalse(payloads.isEmpty)
+        for vector in payloads {
+            let name = vector["name"] as? String ?? ""
+            let input = try XCTUnwrap(vector["recording"] as? [String: Any])
+            let autoPause = try XCTUnwrap(input["autoPause"] as? [String: Any])
+            let startedAt = try date(input["startedAt"])
+            var recording = WatchRecording(
+                sessionId: try XCTUnwrap(input["sessionId"] as? String),
+                activityType: try XCTUnwrap(WatchActivityType(rawValue: input["activityType"] as? String ?? "")),
+                startedAt: startedAt,
+                autoPause: WatchAutoPauseSettings(
+                    enabled: try XCTUnwrap(autoPause["enabled"] as? Bool),
+                    delaySeconds: try XCTUnwrap(autoPause["delaySeconds"] as? Int)
+                )
+            )
+            for pause in try XCTUnwrap(input["pauses"] as? [[String: Any]]) {
+                recording.pause(at: startedAt.addingTimeInterval(try XCTUnwrap(double(pause["pausedAtSeconds"]))))
+                recording.resume(at: startedAt.addingTimeInterval(try XCTUnwrap(double(pause["resumedAtSeconds"]))))
+            }
+            let points = try XCTUnwrap(input["points"] as? [[String: Any]]).map { point in
+                WatchRecordedPoint(
+                    timestamp: try date(point["t"]),
+                    latitude: try XCTUnwrap(double(point["lat"])),
+                    longitude: try XCTUnwrap(double(point["lon"])),
+                    segmentIndex: try XCTUnwrap(point["seg"] as? Int),
+                    elevationMeters: double(point["ele"]),
+                    horizontalAccuracyMeters: double(point["hAcc"]),
+                    verticalAccuracyMeters: double(point["vAcc"]),
+                    headingDegrees: double(point["head"]),
+                    speedMetersPerSecond: double(point["spd"]),
+                    speedAccuracyMetersPerSecond: double(point["spdAcc"]),
+                    heartRateBpm: point["hr"] as? Int
+                )
+            }
+
+            let built = try WatchHandoffBuilder.data(
+                recording: recording,
+                points: points,
+                endedAt: try date(input["endedAt"]),
+                elapsedSeconds: try XCTUnwrap(double(input["elapsedSeconds"])),
+                healthWorkoutId: input["healthWorkoutId"] as? String
+            )
+
+            let envelope = try XCTUnwrap(JSONSerialization.jsonObject(with: built) as? NSDictionary)
+            let expected = try XCTUnwrap(vector["expected"] as? NSDictionary)
+            XCTAssertEqual(envelope, expected, name)
+        }
+    }
+
+    func testAcceptsTheSharedPayloadVersions() throws {
+        let vectors = try vectors()
+        XCTAssertEqual(WatchProtocol.payloadVersion, vectors["currentVersion"] as? Int)
+        for vector in try sharedCases(vectors, "versions") {
+            // JSON null stands for a payload without a version.
+            let version = vector["version"] is NSNull ? nil : vector["version"]
+            XCTAssertEqual(
+                WatchProtocol.isSupported(version: version),
+                vector["accepted"] as? Bool,
+                vector["name"] as? String ?? ""
+            )
+        }
     }
 }

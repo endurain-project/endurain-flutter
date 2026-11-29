@@ -67,6 +67,19 @@
       "elapsedSeconds": 77
     },
     {
+      "name": "failed keeps the stored value",
+      "session": {
+        "status": "failed",
+        "startedAt": "2026-03-01T10:00:00.000Z",
+        "resumedAt": null,
+        "pausedAt": "2026-03-01T10:02:00.000Z",
+        "endedAt": null,
+        "elapsedDurationSeconds": 120
+      },
+      "referenceMillis": 1772360199000,
+      "elapsedSeconds": 120
+    },
+    {
       "name": "reference before the anchor adds nothing",
       "session": {
         "status": "recording",

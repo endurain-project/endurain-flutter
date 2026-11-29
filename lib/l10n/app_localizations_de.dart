@@ -1647,4 +1647,7 @@ class AppLocalizationsDe extends AppLocalizations {
   ) {
     return 'Distanz $distance. Zeit $duration. Runde: $lapMetric. Gesamt: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Kein Tempo';
 }

@@ -1623,4 +1623,7 @@ class AppLocalizationsUk extends AppLocalizations {
   ) {
     return 'Відстань $distance. Час $duration. Коло: $lapMetric. Загалом: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Немає темпу';
 }

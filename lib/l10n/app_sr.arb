@@ -653,5 +653,6 @@
         "example": "Pace 5:30 min/km"
       }
     }
-  }
+  },
+  "audioAnnouncementsNoPace": "Нема темпа"
 }

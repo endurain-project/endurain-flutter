@@ -2,6 +2,26 @@ import XCTest
 
 @testable import EndurainWatch
 
+/// Reads test/fixtures/[name], the cross-platform vectors the Dart and Kotlin
+/// tests also read. Located relative to this source file, so they need no
+/// resource wiring.
+func sharedFixture(_ name: String) throws -> [String: Any] {
+    let url = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()  // EndurainWatchTests
+        .deletingLastPathComponent()  // ios
+        .deletingLastPathComponent()  // repo root
+        .appendingPathComponent("test/fixtures/\(name)")
+    return try XCTUnwrap(
+        JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+}
+
+/// The non-empty array of objects at [key] in [json].
+func sharedCases(_ json: [String: Any], _ key: String) throws -> [[String: Any]] {
+    let items = try XCTUnwrap(json[key] as? [[String: Any]])
+    XCTAssertFalse(items.isEmpty)
+    return items
+}
+
 final class WorkoutFormatTests: XCTestCase {
     func testDurationUnderAnHourShowsMinutesAndSeconds() {
         XCTAssertEqual(WorkoutFormat.duration(0), "00:00")
@@ -25,21 +45,12 @@ final class WorkoutFormatTests: XCTestCase {
     // MARK: - Shared vectors (test/fixtures/pace_speed_vectors.json)
 
     /// The vectors the phone (Dart) and Wear OS (Kotlin) tests also read.
-    /// Located relative to this source file, so they need no resource wiring.
     private func vectors() throws -> [String: Any] {
-        let url = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // EndurainWatchTests
-            .deletingLastPathComponent()  // ios
-            .deletingLastPathComponent()  // repo root
-            .appendingPathComponent("test/fixtures/pace_speed_vectors.json")
-        return try XCTUnwrap(
-            JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        return try sharedFixture("pace_speed_vectors.json")
     }
 
     private func cases(_ key: String) throws -> [[String: Any]] {
-        let items = try XCTUnwrap(try vectors()[key] as? [[String: Any]])
-        XCTAssertFalse(items.isEmpty)
-        return items
+        return try sharedCases(try vectors(), key)
     }
 
     private let posix = Locale(identifier: "en_US_POSIX")
@@ -86,5 +97,26 @@ final class WorkoutFormatTests: XCTestCase {
         XCTAssertEqual(WorkoutFormat.distanceValue(1609.344, imperial: true, locale: posix), "1.00")
         XCTAssertEqual(WorkoutFormat.distanceValue(nil, imperial: false, locale: posix), "0.00")
         XCTAssertEqual(WorkoutFormat.distanceValue(1500, imperial: false, locale: Locale(identifier: "de_DE")), "1,50")
+    }
+}
+
+/// test/fixtures/shared_constants.json, which Dart, Android, Wear OS and the
+/// iPhone tests also read.
+@MainActor
+final class SharedConstantsTests: XCTestCase {
+    func testConstantsMatchTheSharedConstants() throws {
+        let constants = try sharedFixture("shared_constants.json")
+        func number(_ key: String) throws -> Double {
+            try XCTUnwrap((constants[key] as? NSNumber)?.doubleValue, key)
+        }
+        XCTAssertEqual(
+            WorkoutRouteRecorder.maxHorizontalAccuracyMeters, try number("watchMaxHorizontalAccuracyMeters"))
+        XCTAssertEqual(WorkoutRouteRecorder.heartRateFreshness, try number("watchHeartRateFreshnessSeconds"))
+        XCTAssertEqual(Double(WorkoutRouteRecorder.pointFlushThreshold), try number("watchPointFlushThreshold"))
+        XCTAssertEqual(PhoneLink.retention, try number("watchHandoffRetentionDays") * 24 * 60 * 60)
+        XCTAssertEqual(
+            Double(WatchAutoPauseSettings.defaultDelaySeconds), try number("autoPauseDefaultDelaySeconds"))
+        XCTAssertEqual(Double(WatchProtocol.sessionSchemaVersion), try number("sessionSchemaVersion"))
+        XCTAssertEqual(Double(HandoffFileStore.maxSessionIdBytes), try number("watchHandoffMaxSessionIdBytes"))
     }
 }

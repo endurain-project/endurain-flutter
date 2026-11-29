@@ -5,7 +5,6 @@ import android.os.Looper
 import android.util.Log
 import com.endurain.endurain.watchlink.HandoffFileStore
 import com.endurain.endurain.watchlink.WatchProtocol
-import com.endurain.endurain.watchlink.WatchSettings
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
@@ -86,8 +85,8 @@ class WatchTransportChannel(
             "publishSettings" -> {
                 val enabled = call.argument<Any>(WatchProtocol.KEY_AUTO_PAUSE_ENABLED) as? Boolean
                 val delaySeconds = (call.argument<Any>(WatchProtocol.KEY_AUTO_PAUSE_DELAY_SECONDS) as? Number)?.toInt()
-                if (enabled == null || delaySeconds == null) {
-                    result.error(ERROR_INVALID_ARGUMENTS, "Missing auto-pause settings", null)
+                if (enabled == null || delaySeconds == null || delaySeconds < WatchProtocol.MIN_AUTO_PAUSE_DELAY_SECONDS) {
+                    result.error(ERROR_INVALID_ARGUMENTS, "Missing or malformed auto-pause settings", null)
                     return
                 }
                 runInBackground(result) {

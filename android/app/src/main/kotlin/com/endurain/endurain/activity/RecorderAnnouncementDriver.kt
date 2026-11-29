@@ -155,7 +155,7 @@ internal class RecorderAnnouncementDriver(
         }
     }
 
-    private companion object {
+    internal companion object {
         const val MIN_TIME_INTERVAL_SECONDS = 60
         const val MAX_TIME_INTERVAL_SECONDS = 3600
         const val TIME_RETRY_MILLIS = 1000L

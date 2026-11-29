@@ -3,7 +3,6 @@ package com.endurain.endurain.wear
 import com.endurain.endurain.watchlink.HandoffFileStore
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecordingStore
-import com.endurain.endurain.watchlink.WatchSettings
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -27,7 +26,7 @@ private class FakePhoneDataLayer : PhoneDataLayer {
     var acknowledged: List<String> = emptyList()
     var publishFailure: Exception? = null
     var acknowledgementFailure: Exception? = null
-    var settings: WatchSettings? = null
+    var autoPauseEnabled: Boolean? = null
 
     override suspend fun publishHandoff(
         sessionId: String,
@@ -41,7 +40,7 @@ private class FakePhoneDataLayer : PhoneDataLayer {
         deleted += sessionId
     }
 
-    override suspend fun settings(): WatchSettings? = settings
+    override suspend fun autoPauseEnabled(): Boolean? = autoPauseEnabled
 
     override suspend fun acknowledgedSessionIds(): List<String> {
         acknowledgementFailure?.let { throw it }
@@ -176,25 +175,25 @@ class PhoneLinkTest {
     @Test
     fun theLaunchPicksUpTheSettingsThePhoneLastPublished() =
         runTest {
-            dataLayer.settings = WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 15)
+            dataLayer.autoPauseEnabled = true
             val link = phoneLink()
 
             link.republishPending()
             runCurrent()
 
-            assertEquals(dataLayer.settings, phoneSettings.settings)
+            assertEquals(true, phoneSettings.autoPauseEnabled)
         }
 
     @Test
     fun noPublishedSettingsKeepWhatTheWatchHas() =
         runTest {
-            phoneSettings.settings = WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 5)
+            phoneSettings.autoPauseEnabled = true
             val link = phoneLink()
 
             link.republishPending()
             runCurrent()
 
-            assertEquals(WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 5), phoneSettings.settings)
+            assertEquals(true, phoneSettings.autoPauseEnabled)
         }
 
     @Test

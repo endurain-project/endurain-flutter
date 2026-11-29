@@ -66,7 +66,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - With the always-on display dimmed, the metrics refresh once a minute and the countdown once a second.
   - The countdown number scales with Dynamic Type.
   - The app uses the Observation framework (`@Observable`) instead of `ObservableObject`.
-- The Apple Watch app resends a workout the iPhone has not confirmed after 10 minutes, then waits twice as long each time, up to 24 hours, instead of resending every 10 minutes forever. It still never deletes an unconfirmed workout.
+- The Apple Watch app resends a workout the iPhone has not confirmed after 10 minutes, then waits twice as long each time, up to 24 hours, instead of resending every 10 minutes forever. A workout the iPhone never confirms is deleted from the watch after 90 days, as on Wear OS.
 - On Android:
   - The notification permission is requested right before the first recording or start countdown instead of at launch. Recording does not depend on the answer.
   - The recording notification shows as soon as a recording starts, with a monochrome status-bar icon.
@@ -89,13 +89,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - `android/watch_shared` is split into `common` (compiled by the phone and Wear OS builds) and `watch` (Wear OS only).
   - The Wear OS `PhoneLink` reaches the Data Layer through an interface, so its outbox and the handoff flow have JVM tests. The Wear OS screens have Compose UI tests that run on Robolectric in the existing unit-test task.
   - `MapSettingsRepository` moved to `lib/core/services`. A shared map tile layer and a shared adaptive choice picker replace duplicated code.
+  - More of the logic the native apps each implement is pinned by shared test vectors in `test/fixtures`: GPS fix filtering, the recorder channel contract, the watch handoff payload, the watch workout note, the start countdown, activity types, and RSC and crank cadence. Constants written on several sides are compared with `shared_constants.json`.
+  - Dart, Android and iOS read a watch handoff by the same version rule: one without a version is read as the first version, and a newer one stays queued for an app update.
+  - The Android recorder and the Wear OS app append points through one helper, and so do the iPhone recorder and the Apple Watch app.
 - The README, CONTRIBUTING, SECURITY, the localization guide and the contributor instructions match the code again. The fixes cover project structure, schema version, HealthKit write access, the Kotlin version, build commands, CI checks, minimum OS versions and architecture rules. `dart-defines.json` is git-ignored as documented.
 - Long recordings stay responsive. The app no longer keeps every recorded point in memory, the live stats update with each new point instead of being recalculated over the whole track, and the map redraws only the newest part of the route. Finishing a recording streams the GPX file page by page from the recorder's store.
-- The recorder channel reads stored points in pages. On iPhone the points file is indexed, as on Android, so reading a page no longer parses the whole file. The channel payload version is now 3.
+- The recorder channel reads stored points in pages. On iPhone the points file is indexed, as on Android, so reading a page no longer parses the whole file.
 - On iPad and foldables the share sheet for "Export GPX" points at the Export GPX row instead of the middle of the screen.
+- Voice announcements say "No pace" instead of a lap or overall pace slower than 0.25 m/s, which the recording screen shows as no pace. The recorder channel payload version is now 4.
+- On iPhone, a bike cadence sensor keeps reporting 0 rpm while you coast, as on Android, so the points recorded while coasting carry 0 rpm instead of no cadence.
+- The Wear OS workout note follows the Apple Watch order: a missing location permission shows right after auto-pause, and the GPS and heart-rate notes show only while the workout runs. Wear OS shows no pace or speed while a workout is paused, as the Apple Watch does. The Wear OS start countdown also follows the Apple Watch: it shows the missing-permission note first, then "Acquiring GPS…", and no longer "GPS signal lost" before the workout starts.
 
 ### Fixed
 
+- Android and Wear OS no longer lose the first point written after a crash cut the last line of the recording file short. The Android, Wear OS and Apple Watch apps now sync each batch of points to disk, as the iPhone already did.
+- Pausing or stopping a recording that had failed no longer adds the time since the failure to its duration, on Android and iPhone.
 - After finishing an activity while signed out, the summary no longer leaves the map without a way to start a new recording. It says the activity is saved on the device and uploads after sign-in, and every settled upload state (including a failed one) offers Done, View history and Delete. Starting a new recording also dismisses a finished activity's summary.
 - On Android, resuming a recording no longer leaves the saved session marked as recording when the system refuses to restart the recorder. The session stays paused and can be resumed again.
 - A Wear OS workout no longer stays on "Saving…" when Health Services never reports that it ended. The app finishes with what it recorded after 20 seconds.
@@ -127,6 +135,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - The unused geolocator background-location settings.
   - Getters and members that only tests read.
 - Unused status and reason constants in the native Android and iOS recorders, and the duplicate Android launch background.
+- Code the native apps duplicated or never used: the `unsupportedPlatform` recorder failure reason, which no recorder sent; a second elapsed-time calculation in the phone recorders and a second distance formula in the Android recorder; the Wear OS app's stored auto-pause delay and point speed, which Health Services never provides; the Wear OS handoff's health workout ID parameter; and two Apple Watch outbox reads only tests used.
 
 ## [v0.12.3+25] - 2026-11-26
 

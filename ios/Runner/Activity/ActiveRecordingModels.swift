@@ -42,7 +42,7 @@ struct ActiveActivitySessionData {
         elapsedDurationSeconds: Int = 0,
         currentSegmentIndex: Int = 0,
         autoPauseEnabled: Bool = false,
-        autoPauseDelaySeconds: Int = 5,
+        autoPauseDelaySeconds: Int = ActiveActivitySessionData.defaultAutoPauseDelaySeconds,
         pausedAutomatically: Bool = false,
         schemaVersion: Int = ActiveActivitySessionData.schemaVersionValue
     ) {
@@ -74,23 +74,6 @@ struct ActiveActivitySessionData {
     var requiresLocationMonitoring: Bool {
         return status == ActiveActivitySessionData.statusRecording
             || (status == ActiveActivitySessionData.statusPaused && pausedAutomatically)
-    }
-
-    /// Accumulated elapsed seconds as of `referenceMillis`: a paused session
-    /// keeps its stored value; otherwise adds the current segment's running
-    /// time from `resumedAt ?? startedAt`. Mirrors the Dart geolocator
-    /// recorder and the Android `elapsedSecondsAt`; shared by
-    /// `ActivityRecorderChannel` (manual pause/stop/recover) and
-    /// `CoreLocationActivityRecorder` (auto-pause).
-    func elapsedSecondsAt(_ referenceMillis: Int64) -> Int {
-        if status == ActiveActivitySessionData.statusPaused {
-            return elapsedDurationSeconds
-        }
-        guard let anchor = IsoTime.toEpochMillis(resumedAt ?? startedAt) else {
-            return elapsedDurationSeconds
-        }
-        let segmentSeconds = Int((referenceMillis - anchor) / 1000)
-        return elapsedDurationSeconds + max(0, segmentSeconds)
     }
 
     /// Channel-safe / JSON-safe dictionary using the same keys the Dart model
@@ -188,13 +171,16 @@ struct ActiveActivitySessionData {
             // in-flight recording recovered after an app update never
             // silently starts auto-pausing.
             autoPauseEnabled: (json["autoPauseEnabled"] as? Bool) ?? false,
-            autoPauseDelaySeconds: JsonScalar.int(json["autoPauseDelaySeconds"]) ?? 5,
+            autoPauseDelaySeconds: JsonScalar.int(json["autoPauseDelaySeconds"]) ?? defaultAutoPauseDelaySeconds,
             pausedAutomatically: (json["pausedAutomatically"] as? Bool) ?? false,
             schemaVersion: JsonScalar.int(json["schemaVersion"]) ?? schemaVersionValue
         )
     }
 
     static let schemaVersionValue = 3
+
+    /// The Dart `AutoPauseSettingsRepository.defaultDelaySeconds`.
+    static let defaultAutoPauseDelaySeconds = 5
 
     static let statusRecording = "recording"
     static let statusPaused = "paused"

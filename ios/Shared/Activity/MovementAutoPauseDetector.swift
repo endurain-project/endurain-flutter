@@ -1,6 +1,7 @@
 import Foundation
 
-/// Configuration for `MovementAutoPauseDetector`.
+/// Configuration for `MovementAutoPauseDetector`: the per-recording settings
+/// and the fixed movement thresholds.
 ///
 /// Mirrors the Dart `MovementAutoPauseConfig`
 /// (test/helpers/movement_auto_pause_detector.dart) and the
@@ -9,9 +10,13 @@ import Foundation
 struct MovementAutoPauseConfig {
     var enabled: Bool = false
     var pauseDelayMillis: Int64 = 5_000
-    var movingSpeedThresholdMetersPerSecond: Double = 0.6
-    var maxAccuracyMeters: Double = 30.0
-    var consecutiveMovingSamplesToResume: Int = 3
+    /// Speed at or above which a sample counts as moving (about 2.2 km/h).
+    let movingSpeedThresholdMetersPerSecond = 0.6
+    /// Horizontal accuracy (meters) worse than this is never counted as
+    /// movement, so coarse fixes cannot drive a pause or resume.
+    let maxAccuracyMeters = 30.0
+    /// Consecutive moving samples needed to auto-resume.
+    let consecutiveMovingSamplesToResume = 3
 }
 
 /// The result of feeding a sample into `MovementAutoPauseDetector`.
@@ -189,8 +194,9 @@ final class MovementAutoPauseDetector {
 
     /// Great-circle distance in meters between two coordinates.
     ///
-    /// Kept dependency-free (no `CLLocation.distance(from:)`) so this class
-    /// stays a plain, easily unit-testable Swift type.
+    /// The same haversine as the iPhone's `GeoDistance`, which the Apple Watch
+    /// target does not compile; dependency-free (no
+    /// `CLLocation.distance(from:)`) so this class stays a plain Swift type.
     static func haversineMeters(_ lat1: Double, _ lon1: Double, _ lat2: Double, _ lon2: Double) -> Double {
         let dLat = (lat2 - lat1) * .pi / 180
         let dLon = (lon2 - lon1) * .pi / 180

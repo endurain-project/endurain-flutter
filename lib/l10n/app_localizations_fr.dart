@@ -1648,4 +1648,7 @@ class AppLocalizationsFr extends AppLocalizations {
   ) {
     return 'Distance $distance. Temps $duration. Tour : $lapMetric. Global : $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Pas d\'allure';
 }

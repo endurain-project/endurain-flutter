@@ -1652,4 +1652,7 @@ class AppLocalizationsCa extends AppLocalizations {
   ) {
     return 'Distància $distance. Temps $duration. Volta: $lapMetric. Global: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Sense ritme';
 }

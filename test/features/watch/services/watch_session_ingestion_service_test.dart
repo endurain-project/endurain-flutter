@@ -104,25 +104,24 @@ void main() {
     expect(gpx, contains('<gpxtpx:hr>120</gpxtpx:hr>'));
   });
 
+  /// The envelopes the watch builders write, from
+  /// test/fixtures/watch_handoff_payload_vectors.json; the Wear OS
+  /// (WatchHandoffBuilderTest) and Apple Watch (PhoneLinkTests.swift) tests
+  /// build the same payloads from the same recordings.
+  Map<String, dynamic> watchPayload(String name) {
+    final vectors = jsonDecode(
+      File('test/fixtures/watch_handoff_payload_vectors.json')
+          .readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final payload = (vectors['payloads'] as List)
+        .cast<Map<String, dynamic>>()
+        .singleWhere((payload) => payload['name'] == name);
+    return payload['expected'] as Map<String, dynamic>;
+  }
+
   test('ingests the envelope the Apple Watch app sends', () async {
-    // Byte-for-byte what ios/Shared/Watch/WatchHandoffBuilder.swift writes
-    // (key order aside); WatchHandoffBuilderTests checks the Swift side of
-    // the same shape. Change both together.
-    const fromWatch = '''
-{"version":1,"source":"appleWatch","healthWorkoutId":"6F1C2B9E-2D4A-4C3B-9E1F-0A7B5C3D2E10",
- "session":{"schemaVersion":3,"localSessionId":"0B8E6C1A-5F2D-4E7B-8A9C-3D1E2F4A5B6C",
-  "activityType":"ride","status":"completed","startedAt":"2027-01-15T08:00:00.000Z",
-  "endedAt":"2027-01-15T08:01:30.000Z","elapsedDurationSeconds":60,
-  "currentSegmentIndex":1,"autoPauseEnabled":false,"autoPauseDelaySeconds":5,
-  "pausedAutomatically":false},
- "points":[
-  {"t":"2027-01-15T08:00:10.000Z","lat":38.7,"lon":-9.1,"seg":0,"ele":12.5,
-   "hAcc":4,"vAcc":3,"head":90,"spd":3.2,"spdAcc":0.5,"hr":151},
-  {"t":"2027-01-15T08:01:10.000Z","lat":38.701,"lon":-9.1,"seg":1,"hAcc":5}
- ]}
-''';
     final handoff = WatchSessionHandoff.fromJson(
-      jsonDecode(fromWatch) as Map<String, dynamic>,
+      watchPayload('Apple Watch ride with a pause'),
     );
 
     final result = await service.ingest(handoff);
@@ -149,24 +148,8 @@ void main() {
   });
 
   test('ingests the envelope the Wear OS app sends', () async {
-    // What android/watch_shared/.../WatchHandoffBuilder.kt writes (org.json
-    // output, key order aside); WatchHandoffBuilderTest checks the Kotlin
-    // side of the same shape. Change both together.
-    const fromWatch = '''
-{"version":1,"source":"wearOs",
- "session":{"schemaVersion":3,"localSessionId":"5d0c6b1e-8f3a-4b7c-9e2d-1a4f6c8b0e3d",
-  "activityType":"hike","status":"completed","startedAt":"2027-01-15T08:00:00.000Z",
-  "endedAt":"2027-01-15T08:01:30.000Z","elapsedDurationSeconds":60,
-  "currentSegmentIndex":1,"autoPauseEnabled":false,"autoPauseDelaySeconds":5,
-  "pausedAutomatically":false},
- "points":[
-  {"t":"2027-01-15T08:00:10.000Z","lat":38.7,"lon":-9.1,"seg":0,"ele":12.5,
-   "hAcc":4.0,"vAcc":3.0,"head":90.0,"hr":151},
-  {"t":"2027-01-15T08:01:10.000Z","lat":38.701,"lon":-9.1,"seg":1,"hAcc":5.0}
- ]}
-''';
     final handoff = WatchSessionHandoff.fromJson(
-      jsonDecode(fromWatch) as Map<String, dynamic>,
+      watchPayload('Wear OS hike with a pause'),
     );
 
     final result = await service.ingest(handoff);
@@ -174,15 +157,18 @@ void main() {
     expect(result.outcome, WatchIngestionOutcome.ingested);
     expect(handoff.source, WatchSource.wearOs);
     expect(handoff.healthWorkoutId, isNull);
+    expect(handoff.droppedPointCount, 0);
     expect(
       result.localActivityId,
       'watch_wearOs_5d0c6b1e-8f3a-4b7c-9e2d-1a4f6c8b0e3d',
     );
     final stored = await repository.get(result.localActivityId!);
     expect(stored!.activityType, ActivityType.hike);
+    expect(stored.elapsedDurationSeconds, 60);
     expect(stored.pointCount, 2);
     final gpx = await repository.readGpxContents(stored);
     expect('<trkseg>'.allMatches(gpx), hasLength(2));
+    expect(gpx, contains('<gpxtpx:hr>151</gpxtpx:hr>'));
   });
 
   test('derives a deterministic id from the source and session id', () {

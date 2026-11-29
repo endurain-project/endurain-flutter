@@ -1,8 +1,8 @@
 {
-  "description": "Shared BLE GATT parse vectors. Loaded by the Dart parser tests and meant for the Kotlin GATT client unit tests, so both decoders agree on the wire format. 'hex' is the raw characteristic value, two hex digits per byte, no separators (empty string = empty payload). Keys outside 'dartOnly' are produced by BOTH implementations; a null value means the parser must return null. 'dartOnly' lists fields only the Dart layer decodes (it owns them while the phone app records). Cadence in RPM is derived statefully from two consecutive notifications and is not part of these vectors; they cover the stateless crank-field parse only. Wheel fields are skipped, never decoded, by both layers.",
+  "description": "Shared BLE GATT parse vectors. Loaded by the Dart parser tests and the Kotlin GATT client unit tests, so both decoders agree on the wire format. 'hex' is the raw characteristic value, two hex digits per byte, no separators (empty string = empty payload). Keys outside 'dartOnly' are produced by BOTH implementations; a null value means the parser must return null. 'dartOnly' lists fields only the Dart layer decodes (it owns them while the phone app records). 'cases' cover the stateless crank-field parse. 'cadenceSequences' feed one decoder notifications in order, each received at 'receivedAtMillis', and expect the cadence in RPM it reports ('rpm', null when it reports none): the first crank sample is a baseline, both 16-bit counters wrap, and once the crank event time has stood still for 2.5 s every further notification reports 0 rpm until the crank turns again. Wheel fields are skipped, never decoded, by both layers.",
   "characteristic": "0x2A5B CSC Measurement",
-  "kotlinFunction": "CadenceGattClient.parseCscCrank",
-  "dartFunction": "CyclingSpeedCadenceMeasurementParser.parseCrank",
+  "kotlinFunction": "CadenceGattClient.parseCscCrank, CrankCadenceCalculator.onMeasurement",
+  "dartFunction": "CyclingSpeedCadenceMeasurementParser.parseCrank, CyclingSpeedCadenceMeasurementDecoder.decode",
   "cases": [
     {
       "name": "crank data only",
@@ -69,6 +69,128 @@
       "hex": "",
       "crankRevolutions": null,
       "lastCrankEventTime": null
+    }
+  ],
+  "cadenceSequences": [
+    {
+      "name": "baseline then steady pedalling",
+      "steps": [
+        {
+          "hex": "0264000004",
+          "receivedAtMillis": 0,
+          "rpm": null
+        },
+        {
+          "hex": "0266000008",
+          "receivedAtMillis": 1000,
+          "rpm": 120
+        }
+      ]
+    },
+    {
+      "name": "coasting reports 0 rpm on every notification after the timeout",
+      "steps": [
+        {
+          "hex": "0264000004",
+          "receivedAtMillis": 0,
+          "rpm": null
+        },
+        {
+          "hex": "0266000008",
+          "receivedAtMillis": 1000,
+          "rpm": 120
+        },
+        {
+          "hex": "0266000008",
+          "receivedAtMillis": 2000,
+          "rpm": null
+        },
+        {
+          "hex": "0266000008",
+          "receivedAtMillis": 3499,
+          "rpm": null
+        },
+        {
+          "hex": "0266000008",
+          "receivedAtMillis": 3500,
+          "rpm": 0
+        },
+        {
+          "hex": "0266000008",
+          "receivedAtMillis": 4500,
+          "rpm": 0
+        },
+        {
+          "hex": "0266000008",
+          "receivedAtMillis": 5500,
+          "rpm": 0
+        },
+        {
+          "hex": "026800000C",
+          "receivedAtMillis": 6500,
+          "rpm": 120
+        }
+      ]
+    },
+    {
+      "name": "coasting right after the baseline",
+      "steps": [
+        {
+          "hex": "0264000004",
+          "receivedAtMillis": 0,
+          "rpm": null
+        },
+        {
+          "hex": "0264000004",
+          "receivedAtMillis": 2499,
+          "rpm": null
+        },
+        {
+          "hex": "0264000004",
+          "receivedAtMillis": 2500,
+          "rpm": 0
+        },
+        {
+          "hex": "0264000004",
+          "receivedAtMillis": 3500,
+          "rpm": 0
+        }
+      ]
+    },
+    {
+      "name": "both counters roll over",
+      "steps": [
+        {
+          "hex": "02FEFFE8FD",
+          "receivedAtMillis": 0,
+          "rpm": null
+        },
+        {
+          "hex": "020100E801",
+          "receivedAtMillis": 1000,
+          "rpm": 180
+        }
+      ]
+    },
+    {
+      "name": "a notification without crank data keeps the baseline",
+      "steps": [
+        {
+          "hex": "0264000004",
+          "receivedAtMillis": 0,
+          "rpm": null
+        },
+        {
+          "hex": "01640000000002",
+          "receivedAtMillis": 500,
+          "rpm": null
+        },
+        {
+          "hex": "0266000008",
+          "receivedAtMillis": 1000,
+          "rpm": 120
+        }
+      ]
     }
   ]
 }

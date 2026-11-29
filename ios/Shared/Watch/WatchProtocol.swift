@@ -8,7 +8,10 @@ struct WatchAutoPauseSettings: Codable, Equatable {
 
     /// Used until the phone has sent its setting, and for a recording saved
     /// before workouts kept one.
-    static let disabled = WatchAutoPauseSettings(enabled: false, delaySeconds: 5)
+    static let disabled = WatchAutoPauseSettings(enabled: false, delaySeconds: defaultDelaySeconds)
+
+    /// The Dart `AutoPauseSettingsRepository.defaultDelaySeconds`.
+    static let defaultDelaySeconds = 5
 }
 
 /// Wire contract between the Endurain iPhone app and its Apple Watch app.
@@ -47,6 +50,16 @@ enum WatchProtocol {
     static let keyAutoPauseEnabled = "autoPauseEnabled"
     static let keyAutoPauseDelaySeconds = "autoPauseDelaySeconds"
 
+    /// The shortest auto-pause delay a settings payload may carry
+    /// (`MIN_AUTO_PAUSE_DELAY_SECONDS` in `WatchProtocol.kt`).
+    static let minAutoPauseDelaySeconds = 1
+
+    /// The largest session file the phone reads into memory
+    /// (`MAX_PAYLOAD_BYTES` in `WatchProtocol.kt`). A workout point is about
+    /// 220 bytes of JSON at one fix per second, so this holds about 40 hours;
+    /// anything bigger is not a session the watch app writes.
+    static let maxPayloadBytes = 32 * 1024 * 1024
+
     static func handoffMetadata(sessionId: String) -> [String: Any] {
         return [
             keyKind: kindHandoff,
@@ -72,13 +85,13 @@ enum WatchProtocol {
     }
 
     /// The auto-pause setting in a settings context or `publishSettings`
-    /// arguments, or nil when one is missing, malformed (a delay below one
-    /// second) or of a newer version.
+    /// arguments, or nil when one is missing, malformed (a delay below
+    /// [minAutoPauseDelaySeconds]) or of a newer version.
     static func autoPauseSettings(in payload: [String: Any]) -> WatchAutoPauseSettings? {
         guard isSupported(version: payload[keyVersion]),
               let enabled = payload[keyAutoPauseEnabled] as? Bool,
               let delay = payload[keyAutoPauseDelaySeconds] as? NSNumber,
-              delay.intValue >= 1
+              delay.intValue >= minAutoPauseDelaySeconds
         else {
             return nil
         }
@@ -90,7 +103,7 @@ enum WatchProtocol {
     /// Older versions are accepted, and so is a missing one (written before
     /// payloads carried it). A newer version must not be processed or
     /// acknowledged: the sender keeps it, so an updated app can still read
-    /// it. Android Wear and the phone apply the same rule.
+    /// it. Kotlin and Dart apply the same rule.
     static func isSupported(version: Any?) -> Bool {
         guard let version else {
             return true
@@ -122,18 +135,23 @@ enum WatchProtocol {
         return isoFormatter.string(from: date)
     }
 
+    /// Reads an ISO-8601 timestamp with or without fractional seconds, as
+    /// Kotlin's `Instant.parse` and Dart's `DateTime.parse` do.
     static func date(fromTimestamp value: String) -> Date? {
-        return isoFormatter.date(from: value)
+        return isoFormatter.date(from: value) ?? wholeSecondsFormatter.date(from: value)
     }
 
-    // Safe to share: it is configured once here and only read afterwards,
+    // Safe to share: they are configured once here and only read afterwards,
     // and Foundation's formatters are thread-safe for formatting and parsing.
     // `Date.ISO8601FormatStyle` (Sendable) rounds and parses differently,
     // which would change the wire format.
-    nonisolated(unsafe) private static let isoFormatter: ISO8601DateFormatter = {
+    nonisolated(unsafe) private static let isoFormatter = makeFormatter([.withInternetDateTime, .withFractionalSeconds])
+    nonisolated(unsafe) private static let wholeSecondsFormatter = makeFormatter([.withInternetDateTime])
+
+    private static func makeFormatter(_ options: ISO8601DateFormatter.Options) -> ISO8601DateFormatter {
         let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        formatter.formatOptions = options
         formatter.timeZone = TimeZone(identifier: "UTC")
         return formatter
-    }()
+    }
 }

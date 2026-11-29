@@ -96,7 +96,6 @@ class MovementAutoPauseDetectorTest {
             MovementAutoPauseConfig(
                 enabled = true,
                 pauseDelayMillis = 5_000L,
-                maxAccuracyMeters = 30.0,
             ),
         )
         detector.reset(baseMillis)
@@ -115,7 +114,6 @@ class MovementAutoPauseDetectorTest {
             MovementAutoPauseConfig(
                 enabled = true,
                 pauseDelayMillis = 5_000L,
-                movingSpeedThresholdMetersPerSecond = 0.6,
             ),
         )
         detector.reset(baseMillis)
@@ -161,7 +159,6 @@ class MovementAutoPauseDetectorTest {
         val detector = MovementAutoPauseDetector(
             MovementAutoPauseConfig(
                 enabled = true,
-                consecutiveMovingSamplesToResume = 3,
             ),
         )
         detector.reset(baseMillis)
@@ -185,7 +182,6 @@ class MovementAutoPauseDetectorTest {
         val detector = MovementAutoPauseDetector(
             MovementAutoPauseConfig(
                 enabled = true,
-                consecutiveMovingSamplesToResume = 3,
             ),
         )
         detector.reset(baseMillis)
@@ -225,24 +221,6 @@ class MovementAutoPauseDetectorTest {
         )
     }
 
-    // ── haversineMeters ──────────────────────────────────────────────────────
-
-    @Test
-    fun haversineMetersIsZeroForIdenticalCoordinates() {
-        assertEquals(
-            0.0,
-            MovementAutoPauseDetector.haversineMeters(38.7, -9.1, 38.7, -9.1),
-            0.0001,
-        )
-    }
-
-    @Test
-    fun haversineMetersApproximatesKnownShortDistance() {
-        // One arc-minute of latitude is ~1852 meters (a nautical mile).
-        val meters = MovementAutoPauseDetector.haversineMeters(0.0, 0.0, 1.0 / 60.0, 0.0)
-        assertEquals(1852.0, meters, 5.0)
-    }
-
     // ── Shared vectors ──────────────────────────────────────────────────────
 
     /**
@@ -261,8 +239,15 @@ class MovementAutoPauseDetectorTest {
                 MovementAutoPauseConfig(
                     enabled = config.getBoolean("enabled"),
                     pauseDelayMillis = config.getLong("pauseDelaySeconds") * 1_000L,
-                    consecutiveMovingSamplesToResume =
-                        config.optInt("consecutiveMovingSamplesToResume", 3),
+                ),
+            )
+            // The Dart reference detector takes the count as a setting.
+            assertEquals(
+                name,
+                MovementAutoPauseDetector.CONSECUTIVE_MOVING_SAMPLES_TO_RESUME,
+                config.optInt(
+                    "consecutiveMovingSamplesToResume",
+                    MovementAutoPauseDetector.CONSECUTIVE_MOVING_SAMPLES_TO_RESUME,
                 ),
             )
             detector.reset(baseMillis)

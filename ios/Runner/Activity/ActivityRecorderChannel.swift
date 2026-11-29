@@ -205,7 +205,7 @@ final class ActivityRecorderChannel:
         let updated = session.copyWith(
             status: ActiveActivitySessionData.statusPaused,
             pausedAt: .some(IsoTime.format(Date(timeIntervalSince1970: Double(nowMillis) / 1000))),
-            elapsedDurationSeconds: session.elapsedSecondsAt(nowMillis),
+            elapsedDurationSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: nowMillis),
             pausedAutomatically: false
         )
         guard persistSession(updated, result: result) else {
@@ -270,7 +270,7 @@ final class ActivityRecorderChannel:
         let updated = session.copyWith(
             status: ActiveActivitySessionData.statusCompleted,
             endedAt: .some(IsoTime.format(Date(timeIntervalSince1970: Double(nowMillis) / 1000))),
-            elapsedDurationSeconds: session.elapsedSecondsAt(nowMillis)
+            elapsedDurationSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: nowMillis)
         )
         guard persistSession(updated, result: result) else {
             return
@@ -465,7 +465,7 @@ final class ActivityRecorderChannel:
         result(nil)
     }
 
-    static let payloadVersion = 3
+    static let payloadVersion = 4
 
     static let methodChannelName = "endurain/activity_recorder/methods"
     static let eventChannelName = "endurain/activity_recorder/events"

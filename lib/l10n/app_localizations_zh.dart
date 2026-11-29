@@ -1515,6 +1515,9 @@ class AppLocalizationsZh extends AppLocalizations {
   ) {
     return '距离$distance。时间$duration。本圈：$lapMetric。全程：$overallMetric。';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => '无配速';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3029,4 +3032,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   ) {
     return '距離$distance。時間$duration。本圈：$lapMetric。全程：$overallMetric。';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => '無配速';
 }

@@ -1646,4 +1646,7 @@ class AppLocalizationsSr extends AppLocalizations {
   ) {
     return 'Раздаљина $distance. Време $duration. Круг: $lapMetric. Укупно: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Нема темпа';
 }

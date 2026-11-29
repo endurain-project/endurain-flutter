@@ -3,7 +3,6 @@ package com.endurain.endurain.wear
 import android.content.Context
 import android.util.Log
 import com.endurain.endurain.watchlink.HandoffFileStore
-import com.endurain.endurain.watchlink.WatchSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -72,7 +71,7 @@ class PhoneLink(
      */
     fun republishPending() {
         scope.launch {
-            readSettings()?.let(settingsStore::save)
+            readAutoPauseEnabled()?.let(settingsStore::saveAutoPauseEnabled)
             readAcknowledgedSessions().forEach { acknowledged(it) }
             val cutoff = nowMillis() - RETENTION_MILLIS
             outbox.pruneSavedBefore(cutoff).forEach { deleteHandoffItem(it) }
@@ -108,9 +107,9 @@ class PhoneLink(
     }
 
     /** Settings changed while the app was not running reach no listener, so they are read at launch. */
-    private suspend fun readSettings(): WatchSettings? =
+    private suspend fun readAutoPauseEnabled(): Boolean? =
         try {
-            dataLayer.settings()
+            dataLayer.autoPauseEnabled()
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {

@@ -1632,4 +1632,7 @@ class AppLocalizationsFi extends AppLocalizations {
   ) {
     return 'Matka $distance. Aika $duration. Kierros: $lapMetric. Yhteensä: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Ei vauhtia';
 }

@@ -183,7 +183,7 @@ internal class WorkoutStarter(
     private suspend fun beginExercise(plan: PlannedStart) {
         // The phone's choice is read now, so one that arrived during the
         // countdown applies; until the phone shares one, auto-pause stays off.
-        val autoPause = plan.autoPauseSupported && phoneSettings.load()?.autoPauseEnabled == true
+        val autoPause = plan.autoPauseSupported && phoneSettings.autoPauseEnabled() == true
         val newRecording =
             WatchRecording(
                 UUID.randomUUID().toString(),

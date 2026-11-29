@@ -2911,6 +2911,12 @@ abstract class AppLocalizations {
     String lapMetric,
     String overallMetric,
   );
+
+  /// Spoken in place of the lap or overall pace in audioAnnouncementsSpokenMessage when it is slower than the slowest pace the app shows (standing still) - Used in: audio_announcement_config.dart
+  ///
+  /// In en, this message translates to:
+  /// **'No pace'**
+  String get audioAnnouncementsNoPace;
 }
 
 class _AppLocalizationsDelegate

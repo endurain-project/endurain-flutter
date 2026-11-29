@@ -33,3 +33,37 @@ class StartCountdownTest {
         assertEquals(0, StartCountdown.remainingSeconds(endsAtMillis = 10_000, nowMillis = 12_000))
     }
 }
+
+/**
+ * test/fixtures/start_countdown_vectors.json: the Apple Watch (Swift) reads
+ * all of it and the phone (Dart) the rounding and the cues.
+ */
+class StartCountdownVectorsTest {
+    private val vectors = SharedFixtures.load("start_countdown_vectors.json")
+
+    @Test
+    fun offersTheSharedChoicesAndCues() {
+        val options = vectors.getJSONArray("options")
+        assertEquals((0 until options.length()).map { options.getInt(it) }, StartCountdown.OPTIONS)
+        assertEquals(vectors.getInt("cueSeconds"), StartCountdown.CUE_SECONDS)
+    }
+
+    @Test
+    fun sanitizesAsTheSharedVectorsSay() {
+        for (vector in vectors.objects("sanitize")) {
+            assertEquals("${vector.getInt("stored")}", vector.getInt("expected"), StartCountdown.sanitize(vector.getInt("stored")))
+        }
+    }
+
+    @Test
+    fun roundsTheSecondsLeftAsTheSharedVectorsSay() {
+        val end = 100_000L
+        for (vector in vectors.objects("remainingSeconds")) {
+            assertEquals(
+                vector.getString("name"),
+                vector.getInt("expected"),
+                StartCountdown.remainingSeconds(endsAtMillis = end, nowMillis = end - vector.getLong("millisLeft")),
+            )
+        }
+    }
+}

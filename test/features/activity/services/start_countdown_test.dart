@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:endurain/features/activity/services/start_countdown.dart';
 import 'package:fake_async/fake_async.dart';
@@ -118,6 +120,44 @@ void main() {
       async.flushMicrotasks();
 
       expect(outcome, StartCountdownOutcome.cancel);
+    });
+  });
+
+  /// test/fixtures/start_countdown_vectors.json, which the Wear OS
+  /// (StartCountdownTest.kt) and Apple Watch (WorkoutCountdownTests.swift)
+  /// tests also read. The phone offers its own lengths, so only the rounding
+  /// and the cues are shared.
+  group('shared vectors', () {
+    final vectors = jsonDecode(
+      File('test/fixtures/start_countdown_vectors.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+
+    test('cues the same last seconds as the watches', () {
+      expect(StartCountdown.defaultCueSeconds, vectors['cueSeconds']);
+    });
+
+    test('rounds the seconds left up as the watches do', () {
+      for (final vector
+          in (vectors['remainingSeconds'] as List)
+              .cast<Map<String, dynamic>>()) {
+        fakeAsync((async) {
+          const seconds = 10;
+          final millisLeft = vector['millisLeft'] as int;
+          var now = origin;
+          final countdown = StartCountdown(seconds: seconds, now: () => now)
+            ..start();
+
+          now = origin.add(Duration(milliseconds: seconds * 1000 - millisLeft));
+          async.elapse(const Duration(milliseconds: 200));
+
+          expect(
+            countdown.remainingSeconds,
+            vector['expected'],
+            reason: vector['name'] as String,
+          );
+          countdown.dispose();
+        });
+      }
     });
   });
 }

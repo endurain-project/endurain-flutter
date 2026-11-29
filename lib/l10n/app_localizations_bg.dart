@@ -1640,4 +1640,7 @@ class AppLocalizationsBg extends AppLocalizations {
   ) {
     return 'Разстояние $distance. Време $duration. Обиколка: $lapMetric. Общо: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Няма темпо';
 }

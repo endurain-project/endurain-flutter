@@ -2,7 +2,6 @@ package com.endurain.endurain.wear
 
 import android.content.Context
 import com.endurain.endurain.watchlink.WatchProtocol
-import com.endurain.endurain.watchlink.WatchSettings
 import com.google.android.gms.wearable.Asset
 import com.google.android.gms.wearable.DataClient
 import com.google.android.gms.wearable.DataMap
@@ -27,20 +26,20 @@ interface PhoneDataLayer {
     /** Session ids of the acknowledgement items the phone left. */
     suspend fun acknowledgedSessionIds(): List<String>
 
-    /** The settings item the phone last published, or null when there is none. */
-    suspend fun settings(): WatchSettings?
+    /** The auto-pause choice in the settings item the phone last published, or null when there is none. */
+    suspend fun autoPauseEnabled(): Boolean?
 }
 
-/** The [WatchSettings] of a settings item, or null when it is incomplete or from a newer phone app. */
-fun DataMap.watchSettings(): WatchSettings? {
-    if (!WatchProtocol.isSupportedVersion(getInt(WatchProtocol.KEY_VERSION))) return null
-    if (!containsKey(WatchProtocol.KEY_AUTO_PAUSE_ENABLED) || !containsKey(WatchProtocol.KEY_AUTO_PAUSE_DELAY_SECONDS)) {
-        return null
-    }
-    return WatchSettings(
-        autoPauseEnabled = getBoolean(WatchProtocol.KEY_AUTO_PAUSE_ENABLED),
-        autoPauseDelaySeconds = getInt(WatchProtocol.KEY_AUTO_PAUSE_DELAY_SECONDS),
-    )
+/**
+ * The auto-pause choice of a settings item, or null when it has none or is
+ * from a newer phone app. The item also carries the phone's pause delay,
+ * which Health Services has no use for.
+ */
+fun DataMap.autoPauseEnabled(): Boolean? {
+    val version = if (containsKey(WatchProtocol.KEY_VERSION)) getInt(WatchProtocol.KEY_VERSION) else null
+    if (!WatchProtocol.isSupportedVersion(version)) return null
+    if (!containsKey(WatchProtocol.KEY_AUTO_PAUSE_ENABLED)) return null
+    return getBoolean(WatchProtocol.KEY_AUTO_PAUSE_ENABLED)
 }
 
 class WearablePhoneDataLayer(context: Context) : PhoneDataLayer {
@@ -63,11 +62,11 @@ class WearablePhoneDataLayer(context: Context) : PhoneDataLayer {
         dataClient.deleteDataItems(WatchProtocol.dataLayerUri(WatchProtocol.handoffPath(sessionId))).await()
     }
 
-    override suspend fun settings(): WatchSettings? {
+    override suspend fun autoPauseEnabled(): Boolean? {
         val uri = WatchProtocol.dataLayerUri(WatchProtocol.SETTINGS_PATH)
         val buffer = dataClient.getDataItems(uri).await()
         return try {
-            buffer.firstOrNull()?.let { DataMapItem.fromDataItem(it).dataMap.watchSettings() }
+            buffer.firstOrNull()?.let { DataMapItem.fromDataItem(it).dataMap.autoPauseEnabled() }
         } finally {
             buffer.release()
         }

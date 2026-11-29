@@ -4,7 +4,6 @@ import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecordedPoint
 import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchRecordingStore
-import com.endurain.endurain.watchlink.WatchSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -660,7 +659,7 @@ class WorkoutRecorderTest {
     @Test
     fun autoPauseFollowsThePhoneWhenTheWatchCanAutoPause() =
         runTest {
-            phoneSettings.settings = WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 10)
+            phoneSettings.autoPauseEnabled = true
             val recorder = recorder(this)
 
             recorder.start(WatchActivityType.RUN)
@@ -673,7 +672,7 @@ class WorkoutRecorderTest {
     @Test
     fun autoPauseStaysOffWhenTheWatchCannotAutoPauseThisActivity() =
         runTest {
-            phoneSettings.settings = WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 10)
+            phoneSettings.autoPauseEnabled = true
             gateway.autoPauseSupported = false
             val recorder = recorder(this)
 
@@ -702,7 +701,7 @@ class WorkoutRecorderTest {
             val recorder = recorder(this)
             recorder.start(WatchActivityType.RUN)
             runCurrent()
-            phoneSettings.settings = WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 10)
+            phoneSettings.autoPauseEnabled = true
 
             recorder.skipCountdown()
             runCurrent()

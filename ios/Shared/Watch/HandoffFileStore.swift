@@ -24,6 +24,9 @@ final class HandoffFileStore: Sendable {
         let sessionId: String
         let url: URL
 
+        /// When the handoff was last saved.
+        let savedAt: Date
+
         /// When the watch's transfer of this entry to the phone finished, or
         /// nil while it has not been delivered. Unused by the phone's inbox.
         let deliveredAt: Date?
@@ -69,17 +72,6 @@ final class HandoffFileStore: Sendable {
         removeIfPresent(attemptsURL(stem: name))
     }
 
-    func data(for sessionId: String) -> Data? {
-        guard let entry = entry(for: sessionId) else {
-            return nil
-        }
-        return try? Data(contentsOf: entry.url)
-    }
-
-    func entry(for sessionId: String) -> Entry? {
-        return ((try? entries()) ?? []).first { $0.sessionId == sessionId }
-    }
-
     /// Every stored handoff, oldest first.
     ///
     /// Throws only when the directory exists but cannot be listed; a missing
@@ -92,7 +84,7 @@ final class HandoffFileStore: Sendable {
         }
         let urls = try fileManager.contentsOfDirectory(
             at: directory,
-            includingPropertiesForKeys: [.contentModificationDateKey],
+            includingPropertiesForKeys: [.contentModificationDateKey, .creationDateKey],
             options: [.skipsHiddenFiles]
         )
         var result: [(entry: Entry, modified: Date)] = []
@@ -110,13 +102,16 @@ final class HandoffFileStore: Sendable {
             guard let sessionId = Self.sessionId(fromStem: stem) else {
                 continue
             }
-            let modified = (try? url.resourceValues(
-                forKeys: [.contentModificationDateKey]
-            ).contentModificationDate) ?? .distantPast
+            let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .creationDateKey])
+            let modified = values?.contentModificationDate ?? .distantPast
             result.append((
                 Entry(
                     sessionId: sessionId,
                     url: url,
+                    // A save writes a new file and [markDelivered] only
+                    // renames it and moves its modification date, so the
+                    // creation date stays the save's.
+                    savedAt: values?.creationDate ?? modified,
                     deliveredAt: delivered ? modified : nil,
                     deliveryAttempts: delivered ? readAttempts(stem: stem) : 0
                 ),
@@ -171,8 +166,8 @@ final class HandoffFileStore: Sendable {
     /// is safe because the phone stores one copy per session and Dart
     /// ignores a session it already has. A file the phone can never accept
     /// would otherwise be resent forever at a fixed rate, so the wait doubles
-    /// with every unacknowledged delivery, up to [maxDelay]. The workout is
-    /// never deleted.
+    /// with every unacknowledged delivery, up to [maxDelay]. Only
+    /// [pruneSavedBefore] ever drops an unacknowledged workout.
     func entriesToTransfer(
         at now: Date = Date(),
         baseDelay: TimeInterval,
@@ -199,6 +194,16 @@ final class HandoffFileStore: Sendable {
     ) -> TimeInterval {
         let doublings = min(max(attempts - 1, 0), 30)
         return min(baseDelay * Double(1 << doublings), maxDelay)
+    }
+
+    /// Drops the entries saved before [date], delivered or not, and returns
+    /// their session ids.
+    func pruneSavedBefore(_ date: Date) -> [String] {
+        let stale = ((try? entries()) ?? []).filter { $0.savedAt < date }
+        for entry in stale {
+            remove(entry.sessionId)
+        }
+        return stale.map { $0.sessionId }
     }
 
     func remove(_ sessionId: String) {

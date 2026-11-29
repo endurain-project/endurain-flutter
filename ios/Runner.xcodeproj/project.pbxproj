@@ -80,6 +80,8 @@
 		FF0000000000000000000107 /* WorkoutCountdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000007 /* WorkoutCountdown.swift */; };
 		FF0000000000000000000108 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000008 /* PrivacyInfo.xcprivacy */; };
 		EE0000000000000000000A02 /* NativeSharedVectorsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000A01 /* NativeSharedVectorsTests.swift */; };
+		DF0000000000000000000002 /* DurableLogFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF0000000000000000000001 /* DurableLogFile.swift */; };
+		DF0000000000000000000003 /* DurableLogFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF0000000000000000000001 /* DurableLogFile.swift */; };
 		AB0000000000000000000011 /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000001 /* AppLogger.swift */; };
 		AB0000000000000000000021 /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000001 /* AppLogger.swift */; };
 		AB0000000000000000000012 /* HealthKitActivityMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000002 /* HealthKitActivityMapping.swift */; };
@@ -214,6 +216,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		DF0000000000000000000001 /* DurableLogFile.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/DurableLogFile.swift; sourceTree = "<group>"; };
 		AB0000000000000000000001 /* AppLogger.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/AppLogger.swift; sourceTree = "<group>"; };
 		AB0000000000000000000002 /* HealthKitActivityMapping.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/HealthKitActivityMapping.swift; sourceTree = "<group>"; };
 		AB0000000000000000000003 /* LocationManagerConfiguration.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/LocationManagerConfiguration.swift; sourceTree = "<group>"; };
@@ -544,6 +547,7 @@
 				CC0000000000000000000004 /* WatchHandoffBuilder.swift */,
 				CC0000000000000000000014 /* WatchStorage.swift */,
 				AB0000000000000000000001 /* AppLogger.swift */,
+				DF0000000000000000000001 /* DurableLogFile.swift */,
 				AB0000000000000000000002 /* HealthKitActivityMapping.swift */,
 				AB0000000000000000000003 /* LocationManagerConfiguration.swift */,
 				1A0000000000000000000002 /* WorkoutActivityAttributes.swift */,
@@ -947,6 +951,7 @@
 				DD0000000000000000000001 /* WatchProtocol.swift in Sources */,
 				DD0000000000000000000003 /* HandoffFileStore.swift in Sources */,
 				DD0000000000000000000005 /* WatchRecording.swift in Sources */,
+				DF0000000000000000000002 /* DurableLogFile.swift in Sources */,
 				7B0000000000000000000022 /* WatchActivityType.swift in Sources */,
 				DD0000000000000000000007 /* WatchHandoffBuilder.swift in Sources */,
 				DD0000000000000000000016 /* WatchStorage.swift in Sources */,
@@ -971,6 +976,7 @@
 				DD0000000000000000000002 /* WatchProtocol.swift in Sources */,
 				DD0000000000000000000004 /* HandoffFileStore.swift in Sources */,
 				DD0000000000000000000006 /* WatchRecording.swift in Sources */,
+				DF0000000000000000000003 /* DurableLogFile.swift in Sources */,
 				7B0000000000000000000023 /* WatchActivityType.swift in Sources */,
 				DD0000000000000000000008 /* WatchHandoffBuilder.swift in Sources */,
 				DD0000000000000000000017 /* WatchStorage.swift in Sources */,

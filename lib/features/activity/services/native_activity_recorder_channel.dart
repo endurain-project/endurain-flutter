@@ -12,9 +12,9 @@ import 'package:flutter/services.dart';
 class NativeActivityRecorderChannelContract {
   const NativeActivityRecorderChannelContract._();
 
-  /// Schema version for method arguments and event payloads. Native code must
-  /// reject or migrate mismatched versions.
-  static const int payloadVersion = 3;
+  /// Schema version for method arguments and event payloads. Native code
+  /// rejects a call carrying another version (`unsupported_version`).
+  static const int payloadVersion = 4;
 
   static const String methodChannelName = 'endurain/activity_recorder/methods';
   static const String eventChannelName = 'endurain/activity_recorder/events';

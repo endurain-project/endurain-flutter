@@ -136,11 +136,20 @@ class WorkoutScreensTest {
     fun aMissingPermissionIsNamedInsteadOfItsMetric() {
         showActive(activeState(missing = setOf(WorkoutMetric.HEART_RATE, WorkoutMetric.DISTANCE, WorkoutMetric.SPEED)))
 
-        // One note fits: the heart rate's comes first.
-        compose.onNode(hasText(string(R.string.hr_not_recorded))).assertExists()
-        compose.onNode(hasText(string(R.string.distance_not_recorded))).assertDoesNotExist()
+        // One note fits: the location's comes first.
+        compose.onNode(hasText(string(R.string.distance_not_recorded))).assertExists()
+        compose.onNode(hasText(string(R.string.hr_not_recorded))).assertDoesNotExist()
         compose.onNode(hasText(string(R.string.heart_rate_display, 142))).assertDoesNotExist()
         compose.onNode(hasText(compose.activity.resources.distanceText(2_400.0))).assertDoesNotExist()
+    }
+
+    @Test
+    fun aPausedWorkoutShowsNoPace() {
+        showActive(activeState(paused = true))
+        val resources = compose.activity.resources
+
+        compose.onNode(hasText(resources.paceOrSpeedMetric(WatchActivityType.RUN, null).text)).assertExists()
+        compose.onNode(hasText(resources.paceOrSpeedMetric(WatchActivityType.RUN, 3.0).text)).assertDoesNotExist()
     }
 
     @Test

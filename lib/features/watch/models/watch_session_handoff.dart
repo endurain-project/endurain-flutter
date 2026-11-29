@@ -29,8 +29,10 @@ enum WatchSource {
 /// produce — so a watch session flows into the existing GPX, local-storage,
 /// and upload pipeline without a parallel schema.
 ///
-/// [payloadVersion] mirrors `NativeActivityRecorderChannelContract`: the native
-/// side must reject or migrate mismatched versions rather than guessing.
+/// [payloadVersion] is mirrored by `WatchProtocol` on Kotlin and Swift. Every
+/// side reads a payload without a version (it predates the field) and any
+/// version up to [currentPayloadVersion]; a newer one is not read, so it stays
+/// queued and unacknowledged for an app update that can read it.
 class WatchSessionHandoff {
   const WatchSessionHandoff({
     required this.source,
@@ -44,6 +46,9 @@ class WatchSessionHandoff {
   /// Schema version for handoff payloads. Bump when the envelope or either
   /// embedded model changes shape in a way older native builds cannot read.
   static const int currentPayloadVersion = 1;
+
+  /// The version of a payload written before payloads carried one.
+  static const int _unversionedPayloadVersion = 1;
 
   final WatchSource source;
   final ActiveActivitySession session;
@@ -90,17 +95,15 @@ class WatchSessionHandoff {
 
   /// Parses a handoff delivered by the native transport.
   ///
-  /// Throws [FormatException] when the payload version is unsupported, the
-  /// source is unknown, or the session envelope is malformed. Individual
+  /// Throws [FormatException] when the payload version is not a number or is
+  /// newer than [currentPayloadVersion], the source is unknown, or the session
+  /// envelope is malformed. A missing version is read as the first one. Individual
   /// malformed points are skipped and counted in [droppedPointCount] rather
   /// than failing the whole session, so one corrupt sample cannot cost the
   /// user a workout.
   factory WatchSessionHandoff.fromJson(Map<dynamic, dynamic> json) {
-    final version = json['version'];
-    if (version is! int) {
-      throw const FormatException('Missing watch handoff field: version');
-    }
-    if (version != currentPayloadVersion) {
+    final version = json['version'] ?? _unversionedPayloadVersion;
+    if (version is! int || version > currentPayloadVersion) {
       throw FormatException('Unsupported watch handoff version: $version');
     }
     final source = WatchSource.tryFromJson(json['source']);

@@ -4,7 +4,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
-import kotlin.math.max
 import org.json.JSONObject
 
 /**
@@ -31,7 +30,7 @@ data class ActiveActivitySessionData(
     val elapsedDurationSeconds: Int = 0,
     val currentSegmentIndex: Int = 0,
     val autoPauseEnabled: Boolean = false,
-    val autoPauseDelaySeconds: Int = 5,
+    val autoPauseDelaySeconds: Int = DEFAULT_AUTO_PAUSE_DELAY_SECONDS,
     val pausedAutomatically: Boolean = false,
     val schemaVersion: Int = SCHEMA_VERSION,
 ) {
@@ -53,22 +52,6 @@ data class ActiveActivitySessionData(
         return !heartRateDeviceId.isNullOrEmpty() ||
             !powerDeviceId.isNullOrEmpty() ||
             !cadenceDeviceId.isNullOrEmpty()
-    }
-
-    /**
-     * Accumulated elapsed seconds as of [referenceMillis]: a paused session
-     * keeps its stored value; otherwise adds the current segment's running
-     * time from `resumedAt ?? startedAt`. Mirrors the iOS recorder's
-     * elapsed-time rule (see [SessionTiming]); shared by [ActivityRecorderChannel]
-     * (manual pause/stop/recover) and [ActivityRecorderService] (auto-pause).
-     */
-    fun elapsedSecondsAt(referenceMillis: Long): Int {
-        if (status == STATUS_PAUSED) {
-            return elapsedDurationSeconds
-        }
-        val anchor = IsoTime.toEpochMillis(resumedAt ?: startedAt) ?: return elapsedDurationSeconds
-        val segmentSeconds = ((referenceMillis - anchor) / 1000L).toInt()
-        return elapsedDurationSeconds + max(0, segmentSeconds)
     }
 
     fun toJson(): JSONObject {
@@ -121,6 +104,9 @@ data class ActiveActivitySessionData(
     companion object {
         const val SCHEMA_VERSION = 3
 
+        /** The Dart `AutoPauseSettingsRepository.defaultDelaySeconds`. */
+        const val DEFAULT_AUTO_PAUSE_DELAY_SECONDS = 5
+
         const val STATUS_RECORDING = "recording"
         const val STATUS_PAUSED = "paused"
         const val STATUS_COMPLETED = "completed"
@@ -152,7 +138,7 @@ data class ActiveActivitySessionData(
                 // in-flight recording recovered after an app update never
                 // silently starts auto-pausing.
                 autoPauseEnabled = json.optBoolean("autoPauseEnabled", false),
-                autoPauseDelaySeconds = json.optInt("autoPauseDelaySeconds", 5),
+                autoPauseDelaySeconds = json.optInt("autoPauseDelaySeconds", DEFAULT_AUTO_PAUSE_DELAY_SECONDS),
                 pausedAutomatically = json.optBoolean("pausedAutomatically", false),
                 schemaVersion = json.optInt("schemaVersion", SCHEMA_VERSION),
             )

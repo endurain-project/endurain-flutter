@@ -13,7 +13,8 @@ import WatchConnectivity
 /// [redeliveryDelay] is sent again, because the phone may have failed to keep
 /// the file it received. A workout the phone never confirms is resent with an
 /// exponential backoff (doubling up to [maxRedeliveryDelay]) rather than at a
-/// fixed rate, and is never dropped.
+/// fixed rate, and dropped [retention] after it was saved, as on Wear OS; by
+/// then the phone has long had its own copy.
 ///
 /// The phone's auto-pause setting arrives as the application context, also
 /// while the app is not running, and is kept in `UserDefaults` for the next
@@ -39,6 +40,10 @@ final class PhoneLink: NSObject, WCSessionDelegate {
     /// A failed transfer is retried after this long, or sooner when the phone
     /// becomes reachable.
     nonisolated static let retryDelay: TimeInterval = 60
+
+    /// How long an unconfirmed workout is kept (`RETENTION_MILLIS` in the
+    /// Wear OS `PhoneLink`).
+    nonisolated static let retention: TimeInterval = 90 * 24 * 60 * 60
 
     /// Workouts not yet confirmed by the phone.
     private(set) var waitingCount = 0
@@ -122,6 +127,23 @@ final class PhoneLink: NSObject, WCSessionDelegate {
         refreshWaitingCount()
     }
 
+    /// Drops the workouts saved more than [retention] before [now], and
+    /// stops any transfer of them still on its way. Called once the session
+    /// is active at launch, as Wear OS prunes its outbox at launch.
+    nonisolated func pruneExpired(now: Date = Date()) {
+        let expired = Set(outbox.pruneSavedBefore(now.addingTimeInterval(-Self.retention)))
+        guard !expired.isEmpty else { return }
+        if WCSession.isSupported(), WCSession.default.activationState == .activated {
+            for transfer in WCSession.default.outstandingFileTransfers {
+                if let sessionId = transfer.file.metadata?[WatchProtocol.keySessionId] as? String,
+                   expired.contains(sessionId) {
+                    transfer.cancel()
+                }
+            }
+        }
+        refreshWaitingCount()
+    }
+
     nonisolated private func refreshWaitingCount() {
         let count = ((try? outbox.entries()) ?? []).count
         Task { @MainActor [weak self] in
@@ -140,6 +162,7 @@ final class PhoneLink: NSObject, WCSessionDelegate {
     ) {
         // Picks up a context that arrived while this app was not running.
         receive(applicationContext: session.receivedApplicationContext)
+        pruneExpired()
         sendPending()
     }
 

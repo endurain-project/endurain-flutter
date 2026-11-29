@@ -84,7 +84,7 @@ internal class RecorderCollection(
         )
     }
 
-    private companion object {
+    internal companion object {
         // Mirrors the iOS LocationFixPolicy distance filter.
         const val MIN_UPDATE_DISTANCE_METERS = 3f
     }

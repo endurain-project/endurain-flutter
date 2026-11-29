@@ -1622,4 +1622,7 @@ class AppLocalizationsSv extends AppLocalizations {
   ) {
     return 'Distans $distance. Tid $duration. Varv: $lapMetric. Totalt: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Inget tempo';
 }

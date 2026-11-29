@@ -84,7 +84,8 @@ internal data class LocationFix(
 /**
  * Decides whether a fix enters the track and which segment it belongs to.
  *
- * Mirrors the iOS LocationFixPolicy: fixes with a poor horizontal accuracy
+ * Mirrors the iOS LocationFixPolicy and TrackSegmenter (shared
+ * location_fix_vectors.json): fixes with a poor horizontal accuracy
  * (e.g. network triangulation "ghost" points) or an impossible speed are
  * dropped, and a pause resume or a long time gap starts a new segment so no
  * false line is bridged. Holds the small amount of state this needs

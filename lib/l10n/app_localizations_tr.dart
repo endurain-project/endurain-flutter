@@ -1612,4 +1612,7 @@ class AppLocalizationsTr extends AppLocalizations {
   ) {
     return 'Mesafe $distance. Süre $duration. Tur: $lapMetric. Genel: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Tempo yok';
 }

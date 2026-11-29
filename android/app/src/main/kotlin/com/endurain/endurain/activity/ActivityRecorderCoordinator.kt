@@ -119,8 +119,4 @@ object ActivityRecorderCoordinator {
     const val REASON_LOCATION_UNAVAILABLE = "locationUnavailable"
     const val REASON_PERMISSION_LOST = "permissionLost"
     const val REASON_PERSISTENCE_FAILED = "persistenceFailed"
-
-    // Not emitted on Android: kept so this list stays the full vocabulary of
-    // Dart's ActivityRecorderFailureReason, which decodes reasons by name.
-    const val REASON_UNSUPPORTED_PLATFORM = "unsupportedPlatform"
 }

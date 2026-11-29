@@ -32,6 +32,13 @@ object AnnouncementSpeechBuilder {
     private const val SAMPLE_SPEED_METERS_PER_SECOND = 3.0
 
     /**
+     * Slowest speed with a spoken pace, 0.25 m/s (about 67 minutes per
+     * kilometre): slower is standing still, as on the recording screen
+     * (`ActivityStatsFormatter.minPaceMetersPerSecond`).
+     */
+    private const val MIN_PACE_METERS_PER_SECOND = 0.25
+
+    /**
      * @param distanceMeters cumulative distance (in meters) at the
      *   announcement instant, already interpolated to the exact threshold.
      * @param elapsedSeconds cumulative elapsed recording time (in seconds) at
@@ -97,10 +104,17 @@ object AnnouncementSpeechBuilder {
         distanceMeters: Double,
         elapsedSeconds: Int,
     ): String {
-        val value = if (state.metric == AnnouncementStateData.METRIC_SPEED) {
-            formatSpeed(state, distanceMeters, elapsedSeconds)
-        } else {
+        val isPace = state.metric != AnnouncementStateData.METRIC_SPEED
+        // A pace slower than the cutoff is standing still: say so instead.
+        if (isPace && elapsedSeconds > 0 &&
+            distanceMeters / elapsedSeconds < MIN_PACE_METERS_PER_SECOND
+        ) {
+            return state.noPaceMessage.ifBlank { state.metricLabel }
+        }
+        val value = if (isPace) {
             formatPace(state, distanceMeters, elapsedSeconds)
+        } else {
+            formatSpeed(state, distanceMeters, elapsedSeconds)
         }
         if (value == null) {
             return state.metricLabel

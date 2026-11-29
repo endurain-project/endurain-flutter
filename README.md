@@ -485,7 +485,8 @@ are in `ios/Shared/Platform`.
   yet. The watch keeps every workout until the phone confirms it, and sends a
   delivered workout again if the phone has not confirmed it, the next time
   the watch syncs (the phone ignores duplicates). The first resend waits 10
-  minutes and each later one twice as long, up to 24 hours.
+  minutes and each later one twice as long, up to 24 hours. Workouts the phone
+  never confirms are dropped from the watch after 90 days, as on Wear OS.
 - Health Sync skips every workout the watch app saved to Health, so a watch
   workout is never imported twice.
 
@@ -725,7 +726,7 @@ Each `local_activity` row contains: `id`, `activity_type`, `started_at`, `ended_
 
 The native recorder owns collection and the private active-session log. Flutter recovery attaches without pausing a live recorder. A stopped recorder restarts only sessions marked `recording`; explicitly paused and failed sessions stay paused until user action. Only a session marked completed or stopping by an explicit Stop is finalized on recovery, preserving interrupted save/upload retries.
 
-Point events carry the local session ID and an offset into the valid persisted-point log. Flutter subscribes before recovery, buffers events during the initial drain, skips replayed offsets, and drains a missing range before accepting later batches. Events from another session are ignored. Flutter reads the log in pages (`drain` with a `limit`) and keeps only a summary of the track (stats, route, first and last point), so memory grows only by the route's coordinates; both native logs index the file so a page is read without parsing what precedes it. Channel payload version 3 is shipped together on Dart, Android, and iOS; the durable session and database schemas are unchanged.
+Point events carry the local session ID and an offset into the valid persisted-point log. Flutter subscribes before recovery, buffers events during the initial drain, skips replayed offsets, and drains a missing range before accepting later batches. Events from another session are ignored. Flutter reads the log in pages (`drain` with a `limit`) and keeps only a summary of the track (stats, route, first and last point), so memory grows only by the route's coordinates; both native logs index the file so a page is read without parsing what precedes it. The channel payload version (currently 4) ships together on Dart, Android, and iOS.
 
 On iOS, Dart-owned BLE readings are durably appended to `sensors.jsonl` in the same private active-session directory before being exposed as live values. The log is scoped to the recording ID, restored before rebuilding GPS points, and removed with the recording. Pause, stop, and discard wait for accepted sensor writes; write or read failures retain a recoverable error state instead of reporting success. This preserves readings captured before process termination, but cannot reconstruct measurements never delivered while the app was terminated. Older recordings without a sensor log remain recoverable.
 

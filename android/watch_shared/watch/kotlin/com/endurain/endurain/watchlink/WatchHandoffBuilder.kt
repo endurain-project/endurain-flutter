@@ -9,7 +9,9 @@ import kotlin.math.roundToLong
  *
  * The result is exactly what the Dart `WatchSessionHandoff.fromJson` reads:
  * the session in the shape of `ActiveActivitySession` and the points in the
- * shape of `RecordedActivityPoint`.
+ * shape of `RecordedActivityPoint`. The Wear OS app saves no workout to a
+ * health platform, so unlike the Apple Watch's envelope this one never
+ * carries a `healthWorkoutId`.
  */
 object WatchHandoffBuilder {
     fun envelope(
@@ -17,7 +19,6 @@ object WatchHandoffBuilder {
         points: List<WatchRecordedPoint>,
         endedAtMillis: Long,
         elapsedMillis: Long,
-        healthWorkoutId: String? = null,
     ): JSONObject {
         val session =
             JSONObject().apply {
@@ -30,9 +31,9 @@ object WatchHandoffBuilder {
                 put("elapsedDurationSeconds", maxOf(0L, (elapsedMillis / 1000.0).roundToLong()))
                 put("currentSegmentIndex", recording.segmentIndex)
                 put("autoPauseEnabled", recording.autoPauseEnabled)
-                // Health Services decides when to pause on its own; 5 s is the
-                // phone's default delay, recorded for the session's shape only.
-                put("autoPauseDelaySeconds", 5)
+                // Health Services decides when to pause on its own; the
+                // phone's default delay is recorded for the session's shape only.
+                put("autoPauseDelaySeconds", WatchProtocol.DEFAULT_AUTO_PAUSE_DELAY_SECONDS)
                 put("pausedAutomatically", false)
             }
         return JSONObject().apply {
@@ -45,9 +46,6 @@ object WatchHandoffBuilder {
                     points.sortedBy { it.timestampMillis }.forEach { put(it.toJson()) }
                 },
             )
-            if (!healthWorkoutId.isNullOrEmpty()) {
-                put("healthWorkoutId", healthWorkoutId)
-            }
         }
     }
 
@@ -56,9 +54,8 @@ object WatchHandoffBuilder {
         points: List<WatchRecordedPoint>,
         endedAtMillis: Long,
         elapsedMillis: Long,
-        healthWorkoutId: String? = null,
     ): ByteArray =
-        envelope(recording, points, endedAtMillis, elapsedMillis, healthWorkoutId)
+        envelope(recording, points, endedAtMillis, elapsedMillis)
             .toString()
             .toByteArray(Charsets.UTF_8)
 

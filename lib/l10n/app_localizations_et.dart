@@ -1628,4 +1628,7 @@ class AppLocalizationsEt extends AppLocalizations {
   ) {
     return 'Vahemaa $distance. Aeg $duration. Ring: $lapMetric. Kokku: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Tempo puudub';
 }

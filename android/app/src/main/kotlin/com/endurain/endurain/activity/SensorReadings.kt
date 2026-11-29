@@ -46,8 +46,10 @@ internal class FreshReading(
  *
  * The crank counter and event time only advance when the crank completes a
  * revolution, so a rider who stops pedalling keeps sending notifications with
- * an unchanged event time. Once that lasts [stoppedAfterMillis], the cadence is
- * reported as 0 instead of keeping the last pedalling RPM.
+ * an unchanged event time. Once that lasts [stoppedAfterMillis], every such
+ * notification reports 0 instead of keeping the last pedalling RPM, as the Dart
+ * `CyclingSpeedCadenceMeasurementDecoder` does (shared
+ * ble_cycling_speed_cadence_vectors.json).
  */
 internal class CrankCadenceCalculator(
     private val stoppedAfterMillis: Long = DEFAULT_STOPPED_AFTER_MILLIS,

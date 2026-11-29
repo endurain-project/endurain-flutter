@@ -1647,4 +1647,7 @@ class AppLocalizationsHr extends AppLocalizations {
   ) {
     return 'Udaljenost $distance. Vrijeme $duration. Krug: $lapMetric. Ukupno: $overallMetric.';
   }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Nema tempa';
 }

@@ -40,6 +40,7 @@ class AudioAnnouncementConfig {
     required this.messageTemplate,
     this.autoPausedMessage = '',
     this.autoResumedMessage = '',
+    this.noPaceMessage = '',
   });
 
   /// Sentinel substituted into the unit templates in place of a real value.
@@ -66,6 +67,11 @@ class AudioAnnouncementConfig {
   final String messageTemplate;
   final String autoPausedMessage;
   final String autoResumedMessage;
+
+  /// Spoken in place of a lap or overall pace slower than the slowest pace
+  /// the app shows (`ActivityStatsFormatter.minPaceMetersPerSecond`); the
+  /// native speech builders apply the same cutoff.
+  final String noPaceMessage;
 
   /// Builds the config for [activityType] from the current [settings],
   /// [measurementSystem], and localized strings in [l10n].
@@ -124,6 +130,7 @@ class AudioAnnouncementConfig {
       ),
       autoPausedMessage: l10n.audioAnnouncementsAutoPaused,
       autoResumedMessage: l10n.audioAnnouncementsAutoResumed,
+      noPaceMessage: l10n.audioAnnouncementsNoPace,
     );
   }
 
@@ -144,6 +151,7 @@ class AudioAnnouncementConfig {
       'messageTemplate': messageTemplate,
       'autoPausedMessage': autoPausedMessage,
       'autoResumedMessage': autoResumedMessage,
+      'noPaceMessage': noPaceMessage,
     };
   }
 }

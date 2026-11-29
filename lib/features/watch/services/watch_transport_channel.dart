@@ -16,8 +16,10 @@ import 'package:flutter/services.dart';
 class WatchTransportChannelContract {
   const WatchTransportChannelContract._();
 
-  /// Schema version for method arguments and event payloads. Native code must
-  /// reject or migrate mismatched versions.
+  /// Schema version for method arguments and event payloads. The native
+  /// channel handlers ship in the same app build, so they reject any other
+  /// version with an `unsupported_version` error; the handoffs they pass on
+  /// follow the version rule in [WatchSessionHandoff].
   static const int payloadVersion = WatchSessionHandoff.currentPayloadVersion;
 
   static const String methodChannelName = 'endurain/watch_transport/methods';

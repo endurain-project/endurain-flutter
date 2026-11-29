@@ -37,6 +37,8 @@ data class AnnouncementStateData(
     val messageTemplate: String,
     val autoPausedMessage: String = "",
     val autoResumedMessage: String = "",
+    /** Spoken in place of a pace below the cutoff (see [AnnouncementSpeechBuilder]). */
+    val noPaceMessage: String = "",
     // Scheduler progress, checkpointed from GPS fixes and the elapsed-time timer.
     val cumulativeDistanceMeters: Double = 0.0,
     val lastAnnouncedDistanceIndex: Int = 0,
@@ -74,6 +76,7 @@ data class AnnouncementStateData(
             put("messageTemplate", messageTemplate)
             put("autoPausedMessage", autoPausedMessage)
             put("autoResumedMessage", autoResumedMessage)
+            put("noPaceMessage", noPaceMessage)
             put("cumulativeDistanceMeters", cumulativeDistanceMeters)
             put("lastAnnouncedDistanceIndex", lastAnnouncedDistanceIndex)
             put("lastAnnouncedTimeIndex", lastAnnouncedTimeIndex)
@@ -111,6 +114,8 @@ data class AnnouncementStateData(
                 ),
                 autoPausedMessage = json.optString("autoPausedMessage", ""),
                 autoResumedMessage = json.optString("autoResumedMessage", ""),
+                // Absent from state saved before the phrase existed.
+                noPaceMessage = json.optString("noPaceMessage", ""),
                 cumulativeDistanceMeters = json.optDouble("cumulativeDistanceMeters", 0.0),
                 lastAnnouncedDistanceIndex = json.optInt("lastAnnouncedDistanceIndex", 0),
                 lastAnnouncedTimeIndex = json.optInt("lastAnnouncedTimeIndex", 0),
@@ -153,6 +158,7 @@ data class AnnouncementStateData(
                     ?: "{distance} {duration} {lapMetric} {overallMetric}",
                 autoPausedMessage = map["autoPausedMessage"] as? String ?: "",
                 autoResumedMessage = map["autoResumedMessage"] as? String ?: "",
+                noPaceMessage = map["noPaceMessage"] as? String ?: "",
             )
         }
     }

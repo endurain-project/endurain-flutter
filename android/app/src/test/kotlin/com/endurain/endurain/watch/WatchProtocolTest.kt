@@ -1,5 +1,6 @@
 package com.endurain.endurain.watch
 
+import com.endurain.endurain.activity.SharedFixtures
 import com.endurain.endurain.watchlink.WatchProtocol
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,11 +13,25 @@ import java.io.ByteArrayInputStream
 
 @RunWith(RobolectricTestRunner::class)
 class WatchProtocolTest {
+    /**
+     * test/fixtures/watch_handoff_payload_vectors.json: Dart and Swift read
+     * the same versions, so a handoff the phone stores is one Dart reads.
+     */
     @Test
-    fun acceptsTheCurrentAndOlderVersionsButNotNewerOnes() {
-        assertTrue(WatchProtocol.isSupportedVersion(WatchProtocol.PAYLOAD_VERSION))
-        assertTrue(WatchProtocol.isSupportedVersion(0))
-        assertFalse(WatchProtocol.isSupportedVersion(WatchProtocol.PAYLOAD_VERSION + 1))
+    fun acceptsTheSharedPayloadVersions() {
+        val vectors = SharedFixtures.load("watch_handoff_payload_vectors.json")
+        assertEquals(vectors.getInt("currentVersion"), WatchProtocol.PAYLOAD_VERSION)
+        val versions = vectors.getJSONArray("versions")
+        assertTrue(versions.length() > 0)
+        for (index in 0 until versions.length()) {
+            val vector = versions.getJSONObject(index)
+            val version = if (vector.isNull("version")) null else vector.getInt("version")
+            assertEquals(
+                vector.getString("name"),
+                vector.getBoolean("accepted"),
+                WatchProtocol.isSupportedVersion(version),
+            )
+        }
     }
 
     @Test

@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.Log
 import com.endurain.endurain.watchlink.HandoffFileStore
 import com.endurain.endurain.watchlink.WatchProtocol
-import com.endurain.endurain.watchlink.WatchSettings
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.CapabilityClient
@@ -129,7 +128,7 @@ class DataLayerWatchLink(private val context: Context) : WatchLink {
         fun storeHandoff(context: Context, item: DataItem, inbox: HandoffFileStore): Boolean {
             val sessionId = WatchProtocol.sessionIdFromPath(item.uri.path, WatchProtocol.HANDOFF_PATH_PREFIX) ?: return false
             val dataMap = DataMapItem.fromDataItem(item).dataMap
-            val version = dataMap.getInt(WatchProtocol.KEY_VERSION)
+            val version = if (dataMap.containsKey(WatchProtocol.KEY_VERSION)) dataMap.getInt(WatchProtocol.KEY_VERSION) else null
             if (!WatchProtocol.isSupportedVersion(version)) {
                 // Left in the Data Layer, unacknowledged, for an app version that understands it.
                 Log.w(TAG, "Ignoring a session with unsupported version $version")

@@ -24,15 +24,6 @@ import com.endurain.endurain.watchlink.WatchActivityType
 
 // Pieces shared by the workout screens.
 
-@Composable
-internal fun LocationStatusNote(status: SensorStatus) {
-    when (status) {
-        SensorStatus.ACQUIRING -> FootnoteText(stringResource(R.string.gps_acquiring))
-        SensorStatus.UNAVAILABLE -> FootnoteText(stringResource(R.string.gps_lost))
-        else -> Unit
-    }
-}
-
 /** A question with a confirming and a cancelling button. */
 @Composable
 internal fun ConfirmScreen(

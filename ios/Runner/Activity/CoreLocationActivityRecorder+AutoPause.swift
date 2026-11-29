@@ -119,7 +119,7 @@ extension CoreLocationActivityRecorder {
         let paused = session.copyWith(
             status: ActiveActivitySessionData.statusPaused,
             pausedAt: .some(IsoTime.format(Date(timeIntervalSince1970: Double(pausedAtMillis) / 1000))),
-            elapsedDurationSeconds: session.elapsedSecondsAt(pausedAtMillis),
+            elapsedDurationSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: pausedAtMillis),
             pausedAutomatically: true
         )
         guard store.saveSession(paused) else {

@@ -224,7 +224,7 @@ class ActivityRecorderChannel(
             session.copy(
                 status = ActiveActivitySessionData.STATUS_PAUSED,
                 pausedAt = IsoTime.format(java.util.Date(nowMillis)),
-                elapsedDurationSeconds = session.elapsedSecondsAt(nowMillis),
+                elapsedDurationSeconds = SessionTiming.elapsedSeconds(session, nowMillis),
                 pausedAutomatically = false,
             )
         }
@@ -293,7 +293,7 @@ class ActivityRecorderChannel(
             session.copy(
                 status = ActiveActivitySessionData.STATUS_COMPLETED,
                 endedAt = IsoTime.format(java.util.Date(nowMillis)),
-                elapsedDurationSeconds = session.elapsedSecondsAt(nowMillis),
+                elapsedDurationSeconds = SessionTiming.elapsedSeconds(session, nowMillis),
             )
         }
         ActivityRecorderService.stop(appContext)
@@ -458,7 +458,7 @@ class ActivityRecorderChannel(
     }
 
     companion object {
-        const val PAYLOAD_VERSION = 3
+        const val PAYLOAD_VERSION = 4
 
         const val METHOD_CHANNEL = "endurain/activity_recorder/methods"
         const val EVENT_CHANNEL = "endurain/activity_recorder/events"

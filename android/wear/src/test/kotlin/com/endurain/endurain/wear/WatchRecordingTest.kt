@@ -87,7 +87,6 @@ class WatchRecordingTest {
                 horizontalAccuracyMeters = 4.0,
                 verticalAccuracyMeters = 3.0,
                 headingDegrees = 90.0,
-                speedMetersPerSecond = 3.2,
                 heartRateBpm = 151,
             )
         val json = JSONObject(point.toJson().toString())
@@ -166,6 +165,17 @@ class WatchRecordingStoreTest {
     }
 
     @Test
+    fun appendAfterALineCutShortKeepsTheNewPoints() {
+        store.begin(WatchRecording("s", WatchActivityType.RUN, START))
+        store.append(listOf(point(1)))
+        File(directory, "points.jsonl").appendText("""{"t":"2027-01-15T08:0""")
+
+        store.append(listOf(point(2), point(3)))
+
+        assertEquals(listOf(1, 2, 3).map { START + it * 1000L }, store.load()!!.second.map { it.timestampMillis })
+    }
+
+    @Test
     fun loadClearsARecordingThatCannotBeParsed() {
         store.begin(WatchRecording("s", WatchActivityType.RUN, START))
         store.append(listOf(point(1)))
@@ -201,6 +211,63 @@ class WatchRecordingStoreTest {
 }
 
 class WatchHandoffBuilderTest {
+    /**
+     * test/fixtures/watch_handoff_payload_vectors.json: the Dart tests read
+     * the expected payloads and the Apple Watch tests build theirs, so the
+     * envelope cannot drift from what the phone reads.
+     */
+    @Test
+    fun buildsTheSharedPayloads() {
+        val payloads = SharedFixtures.load("watch_handoff_payload_vectors.json").objects("payloads")
+        val wear = payloads.filter { it.getString("platform") == "wear" }
+        assertTrue(wear.isNotEmpty())
+        for (vector in wear) {
+            val input = vector.getJSONObject("recording")
+            val startedAt = WatchProtocol.parseTimestamp(input.getString("startedAt"))!!
+            var recording =
+                WatchRecording(
+                    sessionId = input.getString("sessionId"),
+                    activityType = WatchActivityType.fromApiValue(input.getString("activityType"))!!,
+                    startedAtMillis = startedAt,
+                    autoPauseEnabled = input.getBoolean("autoPauseEnabled"),
+                )
+            for (pause in input.objects("pauses")) {
+                recording =
+                    recording
+                        .paused(startedAt + pause.getLong("pausedAtSeconds") * 1000)
+                        .resumed(startedAt + pause.getLong("resumedAtSeconds") * 1000)
+            }
+            val points =
+                input.objects("points").map {
+                    WatchRecordedPoint(
+                        timestampMillis = WatchProtocol.parseTimestamp(it.getString("t"))!!,
+                        latitude = it.getDouble("lat"),
+                        longitude = it.getDouble("lon"),
+                        segmentIndex = it.getInt("seg"),
+                        elevationMeters = it.optDouble("ele").takeIf(Double::isFinite),
+                        horizontalAccuracyMeters = it.optDouble("hAcc").takeIf(Double::isFinite),
+                        verticalAccuracyMeters = it.optDouble("vAcc").takeIf(Double::isFinite),
+                        headingDegrees = it.optDouble("head").takeIf(Double::isFinite),
+                        heartRateBpm = if (it.has("hr")) it.getInt("hr") else null,
+                    )
+                }
+
+            val built =
+                WatchHandoffBuilder.bytes(
+                    recording,
+                    points,
+                    endedAtMillis = WatchProtocol.parseTimestamp(input.getString("endedAt"))!!,
+                    elapsedMillis = (input.getDouble("elapsedSeconds") * 1000).toLong(),
+                )
+
+            assertEquals(
+                vector.getString("name"),
+                plainJson(vector.getJSONObject("expected")),
+                plainJson(JSONObject(built.toString(Charsets.UTF_8))),
+            )
+        }
+    }
+
     @Test
     fun buildsTheEnvelopeDartReads() {
         val recording =

@@ -3,10 +3,10 @@ import XCTest
 @testable import Runner
 
 /// Runs the cross-platform vectors in test/fixtures (geo_distance,
-/// announcement_* and session_timing). The Kotlin tests in
-/// NativeSharedVectorsTest.kt run the same files, so the duplicated native
-/// logic cannot drift. Located relative to this source file so the fixtures
-/// need no Xcode resource wiring.
+/// announcement_*, session_timing, active_points_log, location_fix and the
+/// recorder channel contract). The Kotlin tests run the same files, so the
+/// duplicated native logic cannot drift. Located relative to this source file
+/// so the fixtures need no Xcode resource wiring.
 final class NativeSharedVectorsTests: XCTestCase {
 
   private func load(_ name: String) throws -> [String: Any] {
@@ -55,7 +55,8 @@ final class NativeSharedVectorsTests: XCTestCase {
       distanceUnitTemplate: config["distanceUnitTemplate"] as? String ?? "",
       metricUnitTemplate: config["metricUnitTemplate"] as? String ?? "",
       metricLabel: config["metricLabel"] as? String ?? "",
-      messageTemplate: config["messageTemplate"] as? String ?? "")
+      messageTemplate: config["messageTemplate"] as? String ?? "",
+      noPaceMessage: config["noPaceMessage"] as? String ?? "")
     guard let initial else {
       return base
     }
@@ -251,6 +252,69 @@ final class NativeSharedVectorsTests: XCTestCase {
     }
   }
 
+  private func temporaryLogFile() throws -> URL {
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+    return directory.appendingPathComponent("points.jsonl")
+  }
+
+  func testActivePointsLogAppendAfterAPartialLineKeepsTheFirstNewPoint() throws {
+    let vector = try XCTUnwrap(
+      try load("active_points_log_vectors.json")["partialLineAppend"] as? [String: Any])
+    let lines = try XCTUnwrap(vector["lines"] as? [String])
+    let partialLine = try XCTUnwrap(vector["partialLine"] as? String)
+    let append = try XCTUnwrap(vector["append"] as? [String]).compactMap {
+      RecordedActivityPointData.tryParseLine($0)
+    }
+    let expected = try XCTUnwrap(vector["segments"] as? [NSNumber]).map(\.intValue)
+    for warm in [false, true] {
+      let file = try temporaryLogFile()
+      try Data((lines.map { $0 + "\n" }.joined() + partialLine).utf8).write(to: file)
+      let log = ActivePointsLog(file: file)
+      if warm {
+        // Builds the index, so the append starts from a cached state.
+        _ = log.count()
+      }
+
+      try log.append(append)
+
+      XCTAssertEqual(log.count(), int(vector["count"]), "warm=\(warm)")
+      XCTAssertEqual(try log.read().map(\.segmentIndex), expected, "warm=\(warm)")
+      XCTAssertEqual(
+        try ActivePointsLog(file: file).read().map(\.segmentIndex), expected, "warm=\(warm)")
+      XCTAssertEqual(log.last()?.segmentIndex, expected.last, "warm=\(warm)")
+    }
+  }
+
+  func testActivePointsLogOrphanedSessionVectors() throws {
+    for spec in try array(try load("active_points_log_vectors.json"), "orphanedSessions") {
+      let name = spec["name"] as? String ?? ""
+      let lines = try XCTUnwrap(spec["lines"] as? [String])
+      let file = try temporaryLogFile()
+      try Data(lines.map { $0 + "\n" }.joined().utf8).write(to: file)
+
+      let session = ActivePointsLog(file: file).orphanedSession()
+
+      guard let expect = spec["expect"] as? [String: Any] else {
+        XCTAssertNil(session, name)
+        continue
+      }
+      let modified = try XCTUnwrap(
+        try FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date)
+      let actual = try XCTUnwrap(session, name)
+      XCTAssertEqual(
+        actual.localSessionId, "recovered_\(Int64(modified.timeIntervalSince1970 * 1000))", name)
+      XCTAssertEqual(actual.status, ActiveActivitySessionData.statusFailed, name)
+      XCTAssertEqual(actual.startedAt, optionalString(expect["startedAt"]), name)
+      XCTAssertEqual(actual.endedAt, optionalString(expect["endedAt"]), name)
+      XCTAssertEqual(
+        actual.elapsedDurationSeconds, int(expect["elapsedDurationSeconds"]), name)
+      XCTAssertEqual(actual.currentSegmentIndex, int(expect["currentSegmentIndex"]), name)
+    }
+  }
+
   func testActivePointsLogExtendsItsIndexOnAppend() throws {
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -271,5 +335,135 @@ final class NativeSharedVectorsTests: XCTestCase {
     XCTAssertEqual(log.first()?.segmentIndex, 0)
     XCTAssertEqual(log.last()?.segmentIndex, 149)
     XCTAssertEqual(try log.read(sinceOffset: 126, limit: 3).map(\.segmentIndex), [126, 127, 128])
+  }
+
+  func testLocationFixVectors() throws {
+    let json = try load("location_fix_vectors.json")
+    XCTAssertEqual(LocationFixPolicy.maxAccuracyMeters, double(json["maxAccuracyMeters"]))
+    XCTAssertEqual(
+      LocationFixPolicy.maxSpeedMetersPerSecond, double(json["maxSpeedMetersPerSecond"]))
+    XCTAssertEqual(LocationFixPolicy.maxTimeGapMillis, Int64(int(json["maxTimeGapMillis"])))
+    for sequence in try array(json, "sequences") {
+      var segmenter = TrackSegmenter()
+      segmenter.lastPointEpochMillis = (sequence["lastPointMillis"] as? NSNumber)?.int64Value
+      var segment = int(sequence["currentSegmentIndex"])
+      for (index, fix) in try array(sequence, "fixes").enumerated() {
+        let name = "\(sequence["name"] as? String ?? "") fix \(index)"
+        if fix["resumeBefore"] as? Bool == true {
+          segmenter.resumedFromPause = true
+        }
+        let millis = Int64(int(fix["timeMillis"]))
+        // What CoreLocationActivityRecorder checks before storing a fix; an
+        // unknown speed is -1 in Core Location.
+        let accepted = LocationFixPolicy.hasUsableAccuracy(double(fix["accuracyMeters"]))
+          && !segmenter.isImplausible(
+            millis: millis, speed: optionalDouble(fix["speedMetersPerSecond"]) ?? -1)
+        guard let expect = fix["expect"] as? [String: Any] else {
+          XCTAssertFalse(accepted, name)
+          continue
+        }
+        XCTAssertTrue(accepted, name)
+        let (actualSegment, isNew) = segmenter.segment(
+          forPointAt: millis, currentSegmentIndex: segment)
+        XCTAssertEqual(actualSegment, int(expect["segmentIndex"]), name)
+        XCTAssertEqual(isNew, expect["isNewSegment"] as? Bool, name)
+        segment = actualSegment
+      }
+    }
+  }
+
+  /// The shared and iOS-only entries of `key` in recorder_channel_contract.json.
+  private func iosEntries(_ contract: [String: Any], _ key: String) throws -> Set<String> {
+    let lists = try XCTUnwrap(contract[key] as? [String: [String]], key)
+    return Set((lists["shared"] ?? []) + (lists["iosOnly"] ?? []))
+  }
+
+  @MainActor
+  func testRecorderChannelConstantsMatchTheContract() throws {
+    let contract = try load("recorder_channel_contract.json")
+    XCTAssertEqual(ActivityRecorderChannel.payloadVersion, int(contract["payloadVersion"]))
+    XCTAssertEqual(
+      ActivityRecorderChannel.methodChannelName, optionalString(contract["methodChannel"]))
+    XCTAssertEqual(
+      ActivityRecorderChannel.eventChannelName, optionalString(contract["eventChannel"]))
+    XCTAssertEqual(
+      Set([
+        ActivityRecorderChannel.methodStart,
+        ActivityRecorderChannel.methodPause,
+        ActivityRecorderChannel.methodResume,
+        ActivityRecorderChannel.methodStop,
+        ActivityRecorderChannel.methodDiscard,
+        ActivityRecorderChannel.methodDrain,
+        ActivityRecorderChannel.methodAppendSensorSample,
+        ActivityRecorderChannel.methodDrainSensorSamples,
+        ActivityRecorderChannel.methodRecover,
+        ActivityRecorderChannel.methodSpeakPreview,
+        ActivityRecorderChannel.methodSpeakCue,
+        ActivityRecorderChannel.methodBeginStartWarmUp,
+        ActivityRecorderChannel.methodEndStartWarmUp,
+        ActivityRecorderChannel.methodUpdateLiveActivity,
+      ]),
+      try iosEntries(contract, "methods"))
+    XCTAssertEqual(
+      Set([
+        ActivityRecorderCoordinator.eventStarted,
+        ActivityRecorderCoordinator.eventPointBatchAvailable,
+        ActivityRecorderCoordinator.eventPaused,
+        ActivityRecorderCoordinator.eventResumed,
+        ActivityRecorderCoordinator.eventAutoPaused,
+        ActivityRecorderCoordinator.eventAutoResumed,
+        ActivityRecorderCoordinator.eventStopped,
+        ActivityRecorderCoordinator.eventFailed,
+        ActivityRecorderCoordinator.eventRecoverableStateChanged,
+      ]),
+      try iosEntries(contract, "eventTypes"))
+    XCTAssertEqual(
+      Set([
+        ActivityRecorderCoordinator.reasonPermissionLost,
+        ActivityRecorderCoordinator.reasonPersistenceFailed,
+      ]),
+      try iosEntries(contract, "failureReasons"))
+    XCTAssertEqual(
+      Set([
+        ActivityRecorderChannel.errorArgs,
+        ActivityRecorderChannel.errorState,
+        ActivityRecorderChannel.errorService,
+        ActivityRecorderChannel.errorVersion,
+        ActivityRecorderChannel.errorStore,
+        ActivityRecorderChannel.errorStoreWrite,
+      ]),
+      try iosEntries(contract, "errorCodes"))
+  }
+
+  /// test/fixtures/shared_constants.json, which Dart, Android, Wear OS and
+  /// the Apple Watch tests also read.
+  @MainActor
+  func testConstantsMatchTheSharedConstants() throws {
+    let constants = try load("shared_constants.json")
+    XCTAssertEqual(
+      ActiveActivitySessionData.defaultAutoPauseDelaySeconds,
+      int(constants["autoPauseDefaultDelaySeconds"]))
+    XCTAssertEqual(
+      WatchAutoPauseSettings.defaultDelaySeconds, int(constants["autoPauseDefaultDelaySeconds"]))
+    XCTAssertEqual(
+      WatchProtocol.minAutoPauseDelaySeconds,
+      int(constants["watchSettingsMinAutoPauseDelaySeconds"]))
+    XCTAssertEqual(
+      ActiveActivitySessionData.schemaVersionValue, int(constants["sessionSchemaVersion"]))
+    XCTAssertEqual(WatchProtocol.sessionSchemaVersion, int(constants["sessionSchemaVersion"]))
+    XCTAssertEqual(
+      ActivityAnnouncementController.minTimeAnnouncementIntervalSeconds,
+      int(constants["announcementMinTimeIntervalSeconds"]))
+    XCTAssertEqual(
+      ActivityAnnouncementController.maxTimeAnnouncementIntervalSeconds,
+      int(constants["announcementMaxTimeIntervalSeconds"]))
+    XCTAssertEqual(
+      AnnouncementStateCache.defaultCheckpointInterval,
+      double(constants["announcementCheckpointIntervalSeconds"]))
+    XCTAssertEqual(
+      LocationFixPolicy.distanceFilterMeters, double(constants["phoneDistanceFilterMeters"]))
+    XCTAssertEqual(WatchProtocol.maxPayloadBytes, int(constants["watchHandoffMaxPayloadBytes"]))
+    XCTAssertEqual(
+      HandoffFileStore.maxSessionIdBytes, int(constants["watchHandoffMaxSessionIdBytes"]))
   }
 }

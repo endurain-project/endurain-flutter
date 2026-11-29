@@ -28,6 +28,33 @@ final class WatchHealthKitTests: XCTestCase {
         XCTAssertNil(WatchActivityType.healthKitActivityType(forApiValue: ""))
     }
 
+    /// test/fixtures/activity_type_vectors.json: the phone (Dart) and Wear OS
+    /// (Kotlin) read the same values.
+    func testEveryWireValueMapsAsTheOtherSidesDo() throws {
+        let healthKitTypes: [String: HKWorkoutActivityType] = [
+            "running": .running, "cycling": .cycling, "walking": .walking, "hiking": .hiking,
+        ]
+        for vector in try sharedCases(try sharedFixture("activity_type_vectors.json"), "types") {
+            // A missing value (JSON null) names no type.
+            guard let apiValue = vector["apiValue"] as? String else {
+                XCTAssertNil(vector["watch"] as? String)
+                continue
+            }
+            var expectedHealthKit: HKWorkoutActivityType?
+            if let name = vector["healthKit"] as? String {
+                expectedHealthKit = try XCTUnwrap(healthKitTypes[name], name)
+            }
+            XCTAssertEqual(WatchActivityType(rawValue: apiValue)?.rawValue, vector["watch"] as? String, apiValue)
+            XCTAssertEqual(WatchActivityType.healthKitActivityType(forApiValue: apiValue), expectedHealthKit, apiValue)
+        }
+    }
+
+    func testTheVectorsCoverEveryTypeTheWatchRecords() throws {
+        let covered = try sharedCases(try sharedFixture("activity_type_vectors.json"), "types")
+            .compactMap { $0["watch"] as? String }
+        XCTAssertEqual(Set(covered), Set(WatchActivityType.allCases.map(\.rawValue)))
+    }
+
     func testTheWorkoutConfigurationIsOutdoorOfTheRightType() {
         for type in WatchActivityType.allCases {
             let configuration = WorkoutHealthKit.configuration(for: type)

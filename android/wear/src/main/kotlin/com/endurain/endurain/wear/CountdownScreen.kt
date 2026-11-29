@@ -57,7 +57,7 @@ internal fun CountdownScreen(
                         liveRegion = LiveRegionMode.Polite
                     },
             )
-            LocationStatusNote(state.locationStatus)
+            countdownNote(state)?.let { FootnoteText(stringResource(it)) }
             Button(
                 onClick = onStartNow,
                 modifier = Modifier.fillMaxWidth(),

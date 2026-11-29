@@ -121,6 +121,68 @@ class ActivePointsLogTest {
     }
 
     @Test
+    fun appendingAfterAPartialLineKeepsTheFirstNewPoint() {
+        val vector = SharedFixtures.load("active_points_log_vectors.json")
+            .getJSONObject("partialLineAppend")
+        val lines = vector.getJSONArray("lines")
+        val append = vector.getJSONArray("append")
+        val expected = vector.getJSONArray("segments")
+            .let { array -> (0 until array.length()).map { array.getInt(it) } }
+        for (warm in listOf(false, true)) {
+            val file = File(tempFolder.newFolder("partial-$warm"), "points.jsonl")
+            file.writeText(
+                (0 until lines.length()).joinToString("") { lines.getString(it) + "\n" } +
+                    vector.getString("partialLine"),
+            )
+            val log = ActivePointsLog(file)
+            if (warm) {
+                // Builds the index, so the append starts from a cached state.
+                log.count()
+            }
+
+            log.append(
+                (0 until append.length()).map {
+                    RecordedActivityPointData.tryParseLine(append.getString(it))!!
+                },
+            )
+
+            assertEquals("warm=$warm", vector.getInt("count"), log.count())
+            assertEquals("warm=$warm", expected, log.read().map { it.segmentIndex })
+            assertEquals("warm=$warm", expected, ActivePointsLog(file).read().map { it.segmentIndex })
+            assertEquals("warm=$warm", expected.last(), log.last()?.segmentIndex)
+        }
+    }
+
+    @Test
+    fun orphanedSessionsMatchTheSharedVector() {
+        val cases = SharedFixtures.load("active_points_log_vectors.json")
+            .getJSONArray("orphanedSessions")
+        assertTrue(cases.length() > 0)
+        for (index in 0 until cases.length()) {
+            val spec = cases.getJSONObject(index)
+            val name = spec.getString("name")
+            val lines = spec.getJSONArray("lines")
+            val file = File(tempFolder.newFolder("orphan-$index"), "points.jsonl")
+            file.writeText((0 until lines.length()).joinToString("") { lines.getString(it) + "\n" })
+
+            val session = ActivePointsLog(file).orphanedSession()
+
+            if (spec.isNull("expect")) {
+                assertNull(name, session)
+                continue
+            }
+            val expect = spec.getJSONObject("expect")
+            assertNotNull(name, session)
+            assertEquals(name, "recovered_${file.lastModified()}", session!!.localSessionId)
+            assertEquals(name, ActiveActivitySessionData.STATUS_FAILED, session.status)
+            assertEquals(name, expect.getString("startedAt"), session.startedAt)
+            assertEquals(name, expect.getString("endedAt"), session.endedAt)
+            assertEquals(name, expect.getInt("elapsedDurationSeconds"), session.elapsedDurationSeconds)
+            assertEquals(name, expect.getInt("currentSegmentIndex"), session.currentSegmentIndex)
+        }
+    }
+
+    @Test
     fun malformedLinesAreSkippedWithoutConsumingTheOffset() {
         val (log, file) = newLog()
         log.append(listOf(point(0, segment = 0)))

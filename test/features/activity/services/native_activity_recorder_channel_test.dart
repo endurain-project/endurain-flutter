@@ -182,6 +182,7 @@ void main() {
             'Lap {lapMetric}. Overall {overallMetric}.',
         autoPausedMessage: 'Recording paused',
         autoResumedMessage: 'Recording resumed',
+        noPaceMessage: 'No pace',
       );
       await channel.start(
         ActivityRecorderStartRequest(
@@ -202,6 +203,7 @@ void main() {
       expect(sent['languageTag'], 'en-US');
       expect(sent['autoPausedMessage'], 'Recording paused');
       expect(sent['autoResumedMessage'], 'Recording resumed');
+      expect(sent['noPaceMessage'], 'No pace');
     });
 
     test('omits the audio announcement config when absent', () async {
@@ -467,7 +469,6 @@ void main() {
         'sinceOffset': 2000,
         'limit': 1000,
       });
-      expect(NativeActivityRecorderChannelContract.payloadVersion, 3);
     });
 
     test('drain keeps the stored entry count', () async {
