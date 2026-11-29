@@ -247,6 +247,33 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Das Konto konnte nicht erstellt werden';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Das Konto konnte nicht erstellt werden: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Die Bestätigungs-E-Mail konnte nicht erneut gesendet werden. Versuche es später noch einmal.';
+
+  @override
+  String get errorSignUpUsernameTaken =>
+      'Dieser Benutzername ist bereits vergeben';
+
+  @override
+  String get errorSignUpDisabled => 'Dieser Server nimmt keine neuen Konten an';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Der Server hat die Registrierung mit einem Schritt beantwortet, den diese App-Version nicht unterstützt. Aktualisiere die App und versuche es erneut.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Benutzername oder Passwort ist falsch. Wenn du dich gerade registriert hast, wartet dein Konto vielleicht noch auf die Bestätigung der E-Mail-Adresse oder die Freigabe durch einen Administrator.';
+
+  @override
   String get loginTitle => 'Anmeldung';
 
   @override
@@ -421,6 +448,60 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get verify => 'Überprüfen';
+
+  @override
+  String get signUpLink => 'Noch kein Konto? Registrieren';
+
+  @override
+  String get signUpCreateAccount => 'Konto erstellen';
+
+  @override
+  String get signUpName => 'Name';
+
+  @override
+  String get signUpEmail => 'E-Mail';
+
+  @override
+  String get signUpConfirmPassword => 'Passwort bestätigen';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Dein Passwort wählst du über den Link, den wir dir per E-Mail schicken.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Verwende nur die Buchstaben a–z ohne Akzente oder Umlaute, Ziffern, Punkte, Bindestriche und Unterstriche';
+
+  @override
+  String get signUpInvalidEmail => 'Gib eine gültige E-Mail-Adresse ein';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Verwende mindestens $min Zeichen';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Prüfe deine E-Mails. Öffne den Link, den wir an $email geschickt haben, um deine Adresse zu bestätigen und dein Passwort zu wählen.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Dein Konto wurde erstellt. Ein Administrator muss es freigeben, bevor du dich anmelden kannst.';
+
+  @override
+  String get signUpReady =>
+      'Dein Konto wurde erstellt. Du kannst dich jetzt anmelden.';
+
+  @override
+  String get signUpBackToLogin => 'Zurück zur Anmeldung';
+
+  @override
+  String get signUpResendVerification => 'Bestätigungs-E-Mail erneut senden';
+
+  @override
+  String get signUpResendSent =>
+      'Falls diese Adresse auf ihre Bestätigung wartet, ist eine neue E-Mail unterwegs.';
 
   @override
   String get activityDiscard => 'Verwerfen';

@@ -309,6 +309,40 @@
       }
     }
   },
+  "errorSignUpFailed": "Could not create the account",
+  "@errorSignUpFailed": {
+    "description": "Error when the server refuses a sign-up or a verification-email resend - Used in: error_localizations.dart"
+  },
+  "errorSignUpFailedWithDetails": "Could not create the account: {details}",
+  "@errorSignUpFailedWithDetails": {
+    "description": "Same error with the server's reason - Used in: error_localizations.dart",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "Password is too short"
+      }
+    }
+  },
+  "errorSignUpResendFailed": "Couldn't send the verification email again. Try again later.",
+  "@errorSignUpResendFailed": {
+    "description": "Error when the server refuses to send a sign-up's verification email again; the account already exists - Used in: error_localizations.dart"
+  },
+  "errorSignUpUsernameTaken": "That username is already taken",
+  "@errorSignUpUsernameTaken": {
+    "description": "Sign-up error when another account has the username - Used in: error_localizations.dart"
+  },
+  "errorSignUpDisabled": "This server doesn't accept new accounts",
+  "@errorSignUpDisabled": {
+    "description": "Sign-up error when the server has sign-up turned off - Used in: error_localizations.dart"
+  },
+  "errorSignUpStepUnsupported": "This server answered the sign-up with a step this version of the app doesn't support. Update the app and try again.",
+  "@errorSignUpStepUnsupported": {
+    "description": "Error when the server answers a sign-up with a next step the app does not know - Used in: error_localizations.dart"
+  },
+  "errorLoginInvalidCredentials": "Username or password is incorrect. If you signed up recently, your account may still be waiting for email verification or administrator approval.",
+  "@errorLoginInvalidCredentials": {
+    "description": "Password sign-in error for a wrong username or password, which the server also answers for an account awaiting email verification or approval - Used in: error_localizations.dart"
+  },
   "@sectionAuth": "=== AUTH (features/auth/screens/login_screen.dart) ===",
   "loginTitle": "Login",
   "@loginTitle": {
@@ -527,6 +561,78 @@
   "verify": "Verify",
   "@verify": {
     "description": "MFA verification button label"
+  },
+  "signUpLink": "Don't have an account? Sign up",
+  "@signUpLink": {
+    "description": "Button under the login button that opens the sign-up form - Used in: login_screen.dart"
+  },
+  "signUpCreateAccount": "Create account",
+  "@signUpCreateAccount": {
+    "description": "Title of the sign-up screen and its submit button - Used in: sign_up_screen.dart"
+  },
+  "signUpName": "Name",
+  "@signUpName": {
+    "description": "Label of the new account's full name field - Used in: sign_up_screen.dart"
+  },
+  "signUpEmail": "Email",
+  "@signUpEmail": {
+    "description": "Label of the new account's email address field - Used in: sign_up_screen.dart"
+  },
+  "signUpConfirmPassword": "Confirm password",
+  "@signUpConfirmPassword": {
+    "description": "Label of the field that repeats the new account's password - Used in: sign_up_screen.dart"
+  },
+  "signUpPasswordFromEmail": "You'll choose your password from the link we email you.",
+  "@signUpPasswordFromEmail": {
+    "description": "Shown instead of the password fields when the server has the password chosen from the verification email - Used in: sign_up_screen.dart"
+  },
+  "signUpInvalidUsername": "Use only the letters a–z without accents, numbers, dots, hyphens and underscores",
+  "@signUpInvalidUsername": {
+    "description": "Validation error for a username with characters the server refuses - Used in: validators.dart"
+  },
+  "signUpInvalidEmail": "Enter a valid email address",
+  "@signUpInvalidEmail": {
+    "description": "Validation error for a malformed email address - Used in: validators.dart"
+  },
+  "signUpPasswordTooShort": "Use at least {min} characters",
+  "@signUpPasswordTooShort": {
+    "description": "Validation error for a new password shorter than the server's minimum - Used in: validators.dart",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "signUpCheckEmail": "Check your email. Open the link we sent to {email} to verify your address and choose your password.",
+  "@signUpCheckEmail": {
+    "description": "Shown after signing up when a verification email was sent - Used in: sign_up_screen.dart",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "alex@example.com"
+      }
+    }
+  },
+  "signUpAwaitApproval": "Your account was created. An administrator must approve it before you can sign in.",
+  "@signUpAwaitApproval": {
+    "description": "Shown after signing up when an administrator must approve the account - Used in: sign_up_screen.dart"
+  },
+  "signUpReady": "Your account was created. You can sign in now.",
+  "@signUpReady": {
+    "description": "Shown after signing up when the account can sign in straight away - Used in: sign_up_screen.dart"
+  },
+  "signUpBackToLogin": "Back to login",
+  "@signUpBackToLogin": {
+    "description": "Button that returns from the finished sign-up to the login screen - Used in: sign_up_screen.dart"
+  },
+  "signUpResendVerification": "Resend verification email",
+  "@signUpResendVerification": {
+    "description": "Button that sends the sign-up's verification email again - Used in: sign_up_screen.dart"
+  },
+  "signUpResendSent": "If this address is waiting for verification, a new email is on its way.",
+  "@signUpResendSent": {
+    "description": "Shown after asking for the verification email again; the server does not say whether the address awaits verification - Used in: sign_up_screen.dart"
   },
   "@sectionActivity": "=== ACTIVITY (features/activity/) ===",
   "activityDiscard": "Discard",

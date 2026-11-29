@@ -238,6 +238,32 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Nepavyko sukurti paskyros';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Nepavyko sukurti paskyros: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Nepavyko iš naujo išsiųsti patvirtinimo laiško. Bandykite vėliau.';
+
+  @override
+  String get errorSignUpUsernameTaken => 'Šis naudotojo vardas jau užimtas';
+
+  @override
+  String get errorSignUpDisabled => 'Šis serveris nepriima naujų paskyrų';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Serveris į registraciją atsakė žingsniu, kurio ši programėlės versija nepalaiko. Atnaujinkite programėlę ir bandykite dar kartą.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Neteisingas naudotojo vardas arba slaptažodis. Jei neseniai užsiregistravote, jūsų paskyra gali vis dar laukti el. pašto patvirtinimo arba administratoriaus pritarimo.';
+
+  @override
   String get loginTitle => 'Prisijungimas';
 
   @override
@@ -412,6 +438,59 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get verify => 'Patvirtinti';
+
+  @override
+  String get signUpLink => 'Neturite paskyros? Užsiregistruokite';
+
+  @override
+  String get signUpCreateAccount => 'Sukurti paskyrą';
+
+  @override
+  String get signUpName => 'Vardas';
+
+  @override
+  String get signUpEmail => 'El. paštas';
+
+  @override
+  String get signUpConfirmPassword => 'Patvirtinkite slaptažodį';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Slaptažodį pasirinksite per nuorodą, kurią atsiųsime el. paštu.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Naudokite tik raides a–z be diakritinių ženklų, skaitmenis, taškus, brūkšnelius ir pabraukimus';
+
+  @override
+  String get signUpInvalidEmail => 'Įveskite galiojantį el. pašto adresą';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Naudokite bent $min simbolius';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Patikrinkite el. paštą. Atidarykite nuorodą, kurią išsiuntėme adresu $email, kad patvirtintumėte adresą ir pasirinktumėte slaptažodį.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Paskyra sukurta. Administratorius turi ją patvirtinti, kad galėtumėte prisijungti.';
+
+  @override
+  String get signUpReady => 'Paskyra sukurta. Dabar galite prisijungti.';
+
+  @override
+  String get signUpBackToLogin => 'Grįžti į prisijungimą';
+
+  @override
+  String get signUpResendVerification => 'Iš naujo siųsti patvirtinimo laišką';
+
+  @override
+  String get signUpResendSent =>
+      'Jei šis adresas laukia patvirtinimo, naujas laiškas jau keliauja.';
 
   @override
   String get activityDiscard => 'Atmesti';

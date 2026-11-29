@@ -241,6 +241,33 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Не вдалося створити обліковий запис';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Не вдалося створити обліковий запис: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Не вдалося повторно надіслати лист підтвердження. Спробуйте пізніше.';
+
+  @override
+  String get errorSignUpUsernameTaken => 'Це ім\'я користувача вже зайняте';
+
+  @override
+  String get errorSignUpDisabled =>
+      'Цей сервер не приймає нові облікові записи';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Сервер відповів на реєстрацію кроком, який ця версія застосунку не підтримує. Оновіть застосунок і спробуйте ще раз.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Неправильне ім\'я користувача або пароль. Якщо ви нещодавно зареєструвалися, ваш обліковий запис, можливо, ще очікує підтвердження пошти або схвалення адміністратора.';
+
+  @override
   String get loginTitle => 'Вхід';
 
   @override
@@ -414,6 +441,59 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get verify => 'Перевірити';
+
+  @override
+  String get signUpLink => 'Немає облікового запису? Зареєструйтеся';
+
+  @override
+  String get signUpCreateAccount => 'Створити обліковий запис';
+
+  @override
+  String get signUpName => 'Ім\'я';
+
+  @override
+  String get signUpEmail => 'Електронна пошта';
+
+  @override
+  String get signUpConfirmPassword => 'Підтвердьте пароль';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Пароль ви оберете за посиланням, яке ми надішлемо вам електронною поштою.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Використовуйте лише латинські літери a–z без діакритики, цифри, крапки, дефіси та підкреслення';
+
+  @override
+  String get signUpInvalidEmail => 'Введіть дійсну адресу електронної пошти';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Використовуйте щонайменше $min символів';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Перевірте пошту. Відкрийте посилання, надіслане на $email, щоб підтвердити адресу й обрати пароль.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Обліковий запис створено. Адміністратор має схвалити його, перш ніж ви зможете увійти.';
+
+  @override
+  String get signUpReady => 'Обліковий запис створено. Тепер ви можете увійти.';
+
+  @override
+  String get signUpBackToLogin => 'Назад до входу';
+
+  @override
+  String get signUpResendVerification => 'Надіслати лист підтвердження ще раз';
+
+  @override
+  String get signUpResendSent =>
+      'Якщо ця адреса очікує підтвердження, новий лист уже в дорозі.';
 
   @override
   String get activityDiscard => 'Відхилити';

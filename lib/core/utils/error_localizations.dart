@@ -83,8 +83,15 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
     AppErrorCode.loginFailed ||
     AppErrorCode.mfaVerificationFailed ||
     AppErrorCode.passwordChangeFailed ||
+    AppErrorCode.signUpFailed ||
+    AppErrorCode.signUpResendFailed ||
     AppErrorCode.tokenExchangeFailed when error.statusCode == 429 =>
       l10n.errorTooManyRequests,
+    // The server answers an account that awaits email verification or an
+    // administrator's approval like a wrong password, so the message covers
+    // both.
+    AppErrorCode.loginFailed when error.statusCode == 401 =>
+      l10n.errorLoginInvalidCredentials,
     AppErrorCode.loginFailed =>
       details == null
           ? l10n.errorLoginFailed
@@ -114,6 +121,16 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
     AppErrorCode.serverUrlNotConfigured => l10n.errorServerUrlNotConfigured,
     AppErrorCode.sessionExpired => l10n.errorSessionExpired,
     AppErrorCode.signInStepUnsupported => l10n.errorSignInStepUnsupported,
+    AppErrorCode.signUpFailed => switch (error.statusCode) {
+      403 => l10n.errorSignUpDisabled,
+      409 => l10n.errorSignUpUsernameTaken,
+      _ when details != null => l10n.errorSignUpFailedWithDetails(details),
+      _ => l10n.errorSignUpFailed,
+    },
+    AppErrorCode.signUpResendFailed when error.statusCode == 403 =>
+      l10n.errorSignUpDisabled,
+    AppErrorCode.signUpResendFailed => l10n.errorSignUpResendFailed,
+    AppErrorCode.signUpStepUnsupported => l10n.errorSignUpStepUnsupported,
     // Only the server's documented codes reach [details]; anything else in
     // the deep link was dropped, since any app can fire it.
     AppErrorCode.ssoCallbackFailed => switch (details) {

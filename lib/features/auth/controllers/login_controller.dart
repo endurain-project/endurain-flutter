@@ -68,6 +68,13 @@ class LoginController extends SafeNotifier {
 
   bool get localLoginEnabled => _serverSettings?.localLoginEnabled ?? true;
 
+  /// The settings of the server the user connected to, or `null` before the
+  /// server step.
+  ServerSettings? get serverSettings => _serverSettings;
+
+  /// Whether the connected server lets a visitor create an account.
+  bool get signUpEnabled => _serverSettings?.signupEnabled ?? false;
+
   /// The transport and build configuration for this controller.
   AppConfig get config => _config;
 

@@ -234,6 +234,32 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Hesap oluşturulamadı';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Hesap oluşturulamadı: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Doğrulama e-postası yeniden gönderilemedi. Daha sonra yeniden deneyin.';
+
+  @override
+  String get errorSignUpUsernameTaken => 'Bu kullanıcı adı zaten alınmış';
+
+  @override
+  String get errorSignUpDisabled => 'Bu sunucu yeni hesap kabul etmiyor';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Sunucu kayda, uygulamanın bu sürümünün desteklemediği bir adımla yanıt verdi. Uygulamayı güncelleyip yeniden deneyin.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Kullanıcı adı veya parola yanlış. Yakın zamanda kaydolduysanız hesabınız hâlâ e-posta doğrulamasını veya bir yöneticinin onayını bekliyor olabilir.';
+
+  @override
   String get loginTitle => 'Oturum aç';
 
   @override
@@ -408,6 +434,60 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get verify => 'Doğrula';
+
+  @override
+  String get signUpLink => 'Hesabınız yok mu? Kaydolun';
+
+  @override
+  String get signUpCreateAccount => 'Hesap oluştur';
+
+  @override
+  String get signUpName => 'Ad';
+
+  @override
+  String get signUpEmail => 'E-posta';
+
+  @override
+  String get signUpConfirmPassword => 'Parolayı onaylayın';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Parolanızı size e-postayla göndereceğimiz bağlantıdan seçeceksiniz.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Yalnızca Türkçe karakter içermeyen a–z harflerini, rakam, nokta, kısa çizgi ve alt çizgi kullanın';
+
+  @override
+  String get signUpInvalidEmail => 'Geçerli bir e-posta adresi girin';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'En az $min karakter kullanın';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'E-postanızı kontrol edin. Adresinizi doğrulamak ve parolanızı seçmek için $email adresine gönderdiğimiz bağlantıyı açın.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Hesabınız oluşturuldu. Oturum açabilmeniz için bir yöneticinin onaylaması gerekiyor.';
+
+  @override
+  String get signUpReady =>
+      'Hesabınız oluşturuldu. Artık oturum açabilirsiniz.';
+
+  @override
+  String get signUpBackToLogin => 'Oturum açmaya dön';
+
+  @override
+  String get signUpResendVerification => 'Doğrulama e-postasını yeniden gönder';
+
+  @override
+  String get signUpResendSent =>
+      'Bu adres doğrulama bekliyorsa yeni bir e-posta yolda.';
 
   @override
   String get activityDiscard => 'At';

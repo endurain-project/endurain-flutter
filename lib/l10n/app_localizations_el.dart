@@ -247,6 +247,35 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed =>
+      'Δεν ήταν δυνατή η δημιουργία του λογαριασμού';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Δεν ήταν δυνατή η δημιουργία του λογαριασμού: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Δεν ήταν δυνατή η επανάληψη αποστολής του email επαλήθευσης. Δοκιμάστε ξανά αργότερα.';
+
+  @override
+  String get errorSignUpUsernameTaken =>
+      'Αυτό το όνομα χρήστη χρησιμοποιείται ήδη';
+
+  @override
+  String get errorSignUpDisabled =>
+      'Αυτός ο διακομιστής δεν δέχεται νέους λογαριασμούς';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Ο διακομιστής απάντησε στην εγγραφή με ένα βήμα που αυτή η έκδοση της εφαρμογής δεν υποστηρίζει. Ενημερώστε την εφαρμογή και δοκιμάστε ξανά.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Λάθος όνομα χρήστη ή κωδικός πρόσβασης. Αν εγγραφήκατε πρόσφατα, ο λογαριασμός σας ίσως περιμένει ακόμη επαλήθευση του email ή έγκριση από διαχειριστή.';
+
+  @override
   String get loginTitle => 'Σύνδεση';
 
   @override
@@ -423,6 +452,61 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get verify => 'Επαλήθευση';
+
+  @override
+  String get signUpLink => 'Δεν έχετε λογαριασμό; Εγγραφείτε';
+
+  @override
+  String get signUpCreateAccount => 'Δημιουργία λογαριασμού';
+
+  @override
+  String get signUpName => 'Όνομα';
+
+  @override
+  String get signUpEmail => 'Email';
+
+  @override
+  String get signUpConfirmPassword => 'Επιβεβαίωση κωδικού πρόσβασης';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Θα επιλέξετε τον κωδικό πρόσβασης από τον σύνδεσμο που θα σας στείλουμε με email.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Χρησιμοποιήστε μόνο λατινικά γράμματα a–z χωρίς τόνους, αριθμούς, τελείες, παύλες και κάτω παύλες';
+
+  @override
+  String get signUpInvalidEmail => 'Εισαγάγετε μια έγκυρη διεύθυνση email';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Χρησιμοποιήστε τουλάχιστον $min χαρακτήρες';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Ελέγξτε το email σας. Ανοίξτε τον σύνδεσμο που στείλαμε στο $email για να επαληθεύσετε τη διεύθυνση και να επιλέξετε κωδικό πρόσβασης.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Ο λογαριασμός σας δημιουργήθηκε. Πρέπει να τον εγκρίνει ένας διαχειριστής πριν μπορέσετε να συνδεθείτε.';
+
+  @override
+  String get signUpReady =>
+      'Ο λογαριασμός σας δημιουργήθηκε. Μπορείτε να συνδεθείτε τώρα.';
+
+  @override
+  String get signUpBackToLogin => 'Επιστροφή στη σύνδεση';
+
+  @override
+  String get signUpResendVerification =>
+      'Επανάληψη αποστολής email επαλήθευσης';
+
+  @override
+  String get signUpResendSent =>
+      'Αν αυτή η διεύθυνση περιμένει επαλήθευση, ένα νέο email είναι καθ\' οδόν.';
 
   @override
   String get activityDiscard => 'Απόρριψη';

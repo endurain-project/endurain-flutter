@@ -242,6 +242,32 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Налог није могуће направити';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Налог није могуће направити: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Имејл за потврду није могуће поново послати. Покушајте поново касније.';
+
+  @override
+  String get errorSignUpUsernameTaken => 'То корисничко име је већ заузето';
+
+  @override
+  String get errorSignUpDisabled => 'Овај сервер не прима нове налоге';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Сервер је на регистрацију одговорио кораком који ова верзија апликације не подржава. Ажурирајте апликацију и покушајте поново.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Погрешно корисничко име или лозинка. Ако сте се недавно регистровали, ваш налог можда још чека потврду имејла или одобрење администратора.';
+
+  @override
   String get loginTitle => 'Пријава';
 
   @override
@@ -416,6 +442,59 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get verify => 'Верификуј';
+
+  @override
+  String get signUpLink => 'Немате налог? Региструјте се';
+
+  @override
+  String get signUpCreateAccount => 'Направи налог';
+
+  @override
+  String get signUpName => 'Име';
+
+  @override
+  String get signUpEmail => 'Имејл';
+
+  @override
+  String get signUpConfirmPassword => 'Потврдите лозинку';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Лозинку ћете изабрати преко везе коју ћемо вам послати имејлом.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Користите само латинична слова a–z без дијакритика, бројеве, тачке, цртице и доње црте';
+
+  @override
+  String get signUpInvalidEmail => 'Унесите исправну имејл адресу';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Користите најмање $min знакова';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Проверите имејл. Отворите везу коју смо послали на $email да бисте потврдили адресу и изабрали лозинку.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Налог је направљен. Администратор мора да га одобри пре него што се пријавите.';
+
+  @override
+  String get signUpReady => 'Налог је направљен. Сада можете да се пријавите.';
+
+  @override
+  String get signUpBackToLogin => 'Назад на пријаву';
+
+  @override
+  String get signUpResendVerification => 'Поново пошаљи имејл за потврду';
+
+  @override
+  String get signUpResendSent =>
+      'Ако ова адреса чека потврду, нова порука је на путу.';
 
   @override
   String get activityDiscard => 'Одбаци';

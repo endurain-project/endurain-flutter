@@ -24,6 +24,8 @@ void main() {
         AppErrorCode.loginFailed,
         AppErrorCode.mfaVerificationFailed,
         AppErrorCode.passwordChangeFailed,
+        AppErrorCode.signUpFailed,
+        AppErrorCode.signUpResendFailed,
         AppErrorCode.tokenExchangeFailed,
       ]) {
         expect(
@@ -39,12 +41,70 @@ void main() {
         localizedErrorMessage(
           const AppException(
             AppErrorCode.loginFailed,
-            details: 'Bad credentials',
-            statusCode: 401,
+            details: 'Locked',
+            statusCode: 423,
           ),
           l10n,
         ),
-        l10n.errorLoginFailedWithDetails('Bad credentials'),
+        l10n.errorLoginFailedWithDetails('Locked'),
+      );
+    });
+
+    test(
+      'a refused password sign-in also covers an account not yet active',
+      () {
+        expect(
+          localizedErrorMessage(
+            const AppException(
+              AppErrorCode.loginFailed,
+              details: 'Incorrect username or password',
+              statusCode: 401,
+            ),
+            l10n,
+          ),
+          l10n.errorLoginInvalidCredentials,
+        );
+      },
+    );
+
+    test('localizes sign-up refusals by status', () {
+      String message(int status, {String? details}) => localizedErrorMessage(
+        AppException(
+          AppErrorCode.signUpFailed,
+          details: details,
+          statusCode: status,
+        ),
+        l10n,
+      );
+      expect(message(403, details: 'Off'), l10n.errorSignUpDisabled);
+      expect(message(409, details: 'Taken'), l10n.errorSignUpUsernameTaken);
+      expect(
+        message(422, details: 'Password is too short'),
+        l10n.errorSignUpFailedWithDetails('Password is too short'),
+      );
+      expect(message(500), l10n.errorSignUpFailed);
+      // A failed resend comes after the account exists, so it never says
+      // the account could not be created.
+      expect(
+        localizedErrorMessage(
+          const AppException(AppErrorCode.signUpResendFailed, statusCode: 500),
+          l10n,
+        ),
+        l10n.errorSignUpResendFailed,
+      );
+      expect(
+        localizedErrorMessage(
+          const AppException(AppErrorCode.signUpResendFailed, statusCode: 403),
+          l10n,
+        ),
+        l10n.errorSignUpDisabled,
+      );
+      expect(
+        localizedErrorMessage(
+          const AppException(AppErrorCode.signUpStepUnsupported),
+          l10n,
+        ),
+        l10n.errorSignUpStepUnsupported,
       );
     });
 

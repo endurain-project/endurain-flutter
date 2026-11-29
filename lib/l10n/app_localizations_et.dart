@@ -241,6 +241,32 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
+  String get errorSignUpFailed => 'Kontot ei õnnestunud luua';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Kontot ei õnnestunud luua: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Kinnituskirja ei õnnestunud uuesti saata. Proovige hiljem uuesti.';
+
+  @override
+  String get errorSignUpUsernameTaken => 'See kasutajanimi on juba võetud';
+
+  @override
+  String get errorSignUpDisabled => 'See server ei võta uusi kontosid vastu';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Server vastas registreerumisele sammuga, mida see rakenduse versioon ei toeta. Värskendage rakendust ja proovige uuesti.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Vale kasutajanimi või parool. Kui registreerusite hiljuti, võib teie konto alles oodata e-posti kinnitamist või administraatori heakskiitu.';
+
+  @override
   String get loginTitle => 'Sisselogimine';
 
   @override
@@ -413,6 +439,59 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get verify => 'Kinnita';
+
+  @override
+  String get signUpLink => 'Pole kontot? Registreeru';
+
+  @override
+  String get signUpCreateAccount => 'Loo konto';
+
+  @override
+  String get signUpName => 'Nimi';
+
+  @override
+  String get signUpEmail => 'E-post';
+
+  @override
+  String get signUpConfirmPassword => 'Kinnitage parool';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Valite parooli lingi kaudu, mille saadame teile e-postiga.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Kasutage ainult tähti a–z ilma täppide ja märkideta, numbreid, punkte, sidekriipse ja alakriipse';
+
+  @override
+  String get signUpInvalidEmail => 'Sisestage kehtiv e-posti aadress';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Kasutage vähemalt $min märki';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Kontrollige oma e-posti. Avage link, mille saatsime aadressile $email, et aadress kinnitada ja parool valida.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Teie konto on loodud. Administraator peab selle kinnitama, enne kui saate sisse logida.';
+
+  @override
+  String get signUpReady => 'Teie konto on loodud. Nüüd saate sisse logida.';
+
+  @override
+  String get signUpBackToLogin => 'Tagasi sisselogimisse';
+
+  @override
+  String get signUpResendVerification => 'Saada kinnituskiri uuesti';
+
+  @override
+  String get signUpResendSent =>
+      'Kui see aadress ootab kinnitamist, on uus e-kiri teel.';
 
   @override
   String get activityDiscard => 'Loobu';
