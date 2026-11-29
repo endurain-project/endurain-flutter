@@ -87,6 +87,26 @@ class AppLocalizationsFr extends AppLocalizations {
       'Terminez ou supprimez l\'enregistrement en cours avant de supprimer les données locales';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Ce compte est déjà en cours de suppression';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Impossible de supprimer le compte. Réessayez';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Vous êtes le seul administrateur de ce serveur. Nommez un autre utilisateur administrateur avant de supprimer votre compte';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Impossible de charger les informations de votre compte. Réessayez';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Le mot de passe ou le code est incorrect';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Le fichier GPX local n\'est pas disponible';
 
@@ -403,6 +423,30 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get logoutAndDeleteLocalDataConfirmMessage =>
       'Les activités, parcours, imports santé et sessions de la montre enregistrés sur cet appareil seront supprimés, y compris les activités pas encore envoyées. Cette action est irréversible.';
+
+  @override
+  String get deleteAccount => 'Supprimer le compte';
+
+  @override
+  String get deleteAccountWarning =>
+      'Cela supprime définitivement votre compte Endurain et tout ce que le serveur conserve à son sujet : activités, données de santé, équipement et réglages. Les activités et les importations de santé stockées sur cet appareil sont également supprimées.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Votre compte se connecte via un fournisseur d\'identité ; la suppression est donc confirmée par une nouvelle connexion dans l\'application web Endurain. Ouvrez l\'application web et supprimez le compte dans ses réglages de sécurité. Utilisez ensuite ici « Se déconnecter et supprimer les données locales » pour effacer ce que cet appareil conserve.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Ouvrir l\'application web';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Supprimer votre compte ?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Votre compte et toutes ses données seront définitivement supprimés. Cette action est irréversible.';
+
+  @override
+  String get deleteAccountDone => 'Votre compte a été supprimé.';
 
   @override
   String get ssoBrowserLaunchFailed =>

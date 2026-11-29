@@ -43,6 +43,10 @@ class ApiEndpoints {
   // Authenticated profile endpoint.
   String get profileEndpoint => '$_base/profile';
 
+  /// Queues the deletion of the signed-in account after a step-up
+  /// verification (`202`).
+  String get deleteAccountEndpoint => '$_base/profile/delete-account';
+
   // Self-service sign-up, and sending its verification email again.
   String get signUpRequestEndpoint => '$_base/public/sign-up/request';
   String get signUpResendEndpoint => '$_base/public/sign-up/resend';

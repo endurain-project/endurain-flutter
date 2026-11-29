@@ -93,6 +93,26 @@
   "@errorLocalDataDeleteRecordingInProgress": {
     "description": "Mostrado quando os dados locais não podem ser apagados por haver uma gravação em curso; a sessão mantém-se - Usado em: error_localizations.dart"
   },
+  "errorAccountDeletionAlreadyPending": "Esta conta já está a ser eliminada",
+  "@errorAccountDeletionAlreadyPending": {
+    "description": "Mostrado quando o servidor já está a eliminar a conta - Usado em: error_localizations.dart"
+  },
+  "errorAccountDeletionFailed": "Não foi possível eliminar a conta. Tente novamente",
+  "@errorAccountDeletionFailed": {
+    "description": "Mostrado quando a eliminação da conta falhou por um motivo inesperado ou não foi possível contactar o servidor - Usado em: error_localizations.dart"
+  },
+  "errorAccountDeletionLastAdministrator": "É o único administrador deste servidor. Torne outro utilizador administrador antes de eliminar a sua conta",
+  "@errorAccountDeletionLastAdministrator": {
+    "description": "Mostrado quando o servidor recusa eliminar o seu único administrador - Usado em: error_localizations.dart"
+  },
+  "errorAccountDeletionLoadFailed": "Não foi possível carregar os dados da sua conta. Tente novamente",
+  "@errorAccountDeletionLoadFailed": {
+    "description": "Mostrado quando o ecrã de eliminação da conta não consegue ler o que a eliminação precisa - Usado em: error_localizations.dart"
+  },
+  "errorAccountDeletionStepUpFailed": "A palavra-passe ou o código está incorreto",
+  "@errorAccountDeletionStepUpFailed": {
+    "description": "Mostrado quando a palavra-passe ou o código MFA que confirma a eliminação da conta é recusado - Usado em: error_localizations.dart"
+  },
   "errorActivityLocalGpxMissing": "O ficheiro GPX local não está disponível",
   "@errorActivityLocalGpxMissing": {
     "description": "Erro de GPX local indisponível sem expor caminhos de ficheiros - Usado em: error_localizations.dart"
@@ -496,6 +516,34 @@
   "logoutAndDeleteLocalDataConfirmMessage": "As atividades, percursos, importações de saúde e sessões do relógio guardadas neste dispositivo serão apagadas, incluindo atividades ainda não enviadas. Esta ação não pode ser anulada.",
   "@logoutAndDeleteLocalDataConfirmMessage": {
     "description": "Mensagem de confirmação antes de terminar a sessão e apagar os dados locais - Usado em: server_settings_screen.dart"
+  },
+  "deleteAccount": "Eliminar conta",
+  "@deleteAccount": {
+    "description": "Entrada, título do ecrã, botão e ação de confirmação que eliminam a conta com sessão iniciada no servidor - Usado em: server_settings_screen.dart, delete_account_screen.dart"
+  },
+  "deleteAccountWarning": "Isto elimina permanentemente a sua conta Endurain e tudo o que o servidor guarda sobre ela: atividades, dados de saúde, equipamento e definições. As atividades e as importações de saúde guardadas neste dispositivo também são apagadas.",
+  "@deleteAccountWarning": {
+    "description": "Explicação no topo do ecrã de eliminação da conta - Usado em: delete_account_screen.dart"
+  },
+  "deleteAccountInWebApp": "A sua conta inicia sessão através de um fornecedor de identidade, por isso a eliminação é confirmada com um novo início de sessão na aplicação web do Endurain. Abra a aplicação web e elimine a conta nas respetivas definições de segurança. Depois, use aqui “Sair e apagar dados locais” para remover o que este dispositivo guarda.",
+  "@deleteAccountInWebApp": {
+    "description": "Mostrado em vez do formulário de palavra-passe para uma conta sem palavra-passe (apenas início de sessão único); “Logout and delete local data” é a etiqueta dessa entrada - Usado em: delete_account_screen.dart"
+  },
+  "deleteAccountOpenWebApp": "Abrir a aplicação web",
+  "@deleteAccountOpenWebApp": {
+    "description": "Botão que abre a aplicação web do servidor no navegador para eliminar uma conta sem palavra-passe - Usado em: delete_account_screen.dart"
+  },
+  "deleteAccountConfirmTitle": "Eliminar a sua conta?",
+  "@deleteAccountConfirmTitle": {
+    "description": "Título do diálogo de confirmação antes de eliminar a conta - Usado em: delete_account_screen.dart"
+  },
+  "deleteAccountConfirmMessage": "A sua conta e todos os respetivos dados serão eliminados permanentemente. Esta ação não pode ser anulada.",
+  "@deleteAccountConfirmMessage": {
+    "description": "Mensagem do diálogo de confirmação antes de eliminar a conta - Usado em: delete_account_screen.dart"
+  },
+  "deleteAccountDone": "A sua conta foi eliminada.",
+  "@deleteAccountDone": {
+    "description": "Mostrado quando o servidor aceitou a eliminação da conta - Usado em: delete_account_screen.dart"
   },
   "ssoBrowserLaunchFailed": "Não foi possível abrir o login SSO no navegador do sistema",
   "@ssoBrowserLaunchFailed": {

@@ -6,9 +6,11 @@ import 'package:endurain/core/auth/sign_in_flow.dart';
 import 'package:endurain/core/auth/sso_service.dart';
 import 'package:endurain/core/network/api_client.dart';
 import 'package:endurain/core/network/base_http_client.dart';
+import 'package:endurain/features/auth/services/account_deletion_service.dart';
 
 /// Wires the authentication feature: session storage, password/MFA login, SSO,
-/// public server-settings discovery, and the authenticated API client.
+/// public server-settings discovery, the authenticated API client, and account
+/// deletion.
 ///
 /// Depends only on [AppInfrastructure]; nothing in this module reaches into
 /// another feature, so it can be reasoned about and tested in isolation.
@@ -77,5 +79,13 @@ class AuthModule {
     config: _infra.config,
     baseClient: http,
     diagnostics: _infra.diagnostics,
+  );
+
+  /// Deletes the signed-in account on the server.
+  late final AccountDeletionService accountDeletion = AccountDeletionService(
+    apiClient: apiClient,
+    endpoints: _infra.endpoints,
+    config: _infra.config,
+    readServerOrigin: session.getAuthenticatedOrigin,
   );
 }

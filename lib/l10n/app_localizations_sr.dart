@@ -87,6 +87,25 @@ class AppLocalizationsSr extends AppLocalizations {
       'Завршите или одбаците тренутно снимање пре брисања локалних података';
 
   @override
+  String get errorAccountDeletionAlreadyPending => 'Овај налог се већ брише';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Налог није било могуће избрисати. Покушајте поново';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Ви сте једини администратор овог сервера. Поставите другог корисника за администратора пре брисања налога';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Податке о вашем налогу није било могуће учитати. Покушајте поново';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Лозинка или кôд нису исправни';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Локална GPX датотека није доступна';
 
@@ -398,6 +417,30 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get logoutAndDeleteLocalDataConfirmMessage =>
       'Активности, руте, увезени здравствени подаци и сесије са сата сачувани на овом уређају биће избрисани, укључујући активности које још нису отпремљене. Ово се не може опозвати.';
+
+  @override
+  String get deleteAccount => 'Избриши налог';
+
+  @override
+  String get deleteAccountWarning =>
+      'Ово трајно брише ваш Endurain налог и све што сервер чува о њему: активности, здравствене податке, опрему и подешавања. Бришу се и активности и здравствени увози сачувани на овом уређају.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Ваш налог се пријављује преко провајдера идентитета, па се брисање потврђује новом пријавом у Endurain веб апликацији. Отворите веб апликацију и избришите налог у њеним безбедносним подешавањима. Затим овде користите „Одјава и брисање локалних података“ да уклоните оно што овај уређај чува.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Отвори веб апликацију';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Избрисати ваш налог?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Ваш налог и сви његови подаци биће трајно избрисани. Ово се не може опозвати.';
+
+  @override
+  String get deleteAccountDone => 'Ваш налог је избрисан.';
 
   @override
   String get ssoBrowserLaunchFailed =>

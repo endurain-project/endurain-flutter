@@ -87,6 +87,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Finish or discard the current recording before deleting local data';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'This account is already being deleted';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'The account could not be deleted. Try again';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'You are this server\'s only administrator. Make another user an administrator before deleting your account';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Could not load your account details. Try again';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'The password or code is incorrect';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'The local GPX file is not available';
 
@@ -391,6 +411,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get logoutAndDeleteLocalDataConfirmMessage =>
       'Activities, routes, health imports and watch sessions stored on this device will be deleted, including activities not uploaded yet. This cannot be undone.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountWarning =>
+      'This permanently deletes your Endurain account and everything the server keeps for it: activities, health data, gear and settings. The activities and health imports stored on this device are deleted too.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Your account signs in through an identity provider, so the deletion is confirmed with a new sign-in in the Endurain web app. Open the web app and delete the account in its security settings. Then use “Logout and delete local data” here to remove what this device keeps.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Open the web app';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Your account and all of its data will be deleted permanently. This cannot be undone.';
+
+  @override
+  String get deleteAccountDone => 'Your account was deleted.';
 
   @override
   String get ssoBrowserLaunchFailed =>

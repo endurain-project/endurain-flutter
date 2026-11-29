@@ -129,7 +129,7 @@ class BaseHttpClient {
   /// Makes a GET request and returns the decoded JSON object.
   ///
   /// Throws [AppException] with [failureCode] when the server returns a
-  /// non-200 status. Throws [AppException] with
+  /// non-2xx status. Throws [AppException] with
   /// [AppErrorCode.unexpectedResponseFormat] when the body is not a JSON
   /// object. Network errors propagate unchanged.
   Future<Map<String, dynamic>> getJsonObject(
@@ -147,7 +147,7 @@ class BaseHttpClient {
 
   /// Makes a GET request and returns the decoded JSON value (object or list).
   ///
-  /// Throws [AppException] with [failureCode] on non-200 responses.
+  /// Throws [AppException] with [failureCode] on non-2xx responses.
   Future<Object?> getJson(
     Uri url, {
     Map<String, String>? extraHeaders,
@@ -163,7 +163,7 @@ class BaseHttpClient {
   /// form-encoded body via [rawBody] and set [extraHeaders] to the appropriate
   /// Content-Type if needed.
   ///
-  /// Throws `AppException` with [failureCode] on non-200 responses.
+  /// Throws `AppException` with [failureCode] on non-2xx responses.
   Future<Map<String, dynamic>> postJsonObject(
     Uri url, {
     Map<String, String>? extraHeaders,

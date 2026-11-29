@@ -88,6 +88,26 @@ class AppLocalizationsDe extends AppLocalizations {
       'Beende oder verwirf die aktuelle Aufzeichnung, bevor du lokale Daten löschst';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Dieses Konto wird bereits gelöscht';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Das Konto konnte nicht gelöscht werden. Versuche es erneut';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Du bist der einzige Administrator dieses Servers. Mache einen anderen Benutzer zum Administrator, bevor du dein Konto löschst';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Deine Kontodaten konnten nicht geladen werden. Versuche es erneut';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Das Passwort oder der Code ist falsch';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Die lokale GPX-Datei ist nicht verfügbar';
 
@@ -404,6 +424,30 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get logoutAndDeleteLocalDataConfirmMessage =>
       'Auf diesem Gerät gespeicherte Aktivitäten, Routen, Gesundheitsimporte und Uhr-Sitzungen werden gelöscht, auch noch nicht hochgeladene Aktivitäten. Dies kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get deleteAccount => 'Konto löschen';
+
+  @override
+  String get deleteAccountWarning =>
+      'Dadurch werden dein Endurain-Konto und alles, was der Server dafür speichert, dauerhaft gelöscht: Aktivitäten, Gesundheitsdaten, Ausrüstung und Einstellungen. Auch die auf diesem Gerät gespeicherten Aktivitäten und Gesundheitsimporte werden gelöscht.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Dein Konto meldet sich über einen Identitätsanbieter an, daher wird die Löschung mit einer neuen Anmeldung in der Endurain-Web-App bestätigt. Öffne die Web-App und lösche das Konto in den Sicherheitseinstellungen. Verwende danach hier „Abmelden und lokale Daten löschen“, um zu entfernen, was dieses Gerät speichert.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Web-App öffnen';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Konto löschen?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Dein Konto und alle zugehörigen Daten werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get deleteAccountDone => 'Dein Konto wurde gelöscht.';
 
   @override
   String get ssoBrowserLaunchFailed =>

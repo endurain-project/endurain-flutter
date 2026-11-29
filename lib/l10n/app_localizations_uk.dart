@@ -87,6 +87,25 @@ class AppLocalizationsUk extends AppLocalizations {
       'Завершіть або скасуйте поточний запис, перш ніж видаляти локальні дані';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Цей обліковий запис уже видаляється';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Не вдалося видалити обліковий запис. Спробуйте ще раз';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Ви єдиний адміністратор цього сервера. Призначте адміністратором іншого користувача, перш ніж видаляти свій обліковий запис';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Не вдалося завантажити дані вашого облікового запису. Спробуйте ще раз';
+
+  @override
+  String get errorAccountDeletionStepUpFailed => 'Пароль або код неправильний';
+
+  @override
   String get errorActivityLocalGpxMissing => 'Локальний файл GPX недоступний';
 
   @override
@@ -397,6 +416,30 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get logoutAndDeleteLocalDataConfirmMessage =>
       'Активності, маршрути, імпортовані дані про здоров\'я та сеанси з годинника, збережені на цьому пристрої, буде видалено, зокрема активності, які ще не вивантажено. Цю дію неможливо скасувати.';
+
+  @override
+  String get deleteAccount => 'Видалити обліковий запис';
+
+  @override
+  String get deleteAccountWarning =>
+      'Це назавжди видаляє ваш обліковий запис Endurain і все, що сервер зберігає про нього: активності, дані про здоров’я, спорядження та налаштування. Активності та імпорт даних про здоров’я, збережені на цьому пристрої, також видаляються.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Ваш обліковий запис входить через провайдера ідентифікації, тому видалення підтверджується повторним входом у вебзастосунку Endurain. Відкрийте вебзастосунок і видаліть обліковий запис у його налаштуваннях безпеки. Потім скористайтеся тут пунктом «Вийти та видалити локальні дані», щоб прибрати те, що зберігає цей пристрій.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Відкрити вебзастосунок';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Видалити обліковий запис?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Ваш обліковий запис і всі його дані буде видалено назавжди. Цю дію неможливо скасувати.';
+
+  @override
+  String get deleteAccountDone => 'Ваш обліковий запис видалено.';
 
   @override
   String get ssoBrowserLaunchFailed =>

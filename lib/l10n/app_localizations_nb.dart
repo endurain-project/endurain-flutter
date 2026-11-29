@@ -87,6 +87,26 @@ class AppLocalizationsNb extends AppLocalizations {
       'Fullfør eller forkast det gjeldende opptaket før du sletter lokale data';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Denne kontoen slettes allerede';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Kontoen kunne ikke slettes. Prøv igjen';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Du er den eneste administratoren på denne serveren. Gjør en annen bruker til administrator før du sletter kontoen din';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Kunne ikke laste inn kontodetaljene dine. Prøv igjen';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Passordet eller koden er feil';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Den lokale GPX-filen er ikke tilgjengelig';
 
@@ -395,6 +415,30 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get logoutAndDeleteLocalDataConfirmMessage =>
       'Aktiviteter, ruter, helseimporter og klokkeøkter lagret på denne enheten blir slettet, også aktiviteter som ikke er lastet opp ennå. Dette kan ikke angres.';
+
+  @override
+  String get deleteAccount => 'Slett konto';
+
+  @override
+  String get deleteAccountWarning =>
+      'Dette sletter Endurain-kontoen din permanent, sammen med alt serveren lagrer om den: aktiviteter, helsedata, utstyr og innstillinger. Aktiviteter og helseimporter som er lagret på denne enheten, slettes også.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Kontoen din logger på via en identitetsleverandør, så slettingen bekreftes med en ny pålogging i Endurain-nettappen. Åpne nettappen og slett kontoen i sikkerhetsinnstillingene. Bruk deretter «Logg ut og slett lokale data» her for å fjerne det denne enheten lagrer.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Åpne nettappen';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Vil du slette kontoen din?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Kontoen din og alle dataene i den slettes permanent. Dette kan ikke angres.';
+
+  @override
+  String get deleteAccountDone => 'Kontoen din er slettet.';
 
   @override
   String get ssoBrowserLaunchFailed =>

@@ -88,6 +88,26 @@ class AppLocalizationsHu extends AppLocalizations {
       'A helyi adatok törlése előtt fejezze be vagy vesse el az aktuális rögzítést';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Ez a fiók már törlés alatt áll';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'A fiókot nem sikerült törölni. Próbálja újra';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Ön a szerver egyetlen adminisztrátora. A fiók törlése előtt tegyen egy másik felhasználót adminisztrátorrá';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'A fiókadatait nem sikerült betölteni. Próbálja újra';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'A jelszó vagy a kód helytelen';
+
+  @override
   String get errorActivityLocalGpxMissing => 'A helyi GPX-fájl nem érhető el';
 
   @override
@@ -403,6 +423,30 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get logoutAndDeleteLocalDataConfirmMessage =>
       'Az eszközön tárolt tevékenységek, útvonalak, egészségügyi importok és óramenetek törlődnek, a még fel nem töltött tevékenységekkel együtt. Ez nem vonható vissza.';
+
+  @override
+  String get deleteAccount => 'Fiók törlése';
+
+  @override
+  String get deleteAccountWarning =>
+      'Ez véglegesen törli az Endurain-fiókját és mindent, amit a szerver tárol róla: tevékenységeket, egészségügyi adatokat, felszerelést és beállításokat. Az ezen az eszközön tárolt tevékenységek és egészségügyi importok szintén törlődnek.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'A fiókja identitásszolgáltatón keresztül jelentkezik be, ezért a törlést az Endurain webalkalmazásban egy új bejelentkezéssel kell megerősíteni. Nyissa meg a webalkalmazást, és törölje a fiókot a biztonsági beállításaiban. Ezután itt a „Kijelentkezés és a helyi adatok törlése” menüponttal távolítsa el az eszközön tárolt adatokat.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Webalkalmazás megnyitása';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Törli a fiókját?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'A fiókja és annak minden adata véglegesen törlődik. Ez nem vonható vissza.';
+
+  @override
+  String get deleteAccountDone => 'A fiókja törölve lett.';
 
   @override
   String get ssoBrowserLaunchFailed =>

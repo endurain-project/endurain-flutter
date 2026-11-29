@@ -87,6 +87,25 @@ class AppLocalizationsCs extends AppLocalizations {
       'Před odstraněním místních dat dokončete nebo zahoďte aktuální záznam';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Tento účet se již odstraňuje';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Účet se nepodařilo odstranit. Zkuste to znovu';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Jste jediným správcem tohoto serveru. Před odstraněním účtu nastavte správcem jiného uživatele';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Údaje o vašem účtu se nepodařilo načíst. Zkuste to znovu';
+
+  @override
+  String get errorAccountDeletionStepUpFailed => 'Heslo nebo kód je nesprávné';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Místní soubor GPX není k dispozici';
 
@@ -398,6 +417,30 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get logoutAndDeleteLocalDataConfirmMessage =>
       'Aktivity, trasy, importy zdravotních dat a relace z hodinek uložené v tomto zařízení budou odstraněny, včetně aktivit, které ještě nebyly nahrány. Tuto akci nelze vrátit zpět.';
+
+  @override
+  String get deleteAccount => 'Odstranit účet';
+
+  @override
+  String get deleteAccountWarning =>
+      'Tím se natrvalo odstraní váš účet Endurain a vše, co o něm server uchovává: aktivity, zdravotní data, vybavení a nastavení. Odstraní se také aktivity a zdravotní importy uložené v tomto zařízení.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Váš účet se přihlašuje přes poskytovatele identity, takže odstranění se potvrzuje novým přihlášením ve webové aplikaci Endurain. Otevřete webovou aplikaci a účet odstraňte v jejím nastavení zabezpečení. Poté zde pomocí „Odhlásit se a odstranit místní data“ odstraňte data uložená v tomto zařízení.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Otevřít webovou aplikaci';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Odstranit váš účet?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Váš účet a všechna jeho data budou natrvalo odstraněna. Tuto akci nelze vrátit zpět.';
+
+  @override
+  String get deleteAccountDone => 'Váš účet byl odstraněn.';
 
   @override
   String get ssoBrowserLaunchFailed =>

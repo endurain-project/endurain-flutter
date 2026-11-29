@@ -279,6 +279,36 @@ abstract class AppLocalizations {
   /// **'Finish or discard the current recording before deleting local data'**
   String get errorLocalDataDeleteRecordingInProgress;
 
+  /// Shown when the server is already deleting the account - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This account is already being deleted'**
+  String get errorAccountDeletionAlreadyPending;
+
+  /// Shown when the account deletion failed for an unexpected reason or the server could not be reached - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'The account could not be deleted. Try again'**
+  String get errorAccountDeletionFailed;
+
+  /// Shown when the server refuses to delete its only administrator - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'You are this server\'s only administrator. Make another user an administrator before deleting your account'**
+  String get errorAccountDeletionLastAdministrator;
+
+  /// Shown when the delete-account screen cannot read what the deletion needs - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your account details. Try again'**
+  String get errorAccountDeletionLoadFailed;
+
+  /// Shown when the password or MFA code confirming the account deletion is refused - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'The password or code is incorrect'**
+  String get errorAccountDeletionStepUpFailed;
+
   /// Local activity GPX missing error without exposing file paths - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
@@ -770,6 +800,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Activities, routes, health imports and watch sessions stored on this device will be deleted, including activities not uploaded yet. This cannot be undone.'**
   String get logoutAndDeleteLocalDataConfirmMessage;
+
+  /// Entry, screen title, button and confirm action that delete the signed-in account on the server - Used in: server_settings_screen.dart, delete_account_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// Explanation at the top of the delete-account screen - Used in: delete_account_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your Endurain account and everything the server keeps for it: activities, health data, gear and settings. The activities and health imports stored on this device are deleted too.'**
+  String get deleteAccountWarning;
+
+  /// Shown instead of the password form for an account without a password (single sign-on only); “Logout and delete local data” is the label of that entry - Used in: delete_account_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Your account signs in through an identity provider, so the deletion is confirmed with a new sign-in in the Endurain web app. Open the web app and delete the account in its security settings. Then use “Logout and delete local data” here to remove what this device keeps.'**
+  String get deleteAccountInWebApp;
+
+  /// Button that opens the server's web app in the browser to delete an account without a password - Used in: delete_account_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Open the web app'**
+  String get deleteAccountOpenWebApp;
+
+  /// Title of the confirmation dialog before deleting the account - Used in: delete_account_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountConfirmTitle;
+
+  /// Message of the confirmation dialog before deleting the account - Used in: delete_account_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and all of its data will be deleted permanently. This cannot be undone.'**
+  String get deleteAccountConfirmMessage;
+
+  /// Shown once the server accepted the account deletion - Used in: delete_account_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted.'**
+  String get deleteAccountDone;
 
   /// Error shown when SSO system browser launch fails - Used in: login_screen.dart
   ///

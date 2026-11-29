@@ -87,6 +87,25 @@ class AppLocalizationsEt extends AppLocalizations {
       'Lõpeta või loobu praegusest salvestusest enne kohalike andmete kustutamist';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Seda kontot kustutatakse juba';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Kontot ei õnnestunud kustutada. Proovi uuesti';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Sa oled selle serveri ainus administraator. Määra enne konto kustutamist mõni teine kasutaja administraatoriks';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Sinu konto andmeid ei õnnestunud laadida. Proovi uuesti';
+
+  @override
+  String get errorAccountDeletionStepUpFailed => 'Parool või kood on vale';
+
+  @override
   String get errorActivityLocalGpxMissing => 'Kohalik GPX-fail pole saadaval';
 
   @override
@@ -397,6 +416,30 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get logoutAndDeleteLocalDataConfirmMessage =>
       'Selles seadmes salvestatud tegevused, marsruudid, terviseandmete impordid ja kella seansid kustutatakse, sealhulgas veel üles laadimata tegevused. Seda ei saa tagasi võtta.';
+
+  @override
+  String get deleteAccount => 'Kustuta konto';
+
+  @override
+  String get deleteAccountWarning =>
+      'See kustutab jäädavalt sinu Endurain konto ja kõik, mida server selle kohta hoiab: tegevused, terviseandmed, varustuse ja seaded. Kustutatakse ka sellesse seadmesse salvestatud tegevused ja terviseimpordid.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Sinu konto logib sisse identiteediteenuse pakkuja kaudu, seega kinnitatakse kustutamine uue sisselogimisega Endurain veebirakenduses. Ava veebirakendus ja kustuta konto selle turvaseadetes. Seejärel kasuta siin valikut „Logi välja ja kustuta kohalikud andmed“, et eemaldada see, mida see seade hoiab.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Ava veebirakendus';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Kas kustutada sinu konto?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Sinu konto ja kõik selle andmed kustutatakse jäädavalt. Seda ei saa tagasi võtta.';
+
+  @override
+  String get deleteAccountDone => 'Sinu konto kustutati.';
 
   @override
   String get ssoBrowserLaunchFailed =>

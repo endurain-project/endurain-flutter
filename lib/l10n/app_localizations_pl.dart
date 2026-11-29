@@ -87,6 +87,25 @@ class AppLocalizationsPl extends AppLocalizations {
       'Zakończ lub odrzuć bieżące nagrywanie przed usunięciem danych lokalnych';
 
   @override
+  String get errorAccountDeletionAlreadyPending => 'To konto jest już usuwane';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Nie udało się usunąć konta. Spróbuj ponownie';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Jesteś jedynym administratorem tego serwera. Przed usunięciem konta ustaw innego użytkownika jako administratora';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Nie udało się wczytać danych konta. Spróbuj ponownie';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Hasło lub kod jest nieprawidłowe';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Lokalny plik GPX jest niedostępny';
 
@@ -400,6 +419,30 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get logoutAndDeleteLocalDataConfirmMessage =>
       'Aktywności, trasy, zaimportowane dane zdrowotne i sesje z zegarka zapisane na tym urządzeniu zostaną usunięte, w tym aktywności, które nie zostały jeszcze przesłane. Tej operacji nie można cofnąć.';
+
+  @override
+  String get deleteAccount => 'Usuń konto';
+
+  @override
+  String get deleteAccountWarning =>
+      'Spowoduje to trwałe usunięcie Twojego konta Endurain i wszystkiego, co serwer dla niego przechowuje: aktywności, danych zdrowotnych, sprzętu i ustawień. Usunięte zostaną także aktywności i importy danych zdrowotnych zapisane na tym urządzeniu.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Twoje konto loguje się przez dostawcę tożsamości, więc usunięcie potwierdza się nowym logowaniem w aplikacji internetowej Endurain. Otwórz aplikację internetową i usuń konto w jej ustawieniach zabezpieczeń. Następnie użyj tutaj opcji „Wyloguj się i usuń dane lokalne”, aby usunąć to, co przechowuje to urządzenie.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Otwórz aplikację internetową';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Usunąć konto?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Twoje konto i wszystkie jego dane zostaną trwale usunięte. Tej operacji nie można cofnąć.';
+
+  @override
+  String get deleteAccountDone => 'Twoje konto zostało usunięte.';
 
   @override
   String get ssoBrowserLaunchFailed =>

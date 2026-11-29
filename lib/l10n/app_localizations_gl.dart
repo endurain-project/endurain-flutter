@@ -87,6 +87,26 @@ class AppLocalizationsGl extends AppLocalizations {
       'Remata ou descarta a gravación actual antes de eliminar os datos locais';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Esta conta xa se está eliminando';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Non se puido eliminar a conta. Tenta de novo';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Es o único administrador deste servidor. Nomea administrador a outro usuario antes de eliminar a túa conta';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Non se puideron cargar os datos da túa conta. Tenta de novo';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'O contrasinal ou o código son incorrectos';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'O ficheiro GPX local non está dispoñible';
 
@@ -403,6 +423,30 @@ class AppLocalizationsGl extends AppLocalizations {
   @override
   String get logoutAndDeleteLocalDataConfirmMessage =>
       'Eliminaranse as actividades, as rutas, as importacións de saúde e as sesións do reloxo gardadas neste dispositivo, incluídas as actividades que aínda non se subiron. Esta acción non se pode desfacer.';
+
+  @override
+  String get deleteAccount => 'Eliminar a conta';
+
+  @override
+  String get deleteAccountWarning =>
+      'Isto elimina de forma permanente a túa conta de Endurain e todo o que o servidor garda dela: actividades, datos de saúde, equipamento e axustes. Tamén se eliminan as actividades e as importacións de saúde almacenadas neste dispositivo.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'A túa conta inicia sesión mediante un provedor de identidade, polo que a eliminación confírmase cun novo inicio de sesión na aplicación web de Endurain. Abre a aplicación web e elimina a conta nos seus axustes de seguranza. Despois, usa aquí «Pechar sesión e eliminar os datos locais» para borrar o que garda este dispositivo.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Abrir a aplicación web';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Eliminar a túa conta?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'A túa conta e todos os seus datos eliminaranse de forma permanente. Non se pode desfacer.';
+
+  @override
+  String get deleteAccountDone => 'A túa conta eliminouse.';
 
   @override
   String get ssoBrowserLaunchFailed =>

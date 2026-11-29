@@ -88,6 +88,26 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ολοκληρώστε ή απορρίψτε την τρέχουσα καταγραφή πριν διαγράψετε τα τοπικά δεδομένα';
 
   @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Αυτός ο λογαριασμός διαγράφεται ήδη';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Δεν ήταν δυνατή η διαγραφή του λογαριασμού. Δοκιμάστε ξανά';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Είστε ο μοναδικός διαχειριστής αυτού του διακομιστή. Ορίστε άλλον χρήστη ως διαχειριστή πριν διαγράψετε τον λογαριασμό σας';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Δεν ήταν δυνατή η φόρτωση των στοιχείων του λογαριασμού σας. Δοκιμάστε ξανά';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Ο κωδικός πρόσβασης ή ο κωδικός είναι λανθασμένος';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Το τοπικό αρχείο GPX δεν είναι διαθέσιμο';
 
@@ -409,6 +429,30 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get logoutAndDeleteLocalDataConfirmMessage =>
       'Οι δραστηριότητες, οι διαδρομές, οι εισαγωγές δεδομένων υγείας και οι συνεδρίες ρολογιού που είναι αποθηκευμένες σε αυτή τη συσκευή θα διαγραφούν, μαζί με τις δραστηριότητες που δεν έχουν μεταφορτωθεί ακόμη. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.';
+
+  @override
+  String get deleteAccount => 'Διαγραφή λογαριασμού';
+
+  @override
+  String get deleteAccountWarning =>
+      'Αυτό διαγράφει οριστικά τον λογαριασμό σας στο Endurain και ό,τι διατηρεί ο διακομιστής γι\' αυτόν: δραστηριότητες, δεδομένα υγείας, εξοπλισμό και ρυθμίσεις. Διαγράφονται επίσης οι δραστηριότητες και οι εισαγωγές υγείας που είναι αποθηκευμένες σε αυτήν τη συσκευή.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Ο λογαριασμός σας συνδέεται μέσω παρόχου ταυτότητας, επομένως η διαγραφή επιβεβαιώνεται με νέα σύνδεση στην εφαρμογή ιστού του Endurain. Ανοίξτε την εφαρμογή ιστού και διαγράψτε τον λογαριασμό από τις ρυθμίσεις ασφαλείας της. Στη συνέχεια, χρησιμοποιήστε εδώ το «Αποσύνδεση και διαγραφή τοπικών δεδομένων» για να αφαιρέσετε όσα διατηρεί αυτή η συσκευή.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Άνοιγμα της εφαρμογής ιστού';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Διαγραφή του λογαριασμού σας;';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Ο λογαριασμός σας και όλα τα δεδομένα του θα διαγραφούν οριστικά. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.';
+
+  @override
+  String get deleteAccountDone => 'Ο λογαριασμός σας διαγράφηκε.';
 
   @override
   String get ssoBrowserLaunchFailed =>

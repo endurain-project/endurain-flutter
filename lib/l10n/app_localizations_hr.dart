@@ -87,6 +87,25 @@ class AppLocalizationsHr extends AppLocalizations {
       'Završite ili odbacite trenutačno snimanje prije brisanja lokalnih podataka';
 
   @override
+  String get errorAccountDeletionAlreadyPending => 'Ovaj se račun već briše';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Račun nije moguće izbrisati. Pokušajte ponovno';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Vi ste jedini administrator ovog poslužitelja. Postavite drugog korisnika za administratora prije brisanja računa';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Podatke o vašem računu nije moguće učitati. Pokušajte ponovno';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Lozinka ili kôd nisu ispravni';
+
+  @override
   String get errorActivityLocalGpxMissing =>
       'Lokalna GPX datoteka nije dostupna';
 
@@ -400,6 +419,30 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get logoutAndDeleteLocalDataConfirmMessage =>
       'Aktivnosti, rute, uvezeni zdravstveni podaci i sesije sa sata spremljeni na ovom uređaju bit će izbrisani, uključujući aktivnosti koje još nisu prenesene. Ovo se ne može poništiti.';
+
+  @override
+  String get deleteAccount => 'Izbriši račun';
+
+  @override
+  String get deleteAccountWarning =>
+      'Ovo trajno briše vaš Endurain račun i sve što poslužitelj čuva o njemu: aktivnosti, zdravstvene podatke, opremu i postavke. Brišu se i aktivnosti i zdravstveni uvozi pohranjeni na ovom uređaju.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Vaš se račun prijavljuje putem pružatelja identiteta, pa se brisanje potvrđuje novom prijavom u Endurain web aplikaciji. Otvorite web aplikaciju i izbrišite račun u njezinim sigurnosnim postavkama. Zatim ovdje upotrijebite „Odjava i brisanje lokalnih podataka“ za uklanjanje onoga što ovaj uređaj pohranjuje.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Otvori web aplikaciju';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Izbrisati vaš račun?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Vaš račun i svi njegovi podaci bit će trajno izbrisani. Ovo se ne može poništiti.';
+
+  @override
+  String get deleteAccountDone => 'Vaš račun je izbrisan.';
 
   @override
   String get ssoBrowserLaunchFailed =>

@@ -85,6 +85,23 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yerel verileri silmeden önce geçerli kaydı bitirin veya atın';
 
   @override
+  String get errorAccountDeletionAlreadyPending => 'Bu hesap zaten siliniyor';
+
+  @override
+  String get errorAccountDeletionFailed => 'Hesap silinemedi. Tekrar deneyin';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Bu sunucunun tek yöneticisi sizsiniz. Hesabınızı silmeden önce başka bir kullanıcıyı yönetici yapın';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Hesap bilgileriniz yüklenemedi. Tekrar deneyin';
+
+  @override
+  String get errorAccountDeletionStepUpFailed => 'Parola veya kod yanlış';
+
+  @override
   String get errorActivityLocalGpxMissing => 'Yerel GPX dosyası kullanılamıyor';
 
   @override
@@ -390,6 +407,30 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get logoutAndDeleteLocalDataConfirmMessage =>
       'Bu cihazda saklanan etkinlikler, rotalar, sağlık içe aktarımları ve saat oturumları, henüz yüklenmemiş etkinlikler dahil silinecek. Bu işlem geri alınamaz.';
+
+  @override
+  String get deleteAccount => 'Hesabı sil';
+
+  @override
+  String get deleteAccountWarning =>
+      'Bu işlem Endurain hesabınızı ve sunucunun hesabınız için tuttuğu her şeyi kalıcı olarak siler: etkinlikler, sağlık verileri, ekipman ve ayarlar. Bu cihazda saklanan etkinlikler ve sağlık içe aktarmaları da silinir.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Hesabınız bir kimlik sağlayıcı üzerinden oturum açtığından, silme işlemi Endurain web uygulamasında yeniden oturum açılarak onaylanır. Web uygulamasını açın ve hesabı güvenlik ayarlarından silin. Ardından bu cihazın sakladıklarını kaldırmak için burada “Oturumu kapat ve yerel verileri sil” seçeneğini kullanın.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Web uygulamasını aç';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Hesabınız silinsin mi?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Hesabınız ve tüm verileri kalıcı olarak silinecek. Bu işlem geri alınamaz.';
+
+  @override
+  String get deleteAccountDone => 'Hesabınız silindi.';
 
   @override
   String get ssoBrowserLaunchFailed =>
