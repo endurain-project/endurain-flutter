@@ -807,6 +807,36 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     XCTAssertEqual(status, ActiveActivitySessionData.statusFailed)
   }
 
+  func testTurningPreciseLocationOffStopsTheStreamAndFailsTheSession() async throws {
+    let store = makeStore()
+    try await store.saveSession(session())
+    let manager = RecoveryLocationManager()
+    let source = FakeLiveLocationSource()
+    let recorder = makeRecorder(store, manager: manager, source: source)
+    var events: [[String: Any]] = []
+    ActivityRecorderCoordinator.shared.attach { payload in
+      if let event = payload as? [String: Any] {
+        events.append(event)
+      }
+    }
+    defer { ActivityRecorderCoordinator.shared.detach() }
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
+
+    // Every approximate fix would fail the accuracy gate, leaving a
+    // recording without a route.
+    manager.accuracy = .reducedAccuracy
+    recorder.locationManagerDidChangeAuthorization(manager)
+    await recorder.pipeline.settle()
+
+    XCTAssertFalse(source.isRunning)
+    let status = await store.loadSession()?.status
+    XCTAssertEqual(status, ActiveActivitySessionData.statusFailed)
+    XCTAssertEqual(
+      events.compactMap { $0["reason"] as? String },
+      [ActivityRecorderCoordinator.reasonPrecisionRequired])
+  }
+
   func testDistanceFilterDropsNearbyFixesOnlyWithoutAutoPause() async throws {
     for autoPauseEnabled in [false, true] {
       let store = makeStore()

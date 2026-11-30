@@ -47,24 +47,30 @@ extension CoreLocationActivityRecorder {
         )
     }
 
-    /// Stops the recording when location access is revoked. Any other grant
-    /// keeps it running: the background activity session keeps updates
-    /// coming in the background under When In Use, and under Always for a
-    /// user who granted it in Settings.
+    /// Stops the recording when location access is revoked or Precise
+    /// Location is turned off, like Android ends collection when fine
+    /// location is lost: every approximate fix fails `LocationFixPolicy`'s
+    /// accuracy gate, so the recording would keep running without a route.
+    /// Any other grant keeps it running: the background activity session
+    /// keeps updates coming in the background under When In Use, and under
+    /// Always for a user who granted it in Settings.
     func applyAuthorizationChange() async {
         guard isCollecting else {
             return
         }
+        let reason: String
         switch manager.authorizationStatus {
         case .denied, .restricted:
-            await stopCollection()
-            await persistFailure()
-            ActivityRecorderCoordinator.shared.emitFailed(
-                ActivityRecorderCoordinator.reasonPermissionLost
-            )
+            reason = ActivityRecorderCoordinator.reasonPermissionLost
         default:
-            break
+            guard manager.accuracyAuthorization == .reducedAccuracy else {
+                return
+            }
+            reason = ActivityRecorderCoordinator.reasonPrecisionRequired
         }
+        await stopCollection()
+        await persistFailure()
+        ActivityRecorderCoordinator.shared.emitFailed(reason)
     }
 
     /// Persists `statusFailed` so recovery requires explicit user action even
