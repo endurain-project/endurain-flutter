@@ -1,0 +1,248 @@
+import CoreLocation
+import Flutter
+import XCTest
+import os
+
+@testable import Runner
+
+/// The ordering and threading guarantees of the recorder pipeline: every
+/// recorder operation runs one at a time, in the order it was issued, and the
+/// store's file work stays off the main thread.
+@MainActor
+final class ActivityRecorderPipelineTests: XCTestCase {
+  private func makeDirectory() -> URL {
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent(UUID().uuidString, isDirectory: true)
+    addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+    return directory
+  }
+
+  private func recordingSession() -> ActiveActivitySessionData {
+    ActiveActivitySessionData(
+      localSessionId: "pipeline_session",
+      activityType: "run",
+      status: ActiveActivitySessionData.statusRecording,
+      startedAt: IsoTime.format(Date().addingTimeInterval(-60))
+    )
+  }
+
+  private func fix(_ timestamp: Date, latitude: Double) -> CLLocation {
+    CLLocation(
+      coordinate: CLLocationCoordinate2D(latitude: latitude, longitude: -8),
+      altitude: 100,
+      horizontalAccuracy: 5,
+      verticalAccuracy: 5,
+      timestamp: timestamp
+    )
+  }
+
+  /// A recorder on [store] fed by [source], and its channel, whose events
+  /// go to [onEvent].
+  private func makeRecorder(
+    _ store: ActiveActivityStore,
+    source: FakeLiveLocationSource,
+    onEvent: @escaping ([String: Any]) -> Void
+  ) -> (CoreLocationActivityRecorder, ActivityRecorderChannel) {
+    let recorder = CoreLocationActivityRecorder(
+      store: store, manager: RecoveryLocationManager(), locationSource: source
+    )
+    let channel = ActivityRecorderChannel(store: store, recorder: recorder)
+    _ = channel.onListen(withArguments: nil) { payload in
+      if let event = payload as? [String: Any] {
+        onEvent(event)
+      }
+    }
+    addTeardownBlock { @MainActor in
+      await recorder.stopCollection()
+      _ = channel.onCancel(withArguments: nil)
+    }
+    return (recorder, channel)
+  }
+
+  func testPauseIssuedWhileAFixIsStoredTakesEffectAfterThatFix() async throws {
+    let store = ActiveActivityStore(activeDirectory: makeDirectory())
+    try await store.saveSession(recordingSession())
+    let source = FakeLiveLocationSource()
+    var events: [String] = []
+    let (recorder, channel) = makeRecorder(store, source: source) { event in
+      events.append(event["type"] as? String ?? "")
+    }
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
+    let firstTime = Date()
+    await source.deliver([fix(firstTime, latitude: 41.1)], to: recorder)
+    var pauseReply: Any? = "pending"
+    // The gap below opens segment 1, whose index is saved before its point
+    // is appended: Dart pauses right then, while the fix is being stored.
+    recorder.pipeline.onSessionChange = { session in
+      guard session?.status == ActiveActivitySessionData.statusRecording,
+            session?.currentSegmentIndex == 1 else {
+        return
+      }
+      channel.handle(FlutterMethodCall(
+        methodName: ActivityRecorderChannel.methodPause, arguments: nil
+      )) { pauseReply = $0 }
+    }
+
+    await source.deliver([fix(firstTime.addingTimeInterval(31), latitude: 41.2)], to: recorder)
+    // The fix has been handled, so the pause it enqueued is now queued too.
+    await recorder.pipeline.settle()
+
+    XCTAssertNil(pauseReply)
+    XCTAssertEqual(events, [
+      ActivityRecorderCoordinator.eventPointBatchAvailable,
+      ActivityRecorderCoordinator.eventPointBatchAvailable,
+      ActivityRecorderCoordinator.eventPaused,
+    ])
+    let pointCount = await store.pointCount()
+    XCTAssertEqual(pointCount, 2)
+    let status = await store.loadSession()?.status
+    XCTAssertEqual(status, ActiveActivitySessionData.statusPaused)
+  }
+
+  func testPointEventIsEmittedOnlyOnceThePointIsStored() async throws {
+    let directory = makeDirectory()
+    let store = ActiveActivityStore(activeDirectory: directory)
+    try await store.saveSession(recordingSession())
+    let source = FakeLiveLocationSource()
+    let pointsFile = directory.appendingPathComponent("points.jsonl")
+    var storedLinesAtEvent: [Int] = []
+    var offsets: [Int] = []
+    let (recorder, _) = makeRecorder(store, source: source) { event in
+      guard event["type"] as? String == ActivityRecorderCoordinator.eventPointBatchAvailable else {
+        return
+      }
+      offsets.append(event["pointOffset"] as? Int ?? -1)
+      let content = (try? String(contentsOf: pointsFile, encoding: .utf8)) ?? ""
+      storedLinesAtEvent.append(content.split(separator: "\n").count)
+    }
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
+    let now = Date()
+
+    await source.deliver([
+      fix(now, latitude: 41.1),
+      fix(now.addingTimeInterval(1), latitude: 41.2),
+      fix(now.addingTimeInterval(2), latitude: 41.3),
+    ], to: recorder)
+
+    XCTAssertEqual(offsets, [0, 1, 2])
+    XCTAssertEqual(storedLinesAtEvent, [1, 2, 3])
+  }
+
+  func testFailedAppendDropsTheFixesQueuedBehindIt() async throws {
+    let directory = makeDirectory()
+    let store = ActiveActivityStore(activeDirectory: directory)
+    try await store.saveSession(recordingSession())
+    let source = FakeLiveLocationSource()
+    let pointsFile = directory.appendingPathComponent("points.jsonl")
+    var events: [String] = []
+    let (recorder, _) = makeRecorder(store, source: source) { event in
+      let type = event["type"] as? String ?? ""
+      events.append(type)
+      if type == ActivityRecorderCoordinator.eventFailed {
+        // Writable again: a queued fix that was not dropped would be stored.
+        try? FileManager.default.removeItem(at: pointsFile)
+      }
+    }
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
+    let now = Date()
+    await source.deliver([fix(now, latitude: 41.1)], to: recorder)
+    try FileManager.default.removeItem(at: pointsFile)
+    try FileManager.default.createDirectory(at: pointsFile, withIntermediateDirectories: false)
+
+    await source.deliver([
+      fix(now.addingTimeInterval(1), latitude: 41.2),
+      fix(now.addingTimeInterval(2), latitude: 41.3),
+      fix(now.addingTimeInterval(3), latitude: 41.4),
+    ], to: recorder)
+
+    XCTAssertEqual(events, [
+      ActivityRecorderCoordinator.eventPointBatchAvailable,
+      ActivityRecorderCoordinator.eventFailed,
+    ])
+    XCTAssertFalse(source.isRunning)
+    XCTAssertFalse(FileManager.default.fileExists(atPath: pointsFile.path))
+    let status = await store.loadSession()?.status
+    XCTAssertEqual(status, ActiveActivitySessionData.statusFailed)
+  }
+
+  func testLiveActivitySeesEverySessionChangeInTheOrderDartIssuedIt() async throws {
+    let store = ActiveActivityStore(activeDirectory: makeDirectory())
+    let source = FakeLiveLocationSource()
+    let (recorder, channel) = makeRecorder(store, source: source) { _ in }
+    var changes: [String?] = []
+    recorder.pipeline.onSessionChange = { changes.append($0?.status) }
+    var replies: [Any?] = []
+
+    // Issued back to back, as Dart can: each waits for the one before.
+    for method in [
+      ActivityRecorderChannel.methodStart,
+      ActivityRecorderChannel.methodPause,
+      ActivityRecorderChannel.methodResume,
+      ActivityRecorderChannel.methodStop,
+      ActivityRecorderChannel.methodDiscard,
+    ] {
+      channel.handle(FlutterMethodCall(methodName: method, arguments: [
+        "version": ActivityRecorderChannel.payloadVersion,
+        "localSessionId": "pipeline_session",
+        "activityType": "run",
+      ])) { replies.append($0) }
+    }
+    await recorder.pipeline.settle()
+
+    XCTAssertEqual(replies.count, 5)
+    XCTAssertTrue(replies.allSatisfy { $0 == nil })
+    XCTAssertEqual(changes, [
+      ActiveActivitySessionData.statusRecording,
+      ActiveActivitySessionData.statusPaused,
+      ActiveActivitySessionData.statusRecording,
+      ActiveActivitySessionData.statusCompleted,
+      nil,
+    ])
+  }
+
+  func testStoreFileWorkRunsOffTheMainThread() async throws {
+    let writesOnMainThread = OSAllocatedUnfairLock(initialState: [Bool]())
+    let store = ActiveActivityStore(
+      activeDirectory: makeDirectory(),
+      directoryRemover: { url in
+        writesOnMainThread.withLock { $0.append(Thread.isMainThread) }
+        try FileManager.default.removeItem(at: url)
+      },
+      sessionWriter: { data, url in
+        writesOnMainThread.withLock { $0.append(Thread.isMainThread) }
+        try data.write(to: url, options: .atomic)
+      }
+    )
+    let session = recordingSession()
+    let point = RecordedActivityPointData(
+      timestamp: IsoTime.nowUtc(), latitude: 41.1, longitude: -8, segmentIndex: 0
+    )
+    let sample = RecordedSensorSampleData(kind: "heartRate", timestamp: IsoTime.nowUtc(), value: 142)
+    let announcementState = try XCTUnwrap(AnnouncementStateData.fromStartArguments([
+      "languageTag": "en-US", "enabled": true,
+    ]))
+
+    // Every file path of the store, called from the main actor; each one
+    // checks in debug builds that it runs off the main thread.
+    try await store.saveSession(session)
+    try await store.appendPoints([point])
+    try await store.appendSensorSample(sample, localSessionId: session.localSessionId)
+    _ = await store.saveAnnouncementState(announcementState)
+    let snapshot = await store.collectionSnapshot()
+    let points = try await store.readPoints()
+    let samples = try await store.readSensorSamples(localSessionId: session.localSessionId)
+    let recoverable = await store.hasRecoverableData()
+    try await store.clear()
+
+    XCTAssertEqual(snapshot.session?.localSessionId, session.localSessionId)
+    XCTAssertEqual(snapshot.pointCount, 1)
+    XCTAssertEqual(snapshot.announcementState, announcementState)
+    XCTAssertEqual(points.count, 1)
+    XCTAssertEqual(samples, [sample])
+    XCTAssertTrue(recoverable)
+    XCTAssertEqual(writesOnMainThread.withLock { $0 }, [false, false])
+  }
+}
