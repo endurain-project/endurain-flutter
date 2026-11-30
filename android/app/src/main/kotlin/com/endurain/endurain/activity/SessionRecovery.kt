@@ -39,16 +39,13 @@ internal object SessionRecovery {
         val recovered = rebaseAfterInterruption(store, session)
         // Checked before `startForegroundService`: without location the
         // service could not enter the foreground on Android 14+, and the
-        // app would crash for not calling `startForeground` in time.
-        val failureReason = if (!ActivityRecorderService.hasLocationPermission(context)) {
-            ActivityRecorderCoordinator.REASON_PERMISSION_LOST
-        } else {
-            try {
-                ActivityRecorderService.reconnect(context)
-                null
-            } catch (_: RuntimeException) {
-                ActivityRecorderCoordinator.REASON_LOCATION_STREAM_FAILED
-            }
+        // app would crash for not calling `startForeground` in time; with
+        // approximate location only it would record no point.
+        val failureReason = ActivityRecorderService.locationAccessFailure(context) ?: try {
+            ActivityRecorderService.reconnect(context)
+            null
+        } catch (_: RuntimeException) {
+            ActivityRecorderCoordinator.REASON_LOCATION_STREAM_FAILED
         }
         if (failureReason != null) {
             val paused = recovered.copy(

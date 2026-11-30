@@ -248,6 +248,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Upłynął limit czasu żądania. Sprawdź połączenie i spróbuj ponownie.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Nie można połączyć się z serwerem. Sprawdź połączenie i adres serwera';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nie można usunąć z bezpiecznego magazynu. Magazyn urządzenia może być niedostępny.';
 
@@ -574,6 +578,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Uprawnienie do lokalizacji jest zablokowane. Otwórz ustawienia, aby zezwolić na dostęp do lokalizacji.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Rejestrowanie wymaga dokładnej lokalizacji. Otwórz ustawienia, aby zezwolić na dokładną lokalizację.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1026,6 +1034,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Dozwolone podczas korzystania z aplikacji';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Dozwolone, tylko przybliżona lokalizacja';
 
   @override
   String get deviceAccessLocationBlocked =>

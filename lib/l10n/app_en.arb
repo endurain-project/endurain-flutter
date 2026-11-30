@@ -307,6 +307,10 @@
   "@errorRequestTimeout": {
     "description": "Error shown when an API request or upload exceeds the time limit - Used in: error_localizations.dart"
   },
+  "errorNetworkUnavailable": "Could not reach the server. Check your connection and the server address",
+  "@errorNetworkUnavailable": {
+    "description": "Error shown when the server cannot be reached or the connection to it fails - Used in: error_localizations.dart"
+  },
   "errorSecureStorageDeleteFailed": "Unable to delete from secure storage. Your device storage may be unavailable.",
   "@errorSecureStorageDeleteFailed": {
     "description": "Error shown when the platform keychain or secure storage fails to delete - Used in: error_localizations.dart"
@@ -718,6 +722,10 @@
   "activityLocationPermissionDeniedForever": "Location permission is blocked. Open settings to allow location access.",
   "@activityLocationPermissionDeniedForever": {
     "description": "Recording error shown when location permission is permanently denied - Used in: activity_recording_controls.dart"
+  },
+  "activityLocationPrecisionRequired": "Recording needs precise location. Open settings to allow precise location.",
+  "@activityLocationPrecisionRequired": {
+    "description": "Recording error shown when location access is approximate only - Used in: activity_recording_controls.dart"
   },
   "activityLocationServiceDisabled": "Location services are disabled.",
   "@activityLocationServiceDisabled": {
@@ -1312,6 +1320,10 @@
   "deviceAccessLocationWhileUsing": "Allowed while using the app",
   "@deviceAccessLocationWhileUsing": {
     "description": "Location permission status - Used in: device_access_screen.dart"
+  },
+  "deviceAccessLocationApproximate": "Allowed, approximate location only",
+  "@deviceAccessLocationApproximate": {
+    "description": "Location permission status when access is approximate only - Used in: device_access_screen.dart"
   },
   "deviceAccessLocationBlocked": "Blocked in system settings",
   "@deviceAccessLocationBlocked": {

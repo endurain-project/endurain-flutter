@@ -241,6 +241,10 @@ class AppLocalizationsLt extends AppLocalizations {
       'Baigėsi užklausos laikas. Patikrinkite ryšį ir bandykite dar kartą.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Nepavyko pasiekti serverio. Patikrinkite ryšį ir serverio adresą';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nepavyksta ištrinti iš saugios saugyklos. Įrenginio saugykla gali būti nepasiekiama.';
 
@@ -568,6 +572,10 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Vietos nustatymo leidimas užblokuotas. Atidarykite nustatymus, kad leistumėte prieigą prie vietos.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Įrašymui reikia tikslios vietos. Atidarykite nustatymus, kad leistumėte tikslią vietą.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1014,6 +1022,10 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get deviceAccessLocationWhileUsing => 'Leidžiama naudojant programą';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Leidžiama, tik apytikslė vieta';
 
   @override
   String get deviceAccessLocationBlocked => 'Užblokuota sistemos nustatymuose';

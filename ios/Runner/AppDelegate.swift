@@ -58,17 +58,18 @@ import os
     // because it is unreliable for scene-based apps. Resuming here rather
     // than when Dart attaches matters: a background relaunch has a short
     // execution window, and the durable store already holds everything
-    // needed to continue.
-    let liveActivity = WorkoutLiveActivity(store: .shared)
+    // needed to continue. The recovery is the recorder pipeline's first
+    // operation, so launch never waits on a disk read (see
+    // `resumeAfterRelaunch`); it also brings the Live Activity in line with
+    // the stored session, ending one left behind by a recording that is gone.
+    let liveActivity = WorkoutLiveActivity()
     workoutLiveActivity = liveActivity
-    ActiveActivityStore.shared.onSessionChange = { [weak liveActivity] session in
-      liveActivity?.sessionDidChange(session)
-    }
     let recorder = CoreLocationActivityRecorder(store: .shared)
     activityRecorder = recorder
+    recorder.pipeline.onSessionChange = { [weak liveActivity] session in
+      liveActivity?.sessionDidChange(session)
+    }
     recorder.resumeAfterRelaunch()
-    // Also ends a Live Activity left behind by a recording that is gone.
-    liveActivity.sessionDidChange(ActiveActivityStore.shared.loadSession())
     // Activated before the engine so sessions the watch queued while the app
     // was closed land in the durable inbox as soon as they are delivered.
     WatchConnectivityBridge.shared.activate()

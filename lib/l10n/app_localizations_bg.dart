@@ -247,6 +247,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'Времето за заявката изтече. Проверете връзката си и опитайте отново.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Не може да се установи връзка със сървъра. Проверете връзката си и адреса на сървъра';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Не може да се изтрие от защитеното хранилище. Хранилището на устройството може да не е налично.';
 
@@ -573,6 +577,10 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Разрешението за местоположение е блокирано. Отворете настройките, за да разрешите достъп до местоположението.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'За записване е необходимо точно местоположение. Отворете настройките, за да разрешите точно местоположение.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1025,6 +1033,10 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Разрешено при използване на приложението';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Разрешено, само приблизително местоположение';
 
   @override
   String get deviceAccessLocationBlocked => 'Блокирано в системните настройки';

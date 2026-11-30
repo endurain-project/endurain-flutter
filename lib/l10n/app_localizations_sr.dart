@@ -245,6 +245,10 @@ class AppLocalizationsSr extends AppLocalizations {
       'Захтев је истекао. Проверите везу и покушајте поново.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Сервер није доступан. Проверите везу и адресу сервера';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Није могуће брисати из безбедног складишта. Складиште уређаја можда није доступно.';
 
@@ -571,6 +575,10 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Дозвола за локацију је блокирана. Отворите подешавања да бисте дозволили приступ локацији.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'За снимање је потребна прецизна локација. Отворите подешавања да бисте дозволили прецизну локацију.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1033,6 +1041,10 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Дозвољено док користите апликацију';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Дозвољено, само приближна локација';
 
   @override
   String get deviceAccessLocationBlocked =>

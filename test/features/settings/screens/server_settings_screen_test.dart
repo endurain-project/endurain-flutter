@@ -1,4 +1,5 @@
 import 'package:endurain/core/auth/auth_service.dart';
+import 'package:endurain/core/auth/auth_session_store.dart';
 import 'package:endurain/core/auth/secure_storage_service.dart';
 import 'package:endurain/core/localization/app_locales.dart';
 import 'package:endurain/core/models/app_exception.dart';
@@ -31,7 +32,15 @@ void main() {
     ) async {
       final storage = SecureStorageService();
       await storage.setServerUrl('https://endurain.example.test');
-      await storage.setUsername('joao');
+      await AuthSessionStore(storage: storage).saveSession(
+        origin: 'https://endurain.example.test',
+        accessToken: 'access',
+        refreshToken: 'refresh',
+        sessionId: 'session',
+        accountId: '42',
+        username: 'joao',
+        expiresInSeconds: 3600,
+      );
 
       await tester.pumpWidget(
         _SettingsTestApp(
@@ -136,6 +145,7 @@ void main() {
       final repository = ServerSettingsRepository(
         storage: storage,
         authService: _FailingLogoutAuthService(storage),
+        sessionStore: AuthSessionStore(storage: storage),
         logoutAndDeleteLocalData: () async => true,
       );
 
@@ -167,6 +177,7 @@ void main() {
       final repository = ServerSettingsRepository(
         storage: storage,
         authService: AuthService(storage: storage),
+        sessionStore: AuthSessionStore(storage: storage),
         logoutAndDeleteLocalData: () async {
           deletions++;
           return true;
@@ -203,6 +214,7 @@ void main() {
       final repository = ServerSettingsRepository(
         storage: storage,
         authService: AuthService(storage: storage),
+        sessionStore: AuthSessionStore(storage: storage),
         logoutAndDeleteLocalData: () async => throw const AppException(
           AppErrorCode.localDataDeleteRecordingInProgress,
         ),
@@ -246,6 +258,7 @@ ServerSettingsRepository _repository(SecureStorageService storage) {
   return ServerSettingsRepository(
     storage: storage,
     authService: AuthService(storage: storage),
+    sessionStore: AuthSessionStore(storage: storage),
     logoutAndDeleteLocalData: () async => true,
   );
 }

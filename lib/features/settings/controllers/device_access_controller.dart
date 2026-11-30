@@ -29,10 +29,15 @@ class DeviceAccessController extends SafeNotifier {
   bool _isLoading = true;
   bool _isLocationServiceEnabled = false;
   LocationPermission _locationPermission = LocationPermission.unableToDetermine;
+  bool _isLocationApproximate = false;
 
   bool get isLoading => _isLoading;
   bool get isLocationServiceEnabled => _isLocationServiceEnabled;
   LocationPermission get locationPermission => _locationPermission;
+
+  /// Whether granted location access is approximate only, which recording
+  /// refuses.
+  bool get isLocationApproximate => _isLocationApproximate;
 
   Future<void> load() async {
     _isLoading = true;
@@ -50,10 +55,12 @@ class DeviceAccessController extends SafeNotifier {
       _isLocationServiceEnabled = await _locationService
           .isLocationServiceEnabled();
       _locationPermission = await _locationService.checkPermission();
+      _isLocationApproximate = await _readIsLocationApproximate();
     } catch (_) {
       // Platform channel failure: report the state as undetermined.
       _isLocationServiceEnabled = false;
       _locationPermission = LocationPermission.unableToDetermine;
+      _isLocationApproximate = false;
     }
     final check = _checkBluetoothAccess;
     if (check != null) {
@@ -68,10 +75,21 @@ class DeviceAccessController extends SafeNotifier {
   Future<void> requestLocationAccess() async {
     try {
       _locationPermission = await _locationService.requestPermission();
+      _isLocationApproximate = await _readIsLocationApproximate();
     } catch (_) {
       // Keep the previous permission state when the request itself fails.
     }
     notify();
+  }
+
+  /// Accuracy is only defined once location access is granted.
+  Future<bool> _readIsLocationApproximate() async {
+    if (_locationPermission != LocationPermission.always &&
+        _locationPermission != LocationPermission.whileInUse) {
+      return false;
+    }
+    return await _locationService.getLocationAccuracy() !=
+        LocationAccuracyStatus.precise;
   }
 
   Future<void> openLocationSettings() async {

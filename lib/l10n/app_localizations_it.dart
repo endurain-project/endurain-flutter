@@ -249,6 +249,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'La richiesta è scaduta. Controlla la connessione e riprova.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Impossibile raggiungere il server. Controlla la connessione e l\'indirizzo del server';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Impossibile eliminare dall\'archivio sicuro. L\'archivio del dispositivo potrebbe non essere disponibile.';
 
@@ -575,6 +579,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'L\'autorizzazione alla posizione è bloccata. Apri le impostazioni per consentire l\'accesso alla posizione.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'La registrazione richiede la posizione esatta. Apri le impostazioni per consentire la posizione esatta.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1029,6 +1037,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Consentito durante l\'utilizzo dell\'app';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Consentito, solo posizione approssimativa';
 
   @override
   String get deviceAccessLocationBlocked =>

@@ -252,6 +252,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'La sol·licitud ha esgotat el temps d\'espera. Comproveu la connexió i torneu-ho a provar.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'No s\'ha pogut connectar amb el servidor. Comproveu la connexió i l\'adreça del servidor';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'No es pot suprimir de l\'emmagatzematge segur. És possible que l\'emmagatzematge del dispositiu no estigui disponible.';
 
@@ -582,6 +586,10 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'El permís d\'ubicació està bloquejat. Obriu la configuració per permetre l\'accés a la ubicació.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Per enregistrar cal la ubicació precisa. Obriu la configuració per permetre la ubicació precisa.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1035,6 +1043,10 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Permès mentre s\'utilitza l\'aplicació';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Permès, només ubicació aproximada';
 
   @override
   String get deviceAccessLocationBlocked =>

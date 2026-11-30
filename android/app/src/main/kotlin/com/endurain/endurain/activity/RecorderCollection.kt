@@ -78,6 +78,8 @@ internal class RecorderCollection(
             when (failure) {
                 RecorderLocationCollector.Failure.PERMISSION_LOST ->
                     ActivityRecorderCoordinator.REASON_PERMISSION_LOST
+                RecorderLocationCollector.Failure.PRECISION_REQUIRED ->
+                    ActivityRecorderCoordinator.REASON_PRECISION_REQUIRED
                 RecorderLocationCollector.Failure.LOCATION_UNAVAILABLE ->
                     ActivityRecorderCoordinator.REASON_LOCATION_UNAVAILABLE
             },

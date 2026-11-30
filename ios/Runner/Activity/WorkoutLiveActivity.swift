@@ -5,8 +5,8 @@ import os
 /// Keeps the Live Activity of a recording in step with its durable session.
 ///
 /// The session's state (recording, paused, finished) and timing come from
-/// `ActiveActivityStore`, which reports every change through
-/// `sessionDidChange`, so the elapsed time and the paused state stay right
+/// the recorder pipeline, which reports every write of the durable session
+/// through `sessionDidChange`, so the elapsed time and the paused state stay right
 /// even while Flutter is not running. The distance and pace or speed come from
 /// Flutter (`updateMetrics`), already formatted the way the recording screen
 /// shows them. The activity starts with the first metrics of a recording,
@@ -15,8 +15,6 @@ import os
 @MainActor
 final class WorkoutLiveActivity {
     nonisolated private static let log = AppLogger.make(category: "WorkoutLiveActivity")
-
-    private let store: ActiveActivityStore
 
     /// The latest metrics Flutter sent, and the session they belong to.
     private var metrics: WorkoutActivityAttributes.Metrics?
@@ -31,14 +29,14 @@ final class WorkoutLiveActivity {
     /// so they apply in the order they were made and the latest state wins.
     private var lastOperation: Task<Void, Never>?
 
-    init(store: ActiveActivityStore) {
-        self.store = store
-    }
-
-    /// Shows [metrics] for the recording [localSessionId]. Ignored when that
-    /// recording is no longer the active one.
-    func updateMetrics(_ metrics: WorkoutActivityAttributes.Metrics, localSessionId: String) {
-        guard let session = store.loadSession(), session.localSessionId == localSessionId else {
+    /// Shows [metrics] for the recording [localSessionId], given the stored
+    /// [session]. Ignored when that recording is no longer the active one.
+    func updateMetrics(
+        _ metrics: WorkoutActivityAttributes.Metrics,
+        localSessionId: String,
+        session: ActiveActivitySessionData?
+    ) {
+        guard let session, session.localSessionId == localSessionId else {
             return
         }
         self.metrics = metrics

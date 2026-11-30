@@ -249,6 +249,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'La requête a expiré. Vérifiez votre connexion et réessayez.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Impossible de joindre le serveur. Vérifiez votre connexion et l\'adresse du serveur';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Impossible de supprimer du stockage sécurisé. Le stockage de l\'appareil est peut-être indisponible.';
 
@@ -578,6 +582,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'L\'autorisation de localisation est bloquée. Ouvrez les réglages pour autoriser l\'accès à la localisation.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'L\'enregistrement nécessite une localisation précise. Ouvrez les réglages pour autoriser la localisation précise.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1032,6 +1040,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Autorisé lors de l\'utilisation de l\'application';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Autorisé, localisation approximative uniquement';
 
   @override
   String get deviceAccessLocationBlocked =>

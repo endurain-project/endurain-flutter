@@ -519,6 +519,12 @@ abstract class AppLocalizations {
   /// **'The request timed out. Check your connection and try again.'**
   String get errorRequestTimeout;
 
+  /// Error shown when the server cannot be reached or the connection to it fails - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your connection and the server address'**
+  String get errorNetworkUnavailable;
+
   /// Error shown when the platform keychain or secure storage fails to delete - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
@@ -1070,6 +1076,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Location permission is blocked. Open settings to allow location access.'**
   String get activityLocationPermissionDeniedForever;
+
+  /// Recording error shown when location access is approximate only - Used in: activity_recording_controls.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Recording needs precise location. Open settings to allow precise location.'**
+  String get activityLocationPrecisionRequired;
 
   /// Recording error shown when device location services are disabled - Used in: activity_recording_controls.dart
   ///
@@ -1880,6 +1892,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allowed while using the app'**
   String get deviceAccessLocationWhileUsing;
+
+  /// Location permission status when access is approximate only - Used in: device_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed, approximate location only'**
+  String get deviceAccessLocationApproximate;
 
   /// Location permission status - Used in: device_access_screen.dart
   ///

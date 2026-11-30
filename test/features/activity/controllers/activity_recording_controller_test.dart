@@ -424,6 +424,73 @@ void main() {
       });
     });
 
+    group('finalizing a completed recording', () {
+      Future<
+        ({
+          ActivityRecordingController controller,
+          _GatedGpxRepository repository,
+          RecordingLocationPlatformAdapter adapter,
+        })
+      >
+      stoppedWithBlockedWrite() async {
+        final directory = await Directory.systemTemp.createTemp(
+          'endurain_controller_finalize_',
+        );
+        addTearDown(() => directory.deleteSync(recursive: true));
+        final repository = _GatedGpxRepository(directory);
+        final adapter = RecordingLocationPlatformAdapter();
+        final controller = createTestRecordingController(
+          recordingService: _recordingService(adapter: adapter),
+          localActivityRepository: repository,
+        );
+        addTearDown(controller.dispose);
+        await controller.start(ActivityType.run);
+        adapter.addPosition(recordingPosition());
+        await pumpEventQueue();
+        return (
+          controller: controller,
+          repository: repository,
+          adapter: adapter,
+        );
+      }
+
+      test('writes the GPX once when recovery runs during the write', () async {
+        final fixture = await stoppedWithBlockedWrite();
+        final controller = fixture.controller;
+        final repository = fixture.repository;
+
+        final stopping = controller.stop();
+        await pumpEventQueue();
+        expect(repository.writeCount, 1);
+        final recovery = controller.recoverActiveRecording();
+        await pumpEventQueue();
+        repository.gate.complete();
+        await stopping;
+
+        expect(await recovery, isFalse);
+        expect(repository.writeCount, 1);
+        expect(await repository.list(), hasLength(1));
+        expect(controller.state.status, ActivityRecordingStatus.completed);
+      });
+
+      test('a repeated stop awaits the finalize in flight', () async {
+        final fixture = await stoppedWithBlockedWrite();
+        final controller = fixture.controller;
+        final repository = fixture.repository;
+
+        final first = controller.stop();
+        await pumpEventQueue();
+        final second = controller.stop();
+        await pumpEventQueue();
+        repository.gate.complete();
+        await Future.wait([first, second]);
+
+        expect(repository.writeCount, 1);
+        expect(await repository.list(), hasLength(1));
+        expect(controller.state.status, ActivityRecordingStatus.completed);
+      });
+    });
+
     test('ignores type changes while active', () async {
       final adapter = RecordingLocationPlatformAdapter();
       final service = _recordingService(adapter: adapter);
@@ -1143,6 +1210,28 @@ const _profile = ConnectionProfile(
   origin: 'https://example.test',
   kind: ConnectionKind.selfHosted,
 );
+
+/// Repository whose GPX write waits on [gate], counting how many writes begin.
+class _GatedGpxRepository extends LocalActivityRepository {
+  _GatedGpxRepository(Directory dir)
+    : super(
+        supportDirectoryProvider: () async => dir,
+        store: createTestActivityStore(dir),
+      );
+
+  final Completer<void> gate = Completer<void>();
+  int writeCount = 0;
+
+  @override
+  Future<String> writeGpxChunks({
+    required String id,
+    required Stream<String> chunks,
+  }) async {
+    writeCount += 1;
+    await gate.future;
+    return super.writeGpxChunks(id: id, chunks: chunks);
+  }
+}
 
 class _ThrowingGpxBuilder extends ActivityGpxBuilder {
   const _ThrowingGpxBuilder();

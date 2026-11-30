@@ -245,6 +245,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De aanvraag is verlopen. Controleer je verbinding en probeer het opnieuw.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Kan de server niet bereiken. Controleer je verbinding en het serveradres';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Kan niet verwijderen uit beveiligde opslag. De opslag van je apparaat is mogelijk niet beschikbaar.';
 
@@ -572,6 +576,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Locatietoestemming is geblokkeerd. Open de instellingen om locatietoegang toe te staan.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Opnemen vereist een exacte locatie. Open de instellingen om exacte locatie toe te staan.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1022,6 +1030,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Toegestaan tijdens het gebruik van de app';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Toegestaan, alleen geschatte locatie';
 
   @override
   String get deviceAccessLocationBlocked =>

@@ -262,6 +262,70 @@ void main() {
         },
       );
 
+      test('does not re-adopt a session once it is completed', () async {
+        final recorder = recorderFor(ActiveActivityStatus.recording)
+          ..recoveredSession = null;
+        final service = _buildService(recorder: recorder);
+        addTearDown(service.dispose);
+        await service.start(activityType: ActivityType.walk);
+        recorder.emitPoints([_point(latitude: 41.1, longitude: -8.6)]);
+        await pumpEventQueue();
+        await service.stop();
+        expect(service.state.status, ActivityRecordingStatus.completed);
+        recorder.recoveredSession = ActiveActivitySession(
+          localSessionId: 'existing_session',
+          activityType: ActivityType.walk,
+          status: ActiveActivityStatus.completed,
+          startedAt: startedAt,
+        );
+        final states = <ActivityRecordingState>[];
+        final subscription = service.stateStream.listen(states.add);
+        addTearDown(subscription.cancel);
+
+        expect(await service.recoverActiveSession(), isFalse);
+        await pumpEventQueue();
+
+        expect(recorder.recoverCount, 0);
+        expect(states, isEmpty);
+        expect(service.state.status, ActivityRecordingStatus.completed);
+      });
+
+      test('waits for a stop in flight instead of re-adopting', () async {
+        final recorder = recorderFor(ActiveActivityStatus.recording)
+          ..recoveredSession = null;
+        final service = _buildService(recorder: recorder);
+        addTearDown(service.dispose);
+        await service.start(activityType: ActivityType.walk);
+        recorder.emitPoints([_point(latitude: 41.1, longitude: -8.6)]);
+        await pumpEventQueue();
+        final gate = Completer<void>();
+        recorder.stopGate = gate.future;
+        recorder.recoveredSession = ActiveActivitySession(
+          localSessionId: 'existing_session',
+          activityType: ActivityType.walk,
+          status: ActiveActivityStatus.stopping,
+          startedAt: startedAt,
+        );
+        final statuses = <ActivityRecordingStatus>[];
+        final subscription = service.stateStream.listen(
+          (state) => statuses.add(state.status),
+        );
+        addTearDown(subscription.cancel);
+
+        final stopping = service.stop();
+        await pumpEventQueue();
+        final recovery = service.recoverActiveSession();
+        await pumpEventQueue();
+        expect(recorder.recoverCount, 0);
+        gate.complete();
+        await stopping;
+
+        expect(await recovery, isFalse);
+        expect(recorder.recoverCount, 0);
+        expect(statuses, isNot(contains(ActivityRecordingStatus.recording)));
+        expect(service.state.status, ActivityRecordingStatus.completed);
+      });
+
       test('coalesces recovery and blocks a concurrent start', () async {
         final recorder = recorderFor(ActiveActivityStatus.recording);
         final drain = Completer<List<RecordedActivityPoint>>();
@@ -270,12 +334,13 @@ void main() {
         addTearDown(service.dispose);
 
         final recovery = service.recoverActiveSession();
-        expect(service.recoverActiveSession(), same(recovery));
+        final second = service.recoverActiveSession();
         final start = service.start(activityType: ActivityType.ride);
         await pumpEventQueue();
         expect(recorder.startCount, 0);
         drain.complete([]);
-        await recovery;
+        expect(await recovery, isTrue);
+        expect(await second, isFalse);
         await start;
 
         expect(recorder.recoverCount, 1);
@@ -611,6 +676,53 @@ void main() {
         ActivityRecordingError.locationPermissionDeniedForever,
       );
       expect(recorder.startCount, 0);
+    });
+
+    test('does not start with approximate location only', () async {
+      final recorder = _ControllableRecorder();
+      final service = _buildService(
+        recorder: recorder,
+        locationService: LocationService(
+          platformAdapter: RecordingLocationPlatformAdapter(
+            accuracy: LocationAccuracyStatus.reduced,
+            requestedAccuracy: LocationAccuracyStatus.reduced,
+          ),
+        ),
+      );
+      addTearDown(service.dispose);
+
+      await service.start(activityType: ActivityType.run);
+
+      expect(service.state.status, ActivityRecordingStatus.failed);
+      expect(
+        service.state.lastError,
+        ActivityRecordingError.locationPrecisionRequired,
+      );
+      expect(recorder.startCount, 0);
+    });
+
+    test('does not resume once location became approximate', () async {
+      final recorder = _ControllableRecorder();
+      final adapter = RecordingLocationPlatformAdapter(
+        requestedAccuracy: LocationAccuracyStatus.reduced,
+      );
+      final service = _buildService(
+        recorder: recorder,
+        locationService: LocationService(platformAdapter: adapter),
+      );
+      addTearDown(service.dispose);
+      await service.start(activityType: ActivityType.run);
+      await service.pause();
+
+      adapter.accuracy = LocationAccuracyStatus.reduced;
+      await service.resume();
+
+      expect(service.state.status, ActivityRecordingStatus.paused);
+      expect(
+        service.state.lastError,
+        ActivityRecordingError.locationPrecisionRequired,
+      );
+      expect(recorder.resumeCount, 0);
     });
 
     test('records recorder point batches as track points', () async {
@@ -2113,6 +2225,9 @@ class _ControllableRecorder implements ActivityLocationRecorder {
   ActiveActivitySession? recoveredSession;
   Future<List<RecordedActivityPoint>> Function(int)? drainOverride;
 
+  /// When set, `stop` waits for it before persisting the stop.
+  Future<void>? stopGate;
+
   /// The `limit` of every drain call, in order.
   final List<int> drainLimits = [];
   int recoverCount = 0;
@@ -2154,6 +2269,7 @@ class _ControllableRecorder implements ActivityLocationRecorder {
   @override
   Future<void> stop() async {
     stopCount += 1;
+    await stopGate;
     _drained.addAll(_pointsPersistedOnStop);
   }
 

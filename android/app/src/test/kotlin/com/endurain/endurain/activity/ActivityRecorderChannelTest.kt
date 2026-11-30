@@ -89,7 +89,8 @@ class ActivityRecorderChannelTest {
 
     @Test
     fun drainSkipsPointsBeforeTheOffsetAndRepliesOnTheMainThread() {
-        store.appendPoints((0 until 3).map { index ->
+        store.saveSession(pausedSession())
+        store.appendPoints(pausedSession().localSessionId, (0 until 3).map { index ->
             RecordedActivityPointData(
                 timestamp = IsoTime.format(Date(1_700_000_000_000L + index * 1000L)),
                 latitude = 41.0,
@@ -173,6 +174,11 @@ class ActivityRecorderChannelTest {
         )
     }
 
+    /** Approximate location only, as when the user turned Precise off. */
+    private fun approximateLocationOnly() {
+        shadowOf(application).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+    }
+
     private fun listen(channel: ActivityRecorderChannel): RecordingSink =
         RecordingSink().also { channel.onListen(null, it) }
 
@@ -216,6 +222,22 @@ class ActivityRecorderChannelTest {
     }
 
     @Test
+    fun startWithApproximateLocationOnlyRepliesWithAnErrorAndStartsNoService() {
+        approximateLocationOnly()
+        val channel = channel()
+        val events = listen(channel)
+        val result = CapturingResult()
+
+        channel.callAndWait(MethodCall("start", startArguments()), result)
+
+        assertEquals("service_start_failed", result.errorCode)
+        assertNull(shadowOf(application).nextStartedService)
+        assertNull(store.loadSession())
+        assertFalse(store.hasRecoverableData())
+        assertEquals(listOf("precisionRequired"), failureReasons(events))
+    }
+
+    @Test
     fun startWithLocationPermissionStartsTheService() {
         val result = CapturingResult()
 
@@ -245,6 +267,23 @@ class ActivityRecorderChannelTest {
         // Still paused, so it can resume once permission is granted again.
         assertEquals(paused, store.loadSession())
         assertEquals(listOf("permissionLost"), failureReasons(events))
+    }
+
+    @Test
+    fun resumeWithApproximateLocationOnlyKeepsTheSessionPausedAndStartsNoService() {
+        val paused = pausedSession()
+        store.saveSession(paused)
+        approximateLocationOnly()
+        val channel = channel()
+        val events = listen(channel)
+        val result = CapturingResult()
+
+        channel.callAndWait(MethodCall("resume", null), result)
+
+        assertEquals("service_start_failed", result.errorCode)
+        assertNull(shadowOf(application).nextStartedService)
+        assertEquals(paused, store.loadSession())
+        assertEquals(listOf("precisionRequired"), failureReasons(events))
     }
 
     @Test
@@ -286,6 +325,39 @@ class ActivityRecorderChannelTest {
         assertNull(shadowOf(application).nextStartedService)
         // No recording exists, so Dart is not told one failed.
         assertTrue(failureReasons(events).isEmpty())
+    }
+
+    @Test
+    fun beginWarmUpWithApproximateLocationOnlyRepliesWithAnErrorAndStartsNoService() {
+        approximateLocationOnly()
+        val result = CapturingResult()
+
+        channel().callAndWait(
+            MethodCall("beginStartWarmUp", mapOf("countdownSeconds" to 10)),
+            result,
+        )
+
+        assertEquals("service_start_failed", result.errorCode)
+        assertNull(shadowOf(application).nextStartedService)
+    }
+
+    @Test
+    fun recoverWithApproximateLocationOnlyPausesTheSessionAndStartsNoService() {
+        store.saveSession(pausedSession().copy(
+            status = ActiveActivitySessionData.STATUS_RECORDING,
+            pausedAt = null,
+        ))
+        approximateLocationOnly()
+        val channel = channel()
+        val events = listen(channel)
+        val result = CapturingResult()
+
+        channel.callAndWait(MethodCall("recover", null), result)
+
+        assertNull(result.errorCode)
+        assertEquals(ActiveActivitySessionData.STATUS_PAUSED, store.loadSession()?.status)
+        assertNull(shadowOf(application).nextStartedService)
+        assertEquals(listOf("precisionRequired"), failureReasons(events))
     }
 
     @Test

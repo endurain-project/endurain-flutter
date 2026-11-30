@@ -94,7 +94,11 @@ internal class RecordingFixPipeline(
             cadenceRpm = sensors.cadenceRpm,
         )
         try {
-            store.appendPoints(listOf(point))
+            // False: the session was discarded after this fix was read, so
+            // there is nothing to record or announce.
+            if (!store.appendPoints(session.localSessionId, listOf(point))) {
+                return
+            }
         } catch (_: Exception) {
             onPersistenceFailure()
             return

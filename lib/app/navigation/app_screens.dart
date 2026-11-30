@@ -169,6 +169,7 @@ class AppScreens {
         repository: ServerSettingsRepository(
           storage: infra.secureStorage,
           authService: _services.auth.service,
+          sessionStore: _services.auth.session,
           logoutAndDeleteLocalData:
               _services.localDataDeletion.signOutAndDelete,
         ),

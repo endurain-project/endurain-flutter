@@ -7,7 +7,7 @@ import 'package:endurain/core/models/auth_session.dart';
 /// Deleted: the local activities and their GPX tracks, the health-import
 /// records and every profile's Health Sync settings, the sessions waiting in
 /// the companion-watch inbox and the ledger of those already received, the
-/// pre-v0.21 profile aliases, the stored username, and the diagnostics report.
+/// pre-v0.21 profile aliases, and the diagnostics report.
 /// Kept: device settings (language, units, map tiles, sensor pairings,
 /// recording preferences) and the server URL.
 ///
@@ -24,7 +24,6 @@ class LocalDataDeletion {
     required this._deleteActivities,
     required this._clearWatchLedger,
     required this._clearLegacyProfileAliases,
-    required this._clearUsername,
     required this._clearDiagnostics,
   });
 
@@ -44,7 +43,6 @@ class LocalDataDeletion {
   final Future<void> Function() _deleteActivities;
   final Future<void> Function() _clearWatchLedger;
   final Future<void> Function() _clearLegacyProfileAliases;
-  final Future<void> Function() _clearUsername;
   final Future<void> Function() _clearDiagnostics;
 
   /// Signs out, then deletes the local data. Returns whether the server-side
@@ -83,7 +81,6 @@ class LocalDataDeletion {
       _deleteActivities,
       _clearWatchLedger,
       _clearLegacyProfileAliases,
-      _clearUsername,
       _clearDiagnostics,
     ]) {
       try {

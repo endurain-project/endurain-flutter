@@ -154,7 +154,8 @@ class ActivityUploadService {
       throw AppException(AppErrorCode.activityUploadFailed, cause: error);
     }
 
-    if (response.statusCode >= 200 && response.statusCode < 300) {
+    final status = response.statusCode;
+    if (status == 202) {
       final job = await _readAcceptedJob(response, config);
       final poller = _jobPoller;
       if (job != null && poller != null) {
@@ -167,11 +168,15 @@ class ActivityUploadService {
       }
       return;
     }
-    if (response.statusCode == 401) {
+    final succeeded = status >= 200 && status < 300;
+    if (succeeded || status == 401) {
+      // Neither outcome reads the body; drain it so the connection is freed.
+      await response.stream.drain<void>();
+      if (succeeded) return;
       throw const AppException(AppErrorCode.sessionExpired);
     }
     final problem = await _readProblem(response);
-    if (response.statusCode == 409 && !_isKeyConflict(problem)) {
+    if (status == 409 && !_isKeyConflict(problem)) {
       // The server's cap on open uploads (10 per user). Not worth an
       // immediate retry, but the next drain uploads it once a job finishes.
       throw const AppException(
@@ -182,14 +187,14 @@ class ActivityUploadService {
 
     throw AppException(
       AppErrorCode.activityUploadFailed,
-      details: switch (response.statusCode) {
+      details: switch (status) {
         403 when problem.type.contains('mfa-enrolment-required') =>
           mfaEnrolmentRequiredDetails,
         413 => fileTooLargeDetails,
         415 => unsupportedFileTypeDetails,
-        _ => 'HTTP ${response.statusCode}',
+        _ => 'HTTP $status',
       },
-      retryAfter: _retryAfterStatuses.contains(response.statusCode)
+      retryAfter: _retryAfterStatuses.contains(status)
           ? parseRetryAfter(response.headers[ApiConstants.retryAfterHeader])
           : null,
     );
@@ -245,15 +250,12 @@ class ActivityUploadService {
   /// `Content-Location` when it is a job path on this API, else built from the
   /// body's `id`) and the first `Retry-After`.
   ///
-  /// Returns `null` for any other response or one that names no job (servers
-  /// that import inline), which callers treat as already complete.
+  /// Returns `null` for a `202` that names no job, which callers treat as
+  /// already complete.
   static Future<({String endpoint, Duration? retryAfter})?> _readAcceptedJob(
     http.StreamedResponse response,
     ActivityUploadConfig config,
   ) async {
-    if (response.statusCode != 202) {
-      return null;
-    }
     final retryAfter = parseRetryAfter(
       response.headers[ApiConstants.retryAfterHeader],
     );

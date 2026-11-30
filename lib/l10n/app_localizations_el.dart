@@ -251,6 +251,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Το αίτημα έληξε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Δεν ήταν δυνατή η σύνδεση με τον διακομιστή. Ελέγξτε τη σύνδεσή σας και τη διεύθυνση του διακομιστή';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Δεν είναι δυνατή η διαγραφή από τον ασφαλή χώρο αποθήκευσης. Ο χώρος αποθήκευσης της συσκευής ενδέχεται να μην είναι διαθέσιμος.';
 
@@ -585,6 +589,10 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Η άδεια τοποθεσίας είναι αποκλεισμένη. Ανοίξτε τις ρυθμίσεις για να επιτρέψετε την πρόσβαση στην τοποθεσία.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Η καταγραφή απαιτεί ακριβή τοποθεσία. Ανοίξτε τις ρυθμίσεις για να επιτρέψετε την ακριβή τοποθεσία.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1039,6 +1047,10 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Επιτρέπεται κατά τη χρήση της εφαρμογής';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Επιτρέπεται, μόνο κατά προσέγγιση τοποθεσία';
 
   @override
   String get deviceAccessLocationBlocked =>

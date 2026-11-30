@@ -119,4 +119,5 @@ object ActivityRecorderCoordinator {
     const val REASON_LOCATION_UNAVAILABLE = "locationUnavailable"
     const val REASON_PERMISSION_LOST = "permissionLost"
     const val REASON_PERSISTENCE_FAILED = "persistenceFailed"
+    const val REASON_PRECISION_REQUIRED = "precisionRequired"
 }

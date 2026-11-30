@@ -11,12 +11,15 @@ import Foundation
 /// `ActivityRecorderChannel`. Lifecycle transitions (start/pause/resume/stop/
 /// discard) are owned here; point batches and collection failures are emitted
 /// by the recorder via `ActivityRecorderCoordinator`. Drain/recover read
-/// directly from the durable `ActiveActivityStore`.
+/// from the durable `ActiveActivityStore`.
+///
+/// Every method that touches the recording runs as an operation of the
+/// recorder's pipeline, in the order Dart called it and in order with the
+/// fixes, and replies to Flutter when it is done.
 @MainActor
 final class ActivityRecorderChannel:
     NSObject,
     @preconcurrency FlutterStreamHandler {
-    private let store: ActiveActivityStore
     private let recorder: CoreLocationActivityRecorder
     private let startWarmUp = StartCountdownWarmUp()
     private let liveActivity: WorkoutLiveActivity
@@ -24,14 +27,21 @@ final class ActivityRecorderChannel:
     private var methodChannel: FlutterMethodChannel?
     private var eventChannel: FlutterEventChannel?
 
+    private var store: ActiveActivityStore {
+        return recorder.store
+    }
+
+    private var pipeline: ActivityRecorderPipeline {
+        return recorder.pipeline
+    }
+
     init(
         store: ActiveActivityStore = .shared,
         recorder: CoreLocationActivityRecorder? = nil,
         liveActivity: WorkoutLiveActivity? = nil
     ) {
-        self.store = store
         self.recorder = recorder ?? CoreLocationActivityRecorder(store: store)
-        self.liveActivity = liveActivity ?? WorkoutLiveActivity(store: store)
+        self.liveActivity = liveActivity ?? WorkoutLiveActivity()
         super.init()
     }
 
@@ -72,23 +82,23 @@ final class ActivityRecorderChannel:
     func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case ActivityRecorderChannel.methodStart:
-            handleStart(call, result: result)
+            pipeline.enqueue { await self.handleStart(call, result: result) }
         case ActivityRecorderChannel.methodPause:
-            handlePause(result: result)
+            pipeline.enqueue { await self.handlePause(result: result) }
         case ActivityRecorderChannel.methodResume:
-            handleResume(result: result)
+            pipeline.enqueue { await self.handleResume(result: result) }
         case ActivityRecorderChannel.methodStop:
-            handleStop(result: result)
+            pipeline.enqueue { await self.handleStop(result: result) }
         case ActivityRecorderChannel.methodDiscard:
-            handleDiscard(result: result)
+            pipeline.enqueue { await self.handleDiscard(result: result) }
         case ActivityRecorderChannel.methodDrain:
-            handleDrain(call, result: result)
+            pipeline.enqueue { await self.handleDrain(call, result: result) }
         case ActivityRecorderChannel.methodAppendSensorSample:
-            handleAppendSensorSample(call, result: result)
+            pipeline.enqueue { await self.handleAppendSensorSample(call, result: result) }
         case ActivityRecorderChannel.methodDrainSensorSamples:
-            handleDrainSensorSamples(call, result: result)
+            pipeline.enqueue { await self.handleDrainSensorSamples(call, result: result) }
         case ActivityRecorderChannel.methodRecover:
-            handleRecover(result: result)
+            pipeline.enqueue { result(await self.recorder.recoverActiveSession()?.toMap()) }
         case ActivityRecorderChannel.methodSpeakPreview:
             handleSpeakPreview(call, result: result)
         case ActivityRecorderChannel.methodSpeakCue:
@@ -106,7 +116,7 @@ final class ActivityRecorderChannel:
         }
     }
 
-    private func handleStart(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    private func handleStart(_ call: FlutterMethodCall, result: @escaping FlutterResult) async {
         let arguments = call.arguments as? [String: Any]
         if !isSupportedVersion(arguments) {
             result(FlutterError(
@@ -127,7 +137,7 @@ final class ActivityRecorderChannel:
             ))
             return
         }
-        if store.hasRecoverableData() {
+        if await store.hasRecoverableData() {
             result(FlutterError(
                 code: ActivityRecorderChannel.errorState,
                 message: "A recoverable session already exists",
@@ -161,20 +171,20 @@ final class ActivityRecorderChannel:
             autoPauseEnabled: autoPauseEnabled,
             autoPauseDelaySeconds: autoPauseDelaySeconds
         )
-        guard persistSession(session, result: result) else {
+        guard await persistSession(session, result: result) else {
             return
         }
         if let announcementState = AnnouncementStateData.fromStartArguments(audioAnnouncements) {
-            store.saveAnnouncementState(announcementState)
+            await store.saveAnnouncementState(announcementState)
         }
 
-        if !recorder.startCollection() {
+        if !(await recorder.startCollection()) {
             // Collection never started, so no point was ever captured. Clear the
             // store rather than persisting an empty `failed` session: leaving it
             // behind makes `hasRecoverableData()` true forever, so every later
             // `start` is rejected with `invalid_state` and recording stays
             // broken until the app is relaunched.
-            guard clearStore(result: result) else {
+            guard await clearStore(result: result) else {
                 return
             }
             result(FlutterError(
@@ -192,8 +202,8 @@ final class ActivityRecorderChannel:
         result(nil)
     }
 
-    private func handlePause(result: @escaping FlutterResult) {
-        guard let session = store.loadSession() else {
+    private func handlePause(result: @escaping FlutterResult) async {
+        guard let session = await store.loadSession() else {
             result(FlutterError(
                 code: ActivityRecorderChannel.errorState,
                 message: "No active session",
@@ -208,10 +218,10 @@ final class ActivityRecorderChannel:
             elapsedDurationSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: nowMillis),
             pausedAutomatically: false
         )
-        guard persistSession(updated, result: result) else {
+        guard await persistSession(updated, result: result) else {
             return
         }
-        recorder.stopCollection()
+        await recorder.stopCollection()
         ActivityRecorderCoordinator.shared.emitSession(
             type: ActivityRecorderCoordinator.eventPaused,
             session: updated
@@ -219,8 +229,8 @@ final class ActivityRecorderChannel:
         result(nil)
     }
 
-    private func handleResume(result: @escaping FlutterResult) {
-        guard let session = store.loadSession() else {
+    private func handleResume(result: @escaping FlutterResult) async {
+        guard let session = await store.loadSession() else {
             result(FlutterError(
                 code: ActivityRecorderChannel.errorState,
                 message: "No active session",
@@ -235,11 +245,11 @@ final class ActivityRecorderChannel:
             pausedAt: .some(nil),
             pausedAutomatically: false
         )
-        guard persistSession(updated, result: result) else {
+        guard await persistSession(updated, result: result) else {
             return
         }
-        if !recorder.resumeCollection(nowMillis: nowMillis) {
-            guard persistSession(
+        if !(await recorder.resumeCollection(nowMillis: nowMillis)) {
+            guard await persistSession(
                 updated.copyWith(status: ActiveActivitySessionData.statusFailed),
                 result: result
             ) else {
@@ -259,9 +269,9 @@ final class ActivityRecorderChannel:
         result(nil)
     }
 
-    private func handleStop(result: @escaping FlutterResult) {
-        let session = store.loadSession()
-        recorder.stopCollection()
+    private func handleStop(result: @escaping FlutterResult) async {
+        let session = await store.loadSession()
+        await recorder.stopCollection()
         guard let session = session else {
             result(nil)
             return
@@ -272,7 +282,7 @@ final class ActivityRecorderChannel:
             endedAt: .some(IsoTime.format(Date(timeIntervalSince1970: Double(nowMillis) / 1000))),
             elapsedDurationSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: nowMillis)
         )
-        guard persistSession(updated, result: result) else {
+        guard await persistSession(updated, result: result) else {
             return
         }
         ActivityRecorderCoordinator.shared.emitSession(
@@ -285,9 +295,9 @@ final class ActivityRecorderChannel:
     private func persistSession(
         _ session: ActiveActivitySessionData,
         result: FlutterResult
-    ) -> Bool {
-        guard store.saveSession(session) else {
-            recorder.stopCollection()
+    ) async -> Bool {
+        guard await pipeline.saveSession(session) else {
+            await recorder.stopCollection()
             result(FlutterError(
                 code: ActivityRecorderChannel.errorStoreWrite,
                 message: "Unable to persist recording state",
@@ -298,17 +308,17 @@ final class ActivityRecorderChannel:
         return true
     }
 
-    private func handleDiscard(result: @escaping FlutterResult) {
-        recorder.stopCollection()
-        guard clearStore(result: result) else {
+    private func handleDiscard(result: @escaping FlutterResult) async {
+        await recorder.stopCollection()
+        guard await clearStore(result: result) else {
             return
         }
         ActivityRecorderCoordinator.shared.emitRecoverableStateChanged(nil)
         result(nil)
     }
 
-    private func clearStore(result: FlutterResult) -> Bool {
-        guard store.clear() else {
+    private func clearStore(result: FlutterResult) async -> Bool {
+        guard await pipeline.clear() else {
             result(FlutterError(
                 code: Self.errorStoreWrite,
                 message: "Unable to remove recording data",
@@ -319,7 +329,7 @@ final class ActivityRecorderChannel:
         return true
     }
 
-    private func handleDrain(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    private func handleDrain(_ call: FlutterMethodCall, result: @escaping FlutterResult) async {
         let arguments = call.arguments as? [String: Any]
         guard isSupportedVersion(arguments) else {
             result(FlutterError(code: Self.errorVersion, message: "Unsupported payload version", details: nil))
@@ -331,7 +341,7 @@ final class ActivityRecorderChannel:
             return
         }
         do {
-            let points = try store.readPoints(sinceOffset: sinceOffset, limit: limit).map { $0.toMap() }
+            let points = try await store.readPoints(sinceOffset: sinceOffset, limit: limit).map { $0.toMap() }
             result(points)
         } catch {
             result(FlutterError(
@@ -342,11 +352,7 @@ final class ActivityRecorderChannel:
         }
     }
 
-    private func handleRecover(result: @escaping FlutterResult) {
-        result(recorder.recoverActiveSession()?.toMap())
-    }
-
-    private func handleAppendSensorSample(_ call: FlutterMethodCall, result: FlutterResult) {
+    private func handleAppendSensorSample(_ call: FlutterMethodCall, result: @escaping FlutterResult) async {
         let arguments = call.arguments as? [String: Any]
         guard isSupportedVersion(arguments),
               let localSessionId = arguments?["localSessionId"] as? String,
@@ -356,24 +362,24 @@ final class ActivityRecorderChannel:
             return
         }
         do {
-            try store.appendSensorSample(sample, localSessionId: localSessionId)
+            try await store.appendSensorSample(sample, localSessionId: localSessionId)
             result(nil)
         } catch ActiveActivityStore.SensorError.invalidSession {
             result(FlutterError(code: Self.errorState, message: "Recording changed", details: nil))
         } catch {
-            recorder.stopAfterPersistenceFailure()
+            await recorder.stopAfterPersistenceFailure()
             result(FlutterError(code: Self.errorStoreWrite, message: "Unable to persist sensor sample", details: nil))
         }
     }
 
-    private func handleDrainSensorSamples(_ call: FlutterMethodCall, result: FlutterResult) {
+    private func handleDrainSensorSamples(_ call: FlutterMethodCall, result: @escaping FlutterResult) async {
         let arguments = call.arguments as? [String: Any]
         guard let localSessionId = arguments?["localSessionId"] as? String else {
             result(FlutterError(code: Self.errorArgs, message: "Missing localSessionId", details: nil))
             return
         }
         do {
-            result(try store.readSensorSamples(localSessionId: localSessionId).map { $0.toMap() })
+            result(try await store.readSensorSamples(localSessionId: localSessionId).map { $0.toMap() })
         } catch ActiveActivityStore.SensorError.invalidSession {
             result(FlutterError(code: Self.errorState, message: "Recording changed", details: nil))
         } catch {
@@ -395,22 +401,14 @@ final class ActivityRecorderChannel:
     private func handleSpeakPreview(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let arguments = call.arguments as? [String: Any]
         if !isSupportedVersion(arguments) {
-            result(FlutterError(
-                code: ActivityRecorderChannel.errorVersion,
-                message: "Unsupported payload version",
-                details: nil
-            ))
+            result(FlutterError(code: Self.errorVersion, message: "Unsupported payload version", details: nil))
             return
         }
         guard
             let announcements = arguments?["audioAnnouncements"] as? [String: Any],
             let state = AnnouncementStateData.fromStartArguments(announcements)
         else {
-            result(FlutterError(
-                code: ActivityRecorderChannel.errorArgs,
-                message: "Missing audioAnnouncements",
-                details: nil
-            ))
+            result(FlutterError(code: Self.errorArgs, message: "Missing audioAnnouncements", details: nil))
             return
         }
         AudioAnnouncer.shared.speak(
@@ -422,8 +420,9 @@ final class ActivityRecorderChannel:
     }
 
     /// Shows the formatted distance and pace or speed of the recording on its
-    /// Live Activity. iOS only; the durable session is never touched.
-    private func handleUpdateLiveActivity(_ call: FlutterMethodCall, result: FlutterResult) {
+    /// Live Activity, against the session the pipeline reads in order with
+    /// its writes. iOS only; the durable session is never changed.
+    private func handleUpdateLiveActivity(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let arguments = call.arguments as? [String: Any]
         guard isSupportedVersion(arguments),
               let localSessionId = arguments?["localSessionId"] as? String,
@@ -431,8 +430,12 @@ final class ActivityRecorderChannel:
             result(FlutterError(code: Self.errorArgs, message: "Invalid Live Activity metrics", details: nil))
             return
         }
-        liveActivity.updateMetrics(metrics, localSessionId: localSessionId)
-        result(nil)
+        pipeline.enqueue {
+            self.liveActivity.updateMetrics(
+                metrics, localSessionId: localSessionId, session: await self.store.loadSession()
+            )
+            result(nil)
+        }
     }
 
     /// Speaks one short start-countdown cue. Like the preview, it never
@@ -440,11 +443,7 @@ final class ActivityRecorderChannel:
     private func handleSpeakCue(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let arguments = call.arguments as? [String: Any]
         if !isSupportedVersion(arguments) {
-            result(FlutterError(
-                code: ActivityRecorderChannel.errorVersion,
-                message: "Unsupported payload version",
-                details: nil
-            ))
+            result(FlutterError(code: Self.errorVersion, message: "Unsupported payload version", details: nil))
             return
         }
         guard
@@ -453,11 +452,7 @@ final class ActivityRecorderChannel:
             let languageTag = arguments?["languageTag"] as? String,
             !languageTag.isEmpty
         else {
-            result(FlutterError(
-                code: ActivityRecorderChannel.errorArgs,
-                message: "Missing text or languageTag",
-                details: nil
-            ))
+            result(FlutterError(code: Self.errorArgs, message: "Missing text or languageTag", details: nil))
             return
         }
         let duck = arguments?["duckOtherAudio"] as? Bool ?? true
@@ -465,7 +460,7 @@ final class ActivityRecorderChannel:
         result(nil)
     }
 
-    static let payloadVersion = 4
+    static let payloadVersion = 5
 
     static let methodChannelName = "endurain/activity_recorder/methods"
     static let eventChannelName = "endurain/activity_recorder/events"

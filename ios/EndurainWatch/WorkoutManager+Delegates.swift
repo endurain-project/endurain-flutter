@@ -10,8 +10,9 @@ extension WorkoutManager: HKWorkoutSessionDelegate {
         from fromState: HKWorkoutSessionState,
         date: Date
     ) {
+        let sessionId = ObjectIdentifier(workoutSession)
         Task { @MainActor in
-            self.handle(state: toState, date: date)
+            self.handle(state: toState, date: date, from: sessionId)
         }
     }
 
@@ -20,8 +21,9 @@ extension WorkoutManager: HKWorkoutSessionDelegate {
         didFailWithError error: Error
     ) {
         Self.log.error("The workout session failed: \(error.localizedDescription, privacy: .private)")
+        let sessionId = ObjectIdentifier(workoutSession)
         Task { @MainActor in
-            self.errorMessage = String(localized: "The workout session stopped unexpectedly.")
+            await self.handleSessionFailure(error, from: sessionId)
         }
     }
 }

@@ -102,7 +102,10 @@
 		1A000000000000000000000E /* EndurainLiveActivityBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000003 /* EndurainLiveActivityBundle.swift */; };
 		1A000000000000000000000F /* WorkoutLiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000004 /* WorkoutLiveActivityWidget.swift */; };
 		1A0000000000000000000010 /* EndurainLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000006 /* EndurainLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		1C0000000000000000000002 /* ActivityRecorderPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0000000000000000000001 /* ActivityRecorderPipelineTests.swift */; };
 		1A0000000000000000000041 /* WorkoutLiveActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000040 /* WorkoutLiveActivityTests.swift */; };
+		1C0000000000000000000012 /* ActivityRecorderPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0000000000000000000011 /* ActivityRecorderPipeline.swift */; };
+		1C0000000000000000000014 /* CoreLocationActivityRecorder+Authorization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0000000000000000000013 /* CoreLocationActivityRecorder+Authorization.swift */; };
 		1A0000000000000000000051 /* StartCountdownWarmUp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000050 /* StartCountdownWarmUp.swift */; };
 		5A0000000000000000000002 /* MovementAutoPauseDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C8 /* MovementAutoPauseDetector.swift */; };
 		5A0000000000000000000003 /* MovementSample+Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0000000000000000000001 /* MovementSample+Location.swift */; };
@@ -126,6 +129,7 @@
 		7B000000000000000000001C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 7B0000000000000000000009 /* Localizable.xcstrings */; };
 		7B000000000000000000001D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000A /* PrivacyInfo.xcprivacy */; };
 		7B000000000000000000001E /* EndurainWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000B /* EndurainWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		7B00000000000000000000F2 /* WorkoutManagerFailureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B00000000000000000000F1 /* WorkoutManagerFailureTests.swift */; };
 		7B000000000000000000001F /* WorkoutSignalsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000C /* WorkoutSignalsTests.swift */; };
 		7B0000000000000000000020 /* WorkoutMetricsDisplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000D /* WorkoutMetricsDisplayTests.swift */; };
 		7B0000000000000000000021 /* WorkoutGlanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000E /* WorkoutGlanceTests.swift */; };
@@ -330,10 +334,14 @@
 		7B0000000000000000000009 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		7B000000000000000000000A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		7B000000000000000000000B /* EndurainWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = EndurainWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		7B00000000000000000000F1 /* WorkoutManagerFailureTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutManagerFailureTests.swift; sourceTree = "<group>"; };
 		7B000000000000000000000C /* WorkoutSignalsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutSignalsTests.swift; sourceTree = "<group>"; };
 		7B000000000000000000000D /* WorkoutMetricsDisplayTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutMetricsDisplayTests.swift; sourceTree = "<group>"; };
 		7B000000000000000000000E /* WorkoutGlanceTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutGlanceTests.swift; sourceTree = "<group>"; };
 		7B000000000000000000000F /* WatchActivityType.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Watch/WatchActivityType.swift; sourceTree = "<group>"; };
+		1C0000000000000000000001 /* ActivityRecorderPipelineTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ActivityRecorderPipelineTests.swift; sourceTree = "<group>"; };
+		1C0000000000000000000011 /* ActivityRecorderPipeline.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/ActivityRecorderPipeline.swift; sourceTree = "<group>"; };
+		1C0000000000000000000013 /* CoreLocationActivityRecorder+Authorization.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Activity/CoreLocationActivityRecorder+Authorization.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -391,6 +399,7 @@
 				AB0000000000000000000009 /* WorkoutFormatTests.swift */,
 				AB000000000000000000000A /* PhoneLinkTests.swift */,
 				5A0000000000000000000007 /* WorkoutAutoPauseTests.swift */,
+				7B00000000000000000000F1 /* WorkoutManagerFailureTests.swift */,
 				7B000000000000000000000C /* WorkoutSignalsTests.swift */,
 				7B000000000000000000000D /* WorkoutMetricsDisplayTests.swift */,
 				7B000000000000000000000E /* WorkoutGlanceTests.swift */,
@@ -417,6 +426,7 @@
 				5A000000000000000000000A /* WatchSettingsTests.swift */,
 				AB000000000000000000000B /* SharedPlatformTests.swift */,
 				1A0000000000000000000040 /* WorkoutLiveActivityTests.swift */,
+				1C0000000000000000000001 /* ActivityRecorderPipelineTests.swift */,
 			);
 			path = RunnerTests;
 			sourceTree = "<group>";
@@ -487,6 +497,8 @@
 				AA00000000000000000000AC /* SessionTiming.swift */,
 				AA00000000000000000000E1 /* LiveLocationSource.swift */,
 				1A0000000000000000000050 /* StartCountdownWarmUp.swift */,
+				1C0000000000000000000013 /* CoreLocationActivityRecorder+Authorization.swift */,
+				1C0000000000000000000011 /* ActivityRecorderPipeline.swift */,
 				AA00000000000000000000F5 /* CoreLocationActivityRecorder+AutoPause.swift */,
 				AA00000000000000000000C5 /* AnnouncementStateCache.swift */,
 				AA00000000000000000000CD /* HealthKitHeartRateMonitor.swift */,
@@ -889,6 +901,7 @@
 				AB000000000000000000001A /* PhoneLinkTests.swift in Sources */,
 				5A0000000000000000000008 /* WorkoutAutoPauseTests.swift in Sources */,
 				5A0000000000000000000009 /* MovementAutoPauseDetectorTests.swift in Sources */,
+				7B00000000000000000000F2 /* WorkoutManagerFailureTests.swift in Sources */,
 				7B000000000000000000001F /* WorkoutSignalsTests.swift in Sources */,
 				7B0000000000000000000020 /* WorkoutMetricsDisplayTests.swift in Sources */,
 				7B0000000000000000000021 /* WorkoutGlanceTests.swift in Sources */,
@@ -915,6 +928,7 @@
 				5A000000000000000000000B /* WatchSettingsTests.swift in Sources */,
 				AB000000000000000000001B /* SharedPlatformTests.swift in Sources */,
 				1A0000000000000000000041 /* WorkoutLiveActivityTests.swift in Sources */,
+				1C0000000000000000000002 /* ActivityRecorderPipelineTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -940,6 +954,8 @@
 				AA00000000000000000000BC /* SessionTiming.swift in Sources */,
 				AA00000000000000000000E2 /* LiveLocationSource.swift in Sources */,
 				1A0000000000000000000051 /* StartCountdownWarmUp.swift in Sources */,
+				1C0000000000000000000014 /* CoreLocationActivityRecorder+Authorization.swift in Sources */,
+				1C0000000000000000000012 /* ActivityRecorderPipeline.swift in Sources */,
 				AA00000000000000000000F6 /* CoreLocationActivityRecorder+AutoPause.swift in Sources */,
 				AA00000000000000000000C4 /* AnnouncementStateCache.swift in Sources */,
 				AA00000000000000000000CC /* HealthKitHeartRateMonitor.swift in Sources */,

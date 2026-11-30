@@ -248,6 +248,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se agotó el tiempo de espera de la solicitud. Comprueba tu conexión e inténtalo de nuevo.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'No se pudo conectar con el servidor. Comprueba tu conexión y la dirección del servidor';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'No se puede eliminar del almacenamiento seguro. Es posible que el almacenamiento del dispositivo no esté disponible.';
 
@@ -575,6 +579,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'El permiso de ubicación está bloqueado. Abre la configuración para permitir el acceso a la ubicación.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Para registrar se necesita la ubicación precisa. Abre la configuración para permitir la ubicación precisa.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1026,6 +1034,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Permitido mientras se usa la aplicación';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Permitido, solo ubicación aproximada';
 
   @override
   String get deviceAccessLocationBlocked =>

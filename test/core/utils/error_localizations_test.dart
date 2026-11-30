@@ -19,6 +19,19 @@ void main() {
       );
     });
 
+    test('says the server could not be reached', () {
+      expect(
+        localizedErrorMessage(
+          const AppException(
+            AppErrorCode.networkUnavailable,
+            cause: 'Connection refused',
+          ),
+          l10n,
+        ),
+        l10n.errorNetworkUnavailable,
+      );
+    });
+
     test('says "too many attempts" for a rate-limited sign-in step', () {
       for (final code in [
         AppErrorCode.loginFailed,

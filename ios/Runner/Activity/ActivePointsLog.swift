@@ -14,8 +14,8 @@ import Foundation
 /// and modification date, so a write from elsewhere or a deletion makes it
 /// rebuild.
 ///
-/// Performs no locking; the owning `ActiveActivityStore` is main-actor
-/// isolated and serializes every access.
+/// Performs no locking; the owning `ActiveActivityStore` actor serializes
+/// every access and keeps it off the main thread.
 final class ActivePointsLog {
     private struct Index {
         var length: UInt64

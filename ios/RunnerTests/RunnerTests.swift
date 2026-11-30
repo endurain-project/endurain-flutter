@@ -1,6 +1,7 @@
 import CoreLocation
 import Flutter
 import XCTest
+import os
 
 @testable import Runner
 
@@ -15,12 +16,12 @@ final class ActiveSensorRecordingTests: XCTestCase {
     directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
     store = ActiveActivityStore(activeDirectory: directory)
-    XCTAssertTrue(store.saveSession(ActiveActivitySessionData(
+    try await store.saveSession(ActiveActivitySessionData(
       localSessionId: sessionId,
       activityType: "ride",
       status: ActiveActivitySessionData.statusRecording,
       startedAt: "2026-09-11T10:00:00.000Z"
-    )))
+    ))
   }
 
   override func tearDown() async throws {
@@ -29,74 +30,84 @@ final class ActiveSensorRecordingTests: XCTestCase {
     }
   }
 
-  func testSamplesSurviveAReplacementStoreInstance() throws {
+  func testSamplesSurviveAReplacementStoreInstance() async throws {
     let samples = [
       RecordedSensorSampleData(kind: "heartRate", timestamp: "2026-09-11T10:00:01.000Z", value: 142),
       RecordedSensorSampleData(kind: "power", timestamp: "2026-09-11T10:00:01.000Z", value: 230),
       RecordedSensorSampleData(kind: "cadence", timestamp: "2026-09-11T10:00:01.000Z", value: 88),
     ]
     for sample in samples {
-      try store.appendSensorSample(sample, localSessionId: sessionId)
+      try await store.appendSensorSample(sample, localSessionId: sessionId)
     }
     let recovered = ActiveActivityStore(activeDirectory: directory)
-    XCTAssertEqual(try recovered.readSensorSamples(localSessionId: sessionId), samples)
+    let read = try await recovered.readSensorSamples(localSessionId: sessionId)
+    XCTAssertEqual(read, samples)
   }
 
-  func testRejectsSamplesAndReadsForAnotherSession() throws {
+  func testRejectsSamplesAndReadsForAnotherSession() async throws {
     let sample = RecordedSensorSampleData(kind: "heartRate", timestamp: IsoTime.nowUtc(), value: 142)
-    XCTAssertThrowsError(try store.appendSensorSample(sample, localSessionId: "other"))
-    XCTAssertThrowsError(try store.readSensorSamples(localSessionId: "other"))
-    XCTAssertEqual(try store.readSensorSamples(localSessionId: sessionId), [])
+    await assertThrows { try await self.store.appendSensorSample(sample, localSessionId: "other") }
+    await assertThrows { _ = try await self.store.readSensorSamples(localSessionId: "other") }
+    let read = try await store.readSensorSamples(localSessionId: sessionId)
+    XCTAssertEqual(read, [])
   }
 
-  func testPausedSessionRetainsSamplesButRejectsNewWrites() throws {
+  func testPausedSessionRetainsSamplesButRejectsNewWrites() async throws {
     let sample = RecordedSensorSampleData(kind: "power", timestamp: IsoTime.nowUtc(), value: 0)
-    try store.appendSensorSample(sample, localSessionId: sessionId)
-    let session = try XCTUnwrap(store.loadSession())
-    XCTAssertTrue(store.saveSession(session.copyWith(status: ActiveActivitySessionData.statusPaused)))
-    XCTAssertThrowsError(try store.appendSensorSample(sample, localSessionId: sessionId))
-    XCTAssertEqual(try store.readSensorSamples(localSessionId: sessionId), [sample])
+    try await store.appendSensorSample(sample, localSessionId: sessionId)
+    let session = try unwrapped(await store.loadSession())
+    try await store.saveSession(session.copyWith(status: ActiveActivitySessionData.statusPaused))
+    await assertThrows { try await self.store.appendSensorSample(sample, localSessionId: self.sessionId) }
+    let read = try await store.readSensorSamples(localSessionId: sessionId)
+    XCTAssertEqual(read, [sample])
   }
 
-  func testAppendAfterTruncatedTailPreservesTheNextSample() throws {
+  func testAppendAfterTruncatedTailPreservesTheNextSample() async throws {
     let sample = RecordedSensorSampleData(kind: "cadence", timestamp: IsoTime.nowUtc(), value: 88)
     try Data("{\"kind\":".utf8).write(to: directory.appendingPathComponent("sensors.jsonl"))
-    try store.appendSensorSample(sample, localSessionId: sessionId)
-    XCTAssertEqual(try store.readSensorSamples(localSessionId: sessionId), [sample])
+    try await store.appendSensorSample(sample, localSessionId: sessionId)
+    let read = try await store.readSensorSamples(localSessionId: sessionId)
+    XCTAssertEqual(read, [sample])
   }
 
-  func testDiscardRemovesSamplesAndRejectsLateWrites() throws {
+  func testDiscardRemovesSamplesAndRejectsLateWrites() async throws {
     let sample = RecordedSensorSampleData(kind: "heartRate", timestamp: IsoTime.nowUtc(), value: 142)
-    try store.appendSensorSample(sample, localSessionId: sessionId)
-    store.clear()
-    XCTAssertThrowsError(try store.appendSensorSample(sample, localSessionId: sessionId))
+    try await store.appendSensorSample(sample, localSessionId: sessionId)
+    try await store.clear()
+    await assertThrows { try await self.store.appendSensorSample(sample, localSessionId: self.sessionId) }
     XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
   }
 
-  func testChannelRoundTripsSamplesAndReportsWriteFailures() throws {
-    let channel = ActivityRecorderChannel(store: store)
+  func testChannelRoundTripsSamplesAndReportsWriteFailures() async throws {
+    let recorder = CoreLocationActivityRecorder(
+      store: store, manager: RecoveryLocationManager(), locationSource: FakeLiveLocationSource()
+    )
+    let channel = ActivityRecorderChannel(store: store, recorder: recorder)
     let sample = RecordedSensorSampleData(kind: "heartRate", timestamp: IsoTime.nowUtc(), value: 142)
     let append = FlutterMethodCall(methodName: ActivityRecorderChannel.methodAppendSensorSample, arguments: [
       "version": ActivityRecorderChannel.payloadVersion,
       "localSessionId": sessionId,
       "sample": sample.toMap(),
     ])
-    var appendReply: Any?
+    var appendReply: Any? = "pending"
     channel.handle(append) { appendReply = $0 }
-    XCTAssertNil(appendReply)
     var drained: Any?
     channel.handle(FlutterMethodCall(
       methodName: ActivityRecorderChannel.methodDrainSensorSamples,
       arguments: ["localSessionId": sessionId]
     )) { drained = $0 }
+    await recorder.pipeline.settle()
+    XCTAssertNil(appendReply)
     let payloads = try XCTUnwrap(drained as? [[String: Any]])
     XCTAssertEqual(payloads.compactMap(RecordedSensorSampleData.fromJson), [sample])
     let sensorFile = directory.appendingPathComponent("sensors.jsonl")
     try FileManager.default.removeItem(at: sensorFile)
     try FileManager.default.createDirectory(at: sensorFile, withIntermediateDirectories: false)
     channel.handle(append) { appendReply = $0 }
+    await recorder.pipeline.settle()
     XCTAssertEqual((appendReply as? FlutterError)?.code, ActivityRecorderChannel.errorStoreWrite)
-    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusFailed)
+    let status = await store.loadSession()?.status
+    XCTAssertEqual(status, ActiveActivitySessionData.statusFailed)
   }
 
   func testSampleValidationRejectsMalformedValues() {
@@ -121,44 +132,44 @@ final class ActivityRecorderChannelPersistenceTests: XCTestCase {
     case simulated
   }
 
-  func testStartDoesNotAcknowledgeFailedPersistence() throws {
-    try assertFailedWrite(method: ActivityRecorderChannel.methodStart)
+  func testStartDoesNotAcknowledgeFailedPersistence() async throws {
+    try await assertFailedWrite(method: ActivityRecorderChannel.methodStart)
   }
 
-  func testPauseDoesNotAcknowledgeFailedPersistence() throws {
-    try assertFailedWrite(
+  func testPauseDoesNotAcknowledgeFailedPersistence() async throws {
+    try await assertFailedWrite(
       method: ActivityRecorderChannel.methodPause,
       initialStatus: ActiveActivitySessionData.statusRecording
     )
   }
 
-  func testResumeDoesNotStartCollectionAfterFailedPersistence() throws {
-    try assertFailedWrite(
+  func testResumeDoesNotStartCollectionAfterFailedPersistence() async throws {
+    try await assertFailedWrite(
       method: ActivityRecorderChannel.methodResume,
       initialStatus: ActiveActivitySessionData.statusPaused
     )
   }
 
-  func testStopDoesNotAcknowledgeFailedPersistence() throws {
-    try assertFailedWrite(
+  func testStopDoesNotAcknowledgeFailedPersistence() async throws {
+    try await assertFailedWrite(
       method: ActivityRecorderChannel.methodStop,
       initialStatus: ActiveActivitySessionData.statusRecording
     )
   }
 
-  func testStoppingAFailedSessionKeepsTheElapsedTimeStoredAtTheFailure() throws {
+  func testStoppingAFailedSessionKeepsTheElapsedTimeStoredAtTheFailure() async throws {
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
     addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
     let store = ActiveActivityStore(activeDirectory: directory)
-    XCTAssertTrue(store.saveSession(ActiveActivitySessionData(
+    try await store.saveSession(ActiveActivitySessionData(
       localSessionId: "failed_session",
       activityType: "run",
       status: ActiveActivitySessionData.statusFailed,
       startedAt: IsoTime.format(Date().addingTimeInterval(-600)),
       pausedAt: IsoTime.nowUtc(),
       elapsedDurationSeconds: 120
-    )))
+    ))
     let recorder = CoreLocationActivityRecorder(
       store: store, manager: RecoveryLocationManager(), locationSource: FakeLiveLocationSource()
     )
@@ -168,36 +179,40 @@ final class ActivityRecorderChannelPersistenceTests: XCTestCase {
     channel.handle(FlutterMethodCall(methodName: ActivityRecorderChannel.methodStop, arguments: nil)) {
       reply = $0
     }
+    await recorder.pipeline.settle()
 
     XCTAssertNil(reply)
-    let stopped = try XCTUnwrap(store.loadSession())
+    let stopped = try unwrapped(await store.loadSession())
     XCTAssertEqual(stopped.status, ActiveActivitySessionData.statusCompleted)
     XCTAssertEqual(stopped.elapsedDurationSeconds, 120)
   }
 
-  func testDiscardRetainsTheRecordingAndReportsDeletionFailure() throws {
+  func testDiscardRetainsTheRecordingAndReportsDeletionFailure() async throws {
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
     addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
-    var failDeletion = true
+    let failDeletion = TestSwitch(isOn: true)
     let store = ActiveActivityStore(
       activeDirectory: directory,
       directoryRemover: { url in
-        if failDeletion {
+        if failDeletion.isOn {
           throw WriteFailure.simulated
         }
         try FileManager.default.removeItem(at: url)
       }
     )
-    XCTAssertTrue(store.saveSession(ActiveActivitySessionData(
+    try await store.saveSession(ActiveActivitySessionData(
       localSessionId: "retained_session",
       activityType: "run",
       status: ActiveActivitySessionData.statusRecording,
       startedAt: IsoTime.nowUtc()
-    )))
+    ))
     let sample = RecordedSensorSampleData(kind: "heartRate", timestamp: IsoTime.nowUtc(), value: 142)
-    try store.appendSensorSample(sample, localSessionId: "retained_session")
-    let channel = ActivityRecorderChannel(store: store)
+    try await store.appendSensorSample(sample, localSessionId: "retained_session")
+    let recorder = CoreLocationActivityRecorder(
+      store: store, manager: RecoveryLocationManager(), locationSource: FakeLiveLocationSource()
+    )
+    let channel = ActivityRecorderChannel(store: store, recorder: recorder)
     defer { _ = channel.onCancel(withArguments: nil) }
     var events: [String] = []
     _ = channel.onListen(withArguments: nil) { payload in
@@ -208,23 +223,27 @@ final class ActivityRecorderChannelPersistenceTests: XCTestCase {
     let discard = FlutterMethodCall(methodName: ActivityRecorderChannel.methodDiscard, arguments: nil)
     var reply: Any?
     channel.handle(discard) { reply = $0 }
+    await recorder.pipeline.settle()
     XCTAssertEqual((reply as? FlutterError)?.code, ActivityRecorderChannel.errorStoreWrite)
     XCTAssertEqual(events, [ActivityRecorderCoordinator.eventFailed])
-    XCTAssertEqual(try store.readSensorSamples(localSessionId: "retained_session"), [sample])
-    failDeletion = false
+    let retained = try await store.readSensorSamples(localSessionId: "retained_session")
+    XCTAssertEqual(retained, [sample])
+    failDeletion.isOn = false
     channel.handle(discard) { reply = $0 }
+    await recorder.pipeline.settle()
     XCTAssertNil(reply)
-    XCTAssertFalse(store.hasRecoverableData())
+    let recoverable = await store.hasRecoverableData()
+    XCTAssertFalse(recoverable)
     XCTAssertEqual(events.last, ActivityRecorderCoordinator.eventRecoverableStateChanged)
   }
 
-  private func assertFailedWrite(method: String, initialStatus: String? = nil) throws {
+  private func assertFailedWrite(method: String, initialStatus: String? = nil) async throws {
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
     addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
-    var failWrites = false
+    let failWrites = TestSwitch(isOn: false)
     let store = ActiveActivityStore(activeDirectory: directory, sessionWriter: { data, url in
-      if failWrites {
+      if failWrites.isOn {
         throw WriteFailure.simulated
       }
       try data.write(to: url, options: .atomic)
@@ -233,24 +252,23 @@ final class ActivityRecorderChannelPersistenceTests: XCTestCase {
     let source = FakeLiveLocationSource()
     let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
     let channel = ActivityRecorderChannel(store: store, recorder: recorder)
-    defer {
-      recorder.stopCollection()
-      _ = channel.onCancel(withArguments: nil)
-    }
+    addTeardownBlock { await recorder.stopCollection() }
+    defer { _ = channel.onCancel(withArguments: nil) }
     if let initialStatus {
-      XCTAssertTrue(store.saveSession(ActiveActivitySessionData(
+      try await store.saveSession(ActiveActivitySessionData(
         localSessionId: "write_failure_session",
         activityType: "run",
         status: initialStatus,
         startedAt: IsoTime.nowUtc()
-      )))
-      try store.appendPoints([
+      ))
+      try await store.appendPoints([
         RecordedActivityPointData(
           timestamp: IsoTime.nowUtc(), latitude: 41.1, longitude: -8, segmentIndex: 0
         )
       ])
       if initialStatus == ActiveActivitySessionData.statusRecording {
-        XCTAssertTrue(recorder.startCollection())
+        let started = await recorder.startCollection()
+        XCTAssertTrue(started)
       }
     }
     let startsBeforeCommand = source.startCount
@@ -260,7 +278,7 @@ final class ActivityRecorderChannelPersistenceTests: XCTestCase {
         events.append(event)
       }
     }
-    failWrites = true
+    failWrites.isOn = true
     var replies = 0
     var reply: Any?
 
@@ -272,12 +290,15 @@ final class ActivityRecorderChannelPersistenceTests: XCTestCase {
       replies += 1
       reply = value
     }
+    await recorder.pipeline.settle()
 
     XCTAssertEqual(replies, 1)
     XCTAssertEqual((reply as? FlutterError)?.code, ActivityRecorderChannel.errorStoreWrite)
     XCTAssertEqual(source.startCount, startsBeforeCommand)
-    XCTAssertEqual(store.loadSession()?.status, initialStatus)
-    XCTAssertEqual(store.pointCount(), initialStatus == nil ? 0 : 1)
+    let status = await store.loadSession()?.status
+    XCTAssertEqual(status, initialStatus)
+    let pointCount = await store.pointCount()
+    XCTAssertEqual(pointCount, initialStatus == nil ? 0 : 1)
     XCTAssertEqual(events.compactMap { $0["type"] as? String }, [
       ActivityRecorderCoordinator.eventFailed
     ])
@@ -291,6 +312,17 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
     addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
     return ActiveActivityStore(activeDirectory: directory)
+  }
+
+  /// A recorder on [store] driven by [source], stopped when the test ends.
+  private func makeRecorder(
+    _ store: ActiveActivityStore,
+    manager: RecoveryLocationManager = RecoveryLocationManager(),
+    source: FakeLiveLocationSource
+  ) -> CoreLocationActivityRecorder {
+    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
+    addTeardownBlock { await recorder.stopCollection() }
+    return recorder
   }
 
   private func session(_ status: String = ActiveActivitySessionData.statusRecording)
@@ -315,20 +347,19 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     )
   }
 
-  func testLiveRecoveryDoesNotStopOrRestartLocationUpdates() throws {
+  func testLiveRecoveryDoesNotStopOrRestartLocationUpdates() async throws {
     let store = makeStore()
     let original = session()
-    XCTAssertTrue(store.saveSession(original))
-    let manager = RecoveryLocationManager()
+    try await store.saveSession(original)
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
-    defer { recorder.stopCollection() }
-    XCTAssertTrue(recorder.startCollection())
+    let recorder = makeRecorder(store, source: source)
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
     let firstTime = Date()
-    source.deliver([location(firstTime, latitude: 41.1)])
+    await source.deliver([location(firstTime, latitude: 41.1)], to: recorder)
 
-    let recovered = try XCTUnwrap(recorder.recoverActiveSession())
-    let again = try XCTUnwrap(recorder.recoverActiveSession())
+    let recovered = try unwrapped(await recorder.recoverActiveSession())
+    let again = try unwrapped(await recorder.recoverActiveSession())
 
     XCTAssertEqual(recovered.localSessionId, original.localSessionId)
     XCTAssertEqual(recovered.connectionProfileId, original.connectionProfileId)
@@ -338,80 +369,112 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     XCTAssertEqual(again.resumedAt, recovered.resumedAt)
     XCTAssertEqual(source.startCount, 1)
     XCTAssertEqual(source.stopCount, 0)
-    source.deliver([location(firstTime.addingTimeInterval(1), latitude: 41.2)]
-    )
-    let points = try store.readPoints()
+    await source.deliver([location(firstTime.addingTimeInterval(1), latitude: 41.2)], to: recorder)
+    let points = try await store.readPoints()
     XCTAssertEqual(points.count, 2)
     XCTAssertEqual(points.map { $0.segmentIndex }, [0, 0])
   }
 
-  func testRestartUsesTheSameSessionAndOpensANewSegment() throws {
+  func testRestartUsesTheSameSessionAndOpensANewSegment() async throws {
     let store = makeStore()
     let original = session()
-    XCTAssertTrue(store.saveSession(original))
-    let firstManager = RecoveryLocationManager()
+    try await store.saveSession(original)
     let firstSource = FakeLiveLocationSource()
-    let first = CoreLocationActivityRecorder(store: store, manager: firstManager, locationSource: firstSource)
-    XCTAssertTrue(first.startCollection())
+    let first = makeRecorder(store, source: firstSource)
+    let started = await first.startCollection()
+    XCTAssertTrue(started)
     let firstTime = Date().addingTimeInterval(-1)
-    firstSource.deliver([location(firstTime, latitude: 41.1)])
-    first.stopCollection()
+    await firstSource.deliver([location(firstTime, latitude: 41.1)], to: first)
+    await first.stopCollection()
 
-    let manager = RecoveryLocationManager()
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
-    defer { recorder.stopCollection() }
-    let recovered = try XCTUnwrap(recorder.recoverActiveSession())
+    let recorder = makeRecorder(store, source: source)
+    let recovered = try unwrapped(await recorder.recoverActiveSession())
     XCTAssertEqual(recovered.localSessionId, original.localSessionId)
     XCTAssertEqual(recovered.connectionProfileId, original.connectionProfileId)
     XCTAssertEqual(recovered.status, ActiveActivitySessionData.statusRecording)
     XCTAssertNotNil(recovered.resumedAt)
     XCTAssertEqual(source.startCount, 1)
-    source.deliver([location(Date(), latitude: 41.2)])
-    XCTAssertEqual(try store.readPoints().map { $0.segmentIndex }, [0, 1])
+    await source.deliver([location(Date(), latitude: 41.2)], to: recorder)
+    let segments = try await store.readPoints().map { $0.segmentIndex }
+    XCTAssertEqual(segments, [0, 1])
   }
 
-  func testPausedAndFailedSessionsStayStoppedWithoutDroppingPoints() throws {
+  func testPausedAndFailedSessionsStayStoppedWithoutDroppingPoints() async throws {
     for status in [ActiveActivitySessionData.statusPaused, ActiveActivitySessionData.statusFailed] {
       let store = makeStore()
-      XCTAssertTrue(store.saveSession(session(status)))
-      try store.appendPoints([
+      try await store.saveSession(session(status))
+      try await store.appendPoints([
         RecordedActivityPointData(
           timestamp: IsoTime.nowUtc(), latitude: 41.1, longitude: -8, segmentIndex: 0
         )
       ])
-      let manager = RecoveryLocationManager()
       let source = FakeLiveLocationSource()
-      let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
-      let recovered = try XCTUnwrap(recorder.recoverActiveSession())
+      let recorder = makeRecorder(store, source: source)
+      let recovered = try unwrapped(await recorder.recoverActiveSession())
       XCTAssertEqual(recovered.status, ActiveActivitySessionData.statusPaused)
       XCTAssertEqual(recovered.localSessionId, "existing_session")
       XCTAssertEqual(source.startCount, 0)
-      XCTAssertEqual(store.pointCount(), 1)
+      let pointCount = await store.pointCount()
+      XCTAssertEqual(pointCount, 1)
     }
   }
 
-  func testRecoveryBeforeFirstFixKeepsRecording() throws {
+  func testRecoveryBeforeFirstFixKeepsRecording() async throws {
     let store = makeStore()
-    XCTAssertTrue(store.saveSession(session()))
-    let manager = RecoveryLocationManager()
+    try await store.saveSession(session())
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
-    defer { recorder.stopCollection() }
+    let recorder = makeRecorder(store, source: source)
 
-    XCTAssertEqual(recorder.recoverActiveSession()?.status, ActiveActivitySessionData.statusRecording)
-    XCTAssertEqual(store.loadSession()?.localSessionId, "existing_session")
+    let recovered = await recorder.recoverActiveSession()
+    XCTAssertEqual(recovered?.status, ActiveActivitySessionData.statusRecording)
+    let stored = await store.loadSession()
+    XCTAssertEqual(stored?.localSessionId, "existing_session")
     XCTAssertEqual(source.startCount, 1)
-    XCTAssertEqual(store.pointCount(), 0)
+    let pointCount = await store.pointCount()
+    XCTAssertEqual(pointCount, 0)
   }
 
-  func testDeniedPermissionKeepsTheSessionPausedAndRecoverable() throws {
+  func testRelaunchResumesARecordingAndReportsTheStoredSession() async throws {
     let store = makeStore()
-    XCTAssertTrue(store.saveSession(session()))
+    try await store.saveSession(session())
+    let source = FakeLiveLocationSource()
+    let recorder = makeRecorder(store, source: source)
+    var changes: [String?] = []
+    recorder.pipeline.onSessionChange = { changes.append($0?.status) }
+
+    await recorder.resumeAfterRelaunch().value
+
+    XCTAssertTrue(source.isRunning)
+    XCTAssertTrue(recorder.isCollecting)
+    // The recovered session's save, then the stored session for the Live
+    // Activity.
+    XCTAssertEqual(changes, [
+      ActiveActivitySessionData.statusRecording, ActiveActivitySessionData.statusRecording,
+    ])
+  }
+
+  func testRelaunchLeavesAManuallyPausedRecordingStopped() async throws {
+    let store = makeStore()
+    try await store.saveSession(session(ActiveActivitySessionData.statusPaused))
+    let source = FakeLiveLocationSource()
+    let recorder = makeRecorder(store, source: source)
+    var changes: [String?] = []
+    recorder.pipeline.onSessionChange = { changes.append($0?.status) }
+
+    await recorder.resumeAfterRelaunch().value
+
+    XCTAssertEqual(source.startCount, 0)
+    XCTAssertEqual(changes, [ActiveActivitySessionData.statusPaused])
+  }
+
+  func testDeniedPermissionKeepsTheSessionPausedAndRecoverable() async throws {
+    let store = makeStore()
+    try await store.saveSession(session())
     let manager = RecoveryLocationManager()
     let source = FakeLiveLocationSource()
     manager.permission = .denied
-    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
+    let recorder = makeRecorder(store, manager: manager, source: source)
     var events: [[String: Any]] = []
     ActivityRecorderCoordinator.shared.attach { payload in
       if let event = payload as? [String: Any] {
@@ -420,9 +483,11 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     }
     defer { ActivityRecorderCoordinator.shared.detach() }
 
-    XCTAssertEqual(recorder.recoverActiveSession()?.status, ActiveActivitySessionData.statusPaused)
-    XCTAssertEqual(store.loadSession()?.localSessionId, "existing_session")
-    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusPaused)
+    let recovered = await recorder.recoverActiveSession()
+    XCTAssertEqual(recovered?.status, ActiveActivitySessionData.statusPaused)
+    let stored = await store.loadSession()
+    XCTAssertEqual(stored?.localSessionId, "existing_session")
+    XCTAssertEqual(stored?.status, ActiveActivitySessionData.statusPaused)
     XCTAssertEqual(source.startCount, 0)
     // Like the Android `SessionRecovery`, a recording that cannot reconnect
     // reports why.
@@ -431,13 +496,13 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
       events.first?["reason"] as? String, ActivityRecorderCoordinator.reasonPermissionLost)
   }
 
-  func testFailedRecoveryWriteDoesNotStartCollectionOrErasePoints() throws {
+  func testFailedRecoveryWriteDoesNotStartCollectionOrErasePoints() async throws {
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
     addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
     let store = ActiveActivityStore(activeDirectory: directory)
-    XCTAssertTrue(store.saveSession(session()))
-    try store.appendPoints([
+    try await store.saveSession(session())
+    try await store.appendPoints([
       RecordedActivityPointData(
         timestamp: IsoTime.nowUtc(), latitude: 41.1, longitude: -8, segmentIndex: 0
       )
@@ -445,39 +510,39 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     let sessionFile = directory.appendingPathComponent("session.json")
     try FileManager.default.removeItem(at: sessionFile)
     try FileManager.default.createDirectory(at: sessionFile, withIntermediateDirectories: false)
-    let manager = RecoveryLocationManager()
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
-    XCTAssertEqual(recorder.recoverActiveSession()?.status, ActiveActivitySessionData.statusFailed)
+    let recorder = makeRecorder(store, source: source)
+    let recovered = await recorder.recoverActiveSession()
+    XCTAssertEqual(recovered?.status, ActiveActivitySessionData.statusFailed)
     XCTAssertEqual(source.startCount, 0)
-    XCTAssertEqual(store.pointCount(), 1)
+    let pointCount = await store.pointCount()
+    XCTAssertEqual(pointCount, 1)
   }
 
-  func testSegmentWriteFailureDoesNotAppendUncommittedPoints() throws {
+  func testSegmentWriteFailureDoesNotAppendUncommittedPoints() async throws {
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
     addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
-    var failWrites = false
+    let failWrites = TestSwitch(isOn: false)
     let store = ActiveActivityStore(activeDirectory: directory, sessionWriter: { data, url in
-      if failWrites {
+      if failWrites.isOn {
         throw CocoaError(.fileWriteOutOfSpace)
       }
       try data.write(to: url, options: .atomic)
     })
-    XCTAssertTrue(store.saveSession(session()))
-    let manager = RecoveryLocationManager()
+    try await store.saveSession(session())
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
-    defer { recorder.stopCollection() }
-    XCTAssertTrue(recorder.startCollection())
+    let recorder = makeRecorder(store, source: source)
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
     let firstTime = Date()
-    source.deliver([location(firstTime, latitude: 41.1)])
-    failWrites = true
-    source.deliver([
-      location(firstTime.addingTimeInterval(31), latitude: 41.2)
-    ])
-    XCTAssertEqual(store.pointCount(), 1)
-    XCTAssertEqual(store.loadSession()?.currentSegmentIndex, 0)
+    await source.deliver([location(firstTime, latitude: 41.1)], to: recorder)
+    failWrites.isOn = true
+    await source.deliver([location(firstTime.addingTimeInterval(31), latitude: 41.2)], to: recorder)
+    let pointCount = await store.pointCount()
+    XCTAssertEqual(pointCount, 1)
+    let segment = await store.loadSession()?.currentSegmentIndex
+    XCTAssertEqual(segment, 0)
     XCTAssertEqual(source.stopCount, 1)
   }
 
@@ -502,100 +567,104 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     )
   }
 
-  func testManualResumeWhileAutoPausedRestartsStillnessAndTimeAnnouncements() throws {
+  func testManualResumeWhileAutoPausedRestartsStillnessAndTimeAnnouncements() async throws {
     let store = makeStore()
     let start = Date()
-    XCTAssertTrue(store.saveSession(ActiveActivitySessionData(
+    try await store.saveSession(ActiveActivitySessionData(
       localSessionId: "auto_session",
       activityType: "run",
       status: ActiveActivitySessionData.statusRecording,
       startedAt: IsoTime.format(start),
       autoPauseEnabled: true,
       autoPauseDelaySeconds: 5
-    )))
-    XCTAssertTrue(store.saveAnnouncementState(try XCTUnwrap(
+    ))
+    let announcementSaved = await store.saveAnnouncementState(try XCTUnwrap(
       AnnouncementStateData.fromStartArguments([
         "languageTag": "en-US",
         "enabled": true,
         "intervalUnit": AnnouncementStateData.unitTime,
         "timeIntervalSeconds": 300,
       ])
-    )))
-    let manager = RecoveryLocationManager()
+    ))
+    XCTAssertTrue(announcementSaved)
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
-    defer { recorder.stopCollection() }
-    XCTAssertTrue(recorder.startCollection())
+    let recorder = makeRecorder(store, source: source)
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
     XCTAssertTrue(recorder.isTimeAnnouncementScheduled)
 
-    source.deliver([
+    await source.deliver([
       fix(start.addingTimeInterval(1), speed: 3),
       fix(start.addingTimeInterval(2)),
       fix(start.addingTimeInterval(8)),
-    ])
-    let autoPaused = try XCTUnwrap(store.loadSession())
+    ], to: recorder)
+    let autoPaused = try unwrapped(await store.loadSession())
     XCTAssertEqual(autoPaused.status, ActiveActivitySessionData.statusPaused)
     XCTAssertTrue(autoPaused.pausedAutomatically)
     XCTAssertFalse(recorder.isTimeAnnouncementScheduled)
 
     // What `ActivityRecorderChannel.handleResume` persists before resuming.
     let resumeTime = start.addingTimeInterval(20)
-    XCTAssertTrue(store.saveSession(autoPaused.copyWith(
+    try await store.saveSession(autoPaused.copyWith(
       status: ActiveActivitySessionData.statusRecording,
       resumedAt: .some(IsoTime.format(resumeTime)),
       pausedAt: .some(nil),
       pausedAutomatically: false
-    )))
-    let pointsBeforeResume = store.pointCount()
-    XCTAssertTrue(recorder.resumeCollection(nowMillis: millis(resumeTime)))
+    ))
+    let pointsBeforeResume = await store.pointCount()
+    let resumed = await recorder.resumeCollection(nowMillis: millis(resumeTime))
+    XCTAssertTrue(resumed)
     XCTAssertTrue(recorder.isTimeAnnouncementScheduled)
 
     // Still for 1 s since the resume: the movement seen before the
     // auto-pause must not count, or this fix would auto-pause again.
-    source.deliver([fix(start.addingTimeInterval(21))])
+    await source.deliver([fix(start.addingTimeInterval(21))], to: recorder)
 
-    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusRecording)
-    XCTAssertEqual(store.pointCount(), pointsBeforeResume + 1)
-    XCTAssertEqual(try store.readPoints().last?.segmentIndex, 1)
+    let status = await store.loadSession()?.status
+    XCTAssertEqual(status, ActiveActivitySessionData.statusRecording)
+    let pointCount = await store.pointCount()
+    XCTAssertEqual(pointCount, pointsBeforeResume + 1)
+    let lastSegment = try await store.readPoints().last?.segmentIndex
+    XCTAssertEqual(lastSegment, 1)
     XCTAssertEqual(source.startCount, 1)
   }
 
-  func testRejectsFixesWithInvalidOrPoorAccuracy() throws {
+  func testRejectsFixesWithInvalidOrPoorAccuracy() async throws {
     let store = makeStore()
-    XCTAssertTrue(store.saveSession(session()))
-    let manager = RecoveryLocationManager()
+    try await store.saveSession(session())
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
-    defer { recorder.stopCollection() }
-    XCTAssertTrue(recorder.startCollection())
+    let recorder = makeRecorder(store, source: source)
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
     let now = Date()
 
-    source.deliver([
+    await source.deliver([
       fix(now, horizontalAccuracy: -1),
       fix(now, horizontalAccuracy: 101),
-    ])
-    XCTAssertEqual(store.pointCount(), 0)
+    ], to: recorder)
+    var pointCount = await store.pointCount()
+    XCTAssertEqual(pointCount, 0)
 
-    source.deliver([fix(now, horizontalAccuracy: 100)])
-    XCTAssertEqual(store.pointCount(), 1)
+    await source.deliver([fix(now, horizontalAccuracy: 100)], to: recorder)
+    pointCount = await store.pointCount()
+    XCTAssertEqual(pointCount, 1)
   }
 
-  func testRejectsCachedFixesFromBeforeTheCollectionStarted() throws {
+  func testRejectsCachedFixesFromBeforeTheCollectionStarted() async throws {
     let store = makeStore()
-    XCTAssertTrue(store.saveSession(session()))
-    let manager = RecoveryLocationManager()
+    try await store.saveSession(session())
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
-    defer { recorder.stopCollection() }
-    XCTAssertTrue(recorder.startCollection())
+    let recorder = makeRecorder(store, source: source)
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
     let now = Date()
 
-    source.deliver([
+    await source.deliver([
       fix(now.addingTimeInterval(-30), latitude: 40.0),
       fix(now, latitude: 41.1),
-    ])
+    ], to: recorder)
 
-    let points = try store.readPoints()
+    let points = try await store.readPoints()
     XCTAssertEqual(points.map { $0.latitude }, [41.1])
   }
 
@@ -621,30 +690,32 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     ))
   }
 
-  func testWhenInUseRecordsOnTheLiveUpdateStream() throws {
+  func testWhenInUseRecordsOnTheLiveUpdateStream() async throws {
     let store = makeStore()
-    XCTAssertTrue(store.saveSession(session()))
+    try await store.saveSession(session())
     let manager = RecoveryLocationManager()
     manager.permission = .authorizedWhenInUse
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
-    defer { recorder.stopCollection() }
+    let recorder = makeRecorder(store, manager: manager, source: source)
 
-    XCTAssertTrue(recorder.startCollection())
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
     XCTAssertTrue(source.isRunning)
-    source.deliver([fix(Date())])
-    XCTAssertEqual(store.pointCount(), 1)
+    await source.deliver([fix(Date())], to: recorder)
+    let pointCount = await store.pointCount()
+    XCTAssertEqual(pointCount, 1)
   }
 
-  func testUndecidedPermissionAsksForWhenInUseOnly() throws {
+  func testUndecidedPermissionAsksForWhenInUseOnly() async throws {
     let store = makeStore()
-    XCTAssertTrue(store.saveSession(session()))
+    try await store.saveSession(session())
     let manager = RecoveryLocationManager()
     manager.permission = .notDetermined
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
+    let recorder = makeRecorder(store, manager: manager, source: source)
 
-    XCTAssertFalse(recorder.startCollection())
+    let started = await recorder.startCollection()
+    XCTAssertFalse(started)
 
     // The background activity session keeps a recording going with the
     // screen locked under When In Use, so Always is never asked for.
@@ -653,89 +724,169 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     XCTAssertFalse(source.isRunning)
   }
 
-  func testDowngradeToWhenInUseKeepsRecording() throws {
+  func testApproximateLocationAsksForPreciseAndRecordsNothing() async throws {
     let store = makeStore()
-    XCTAssertTrue(store.saveSession(session()))
+    try await store.saveSession(session())
+    let manager = RecoveryLocationManager()
+    manager.permission = .authorizedWhenInUse
+    manager.accuracy = .reducedAccuracy
+    let source = FakeLiveLocationSource()
+    let recorder = makeRecorder(store, manager: manager, source: source)
+    var events: [[String: Any]] = []
+    ActivityRecorderCoordinator.shared.attach { payload in
+      if let event = payload as? [String: Any] {
+        events.append(event)
+      }
+    }
+    defer { ActivityRecorderCoordinator.shared.detach() }
+
+    var started = await recorder.startCollection()
+    XCTAssertFalse(started)
+    // Asked once per launch; the user retries once the prompt is answered.
+    started = await recorder.startCollection()
+    XCTAssertFalse(started)
+
+    XCTAssertEqual(manager.fullAccuracyRequests, 1)
+    XCTAssertFalse(source.isRunning)
+    XCTAssertEqual(
+      events.compactMap { $0["reason"] as? String },
+      Array(repeating: ActivityRecorderCoordinator.reasonPrecisionRequired, count: 2))
+  }
+
+  func testApproximateLocationKeepsARecoveredSessionPaused() async throws {
+    let store = makeStore()
+    try await store.saveSession(session())
+    let manager = RecoveryLocationManager()
+    manager.accuracy = .reducedAccuracy
+    let source = FakeLiveLocationSource()
+    let recorder = makeRecorder(store, manager: manager, source: source)
+
+    let recovered = await recorder.recoverActiveSession()
+    XCTAssertEqual(recovered?.status, ActiveActivitySessionData.statusPaused)
+    let status = await store.loadSession()?.status
+    XCTAssertEqual(status, ActiveActivitySessionData.statusPaused)
+    XCTAssertEqual(source.startCount, 0)
+  }
+
+  func testDowngradeToWhenInUseKeepsRecording() async throws {
+    let store = makeStore()
+    try await store.saveSession(session())
     let manager = RecoveryLocationManager()
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
-    defer { recorder.stopCollection() }
-    XCTAssertTrue(recorder.startCollection())
+    let recorder = makeRecorder(store, manager: manager, source: source)
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
 
     manager.permission = .authorizedWhenInUse
     recorder.locationManagerDidChangeAuthorization(manager)
+    await recorder.pipeline.settle()
 
     XCTAssertEqual(source.stopCount, 0)
-    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusRecording)
-    source.deliver([fix(Date())])
-    XCTAssertEqual(store.pointCount(), 1)
+    let status = await store.loadSession()?.status
+    XCTAssertEqual(status, ActiveActivitySessionData.statusRecording)
+    await source.deliver([fix(Date())], to: recorder)
+    let pointCount = await store.pointCount()
+    XCTAssertEqual(pointCount, 1)
   }
 
-  func testRevokedPermissionStopsTheStreamAndFailsTheSession() throws {
+  func testRevokedPermissionStopsTheStreamAndFailsTheSession() async throws {
     let store = makeStore()
-    XCTAssertTrue(store.saveSession(session()))
+    try await store.saveSession(session())
     let manager = RecoveryLocationManager()
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
-    XCTAssertTrue(recorder.startCollection())
+    let recorder = makeRecorder(store, manager: manager, source: source)
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
 
     manager.permission = .denied
     recorder.locationManagerDidChangeAuthorization(manager)
+    await recorder.pipeline.settle()
 
     XCTAssertFalse(source.isRunning)
-    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusFailed)
+    let status = await store.loadSession()?.status
+    XCTAssertEqual(status, ActiveActivitySessionData.statusFailed)
   }
 
-  func testDistanceFilterDropsNearbyFixesOnlyWithoutAutoPause() throws {
+  func testTurningPreciseLocationOffStopsTheStreamAndFailsTheSession() async throws {
+    let store = makeStore()
+    try await store.saveSession(session())
+    let manager = RecoveryLocationManager()
+    let source = FakeLiveLocationSource()
+    let recorder = makeRecorder(store, manager: manager, source: source)
+    var events: [[String: Any]] = []
+    ActivityRecorderCoordinator.shared.attach { payload in
+      if let event = payload as? [String: Any] {
+        events.append(event)
+      }
+    }
+    defer { ActivityRecorderCoordinator.shared.detach() }
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
+
+    // Every approximate fix would fail the accuracy gate, leaving a
+    // recording without a route.
+    manager.accuracy = .reducedAccuracy
+    recorder.locationManagerDidChangeAuthorization(manager)
+    await recorder.pipeline.settle()
+
+    XCTAssertFalse(source.isRunning)
+    let status = await store.loadSession()?.status
+    XCTAssertEqual(status, ActiveActivitySessionData.statusFailed)
+    XCTAssertEqual(
+      events.compactMap { $0["reason"] as? String },
+      [ActivityRecorderCoordinator.reasonPrecisionRequired])
+  }
+
+  func testDistanceFilterDropsNearbyFixesOnlyWithoutAutoPause() async throws {
     for autoPauseEnabled in [false, true] {
       let store = makeStore()
-      XCTAssertTrue(store.saveSession(ActiveActivitySessionData(
+      try await store.saveSession(ActiveActivitySessionData(
         localSessionId: "filter_session",
         activityType: "run",
         status: ActiveActivitySessionData.statusRecording,
         startedAt: IsoTime.nowUtc(),
         autoPauseEnabled: autoPauseEnabled,
         autoPauseDelaySeconds: 60
-      )))
+      ))
       let source = FakeLiveLocationSource()
-      let recorder = CoreLocationActivityRecorder(
-        store: store, manager: RecoveryLocationManager(), locationSource: source
-      )
-      XCTAssertTrue(recorder.startCollection())
+      let recorder = makeRecorder(store, source: source)
+      let started = await recorder.startCollection()
+      XCTAssertTrue(started)
       let now = Date()
       // ~1 m, then ~11 m north of the first fix.
-      source.deliver([
+      await source.deliver([
         fix(now, latitude: 41.1, speed: 3),
         fix(now.addingTimeInterval(1), latitude: 41.10001, speed: 3),
         fix(now.addingTimeInterval(2), latitude: 41.1001, speed: 3),
-      ])
-      XCTAssertEqual(store.pointCount(), autoPauseEnabled ? 3 : 2)
-      recorder.stopCollection()
+      ], to: recorder)
+      let pointCount = await store.pointCount()
+      XCTAssertEqual(pointCount, autoPauseEnabled ? 3 : 2)
+      await recorder.stopCollection()
     }
   }
 
   func testStationaryUpdateAutoPausesWithoutFurtherFixes() async throws {
     let store = makeStore()
-    XCTAssertTrue(store.saveSession(ActiveActivitySessionData(
+    try await store.saveSession(ActiveActivitySessionData(
       localSessionId: "stationary_session",
       activityType: "run",
       status: ActiveActivitySessionData.statusRecording,
       startedAt: IsoTime.nowUtc(),
       autoPauseEnabled: true,
       autoPauseDelaySeconds: 1
-    )))
+    ))
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(
-      store: store, manager: RecoveryLocationManager(), locationSource: source
-    )
-    defer { recorder.stopCollection() }
-    XCTAssertTrue(recorder.startCollection())
+    let recorder = makeRecorder(store, source: source)
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
 
-    source.deliver([fix(Date())], isStationary: true)
-    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusRecording)
+    await source.deliver([fix(Date())], isStationary: true, to: recorder)
+    let status = await store.loadSession()?.status
+    XCTAssertEqual(status, ActiveActivitySessionData.statusRecording)
     try await Task.sleep(nanoseconds: 1_500_000_000)
+    await recorder.pipeline.settle()
 
-    let paused = try XCTUnwrap(store.loadSession())
+    let paused = try unwrapped(await store.loadSession())
     XCTAssertEqual(paused.status, ActiveActivitySessionData.statusPaused)
     XCTAssertTrue(paused.pausedAutomatically)
     XCTAssertTrue(source.isRunning)
@@ -752,101 +903,107 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     )
   }
 
-  func testMovingFixAfterAnOverdueStationaryPauseAutoPausesFirst() throws {
+  func testMovingFixAfterAnOverdueStationaryPauseAutoPausesFirst() async throws {
     let store = makeStore()
-    XCTAssertTrue(store.saveSession(autoPausingSession(delaySeconds: 60)))
+    try await store.saveSession(autoPausingSession(delaySeconds: 60))
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(
-      store: store, manager: RecoveryLocationManager(), locationSource: source
-    )
-    defer { recorder.stopCollection() }
-    XCTAssertTrue(recorder.startCollection())
+    let recorder = makeRecorder(store, source: source)
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
     let start = Date()
-    source.deliver([fix(start)], isStationary: true)
+    await source.deliver([fix(start)], isStationary: true, to: recorder)
 
     // The app slept through the scheduled pause; movement wakes it later.
-    source.deliver([fix(start.addingTimeInterval(120), latitude: 41.2, speed: 3)])
+    await source.deliver([fix(start.addingTimeInterval(120), latitude: 41.2, speed: 3)], to: recorder)
 
-    let paused = try XCTUnwrap(store.loadSession())
+    let paused = try unwrapped(await store.loadSession())
     XCTAssertEqual(paused.status, ActiveActivitySessionData.statusPaused)
     XCTAssertTrue(paused.pausedAutomatically)
     // Back-dated to the last movement: the collection start.
     let pausedAtMillis = try XCTUnwrap(IsoTime.toEpochMillis(paused.pausedAt))
     XCTAssertLessThan(pausedAtMillis, millis(start.addingTimeInterval(60)))
-    XCTAssertEqual(store.pointCount(), 1)
+    let pointCount = await store.pointCount()
+    XCTAssertEqual(pointCount, 1)
   }
 
   func testManualResumeWhileStationaryAutoPausesAgain() async throws {
     let store = makeStore()
-    XCTAssertTrue(store.saveSession(autoPausingSession(delaySeconds: 1)))
+    try await store.saveSession(autoPausingSession(delaySeconds: 1))
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(
-      store: store, manager: RecoveryLocationManager(), locationSource: source
-    )
-    defer { recorder.stopCollection() }
-    XCTAssertTrue(recorder.startCollection())
-    source.deliver([fix(Date())], isStationary: true)
+    let recorder = makeRecorder(store, source: source)
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
+    await source.deliver([fix(Date())], isStationary: true, to: recorder)
     try await Task.sleep(nanoseconds: 1_500_000_000)
-    let autoPaused = try XCTUnwrap(store.loadSession())
+    await recorder.pipeline.settle()
+    let autoPaused = try unwrapped(await store.loadSession())
     XCTAssertTrue(autoPaused.pausedAutomatically)
 
     // What `ActivityRecorderChannel.handleResume` does; no update follows
     // while the device stays still.
     let resumeTime = Date()
-    XCTAssertTrue(store.saveSession(autoPaused.copyWith(
+    try await store.saveSession(autoPaused.copyWith(
       status: ActiveActivitySessionData.statusRecording,
       resumedAt: .some(IsoTime.format(resumeTime)),
       pausedAt: .some(nil),
       pausedAutomatically: false
-    )))
-    XCTAssertTrue(recorder.resumeCollection(nowMillis: millis(resumeTime)))
+    ))
+    let resumed = await recorder.resumeCollection(nowMillis: millis(resumeTime))
+    XCTAssertTrue(resumed)
     try await Task.sleep(nanoseconds: 1_500_000_000)
+    await recorder.pipeline.settle()
 
-    let pausedAgain = try XCTUnwrap(store.loadSession())
+    let pausedAgain = try unwrapped(await store.loadSession())
     XCTAssertEqual(pausedAgain.status, ActiveActivitySessionData.statusPaused)
     XCTAssertTrue(pausedAgain.pausedAutomatically)
   }
 
   func testMovingUpdateCancelsTheStationaryAutoPause() async throws {
     let store = makeStore()
-    XCTAssertTrue(store.saveSession(ActiveActivitySessionData(
+    try await store.saveSession(ActiveActivitySessionData(
       localSessionId: "stationary_session",
       activityType: "run",
       status: ActiveActivitySessionData.statusRecording,
       startedAt: IsoTime.nowUtc(),
       autoPauseEnabled: true,
       autoPauseDelaySeconds: 1
-    )))
+    ))
     let source = FakeLiveLocationSource()
-    let recorder = CoreLocationActivityRecorder(
-      store: store, manager: RecoveryLocationManager(), locationSource: source
-    )
-    defer { recorder.stopCollection() }
-    XCTAssertTrue(recorder.startCollection())
+    let recorder = makeRecorder(store, source: source)
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
 
-    source.deliver([fix(Date())], isStationary: true)
-    source.deliver([fix(Date(), latitude: 41.2, speed: 3)])
+    await source.deliver([fix(Date())], isStationary: true, to: recorder)
+    await source.deliver([fix(Date(), latitude: 41.2, speed: 3)], to: recorder)
     try await Task.sleep(nanoseconds: 1_500_000_000)
+    await recorder.pipeline.settle()
 
-    XCTAssertEqual(store.loadSession()?.status, ActiveActivitySessionData.statusRecording)
+    let status = await store.loadSession()?.status
+    XCTAssertEqual(status, ActiveActivitySessionData.statusRecording)
   }
 }
 
-/// Grants location access without touching Core Location, and counts the
-/// authorization requests the recorder makes.
-private final class RecoveryLocationManager: CLLocationManager {
+/// Grants precise location access without touching Core Location, and counts
+/// the authorization requests the recorder makes.
+final class RecoveryLocationManager: CLLocationManager {
   var permission = CLAuthorizationStatus.authorizedAlways
+  var accuracy = CLAccuracyAuthorization.fullAccuracy
   private(set) var whenInUseRequests = 0
   private(set) var alwaysRequests = 0
+  private(set) var fullAccuracyRequests = 0
 
   override var authorizationStatus: CLAuthorizationStatus { permission }
+  override var accuracyAuthorization: CLAccuracyAuthorization { accuracy }
   override func requestWhenInUseAuthorization() { whenInUseRequests += 1 }
   override func requestAlwaysAuthorization() { alwaysRequests += 1 }
+  override func requestTemporaryFullAccuracyAuthorization(withPurposeKey purposeKey: String) {
+    fullAccuracyRequests += 1
+  }
 }
 
 /// Live location stream the tests push fixes through.
 @MainActor
-private final class FakeLiveLocationSource: LiveLocationSource {
+final class FakeLiveLocationSource: LiveLocationSource {
   private(set) var startCount = 0
   private(set) var stopCount = 0
   private var onUpdate: (@MainActor (LiveLocationUpdate) -> Void)?
@@ -865,11 +1022,67 @@ private final class FakeLiveLocationSource: LiveLocationSource {
     onUpdate = nil
   }
 
+  /// Delivers [locations] like the stream does, queueing each on the
+  /// recorder's pipeline, without waiting for them to be handled.
   func deliver(_ locations: [CLLocation], isStationary: Bool = false) {
     for location in locations {
       onUpdate?(LiveLocationUpdate(location: location, isStationary: isStationary))
     }
   }
+
+  /// Delivers [locations] and waits until [recorder] has handled them.
+  func deliver(
+    _ locations: [CLLocation],
+    isStationary: Bool = false,
+    to recorder: CoreLocationActivityRecorder
+  ) async {
+    deliver(locations, isStationary: isStationary)
+    await recorder.pipeline.settle()
+  }
+}
+
+extension ActivityRecorderPipeline {
+  /// Waits until every operation enqueued so far has run.
+  func settle() async {
+    await enqueue {}.value
+  }
+}
+
+/// A flag the tests flip while the store's actor reads it.
+final class TestSwitch: Sendable {
+  private let state: OSAllocatedUnfairLock<Bool>
+
+  init(isOn: Bool) {
+    state = OSAllocatedUnfairLock(initialState: isOn)
+  }
+
+  var isOn: Bool {
+    get { state.withLock { $0 } }
+    set { state.withLock { $0 = newValue } }
+  }
+}
+
+/// `XCTUnwrap` for a value read with `await`, which its autoclosure cannot
+/// take.
+func unwrapped<T>(
+  _ value: T?,
+  file: StaticString = #filePath,
+  line: UInt = #line
+) throws -> T {
+  return try XCTUnwrap(value, file: file, line: line)
+}
+
+/// Fails unless [body] throws.
+@MainActor
+func assertThrows(
+  file: StaticString = #filePath,
+  line: UInt = #line,
+  _ body: () async throws -> Void
+) async {
+  do {
+    try await body()
+    XCTFail("Expected an error", file: file, line: line)
+  } catch {}
 }
 
 /// Unit tests for the native activity-recorder serialization models.

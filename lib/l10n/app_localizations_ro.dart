@@ -248,6 +248,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Cererea a expirat. Verificați conexiunea și încercați din nou.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Serverul nu a putut fi contactat. Verificați conexiunea și adresa serverului';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nu se poate șterge din stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.';
 
@@ -576,6 +580,10 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Permisiunea de localizare este blocată. Deschideți setările pentru a permite accesul la locație.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Înregistrarea necesită locația exactă. Deschideți setările pentru a permite locația exactă.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1042,6 +1050,10 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Permis în timpul utilizării aplicației';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Permis, doar locația aproximativă';
 
   @override
   String get deviceAccessLocationBlocked => 'Blocat în setările sistemului';

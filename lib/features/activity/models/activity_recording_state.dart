@@ -80,6 +80,13 @@ class ActivityRecordingState {
         status == ActivityRecordingStatus.paused;
   }
 
+  /// Whether the in-memory state already holds the recorder's session, from
+  /// start until it is acknowledged, so recovery has nothing to adopt.
+  bool get ownsRecorderSession =>
+      isActive ||
+      status == ActivityRecordingStatus.stopping ||
+      status == ActivityRecordingStatus.completed;
+
   bool get canRecover =>
       status == ActivityRecordingStatus.failed &&
       startedAt != null &&

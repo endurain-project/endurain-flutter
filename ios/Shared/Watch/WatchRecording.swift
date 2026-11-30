@@ -210,7 +210,7 @@ final class WatchRecordingStore {
     }
 
     func update(_ recording: WatchRecording) throws {
-        try encoder.encode(recording).write(to: recordingURL, options: .atomic)
+        try writeFileAtomically(encoder.encode(recording), to: recordingURL)
     }
 
     func append(_ points: [WatchRecordedPoint]) throws {

@@ -258,7 +258,7 @@ class ActivityRecorderServiceTest {
         shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         val startedMillis = System.currentTimeMillis() - 600_000
         store.saveSession(session().copy(startedAt = IsoTime.format(Date(startedMillis))))
-        store.appendPoints(listOf(RecordedActivityPointData(
+        store.appendPoints("existing_session", listOf(RecordedActivityPointData(
             timestamp = IsoTime.format(Date(startedMillis + 60_000)),
             latitude = 41.1,
             longitude = -8.0,
@@ -282,11 +282,36 @@ class ActivityRecorderServiceTest {
     }
 
     @Test
+    fun aStickyRestartWithApproximateLocationOnlyFailsTheSessionAndRecordsNothing() {
+        val reasons = mutableListOf<Any?>()
+        ActivityRecorderCoordinator.attach(object : EventChannel.EventSink {
+            override fun success(event: Any?) {
+                (event as Map<*, *>).takeIf { it["type"] == "failed" }?.let { reasons.add(it["reason"]) }
+            }
+            override fun error(code: String, message: String?, details: Any?) = Unit
+            override fun endOfStream() = Unit
+        })
+        store.saveSession(session())
+        shadowOf(application).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        shadowOf(locations).setProviderEnabled(LocationManager.NETWORK_PROVIDER, true)
+
+        val controller = service()
+        controller.get().onStartCommand(null, 0, 1)
+        // Events are delivered on the main thread.
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(ActiveActivitySessionData.STATUS_FAILED, store.loadSession()?.status)
+        assertEquals(0, store.pointCount())
+        assertTrue(shadowOf(controller.get()).isStoppedBySelf)
+        assertEquals(listOf("precisionRequired"), reasons)
+    }
+
+    @Test
     fun aStickyRestartRefusedTheForegroundIsRebasedBeforeFailing() {
         shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         val startedMillis = System.currentTimeMillis() - 600_000
         store.saveSession(session().copy(startedAt = IsoTime.format(Date(startedMillis))))
-        store.appendPoints(listOf(RecordedActivityPointData(
+        store.appendPoints("existing_session", listOf(RecordedActivityPointData(
             timestamp = IsoTime.format(Date(startedMillis + 120_000)),
             latitude = 41.1,
             longitude = -8.0,
@@ -394,7 +419,7 @@ class ActivityRecorderServiceTest {
     fun recoveryRestartsCollectionAndBeginsANewSegment() {
         val original = session()
         store.saveSession(original)
-        store.appendPoints(listOf(RecordedActivityPointData(
+        store.appendPoints("existing_session", listOf(RecordedActivityPointData(
             timestamp = IsoTime.format(Date(System.currentTimeMillis() - 1_000)),
             latitude = 41.1,
             longitude = -8.0,
@@ -455,7 +480,7 @@ class ActivityRecorderServiceTest {
     @Test
     fun recoveryWithoutPermissionStartsNoServiceAndKeepsDurablePoints() {
         store.saveSession(session())
-        store.appendPoints(listOf(RecordedActivityPointData(
+        store.appendPoints("existing_session", listOf(RecordedActivityPointData(
             timestamp = IsoTime.nowUtc(), latitude = 41.1, longitude = -8.0, segmentIndex = 0,
         )))
         shadowOf(application).denyPermissions(
@@ -476,7 +501,7 @@ class ActivityRecorderServiceTest {
         // A permission revoked after recover() checked it: the reconnect
         // intent still arrives, and the service must fail safely on its own.
         store.saveSession(session())
-        store.appendPoints(listOf(RecordedActivityPointData(
+        store.appendPoints("existing_session", listOf(RecordedActivityPointData(
             timestamp = IsoTime.nowUtc(), latitude = 41.1, longitude = -8.0, segmentIndex = 0,
         )))
         shadowOf(application).denyPermissions(
