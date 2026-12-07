@@ -7,7 +7,9 @@ import Foundation
 /// timer for time-based announcements, keeps progress in memory between
 /// durable checkpoints, and speaks through the shared `AudioAnnouncer`.
 /// Checkpoints are timed with `systemUptime`, so a wall-clock change cannot
-/// trigger or skip one.
+/// trigger or skip one. Runs inside the recorder's pipeline operations, and
+/// the timer runs as one, so the state is read and written in order with the
+/// fixes.
 @MainActor
 final class ActivityAnnouncementController {
     static let minTimeAnnouncementIntervalSeconds = 60
@@ -15,42 +17,43 @@ final class ActivityAnnouncementController {
 
     private let store: ActiveActivityStore
     private let stateCache = AnnouncementStateCache()
-    private var timeAnnouncementTask: Task<Void, Never>?
+    private let timeAnnouncement: PipelineTimer
 
     /// Whether the recorder is collecting; time announcements only run then.
     var isCollecting: () -> Bool = { false }
 
-    init(store: ActiveActivityStore) {
-        self.store = store
+    init(pipeline: ActivityRecorderPipeline) {
+        self.store = pipeline.store
+        self.timeAnnouncement = PipelineTimer(pipeline: pipeline)
     }
 
     /// Whether a time-based announcement is scheduled. Exposed for tests.
     var isTimeAnnouncementScheduled: Bool {
-        return timeAnnouncementTask != nil
+        return timeAnnouncement.isScheduled
     }
 
-    /// Reloads the durable progress, for a collection (re)start.
-    func restore() {
+    /// Takes the durable progress [state], for a collection (re)start.
+    func restore(_ state: AnnouncementStateData?) {
         stateCache.reset()
-        guard let state = store.loadAnnouncementState() else {
+        guard let state else {
             return
         }
         stateCache.restore(state, uptime: Self.uptime())
     }
 
-    /// Schedules one main-actor callback at the next elapsed-time threshold.
+    /// Schedules one pipeline operation at the next elapsed-time threshold.
     /// One-shot scheduling avoids polling and serializes state with GPS fixes.
-    func scheduleNextTimeAnnouncement() {
+    func scheduleNextTimeAnnouncement() async {
         cancelTimeAnnouncement()
         guard isCollecting(),
-              let announcementState = currentState(),
+              let announcementState = await currentState(),
               announcementState.enabled,
               announcementState.isTimeBased,
               announcementState.timeIntervalSeconds >= Self.minTimeAnnouncementIntervalSeconds,
               announcementState.timeIntervalSeconds <= Self.maxTimeAnnouncementIntervalSeconds,
               announcementState.lastAnnouncedTimeIndex >= 0,
               announcementState.lastAnnouncedTimeIndex < Int.max,
-              let session = store.loadSession(),
+              let session = await store.loadSession(),
               session.status == ActiveActivitySessionData.statusRecording else {
             return
         }
@@ -72,20 +75,17 @@ final class ActivityAnnouncementController {
             return
         }
         let delay = Self.nanoseconds(seconds: max(1, remainingResult.partialValue))
-        timeAnnouncementTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: delay)
-            guard !Task.isCancelled, let self else {
+        timeAnnouncement.schedule(afterNanoseconds: delay) { [weak self] in
+            guard let self else {
                 return
             }
-            self.timeAnnouncementTask = nil
-            self.announceTimeIfDue()
-            self.scheduleNextTimeAnnouncement()
+            await self.announceTimeIfDue()
+            await self.scheduleNextTimeAnnouncement()
         }
     }
 
     func cancelTimeAnnouncement() {
-        timeAnnouncementTask?.cancel()
-        timeAnnouncementTask = nil
+        timeAnnouncement.cancel()
     }
 
     /// Advances announcement progress for a stored point recorded at
@@ -95,9 +95,9 @@ final class ActivityAnnouncementController {
         atMillis millis: Int64,
         isNewSegment: Bool,
         session: ActiveActivitySessionData
-    ) {
+    ) async {
         guard
-            let announcementState = currentState(),
+            let announcementState = await currentState(),
             announcementState.enabled
         else {
             return
@@ -109,16 +109,16 @@ final class ActivityAnnouncementController {
             elapsedSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: millis),
             isNewSegment: isNewSegment
         )
-        guard checkpoint(result.state, persistBeforeSpeech: !result.announcements.isEmpty) else {
+        guard await checkpoint(result.state, persistBeforeSpeech: !result.announcements.isEmpty) else {
             return
         }
         speak(result.announcements, state: announcementState)
     }
 
     /// Speaks the auto-pause or auto-resume cue, when configured.
-    func speakTransitionCue(autoPaused: Bool) {
+    func speakTransitionCue(autoPaused: Bool) async {
         guard
-            let announcementState = currentState(),
+            let announcementState = await currentState(),
             let message = announcementState.transitionMessage(autoPaused: autoPaused)
         else {
             return
@@ -127,10 +127,10 @@ final class ActivityAnnouncementController {
     }
 
     /// Makes in-memory progress durable, for a collection stop or pause.
-    func flush() {
+    func flush() async {
         let uptime = Self.uptime()
         guard let state = stateCache.stateToPersist(uptime: uptime, force: true),
-              store.saveAnnouncementState(state) else {
+              await store.saveAnnouncementState(state) else {
             return
         }
         stateCache.markPersisted(uptime: uptime)
@@ -139,12 +139,12 @@ final class ActivityAnnouncementController {
     // MARK: - Private
 
     /// Advances a time-based schedule without waiting for another GPS fix.
-    private func announceTimeIfDue() {
+    private func announceTimeIfDue() async {
         guard isCollecting(),
-              let announcementState = currentState(),
+              let announcementState = await currentState(),
               announcementState.enabled,
               announcementState.isTimeBased,
-              let session = store.loadSession(),
+              let session = await store.loadSession(),
               session.status == ActiveActivitySessionData.statusRecording else {
             return
         }
@@ -158,7 +158,7 @@ final class ActivityAnnouncementController {
         guard result.state != announcementState else {
             return
         }
-        guard checkpoint(result.state, persistBeforeSpeech: !result.announcements.isEmpty) else {
+        guard await checkpoint(result.state, persistBeforeSpeech: !result.announcements.isEmpty) else {
             return
         }
         speak(result.announcements, state: announcementState)
@@ -174,11 +174,11 @@ final class ActivityAnnouncementController {
         }
     }
 
-    private func currentState() -> AnnouncementStateData? {
+    private func currentState() async -> AnnouncementStateData? {
         if let state = stateCache.state {
             return state
         }
-        guard let state = store.loadAnnouncementState() else {
+        guard let state = await store.loadAnnouncementState() else {
             return nil
         }
         stateCache.restore(state, uptime: Self.uptime())
@@ -190,7 +190,7 @@ final class ActivityAnnouncementController {
     private func checkpoint(
         _ state: AnnouncementStateData,
         persistBeforeSpeech: Bool
-    ) -> Bool {
+    ) async -> Bool {
         let previousState = stateCache.state
         stateCache.update(state)
         let uptime = Self.uptime()
@@ -200,7 +200,7 @@ final class ActivityAnnouncementController {
         ) else {
             return true
         }
-        guard store.saveAnnouncementState(stateToPersist) else {
+        guard await store.saveAnnouncementState(stateToPersist) else {
             if persistBeforeSpeech, let previousState {
                 stateCache.update(previousState)
             }

@@ -9,6 +9,7 @@ import 'package:endurain/features/activity/repositories/activity_retention_setti
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/screens/activity_history_screen.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
+import 'package:endurain/features/activity/widgets/activity_record_tile.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -351,6 +352,48 @@ void main() {
 
       expect(loadMoreCallCount, 1);
     });
+
+    testWidgets('keeps a paged-in record open across an app resume', (
+      tester,
+    ) async {
+      final repository = _InMemoryHistoryRepository(45);
+      final controller = LocalActivityHistoryController(
+        repository: repository,
+        uploadService: ActivityUploadService(),
+        shareService: FakeShareService(),
+      );
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        AdaptiveApp(
+          title: 'Test',
+          home: ActivityHistoryScreen(
+            urlLauncher: const UrlLauncherService(),
+            controller: controller,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await controller.loadMore();
+      await controller.loadMore();
+      await tester.pumpAndSettle();
+      expect(controller.records, hasLength(45));
+
+      await tester.fling(
+        find.byType(Scrollable).first,
+        const Offset(0, -9000),
+        9000,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(ActivityRecordTile).last);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.activityHistoryDetailsTitle), findsOneWidget);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.activityHistoryDetailsMissing), findsNothing);
+      expect(find.text(l10n.activityHistoryDetailsTitle), findsOneWidget);
+    });
   });
 
   // -------------------------------------------------------------------------
@@ -497,6 +540,40 @@ final _uploadedRecord = LocalActivityRecord(
 // ---------------------------------------------------------------------------
 // Fake controllers
 // ---------------------------------------------------------------------------
+
+/// Repository over [count] in-memory records, newest first, paged like the
+/// store.
+class _InMemoryHistoryRepository extends LocalActivityRepository {
+  _InMemoryHistoryRepository(int count)
+    : _records = [
+        for (var i = 0; i < count; i++)
+          LocalActivityRecord(
+            id: 'rec-$i',
+            activityType: ActivityType.run,
+            startedAt: DateTime.utc(2024, 1, 1, 8).subtract(Duration(days: i)),
+            endedAt: DateTime.utc(2024, 1, 1, 9).subtract(Duration(days: i)),
+            elapsedDurationSeconds: 1800,
+            distanceMeters: 3000.0,
+            pointCount: 100 + i,
+            gpxFileName: 'rec-$i.gpx',
+            uploadStatus: LocalActivityUploadStatus.uploaded,
+            createdAt: DateTime.utc(2024, 1, 1).subtract(Duration(days: i)),
+            updatedAt: DateTime.utc(2024, 1, 1).subtract(Duration(days: i)),
+          ),
+      ],
+      super(supportDirectoryProvider: () async => throw StateError('unused'));
+
+  final List<LocalActivityRecord> _records;
+
+  @override
+  Future<List<LocalActivityRecord>> listPage({
+    required int offset,
+    required int limit,
+  }) async => _records.skip(offset).take(limit).toList();
+
+  @override
+  Future<bool> hasGpx(LocalActivityRecord record) async => false;
+}
 
 class _LoadedEmptyHistoryController extends LocalActivityHistoryController {
   _LoadedEmptyHistoryController()

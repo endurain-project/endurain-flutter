@@ -11,7 +11,7 @@ extension CoreLocationActivityRecorder {
     func handleAutoPausedLocationFix(
         _ session: ActiveActivitySessionData,
         _ location: CLLocation
-    ) {
+    ) async {
         guard let detector = autoPauseDetector else {
             return
         }
@@ -28,8 +28,8 @@ extension CoreLocationActivityRecorder {
             pausedAt: .some(nil),
             pausedAutomatically: false
         )
-        guard store.saveSession(resumed) else {
-            stopAfterPersistenceFailure()
+        guard await pipeline.saveSession(resumed) else {
+            await stopAfterPersistenceFailure()
             return
         }
         segmenter.resumedFromPause = true
@@ -38,12 +38,12 @@ extension CoreLocationActivityRecorder {
             session: resumed
         )
         // Queue the state cue before this fix can enqueue a progress update.
-        announcements.speakTransitionCue(autoPaused: false)
+        await announcements.speakTransitionCue(autoPaused: false)
         // Persist this same triggering fix as the first point of the new
         // segment, matching the manual resume flow (`resumedFromPause` forces
         // a segment break above).
-        handleActiveLocationFix(resumed, location)
-        announcements.scheduleNextTimeAnnouncement()
+        await handleActiveLocationFix(resumed, location)
+        await announcements.scheduleNextTimeAnnouncement()
     }
 
     /// Auto-pauses once the stillness reaches the pause delay while the
@@ -53,20 +53,15 @@ extension CoreLocationActivityRecorder {
     /// so no further fix would reach the detector to time the stillness.
     /// Does nothing when one is already pending, auto-pause is off, or the
     /// recording is not active.
-    func scheduleStationaryAutoPause() {
-        guard stationaryAutoPauseTask == nil,
+    func scheduleStationaryAutoPause() async {
+        guard !stationaryAutoPause.isScheduled,
               let dueAtMillis = autoPauseDetector?.autoPauseDueAtMillis,
-              store.loadSession()?.status == ActiveActivitySessionData.statusRecording else {
+              await store.loadSession()?.status == ActiveActivitySessionData.statusRecording else {
             return
         }
         let delayMillis = max(0, dueAtMillis - LocationFixPolicy.nowMillis())
-        stationaryAutoPauseTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(delayMillis) * 1_000_000)
-            guard !Task.isCancelled, let self else {
-                return
-            }
-            self.stationaryAutoPauseTask = nil
-            self.autoPauseWhileStationary(atMillis: LocationFixPolicy.nowMillis())
+        stationaryAutoPause.schedule(afterNanoseconds: UInt64(delayMillis) * 1_000_000) { [weak self] in
+            await self?.autoPauseWhileStationary(atMillis: LocationFixPolicy.nowMillis())
         }
     }
 
@@ -77,38 +72,31 @@ extension CoreLocationActivityRecorder {
     /// device, so the scheduled pause may not have run yet when movement
     /// wakes the app. Without this the moving fix would reset the stillness
     /// timer and the stop would count as recorded time.
-    func applyOverdueStationaryAutoPause(atMillis millis: Int64) {
-        guard stationaryAutoPauseTask != nil,
+    func applyOverdueStationaryAutoPause(atMillis millis: Int64) async {
+        guard stationaryAutoPause.isScheduled,
               let dueAtMillis = autoPauseDetector?.autoPauseDueAtMillis,
               millis >= dueAtMillis else {
             return
         }
-        cancelStationaryAutoPause()
-        autoPauseWhileStationary(atMillis: millis)
-    }
-
-    /// Drops the pending stationary auto-pause, for a fix that shows the
-    /// device moving again or a stop, pause or resume.
-    func cancelStationaryAutoPause() {
-        stationaryAutoPauseTask?.cancel()
-        stationaryAutoPauseTask = nil
+        stationaryAutoPause.cancel()
+        await autoPauseWhileStationary(atMillis: millis)
     }
 
     /// Auto-pauses, back-dated to the last movement, when the stillness
     /// reached the pause delay by [millis].
-    private func autoPauseWhileStationary(atMillis millis: Int64) {
+    private func autoPauseWhileStationary(atMillis millis: Int64) async {
         guard let detector = autoPauseDetector,
-              let session = store.loadSession(),
+              let session = await store.loadSession(),
               session.status == ActiveActivitySessionData.statusRecording else {
             return
         }
         if case .autoPause = detector.onStationary(atMillis: millis) {
-            transitionToAutoPaused(session, nowMillis: millis)
+            await transitionToAutoPaused(session, nowMillis: millis)
         }
     }
 
-    func transitionToAutoPaused(_ session: ActiveActivitySessionData, nowMillis: Int64) {
-        cancelStationaryAutoPause()
+    func transitionToAutoPaused(_ session: ActiveActivitySessionData, nowMillis: Int64) async {
+        stationaryAutoPause.cancel()
         // Back-date the pause to when movement last stopped so the stillness
         // delay is not counted as recorded time.
         let anchorMillis = IsoTime.toEpochMillis(session.resumedAt ?? session.startedAt)
@@ -122,8 +110,8 @@ extension CoreLocationActivityRecorder {
             elapsedDurationSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: pausedAtMillis),
             pausedAutomatically: true
         )
-        guard store.saveSession(paused) else {
-            stopAfterPersistenceFailure()
+        guard await pipeline.saveSession(paused) else {
+            await stopAfterPersistenceFailure()
             return
         }
         ActivityRecorderCoordinator.shared.emitSession(
@@ -132,8 +120,8 @@ extension CoreLocationActivityRecorder {
         )
         // Cancel queued progress speech before announcing the state change.
         AudioAnnouncer.shared.stop()
-        announcements.speakTransitionCue(autoPaused: true)
-        announcements.flush()
+        await announcements.speakTransitionCue(autoPaused: true)
+        await announcements.flush()
         announcements.cancelTimeAnnouncement()
         // Deliberately does not call `stopCollection()`: an automatic pause
         // must keep monitoring location so movement can resume the recording

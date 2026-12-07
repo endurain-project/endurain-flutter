@@ -54,7 +54,8 @@ class SecureStorageService {
 
   // Keys for stored values
   static const _serverUrlKey = 'server_url';
-  static const _usernameKey = 'username';
+  // Written by app versions that kept the username outside the session.
+  static const _legacyUsernameKey = 'username';
   static const _accessTokenKey = 'access_token';
   static const _refreshTokenKey = 'refresh_token';
   static const _sessionIdKey = 'session_id';
@@ -194,11 +195,6 @@ class SecureStorageService {
     await write(key: _serverUrlKey, value: url);
   }
 
-  Future<String?> getUsername() => read(key: _usernameKey);
-  Future<void> setUsername(String username) =>
-      write(key: _usernameKey, value: username);
-  Future<void> deleteUsername() => delete(key: _usernameKey);
-
   // Token-specific methods. Only the pre-v2 credential keys are handled here;
   // the session lives in the `auth_session_v2` blob.
   @visibleForTesting
@@ -232,14 +228,15 @@ class SecureStorageService {
 
   Future<void> deleteAuthSession() => delete(key: _authSessionKey);
 
-  /// Purges the individual credential keys written by app versions before the
-  /// single `auth_session_v2` blob. Called on every canonical session write so
+  /// Purges the individual credential keys and the separate username key
+  /// written by app versions before the single `auth_session_v2` blob. Called on every canonical session write so
   /// stale pre-v2 keys never linger in the keychain.
   Future<void> clearLegacyAuthTokens() async {
     await deleteAccessToken();
     await deleteRefreshToken();
     await deleteSessionId();
     await deleteAccessTokenExpiresAt();
+    await delete(key: _legacyUsernameKey);
   }
 
   /// Deletes every value in secure storage.

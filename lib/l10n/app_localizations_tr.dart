@@ -235,6 +235,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'İstek zaman aşımına uğradı. Bağlantınızı kontrol edip tekrar deneyin.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Sunucuya ulaşılamadı. Bağlantınızı ve sunucu adresini kontrol edin';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Güvenli depolamadan silinemiyor. Cihaz depolamanız kullanılamıyor olabilir.';
 
@@ -562,6 +566,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Konum izni engellendi. Konum erişimine izin vermek için ayarları açın.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Kayıt için hassas konum gerekir. Hassas konuma izin vermek için ayarları açın.';
 
   @override
   String get activityLocationServiceDisabled => 'Konum hizmetleri devre dışı.';
@@ -1005,6 +1013,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Uygulama kullanılırken izin verilir';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'İzin verildi, yalnızca yaklaşık konum';
 
   @override
   String get deviceAccessLocationBlocked => 'Sistem ayarlarında engellendi';

@@ -150,7 +150,6 @@ class AppServices {
     deleteActivities: _activity.localActivities.deleteAll,
     clearWatchLedger: _watch.ledger.clear,
     clearLegacyProfileAliases: _legacyProfileAliases.clear,
-    clearUsername: _infra.secureStorage.deleteUsername,
     clearDiagnostics: _infra.diagnostics.clearReport,
   );
 

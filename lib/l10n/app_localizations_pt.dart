@@ -249,6 +249,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O pedido expirou. Verifique a sua ligação e tente novamente.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Não foi possível contactar o servidor. Verifique a sua ligação e o endereço do servidor';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Não foi possível eliminar do armazenamento seguro. O armazenamento do seu dispositivo pode estar indisponível.';
 
@@ -577,6 +581,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'A permissão de localização está bloqueada. Abra as definições para permitir o acesso à localização.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'A gravação precisa da localização exata. Abra as definições para permitir a localização exata.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1026,6 +1034,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deviceAccessLocationWhileUsing => 'Permitido ao usar o aplicativo';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Permitido, apenas localização aproximada';
 
   @override
   String get deviceAccessLocationBlocked =>

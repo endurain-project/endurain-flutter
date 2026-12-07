@@ -23,7 +23,7 @@ class ServerSettingsController extends SafeNotifier {
   /// screen applies its own localized fallback for display.
   String? get serverUrl => _serverUrl;
 
-  /// The stored username, or `null` when not logged in. The screen applies its
+  /// The signed-in account's username, or `null` when not logged in. The screen applies its
   /// own localized fallback for display.
   String? get username => _username;
 

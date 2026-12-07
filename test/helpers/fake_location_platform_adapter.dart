@@ -30,6 +30,8 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
     this.serviceEnabled = true,
     this.permission = LocationPermission.whileInUse,
     this.requestedPermission = LocationPermission.whileInUse,
+    this.accuracy = LocationAccuracyStatus.precise,
+    this.requestedAccuracy = LocationAccuracyStatus.precise,
     this.platformError,
   }) : currentPosition = currentPosition ?? testPosition();
 
@@ -38,6 +40,10 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
   final bool serviceEnabled;
   final LocationPermission permission;
   final LocationPermission requestedPermission;
+
+  /// The accuracy granted now, and after a request for precise location.
+  LocationAccuracyStatus accuracy;
+  final LocationAccuracyStatus requestedAccuracy;
 
   /// When set, the service/permission calls throw it (e.g. a
   /// PlatformException from the native channel).
@@ -116,5 +122,18 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
   Future<LocationPermission> requestPermission() async {
     _throwIfConfigured();
     return requestedPermission;
+  }
+
+  @override
+  Future<LocationAccuracyStatus> getLocationAccuracy() async {
+    _throwIfConfigured();
+    return accuracy;
+  }
+
+  @override
+  Future<LocationAccuracyStatus> requestPreciseAccuracy() async {
+    _throwIfConfigured();
+    accuracy = requestedAccuracy;
+    return accuracy;
   }
 }

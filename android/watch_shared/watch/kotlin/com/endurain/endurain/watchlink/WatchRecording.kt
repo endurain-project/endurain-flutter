@@ -190,11 +190,7 @@ class WatchRecordingStore(val directory: File) {
 
     @Throws(IOException::class)
     fun update(recording: WatchRecording) {
-        val temporary = File(directory, "recording.json.tmp")
-        temporary.writeText(recording.toJson().toString())
-        if (!temporary.renameTo(recordingFile)) {
-            throw IOException("Could not save the recording state")
-        }
+        writeFileAtomically(recordingFile, recording.toJson().toString().toByteArray(Charsets.UTF_8))
     }
 
     /**

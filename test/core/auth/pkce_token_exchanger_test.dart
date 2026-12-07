@@ -105,7 +105,6 @@ void main() {
 
       final session = await AuthSessionStore(storage: storage).readSession();
       expect(session?.username, 'joao');
-      expect(await storage.getUsername(), 'joao');
     });
 
     test('accepts the UUID account id of a v0.21 server', () async {

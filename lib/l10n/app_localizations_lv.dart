@@ -241,6 +241,10 @@ class AppLocalizationsLv extends AppLocalizations {
       'Pieprasījuma noildze. Pārbaudiet savienojumu un mēģiniet vēlreiz.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Neizdevās sasniegt serveri. Pārbaudiet savienojumu un servera adresi';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nevar izdzēst no drošās krātuves. Ierīces krātuve, iespējams, nav pieejama.';
 
@@ -568,6 +572,10 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Atrašanās vietas atļauja ir bloķēta. Atveriet iestatījumus, lai atļautu piekļuvi atrašanās vietai.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Ierakstīšanai nepieciešama precīza atrašanās vieta. Atveriet iestatījumus, lai atļautu precīzu atrašanās vietu.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1018,6 +1026,10 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Atļauts lietotnes lietošanas laikā';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Atļauts, tikai aptuvena atrašanās vieta';
 
   @override
   String get deviceAccessLocationBlocked => 'Bloķēts sistēmas iestatījumos';

@@ -283,14 +283,10 @@ class AuthSessionStore {
   Future<void> _writeCanonicalSession(AuthSession session) async {
     await _storage.setServerUrl(session.origin);
     await _storage.setAuthSession(jsonEncode(session.toJson()));
-    // The session is stored at this point. Purging pre-v2 keys and keeping
-    // the login-form username are housekeeping: a failure there must not fail
-    // the write, and both are retried at the next canonical write.
+    // The session is stored at this point. Purging pre-v2 keys is
+    // housekeeping: a failure there must not fail the write, and it is
+    // retried at the next canonical write.
     await _tryWrite(_storage.clearLegacyAuthTokens);
-    final username = session.username;
-    if (username != null) {
-      await _tryWrite(() => _storage.setUsername(username));
-    }
   }
 
   Future<void> clear() => _mutate(_clearUnlocked);

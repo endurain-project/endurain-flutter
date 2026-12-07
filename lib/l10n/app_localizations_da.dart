@@ -244,6 +244,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Anmodningen fik timeout. Tjek din forbindelse, og prøv igen.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Kunne ikke nå serveren. Tjek din forbindelse og serveradressen';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Kan ikke slette fra sikker lagring. Enhedens lagring er muligvis ikke tilgængelig.';
 
@@ -567,6 +571,10 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Placeringstilladelsen er blokeret. Åbn indstillingerne for at tillade placeringsadgang.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Registrering kræver præcis placering. Åbn indstillingerne for at tillade præcis placering.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1016,6 +1024,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get deviceAccessLocationWhileUsing => 'Tilladt, mens du bruger appen';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Tilladt, kun omtrentlig placering';
 
   @override
   String get deviceAccessLocationBlocked => 'Blokeret i systemindstillinger';

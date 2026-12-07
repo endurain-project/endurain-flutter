@@ -247,6 +247,10 @@ class AppLocalizationsSk extends AppLocalizations {
       'Vypršal časový limit požiadavky. Skontrolujte pripojenie a skúste to znova.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Server nie je dostupný. Skontrolujte pripojenie a adresu servera';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Zo zabezpečeného úložiska nie je možné odstrániť. Úložisko zariadenia nemusí byť dostupné.';
 
@@ -572,6 +576,10 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Povolenie polohy je zablokované. Otvorte nastavenia a povoľte prístup k polohe.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Záznam vyžaduje presnú polohu. Otvorte nastavenia a povoľte presnú polohu.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1038,6 +1046,10 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Povolené pri používaní aplikácie';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Povolené, iba približná poloha';
 
   @override
   String get deviceAccessLocationBlocked =>

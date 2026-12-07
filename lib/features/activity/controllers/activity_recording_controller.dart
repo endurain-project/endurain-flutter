@@ -80,6 +80,7 @@ class ActivityRecordingController extends SafeNotifier {
   AppException? _uploadError;
   Future<void>? _activeUpload;
   Future<bool>? _activeRecovery;
+  Future<void>? _activeFinalize;
   BackgroundLocationConfig? _backgroundConfig;
 
   ActivityRecordingState get state => _state;
@@ -234,9 +235,14 @@ class ActivityRecordingController extends SafeNotifier {
     _setState(completedState);
   }
 
-  Future<void> _finalizeCompletedState(
-    ActivityRecordingState completedState,
-  ) async {
+  /// Saves the completed recording once; a caller arriving while a save is in
+  /// flight awaits it rather than writing the same GPX file a second time.
+  Future<void> _finalizeCompletedState(ActivityRecordingState completedState) {
+    return _activeFinalize ??= _finalizeCompleted(completedState)
+        .whenComplete(() => _activeFinalize = null);
+  }
+
+  Future<void> _finalizeCompleted(ActivityRecordingState completedState) async {
     final localRecord = await _saveCompletedActivity(completedState);
     if (localRecord == null) {
       return;

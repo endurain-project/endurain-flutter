@@ -14,7 +14,7 @@ class NativeActivityRecorderChannelContract {
 
   /// Schema version for method arguments and event payloads. Native code
   /// rejects a call carrying another version (`unsupported_version`).
-  static const int payloadVersion = 4;
+  static const int payloadVersion = 5;
 
   static const String methodChannelName = 'endurain/activity_recorder/methods';
   static const String eventChannelName = 'endurain/activity_recorder/events';

@@ -36,6 +36,130 @@ void main() {
       }
     });
 
+    group('refreshing a paged list', () {
+      LocalActivityHistoryController build(LocalActivityRepository repo) {
+        final controller = LocalActivityHistoryController(
+          repository: repo,
+          uploadService: _uploadServiceReturning(201),
+          shareService: FakeShareService(),
+        );
+        addTearDown(controller.dispose);
+        return controller;
+      }
+
+      test('keeps every loaded page and the records on them', () async {
+        await _seedRecords(repository, 45);
+        final controller = build(repository);
+        await controller.load();
+        await controller.loadMore();
+        await controller.loadMore();
+        expect(controller.records, hasLength(45));
+        final pageThree = controller.records[44].id;
+
+        await controller.refresh();
+
+        expect(controller.records, hasLength(45));
+        expect(controller.recordById(pageThree), isNotNull);
+        expect(controller.error, isNull);
+      });
+
+      test('derives hasMore from what the refresh read', () async {
+        await _seedRecords(repository, 25);
+        final controller = build(repository);
+        await controller.load();
+        expect(controller.hasMore, isTrue);
+
+        await controller.refresh();
+        expect(controller.records, hasLength(20));
+        expect(controller.hasMore, isTrue);
+
+        await controller.loadMore();
+        await controller.refresh();
+        expect(controller.records, hasLength(25));
+        expect(controller.hasMore, isFalse);
+      });
+
+      test('drops a page that finishes after a refresh began', () async {
+        await _seedRecords(repository, 45);
+        final gated = _GatedListRepository(tempDirectory);
+        final controller = build(gated);
+        await controller.load();
+        gated.gated = true;
+
+        final more = controller.loadMore();
+        await pumpEventQueue();
+        final refresh = controller.refresh();
+        await pumpEventQueue();
+        expect(gated.pending, hasLength(2));
+        // The refresh answers first, then the stale page arrives.
+        gated.pending[1].complete();
+        await refresh;
+        gated.pending[0].complete();
+        await more;
+
+        gated.gated = false;
+        final expected = await gated.listPage(offset: 0, limit: 100);
+        expect(controller.records.map((r) => r.id), [
+          for (final record in expected.take(20)) record.id,
+        ]);
+        expect(controller.isLoading, isFalse);
+      });
+
+      test('stays loading until the current loader ends', () async {
+        await _seedRecords(repository, 45);
+        final gated = _GatedListRepository(tempDirectory);
+        final controller = build(gated);
+        await controller.load();
+        gated.gated = true;
+
+        final more = controller.loadMore();
+        await pumpEventQueue();
+        final refresh = controller.refresh();
+        await pumpEventQueue();
+        // The superseded page ends first; the refresh is still running.
+        gated.pending[0].complete();
+        await more;
+        expect(controller.isLoading, isTrue);
+
+        gated.pending[1].complete();
+        await refresh;
+        expect(controller.isLoading, isFalse);
+      });
+
+      test('does not page while a refresh is running', () async {
+        await _seedRecords(repository, 45);
+        final gated = _GatedListRepository(tempDirectory);
+        final controller = build(gated);
+        await controller.load();
+        gated.gated = true;
+
+        final refresh = controller.refresh();
+        await pumpEventQueue();
+        await controller.loadMore();
+        expect(gated.pending, hasLength(1));
+
+        gated.pending.single.complete();
+        await refresh;
+      });
+
+      test('drops a page that finishes after a delete', () async {
+        await _seedRecords(repository, 45);
+        final gated = _GatedListRepository(tempDirectory);
+        final controller = build(gated);
+        await controller.load();
+        gated.gated = true;
+
+        final more = controller.loadMore();
+        await pumpEventQueue();
+        await controller.delete(controller.records.first.id);
+        gated.pending.single.complete();
+        await more;
+
+        expect(controller.records, hasLength(19));
+        expect(controller.isLoading, isFalse);
+      });
+    });
+
     test('loads empty state', () async {
       final controller = LocalActivityHistoryController(
         repository: repository,
@@ -534,6 +658,28 @@ void main() {
   });
 }
 
+/// Stores [count] records whose `createdAt` rises with their index.
+Future<void> _seedRecords(LocalActivityRepository repository, int count) async {
+  for (var i = 0; i < count; i++) {
+    final at = DateTime.utc(2026, 6, 2, 10).add(Duration(minutes: i));
+    await repository.upsert(
+      LocalActivityRecord(
+        id: 'record_${i.toString().padLeft(2, '0')}',
+        activityType: ActivityType.run,
+        startedAt: at,
+        endedAt: at.add(const Duration(minutes: 30)),
+        elapsedDurationSeconds: 1800,
+        distanceMeters: 5000,
+        pointCount: 40,
+        gpxFileName: 'record_$i.gpx',
+        uploadStatus: LocalActivityUploadStatus.pending,
+        createdAt: at,
+        updatedAt: at,
+      ),
+    );
+  }
+}
+
 Future<LocalActivityRecord> _createRecord(
   LocalActivityRepository repository, {
   required String id,
@@ -676,4 +822,32 @@ class _UnreadableGpxRepository extends LocalActivityRepository {
   @override
   Future<String> readGpxContents(LocalActivityRecord record) async =>
       throw const FileSystemException('unreadable');
+}
+
+/// Repository over the seeded store whose page reads wait on [pending] once
+/// [gated] is set, so a test decides the order they finish in.
+class _GatedListRepository extends LocalActivityRepository {
+  _GatedListRepository(Directory directory)
+    : super(
+        supportDirectoryProvider: () async => directory,
+        store: createTestActivityStore(directory),
+      );
+
+  bool gated = false;
+  final List<Completer<void>> pending = [];
+
+  @override
+  Future<List<LocalActivityRecord>> listPage({
+    required int offset,
+    required int limit,
+  }) async {
+    if (gated) {
+      final gate = Completer<void>();
+      pending.add(gate);
+      final page = await super.listPage(offset: offset, limit: limit);
+      await gate.future;
+      return page;
+    }
+    return super.listPage(offset: offset, limit: limit);
+  }
 }

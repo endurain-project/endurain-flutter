@@ -240,6 +240,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The request timed out. Check your connection and try again.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Could not reach the server. Check your connection and the server address';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Unable to delete from secure storage. Your device storage may be unavailable.';
 
@@ -563,6 +567,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Location permission is blocked. Open settings to allow location access.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Recording needs precise location. Open settings to allow precise location.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1007,6 +1015,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceAccessLocationWhileUsing => 'Allowed while using the app';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Allowed, approximate location only';
 
   @override
   String get deviceAccessLocationBlocked => 'Blocked in system settings';

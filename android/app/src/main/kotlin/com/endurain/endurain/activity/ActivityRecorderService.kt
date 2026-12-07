@@ -68,7 +68,7 @@ class ActivityRecorderService : Service() {
         )
         warmUp = StartWarmUp(
             this, worker, collector, foreground, notifications,
-            hasLocationPermission = ::hasAnyLocationPermission,
+            hasLocationPermission = { locationAccessFailure() == null },
             recordingOwnsService = {
                 collection.isCollecting || store.loadSession()?.isActive == true
             },
@@ -106,8 +106,8 @@ class ActivityRecorderService : Service() {
         activeNotificationTitle = title
         activeNotificationText = text
         fixProcessor.resumedFromPause = false
-        if (!hasAnyLocationPermission()) {
-            failForLostPermission()
+        locationAccessFailure()?.let {
+            failForLocationAccess(it)
             foreground.stopBeforeForegroundWork()
             return
         }
@@ -124,8 +124,8 @@ class ActivityRecorderService : Service() {
     private fun handleResume() {
         val session = store.loadSession()
         fixProcessor.resumedFromPause = session != null
-        if (!hasAnyLocationPermission()) {
-            failForLostPermission()
+        locationAccessFailure()?.let {
+            failForLocationAccess(it)
             foreground.stopBeforeForegroundWork()
             return
         }
@@ -185,8 +185,8 @@ class ActivityRecorderService : Service() {
         if (rebaseTime && session.status == ActiveActivitySessionData.STATUS_RECORDING) {
             SessionRecovery.rebaseAfterInterruption(store, session)
         }
-        if (!hasAnyLocationPermission()) {
-            failForLostPermission()
+        locationAccessFailure()?.let {
+            failForLocationAccess(it)
             if (stickyRestart) {
                 notifications.postInterrupted()
                 stopSelf()
@@ -238,10 +238,10 @@ class ActivityRecorderService : Service() {
 
     private fun persistFailure() = SessionRecovery.persistFailure(store)
 
-    /** Persists and reports that location permission is gone. */
-    private fun failForLostPermission() {
+    /** Persists and reports why location access does not allow recording. */
+    private fun failForLocationAccess(reason: String) {
         persistFailure()
-        ActivityRecorderCoordinator.emitFailed(ActivityRecorderCoordinator.REASON_PERMISSION_LOST)
+        ActivityRecorderCoordinator.emitFailed(reason)
     }
 
     private fun stopCollection() = collection.stop()
@@ -299,7 +299,7 @@ class ActivityRecorderService : Service() {
         stopSelf()
     }
 
-    private fun hasAnyLocationPermission(): Boolean = hasLocationPermission(this)
+    private fun locationAccessFailure(): String? = locationAccessFailure(this)
 
     /** Swiping the app away ends a countdown's warm-up; a recording keeps running. */
     override fun onTaskRemoved(rootIntent: Intent?) {
@@ -353,21 +353,24 @@ class ActivityRecorderService : Service() {
         const val EXTRA_COUNTDOWN_SECONDS = "countdownSeconds"
 
         /**
-         * Whether the app holds fine or coarse location. Without either, a
-         * recorder started with `startForegroundService` cannot claim the
+         * Why location access does not allow recording, as a failure reason,
+         * or null when it does. Recording needs fine location: approximate
+         * fixes all fail the accuracy gate of [LocationFixProcessor], so the
+         * recording would have no route. Without any location, a recorder
+         * started with `startForegroundService` also cannot claim the
          * `location` foreground type on Android 14+, so callers check this
          * before starting it.
          */
-        fun hasLocationPermission(context: Context): Boolean {
-            return ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_FINE_LOCATION,
-            ) == PackageManager.PERMISSION_GRANTED ||
-                ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                ) == PackageManager.PERMISSION_GRANTED
+        fun locationAccessFailure(context: Context): String? = when {
+            isGranted(context, Manifest.permission.ACCESS_FINE_LOCATION) -> null
+            isGranted(context, Manifest.permission.ACCESS_COARSE_LOCATION) ->
+                ActivityRecorderCoordinator.REASON_PRECISION_REQUIRED
+            else -> ActivityRecorderCoordinator.REASON_PERMISSION_LOST
         }
+
+        private fun isGranted(context: Context, permission: String): Boolean =
+            ContextCompat.checkSelfPermission(context, permission) ==
+                PackageManager.PERMISSION_GRANTED
 
         private fun baseIntent(context: Context, action: String): Intent {
             return Intent(context, ActivityRecorderService::class.java).setAction(action)

@@ -390,6 +390,39 @@ void main() {
       expect(openedSettings, isTrue);
     });
 
+    testWidgets('shows settings action when precise location is needed', (
+      tester,
+    ) async {
+      var openedSettings = false;
+
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.failed,
+              lastError: ActivityRecordingError.locationPrecisionRequired,
+            ),
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: null,
+            onStart: (_) {},
+            onPause: null,
+            onResume: null,
+            onStop: null,
+            onOpenLocationSettings: () => openedSettings = true,
+          ),
+        ),
+      );
+
+      expect(
+        find.text(AppLocalizationsEn().activityLocationPrecisionRequired),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text(AppLocalizationsEn().activityOpenSettings));
+
+      expect(openedSettings, isTrue);
+    });
+
     testWidgets('shows upload actions for completed recordings', (
       tester,
     ) async {

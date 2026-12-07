@@ -1,4 +1,5 @@
 import 'dart:isolate';
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
@@ -43,7 +44,13 @@ class LocalActivityHistoryController extends SafeNotifier {
 
   List<LocalActivityRecord> _records = const [];
   Set<String> _busyRecordIds = const {};
-  bool _isLoading = false;
+
+  /// Loaders in flight; [isLoading] holds until the last one ends.
+  int _activeLoads = 0;
+
+  /// Bumped whenever the list is replaced or an item removed, so a page that
+  /// was read against the earlier list is dropped instead of appended.
+  int _listGeneration = 0;
   AppException? _error;
   bool _hasMore = true;
   bool _retainUploadedGpx = true;
@@ -62,7 +69,7 @@ class LocalActivityHistoryController extends SafeNotifier {
 
   List<LocalActivityRecord> get records => List.unmodifiable(_records);
 
-  bool get isLoading => _isLoading;
+  bool get isLoading => _activeLoads > 0;
 
   AppException? get error => _error;
 
@@ -123,61 +130,91 @@ class LocalActivityHistoryController extends SafeNotifier {
     await Future.wait([_loadFirstPage(), _loadRetainUploadedGpx()]);
   }
 
-  Future<void> _loadFirstPage() async {
-    _isLoading = true;
-    _error = null;
-    notify();
+  Future<void> _loadFirstPage() => _reloadFromStart(_pageSize);
+
+  /// Re-reads the rows already loaded (at least one page) from the start in
+  /// one query, so a refresh keeps the user's place in a long list.
+  Future<void> refresh() async {
+    await Future.wait([
+      _reloadFromStart(max(_records.length, _pageSize)),
+      _loadRetainUploadedGpx(),
+    ]);
+  }
+
+  Future<void> _reloadFromStart(int limit) async {
+    final generation = ++_listGeneration;
+    _beginLoad();
     try {
-      final page = await _repository.listPage(offset: 0, limit: _pageSize);
-      _records = page;
-      _hasMore = page.length == _pageSize;
+      // One extra row tells whether anything follows what was asked for.
+      final rows = await _repository.listPage(offset: 0, limit: limit + 1);
+      if (generation == _listGeneration) {
+        _records = rows.take(limit).toList();
+        _hasMore = rows.length > limit;
+      }
     } catch (error) {
-      _error = _asAppException(error);
+      if (generation == _listGeneration) {
+        _error = _asAppException(error);
+      }
     } finally {
-      _isLoading = false;
-      notify();
+      _endLoad();
     }
   }
 
   /// Loads one record for a details route without depending on list paging.
   Future<void> loadRecord(String id) async {
-    _isLoading = true;
-    _error = null;
-    notify();
+    final generation = ++_listGeneration;
+    _beginLoad();
     try {
       final record = await _repository.get(id);
-      _records = record == null ? const [] : [record];
-      _hasMore = false;
+      if (generation == _listGeneration) {
+        _records = record == null ? const [] : [record];
+        _hasMore = false;
+      }
     } catch (error) {
-      _error = _asAppException(error);
+      if (generation == _listGeneration) {
+        _error = _asAppException(error);
+      }
     } finally {
-      _isLoading = false;
-      notify();
+      _endLoad();
     }
   }
 
   Future<void> loadMore() async {
-    if (_isLoading || !_hasMore) {
+    if (isLoading || !_hasMore) {
       return;
     }
-    _isLoading = true;
-    notify();
+    final generation = _listGeneration;
+    _beginLoad(clearError: false);
     try {
       final page = await _repository.listPage(
         offset: _records.length,
         limit: _pageSize,
       );
-      _records = [..._records, ...page];
-      _hasMore = page.length == _pageSize;
+      if (generation == _listGeneration) {
+        _records = [..._records, ...page];
+        _hasMore = page.length == _pageSize;
+      }
     } catch (error) {
-      _error = _asAppException(error);
+      if (generation == _listGeneration) {
+        _error = _asAppException(error);
+      }
     } finally {
-      _isLoading = false;
-      notify();
+      _endLoad();
     }
   }
 
-  Future<void> refresh() => load();
+  void _beginLoad({bool clearError = true}) {
+    _activeLoads += 1;
+    if (clearError) {
+      _error = null;
+    }
+    notify();
+  }
+
+  void _endLoad() {
+    _activeLoads -= 1;
+    notify();
+  }
 
   Future<void> _loadRetainUploadedGpx() async {
     final repository = _retentionSettingsRepository;
@@ -288,6 +325,7 @@ class LocalActivityHistoryController extends SafeNotifier {
     try {
       await _repository.delete(id);
       await _removeImportProvenance?.call(id);
+      _listGeneration += 1;
       _records = _records.where((record) => record.id != id).toList();
       notify();
     } finally {

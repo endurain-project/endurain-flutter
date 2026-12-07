@@ -117,6 +117,7 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
       details == null
           ? l10n.errorMfaVerificationFailed
           : l10n.errorMfaVerificationFailedWithDetails(details),
+    AppErrorCode.networkUnavailable => l10n.errorNetworkUnavailable,
     AppErrorCode.noSessionIdReceived => l10n.errorNoSessionIdReceived,
     AppErrorCode.notAuthenticated => l10n.errorNotAuthenticated,
     AppErrorCode.passwordChangeFailed =>

@@ -248,6 +248,10 @@ class AppLocalizationsHr extends AppLocalizations {
       'Zahtjev je istekao. Provjerite vezu i pokušajte ponovno.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Poslužitelj nije dostupan. Provjerite vezu i adresu poslužitelja';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nije moguće izbrisati iz sigurne pohrane. Pohrana uređaja možda nije dostupna.';
 
@@ -573,6 +577,10 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Dopuštenje za lokaciju je blokirano. Otvorite postavke da biste dopustili pristup lokaciji.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Za snimanje je potrebna precizna lokacija. Otvorite postavke da biste dopustili preciznu lokaciju.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1035,6 +1043,10 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Dopušteno tijekom korištenja aplikacije';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Dopušteno, samo približna lokacija';
 
   @override
   String get deviceAccessLocationBlocked => 'Blokirano u postavkama sustava';

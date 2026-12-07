@@ -74,7 +74,9 @@ class ApiClient {
   /// de-duplicate retried uploads of the same activity.
   ///
   /// A final `4xx`/`5xx` answer or a transport error is recorded to
-  /// diagnostics, as `BaseHttpClient` does for the JSON verbs.
+  /// diagnostics, and a transport error becomes
+  /// [AppErrorCode.networkUnavailable], as `BaseHttpClient` does for the JSON
+  /// verbs.
   Future<http.StreamedResponse> uploadFile(
     String endpoint,
     String filePath,
@@ -105,7 +107,7 @@ class ApiClient {
         );
       }
       return response;
-    } catch (error) {
+    } catch (error, stackTrace) {
       recordHttpFailure(
         _diagnostics,
         method: 'POST',
@@ -113,7 +115,7 @@ class ApiClient {
         elapsed: stopwatch.elapsed,
         error: error,
       );
-      rethrow;
+      Error.throwWithStackTrace(asNetworkUnavailable(error), stackTrace);
     }
   }
 
@@ -142,18 +144,28 @@ class ApiClient {
         ApiConstants.idempotencyKeyHeader: idempotencyKey,
     };
 
-    Future<http.StreamedResponse> upload() => _uploadAdapter
-        .uploadFile(
-          url: url,
-          headers: headers,
-          filePath: filePath,
-          fieldName: fieldName,
-        )
-        .timeout(
-          _uploadTimeout,
-          onTimeout: () =>
-              throw const AppException(AppErrorCode.requestTimeout),
-        );
+    // An upload with no response headers within the timeout is aborted. Each
+    // attempt has its own trigger, so the retry after a `401` is never aborted
+    // by the first attempt's. A retry of an upload the server processed
+    // before the abort is safe: it carries the same Idempotency-Key.
+    Future<http.StreamedResponse> upload() {
+      final abort = Completer<void>();
+      return _uploadAdapter
+          .uploadFile(
+            url: url,
+            headers: headers,
+            filePath: filePath,
+            fieldName: fieldName,
+            abortTrigger: abort.future,
+          )
+          .timeout(
+            _uploadTimeout,
+            onTimeout: () {
+              abort.complete();
+              throw const AppException(AppErrorCode.requestTimeout);
+            },
+          );
+    }
 
     http.StreamedResponse response = await upload();
 

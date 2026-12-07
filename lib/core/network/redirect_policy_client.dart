@@ -114,7 +114,8 @@ class RedirectPolicyClient extends http.BaseClient {
   }
 
   /// Builds the follow-up request, applying method rewriting and dropping
-  /// credentials on a cross-origin hop.
+  /// credentials on a cross-origin hop. An abortable request keeps its abort
+  /// trigger, so a timeout still aborts whichever hop is in flight.
   static http.Request _nextRequest(
     http.Request previous,
     Uri target,
@@ -123,7 +124,14 @@ class RedirectPolicyClient extends http.BaseClient {
     final becomesGet = _becomesGet(statusCode, previous.method);
     final method = becomesGet ? 'GET' : previous.method;
 
-    final next = http.Request(method, target);
+    final next = switch (previous) {
+      http.Abortable(:final abortTrigger) => http.AbortableRequest(
+        method,
+        target,
+        abortTrigger: abortTrigger,
+      ),
+      _ => http.Request(method, target),
+    };
     final sameOrigin = _isSameOrigin(previous.url, target);
     previous.headers.forEach((name, value) {
       if (!sameOrigin && _credentialHeaders.contains(name.toLowerCase())) {

@@ -4,12 +4,43 @@ import HealthKit
 // MARK: - Finishing
 
 extension WorkoutManager {
+    /// Ends the session and finishes with what was recorded after HealthKit
+    /// reports that the session failed. Before the workout runs it only
+    /// cleans up. Late state changes of the failed session find nothing left
+    /// to finish.
+    func handleSessionFailure(_ error: Error, from sessionId: ObjectIdentifier) async {
+        guard isCurrent(sessionId) else { return }
+        let message = String(localized: "The workout session stopped unexpectedly.")
+        switch phase {
+        case .countingDown:
+            cancelCountdown()
+            errorMessage = message
+        case .starting:
+            failStart(session: startingSession ?? session, error: error)
+        case .running, .paused, .ending:
+            guard let session else { return }
+            errorMessage = message
+            session.end()
+            await finish(at: Date())
+        case .idle, .finished:
+            break
+        }
+    }
+
+    /// Queues the workout once: a second call (a late `.ended` after a
+    /// failure, say) never replaces the summary or queues it again.
     func finish(at endDate: Date) async {
+        endTimeoutTask?.cancel()
+        endTimeoutTask = nil
+        guard !isFinishing else { return }
         guard let recording else {
+            if case .finished = phase { return }
             detach()
             phase = .idle
             return
         }
+        isFinishing = true
+        defer { isFinishing = false }
         location.stop()
         route.flush()
 
@@ -66,7 +97,7 @@ extension WorkoutManager {
                 elapsedSeconds: elapsedSeconds,
                 healthWorkoutId: healthWorkoutId
             )
-            try PhoneLink.shared.enqueue(data, sessionId: recording.sessionId)
+            try phoneLink.enqueue(data, sessionId: recording.sessionId)
             store.clear()
             glance.saveLastWorkout(WorkoutGlance.LastWorkout(
                 activityType: recording.activityType,

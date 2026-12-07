@@ -50,4 +50,41 @@ final class SharedPlatformTests: XCTestCase {
         )
         XCTAssertNotNil(dictionary[CoreLocationActivityRecorder.fullAccuracyPurposeKey])
     }
+
+    private func makeAtomicWriteDirectory() throws -> URL {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+        return directory
+    }
+
+    func testWriteFileAtomicallyReplacesTheFileAndLeavesNoTemporaryFile() throws {
+        let directory = try makeAtomicWriteDirectory()
+        let file = directory.appendingPathComponent("state.json")
+
+        try writeFileAtomically(Data("old and longer content".utf8), to: file)
+        try writeFileAtomically(Data("new".utf8), to: file)
+
+        XCTAssertEqual(try Data(contentsOf: file), Data("new".utf8))
+        XCTAssertEqual(
+            try FileManager.default.contentsOfDirectory(atPath: directory.path),
+            ["state.json"]
+        )
+    }
+
+    func testFailedAtomicWriteRemovesTheTemporaryFile() throws {
+        let directory = try makeAtomicWriteDirectory()
+        // A non-empty directory at the target makes the final rename fail.
+        let blocked = directory.appendingPathComponent("blocked.json")
+        try FileManager.default.createDirectory(at: blocked, withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: blocked.appendingPathComponent("child"))
+
+        XCTAssertThrowsError(try writeFileAtomically(Data("new".utf8), to: blocked))
+
+        XCTAssertEqual(
+            try FileManager.default.contentsOfDirectory(atPath: directory.path),
+            ["blocked.json"]
+        )
+    }
 }

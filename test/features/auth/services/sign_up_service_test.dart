@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:endurain/core/config/api_endpoints.dart';
 import 'package:endurain/core/config/app_config.dart';
@@ -120,6 +121,23 @@ void main() {
                 'details',
                 'That username is already taken',
               ),
+        ),
+      );
+    });
+
+    test('reports an unreachable server as a typed error', () async {
+      final service = _service(
+        (_) async => throw const SocketException('Connection refused'),
+      );
+
+      await expectLater(
+        _signUp(service),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.code,
+            'code',
+            AppErrorCode.networkUnavailable,
+          ),
         ),
       );
     });

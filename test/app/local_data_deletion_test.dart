@@ -49,7 +49,6 @@ void main() {
       deleteActivities: step('deleteActivities'),
       clearWatchLedger: step('clearWatchLedger'),
       clearLegacyProfileAliases: step('clearLegacyProfileAliases'),
-      clearUsername: step('clearUsername'),
       clearDiagnostics: step('clearDiagnostics'),
     );
 
@@ -65,7 +64,6 @@ void main() {
         'deleteActivities',
         'clearWatchLedger',
         'clearLegacyProfileAliases',
-        'clearUsername',
         'clearDiagnostics',
       ]);
     });

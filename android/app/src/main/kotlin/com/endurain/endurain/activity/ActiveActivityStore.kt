@@ -121,13 +121,23 @@ class ActiveActivityStore private constructor(appContext: Context) {
         }
     }
 
-    fun appendPoints(points: List<RecordedActivityPointData>) {
+    /**
+     * Appends [points] only while the stored session is still [sessionId], and
+     * returns whether it did. The recorder thread reads the session, then
+     * appends later; a discard that cleared the store in between must not get
+     * its points file (and with it an orphaned session) recreated.
+     */
+    fun appendPoints(sessionId: String, points: List<RecordedActivityPointData>): Boolean {
         if (points.isEmpty()) {
-            return
+            return false
         }
         synchronized(lock) {
+            if (loadSession()?.localSessionId != sessionId) {
+                return false
+            }
             ensureDir()
             pointsLog.append(points)
+            return true
         }
     }
 
@@ -176,7 +186,11 @@ class ActiveActivityStore private constructor(appContext: Context) {
      */
     fun saveAnnouncementState(state: AnnouncementStateData) {
         synchronized(lock) {
-            ensureDir()
+            // A teardown flush that lands after a discard must not leave an
+            // announcement file behind as recoverable data.
+            if (!sessionFile.exists()) {
+                return
+            }
             var output: java.io.FileOutputStream? = null
             try {
                 output = atomicAnnouncementFile.startWrite()

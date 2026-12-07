@@ -126,17 +126,19 @@ final class WorkoutLiveActivityTests: XCTestCase {
     XCTAssertEqual((reply as? FlutterError)?.code, ActivityRecorderChannel.errorArgs)
   }
 
-  func testStoreReportsSavesAndClears() throws {
+  func testPipelineReportsSavesAndClears() async throws {
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
     addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
-    let store = ActiveActivityStore(activeDirectory: directory)
+    let pipeline = ActivityRecorderPipeline(store: ActiveActivityStore(activeDirectory: directory))
     var changes: [String?] = []
-    store.onSessionChange = { changes.append($0?.status) }
+    pipeline.onSessionChange = { changes.append($0?.status) }
 
-    XCTAssertTrue(store.saveSession(session(status: ActiveActivitySessionData.statusRecording)))
-    XCTAssertTrue(store.clear())
+    let saved = await pipeline.saveSession(session(status: ActiveActivitySessionData.statusRecording))
+    let cleared = await pipeline.clear()
 
+    XCTAssertTrue(saved)
+    XCTAssertTrue(cleared)
     XCTAssertEqual(changes, [ActiveActivitySessionData.statusRecording, nil])
   }
 }

@@ -1,5 +1,14 @@
 import Foundation
 
+/// What the recorder reads from the store to (re)start collecting, taken in
+/// one call.
+struct CollectionSnapshot {
+    let session: ActiveActivitySessionData?
+    let lastPoint: RecordedActivityPointData?
+    let pointCount: Int
+    let announcementState: AnnouncementStateData?
+}
+
 /// File-backed store for the in-progress activity recording on iOS.
 ///
 /// Mirrors the Android `ActiveActivityStore` and the Dart active store layout.
@@ -9,19 +18,20 @@ import Foundation
 /// Dart and native sides agree on the location. Never writes to shared or
 /// publicly visible storage.
 ///
-/// Main-actor isolated: the recorder, its channel and the HealthKit heart
-/// rate monitor all run there, so the actor serializes every read-modify-write
-/// of the files without a lock or a queue.
-@MainActor
-final class ActiveActivityStore {
+/// An actor, so its file work runs off the main thread, one call at a time.
+/// Every method is synchronous inside the actor, so each read-modify-write is
+/// atomic. The order of calls across recorder operations comes from
+/// `ActivityRecorderPipeline`, which is the only caller besides tests. Never
+/// calls main-actor code: failures are thrown, and the pipeline reports them.
+actor ActiveActivityStore {
     static let shared = ActiveActivityStore()
 
     private let fileManager = FileManager.default
 
     private let activeDirectory: URL
     private let pointsLog: ActivePointsLog
-    private let directoryRemover: (URL) throws -> Void
-    private let sessionWriter: (Data, URL) throws -> Void
+    private let directoryRemover: @Sendable (URL) throws -> Void
+    private let sessionWriter: @Sendable (Data, URL) throws -> Void
 
     /// Identifies one version of the session file. Every write replaces the
     /// file atomically (new inode, new modification time), so a change by any
@@ -37,26 +47,30 @@ final class ActiveActivityStore {
     private var cachedSession: ActiveActivitySessionData?
     private var cachedStamp: FileStamp?
 
-    /// Called after this store saves a session, or with nil after it clears
-    /// the recording. Every native state change of a recording goes through
-    /// here, so the Live Activity follows it from this one place.
-    var onSessionChange: ((ActiveActivitySessionData?) -> Void)?
+    enum StoreError: Error {
+        case unencodableSession
+    }
+
+    enum SensorError: Error {
+        case invalidSession
+    }
 
     init(
         activeDirectory: URL? = nil,
-        directoryRemover: @escaping (URL) throws -> Void = { url in
+        directoryRemover: @escaping @Sendable (URL) throws -> Void = { url in
             try FileManager.default.removeItem(at: url)
         },
-        sessionWriter: @escaping (Data, URL) throws -> Void = { data, url in
+        sessionWriter: @escaping @Sendable (Data, URL) throws -> Void = { data, url in
             try data.write(to: url, options: .atomic)
         }
     ) {
-        self.activeDirectory = activeDirectory
+        let directory = activeDirectory
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
                 .appendingPathComponent("activity_records", isDirectory: true)
                 .appendingPathComponent("active", isDirectory: true)
+        self.activeDirectory = directory
         self.pointsLog = ActivePointsLog(
-            file: self.activeDirectory.appendingPathComponent("points.jsonl", isDirectory: false)
+            file: directory.appendingPathComponent("points.jsonl", isDirectory: false)
         )
         self.directoryRemover = directoryRemover
         self.sessionWriter = sessionWriter
@@ -74,6 +88,14 @@ final class ActiveActivityStore {
         return activeDirectory.appendingPathComponent("announcement.json", isDirectory: false)
     }
 
+    /// The files are only touched on this actor's executor, never on the
+    /// main thread; checked in debug builds at every file access.
+    private func assertOffMainThread() {
+        #if DEBUG
+        dispatchPrecondition(condition: .notOnQueue(.main))
+        #endif
+    }
+
     private func ensureDirectory() throws {
         if !fileManager.fileExists(atPath: activeDirectory.path) {
             try fileManager.createDirectory(
@@ -83,26 +105,19 @@ final class ActiveActivityStore {
         }
     }
 
-    @discardableResult
-    func saveSession(_ session: ActiveActivitySessionData) -> Bool {
-        guard let data = session.toJsonString()?.data(using: .utf8) else { return false }
-        do {
-            try ensureDirectory()
-            try sessionWriter(data, sessionFile)
-            remember(session)
-            onSessionChange?(session)
-            return true
-        } catch {
-            // Surface persistence failures via the coordinator; never log
-            // the session payload itself.
-            ActivityRecorderCoordinator.shared.emitFailed(
-                ActivityRecorderCoordinator.reasonPersistenceFailed
-            )
-            return false
+    /// Replaces the session file with [session]. Throws on I/O failure.
+    func saveSession(_ session: ActiveActivitySessionData) throws {
+        assertOffMainThread()
+        guard let data = session.toJsonString()?.data(using: .utf8) else {
+            throw StoreError.unencodableSession
         }
+        try ensureDirectory()
+        try sessionWriter(data, sessionFile)
+        remember(session)
     }
 
     func loadSession() -> ActiveActivitySessionData? {
+        assertOffMainThread()
         let stamp = sessionFileStamp()
         if let stamp, stamp == cachedStamp, let cachedSession {
             return cachedSession
@@ -119,6 +134,17 @@ final class ActiveActivityStore {
         cachedSession = session
         cachedStamp = stamp
         return session
+    }
+
+    /// The session, the last point, the point count and the announcement
+    /// state, for a collection (re)start.
+    func collectionSnapshot() -> CollectionSnapshot {
+        return CollectionSnapshot(
+            session: loadSession(),
+            lastPoint: lastPoint(),
+            pointCount: pointCount(),
+            announcementState: loadAnnouncementState()
+        )
     }
 
     /// Caches [session] as the content of the session file just written. If
@@ -146,6 +172,7 @@ final class ActiveActivityStore {
     }
 
     func hasRecoverableData() -> Bool {
+        assertOffMainThread()
         guard let files = try? fileManager.contentsOfDirectory(
             at: activeDirectory,
             includingPropertiesForKeys: nil
@@ -158,6 +185,7 @@ final class ActiveActivityStore {
     /// Appends already-validated points to the JSONL file. Throws on I/O
     /// failure so callers can surface a typed recorder failure.
     func appendPoints(_ points: [RecordedActivityPointData]) throws {
+        assertOffMainThread()
         if points.isEmpty {
             return
         }
@@ -165,11 +193,8 @@ final class ActiveActivityStore {
         try pointsLog.append(points)
     }
 
-    enum SensorError: Error {
-        case invalidSession
-    }
-
     func appendSensorSample(_ sample: RecordedSensorSampleData, localSessionId: String) throws {
+        assertOffMainThread()
         guard let session = loadSession(),
               session.localSessionId == localSessionId,
               session.status == ActiveActivitySessionData.statusRecording else {
@@ -181,6 +206,7 @@ final class ActiveActivityStore {
     }
 
     func readSensorSamples(localSessionId: String) throws -> [RecordedSensorSampleData] {
+        assertOffMainThread()
         guard loadSession()?.localSessionId == localSessionId else {
             throw SensorError.invalidSession
         }
@@ -201,32 +227,28 @@ final class ActiveActivityStore {
     /// returning entries at or after `sinceOffset` (counted across valid
     /// points only).
     func readPoints(sinceOffset: Int = 0, limit: Int = Int.max) throws -> [RecordedActivityPointData] {
+        assertOffMainThread()
         return try pointsLog.read(sinceOffset: sinceOffset, limit: limit)
     }
 
     func pointCount() -> Int {
+        assertOffMainThread()
         return pointsLog.count()
     }
 
     func lastPoint() -> RecordedActivityPointData? {
+        assertOffMainThread()
         return pointsLog.last()
     }
 
-    @discardableResult
-    func clear() -> Bool {
+    /// Removes every file of the recording. Throws when they cannot be
+    /// removed, and keeps them.
+    func clear() throws {
+        assertOffMainThread()
         cachedSession = nil
         cachedStamp = nil
-        do {
-            if fileManager.fileExists(atPath: activeDirectory.path) {
-                try directoryRemover(activeDirectory)
-            }
-            onSessionChange?(nil)
-            return true
-        } catch {
-            ActivityRecorderCoordinator.shared.emitFailed(
-                ActivityRecorderCoordinator.reasonPersistenceFailed
-            )
-            return false
+        if fileManager.fileExists(atPath: activeDirectory.path) {
+            try directoryRemover(activeDirectory)
         }
     }
 
@@ -236,6 +258,7 @@ final class ActiveActivityStore {
     /// `hasRecoverableData()` keeps working unchanged.
     @discardableResult
     func saveAnnouncementState(_ state: AnnouncementStateData) -> Bool {
+        assertOffMainThread()
         guard let json = state.toJsonString() else { return false }
         do {
             try ensureDirectory()
@@ -250,6 +273,7 @@ final class ActiveActivityStore {
 
     /// Returns the persisted announcement state, or `nil` when absent/corrupt.
     func loadAnnouncementState() -> AnnouncementStateData? {
+        assertOffMainThread()
         guard
             let data = try? Data(contentsOf: announcementFile),
             let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]

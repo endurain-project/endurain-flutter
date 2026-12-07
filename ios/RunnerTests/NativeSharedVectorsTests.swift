@@ -421,6 +421,7 @@ final class NativeSharedVectorsTests: XCTestCase {
       Set([
         ActivityRecorderCoordinator.reasonPermissionLost,
         ActivityRecorderCoordinator.reasonPersistenceFailed,
+        ActivityRecorderCoordinator.reasonPrecisionRequired,
       ]),
       try iosEntries(contract, "failureReasons"))
     XCTAssertEqual(
@@ -462,6 +463,9 @@ final class NativeSharedVectorsTests: XCTestCase {
       double(constants["announcementCheckpointIntervalSeconds"]))
     XCTAssertEqual(
       LocationFixPolicy.distanceFilterMeters, double(constants["phoneDistanceFilterMeters"]))
+    XCTAssertEqual(
+      CoreLocationActivityRecorder.fullAccuracyPurposeKey,
+      optionalString(constants["phoneFullAccuracyPurposeKey"]))
     XCTAssertEqual(WatchProtocol.maxPayloadBytes, int(constants["watchHandoffMaxPayloadBytes"]))
     XCTAssertEqual(
       HandoffFileStore.maxSessionIdBytes, int(constants["watchHandoffMaxSessionIdBytes"]))

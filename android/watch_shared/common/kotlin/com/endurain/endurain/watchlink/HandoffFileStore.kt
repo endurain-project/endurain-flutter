@@ -8,8 +8,8 @@ import java.io.IOException
  *
  * The phone uses it as the inbox of sessions received from the watch, and
  * the watch as the outbox of sessions waiting for the phone's
- * acknowledgement. Writes go to a temporary file renamed into place, so a
- * crash leaves either the previous file or the new one, never a partial one.
+ * acknowledgement. Writes go to a synced temporary file renamed into place,
+ * so a crash leaves either the previous file or the new one, never a partial one.
  *
  * File names are the hex encoding of the session id's UTF-8 bytes: injective
  * (two sessions never share a file), safe on any file system, and
@@ -33,12 +33,7 @@ class HandoffFileStore(val directory: File) {
                 throw IOException("Could not create ${directory.name}")
             }
             val target = File(directory, "$name.$EXTENSION")
-            val temporary = File(directory, "$name.$EXTENSION.tmp")
-            temporary.writeBytes(data)
-            if (!temporary.renameTo(target)) {
-                temporary.delete()
-                throw IOException("Could not store a handoff")
-            }
+            writeFileAtomically(target, data)
         }
     }
 

@@ -244,6 +244,10 @@ class AppLocalizationsNb extends AppLocalizations {
       'Forespørselen ble tidsavbrutt. Sjekk tilkoblingen og prøv igjen.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Kunne ikke nå serveren. Sjekk tilkoblingen og serveradressen';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Kan ikke slette fra sikker lagring. Enhetens lagring er kanskje ikke tilgjengelig.';
 
@@ -568,6 +572,10 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Posisjonstillatelsen er blokkert. Åpne innstillingene for å tillate posisjonstilgang.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Registrering krever nøyaktig posisjon. Åpne innstillingene for å tillate nøyaktig posisjon.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1016,6 +1024,10 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get deviceAccessLocationWhileUsing => 'Tillatt mens du bruker appen';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Tillatt, bare omtrentlig posisjon';
 
   @override
   String get deviceAccessLocationBlocked => 'Blokkert i systeminnstillingene';

@@ -731,7 +731,7 @@ class ActivityRecordingService {
   }
 
   Future<void> _recoverFailedSession() async {
-    if (!await recoverActiveSession() && !_isDisposed) {
+    if (!await _recovery.recover(isActive: false) && !_isDisposed) {
       _localSessionId = null;
       _connectionOrigin = null;
       _connectionProfileId = null;
@@ -743,9 +743,18 @@ class ActivityRecordingService {
   ///
   /// Live and paused sessions retain their status, including sessions waiting
   /// for their first fix. Only an explicitly stopped session is finalized.
+  ///
+  /// Runs behind the recorder commands so it cannot re-adopt a session that a
+  /// stop is finishing or that is waiting to be acknowledged.
   Future<bool> recoverActiveSession() {
     _ensureNotDisposed();
-    return _recovery.recover(isActive: _state.isActive);
+    return _commands.run(_recoverActiveSession);
+  }
+
+  Future<bool> _recoverActiveSession() async {
+    await _recovery.pending;
+    _ensureNotDisposed();
+    return _recovery.recover(isActive: _state.ownsRecorderSession);
   }
 
   ActivityTrackPoint _toTrackPointWithSensors(RecordedActivityPoint point) =>

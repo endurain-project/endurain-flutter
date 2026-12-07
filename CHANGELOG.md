@@ -45,6 +45,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Recording needs precise location on Android and iPhone. With only approximate location, the app asks for precise location and, if it is still approximate, does not start and offers to open the settings; before, the recording started but saved no route. Device Access shows when only approximate location is allowed.
+- On iPhone, the recorder writes points and the session off the main thread, through one queue that keeps fixes, heart-rate samples and commands in order, so writing a long recording no longer blocks the interface.
 - On iPhone, recording needs location access only while using the app; it no longer asks for "Always". The recorder keeps a recording going in the background and with the screen locked under "While Using the App", so the two dialogs that asked for "Always" before a recording are gone.
 - The iPhone privacy manifest declares the name, email address and user ID that signing up and signing in send to the Endurain server.
 - A wrong username or password at sign-in is reported in the app's language, and the message adds that a recently created account may still be waiting for email verification or an administrator's approval, since the server answers both the same way.
@@ -107,6 +109,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- On iPhone, turning Precise Location off during a recording ends it with the "precise location required" message, as on Android, instead of recording on without a route.
+- An Apple Watch workout whose HealthKit session fails now ends and is sent to the iPhone with what it recorded, instead of staying on screen with GPS on until the next launch. Ending a workout finishes after 20 seconds when HealthKit never reports the end, as on Wear OS.
+- A crash or power loss while the Wear OS or Apple Watch app saves its workout state, or while a phone or watch stores a workout handoff, no longer leaves an empty file. On Wear OS such a file cleared the workout's saved route on the next launch.
+- On Android, discarding a recording while a location fix is being saved no longer brings the recording back as a failed one.
+- Opening the map while a finished recording is being saved no longer saves it twice, which could corrupt its GPX file or mark it as failed.
+- The server settings screen no longer shows the previous account's username after logging out or after the session expires.
+- When the server cannot be reached, the app shows "Could not reach the server. Check your connection and the server address" in the app's language, instead of a raw error such as `SocketException` (for example when signing up).
+- A request that times out is now cancelled instead of being left running in the background, including uploads, which also release their connection when the server's answer is not read.
+- Returning to the app no longer collapses the activity history to its first page, and an activity opened from further down the list no longer shows as missing. Loading more activities while the list refreshes no longer duplicates or skips activities.
 - After signing in with SSO, the server settings screen shows the account's username instead of "Not logged in". The username now comes from the server profile on every sign-in.
 - Android and Wear OS no longer lose the first point written after a crash cut the last line of the recording file short. The Android, Wear OS and Apple Watch apps now sync each batch of points to disk, as the iPhone already did.
 - Pausing or stopping a recording that had failed no longer adds the time since the failure to its duration, on Android and iPhone.

@@ -63,7 +63,7 @@ extension WorkoutManager {
                 sessionId: UUID().uuidString,
                 activityType: WorkoutHealthKit.activityType(for: session.workoutConfiguration),
                 startedAt: session.startDate ?? Date(),
-                autoPause: PhoneLink.shared.autoPauseSettings
+                autoPause: phoneLink.autoPauseSettings
             )
             try? store.begin(recording)
             savedPoints = []

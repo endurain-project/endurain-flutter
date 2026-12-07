@@ -246,6 +246,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Pyyntö aikakatkaistiin. Tarkista yhteytesi ja yritä uudelleen.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Palvelimeen ei saatu yhteyttä. Tarkista yhteytesi ja palvelimen osoite';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Suojatusta tallennustilasta ei voi poistaa. Laitteen tallennustila ei ehkä ole käytettävissä.';
 
@@ -571,6 +575,10 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Sijaintilupa on estetty. Avaa asetukset salliaksesi sijainnin käytön.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Tallentaminen edellyttää tarkkaa sijaintia. Avaa asetukset salliaksesi tarkan sijainnin.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1022,6 +1030,10 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Sallittu sovellusta käytettäessä';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Sallittu, vain likimääräinen sijainti';
 
   @override
   String get deviceAccessLocationBlocked => 'Estetty järjestelmäasetuksissa';

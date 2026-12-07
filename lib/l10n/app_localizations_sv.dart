@@ -248,6 +248,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Begäran tog för lång tid. Kontrollera din anslutning och försök igen.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Det gick inte att nå servern. Kontrollera din anslutning och serveradressen';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Det går inte att ta bort från säker lagring. Enhetens lagring kanske inte är tillgänglig.';
 
@@ -572,6 +576,10 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Platsbehörigheten är blockerad. Öppna inställningarna för att tillåta platsåtkomst.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Inspelning kräver exakt plats. Öppna inställningarna för att tillåta exakt plats.';
 
   @override
   String get activityLocationServiceDisabled =>
@@ -1019,6 +1027,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get deviceAccessLocationWhileUsing => 'Tillåtet när du använder appen';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Tillåtet, endast ungefärlig plats';
 
   @override
   String get deviceAccessLocationBlocked => 'Blockerad i systeminställningar';

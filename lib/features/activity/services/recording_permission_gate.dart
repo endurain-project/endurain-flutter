@@ -8,6 +8,8 @@ import 'package:geolocator/geolocator.dart';
 /// While-in-use access is enough on every platform: the native recorders keep
 /// a recording going in the background and with the screen locked (an
 /// Android location foreground service, an iOS background activity session).
+/// Precise location is required: approximate fixes all fail the recorders'
+/// accuracy gate, so the recording would have no route.
 class RecordingPermissionGate {
   RecordingPermissionGate(this._location);
 
@@ -16,12 +18,13 @@ class RecordingPermissionGate {
   /// Opens the system page for this app's permissions.
   Future<bool> openAppSettings() => _location.openAppSettings();
 
-  /// Whether location is on and permitted, asking for permission first when it
-  /// was never decided (see [locationError]).
+  /// Whether location is on, permitted and precise, asking first when it was
+  /// never decided or is approximate (see [locationError]).
   Future<bool> isLocationReady() async => await locationError() == null;
 
-  /// The blocking location error, requesting permission when still undecided;
-  /// null when recording may proceed.
+  /// The blocking location error, requesting permission when still undecided
+  /// and precise location when access is approximate; null when recording may
+  /// proceed.
   Future<ActivityRecordingError?> locationError() async {
     if (!await _location.isLocationServiceEnabled()) {
       return ActivityRecordingError.locationServiceDisabled;
@@ -32,7 +35,7 @@ class RecordingPermissionGate {
       permission = await _location.requestPermission();
     }
 
-    return switch (permission) {
+    final permissionError = switch (permission) {
       LocationPermission.always || LocationPermission.whileInUse => null,
       LocationPermission.denied =>
         ActivityRecordingError.locationPermissionDenied,
@@ -41,6 +44,19 @@ class RecordingPermissionGate {
       LocationPermission.unableToDetermine =>
         ActivityRecordingError.locationPermissionDenied,
     };
+    return permissionError ?? await _precisionError();
+  }
+
+  /// Asks for precise location when access is approximate; the error when it
+  /// stays approximate.
+  Future<ActivityRecordingError?> _precisionError() async {
+    if (await _location.getLocationAccuracy() ==
+            LocationAccuracyStatus.precise ||
+        await _location.requestPreciseAccuracy() ==
+            LocationAccuracyStatus.precise) {
+      return null;
+    }
+    return ActivityRecordingError.locationPrecisionRequired;
   }
 }
 
@@ -55,6 +71,8 @@ ActivityRecordingError recordingErrorForRecorderFailure(
       ActivityRecordingError.locationPermissionDenied,
     ActivityRecorderFailureReason.persistenceFailed =>
       ActivityRecordingError.localSaveFailed,
+    ActivityRecorderFailureReason.precisionRequired =>
+      ActivityRecordingError.locationPrecisionRequired,
     ActivityRecorderFailureReason.locationStreamFailed ||
     null => ActivityRecordingError.locationStreamFailed,
   };

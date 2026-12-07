@@ -244,6 +244,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Час очікування запиту вичерпано. Перевірте з\'єднання й повторіть спробу.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Не вдалося зв\'язатися із сервером. Перевірте з\'єднання й адресу сервера';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Не вдалося видалити з безпечного сховища. Сховище пристрою може бути недоступним.';
 
@@ -570,6 +574,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Дозвіл на геопозицію заблоковано. Відкрийте налаштування, щоб дозволити доступ до геопозиції.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Для запису потрібна точна геопозиція. Відкрийте налаштування, щоб дозволити точну геопозицію.';
 
   @override
   String get activityLocationServiceDisabled => 'Служби геопозиції вимкнено.';
@@ -1017,6 +1025,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Дозволено під час використання застосунку';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Дозволено, лише приблизна геопозиція';
 
   @override
   String get deviceAccessLocationBlocked =>

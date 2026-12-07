@@ -69,7 +69,8 @@ class AccountDeletionService {
   /// [AppErrorCode.accountDeletionLastAdministrator] or
   /// [AppErrorCode.accountDeletionAlreadyPending]; anything else that keeps
   /// the request from completing throws [AppErrorCode.accountDeletionFailed],
-  /// or the session's own error (for example [AppErrorCode.sessionExpired]).
+  /// or the session's or connection's own error (for example
+  /// [AppErrorCode.sessionExpired] or [AppErrorCode.networkUnavailable]).
   Future<void> deleteAccount({
     required String password,
     String? mfaCode,

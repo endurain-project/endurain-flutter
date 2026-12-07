@@ -126,11 +126,17 @@ void main() {
       await expectLater(
         service.getServerSettings(serverUrl: 'https://example.test'),
         throwsA(
-          isA<AppException>().having(
-            (exception) => exception.code,
-            'code',
-            AppErrorCode.fetchServerSettingsFailed,
-          ),
+          isA<AppException>()
+              .having(
+                (exception) => exception.code,
+                'code',
+                AppErrorCode.networkUnavailable,
+              )
+              .having(
+                (exception) => exception.cause,
+                'cause',
+                isA<http.ClientException>(),
+              ),
         ),
       );
     });

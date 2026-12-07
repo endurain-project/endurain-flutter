@@ -225,6 +225,9 @@ class _DeviceAccessScreenState extends State<DeviceAccessScreen>
     LocationPermission permission,
   ) {
     if (!locationEnabled) return l10n.deviceAccessLocationServicesOff;
+    if (_controller.isLocationApproximate) {
+      return l10n.deviceAccessLocationApproximate;
+    }
     return switch (permission) {
       LocationPermission.always => l10n.deviceAccessLocationAlways,
       LocationPermission.whileInUse => l10n.deviceAccessLocationWhileUsing,

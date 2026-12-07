@@ -244,6 +244,10 @@ class AppLocalizationsEt extends AppLocalizations {
       'Päring aegus. Kontrollige ühendust ja proovige uuesti.';
 
   @override
+  String get errorNetworkUnavailable =>
+      'Serveriga ei saanud ühendust. Kontrollige ühendust ja serveri aadressi';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Turvamälust ei saa kustutada. Seadme mälu ei pruugi olla saadaval.';
 
@@ -569,6 +573,10 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get activityLocationPermissionDeniedForever =>
       'Asukohaluba on blokeeritud. Avage sätted, et lubada juurdepääs asukohale.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Salvestamiseks on vaja täpset asukohta. Avage sätted, et lubada täpne asukoht.';
 
   @override
   String get activityLocationServiceDisabled => 'Asukohateenused on keelatud.';
@@ -1017,6 +1025,10 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get deviceAccessLocationWhileUsing =>
       'Rakenduse kasutamise ajal lubatud';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Lubatud, ainult ligikaudne asukoht';
 
   @override
   String get deviceAccessLocationBlocked => 'Süsteemi seadetes blokeeritud';
