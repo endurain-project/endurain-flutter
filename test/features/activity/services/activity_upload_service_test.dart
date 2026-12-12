@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:endurain/core/config/api_endpoints.dart';
@@ -11,6 +12,7 @@ import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
+import 'package:endurain/features/activity/services/uploaded_activity_metrics_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
@@ -602,6 +604,65 @@ void main() {
         LocalActivityUploadStatus.uploaded,
       );
     });
+
+    for (final readFails in [false, true]) {
+      test('${readFails ? 'keeps its own' : "stores the server's"} metrics '
+          'once the record is uploaded', () async {
+        final record = await _createRecord(repository, id: 'svc_metrics');
+        LocalActivityUploadStatus? statusAtRead;
+        final service = ActivityUploadService(
+          config: const ActivityUploadConfig(
+            endpoint: '/upload',
+            fieldName: 'file',
+          ),
+          pollPolicy: IngestionPollPolicy(delay: (_, _) async {}),
+          uploadFile:
+              (
+                _,
+                _,
+                _, {
+                idempotencyKey,
+                expectedOrigin,
+                expectedProfileId,
+              }) async => http.StreamedResponse(
+                Stream.value(utf8.encode('{"id": "job-1"}')),
+                202,
+              ),
+          fetchIngestionJob:
+              (endpoint, {expectedOrigin, expectedProfileId}) async => (
+                job: <String, dynamic>{
+                  'status': 'succeeded',
+                  'activity_ids': ['server-1'],
+                },
+                retryAfter: null,
+              ),
+          uploadedMetrics: UploadedActivityMetricsService(
+            fetchActivity:
+                (activityId, {expectedOrigin, expectedProfileId}) async {
+                  expect(activityId, 'server-1');
+                  statusAtRead = (await repository.get(record.id))
+                      ?.uploadStatus;
+                  if (readFails) {
+                    throw const AppException(AppErrorCode.networkUnavailable);
+                  }
+                  return {'distance': 4990, 'total_elapsed_time': 1795.0};
+                },
+          ),
+        );
+
+        final uploaded = await service.performUploadAttempt(
+          record: record,
+          repository: repository,
+        );
+
+        // Saved first, so the upload is never repeated for its metrics.
+        expect(statusAtRead, LocalActivityUploadStatus.uploaded);
+        for (final result in [uploaded, (await repository.get(record.id))!]) {
+          expect(result.uploadStatus, LocalActivityUploadStatus.uploaded);
+          expect(result.distanceMeters, readFails ? 5000 : 4990);
+        }
+      });
+    }
 
     test('keeps record uploaded when post-upload GPX cleanup fails', () async {
       final cleanupThrowingRepository = _DeleteGpxThrowingRepository(tempDir);

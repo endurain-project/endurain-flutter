@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:endurain/core/config/api_endpoints.dart';
 import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
@@ -9,10 +8,14 @@ import 'package:endurain/core/network/api_response.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
+import 'package:endurain/features/activity/services/activity_upload_config.dart';
 import 'package:endurain/features/activity/services/activity_upload_retry_policy.dart';
 import 'package:endurain/features/activity/services/ingestion_job_poller.dart';
+import 'package:endurain/features/activity/services/uploaded_activity_metrics_service.dart';
 import 'package:http/http.dart' as http;
 
+export 'activity_upload_config.dart'
+    show ActivityUploadConfig, ActivityUploadRequest;
 export 'activity_upload_retry_policy.dart'
     show
         ActivityUploadBackoff,
@@ -41,65 +44,6 @@ typedef ActivityFileUploader = Future<http.StreamedResponse> Function(
   String? expectedProfileId,
 });
 
-class ActivityUploadConfig {
-  const ActivityUploadConfig({
-    required this.endpoint,
-    required this.fieldName,
-    this.ingestionJobPath = _defaultJobPath,
-    this.isJobPath = _defaultIsJobPath,
-  });
-
-  static String _defaultJobPath(String jobId) =>
-      ApiEndpoints.defaults.jobEndpoint(jobId);
-
-  static bool _defaultIsJobPath(String path) =>
-      ApiEndpoints.defaults.isJobPath(path);
-
-  /// Build from [ApiEndpoints] so a custom `AppConfig.apiBasePath` is
-  /// reflected in the upload endpoint path.
-  factory ActivityUploadConfig.fromEndpoints(ApiEndpoints endpoints) {
-    return ActivityUploadConfig(
-      endpoint: endpoints.activityUploadEndpoint,
-      fieldName: ApiConstants.activityUploadFieldName,
-      ingestionJobPath: endpoints.jobEndpoint,
-      isJobPath: endpoints.isJobPath,
-    );
-  }
-
-  final String endpoint;
-  final String fieldName;
-
-  /// Builds the path of a job (`GET /jobs/{job_id}`) from its id.
-  final String Function(String jobId) ingestionJobPath;
-
-  /// Whether a server-supplied `Content-Location` is a job path this client
-  /// may poll with its bearer token.
-  final bool Function(String path) isJobPath;
-
-  String ingestionJobEndpoint(String jobId) => ingestionJobPath(jobId);
-
-  bool get isConfigured {
-    return endpoint.trim().isNotEmpty && fieldName.trim().isNotEmpty;
-  }
-}
-
-class ActivityUploadRequest {
-  const ActivityUploadRequest({
-    required this.filePath,
-    this.idempotencyKey,
-    this.expectedOrigin,
-    this.expectedProfileId,
-  });
-
-  final String filePath;
-
-  /// Stable key sent with the upload so the server can de-duplicate retried
-  /// uploads of the same activity. Typically the local activity id.
-  final String? idempotencyKey;
-  final String? expectedOrigin;
-  final String? expectedProfileId;
-}
-
 class ActivityUploadService {
   ActivityUploadService({
     ActivityUploadConfig? config,
@@ -108,6 +52,7 @@ class ActivityUploadService {
     ActivityUploadBackoff backoff = const ActivityUploadBackoff(),
     IngestionJobFetcher? fetchIngestionJob,
     IngestionPollPolicy? pollPolicy,
+    UploadedActivityMetricsService? uploadedMetrics,
     Future<ConnectionProfile?> Function()? activeConnectionProfile,
   }) : _config = config,
        _uploadFile = uploadFile,
@@ -119,6 +64,7 @@ class ActivityUploadService {
                fetchJob: fetchIngestionJob,
                policy: pollPolicy ?? const IngestionPollPolicy(),
              ),
+       _uploadedMetrics = uploadedMetrics,
        _activeConnectionProfile = activeConnectionProfile;
 
   final ActivityUploadConfig? _config;
@@ -126,13 +72,16 @@ class ActivityUploadService {
   final ActivityUploadRetryPolicy _retryPolicy;
   final ActivityUploadBackoff _backoff;
   final IngestionJobPoller? _jobPoller;
+  final UploadedActivityMetricsService? _uploadedMetrics;
   final Future<ConnectionProfile?> Function()? _activeConnectionProfile;
   final Map<String, Future<LocalActivityRecord>> _inFlightAttempts = {};
 
   bool get isConfigured =>
       (_config?.isConfigured ?? false) && _uploadFile != null;
 
-  Future<void> uploadGpx(ActivityUploadRequest request) async {
+  /// Uploads one GPX and returns the id of the server activity it became, or
+  /// `null` when the server names none.
+  Future<String?> uploadGpx(ActivityUploadRequest request) async {
     final config = _config;
     final uploader = _uploadFile;
     if (config == null || !config.isConfigured || uploader == null) {
@@ -159,21 +108,19 @@ class ActivityUploadService {
     if (status == 202) {
       final job = await _readAcceptedJob(response, config);
       final poller = _jobPoller;
-      if (job != null && poller != null) {
-        await poller.awaitCompletion(
-          job.endpoint,
-          firstWait: job.retryAfter,
-          expectedOrigin: request.expectedOrigin,
-          expectedProfileId: request.expectedProfileId,
-        );
-      }
-      return;
+      if (job == null || poller == null) return null;
+      return poller.awaitCompletion(
+        job.endpoint,
+        firstWait: job.retryAfter,
+        expectedOrigin: request.expectedOrigin,
+        expectedProfileId: request.expectedProfileId,
+      );
     }
     final succeeded = status >= 200 && status < 300;
     if (succeeded || status == 401) {
       // Neither outcome reads the body; drain it so the connection is freed.
       await response.stream.drain<void>();
-      if (succeeded) return;
+      if (succeeded) return null;
       throw const AppException(AppErrorCode.sessionExpired);
     }
     final problemType = await _readProblemType(response);
@@ -273,7 +220,8 @@ class ActivityUploadService {
   }
 
   /// Performs a complete upload workflow for [record]:
-  /// pending → upsert → GPX read → upload → uploaded → retention cleanup.
+  /// pending → upsert → GPX read → upload → uploaded → retention cleanup →
+  /// the server's metrics.
   ///
   /// On failure the record is persisted as [LocalActivityUploadStatus.failed]
   /// and the exception is re-thrown so callers can update UI state.
@@ -393,6 +341,7 @@ class ActivityUploadService {
 
     final maxAttempts = _retryPolicy.maxAttempts.clamp(1, 1 << 20);
     Duration? nextWait;
+    String? serverActivityId;
 
     for (var attempt = 0; attempt < maxAttempts; attempt++) {
       if (attempt > 0) {
@@ -403,7 +352,7 @@ class ActivityUploadService {
           throw const AppException(AppErrorCode.activityUploadNotConfigured);
         }
         final filePath = await repository.readGpxFilePath(updated);
-        await uploadGpx(
+        serverActivityId = await uploadGpx(
           ActivityUploadRequest(
             filePath: filePath,
             idempotencyKey: updated.effectiveIdempotencyKey,
@@ -441,7 +390,7 @@ class ActivityUploadService {
           await repository.updateIfPresent(updated);
         }
 
-        return updated;
+        break;
       } catch (error) {
         if (attempt < maxAttempts - 1 &&
             ActivityUploadFailures.isTransient(error)) {
@@ -479,9 +428,14 @@ class ActivityUploadService {
       }
     }
 
-    // Unreachable: loop always returns or rethrows inside the catch block.
-    // This satisfies Dart's control flow analysis.
-    throw StateError('Upload retry loop ended without a result.');
+    final uploadedMetrics = _uploadedMetrics;
+    if (serverActivityId == null || uploadedMetrics == null) return updated;
+    return uploadedMetrics.refresh(
+      record: updated,
+      serverActivityId: serverActivityId,
+      repository: repository,
+      now: clock,
+    );
   }
 
   /// See [ActivityUploadFailures.isAuthFailure].

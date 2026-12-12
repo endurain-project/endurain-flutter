@@ -140,6 +140,7 @@ export 'package:endurain/features/activity/services/activity_stats_formatter_sco
 export 'package:endurain/features/activity/services/activity_storage_paths.dart';
 export 'package:endurain/features/activity/services/activity_track_metrics_calculator.dart';
 export 'package:endurain/features/activity/services/activity_track_outlier_filter.dart';
+export 'package:endurain/features/activity/services/activity_upload_config.dart';
 export 'package:endurain/features/activity/services/activity_upload_queue.dart';
 export 'package:endurain/features/activity/services/activity_upload_retry_policy.dart';
 export 'package:endurain/features/activity/services/activity_upload_service.dart';
@@ -165,6 +166,7 @@ export 'package:endurain/features/activity/services/recording_session_recovery.d
 export 'package:endurain/features/activity/services/sensor_reading_buffer.dart';
 export 'package:endurain/features/activity/services/start_countdown.dart';
 export 'package:endurain/features/activity/services/start_countdown_platform_adapter.dart';
+export 'package:endurain/features/activity/services/uploaded_activity_metrics_service.dart';
 export 'package:endurain/features/activity/widgets/activity_average_pace_or_speed.dart';
 export 'package:endurain/features/activity/widgets/activity_completion_summary.dart';
 export 'package:endurain/features/activity/widgets/activity_details_summary.dart';

@@ -33,6 +33,25 @@ void main() {
       expect(fetched.first, '/jobs/job%201');
     });
 
+    for (final (activityIds, expected) in [
+      (['activity-1'], 'activity-1'),
+      // A multisport file already stored leg by leg answers with its legs.
+      (['leg-1', 'leg-2'], null),
+      (<String>[], null),
+      (null, null),
+    ]) {
+      test('a job naming $activityIds gives the activity $expected', () async {
+        final service = _service(
+          uploadBody: {'id': 'job-1'},
+          jobs: [
+            {'id': 'job-1', 'status': 'succeeded', 'activity_ids': activityIds},
+          ],
+        );
+
+        expect(await service.uploadGpx(_request()), expected);
+      });
+    }
+
     test('keeps polling on a status it does not recognize', () async {
       var fetches = 0;
       final service = _service(

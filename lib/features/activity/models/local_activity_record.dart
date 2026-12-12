@@ -157,6 +157,19 @@ class LocalActivityRecord {
   int get durationSeconds =>
       movingDurationSeconds?.floor() ?? elapsedDurationSeconds;
 
+  /// This record with the values of [metrics].
+  LocalActivityRecord withMetrics(ActivityTrackMetrics metrics) => copyWith(
+    elapsedDurationSeconds: metrics.elapsedSeconds.floor(),
+    movingDurationSeconds: metrics.movingDurationSeconds,
+    distanceMeters: metrics.distanceMeters,
+    averageSpeedMetersPerSecond: metrics.averageSpeedMetersPerSecond,
+    maxSpeedMetersPerSecond: metrics.maxSpeedMetersPerSecond,
+    elevationGainMeters: metrics.elevationGainMeters,
+    averageHeartRateBpm: metrics.averageHeartRateBpm,
+    averagePowerWatts: metrics.averagePowerWatts,
+    averageCadenceRpm: metrics.averageCadenceRpm,
+  );
+
   LocalActivityRecord copyWith({
     String? id,
     ActivityType? activityType,
