@@ -102,6 +102,23 @@ void main() {
       expect(result.excludedSkipped, 1);
     });
 
+    test("skips a workout saved under any of Endurain's app ids", () async {
+      final result = await partitionHealthWorkoutPoints([
+        _workout('watch', t0, t1, sourceId: 'com.endurain.endurain'),
+        _workout(
+          'watch-app',
+          t0,
+          t1,
+          sourceId: 'com.endurain.endurain.watchkitapp',
+        ),
+        _workout('apple', t0, t1, sourceId: 'com.apple.health.1234'),
+        _workout('lookalike', t0, t1, sourceId: 'com.endurain.endurainother'),
+      ]);
+
+      expect(result.importable.map((p) => p.uuid), ['apple', 'lookalike']);
+      expect(result.companionSkipped, 2);
+    });
+
     test('keeps everything without an exclude callback', () async {
       final result = await partitionHealthWorkoutPoints([
         _workout('a', t0, t1),

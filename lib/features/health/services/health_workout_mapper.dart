@@ -7,14 +7,22 @@ import 'package:endurain/features/health/services/health_route_correlation.dart'
 import 'package:endurain/features/health/services/heart_rate_series_reader.dart';
 import 'package:health/health.dart';
 
-/// Health platform source ids (the writing app's bundle id or package name)
-/// of Endurain's own companion watch apps.
+/// Bundle id of the Endurain app. Its companion watch app's id extends it
+/// (`com.endurain.endurain.watchkitapp`).
+const _endurainAppId = 'com.endurain.endurain';
+
+/// Whether [sourceId] (the writing app's bundle id or package name) is one of
+/// Endurain's own apps.
 ///
-/// Their workouts reach the phone through the watch transport, so Health Sync
-/// never offers or imports them. Filtering by source (rather than only by the
-/// health workout id a handoff carries) also covers a workout that syncs to
-/// the phone's health store before the watch's own transfer arrives.
-const companionWatchHealthSourceIds = {'com.endurain.endurain.watchkitapp'};
+/// The only workouts Endurain saves come from its companion watch app. They
+/// reach the phone through the watch transport, so Health Sync never offers or
+/// imports them. Any id of the app family counts, because a watch workout does
+/// not always reach the phone under the watch app's own id. Filtering by source
+/// (rather than only by the health workout id a handoff carries) also covers a
+/// workout that syncs to the phone's health store before the watch's own
+/// transfer arrives.
+bool _isEndurainSource(String sourceId) =>
+    sourceId == _endurainAppId || sourceId.startsWith('$_endurainAppId.');
 
 /// Padding around each workout when reading its heart rate series, so a
 /// reading just before the start or after the end can still reach the first
@@ -65,7 +73,7 @@ Future<HealthWorkoutPartition> partitionHealthWorkoutPoints(
   var companion = 0;
   var excluded = 0;
   for (final point in points) {
-    if (companionWatchHealthSourceIds.contains(point.sourceId)) {
+    if (_isEndurainSource(point.sourceId)) {
       companion++;
     } else if (exclude != null && await exclude(point.uuid)) {
       excluded++;

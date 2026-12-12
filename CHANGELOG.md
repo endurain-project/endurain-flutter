@@ -134,6 +134,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The activity type picker opens from anywhere in its box, not only from the value line, and the start row grows with large text instead of cutting it off.
 - The recording control buttons and the start button are read once by screen readers, without their tooltip repeating the name.
 - The map attribution button is 48 dp, the minimum tap target size.
+- Health Sync no longer imports a workout recorded with the Endurain Apple Watch app when Health lists it under another Endurain app id than the watch app's. Such a workout could end up in Endurain twice, because the watch also sends it to the iPhone directly.
 
 ### Security
 
