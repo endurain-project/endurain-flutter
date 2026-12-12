@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:endurain/core/utils/rounding.dart';
 import 'package:endurain/features/activity/models/activity_recording_stats.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/services/activity_track_outlier_filter.dart';
@@ -7,23 +8,23 @@ import 'package:endurain/features/activity/services/geo_distance.dart';
 
 /// Derives activity metrics from filtered track points as they arrive.
 ///
-/// The aggregation mirrors the Endurain backend's GPX importer so the numbers
-/// shown on the device match the ones the server derives from the same upload:
-/// speeds come from geodesic position deltas (the GPX carries no speed field),
-/// elevation is smoothed before deltas are summed, and zero heart-rate and
+/// These are the live values. The stored activity takes its metrics from
+/// `ActivityTrackMetricsCalculator`, which matches the server but needs the
+/// whole track.
+///
+/// Speeds come from geodesic position deltas, elevation is smoothed before deltas are summed, and zero heart-rate and
 /// power samples are treated as sensor dropouts rather than readings.
 ///
 /// Feed it the output of a [TrackOutlierFilterStream]. Each point costs a
 /// constant amount of work and memory, so a long recording does not slow
-/// down: sums are kept in the order the backend adds them, and only the last
-/// few elevations and speeds are kept for the smoothing windows.
+/// down: only the last few elevations and speeds are kept for the smoothing
+/// windows.
 class ActivityStatsAccumulator implements TrackPointSink {
   ActivityStatsAccumulator({double minimumIntervalSeconds = 1})
     : _minimumIntervalSeconds = minimumIntervalSeconds;
 
   /// Number of consecutive speed samples whose median is compared when finding
   /// the max speed. A single GPS glitch (or two) can no longer set the record.
-  /// Keep in sync with the backend's max speed calculation.
   static const int _maxSpeedMedianWindow = 5;
 
   /// Range of valid elevations; others are treated as missing.
@@ -196,8 +197,7 @@ class ActivityStatsAccumulator implements TrackPointSink {
     }
     final hasSpeeds = _speedCount > 0;
     // The live readout prefers the GPS-reported speed of the last point because
-    // it reacts faster; summary metrics stay position-derived so that they
-    // agree with what the server computes from the uploaded GPX.
+    // it reacts faster.
     final lastPoint = _lastPoint;
     final currentSpeed = _lastSegmentHasPoints && lastPoint != null
         ? lastPoint.speedMetersPerSecond ?? _currentSpeedMetersPerSecond
@@ -216,30 +216,21 @@ class ActivityStatsAccumulator implements TrackPointSink {
           : _bestMedianSpeed,
       elevationGainMeters: _elevation.isEmpty ? null : _elevation.gainMeters,
       currentHeartRateBpm: _currentHeartRateBpm,
-      averageHeartRateBpm: _backendRoundedMean(_heartRateSum, _heartRateCount),
+      averageHeartRateBpm: _roundedMean(_heartRateSum, _heartRateCount),
       currentPowerWatts: _currentPowerWatts,
-      averagePowerWatts: _backendRoundedMean(_powerSum, _powerCount),
+      averagePowerWatts: _roundedMean(_powerSum, _powerCount),
       currentCadenceRpm: _currentCadenceRpm,
       averageCadenceRpm: _hasCadenceReading
-          ? _backendRoundedMean(_cadenceSum, _cadenceCount)
+          ? _roundedMean(_cadenceSum, _cadenceCount)
           : null,
     );
   }
 
-  static int? _backendRoundedMean(double sum, int count) {
+  static int? _roundedMean(double sum, int count) {
     if (count == 0) {
       return null;
     }
-    final mean = sum / count;
-    final lower = mean.floor();
-    final fraction = mean - lower;
-    if (fraction < 0.5) {
-      return lower;
-    }
-    if (fraction > 0.5) {
-      return lower + 1;
-    }
-    return lower.isEven ? lower : lower + 1;
+    return roundHalfToEven(sum / count);
   }
 }
 
@@ -249,8 +240,6 @@ class ActivityStatsAccumulator implements TrackPointSink {
 /// samples, so summing raw positive deltas inflates the total on flat ground.
 /// A centred median filter removes spikes, a centred moving average removes
 /// the residual noise, and only deltas above [_thresholdMeters] are counted.
-/// Keep the windows in sync with `compute_elevation_gain_and_loss` on the
-/// server; both are verified against the shared fixture in the stats tests.
 ///
 /// A smoothed value is final once its whole window has arrived; only the
 /// last few are recomputed for [gainMeters], so the work per sample does not

@@ -38,15 +38,13 @@ class ActivityTrackOutlierFilter {
   /// is never counted as distance or speed.
   final int maxConsecutiveDrops;
 
-  /// Fastest speed (m/s) considered plausible for [type], with headroom above
-  /// elite performance (running ~12.5 m/s, cycling downhill ~28 m/s).
+  /// Fastest speed (m/s) considered plausible for [type]: the limits the
+  /// server cleans an uploaded file with.
   static double maxSpeedMetersPerSecond(ActivityType? type) {
     return switch (type) {
-      ActivityType.run => 12.5,
-      ActivityType.walk => 5,
-      ActivityType.hike => 6,
-      ActivityType.ride => 28,
-      ActivityType.other || null => 90,
+      ActivityType.run || ActivityType.walk || ActivityType.hike => 12,
+      ActivityType.ride => 35,
+      ActivityType.other || null => 50,
     };
   }
 

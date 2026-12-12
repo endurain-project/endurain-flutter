@@ -4,6 +4,7 @@ import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/recorded_track.dart';
 import 'package:endurain/features/activity/services/activity_track_outlier_filter.dart';
+import 'package:endurain/features/activity/services/gpx_track_samples.dart';
 
 /// Builds the GPX document of a recording from its points, page by page.
 class ActivityGpxBuilder {
@@ -18,10 +19,12 @@ class ActivityGpxBuilder {
   ///
   /// [pages] must yield the track [ActivityRecordingState.track] was built
   /// from: the header (bounds, extension namespaces) comes from that summary,
-  /// and the points are filtered here the same way.
+  /// and the points are filtered here the same way. Every point written is
+  /// added to [samples], which the activity's metrics are computed from.
   Stream<String> chunks({
     required ActivityRecordingState state,
     required Stream<List<TrackRun>> pages,
+    required GpxTrackSamples samples,
   }) async* {
     final track = state.track;
     final type = (state.activityType ?? ActivityType.other).apiValue;
@@ -36,7 +39,7 @@ class ActivityGpxBuilder {
         hasCadence: track.hasCadence,
         hasPower: track.hasPower,
       );
-    final segments = _GpxSegments(writer);
+    final segments = _GpxSegments(writer, samples);
     final filter = outlierFilter.start(state.activityType);
     var hasSegment = false;
     await for (final runs in pages) {
@@ -59,9 +62,10 @@ class ActivityGpxBuilder {
 /// Writes the filtered segments that hold points; a track without any still
 /// gets one empty `<trkseg>`.
 class _GpxSegments implements TrackPointSink {
-  _GpxSegments(this._writer);
+  _GpxSegments(this._writer, this._samples);
 
   final GpxDocumentWriter _writer;
+  final GpxTrackSamples _samples;
   bool _isOpen = false;
   bool _wroteSegment = false;
 
@@ -72,20 +76,21 @@ class _GpxSegments implements TrackPointSink {
   void addPoint(ActivityTrackPoint point) {
     if (!_isOpen) {
       _writer.beginSegment();
+      _samples.startSegment();
       _isOpen = true;
       _wroteSegment = true;
     }
-    _writer.writePoint(
-      GpxTrackPoint(
-        latitude: point.latitude,
-        longitude: point.longitude,
-        elevationMeters: point.elevationMeters,
-        time: point.timestamp,
-        heartRate: point.heartRateBpm,
-        cadence: point.cadenceRpm,
-        powerWatts: point.powerWatts,
-      ),
+    final gpxPoint = GpxTrackPoint(
+      latitude: point.latitude,
+      longitude: point.longitude,
+      elevationMeters: point.elevationMeters,
+      time: point.timestamp,
+      heartRate: point.heartRateBpm,
+      cadence: point.cadenceRpm,
+      powerWatts: point.powerWatts,
     );
+    _writer.writePoint(gpxPoint);
+    _samples.addPoint(gpxPoint);
   }
 
   void close() {

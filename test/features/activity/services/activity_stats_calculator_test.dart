@@ -166,15 +166,15 @@ void main() {
           ),
           ActivityTrackPoint(
             latitude: 0,
-            longitude: 0.001,
+            longitude: 0.0005,
             timestamp: DateTime.utc(2026)
                 .add(const Duration(milliseconds: 1500)),
           ),
         ]),
       );
 
-      // ~111m over 1.5s, not over the 1s a truncated delta would report.
-      expect(stats.maxSpeedMetersPerSecond, closeTo(74.2, 0.5));
+      // ~56m over 1.5s, not over the 1s a truncated delta would report.
+      expect(stats.maxSpeedMetersPerSecond, closeTo(37.1, 0.5));
     });
 
     test('ignores a GPS spike when deriving max speed for a run', () {

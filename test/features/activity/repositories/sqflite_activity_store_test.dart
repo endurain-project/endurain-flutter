@@ -359,7 +359,7 @@ void main() {
       final db = await databaseFactoryFfi.openDatabase(dbPath);
       final rows = await db.query('schema_version');
       expect(rows, hasLength(1));
-      expect(rows.first['version'], 11);
+      expect(rows.first['version'], 12);
       final columns = await db.rawQuery('PRAGMA table_info(local_activity)');
       final columnNames = columns.map((column) => column['name']);
       expect(columnNames, isNot(contains('server_activity_id')));
@@ -593,8 +593,12 @@ void main() {
         failed('no-gpx', AppErrorCode.activityLocalGpxMissing),
       );
       await seeded.close();
-      // v11 changes rows, not columns, so the file can be taken back to v10.
+      // v11 changes rows, not columns, so without the column of v12 the file
+      // is back at v10.
       final db = await databaseFactoryFfi.openDatabase(dbPath);
+      await db.execute(
+        'ALTER TABLE local_activity DROP COLUMN moving_duration_seconds',
+      );
       await db.setVersion(10);
       await db.close();
 

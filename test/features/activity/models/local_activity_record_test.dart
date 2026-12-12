@@ -34,6 +34,7 @@ void main() {
       expect(parsed.startedAt, record.startedAt);
       expect(parsed.endedAt, record.endedAt);
       expect(parsed.elapsedDurationSeconds, 120);
+      expect(parsed.movingDurationSeconds, 110.5);
       expect(parsed.distanceMeters, 500);
       expect(parsed.averageSpeedMetersPerSecond, 4.16);
       expect(parsed.pointCount, 3);
@@ -100,6 +101,7 @@ LocalActivityRecord _record({
     startedAt: DateTime.utc(2026, 6, 2, 10),
     endedAt: DateTime.utc(2026, 6, 2, 10, 2),
     elapsedDurationSeconds: 120,
+    movingDurationSeconds: 110.5,
     distanceMeters: 500,
     averageSpeedMetersPerSecond: 4.16,
     pointCount: 3,

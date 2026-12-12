@@ -33,6 +33,7 @@ class LocalActivityRecord {
     required this.uploadStatus,
     required this.createdAt,
     required this.updatedAt,
+    this.movingDurationSeconds,
     this.averageSpeedMetersPerSecond,
     this.maxSpeedMetersPerSecond,
     this.elevationGainMeters,
@@ -53,6 +54,10 @@ class LocalActivityRecord {
   final DateTime startedAt;
   final DateTime endedAt;
   final int elapsedDurationSeconds;
+
+  /// Time spent moving as the server computes it, the duration it shows for
+  /// the activity. `null` when the track was not measured.
+  final double? movingDurationSeconds;
   final double distanceMeters;
   final double? averageSpeedMetersPerSecond;
   final double? maxSpeedMetersPerSecond;
@@ -110,6 +115,7 @@ class LocalActivityRecord {
     DateTime? startedAt,
     DateTime? endedAt,
     int? elapsedDurationSeconds,
+    Object? movingDurationSeconds = kUnset,
     double? distanceMeters,
     Object? averageSpeedMetersPerSecond = kUnset,
     Object? maxSpeedMetersPerSecond = kUnset,
@@ -137,6 +143,9 @@ class LocalActivityRecord {
       endedAt: endedAt ?? this.endedAt,
       elapsedDurationSeconds:
           elapsedDurationSeconds ?? this.elapsedDurationSeconds,
+      movingDurationSeconds: identical(movingDurationSeconds, kUnset)
+          ? this.movingDurationSeconds
+          : movingDurationSeconds as double?,
       distanceMeters: distanceMeters ?? this.distanceMeters,
       averageSpeedMetersPerSecond:
           identical(averageSpeedMetersPerSecond, kUnset)
@@ -187,6 +196,8 @@ class LocalActivityRecord {
       'startedAt': startedAt.toUtcIso8601(),
       'endedAt': endedAt.toUtcIso8601(),
       'elapsedDurationSeconds': elapsedDurationSeconds,
+      if (movingDurationSeconds != null)
+        'movingDurationSeconds': movingDurationSeconds,
       'distanceMeters': distanceMeters,
       if (averageSpeedMetersPerSecond != null)
         'averageSpeedMetersPerSecond': averageSpeedMetersPerSecond,
@@ -229,6 +240,7 @@ class LocalActivityRecord {
       startedAt: startedAt,
       endedAt: endedAt,
       elapsedDurationSeconds: jsonInt(json['elapsedDurationSeconds']) ?? 0,
+      movingDurationSeconds: jsonDouble(json['movingDurationSeconds']),
       distanceMeters: jsonDouble(json['distanceMeters']) ?? 0,
       averageSpeedMetersPerSecond: jsonDouble(
         json['averageSpeedMetersPerSecond'],

@@ -6,6 +6,7 @@ import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/recorded_track.dart';
 import 'package:endurain/features/activity/services/activity_gpx_builder.dart';
+import 'package:endurain/features/activity/services/gpx_track_samples.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/recorded_track_builders.dart';
@@ -33,6 +34,7 @@ void main() {
                     TrackRun([point], startsNewSegment: index == 0),
                   ],
             ]),
+            samples: GpxTrackSamples(),
           )
           .toList();
       return chunks.join();

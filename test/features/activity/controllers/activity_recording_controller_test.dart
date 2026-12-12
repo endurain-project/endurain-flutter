@@ -24,6 +24,7 @@ import 'package:endurain/features/activity/services/activity_recording_service.d
 import 'package:endurain/features/activity/services/activity_stats_formatter.dart';
 import 'package:endurain/features/activity/services/activity_storage_paths.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
+import 'package:endurain/features/activity/services/gpx_track_samples.dart';
 import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_publisher.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
@@ -1240,6 +1241,7 @@ class _ThrowingGpxBuilder extends ActivityGpxBuilder {
   Stream<String> chunks({
     required ActivityRecordingState state,
     required Stream<List<TrackRun>> pages,
+    required GpxTrackSamples samples,
   }) => Stream.error(StateError('GPX generation failed'));
 }
 
@@ -1250,11 +1252,12 @@ class _RetryableGpxBuilder extends ActivityGpxBuilder {
   Stream<String> chunks({
     required ActivityRecordingState state,
     required Stream<List<TrackRun>> pages,
+    required GpxTrackSamples samples,
   }) {
     if (fail) {
       return Stream.error(StateError('GPX generation failed'));
     }
-    return super.chunks(state: state, pages: pages);
+    return super.chunks(state: state, pages: pages, samples: samples);
   }
 }
 

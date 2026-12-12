@@ -1,9 +1,9 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/json_parsing.dart';
 import 'package:endurain/core/utils/sqlite_database_handle.dart';
-import 'package:endurain/core/utils/sqlite_migration_runner.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/repositories/activity_database_schema.dart';
 import 'package:endurain/features/activity/repositories/local_activity_store.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
@@ -22,226 +22,21 @@ class SqfliteActivityStore implements LocalActivityStore {
     : _databaseFactory = databaseFactory,
       _databasePath = databasePath;
 
-  static const int _schemaVersion = 11;
   static const String _dbFileName = 'activity.db';
-  static const String _tableVersion = 'schema_version';
-  static const String _tableActivity = 'local_activity';
+  static const String _tableActivity = ActivityDatabaseSchema.activityTable;
 
   final DatabaseFactory? _databaseFactory;
   final String? _databasePath;
 
-  /// Ordered schema migrations keyed by the version they upgrade the database
-  /// **to**. Migration `n` transforms a database at version `n - 1` into
-  /// version `n`.
-  ///
-  /// Both fresh installs (`onCreate`) and existing databases (`onUpgrade`) run
-  /// the same migration steps, so the schema is built by exactly one code path.
-  /// To evolve the schema:
-  ///   1. add a new entry keyed by the next integer (e.g. `8: _migrateToV8`),
-  ///   2. bump [_schemaVersion] to match,
-  ///   3. implement the migration with additive, idempotent-friendly DDL
-  ///      (e.g. `ALTER TABLE ... ADD COLUMN`).
-  /// Never edit a shipped migration — only append new ones. A missing migration
-  /// for the target version fails loudly (see [SqliteMigrationRunner]).
-  late final SqliteMigrationRunner _migrationRunner = SqliteMigrationRunner(
-    migrations: {
-      1: _migrateToV1,
-      2: _migrateToV2,
-      3: _migrateToV3,
-      4: _migrateToV4,
-      5: _migrateToV5,
-      6: _migrateToV6,
-      7: _migrateToV7,
-      8: _migrateToV8,
-      9: _migrateToV9,
-      10: _migrateToV10,
-      11: _migrateToV11,
-    },
-    recordVersion: _recordSchemaVersion,
-  );
-
   late final SqliteDatabaseHandle _database = SqliteDatabaseHandle(
     fileName: _dbFileName,
-    schemaVersion: _schemaVersion,
-    migrationRunner: _migrationRunner,
+    schemaVersion: ActivityDatabaseSchema.version,
+    migrationRunner: ActivityDatabaseSchema.migrations,
     databaseFactory: _databaseFactory,
     databasePath: _databasePath,
   );
 
   Future<Database> _open() => _database.open();
-
-  /// Persists the current schema [version] in [_tableVersion] (single-row).
-  Future<void> _recordSchemaVersion(Database db, int version) async {
-    await db.delete(_tableVersion);
-    await db.insert(_tableVersion, {'version': version});
-  }
-
-  /// Initial schema (version 1): the schema-version bookkeeping table and the
-  /// local activity metadata table.
-  Future<void> _migrateToV1(Database db) async {
-    await db.execute('''
-      CREATE TABLE $_tableVersion (
-        version INTEGER NOT NULL
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE $_tableActivity (
-        id                               TEXT PRIMARY KEY,
-        activity_type                    TEXT NOT NULL,
-        started_at                       TEXT NOT NULL,
-        ended_at                         TEXT NOT NULL,
-        elapsed_duration_seconds         INTEGER NOT NULL,
-        distance_meters                  REAL NOT NULL,
-        average_speed_meters_per_second  REAL,
-        point_count                      INTEGER NOT NULL,
-        gpx_file_name                    TEXT NOT NULL,
-        upload_status                    TEXT NOT NULL,
-        created_at                       TEXT NOT NULL,
-        updated_at                       TEXT NOT NULL,
-        uploaded_at                      TEXT,
-        last_upload_attempt_at           TEXT,
-        last_upload_error_code           TEXT,
-        server_activity_id               TEXT
-      )
-    ''');
-  }
-
-  /// Schema version 2: adds the optional `idempotency_key` column used for
-  /// stable server-side upload de-duplication (health imports derive it from
-  /// the source workout UUID; GPS recordings leave it null and fall back to
-  /// the record id).
-  Future<void> _migrateToV2(Database db) async {
-    await db.execute(
-      'ALTER TABLE $_tableActivity ADD COLUMN idempotency_key TEXT',
-    );
-  }
-
-  Future<void> _migrateToV3(Database db) async {
-    await db.execute(
-      'ALTER TABLE $_tableActivity ADD COLUMN connection_origin TEXT',
-    );
-  }
-
-  Future<void> _migrateToV4(Database db) async {
-    await db.execute('ALTER TABLE $_tableActivity RENAME TO local_activity_v3');
-    await db.execute('''
-      CREATE TABLE $_tableActivity (
-        id                               TEXT PRIMARY KEY,
-        activity_type                    TEXT NOT NULL,
-        started_at                       TEXT NOT NULL,
-        ended_at                         TEXT NOT NULL,
-        elapsed_duration_seconds         INTEGER NOT NULL,
-        distance_meters                  REAL NOT NULL,
-        average_speed_meters_per_second  REAL,
-        point_count                      INTEGER NOT NULL,
-        gpx_file_name                    TEXT NOT NULL,
-        upload_status                    TEXT NOT NULL,
-        created_at                       TEXT NOT NULL,
-        updated_at                       TEXT NOT NULL,
-        uploaded_at                      TEXT,
-        last_upload_attempt_at           TEXT,
-        last_upload_error_code           TEXT,
-        idempotency_key                  TEXT,
-        connection_origin                TEXT
-      )
-    ''');
-    await db.execute('''
-      INSERT INTO $_tableActivity (
-        id, activity_type, started_at, ended_at,
-        elapsed_duration_seconds, distance_meters,
-        average_speed_meters_per_second, point_count,
-        gpx_file_name, upload_status, created_at, updated_at,
-        uploaded_at, last_upload_attempt_at, last_upload_error_code,
-        idempotency_key, connection_origin
-      )
-      SELECT
-        id, activity_type, started_at, ended_at,
-        elapsed_duration_seconds, distance_meters,
-        average_speed_meters_per_second, point_count,
-        gpx_file_name, upload_status, created_at, updated_at,
-        uploaded_at, last_upload_attempt_at, last_upload_error_code,
-        idempotency_key, connection_origin
-      FROM local_activity_v3
-    ''');
-    await db.execute('DROP TABLE local_activity_v3');
-  }
-
-  Future<void> _migrateToV5(Database db) async {
-    await db.execute(
-      'ALTER TABLE $_tableActivity ADD COLUMN connection_profile_id TEXT',
-    );
-  }
-
-  Future<void> _migrateToV6(Database db) async {
-    await db.execute(
-      'ALTER TABLE $_tableActivity '
-      'ADD COLUMN auto_retry_eligible INTEGER NOT NULL DEFAULT 1',
-    );
-  }
-
-  Future<void> _migrateToV7(Database db) async {
-    await db.execute(
-      'ALTER TABLE $_tableActivity '
-      'ADD COLUMN gpx_cleanup_pending INTEGER NOT NULL DEFAULT 0',
-    );
-  }
-
-  /// Schema version 8: adds the optional richer-summary metrics surfaced in the
-  /// post-recording summary and activity details — the fastest observed speed
-  /// and total ascent. Both are null for activities recorded before this
-  /// migration and for imports without the underlying track data.
-  Future<void> _migrateToV8(Database db) async {
-    await db.execute(
-      'ALTER TABLE $_tableActivity '
-      'ADD COLUMN max_speed_meters_per_second REAL',
-    );
-    await db.execute(
-      'ALTER TABLE $_tableActivity ADD COLUMN elevation_gain_meters REAL',
-    );
-  }
-
-  /// Schema version 9: origin-qualifies `connection_profile_id`.
-  ///
-  /// Earlier versions stored the raw server account id (e.g. `"1"`) here, which
-  /// is only unique within one server. This rewrites every scoped row to the
-  /// globally-unique `<origin>#<accountId>` form (see `ConnectionIdentity`), so
-  /// a self-hosted and a managed connection that happen to share an account id
-  /// can never be treated as the same profile. The rewrite is lossless because
-  /// both `connection_origin` and the account id are already present, and the
-  /// `#` separator can never occur in a normalized origin. Rows recorded in
-  /// guest mode (both columns null) are left untouched.
-  Future<void> _migrateToV9(Database db) async {
-    await db.execute(
-      'UPDATE $_tableActivity '
-      "SET connection_profile_id = connection_origin || '#' || connection_profile_id "
-      'WHERE connection_origin IS NOT NULL AND connection_profile_id IS NOT NULL',
-    );
-  }
-
-  /// Schema version 10: persists the upload queue's retry state. `attempt_count`
-  /// counts consecutive transient failures and `next_attempt_at` is the
-  /// earliest time the queue may retry the record by itself (null: no backoff).
-  /// Existing rows start with no backoff, so they stay immediately eligible.
-  Future<void> _migrateToV10(Database db) async {
-    await db.execute(
-      'ALTER TABLE $_tableActivity '
-      'ADD COLUMN attempt_count INTEGER NOT NULL DEFAULT 0',
-    );
-    await db.execute(
-      'ALTER TABLE $_tableActivity ADD COLUMN next_attempt_at TEXT',
-    );
-  }
-
-  /// Schema version 11: lets the queue try refused uploads once more. Endurain
-  /// v0.22 refuses the unquoted `Idempotency-Key` earlier app versions sent,
-  /// which they stored as a permanent failure.
-  Future<void> _migrateToV11(Database db) async {
-    await db.execute(
-      'UPDATE $_tableActivity SET auto_retry_eligible = 1 '
-      "WHERE upload_status = 'failed' "
-      "AND last_upload_error_code = 'activityUploadFailed'",
-    );
-  }
 
   @override
   Future<LocalActivityRecord?> get(String id) async {
@@ -430,6 +225,7 @@ class SqfliteActivityStore implements LocalActivityStore {
       'started_at': r.startedAt.toUtcIso8601(),
       'ended_at': r.endedAt.toUtcIso8601(),
       'elapsed_duration_seconds': r.elapsedDurationSeconds,
+      'moving_duration_seconds': r.movingDurationSeconds,
       'distance_meters': r.distanceMeters,
       'average_speed_meters_per_second': r.averageSpeedMetersPerSecond,
       'max_speed_meters_per_second': r.maxSpeedMetersPerSecond,
@@ -459,6 +255,8 @@ class SqfliteActivityStore implements LocalActivityStore {
       startedAt: jsonDateTime(row['started_at'])!,
       endedAt: jsonDateTime(row['ended_at'])!,
       elapsedDurationSeconds: row['elapsed_duration_seconds'] as int,
+      movingDurationSeconds: (row['moving_duration_seconds'] as num?)
+          ?.toDouble(),
       distanceMeters: (row['distance_meters'] as num).toDouble(),
       averageSpeedMetersPerSecond:
           (row['average_speed_meters_per_second'] as num?)?.toDouble(),

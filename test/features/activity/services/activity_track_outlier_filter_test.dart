@@ -81,6 +81,17 @@ void main() {
       expect(run(points, ActivityType.ride), hasLength(5));
     });
 
+    test('keeps every speed the server accepts', () {
+      List<ActivityTrackPoint> at(double speed) => [
+        for (var i = 0; i < 5; i++) point(i * speed, i.toDouble()),
+      ];
+      expect(run(at(34), ActivityType.ride), hasLength(5));
+      expect(run(at(11.5), ActivityType.walk), hasLength(5));
+      expect(run(at(11.5), ActivityType.hike), hasLength(5));
+      expect(run(at(49), ActivityType.other), hasLength(5));
+      expect(run(at(55), ActivityType.other).length, lessThan(5));
+    });
+
     test('keeps empty and single-point segments', () {
       final result = filterSegments(filter, [
         [],

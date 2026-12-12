@@ -17,9 +17,9 @@ class ActivityRecordingStats {
   final double distanceMeters;
   final int durationSeconds;
 
-  /// Mean of the per-point speeds derived from position deltas, matching the
-  /// average the server derives from the uploaded GPX. The first point in each
-  /// segment contributes zero. `null` when the recording holds no points.
+  /// Mean of the per-point speeds derived from position deltas. The first
+  /// point in each segment contributes zero. `null` when the recording holds
+  /// no points.
   final double? averageSpeedMetersPerSecond;
 
   final double? currentSpeedMetersPerSecond;
@@ -37,7 +37,7 @@ class ActivityRecordingStats {
   /// recording.
   final int? currentHeartRateBpm;
 
-  /// Backend-rounded mean heart rate (bpm) across every point that carried a
+  /// Rounded mean heart rate (bpm) across every point that carried a
   /// non-zero reading, or `null` when none did. Surfaced in the post-recording
   /// summary.
   final int? averageHeartRateBpm;
@@ -46,7 +46,7 @@ class ActivityRecordingStats {
   /// power source contributed to the recording. Surfaced live while recording.
   final int? currentPowerWatts;
 
-  /// Backend-rounded mean power (watts) across every point that carried a
+  /// Rounded mean power (watts) across every point that carried a
   /// non-zero reading, or `null` when none did. Surfaced in the post-recording
   /// summary.
   final int? averagePowerWatts;
@@ -56,7 +56,7 @@ class ActivityRecordingStats {
   /// recording.
   final int? currentCadenceRpm;
 
-  /// Backend-rounded mean cadence (rpm) across the zero-filled GPX point
+  /// Rounded mean cadence (rpm) across the zero-filled GPX point
   /// stream, or `null` when no non-zero cadence exists. Surfaced in the
   /// post-recording summary.
   final int? averageCadenceRpm;

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
+import 'package:endurain/features/activity/models/activity_track_metrics.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
@@ -12,6 +13,7 @@ import 'package:endurain/features/activity/services/local_activity_summary_build
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/recorded_track_builders.dart';
+import '../../../helpers/server_track_metrics_vectors.dart';
 import '../../../helpers/sqlite_local_activity_repository.dart';
 
 void main() {
@@ -108,8 +110,35 @@ void main() {
         .whereType<File>()
         .singleWhere((file) => file.path.endsWith('/$fileName'))
         .readAsStringSync();
-    expect(contents(paged), contents(single));
-    expect(RegExp('<trkpt').allMatches(contents(paged)), hasLength(40));
+    expect(contents(paged.fileName), contents(single.fileName));
+    expect(
+      RegExp('<trkpt').allMatches(contents(paged.fileName)),
+      hasLength(40),
+    );
+  });
+
+  test('stores the metrics the server computes from the GPX', () async {
+    final vector = ServerTrackMetricsVector.load().singleWhere(
+      (vector) => vector.name == 'run standing at a light in the middle',
+    );
+    final track = vector.segments.single;
+
+    await finalizer().finalize(
+      state: completedState(track),
+      pages: pagesOf(track),
+      id: 'a1',
+    );
+
+    final record = (await repository.get('a1'))!;
+    vector.expectMatches(
+      ActivityTrackMetrics(
+        distanceMeters: record.distanceMeters,
+        movingDurationSeconds: record.movingDurationSeconds!,
+        averageSpeedMetersPerSecond: record.averageSpeedMetersPerSecond,
+        maxSpeedMetersPerSecond: record.maxSpeedMetersPerSecond,
+        elevationGainMeters: record.elevationGainMeters,
+      ),
+    );
   });
 
   test('leaves no GPX behind when the points cannot be read', () async {
