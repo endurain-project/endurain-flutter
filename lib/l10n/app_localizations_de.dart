@@ -255,6 +255,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Server nicht erreichbar. Überprüfe deine Verbindung und die Serveradresse';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Der Server wird gerade aktualisiert. Versuche es später erneut.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Löschen aus dem sicheren Speicher nicht möglich. Der Gerätespeicher ist möglicherweise nicht verfügbar.';
 

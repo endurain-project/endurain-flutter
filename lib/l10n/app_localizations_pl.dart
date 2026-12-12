@@ -252,6 +252,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie można połączyć się z serwerem. Sprawdź połączenie i adres serwera';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Trwa aktualizacja serwera. Spróbuj ponownie później.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nie można usunąć z bezpiecznego magazynu. Magazyn urządzenia może być niedostępny.';
 

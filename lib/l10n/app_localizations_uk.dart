@@ -248,6 +248,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Не вдалося зв\'язатися із сервером. Перевірте з\'єднання й адресу сервера';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Сервер оновлюється. Спробуйте ще раз пізніше.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Не вдалося видалити з безпечного сховища. Сховище пристрою може бути недоступним.';
 

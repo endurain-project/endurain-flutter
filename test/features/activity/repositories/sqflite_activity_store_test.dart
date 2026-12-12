@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/sqflite_activity_store.dart';
@@ -358,7 +359,7 @@ void main() {
       final db = await databaseFactoryFfi.openDatabase(dbPath);
       final rows = await db.query('schema_version');
       expect(rows, hasLength(1));
-      expect(rows.first['version'], 10);
+      expect(rows.first['version'], 11);
       final columns = await db.rawQuery('PRAGMA table_info(local_activity)');
       final columnNames = columns.map((column) => column['name']);
       expect(columnNames, isNot(contains('server_activity_id')));
@@ -572,6 +573,38 @@ void main() {
       expect(guest?.connectionOrigin, isNull);
       expect(guest?.connectionProfileId, isNull);
 
+      await store.close();
+    });
+
+    test('v11 retries uploads refused for good, and only those', () async {
+      final dbPath = '${tempDir.path}${Platform.pathSeparator}activity.db';
+      final seeded = SqfliteActivityStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: dbPath,
+      );
+      LocalActivityRecord failed(String id, AppErrorCode code) =>
+          _record(id: id).copyWith(
+            uploadStatus: LocalActivityUploadStatus.failed,
+            autoRetryEligible: false,
+            lastUploadErrorCode: code,
+          );
+      await seeded.upsert(failed('refused', AppErrorCode.activityUploadFailed));
+      await seeded.upsert(
+        failed('no-gpx', AppErrorCode.activityLocalGpxMissing),
+      );
+      await seeded.close();
+      // v11 changes rows, not columns, so the file can be taken back to v10.
+      final db = await databaseFactoryFfi.openDatabase(dbPath);
+      await db.setVersion(10);
+      await db.close();
+
+      final store = SqfliteActivityStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: dbPath,
+      );
+
+      final candidates = await store.listUploadQueueCandidates();
+      expect(candidates.map((record) => record.id), ['refused']);
       await store.close();
     });
 

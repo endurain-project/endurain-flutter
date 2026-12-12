@@ -252,6 +252,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Serverul nu a putut fi contactat. Verificați conexiunea și adresa serverului';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Serverul este în curs de actualizare. Încercați din nou mai târziu.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nu se poate șterge din stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.';
 

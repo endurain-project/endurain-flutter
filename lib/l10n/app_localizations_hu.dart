@@ -254,6 +254,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A kiszolgáló nem érhető el. Ellenőrizze a kapcsolatot és a kiszolgáló címét';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'A kiszolgáló frissítése folyamatban van. Próbálja újra később.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nem lehet törölni a biztonságos tárolóból. Előfordulhat, hogy az eszköz tárhelye nem érhető el.';
 

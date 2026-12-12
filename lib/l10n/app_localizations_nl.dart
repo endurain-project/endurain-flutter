@@ -249,6 +249,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kan de server niet bereiken. Controleer je verbinding en het serveradres';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'De server wordt bijgewerkt. Probeer het later opnieuw.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Kan niet verwijderen uit beveiligde opslag. De opslag van je apparaat is mogelijk niet beschikbaar.';
 

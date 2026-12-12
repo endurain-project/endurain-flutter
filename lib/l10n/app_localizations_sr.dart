@@ -249,6 +249,10 @@ class AppLocalizationsSr extends AppLocalizations {
       'Сервер није доступан. Проверите везу и адресу сервера';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Сервер се надограђује. Покушајте поново касније.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Није могуће брисати из безбедног складишта. Складиште уређаја можда није доступно.';
 

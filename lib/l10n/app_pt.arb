@@ -308,6 +308,10 @@
   "@errorNetworkUnavailable": {
     "description": "Erro mostrado quando não é possível contactar o servidor ou a ligação a ele falha - Usado em: error_localizations.dart"
   },
+  "errorServerUpgradeInProgress": "O servidor está a ser atualizado. Tente novamente mais tarde.",
+  "@errorServerUpgradeInProgress": {
+    "description": "Shown when the server refuses requests while it upgrades its stored data to a new release - Used in: error_localizations.dart"
+  },
   "errorSecureStorageDeleteFailed": "Não foi possível eliminar do armazenamento seguro. O armazenamento do seu dispositivo pode estar indisponível.",
   "@errorSecureStorageDeleteFailed": {
     "description": "Error shown when the platform keychain or secure storage fails to delete - Used in: error_localizations.dart"

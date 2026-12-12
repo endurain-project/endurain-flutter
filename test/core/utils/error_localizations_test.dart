@@ -32,6 +32,19 @@ void main() {
       );
     });
 
+    test('says the server is being upgraded', () {
+      expect(
+        localizedErrorMessage(
+          const AppException(
+            AppErrorCode.serverUpgradeInProgress,
+            details: 'The server is upgrading its stored data',
+          ),
+          l10n,
+        ),
+        l10n.errorServerUpgradeInProgress,
+      );
+    });
+
     test('says "too many attempts" for a rate-limited sign-in step', () {
       for (final code in [
         AppErrorCode.loginFailed,

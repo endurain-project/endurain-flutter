@@ -250,6 +250,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Palvelimeen ei saatu yhteyttä. Tarkista yhteytesi ja palvelimen osoite';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Palvelinta päivitetään. Yritä myöhemmin uudelleen.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Suojatusta tallennustilasta ei voi poistaa. Laitteen tallennustila ei ehkä ole käytettävissä.';
 

@@ -131,6 +131,7 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
       l10n.errorSecureStorageDeleteFailed,
     AppErrorCode.secureStorageReadFailed => l10n.errorSecureStorageReadFailed,
     AppErrorCode.secureStorageWriteFailed => l10n.errorSecureStorageWriteFailed,
+    AppErrorCode.serverUpgradeInProgress => l10n.errorServerUpgradeInProgress,
     AppErrorCode.serverUrlNotConfigured => l10n.errorServerUrlNotConfigured,
     AppErrorCode.sessionExpired => l10n.errorSessionExpired,
     AppErrorCode.signInStepUnsupported => l10n.errorSignInStepUnsupported,

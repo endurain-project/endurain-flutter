@@ -253,6 +253,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível contactar o servidor. Verifique a sua ligação e o endereço do servidor';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'O servidor está a ser atualizado. Tente novamente mais tarde.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Não foi possível eliminar do armazenamento seguro. O armazenamento do seu dispositivo pode estar indisponível.';
 

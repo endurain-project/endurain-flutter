@@ -252,6 +252,10 @@ class AppLocalizationsHr extends AppLocalizations {
       'Poslužitelj nije dostupan. Provjerite vezu i adresu poslužitelja';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Poslužitelj se nadograđuje. Pokušajte ponovno kasnije.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nije moguće izbrisati iz sigurne pohrane. Pohrana uređaja možda nije dostupna.';
 

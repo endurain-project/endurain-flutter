@@ -253,6 +253,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de joindre le serveur. Vérifiez votre connexion et l\'adresse du serveur';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Le serveur est en cours de mise à niveau. Réessayez plus tard.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Impossible de supprimer du stockage sécurisé. Le stockage de l\'appareil est peut-être indisponible.';
 

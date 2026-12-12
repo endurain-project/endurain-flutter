@@ -5,6 +5,7 @@ import 'package:endurain/core/config/api_endpoints.dart';
 import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
+import 'package:endurain/core/network/api_response.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
@@ -175,8 +176,8 @@ class ActivityUploadService {
       if (succeeded) return;
       throw const AppException(AppErrorCode.sessionExpired);
     }
-    final problem = await _readProblem(response);
-    if (status == 409 && !_isKeyConflict(problem)) {
+    final problemType = await _readProblemType(response);
+    if (status == 409) {
       // The server's cap on open uploads (10 per user). Not worth an
       // immediate retry, but the next drain uploads it once a job finishes.
       throw const AppException(
@@ -184,19 +185,26 @@ class ActivityUploadService {
         details: uploadLimitDetails,
       );
     }
+    final retryAfter = _retryAfterStatuses.contains(status)
+        ? parseRetryAfter(response.headers[ApiConstants.retryAfterHeader])
+        : null;
+    if (problemType == ApiResponse.upgradeInProgressType) {
+      throw AppException(
+        AppErrorCode.serverUpgradeInProgress,
+        retryAfter: retryAfter,
+      );
+    }
 
     throw AppException(
       AppErrorCode.activityUploadFailed,
       details: switch (status) {
-        403 when problem.type.contains('mfa-enrolment-required') =>
+        403 when problemType.contains('mfa-enrolment-required') =>
           mfaEnrolmentRequiredDetails,
         413 => fileTooLargeDetails,
         415 => unsupportedFileTypeDetails,
         _ => 'HTTP $status',
       },
-      retryAfter: _retryAfterStatuses.contains(status)
-          ? parseRetryAfter(response.headers[ApiConstants.retryAfterHeader])
-          : null,
+      retryAfter: retryAfter,
     );
   }
 
@@ -218,33 +226,12 @@ class ActivityUploadService {
   static const String uploadLimitDetails =
       ActivityUploadFailures.uploadLimitDetails;
 
-  /// Reads the RFC 9457 problem document of a refused upload; both fields are
-  /// empty when the body is missing or not a problem document.
-  static Future<({String type, String detail})> _readProblem(
-    http.StreamedResponse response,
-  ) async {
-    try {
-      final body = json.decode(await response.stream.bytesToString());
-      if (body is Map) {
-        return (
-          type: body['type'] is String ? body['type'] as String : '',
-          detail: body['detail'] is String ? body['detail'] as String : '',
-        );
-      }
-    } catch (_) {
-      // Not JSON: no problem to read.
-    }
-    return (type: '', detail: '');
+  /// Reads the RFC 9457 problem `type` of a refused upload; empty when the
+  /// body is missing or not a problem document.
+  static Future<String> _readProblemType(http.StreamedResponse response) async {
+    return ApiResponse.problemType(await http.Response.fromStream(response)) ??
+        '';
   }
-
-  /// Whether a `409` refused the `Idempotency-Key` itself (the same key sent
-  /// with a different file), which no retry can fix.
-  ///
-  /// Both `409`s of the upload route carry `urn:endurain:error:conflict`; only
-  /// the problem `detail` tells them apart, so any other `409` is read as the
-  /// cap on open uploads.
-  static bool _isKeyConflict(({String type, String detail}) problem) =>
-      problem.detail.contains('Idempotency-Key');
 
   /// Reads the job a `202 Accepted` names: the path to poll (the
   /// `Content-Location` when it is a job path on this API, else built from the

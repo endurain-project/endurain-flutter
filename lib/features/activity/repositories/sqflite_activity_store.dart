@@ -22,7 +22,7 @@ class SqfliteActivityStore implements LocalActivityStore {
     : _databaseFactory = databaseFactory,
       _databasePath = databasePath;
 
-  static const int _schemaVersion = 10;
+  static const int _schemaVersion = 11;
   static const String _dbFileName = 'activity.db';
   static const String _tableVersion = 'schema_version';
   static const String _tableActivity = 'local_activity';
@@ -55,6 +55,7 @@ class SqfliteActivityStore implements LocalActivityStore {
       8: _migrateToV8,
       9: _migrateToV9,
       10: _migrateToV10,
+      11: _migrateToV11,
     },
     recordVersion: _recordSchemaVersion,
   );
@@ -228,6 +229,17 @@ class SqfliteActivityStore implements LocalActivityStore {
     );
     await db.execute(
       'ALTER TABLE $_tableActivity ADD COLUMN next_attempt_at TEXT',
+    );
+  }
+
+  /// Schema version 11: lets the queue try refused uploads once more. Endurain
+  /// v0.22 refuses the unquoted `Idempotency-Key` earlier app versions sent,
+  /// which they stored as a permanent failure.
+  Future<void> _migrateToV11(Database db) async {
+    await db.execute(
+      'UPDATE $_tableActivity SET auto_retry_eligible = 1 '
+      "WHERE upload_status = 'failed' "
+      "AND last_upload_error_code = 'activityUploadFailed'",
     );
   }
 

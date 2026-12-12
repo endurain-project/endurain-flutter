@@ -91,6 +91,20 @@ void main() {
       expect(error.details, 'Verification failed');
     });
 
+    test('reports a server upgrade whatever the request was', () {
+      final error = ApiResponse.failure(
+        http.Response(
+          '{"type":"urn:endurain:error:upgrade-in-progress","status":503}',
+          503,
+        ),
+        AppErrorCode.loginFailed,
+      );
+
+      expect(error.code, AppErrorCode.serverUpgradeInProgress);
+      expect(error.statusCode, 503);
+      expect(error.isTransient, isTrue);
+    });
+
     test('has no problem type for a body that is not a problem document', () {
       expect(
         ApiResponse.failure(

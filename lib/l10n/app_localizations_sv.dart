@@ -252,6 +252,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att nå servern. Kontrollera din anslutning och serveradressen';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Servern uppgraderas. Försök igen senare.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Det går inte att ta bort från säker lagring. Enhetens lagring kanske inte är tillgänglig.';
 

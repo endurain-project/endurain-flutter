@@ -339,21 +339,45 @@ void main() {
       });
     }
 
-    test('a 409 for a reused Idempotency-Key is a plain failure', () async {
+    test('a 422 for a reused Idempotency-Key is a permanent failure', () async {
       final service = _service(
-        uploadStatus: 409,
-        uploadBody: {
-          'type': 'urn:endurain:error:conflict',
-          'detail':
-              'This Idempotency-Key was already used for a different request',
-        },
+        uploadStatus: 422,
+        uploadBody: {'type': 'urn:endurain:error:idempotency-key-reused'},
         jobs: const [],
       );
 
       await expectLater(
         service.uploadGpx(_request()),
         throwsA(
-          isA<AppException>().having((e) => e.details, 'details', 'HTTP 409'),
+          isA<AppException>()
+              .having((e) => e.details, 'details', 'HTTP 422')
+              .having(ActivityUploadFailures.isTransient, 'transient', isFalse),
+        ),
+      );
+    });
+
+    test('a server upgrade is reported with its Retry-After', () async {
+      final service = _service(
+        uploadStatus: 503,
+        uploadHeaders: {'retry-after': '30'},
+        uploadBody: {'type': 'urn:endurain:error:upgrade-in-progress'},
+        jobs: const [],
+      );
+
+      await expectLater(
+        service.uploadGpx(_request()),
+        throwsA(
+          isA<AppException>()
+              .having(
+                (e) => e.code,
+                'code',
+                AppErrorCode.serverUpgradeInProgress,
+              )
+              .having(
+                (e) => e.retryAfter,
+                'retryAfter',
+                const Duration(seconds: 30),
+              ),
         ),
       );
     });

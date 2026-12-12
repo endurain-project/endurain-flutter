@@ -252,6 +252,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo conectar con el servidor. Comprueba tu conexión y la dirección del servidor';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'El servidor se está actualizando. Inténtalo de nuevo más tarde.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'No se puede eliminar del almacenamiento seguro. Es posible que el almacenamiento del dispositivo no esté disponible.';
 

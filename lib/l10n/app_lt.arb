@@ -58,6 +58,7 @@
   "errorTokenExchangeFailedWithDetails": "Prieigos raktų mainai nepavyko: {details}",
   "errorRequestTimeout": "Baigėsi užklausos laikas. Patikrinkite ryšį ir bandykite dar kartą.",
   "errorNetworkUnavailable": "Nepavyko pasiekti serverio. Patikrinkite ryšį ir serverio adresą",
+  "errorServerUpgradeInProgress": "Serveris naujinamas. Bandykite dar kartą vėliau.",
   "errorSecureStorageDeleteFailed": "Nepavyksta ištrinti iš saugios saugyklos. Įrenginio saugykla gali būti nepasiekiama.",
   "errorSecureStorageReadFailed": "Nepavyksta nuskaityti iš saugios saugyklos. Įrenginio saugykla gali būti nepasiekiama.",
   "errorSecureStorageWriteFailed": "Nepavyksta įrašyti į saugią saugyklą. Įrenginio saugykla gali būti nepasiekiama.",

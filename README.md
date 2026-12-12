@@ -73,7 +73,7 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Non-destructive post-upload flow with `Done`, `View history`, retry, and explicit delete actions
 - Richer local post-recording summary shown on the map when a recording completes, before or after upload: activity type, start time, duration, distance, average pace/speed, max speed, elevation gain, and GPS point count. Max speed and elevation gain are persisted and also shown on the saved activity details screen
 - Durable upload recovery: a finished activity is always saved locally first. Transient network, timeout, and server failures remain eligible for automatic recovery by an app-lifetime upload queue on app resume or restored connectivity. Validation, authentication, configuration, and missing-file failures stay available for explicit manual retry instead of looping on every resume. The retry state is persisted: after each transient failure the next attempt waits 1 minute, doubling up to 6 hours, and survives app restarts. While the app is open, a timer set for the earliest due retry runs it without waiting for a resume or a connectivity change. Drain requests received during an active run trigger a follow-up scan so newly imported activities are not stranded
-- Forward-compatible upload de-duplication: each upload carries the local activity id as an `Idempotency-Key` request header. This is fully optional on the server — Endurain servers that do not recognize the header simply ignore it and uploads work unchanged, while a server that adopts it can de-duplicate automatically retried uploads with no app changes
+- Upload de-duplication: each upload carries the local activity id as a quoted `Idempotency-Key` request header, so the server recognizes an automatically retried upload instead of importing the activity twice
 - Local activity history and details screens for completed recordings saved on the device, with incremental pagination
 - Activity route preview map on the details screen, drawn from the retained GPX file on OpenStreetMap tiles (shown while the GPX is still stored on the device)
 - Manual GPX export/share from the activity details screen via the OS share sheet
@@ -158,7 +158,7 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Dart SDK 3.14.0 or higher
 - Xcode (for iOS development)
 - Android Studio (for Android development)
-- A running Endurain server instance
+- A running Endurain server, v0.22 or newer
 
 ### Installation
 
@@ -283,7 +283,7 @@ The app signs in with SSO using PKCE, and the server sends the browser back to t
 com.endurain.endurain:/auth/sso/callback
 ```
 
-This is the reverse-DNS custom scheme form that RFC 8252 recommends, and it is the default `ALLOWED_REDIRECT_URIS` of an Endurain v0.21+ server. If your server overrides `ALLOWED_REDIRECT_URIS`, the list must include this exact URL. The app reads the server's allowed list before opening the browser and shows an error instead of starting a sign-in the server would reject.
+This is the reverse-DNS custom scheme form that RFC 8252 recommends, and it is the default `ALLOWED_REDIRECT_URIS` of an Endurain v0.22+ server. If your server overrides `ALLOWED_REDIRECT_URIS`, the list must include this exact URL. The app reads the server's allowed list before opening the browser and shows an error instead of starting a sign-in the server would reject.
 
 A successful sign-in returns a `session_id` query parameter, which the app exchanges for tokens with its PKCE verifier:
 
