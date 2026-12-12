@@ -333,6 +333,7 @@
   "healthSyncImportedCount": "{count, plural, one{Uvožena je {count} vadba.} two{Uvoženi sta {count} vadbi.} few{Uvožene so {count} vadbe.} other{Uvoženih je {count} vadb.}}",
   "healthSyncNoRouteLabel": "Brez poti GPS",
   "healthSyncEmptyState": "V izbranem obdobju ni bilo najdenih vadb.",
+  "healthSyncEmptyAccessHintIos": "Če kakšna vadba manjka, v aplikaciji Zdravje preverite, ali ima Endurain dovoljenje za branje vadb. iOS Enduraina ne obvesti, ko je ta dostop izklopljen.",
   "healthSyncRouteConsentGuidance": "Nekatere vadbe so bile preskočene, ker dostop do vadbenih poti ni bil odobren. Odprite Health Connect → Dovoljenja in za Endurain dovolite vadbene poti.",
   "healthSyncAutoSyncTitle": "Samodejno uvozi",
   "healthSyncAutoSyncSubtitle": "Nove vadbe, ko se aplikacija odpre in, če je dovoljeno, v ozadju.",

@@ -1648,6 +1648,10 @@
   "@healthSyncEmptyState": {
     "description": "Mensagem de estado vazio quando não há treinos importáveis - Usado em: health_sync_screen.dart"
   },
+  "healthSyncEmptyAccessHintIos": "Se faltar um treino, verifique na app Saúde se o Endurain tem autorização para ler os treinos. O iOS não avisa o Endurain quando este acesso está desativado.",
+  "@healthSyncEmptyAccessHintIos": {
+    "description": "iOS hint under the empty workout list, since HealthKit hides a missing read permission - Used in: health_sync_available_view.dart"
+  },
   "healthSyncRouteConsentGuidance": "Alguns treinos foram ignorados porque o acesso às rotas de exercício não foi concedido. Abra o Health Connect → Permissões e autorize as rotas de exercício para o Endurain.",
   "@healthSyncRouteConsentGuidance": {
     "description": "Orientação mostrada quando routeConsentDeniedCount > 0 - Usado em: health_sync_screen.dart"

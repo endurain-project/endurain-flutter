@@ -1358,6 +1358,10 @@ class AppLocalizationsGl extends AppLocalizations {
       'Non se atopou ningún adestramento no período seleccionado.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Se falta un adestramento, comproba na aplicación Saúde que Endurain ten permiso para ler os adestramentos. iOS non avisa a Endurain cando este acceso está desactivado.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Omitíronse algúns adestramentos porque non se concedeu o acceso ás rutas de exercicio. Abre Health Connect → Permisos e permite as rutas de exercicio para Endurain.';
 

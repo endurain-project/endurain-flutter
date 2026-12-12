@@ -2457,6 +2457,12 @@ abstract class AppLocalizations {
   /// **'No workouts found in the selected date range.'**
   String get healthSyncEmptyState;
 
+  /// iOS hint under the empty workout list, since HealthKit hides a missing read permission - Used in: health_sync_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'If a workout is missing, check in the Health app that Endurain is allowed to read Workouts. iOS doesn\'t tell Endurain when this access is off.'**
+  String get healthSyncEmptyAccessHintIos;
+
   /// Guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart
   ///
   /// In en, this message translates to:

@@ -1349,6 +1349,10 @@ class AppLocalizationsLv extends AppLocalizations {
       'Atlasītajā periodā nav atrasts neviens treniņš.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Ja trūkst kāda treniņa, lietotnē Veselība pārbaudiet, vai Endurain ir atļauts lasīt treniņus. iOS nepaziņo Endurain, ja šī piekļuve ir izslēgta.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Daži treniņi tika izlaisti, jo netika piešķirta piekļuve treniņu maršrutiem. Atveriet Health Connect → Atļaujas un atļaujiet Endurain piekļūt treniņu maršrutiem.';
 

@@ -1356,6 +1356,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen trainingen gevonden in de geselecteerde periode.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Als er een training ontbreekt, controleer dan in de Gezondheid-app of Endurain trainingen mag lezen. iOS laat Endurain niet weten wanneer deze toegang uitstaat.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Sommige trainingen zijn overgeslagen omdat er geen toegang tot trainingsroutes is verleend. Open Health Connect → Rechten en sta trainingsroutes toe voor Endurain.';
 

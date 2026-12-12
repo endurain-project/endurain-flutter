@@ -333,6 +333,7 @@
   "healthSyncImportedCount": "Importuota treniruočių: {count}.",
   "healthSyncNoRouteLabel": "Nėra GPS maršruto",
   "healthSyncEmptyState": "Pasirinktu laikotarpiu treniruočių nerasta.",
+  "healthSyncEmptyAccessHintIos": "Jei trūksta treniruotės, programoje „Sveikata“ patikrinkite, ar Endurain leidžiama skaityti treniruotes. „iOS“ nepraneša Endurain, kai ši prieiga išjungta.",
   "healthSyncRouteConsentGuidance": "Kai kurios treniruotės praleistos, nes nesuteikta prieiga prie treniruočių maršrutų. Atidarykite „Health Connect“ → „Leidimai“ ir leiskite Endurain pasiekti treniruočių maršrutus.",
   "healthSyncAutoSyncTitle": "Importuoti automatiškai",
   "healthSyncAutoSyncSubtitle": "Naujas treniruotes atidarius programą ir, jei leidžiama, fone.",

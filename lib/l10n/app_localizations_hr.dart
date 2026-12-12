@@ -1368,6 +1368,10 @@ class AppLocalizationsHr extends AppLocalizations {
       'Nije pronađen nijedan trening u odabranom razdoblju.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Ako neki trening nedostaje, provjerite u aplikaciji Zdravlje ima li Endurain dopuštenje za čitanje treninga. iOS ne obavještava Endurain kada je taj pristup isključen.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Neki su treninzi preskočeni jer nije odobren pristup rutama vježbanja. Otvorite Health Connect → Dopuštenja i dopustite rute vježbanja za Endurain.';
 

@@ -333,6 +333,7 @@
   "healthSyncImportedCount": "{count, plural, one{Εισήχθη {count} προπόνηση.} other{Εισήχθησαν {count} προπονήσεις.}}",
   "healthSyncNoRouteLabel": "Δεν υπάρχει διαδρομή GPS",
   "healthSyncEmptyState": "Δεν βρέθηκαν προπονήσεις στο επιλεγμένο χρονικό διάστημα.",
+  "healthSyncEmptyAccessHintIos": "Αν λείπει κάποια προπόνηση, ελέγξτε στην εφαρμογή Υγεία ότι το Endurain έχει άδεια να διαβάζει τις προπονήσεις. Το iOS δεν ενημερώνει το Endurain όταν αυτή η πρόσβαση είναι απενεργοποιημένη.",
   "healthSyncRouteConsentGuidance": "Ορισμένες προπονήσεις παραλείφθηκαν επειδή δεν παραχωρήθηκε πρόσβαση στη διαδρομή άσκησης. Ανοίξτε το Health Connect → Άδειες και επιτρέψτε διαδρομές άσκησης για το Endurain.",
   "healthSyncAutoSyncTitle": "Αυτόματη εισαγωγή",
   "healthSyncAutoSyncSubtitle": "Νέες προπονήσεις, όταν ανοίγει η εφαρμογή και, αν επιτρέπεται, στο παρασκήνιο.",

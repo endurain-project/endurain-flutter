@@ -1349,6 +1349,10 @@ class AppLocalizationsEt extends AppLocalizations {
       'Valitud ajavahemikus ei leitud ühtegi treeningut.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Kui mõni treening on puudu, kontrollige rakenduses Health, kas Endurainil on lubatud treeninguid lugeda. iOS ei anna Endurainile teada, kui see juurdepääs on välja lülitatud.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Mõned treeningud jäeti vahele, kuna juurdepääsu treeningmarsruutidele ei antud. Avage Health Connect → Load ja lubage Endurainile treeningmarsruudid.';
 
