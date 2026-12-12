@@ -6,7 +6,7 @@ import 'package:endurain/core/utils/json_parsing.dart';
 class DiagnosticsSanitizer {
   const DiagnosticsSanitizer._();
 
-  static const int _maxDetailEntries = 12;
+  static const int _maxDetailEntries = 16;
 
   static Map<String, Object?> details(Map<String, Object?> details) {
     final sanitized = <String, Object?>{};

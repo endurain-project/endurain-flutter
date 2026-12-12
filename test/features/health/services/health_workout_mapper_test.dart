@@ -1,3 +1,4 @@
+import 'package:endurain/core/diagnostics/diagnostics_sanitizer.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_workout_type.dart';
@@ -350,6 +351,8 @@ void main() {
       'heart_rate_source': 'series',
       'route_points_with_heart_rate': 0,
     });
+    // The report keeps a limited number of fields, so none may be cut off.
+    expect(DiagnosticsSanitizer.details(details), details);
   });
 
   group('resolveHealthReadWindow', () {
