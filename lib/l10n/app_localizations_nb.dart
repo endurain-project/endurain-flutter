@@ -1355,6 +1355,10 @@ class AppLocalizationsNb extends AppLocalizations {
       'Ingen treningsøkter funnet i den valgte perioden.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Hvis en treningsøkt mangler, kontrollerer du i Helse-appen at Endurain har tillatelse til å lese treningsøkter. iOS sier ikke fra til Endurain når denne tilgangen er slått av.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Noen treningsøkter ble hoppet over fordi tilgang til treningsruter ikke ble gitt. Åpne Health Connect → Tillatelser og tillat treningsruter for Endurain.';
 

@@ -1250,6 +1250,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthSyncEmptyState => '所选日期范围内未找到锻炼。';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      '如果缺少某项锻炼，请在“健康”App 中检查是否允许 Endurain 读取锻炼。此权限关闭时，iOS 不会通知 Endurain。';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       '由于未授予锻炼路线访问权限，部分锻炼已被跳过。请打开 Health Connect → 权限，并允许 Endurain 访问锻炼路线。';
 
@@ -2817,6 +2821,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get healthSyncEmptyState => '所選日期範圍內找不到運動。';
+
+  @override
+  String get healthSyncEmptyAccessHintIos =>
+      '如果缺少某項運動，請在「健康」App 中檢查是否允許 Endurain 讀取運動。此權限關閉時，iOS 不會通知 Endurain。';
 
   @override
   String get healthSyncRouteConsentGuidance =>

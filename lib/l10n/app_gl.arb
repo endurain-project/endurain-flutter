@@ -335,6 +335,7 @@
   "healthSyncImportedCount": "{count, plural, one{Importouse {count} adestramento.} other{Importáronse {count} adestramentos.}}",
   "healthSyncNoRouteLabel": "Sen ruta GPS",
   "healthSyncEmptyState": "Non se atopou ningún adestramento no período seleccionado.",
+  "healthSyncEmptyAccessHintIos": "Se falta un adestramento, comproba na aplicación Saúde que Endurain ten permiso para ler os adestramentos. iOS non avisa a Endurain cando este acceso está desactivado.",
   "healthSyncRouteConsentGuidance": "Omitíronse algúns adestramentos porque non se concedeu o acceso ás rutas de exercicio. Abre Health Connect → Permisos e permite as rutas de exercicio para Endurain.",
   "healthSyncAutoSyncTitle": "Importar automaticamente",
   "healthSyncAutoSyncSubtitle": "Adestramentos novos, ao abrir a aplicación e, se se permite, en segundo plano.",

@@ -1351,6 +1351,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Inga träningspass hittades under den valda perioden.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Om ett träningspass saknas kontrollerar du i appen Hälsa att Endurain får läsa träningspass. iOS meddelar inte Endurain när den här åtkomsten är avstängd.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Vissa träningspass hoppades över eftersom åtkomst till träningsrutter inte beviljades. Öppna Health Connect → Behörigheter och tillåt träningsrutter för Endurain.';
 

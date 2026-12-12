@@ -335,6 +335,7 @@
   "healthSyncImportedCount": "{count, plural, zero{Importēti {count} treniņi.} one{Importēts {count} treniņš.} other{Importēti {count} treniņi.}}",
   "healthSyncNoRouteLabel": "Nav GPS maršruta",
   "healthSyncEmptyState": "Atlasītajā periodā nav atrasts neviens treniņš.",
+  "healthSyncEmptyAccessHintIos": "Ja trūkst kāda treniņa, lietotnē Veselība pārbaudiet, vai Endurain ir atļauts lasīt treniņus. iOS nepaziņo Endurain, ja šī piekļuve ir izslēgta.",
   "healthSyncRouteConsentGuidance": "Daži treniņi tika izlaisti, jo netika piešķirta piekļuve treniņu maršrutiem. Atveriet Health Connect → Atļaujas un atļaujiet Endurain piekļūt treniņu maršrutiem.",
   "healthSyncAutoSyncTitle": "Importēt automātiski",
   "healthSyncAutoSyncSubtitle": "Jaunus treniņus, atverot lietotni, un, ja atļauts, fonā.",

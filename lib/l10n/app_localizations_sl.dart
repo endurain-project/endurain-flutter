@@ -1376,6 +1376,10 @@ class AppLocalizationsSl extends AppLocalizations {
       'V izbranem obdobju ni bilo najdenih vadb.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Če kakšna vadba manjka, v aplikaciji Zdravje preverite, ali ima Endurain dovoljenje za branje vadb. iOS Enduraina ne obvesti, ko je ta dostop izklopljen.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Nekatere vadbe so bile preskočene, ker dostop do vadbenih poti ni bil odobren. Odprite Health Connect → Dovoljenja in za Endurain dovolite vadbene poti.';
 

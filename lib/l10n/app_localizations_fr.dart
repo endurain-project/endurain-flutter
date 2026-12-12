@@ -1372,6 +1372,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune séance d\'entraînement trouvée pour la période sélectionnée.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'S\'il manque un entraînement, vérifiez dans l\'application Santé qu\'Endurain est autorisé à lire les entraînements. iOS n\'avertit pas Endurain lorsque cet accès est désactivé.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Certains entraînements ont été ignorés, car l\'accès aux itinéraires d\'exercice n\'a pas été accordé. Ouvrez Health Connect → Autorisations et autorisez les itinéraires d\'exercice pour Endurain.';
 

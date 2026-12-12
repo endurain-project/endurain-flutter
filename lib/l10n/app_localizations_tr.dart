@@ -1337,6 +1337,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthSyncEmptyState => 'Seçilen dönemde antrenman bulunamadı.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Bir antrenman eksikse Sağlık uygulamasında Endurain\'in antrenmanları okumasına izin verildiğini kontrol edin. iOS, bu erişim kapalı olduğunda Endurain\'e bildirmez.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Egzersiz rotasına erişim izni verilmediğinden bazı antrenmanlar atlandı. Health Connect → İzinler\'i açın ve Endurain için egzersiz rotalarına izin verin.';
 

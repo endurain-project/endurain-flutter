@@ -1359,6 +1359,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum treino encontrado no período selecionado.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Se faltar um treino, verifique na app Saúde se o Endurain tem autorização para ler os treinos. O iOS não avisa o Endurain quando este acesso está desativado.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Alguns treinos foram ignorados porque o acesso às rotas de exercício não foi concedido. Abra o Health Connect → Permissões e autorize as rotas de exercício para o Endurain.';
 

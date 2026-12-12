@@ -1746,6 +1746,10 @@
   "@healthSyncEmptyState": {
     "description": "Empty state message when no importable workouts are found - Used in: health_sync_screen.dart"
   },
+  "healthSyncEmptyAccessHintIos": "If a workout is missing, check in the Health app that Endurain is allowed to read Workouts. iOS doesn't tell Endurain when this access is off.",
+  "@healthSyncEmptyAccessHintIos": {
+    "description": "iOS hint under the empty workout list, since HealthKit hides a missing read permission - Used in: health_sync_available_view.dart"
+  },
   "healthSyncRouteConsentGuidance": "Some workouts were skipped because exercise-route access was not granted. Open Health Connect → Permissions and allow exercise routes for Endurain.",
   "@healthSyncRouteConsentGuidance": {
     "description": "Guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart"

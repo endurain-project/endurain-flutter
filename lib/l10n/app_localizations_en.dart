@@ -1336,6 +1336,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'No workouts found in the selected date range.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'If a workout is missing, check in the Health app that Endurain is allowed to read Workouts. iOS doesn\'t tell Endurain when this access is off.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Some workouts were skipped because exercise-route access was not granted. Open Health Connect → Permissions and allow exercise routes for Endurain.';
 

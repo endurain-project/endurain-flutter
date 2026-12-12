@@ -335,6 +335,7 @@
   "healthSyncImportedCount": "{count, plural, one{Zaimportowano {count} trening.} few{Zaimportowano {count} treningi.} many{Zaimportowano {count} treningów.} other{Zaimportowano {count} treningu.}}",
   "healthSyncNoRouteLabel": "Brak trasy GPS",
   "healthSyncEmptyState": "Nie znaleziono treningów w wybranym okresie.",
+  "healthSyncEmptyAccessHintIos": "Jeśli brakuje treningu, sprawdź w aplikacji Zdrowie, czy Endurain ma pozwolenie na odczyt treningów. iOS nie informuje Endurain, gdy ten dostęp jest wyłączony.",
   "healthSyncRouteConsentGuidance": "Niektóre treningi zostały pominięte, ponieważ nie przyznano dostępu do tras ćwiczeń. Otwórz Health Connect → Uprawnienia i zezwól aplikacji Endurain na dostęp do tras ćwiczeń.",
   "healthSyncAutoSyncTitle": "Importuj automatycznie",
   "healthSyncAutoSyncSubtitle": "Nowe treningi po otwarciu aplikacji i, jeśli to dozwolone, w tle.",

@@ -1359,6 +1359,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Valitulta ajanjaksolta ei löytynyt harjoituksia.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Jos harjoitus puuttuu, tarkista Terveys-sovelluksesta, että Endurainilla on lupa lukea harjoituksia. iOS ei kerro Endurainille, kun tämä käyttöoikeus on pois päältä.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Osa harjoituksista ohitettiin, koska harjoitusreittien käyttöoikeutta ei myönnetty. Avaa Health Connect → Käyttöoikeudet ja salli harjoitusreitit Endurainille.';
 

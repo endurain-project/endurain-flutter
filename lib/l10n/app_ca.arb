@@ -335,6 +335,7 @@
   "healthSyncImportedCount": "{count, plural, one{S'ha importat {count} entrenament.} other{S'han importat {count} entrenaments.}}",
   "healthSyncNoRouteLabel": "No hi ha ruta GPS",
   "healthSyncEmptyState": "No s'ha trobat cap entrenament en el període seleccionat.",
+  "healthSyncEmptyAccessHintIos": "Si falta un entrenament, comproveu a l'aplicació Salut que Endurain tingui permís per llegir els entrenaments. iOS no avisa Endurain quan aquest accés està desactivat.",
   "healthSyncRouteConsentGuidance": "S'han omès alguns entrenaments perquè no s'ha concedit l'accés a les rutes d'exercici. Obriu Health Connect → Permisos i permeteu les rutes d'exercici per a Endurain.",
   "healthSyncAutoSyncTitle": "Importa automàticament",
   "healthSyncAutoSyncSubtitle": "Entrenaments nous, en obrir l'aplicació i, si es permet, en segon pla.",

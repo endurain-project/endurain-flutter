@@ -335,6 +335,7 @@
   "healthSyncImportedCount": "Importováno tréninků: {count}.",
   "healthSyncNoRouteLabel": "Bez trasy GPS",
   "healthSyncEmptyState": "Ve vybraném období nebyly nalezeny žádné tréninky.",
+  "healthSyncEmptyAccessHintIos": "Pokud některý trénink chybí, zkontrolujte v aplikaci Zdraví, že Endurain smí číst tréninky. iOS Endurainu nesděluje, když je tento přístup vypnutý.",
   "healthSyncRouteConsentGuidance": "Některé tréninky byly přeskočeny, protože nebyl udělen přístup k trasám cvičení. Otevřete Health Connect → Oprávnění a povolte pro Endurain trasy cvičení.",
   "healthSyncAutoSyncTitle": "Importovat automaticky",
   "healthSyncAutoSyncSubtitle": "Nové tréninky, při otevření aplikace a, pokud je to povoleno, na pozadí.",

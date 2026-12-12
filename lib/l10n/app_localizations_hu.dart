@@ -1363,6 +1363,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem található edzés a kiválasztott időszakban.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Ha hiányzik egy edzés, ellenőrizze az Egészség alkalmazásban, hogy az Endurain olvashatja-e az edzéseket. Az iOS nem jelzi az Endurainnek, ha ez a hozzáférés ki van kapcsolva.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Néhány edzés kimaradt, mert nincs engedélyezve a hozzáférés az edzésútvonalakhoz. Nyissa meg a Health Connect → Engedélyek menüt, és engedélyezze az edzésútvonalakat az Endurain számára.';
 

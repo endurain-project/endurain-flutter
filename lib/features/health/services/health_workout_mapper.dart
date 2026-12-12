@@ -7,14 +7,22 @@ import 'package:endurain/features/health/services/health_route_correlation.dart'
 import 'package:endurain/features/health/services/heart_rate_series_reader.dart';
 import 'package:health/health.dart';
 
-/// Health platform source ids (the writing app's bundle id or package name)
-/// of Endurain's own companion watch apps.
+/// Bundle id of the Endurain app. Its companion watch app's id extends it
+/// (`com.endurain.endurain.watchkitapp`).
+const _endurainAppId = 'com.endurain.endurain';
+
+/// Whether [sourceId] (the writing app's bundle id or package name) is one of
+/// Endurain's own apps.
 ///
-/// Their workouts reach the phone through the watch transport, so Health Sync
-/// never offers or imports them. Filtering by source (rather than only by the
-/// health workout id a handoff carries) also covers a workout that syncs to
-/// the phone's health store before the watch's own transfer arrives.
-const companionWatchHealthSourceIds = {'com.endurain.endurain.watchkitapp'};
+/// The only workouts Endurain saves come from its companion watch app. They
+/// reach the phone through the watch transport, so Health Sync never offers or
+/// imports them. Any id of the app family counts, because a watch workout does
+/// not always reach the phone under the watch app's own id. Filtering by source
+/// (rather than only by the health workout id a handoff carries) also covers a
+/// workout that syncs to the phone's health store before the watch's own
+/// transfer arrives.
+bool _isEndurainSource(String sourceId) =>
+    sourceId == _endurainAppId || sourceId.startsWith('$_endurainAppId.');
 
 /// Padding around each workout when reading its heart rate series, so a
 /// reading just before the start or after the end can still reach the first
@@ -42,6 +50,7 @@ class HealthWorkoutPartition {
   const HealthWorkoutPartition({
     required this.importable,
     required this.companionSkipped,
+    required this.companionSourceIds,
     required this.excludedSkipped,
   });
 
@@ -50,6 +59,9 @@ class HealthWorkoutPartition {
 
   /// Workouts written by Endurain's companion watch app.
   final int companionSkipped;
+
+  /// The source ids those companion workouts were saved under.
+  final Set<String> companionSourceIds;
 
   /// Workouts [partitionHealthWorkoutPoints] was told were already handled.
   final int excludedSkipped;
@@ -63,10 +75,12 @@ Future<HealthWorkoutPartition> partitionHealthWorkoutPoints(
 }) async {
   final importable = <HealthDataPoint>[];
   var companion = 0;
+  final companionSourceIds = <String>{};
   var excluded = 0;
   for (final point in points) {
-    if (companionWatchHealthSourceIds.contains(point.sourceId)) {
+    if (_isEndurainSource(point.sourceId)) {
       companion++;
+      companionSourceIds.add(point.sourceId);
     } else if (exclude != null && await exclude(point.uuid)) {
       excluded++;
     } else {
@@ -76,6 +90,7 @@ Future<HealthWorkoutPartition> partitionHealthWorkoutPoints(
   return HealthWorkoutPartition(
     importable: importable,
     companionSkipped: companion,
+    companionSourceIds: companionSourceIds,
     excludedSkipped: excluded,
   );
 }
@@ -254,16 +269,19 @@ HealthRoutePoint _mergeHeartRate({
 }
 
 /// Sanitized counts (never coordinates or PII) for the `healthReadWorkouts`
-/// diagnostics breadcrumb, showing where route correlation may be failing.
+/// diagnostics breadcrumb, showing which workouts were skipped and where route
+/// correlation may be failing.
+///
+/// The defaults describe a read that stopped after [partition] because it left
+/// nothing to import, so no routes or heart rate were read.
 Map<String, Object?> healthReadDiagnosticsDetails({
-  required List<HealthWorkout> workouts,
-  required List<HealthRouteData> routes,
-  required int routeConsentDenied,
+  required HealthWorkoutPartition partition,
   required bool historyClamped,
-  required int companionSkipped,
-  required int excludedSkipped,
-  required int heartRateReadings,
-  required String heartRateSource,
+  List<HealthWorkout> workouts = const [],
+  List<HealthRouteData> routes = const [],
+  int routeConsentDenied = 0,
+  int heartRateReadings = 0,
+  String heartRateSource = 'none',
 }) {
   return {
     'workouts': workouts.length,
@@ -276,8 +294,9 @@ Map<String, Object?> healthReadDiagnosticsDetails({
     'workouts_with_route': workouts.where((w) => w.hasRoute).length,
     'route_read_failed': routeConsentDenied > 0,
     'history_clamped': historyClamped,
-    'companion_watch_skipped': companionSkipped,
-    'already_handled_skipped': excludedSkipped,
+    'companion_watch_skipped': partition.companionSkipped,
+    'companion_watch_sources': partition.companionSourceIds.join(', '),
+    'already_handled_skipped': partition.excludedSkipped,
     'heart_rate_readings': heartRateReadings,
     'heart_rate_source': heartRateSource,
     'route_points_with_heart_rate': workouts.fold<int>(
