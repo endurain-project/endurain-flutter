@@ -203,6 +203,54 @@ void main() {
       addTearDown(controller.dispose);
     });
 
+    testWidgets('empty list on iOS points to Health access', (tester) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+      );
+      await pumpScreen(tester);
+      final l10n = l10nOf(tester);
+
+      expect(find.text(l10n.healthSyncEmptyState), findsOneWidget);
+      expect(find.text(l10n.healthSyncEmptyAccessHintIos), findsOneWidget);
+
+      await tester.tap(find.text(l10n.healthSyncReviewAccess));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.healthAccessReviewIosInstructions), findsOneWidget);
+      addTearDown(controller.dispose);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('no Health access hint on iOS when workouts are listed', (
+      tester,
+    ) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+        workouts: [makeWorkout('w1')],
+      );
+      await pumpScreen(tester);
+      final l10n = l10nOf(tester);
+
+      expect(find.text(l10n.healthSyncEmptyAccessHintIos), findsNothing);
+      addTearDown(controller.dispose);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('no iOS access hint on an empty list on Android', (
+      tester,
+    ) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+      );
+      await pumpScreen(tester);
+      final l10n = l10nOf(tester);
+
+      expect(find.text(l10n.healthSyncEmptyState), findsOneWidget);
+      expect(find.text(l10n.healthSyncEmptyAccessHintIos), findsNothing);
+      addTearDown(controller.dispose);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
     testWidgets('toggling a row updates the import-selected label', (
       tester,
     ) async {

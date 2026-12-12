@@ -333,6 +333,7 @@
   "healthSyncImportedCount": "{count} antrenman içe aktarıldı.",
   "healthSyncNoRouteLabel": "GPS rotası yok",
   "healthSyncEmptyState": "Seçilen dönemde antrenman bulunamadı.",
+  "healthSyncEmptyAccessHintIos": "Bir antrenman eksikse Sağlık uygulamasında Endurain'in antrenmanları okumasına izin verildiğini kontrol edin. iOS, bu erişim kapalı olduğunda Endurain'e bildirmez.",
   "healthSyncRouteConsentGuidance": "Egzersiz rotasına erişim izni verilmediğinden bazı antrenmanlar atlandı. Health Connect → İzinler'i açın ve Endurain için egzersiz rotalarına izin verin.",
   "healthSyncAutoSyncTitle": "Otomatik içe aktar",
   "healthSyncAutoSyncSubtitle": "Yeni antrenmanlar, uygulama açıldığında ve izin veriliyorsa arka planda.",

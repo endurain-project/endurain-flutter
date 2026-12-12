@@ -1,3 +1,4 @@
+import 'package:endurain/core/diagnostics/diagnostics_sanitizer.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_workout_type.dart';
@@ -100,6 +101,27 @@ void main() {
       expect(result.importable.map((p) => p.uuid), ['keep']);
       expect(result.companionSkipped, 1);
       expect(result.excludedSkipped, 1);
+    });
+
+    test("skips a workout saved under any of Endurain's app ids", () async {
+      final result = await partitionHealthWorkoutPoints([
+        _workout('watch', t0, t1, sourceId: 'com.endurain.endurain'),
+        _workout(
+          'watch-app',
+          t0,
+          t1,
+          sourceId: 'com.endurain.endurain.watchkitapp',
+        ),
+        _workout('apple', t0, t1, sourceId: 'com.apple.health.1234'),
+        _workout('lookalike', t0, t1, sourceId: 'com.endurain.endurainother'),
+      ]);
+
+      expect(result.importable.map((p) => p.uuid), ['apple', 'lookalike']);
+      expect(result.companionSkipped, 2);
+      expect(result.companionSourceIds, {
+        'com.endurain.endurain',
+        'com.endurain.endurain.watchkitapp',
+      });
     });
 
     test('keeps everything without an exclude callback', () async {
@@ -304,8 +326,12 @@ void main() {
       ],
       routeConsentDenied: 2,
       historyClamped: true,
-      companionSkipped: 3,
-      excludedSkipped: 4,
+      partition: const HealthWorkoutPartition(
+        importable: [],
+        companionSkipped: 3,
+        companionSourceIds: {'com.endurain.endurain'},
+        excludedSkipped: 4,
+      ),
       heartRateReadings: 5,
       heartRateSource: 'series',
     );
@@ -319,11 +345,14 @@ void main() {
       'route_read_failed': true,
       'history_clamped': true,
       'companion_watch_skipped': 3,
+      'companion_watch_sources': 'com.endurain.endurain',
       'already_handled_skipped': 4,
       'heart_rate_readings': 5,
       'heart_rate_source': 'series',
       'route_points_with_heart_rate': 0,
     });
+    // The report keeps a limited number of fields, so none may be cut off.
+    expect(DiagnosticsSanitizer.details(details), details);
   });
 
   group('resolveHealthReadWindow', () {

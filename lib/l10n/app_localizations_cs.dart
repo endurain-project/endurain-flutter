@@ -1358,6 +1358,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Ve vybraném období nebyly nalezeny žádné tréninky.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Pokud některý trénink chybí, zkontrolujte v aplikaci Zdraví, že Endurain smí číst tréninky. iOS Endurainu nesděluje, když je tento přístup vypnutý.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Některé tréninky byly přeskočeny, protože nebyl udělen přístup k trasám cvičení. Otevřete Health Connect → Oprávnění a povolte pro Endurain trasy cvičení.';
 

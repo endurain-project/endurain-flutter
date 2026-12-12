@@ -1368,6 +1368,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'No s\'ha trobat cap entrenament en el període seleccionat.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Si falta un entrenament, comproveu a l\'aplicació Salut que Endurain tingui permís per llegir els entrenaments. iOS no avisa Endurain quan aquest accés està desactivat.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'S\'han omès alguns entrenaments perquè no s\'ha concedit l\'accés a les rutes d\'exercici. Obriu Health Connect → Permisos i permeteu les rutes d\'exercici per a Endurain.';
 

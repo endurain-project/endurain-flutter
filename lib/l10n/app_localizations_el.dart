@@ -1376,6 +1376,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν βρέθηκαν προπονήσεις στο επιλεγμένο χρονικό διάστημα.';
 
   @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Αν λείπει κάποια προπόνηση, ελέγξτε στην εφαρμογή Υγεία ότι το Endurain έχει άδεια να διαβάζει τις προπονήσεις. Το iOS δεν ενημερώνει το Endurain όταν αυτή η πρόσβαση είναι απενεργοποιημένη.';
+
+  @override
   String get healthSyncRouteConsentGuidance =>
       'Ορισμένες προπονήσεις παραλείφθηκαν επειδή δεν παραχωρήθηκε πρόσβαση στη διαδρομή άσκησης. Ανοίξτε το Health Connect → Άδειες και επιτρέψτε διαδρομές άσκησης για το Endurain.';
 

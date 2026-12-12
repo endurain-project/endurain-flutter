@@ -85,7 +85,7 @@ class HealthSyncAvailableView extends StatelessWidget {
                   HealthSyncInlineError(error: state.error!),
                 _buildToolbar(context, l10n, state),
                 if (state.importableWorkouts.isEmpty)
-                  _buildEmptyList(l10n, state),
+                  _buildEmptyList(context, l10n, state),
               ],
             ),
           ),
@@ -235,15 +235,21 @@ class HealthSyncAvailableView extends StatelessWidget {
             ),
           ),
           if (defaultTargetPlatform == TargetPlatform.iOS)
-            AdaptiveButton(
-              label: l10n.healthSyncReviewAccess,
-              variant: AdaptiveButtonVariant.secondary,
-              onPressed: () => DialogUtils.showMessage(
-                context,
-                l10n.healthAccessReviewIosInstructions,
-              ),
-            ),
+            _buildReviewAccessButton(context, l10n),
         ],
+      ),
+    );
+  }
+
+  /// Opens the steps for changing Endurain's access in the iOS Health app,
+  /// which the app cannot open at the right screen itself.
+  Widget _buildReviewAccessButton(BuildContext context, AppLocalizations l10n) {
+    return AdaptiveButton(
+      label: l10n.healthSyncReviewAccess,
+      variant: AdaptiveButtonVariant.secondary,
+      onPressed: () => DialogUtils.showMessage(
+        context,
+        l10n.healthAccessReviewIosInstructions,
       ),
     );
   }
@@ -375,12 +381,37 @@ class HealthSyncAvailableView extends StatelessWidget {
   }
 
   /// Empty message within the parent scrollable refresh surface.
-  Widget _buildEmptyList(AppLocalizations l10n, HealthSyncState state) {
+  ///
+  /// On iOS it also points to the Health access settings: HealthKit hides a
+  /// missing read permission and returns only Endurain's own workouts, so an
+  /// empty list is the only sign of it.
+  Widget _buildEmptyList(
+    BuildContext context,
+    AppLocalizations l10n,
+    HealthSyncState state,
+  ) {
+    final showAccessHint =
+        defaultTargetPlatform == TargetPlatform.iOS &&
+        !state.isLoadingWorkouts &&
+        state.error == null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: UIConstants.paddingXLarge),
-      child: Text(
-        state.isLoadingWorkouts ? '' : l10n.healthSyncEmptyState,
-        textAlign: TextAlign.center,
+      child: Column(
+        children: [
+          Text(
+            state.isLoadingWorkouts ? '' : l10n.healthSyncEmptyState,
+            textAlign: TextAlign.center,
+          ),
+          if (showAccessHint) ...[
+            const SizedBox(height: UIConstants.paddingStandard),
+            Text(
+              l10n.healthSyncEmptyAccessHintIos,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: UIConstants.paddingSmall),
+            _buildReviewAccessButton(context, l10n),
+          ],
+        ],
       ),
     );
   }

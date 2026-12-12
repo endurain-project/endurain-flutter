@@ -333,6 +333,7 @@
   "healthSyncImportedCount": "{count, plural, one{{count} training geïmporteerd.} other{{count} trainingen geïmporteerd.}}",
   "healthSyncNoRouteLabel": "Geen GPS-route",
   "healthSyncEmptyState": "Geen trainingen gevonden in de geselecteerde periode.",
+  "healthSyncEmptyAccessHintIos": "Als er een training ontbreekt, controleer dan in de Gezondheid-app of Endurain trainingen mag lezen. iOS laat Endurain niet weten wanneer deze toegang uitstaat.",
   "healthSyncRouteConsentGuidance": "Sommige trainingen zijn overgeslagen omdat er geen toegang tot trainingsroutes is verleend. Open Health Connect → Rechten en sta trainingsroutes toe voor Endurain.",
   "healthSyncAutoSyncTitle": "Automatisch importeren",
   "healthSyncAutoSyncSubtitle": "Nieuwe trainingen bij het openen van de app en, indien toegestaan, op de achtergrond.",

@@ -333,6 +333,7 @@
   "healthSyncImportedCount": "{count, plural, one{Uvezen je {count} trening.} few{Uvezena su {count} treninga.} other{Uvezeno je {count} treninga.}}",
   "healthSyncNoRouteLabel": "Bez GPS rute",
   "healthSyncEmptyState": "Nije pronađen nijedan trening u odabranom razdoblju.",
+  "healthSyncEmptyAccessHintIos": "Ako neki trening nedostaje, provjerite u aplikaciji Zdravlje ima li Endurain dopuštenje za čitanje treninga. iOS ne obavještava Endurain kada je taj pristup isključen.",
   "healthSyncRouteConsentGuidance": "Neki su treninzi preskočeni jer nije odobren pristup rutama vježbanja. Otvorite Health Connect → Dopuštenja i dopustite rute vježbanja za Endurain.",
   "healthSyncAutoSyncTitle": "Uvezi automatski",
   "healthSyncAutoSyncSubtitle": "Nove treninge, kada se aplikacija otvori i, ako je dopušteno, u pozadini.",

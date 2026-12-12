@@ -333,6 +333,7 @@
   "healthSyncImportedCount": "{count, plural, one{Tuotiin {count} harjoitus.} other{Tuotiin {count} harjoitusta.}}",
   "healthSyncNoRouteLabel": "Ei GPS-reittiä",
   "healthSyncEmptyState": "Valitulta ajanjaksolta ei löytynyt harjoituksia.",
+  "healthSyncEmptyAccessHintIos": "Jos harjoitus puuttuu, tarkista Terveys-sovelluksesta, että Endurainilla on lupa lukea harjoituksia. iOS ei kerro Endurainille, kun tämä käyttöoikeus on pois päältä.",
   "healthSyncRouteConsentGuidance": "Osa harjoituksista ohitettiin, koska harjoitusreittien käyttöoikeutta ei myönnetty. Avaa Health Connect → Käyttöoikeudet ja salli harjoitusreitit Endurainille.",
   "healthSyncAutoSyncTitle": "Tuo automaattisesti",
   "healthSyncAutoSyncSubtitle": "Uudet harjoitukset, kun sovellus avautuu ja, jos se on sallittu, taustalla.",
