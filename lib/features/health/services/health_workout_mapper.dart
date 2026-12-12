@@ -50,6 +50,7 @@ class HealthWorkoutPartition {
   const HealthWorkoutPartition({
     required this.importable,
     required this.companionSkipped,
+    required this.companionSourceIds,
     required this.excludedSkipped,
   });
 
@@ -58,6 +59,9 @@ class HealthWorkoutPartition {
 
   /// Workouts written by Endurain's companion watch app.
   final int companionSkipped;
+
+  /// The source ids those companion workouts were saved under.
+  final Set<String> companionSourceIds;
 
   /// Workouts [partitionHealthWorkoutPoints] was told were already handled.
   final int excludedSkipped;
@@ -71,10 +75,12 @@ Future<HealthWorkoutPartition> partitionHealthWorkoutPoints(
 }) async {
   final importable = <HealthDataPoint>[];
   var companion = 0;
+  final companionSourceIds = <String>{};
   var excluded = 0;
   for (final point in points) {
     if (_isEndurainSource(point.sourceId)) {
       companion++;
+      companionSourceIds.add(point.sourceId);
     } else if (exclude != null && await exclude(point.uuid)) {
       excluded++;
     } else {
@@ -84,6 +90,7 @@ Future<HealthWorkoutPartition> partitionHealthWorkoutPoints(
   return HealthWorkoutPartition(
     importable: importable,
     companionSkipped: companion,
+    companionSourceIds: companionSourceIds,
     excludedSkipped: excluded,
   );
 }
@@ -262,16 +269,19 @@ HealthRoutePoint _mergeHeartRate({
 }
 
 /// Sanitized counts (never coordinates or PII) for the `healthReadWorkouts`
-/// diagnostics breadcrumb, showing where route correlation may be failing.
+/// diagnostics breadcrumb, showing which workouts were skipped and where route
+/// correlation may be failing.
+///
+/// The defaults describe a read that stopped after [partition] because it left
+/// nothing to import, so no routes or heart rate were read.
 Map<String, Object?> healthReadDiagnosticsDetails({
-  required List<HealthWorkout> workouts,
-  required List<HealthRouteData> routes,
-  required int routeConsentDenied,
+  required HealthWorkoutPartition partition,
   required bool historyClamped,
-  required int companionSkipped,
-  required int excludedSkipped,
-  required int heartRateReadings,
-  required String heartRateSource,
+  List<HealthWorkout> workouts = const [],
+  List<HealthRouteData> routes = const [],
+  int routeConsentDenied = 0,
+  int heartRateReadings = 0,
+  String heartRateSource = 'none',
 }) {
   return {
     'workouts': workouts.length,
@@ -284,8 +294,9 @@ Map<String, Object?> healthReadDiagnosticsDetails({
     'workouts_with_route': workouts.where((w) => w.hasRoute).length,
     'route_read_failed': routeConsentDenied > 0,
     'history_clamped': historyClamped,
-    'companion_watch_skipped': companionSkipped,
-    'already_handled_skipped': excludedSkipped,
+    'companion_watch_skipped': partition.companionSkipped,
+    'companion_watch_sources': partition.companionSourceIds.join(', '),
+    'already_handled_skipped': partition.excludedSkipped,
     'heart_rate_readings': heartRateReadings,
     'heart_rate_source': heartRateSource,
     'route_points_with_heart_rate': workouts.fold<int>(

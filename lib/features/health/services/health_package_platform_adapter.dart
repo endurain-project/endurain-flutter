@@ -271,7 +271,16 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
         exclude: exclude,
       );
       final workoutPoints = partition.importable;
-      if (workoutPoints.isEmpty) return const [];
+      if (workoutPoints.isEmpty) {
+        _diagnostics.recordBreadcrumbSync(
+          DiagnosticsEvents.healthReadWorkouts,
+          details: healthReadDiagnosticsDetails(
+            partition: partition,
+            historyClamped: window.historyClamped,
+          ),
+        );
+        return const [];
+      }
 
       // Step 2 — Fetch GPS routes for the same window and give each one to
       // the single workout that owns it. Every workout in the window takes
@@ -312,8 +321,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
           routes: routes,
           routeConsentDenied: _routeConsentDeniedCount,
           historyClamped: window.historyClamped,
-          companionSkipped: partition.companionSkipped,
-          excludedSkipped: partition.excludedSkipped,
+          partition: partition,
           heartRateReadings: heartRate.samples.length,
           heartRateSource: heartRate.source,
         ),

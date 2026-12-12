@@ -106,6 +106,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Voice announcements say "No pace" instead of a lap or overall pace slower than 0.25 m/s, which the recording screen shows as no pace. The recorder channel payload version is now 4.
 - On iPhone, a bike cadence sensor keeps reporting 0 rpm while you coast, as on Android, so the points recorded while coasting carry 0 rpm instead of no cadence.
 - The Wear OS workout note follows the Apple Watch order: a missing location permission shows right after auto-pause, and the GPS and heart-rate notes show only while the workout runs. Wear OS shows no pace or speed while a workout is paused, as the Apple Watch does. The Wear OS start countdown also follows the Apple Watch: it shows the missing-permission note first, then "Acquiring GPS…", and no longer "GPS signal lost" before the workout starts.
+- Diagnostics record a Health Sync read that skipped every workout it found, with the number skipped and the Endurain app ids they were saved under. Before, such a read left no trace of why the list was empty.
 
 ### Fixed
 

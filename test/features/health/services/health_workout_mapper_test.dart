@@ -117,6 +117,10 @@ void main() {
 
       expect(result.importable.map((p) => p.uuid), ['apple', 'lookalike']);
       expect(result.companionSkipped, 2);
+      expect(result.companionSourceIds, {
+        'com.endurain.endurain',
+        'com.endurain.endurain.watchkitapp',
+      });
     });
 
     test('keeps everything without an exclude callback', () async {
@@ -321,8 +325,12 @@ void main() {
       ],
       routeConsentDenied: 2,
       historyClamped: true,
-      companionSkipped: 3,
-      excludedSkipped: 4,
+      partition: const HealthWorkoutPartition(
+        importable: [],
+        companionSkipped: 3,
+        companionSourceIds: {'com.endurain.endurain'},
+        excludedSkipped: 4,
+      ),
       heartRateReadings: 5,
       heartRateSource: 'series',
     );
@@ -336,6 +344,7 @@ void main() {
       'route_read_failed': true,
       'history_clamped': true,
       'companion_watch_skipped': 3,
+      'companion_watch_sources': 'com.endurain.endurain',
       'already_handled_skipped': 4,
       'heart_rate_readings': 5,
       'heart_rate_source': 'series',

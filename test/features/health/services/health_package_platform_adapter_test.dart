@@ -384,6 +384,7 @@ void main() {
     });
 
     test('returns nothing when every workout came from the watch', () async {
+      final diagnostics = RecordingDiagnostics();
       final health = _FakeHealth(
         hasPermissionsResult: true,
         dataByType: {
@@ -398,10 +399,24 @@ void main() {
       );
       final adapter = HealthPackagePlatformAdapter(
         health: health,
+        diagnostics: diagnostics,
         targetPlatform: () => TargetPlatform.iOS,
       );
 
       expect(await adapter.readWorkouts(start: start, end: end), isEmpty);
+      // The skip counts are the only trace of why the list came back empty.
+      expect(
+        diagnostics.single(DiagnosticsEvents.healthReadWorkouts),
+        allOf(
+          containsPair('workouts', 0),
+          containsPair('companion_watch_skipped', 1),
+          containsPair(
+            'companion_watch_sources',
+            'com.endurain.endurain.watchkitapp',
+          ),
+          containsPair('already_handled_skipped', 0),
+        ),
+      );
     });
   });
 
