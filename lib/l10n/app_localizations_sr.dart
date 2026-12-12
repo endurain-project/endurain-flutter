@@ -657,6 +657,9 @@ class AppLocalizationsSr extends AppLocalizations {
   String get activityStatDuration => 'Време';
 
   @override
+  String get activityStatElapsedTime => 'Proteklo vreme';
+
+  @override
   String get activityStatSpeed => 'Брзина';
 
   @override

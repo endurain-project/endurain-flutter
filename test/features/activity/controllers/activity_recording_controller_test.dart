@@ -1068,8 +1068,16 @@ void main() {
         await pumpEventQueue();
         await controller.stop();
         await controller.uploadCompletedGpx();
+        expect(controller.completedRecord?.id, 'clear_completed');
+        // The summary shows the record for as long as it is completed.
+        controller.addListener(() {
+          if (controller.state.status == ActivityRecordingStatus.completed) {
+            expect(controller.completedRecord, isNotNull);
+          }
+        });
         await controller.clearCompleted();
 
+        expect(controller.completedRecord, isNull);
         final records = await repository.list();
         expect(controller.state.status, ActivityRecordingStatus.idle);
         expect(records, hasLength(1));
@@ -1100,8 +1108,16 @@ void main() {
       await controller.uploadCompletedGpx();
       expect(await repository.list(), hasLength(1));
 
+      expect(controller.completedRecord?.id, 'discard_retained');
+      // The summary shows the record for as long as it is completed.
+      controller.addListener(() {
+        if (controller.state.status == ActivityRecordingStatus.completed) {
+          expect(controller.completedRecord, isNotNull);
+        }
+      });
       await controller.discard();
 
+      expect(controller.completedRecord, isNull);
       expect(controller.state.status, ActivityRecordingStatus.idle);
       expect(await repository.list(), isEmpty);
     });

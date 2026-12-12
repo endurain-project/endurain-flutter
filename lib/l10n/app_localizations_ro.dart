@@ -664,6 +664,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get activityStatDuration => 'Timp';
 
   @override
+  String get activityStatElapsedTime => 'Timp scurs';
+
+  @override
   String get activityStatSpeed => 'Viteză';
 
   @override

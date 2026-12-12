@@ -663,6 +663,9 @@ class AppLocalizationsGl extends AppLocalizations {
   String get activityStatDuration => 'Tempo';
 
   @override
+  String get activityStatElapsedTime => 'Tempo transcorrido';
+
+  @override
   String get activityStatSpeed => 'Velocidade';
 
   @override

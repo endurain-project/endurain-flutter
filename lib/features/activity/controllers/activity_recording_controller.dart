@@ -88,6 +88,10 @@ class ActivityRecordingController extends SafeNotifier {
 
   ActivityType get selectedActivityType => _selectedActivityType;
 
+  /// The saved record of the finished recording on screen, or `null` until it
+  /// is stored.
+  LocalActivityRecord? get completedRecord => _completedLocalActivityRecord;
+
   ActivityUploadStatus get uploadStatus => _uploadStatus;
 
   AppException? get uploadError => _uploadError;
@@ -272,18 +276,20 @@ class ActivityRecordingController extends SafeNotifier {
       _setUploadState(ActivityUploadStatus.cleanupFailed, error: error);
       return;
     }
-    _completedLocalActivityId = null;
-    _completedLocalActivityRecord = null;
     _setUploadState(ActivityUploadStatus.idle);
     await _recordingService.discard();
+    // Kept until here, so the summary stays up until the recording is gone.
+    _completedLocalActivityId = null;
+    _completedLocalActivityRecord = null;
     _setState(_recordingService.state);
   }
 
   Future<void> clearCompleted() async {
-    _completedLocalActivityId = null;
-    _completedLocalActivityRecord = null;
     _setUploadState(ActivityUploadStatus.idle);
     await _recordingService.discard();
+    // Kept until here, so the summary stays up until the recording is gone.
+    _completedLocalActivityId = null;
+    _completedLocalActivityRecord = null;
     _setState(_recordingService.state);
   }
 

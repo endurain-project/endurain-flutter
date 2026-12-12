@@ -8,6 +8,9 @@ class GpxTrackSample {
     required this.microseconds,
     this.position,
     this.elevationMeters,
+    this.heartRate,
+    this.powerWatts,
+    this.cadence,
   });
 
   /// Time since the epoch.
@@ -17,6 +20,9 @@ class GpxTrackSample {
   final LatLng? position;
 
   final double? elevationMeters;
+  final int? heartRate;
+  final int? powerWatts;
+  final int? cadence;
 
   /// [microseconds] in seconds.
   double get seconds => microseconds / Duration.microsecondsPerSecond;
@@ -52,6 +58,9 @@ class GpxTrackSamples {
           final elevation? => double.parse(gpxFormatElevation(elevation)),
           null => null,
         },
+        heartRate: point.heartRate,
+        powerWatts: point.powerWatts,
+        cadence: point.cadence,
       ),
     );
     if (_opensSegment) {

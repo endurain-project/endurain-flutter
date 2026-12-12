@@ -672,6 +672,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get activityStatDuration => 'Χρόνος';
 
   @override
+  String get activityStatElapsedTime => 'Χρόνος που πέρασε';
+
+  @override
   String get activityStatSpeed => 'Ταχύτητα';
 
   @override

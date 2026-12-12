@@ -148,11 +148,17 @@ void main() {
         uploadedAt: now,
         connectionOrigin: 'https://example.test',
         connectionProfileId: 'profile-1',
+        averageHeartRateBpm: 151,
+        averagePowerWatts: 240,
+        averageCadenceRpm: 172,
       );
       await store.upsert(record);
 
       final retrieved = await store.get('r1');
       expect(retrieved?.uploadedAt, now);
+      expect(retrieved?.averageHeartRateBpm, 151);
+      expect(retrieved?.averagePowerWatts, 240);
+      expect(retrieved?.averageCadenceRpm, 172);
       expect(retrieved?.connectionOrigin, 'https://example.test');
       expect(retrieved?.connectionProfileId, 'profile-1');
       await store.close();
@@ -165,6 +171,9 @@ void main() {
       final retrieved = await store.get('r2');
       expect(retrieved?.uploadedAt, isNull);
       expect(retrieved?.averageSpeedMetersPerSecond, isNull);
+      expect(retrieved?.averageHeartRateBpm, isNull);
+      expect(retrieved?.averagePowerWatts, isNull);
+      expect(retrieved?.averageCadenceRpm, isNull);
       await store.close();
     });
   });
@@ -359,7 +368,7 @@ void main() {
       final db = await databaseFactoryFfi.openDatabase(dbPath);
       final rows = await db.query('schema_version');
       expect(rows, hasLength(1));
-      expect(rows.first['version'], 12);
+      expect(rows.first['version'], 13);
       final columns = await db.rawQuery('PRAGMA table_info(local_activity)');
       final columnNames = columns.map((column) => column['name']);
       expect(columnNames, isNot(contains('server_activity_id')));
@@ -593,12 +602,17 @@ void main() {
         failed('no-gpx', AppErrorCode.activityLocalGpxMissing),
       );
       await seeded.close();
-      // v11 changes rows, not columns, so without the column of v12 the file
-      // is back at v10.
+      // v11 changes rows, not columns, so without the columns of v12 and v13
+      // the file is back at v10.
       final db = await databaseFactoryFfi.openDatabase(dbPath);
-      await db.execute(
-        'ALTER TABLE local_activity DROP COLUMN moving_duration_seconds',
-      );
+      for (final column in const [
+        'moving_duration_seconds',
+        'average_heart_rate_bpm',
+        'average_power_watts',
+        'average_cadence_rpm',
+      ]) {
+        await db.execute('ALTER TABLE local_activity DROP COLUMN $column');
+      }
       await db.setVersion(10);
       await db.close();
 

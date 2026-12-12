@@ -816,6 +816,10 @@
   "@activityStatDuration": {
     "description": "Rótulo da duração nas estatísticas da gravação - Usado em: activity_stats_display.dart"
   },
+  "activityStatElapsedTime": "Tempo decorrido",
+  "@activityStatElapsedTime": {
+    "description": "Elapsed time label, pauses included, shown when it differs from the moving time - Used in: activity_completion_summary.dart, activity_details_summary.dart"
+  },
   "activityStatSpeed": "Velocidade",
   "@activityStatSpeed": {
     "description": "Rótulo da velocidade nas estatísticas da gravação - Usado em: activity_stats_display.dart"

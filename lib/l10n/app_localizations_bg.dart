@@ -660,6 +660,9 @@ class AppLocalizationsBg extends AppLocalizations {
   String get activityStatDuration => 'Време';
 
   @override
+  String get activityStatElapsedTime => 'Изминало време';
+
+  @override
   String get activityStatSpeed => 'Скорост';
 
   @override

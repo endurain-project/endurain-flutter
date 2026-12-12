@@ -654,6 +654,9 @@ class AppLocalizationsEt extends AppLocalizations {
   String get activityStatDuration => 'Aeg';
 
   @override
+  String get activityStatElapsedTime => 'Kulunud aeg';
+
+  @override
   String get activityStatSpeed => 'Kiirus';
 
   @override

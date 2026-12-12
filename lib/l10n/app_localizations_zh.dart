@@ -588,6 +588,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityStatDuration => '时间';
 
   @override
+  String get activityStatElapsedTime => '经过时间';
+
+  @override
   String get activityStatSpeed => '速度';
 
   @override
@@ -2151,6 +2154,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get activityStatDuration => '時間';
+
+  @override
+  String get activityStatElapsedTime => '經過時間';
 
   @override
   String get activityStatSpeed => '速度';

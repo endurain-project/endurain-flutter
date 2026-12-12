@@ -1,6 +1,7 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/copy_with.dart';
 import 'package:endurain/core/utils/json_parsing.dart';
+import 'package:endurain/features/activity/models/activity_track_metrics.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 
 enum LocalActivityUploadStatus {
@@ -37,6 +38,9 @@ class LocalActivityRecord {
     this.averageSpeedMetersPerSecond,
     this.maxSpeedMetersPerSecond,
     this.elevationGainMeters,
+    this.averageHeartRateBpm,
+    this.averagePowerWatts,
+    this.averageCadenceRpm,
     this.uploadedAt,
     this.lastUploadAttemptAt,
     this.lastUploadErrorCode,
@@ -49,10 +53,46 @@ class LocalActivityRecord {
     this.connectionProfileId,
   });
 
+  /// A new record of a finished track whose GPX is stored as [gpxFileName],
+  /// waiting for its upload.
+  LocalActivityRecord.measured({
+    required this.id,
+    required this.activityType,
+    required this.startedAt,
+    required this.endedAt,
+    required ActivityTrackMetrics metrics,
+    required this.pointCount,
+    required this.gpxFileName,
+    required this.createdAt,
+    this.idempotencyKey,
+    this.connectionOrigin,
+    this.connectionProfileId,
+  }) : elapsedDurationSeconds = metrics.elapsedSeconds.floor(),
+       movingDurationSeconds = metrics.movingDurationSeconds,
+       distanceMeters = metrics.distanceMeters,
+       averageSpeedMetersPerSecond = metrics.averageSpeedMetersPerSecond,
+       maxSpeedMetersPerSecond = metrics.maxSpeedMetersPerSecond,
+       elevationGainMeters = metrics.elevationGainMeters,
+       averageHeartRateBpm = metrics.averageHeartRateBpm,
+       averagePowerWatts = metrics.averagePowerWatts,
+       averageCadenceRpm = metrics.averageCadenceRpm,
+       uploadStatus = LocalActivityUploadStatus.pending,
+       updatedAt = createdAt,
+       uploadedAt = null,
+       lastUploadAttemptAt = null,
+       lastUploadErrorCode = null,
+       autoRetryEligible = true,
+       gpxCleanupPending = false,
+       uploadAttemptCount = 0,
+       nextUploadAttemptAt = null;
+
   final String id;
   final ActivityType activityType;
   final DateTime startedAt;
   final DateTime endedAt;
+
+  /// Time from the first to the last fix, pauses included. Records stored
+  /// without a [movingDurationSeconds] hold the recording time without pauses.
   final int elapsedDurationSeconds;
 
   /// Time spent moving as the server computes it, the duration it shows for
@@ -62,6 +102,9 @@ class LocalActivityRecord {
   final double? averageSpeedMetersPerSecond;
   final double? maxSpeedMetersPerSecond;
   final double? elevationGainMeters;
+  final int? averageHeartRateBpm;
+  final int? averagePowerWatts;
+  final int? averageCadenceRpm;
   final int pointCount;
   final String gpxFileName;
   final LocalActivityUploadStatus uploadStatus;
@@ -109,6 +152,11 @@ class LocalActivityRecord {
   /// [idempotencyKey] when set, otherwise the stable record [id].
   String get effectiveIdempotencyKey => idempotencyKey ?? id;
 
+  /// The duration to show, in whole seconds: the time spent moving, as on the
+  /// server, or the recording time of a record without one.
+  int get durationSeconds =>
+      movingDurationSeconds?.floor() ?? elapsedDurationSeconds;
+
   LocalActivityRecord copyWith({
     String? id,
     ActivityType? activityType,
@@ -120,6 +168,9 @@ class LocalActivityRecord {
     Object? averageSpeedMetersPerSecond = kUnset,
     Object? maxSpeedMetersPerSecond = kUnset,
     Object? elevationGainMeters = kUnset,
+    Object? averageHeartRateBpm = kUnset,
+    Object? averagePowerWatts = kUnset,
+    Object? averageCadenceRpm = kUnset,
     int? pointCount,
     String? gpxFileName,
     LocalActivityUploadStatus? uploadStatus,
@@ -157,6 +208,15 @@ class LocalActivityRecord {
       elevationGainMeters: identical(elevationGainMeters, kUnset)
           ? this.elevationGainMeters
           : elevationGainMeters as double?,
+      averageHeartRateBpm: identical(averageHeartRateBpm, kUnset)
+          ? this.averageHeartRateBpm
+          : averageHeartRateBpm as int?,
+      averagePowerWatts: identical(averagePowerWatts, kUnset)
+          ? this.averagePowerWatts
+          : averagePowerWatts as int?,
+      averageCadenceRpm: identical(averageCadenceRpm, kUnset)
+          ? this.averageCadenceRpm
+          : averageCadenceRpm as int?,
       pointCount: pointCount ?? this.pointCount,
       gpxFileName: gpxFileName ?? this.gpxFileName,
       uploadStatus: uploadStatus ?? this.uploadStatus,
@@ -205,6 +265,10 @@ class LocalActivityRecord {
         'maxSpeedMetersPerSecond': maxSpeedMetersPerSecond,
       if (elevationGainMeters != null)
         'elevationGainMeters': elevationGainMeters,
+      if (averageHeartRateBpm != null)
+        'averageHeartRateBpm': averageHeartRateBpm,
+      if (averagePowerWatts != null) 'averagePowerWatts': averagePowerWatts,
+      if (averageCadenceRpm != null) 'averageCadenceRpm': averageCadenceRpm,
       'pointCount': pointCount,
       'gpxFileName': gpxFileName,
       'uploadStatus': uploadStatus.toJson(),
@@ -247,6 +311,9 @@ class LocalActivityRecord {
       ),
       maxSpeedMetersPerSecond: jsonDouble(json['maxSpeedMetersPerSecond']),
       elevationGainMeters: jsonDouble(json['elevationGainMeters']),
+      averageHeartRateBpm: jsonInt(json['averageHeartRateBpm']),
+      averagePowerWatts: jsonInt(json['averagePowerWatts']),
+      averageCadenceRpm: jsonInt(json['averageCadenceRpm']),
       pointCount: jsonInt(json['pointCount']) ?? 0,
       gpxFileName: jsonRequiredString(json['gpxFileName'], 'gpxFileName'),
       uploadStatus: LocalActivityUploadStatus.fromJson(json['uploadStatus']),

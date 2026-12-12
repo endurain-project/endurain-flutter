@@ -669,6 +669,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get activityStatDuration => 'Temps';
 
   @override
+  String get activityStatElapsedTime => 'Temps transcorregut';
+
+  @override
   String get activityStatSpeed => 'Velocitat';
 
   @override

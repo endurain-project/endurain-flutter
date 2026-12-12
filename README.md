@@ -71,7 +71,7 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Direct GPX upload to the Endurain activity import endpoint after a recording completes
 - Completed activity retention in private app storage (SQLite metadata store + GPX files), including local summary metadata, GPX availability, and upload state
 - Non-destructive post-upload flow with `Done`, `View history`, retry, and explicit delete actions
-- Richer local post-recording summary shown on the map when a recording completes, before or after upload: activity type, start time, duration, distance, average pace/speed, max speed, elevation gain, and GPS point count. Max speed and elevation gain are persisted and also shown on the saved activity details screen
+- Richer local post-recording summary shown on the map when a recording completes, before or after upload: activity type, start time, moving time, elapsed time when it differs, distance, average pace/speed, max speed, elevation gain, average heart rate, power and cadence when recorded, and GPS point count. The values match the ones the server computes from the uploaded GPX (except running cadence, which the server doubles), are persisted, and all but the sensor averages are also shown on the saved activity details screen
 - Durable upload recovery: a finished activity is always saved locally first. Transient network, timeout, and server failures remain eligible for automatic recovery by an app-lifetime upload queue on app resume or restored connectivity. Validation, authentication, configuration, and missing-file failures stay available for explicit manual retry instead of looping on every resume. The retry state is persisted: after each transient failure the next attempt waits 1 minute, doubling up to 6 hours, and survives app restarts. While the app is open, a timer set for the earliest due retry runs it without waiting for a resume or a connectivity change. Drain requests received during an active run trigger a follow-up scan so newly imported activities are not stranded
 - Upload de-duplication: each upload carries the local activity id as a quoted `Idempotency-Key` request header, so the server recognizes an automatically retried upload instead of importing the activity twice
 - Local activity history and details screens for completed recordings saved on the device, with incremental pagination
@@ -713,14 +713,14 @@ Completed recordings are stored under the app's private support directory:
     └── databases/                 # activity.db and health_import.db
 ```
 
-Activity metadata lives in a SQLite database (`activity.db`, schema v12) under `<app-support>/endurain_private/databases/`. The database holds two tables:
+Activity metadata lives in a SQLite database (`activity.db`, schema v13) under `<app-support>/endurain_private/databases/`. The database holds two tables:
 
 | Table                  | Purpose                                                  |
 |------------------------|----------------------------------------------------------|
 | `schema_version`       | Single-row version counter used to gate migrations.      |
 | `local_activity`       | One row per activity, all metadata columns.              |
 
-Each `local_activity` row contains: `id`, `activity_type`, `started_at`, `ended_at`, `elapsed_duration_seconds`, `moving_duration_seconds`, `distance_meters`, `average_speed_meters_per_second`, `max_speed_meters_per_second`, `elevation_gain_meters`, `point_count`, `gpx_file_name`, `upload_status`, `idempotency_key`, `connection_origin`, `connection_profile_id`, `auto_retry_eligible`, `gpx_cleanup_pending`, `created_at`, `updated_at`, `uploaded_at`, `last_upload_attempt_at`, `last_upload_error_code`, `attempt_count`, and `next_attempt_at` (the persisted retry state of the upload queue). GPX files live on disk under `gpx/` — only the metadata is stored in the database. Health-imported activities are additionally tracked for provenance and de-duplication in a separate `health_import.db` (schema v3).
+Each `local_activity` row contains: `id`, `activity_type`, `started_at`, `ended_at`, `elapsed_duration_seconds`, `moving_duration_seconds`, `distance_meters`, `average_speed_meters_per_second`, `max_speed_meters_per_second`, `elevation_gain_meters`, `average_heart_rate_bpm`, `average_power_watts`, `average_cadence_rpm`, `point_count`, `gpx_file_name`, `upload_status`, `idempotency_key`, `connection_origin`, `connection_profile_id`, `auto_retry_eligible`, `gpx_cleanup_pending`, `created_at`, `updated_at`, `uploaded_at`, `last_upload_attempt_at`, `last_upload_error_code`, `attempt_count`, and `next_attempt_at` (the persisted retry state of the upload queue). GPX files live on disk under `gpx/` — only the metadata is stored in the database. Health-imported activities are additionally tracked for provenance and de-duplication in a separate `health_import.db` (schema v3).
 
 ### Active Recording Recovery Contract
 

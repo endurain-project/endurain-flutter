@@ -659,6 +659,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get activityStatDuration => 'Vrijeme';
 
   @override
+  String get activityStatElapsedTime => 'Proteklo vrijeme';
+
+  @override
   String get activityStatSpeed => 'Brzina';
 
   @override

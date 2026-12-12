@@ -661,6 +661,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get activityStatDuration => 'Czas';
 
   @override
+  String get activityStatElapsedTime => 'Czas, który upłynął';
+
+  @override
   String get activityStatSpeed => 'Prędkość';
 
   @override

@@ -88,6 +88,33 @@ void main() {
       expect(parsed.maxSpeedMetersPerSecond, 7.5);
       expect(parsed.elevationGainMeters, 312.0);
     });
+
+    test('round trips the averages of the sensors', () {
+      final parsed = LocalActivityRecord.fromJson(
+        _record()
+            .copyWith(
+              averageHeartRateBpm: 151,
+              averagePowerWatts: 240,
+              averageCadenceRpm: 172,
+            )
+            .toJson(),
+      );
+
+      expect(parsed.averageHeartRateBpm, 151);
+      expect(parsed.averagePowerWatts, 240);
+      expect(parsed.averageCadenceRpm, 172);
+    });
+
+    test('the duration is the moving time in whole seconds', () {
+      expect(_record().durationSeconds, 110);
+    });
+
+    test('the duration of an unmeasured record is its recording time', () {
+      expect(
+        _record().copyWith(movingDurationSeconds: null).durationSeconds,
+        120,
+      );
+    });
   });
 }
 

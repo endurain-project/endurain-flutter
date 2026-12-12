@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
-import 'package:endurain/features/activity/models/activity_track_metrics.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
@@ -129,16 +128,7 @@ void main() {
       id: 'a1',
     );
 
-    final record = (await repository.get('a1'))!;
-    vector.expectMatches(
-      ActivityTrackMetrics(
-        distanceMeters: record.distanceMeters,
-        movingDurationSeconds: record.movingDurationSeconds!,
-        averageSpeedMetersPerSecond: record.averageSpeedMetersPerSecond,
-        maxSpeedMetersPerSecond: record.maxSpeedMetersPerSecond,
-        elevationGainMeters: record.elevationGainMeters,
-      ),
-    );
+    vector.expectRecordMatches((await repository.get('a1'))!);
   });
 
   test('leaves no GPX behind when the points cannot be read', () async {

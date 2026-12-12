@@ -658,6 +658,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get activityStatDuration => 'Tid';
 
   @override
+  String get activityStatElapsedTime => 'Förfluten tid';
+
+  @override
   String get activityStatSpeed => 'Hastighet';
 
   @override

@@ -4,7 +4,7 @@ import 'package:sqflite/sqflite.dart';
 /// The schema of `activity.db`: its tables, its version and the migrations
 /// that build it.
 abstract final class ActivityDatabaseSchema {
-  static const int version = 12;
+  static const int version = 13;
 
   /// The table of local activity metadata.
   static const String activityTable = 'local_activity';
@@ -18,7 +18,7 @@ abstract final class ActivityDatabaseSchema {
   /// Both fresh installs (`onCreate`) and existing databases (`onUpgrade`) run
   /// the same migration steps, so the schema is built by exactly one code path.
   /// To evolve the schema:
-  ///   1. add a new entry keyed by the next integer (e.g. `13: _migrateToV13`),
+  ///   1. add a new entry keyed by the next integer (e.g. `14: _migrateToV14`),
   ///   2. bump [version] to match,
   ///   3. implement the migration with additive, idempotent-friendly DDL
   ///      (e.g. `ALTER TABLE ... ADD COLUMN`).
@@ -38,6 +38,7 @@ abstract final class ActivityDatabaseSchema {
       10: _migrateToV10,
       11: _migrateToV11,
       12: _migrateToV12,
+      13: _migrateToV13,
     },
     recordVersion: _recordSchemaVersion,
   );
@@ -221,5 +222,18 @@ abstract final class ActivityDatabaseSchema {
     await db.execute(
       'ALTER TABLE $activityTable ADD COLUMN moving_duration_seconds REAL',
     );
+  }
+
+  /// Schema version 13: adds the average heart rate, power and cadence of the
+  /// summary shown after a recording. They are null for activities recorded
+  /// before this migration and for those without the sensor.
+  static Future<void> _migrateToV13(Database db) async {
+    for (final column in const [
+      'average_heart_rate_bpm',
+      'average_power_watts',
+      'average_cadence_rpm',
+    ]) {
+      await db.execute('ALTER TABLE $activityTable ADD COLUMN $column INTEGER');
+    }
   }
 }

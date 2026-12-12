@@ -658,6 +658,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activityStatDuration => 'Aika';
 
   @override
+  String get activityStatElapsedTime => 'Kulunut aika';
+
+  @override
   String get activityStatSpeed => 'Nopeus';
 
   @override

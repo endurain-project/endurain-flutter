@@ -47,7 +47,11 @@ This release requires Endurain server v0.22 or newer. Older app versions cannot 
 
 ### Changed
 
-- The activity history and details show the distance, average speed, maximum speed and elevation gain an Endurain v0.22 server computes from the same activity: standing still adds no distance, and the average speed is the distance over the time spent moving. Activities already on the phone and Health Sync imports keep their numbers.
+- The summary after a recording, the activity history and the details show the numbers an Endurain v0.22 server computes from the same activity, for recordings and Health Sync imports. Activities already on the phone keep their numbers, and the live values during a recording are still estimates.
+  - The duration is the time spent moving. The time from start to end, pauses included, shows as "Elapsed time" when it is different.
+  - Standing still adds no distance, and the average speed is the distance over the time spent moving.
+  - The details show the average pace for a run, walk or hike, as the summary after a recording does, and the average speed for other activities.
+  - The average heart rate, power and cadence in the summary are averages over time, and the cadence leaves out the time without pedalling or steps. The cadence of a run is the one the sensor reports; the server shows twice that value.
 - While the server upgrades its data after an update to v0.22, the app says so and asks to try again later. Waiting uploads are retried once the upgrade finishes, and the session is kept.
 - Recording needs precise location on Android and iPhone. With only approximate location, the app asks for precise location and, if it is still approximate, does not start and offers to open the settings; before, the recording started but saved no route. Device Access shows when only approximate location is allowed.
 - On iPhone, the recorder writes points and the session off the main thread, through one queue that keeps fixes, heart-rate samples and commands in order, so writing a long recording no longer blocks the interface.

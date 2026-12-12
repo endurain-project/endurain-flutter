@@ -819,6 +819,10 @@
   "@activityStatDuration": {
     "description": "Recording stats duration label - Used in: activity_stats_display.dart"
   },
+  "activityStatElapsedTime": "Elapsed time",
+  "@activityStatElapsedTime": {
+    "description": "Elapsed time label, pauses included, shown when it differs from the moving time - Used in: activity_completion_summary.dart, activity_details_summary.dart"
+  },
   "activityStatSpeed": "Speed",
   "@activityStatSpeed": {
     "description": "Recording stats speed label - Used in: activity_stats_display.dart"

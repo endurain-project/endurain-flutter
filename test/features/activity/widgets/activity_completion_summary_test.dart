@@ -1,7 +1,6 @@
 import 'package:endurain/core/localization/app_locales.dart';
-import 'package:endurain/features/activity/models/activity_recording_state.dart';
-import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/widgets/activity_completion_summary.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
@@ -9,8 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/device_locale.dart';
-import '../../../helpers/elevation_profile.dart';
-import '../../../helpers/recorded_track_builders.dart';
 
 void main() {
   // Unit rendering follows the device region, and the test harness
@@ -21,191 +18,106 @@ void main() {
   group('ActivityCompletionSummary', () {
     final l10n = AppLocalizationsEn();
 
-    testWidgets('shows a richer summary for a completed ride', (tester) async {
-      // Elevation gain is smoothed before deltas are summed, so a handful of
-      // points would report no ascent at all; use a realistic sample count.
-      final elevations = climbElevationProfile();
+    Future<void> pumpSummary(WidgetTester tester, LocalActivityRecord record) =>
+        tester.pumpWidget(
+          _TestApp(child: ActivityCompletionSummary(record: record)),
+        );
 
-      await tester.pumpWidget(
-        _TestApp(
-          child: ActivityCompletionSummary(
-            state: ActivityRecordingState(
-              status: ActivityRecordingStatus.completed,
-              activityType: ActivityType.ride,
-              startedAt: DateTime.utc(2026, 6, 2, 14, 30),
-              track: trackOfPoints([
-                for (var index = 0; index < elevations.length; index += 1)
-                  _point(
-                    latitude: 0,
-                    longitude: index * 0.0001,
-                    seconds: index,
-                    elevation: elevations[index],
-                  ),
-              ], activityType: ActivityType.ride),
-            ),
-          ),
+    testWidgets('shows the stored metrics of a ride', (tester) async {
+      await pumpSummary(
+        tester,
+        _record(
+          activityType: ActivityType.ride,
+          elapsedDurationSeconds: 1300,
+          movingDurationSeconds: 1200.9,
+          distanceMeters: 8420,
+          averageSpeedMetersPerSecond: 7.01,
+          maxSpeedMetersPerSecond: 12.5,
+          elevationGainMeters: 104,
+          averageHeartRateBpm: 140,
+          averagePowerWatts: 250,
+          averageCadenceRpm: 85,
         ),
       );
 
       expect(find.text(l10n.activityHistorySummary), findsOneWidget);
       expect(find.text(l10n.activityTypeRide), findsOneWidget);
-      expect(find.text('1:09'), findsOneWidget);
-      expect(find.text('768 m'), findsOneWidget);
+      // The moving time in whole seconds, as the server shows it.
+      expect(find.text(l10n.activityStatDuration), findsOneWidget);
+      expect(find.text('20:00'), findsOneWidget);
+      expect(find.text(l10n.activityStatElapsedTime), findsOneWidget);
+      expect(find.text('21:40'), findsOneWidget);
+      expect(find.text('8.42 km'), findsOneWidget);
       expect(find.text(l10n.activityHistoryAverageSpeed), findsOneWidget);
+      expect(find.text('25.2 km/h'), findsOneWidget);
+      expect(find.text(l10n.activityStatPace), findsNothing);
       expect(find.text(l10n.activityStatMaxSpeed), findsOneWidget);
-      // The backend includes the first point's zero velocity in the average.
-      expect(find.text('39.5 km/h'), findsOneWidget);
-      expect(find.text('40.1 km/h'), findsOneWidget);
+      expect(find.text('45.0 km/h'), findsOneWidget);
       expect(find.text(l10n.activityStatElevationGain), findsOneWidget);
-      expect(find.text('100 m'), findsOneWidget);
-      expect(find.text(l10n.activityHistoryPointCount), findsOneWidget);
-      expect(find.text('70'), findsOneWidget);
-    });
-
-    testWidgets('shows pace instead of average speed for a run', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _TestApp(
-          child: ActivityCompletionSummary(
-            state: ActivityRecordingState(
-              status: ActivityRecordingStatus.completed,
-              activityType: ActivityType.run,
-              track: trackOfPoints([
-                _point(latitude: 0, longitude: 0, seconds: 0, speed: 2),
-                _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 2),
-              ], activityType: ActivityType.run),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text(l10n.activityStatPace), findsOneWidget);
-      expect(find.textContaining('min/km'), findsOneWidget);
-      expect(find.text(l10n.activityHistoryAverageSpeed), findsNothing);
-    });
-
-    testWidgets('omits elevation gain without elevation data', (tester) async {
-      await tester.pumpWidget(
-        _TestApp(
-          child: ActivityCompletionSummary(
-            state: ActivityRecordingState(
-              status: ActivityRecordingStatus.completed,
-              activityType: ActivityType.walk,
-              track: trackOfPoints([
-                _point(latitude: 0, longitude: 0, seconds: 0, speed: 1),
-                _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 1),
-              ], activityType: ActivityType.walk),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text(l10n.activityStatElevationGain), findsNothing);
-      expect(find.text(l10n.activityStatMaxSpeed), findsOneWidget);
-      expect(find.text(l10n.activityStatAvgHeartRate), findsNothing);
-    });
-
-    testWidgets('shows the average heart rate when recorded', (tester) async {
-      await tester.pumpWidget(
-        _TestApp(
-          child: ActivityCompletionSummary(
-            state: ActivityRecordingState(
-              status: ActivityRecordingStatus.completed,
-              activityType: ActivityType.ride,
-              track: trackOfPoints([
-                _point(
-                  latitude: 0,
-                  longitude: 0,
-                  seconds: 0,
-                  speed: 2,
-                  heartRate: 130,
-                ),
-                _point(
-                  latitude: 0,
-                  longitude: 0.001,
-                  seconds: 60,
-                  speed: 3,
-                  heartRate: 150,
-                ),
-              ], activityType: ActivityType.ride),
-            ),
-          ),
-        ),
-      );
-
+      expect(find.text('104 m'), findsOneWidget);
       expect(find.text(l10n.activityStatAvgHeartRate), findsOneWidget);
       expect(find.text('140 bpm'), findsOneWidget);
-    });
-
-    testWidgets('shows average power and cadence when recorded', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _TestApp(
-          child: ActivityCompletionSummary(
-            state: ActivityRecordingState(
-              status: ActivityRecordingStatus.completed,
-              activityType: ActivityType.ride,
-              track: trackOfPoints([
-                _point(
-                  latitude: 0,
-                  longitude: 0,
-                  seconds: 0,
-                  speed: 2,
-                  power: 200,
-                  cadence: 80,
-                ),
-                _point(
-                  latitude: 0,
-                  longitude: 0.001,
-                  seconds: 60,
-                  speed: 3,
-                  power: 300,
-                  cadence: 90,
-                ),
-              ], activityType: ActivityType.ride),
-            ),
-          ),
-        ),
-      );
-
       expect(find.text(l10n.activityStatAvgPower), findsOneWidget);
       expect(find.text('250 W'), findsOneWidget);
       expect(find.text(l10n.activityStatAvgCadence), findsOneWidget);
       expect(find.text('85 rpm'), findsOneWidget);
+      expect(find.text(l10n.activityHistoryPointCount), findsOneWidget);
+      expect(find.text('70'), findsOneWidget);
     });
 
-    testWidgets('omits power and cadence when not recorded', (tester) async {
-      await tester.pumpWidget(
-        _TestApp(
-          child: ActivityCompletionSummary(
-            state: ActivityRecordingState(
-              status: ActivityRecordingStatus.completed,
-              activityType: ActivityType.ride,
-              track: trackOfPoints([
-                _point(latitude: 0, longitude: 0, seconds: 0, speed: 2),
-                _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 3),
-              ], activityType: ActivityType.ride),
-            ),
+    for (final activityType in [
+      ActivityType.run,
+      ActivityType.walk,
+      ActivityType.hike,
+    ]) {
+      testWidgets('shows the pace of a ${activityType.name}', (tester) async {
+        await pumpSummary(
+          tester,
+          _record(
+            activityType: activityType,
+            movingDurationSeconds: 1500,
+            distanceMeters: 5000,
+            averageSpeedMetersPerSecond: 5000 / 1500,
           ),
-        ),
-      );
+        );
 
-      expect(find.text(l10n.activityStatAvgPower), findsNothing);
-      expect(find.text(l10n.activityStatAvgCadence), findsNothing);
-    });
+        expect(find.text(l10n.activityStatPace), findsOneWidget);
+        expect(find.text('5:00 min/km'), findsOneWidget);
+        expect(find.text(l10n.activityHistoryAverageSpeed), findsNothing);
+      });
+    }
 
-    testWidgets('renders safely for an empty completed recording', (
+    testWidgets('hides the elapsed time when it equals the duration', (
       tester,
     ) async {
-      await tester.pumpWidget(
-        _TestApp(
-          child: ActivityCompletionSummary(
-            state: ActivityRecordingState(
-              status: ActivityRecordingStatus.completed,
-            ),
-          ),
+      await pumpSummary(
+        tester,
+        _record(elapsedDurationSeconds: 1200, movingDurationSeconds: 1200.4),
+      );
+
+      expect(find.text('20:00'), findsOneWidget);
+      expect(find.text(l10n.activityStatElapsedTime), findsNothing);
+    });
+
+    testWidgets('omits the metrics the track has no data for', (tester) async {
+      await pumpSummary(tester, _record());
+
+      expect(find.text(l10n.activityStatElevationGain), findsNothing);
+      expect(find.text(l10n.activityStatAvgHeartRate), findsNothing);
+      expect(find.text(l10n.activityStatAvgPower), findsNothing);
+      expect(find.text(l10n.activityStatAvgCadence), findsNothing);
+      expect(find.text(l10n.activityStatMaxSpeed), findsOneWidget);
+    });
+
+    testWidgets('renders a recording without any distance', (tester) async {
+      await pumpSummary(
+        tester,
+        _record(
+          elapsedDurationSeconds: 0,
+          movingDurationSeconds: 0,
+          distanceMeters: 0,
+          averageSpeedMetersPerSecond: null,
+          maxSpeedMetersPerSecond: null,
         ),
       );
 
@@ -213,29 +125,43 @@ void main() {
       expect(find.text(l10n.activityTypeOther), findsOneWidget);
       expect(find.text('0:00'), findsOneWidget);
       expect(find.text('0 m'), findsOneWidget);
+      expect(find.text('-'), findsNWidgets(2));
     });
   });
 }
 
-ActivityTrackPoint _point({
-  required double latitude,
-  required double longitude,
-  int seconds = 0,
-  double? speed,
-  double? elevation,
-  int? heartRate,
-  int? power,
-  int? cadence,
+LocalActivityRecord _record({
+  ActivityType activityType = ActivityType.other,
+  int elapsedDurationSeconds = 1200,
+  double? movingDurationSeconds = 1200,
+  double distanceMeters = 5000,
+  double? averageSpeedMetersPerSecond = 4,
+  double? maxSpeedMetersPerSecond = 6,
+  double? elevationGainMeters,
+  int? averageHeartRateBpm,
+  int? averagePowerWatts,
+  int? averageCadenceRpm,
 }) {
-  return ActivityTrackPoint(
-    latitude: latitude,
-    longitude: longitude,
-    timestamp: DateTime.utc(2026).add(Duration(seconds: seconds)),
-    speedMetersPerSecond: speed,
-    elevationMeters: elevation,
-    heartRateBpm: heartRate,
-    powerWatts: power,
-    cadenceRpm: cadence,
+  final startedAt = DateTime.utc(2026, 6, 2, 14, 30);
+  return LocalActivityRecord(
+    id: 'activity_1',
+    activityType: activityType,
+    startedAt: startedAt,
+    endedAt: startedAt.add(Duration(seconds: elapsedDurationSeconds)),
+    elapsedDurationSeconds: elapsedDurationSeconds,
+    movingDurationSeconds: movingDurationSeconds,
+    distanceMeters: distanceMeters,
+    averageSpeedMetersPerSecond: averageSpeedMetersPerSecond,
+    maxSpeedMetersPerSecond: maxSpeedMetersPerSecond,
+    elevationGainMeters: elevationGainMeters,
+    averageHeartRateBpm: averageHeartRateBpm,
+    averagePowerWatts: averagePowerWatts,
+    averageCadenceRpm: averageCadenceRpm,
+    pointCount: 70,
+    gpxFileName: 'activity_1.gpx',
+    uploadStatus: LocalActivityUploadStatus.pending,
+    createdAt: startedAt,
+    updatedAt: startedAt,
   );
 }
 

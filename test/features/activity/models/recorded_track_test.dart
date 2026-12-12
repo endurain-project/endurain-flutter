@@ -168,14 +168,9 @@ List<Object?> _fields(ActivityRecordingStats stats) => [
   stats.durationSeconds,
   stats.averageSpeedMetersPerSecond,
   stats.currentSpeedMetersPerSecond,
-  stats.maxSpeedMetersPerSecond,
-  stats.elevationGainMeters,
   stats.currentHeartRateBpm,
-  stats.averageHeartRateBpm,
   stats.currentPowerWatts,
-  stats.averagePowerWatts,
   stats.currentCadenceRpm,
-  stats.averageCadenceRpm,
 ];
 
 List<double>? _boundsFields(GpxBounds? bounds) => bounds == null

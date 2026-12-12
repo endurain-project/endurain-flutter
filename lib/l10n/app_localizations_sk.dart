@@ -658,6 +658,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get activityStatDuration => 'Čas';
 
   @override
+  String get activityStatElapsedTime => 'Uplynutý čas';
+
+  @override
   String get activityStatSpeed => 'Rýchlosť';
 
   @override

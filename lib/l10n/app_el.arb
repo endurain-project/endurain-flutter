@@ -174,6 +174,7 @@
   "activityTrackingNotificationText": "Το Endurain παρακολουθεί την τοποθεσία σας για να καταγράψει αυτήν τη δραστηριότητα.",
   "activityStatDistance": "Απόσταση",
   "activityStatDuration": "Χρόνος",
+  "activityStatElapsedTime": "Χρόνος που πέρασε",
   "activityStatSpeed": "Ταχύτητα",
   "activityStatPace": "Ρυθμός",
   "activityStop": "Διακοπή",

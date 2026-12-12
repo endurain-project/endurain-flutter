@@ -161,6 +161,29 @@ void main() {
       expect(find.textContaining(l10n.activityTypeRun), findsOneWidget);
     });
 
+    testWidgets('the tile shows the moving time', (tester) async {
+      final controller = _LoadedHistoryController(
+        records: [_pendingRecord.copyWith(movingDurationSeconds: 2000.9)],
+      );
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        AdaptiveApp(
+          title: 'Test',
+          home: ActivityHistoryScreen(
+            urlLauncher: const UrlLauncherService(),
+            controller: controller,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining(l10n.activityHistoryDuration('33:20')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('uploaded record shows cloud-done icon', (tester) async {
       final controller = _LoadedHistoryController(records: [_uploadedRecord]);
       addTearDown(controller.dispose);

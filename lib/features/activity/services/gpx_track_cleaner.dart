@@ -5,10 +5,10 @@ import 'package:latlong2/latlong.dart';
 /// Drops what no athlete could have recorded from a track's samples, as the
 /// server does before it computes anything from an uploaded file.
 ///
-/// Samples of one time become one, elevations outside the valid range are
-/// cleared, and so is every position that implies a speed above the limit:
-/// a glitch of a few fixes, or first fixes where the device last saw the sky.
-/// A cleared position keeps its sample, so its time and elevation still count.
+/// Samples of one time become one, and elevations and sensor readings outside
+/// their valid range are cleared. So is every position that implies a speed
+/// above the limit: a glitch of a few fixes, or first fixes where the device
+/// last saw the sky. Its sample stays, so its time and readings still count.
 class GpxTrackCleaner {
   const GpxTrackCleaner();
 
@@ -37,55 +37,58 @@ class GpxTrackCleaner {
 
     for (final run in _glitches(_agreeingRuns(cleaned, tooFast), tooFast)) {
       for (final index in run.indexes) {
-        final sample = cleaned[index];
-        cleaned[index] = GpxTrackSample(
-          microseconds: sample.microseconds,
-          elevationMeters: sample.elevationMeters,
-        );
+        cleaned[index] = _withoutPosition(cleaned[index]);
       }
     }
     return cleaned;
   }
 
-  /// One sample per time, with the first position and the first valid
-  /// elevation among those that share it.
-  List<GpxTrackSample> _mergeEqualTimes(List<GpxTrackSample> samples) {
+  /// One sample per time, with the first position and the first valid value of
+  /// each channel among those that share it.
+  static List<GpxTrackSample> _mergeEqualTimes(List<GpxTrackSample> samples) {
     final merged = <GpxTrackSample>[];
     for (final sample in samples) {
-      final elevation = _validElevation(sample.elevationMeters);
-      if (merged.isEmpty || merged.last.microseconds != sample.microseconds) {
-        merged.add(
-          GpxTrackSample(
-            microseconds: sample.microseconds,
-            position: sample.position,
-            elevationMeters: elevation,
-          ),
-        );
-      } else if (merged.last.elevationMeters == null && elevation != null) {
-        merged.last = GpxTrackSample(
+      final isSameTime =
+          merged.isNotEmpty && merged.last.microseconds == sample.microseconds;
+      final first = isSameTime ? merged.removeLast() : null;
+      merged.add(
+        GpxTrackSample(
           microseconds: sample.microseconds,
-          position: merged.last.position,
-          elevationMeters: elevation,
-        );
-      }
+          position: first?.position ?? sample.position,
+          elevationMeters:
+              first?.elevationMeters ??
+              _within(
+                sample.elevationMeters,
+                -_elevationLimitMeters,
+                _elevationLimitMeters,
+              ),
+          // A strap that dropped out reports 0.
+          heartRate: first?.heartRate ?? _within(sample.heartRate, 1, 255),
+          powerWatts: first?.powerWatts ?? _within(sample.powerWatts, 0, 3000),
+          cadence: first?.cadence ?? _within(sample.cadence, 0, 254),
+        ),
+      );
     }
     return [
       for (final sample in merged)
-        if (sample.position == const LatLng(0, 0))
-          // A GPS without a fix reports exactly (0, 0).
-          GpxTrackSample(
-            microseconds: sample.microseconds,
-            elevationMeters: sample.elevationMeters,
-          )
-        else
-          sample,
+        // A GPS without a fix reports exactly (0, 0).
+        sample.position == const LatLng(0, 0)
+            ? _withoutPosition(sample)
+            : sample,
     ];
   }
 
-  static double? _validElevation(double? elevation) =>
-      elevation != null && elevation.abs() <= _elevationLimitMeters
-      ? elevation
-      : null;
+  static T? _within<T extends num>(T? value, num low, num high) =>
+      value != null && value >= low && value <= high ? value : null;
+
+  static GpxTrackSample _withoutPosition(GpxTrackSample sample) =>
+      GpxTrackSample(
+        microseconds: sample.microseconds,
+        elevationMeters: sample.elevationMeters,
+        heartRate: sample.heartRate,
+        powerWatts: sample.powerWatts,
+        cadence: sample.cadence,
+      );
 
   /// The positioned samples split wherever a step is too fast.
   static List<_Run> _agreeingRuns(

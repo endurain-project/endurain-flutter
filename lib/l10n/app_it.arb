@@ -174,6 +174,7 @@
   "activityTrackingNotificationText": "Endurain sta tracciando la tua posizione per registrare questa attività.",
   "activityStatDistance": "Distanza",
   "activityStatDuration": "Tempo",
+  "activityStatElapsedTime": "Tempo trascorso",
   "activityStatSpeed": "Velocità",
   "activityStatPace": "Ritmo",
   "activityStop": "Ferma",

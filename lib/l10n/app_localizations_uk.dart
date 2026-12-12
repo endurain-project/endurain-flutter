@@ -655,6 +655,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityStatDuration => 'Час';
 
   @override
+  String get activityStatElapsedTime => 'Минулий час';
+
+  @override
   String get activityStatSpeed => 'Швидкість';
 
   @override

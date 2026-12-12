@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:endurain/core/utils/rounding.dart';
 import 'package:endurain/features/activity/models/activity_track_metrics.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
-import 'package:endurain/features/activity/services/activity_stats_calculator.dart';
 import 'package:endurain/features/activity/services/activity_track_outlier_filter.dart';
 import 'package:endurain/features/activity/services/geo_distance.dart';
 import 'package:endurain/features/activity/services/gpx_track_cleaner.dart';
@@ -14,7 +13,7 @@ import 'package:endurain/features/activity/services/gpx_track_samples.dart';
 ///
 /// The pause threshold and the elevation window depend on the median sampling
 /// interval of the whole track, so this runs once, on a finished track; live
-/// values come from [ActivityStatsAccumulator].
+/// values come from `ActivityStatsAccumulator`.
 ///
 /// Steps are compared with the pause threshold by the difference of their
 /// times in seconds, rounding included, because the server does.
@@ -79,18 +78,36 @@ class ActivityTrackMetricsCalculator {
         distance += step.meters;
       }
     }
-    final timerSeconds = movingSeconds > 0 || samples.isEmpty
-        ? movingSeconds
+    final elapsedSeconds = samples.isEmpty
+        ? 0.0
         : samples.last.secondsSince(samples.first);
+    final timerSeconds = movingSeconds > 0 ? movingSeconds : elapsedSeconds;
     final hasDistance = distance > 0;
     return ActivityTrackMetrics(
       distanceMeters: roundHalfToEven(distance).toDouble(),
+      elapsedSeconds: elapsedSeconds,
       movingDurationSeconds: timerSeconds,
       averageSpeedMetersPerSecond: hasDistance ? distance / timerSeconds : null,
       maxSpeedMetersPerSecond: hasDistance
           ? _maxSpeed(samples, steps, pauseSeconds)
           : null,
       elevationGainMeters: _elevationGain(samples),
+      averageHeartRateBpm: _timeWeightedMean(
+        samples,
+        (sample) => sample.heartRate,
+        pauseSeconds,
+      ),
+      averagePowerWatts: _timeWeightedMean(
+        samples,
+        (sample) => sample.powerWatts,
+        pauseSeconds,
+      ),
+      averageCadenceRpm: _timeWeightedMean(
+        samples,
+        // Not pedalling or stepping is no cadence.
+        (sample) => sample.cadence == 0 ? null : sample.cadence,
+        pauseSeconds,
+      ),
     );
   }
 
@@ -101,7 +118,7 @@ class ActivityTrackMetricsCalculator {
     ];
     return gaps.length < _minGapsForMedian
         ? _minPauseSeconds
-        : math.max(_minPauseSeconds, _pauseSamplingFactor * medianOf(gaps));
+        : math.max(_minPauseSeconds, _pauseSamplingFactor * _medianOf(gaps));
   }
 
   /// The step ending at each sample, measured from the previous positioned
@@ -265,7 +282,7 @@ class ActivityTrackMetricsCalculator {
     }
     final interval = times.length < 2
         ? 0.0
-        : medianOf([
+        : _medianOf([
             for (var i = 1; i < times.length; i += 1) times[i] - times[i - 1],
           ]);
     final half =
@@ -286,6 +303,37 @@ class ActivityTrackMetricsCalculator {
     return roundHalfToEven(gain).toDouble();
   }
 
+  /// The mean of the [valueOf] each sample, weighted by the time until the next
+  /// sample (at most [pauseSeconds]). A sample without a value is left out
+  /// together with its time.
+  static int? _timeWeightedMean(
+    List<GpxTrackSample> samples,
+    int? Function(GpxTrackSample sample) valueOf,
+    double pauseSeconds,
+  ) {
+    var weights = 0.0;
+    var weighted = 0.0;
+    var count = 0;
+    var sum = 0;
+    for (final (index, sample) in samples.indexed) {
+      final value = valueOf(sample);
+      if (value == null) {
+        continue;
+      }
+      final held = index == samples.length - 1
+          ? 0.0
+          : math.min(samples[index + 1].seconds - sample.seconds, pauseSeconds);
+      weights += held;
+      weighted += held * value;
+      count += 1;
+      sum += value;
+    }
+    if (count == 0) {
+      return null;
+    }
+    return roundHalfToEven(weights > 0 ? weighted / weights : sum / count);
+  }
+
   /// The index of the first of the ascending [values] that is at least [value].
   static int _lowerBound(List<double> values, double value) =>
       _firstIndex(values, (candidate) => candidate >= value);
@@ -293,6 +341,14 @@ class ActivityTrackMetricsCalculator {
   /// The index of the first of the ascending [values] that is above [value].
   static int _upperBound(List<double> values, double value) =>
       _firstIndex(values, (candidate) => candidate > value);
+
+  static double _medianOf(List<double> values) {
+    final sorted = [...values]..sort();
+    final middle = sorted.length ~/ 2;
+    return sorted.length.isOdd
+        ? sorted[middle]
+        : (sorted[middle - 1] + sorted[middle]) / 2;
+  }
 
   static int _firstIndex(
     List<double> values,

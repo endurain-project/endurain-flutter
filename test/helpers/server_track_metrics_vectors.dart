@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:endurain/features/activity/models/activity_track_metrics.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A track of test/fixtures/server_track_metrics_vectors.json and the metrics
@@ -24,6 +25,9 @@ class ServerTrackMetricsVector {
                 latitude: (point[1] as num).toDouble(),
                 longitude: (point[2] as num).toDouble(),
                 elevationMeters: (point[3] as num?)?.toDouble(),
+                heartRateBpm: point.elementAtOrNull(4) as int?,
+                powerWatts: point.elementAtOrNull(5) as int?,
+                cadenceRpm: point.elementAtOrNull(6) as int?,
               ),
           ],
       ],
@@ -56,6 +60,10 @@ class ServerTrackMetricsVector {
 
     expect(metrics.distanceMeters, _expected['distanceMeters']);
     expect(metrics.elevationGainMeters, _expected['elevationGainMeters']);
+    expect(metrics.averageHeartRateBpm, _expected['averageHeartRateBpm']);
+    expect(metrics.averagePowerWatts, _expected['averagePowerWatts']);
+    expect(metrics.averageCadenceRpm, _expected['averageCadenceRpm']);
+    expect(metrics.elapsedSeconds, near('elapsedSeconds', 1e-5));
     expect(metrics.movingDurationSeconds, near('movingDurationSeconds', 1e-5));
     expect(
       metrics.averageSpeedMetersPerSecond,
@@ -66,4 +74,19 @@ class ServerTrackMetricsVector {
       near('maxSpeedMetersPerSecond', 1e-4),
     );
   }
+
+  /// Expects the metrics stored in [record] to be the server's.
+  void expectRecordMatches(LocalActivityRecord record) => expectMatches(
+    ActivityTrackMetrics(
+      distanceMeters: record.distanceMeters,
+      elapsedSeconds: record.elapsedDurationSeconds.toDouble(),
+      movingDurationSeconds: record.movingDurationSeconds!,
+      averageSpeedMetersPerSecond: record.averageSpeedMetersPerSecond,
+      maxSpeedMetersPerSecond: record.maxSpeedMetersPerSecond,
+      elevationGainMeters: record.elevationGainMeters,
+      averageHeartRateBpm: record.averageHeartRateBpm,
+      averagePowerWatts: record.averagePowerWatts,
+      averageCadenceRpm: record.averageCadenceRpm,
+    ),
+  );
 }

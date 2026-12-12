@@ -1,4 +1,5 @@
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/features/activity/services/gpx_track_samples.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_type.dart';
@@ -40,7 +41,7 @@ void main() {
     test('throws healthGpxBuildFailed when workout has no route', () {
       final workout = makeWorkout(route: const []);
       expect(
-        () => builder.build(workout),
+        () => builder.build(workout, samples: GpxTrackSamples()),
         throwsA(
           isA<AppException>().having(
             (e) => e.code,
@@ -58,7 +59,7 @@ void main() {
           makePoint(lat: 38.72, lon: -9.14, ele: 43.5, offsetSeconds: 60),
         ],
       );
-      final gpx = builder.build(workout);
+      final gpx = builder.build(workout, samples: GpxTrackSamples());
 
       expect(gpx, contains('<?xml version="1.0" encoding="UTF-8"?>'));
       expect(gpx, contains('<gpx'));
@@ -79,7 +80,7 @@ void main() {
           makePoint(lat: 38.72, lon: -9.14, offsetSeconds: 60),
         ],
       );
-      final gpx = builder.build(workout);
+      final gpx = builder.build(workout, samples: GpxTrackSamples());
 
       // min/max derived from the two route points. Keeps the health GPX shape
       // consistent with the GPS-recording builder, which also emits <bounds>.
@@ -99,7 +100,7 @@ void main() {
           makePoint(lat: 38.72, lon: -9.14, hr: 160, offsetSeconds: 30),
         ],
       );
-      final gpx = builder.build(workout);
+      final gpx = builder.build(workout, samples: GpxTrackSamples());
 
       expect(gpx, contains('xmlns:gpxtpx='));
       expect(gpx, contains('<gpxtpx:hr>155</gpxtpx:hr>'));
@@ -109,7 +110,7 @@ void main() {
 
     test('omits gpxtpx namespace when no heart rate data', () {
       final workout = makeWorkout(route: [makePoint(offsetSeconds: 0)]);
-      final gpx = builder.build(workout);
+      final gpx = builder.build(workout, samples: GpxTrackSamples());
 
       expect(gpx, isNot(contains('gpxtpx')));
     });
@@ -119,7 +120,7 @@ void main() {
         type: HealthWorkoutType.ride,
         route: [makePoint()],
       );
-      final gpx = builder.build(workout);
+      final gpx = builder.build(workout, samples: GpxTrackSamples());
 
       expect(gpx, contains('<type>ride</type>'));
       expect(gpx, contains('<name>ride</name>'));
@@ -127,14 +128,14 @@ void main() {
 
     test('omits ele element when elevation is null', () {
       final workout = makeWorkout(route: [makePoint(ele: null)]);
-      final gpx = builder.build(workout);
+      final gpx = builder.build(workout, samples: GpxTrackSamples());
 
       expect(gpx, isNot(contains('<ele>')));
     });
 
     test('output is valid XML (no unescaped characters)', () {
       final workout = makeWorkout(route: [makePoint()]);
-      final gpx = builder.build(workout);
+      final gpx = builder.build(workout, samples: GpxTrackSamples());
 
       // Spot-check no bare & or < in content (outside tags)
       expect(gpx, isNot(matches(r'>[^<]*&[^;a-zA-Z#][^<]*<')));

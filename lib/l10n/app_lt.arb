@@ -174,6 +174,7 @@
   "activityTrackingNotificationText": "Endurain stebi jūsų vietą, kad įrašytų šią veiklą.",
   "activityStatDistance": "Atstumas",
   "activityStatDuration": "Laikas",
+  "activityStatElapsedTime": "Praėjęs laikas",
   "activityStatSpeed": "Greitis",
   "activityStatPace": "Tempas",
   "activityStop": "Sustabdyti",

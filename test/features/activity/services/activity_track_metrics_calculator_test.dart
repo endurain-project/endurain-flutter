@@ -35,12 +35,31 @@ void main() {
                     longitude: point.longitude,
                     elevationMeters: point.elevationMeters,
                     time: point.timestamp,
+                    heartRate: point.heartRateBpm,
+                    powerWatts: point.powerWatts,
+                    cadence: point.cadenceRpm,
                   ),
               ],
           ]),
         );
       });
     }
+  });
+
+  test('averages the cadence of a run in the unit of the sensor', () {
+    final metrics = metricsOf(ActivityType.run, [
+      [
+        for (var i = 0; i < 5; i++)
+          GpxTrackPoint(
+            latitude: 41 + i * 0.00003,
+            longitude: -8,
+            cadence: 170,
+            time: startedAt.add(Duration(seconds: i)),
+          ),
+      ],
+    ]);
+
+    expect(metrics.averageCadenceRpm, 170);
   });
 
   test('a single fix has no distance, time or speed', () {

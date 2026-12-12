@@ -35,10 +35,14 @@ void main() {
           fileName: 'activity_1.gpx',
           metrics: ActivityTrackMetrics(
             distanceMeters: 223,
+            elapsedSeconds: 150.9,
             movingDurationSeconds: 110.5,
             averageSpeedMetersPerSecond: 2.01,
             maxSpeedMetersPerSecond: 3.5,
             elevationGainMeters: 12,
+            averageHeartRateBpm: 151,
+            averagePowerWatts: 240,
+            averageCadenceRpm: 172,
           ),
         ),
         createdAt: DateTime.utc(2026, 6, 2, 10, 3),
@@ -46,13 +50,16 @@ void main() {
 
       expect(record.id, 'activity_1');
       expect(record.activityType, ActivityType.run);
-      expect(record.elapsedDurationSeconds, 120);
+      expect(record.elapsedDurationSeconds, 150);
       expect(record.gpxFileName, 'activity_1.gpx');
       expect(record.movingDurationSeconds, 110.5);
       expect(record.distanceMeters, 223);
       expect(record.averageSpeedMetersPerSecond, 2.01);
       expect(record.maxSpeedMetersPerSecond, 3.5);
       expect(record.elevationGainMeters, 12);
+      expect(record.averageHeartRateBpm, 151);
+      expect(record.averagePowerWatts, 240);
+      expect(record.averageCadenceRpm, 172);
       expect(record.pointCount, 3);
       expect(record.uploadStatus, LocalActivityUploadStatus.pending);
       expect(record.toJson().containsKey('points'), isFalse);
@@ -111,10 +118,14 @@ StoredGpx _gpx(String fileName) => StoredGpx(
   fileName: fileName,
   metrics: const ActivityTrackMetrics(
     distanceMeters: 0,
+    elapsedSeconds: 0,
     movingDurationSeconds: 0,
     averageSpeedMetersPerSecond: null,
     maxSpeedMetersPerSecond: null,
     elevationGainMeters: null,
+    averageHeartRateBpm: null,
+    averagePowerWatts: null,
+    averageCadenceRpm: null,
   ),
 );
 

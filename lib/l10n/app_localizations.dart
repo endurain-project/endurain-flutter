@@ -1221,6 +1221,12 @@ abstract class AppLocalizations {
   /// **'Time'**
   String get activityStatDuration;
 
+  /// Elapsed time label, pauses included, shown when it differs from the moving time - Used in: activity_completion_summary.dart, activity_details_summary.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed time'**
+  String get activityStatElapsedTime;
+
   /// Recording stats speed label - Used in: activity_stats_display.dart
   ///
   /// In en, this message translates to:

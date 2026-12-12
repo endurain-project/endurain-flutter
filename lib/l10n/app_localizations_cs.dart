@@ -656,6 +656,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get activityStatDuration => 'Čas';
 
   @override
+  String get activityStatElapsedTime => 'Uplynulý čas';
+
+  @override
   String get activityStatSpeed => 'Rychlost';
 
   @override

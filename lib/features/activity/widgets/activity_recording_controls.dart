@@ -8,6 +8,7 @@ import 'package:endurain/features/activity/models/activity_recording_error.dart'
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/activity_upload_state.dart';
+import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/widgets/activity_completion_summary.dart';
 import 'package:endurain/features/activity/widgets/activity_stats_display.dart';
 import 'package:endurain/features/activity/widgets/activity_type_picker.dart';
@@ -28,6 +29,7 @@ class ActivityRecordingControls extends StatelessWidget {
     required this.onPause,
     required this.onResume,
     required this.onStop,
+    this.completedRecord,
     this.uploadStatus = ActivityUploadStatus.idle,
     this.uploadError,
     this.onRetryUpload,
@@ -40,6 +42,10 @@ class ActivityRecordingControls extends StatelessWidget {
   });
 
   final ActivityRecordingState state;
+
+  /// The saved record of a completed recording; until it is stored, the live
+  /// stats stay up.
+  final LocalActivityRecord? completedRecord;
   final ActivityType selectedActivityType;
   final ValueChanged<ActivityType>? onActivityTypeChanged;
   final ValueChanged<ActivityType>? onStart;
@@ -64,6 +70,7 @@ class ActivityRecordingControls extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final controls = _buildControls(l10n);
     final errorMessage = _recordingErrorMessage(l10n);
+    final completedRecord = this.completedRecord;
     final isApplePlatform = PlatformUtils.isApplePlatform;
     final overlayColor = isApplePlatform
         ? CupertinoDynamicColor.resolve(
@@ -100,8 +107,9 @@ class ActivityRecordingControls extends StatelessWidget {
           ],
           const SizedBox(height: 8),
         ],
-        if (state.status == ActivityRecordingStatus.completed)
-          ActivityCompletionSummary(state: state)
+        if (state.status == ActivityRecordingStatus.completed &&
+            completedRecord != null)
+          ActivityCompletionSummary(record: completedRecord)
         else
           ActivityStatsDisplay(state: state),
         if (state.status == ActivityRecordingStatus.paused &&

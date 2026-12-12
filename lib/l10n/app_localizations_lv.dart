@@ -655,6 +655,9 @@ class AppLocalizationsLv extends AppLocalizations {
   String get activityStatDuration => 'Laiks';
 
   @override
+  String get activityStatElapsedTime => 'Pagājušais laiks';
+
+  @override
   String get activityStatSpeed => 'Ātrums';
 
   @override

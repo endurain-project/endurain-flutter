@@ -130,7 +130,6 @@ export 'package:endurain/features/activity/screens/activity_history_screen.dart'
 export 'package:endurain/features/activity/screens/audio_announcement_settings_screen.dart';
 export 'package:endurain/features/activity/screens/auto_pause_settings_screen.dart';
 export 'package:endurain/features/activity/screens/start_countdown_settings_screen.dart';
-export 'package:endurain/features/activity/services/activity_duration.dart';
 export 'package:endurain/features/activity/services/activity_finalizer.dart';
 export 'package:endurain/features/activity/services/activity_gpx_builder.dart';
 export 'package:endurain/features/activity/services/activity_location_recorder.dart';
@@ -166,6 +165,7 @@ export 'package:endurain/features/activity/services/recording_session_recovery.d
 export 'package:endurain/features/activity/services/sensor_reading_buffer.dart';
 export 'package:endurain/features/activity/services/start_countdown.dart';
 export 'package:endurain/features/activity/services/start_countdown_platform_adapter.dart';
+export 'package:endurain/features/activity/widgets/activity_average_pace_or_speed.dart';
 export 'package:endurain/features/activity/widgets/activity_completion_summary.dart';
 export 'package:endurain/features/activity/widgets/activity_details_summary.dart';
 export 'package:endurain/features/activity/widgets/activity_record_tile.dart';

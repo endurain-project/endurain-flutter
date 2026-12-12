@@ -663,6 +663,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityStatDuration => 'Idő';
 
   @override
+  String get activityStatElapsedTime => 'Eltelt idő';
+
+  @override
   String get activityStatSpeed => 'Sebesség';
 
   @override
