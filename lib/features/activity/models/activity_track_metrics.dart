@@ -40,7 +40,6 @@ class ActivityTrackMetrics {
 
   /// Mean cadence over the time it was above zero, or `null` without one.
   ///
-  /// In the unit the sensor reports. For a run the server doubles it, as it
-  /// expects the rate of one leg.
+  /// In revolutions per minute (cycling) or steps per minute (on foot).
   final int? averageCadenceRpm;
 }

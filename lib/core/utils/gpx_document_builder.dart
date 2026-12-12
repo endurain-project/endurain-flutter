@@ -21,6 +21,8 @@ class GpxTrackPoint {
   final DateTime time;
   final double? elevationMeters;
   final int? heartRate;
+
+  /// Cadence as the file holds it: for a run, the rate of one leg.
   final int? cadence;
   final int? powerWatts;
 }

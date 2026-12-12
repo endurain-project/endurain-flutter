@@ -1,7 +1,6 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/utils/json_parsing.dart';
 import 'package:endurain/features/activity/models/activity_track_metrics.dart';
-import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 
@@ -48,7 +47,7 @@ class UploadedActivityMetricsService {
         expectedProfileId: record.connectionProfileId,
       );
       final refreshed = record
-          .withMetrics(_metricsOf(activity, record))
+          .withMetrics(_metricsOf(activity))
           .copyWith(updatedAt: now().toUtc());
       await repository.updateIfPresent(refreshed);
       return refreshed;
@@ -61,10 +60,7 @@ class UploadedActivityMetricsService {
     }
   }
 
-  static ActivityTrackMetrics _metricsOf(
-    Map<String, dynamic> activity,
-    LocalActivityRecord record,
-  ) {
+  static ActivityTrackMetrics _metricsOf(Map<String, dynamic> activity) {
     final distanceMeters = jsonDouble(activity['distance']);
     final elapsedSeconds = jsonDouble(activity['total_elapsed_time']);
     if (distanceMeters == null || elapsedSeconds == null) {
@@ -82,11 +78,7 @@ class UploadedActivityMetricsService {
       elevationGainMeters: jsonDouble(activity['elevation_gain']),
       averageHeartRateBpm: jsonInt(activity['average_hr']),
       averagePowerWatts: jsonInt(activity['average_power']),
-      // The server doubles the cadence of a run, as it expects the rate of one
-      // leg; the record holds the one the sensor reports.
-      averageCadenceRpm: record.activityType == ActivityType.run
-          ? record.averageCadenceRpm
-          : jsonInt(activity['average_cad']),
+      averageCadenceRpm: jsonInt(activity['average_cad']),
     );
   }
 }

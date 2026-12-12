@@ -52,7 +52,7 @@ This release requires Endurain server v0.22 or newer. Older app versions cannot 
   - The duration is the time spent moving. The time from start to end, pauses included, shows as "Elapsed time" when it is different.
   - Standing still adds no distance, and the average speed is the distance over the time spent moving.
   - The details show the average pace for a run, walk or hike, as the summary after a recording does, and the average speed for other activities.
-  - The average heart rate, power and cadence in the summary are averages over time, and the cadence leaves out the time without pedalling or steps. The cadence of a run is the one the sensor reports; the server shows twice that value.
+  - The average heart rate, power and cadence in the summary are averages over time, and the cadence leaves out the time without pedalling or steps.
   - After an upload, the app reads the activity back and stores the server's values. They are the same, unless the server already had a better recording of the same workout, such as one from a Garmin device: the app then shows the values of that recording. If the activity cannot be read, the app keeps its own.
 - While the server upgrades its data after an update to v0.22, the app says so and asks to try again later. Waiting uploads are retried once the upgrade finishes, and the session is kept.
 - Recording needs precise location on Android and iPhone. With only approximate location, the app asks for precise location and, if it is still approximate, does not start and offers to open the settings; before, the recording started but saved no route. Device Access shows when only approximate location is allowed.
@@ -122,6 +122,7 @@ This release requires Endurain server v0.22 or newer. Older app versions cannot 
 
 - A ride faster than 28 m/s (about 100 km/h) no longer loses GPS points. The speeds above which a point counts as a GPS error are now the server's: 12 m/s on foot, 35 m/s for a ride and 50 m/s for other activities.
 - Activities upload to an Endurain v0.22 server, which refuses the `Idempotency-Key` header as earlier app versions sent it. Uploads that a server refused are retried once automatically after the app is updated.
+- The server shows the cadence of a run recorded with a foot pod as the app does, in steps per minute, instead of twice that value. Runs already on the server keep the doubled cadence. If your foot pod's cadence looks like half your real one, please report its model.
 - On iPhone, turning Precise Location off during a recording ends it with the "precise location required" message, as on Android, instead of recording on without a route.
 - An Apple Watch workout whose HealthKit session fails now ends and is sent to the iPhone with what it recorded, instead of staying on screen with GPS on until the next launch. Ending a workout finishes after 20 seconds when HealthKit never reports the end, as on Wear OS.
 - A crash or power loss while the Wear OS or Apple Watch app saves its workout state, or while a phone or watch stores a workout handoff, no longer leaves an empty file. On Wear OS such a file cleared the workout's saved route on the next launch.

@@ -106,17 +106,15 @@ void main() {
     expect(refreshed.averagePowerWatts, isNull);
   });
 
-  test('a run keeps the cadence its sensor reported', () async {
-    // The server doubles the cadence of a run.
+  test('stores the steps per minute the server has for a run', () async {
     final record = await store(_record(ActivityType.run));
 
     final refreshed = await refresh(
       record,
-      () async => _activity()..['average_cad'] = 344,
+      () async => _activity()..['average_cad'] = 176,
     );
 
-    expect(refreshed.averageCadenceRpm, 172);
-    expect(refreshed.averageHeartRateBpm, 141);
+    expect(refreshed.averageCadenceRpm, 176);
   });
 
   for (final timerTime in [null, 0]) {

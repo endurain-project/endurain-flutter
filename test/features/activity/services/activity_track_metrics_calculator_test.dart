@@ -46,14 +46,14 @@ void main() {
     }
   });
 
-  test('averages the cadence of a run in the unit of the sensor', () {
+  test('averages the cadence of a run in steps per minute', () {
     final metrics = metricsOf(ActivityType.run, [
       [
         for (var i = 0; i < 5; i++)
           GpxTrackPoint(
             latitude: 41 + i * 0.00003,
             longitude: -8,
-            cadence: 170,
+            cadence: 85,
             time: startedAt.add(Duration(seconds: i)),
           ),
       ],

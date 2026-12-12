@@ -104,8 +104,12 @@ class ActivityTrackMetricsCalculator {
       ),
       averageCadenceRpm: _timeWeightedMean(
         samples,
-        // Not pedalling or stepping is no cadence.
-        (sample) => sample.cadence == 0 ? null : sample.cadence,
+        (sample) => switch (sample.cadence) {
+          // Not pedalling or stepping is no cadence.
+          null || 0 => null,
+          final cadence when type.hasOneLegGpxCadence => cadence * 2,
+          final cadence => cadence,
+        },
         pauseSeconds,
       ),
     );

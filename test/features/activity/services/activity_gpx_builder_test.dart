@@ -20,8 +20,9 @@ void main() {
     /// one point per page so every chunk boundary is exercised.
     Future<String> buildGpx(
       ActivityRecordingState state,
-      List<List<ActivityTrackPoint>> segments,
-    ) async {
+      List<List<ActivityTrackPoint>> segments, {
+      GpxTrackSamples? samples,
+    }) async {
       final chunks = await builder
           .chunks(
             state: state.copyWith(
@@ -34,7 +35,7 @@ void main() {
                     TrackRun([point], startsNewSegment: index == 0),
                   ],
             ]),
-            samples: GpxTrackSamples(),
+            samples: samples ?? GpxTrackSamples(),
           )
           .toList();
       return chunks.join();
@@ -188,6 +189,44 @@ void main() {
       expect(gpx, contains('<gpxtpx:cad>82</gpxtpx:cad>'));
       expect(gpx, contains('<ns3:power>250</ns3:power>'));
     });
+
+    test('writes the cadence of a run as the rate of one leg', () async {
+      final samples = GpxTrackSamples();
+      final gpx = await buildGpx(
+        ActivityRecordingState(
+          status: ActivityRecordingStatus.completed,
+          activityType: ActivityType.run,
+        ),
+        [
+          [_point(cadenceRpm: 172)],
+        ],
+        samples: samples,
+      );
+
+      expect(gpx, contains('<gpxtpx:cad>86</gpxtpx:cad>'));
+      expect(samples.inTimeOrder.single.cadence, 86);
+    });
+
+    for (final type in [
+      ActivityType.ride,
+      ActivityType.walk,
+      ActivityType.hike,
+      ActivityType.other,
+    ]) {
+      test('writes the cadence of a ${type.name} as recorded', () async {
+        final gpx = await buildGpx(
+          ActivityRecordingState(
+            status: ActivityRecordingStatus.completed,
+            activityType: type,
+          ),
+          [
+            [_point(cadenceRpm: 110)],
+          ],
+        );
+
+        expect(gpx, contains('<gpxtpx:cad>110</gpxtpx:cad>'));
+      });
+    }
 
     test('streams the document the batch builder built, for random '
         'tracks', () async {
