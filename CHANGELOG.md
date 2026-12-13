@@ -6,49 +6,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-This release requires Endurain server v0.22 or newer. Older app versions cannot upload activities to a v0.22 server.
+## [v0.13.0+26] - 2026-12-13
+
+This release requires Endurain server v0.22 or newer, and shows the activity numbers the server computes. It saves recorded workouts to Apple Health and Health Connect, imports health workouts in the background, and adds signing up, account deletion and a Live Activity on iPhone. The Apple Watch and Wear OS apps gain pace, auto-pause, complications and status notes, and the app adapts to tablets and foldables. The minimum iOS version is now 17.0. Older app versions cannot upload activities to a v0.22 server.
 
 ### Added
 
-- Workouts recorded in Endurain are saved to Apple Health on iPhone and to Health Connect on Android, with their route, distance, pauses and heart rate. Workouts recorded on Wear OS are saved by the phone; the Apple Watch app already saves its own. The app asks for access once, after the first recording, and "Save to health" in Settings turns saving on or off and shows when access is missing. A save that fails is retried later, and the recording's GPX file is kept until its save is done. Heart rate is saved only when Health has none for that time, so readings a watch already saved are not added twice.
-- A Wear OS tile that shows the last workout and how many workouts are waiting to sync with the phone, with a button that opens the app to start one.
-- A Wear OS complication that shows how many workouts are waiting to sync with the phone, or otherwise the last workout. Tapping it opens the app.
-- During a Wear OS workout, the ongoing activity on the watch face and in recents shows the elapsed time, distance and heart rate, and whether the workout is paused.
-- Starting a workout on Wear OS while another app is recording one asks for confirmation first, because Health Services ends the other app's workout.
-- Workouts recorded on Wear OS and Apple Watch follow the phone app's auto-pause setting, which the auto-pause settings screen now mentions. Wear OS uses Health Services auto-pause, which pauses as soon as you stop, without the delay. The Apple Watch app pauses after the chosen delay, resumes when you move again, and shows "Auto-paused".
-- The Wear OS workout screen shows the current pace, or the speed for a ride.
-- The Apple Watch workout screen shows the current pace, or the speed for a ride, worked out from the GPS speed of the last few seconds.
-- Apple Watch complications and a Smart Stack widget show how many workouts are waiting for the iPhone, or otherwise the last workout. With no workout yet, they offer to start one. Tapping one opens the app.
-- During the countdown and the workout, the Apple Watch shows "Acquiring GPS…", "GPS signal lost" or "Heart rate unavailable", as Wear OS does. It also says when location is off, and when no heart rate arrives at all, which usually means Health access to heart rate is off.
-- The Wear OS workout screen shows "Auto-paused" when auto-pause paused the workout.
-- The Wear OS app vibrates when auto-pause pauses or resumes a workout, as the Apple Watch app does.
-- When Precise Location is off, the iPhone and Apple Watch apps ask for temporary precise location while recording. Recording continues if the user declines.
-- On iPhone, a recording in progress shows its elapsed time, distance and pace (or speed) on the Lock Screen and in the Dynamic Island, and whether it is paused. It can be turned off in the iPhone's Settings for Endurain under Live Activities.
+- The app checks the Endurain server's version. Logging in to a server older than v0.22 stops at the server step with a message that the server needs an update. When the logged-in server is older, for example after updating the app before the server, a banner at the top of the app says so. Activities then stay on the phone and upload automatically once the server is updated, instead of failing. The banner goes away by itself after the update.
+- Signing up from the app: when the server accepts new accounts, the login step shows a "Sign up" button under the login button. The form asks for a name, username and email address, and for a password unless the server verifies the email address first; the password is then chosen from the emailed link. Afterwards the app says whether the account can sign in now, waits for a verification email, or needs an administrator's approval, can send the verification email again, and fills in the username on the login form.
+- "Delete account" in the server settings deletes the account on the server and everything it keeps for it, then logs out and deletes the local data as "Logout and delete local data" does. The account's password confirms the deletion, with an MFA code (or a backup code) when MFA is on. An account that signs in only through an identity provider is sent to the server's web app, which confirms the deletion with a new sign-in. The deletion is refused while a recording is in progress, before anything is deleted.
+- "Logout and delete local data" in the server settings, for a shared device. After logging out, it deletes the local activities and their GPX tracks, the health-import records and every account's Health Sync settings, the stored username, the diagnostics report, and the watch sessions waiting on the phone. The watch is also told to delete its queued copies. Device settings (language, units, map tiles, sensors, recording preferences) and the server URL are kept. It is refused while a recording is in progress. A plain logout still keeps the local data.
+- A "Privacy policy" entry under Privacy & support, and a link on the Health Connect permission rationale screen in every language, open the [mobile app privacy policy](https://docs.endurain.com/privacy/mobile-app-privacy-policy/).
+- Workouts recorded in Endurain are saved to Apple Health on iPhone and to Health Connect on Android, with their route, distance, pauses and heart rate. Workouts recorded on Wear OS are saved by the phone; the Apple Watch app saves its own. The app asks for access once, after the first recording, and "Save to health" in Settings turns saving on or off and shows when access is missing. A save that fails is retried later, and the recording's GPX file is kept until its save is done. Heart rate is saved only when Health has none for that time, so readings a watch already saved are not added twice.
 - Health Sync can import new workouts in the background, without the app being opened. The "Import automatically" toggle (formerly "Auto-sync on resume") also covers background imports.
   - On Android, turning it on asks for Health Connect's background read permission (`READ_HEALTH_DATA_IN_BACKGROUND`). With the permission, WorkManager checks for new workouts about once an hour. Without it, workouts still import when the app opens.
   - On iPhone, HealthKit wakes the app when a new workout or workout route is saved (background delivery).
-  - Each automatic import reads only the workouts added or changed since the last one: Health Connect changes tokens on Android, HealthKit anchored queries on iOS. The first import, or one after a token expires, reads the window since the last sync as before.
-- Every map shows its tile source's attribution: the OpenStreetMap credit for the default source, and the server's attribution (or the host name) for a custom one.
+  - Each automatic import reads only the workouts added or changed since the last one: Health Connect changes tokens on Android, HealthKit anchored queries on iOS. The first import, or one after a token expires, reads the window since the last sync.
+- On iPhone, an empty Health Sync list suggests checking that Endurain may read workouts in the Health app, with a button that shows the steps. iOS does not tell an app when that access is off: workouts from other apps are just missing.
 - The Health access screen opens the Health Connect permission screen when Android no longer shows the permission dialog. The sensor screens, and a new Bluetooth row on Device Access, open the system settings when Bluetooth access is blocked.
-- The Health Connect permission rationale screen links to the [mobile app privacy policy](https://docs.endurain.com/privacy/mobile-app-privacy-policy/), in every language.
-- "Delete account" in the server settings deletes the account on the server and everything it keeps for it, then logs out and deletes the local data as "Logout and delete local data" does. The account's password confirms the deletion, with an MFA code (or a backup code) when MFA is on. An account that signs in only through an identity provider is sent to the server's web app, which confirms the deletion with a new sign-in. The deletion is refused while a recording is in progress, before anything is deleted.
-- A "Privacy policy" entry under Privacy & support opens the [mobile app privacy policy](https://docs.endurain.com/privacy/mobile-app-privacy-policy/).
-- "Logout and delete local data" in the server settings, for a shared device. After logging out, it deletes the local activities and their GPX tracks, the health-import records and every account's Health Sync settings, the stored username, the diagnostics report, and the watch sessions waiting on the phone. The watch is also told to delete its queued copies. Device settings (language, units, map tiles, sensors, recording preferences) and the server URL are kept. It is refused while a recording is in progress. A plain logout still keeps the local data.
-- Signing up from the app: when the server accepts new accounts, the login step shows a "Sign up" button under the login button. The form asks for a name, username and email address, and for a password unless the server verifies the email address first; the password is then chosen from the emailed link. Afterwards the app says whether the account can sign in now, waits for a verification email, or needs an administrator's approval, can send the verification email again, and fills in the username on the login form.
-- CI changes:
-  - CI lints the Android phone app (`:app:lintDebug`), as it already did for the Wear OS app.
-  - The Test job keeps its coverage report (`lcov.info`) as an artifact for seven days, so a coverage gate failure can be compared with a passing run.
-  - The iOS integration tests run in a job of their own. Built after the native XCTests in the same job, they ran past its time limit.
-  - A dead-code check (`tool/check_dead_code.dart`) fails when a public declaration in `lib/` is referenced nowhere in `lib/`. Justified exceptions are listed, each with a reason, in `.github/dead-code-allowlist.txt`.
-  - The iOS workflow also runs on pull requests that change iOS, watchOS, `lib/` or the shared test vectors, and it runs the new Apple Watch unit tests (`ios/EndurainWatchTests`).
-  - The coverage gate counts every file in `lib/`, so a file no test loads now counts as 0% instead of being left out. An architecture test keeps the list of loaded files complete. The launch steps moved from `lib/main.dart` to the tested `lib/app/app_startup.dart`.
-- Architecture tests that stop the sign-in feature from importing the map feature, the settings feature from importing activity code or health internals, and the activity feature from importing the map feature.
+- On iPhone, a recording in progress shows its elapsed time, distance and pace (or speed) on the Lock Screen and in the Dynamic Island, and whether it is paused. It can be turned off in the iPhone's Settings for Endurain under Live Activities.
+- When Precise Location is off, the iPhone and Apple Watch apps ask for temporary precise location while recording. Recording continues if the user declines.
+- Workouts recorded on Wear OS and Apple Watch follow the phone app's auto-pause setting, which the auto-pause settings screen mentions. Both watches show "Auto-paused" and vibrate when a workout pauses or resumes itself.
+  - Wear OS uses Health Services auto-pause, which pauses as soon as you stop, without the delay.
+  - The Apple Watch app pauses after the chosen delay and resumes when you move again. The pause starts from when you stopped moving, as on the iPhone, so the delay does not count as workout time, and the uploaded duration is the one the watch showed. It also pauses when the watch stops getting GPS fixes while you stand still, and keeps the fix that resumes the workout in the route.
+- Both watch apps show the current pace, or the speed for a ride, and show neither while a workout is paused. The Apple Watch works it out from the GPS speed of the last few seconds.
+- Complications on both watches, and a Smart Stack widget on Apple Watch, show how many workouts are waiting for the phone, or otherwise the last workout. With no workout yet, the Apple Watch ones offer to start one. Tapping one opens the app.
+- A Wear OS tile, in the Material 3 tile layout, that shows the last workout and how many workouts are waiting to sync with the phone, with a button that opens the app to start one.
+- During a Wear OS workout, the ongoing activity on the watch face and in recents shows the elapsed time, distance and heart rate, and whether the workout is paused.
+- Starting a workout on Wear OS while another app is recording one asks for confirmation first, because Health Services ends the other app's workout.
+- During the countdown and the workout, the Apple Watch shows "Acquiring GPS…", "GPS signal lost" or "Heart rate unavailable", as Wear OS does. It also says when location is off, and when no heart rate arrives at all, which usually means Health access to heart rate is off.
+- Every map shows its tile source's credit in the bottom-left corner: the OpenStreetMap credit, with a link a keyboard can reach, for the default source, and the server's attribution (or the host name) for a custom one. The credit follows the light or dark theme.
 - On a tablet, an unfolded foldable or a phone in landscape (840 dp or wider):
   - The activity details show the route map in a column of its own beside the summary.
   - The map screen docks the recording controls in a panel beside the map instead of floating them over it.
 - Screen readers announce the map and the route preview, read each live recording stat as its name and value together, and announce when a recording pauses itself.
-- On iPhone, an empty Health Sync list now suggests checking that Endurain may read workouts in the Health app, with a button that shows the steps. iOS does not tell an app when that access is off: workouts from other apps are just missing.
-- The app checks the Endurain server's version. Logging in to a server older than v0.22 stops at the server step with a message that the server needs an update. When the logged-in server is older, for example after updating the app before the server, a banner at the top of the app says so. Activities then stay on the phone and upload automatically once the server is updated, instead of failing. The banner goes away by itself after the update.
 
 ### Changed
 
@@ -59,107 +50,102 @@ This release requires Endurain server v0.22 or newer. Older app versions cannot 
   - The average heart rate, power and cadence in the summary are averages over time, and the cadence leaves out the time without pedalling or steps.
   - After an upload, the app reads the activity back and stores the server's values. They are the same, unless the server already had a better recording of the same workout, such as one from a Garmin device: the app then shows the values of that recording. If the activity cannot be read, the app keeps its own.
 - While the server upgrades its data after an update to v0.22, the app says so and asks to try again later. Waiting uploads are retried once the upgrade finishes, and the session is kept.
-- Recording needs precise location on Android and iPhone. With only approximate location, the app asks for precise location and, if it is still approximate, does not start and offers to open the settings; before, the recording started but saved no route. Device Access shows when only approximate location is allowed.
-- On iPhone, the recorder writes points and the session off the main thread, through one queue that keeps fixes, heart-rate samples and commands in order, so writing a long recording no longer blocks the interface.
+- Recording needs precise location on Android and iPhone. With only approximate location, the app asks for precise location and, if it is still approximate, does not start and offers to open the settings; before, the recording started but saved no route. Turning Precise Location off during a recording ends it with a "precise location required" message. Device Access shows when only approximate location is allowed.
 - On iPhone, recording needs location access only while using the app; it no longer asks for "Always". The recorder keeps a recording going in the background and with the screen locked under "While Using the App", so the two dialogs that asked for "Always" before a recording are gone.
-- The iPhone privacy manifest declares the name, email address and user ID that signing up and signing in send to the Endurain server.
-- A wrong username or password at sign-in is reported in the app's language, and the message adds that a recently created account may still be waiting for email verification or an administrator's approval, since the server answers both the same way.
+- The iPhone recorder uses the Core Location live updates. After iOS terminates the app during a recording, iOS relaunches it by resuming those updates instead of by a significant location change. With auto-pause on, a recording still auto-pauses when the iPhone stops reporting fixes because it is standing still.
 - The minimum iOS version is now 17.0. The Apple Watch app still needs watchOS 10.0.
-- The iPhone recorder uses the newer Core Location live updates. After iOS terminates the app during a recording, iOS now relaunches it by resuming those updates instead of by a significant location change. With auto-pause on, a recording still auto-pauses when the iPhone stops reporting fixes because it is standing still.
+- Long recordings stay responsive. The app no longer keeps every recorded point in memory, the live stats update with each new point instead of being recalculated over the whole track, and the map redraws only the newest part of the route. The recorder channel reads stored points in pages, and on iPhone the points file is indexed, as on Android, so finishing a recording streams the GPX file page by page.
+- The recorders do their file and sensor work off the main thread on Android, Wear OS and iPhone, where one queue keeps fixes, heart-rate samples and commands in order. The phone recorders keep the active session in memory instead of reading it from disk on every GPS fix.
+- Pace now shows for a walk or hike in the phone app too, not only for a run. The phone, Wear OS and Apple Watch apps share the same pace rules: no pace below 0.25 m/s, and hours from an hour per kilometre or mile (for example "1:02:05 min/km"). Voice announcements say "No pace" for a lap or overall pace slower than that.
+- On iPhone, a bike cadence sensor keeps reporting 0 rpm while you coast, as on Android, so the points recorded while coasting carry 0 rpm instead of no cadence.
+- An upload waiting out a retry delay is retried by a timer while the app stays open, instead of waiting for a resume or a connectivity change.
 - The two-factor sign-in step shows one box per character. An authenticator code takes six digits only, and "Use a backup code" switches to eight boxes of letters and digits, which the app sends as `XXXX-XXXX`. Pasted or autofilled codes with spaces or a dash fill the boxes, and password managers can still fill authenticator codes. The code is sent as soon as the last box is filled. If the server rejects it, the boxes clear and the reason shows under them, so the user can type the next code straight away.
+- A wrong username or password at sign-in is reported in the app's language, and the message adds that a recently created account may still be waiting for email verification or an administrator's approval, since the server answers both the same way.
+- The iPhone privacy manifest declares the name, email address and user ID that signing up and signing in send to the Endurain server, and the crash and diagnostic data that opt-in crash reporting sends.
+- Diagnostics record a Health Sync read that skipped every workout it found, with the number skipped and the Endurain app ids they were saved under.
 - Both watch apps show the workout in four large lines, in the order the built-in workout apps use: elapsed time, pace or speed, heart rate and distance, with at most one note below them.
-- Pace now shows for a walk or hike in the phone app too, not only for a run, as on the watches. The phone, Wear OS and Apple Watch apps share the same pace rules: no pace below 0.25 m/s, and hours from an hour per kilometre or mile (for example "1:02:05 min/km").
 - In the Wear OS app:
   - In ambient mode the workout screen shows only the elapsed time. Heart rate and distance arrive in batches while the screen is dimmed, so they could be out of date.
-  - The workout pager shows a page indicator, so the pause and end page is easier to find.
+  - The workout pager shows a page indicator, so the pause and end page is easier to find, and the crown or bezel turns the pages.
   - TalkBack reads heart rate as "Heart rate, N beats per minute".
-  - The countdown shows the GPS status while Health Services warms up.
-  - The app uses Material 3 components with a transforming list, and the "Start workout" tile uses the Material 3 tile layout.
-  - The screens use the Material 3 round-screen margins, a share of the screen size, instead of a fixed 24 dp padding.
-  - The crown or bezel turns the workout pages.
+  - The workout note follows the Apple Watch order: a missing location permission shows right after auto-pause, and the GPS and heart-rate notes show only while the workout runs. The start countdown shows the missing-permission note first, then "Acquiring GPS…" while Health Services warms up.
   - When location is denied, the start screen says precise location is needed. If Android will no longer ask, it offers an "Open settings" button.
   - When heart rate or motion access is denied, the workout screen says which metrics are not recorded instead of showing empty values.
+  - The app uses Material 3 components with a transforming list, and the round-screen margins scale with the screen size instead of a fixed 24 dp padding.
 - In the Apple Watch app:
   - The Digital Crown moves between the workout pages, and the activity name sits next to the clock.
-  - An automatic pause starts when you stopped moving, as on the iPhone, so the auto-pause delay no longer counts as workout time. The uploaded duration is the one the watch showed.
-  - Auto-pause also pauses when the watch stops getting GPS fixes while you stand still. The fix that resumes the workout is kept in the route.
   - VoiceOver reads each metric with its label.
   - With the always-on display dimmed, the metrics refresh once a minute and the countdown once a second.
   - The countdown number scales with Dynamic Type.
-  - The app uses the Observation framework (`@Observable`) instead of `ObservableObject`.
-- The Apple Watch app resends a workout the iPhone has not confirmed after 10 minutes, then waits twice as long each time, up to 24 hours, instead of resending every 10 minutes forever. A workout the iPhone never confirms is deleted from the watch after 90 days, as on Wear OS.
+  - A workout the iPhone has not confirmed is resent after 10 minutes, then twice as long each time, up to 24 hours, instead of every 10 minutes forever. A workout the iPhone never confirms is deleted from the watch after 90 days, as on Wear OS.
 - On Android:
   - The notification permission is requested right before the first recording or start countdown instead of at launch. Recording does not depend on the answer.
   - The recording notification shows as soon as a recording starts, with a monochrome status-bar icon.
   - The app uses the Android 12+ splash screen. Its launcher icon is a transparent glyph with a monochrome layer, so Android 13+ themed icons show the logo, and the splash uses a matching icon.
   - Spoken announcements use the same audio attributes as the request that lowers other apps' audio.
-- The Android and iPhone recorders keep the active session in memory instead of reading it from disk on every GPS fix. The Android recorder and the Wear OS app do their file and sensor work off the main thread.
-- An upload waiting out a retry delay is retried by a timer while the app stays open, instead of waiting for a resume or a connectivity change.
-- The iPhone privacy manifest declares crash and diagnostic data, which opt-in crash reporting sends.
-- The activity history and Health Sync lists build rows as they scroll into view. Long lists are now grouped into cards of 20 rows.
+- The activity history and Health Sync lists build rows as they scroll into view, and long lists are grouped into cards of 20 rows.
 - The app loads its language, units, audio and crash-reporting settings in parallel at startup.
 - Selected rows on the language and units screens are announced as selected, and the units screen no longer shows a disclosure arrow on iPhone.
-- The GitLab mirror runs only for `main` and `v*` tags. It pushes only branches and tags, so GitHub's pull-request refs no longer make it fail.
-- Android and Wear OS dependencies, the Android Gradle plugin and the Kotlin version are declared once, in the Gradle version catalog `android/gradle/libs.versions.toml`.
+- On iPad and foldables the share sheet for "Export GPX" points at the Export GPX row instead of the middle of the screen.
+- The README, CONTRIBUTING, SECURITY, the localization guide and the contributor instructions match the code, including project structure, schema version, HealthKit write access, build commands, CI checks, minimum OS versions and architecture rules. `dart-defines.json` is git-ignored as documented.
+- CI changes:
+  - CI lints the Android phone app (`:app:lintDebug`), as it already did for the Wear OS app.
+  - The iOS workflow also runs on pull requests that change iOS, watchOS, `lib/` or the shared test vectors, runs the Apple Watch unit tests (`ios/EndurainWatchTests`), and runs the iOS integration tests in a job of their own.
+  - The coverage gate counts every file in `lib/`, so a file no test loads counts as 0%, and the Test job keeps its coverage report (`lcov.info`) as an artifact for seven days.
+  - A dead-code check (`tool/check_dead_code.dart`) fails when a public declaration in `lib/` is referenced nowhere in `lib/`. Justified exceptions are listed, each with a reason, in `.github/dead-code-allowlist.txt`.
+  - The GitLab mirror runs only for `main` and `v*` tags, and pushes only branches and tags.
 - Internal changes:
-  - Audio announcement settings moved into the activity feature.
-  - Settings repositories share typed preference helpers.
+  - Audio announcement settings moved into the activity feature, and `MapSettingsRepository` to `lib/core/services`.
+  - Settings repositories share typed preference helpers. A shared map tile layer and a shared adaptive choice picker replace duplicated code.
   - The upload queue and watch sync share one single-flight helper, and both databases share one open helper.
   - Auto-pause handling moved out of the recording service, and import and discovery out of the Health Sync service.
-  - Files that grew past the size limit are split, including the Android recorder service, the Wear OS main screen and recorder, the Apple Watch workout manager and the health platform adapter. The file-size guard checks the native sources too.
+  - The launch steps moved from `lib/main.dart` to `lib/app/app_startup.dart`, which is tested.
+  - Files over the size limit are split, including the Android recorder service, the Wear OS main screen and recorder, the Apple Watch workout manager and the health platform adapter. The file-size guard checks the native sources too.
+  - Architecture tests stop the sign-in feature from importing the map feature, the settings feature from importing activity code or health internals, and the activity feature from importing the map feature.
   - `android/watch_shared` is split into `common` (compiled by the phone and Wear OS builds) and `watch` (Wear OS only).
   - The Wear OS `PhoneLink` reaches the Data Layer through an interface, so its outbox and the handoff flow have JVM tests. The Wear OS screens have Compose UI tests that run on Robolectric in the existing unit-test task.
-  - `MapSettingsRepository` moved to `lib/core/services`. A shared map tile layer and a shared adaptive choice picker replace duplicated code.
   - More of the logic the native apps each implement is pinned by shared test vectors in `test/fixtures`: GPS fix filtering, the recorder channel contract, the watch handoff payload, the watch workout note, the start countdown, activity types, and RSC and crank cadence. Constants written on several sides are compared with `shared_constants.json`.
   - Dart, Android and iOS read a watch handoff by the same version rule: one without a version is read as the first version, and a newer one stays queued for an app update.
   - The Android recorder and the Wear OS app append points through one helper, and so do the iPhone recorder and the Apple Watch app.
+  - The Apple Watch app uses the Observation framework (`@Observable`) instead of `ObservableObject`.
+  - Android and Wear OS dependencies, the Android Gradle plugin and the Kotlin version are declared once, in the Gradle version catalog `android/gradle/libs.versions.toml`.
   - Dependency updates:
     - Flutter 3.50.3 for builds, in the CI builder image and the workflows.
     - `material_ui` 1.13.0, `cupertino_ui` 1.1.8, `flutter_map` 8.4.0, `geolocator` 14.2.0, `go_router` 18.2.0, `http` 1.7.0, `sentry` 10.8.0, `sqflite` 2.4.7 and `universal_ble` 3.4.2, plus their transitive updates. The dead-code checker builds on `analyzer` 14.
     - Gradle 9.9.4 and Kotlin 2.5.0 for the phone and Wear OS builds.
     - Compose BOM 2026.12.00 and `wear-ongoing` 1.1.1 for the Wear OS app.
-- The README, CONTRIBUTING, SECURITY, the localization guide and the contributor instructions match the code again. The fixes cover project structure, schema version, HealthKit write access, the Kotlin version, build commands, CI checks, minimum OS versions and architecture rules. `dart-defines.json` is git-ignored as documented.
-- Long recordings stay responsive. The app no longer keeps every recorded point in memory, the live stats update with each new point instead of being recalculated over the whole track, and the map redraws only the newest part of the route. Finishing a recording streams the GPX file page by page from the recorder's store.
-- The recorder channel reads stored points in pages. On iPhone the points file is indexed, as on Android, so reading a page no longer parses the whole file.
-- On iPad and foldables the share sheet for "Export GPX" points at the Export GPX row instead of the middle of the screen.
-- Voice announcements say "No pace" instead of a lap or overall pace slower than 0.25 m/s, which the recording screen shows as no pace. The recorder channel payload version is now 4.
-- On iPhone, a bike cadence sensor keeps reporting 0 rpm while you coast, as on Android, so the points recorded while coasting carry 0 rpm instead of no cadence.
-- The Wear OS workout note follows the Apple Watch order: a missing location permission shows right after auto-pause, and the GPS and heart-rate notes show only while the workout runs. Wear OS shows no pace or speed while a workout is paused, as the Apple Watch does. The Wear OS start countdown also follows the Apple Watch: it shows the missing-permission note first, then "Acquiring GPS…", and no longer "GPS signal lost" before the workout starts.
-- Diagnostics record a Health Sync read that skipped every workout it found, with the number skipped and the Endurain app ids they were saved under. Before, such a read left no trace of why the list was empty.
-- The map's tile credit is always shown in the bottom-left corner, instead of behind an info button. A keyboard can reach the OpenStreetMap link, and the credit follows the light or dark theme and no longer shows the © sign twice.
 
 ### Fixed
 
-- A ride faster than 28 m/s (about 100 km/h) no longer loses GPS points. The speeds above which a point counts as a GPS error are now the server's: 12 m/s on foot, 35 m/s for a ride and 50 m/s for other activities.
 - Activities upload to an Endurain v0.22 server, which refuses the `Idempotency-Key` header as earlier app versions sent it. Uploads that a server refused are retried once automatically after the app is updated.
+- A ride faster than 28 m/s (about 100 km/h) no longer loses GPS points. The speeds above which a point counts as a GPS error are now the server's: 12 m/s on foot, 35 m/s for a ride and 50 m/s for other activities.
 - The server shows the cadence of a run recorded with a foot pod as the app does, in steps per minute, instead of twice that value. Runs already on the server keep the doubled cadence. If your foot pod's cadence looks like half your real one, please report its model.
-- On iPhone, turning Precise Location off during a recording ends it with the "precise location required" message, as on Android, instead of recording on without a route.
-- An Apple Watch workout whose HealthKit session fails now ends and is sent to the iPhone with what it recorded, instead of staying on screen with GPS on until the next launch. Ending a workout finishes after 20 seconds when HealthKit never reports the end, as on Wear OS.
+- Android and Wear OS no longer lose the first point written after a crash cut the last line of the recording file short. The Android, Wear OS and Apple Watch apps sync each batch of points to disk, as the iPhone already did.
 - A crash or power loss while the Wear OS or Apple Watch app saves its workout state, or while a phone or watch stores a workout handoff, no longer leaves an empty file. On Wear OS such a file cleared the workout's saved route on the next launch.
+- GPX files are written atomically, so an interrupted write can no longer leave a truncated file.
 - On Android, discarding a recording while a location fix is being saved no longer brings the recording back as a failed one.
-- Opening the map while a finished recording is being saved no longer saves it twice, which could corrupt its GPX file or mark it as failed.
-- The server settings screen no longer shows the previous account's username after logging out or after the session expires.
-- When the server cannot be reached, the app shows "Could not reach the server. Check your connection and the server address" in the app's language, instead of a raw error such as `SocketException` (for example when signing up).
-- A request that times out is now cancelled instead of being left running in the background, including uploads, which also release their connection when the server's answer is not read.
-- Returning to the app no longer collapses the activity history to its first page, and an activity opened from further down the list no longer shows as missing. Loading more activities while the list refreshes no longer duplicates or skips activities.
-- After signing in with SSO, the server settings screen shows the account's username instead of "Not logged in". The username now comes from the server profile on every sign-in.
-- Android and Wear OS no longer lose the first point written after a crash cut the last line of the recording file short. The Android, Wear OS and Apple Watch apps now sync each batch of points to disk, as the iPhone already did.
-- Pausing or stopping a recording that had failed no longer adds the time since the failure to its duration, on Android and iPhone.
-- After finishing an activity while signed out, the summary no longer leaves the map without a way to start a new recording. It says the activity is saved on the device and uploads after sign-in, and every settled upload state (including a failed one) offers Done, View history and Delete. Starting a new recording also dismisses a finished activity's summary.
 - On Android, resuming a recording no longer leaves the saved session marked as recording when the system refuses to restart the recorder. The session stays paused and can be resumed again.
-- A Wear OS workout no longer stays on "Saving…" when Health Services never reports that it ended. The app finishes with what it recorded after 20 seconds.
-- A Wear OS recording that cannot be read after a crash is cleared instead of being left on the watch to fail the same way on every launch.
-- The Wear OS app requests approximate location together with precise location. Some Android 12 releases ignore a request for precise location on its own.
-- A long unfinished Wear OS workout no longer slows the app's launch. It is now loaded off the main thread.
+- Pausing or stopping a recording that had failed no longer adds the time since the failure to its duration, on Android and iPhone.
+- Opening the map while a finished recording is being saved no longer saves it twice, which could corrupt its GPX file or mark it as failed.
+- After finishing an activity while signed out, the summary no longer leaves the map without a way to start a new recording. It says the activity is saved on the device and uploads after sign-in, and every settled upload state (including a failed one) offers Done, View history and Delete. Starting a new recording also dismisses a finished activity's summary.
 - The map's location spinner and the device access screen no longer stay loading forever when a location check fails.
 - A BLE sensor scan stops when it times out, including when the scan is cancelled while it is still starting, and a second tap or leaving the screen no longer starts a scan that is never stopped.
-- GPX files are written atomically, so an interrupted write can no longer leave a truncated file.
+- Returning to the app no longer collapses the activity history to its first page, and an activity opened from further down the list no longer shows as missing. Loading more activities while the list refreshes no longer duplicates or skips activities.
+- The server settings screen no longer shows the previous account's username after logging out or after the session expires.
+- After signing in with SSO, the server settings screen shows the account's username instead of "Not logged in". The username comes from the server profile on every sign-in.
+- When the server cannot be reached, the app shows "Could not reach the server. Check your connection and the server address" in the app's language, instead of a raw error such as `SocketException`.
+- A request that times out is cancelled instead of being left running in the background, including uploads, which also release their connection when the server's answer is not read.
 - Two parts of the app opening the same database at once share one connection.
+- Health Sync no longer imports a workout recorded with the Endurain Apple Watch app when Health lists it under another Endurain app id than the watch app's. Such a workout could end up in Endurain twice, because the watch also sends it to the iPhone directly.
 - The activity type picker opens from anywhere in its box, not only from the value line, and the start row grows with large text instead of cutting it off.
 - The recording control buttons and the start button are read once by screen readers, without their tooltip repeating the name.
-- The map attribution button is 48 dp, the minimum tap target size.
-- Health Sync no longer imports a workout recorded with the Endurain Apple Watch app when Health lists it under another Endurain app id than the watch app's. Such a workout could end up in Endurain twice, because the watch also sends it to the iPhone directly.
+- In the Wear OS app:
+  - A workout no longer stays on "Saving…" when Health Services never reports that it ended. The app finishes with what it recorded after 20 seconds.
+  - A recording that cannot be read after a crash is cleared instead of being left on the watch to fail the same way on every launch.
+  - A long unfinished workout no longer slows the app's launch. It is loaded off the main thread.
+  - The app requests approximate location together with precise location. Some Android 12 releases ignore a request for precise location on its own.
 - In the Apple Watch app:
+  - A workout whose HealthKit session fails ends and is sent to the iPhone with what it recorded, instead of staying on screen with GPS on until the next launch. Ending a workout finishes after 20 seconds when HealthKit never reports the end, as on Wear OS.
   - A workout that ends while the watch is locked keeps its GPS route in Health.
   - A workout cut short by a crash or a restart of the watch is saved to Health, with its route, pauses and distance, as well as sent to the iPhone.
   - The workout summary says when a workout could not be saved to Health. Before, nothing showed it, and a workout without a GPS route was always said to be in Health.
@@ -173,15 +159,8 @@ This release requires Endurain server v0.22 or newer. Older app versions cannot 
 
 ### Removed
 
-- Unused code:
-  - The `AppScope` widget and `ActivityGpxFileWriter`.
-  - Unused theme tokens and constants.
-  - The client's unused PUT and DELETE requests.
-  - The legacy token setters.
-  - The unused geolocator background-location settings.
-  - Getters and members that only tests read.
-- Unused status and reason constants in the native Android and iOS recorders, and the duplicate Android launch background.
-- Code the native apps duplicated or never used: the `unsupportedPlatform` recorder failure reason, which no recorder sent; a second elapsed-time calculation in the phone recorders and a second distance formula in the Android recorder; the Wear OS app's stored auto-pause delay and point speed, which Health Services never provides; the Wear OS handoff's health workout ID parameter; and two Apple Watch outbox reads only tests used.
+- Unused code in the app: the `AppScope` widget, `ActivityGpxFileWriter`, unused theme tokens and constants, the client's unused PUT and DELETE requests, the legacy token setters, the unused geolocator background-location settings, and getters and members that only tests read.
+- Unused or duplicated code in the native apps: unused status and reason constants in the Android and iOS recorders, including the `unsupportedPlatform` failure reason; the duplicate Android launch background; a second elapsed-time calculation in the phone recorders and a second distance formula in the Android recorder; the Wear OS app's stored auto-pause delay and point speed, which Health Services never provides; the Wear OS handoff's health workout ID parameter; and two Apple Watch outbox reads only tests used.
 
 ## [v0.12.3+25] - 2026-11-26
 
