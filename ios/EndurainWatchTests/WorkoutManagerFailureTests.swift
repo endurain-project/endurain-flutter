@@ -260,6 +260,23 @@ final class WorkoutManagerFailureTests: XCTestCase {
         XCTAssertNotNil(manager.errorMessage)
     }
 
+    func testAnInterruptedWorkoutHealthRefusesKeepsAnEarlierNotice() async throws {
+        interruptedSaveError = SessionFailure()
+        let workout = try interruptedWorkout()
+        manager.showError("Earlier notice")
+
+        await manager.finishInterrupted(workout.recording, points: workout.points)
+
+        XCTAssertEqual(manager.errorMessage, "Earlier notice")
+        manager.dismissError()
+        XCTAssertEqual(
+            manager.errorMessage,
+            String(localized: "The workout could not be saved to Health. Endurain still gets it.")
+        )
+        manager.dismissError()
+        XCTAssertNil(manager.errorMessage)
+    }
+
     func testAnEmptyInterruptedWorkoutIsDropped() async throws {
         let recording = WatchRecording(sessionId: "session-1", activityType: .run, startedAt: Date())
 

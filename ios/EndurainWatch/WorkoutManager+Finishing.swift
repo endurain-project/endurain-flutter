@@ -14,12 +14,12 @@ extension WorkoutManager {
         switch phase {
         case .countingDown:
             cancelCountdown()
-            errorMessage = message
+            showError(message)
         case .starting:
             failStart(session: startingSession ?? session, error: error)
         case .running, .paused, .ending:
             guard let session else { return }
-            errorMessage = message
+            showError(message)
             session.end()
             await finish(at: Date())
         case .idle, .finished:
@@ -122,7 +122,7 @@ extension WorkoutManager {
         } catch {
             // The recording stays on disk; the next launch finishes it again.
             Self.log.error("Could not queue the workout: \(error.localizedDescription, privacy: .private)")
-            errorMessage = String(localized: "The workout could not be queued for your iPhone. It will be retried.")
+            showError(String(localized: "The workout could not be queued for your iPhone. It will be retried."))
             return false
         }
     }

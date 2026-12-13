@@ -139,7 +139,7 @@ extension WorkoutManager {
             Self.log.error(
                 "Could not save an interrupted workout to Health: \(error.localizedDescription, privacy: .private)"
             )
-            errorMessage = String(localized: "The workout could not be saved to Health. Endurain still gets it.")
+            showError(String(localized: "The workout could not be saved to Health. Endurain still gets it."))
         }
     }
 }

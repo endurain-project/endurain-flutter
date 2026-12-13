@@ -9,7 +9,7 @@ struct RootView: View {
                 "Endurain",
                 isPresented: Binding(
                     get: { workout.errorMessage != nil },
-                    set: { if !$0 { workout.errorMessage = nil } }
+                    set: { if !$0 { workout.dismissError() } }
                 )
             ) {
                 Button("OK", role: .cancel) {}

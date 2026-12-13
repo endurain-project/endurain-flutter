@@ -54,12 +54,17 @@ enum InterruptedWorkout {
 
     /// The distance along the track, one sample per segment, so the ground
     /// covered during a pause does not count.
+    ///
+    /// Fixes inside a pause are left out too: auto-pause dates a pause back
+    /// to when movement stopped, so the fixes until it is noticed still carry
+    /// the running segment.
     static func distanceSamples(
         of recording: WatchRecording,
         points: [WatchRecordedPoint]
     ) -> [HKQuantitySample] {
         let type = distanceType(of: recording)
-        return Dictionary(grouping: points, by: \.segmentIndex)
+        let activePoints = points.filter { isActive(at: $0.timestamp, in: recording) }
+        return Dictionary(grouping: activePoints, by: \.segmentIndex)
             .sorted { $0.key < $1.key }
             .compactMap { _, segment in
                 let locations = segment
@@ -74,6 +79,13 @@ enum InterruptedWorkout {
                     end: last.timestamp
                 )
             }
+    }
+
+    private static func isActive(at date: Date, in recording: WatchRecording) -> Bool {
+        if let pausedAt = recording.pausedAt, date > pausedAt {
+            return false
+        }
+        return !recording.pauses.contains { date > $0.start && date < $0.end }
     }
 
     private static func distanceType(of recording: WatchRecording) -> HKQuantityType {

@@ -128,6 +128,41 @@ final class InterruptedWorkoutTests: XCTestCase {
         XCTAssertEqual(meters[1], 111, accuracy: 1)
     }
 
+    func testFixesInsideAPauseAreNoDistance() {
+        // Auto-pause dates the pause back to when movement stopped, so fixes
+        // up to the pause being noticed still carry the running segment.
+        var recording = makeRecording()
+        recording.pause(at: at(20), automatically: true)
+        recording.resume(at: at(60))
+        let points = [
+            point(at: 0, latitude: 41.0),
+            point(at: 20, latitude: 41.001),
+            point(at: 30, latitude: 41.0012),
+            point(at: 40, latitude: 41.0009),
+            point(at: 60, latitude: 41.002, segment: 1),
+            point(at: 80, latitude: 41.003, segment: 1),
+        ]
+
+        let samples = InterruptedWorkout.distanceSamples(of: recording, points: points)
+
+        XCTAssertEqual(samples.map(\.endDate), [at(20), at(80)])
+        XCTAssertEqual(samples[0].quantity.doubleValue(for: .meter()), 111, accuracy: 1)
+    }
+
+    func testFixesAfterAnOpenPauseAreNoDistance() {
+        var recording = makeRecording()
+        recording.pause(at: at(20), automatically: true)
+        let points = [
+            point(at: 0, latitude: 41.0),
+            point(at: 20, latitude: 41.001),
+            point(at: 40, latitude: 41.0015),
+        ]
+
+        let samples = InterruptedWorkout.distanceSamples(of: recording, points: points)
+
+        XCTAssertEqual(samples.map(\.endDate), [at(20)])
+    }
+
     func testASegmentThatCoversNoDistanceHasNoSample() {
         let points = [
             point(at: 0, latitude: 41),
