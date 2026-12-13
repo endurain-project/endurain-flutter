@@ -252,6 +252,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att nå servern. Kontrollera din anslutning och serveradressen';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Servern uppgraderas. Försök igen senare.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Det går inte att ta bort från säker lagring. Enhetens lagring kanske inte är tillgänglig.';
 
@@ -652,6 +656,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get activityStatDuration => 'Tid';
+
+  @override
+  String get activityStatElapsedTime => 'Förfluten tid';
 
   @override
   String get activityStatSpeed => 'Hastighet';

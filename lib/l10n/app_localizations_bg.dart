@@ -251,6 +251,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'Не може да се установи връзка със сървъра. Проверете връзката си и адреса на сървъра';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Сървърът се обновява. Опитайте отново по-късно.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Не може да се изтрие от защитеното хранилище. Хранилището на устройството може да не е налично.';
 
@@ -654,6 +658,9 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get activityStatDuration => 'Време';
+
+  @override
+  String get activityStatElapsedTime => 'Изминало време';
 
   @override
   String get activityStatSpeed => 'Скорост';

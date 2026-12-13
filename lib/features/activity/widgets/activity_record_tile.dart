@@ -39,7 +39,7 @@ class ActivityRecordTile extends StatelessWidget {
     );
     final subtitle = [
       l10n.activityHistoryDuration(
-        formatter.formatDuration(record.elapsedDurationSeconds),
+        formatter.formatDuration(record.durationSeconds),
       ),
       l10n.activityHistoryDistance(
         formatter.formatDistance(record.distanceMeters, locale: locale),

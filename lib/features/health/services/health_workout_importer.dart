@@ -3,6 +3,8 @@ import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/utils/scoped_storage_key.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
+import 'package:endurain/features/activity/services/activity_track_metrics_calculator.dart';
+import 'package:endurain/features/activity/services/gpx_track_samples.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
 import 'package:endurain/features/health/services/health_workout_gpx_builder.dart';
@@ -21,17 +23,21 @@ class HealthWorkoutImporter {
     required HealthWorkoutGpxBuilder gpxBuilder,
     required Future<bool> Function(String sourceId) isRecordedElsewhere,
     required DateTime Function() now,
+    ActivityTrackMetricsCalculator metricsCalculator =
+        const ActivityTrackMetricsCalculator(),
   }) : _importRepo = importRepository,
        _localActivities = localActivities,
        _gpxBuilder = gpxBuilder,
        _isRecordedElsewhere = isRecordedElsewhere,
-       _now = now;
+       _now = now,
+       _metricsCalculator = metricsCalculator;
 
   final HealthImportRepository _importRepo;
   final LocalActivityRepository _localActivities;
   final HealthWorkoutGpxBuilder _gpxBuilder;
   final Future<bool> Function(String sourceId) _isRecordedElsewhere;
   final DateTime Function() _now;
+  final ActivityTrackMetricsCalculator _metricsCalculator;
 
   /// Whether the workout with [sourceId] is already imported for [profile]
   /// (adopting a stray pre-migration import) or was recorded by another
@@ -68,25 +74,19 @@ class HealthWorkoutImporter {
       );
       return;
     }
-    final gpx = _gpxBuilder.build(workout);
+    final samples = GpxTrackSamples();
+    final gpx = _gpxBuilder.build(workout, samples: samples);
+    final activityType = workout.type.toActivityType();
 
-    final start = workout.startedAt;
-    final end = workout.endedAt;
-    final elapsedSeconds = end.difference(start).inSeconds;
-
-    final gpxFileName = await _localActivities.writeGpx(id: localId, gpx: gpx);
-    final record = LocalActivityRecord(
+    final record = LocalActivityRecord.measured(
       id: localId,
-      activityType: workout.type.toActivityType(),
-      startedAt: start,
-      endedAt: end,
-      elapsedDurationSeconds: elapsedSeconds,
-      distanceMeters: workout.distanceMeters ?? 0,
+      activityType: activityType,
+      startedAt: workout.startedAt,
+      endedAt: workout.endedAt,
+      metrics: _metricsCalculator.calculate(samples, activityType),
       pointCount: workout.route.length,
-      gpxFileName: gpxFileName,
-      uploadStatus: LocalActivityUploadStatus.pending,
+      gpxFileName: await _localActivities.writeGpx(id: localId, gpx: gpx),
       createdAt: _now(),
-      updatedAt: _now(),
       // Derive the upload idempotency key from the stable source workout UUID
       // so a re-import (e.g. after the local dedup table is lost) collapses to
       // the same server activity instead of creating a duplicate.

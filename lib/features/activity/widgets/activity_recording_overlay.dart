@@ -273,6 +273,7 @@ class _ActivityRecordingOverlayState extends State<ActivityRecordingOverlay> {
       listenable: _activityController,
       builder: (context, _) => ActivityRecordingControls(
         state: _activityController.state,
+        completedRecord: _activityController.completedRecord,
         selectedActivityType: _activityController.selectedActivityType,
         trailingReservedWidth: widget.trailingReservedWidth,
         docked: widget.docked,

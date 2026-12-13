@@ -217,6 +217,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorNetworkUnavailable => '无法连接到服务器。请检查您的连接和服务器地址';
 
   @override
+  String get errorServerUpgradeInProgress => '服务器正在升级。请稍后重试。';
+
+  @override
   String get errorSecureStorageDeleteFailed => '无法从安全存储中删除。您的设备存储可能不可用。';
 
   @override
@@ -583,6 +586,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get activityStatDuration => '时间';
+
+  @override
+  String get activityStatElapsedTime => '经过时间';
 
   @override
   String get activityStatSpeed => '速度';
@@ -1782,6 +1788,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get errorNetworkUnavailable => '無法連線到伺服器。請檢查您的連線和伺服器位址';
 
   @override
+  String get errorServerUpgradeInProgress => '伺服器正在升級。請稍後重試。';
+
+  @override
   String get errorSecureStorageDeleteFailed => '無法從安全儲存空間刪除。您的裝置儲存空間可能無法使用。';
 
   @override
@@ -2149,6 +2158,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get activityStatDuration => '時間';
+
+  @override
+  String get activityStatElapsedTime => '經過時間';
 
   @override
   String get activityStatSpeed => '速度';

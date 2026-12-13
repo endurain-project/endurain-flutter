@@ -70,8 +70,10 @@ class ApiClient {
   /// Upload a file with multipart/form-data
   ///
   /// When [idempotencyKey] is provided it is sent as the
-  /// [ApiConstants.idempotencyKeyHeader] so a server that honors it can
-  /// de-duplicate retried uploads of the same activity.
+  /// [ApiConstants.idempotencyKeyHeader], so the server recognizes a retried
+  /// upload of the same activity. It must be printable ASCII without `"` or
+  /// `\`: the header is a quoted string, and no key the app makes needs
+  /// escaping.
   ///
   /// A final `4xx`/`5xx` answer or a transport error is recorded to
   /// diagnostics, and a transport error becomes
@@ -141,7 +143,7 @@ class ApiClient {
       ApiConstants.authorizationHeader: 'Bearer ${session.accessToken}',
       ApiConstants.clientTypeHeader: ApiConstants.clientTypeValue,
       if (idempotencyKey != null && idempotencyKey.isNotEmpty)
-        ApiConstants.idempotencyKeyHeader: idempotencyKey,
+        ApiConstants.idempotencyKeyHeader: '"$idempotencyKey"',
     };
 
     // An upload with no response headers within the timeout is aborted. Each
@@ -372,9 +374,10 @@ class ApiClient {
   /// it still matches the expected profile and origin.
   ///
   /// Throws [AppErrorCode.transientAuthUnavailable] when the refresh could not
-  /// complete but the profile's session is still present (retryable), or
-  /// [AppErrorCode.sessionExpired] when the session is gone or no longer
-  /// matches (terminal).
+  /// complete but the profile's session is still present (retryable),
+  /// [AppErrorCode.serverUpgradeInProgress] when the server is upgrading
+  /// (retryable), or [AppErrorCode.sessionExpired] when the session is gone or
+  /// no longer matches (terminal).
   Future<AuthSession> _refreshSessionAfter401({
     required String serverUrl,
     String? expectedOrigin,

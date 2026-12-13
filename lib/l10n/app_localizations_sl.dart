@@ -247,6 +247,10 @@ class AppLocalizationsSl extends AppLocalizations {
       'Strežnika ni bilo mogoče doseči. Preverite povezavo in naslov strežnika';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Strežnik se nadgrajuje. Poskusite znova pozneje.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Iz varne shrambe ni mogoče izbrisati. Shramba naprave morda ni na voljo.';
 
@@ -648,6 +652,9 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get activityStatDuration => 'Čas';
+
+  @override
+  String get activityStatElapsedTime => 'Pretečeni čas';
 
   @override
   String get activityStatSpeed => 'Hitrost';

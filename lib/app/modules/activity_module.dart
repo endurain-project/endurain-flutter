@@ -33,6 +33,7 @@ import 'package:endurain/features/activity/services/native_activity_recorder_cha
 import 'package:endurain/features/activity/services/recording_live_activity_adapter.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_publisher.dart';
 import 'package:endurain/features/activity/services/start_countdown_platform_adapter.dart';
+import 'package:endurain/features/activity/services/uploaded_activity_metrics_service.dart';
 import 'package:endurain/features/sensors/models/sensor_measurement.dart';
 import 'package:flutter/foundation.dart';
 
@@ -83,6 +84,16 @@ class ActivityModule {
         ),
       );
     },
+    uploadedMetrics: UploadedActivityMetricsService(
+      fetchActivity: (activityId, {expectedOrigin, expectedProfileId}) =>
+          _auth.apiClient.getJsonObject(
+            _infra.endpoints.activityEndpoint(activityId),
+            failureCode: AppErrorCode.activityUploadFailed,
+            expectedOrigin: expectedOrigin,
+            expectedProfileId: expectedProfileId,
+          ),
+      diagnostics: _infra.diagnostics,
+    ),
   );
 
   late final LocalActivityGpxStorage gpxStorage = LocalActivityGpxStorage();

@@ -1,12 +1,13 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
+import 'package:endurain/features/activity/models/activity_track_metrics.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/stored_gpx.dart';
 import 'package:endurain/features/activity/services/local_activity_summary_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../helpers/elevation_profile.dart';
 import '../../../helpers/recorded_track_builders.dart';
 
 void main() {
@@ -30,15 +31,35 @@ void main() {
       final record = builder.build(
         state: state,
         id: 'activity_1',
-        gpxFileName: 'activity_1.gpx',
+        gpx: const StoredGpx(
+          fileName: 'activity_1.gpx',
+          metrics: ActivityTrackMetrics(
+            distanceMeters: 223,
+            elapsedSeconds: 150.9,
+            movingDurationSeconds: 110.5,
+            averageSpeedMetersPerSecond: 2.01,
+            maxSpeedMetersPerSecond: 3.5,
+            elevationGainMeters: 12,
+            averageHeartRateBpm: 151,
+            averagePowerWatts: 240,
+            averageCadenceRpm: 172,
+          ),
+        ),
         createdAt: DateTime.utc(2026, 6, 2, 10, 3),
       );
 
       expect(record.id, 'activity_1');
       expect(record.activityType, ActivityType.run);
-      expect(record.elapsedDurationSeconds, 120);
-      expect(record.distanceMeters, closeTo(222.6, 0.1));
-      expect(record.averageSpeedMetersPerSecond, closeTo(1.24, 0.01));
+      expect(record.elapsedDurationSeconds, 150);
+      expect(record.gpxFileName, 'activity_1.gpx');
+      expect(record.movingDurationSeconds, 110.5);
+      expect(record.distanceMeters, 223);
+      expect(record.averageSpeedMetersPerSecond, 2.01);
+      expect(record.maxSpeedMetersPerSecond, 3.5);
+      expect(record.elevationGainMeters, 12);
+      expect(record.averageHeartRateBpm, 151);
+      expect(record.averagePowerWatts, 240);
+      expect(record.averageCadenceRpm, 172);
       expect(record.pointCount, 3);
       expect(record.uploadStatus, LocalActivityUploadStatus.pending);
       expect(record.toJson().containsKey('points'), isFalse);
@@ -59,74 +80,14 @@ void main() {
         final record = builder.build(
           state: state,
           id: 'activity_2',
-          gpxFileName: 'activity_2.gpx',
+          gpx: _gpx('activity_2.gpx'),
           createdAt: DateTime.utc(2026, 6, 2, 10),
         );
 
         expect(record.startedAt, DateTime.utc(2026, 1, 1, 0, 0, 10));
         expect(record.endedAt, DateTime.utc(2026, 1, 1, 0, 1, 10));
-        expect(record.distanceMeters, 0);
-        expect(record.averageSpeedMetersPerSecond, 0);
       },
     );
-
-    test('uses zero average speed for a lone GPX point', () {
-      final state = ActivityRecordingState(
-        status: ActivityRecordingStatus.completed,
-        activityType: ActivityType.other,
-        elapsedDurationSeconds: 0,
-        track: trackOfPoints([
-          _point(latitude: 0, longitude: 0),
-        ], activityType: ActivityType.other),
-      );
-
-      final record = builder.build(
-        state: state,
-        id: 'activity_3',
-        gpxFileName: 'activity_3.gpx',
-        createdAt: DateTime.utc(2026, 6, 2, 10),
-      );
-
-      expect(record.distanceMeters, 0);
-      expect(record.averageSpeedMetersPerSecond, 0);
-    });
-
-    test('captures max speed and elevation gain from the track', () {
-      final elevations = climbElevationProfile();
-      final state = ActivityRecordingState(
-        status: ActivityRecordingStatus.completed,
-        activityType: ActivityType.ride,
-        startedAt: DateTime.utc(2026, 6, 2, 10),
-        endedAt: DateTime.utc(2026, 6, 2, 10, 2),
-        elapsedDurationSeconds: 120,
-        track: trackOfPoints([
-          for (var index = 0; index < elevations.length; index += 1)
-            _point(
-              latitude: 0,
-              longitude: index * 0.0001,
-              seconds: index,
-              speed: 6,
-              elevation: elevations[index],
-            ),
-        ], activityType: ActivityType.ride),
-      );
-
-      final record = builder.build(
-        state: state,
-        id: 'activity_metrics',
-        gpxFileName: 'activity_metrics.gpx',
-        createdAt: DateTime.utc(2026, 6, 2, 10, 3),
-      );
-
-      // Max speed comes from the ~11 m/s position deltas, not the reported
-      // 6 m/s GPS speed: the uploaded GPX carries no speed for the server to
-      // read, so both sides must derive it the same way.
-      expect(record.maxSpeedMetersPerSecond, closeTo(11.13, 0.01));
-      expect(
-        record.elevationGainMeters,
-        closeTo(climbElevationGainMeters, 0.001),
-      );
-    });
 
     test('rejects non-completed recording states', () {
       final state = ActivityRecordingState(
@@ -138,7 +99,7 @@ void main() {
         () => builder.build(
           state: state,
           id: 'activity_4',
-          gpxFileName: 'activity_4.gpx',
+          gpx: _gpx('activity_4.gpx'),
           createdAt: DateTime.utc(2026, 6, 2, 10),
         ),
         throwsA(
@@ -153,18 +114,29 @@ void main() {
   });
 }
 
+StoredGpx _gpx(String fileName) => StoredGpx(
+  fileName: fileName,
+  metrics: const ActivityTrackMetrics(
+    distanceMeters: 0,
+    elapsedSeconds: 0,
+    movingDurationSeconds: 0,
+    averageSpeedMetersPerSecond: null,
+    maxSpeedMetersPerSecond: null,
+    elevationGainMeters: null,
+    averageHeartRateBpm: null,
+    averagePowerWatts: null,
+    averageCadenceRpm: null,
+  ),
+);
+
 ActivityTrackPoint _point({
   required double latitude,
   required double longitude,
   int seconds = 0,
-  double? speed,
-  double? elevation,
 }) {
   return ActivityTrackPoint(
     latitude: latitude,
     longitude: longitude,
     timestamp: DateTime.utc(2026).add(Duration(seconds: seconds)),
-    speedMetersPerSecond: speed,
-    elevationMeters: elevation,
   );
 }

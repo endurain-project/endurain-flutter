@@ -72,6 +72,11 @@ enum AppErrorCode {
   secureStorageDeleteFailed,
   secureStorageReadFailed,
   secureStorageWriteFailed,
+
+  /// The server refuses every request while it upgrades its stored data to a
+  /// new release, which can take hours. Transient: the same request succeeds
+  /// once the upgrade is done.
+  serverUpgradeInProgress,
   serverUrlNotConfigured,
   sessionExpired,
 

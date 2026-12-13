@@ -111,6 +111,38 @@ void main() {
 
       // 3661 seconds → 1:01:01
       expect(find.text('1:01:01'), findsOneWidget);
+      expect(find.text(_l10n.activityStatElapsedTime), findsNothing);
+    });
+
+    testWidgets('shows the moving time, the elapsed time and the pace', (
+      tester,
+    ) async {
+      final controller = _LoadedController(
+        record: _baseRecord.copyWith(movingDurationSeconds: 2000.9),
+      );
+      addTearDown(controller.dispose);
+
+      await _pumpDetails(tester, controller);
+
+      expect(find.text('33:20'), findsOneWidget);
+      expect(find.text(_l10n.activityStatElapsedTime), findsOneWidget);
+      expect(find.text('1:01:01'), findsOneWidget);
+      expect(find.text(_l10n.activityStatPace), findsOneWidget);
+      expect(find.text('6:40 min/km'), findsOneWidget);
+      expect(find.text(_l10n.activityHistoryAverageSpeed), findsNothing);
+    });
+
+    testWidgets('shows the average speed of a run without a moving time', (
+      tester,
+    ) async {
+      final controller = _LoadedController(record: _baseRecord);
+      addTearDown(controller.dispose);
+
+      await _pumpDetails(tester, controller);
+
+      expect(find.text(_l10n.activityHistoryAverageSpeed), findsOneWidget);
+      expect(find.text('9.0 km/h'), findsOneWidget);
+      expect(find.text(_l10n.activityStatPace), findsNothing);
     });
 
     testWidgets('shows point count', (tester) async {

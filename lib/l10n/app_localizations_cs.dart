@@ -250,6 +250,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Server není dostupný. Zkontrolujte připojení a adresu serveru';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Server se právě aktualizuje. Zkuste to znovu později.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Ze zabezpečeného úložiště nelze odstranit. Úložiště zařízení nemusí být dostupné.';
 
@@ -650,6 +654,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get activityStatDuration => 'Čas';
+
+  @override
+  String get activityStatElapsedTime => 'Uplynulý čas';
 
   @override
   String get activityStatSpeed => 'Rychlost';

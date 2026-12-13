@@ -253,6 +253,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile raggiungere il server. Controlla la connessione e l\'indirizzo del server';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Il server è in fase di aggiornamento. Riprova più tardi.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Impossibile eliminare dall\'archivio sicuro. L\'archivio del dispositivo potrebbe non essere disponibile.';
 
@@ -656,6 +660,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get activityStatDuration => 'Tempo';
+
+  @override
+  String get activityStatElapsedTime => 'Tempo trascorso';
 
   @override
   String get activityStatSpeed => 'Velocità';

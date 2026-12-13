@@ -248,6 +248,10 @@ class AppLocalizationsNb extends AppLocalizations {
       'Kunne ikke nå serveren. Sjekk tilkoblingen og serveradressen';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Serveren oppgraderes. Prøv igjen senere.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Kan ikke slette fra sikker lagring. Enhetens lagring er kanskje ikke tilgjengelig.';
 
@@ -648,6 +652,9 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get activityStatDuration => 'Tid';
+
+  @override
+  String get activityStatElapsedTime => 'Forløpt tid';
 
   @override
   String get activityStatSpeed => 'Fart';

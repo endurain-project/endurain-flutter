@@ -57,6 +57,10 @@ class ApiEndpoints {
   // Activity endpoints
   String get activityUploadEndpoint => '$_base/activities/upload';
 
+  /// One activity, as its owner or a permitted viewer sees it.
+  String activityEndpoint(String activityId) =>
+      '$_base/activities/${Uri.encodeComponent(activityId)}';
+
   /// A background job, such as the one an upload starts (`202`).
   String jobEndpoint(String jobId) =>
       '$_base/jobs/${Uri.encodeComponent(jobId)}';

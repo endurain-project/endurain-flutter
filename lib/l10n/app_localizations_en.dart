@@ -244,6 +244,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not reach the server. Check your connection and the server address';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'The server is being upgraded. Try again later.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Unable to delete from secure storage. Your device storage may be unavailable.';
 
@@ -643,6 +647,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activityStatDuration => 'Time';
+
+  @override
+  String get activityStatElapsedTime => 'Elapsed time';
 
   @override
   String get activityStatSpeed => 'Speed';

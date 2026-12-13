@@ -525,6 +525,12 @@ abstract class AppLocalizations {
   /// **'Could not reach the server. Check your connection and the server address'**
   String get errorNetworkUnavailable;
 
+  /// Shown when the server refuses requests while it upgrades its stored data to a new release - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'The server is being upgraded. Try again later.'**
+  String get errorServerUpgradeInProgress;
+
   /// Error shown when the platform keychain or secure storage fails to delete - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
@@ -1214,6 +1220,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time'**
   String get activityStatDuration;
+
+  /// Elapsed time label, pauses included, shown when it differs from the moving time - Used in: activity_completion_summary.dart, activity_details_summary.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed time'**
+  String get activityStatElapsedTime;
 
   /// Recording stats speed label - Used in: activity_stats_display.dart
   ///

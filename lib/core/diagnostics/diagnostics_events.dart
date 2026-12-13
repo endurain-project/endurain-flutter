@@ -70,6 +70,8 @@ class DiagnosticsEvents {
       'activity.upload_queue_record_failed';
   static const String activityUploadRetryFailed =
       'activity.upload_retry_failed';
+  static const String activityServerMetricsFailed =
+      'activity.server_metrics_failed';
   static const String healthAutoSyncFailed = 'health.auto_sync_failed';
   static const String healthBackgroundSyncFailed =
       'health.background_sync_failed';

@@ -248,6 +248,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Kunne ikke nå serveren. Tjek din forbindelse og serveradressen';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Serveren er ved at blive opgraderet. Prøv igen senere.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Kan ikke slette fra sikker lagring. Enhedens lagring er muligvis ikke tilgængelig.';
 
@@ -648,6 +652,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get activityStatDuration => 'Tid';
+
+  @override
+  String get activityStatElapsedTime => 'Forløbet tid';
 
   @override
   String get activityStatSpeed => 'Hastighed';

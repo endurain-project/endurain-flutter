@@ -18,6 +18,15 @@ void main() {
       );
     });
 
+    test('retries once the server has finished upgrading', () {
+      expect(
+        ActivityUploadFailures.isTransient(
+          const AppException(AppErrorCode.serverUpgradeInProgress),
+        ),
+        isTrue,
+      );
+    });
+
     test('still retries an upload failure caused by an I/O error', () {
       expect(
         ActivityUploadFailures.isTransient(

@@ -71,6 +71,13 @@ void main() {
         expect(endpoints.activityUploadEndpoint, '/api/v1/activities/upload');
       });
 
+      test('activityEndpoint encodes the activity id', () {
+        expect(
+          endpoints.activityEndpoint('a b/1'),
+          '/api/v1/activities/a%20b%2F1',
+        );
+      });
+
       test('jobEndpoint encodes the job id', () {
         expect(endpoints.jobEndpoint('a b/1'), '/api/v1/jobs/a%20b%2F1');
       });

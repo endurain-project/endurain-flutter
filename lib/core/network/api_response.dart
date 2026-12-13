@@ -39,12 +39,23 @@ class ApiResponse {
     throw failure(response, code);
   }
 
+  /// The problem `type` of the `503` the server answers every request with
+  /// while it upgrades its stored data.
+  static const String upgradeInProgressType =
+      'urn:endurain:error:upgrade-in-progress';
+
+  /// The failed [response] as an [AppException] with [code], or with
+  /// [AppErrorCode.serverUpgradeInProgress] when the server is upgrading: that
+  /// refusal is the same for every request and says nothing about this one.
   static AppException failure(http.Response response, AppErrorCode code) {
+    final type = problemType(response);
+    final isUpgrading = type == upgradeInProgressType;
     return AppException(
-      code,
+      isUpgrading ? AppErrorCode.serverUpgradeInProgress : code,
       details: errorDetail(response),
       statusCode: response.statusCode,
-      problemType: problemType(response),
+      problemType: type,
+      isTransient: isUpgrading,
     );
   }
 
