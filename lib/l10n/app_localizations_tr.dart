@@ -154,6 +154,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorHealthReadFailed => 'Sağlık verileri okunamadı';
 
   @override
+  String get errorHealthSaveFailed => 'Antrenman sağlığa kaydedilemedi';
+
+  @override
   String get errorLoginError => 'Oturum açılamadı';
 
   @override
@@ -1368,6 +1371,39 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'İçe aktarılamaz';
+
+  @override
+  String get healthSaveSettingsTitle => 'Sağlığa kaydet';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Kayıtlarını sağlık platformuna ekle';
+
+  @override
+  String get healthSaveToggleLabel => 'Kayıtları kaydet';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Bu iPhone\'da kaydettiğin her antrenman rotası, mesafesi ve nabzıyla birlikte Apple Sağlık\'a eklenir. Apple Watch kendi antrenmanlarını kendisi kaydeder.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Bu telefonda veya Wear OS saatinde kaydettiğin her antrenman rotası, mesafesi ve nabzıyla birlikte Health Connect\'e eklenir.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain\'in antrenman kaydetme izni yok.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Bir istek görünmezse Sağlık uygulamasını aç, profil resmine dokun, ardından Uygulamalar ve Hizmetler\'e dokun. Endurain\'i seç ve Antrenmanlar, Antrenman Rotaları, mesafeler ve Nabız paylaşımına izin ver.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Bir istek görünmezse Health Connect\'i aç ve Endurain\'in egzersiz, egzersiz rotaları, mesafe ve nabız yazmasına izin ver.';
+
+  @override
+  String get healthSaveAllowAccess => 'Erişime izin ver';
 
   @override
   String get healthSyncViewAvailable => 'Mevcut';

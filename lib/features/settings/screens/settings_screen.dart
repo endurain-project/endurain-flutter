@@ -202,6 +202,16 @@ class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
                       subtitle: l10n.audioAnnouncementsSubtitle,
                       destination: widget.destinations.audioAnnouncements,
                     ),
+                    // Recordings go to this device's Health store, so
+                    // guests can save them too.
+                    if (widget.healthSyncEnabled)
+                      _SettingsNavTile(
+                        materialIcon: Icons.favorite,
+                        cupertinoIcon: CupertinoIcons.heart_fill,
+                        title: l10n.healthSaveSettingsTitle,
+                        subtitle: l10n.healthSaveSettingsSubtitle,
+                        destination: widget.destinations.healthSave,
+                      ),
                   ],
                 ),
                 const SizedBox(height: UIConstants.paddingStandard),

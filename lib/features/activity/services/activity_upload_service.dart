@@ -12,6 +12,7 @@ import 'package:endurain/features/activity/services/activity_upload_config.dart'
 import 'package:endurain/features/activity/services/activity_upload_retry_policy.dart';
 import 'package:endurain/features/activity/services/ingestion_job_poller.dart';
 import 'package:endurain/features/activity/services/uploaded_activity_metrics_service.dart';
+import 'package:endurain/features/activity/services/uploaded_gpx_cleanup.dart';
 import 'package:http/http.dart' as http;
 
 export 'activity_upload_config.dart'
@@ -54,6 +55,7 @@ class ActivityUploadService {
     IngestionPollPolicy? pollPolicy,
     UploadedActivityMetricsService? uploadedMetrics,
     Future<ConnectionProfile?> Function()? activeConnectionProfile,
+    Future<bool> Function(String recordId)? isGpxStillNeeded,
   }) : _config = config,
        _uploadFile = uploadFile,
        _retryPolicy = retryPolicy ?? const ActivityUploadRetryPolicy(),
@@ -65,7 +67,8 @@ class ActivityUploadService {
                policy: pollPolicy ?? const IngestionPollPolicy(),
              ),
        _uploadedMetrics = uploadedMetrics,
-       _activeConnectionProfile = activeConnectionProfile;
+       _activeConnectionProfile = activeConnectionProfile,
+       _gpxCleanup = UploadedGpxCleanup(isGpxStillNeeded: isGpxStillNeeded);
 
   final ActivityUploadConfig? _config;
   final ActivityFileUploader? _uploadFile;
@@ -74,6 +77,7 @@ class ActivityUploadService {
   final IngestionJobPoller? _jobPoller;
   final UploadedActivityMetricsService? _uploadedMetrics;
   final Future<ConnectionProfile?> Function()? _activeConnectionProfile;
+  final UploadedGpxCleanup _gpxCleanup;
   final Map<String, Future<LocalActivityRecord>> _inFlightAttempts = {};
 
   bool get isConfigured =>
@@ -376,15 +380,15 @@ class ActivityUploadService {
           throw const AppException(AppErrorCode.activityLocalActivityNotFound);
         }
 
-        final cleanupError = await _cleanupUploadedGpx(
+        final cleanup = await _gpxCleanup.run(
           record: updated,
           repository: repository,
           retentionRepository: retentionRepository,
         );
-        if (cleanupError != null) {
+        if (cleanup.isPending) {
           updated = updated.copyWith(
             updatedAt: clock().toUtc(),
-            lastUploadErrorCode: cleanupError.code,
+            lastUploadErrorCode: cleanup.error?.code,
             gpxCleanupPending: true,
           );
           await repository.updateIfPresent(updated);
@@ -449,45 +453,21 @@ class ActivityUploadService {
         : AppErrorCode.activityUploadFailed;
   }
 
-  static Future<bool> _shouldRetainUploadedGpx(
-    ActivityRetentionSettingsRepository? repo,
-  ) async {
-    return await repo?.isRetainUploadedGpxEnabled() ?? true;
-  }
-
-  static Future<AppException?> _cleanupUploadedGpx({
-    required LocalActivityRecord record,
-    required LocalActivityRepository repository,
-    ActivityRetentionSettingsRepository? retentionRepository,
-  }) async {
-    try {
-      if (await _shouldRetainUploadedGpx(retentionRepository)) {
-        return null;
-      }
-      await repository.deleteGpx(record);
-      return null;
-    } on AppException catch (error) {
-      return AppException(AppErrorCode.activityGpxCleanupFailed, cause: error);
-    } catch (error) {
-      return AppException(AppErrorCode.activityGpxCleanupFailed, cause: error);
-    }
-  }
-
   Future<LocalActivityRecord> _retryUploadedGpxCleanup({
     required LocalActivityRecord record,
     required LocalActivityRepository repository,
     required ActivityRetentionSettingsRepository? retentionRepository,
     required DateTime Function() now,
   }) async {
-    final cleanupError = await _cleanupUploadedGpx(
+    final cleanup = await _gpxCleanup.run(
       record: record,
       repository: repository,
       retentionRepository: retentionRepository,
     );
     final updated = record.copyWith(
       updatedAt: now().toUtc(),
-      gpxCleanupPending: cleanupError != null,
-      lastUploadErrorCode: cleanupError?.code,
+      gpxCleanupPending: cleanup.isPending,
+      lastUploadErrorCode: cleanup.error?.code,
     );
     await repository.updateIfPresent(updated);
     return updated;

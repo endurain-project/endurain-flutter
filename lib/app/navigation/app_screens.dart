@@ -14,6 +14,7 @@ import 'package:endurain/features/auth/screens/delete_account_screen.dart';
 import 'package:endurain/features/auth/screens/login_screen.dart';
 import 'package:endurain/features/auth/services/auth_coordinator.dart';
 import 'package:endurain/features/auth/services/sign_up_service.dart';
+import 'package:endurain/features/health/screens/health_save_settings_screen.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
 import 'package:endurain/features/map/controllers/tile_server_settings_controller.dart';
 import 'package:endurain/features/map/screens/map_screen.dart';
@@ -216,6 +217,9 @@ class AppScreens {
         powerService: sensors.power,
         cadenceService: sensors.cadence,
         openAppSettings: infra.location.openAppSettings,
+      ),
+      healthSave: (context) => HealthSaveSettingsScreen(
+        createController: health.createSaveSettingsController,
       ),
       healthSync: (context) => HealthSyncScreen(
         createController: health.createSyncController,

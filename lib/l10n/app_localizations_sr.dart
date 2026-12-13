@@ -164,6 +164,10 @@ class AppLocalizationsSr extends AppLocalizations {
       'Није могуће прочитати здравствене податке';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Тренинг није могуће сачувати у здравствене податке';
+
+  @override
   String get errorLoginError => 'Пријава није успела';
 
   @override
@@ -1404,6 +1408,39 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Није могуће увести';
+
+  @override
+  String get healthSaveSettingsTitle => 'Чување у здравствене податке';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Додајте своје снимке на здравствену платформу';
+
+  @override
+  String get healthSaveToggleLabel => 'Чувај снимке';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Сваки тренинг снимљен на овом iPhone уређају додаје се у Apple Health, са рутом, раздаљином и пулсом. Apple Watch сам чува своје тренинге.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Сваки тренинг снимљен на овом телефону или на Wear OS сату додаје се у Health Connect, са рутом, раздаљином и пулсом.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain нема дозволу да чува тренинге.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Ако се захтев не појави, отворите апликацију Здравље, додирните своју слику профила, затим Апликације и услуге. Изаберите Endurain и дозволите дељење Тренинга, Рута тренинга, раздаљина и Пулса.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Ако се захтев не појави, отворите Health Connect и дозволите апликацији Endurain да уписује вежбање, руте вежбања, раздаљину и пулс.';
+
+  @override
+  String get healthSaveAllowAccess => 'Дозволи приступ';
 
   @override
   String get healthSyncViewAvailable => 'Доступно';

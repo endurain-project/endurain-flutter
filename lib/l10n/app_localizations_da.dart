@@ -163,6 +163,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get errorHealthReadFailed => 'Kunne ikke læse sundhedsdata';
 
   @override
+  String get errorHealthSaveFailed => 'Træningen kunne ikke gemmes i sundhed';
+
+  @override
   String get errorLoginError => 'Kunne ikke logge ind';
 
   @override
@@ -1379,6 +1382,39 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Kan ikke importeres';
+
+  @override
+  String get healthSaveSettingsTitle => 'Gem i sundhed';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Føj dine optagelser til din sundhedsplatform';
+
+  @override
+  String get healthSaveToggleLabel => 'Gem optagelser';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Hver træning, du optager på denne iPhone, føjes til Apple Health med rute, distance og puls. Apple Watch gemmer selv sine træninger.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Hver træning, du optager på denne telefon eller på dit Wear OS-ur, føjes til Health Connect med rute, distance og puls.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain har ikke tilladelse til at gemme træninger.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Hvis der ikke vises en forespørgsel, så åbn appen Sundhed, tryk på dit profilbillede og derefter Apps og tjenester. Vælg Endurain, og tillad deling af Træninger, Træningsruter, distancer og Puls.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Hvis der ikke vises en forespørgsel, så åbn Health Connect, og giv Endurain tilladelse til at skrive træning, træningsruter, distance og puls.';
+
+  @override
+  String get healthSaveAllowAccess => 'Tillad adgang';
 
   @override
   String get healthSyncViewAvailable => 'Tilgængelige';

@@ -184,6 +184,10 @@
   "@errorHealthReadFailed": {
     "description": "Erro de leitura de dados de saúde - Usado em: error_localizations.dart"
   },
+  "errorHealthSaveFailed": "Não foi possível guardar o treino na saúde",
+  "@errorHealthSaveFailed": {
+    "description": "Health save error - Used in: error_localizations.dart"
+  },
   "errorLoginError": "Não foi possível iniciar sessão",
   "@errorLoginError": {
     "description": "Erro genérico de login - Usado em: error_localizations.dart"
@@ -1691,6 +1695,42 @@
   "healthSyncBadgeNonImportable": "Não importável",
   "@healthSyncBadgeNonImportable": {
     "description": "Badge on a workout row that has no GPS route and cannot be imported - Used in: health_sync_screen.dart"
+  },
+  "healthSaveSettingsTitle": "Guardar na saúde",
+  "@healthSaveSettingsTitle": {
+    "description": "Settings tile label and screen title for saving recordings to Apple Health or Health Connect - Used in: settings_screen.dart, health_save_settings_screen.dart"
+  },
+  "healthSaveSettingsSubtitle": "Adicione as suas gravações à sua plataforma de saúde",
+  "@healthSaveSettingsSubtitle": {
+    "description": "Settings tile subtitle - Used in: settings_screen.dart"
+  },
+  "healthSaveToggleLabel": "Guardar gravações",
+  "@healthSaveToggleLabel": {
+    "description": "Switch label - Used in: health_save_settings_screen.dart"
+  },
+  "healthSaveToggleDescriptionIos": "Cada treino que gravar neste iPhone é adicionado ao Apple Health, com o percurso, a distância e a frequência cardíaca. O Apple Watch guarda os seus próprios treinos.",
+  "@healthSaveToggleDescriptionIos": {
+    "description": "Switch description on iOS - Used in: health_save_settings_screen.dart"
+  },
+  "healthSaveToggleDescriptionAndroid": "Cada treino que gravar neste telemóvel ou no relógio Wear OS é adicionado ao Health Connect, com o percurso, a distância e a frequência cardíaca.",
+  "@healthSaveToggleDescriptionAndroid": {
+    "description": "Switch description on Android - Used in: health_save_settings_screen.dart"
+  },
+  "healthSaveAccessMissing": "O Endurain não tem permissão para guardar treinos.",
+  "@healthSaveAccessMissing": {
+    "description": "Shown when saving is on but access is missing - Used in: health_save_settings_screen.dart"
+  },
+  "healthSaveAccessHintIos": "Se não aparecer nenhum pedido, abra a app Saúde, toque na sua fotografia de perfil e depois em Apps e Serviços. Selecione Endurain e permita partilhar Treinos, Percursos de treino, distâncias e Frequência cardíaca.",
+  "@healthSaveAccessHintIos": {
+    "description": "How to allow saving on iOS - Used in: health_save_settings_screen.dart"
+  },
+  "healthSaveAccessHintAndroid": "Se não aparecer nenhum pedido, abra o Health Connect e permita que o Endurain escreva exercício, percursos de exercício, distância e frequência cardíaca.",
+  "@healthSaveAccessHintAndroid": {
+    "description": "How to allow saving on Android - Used in: health_save_settings_screen.dart"
+  },
+  "healthSaveAllowAccess": "Permitir acesso",
+  "@healthSaveAllowAccess": {
+    "description": "Button that asks for access to save workouts - Used in: health_save_settings_screen.dart"
   },
   "healthSyncViewAvailable": "Disponíveis",
   "@healthSyncViewAvailable": {

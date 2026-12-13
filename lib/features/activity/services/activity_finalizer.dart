@@ -14,6 +14,10 @@ import 'package:endurain/features/activity/services/local_activity_summary_build
 ///
 /// Shared by the phone recorder (`ActivityRecordingController`) and the watch
 /// ingestion so both finalise activities identically.
+///
+/// A stored recording is handed to the `queueHealthSave` callback unless it
+/// is in Health already, so it is also saved to Apple Health or Health
+/// Connect.
 class ActivityFinalizer {
   ActivityFinalizer({
     required LocalActivityRepository repository,
@@ -21,17 +25,23 @@ class ActivityFinalizer {
     ActivityGpxBuilder gpxBuilder = const ActivityGpxBuilder(),
     ActivityTrackMetricsCalculator metricsCalculator =
         const ActivityTrackMetricsCalculator(),
+    Future<void> Function(LocalActivityRecord record)? queueHealthSave,
     DateTime Function()? now,
   }) : _repository = repository,
        _summaryBuilder = summaryBuilder,
        _gpxBuilder = gpxBuilder,
        _metricsCalculator = metricsCalculator,
+       _queueHealthSave = queueHealthSave,
        _now = now ?? DateTime.now;
 
   final LocalActivityRepository _repository;
   final LocalActivitySummaryBuilder _summaryBuilder;
   final ActivityGpxBuilder _gpxBuilder;
   final ActivityTrackMetricsCalculator _metricsCalculator;
+
+  /// Queues a stored recording for saving to Health. It never throws: the
+  /// recording is stored whether or not it can be queued.
+  final Future<void> Function(LocalActivityRecord record)? _queueHealthSave;
   final DateTime Function() _now;
 
   /// Streams the GPX document of [state] to storage for [id], reading the
@@ -62,13 +72,15 @@ class ActivityFinalizer {
   }
 
   /// Builds the summary from [state] and persists the pending record for
-  /// [id], whose GPX is stored as [gpx].
+  /// [id], whose GPX is stored as [gpx], then queues it for Health unless
+  /// [saveToHealth] is off (a watch that saves its workouts itself).
   Future<LocalActivityRecord> persist({
     required ActivityRecordingState state,
     required String id,
     required StoredGpx gpx,
     String? connectionOrigin,
     String? connectionProfileId,
+    bool saveToHealth = true,
   }) async {
     final createdAt = _now().toUtc();
     final record = _summaryBuilder
@@ -78,6 +90,9 @@ class ActivityFinalizer {
           connectionProfileId: connectionProfileId,
         );
     await _repository.upsert(record);
+    if (saveToHealth) {
+      await _queueHealthSave?.call(record);
+    }
     return record;
   }
 
@@ -88,11 +103,13 @@ class ActivityFinalizer {
     required String id,
     String? connectionOrigin,
     String? connectionProfileId,
+    bool saveToHealth = true,
   }) async => persist(
     state: state,
     id: id,
     gpx: await writeGpx(state: state, pages: pages, id: id),
     connectionOrigin: connectionOrigin,
     connectionProfileId: connectionProfileId,
+    saveToHealth: saveToHealth,
   );
 }

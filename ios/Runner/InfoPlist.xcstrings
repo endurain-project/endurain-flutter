@@ -580,187 +580,187 @@
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain стартира временна тренировъчна сесия по време на запис, за да получава пулса в реално време. Тя никога не се запазва в Health. Историята на тренировките се използва и за импортиране на дейности."
+            "value" : "Endurain записва тренировките, които записвате, в Здраве заедно с маршрута, разстоянието и пулса. По време на запис стартира и временна тренировъчна сесия, за да получава пулса на живо, която не се записва."
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain inicia una sessió d'entrenament temporal durant un enregistrament per rebre la freqüència cardíaca en directe. Mai no es desa a Salut. L'historial d'entrenaments també s'utilitza per importar activitats."
+            "value" : "Endurain desa a Salut els entrenaments que enregistres, amb la ruta, la distància i la freqüència cardíaca. Durant un enregistrament també inicia una sessió d'entrenament temporal per rebre la freqüència cardíaca en directe, que no es desa."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain během záznamu spouští dočasnou tréninkovou relaci, aby získal tep v reálném čase. Nikdy se neukládá do Zdraví. Historie tréninků se také používá k importu aktivit."
+            "value" : "Endurain ukládá zaznamenané tréninky do aplikace Zdraví i s trasou, vzdáleností a tepovou frekvencí. Během záznamu také spouští dočasnou tréninkovou relaci pro příjem živé tepové frekvence, která se neukládá."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain starter en midlertidig træningssession under en optagelse for at modtage live-puls. Den gemmes aldrig i Sundhed. Træningshistorikken bruges også til at importere aktiviteter."
+            "value" : "Endurain gemmer de træninger, du optager, i Sundhed med rute, distance og puls. Under en optagelse starter den også en midlertidig træningssession for at modtage puls live, som ikke gemmes."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain startet während einer Aufzeichnung eine temporäre Trainingssitzung, um die Live-Herzfrequenz zu empfangen. Sie wird nie in Health gespeichert. Der Trainingsverlauf wird außerdem zum Importieren von Aktivitäten verwendet."
+            "value" : "Endurain sichert deine aufgezeichneten Trainings mit Route, Distanz und Herzfrequenz in Health. Während einer Aufzeichnung startet es außerdem eine temporäre Trainingssitzung, um die Live-Herzfrequenz zu empfangen; diese wird nicht gesichert."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Endurain ξεκινά μια προσωρινή συνεδρία προπόνησης κατά τη διάρκεια μιας καταγραφής για να λαμβάνει τον καρδιακό ρυθμό σε πραγματικό χρόνο. Δεν αποθηκεύεται ποτέ στην Υγεία. Το ιστορικό προπονήσεων χρησιμοποιείται επίσης για την εισαγωγή δραστηριοτήτων."
+            "value" : "Το Endurain αποθηκεύει στην Υγεία τις προπονήσεις που καταγράφετε, με τη διαδρομή, την απόσταση και τον καρδιακό ρυθμό. Κατά την καταγραφή ξεκινά επίσης μια προσωρινή συνεδρία προπόνησης για να λαμβάνει τον καρδιακό ρυθμό ζωντανά, η οποία δεν αποθηκεύεται."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain starts a temporary workout session during a recording to receive live heart rate. It is never saved to Health. Workout history is also used to import activities."
+            "value" : "Endurain saves the workouts you record to Health, with their route, distance and heart rate. During a recording it also starts a temporary workout session to receive live heart rate, which is not saved."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain inicia una sesión de entrenamiento temporal durante una grabación para recibir la frecuencia cardíaca en directo. Nunca se guarda en Salud. El historial de entrenamientos también se usa para importar actividades."
+            "value" : "Endurain guarda en Salud los entrenamientos que grabas, con su ruta, distancia y frecuencia cardiaca. Durante una grabación también inicia una sesión de entrenamiento temporal para recibir la frecuencia cardiaca en directo, que no se guarda."
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain alustab salvestamise ajal ajutise treeningseansi, et saada reaalajas pulssi. Seda ei salvestata kunagi rakendusse Health. Treeningute ajalugu kasutatakse ka tegevuste importimiseks."
+            "value" : "Endurain salvestab sinu salvestatud treeningud rakendusse Tervis koos marsruudi, distantsi ja pulsiga. Salvestamise ajal alustab see ka ajutise treeningseansi, et saada reaalajas pulssi; seda ei salvestata."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain aloittaa tallennuksen aikana väliaikaisen harjoitusistunnon saadakseen reaaliaikaisen sykkeen. Sitä ei koskaan tallenneta Terveys-sovellukseen. Harjoitushistoriaa käytetään myös aktiviteettien tuomiseen."
+            "value" : "Endurain tallentaa tallentamasi treenit Terveys-appiin reitin, matkan ja sykkeen kanssa. Tallennuksen aikana se myös aloittaa väliaikaisen treeni-istunnon saadakseen reaaliaikaisen sykkeen, jota ei tallenneta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain démarre une séance d’entraînement temporaire pendant un enregistrement pour recevoir la fréquence cardiaque en direct. Elle n’est jamais enregistrée dans Santé. L’historique d’entraînements sert aussi à importer des activités."
+            "value" : "Endurain enregistre dans Santé les entraînements que vous enregistrez, avec leur parcours, leur distance et leur fréquence cardiaque. Pendant un enregistrement, il démarre aussi une séance d'entraînement temporaire pour recevoir la fréquence cardiaque en direct, qui n'est pas enregistrée."
           }
         },
         "gl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain inicia unha sesión de adestramento temporal durante unha gravación para recibir a frecuencia cardíaca en directo. Nunca se garda en Saúde. O historial de adestramentos tamén se usa para importar actividades."
+            "value" : "Endurain garda en Saúde os adestramentos que gravas, coa súa ruta, distancia e frecuencia cardíaca. Durante unha gravación tamén inicia unha sesión de adestramento temporal para recibir a frecuencia cardíaca en directo, que non se garda."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain tijekom snimanja pokreće privremenu sesiju vježbe kako bi primao puls uživo. Nikada se ne sprema u aplikaciju Zdravlje. Povijest vježbi koristi se i za uvoz aktivnosti."
+            "value" : "Endurain sprema treninge koje snimite u aplikaciju Zdravlje, s rutom, udaljenošću i otkucajima srca. Tijekom snimanja pokreće i privremenu sesiju treninga za primanje otkucaja srca uživo, koja se ne sprema."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az Endurain rögzítés közben ideiglenes edzésmenetet indít, hogy élő pulzusadatokat kapjon. Ez soha nem kerül mentésre az Egészség alkalmazásba. Az edzéselőzményeket tevékenységek importálására is használja."
+            "value" : "Az Endurain az Egészség appba menti a rögzített edzéseket az útvonallal, távolsággal és pulzussal együtt. Rögzítés közben egy ideiglenes edzésmunkamenetet is indít az élő pulzus fogadásához, amelyet nem ment."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain avvia una sessione di allenamento temporanea durante una registrazione per ricevere la frequenza cardiaca in tempo reale. Non viene mai salvata in Salute. La cronologia degli allenamenti viene usata anche per importare attività."
+            "value" : "Endurain salva in Salute gli allenamenti che registri, con percorso, distanza e frequenza cardiaca. Durante una registrazione avvia anche una sessione di allenamento temporanea per ricevere la frequenza cardiaca in tempo reale, che non viene salvata."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain įrašymo metu pradeda laikiną treniruotės seansą, kad gautų tiesioginį pulsą. Jis niekada neišsaugomas programoje Health. Treniruočių istorija taip pat naudojama veikloms importuoti."
+            "value" : "Endurain įrašo jūsų įrašytas treniruotes į programą Sveikata su maršrutu, atstumu ir pulsu. Įrašymo metu ji taip pat pradeda laikiną treniruotės seansą, kad gautų pulsą realiuoju laiku; jis neįrašomas."
           }
         },
         "lv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain ierakstīšanas laikā sāk pagaidu treniņa sesiju, lai saņemtu pulsu reāllaikā. Tā nekad netiek saglabāta lietotnē Health. Treniņu vēsture tiek izmantota arī aktivitāšu importēšanai."
+            "value" : "Endurain saglabā jūsu ierakstītos treniņus lietotnē Veselība ar maršrutu, attālumu un sirdsdarbību. Ieraksta laikā tā arī sāk pagaidu treniņa sesiju, lai saņemtu sirdsdarbību reāllaikā; tā netiek saglabāta."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain starter en midlertidig treningsøkt under et opptak for å motta live puls. Den lagres aldri i Helse. Treningshistorikken brukes også til å importere aktiviteter."
+            "value" : "Endurain lagrer øktene du tar opp, i Helse med rute, distanse og puls. Under et opptak starter den også en midlertidig treningsøkt for å motta puls i sanntid, som ikke lagres."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain start tijdens een opname een tijdelijke trainingssessie om je hartslag live te ontvangen. Deze wordt nooit in Gezondheid bewaard. De trainingsgeschiedenis wordt ook gebruikt om activiteiten te importeren."
+            "value" : "Endurain slaat de trainingen die je opneemt op in Gezondheid, met route, afstand en hartslag. Tijdens een opname start het ook een tijdelijke trainingssessie om je hartslag live te ontvangen; die wordt niet opgeslagen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain rozpoczyna tymczasową sesję treningową podczas nagrywania, aby odbierać tętno na żywo. Nigdy nie jest ona zapisywana w aplikacji Zdrowie. Historia treningów służy też do importowania aktywności."
+            "value" : "Endurain zapisuje nagrane treningi w aplikacji Zdrowie wraz z trasą, dystansem i tętnem. Podczas nagrywania uruchamia też tymczasową sesję treningową, aby odbierać tętno na żywo, która nie jest zapisywana."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Endurain inicia uma sessão de treino temporária durante uma gravação para receber a frequência cardíaca em tempo real. Nunca é guardada na app Saúde. O histórico de treinos também é usado para importar atividades."
+            "value" : "O Endurain guarda na app Saúde os treinos que grava, com o percurso, a distância e a frequência cardíaca. Durante uma gravação, também inicia uma sessão de treino temporária para receber a frequência cardíaca em tempo real, que não é guardada."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Endurain inicia uma sessão de treino temporária durante uma gravação para receber a frequência cardíaca em tempo real. Nunca é guardada na app Saúde. O histórico de treinos também é usado para importar atividades."
+            "value" : "O Endurain guarda na app Saúde os treinos que grava, com o percurso, a distância e a frequência cardíaca. Durante uma gravação, também inicia uma sessão de treino temporária para receber a frequência cardíaca em tempo real, que não é guardada."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain pornește o sesiune de antrenament temporară în timpul unei înregistrări pentru a primi ritmul cardiac în timp real. Aceasta nu este niciodată salvată în Sănătate. Istoricul antrenamentelor este folosit și pentru a importa activități."
+            "value" : "Endurain salvează în Sănătate antrenamentele pe care le înregistrezi, cu traseul, distanța și pulsul. În timpul unei înregistrări pornește și o sesiune de antrenament temporară pentru a primi pulsul în timp real, care nu este salvată."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain počas záznamu spúšťa dočasnú tréningovú reláciu, aby získaval tep v reálnom čase. Nikdy sa neukladá do aplikácie Zdravie. História tréningov sa používa aj na import aktivít."
+            "value" : "Endurain ukladá zaznamenané tréningy do aplikácie Zdravie aj s trasou, vzdialenosťou a tepovou frekvenciou. Počas záznamu tiež spúšťa dočasnú tréningovú reláciu na príjem živej tepovej frekvencie, ktorá sa neukladá."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain med snemanjem začne začasno sejo vadbe, da prejema srčni utrip v živo. Nikoli se ne shrani v aplikacijo Health. Zgodovina vadb se uporablja tudi za uvoz aktivnosti."
+            "value" : "Endurain shrani posnete treninge v aplikacijo Zdravje s potjo, razdaljo in srčnim utripom. Med snemanjem zažene tudi začasno vadbeno sejo za sprejem srčnega utripa v živo, ki se ne shrani."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain током снимања покреће привремену сесију вежбе да би примао пулс уживо. Она се никада не чува у апликацији Здравље. Историја вежби се користи и за увоз активности."
+            "value" : "Endurain чува тренинге које снимите у апликацији Здравље, са рутом, раздаљином и пулсом. Током снимања покреће и привремену сесију вежбе да би примао пулс уживо, која се не чува."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain startar ett tillfälligt träningspass under en inspelning för att ta emot pulsen i realtid. Det sparas aldrig i Hälsa. Träningshistoriken används också för att importera aktiviteter."
+            "value" : "Endurain sparar träningspassen du spelar in i Hälsa med rutt, distans och puls. Under en inspelning startar den också ett tillfälligt träningspass för att ta emot puls i realtid, som inte sparas."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain, canlı nabız almak için kayıt sırasında geçici bir antrenman oturumu başlatır. Bu oturum asla Sağlık uygulamasına kaydedilmez. Antrenman geçmişi etkinlikleri içe aktarmak için de kullanılır."
+            "value" : "Endurain kaydettiğin antrenmanları rotası, mesafesi ve nabzıyla birlikte Sağlık'a kaydeder. Kayıt sırasında canlı nabzı almak için geçici bir antrenman oturumu da başlatır; bu oturum kaydedilmez."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain під час запису запускає тимчасовий сеанс тренування, щоб отримувати пульс у реальному часі. Він ніколи не зберігається в застосунку «Здоровʼя». Історія тренувань також використовується для імпорту активностей."
+            "value" : "Endurain зберігає записані тренування в «Здоров'я» з маршрутом, відстанню та пульсом. Під час запису він також запускає тимчасовий сеанс тренування, щоб отримувати пульс наживо; цей сеанс не зберігається."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain 会在记录期间启动临时锻炼会话以接收实时心率。该会话绝不会保存到“健康”。锻炼历史也用于导入活动。"
+            "value" : "Endurain 会将你记录的体能训练连同路线、距离和心率保存到“健康”。记录期间，它还会启动临时体能训练会话以接收实时心率，该会话不会被保存。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain 會在記錄期間啟動暫時的鍛鍊工作階段以接收即時心率。此工作階段絕不會儲存到「健康」。鍛鍊記錄也會用於匯入活動。"
+            "value" : "Endurain 會將你記錄的體能訓練連同路線、距離和心率儲存到「健康」。記錄期間，它也會啟動臨時體能訓練工作階段以接收即時心率，該工作階段不會被儲存。"
           }
         }
       }

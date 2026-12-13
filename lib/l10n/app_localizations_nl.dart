@@ -163,6 +163,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get errorHealthReadFailed => 'Kan gezondheidsgegevens niet lezen';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Kan de training niet opslaan in gezondheid';
+
+  @override
   String get errorLoginError => 'Kan niet aanmelden';
 
   @override
@@ -1394,6 +1398,38 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Niet-importeerbaar';
+
+  @override
+  String get healthSaveSettingsTitle => 'Opslaan in gezondheid';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Voeg je opnames toe aan je gezondheidsplatform';
+
+  @override
+  String get healthSaveToggleLabel => 'Opnames opslaan';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Elke training die je op deze iPhone opneemt, wordt met route, afstand en hartslag aan Apple Health toegevoegd. De Apple Watch slaat zijn eigen trainingen op.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Elke training die je op deze telefoon of op je Wear OS-horloge opneemt, wordt met route, afstand en hartslag aan Health Connect toegevoegd.';
+
+  @override
+  String get healthSaveAccessMissing => 'Endurain mag geen trainingen opslaan.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Verschijnt er geen verzoek, open dan de Gezondheid-app, tik op je profielfoto en daarna op Apps en diensten. Kies Endurain en sta het delen van Trainingen, Trainingsroutes, afstanden en Hartslag toe.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Verschijnt er geen verzoek, open dan Health Connect en sta Endurain toe om training, trainingsroutes, afstand en hartslag te schrijven.';
+
+  @override
+  String get healthSaveAllowAccess => 'Toegang toestaan';
 
   @override
   String get healthSyncViewAvailable => 'Beschikbaar';

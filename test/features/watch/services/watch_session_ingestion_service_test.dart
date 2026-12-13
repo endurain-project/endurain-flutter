@@ -79,6 +79,7 @@ void main() {
         repository,
         now: () => DateTime.utc(2026, 6, 3, 10),
       ),
+      watchSavesToHealth: false,
     );
   });
 
@@ -171,6 +172,29 @@ void main() {
     expect(gpx, contains('<gpxtpx:hr>151</gpxtpx:hr>'));
   });
 
+  test('queues a session for Health unless the watch saves it', () async {
+    final queued = <String>[];
+    WatchSessionIngestionService ingestion({
+      required bool watchSavesToHealth,
+    }) => WatchSessionIngestionService(
+      repository: repository,
+      ledger: WatchIngestionLedger(preferences: FakePreferencesStore()),
+      finalizer: createTestFinalizer(
+        repository,
+        queueHealthSave: (record) async => queued.add(record.id),
+      ),
+      watchSavesToHealth: watchSavesToHealth,
+    );
+
+    await ingestion(watchSavesToHealth: true).ingest(buildHandoff());
+    expect(queued, isEmpty);
+
+    await repository.deleteAll();
+    final result = await ingestion(watchSavesToHealth: false)
+        .ingest(buildHandoff());
+    expect(queued, [result.localActivityId]);
+  });
+
   test('derives a deterministic id from the source and session id', () {
     final id = WatchSessionIngestionService.localActivityIdFor(
       buildHandoff(sessionId: 'session/../1', source: WatchSource.appleWatch),
@@ -250,6 +274,7 @@ void main() {
       repository: repository,
       ledger: freshLedger,
       finalizer: createTestFinalizer(repository),
+      watchSavesToHealth: false,
     );
 
     final second = await retry.ingest(buildHandoff());

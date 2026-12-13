@@ -167,6 +167,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gesundheitsdaten konnten nicht gelesen werden';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Das Training konnte nicht in Gesundheit gesichert werden';
+
+  @override
   String get errorLoginError => 'Anmeldung nicht möglich';
 
   @override
@@ -1403,6 +1407,39 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Nicht importierbar';
+
+  @override
+  String get healthSaveSettingsTitle => 'In Gesundheit sichern';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Aufzeichnungen zu deiner Gesundheitsplattform hinzufügen';
+
+  @override
+  String get healthSaveToggleLabel => 'Aufzeichnungen sichern';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Jedes Training, das du auf diesem iPhone aufzeichnest, wird mit Route, Distanz und Herzfrequenz zu Apple Health hinzugefügt. Die Apple Watch sichert ihre Trainings selbst.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Jedes Training, das du auf diesem Telefon oder deiner Wear OS-Uhr aufzeichnest, wird mit Route, Distanz und Herzfrequenz zu Health Connect hinzugefügt.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain darf keine Trainings sichern.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Erscheint keine Abfrage, öffne die Health-App, tippe auf dein Profilbild und dann auf Apps und Dienste. Wähle Endurain und erlaube das Teilen von Trainings, Trainingsrouten, Distanzen und Herzfrequenz.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Erscheint keine Abfrage, öffne Health Connect und erlaube Endurain, Training, Trainingsrouten, Distanz und Herzfrequenz zu schreiben.';
+
+  @override
+  String get healthSaveAllowAccess => 'Zugriff erlauben';
 
   @override
   String get healthSyncViewAvailable => 'Verfügbar';

@@ -139,6 +139,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorHealthReadFailed => '无法读取健康数据';
 
   @override
+  String get errorHealthSaveFailed => '无法将体能训练保存到健康';
+
+  @override
   String get errorLoginError => '无法登录';
 
   @override
@@ -1282,6 +1285,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthSyncBadgeNonImportable => '无法导入';
 
   @override
+  String get healthSaveSettingsTitle => '保存到健康';
+
+  @override
+  String get healthSaveSettingsSubtitle => '将你的记录添加到健康平台';
+
+  @override
+  String get healthSaveToggleLabel => '保存记录';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      '你在这台 iPhone 上记录的每次体能训练都会连同路线、距离和心率添加到 Apple 健康。Apple Watch 会自行保存它的体能训练。';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      '你在这部手机或 Wear OS 手表上记录的每次锻炼都会连同路线、距离和心率添加到 Health Connect。';
+
+  @override
+  String get healthSaveAccessMissing => 'Endurain 没有保存体能训练的权限。';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      '如果没有出现请求，请打开“健康”App，轻点你的个人资料图片，然后轻点“App 和服务”。选择 Endurain 并允许其共享体能训练、体能训练路线、距离和心率。';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      '如果没有出现请求，请打开 Health Connect 并允许 Endurain 写入锻炼、锻炼路线、距离和心率。';
+
+  @override
+  String get healthSaveAllowAccess => '允许访问';
+
+  @override
   String get healthSyncViewAvailable => '可导入';
 
   @override
@@ -1708,6 +1742,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get errorHealthReadFailed => '無法讀取健康資料';
+
+  @override
+  String get errorHealthSaveFailed => '無法將體能訓練儲存到健康';
 
   @override
   String get errorLoginError => '無法登入';
@@ -2853,6 +2890,37 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get healthSyncBadgeNonImportable => '無法匯入';
+
+  @override
+  String get healthSaveSettingsTitle => '儲存到健康';
+
+  @override
+  String get healthSaveSettingsSubtitle => '將你的記錄加入健康平台';
+
+  @override
+  String get healthSaveToggleLabel => '儲存記錄';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      '你在這部 iPhone 上記錄的每次體能訓練都會連同路線、距離和心率加入 Apple 健康。Apple Watch 會自行儲存它的體能訓練。';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      '你在這支手機或 Wear OS 手錶上記錄的每次運動都會連同路線、距離和心率加入 Health Connect。';
+
+  @override
+  String get healthSaveAccessMissing => 'Endurain 沒有儲存體能訓練的權限。';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      '如果沒有出現請求，請開啟「健康」App，點一下你的個人資料照片，然後點一下「App 和服務」。選擇 Endurain 並允許其分享體能訓練、體能訓練路線、距離和心率。';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      '如果沒有出現請求，請開啟 Health Connect 並允許 Endurain 寫入運動、運動路線、距離和心率。';
+
+  @override
+  String get healthSaveAllowAccess => '允許存取';
 
   @override
   String get healthSyncViewAvailable => '可匯入';

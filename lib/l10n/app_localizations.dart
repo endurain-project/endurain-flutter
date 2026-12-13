@@ -393,6 +393,12 @@ abstract class AppLocalizations {
   /// **'Could not read health data'**
   String get errorHealthReadFailed;
 
+  /// Health save error - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the workout to health'**
+  String get errorHealthSaveFailed;
+
   /// Generic login error - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
@@ -2522,6 +2528,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Non-importable'**
   String get healthSyncBadgeNonImportable;
+
+  /// Settings tile label and screen title for saving recordings to Apple Health or Health Connect - Used in: settings_screen.dart, health_save_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Save to health'**
+  String get healthSaveSettingsTitle;
+
+  /// Settings tile subtitle - Used in: settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Add your recordings to your health platform'**
+  String get healthSaveSettingsSubtitle;
+
+  /// Switch label - Used in: health_save_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Save recordings'**
+  String get healthSaveToggleLabel;
+
+  /// Switch description on iOS - Used in: health_save_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Each workout you record on this iPhone is added to Apple Health, with its route, distance and heart rate. Apple Watch saves its own workouts.'**
+  String get healthSaveToggleDescriptionIos;
+
+  /// Switch description on Android - Used in: health_save_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Each workout you record on this phone or on your Wear OS watch is added to Health Connect, with its route, distance and heart rate.'**
+  String get healthSaveToggleDescriptionAndroid;
+
+  /// Shown when saving is on but access is missing - Used in: health_save_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Endurain is not allowed to save workouts.'**
+  String get healthSaveAccessMissing;
+
+  /// How to allow saving on iOS - Used in: health_save_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'If no prompt appears, open the Health app, tap your profile picture, then Apps and Services. Select Endurain and allow it to share Workouts, Workout Routes, distances and Heart Rate.'**
+  String get healthSaveAccessHintIos;
+
+  /// How to allow saving on Android - Used in: health_save_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'If no prompt appears, open Health Connect and allow Endurain to write exercise, exercise routes, distance and heart rate.'**
+  String get healthSaveAccessHintAndroid;
+
+  /// Button that asks for access to save workouts - Used in: health_save_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access'**
+  String get healthSaveAllowAccess;
 
   /// Segment label for workouts available to import - Used in: health_sync_screen.dart
   ///

@@ -10,6 +10,7 @@ This release requires Endurain server v0.22 or newer. Older app versions cannot 
 
 ### Added
 
+- Workouts recorded in Endurain are saved to Apple Health on iPhone and to Health Connect on Android, with their route, distance, pauses and heart rate. Workouts recorded on Wear OS are saved by the phone; the Apple Watch app already saves its own. The app asks for access once, after the first recording, and "Save to health" in Settings turns saving on or off and shows when access is missing. A save that fails is retried later, and the recording's GPX file is kept until its save is done. Heart rate is saved only when Health has none for that time, so readings a watch already saved are not added twice.
 - A Wear OS tile that shows the last workout and how many workouts are waiting to sync with the phone, with a button that opens the app to start one.
 - A Wear OS complication that shows how many workouts are waiting to sync with the phone, or otherwise the last workout. Tapping it opens the app.
 - During a Wear OS workout, the ongoing activity on the watch face and in recents shows the elapsed time, distance and heart rate, and whether the workout is paused.

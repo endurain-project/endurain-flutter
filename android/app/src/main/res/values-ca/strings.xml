@@ -10,6 +10,7 @@
     <string name="activity_recording_alert_channel_description">Es mostra quan un enregistrament s\'atura mentre Endurain és en segon pla.</string>
     <string name="health_rationale_title">Dades de salut d\'Endurain</string>
     <string name="health_rationale_usage">Endurain llegeix entrenaments, rutes, freqüència cardíaca i distància només per importar activitats: les seleccionades i, amb la importació automàtica activada, les noves en segon pla.</string>
+    <string name="health_rationale_write">Endurain també escriu a Health Connect els entrenaments que enregistres, amb la ruta, la distància i la freqüència cardíaca. Pots desactivar-ho a la configuració de l\'app.</string>
     <string name="health_rationale_storage">Les dades de les rutes seleccionades es desen en aquest dispositiu i només es pugen al servidor d\'Endurain que connecteu.</string>
     <string name="health_rationale_privacy_policy">Política de privadesa</string>
 </resources>

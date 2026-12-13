@@ -62,6 +62,7 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Start, pause, resume, stop, and discard recording controls directly on the map
 - Live activity statistics for duration, distance, speed, and live heart rate when a Bluetooth sensor is connected, or, on iPhones with iOS 26 or newer, from Apple Health through a temporary workout session that is never saved
 - Optional start countdown (with a spoken option) and movement-based auto-pause, both configured in Settings
+- Recordings saved to Apple Health (iPhone) or Health Connect (Android) with their route, distance, pauses and heart rate, including Wear OS workouts that reach the phone; turned on or off under "Save to health" in Settings. Failed saves are retried with a growing wait, and heart rate is added only when Health has none for the workout's time
 - Metric or imperial units, chosen in Settings
 - GPS track capture with elapsed-time tracking across pauses and resumes
 - Background location tracking while a recording is active, including Android foreground-service notification support (the Android 13+ notification permission is requested right before the first recording or start countdown, not at launch) and, on iOS, a background activity session that needs only While Using location access
@@ -235,7 +236,7 @@ to:
 - Workout routes, to build the GPX track required for import.
 - Heart rate, to attach available samples to GPX track points.
 
-Two other features request HealthKit share access, outside Health sync:
+Three other features request HealthKit share access, outside Health sync:
 
 - On iOS 26 and newer, the iPhone requests share access for workouts to run a
   temporary `HKWorkoutSession` that receives live heart rate (for example from
@@ -243,6 +244,10 @@ Two other features request HealthKit share access, outside Health sync:
   saved to Health.
 - The Apple Watch app saves each recorded workout and its route to Health, and
   requests share access for workouts, routes, distance and active energy.
+- "Save to health" saves each recording made on the iPhone to Health with its
+  route, distance and heart rate, and requests share access for workouts,
+  routes, walking/running and cycling distance, and heart rate once, after the
+  first recording.
 
 HealthKit intentionally does not reveal individual read-grant status, so users
 manage those choices in the Health app or iOS Settings.
@@ -261,6 +266,10 @@ On Android, the manifest declares these Health Connect permissions:
   in the foreground (periodic WorkManager work). Endurain requests it only when
   the user turns automatic import on. Without it, automatic import runs only
   when the app opens.
+- `WRITE_EXERCISE`, `WRITE_EXERCISE_ROUTE`, `WRITE_DISTANCE` and
+  `WRITE_HEART_RATE`, to save the workouts recorded in Endurain (and on Wear OS)
+  with their route, distance and heart rate. Endurain asks for them once, after
+  the first recording, and saves whatever subset the user allows.
 
 Endurain does not request `READ_STEPS` or `READ_TOTAL_CALORIES_BURNED`:
 nothing in the app uses step counts or calories, and Google Play rejects Health
@@ -711,7 +720,7 @@ Completed recordings are stored under the app's private support directory:
 │   └── gpx/
 │       └── <activity-id>.gpx      # Raw GPX 1.1 file for each recording
 └── endurain_private/
-    └── databases/                 # activity.db and health_import.db
+    └── databases/                 # activity.db, health_import.db and health_save.db
 ```
 
 Activity metadata lives in a SQLite database (`activity.db`, schema v13) under `<app-support>/endurain_private/databases/`. The database holds two tables:
@@ -721,7 +730,7 @@ Activity metadata lives in a SQLite database (`activity.db`, schema v13) under `
 | `schema_version`       | Single-row version counter used to gate migrations.      |
 | `local_activity`       | One row per activity, all metadata columns.              |
 
-Each `local_activity` row contains: `id`, `activity_type`, `started_at`, `ended_at`, `elapsed_duration_seconds`, `moving_duration_seconds`, `distance_meters`, `average_speed_meters_per_second`, `max_speed_meters_per_second`, `elevation_gain_meters`, `average_heart_rate_bpm`, `average_power_watts`, `average_cadence_rpm`, `point_count`, `gpx_file_name`, `upload_status`, `idempotency_key`, `connection_origin`, `connection_profile_id`, `auto_retry_eligible`, `gpx_cleanup_pending`, `created_at`, `updated_at`, `uploaded_at`, `last_upload_attempt_at`, `last_upload_error_code`, `attempt_count`, and `next_attempt_at` (the persisted retry state of the upload queue). GPX files live on disk under `gpx/` — only the metadata is stored in the database. Health-imported activities are additionally tracked for provenance and de-duplication in a separate `health_import.db` (schema v3).
+Each `local_activity` row contains: `id`, `activity_type`, `started_at`, `ended_at`, `elapsed_duration_seconds`, `moving_duration_seconds`, `distance_meters`, `average_speed_meters_per_second`, `max_speed_meters_per_second`, `elevation_gain_meters`, `average_heart_rate_bpm`, `average_power_watts`, `average_cadence_rpm`, `point_count`, `gpx_file_name`, `upload_status`, `idempotency_key`, `connection_origin`, `connection_profile_id`, `auto_retry_eligible`, `gpx_cleanup_pending`, `created_at`, `updated_at`, `uploaded_at`, `last_upload_attempt_at`, `last_upload_error_code`, `attempt_count`, and `next_attempt_at` (the persisted retry state of the upload queue). GPX files live on disk under `gpx/` — only the metadata is stored in the database. Health-imported activities are additionally tracked for provenance and de-duplication in a separate `health_import.db` (schema v3). Recordings waiting to be saved to Apple Health or Health Connect are listed in `health_save.db` (schema v1): one `pending_saves` row (`activity_id`, `attempt_count`, `next_attempt_at`, `created_at`) per recording, deleted once it is saved or dropped.
 
 ### Active Recording Recovery Contract
 

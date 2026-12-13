@@ -33,6 +33,13 @@
          (HealthBackgroundSyncWorker), requested only when the user turns
          automatic import on. -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+    <!-- Saving recordings to Health Connect (HealthWorkoutSaveChannel): each
+         recording is written as an exercise session with its route, distance
+         and heart rate. -->
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE_ROUTE" />
+    <uses-permission android:name="android.permission.health.WRITE_DISTANCE" />
+    <uses-permission android:name="android.permission.health.WRITE_HEART_RATE" />
 
     <!-- Bluetooth Low Energy for external sensors (e.g. heart-rate straps).
          BLUETOOTH_SCAN declares neverForLocation so scanning does not require

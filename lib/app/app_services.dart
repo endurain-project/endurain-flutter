@@ -56,6 +56,10 @@ class AppServices {
     // Lazy like the sensors gate: the adoption service depends on the health
     // module, which depends on this one.
     reconcileProfile: (profile) => legacyProfileAdoption.reapply(profile),
+    // Lazy for the same reason: the health module depends on this one.
+    queueHealthSave: (record) => _health.saveQueue.enqueue(record),
+    isGpxStillNeeded: (recordId) => _health.saveQueue.isPending(recordId),
+    onRecordingStored: () => _health.saveQueue.saveAfterRecording(),
   );
   late final HealthModule _health = HealthModule(
     infra: _infra,
@@ -68,6 +72,7 @@ class AppServices {
   late final WatchModule _watch = WatchModule(
     infra: _infra,
     activity: _activity,
+    saveToHealth: () => _health.saveQueue.drain(),
   );
 
   // ── Session ────────────────────────────────────────────────────────────────
@@ -145,8 +150,12 @@ class AppServices {
     readActiveProfile: _auth.session.getConnectionProfile,
     signOut: _auth.service.logout,
     discardWatchSessions: _watch.companion.discardPendingSessions,
-    deleteHealthData: (profileId) =>
-        _health.autoSyncService.deleteLocalData(signedOutProfileId: profileId),
+    deleteHealthData: (profileId) async {
+      await _health.autoSyncService.deleteLocalData(
+        signedOutProfileId: profileId,
+      );
+      await _health.saveQueue.clear();
+    },
     deleteActivities: _activity.localActivities.deleteAll,
     clearWatchLedger: _watch.ledger.clear,
     clearLegacyProfileAliases: _legacyProfileAliases.clear,
