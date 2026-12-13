@@ -27,8 +27,7 @@ String resolveTileAttribution({
 }
 
 /// The layers every Endurain map starts with: the raster tile layer for
-/// [tileServerUrl] and an [ExpandableAttributionLayer] crediting the tile
-/// source.
+/// [tileServerUrl] and a [SimpleAttributionLayer] crediting the tile source.
 ///
 /// Shared by the live map and the activity route preview so the tile setup
 /// and its legally required attribution cannot drift apart. Place the result
@@ -63,9 +62,10 @@ List<Widget> buildMapTileLayers({
   ];
 }
 
-/// The tile credit, collapsed to an info button until tapped. It uses the
-/// theme's surface colours so it reads in light and dark mode, and the
-/// button keeps the 48 dp tap target accessibility asks for.
+/// The tile credit, always visible. It uses the theme's surface colours so it
+/// reads in light and dark mode. A linked credit is an [InkWell], so keyboard
+/// focus reaches it and Enter or Space opens it, with the 48 dp tap target
+/// accessibility asks for.
 class _TileAttribution extends StatelessWidget {
   const _TileAttribution({required this.text, required this.onTap});
 
@@ -75,31 +75,40 @@ class _TileAttribution extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return ExpandableAttributionLayer(
+    return SimpleAttributionLayer(
       alignment: Alignment.bottomLeft,
-      initialExpansionDuration: Duration.zero,
       backgroundColor: colors.surface,
       foregroundColor: colors.onSurface,
-      // The layer fills the button circle with the foreground colour while
-      // expanded, so the icon switches to the surface colour to stay visible.
-      customButtonIconBuilder: (context, isExpanded) => SizedBox.square(
-        dimension: 40,
-        child: Icon(
-          isExpanded ? Icons.cancel_outlined : Icons.info_outline,
-          color: isExpanded ? colors.surface : colors.onSurface,
-        ),
+      // A node of its own, so the credit does not merge into the map's label.
+      builder: (context) => Semantics(
+        container: true,
+        child: onTap == null ? Text(text) : _link(colors),
       ),
-      customButtonTooltipBuilder: (context, child, isExpanded) =>
-          Tooltip(message: text, child: child),
-      expandedBuilder: (context) => onTap == null
-          ? Text(text)
-          : GestureDetector(
-              onTap: onTap,
-              child: Text(
-                text,
-                style: const TextStyle(decoration: TextDecoration.underline),
-              ),
-            ),
     );
   }
+
+  /// The Cupertino map screen has no Material ancestor, which the [InkWell]
+  /// needs for its ink.
+  Widget _link(ColorScheme colors) => Material(
+    type: MaterialType.transparency,
+    child: InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minWidth: kMinInteractiveDimension,
+          minHeight: kMinInteractiveDimension,
+        ),
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            text,
+            style: TextStyle(
+              decoration: TextDecoration.underline,
+              decorationColor: colors.onSurface,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
