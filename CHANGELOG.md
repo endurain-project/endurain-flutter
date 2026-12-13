@@ -150,6 +150,10 @@ This release requires Endurain server v0.22 or newer. Older app versions cannot 
 - The recording control buttons and the start button are read once by screen readers, without their tooltip repeating the name.
 - The map attribution button is 48 dp, the minimum tap target size.
 - Health Sync no longer imports a workout recorded with the Endurain Apple Watch app when Health lists it under another Endurain app id than the watch app's. Such a workout could end up in Endurain twice, because the watch also sends it to the iPhone directly.
+- In the Apple Watch app:
+  - A workout that ends while the watch is locked keeps its GPS route in Health.
+  - A workout cut short by a crash or a restart of the watch is saved to Health, with its route, pauses and distance, as well as sent to the iPhone.
+  - The workout summary says when a workout could not be saved to Health. Before, nothing showed it, and a workout without a GPS route was always said to be in Health.
 
 ### Security
 

@@ -80,6 +80,23 @@ jobs:
           echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid"
 
+      # The watch boots alongside the iPhone for the same reason. Runner
+      # images change which watches they ship, so it is picked by UDID too.
+      - name: Boot watch simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          watch_udid=$(xcrun simctl list devices available --json | jq -r \
+            '[.devices | to_entries[] | select(.key | test("watchOS")) | .value[]
+              | select(.name | startswith("Apple Watch"))][0].udid // empty')
+          if [ -z "$watch_udid" ]; then
+            echo "No Apple Watch simulator available" >&2
+            exit 1
+          fi
+          echo "Using watch simulator $watch_udid"
+          echo "WATCH_SIMULATOR_UDID=$watch_udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$watch_udid"
+
       - name: Install Flutter
         shell: bash
         run: |
@@ -116,25 +133,20 @@ jobs:
             -destination "id=$SIMULATOR_UDID" \
             CODE_SIGNING_ALLOWED=NO
 
-      # The EndurainWatchTests target runs from the EndurainWatch scheme on a
-      # watchOS simulator, picked by UDID like the iPhone above because runner
-      # images change which watches they ship.
+      # The EndurainWatchTests target runs from the EndurainWatch scheme on the
+      # watch booted above. Parallel testing is off because it runs the tests
+      # on clones of the watch, each cold-booted with a 60-second limit that a
+      # busy runner misses.
       - name: Run watchOS unit tests
         shell: bash
         run: |
           set -euo pipefail
-          watch_udid=$(xcrun simctl list devices available --json | jq -r \
-            '[.devices | to_entries[] | select(.key | test("watchOS")) | .value[]
-              | select(.name | startswith("Apple Watch"))][0].udid // empty')
-          if [ -z "$watch_udid" ]; then
-            echo "No Apple Watch simulator available" >&2
-            exit 1
-          fi
-          echo "Using watch simulator $watch_udid"
+          xcrun simctl bootstatus "$WATCH_SIMULATOR_UDID"
           xcodebuild test \
             -workspace ios/Runner.xcworkspace \
             -scheme EndurainWatch \
-            -destination "id=$watch_udid" \
+            -destination "id=$WATCH_SIMULATOR_UDID" \
+            -parallel-testing-enabled NO \
             CODE_SIGNING_ALLOWED=NO
 
       # Boots the real app on the simulator and signs in against an in-process

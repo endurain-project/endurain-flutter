@@ -24,6 +24,12 @@ struct WatchRecording: Codable, Equatable {
     /// Only such a pause is ended by movement.
     private(set) var pausedAutomatically = false
 
+    /// The pauses that ended, oldest first.
+    private(set) var pauses: [DateInterval] = []
+
+    /// When the current pause started; nil while running.
+    private(set) var pausedAt: Date?
+
     init(
         sessionId: String,
         activityType: WatchActivityType,
@@ -38,7 +44,8 @@ struct WatchRecording: Codable, Equatable {
     }
 
     /// Reads a saved recording. One saved before workouts kept the auto-pause
-    /// setting ran without it, so it decodes with auto-pause off.
+    /// setting ran without it, so it decodes with auto-pause off; one saved
+    /// before they kept their pause history decodes without it.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         sessionId = try container.decode(String.self, forKey: .sessionId)
@@ -54,6 +61,8 @@ struct WatchRecording: Codable, Equatable {
         currentRunStartedAt = try container.decodeIfPresent(Date.self, forKey: .currentRunStartedAt)
         pausedAutomatically = try container.decodeIfPresent(Bool.self, forKey: .pausedAutomatically)
             ?? false
+        pauses = try container.decodeIfPresent([DateInterval].self, forKey: .pauses) ?? []
+        pausedAt = try container.decodeIfPresent(Date.self, forKey: .pausedAt)
     }
 
     var isPaused: Bool {
@@ -74,11 +83,16 @@ struct WatchRecording: Codable, Equatable {
         guard !isPaused else { return }
         activeSecondsBeforeCurrentRun = elapsedSeconds(at: date)
         currentRunStartedAt = nil
+        pausedAt = date
         pausedAutomatically = automatically
     }
 
     mutating func resume(at date: Date) {
         guard isPaused else { return }
+        if let pausedAt {
+            pauses.append(DateInterval(start: pausedAt, end: max(date, pausedAt)))
+        }
+        pausedAt = nil
         currentRunStartedAt = date
         segmentIndex += 1
         pausedAutomatically = false

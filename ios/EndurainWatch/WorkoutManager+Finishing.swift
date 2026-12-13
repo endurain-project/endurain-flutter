@@ -14,12 +14,12 @@ extension WorkoutManager {
         switch phase {
         case .countingDown:
             cancelCountdown()
-            errorMessage = message
+            showError(message)
         case .starting:
             failStart(session: startingSession ?? session, error: error)
         case .running, .paused, .ending:
             guard let session else { return }
-            errorMessage = message
+            showError(message)
             session.end()
             await finish(at: Date())
         case .idle, .finished:
@@ -47,20 +47,7 @@ extension WorkoutManager {
         // The recording's clock, not the builder's: it is what the watch
         // showed, and it starts an automatic pause when movement stopped.
         let elapsed = recording.elapsedSeconds(at: endDate)
-        var healthWorkoutId: String?
-        if let builder {
-            do {
-                try await builder.endCollection(at: endDate)
-                if let workout = try await builder.finishWorkout() {
-                    healthWorkoutId = workout.uuid.uuidString
-                    await route.finishRoute(with: workout)
-                }
-            } catch {
-                // Saving to HealthKit is not required to keep the workout:
-                // Endurain still gets it below.
-                Self.log.error("Could not save the workout to Health: \(error.localizedDescription, privacy: .private)")
-            }
-        }
+        let health = await saveToHealth(sessionId: recording.sessionId, endedAt: endDate)
 
         let recordedPoints = route.points
         enqueueHandoff(
@@ -69,18 +56,44 @@ extension WorkoutManager {
             endedAt: endDate,
             elapsedSeconds: elapsed,
             distanceMeters: distanceMeters,
-            healthWorkoutId: healthWorkoutId
+            healthWorkoutId: health.workoutId
         )
         let summary = Summary(
             activityType: recording.activityType,
             elapsedSeconds: elapsed,
             distanceMeters: distanceMeters,
-            hasRoute: !recordedPoints.isEmpty
+            hasRoute: !recordedPoints.isEmpty,
+            isSavedToHealth: health.isSaved
         )
         detach()
         phase = .finished(summary)
     }
 
+    /// Saves the workout and its route to Health. Endurain gets the workout
+    /// whether or not this succeeds.
+    ///
+    /// On a locked watch HealthKit saves the workout but cannot return it, so
+    /// a saved workout can come without an id.
+    private func saveToHealth(
+        sessionId: String,
+        endedAt: Date
+    ) async -> (isSaved: Bool, workoutId: String?) {
+        guard let builder else { return (false, nil) }
+        await route.waitForRoute()
+        do {
+            try await builder.endCollection(at: endedAt)
+            try await builder.addMetadata(WorkoutHealthKit.metadata(sessionId: sessionId))
+            let workout = try await builder.finishWorkout()
+            return (true, workout?.uuid.uuidString)
+        } catch {
+            Self.log.error("Could not save the workout to Health: \(error.localizedDescription, privacy: .private)")
+            return (false, nil)
+        }
+    }
+
+    /// Queues the workout for the iPhone. Returns whether it is queued; when
+    /// it is not, the recording stays on the watch for the next launch.
+    @discardableResult
     func enqueueHandoff(
         recording: WatchRecording,
         points: [WatchRecordedPoint],
@@ -88,7 +101,7 @@ extension WorkoutManager {
         elapsedSeconds: TimeInterval,
         distanceMeters: Double?,
         healthWorkoutId: String?
-    ) {
+    ) -> Bool {
         do {
             let data = try WatchHandoffBuilder.data(
                 recording: recording,
@@ -105,10 +118,12 @@ extension WorkoutManager {
                 elapsedSeconds: elapsedSeconds,
                 distanceMeters: distanceMeters
             ))
+            return true
         } catch {
             // The recording stays on disk; the next launch finishes it again.
             Self.log.error("Could not queue the workout: \(error.localizedDescription, privacy: .private)")
-            errorMessage = String(localized: "The workout could not be queued for your iPhone. It will be retried.")
+            showError(String(localized: "The workout could not be queued for your iPhone. It will be retried."))
+            return false
         }
     }
 
