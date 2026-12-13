@@ -34,6 +34,15 @@ enum WorkoutHealthKit {
         try await healthStore.requestAuthorization(toShare: share, read: read)
     }
 
+    /// Names a saved workout by its [sessionId], so saving the same workout
+    /// again does not add a second one.
+    static func metadata(sessionId: String) -> [String: Any] {
+        return [
+            HKMetadataKeySyncIdentifier: sessionId,
+            HKMetadataKeySyncVersion: 1,
+        ]
+    }
+
     /// When the session last paused ([pausing]) or resumed according to its
     /// builder's [events], or nil when it never did. After a relaunch this
     /// is when the pause or resume really happened, which the app may not

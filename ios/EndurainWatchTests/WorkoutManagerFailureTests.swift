@@ -10,6 +10,10 @@ import XCTest
 final class WorkoutManagerFailureTests: XCTestCase {
     private struct SessionFailure: Error {}
 
+    /// The interrupted workouts the manager asked to save to Health.
+    private var savedInterrupted: [String] = []
+    private var interruptedSaveError: Error?
+
     private var directory: URL!
     private var outbox: HandoffFileStore!
     private var defaults: UserDefaults!
@@ -38,7 +42,13 @@ final class WorkoutManagerFailureTests: XCTestCase {
             store: WatchRecordingStore(directory: directory.appendingPathComponent("recording", isDirectory: true)),
             glance: glance,
             phoneLink: PhoneLink(outbox: outbox, defaults: defaults, glance: glance),
-            endTimeout: endTimeout
+            endTimeout: endTimeout,
+            saveInterrupted: { [unowned self] recording, _, _ in
+                // The iPhone's copy is safe before HealthKit is asked.
+                XCTAssertEqual(self.queuedCount(), 1)
+                self.savedInterrupted.append(recording.sessionId)
+                if let error = self.interruptedSaveError { throw error }
+            }
         )
     }
 
@@ -88,6 +98,8 @@ final class WorkoutManagerFailureTests: XCTestCase {
             return XCTFail("expected a finished workout, got \(manager.phase)")
         }
         XCTAssertEqual(summary.activityType, .run)
+        // HealthKit refused to finish a workout it never started.
+        XCTAssertFalse(summary.isSavedToHealth)
         XCTAssertNil(manager.session)
         XCTAssertEqual(queuedCount(), 1)
         XCTAssertNotNil(manager.errorMessage)
@@ -208,5 +220,69 @@ final class WorkoutManagerFailureTests: XCTestCase {
 
         XCTAssertEqual(manager.phase, .idle)
         XCTAssertNil(manager.errorMessage)
+    }
+
+    // MARK: - Interrupted workouts
+
+    private func interruptedWorkout() throws -> (recording: WatchRecording, points: [WatchRecordedPoint]) {
+        let start = Date().addingTimeInterval(-600)
+        let recording = WatchRecording(sessionId: "session-1", activityType: .run, startedAt: start)
+        let points = [0.0, 60].map {
+            WatchRecordedPoint(
+                timestamp: start.addingTimeInterval($0),
+                latitude: 41 + $0 / 100_000,
+                longitude: -8.6,
+                segmentIndex: 0
+            )
+        }
+        try manager.store.begin(recording)
+        try manager.store.append(points)
+        return (recording, points)
+    }
+
+    func testAnInterruptedWorkoutIsQueuedAndSavedToHealth() async throws {
+        let workout = try interruptedWorkout()
+
+        await manager.finishInterrupted(workout.recording, points: workout.points)
+
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertEqual(savedInterrupted, ["session-1"])
+        XCTAssertNil(manager.errorMessage)
+    }
+
+    func testAnInterruptedWorkoutHealthRefusesStillReachesTheIPhone() async throws {
+        interruptedSaveError = SessionFailure()
+        let workout = try interruptedWorkout()
+
+        await manager.finishInterrupted(workout.recording, points: workout.points)
+
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertNotNil(manager.errorMessage)
+    }
+
+    func testAnInterruptedWorkoutHealthRefusesKeepsAnEarlierNotice() async throws {
+        interruptedSaveError = SessionFailure()
+        let workout = try interruptedWorkout()
+        manager.showError("Earlier notice")
+
+        await manager.finishInterrupted(workout.recording, points: workout.points)
+
+        XCTAssertEqual(manager.errorMessage, "Earlier notice")
+        manager.dismissError()
+        XCTAssertEqual(
+            manager.errorMessage,
+            String(localized: "The workout could not be saved to Health. Endurain still gets it.")
+        )
+        manager.dismissError()
+        XCTAssertNil(manager.errorMessage)
+    }
+
+    func testAnEmptyInterruptedWorkoutIsDropped() async throws {
+        let recording = WatchRecording(sessionId: "session-1", activityType: .run, startedAt: Date())
+
+        await manager.finishInterrupted(recording, points: [])
+
+        XCTAssertEqual(queuedCount(), 0)
+        XCTAssertEqual(savedInterrupted, [])
     }
 }

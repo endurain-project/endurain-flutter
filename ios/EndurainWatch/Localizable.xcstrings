@@ -3709,6 +3709,191 @@
         }
       }
     },
+    "No GPS route was recorded, so this workout can't be uploaded yet." : {
+      "comment" : "Workout summary, when there is no route and the workout is not in Health either.",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не е записан GPS маршрут, затова тази тренировка все още не може да бъде качена."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s'ha enregistrat cap ruta GPS, de manera que aquest entrenament encara no es pot penjar."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nebyla zaznamenána žádná trasa GPS, takže tento trénink zatím nelze nahrát."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der blev ikke registreret nogen GPS-rute, så denne træning kan endnu ikke uploades."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde keine GPS-Route aufgezeichnet, daher kann dieses Training noch nicht hochgeladen werden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν καταγράφηκε διαδρομή GPS, οπότε αυτή η προπόνηση δεν μπορεί ακόμη να μεταφορτωθεί."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se registró ninguna ruta GPS, así que este entrenamiento aún no se puede subir."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS-marsruuti ei salvestatud, seega ei saa seda treeningut veel üles laadida."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS-reittiä ei tallennettu, joten tätä harjoitusta ei voi vielä ladata."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun itinéraire GPS n’a été enregistré, cet entraînement ne peut donc pas encore être envoyé."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non se rexistrou ningunha ruta GPS, polo que este adestramento aínda non se pode subir."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nije snimljena GPS ruta pa se ova vježba još ne može prenijeti."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem lett rögzítve GPS-útvonal, ezért ez az edzés még nem tölthető fel."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato registrato alcun percorso GPS, quindi questo allenamento non può ancora essere caricato."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS maršrutas neįrašytas, todėl šios treniruotės kol kas negalima įkelti."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS maršruts netika ierakstīts, tāpēc šo treniņu vēl nevar augšupielādēt."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen GPS-rute ble registrert, så denne treningen kan ikke lastes opp ennå."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is geen gps-route opgenomen, dus deze training kan nog niet worden geüpload."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie nagrano trasy GPS, więc tego treningu nie można jeszcze przesłać."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi gravado nenhum percurso GPS, por isso este treino ainda não pode ser enviado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi gravado nenhum percurso GPS, por isso este treino ainda não pode ser enviado."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu s-a înregistrat niciun traseu GPS, așa că acest antrenament nu poate fi încă încărcat."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nezaznamenala sa žiadna trasa GPS, preto tento tréning zatiaľ nie je možné nahrať."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pot GPS ni bila posneta, zato te vadbe še ni mogoče naložiti."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS рута није снимљена, па ова вежба још не може да се отпреми."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen GPS-rutt spelades in, så det här träningspasset kan inte laddas upp än."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS rotası kaydedilmedi, bu yüzden bu antrenman henüz yüklenemez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS-маршрут не записано, тому це тренування поки не можна завантажити."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未记录 GPS 路线，因此暂时无法上传此锻炼。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未記錄 GPS 路線，因此暫時無法上傳此鍛鍊。"
+          }
+        }
+      }
+    },
     "No GPS route was recorded, so this workout can't be uploaded yet. It stays saved in Health." : {
       "comment" : "Summary note when the workout has no route. 'Health' is Apple's Health app.",
       "localizations" : {
@@ -4445,6 +4630,191 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法使用"
+          }
+        }
+      }
+    },
+    "Not saved to Health. Check Health access for Endurain." : {
+      "comment" : "Workout summary note. Health is Apple's app.",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не е запазена в Health. Проверете достъпа на Endurain до Health."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s’ha desat a Salut. Comprova l’accés de l’Endurain a Salut."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není uloženo ve Zdraví. Zkontrolujte přístup aplikace Endurain ke Zdraví."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke gemt i Sundhed. Tjek Endurains adgang til Sundhed."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht in Health gespeichert. Health-Zugriff für Endurain prüfen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν αποθηκεύτηκε στην Υγεία. Ελέγξτε την πρόσβαση του Endurain στην Υγεία."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se guardó en Salud. Revisa el acceso de Endurain a Salud."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pole rakendusse Health salvestatud. Kontrolli Enduraini juurdepääsu Healthile."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei tallennettu Terveys-sovellukseen. Tarkista Endurainin Terveys-käyttöoikeus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non enregistré dans Santé. Vérifiez l’accès d’Endurain à Santé."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non se gardou en Saúde. Revisa o acceso de Endurain a Saúde."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nije spremljeno u Zdravlje. Provjerite pristup Enduraina Zdravlju."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs mentve az Egészségbe. Ellenőrizze az Endurain Egészség-hozzáférését."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non salvato in Salute. Controlla l’accesso di Endurain a Salute."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neišsaugota programoje Health. Patikrinkite „Endurain“ prieigą prie Health."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nav saglabāts lietotnē Health. Pārbaudiet Endurain piekļuvi Health."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke lagret i Helse. Sjekk Endurains tilgang til Helse."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet bewaard in Gezondheid. Controleer de toegang van Endurain tot Gezondheid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zapisano w aplikacji Zdrowie. Sprawdź dostęp Endurain do aplikacji Zdrowie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi guardado na app Saúde. Verifique o acesso do Endurain à app Saúde."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi guardado na app Saúde. Verifique o acesso do Endurain à app Saúde."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu a fost salvat în Sănătate. Verifică accesul Endurain la Sănătate."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuložené v aplikácii Zdravie. Skontrolujte prístup aplikácie Endurain k Zdraviu."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ni shranjeno v aplikaciji Health. Preverite dostop aplikacije Endurain do Health."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Није сачувано у апликацији Здравље. Проверите приступ апликације Endurain Здрављу."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte sparat i Hälsa. Kontrollera Endurains åtkomst till Hälsa."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağlık uygulamasına kaydedilmedi. Endurain’in Sağlık erişimini kontrol edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не збережено у «Здоровʼї». Перевірте доступ Endurain до «Здоровʼя»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未保存到“健康”。请检查 Endurain 的“健康”访问权限。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未儲存到「健康」。請檢查 Endurain 的「健康」取用權限。"
           }
         }
       }
@@ -6665,6 +7035,191 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法將鍛鍊加入 iPhone 的佇列。稍後將重試。"
+          }
+        }
+      }
+    },
+    "The workout could not be saved to Health. Endurain still gets it." : {
+      "comment" : "Error alert. Health is Apple's app.",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренировката не можа да бъде запазена в Health. Endurain все пак ще я получи."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s’ha pogut desar l’entrenament a Salut. L’Endurain el rebrà igualment."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trénink se nepodařilo uložit do Zdraví. Endurain ho přesto dostane."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Træningen kunne ikke gemmes i Sundhed. Endurain får den stadig."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Training konnte nicht in Health gespeichert werden. Endurain erhält es trotzdem."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατή η αποθήκευση της προπόνησης στην Υγεία. Το Endurain θα τη λάβει κανονικά."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el entrenamiento en Salud. Endurain lo recibirá igualmente."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treeningut ei õnnestunud rakendusse Health salvestada. Endurain saab selle siiski."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harjoitusta ei voitu tallentaa Terveys-sovellukseen. Endurain saa sen silti."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer l’entraînement dans Santé. Endurain le recevra quand même."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non se puido gardar o adestramento en Saúde. Endurain recibirao igualmente."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vježbu nije moguće spremiti u Zdravlje. Endurain će je ipak primiti."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az edzést nem sikerült menteni az Egészségbe. Az Endurain ettől még megkapja."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare l’allenamento in Salute. Endurain lo riceverà comunque."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepavyko išsaugoti treniruotės programoje Health. „Endurain“ ją vis tiek gaus."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treniņu neizdevās saglabāt lietotnē Health. Endurain to tik un tā saņems."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke lagre treningen i Helse. Endurain får den likevel."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De training kan niet worden bewaard in Gezondheid. Endurain ontvangt deze wel."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać treningu w aplikacji Zdrowie. Endurain i tak go otrzyma."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível guardar o treino na app Saúde. O Endurain vai recebê-lo na mesma."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível guardar o treino na app Saúde. O Endurain vai recebê-lo na mesma."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenamentul nu a putut fi salvat în Sănătate. Endurain îl va primi oricum."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tréning sa nepodarilo uložiť do aplikácie Zdravie. Endurain ho napriek tomu dostane."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vadbe ni bilo mogoče shraniti v aplikacijo Health. Endurain jo bo vseeno prejel."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чување вежбе у апликацији Здравље није успело. Endurain ће је ипак добити."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att spara träningspasset i Hälsa. Endurain får det ändå."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman Sağlık uygulamasına kaydedilemedi. Endurain yine de alacak."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти тренування у «Здоровʼї». Endurain усе одно його отримає."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法将锻炼保存到“健康”。Endurain 仍会收到它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法將鍛鍊儲存到「健康」。Endurain 仍會收到它。"
           }
         }
       }

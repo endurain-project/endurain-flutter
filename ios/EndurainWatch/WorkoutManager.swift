@@ -48,7 +48,11 @@ final class WorkoutManager: NSObject {
         let elapsedSeconds: TimeInterval
         let distanceMeters: Double?
         let hasRoute: Bool
+        let isSavedToHealth: Bool
     }
+
+    /// Saves a workout whose HealthKit session is gone, ended at the date.
+    typealias SaveInterrupted = @MainActor (WatchRecording, [WatchRecordedPoint], Date) async throws -> Void
 
     nonisolated static let log = AppLogger.make(category: "WorkoutManager")
 
@@ -71,7 +75,9 @@ final class WorkoutManager: NSObject {
     /// Whether auto-pause, not the user, paused the workout.
     private(set) var isPausedAutomatically = false
     private(set) var locationAuthorization: CLAuthorizationStatus
-    var errorMessage: String?
+    /// Notices not yet shown, oldest first, so a later failure does not
+    /// replace one the user has not read.
+    private var errorMessages: [String] = []
 
     @ObservationIgnored let healthStore = HKHealthStore()
     @ObservationIgnored let location = WorkoutLocationSource()
@@ -102,6 +108,7 @@ final class WorkoutManager: NSObject {
     @ObservationIgnored let endTimeout: Duration
     /// Finishes the workout when HealthKit never reports the end.
     @ObservationIgnored var endTimeoutTask: Task<Void, Never>?
+    @ObservationIgnored let saveInterrupted: SaveInterrupted
     /// Set while `finish` runs, so a second call cannot queue the workout twice.
     @ObservationIgnored var isFinishing = false
 
@@ -109,12 +116,16 @@ final class WorkoutManager: NSObject {
         store: WatchRecordingStore = WatchRecordingStore(directory: WorkoutManager.defaultRecordingDirectory()),
         glance: WorkoutGlanceStore = .shared,
         phoneLink: PhoneLink = .shared,
-        endTimeout: Duration = .seconds(20)
+        endTimeout: Duration = .seconds(20),
+        saveInterrupted: SaveInterrupted? = nil
     ) {
         self.store = store
         self.glance = glance
         self.phoneLink = phoneLink
         self.endTimeout = endTimeout
+        self.saveInterrupted = saveInterrupted ?? { [healthStore] recording, points, endedAt in
+            try await InterruptedWorkout.save(recording, points: points, endedAt: endedAt, to: healthStore)
+        }
         self.route = WorkoutRouteRecorder(healthStore: healthStore, store: store)
         self.locationAuthorization = location.authorizationStatus
         let savedCountdown = UserDefaults.standard.integer(forKey: Self.countdownSecondsKey)
@@ -162,12 +173,29 @@ final class WorkoutManager: NSObject {
         )
     }
 
+    // MARK: - Notices
+
+    /// The notice to show now.
+    var errorMessage: String? {
+        return errorMessages.first
+    }
+
+    func showError(_ message: String) {
+        errorMessages.append(message)
+    }
+
+    /// Clears the notice shown now, bringing up the next one.
+    func dismissError() {
+        guard !errorMessages.isEmpty else { return }
+        errorMessages.removeFirst()
+    }
+
     // MARK: - Controls
 
     func start(_ type: WatchActivityType) async {
         guard phase == .idle else { return }
         guard HKHealthStore.isHealthDataAvailable() else {
-            errorMessage = String(localized: "Health data is not available on this watch.")
+            showError(String(localized: "Health data is not available on this watch."))
             return
         }
         phase = .starting
@@ -292,7 +320,7 @@ final class WorkoutManager: NSObject {
         store.clear()
         detach()
         phase = .idle
-        errorMessage = String(localized: "The workout could not be started.")
+        showError(String(localized: "The workout could not be started."))
     }
 
     func pause() {
@@ -356,7 +384,7 @@ final class WorkoutManager: NSObject {
         awaitingAutomaticTransition = false
         resumeFixes = []
         isPausedAutomatically = recording.isPaused && recording.pausedAutomatically
-        route.begin(with: points)
+        route.begin(with: points, workoutBuilder: builder)
     }
 
     func detach() {

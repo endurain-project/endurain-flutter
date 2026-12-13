@@ -23,8 +23,9 @@ final class WorkoutRouteRecorder {
 
     private let healthStore: HKHealthStore
     private let store: WatchRecordingStore
-    private var routeBuilder: HKWorkoutRouteBuilder?
-    private var routeHasData = false
+    private var workoutBuilder: HKWorkoutBuilder?
+    /// The newest insertion into the route; it waits for the earlier ones.
+    private var routeInsertion: Task<Void, Never>?
     private var unsavedPoints: [WatchRecordedPoint] = []
     private var lastHeartRate: (bpm: Int, at: Date)?
 
@@ -37,21 +38,24 @@ final class WorkoutRouteRecorder {
         self.store = store
     }
 
-    /// Starts the track of a new or recovered workout. A recovered workout
-    /// starts a new route builder: the track recorded before the relaunch is
-    /// re-inserted so the saved route is complete.
-    func begin(with points: [WatchRecordedPoint]) {
+    /// Starts the track of a new or recovered workout. Its fixes go to the
+    /// route of [workoutBuilder], which HealthKit saves with the workout, also
+    /// when the watch is locked and it cannot return the saved workout.
+    ///
+    /// The track recorded before a relaunch is inserted again, so the saved
+    /// route is complete.
+    func begin(with points: [WatchRecordedPoint], workoutBuilder: HKWorkoutBuilder) {
         self.points = points
+        self.workoutBuilder = workoutBuilder
+        routeInsertion = nil
         unsavedPoints = []
         lastHeartRate = nil
-        routeBuilder = HKWorkoutRouteBuilder(healthStore: healthStore, device: nil)
-        routeHasData = false
         insertIntoRoute(points.map(Self.location(from:)))
     }
 
     func reset() {
-        routeBuilder = nil
-        routeHasData = false
+        workoutBuilder = nil
+        routeInsertion = nil
         points = []
         unsavedPoints = []
         lastHeartRate = nil
@@ -96,10 +100,10 @@ final class WorkoutRouteRecorder {
         }
     }
 
-    /// Saves the route to [workout], when the track has any point.
-    func finishRoute(with workout: HKWorkout) async {
-        guard routeHasData, let routeBuilder else { return }
-        _ = try? await routeBuilder.finishRoute(with: workout, metadata: nil)
+    /// Returns once HealthKit has every fix, which must be before the workout
+    /// is finished.
+    func waitForRoute() async {
+        await routeInsertion?.value
     }
 
     // MARK: - Private
@@ -114,10 +118,17 @@ final class WorkoutRouteRecorder {
     }
 
     private func insertIntoRoute(_ locations: [CLLocation]) {
-        guard !locations.isEmpty, let routeBuilder else { return }
-        routeHasData = true
-        routeBuilder.insertRouteData(locations) { _, error in
-            if let error {
+        guard !locations.isEmpty,
+              let routeBuilder = workoutBuilder?.routeBuilder(in: healthStore)
+        else {
+            return
+        }
+        let previous = routeInsertion
+        routeInsertion = Task {
+            await previous?.value
+            do {
+                try await routeBuilder.insertRouteData(locations)
+            } catch {
                 Self.log.error("Could not add to the workout route: \(error.localizedDescription, privacy: .private)")
             }
         }
@@ -159,5 +170,15 @@ final class WorkoutRouteRecorder {
             speed: point.speedMetersPerSecond ?? -1,
             timestamp: point.timestamp
         )
+    }
+}
+
+extension HKWorkoutBuilder {
+    /// The builder of this workout's route, or nil when the user does not let
+    /// Endurain save routes.
+    func routeBuilder(in healthStore: HKHealthStore) -> HKWorkoutRouteBuilder? {
+        let type = HKSeriesType.workoutRoute()
+        guard healthStore.authorizationStatus(for: type) == .sharingAuthorized else { return nil }
+        return seriesBuilder(for: type) as? HKWorkoutRouteBuilder
     }
 }
