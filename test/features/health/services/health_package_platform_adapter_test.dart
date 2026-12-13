@@ -2,6 +2,7 @@ import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
+import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_changes.dart';
@@ -152,6 +153,62 @@ void main() {
         await adapter.requestAuthorization(),
         HealthAuthorizationStatus.denied,
       );
+    });
+  });
+
+  group('HealthPackagePlatformAdapter access details', () {
+    test('Android reports the status of each requested type', () async {
+      final adapter = HealthPackagePlatformAdapter(
+        health: _FakeHealth(
+          hasPermissionsResult: true,
+          permissionsByType: const {
+            HealthDataType.WORKOUT: true,
+            HealthDataType.WORKOUT_ROUTE: false,
+            HealthDataType.HEART_RATE: null,
+          },
+        ),
+        targetPlatform: () => TargetPlatform.android,
+      );
+
+      final details = await adapter.getAccessDetails();
+
+      expect(details.canInspectIndividualPermissions, isTrue);
+      expect(details.workouts, HealthDataAccessStatus.allowed);
+      expect(details.workoutRoutes, HealthDataAccessStatus.needsAttention);
+      expect(details.heartRate, HealthDataAccessStatus.needsAttention);
+    });
+
+    test(
+      'Android marks every type for attention when the read fails',
+      () async {
+        final adapter = HealthPackagePlatformAdapter(
+          health: _FakeHealth(
+            hasPermissionsResult: true,
+            authError: PlatformException(code: 'unknown'),
+          ),
+          targetPlatform: () => TargetPlatform.android,
+        );
+
+        final details = await adapter.getAccessDetails();
+
+        expect(details.canInspectIndividualPermissions, isTrue);
+        expect(details.workouts, HealthDataAccessStatus.needsAttention);
+        expect(details.workoutRoutes, HealthDataAccessStatus.needsAttention);
+        expect(details.heartRate, HealthDataAccessStatus.needsAttention);
+      },
+    );
+
+    test('iOS never claims individual read grants', () async {
+      final health = _FakeHealth(hasPermissionsResult: true);
+      final adapter = HealthPackagePlatformAdapter(
+        health: health,
+        targetPlatform: () => TargetPlatform.iOS,
+      );
+
+      final details = await adapter.getAccessDetails();
+
+      expect(details.canInspectIndividualPermissions, isFalse);
+      expect(health.lastHasPermissionTypes, isNull);
     });
   });
 
@@ -1275,6 +1332,7 @@ class _FakeHealth extends Health {
     this.requestHistoryResult = false,
     this.readError,
     this.errorByType = const {},
+    this.permissionsByType = const {},
     this.authError,
     this.backgroundAvailable = false,
     this.backgroundAuthorized = false,
@@ -1291,6 +1349,10 @@ class _FakeHealth extends Health {
   int requestBackgroundCallCount = 0;
 
   final bool? hasPermissionsResult;
+
+  /// Answers a single-type permission check in place of
+  /// [hasPermissionsResult] when the type is listed.
+  final Map<HealthDataType, bool?> permissionsByType;
 
   /// Thrown by requestAuthorization and hasPermissions when set.
   final Object? authError;
@@ -1366,6 +1428,9 @@ class _FakeHealth extends Health {
     }
     lastHasPermissionTypes = types;
     lastHasPermissionAccess = permissions;
+    if (types case [final type] when permissionsByType.containsKey(type)) {
+      return permissionsByType[type];
+    }
     return hasPermissionsResult;
   }
 

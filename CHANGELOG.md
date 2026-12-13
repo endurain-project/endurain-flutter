@@ -37,6 +37,8 @@ This release requires Endurain server v0.22 or newer. Older app versions cannot 
 - Signing up from the app: when the server accepts new accounts, the login step shows a "Sign up" button under the login button. The form asks for a name, username and email address, and for a password unless the server verifies the email address first; the password is then chosen from the emailed link. Afterwards the app says whether the account can sign in now, waits for a verification email, or needs an administrator's approval, can send the verification email again, and fills in the username on the login form.
 - CI changes:
   - CI lints the Android phone app (`:app:lintDebug`), as it already did for the Wear OS app.
+  - The Test job keeps its coverage report (`lcov.info`) as an artifact for seven days, so a coverage gate failure can be compared with a passing run.
+  - The iOS integration tests run in a job of their own. Built after the native XCTests in the same job, they ran past its time limit.
   - A dead-code check (`tool/check_dead_code.dart`) fails when a public declaration in `lib/` is referenced nowhere in `lib/`. Justified exceptions are listed, each with a reason, in `.github/dead-code-allowlist.txt`.
   - The iOS workflow also runs on pull requests that change iOS, watchOS, `lib/` or the shared test vectors, and it runs the new Apple Watch unit tests (`ios/EndurainWatchTests`).
   - The coverage gate counts every file in `lib/`, so a file no test loads now counts as 0% instead of being left out. An architecture test keeps the list of loaded files complete. The launch steps moved from `lib/main.dart` to the tested `lib/app/app_startup.dart`.
@@ -111,6 +113,11 @@ This release requires Endurain server v0.22 or newer. Older app versions cannot 
   - More of the logic the native apps each implement is pinned by shared test vectors in `test/fixtures`: GPS fix filtering, the recorder channel contract, the watch handoff payload, the watch workout note, the start countdown, activity types, and RSC and crank cadence. Constants written on several sides are compared with `shared_constants.json`.
   - Dart, Android and iOS read a watch handoff by the same version rule: one without a version is read as the first version, and a newer one stays queued for an app update.
   - The Android recorder and the Wear OS app append points through one helper, and so do the iPhone recorder and the Apple Watch app.
+  - Dependency updates:
+    - Flutter 3.50.3 for builds, in the CI builder image and the workflows.
+    - `material_ui` 1.13.0, `cupertino_ui` 1.1.8, `flutter_map` 8.4.0, `geolocator` 14.2.0, `go_router` 18.2.0, `http` 1.7.0, `sentry` 10.8.0, `sqflite` 2.4.7 and `universal_ble` 3.4.2, plus their transitive updates. The dead-code checker builds on `analyzer` 14.
+    - Gradle 9.9.4 and Kotlin 2.5.0 for the phone and Wear OS builds.
+    - Compose BOM 2026.12.00 and `wear-ongoing` 1.1.1 for the Wear OS app.
 - The README, CONTRIBUTING, SECURITY, the localization guide and the contributor instructions match the code again. The fixes cover project structure, schema version, HealthKit write access, the Kotlin version, build commands, CI checks, minimum OS versions and architecture rules. `dart-defines.json` is git-ignored as documented.
 - Long recordings stay responsive. The app no longer keeps every recorded point in memory, the live stats update with each new point instead of being recalculated over the whole track, and the map redraws only the newest part of the route. Finishing a recording streams the GPX file page by page from the recorder's store.
 - The recorder channel reads stored points in pages. On iPhone the points file is indexed, as on Android, so reading a page no longer parses the whole file.
@@ -119,6 +126,7 @@ This release requires Endurain server v0.22 or newer. Older app versions cannot 
 - On iPhone, a bike cadence sensor keeps reporting 0 rpm while you coast, as on Android, so the points recorded while coasting carry 0 rpm instead of no cadence.
 - The Wear OS workout note follows the Apple Watch order: a missing location permission shows right after auto-pause, and the GPS and heart-rate notes show only while the workout runs. Wear OS shows no pace or speed while a workout is paused, as the Apple Watch does. The Wear OS start countdown also follows the Apple Watch: it shows the missing-permission note first, then "Acquiring GPS…", and no longer "GPS signal lost" before the workout starts.
 - Diagnostics record a Health Sync read that skipped every workout it found, with the number skipped and the Endurain app ids they were saved under. Before, such a read left no trace of why the list was empty.
+- The map's tile credit is always shown in the bottom-left corner, instead of behind an info button. A keyboard can reach the OpenStreetMap link, and the credit follows the light or dark theme and no longer shows the © sign twice.
 
 ### Fixed
 

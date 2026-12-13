@@ -27,7 +27,7 @@ String resolveTileAttribution({
 }
 
 /// The layers every Endurain map starts with: the raster tile layer for
-/// [tileServerUrl] and a [RichAttributionWidget] crediting the tile source.
+/// [tileServerUrl] and a [SimpleAttributionLayer] crediting the tile source.
 ///
 /// Shared by the live map and the activity route preview so the tile setup
 /// and its legally required attribution cannot drift apart. Place the result
@@ -46,57 +46,70 @@ List<Widget> buildMapTileLayers({
     tileServerUrl: tileServerUrl,
     attribution: attribution,
   );
-  final isOpenStreetMap = text == MapAttributionConstants.openStreetMapText;
   return [
     TileLayer(
       urlTemplate: tileServerUrl,
       userAgentPackageName: MapConstants.userAgent,
     ),
-    RichAttributionWidget(
-      alignment: AttributionAlignment.bottomLeft,
-      showFlutterMapAttribution: false,
-      attributions: [
-        TextSourceAttribution(
-          text,
-          onTap: isOpenStreetMap
-              ? () => urlLauncher.launchExternalApplication(
-                  MapAttributionConstants.openStreetMapCopyright,
-                )
-              : null,
-        ),
-      ],
-      openButton: (context, open) => _AttributionButton(
-        icon: Icons.info_outline,
-        label: text,
-        onPressed: open,
-      ),
-      closeButton: (context, close) => _AttributionButton(
-        icon: Icons.cancel_outlined,
-        label: text,
-        onPressed: close,
-      ),
+    _TileAttribution(
+      text: text,
+      onTap: text == MapAttributionConstants.openStreetMapText
+          ? () => urlLauncher.launchExternalApplication(
+              MapAttributionConstants.openStreetMapCopyright,
+            )
+          : null,
     ),
   ];
 }
 
-class _AttributionButton extends StatelessWidget {
-  const _AttributionButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
+/// The tile credit, always visible. It uses the theme's surface colours so it
+/// reads in light and dark mode. A linked credit is an [InkWell], so keyboard
+/// focus reaches it and Enter or Space opens it, with the 48 dp tap target
+/// accessibility asks for.
+class _TileAttribution extends StatelessWidget {
+  const _TileAttribution({required this.text, required this.onTap});
 
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
+  final String text;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      icon: Icon(icon),
-      tooltip: label,
-      // Standard density keeps the 48 dp tap target accessibility asks for.
-      onPressed: onPressed,
+    final colors = Theme.of(context).colorScheme;
+    return SimpleAttributionLayer(
+      alignment: Alignment.bottomLeft,
+      backgroundColor: colors.surface,
+      foregroundColor: colors.onSurface,
+      // A node of its own, so the credit does not merge into the map's label.
+      builder: (context) => Semantics(
+        container: true,
+        child: onTap == null ? Text(text) : _link(colors),
+      ),
     );
   }
+
+  /// The Cupertino map screen has no Material ancestor, which the [InkWell]
+  /// needs for its ink.
+  Widget _link(ColorScheme colors) => Material(
+    type: MaterialType.transparency,
+    child: InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minWidth: kMinInteractiveDimension,
+          minHeight: kMinInteractiveDimension,
+        ),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text(
+            text,
+            style: TextStyle(
+              decoration: TextDecoration.underline,
+              decorationColor: colors.onSurface,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

@@ -1,5 +1,6 @@
 import 'package:endurain/core/constants/map_constants.dart';
 import 'package:endurain/shared/map/map_tile_layer.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
@@ -75,12 +76,37 @@ void main() {
     );
 
     expect(find.byType(TileLayer), findsOneWidget);
-    expect(find.byType(RichAttributionWidget), findsOneWidget);
-    expect(find.byTooltip(MapAttributionConstants.openStreetMapText), findsOne);
+    expect(find.byType(SimpleAttributionLayer), findsOneWidget);
+    // The link keeps the 48 dp tap target, not the map's height.
+    expect(
+      tester.getSize(find.byType(InkWell)).height,
+      kMinInteractiveDimension,
+    );
 
-    await tester.tap(find.byIcon(Icons.info_outline));
-    await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('OpenStreetMap', findRichText: true));
+    await tester.tap(find.text(MapAttributionConstants.openStreetMapText));
+    await tester.pump();
+
+    expect(launcher.launchedUris, [
+      MapAttributionConstants.openStreetMapCopyright,
+    ]);
+  });
+
+  testWidgets('OSM credit link opens from the keyboard', (tester) async {
+    final launcher = FakeUrlLauncherService(launched: true);
+    await pumpMap(
+      tester,
+      url: MapConstants.defaultTileServerUrl,
+      launcher: launcher,
+    );
+
+    final link = find.text(MapAttributionConstants.openStreetMapText);
+    for (var i = 0; i < 5 && !_hasFocus(tester, link); i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    expect(_hasFocus(tester, link), isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
 
     expect(launcher.launchedUris, [
@@ -99,16 +125,20 @@ void main() {
       launcher: launcher,
     );
 
-    await tester.tap(find.byIcon(Icons.info_outline));
-    await tester.pumpAndSettle();
+    expect(find.text('Example Maps'), findsOneWidget);
     expect(
-      find.textContaining('Example Maps', findRichText: true),
-      findsOneWidget,
+      find.ancestor(
+        of: find.text('Example Maps'),
+        matching: find.byType(InkWell),
+      ),
+      findsNothing,
     );
-    await tester.tap(find.textContaining('Example Maps', findRichText: true));
+    await tester.tap(find.text('Example Maps'));
     await tester.pump();
 
     expect(launcher.launchedUris, isEmpty);
-    await tester.pump(const Duration(seconds: 30));
   });
 }
+
+bool _hasFocus(WidgetTester tester, Finder finder) =>
+    Focus.of(tester.element(finder)).hasPrimaryFocus;

@@ -52,8 +52,8 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(RichAttributionWidget), findsOneWidget);
-      expect(find.byTooltip('Example Maps'), findsOneWidget);
+      expect(find.byType(SimpleAttributionLayer), findsOneWidget);
+      expect(find.text('Example Maps'), findsOneWidget);
     });
 
     testWidgets('renders safely for a single-point route', (tester) async {
