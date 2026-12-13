@@ -1,0 +1,99 @@
+import 'package:endurain/core/auth/secure_storage_service.dart';
+import 'package:endurain/core/auth/server_version_service.dart';
+import 'package:endurain/features/auth/controllers/server_compatibility_controller.dart';
+import 'package:endurain/features/auth/widgets/server_version_banner.dart';
+import 'package:endurain/l10n/app_localizations_en.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../helpers/widget_test_app.dart';
+
+void main() {
+  final l10n = AppLocalizationsEn();
+  late List<String> versions;
+  late ServerCompatibilityController controller;
+  late double childTopPadding;
+
+  setUp(() async {
+    FlutterSecureStorage.setMockInitialValues(<String, String>{});
+    await SecureStorageService().setServerUrl('https://example.test');
+    versions = [];
+    controller = ServerCompatibilityController(
+      serverVersionService: ServerVersionService(
+        storage: SecureStorageService(),
+        httpClient: MockClient(
+          (request) async =>
+              http.Response('{"version":"${versions.removeAt(0)}"}', 200),
+        ),
+      ),
+    );
+    addTearDown(controller.dispose);
+  });
+
+  Future<void> pumpBanner(WidgetTester tester) {
+    return tester.pumpWidget(
+      TestMaterialApp(
+        child: MediaQuery(
+          data: const MediaQueryData(padding: EdgeInsets.only(top: 40)),
+          child: ServerVersionBanner(
+            controller: controller,
+            child: Builder(
+              builder: (context) {
+                childTopPadding = MediaQuery.paddingOf(context).top;
+                return const Text('home');
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  testWidgets('shows nothing while the server is supported', (tester) async {
+    await pumpBanner(tester);
+
+    expect(find.text('home'), findsOneWidget);
+    expect(
+      find.text(l10n.serverVersionUnsupportedBanner('0.22.0')),
+      findsNothing,
+    );
+    expect(childTopPadding, 40);
+  });
+
+  testWidgets('warns above the app while the server is older', (tester) async {
+    versions.add('v0.21.0');
+    await pumpBanner(tester);
+
+    await tester.runAsync(controller.check);
+    await tester.pump();
+
+    expect(
+      find.text(l10n.serverVersionUnsupportedBanner('0.22.0')),
+      findsOneWidget,
+    );
+    expect(find.text('home'), findsOneWidget);
+    // The banner sits under the status bar, so the app below it does not
+    // leave that space empty a second time.
+    expect(childTopPadding, 0);
+  });
+
+  testWidgets('goes away once the server is updated', (tester) async {
+    versions
+      ..add('v0.21.0')
+      ..add('v0.22.0');
+    await pumpBanner(tester);
+
+    await tester.runAsync(controller.check);
+    await tester.runAsync(controller.check);
+    await tester.pump();
+
+    expect(
+      find.text(l10n.serverVersionUnsupportedBanner('0.22.0')),
+      findsNothing,
+    );
+    expect(childTopPadding, 40);
+  });
+}

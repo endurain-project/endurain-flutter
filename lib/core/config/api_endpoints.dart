@@ -54,6 +54,10 @@ class ApiEndpoints {
   // Server settings public endpoint
   String get serverSettingsEndpoint => '$_base/public/server-settings';
 
+  /// The server's name and version. Public, and still answered while the
+  /// server upgrades its stored data.
+  String get aboutEndpoint => '$_base/about';
+
   // Activity endpoints
   String get activityUploadEndpoint => '$_base/activities/upload';
 

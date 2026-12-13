@@ -254,6 +254,11 @@ class AppLocalizationsFi extends AppLocalizations {
       'Palvelinta päivitetään. Yritä myöhemmin uudelleen.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Tämä palvelin käyttää Endurainin vanhempaa versiota. Sovellus vaatii Endurainin version $minimumVersion tai uudemman.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Suojatusta tallennustilasta ei voi poistaa. Laitteen tallennustila ei ehkä ole käytettävissä.';
 
@@ -1092,6 +1097,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'Ei suojattu (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Endurain-palvelimesi on päivitettävä versioon $minimumVersion tai uudempaan. Siihen asti suoritukset pysyvät tässä puhelimessa ja lähetetään päivityksen jälkeen.';
+  }
 
   @override
   String get notConfigured => 'Ei määritetty';

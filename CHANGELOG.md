@@ -45,6 +45,7 @@ This release requires Endurain server v0.22 or newer. Older app versions cannot 
   - The map screen docks the recording controls in a panel beside the map instead of floating them over it.
 - Screen readers announce the map and the route preview, read each live recording stat as its name and value together, and announce when a recording pauses itself.
 - On iPhone, an empty Health Sync list now suggests checking that Endurain may read workouts in the Health app, with a button that shows the steps. iOS does not tell an app when that access is off: workouts from other apps are just missing.
+- The app checks the Endurain server's version. Logging in to a server older than v0.22 stops at the server step with a message that the server needs an update. When the logged-in server is older, for example after updating the app before the server, a banner at the top of the app says so. Activities then stay on the phone and upload automatically once the server is updated, instead of failing. The banner goes away by itself after the update.
 
 ### Changed
 

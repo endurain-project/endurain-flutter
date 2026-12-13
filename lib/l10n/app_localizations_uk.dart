@@ -252,6 +252,11 @@ class AppLocalizationsUk extends AppLocalizations {
       'Сервер оновлюється. Спробуйте ще раз пізніше.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'На цьому сервері працює старіша версія Endurain. Застосунку потрібен Endurain $minimumVersion або новіший.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Не вдалося видалити з безпечного сховища. Сховище пристрою може бути недоступним.';
 
@@ -1089,6 +1094,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'Незахищено (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Ваш сервер Endurain потрібно оновити до версії $minimumVersion або новішої. Доти активності залишаються на цьому телефоні й будуть вивантажені після оновлення.';
+  }
 
   @override
   String get notConfigured => 'Не налаштовано';

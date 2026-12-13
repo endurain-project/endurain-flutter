@@ -204,9 +204,10 @@ class ActivityUploadQueue {
           DiagnosticsEvents.activityUploadQueueRecordFailed,
           details: {'id': record.id, ...diagnosticErrorDetails(error)},
         );
-        // A lost session fails every remaining record the same way; they stay
-        // retryable and drain after the next sign-in.
-        if (ActivityUploadService.isAuthFailure(error)) {
+        // A lost session or an older server fails every remaining record the
+        // same way; they stay retryable and drain after the next sign-in or
+        // server update.
+        if (ActivityUploadFailures.blocksEveryUpload(error)) {
           break;
         }
       }

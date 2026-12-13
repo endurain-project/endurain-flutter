@@ -70,6 +70,7 @@ class ActivityModule {
     config: ActivityUploadConfig.fromEndpoints(_infra.endpoints),
     retryPolicy: const ActivityUploadRetryPolicy(maxAttempts: 3),
     activeConnectionProfile: _auth.session.getConnectionProfile,
+    ensureServerSupported: _auth.serverCompatibility.ensureSupported,
     fetchIngestionJob: (endpoint, {expectedOrigin, expectedProfileId}) async {
       final read = await _auth.apiClient.getJsonObjectWithHeaders(
         endpoint,

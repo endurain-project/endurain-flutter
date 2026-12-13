@@ -1194,26 +1194,77 @@ void main() {
       expect(persisted.autoRetryEligible, isTrue);
     });
 
-    test('isAuthFailure recognizes only lost-session errors', () {
-      expect(
-        ActivityUploadService.isAuthFailure(
-          const AppException(AppErrorCode.sessionExpired),
+    test('an older server holds the upload until it is updated', () async {
+      final record = await _createRecord(repository, id: 'svc_old_server');
+      final service = ActivityUploadService(
+        config: const ActivityUploadConfig(
+          endpoint: '/upload',
+          fieldName: 'file',
         ),
-        isTrue,
-      );
-      expect(
-        ActivityUploadService.isAuthFailure(
-          const AppException(AppErrorCode.notAuthenticated),
+        retryPolicy: ActivityUploadRetryPolicy(
+          maxAttempts: 3,
+          delay: (_, _) async => fail('An older server is not retried.'),
         ),
-        isTrue,
+        ensureServerSupported: () async => throw const AppException(
+          AppErrorCode.serverVersionUnsupported,
+          details: '0.21.0',
+        ),
+        uploadFile: (
+          _,
+          _,
+          _, {
+          idempotencyKey,
+          expectedOrigin,
+          expectedProfileId,
+        }) async => fail('Nothing is sent to an older server.'),
       );
+
+      await expectLater(
+        service.performUploadAttempt(record: record, repository: repository),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.code,
+            'code',
+            AppErrorCode.serverVersionUnsupported,
+          ),
+        ),
+      );
+
+      final persisted = await repository.get(record.id);
+      expect(persisted!.uploadStatus, LocalActivityUploadStatus.failed);
       expect(
-        ActivityUploadService.isAuthFailure(
+        persisted.lastUploadErrorCode,
+        AppErrorCode.serverVersionUnsupported,
+      );
+      // Updating the server resolves it, so the drain after the update
+      // uploads the record at once, with no backoff to wait out.
+      expect(persisted.autoRetryEligible, isTrue);
+      expect(persisted.nextUploadAttemptAt, isNull);
+      expect(persisted.uploadAttemptCount, 0);
+    });
+
+    test('blocksEveryUpload recognizes a lost session or older server', () {
+      for (final code in [
+        AppErrorCode.sessionExpired,
+        AppErrorCode.notAuthenticated,
+        AppErrorCode.serverVersionUnsupported,
+      ]) {
+        expect(
+          ActivityUploadFailures.blocksEveryUpload(AppException(code)),
+          isTrue,
+          reason: code.name,
+        );
+      }
+      expect(
+        ActivityUploadFailures.blocksEveryUpload(
           const AppException(AppErrorCode.transientAuthUnavailable),
         ),
         isFalse,
       );
-      expect(ActivityUploadService.isAuthFailure(StateError('x')), isFalse);
+      expect(
+        ActivityUploadFailures.blocksEveryUpload(StateError('x')),
+        isFalse,
+      );
     });
 
     test('unexpected non-IO error fails fast without retrying', () async {

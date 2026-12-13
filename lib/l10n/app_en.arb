@@ -315,6 +315,16 @@
   "@errorServerUpgradeInProgress": {
     "description": "Shown when the server refuses requests while it upgrades its stored data to a new release - Used in: error_localizations.dart"
   },
+  "errorServerVersionUnsupported": "This server runs an older version of Endurain. The app needs Endurain {minimumVersion} or newer.",
+  "@errorServerVersionUnsupported": {
+    "description": "Shown when the server runs an Endurain release older than the app supports; minimumVersion is the oldest supported release - Used in: error_localizations.dart",
+    "placeholders": {
+      "minimumVersion": {
+        "type": "String",
+        "example": "0.22.0"
+      }
+    }
+  },
   "errorSecureStorageDeleteFailed": "Unable to delete from secure storage. Your device storage may be unavailable.",
   "@errorSecureStorageDeleteFailed": {
     "description": "Error shown when the platform keychain or secure storage fails to delete - Used in: error_localizations.dart"
@@ -1402,6 +1412,16 @@
   "serverNotSecure": "Not secure (HTTP)",
   "@serverNotSecure": {
     "description": "Badge shown beside a server address that uses plain HTTP - Used in: settings_screen.dart, server_settings_screen.dart"
+  },
+  "serverVersionUnsupportedBanner": "Your Endurain server needs to be updated to {minimumVersion} or newer. Until then, activities stay on this phone and upload after the update.",
+  "@serverVersionUnsupportedBanner": {
+    "description": "Banner above the app while the signed-in server runs an Endurain release older than the app supports; minimumVersion is the oldest supported release - Used in: server_version_banner.dart",
+    "placeholders": {
+      "minimumVersion": {
+        "type": "String",
+        "example": "0.22.0"
+      }
+    }
   },
   "notConfigured": "Not configured",
   "@notConfigured": {

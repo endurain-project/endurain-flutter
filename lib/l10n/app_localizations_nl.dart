@@ -253,6 +253,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'De server wordt bijgewerkt. Probeer het later opnieuw.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Deze server draait een oudere versie van Endurain. De app heeft Endurain $minimumVersion of nieuwer nodig.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Kan niet verwijderen uit beveiligde opslag. De opslag van je apparaat is mogelijk niet beschikbaar.';
 
@@ -1095,6 +1100,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'Niet beveiligd (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Je Endurain-server moet worden bijgewerkt naar $minimumVersion of nieuwer. Tot die tijd blijven activiteiten op deze telefoon en worden ze na de update geüpload.';
+  }
 
   @override
   String get notConfigured => 'Niet geconfigureerd';

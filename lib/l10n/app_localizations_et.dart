@@ -252,6 +252,11 @@ class AppLocalizationsEt extends AppLocalizations {
       'Serverit uuendatakse. Proovige hiljem uuesti.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'See server kasutab Endurain\'i vanemat versiooni. Rakendus vajab Endurain\'i versiooni $minimumVersion või uuemat.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Turvamälust ei saa kustutada. Seadme mälu ei pruugi olla saadaval.';
 
@@ -1088,6 +1093,11 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'Pole turvaline (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Teie Endurain\'i server tuleb uuendada versioonile $minimumVersion või uuemale. Seni jäävad tegevused sellesse telefoni ja laaditakse üles pärast uuendamist.';
+  }
 
   @override
   String get notConfigured => 'Pole seadistatud';

@@ -2,15 +2,17 @@ import 'package:endurain/app/app_infrastructure.dart';
 import 'package:endurain/core/auth/auth_service.dart';
 import 'package:endurain/core/auth/auth_session_store.dart';
 import 'package:endurain/core/auth/server_settings_service.dart';
+import 'package:endurain/core/auth/server_version_service.dart';
 import 'package:endurain/core/auth/sign_in_flow.dart';
 import 'package:endurain/core/auth/sso_service.dart';
 import 'package:endurain/core/network/api_client.dart';
 import 'package:endurain/core/network/base_http_client.dart';
+import 'package:endurain/features/auth/controllers/server_compatibility_controller.dart';
 import 'package:endurain/features/auth/services/account_deletion_service.dart';
 
 /// Wires the authentication feature: session storage, password/MFA login, SSO,
-/// public server-settings discovery, the authenticated API client, and account
-/// deletion.
+/// public server-settings discovery, the server version check, the
+/// authenticated API client, and account deletion.
 ///
 /// Depends only on [AppInfrastructure]; nothing in this module reaches into
 /// another feature, so it can be reasoned about and tested in isolation.
@@ -70,6 +72,22 @@ class AuthModule {
     endpoints: _infra.endpoints,
     baseClient: http,
   );
+
+  /// Reads the server's release, to refuse one this app does not support.
+  late final ServerVersionService serverVersion = ServerVersionService(
+    storage: _infra.secureStorage,
+    config: _infra.config,
+    endpoints: _infra.endpoints,
+    baseClient: http,
+  );
+
+  /// Whether the signed-in server is supported; app-lifetime, so the banner
+  /// and the uploads share one answer.
+  late final ServerCompatibilityController serverCompatibility =
+      ServerCompatibilityController(
+        serverVersionService: serverVersion,
+        diagnostics: _infra.diagnostics,
+      );
 
   /// Authenticated, token-refreshing multipart API client.
   late final ApiClient apiClient = ApiClient(

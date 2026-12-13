@@ -59,13 +59,16 @@ abstract final class ActivityUploadFailures {
   /// uploads; such a record stays eligible for the next automatic retry.
   static const String uploadLimitDetails = 'upload_limit';
 
-  /// Whether [error] means the stored session can no longer authorize an
-  /// upload. Every further upload fails the same way until the user signs in
-  /// again, so the queue stops draining at the first one.
-  static bool isAuthFailure(Object error) =>
+  /// Whether [error] fails every upload the same way until the user acts:
+  /// the stored session can no longer authorize one (sign in again), or the
+  /// server is older than this app supports (update the server). The queue
+  /// stops draining at the first one, and the record waits for the next drain
+  /// without a backoff.
+  static bool blocksEveryUpload(Object error) =>
       error is AppException &&
       (error.code == AppErrorCode.sessionExpired ||
-          error.code == AppErrorCode.notAuthenticated);
+          error.code == AppErrorCode.notAuthenticated ||
+          error.code == AppErrorCode.serverVersionUnsupported);
 
   /// Returns true if [error] represents a failure worth retrying (5xx, 408 or
   /// 429 response, a server upgrade, a timeout, an unreachable server or other

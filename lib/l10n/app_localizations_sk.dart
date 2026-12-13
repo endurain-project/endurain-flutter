@@ -255,6 +255,11 @@ class AppLocalizationsSk extends AppLocalizations {
       'Server sa práve aktualizuje. Skúste to znova neskôr.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Tento server používa staršiu verziu Endurainu. Aplikácia vyžaduje Endurain $minimumVersion alebo novší.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Zo zabezpečeného úložiska nie je možné odstrániť. Úložisko zariadenia nemusí byť dostupné.';
 
@@ -1111,6 +1116,11 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'Nezabezpečené (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Váš server Endurain je potrebné aktualizovať na verziu $minimumVersion alebo novšiu. Dovtedy zostanú aktivity v tomto telefóne a nahrajú sa po aktualizácii.';
+  }
 
   @override
   String get notConfigured => 'Nenastavené';

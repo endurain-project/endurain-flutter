@@ -251,6 +251,11 @@ class AppLocalizationsSl extends AppLocalizations {
       'Strežnik se nadgrajuje. Poskusite znova pozneje.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Ta strežnik uporablja starejšo različico Enduraina. Aplikacija potrebuje Endurain $minimumVersion ali novejšo.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Iz varne shrambe ni mogoče izbrisati. Shramba naprave morda ni na voljo.';
 
@@ -1105,6 +1110,11 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'Ni varno (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Vaš strežnik Endurain je treba posodobiti na različico $minimumVersion ali novejšo. Do takrat dejavnosti ostanejo v tem telefonu in bodo naložene po posodobitvi.';
+  }
 
   @override
   String get notConfigured => 'Ni nastavljeno';

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:endurain/core/diagnostics/diagnostics_events.dart';
+import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
@@ -161,6 +162,50 @@ void main() {
         uploadService: _uploadServiceCapturing(retriedKeys, status: 201),
       ).drain();
       expect(retriedKeys.toSet(), {'q_auth_a', 'q_auth_b'});
+    });
+
+    test('stops at an older server and uploads once it is updated', () async {
+      await _createRecord(
+        repository,
+        id: 'q_old_a',
+        status: LocalActivityUploadStatus.pending,
+      );
+      await _createRecord(
+        repository,
+        id: 'q_old_b',
+        status: LocalActivityUploadStatus.pending,
+      );
+      var versionChecks = 0;
+      final attemptedKeys = <String?>[];
+      final queue = ActivityUploadQueue(
+        repository: repository,
+        uploadService: _uploadServiceCapturing(
+          attemptedKeys,
+          status: 201,
+          ensureServerSupported: () async {
+            versionChecks++;
+            throw const AppException(AppErrorCode.serverVersionUnsupported);
+          },
+        ),
+      );
+
+      await queue.drain();
+
+      // Every record would be refused the same way: one check, no upload.
+      expect(versionChecks, 1);
+      expect(attemptedKeys, isEmpty);
+      for (final record in await repository.list()) {
+        expect(record.autoRetryEligible, isTrue);
+        expect(record.nextUploadAttemptAt, isNull);
+      }
+
+      // Once the server is updated, the next drain uploads the whole backlog.
+      final retriedKeys = <String?>[];
+      await ActivityUploadQueue(
+        repository: repository,
+        uploadService: _uploadServiceCapturing(retriedKeys, status: 201),
+      ).drain();
+      expect(retriedKeys.toSet(), {'q_old_a', 'q_old_b'});
     });
 
     test('skips failed records that require manual retry', () async {
@@ -673,9 +718,11 @@ ActivityUploadService _failingUploadService(
 ActivityUploadService _uploadServiceCapturing(
   List<String?> keys, {
   required int status,
+  Future<void> Function()? ensureServerSupported,
 }) {
   return ActivityUploadService(
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
+    ensureServerSupported: ensureServerSupported,
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
           keys.add(idempotencyKey);

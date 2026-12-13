@@ -52,6 +52,10 @@ void main() {
         );
       });
 
+      test('aboutEndpoint', () {
+        expect(endpoints.aboutEndpoint, '/api/v1/about');
+      });
+
       test('serverSettingsEndpoint', () {
         expect(
           endpoints.serverSettingsEndpoint,

@@ -531,6 +531,12 @@ abstract class AppLocalizations {
   /// **'The server is being upgraded. Try again later.'**
   String get errorServerUpgradeInProgress;
 
+  /// Shown when the server runs an Endurain release older than the app supports; minimumVersion is the oldest supported release - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This server runs an older version of Endurain. The app needs Endurain {minimumVersion} or newer.'**
+  String errorServerVersionUnsupported(String minimumVersion);
+
   /// Error shown when the platform keychain or secure storage fails to delete - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
@@ -2006,6 +2012,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not secure (HTTP)'**
   String get serverNotSecure;
+
+  /// Banner above the app while the signed-in server runs an Endurain release older than the app supports; minimumVersion is the oldest supported release - Used in: server_version_banner.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Your Endurain server needs to be updated to {minimumVersion} or newer. Until then, activities stay on this phone and upload after the update.'**
+  String serverVersionUnsupportedBanner(String minimumVersion);
 
   /// Fallback shown when server settings have no configured value - Used in: server_settings_screen.dart
   ///

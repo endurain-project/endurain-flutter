@@ -45,6 +45,21 @@ void main() {
       );
     });
 
+    test('names the server version the app needs', () {
+      for (final details in [null, '0.21.0']) {
+        expect(
+          localizedErrorMessage(
+            AppException(
+              AppErrorCode.serverVersionUnsupported,
+              details: details,
+            ),
+            l10n,
+          ),
+          l10n.errorServerVersionUnsupported('0.22.0'),
+        );
+      }
+    });
+
     test('says "too many attempts" for a rate-limited sign-in step', () {
       for (final code in [
         AppErrorCode.loginFailed,
