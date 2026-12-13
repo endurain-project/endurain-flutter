@@ -6,7 +6,7 @@
 
 [versions]
 agp = "9.5.3"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 composeBom = "2026.11.01"
 wearCompose = "1.7.2"
 wearProtolayout = "1.4.2"
