@@ -166,6 +166,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'No s\'han pogut llegir les dades de salut';
 
   @override
+  String get errorHealthSaveFailed =>
+      'No s\'ha pogut desar l\'entrenament a salut';
+
+  @override
   String get errorLoginError => 'No s\'ha pogut iniciar la sessió';
 
   @override
@@ -1416,6 +1420,39 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'No importable';
+
+  @override
+  String get healthSaveSettingsTitle => 'Desa a salut';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Afegeix els teus enregistraments a la plataforma de salut';
+
+  @override
+  String get healthSaveToggleLabel => 'Desa els enregistraments';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Cada entrenament que enregistres en aquest iPhone s\'afegeix a Apple Health, amb la ruta, la distància i la freqüència cardíaca. L\'Apple Watch desa els seus propis entrenaments.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Cada entrenament que enregistres en aquest telèfon o al rellotge Wear OS s\'afegeix a Health Connect, amb la ruta, la distància i la freqüència cardíaca.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain no té permís per desar entrenaments.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Si no apareix cap sol·licitud, obre l\'app Salut, toca la foto de perfil i després Apps i serveis. Selecciona Endurain i permet-li compartir Entrenaments, Rutes d\'entrenament, distàncies i Freqüència cardíaca.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Si no apareix cap sol·licitud, obre Health Connect i permet que Endurain escrigui exercici, rutes d\'exercici, distància i freqüència cardíaca.';
+
+  @override
+  String get healthSaveAllowAccess => 'Permet l\'accés';
 
   @override
   String get healthSyncViewAvailable => 'Disponibles';

@@ -158,6 +158,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorHealthReadFailed => 'Could not read health data';
 
   @override
+  String get errorHealthSaveFailed => 'Could not save the workout to health';
+
+  @override
   String get errorLoginError => 'Could not sign in';
 
   @override
@@ -1377,6 +1380,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Non-importable';
+
+  @override
+  String get healthSaveSettingsTitle => 'Save to health';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Add your recordings to your health platform';
+
+  @override
+  String get healthSaveToggleLabel => 'Save recordings';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Each workout you record on this iPhone is added to Apple Health, with its route, distance and heart rate. Apple Watch saves its own workouts.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Each workout you record on this phone or on your Wear OS watch is added to Health Connect, with its route, distance and heart rate.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain is not allowed to save workouts.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'If no prompt appears, open the Health app, tap your profile picture, then Apps and Services. Select Endurain and allow it to share Workouts, Workout Routes, distances and Heart Rate.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'If no prompt appears, open Health Connect and allow Endurain to write exercise, exercise routes, distance and heart rate.';
+
+  @override
+  String get healthSaveAllowAccess => 'Allow access';
 
   @override
   String get healthSyncViewAvailable => 'Available';

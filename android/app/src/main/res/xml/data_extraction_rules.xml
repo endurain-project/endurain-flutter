@@ -3,6 +3,7 @@
     <cloud-backup>
         <exclude domain="database" path="activity.db" />
         <exclude domain="database" path="health_import.db" />
+        <exclude domain="database" path="health_save.db" />
         <exclude domain="file" path="activity_records" />
         <exclude domain="file" path="endurain_private" />
         <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
@@ -13,6 +14,7 @@
     <device-transfer>
         <exclude domain="database" path="activity.db" />
         <exclude domain="database" path="health_import.db" />
+        <exclude domain="database" path="health_save.db" />
         <exclude domain="file" path="activity_records" />
         <exclude domain="file" path="endurain_private" />
         <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />

@@ -86,6 +86,10 @@
 		AB0000000000000000000011 /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000001 /* AppLogger.swift */; };
 		AB0000000000000000000021 /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000001 /* AppLogger.swift */; };
 		AB0000000000000000000012 /* HealthKitActivityMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000002 /* HealthKitActivityMapping.swift */; };
+		AC00000000000000000000A2 /* HealthWorkoutWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC00000000000000000000A1 /* HealthWorkoutWriter.swift */; };
+		AC00000000000000000000A3 /* HealthWorkoutWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC00000000000000000000A1 /* HealthWorkoutWriter.swift */; };
+		AC00000000000000000000A5 /* HealthWorkoutSaveChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC00000000000000000000A4 /* HealthWorkoutSaveChannel.swift */; };
+		AC00000000000000000000A7 /* HealthWorkoutSavePayloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC00000000000000000000A6 /* HealthWorkoutSavePayloadTests.swift */; };
 		AB0000000000000000000022 /* HealthKitActivityMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000002 /* HealthKitActivityMapping.swift */; };
 		AB0000000000000000000013 /* LocationManagerConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000003 /* LocationManagerConfiguration.swift */; };
 		AB0000000000000000000023 /* LocationManagerConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000003 /* LocationManagerConfiguration.swift */; };
@@ -225,6 +229,9 @@
 		DF0000000000000000000001 /* DurableLogFile.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/DurableLogFile.swift; sourceTree = "<group>"; };
 		AB0000000000000000000001 /* AppLogger.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/AppLogger.swift; sourceTree = "<group>"; };
 		AB0000000000000000000002 /* HealthKitActivityMapping.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/HealthKitActivityMapping.swift; sourceTree = "<group>"; };
+		AC00000000000000000000A1 /* HealthWorkoutWriter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/HealthWorkoutWriter.swift; sourceTree = "<group>"; };
+		AC00000000000000000000A4 /* HealthWorkoutSaveChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Health/HealthWorkoutSaveChannel.swift; sourceTree = "<group>"; };
+		AC00000000000000000000A6 /* HealthWorkoutSavePayloadTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HealthWorkoutSavePayloadTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000000003 /* LocationManagerConfiguration.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/LocationManagerConfiguration.swift; sourceTree = "<group>"; };
 		AB0000000000000000000004 /* WorkoutManager+Recovery.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "WorkoutManager+Recovery.swift"; sourceTree = "<group>"; };
 		AB0000000000000000000005 /* WorkoutManager+Finishing.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "WorkoutManager+Finishing.swift"; sourceTree = "<group>"; };
@@ -426,6 +433,7 @@
 				AA00000000000000000000C7 /* AnnouncementStateCacheTests.swift */,
 				AA00000000000000000000CB /* HealthKitHeartRateMonitorTests.swift */,
 				AA00000000000000000000F3 /* HeartRateSeriesEncodingTests.swift */,
+				AC00000000000000000000A6 /* HealthWorkoutSavePayloadTests.swift */,
 				AA0000000000000000000108 /* HealthBackgroundSyncTests.swift */,
 				CC0000000000000000000010 /* WatchTransportTests.swift */,
 				5A000000000000000000000A /* WatchSettingsTests.swift */,
@@ -510,6 +518,7 @@
 				AA00000000000000000000F1 /* HeartRateSeriesChannel.swift */,
 				AA0000000000000000000100 /* HealthKitErrorCode.swift */,
 				AA0000000000000000000102 /* HealthWorkoutChangesChannel.swift */,
+				AC00000000000000000000A4 /* HealthWorkoutSaveChannel.swift */,
 				AA0000000000000000000104 /* HealthBackgroundSyncChannel.swift */,
 				AA0000000000000000000106 /* HealthBackgroundSync.swift */,
 				CC0000000000000000000005 /* WatchConnectivityBridge.swift */,
@@ -567,6 +576,7 @@
 				AB0000000000000000000001 /* AppLogger.swift */,
 				DF0000000000000000000001 /* DurableLogFile.swift */,
 				AB0000000000000000000002 /* HealthKitActivityMapping.swift */,
+				AC00000000000000000000A1 /* HealthWorkoutWriter.swift */,
 				AB0000000000000000000003 /* LocationManagerConfiguration.swift */,
 				1A0000000000000000000002 /* WorkoutActivityAttributes.swift */,
 				AA00000000000000000000C8 /* MovementAutoPauseDetector.swift */,
@@ -930,6 +940,7 @@
 				AA00000000000000000000C6 /* AnnouncementStateCacheTests.swift in Sources */,
 				AA00000000000000000000CA /* HealthKitHeartRateMonitorTests.swift in Sources */,
 				AA00000000000000000000F4 /* HeartRateSeriesEncodingTests.swift in Sources */,
+				AC00000000000000000000A7 /* HealthWorkoutSavePayloadTests.swift in Sources */,
 				AA0000000000000000000109 /* HealthBackgroundSyncTests.swift in Sources */,
 				DD0000000000000000000012 /* WatchTransportTests.swift in Sources */,
 				5A000000000000000000000B /* WatchSettingsTests.swift in Sources */,
@@ -983,6 +994,8 @@
 				DD000000000000000000000B /* WatchLinkState.swift in Sources */,
 				AB0000000000000000000011 /* AppLogger.swift in Sources */,
 				AB0000000000000000000012 /* HealthKitActivityMapping.swift in Sources */,
+				AC00000000000000000000A2 /* HealthWorkoutWriter.swift in Sources */,
+				AC00000000000000000000A5 /* HealthWorkoutSaveChannel.swift in Sources */,
 				AB0000000000000000000013 /* LocationManagerConfiguration.swift in Sources */,
 				FF0000000000000000000102 /* ActivityAnnouncementController.swift in Sources */,
 				FF0000000000000000000101 /* LocationFixPolicy.swift in Sources */,
@@ -1005,6 +1018,7 @@
 				DD0000000000000000000017 /* WatchStorage.swift in Sources */,
 				AB0000000000000000000021 /* AppLogger.swift in Sources */,
 				AB0000000000000000000022 /* HealthKitActivityMapping.swift in Sources */,
+				AC00000000000000000000A3 /* HealthWorkoutWriter.swift in Sources */,
 				AB0000000000000000000023 /* LocationManagerConfiguration.swift in Sources */,
 				DD000000000000000000000C /* EndurainWatchApp.swift in Sources */,
 				DD000000000000000000000D /* WorkoutManager.swift in Sources */,

@@ -187,6 +187,10 @@
   "@errorHealthReadFailed": {
     "description": "Health data read error - Used in: error_localizations.dart"
   },
+  "errorHealthSaveFailed": "Could not save the workout to health",
+  "@errorHealthSaveFailed": {
+    "description": "Health save error - Used in: error_localizations.dart"
+  },
   "errorLoginError": "Could not sign in",
   "@errorLoginError": {
     "description": "Generic login error - Used in: error_localizations.dart"
@@ -1801,6 +1805,42 @@
   "healthSyncBadgeNonImportable": "Non-importable",
   "@healthSyncBadgeNonImportable": {
     "description": "Badge on a workout row that has no GPS route and cannot be imported - Used in: health_sync_screen.dart"
+  },
+  "healthSaveSettingsTitle": "Save to health",
+  "@healthSaveSettingsTitle": {
+    "description": "Settings tile label and screen title for saving recordings to Apple Health or Health Connect - Used in: settings_screen.dart, health_save_settings_screen.dart"
+  },
+  "healthSaveSettingsSubtitle": "Add your recordings to your health platform",
+  "@healthSaveSettingsSubtitle": {
+    "description": "Settings tile subtitle - Used in: settings_screen.dart"
+  },
+  "healthSaveToggleLabel": "Save recordings",
+  "@healthSaveToggleLabel": {
+    "description": "Switch label - Used in: health_save_settings_screen.dart"
+  },
+  "healthSaveToggleDescriptionIos": "Each workout you record on this iPhone is added to Apple Health, with its route, distance and heart rate. Apple Watch saves its own workouts.",
+  "@healthSaveToggleDescriptionIos": {
+    "description": "Switch description on iOS - Used in: health_save_settings_screen.dart"
+  },
+  "healthSaveToggleDescriptionAndroid": "Each workout you record on this phone or on your Wear OS watch is added to Health Connect, with its route, distance and heart rate.",
+  "@healthSaveToggleDescriptionAndroid": {
+    "description": "Switch description on Android - Used in: health_save_settings_screen.dart"
+  },
+  "healthSaveAccessMissing": "Endurain is not allowed to save workouts.",
+  "@healthSaveAccessMissing": {
+    "description": "Shown when saving is on but access is missing - Used in: health_save_settings_screen.dart"
+  },
+  "healthSaveAccessHintIos": "If no prompt appears, open the Health app, tap your profile picture, then Apps and Services. Select Endurain and allow it to share Workouts, Workout Routes, distances and Heart Rate.",
+  "@healthSaveAccessHintIos": {
+    "description": "How to allow saving on iOS - Used in: health_save_settings_screen.dart"
+  },
+  "healthSaveAccessHintAndroid": "If no prompt appears, open Health Connect and allow Endurain to write exercise, exercise routes, distance and heart rate.",
+  "@healthSaveAccessHintAndroid": {
+    "description": "How to allow saving on Android - Used in: health_save_settings_screen.dart"
+  },
+  "healthSaveAllowAccess": "Allow access",
+  "@healthSaveAllowAccess": {
+    "description": "Button that asks for access to save workouts - Used in: health_save_settings_screen.dart"
   },
   "healthSyncViewAvailable": "Available",
   "@healthSyncViewAvailable": {

@@ -14,13 +14,13 @@ const _endurainAppId = 'com.endurain.endurain';
 /// Whether [sourceId] (the writing app's bundle id or package name) is one of
 /// Endurain's own apps.
 ///
-/// The only workouts Endurain saves come from its companion watch app. They
-/// reach the phone through the watch transport, so Health Sync never offers or
-/// imports them. Any id of the app family counts, because a watch workout does
-/// not always reach the phone under the watch app's own id. Filtering by source
-/// (rather than only by the health workout id a handoff carries) also covers a
-/// workout that syncs to the phone's health store before the watch's own
-/// transfer arrives.
+/// The workouts Endurain saves are recordings it already holds: the phone's
+/// own, and its companion watch app's, which reach the phone through the watch
+/// transport. Health Sync never offers or imports them. Any id of the app
+/// family counts, because a watch workout does not always reach the phone
+/// under the watch app's own id. Filtering by source (rather than only by the
+/// health workout id a handoff carries) also covers a workout that syncs to
+/// the phone's health store before the watch's own transfer arrives.
 bool _isEndurainSource(String sourceId) =>
     sourceId == _endurainAppId || sourceId.startsWith('$_endurainAppId.');
 

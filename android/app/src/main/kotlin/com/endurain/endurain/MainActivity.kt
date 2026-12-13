@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.endurain.endurain.activity.ActivityRecorderChannel
 import com.endurain.endurain.activity.NotificationPermissionGate
 import com.endurain.endurain.health.HealthBackgroundSyncChannel
+import com.endurain.endurain.health.HealthWorkoutSaveChannel
 import com.endurain.endurain.health.HealthBackgroundSyncRunner
 import com.endurain.endurain.health.HealthBackgroundSyncWorker
 import com.endurain.endurain.watch.WatchInbox
@@ -22,6 +23,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var healthConnectSettingsChannel: HealthConnectSettingsChannel? = null
     private var watchTransportChannel: WatchTransportChannel? = null
     private var healthBackgroundSyncChannel: HealthBackgroundSyncChannel? = null
+    private var healthWorkoutSaveChannel: HealthWorkoutSaveChannel? = null
 
     /**
      * Asks for the Android 13+ notification permission when Dart requests it
@@ -65,6 +67,9 @@ class MainActivity : FlutterFragmentActivity() {
         healthConnectSettingsChannel = HealthConnectSettingsChannel(this).also {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
         }
+        healthWorkoutSaveChannel = HealthWorkoutSaveChannel(applicationContext).also {
+            it.register(flutterEngine.dartExecutor.binaryMessenger)
+        }
         recorderChannel = ActivityRecorderChannel(
             applicationContext,
             notificationPermission = notificationPermissionGate,
@@ -93,6 +98,8 @@ class MainActivity : FlutterFragmentActivity() {
         deviceMeasurementSystemChannel = null
         healthConnectSettingsChannel?.unregister()
         healthConnectSettingsChannel = null
+        healthWorkoutSaveChannel?.unregister()
+        healthWorkoutSaveChannel = null
         recorderChannel?.unregister()
         recorderChannel = null
         // Dart can no longer receive the answer; do not leave its call hanging.

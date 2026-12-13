@@ -165,6 +165,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem sikerült beolvasni az egészségügyi adatokat';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Az edzést nem sikerült menteni az egészségadatokba';
+
+  @override
   String get errorLoginError => 'Nem sikerült bejelentkezni';
 
   @override
@@ -1404,6 +1408,38 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Nem importálható';
+
+  @override
+  String get healthSaveSettingsTitle => 'Mentés az egészségadatokba';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Felvételeid hozzáadása az egészségügyi platformhoz';
+
+  @override
+  String get healthSaveToggleLabel => 'Felvételek mentése';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Az ezen az iPhone-on rögzített minden edzés bekerül az Apple Healthbe az útvonallal, távolsággal és pulzussal együtt. Az Apple Watch maga menti az edzéseit.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Az ezen a telefonon vagy a Wear OS-órán rögzített minden edzés bekerül a Health Connectbe az útvonallal, távolsággal és pulzussal együtt.';
+
+  @override
+  String get healthSaveAccessMissing => 'Az Endurain nem menthet edzéseket.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Ha nem jelenik meg kérés, nyisd meg az Egészség appot, koppints a profilképedre, majd az Appok és szolgáltatások elemre. Válaszd az Endurain appot, és engedélyezd az Edzések, Edzésútvonalak, távolságok és a Pulzus megosztását.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Ha nem jelenik meg kérés, nyisd meg a Health Connectet, és engedélyezd az Endurain számára a mozgás, mozgásútvonalak, távolság és pulzus írását.';
+
+  @override
+  String get healthSaveAllowAccess => 'Hozzáférés engedélyezése';
 
   @override
   String get healthSyncViewAvailable => 'Elérhető';

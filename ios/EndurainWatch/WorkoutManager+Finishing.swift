@@ -82,7 +82,7 @@ extension WorkoutManager {
         await route.waitForRoute()
         do {
             try await builder.endCollection(at: endedAt)
-            try await builder.addMetadata(WorkoutHealthKit.metadata(sessionId: sessionId))
+            try await builder.addMetadata(HealthWorkoutWriter.metadata(syncIdentifier: sessionId))
             let workout = try await builder.finishWorkout()
             return (true, workout?.uuid.uuidString)
         } catch {

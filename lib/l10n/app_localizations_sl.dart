@@ -162,6 +162,10 @@ class AppLocalizationsSl extends AppLocalizations {
       'Ni bilo mogoče prebrati zdravstvenih podatkov';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Treninga ni bilo mogoče shraniti v zdravje';
+
+  @override
   String get errorLoginError => 'Prijava ni mogoča';
 
   @override
@@ -1417,6 +1421,39 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Ni mogoče uvoziti';
+
+  @override
+  String get healthSaveSettingsTitle => 'Shrani v zdravje';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Dodajte svoje posnetke na platformo za zdravje';
+
+  @override
+  String get healthSaveToggleLabel => 'Shranjuj posnetke';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Vsak trening, posnet na tem iPhonu, se doda v Apple Health s potjo, razdaljo in srčnim utripom. Apple Watch svoje treninge shrani sam.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Vsak trening, posnet na tem telefonu ali na uri Wear OS, se doda v Health Connect s potjo, razdaljo in srčnim utripom.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain nima dovoljenja za shranjevanje treningov.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Če se zahteva ne prikaže, odprite aplikacijo Zdravje, tapnite svojo profilno sliko in nato Aplikacije in storitve. Izberite Endurain in dovolite deljenje Treningov, Poti treningov, razdalj in Srčnega utripa.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Če se zahteva ne prikaže, odprite Health Connect in dovolite Endurainu zapisovanje vadbe, poti vadbe, razdalje in srčnega utripa.';
+
+  @override
+  String get healthSaveAllowAccess => 'Dovoli dostop';
 
   @override
   String get healthSyncViewAvailable => 'Na voljo';

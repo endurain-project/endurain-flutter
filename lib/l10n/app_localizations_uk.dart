@@ -163,6 +163,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Не вдалося прочитати дані про стан здоров\'я';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Не вдалося зберегти тренування в здоров\'я';
+
+  @override
   String get errorLoginError => 'Не вдалося увійти';
 
   @override
@@ -1389,6 +1393,39 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Не імпортується';
+
+  @override
+  String get healthSaveSettingsTitle => 'Зберігати в здоров\'я';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Додавайте свої записи до платформи здоров\'я';
+
+  @override
+  String get healthSaveToggleLabel => 'Зберігати записи';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Кожне тренування, записане на цьому iPhone, додається до Apple Health із маршрутом, відстанню та пульсом. Apple Watch зберігає свої тренування самостійно.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Кожне тренування, записане на цьому телефоні або на годиннику з Wear OS, додається до Health Connect із маршрутом, відстанню та пульсом.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain не має дозволу зберігати тренування.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Якщо запит не з\'явився, відкрийте програму «Здоров\'я», торкніться фото профілю, а потім «Програми та сервіси». Виберіть Endurain і дозвольте надсилати тренування, маршрути тренувань, відстані та пульс.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Якщо запит не з\'явився, відкрийте Health Connect і дозвольте Endurain записувати вправи, маршрути вправ, відстань і пульс.';
+
+  @override
+  String get healthSaveAllowAccess => 'Дозволити доступ';
 
   @override
   String get healthSyncViewAvailable => 'Доступні';

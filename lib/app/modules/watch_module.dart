@@ -21,11 +21,17 @@ class WatchModule {
   WatchModule({
     required AppInfrastructure infra,
     required ActivityModule activity,
+    Future<void> Function()? saveToHealth,
   }) : _infra = infra,
-       _activity = activity;
+       _activity = activity,
+       _saveToHealth = saveToHealth;
 
   final AppInfrastructure _infra;
   final ActivityModule _activity;
+
+  /// Saves the pending recordings to Health, those of the Wear OS app among
+  /// them.
+  final Future<void> Function()? _saveToHealth;
 
   /// Durable record of ingested watch sessions, used for deduplication and
   /// to let Health Sync skip workouts a watch session already covers.
@@ -38,6 +44,9 @@ class WatchModule {
         repository: _activity.localActivities,
         ledger: ledger,
         finalizer: _activity.finalizer,
+        // The Apple Watch app saves its workouts to Health itself; the
+        // phone saves those of the Wear OS app.
+        watchSavesToHealth: defaultTargetPlatform == TargetPlatform.iOS,
         diagnostics: _infra.diagnostics,
       );
 
@@ -47,7 +56,12 @@ class WatchModule {
     transport: createTransportAdapter(),
     ingestionService: ingestion,
     readSettings: _readSettings,
-    onActivitiesIngested: _activity.uploadQueue.drain,
+    onActivitiesIngested: () async {
+      await Future.wait([
+        _activity.uploadQueue.drain(),
+        ?_saveToHealth?.call(),
+      ]);
+    },
     diagnostics: _infra.diagnostics,
   );
 

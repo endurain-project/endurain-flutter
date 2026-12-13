@@ -165,6 +165,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get errorHealthReadFailed => 'Kunde inte läsa hälsodata';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Det gick inte att spara träningspasset i hälsa';
+
+  @override
   String get errorLoginError => 'Det gick inte att logga in';
 
   @override
@@ -1392,6 +1396,39 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Ej importerbar';
+
+  @override
+  String get healthSaveSettingsTitle => 'Spara i hälsa';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Lägg till dina inspelningar i din hälsoplattform';
+
+  @override
+  String get healthSaveToggleLabel => 'Spara inspelningar';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Varje träningspass du spelar in på den här iPhonen läggs till i Apple Hälsa med rutt, distans och puls. Apple Watch sparar sina egna träningspass.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Varje träningspass du spelar in på den här telefonen eller på din Wear OS-klocka läggs till i Health Connect med rutt, distans och puls.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain har inte behörighet att spara träningspass.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Om ingen förfrågan visas öppnar du appen Hälsa, trycker på din profilbild och sedan på Appar och tjänster. Välj Endurain och tillåt delning av Träningspass, Träningsrutter, distanser och Puls.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Om ingen förfrågan visas öppnar du Health Connect och tillåter Endurain att skriva träning, träningsrutter, distans och puls.';
+
+  @override
+  String get healthSaveAllowAccess => 'Tillåt åtkomst';
 
   @override
   String get healthSyncViewAvailable => 'Tillgängliga';

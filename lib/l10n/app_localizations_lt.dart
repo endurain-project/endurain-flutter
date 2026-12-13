@@ -160,6 +160,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get errorHealthReadFailed => 'Nepavyko perskaityti sveikatos duomenų';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Nepavyko įrašyti treniruotės į sveikatos duomenis';
+
+  @override
   String get errorLoginError => 'Nepavyko prisijungti';
 
   @override
@@ -1387,6 +1391,39 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Negalima importuoti';
+
+  @override
+  String get healthSaveSettingsTitle => 'Įrašyti į sveikatos duomenis';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Pridėkite savo įrašus į sveikatos platformą';
+
+  @override
+  String get healthSaveToggleLabel => 'Įrašyti treniruotes';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Kiekviena šiuo iPhone įrašyta treniruotė pridedama į Apple Health su maršrutu, atstumu ir pulsu. Apple Watch savo treniruotes įrašo pats.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Kiekviena šiuo telefonu ar Wear OS laikrodžiu įrašyta treniruotė pridedama į Health Connect su maršrutu, atstumu ir pulsu.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain neleidžiama įrašyti treniruočių.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Jei užklausa nepasirodo, atidarykite programą Sveikata, palieskite savo profilio nuotrauką, tada Programos ir paslaugos. Pasirinkite Endurain ir leiskite bendrinti treniruotes, treniruočių maršrutus, atstumus ir pulsą.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Jei užklausa nepasirodo, atidarykite Health Connect ir leiskite Endurain rašyti mankštą, mankštos maršrutus, atstumą ir pulsą.';
+
+  @override
+  String get healthSaveAllowAccess => 'Leisti prieigą';
 
   @override
   String get healthSyncViewAvailable => 'Galimos';

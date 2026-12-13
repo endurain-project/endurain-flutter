@@ -2,23 +2,30 @@ import 'package:endurain/app/app_infrastructure.dart';
 import 'package:endurain/app/modules/activity_module.dart';
 import 'package:endurain/app/modules/auth_module.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
+import 'package:endurain/features/health/controllers/health_save_settings_controller.dart';
 import 'package:endurain/features/health/controllers/health_sync_controller.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
+import 'package:endurain/features/health/repositories/health_save_settings_repository.dart';
 import 'package:endurain/features/health/repositories/health_sync_settings_repository.dart';
+import 'package:endurain/features/health/repositories/sqflite_health_save_store.dart';
 import 'package:endurain/features/health/services/health_auto_sync_service.dart';
 import 'package:endurain/features/health/services/health_background_sync_adapter.dart';
 import 'package:endurain/features/health/services/health_package_platform_adapter.dart';
+import 'package:endurain/features/health/services/health_package_workout_save_adapter.dart';
 import 'package:endurain/features/health/services/health_platform_adapter.dart';
+import 'package:endurain/features/health/services/health_save_queue.dart';
 import 'package:endurain/features/health/services/health_sync_service.dart';
 import 'package:endurain/features/health/services/health_workout_changes_reader.dart';
 import 'package:endurain/features/health/services/health_workout_gpx_builder.dart';
+import 'package:endurain/features/health/services/health_workout_save_adapter.dart';
 import 'package:endurain/features/health/services/heart_rate_series_reader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
 
 /// Wires the Health platform sync feature (Apple HealthKit / Android Health
 /// Connect): import provenance, sync settings, the sync and automatic-import
-/// services, the background trigger, and the route-owned sync controller.
+/// services, the background trigger, the route-owned sync controller, and
+/// the save of recordings to Health.
 ///
 /// Depends on [AppInfrastructure], [AuthModule] (for the active connection
 /// profile), and [ActivityModule] (imported workouts become local activities
@@ -92,6 +99,34 @@ class HealthModule {
   /// destroyed.
   Future<void> reportBackgroundSyncFinished({required bool succeeded}) {
     return _backgroundSync.reportFinished(succeeded: succeeded);
+  }
+
+  late final HealthSaveSettingsRepository saveSettings =
+      HealthSaveSettingsRepository(preferences: _infra.preferences);
+
+  late final HealthWorkoutSaveAdapter _workoutSaveAdapter =
+      isMobilePlatform && _infra.config.healthSyncEnabled
+      ? HealthPackageWorkoutSaveAdapter(platform: defaultTargetPlatform)
+      : const UnsupportedHealthWorkoutSaveAdapter();
+
+  /// Saves recordings to Health. After a pass that saved or dropped saves,
+  /// the upload queue deletes the GPX files it kept for them.
+  late final HealthSaveQueue saveQueue = HealthSaveQueue(
+    store: SqfliteHealthSaveStore(),
+    settings: saveSettings,
+    adapter: _workoutSaveAdapter,
+    localActivities: _activity.localActivities,
+    onSavesSettled: _activity.uploadQueue.drain,
+    diagnostics: _infra.diagnostics,
+  );
+
+  /// Creates a route-owned controller of the Save to Health settings.
+  HealthSaveSettingsController createSaveSettingsController() {
+    return HealthSaveSettingsController(
+      settings: saveSettings,
+      adapter: _workoutSaveAdapter,
+      queue: saveQueue,
+    );
   }
 
   /// Creates a route-owned controller for health-platform workout sync.

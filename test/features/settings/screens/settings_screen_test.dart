@@ -367,7 +367,39 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.healthSyncSettingsTitle), findsNothing);
+    expect(find.text(l10n.healthSaveSettingsTitle), findsNothing);
     expect(find.text(l10n.sensorsTitle), findsOneWidget);
+  });
+
+  testWidgets('SettingsScreen opens Save to Health, guests included', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final localeController = buildLocaleController();
+    addTearDown(localeController.dispose);
+
+    await tester.pumpWidget(
+      AdaptiveApp(
+        title: 'Test',
+        home: SettingsScreen(
+          destinations: placeholderSettingsDestinations(
+            healthSave: (_) => const Text('health save destination'),
+          ),
+          healthSyncEnabled: true,
+          isGuest: true,
+          controller: buildSettingsController(),
+          localeController: localeController,
+          urlLauncherService: FakeUrlLauncherService(launched: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(l10n.healthSaveSettingsTitle));
+    await tester.pumpAndSettle();
+
+    expect(find.text('health save destination'), findsOneWidget);
   });
 }
 

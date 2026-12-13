@@ -1,3 +1,4 @@
+import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
 import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
@@ -48,6 +49,38 @@ void main() {
         end: DateTime.utc(2025, 6, 2),
       );
       expect(workouts, isEmpty);
+    });
+
+    test('reports no declined history access', () {
+      expect(adapter.historyAccessDeclined, isFalse);
+    });
+
+    test('has no workout changes to read', () async {
+      await expectLater(
+        adapter.workoutChangesToken(),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.code,
+            'code',
+            AppErrorCode.healthUnavailable,
+          ),
+        ),
+      );
+      await expectLater(
+        adapter.workoutChangesSince('token'),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.code,
+            'code',
+            AppErrorCode.healthUnavailable,
+          ),
+        ),
+      );
+    });
+
+    test('has no background read access and cannot ask for it', () async {
+      expect(await adapter.hasBackgroundReadAccess(), isFalse);
+      expect(await adapter.requestBackgroundReadAccess(), isFalse);
     });
   });
 }

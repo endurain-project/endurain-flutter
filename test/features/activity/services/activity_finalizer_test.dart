@@ -89,6 +89,30 @@ void main() {
     expect(gpx, endsWith('</gpx>\n'));
   });
 
+  test('queues a stored recording for Health', () async {
+    final queued = <String>[];
+    final track = points(3);
+    final finalizer = ActivityFinalizer(
+      repository: repository,
+      summaryBuilder: const LocalActivitySummaryBuilder(),
+      queueHealthSave: (record) async => queued.add(record.id),
+    );
+
+    await finalizer.finalize(
+      state: completedState(track),
+      pages: pagesOf(track),
+      id: 'phone',
+    );
+    await finalizer.finalize(
+      state: completedState(track),
+      pages: pagesOf(track),
+      id: 'in-health',
+      saveToHealth: false,
+    );
+
+    expect(queued, ['phone']);
+  });
+
   test('writes the same GPX however the points are paged', () async {
     final track = points(40);
     final state = completedState(track);

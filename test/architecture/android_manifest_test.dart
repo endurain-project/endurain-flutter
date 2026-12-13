@@ -27,6 +27,25 @@ void main() {
     );
   });
 
+  test('Android declares every Health Connect workout write permission', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    final permissions = RegExp(
+      r'<uses-permission\s+android:name="([^"]+)"\s*/>',
+    ).allMatches(manifest).map((match) => match.group(1)).toSet();
+
+    // Saving a recording writes its session, route, distance and heart rate.
+    expect(
+      permissions,
+      containsAll(<String>{
+        'android.permission.health.WRITE_EXERCISE',
+        'android.permission.health.WRITE_EXERCISE_ROUTE',
+        'android.permission.health.WRITE_DISTANCE',
+        'android.permission.health.WRITE_HEART_RATE',
+      }),
+    );
+  });
+
   test('Android requests no Health Connect data the app does not use', () {
     final manifest = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();
@@ -44,6 +63,10 @@ void main() {
       'android.permission.health.READ_EXERCISE_ROUTES',
       'android.permission.health.READ_HEALTH_DATA_HISTORY',
       'android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND',
+      'android.permission.health.WRITE_EXERCISE',
+      'android.permission.health.WRITE_EXERCISE_ROUTE',
+      'android.permission.health.WRITE_DISTANCE',
+      'android.permission.health.WRITE_HEART_RATE',
     });
   });
 
@@ -193,6 +216,7 @@ void main() {
       expect(rules, contains('path="endurain_private"'));
       expect(rules, contains('path="activity.db"'));
       expect(rules, contains('path="health_import.db"'));
+      expect(rules, contains('path="health_save.db"'));
       expect(rules, contains('path="FlutterSecureStorage.xml"'));
       expect(rules, contains('path="FlutterSecureKeyStorage.xml"'));
       expect(rules, contains('path="FlutterSecureStorageConfiguration.xml"'));
