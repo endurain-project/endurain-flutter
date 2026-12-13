@@ -26,7 +26,7 @@ androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4
 androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version = "2.11.1" }
 androidx-wear = { module = "androidx.wear:wear", version = "1.4.0" }
-androidx-wear-ongoing = { module = "androidx.wear:wear-ongoing", version = "1.1.0" }
+androidx-wear-ongoing = { module = "androidx.wear:wear-ongoing", version = "1.1.1" }
 androidx-wear-compose-material3 = { module = "androidx.wear.compose:compose-material3", version.ref = "wearCompose" }
 androidx-wear-compose-foundation = { module = "androidx.wear.compose:compose-foundation", version.ref = "wearCompose" }
 androidx-wear-protolayout = { module = "androidx.wear.protolayout:protolayout", version.ref = "wearProtolayout" }
