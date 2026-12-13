@@ -37,6 +37,7 @@ This release requires Endurain server v0.22 or newer. Older app versions cannot 
 - Signing up from the app: when the server accepts new accounts, the login step shows a "Sign up" button under the login button. The form asks for a name, username and email address, and for a password unless the server verifies the email address first; the password is then chosen from the emailed link. Afterwards the app says whether the account can sign in now, waits for a verification email, or needs an administrator's approval, can send the verification email again, and fills in the username on the login form.
 - CI changes:
   - CI lints the Android phone app (`:app:lintDebug`), as it already did for the Wear OS app.
+  - The Test job keeps its coverage report (`lcov.info`) as an artifact for seven days, so a coverage gate failure can be compared with a passing run.
   - A dead-code check (`tool/check_dead_code.dart`) fails when a public declaration in `lib/` is referenced nowhere in `lib/`. Justified exceptions are listed, each with a reason, in `.github/dead-code-allowlist.txt`.
   - The iOS workflow also runs on pull requests that change iOS, watchOS, `lib/` or the shared test vectors, and it runs the new Apple Watch unit tests (`ios/EndurainWatchTests`).
   - The coverage gate counts every file in `lib/`, so a file no test loads now counts as 0% instead of being left out. An architecture test keeps the list of loaded files complete. The launch steps moved from `lib/main.dart` to the tested `lib/app/app_startup.dart`.
