@@ -245,6 +245,10 @@ class AppLocalizationsLt extends AppLocalizations {
       'Nepavyko pasiekti serverio. Patikrinkite ryšį ir serverio adresą';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Serveris naujinamas. Bandykite dar kartą vėliau.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nepavyksta ištrinti iš saugios saugyklos. Įrenginio saugykla gali būti nepasiekiama.';
 
@@ -648,6 +652,9 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get activityStatDuration => 'Laikas';
+
+  @override
+  String get activityStatElapsedTime => 'Praėjęs laikas';
 
   @override
   String get activityStatSpeed => 'Greitis';

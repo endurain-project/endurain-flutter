@@ -6,7 +6,9 @@ import 'package:endurain/features/activity/models/activity_recording_error.dart'
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/activity_upload_state.dart';
+import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/widgets/activity_recording_controls.dart';
+import 'package:endurain/features/activity/widgets/activity_stats_display.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -460,37 +462,55 @@ void main() {
       expect(deleted, isTrue);
     });
 
-    testWidgets('shows the richer summary for completed recordings', (
+    testWidgets('shows the summary of the saved record once it is stored', (
       tester,
     ) async {
-      await tester.pumpWidget(
-        _TestApp(
-          child: ActivityRecordingControls(
-            state: ActivityRecordingState(
-              status: ActivityRecordingStatus.completed,
-              activityType: ActivityType.ride,
+      final l10n = AppLocalizationsEn();
+      Future<void> pumpControls(LocalActivityRecord? completedRecord) =>
+          tester.pumpWidget(
+            _TestApp(
+              child: ActivityRecordingControls(
+                state: ActivityRecordingState(
+                  status: ActivityRecordingStatus.completed,
+                  activityType: ActivityType.ride,
+                ),
+                completedRecord: completedRecord,
+                selectedActivityType: ActivityType.ride,
+                onActivityTypeChanged: null,
+                onStart: null,
+                onPause: null,
+                onResume: null,
+                onStop: null,
+                uploadStatus: ActivityUploadStatus.uploaded,
+                onDone: () {},
+                onDelete: () {},
+              ),
             ),
-            selectedActivityType: ActivityType.ride,
-            onActivityTypeChanged: null,
-            onStart: null,
-            onPause: null,
-            onResume: null,
-            onStop: null,
-            uploadStatus: ActivityUploadStatus.uploaded,
-            onDone: () {},
-            onDelete: () {},
-          ),
+          );
+
+      await pumpControls(null);
+      expect(find.byType(ActivityStatsDisplay), findsOneWidget);
+      expect(find.text(l10n.activityHistorySummary), findsNothing);
+
+      await pumpControls(
+        LocalActivityRecord(
+          id: 'activity_1',
+          activityType: ActivityType.ride,
+          startedAt: DateTime.utc(2026, 6, 2, 10),
+          endedAt: DateTime.utc(2026, 6, 2, 10, 20),
+          elapsedDurationSeconds: 1200,
+          movingDurationSeconds: 1200,
+          distanceMeters: 8000,
+          pointCount: 1200,
+          gpxFileName: 'activity_1.gpx',
+          uploadStatus: LocalActivityUploadStatus.uploaded,
+          createdAt: DateTime.utc(2026, 6, 2, 10, 20),
+          updatedAt: DateTime.utc(2026, 6, 2, 10, 20),
         ),
       );
-
-      expect(
-        find.text(AppLocalizationsEn().activityHistorySummary),
-        findsOneWidget,
-      );
-      expect(
-        find.text(AppLocalizationsEn().activityStatMaxSpeed),
-        findsOneWidget,
-      );
+      expect(find.byType(ActivityStatsDisplay), findsNothing);
+      expect(find.text(l10n.activityHistorySummary), findsOneWidget);
+      expect(find.text('20:00'), findsOneWidget);
     });
   });
 }

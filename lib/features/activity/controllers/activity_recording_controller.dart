@@ -15,6 +15,7 @@ import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/activity_upload_state.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/stored_gpx.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
@@ -86,6 +87,10 @@ class ActivityRecordingController extends SafeNotifier {
   ActivityRecordingState get state => _state;
 
   ActivityType get selectedActivityType => _selectedActivityType;
+
+  /// The saved record of the finished recording on screen, or `null` until it
+  /// is stored.
+  LocalActivityRecord? get completedRecord => _completedLocalActivityRecord;
 
   ActivityUploadStatus get uploadStatus => _uploadStatus;
 
@@ -271,18 +276,20 @@ class ActivityRecordingController extends SafeNotifier {
       _setUploadState(ActivityUploadStatus.cleanupFailed, error: error);
       return;
     }
-    _completedLocalActivityId = null;
-    _completedLocalActivityRecord = null;
     _setUploadState(ActivityUploadStatus.idle);
     await _recordingService.discard();
+    // Kept until here, so the summary stays up until the recording is gone.
+    _completedLocalActivityId = null;
+    _completedLocalActivityRecord = null;
     _setState(_recordingService.state);
   }
 
   Future<void> clearCompleted() async {
-    _completedLocalActivityId = null;
-    _completedLocalActivityRecord = null;
     _setUploadState(ActivityUploadStatus.idle);
     await _recordingService.discard();
+    // Kept until here, so the summary stays up until the recording is gone.
+    _completedLocalActivityId = null;
+    _completedLocalActivityRecord = null;
     _setState(_recordingService.state);
   }
 
@@ -325,17 +332,14 @@ class ActivityRecordingController extends SafeNotifier {
         _completedLocalActivityRecord = existing;
         return existing;
       }
-      final gpxFileName = await _writeCompletedGpx(
-        completedState,
-        localActivityId,
-      );
-      if (gpxFileName == null) {
+      final gpx = await _writeCompletedGpx(completedState, localActivityId);
+      if (gpx == null) {
         return null;
       }
       final localRecord = await _finalizer.persist(
         state: completedState,
         id: localActivityId,
-        gpxFileName: gpxFileName,
+        gpx: gpx,
         connectionOrigin: _recordingService.connectionOrigin,
         connectionProfileId: _recordingService.connectionProfileId,
       );
@@ -357,7 +361,7 @@ class ActivityRecordingController extends SafeNotifier {
   /// Streams the GPX from the recorder's store. A file that cannot be stored
   /// fails like any local save (rethrown); a document that cannot be built
   /// fails as a GPX generation failure and returns null.
-  Future<String?> _writeCompletedGpx(
+  Future<StoredGpx?> _writeCompletedGpx(
     ActivityRecordingState completedState,
     String localActivityId,
   ) async {

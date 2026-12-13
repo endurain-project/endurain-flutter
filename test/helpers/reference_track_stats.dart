@@ -35,15 +35,12 @@ class ReferenceOutlierFilter {
   /// is never counted as distance or speed.
   final int maxConsecutiveDrops;
 
-  /// Fastest speed (m/s) considered plausible for [type], with headroom above
-  /// elite performance (running ~12.5 m/s, cycling downhill ~28 m/s).
+  /// Fastest speed (m/s) considered plausible for [type].
   static double maxSpeedMetersPerSecond(ActivityType? type) {
     return switch (type) {
-      ActivityType.run => 12.5,
-      ActivityType.walk => 5,
-      ActivityType.hike => 6,
-      ActivityType.ride => 28,
-      ActivityType.other || null => 90,
+      ActivityType.run || ActivityType.walk || ActivityType.hike => 12,
+      ActivityType.ride => 35,
+      ActivityType.other || null => 50,
     };
   }
 
@@ -120,13 +117,9 @@ class ReferenceOutlierFilter {
   }
 }
 
-/// Derives activity metrics from recorded track points.
-///
-/// The aggregation mirrors the Endurain backend's GPX importer so the numbers
-/// shown on the device match the ones the server derives from the same upload:
-/// speeds come from geodesic position deltas (the GPX carries no speed field),
-/// elevation is smoothed before deltas are summed, and zero heart-rate and
-/// power samples are treated as sensor dropouts rather than readings.
+/// Derives the live metrics from recorded track points: speeds come from
+/// geodesic position deltas, and zero heart-rate and power samples are treated
+/// as sensor dropouts rather than readings.
 class ReferenceStatsCalculator {
   ReferenceStatsCalculator({
     Distance? distance,
@@ -136,20 +129,6 @@ class ReferenceStatsCalculator {
 
   final Distance _distance;
   final ReferenceOutlierFilter _outlierFilter;
-
-  /// Number of consecutive speed samples whose median is compared when finding
-  /// the max speed. A single GPS glitch (or two) can no longer set the record.
-  /// Keep in sync with the backend's max speed calculation.
-  static const int _maxSpeedMedianWindow = 5;
-
-  /// Windows and threshold used by the backend's elevation smoothing pipeline.
-  /// Keep in sync with `compute_elevation_gain_and_loss` on the server; both
-  /// are verified against the shared fixture in `activity_stats_calculator_test`.
-  static const int _elevationMedianWindow = 9;
-  static const int _elevationAverageWindow = 21;
-  static const double _elevationThresholdMeters = 0.1;
-  static const double _minimumElevationMeters = -9999.99;
-  static const double _maximumElevationMeters = 9999.99;
 
   /// Calculates stats from [rawSegments], computing distance only within each
   /// segment so that gaps between pause-and-resume boundaries are not counted.
@@ -172,20 +151,11 @@ class ReferenceStatsCalculator {
 
     var distanceMeters = 0.0;
     var durationSeconds = 0.0;
-    double? elevationGainMeters;
     double? currentSpeedMetersPerSecond;
     int? currentHeartRateBpm;
     int? currentPowerWatts;
     int? currentCadenceRpm;
-    var hasCadenceReading = false;
     final speeds = <double>[];
-    // Measured interval speeds only; the per-segment zero placeholders in
-    // [speeds] would otherwise pull down the median window used for max speed.
-    final maxSpeedSamples = <double>[];
-    final heartRates = <int>[];
-    final powers = <int>[];
-    final cadences = <int>[];
-    final elevations = <double>[];
 
     for (final segment in segments) {
       final points = segment;
@@ -195,33 +165,17 @@ class ReferenceStatsCalculator {
         final bpm = point.heartRateBpm;
         if (bpm != null && bpm != 0) {
           currentHeartRateBpm = bpm;
-          heartRates.add(bpm);
         }
         final watts = point.powerWatts;
         if (watts != null && watts != 0) {
           currentPowerWatts = watts;
-          powers.add(watts);
         }
-        final rpm = point.cadenceRpm;
-        if (rpm != null) {
-          currentCadenceRpm = rpm;
-          hasCadenceReading = hasCadenceReading || rpm != 0;
-        }
-        // The GPX importer emits a cadence value for every point, using zero
-        // when the extension is absent.
-        cadences.add(rpm ?? 0);
-        final elevation = point.elevationMeters;
-        if (elevation != null &&
-            elevation.isFinite &&
-            elevation >= _minimumElevationMeters &&
-            elevation <= _maximumElevationMeters) {
-          elevations.add(elevation);
-        }
+        currentCadenceRpm = point.cadenceRpm ?? currentCadenceRpm;
       }
 
       if (points.isNotEmpty) {
-        // The GPX importer emits one velocity sample for every timed point;
-        // the first point in each segment has no predecessor and is zero.
+        // The first point in each segment has no predecessor: its speed is
+        // zero.
         speeds.add(0);
       }
       for (var index = 1; index < points.length; index += 1) {
@@ -247,7 +201,6 @@ class ReferenceStatsCalculator {
               pairDistanceMeters /
               math.max(pairSeconds, _outlierFilter.minimumIntervalSeconds);
           speeds.add(pairSpeed);
-          maxSpeedSamples.add(pairSpeed);
           currentSpeedMetersPerSecond = pairSpeed;
         } else {
           speeds.add(0);
@@ -255,13 +208,8 @@ class ReferenceStatsCalculator {
       }
     }
 
-    if (elevations.isNotEmpty) {
-      elevationGainMeters = _elevationGainMeters(elevations);
-    }
-
     // The live readout prefers the GPS-reported speed of the last point because
-    // it reacts faster; summary metrics stay position-derived so that they
-    // agree with what the server computes from the uploaded GPX.
+    // it reacts faster.
     final lastSegment = segments.last;
     if (lastSegment.isNotEmpty) {
       currentSpeedMetersPerSecond =
@@ -273,121 +221,13 @@ class ReferenceStatsCalculator {
       durationSeconds: durationSeconds.round(),
       averageSpeedMetersPerSecond: speeds.isEmpty ? null : _mean(speeds),
       currentSpeedMetersPerSecond: currentSpeedMetersPerSecond,
-      maxSpeedMetersPerSecond: speeds.isEmpty
-          ? null
-          : (maxSpeedSamples.isEmpty ? 0 : _maxSpeed(maxSpeedSamples)),
-      elevationGainMeters: elevationGainMeters,
       currentHeartRateBpm: currentHeartRateBpm,
-      averageHeartRateBpm: _backendRoundedMean(heartRates),
       currentPowerWatts: currentPowerWatts,
-      averagePowerWatts: _backendRoundedMean(powers),
       currentCadenceRpm: currentCadenceRpm,
-      averageCadenceRpm: hasCadenceReading
-          ? _backendRoundedMean(cadences)
-          : null,
     );
-  }
-
-  /// Highest speed that holds across a median-window window.
-  ///
-  /// Series shorter than the window use the plain maximum.
-  static double _maxSpeed(List<double> speeds) {
-    if (speeds.length < _maxSpeedMedianWindow) {
-      return speeds.reduce(math.max);
-    }
-    var best = 0.0;
-    for (
-      var start = 0;
-      start + _maxSpeedMedianWindow <= speeds.length;
-      start += 1
-    ) {
-      best = math.max(
-        best,
-        _median(speeds.sublist(start, start + _maxSpeedMedianWindow)),
-      );
-    }
-    return best;
-  }
-
-  /// Total ascent over an elevation series.
-  ///
-  /// Both barometric and GPS altitude jitter by a metre or more between
-  /// samples, so summing raw positive deltas inflates the total on flat ground.
-  /// A median filter removes spikes, a moving average removes the residual
-  /// noise, and only deltas above [_elevationThresholdMeters] are counted.
-  static double _elevationGainMeters(List<double> elevations) {
-    if (elevations.length < 2) {
-      return 0;
-    }
-    final smoothed = _movingAverage(
-      _medianFilter(elevations, _elevationMedianWindow),
-      _elevationAverageWindow,
-    );
-    var gain = 0.0;
-    for (var index = 1; index < smoothed.length; index += 1) {
-      final delta = smoothed[index] - smoothed[index - 1];
-      if (delta > _elevationThresholdMeters) {
-        gain += delta;
-      }
-    }
-    return gain;
-  }
-
-  static List<double> _medianFilter(List<double> values, int window) {
-    if (window < 2) {
-      return values;
-    }
-    return [
-      for (var index = 0; index < values.length; index += 1)
-        _median(_window(values, index, window)),
-    ];
-  }
-
-  static List<double> _movingAverage(List<double> values, int window) {
-    if (window < 2) {
-      return values;
-    }
-    return [
-      for (var index = 0; index < values.length; index += 1)
-        _mean(_window(values, index, window)),
-    ];
-  }
-
-  /// The [window]-wide slice centred on [index], clamped at the series bounds.
-  static List<double> _window(List<double> values, int index, int window) {
-    final half = window ~/ 2;
-    return values.sublist(
-      math.max(0, index - half),
-      math.min(values.length, index + half + 1),
-    );
-  }
-
-  static double _median(List<double> values) {
-    final sorted = [...values]..sort();
-    final middle = sorted.length ~/ 2;
-    if (sorted.length.isOdd) {
-      return sorted[middle];
-    }
-    return (sorted[middle - 1] + sorted[middle]) / 2;
   }
 
   static double _mean(Iterable<double> values) {
     return values.reduce((total, value) => total + value) / values.length;
-  }
-
-  static int? _backendRoundedMean(List<int> values) {
-    if (values.isEmpty) {
-      return null;
-    }
-    final mean = _mean(values.map((value) => value.toDouble()));
-    final lower = mean.floor();
-    final fraction = mean - lower;
-    if (fraction < 0.5) {
-      return lower;
-    }
-    if (fraction > 0.5) {
-      return lower + 1;
-    }
-    return lower.isEven ? lower : lower + 1;
   }
 }

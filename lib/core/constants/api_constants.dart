@@ -11,8 +11,9 @@ class ApiConstants {
 
   /// Header used to make activity uploads idempotent. The client sends a stable
   /// key (the local activity id) that stays constant across retries of the same
-  /// activity, so a server that honors it can de-duplicate repeated uploads
-  /// caused by automatic retry. Servers that ignore it are unaffected.
+  /// activity, so the server answers a repeated upload with the first one's job.
+  /// The value is an RFC 9651 string, in double quotes; the server refuses a
+  /// bare one with `400`.
   static const String idempotencyKeyHeader = 'Idempotency-Key';
 
   /// Names this app installation to the server on sign-in, with the id the

@@ -33,6 +33,25 @@ void main() {
       expect(fetched.first, '/jobs/job%201');
     });
 
+    for (final (activityIds, expected) in [
+      (['activity-1'], 'activity-1'),
+      // A multisport file already stored leg by leg answers with its legs.
+      (['leg-1', 'leg-2'], null),
+      (<String>[], null),
+      (null, null),
+    ]) {
+      test('a job naming $activityIds gives the activity $expected', () async {
+        final service = _service(
+          uploadBody: {'id': 'job-1'},
+          jobs: [
+            {'id': 'job-1', 'status': 'succeeded', 'activity_ids': activityIds},
+          ],
+        );
+
+        expect(await service.uploadGpx(_request()), expected);
+      });
+    }
+
     test('keeps polling on a status it does not recognize', () async {
       var fetches = 0;
       final service = _service(
@@ -339,21 +358,45 @@ void main() {
       });
     }
 
-    test('a 409 for a reused Idempotency-Key is a plain failure', () async {
+    test('a 422 for a reused Idempotency-Key is a permanent failure', () async {
       final service = _service(
-        uploadStatus: 409,
-        uploadBody: {
-          'type': 'urn:endurain:error:conflict',
-          'detail':
-              'This Idempotency-Key was already used for a different request',
-        },
+        uploadStatus: 422,
+        uploadBody: {'type': 'urn:endurain:error:idempotency-key-reused'},
         jobs: const [],
       );
 
       await expectLater(
         service.uploadGpx(_request()),
         throwsA(
-          isA<AppException>().having((e) => e.details, 'details', 'HTTP 409'),
+          isA<AppException>()
+              .having((e) => e.details, 'details', 'HTTP 422')
+              .having(ActivityUploadFailures.isTransient, 'transient', isFalse),
+        ),
+      );
+    });
+
+    test('a server upgrade is reported with its Retry-After', () async {
+      final service = _service(
+        uploadStatus: 503,
+        uploadHeaders: {'retry-after': '30'},
+        uploadBody: {'type': 'urn:endurain:error:upgrade-in-progress'},
+        jobs: const [],
+      );
+
+      await expectLater(
+        service.uploadGpx(_request()),
+        throwsA(
+          isA<AppException>()
+              .having(
+                (e) => e.code,
+                'code',
+                AppErrorCode.serverUpgradeInProgress,
+              )
+              .having(
+                (e) => e.retryAfter,
+                'retryAfter',
+                const Duration(seconds: 30),
+              ),
         ),
       );
     });

@@ -1,5 +1,6 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/gpx_document_builder.dart';
+import 'package:endurain/features/activity/services/gpx_track_samples.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 
@@ -16,11 +17,12 @@ import 'package:endurain/features/health/models/health_workout.dart';
 class HealthWorkoutGpxBuilder {
   const HealthWorkoutGpxBuilder();
 
-  /// Builds a GPX 1.1 document from [workout].
+  /// Builds a GPX 1.1 document from [workout] and adds its points to
+  /// [samples], which the activity's metrics are computed from.
   ///
   /// Throws [AppException] with [AppErrorCode.healthGpxBuildFailed] if
   /// [HealthWorkout.hasRoute] is false.
-  String build(HealthWorkout workout) {
+  String build(HealthWorkout workout, {required GpxTrackSamples samples}) {
     if (!workout.hasRoute) {
       throw AppException(
         AppErrorCode.healthGpxBuildFailed,
@@ -31,6 +33,7 @@ class HealthWorkoutGpxBuilder {
     try {
       final trackType = workout.type.toActivityType().apiValue;
       final points = workout.route.map(_toGpxPoint).toList(growable: false);
+      points.forEach(samples.addPoint);
       return buildGpxDocument(
         name: trackType,
         type: trackType,

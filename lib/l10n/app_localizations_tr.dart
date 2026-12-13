@@ -239,6 +239,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sunucuya ulaşılamadı. Bağlantınızı ve sunucu adresini kontrol edin';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Sunucu yükseltiliyor. Daha sonra tekrar deneyin.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Güvenli depolamadan silinemiyor. Cihaz depolamanız kullanılamıyor olabilir.';
 
@@ -640,6 +644,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get activityStatDuration => 'Süre';
+
+  @override
+  String get activityStatElapsedTime => 'Geçen süre';
 
   @override
   String get activityStatSpeed => 'Hız';

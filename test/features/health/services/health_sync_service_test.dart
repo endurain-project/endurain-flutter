@@ -25,6 +25,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/local_activity_listing.dart';
+import '../../../helpers/server_track_metrics_vectors.dart';
 import '../fakes/fake_health_import_store.dart';
 import '../fakes/fake_health_platform_adapter.dart';
 
@@ -449,6 +450,38 @@ void main() {
         LocalActivityUploadStatus.pending,
       });
       expect(pending, hasLength(2));
+    });
+
+    test('stores the metrics the server computes from the GPX', () async {
+      final vector = ServerTrackMetricsVector.load().singleWhere(
+        (vector) => vector.name == 'run standing at a light in the middle',
+      );
+      final points = vector.segments.single;
+      adapter.workouts = [
+        HealthWorkout(
+          sourceId: 'w1',
+          type: HealthWorkoutType.run,
+          startedAt: points.first.timestamp,
+          endedAt: points.last.timestamp,
+          route: [
+            for (final point in points)
+              HealthRoutePoint(
+                latitude: point.latitude,
+                longitude: point.longitude,
+                time: point.timestamp,
+                elevation: point.elevationMeters,
+              ),
+          ],
+        ),
+      ];
+      await _listImportable(service);
+
+      await service.importWorkouts(['w1']);
+
+      final pending = await localActivities.listByUploadStatus({
+        LocalActivityUploadStatus.pending,
+      });
+      vector.expectRecordMatches(pending.single);
     });
 
     test('derives a stable idempotency key from the source workout', () async {

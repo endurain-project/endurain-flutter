@@ -41,6 +41,26 @@ void main() {
       expect(uploadAdapter.headers['X-Client-Type'], 'mobile');
     });
 
+    test('sends the idempotency key as a quoted string', () async {
+      final storage = SecureStorageService();
+      await _seedSession(storage);
+      final uploadAdapter = _FakeMultipartUploadAdapter();
+      final client = ApiClient(
+        storage: storage,
+        authService: AuthService(storage: storage),
+        uploadAdapter: uploadAdapter,
+      );
+
+      await client.uploadFile(
+        '/api/files',
+        '/tmp/activity.gpx',
+        'file',
+        idempotencyKey: 'activity-123',
+      );
+
+      expect(uploadAdapter.headers['Idempotency-Key'], '"activity-123"');
+    });
+
     test('refreshes an expiring access token before uploading', () async {
       final storage = SecureStorageService();
       await _seedSession(storage, expiresInSeconds: 30);
@@ -277,6 +297,40 @@ void main() {
       // session is retained for a later retry.
       expect(uploadAdapter.uploadCalls, 0);
       expect((await _readSession(storage))?.accessToken, 'access-1');
+    });
+
+    test('says the server is upgrading when that refuses a refresh', () async {
+      final storage = SecureStorageService();
+      await _seedSession(storage, expiresInSeconds: 30);
+      final uploadAdapter = _FakeMultipartUploadAdapter();
+      final authService = AuthService(
+        storage: storage,
+        httpClient: MockClient(
+          (_) async => http.Response(
+            '{"type":"urn:endurain:error:upgrade-in-progress"}',
+            503,
+          ),
+        ),
+      );
+      final client = ApiClient(
+        storage: storage,
+        authService: authService,
+        uploadAdapter: uploadAdapter,
+      );
+
+      await expectLater(
+        client.uploadFile('/api/files', '/tmp/activity.gpx', 'file'),
+        throwsA(
+          isA<AppException>().having(
+            (exception) => exception.code,
+            'code',
+            AppErrorCode.serverUpgradeInProgress,
+          ),
+        ),
+      );
+      expect(uploadAdapter.uploadCalls, 0);
+      expect((await _readSession(storage))?.accessToken, 'access-1');
+      expect(await authService.isAuthenticated(), isTrue);
     });
 
     test('throws transientAuthUnavailable when the post-401 refresh fails '

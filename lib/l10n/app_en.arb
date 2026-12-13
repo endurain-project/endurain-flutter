@@ -311,6 +311,10 @@
   "@errorNetworkUnavailable": {
     "description": "Error shown when the server cannot be reached or the connection to it fails - Used in: error_localizations.dart"
   },
+  "errorServerUpgradeInProgress": "The server is being upgraded. Try again later.",
+  "@errorServerUpgradeInProgress": {
+    "description": "Shown when the server refuses requests while it upgrades its stored data to a new release - Used in: error_localizations.dart"
+  },
   "errorSecureStorageDeleteFailed": "Unable to delete from secure storage. Your device storage may be unavailable.",
   "@errorSecureStorageDeleteFailed": {
     "description": "Error shown when the platform keychain or secure storage fails to delete - Used in: error_localizations.dart"
@@ -814,6 +818,10 @@
   "activityStatDuration": "Time",
   "@activityStatDuration": {
     "description": "Recording stats duration label - Used in: activity_stats_display.dart"
+  },
+  "activityStatElapsedTime": "Elapsed time",
+  "@activityStatElapsedTime": {
+    "description": "Elapsed time label, pauses included, shown when it differs from the moving time - Used in: activity_completion_summary.dart, activity_details_summary.dart"
   },
   "activityStatSpeed": "Speed",
   "@activityStatSpeed": {

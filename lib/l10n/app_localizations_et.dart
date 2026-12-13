@@ -248,6 +248,10 @@ class AppLocalizationsEt extends AppLocalizations {
       'Serveriga ei saanud ühendust. Kontrollige ühendust ja serveri aadressi';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Serverit uuendatakse. Proovige hiljem uuesti.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Turvamälust ei saa kustutada. Seadme mälu ei pruugi olla saadaval.';
 
@@ -648,6 +652,9 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get activityStatDuration => 'Aeg';
+
+  @override
+  String get activityStatElapsedTime => 'Kulunud aeg';
 
   @override
   String get activityStatSpeed => 'Kiirus';

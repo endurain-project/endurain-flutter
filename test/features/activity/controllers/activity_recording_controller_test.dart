@@ -24,6 +24,7 @@ import 'package:endurain/features/activity/services/activity_recording_service.d
 import 'package:endurain/features/activity/services/activity_stats_formatter.dart';
 import 'package:endurain/features/activity/services/activity_storage_paths.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
+import 'package:endurain/features/activity/services/gpx_track_samples.dart';
 import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_publisher.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
@@ -1067,8 +1068,16 @@ void main() {
         await pumpEventQueue();
         await controller.stop();
         await controller.uploadCompletedGpx();
+        expect(controller.completedRecord?.id, 'clear_completed');
+        // The summary shows the record for as long as it is completed.
+        controller.addListener(() {
+          if (controller.state.status == ActivityRecordingStatus.completed) {
+            expect(controller.completedRecord, isNotNull);
+          }
+        });
         await controller.clearCompleted();
 
+        expect(controller.completedRecord, isNull);
         final records = await repository.list();
         expect(controller.state.status, ActivityRecordingStatus.idle);
         expect(records, hasLength(1));
@@ -1099,8 +1108,16 @@ void main() {
       await controller.uploadCompletedGpx();
       expect(await repository.list(), hasLength(1));
 
+      expect(controller.completedRecord?.id, 'discard_retained');
+      // The summary shows the record for as long as it is completed.
+      controller.addListener(() {
+        if (controller.state.status == ActivityRecordingStatus.completed) {
+          expect(controller.completedRecord, isNotNull);
+        }
+      });
       await controller.discard();
 
+      expect(controller.completedRecord, isNull);
       expect(controller.state.status, ActivityRecordingStatus.idle);
       expect(await repository.list(), isEmpty);
     });
@@ -1240,6 +1257,7 @@ class _ThrowingGpxBuilder extends ActivityGpxBuilder {
   Stream<String> chunks({
     required ActivityRecordingState state,
     required Stream<List<TrackRun>> pages,
+    required GpxTrackSamples samples,
   }) => Stream.error(StateError('GPX generation failed'));
 }
 
@@ -1250,11 +1268,12 @@ class _RetryableGpxBuilder extends ActivityGpxBuilder {
   Stream<String> chunks({
     required ActivityRecordingState state,
     required Stream<List<TrackRun>> pages,
+    required GpxTrackSamples samples,
   }) {
     if (fail) {
       return Stream.error(StateError('GPX generation failed'));
     }
-    return super.chunks(state: state, pages: pages);
+    return super.chunks(state: state, pages: pages, samples: samples);
   }
 }
 

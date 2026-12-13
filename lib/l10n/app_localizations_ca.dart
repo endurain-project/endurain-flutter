@@ -256,6 +256,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'No s\'ha pogut connectar amb el servidor. Comproveu la connexió i l\'adreça del servidor';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'El servidor s\'està actualitzant. Torneu-ho a provar més tard.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'No es pot suprimir de l\'emmagatzematge segur. És possible que l\'emmagatzematge del dispositiu no estigui disponible.';
 
@@ -663,6 +667,9 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get activityStatDuration => 'Temps';
+
+  @override
+  String get activityStatElapsedTime => 'Temps transcorregut';
 
   @override
   String get activityStatSpeed => 'Velocitat';

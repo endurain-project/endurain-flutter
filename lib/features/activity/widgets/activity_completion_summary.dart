@@ -1,102 +1,79 @@
 import 'package:endurain/core/utils/date_time_formatting.dart';
-import 'package:endurain/features/activity/models/activity_recording_state.dart';
-import 'package:endurain/features/activity/models/activity_type.dart';
-import 'package:endurain/features/activity/services/activity_duration.dart';
-import 'package:endurain/features/activity/services/activity_stats_formatter.dart';
+import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/services/activity_stats_formatter_scope.dart';
+import 'package:endurain/features/activity/widgets/activity_average_pace_or_speed.dart';
 import 'package:endurain/features/activity/widgets/activity_type_label.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Richer post-recording summary shown once a recording completes, before or
-/// after the activity is uploaded. It derives its figures from the completed
-/// [ActivityRecordingState] track so it works even when the persisted record
-/// has not been reloaded yet.
+/// Summary shown once a recording completes, before or after the activity is
+/// uploaded. It shows the stored [record], as the history does.
 class ActivityCompletionSummary extends StatelessWidget {
-  const ActivityCompletionSummary({
-    super.key,
-    required this.state,
-    this.formatter,
-  });
+  const ActivityCompletionSummary({super.key, required this.record});
 
-  final ActivityRecordingState state;
-
-  /// Optional override (tests). When null the formatter is resolved from the
-  /// active locale and unit preference.
-  final ActivityStatsFormatter? formatter;
+  final LocalActivityRecord record;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final formatter = this.formatter ?? context.statsFormatter;
+    final formatter = context.statsFormatter;
     final theme = Theme.of(context);
-    final stats = state.track.stats;
-    final activityType = state.activityType ?? ActivityType.other;
-    final durationSeconds = reportedActivityDurationSeconds(
-      statsDurationSeconds: stats.durationSeconds,
-      elapsedDurationSeconds: state.elapsedDurationSeconds,
+    final average = averagePaceOrSpeed(
+      record,
+      l10n: l10n,
+      formatter: formatter,
+      locale: locale,
     );
-    final isRun = activityType == ActivityType.run;
 
     final tiles = <Widget>[
       _SummaryMetricTile(
         label: l10n.activityStatDuration,
-        value: formatter.formatDuration(durationSeconds),
+        value: formatter.formatDuration(record.durationSeconds),
       ),
+      if (record.elapsedDurationSeconds != record.durationSeconds)
+        _SummaryMetricTile(
+          label: l10n.activityStatElapsedTime,
+          value: formatter.formatDuration(record.elapsedDurationSeconds),
+        ),
       _SummaryMetricTile(
         label: l10n.activityStatDistance,
-        value: formatter.formatDistance(stats.distanceMeters, locale: locale),
+        value: formatter.formatDistance(record.distanceMeters, locale: locale),
       ),
-      if (isRun)
-        _SummaryMetricTile(
-          label: l10n.activityStatPace,
-          value: formatter.formatPaceOverDistance(
-            stats.distanceMeters,
-            durationSeconds,
-          ),
-        )
-      else
-        _SummaryMetricTile(
-          label: l10n.activityHistoryAverageSpeed,
-          value: formatter.formatSpeed(
-            stats.averageSpeedMetersPerSecond,
-            locale: locale,
-          ),
-        ),
+      _SummaryMetricTile(label: average.label, value: average.value),
       _SummaryMetricTile(
         label: l10n.activityStatMaxSpeed,
         value: formatter.formatSpeed(
-          stats.maxSpeedMetersPerSecond,
+          record.maxSpeedMetersPerSecond,
           locale: locale,
         ),
       ),
-      if (stats.elevationGainMeters != null)
+      if (record.elevationGainMeters != null)
         _SummaryMetricTile(
           label: l10n.activityStatElevationGain,
           value: formatter.formatElevation(
-            stats.elevationGainMeters,
+            record.elevationGainMeters,
             locale: locale,
           ),
         ),
-      if (stats.averageHeartRateBpm != null)
+      if (record.averageHeartRateBpm != null)
         _SummaryMetricTile(
           label: l10n.activityStatAvgHeartRate,
-          value: formatter.formatHeartRate(stats.averageHeartRateBpm),
+          value: formatter.formatHeartRate(record.averageHeartRateBpm),
         ),
-      if (stats.averagePowerWatts != null)
+      if (record.averagePowerWatts != null)
         _SummaryMetricTile(
           label: l10n.activityStatAvgPower,
-          value: formatter.formatPower(stats.averagePowerWatts),
+          value: formatter.formatPower(record.averagePowerWatts),
         ),
-      if (stats.averageCadenceRpm != null)
+      if (record.averageCadenceRpm != null)
         _SummaryMetricTile(
           label: l10n.activityStatAvgCadence,
-          value: formatter.formatCadence(stats.averageCadenceRpm),
+          value: formatter.formatCadence(record.averageCadenceRpm),
         ),
       _SummaryMetricTile(
         label: l10n.activityHistoryPointCount,
-        value: state.track.pointCount.toString(),
+        value: record.pointCount.toString(),
       ),
     ];
 
@@ -110,18 +87,16 @@ class ActivityCompletionSummary extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          activityType.localizedLabel(l10n),
+          record.activityType.localizedLabel(l10n),
           style: theme.textTheme.titleSmall,
           textAlign: TextAlign.center,
         ),
-        if (state.startedAt != null) ...[
-          const SizedBox(height: 2),
-          Text(
-            formatLocalDateTime(context, state.startedAt!),
-            style: theme.textTheme.bodySmall,
-            textAlign: TextAlign.center,
-          ),
-        ],
+        const SizedBox(height: 2),
+        Text(
+          formatLocalDateTime(context, record.startedAt),
+          style: theme.textTheme.bodySmall,
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 8),
         Wrap(
           alignment: WrapAlignment.center,

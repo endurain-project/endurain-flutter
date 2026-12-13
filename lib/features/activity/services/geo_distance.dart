@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:latlong2/latlong.dart';
 
 /// Vincenty (WGS-84 ellipsoid) calculator matching the geodesic distance the
@@ -23,4 +25,27 @@ double geoDistanceMeters(
     LatLng(fromLat, fromLng),
     LatLng(toLat, toLng),
   );
+}
+
+/// Mean earth radius in metres the server's great-circle distance uses.
+const double _earthRadiusMeters = 6371009;
+
+/// Returns the great-circle distance in metres between two positions.
+///
+/// The server judges whether a step is plausible and whether an athlete moves
+/// by this distance, and measures the track itself with [geoDistanceMeters].
+double greatCircleMeters(LatLng from, LatLng to) {
+  final fromLat = from.latitudeInRad;
+  final toLat = to.latitudeInRad;
+  final deltaLng = to.longitudeInRad - from.longitudeInRad;
+  final east = math.cos(toLat) * math.sin(deltaLng);
+  final north =
+      math.cos(fromLat) * math.sin(toLat) -
+      math.sin(fromLat) * math.cos(toLat) * math.cos(deltaLng);
+  return _earthRadiusMeters *
+      math.atan2(
+        math.sqrt(east * east + north * north),
+        math.sin(fromLat) * math.sin(toLat) +
+            math.cos(fromLat) * math.cos(toLat) * math.cos(deltaLng),
+      );
 }

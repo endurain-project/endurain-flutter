@@ -69,11 +69,12 @@ class IngestionJobPoller {
 
   /// Polls the ingestion job until it finishes.
   ///
-  /// Returns on success. Throws [AppErrorCode.activityUploadFailed] with the
+  /// Returns the id of the server activity the upload became, or `null` when
+  /// the job names none or several. Throws [AppErrorCode.activityUploadFailed] with the
   /// job's `error_code` as details when the job fails (permanent, not retried
   /// automatically), or with a [TimeoutException] cause when it is still
   /// running after the poll budget (transient, retried automatically).
-  Future<void> awaitCompletion(
+  Future<String?> awaitCompletion(
     String endpoint, {
     Duration? firstWait,
     String? expectedOrigin,
@@ -112,7 +113,7 @@ class IngestionJobPoller {
 
       switch (_classifyJob(job)) {
         case _JobOutcome.succeeded:
-          return;
+          return _activityIdOf(job);
         case _JobOutcome.failed:
           final code = job['error_code'];
           throw AppException(
@@ -129,6 +130,12 @@ class IngestionJobPoller {
       cause: TimeoutException('Ingestion job $endpoint did not finish'),
     );
   }
+
+  static String? _activityIdOf(Map<String, dynamic> job) =>
+      switch (job['activity_ids']) {
+        [final String id] when id.isNotEmpty => id,
+        _ => null,
+      };
 
   /// Whether a failed job status check is worth polling through: a request
   /// timeout, an unreachable server, a recognized I/O failure, or a 5xx

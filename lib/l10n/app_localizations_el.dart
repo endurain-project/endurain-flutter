@@ -255,6 +255,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν ήταν δυνατή η σύνδεση με τον διακομιστή. Ελέγξτε τη σύνδεσή σας και τη διεύθυνση του διακομιστή';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Ο διακομιστής αναβαθμίζεται. Δοκιμάστε ξανά αργότερα.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Δεν είναι δυνατή η διαγραφή από τον ασφαλή χώρο αποθήκευσης. Ο χώρος αποθήκευσης της συσκευής ενδέχεται να μην είναι διαθέσιμος.';
 
@@ -666,6 +670,9 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get activityStatDuration => 'Χρόνος';
+
+  @override
+  String get activityStatElapsedTime => 'Χρόνος που πέρασε';
 
   @override
   String get activityStatSpeed => 'Ταχύτητα';

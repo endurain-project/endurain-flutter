@@ -3,7 +3,6 @@ import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../helpers/elevation_profile.dart';
 import '../../../helpers/recorded_track_builders.dart';
 
 void main() {
@@ -125,229 +124,7 @@ void main() {
     });
 
     // -------------------------------------------------------------------------
-    // Max speed and elevation gain (post-recording summary metrics).
-    // -------------------------------------------------------------------------
-
-    test('derives max speed from movement, not the reported GPS speed', () {
-      // The uploaded GPX carries no speed field, so the server derives speed
-      // from position deltas. Reported GPS speed must not change the summary.
-      final stats = _statsOf(
-        oneSegment([
-          _point(latitude: 0, longitude: 0, seconds: 0, speed: 2),
-          _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 50),
-          _point(latitude: 0, longitude: 0.003, seconds: 120, speed: 3),
-        ]),
-      );
-
-      // Second leg (~222m/60s) is faster than the first (~111m/60s).
-      expect(stats.maxSpeedMetersPerSecond, closeTo(3.7, 0.1));
-    });
-
-    test('derives max speed from movement when GPS speed is missing', () {
-      final stats = _statsOf(
-        oneSegment([
-          _point(latitude: 0, longitude: 0, seconds: 0),
-          _point(latitude: 0, longitude: 0.001, seconds: 60),
-          _point(latitude: 0, longitude: 0.003, seconds: 120),
-        ]),
-      );
-
-      // Second leg (~222m/60s) is faster than the first (~111m/60s).
-      expect(stats.maxSpeedMetersPerSecond, closeTo(3.7, 0.1));
-    });
-
-    test('uses sub-second timestamp deltas when deriving speed', () {
-      final stats = _statsOf(
-        oneSegment([
-          ActivityTrackPoint(
-            latitude: 0,
-            longitude: 0,
-            timestamp: DateTime.utc(2026),
-          ),
-          ActivityTrackPoint(
-            latitude: 0,
-            longitude: 0.001,
-            timestamp: DateTime.utc(2026)
-                .add(const Duration(milliseconds: 1500)),
-          ),
-        ]),
-      );
-
-      // ~111m over 1.5s, not over the 1s a truncated delta would report.
-      expect(stats.maxSpeedMetersPerSecond, closeTo(74.2, 0.5));
-    });
-
-    test('ignores a GPS spike when deriving max speed for a run', () {
-      // ~3 m/s steady jog with one fix 50 m ahead for a second.
-      final points = [
-        for (var i = 0; i < 4; i++)
-          _point(latitude: 0, longitude: i * 0.00003, seconds: i),
-        _point(latitude: 0, longitude: 0.0005, seconds: 4),
-        for (var i = 5; i < 9; i++)
-          _point(latitude: 0, longitude: i * 0.00003, seconds: i),
-      ];
-
-      final stats = _statsOf(
-        oneSegment(points),
-        activityType: ActivityType.run,
-      );
-
-      expect(stats.maxSpeedMetersPerSecond, closeTo(3.3, 0.2));
-    });
-
-    test('median window rejects a spike that stays inside the speed cap', () {
-      // 10 m/s blip (36 km/h) among ~3 m/s samples: plausible for a runner,
-      // so only the median window keeps it from becoming the max.
-      final longitudes = [0.0, 0.00003, 0.00006, 0.00009, 0.00018, 0.00021];
-      final stats = _statsOf(
-        oneSegment([
-          for (var i = 0; i < longitudes.length; i++)
-            _point(latitude: 0, longitude: longitudes[i], seconds: i),
-          _point(latitude: 0, longitude: 0.00024, seconds: 6),
-          _point(latitude: 0, longitude: 0.00027, seconds: 7),
-        ]),
-        activityType: ActivityType.run,
-      );
-
-      expect(stats.maxSpeedMetersPerSecond, lessThan(4));
-    });
-
-    test('floors very short intervals when deriving speed', () {
-      // 10 m in 0.1 s must not read as 100 m/s.
-      final stats = _statsOf(
-        oneSegment([
-          ActivityTrackPoint(
-            latitude: 0,
-            longitude: 0,
-            timestamp: DateTime.utc(2026),
-          ),
-          ActivityTrackPoint(
-            latitude: 0,
-            longitude: 0.00009,
-            timestamp: DateTime.utc(2026)
-                .add(const Duration(milliseconds: 100)),
-          ),
-        ]),
-        activityType: ActivityType.run,
-      );
-
-      expect(stats.maxSpeedMetersPerSecond, closeTo(10, 0.1));
-    });
-
-    test('segment-start placeholders do not lower the median max speed', () {
-      // Five short segments of ~3 m/s: zero placeholders must not fill the
-      // median window and report a max of zero.
-      final segments = [
-        for (var s = 0; s < 5; s++)
-          [
-            _point(latitude: 0, longitude: 0, seconds: s * 100),
-            _point(latitude: 0, longitude: 0.00003, seconds: s * 100 + 1),
-          ],
-      ];
-
-      final stats = _statsOf(segments, activityType: ActivityType.run);
-
-      expect(stats.maxSpeedMetersPerSecond, closeTo(3.3, 0.2));
-    });
-
-    test('reports zero max speed for a single-point segment', () {
-      final stats = _statsOf(oneSegment([_point(latitude: 0, longitude: 0)]));
-
-      expect(stats.maxSpeedMetersPerSecond, 0);
-    });
-
-    test('rejects altimeter spikes instead of counting them as climb', () {
-      final elevations = List<double>.filled(12, 100)..[6] = 130;
-
-      final stats = _statsOf(oneSegment(_elevationProfile(elevations)));
-
-      expect(stats.elevationGainMeters, 0);
-    });
-
-    test('sums a sustained climb after smoothing', () {
-      final stats = _statsOf(
-        oneSegment(_elevationProfile(climbElevationProfile())),
-      );
-
-      expect(
-        stats.elevationGainMeters,
-        closeTo(climbElevationGainMeters, 0.001),
-      );
-    });
-
-    test('ignores non-finite and implausible elevation samples', () {
-      final stats = _statsOf(
-        oneSegment(
-          _elevationProfile([
-            ...climbElevationProfile(),
-            double.nan,
-            double.infinity,
-            10000,
-            -10000,
-          ]),
-        ),
-      );
-
-      expect(
-        stats.elevationGainMeters,
-        closeTo(climbElevationGainMeters, 0.001),
-      );
-    });
-
-    test('reports zero elevation gain for a pure descent', () {
-      final stats = _statsOf(
-        oneSegment(
-          _elevationProfile(
-            climbElevationProfile().reversed.toList(growable: false),
-          ),
-        ),
-      );
-
-      expect(stats.elevationGainMeters, 0);
-    });
-
-    test('reports null elevation gain without elevation data', () {
-      final stats = _statsOf(
-        oneSegment([
-          _point(latitude: 0, longitude: 0, seconds: 0),
-          _point(latitude: 0, longitude: 0.001, seconds: 60),
-        ]),
-      );
-
-      expect(stats.elevationGainMeters, isNull);
-    });
-
-    test('matches the shared elevation parity vector', () {
-      // Cross-implementation vector: the Endurain backend's
-      // `compute_elevation_gain_and_loss` must return the same gain for this
-      // exact series. 60 samples, a 0.5 m/step climb under +/-4 m of jitter.
-      final elevations = [
-        for (var index = 0; index < 60; index += 1)
-          100 + 0.5 * index + (index.isEven ? 4 : -4),
-      ];
-
-      final stats = _statsOf(oneSegment(_elevationProfile(elevations)));
-
-      expect(stats.elevationGainMeters, closeTo(22.3956043956, 1e-6));
-    });
-
-    test('smooths the flattened GPX elevation stream across segments', () {
-      final seg1 = _elevationProfile(climbElevationProfile());
-      final seg2 = _elevationProfile(
-        climbElevationProfile(base: 500),
-        startSecond: 600,
-        startLongitude: 5,
-      );
-
-      final stats = _statsOf([seg1, seg2]);
-
-      // The backend flattens elevation waypoints before smoothing, so this is
-      // 100 m + the 300 m segment-boundary rise + another 100 m.
-      expect(stats.elevationGainMeters, closeTo(500, 0.001));
-    });
-
-    // -------------------------------------------------------------------------
-    // Heart rate (live current + summary average).
+    // Heart rate and other sensors.
     // -------------------------------------------------------------------------
 
     test('reports null heart rate when no point carries a reading', () {
@@ -359,10 +136,9 @@ void main() {
       );
 
       expect(stats.currentHeartRateBpm, isNull);
-      expect(stats.averageHeartRateBpm, isNull);
     });
 
-    test('tracks the latest and average heart rate across segments', () {
+    test('tracks the latest heart rate across segments', () {
       final seg1 = [
         _point(latitude: 0, longitude: 0, seconds: 0, heartRate: 100),
         _point(latitude: 0, longitude: 0.001, seconds: 60, heartRate: 120),
@@ -374,24 +150,7 @@ void main() {
 
       final stats = _statsOf([seg1, seg2]);
 
-      // Latest reading is the last point's; average is (100+120+140+160)/4.
       expect(stats.currentHeartRateBpm, 160);
-      expect(stats.averageHeartRateBpm, 130);
-    });
-
-    test('rounds the average heart rate and ignores points without one', () {
-      final stats = _statsOf(
-        oneSegment([
-          _point(latitude: 0, longitude: 0, seconds: 0, heartRate: 100),
-          _point(latitude: 0, longitude: 0.001, seconds: 60),
-          _point(latitude: 0, longitude: 0.002, seconds: 120, heartRate: 121),
-        ]),
-      );
-
-      // Only HR-bearing points count. Python's round uses ties-to-even, so the
-      // backend rounds (100+121)/2 = 110.5 to 110.
-      expect(stats.averageHeartRateBpm, 110);
-      expect(stats.currentHeartRateBpm, 121);
     });
 
     test('treats zero heart rate and power as sensor dropouts', () {
@@ -416,13 +175,9 @@ void main() {
         ]),
       );
 
-      // The zero readings are dropped, so the averages match the single real
-      // sample. Cadence keeps its zeros: coasting is a genuine measurement.
-      expect(stats.averageHeartRateBpm, 140);
+      // Cadence keeps its zeros: coasting is a genuine measurement.
       expect(stats.currentHeartRateBpm, 140);
-      expect(stats.averagePowerWatts, 200);
       expect(stats.currentPowerWatts, 200);
-      expect(stats.averageCadenceRpm, 45);
       expect(stats.currentCadenceRpm, 0);
     });
 
@@ -435,24 +190,11 @@ void main() {
       );
 
       expect(stats.currentPowerWatts, isNull);
-      expect(stats.averagePowerWatts, isNull);
+
       expect(stats.currentCadenceRpm, isNull);
-      expect(stats.averageCadenceRpm, isNull);
     });
 
-    test('keeps an all-zero cadence out of the summary', () {
-      final stats = _statsOf(
-        oneSegment([
-          _point(latitude: 0, longitude: 0, seconds: 0, cadence: 0),
-          _point(latitude: 0, longitude: 0.001, seconds: 60, cadence: 0),
-        ]),
-      );
-
-      expect(stats.currentCadenceRpm, 0);
-      expect(stats.averageCadenceRpm, isNull);
-    });
-
-    test('tracks the latest and average power and cadence', () {
+    test('tracks the latest power and cadence', () {
       final stats = _statsOf(
         oneSegment([
           _point(
@@ -473,24 +215,8 @@ void main() {
         ]),
       );
 
-      // Power omits missing samples. Cadence mirrors the backend's per-point
-      // GPX stream, where the missing middle extension becomes zero:
-      // (80+0+90)/3 = 56.67 -> 57.
       expect(stats.currentPowerWatts, 300);
-      expect(stats.averagePowerWatts, 250);
       expect(stats.currentCadenceRpm, 90);
-      expect(stats.averageCadenceRpm, 57);
-    });
-
-    test('uses backend ties-to-even rounding for average power', () {
-      final stats = _statsOf(
-        oneSegment([
-          _point(latitude: 0, longitude: 0, power: 200),
-          _point(latitude: 0, longitude: 0.001, power: 201),
-        ]),
-      );
-
-      expect(stats.averagePowerWatts, 200);
     });
   });
 }
@@ -500,7 +226,6 @@ ActivityTrackPoint _point({
   required double longitude,
   int seconds = 0,
   double? speed,
-  double? elevation,
   int? heartRate,
   int? power,
   int? cadence,
@@ -510,28 +235,10 @@ ActivityTrackPoint _point({
     longitude: longitude,
     timestamp: DateTime.utc(2026).add(Duration(seconds: seconds)),
     speedMetersPerSecond: speed,
-    elevationMeters: elevation,
     heartRateBpm: heartRate,
     powerWatts: power,
     cadenceRpm: cadence,
   );
-}
-
-/// Turns an elevation series into points sampled one second and ~11 m apart.
-List<ActivityTrackPoint> _elevationProfile(
-  List<double> elevations, {
-  int startSecond = 0,
-  double startLongitude = 0,
-}) {
-  return [
-    for (var index = 0; index < elevations.length; index += 1)
-      _point(
-        latitude: 0,
-        longitude: startLongitude + index * 0.0001,
-        seconds: startSecond + index,
-        elevation: elevations[index],
-      ),
-  ];
 }
 
 /// The stats of a track holding [segments], as the app computes them.

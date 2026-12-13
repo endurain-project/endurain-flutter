@@ -4,6 +4,7 @@ import 'package:endurain/core/utils/error_localizations.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/services/activity_stats_formatter_scope.dart';
+import 'package:endurain/features/activity/widgets/activity_average_pace_or_speed.dart';
 import 'package:endurain/features/activity/widgets/activity_type_label.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
@@ -26,6 +27,12 @@ class ActivityDetailsSummary extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final formatter = context.statsFormatter;
+    final average = averagePaceOrSpeed(
+      record,
+      l10n: l10n,
+      formatter: formatter,
+      locale: locale,
+    );
 
     return AdaptiveListSection(
       header: l10n.activityHistorySummary,
@@ -44,8 +51,13 @@ class ActivityDetailsSummary extends StatelessWidget {
         ),
         AdaptiveListTile(
           title: l10n.activityHistoryDurationLabel,
-          subtitle: formatter.formatDuration(record.elapsedDurationSeconds),
+          subtitle: formatter.formatDuration(record.durationSeconds),
         ),
+        if (record.elapsedDurationSeconds != record.durationSeconds)
+          AdaptiveListTile(
+            title: l10n.activityStatElapsedTime,
+            subtitle: formatter.formatDuration(record.elapsedDurationSeconds),
+          ),
         AdaptiveListTile(
           title: l10n.activityHistoryDistanceLabel,
           subtitle: formatter.formatDistance(
@@ -53,13 +65,7 @@ class ActivityDetailsSummary extends StatelessWidget {
             locale: locale,
           ),
         ),
-        AdaptiveListTile(
-          title: l10n.activityHistoryAverageSpeed,
-          subtitle: formatter.formatSpeed(
-            record.averageSpeedMetersPerSecond,
-            locale: locale,
-          ),
-        ),
+        AdaptiveListTile(title: average.label, subtitle: average.value),
         if (record.maxSpeedMetersPerSecond != null)
           AdaptiveListTile(
             title: l10n.activityStatMaxSpeed,

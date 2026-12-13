@@ -254,6 +254,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A kiszolgáló nem érhető el. Ellenőrizze a kapcsolatot és a kiszolgáló címét';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'A kiszolgáló frissítése folyamatban van. Próbálja újra később.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nem lehet törölni a biztonságos tárolóból. Előfordulhat, hogy az eszköz tárhelye nem érhető el.';
 
@@ -657,6 +661,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get activityStatDuration => 'Idő';
+
+  @override
+  String get activityStatElapsedTime => 'Eltelt idő';
 
   @override
   String get activityStatSpeed => 'Sebesség';

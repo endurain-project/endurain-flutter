@@ -251,6 +251,10 @@ class AppLocalizationsSk extends AppLocalizations {
       'Server nie je dostupný. Skontrolujte pripojenie a adresu servera';
 
   @override
+  String get errorServerUpgradeInProgress =>
+      'Server sa práve aktualizuje. Skúste to znova neskôr.';
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Zo zabezpečeného úložiska nie je možné odstrániť. Úložisko zariadenia nemusí byť dostupné.';
 
@@ -652,6 +656,9 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get activityStatDuration => 'Čas';
+
+  @override
+  String get activityStatElapsedTime => 'Uplynutý čas';
 
   @override
   String get activityStatSpeed => 'Rýchlosť';

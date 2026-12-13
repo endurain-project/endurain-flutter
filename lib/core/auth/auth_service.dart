@@ -8,6 +8,7 @@ import 'package:endurain/core/config/api_endpoints.dart';
 import 'package:endurain/core/config/app_config.dart';
 import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/network/api_response.dart';
 import 'package:endurain/core/network/base_http_client.dart';
@@ -106,6 +107,10 @@ class AuthService {
   /// server rotates the refresh token on every refresh, allowing parallel
   /// refreshes would let one rotation invalidate the token the others are
   /// using and spuriously clear the session.
+  ///
+  /// Returns `false` when the refresh failed; the session is cleared only if
+  /// the server rejected it. Throws [AppErrorCode.serverUpgradeInProgress],
+  /// keeping the session, while the server is upgrading.
   Future<bool> refreshToken() async {
     final session = await _sessionStore.readSession();
     if (session == null) {
@@ -226,6 +231,13 @@ class AuthService {
     // Other non-success statuses (5xx, 429, 408, ...) are transient: keep the
     // session so a temporary server problem does not log the user out.
     _recordRefreshFailure('server_error', status: response.statusCode);
+    final failure = ApiResponse.failure(
+      response,
+      AppErrorCode.transientAuthUnavailable,
+    );
+    if (failure.code == AppErrorCode.serverUpgradeInProgress) {
+      throw failure;
+    }
     return false;
   }
 
@@ -354,7 +366,15 @@ class AuthService {
     // refreshToken() clears the session itself on a definitive rejection and
     // keeps it on a transient failure, so do not clear here — that would log
     // the user out on a temporary network/server blip.
-    final refreshed = await refreshToken();
-    return refreshed || await _sessionStore.readSession() != null;
+    try {
+      if (await refreshToken()) {
+        return true;
+      }
+    } on AppException catch (error) {
+      if (error.code != AppErrorCode.serverUpgradeInProgress) {
+        rethrow;
+      }
+    }
+    return await _sessionStore.readSession() != null;
   }
 }
