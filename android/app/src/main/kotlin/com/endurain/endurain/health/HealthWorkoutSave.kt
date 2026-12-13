@@ -7,6 +7,7 @@ import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Length
 import java.time.Instant
@@ -140,10 +141,16 @@ class HealthWorkoutSavePayload(
         internal val WRITE_DISTANCE = HealthPermission.getWritePermission(DistanceRecord::class)
         internal val WRITE_HEART_RATE = HealthPermission.getWritePermission(HeartRateRecord::class)
 
+        /**
+         * Health Connect requires a device for actively recorded data; the
+         * payload does not say whether the phone or a Wear OS watch recorded
+         * it, so the device type is unknown.
+         */
         private fun metadata(clientRecordId: String) =
-            Metadata.activelyRecordedByUnknownDevice(
+            Metadata.activelyRecorded(
+                device = Device(type = Device.TYPE_UNKNOWN),
                 clientRecordId = clientRecordId,
-                clientRecordVersion = 1,
+                clientRecordVersion = 1L,
             )
 
         private fun instantOf(ms: Double): Instant = Instant.ofEpochMilli(ms.toLong())
