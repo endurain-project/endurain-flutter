@@ -2,6 +2,7 @@ import 'package:endurain/core/auth/server_version_service.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/server_version.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
+import 'package:flutter/foundation.dart';
 
 /// Whether the signed-in server runs a release this app supports.
 ///
@@ -12,10 +13,16 @@ import 'package:endurain/shared/state/safe_notifier.dart';
 class ServerCompatibilityController extends SafeNotifier {
   ServerCompatibilityController({
     required this._serverVersionService,
+    this._onSupportRestored,
     DiagnosticsRecorder? diagnostics,
   }) : _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder();
 
   final ServerVersionService _serverVersionService;
+
+  /// Runs when a check finds that a server this app did not support has been
+  /// updated, so the uploads held meanwhile start at once rather than at the
+  /// next resume.
+  final VoidCallback? _onSupportRestored;
   final DiagnosticsRecorder _diagnostics;
 
   ServerVersion? _unsupportedVersion;
@@ -62,8 +69,10 @@ class ServerCompatibilityController extends SafeNotifier {
       );
     }
     if (unsupported == _unsupportedVersion) return;
+    final restored = unsupported == null;
     _unsupportedVersion = unsupported;
     notify();
+    if (restored) _onSupportRestored?.call();
   }
 
   /// [check]s, then throws the `serverVersionUnsupported` failure while the

@@ -9,13 +9,19 @@ import 'package:material_ui/material_ui.dart';
 /// Shows a warning above [child] while the signed-in server is older than
 /// this app supports, and nothing otherwise.
 class ServerVersionBanner extends StatelessWidget {
+  /// Wraps [child], the app's home shell, in the warning driven by
+  /// [controller].
   const ServerVersionBanner({
     super.key,
     required this.controller,
     required this.child,
   });
 
+  /// Says whether the signed-in server is older than this app supports.
   final ServerCompatibilityController controller;
+
+  /// The app below the warning; it keeps its state as the warning comes and
+  /// goes.
   final Widget child;
 
   @override
@@ -24,15 +30,17 @@ class ServerVersionBanner extends StatelessWidget {
       listenable: controller,
       child: child,
       builder: (context, child) {
-        if (controller.unsupportedVersion == null) return child!;
+        final warn = controller.unsupportedVersion != null;
+        // One tree shape either way, so showing or hiding the warning does not
+        // rebuild the app below (which would, for one, reset its tab).
         return Column(
           children: [
-            const _Warning(),
-            // The banner already sits under the status bar.
+            if (warn) const _Warning(),
             Expanded(
               child: MediaQuery.removePadding(
                 context: context,
-                removeTop: true,
+                // The warning already sits under the status bar.
+                removeTop: warn,
                 child: child!,
               ),
             ),

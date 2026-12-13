@@ -21,6 +21,8 @@ void main() {
       expect(ServerVersion.tryParse('dev'), isNull);
       expect(ServerVersion.tryParse('v0.22'), isNull);
       expect(ServerVersion.tryParse(22), isNull);
+      // Too large for an int.
+      expect(ServerVersion.tryParse('999999999999999999999999.22.0'), isNull);
     });
   });
 

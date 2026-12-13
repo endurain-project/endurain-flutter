@@ -61,9 +61,9 @@ abstract final class ActivityUploadFailures {
 
   /// Whether [error] fails every upload the same way until the user acts:
   /// the stored session can no longer authorize one (sign in again), or the
-  /// server is older than this app supports (update the server). The queue
-  /// stops draining at the first one, and the record waits for the next drain
-  /// without a backoff.
+  /// server is older than this app supports (update the server). After the
+  /// first one the queue attempts no further upload in that drain, and the
+  /// record waits for the next drain without a backoff.
   static bool blocksEveryUpload(Object error) =>
       error is AppException &&
       (error.code == AppErrorCode.sessionExpired ||

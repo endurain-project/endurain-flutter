@@ -87,6 +87,12 @@ void main() {
     await pumpBanner(tester);
 
     await tester.runAsync(controller.check);
+    await tester.pump();
+    expect(
+      find.text(l10n.serverVersionUnsupportedBanner('0.22.0')),
+      findsOneWidget,
+    );
+
     await tester.runAsync(controller.check);
     await tester.pump();
 
@@ -96,4 +102,51 @@ void main() {
     );
     expect(childTopPadding, 40);
   });
+
+  testWidgets(
+    'keeps the state of the app below as the warning comes and goes',
+    (tester) async {
+      versions
+        ..add('v0.21.0')
+        ..add('v0.22.0');
+      var created = 0;
+      await tester.pumpWidget(
+        TestMaterialApp(
+          child: ServerVersionBanner(
+            controller: controller,
+            child: _CountsCreation(onCreate: () => created++),
+          ),
+        ),
+      );
+
+      await tester.runAsync(controller.check);
+      await tester.pump();
+      await tester.runAsync(controller.check);
+      await tester.pump();
+
+      // Rebuilding the app below would, for one, send the user back to the
+      // first tab.
+      expect(created, 1);
+    },
+  );
+}
+
+class _CountsCreation extends StatefulWidget {
+  const _CountsCreation({required this.onCreate});
+
+  final VoidCallback onCreate;
+
+  @override
+  State<_CountsCreation> createState() => _CountsCreationState();
+}
+
+class _CountsCreationState extends State<_CountsCreation> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onCreate();
+  }
+
+  @override
+  Widget build(BuildContext context) => const Text('home');
 }

@@ -186,7 +186,14 @@ class ActivityUploadQueue {
 
     var uploaded = 0;
     var failed = 0;
+    var uploadsBlocked = false;
     for (final record in pending) {
+      // Once every upload fails the same way, only finish the deferred GPX
+      // cleanups of uploaded records, which need no server.
+      if (uploadsBlocked &&
+          record.uploadStatus != LocalActivityUploadStatus.uploaded) {
+        continue;
+      }
       try {
         await _uploadService.performUploadAttempt(
           record: record,
@@ -204,11 +211,11 @@ class ActivityUploadQueue {
           DiagnosticsEvents.activityUploadQueueRecordFailed,
           details: {'id': record.id, ...diagnosticErrorDetails(error)},
         );
-        // A lost session or an older server fails every remaining record the
-        // same way; they stay retryable and drain after the next sign-in or
-        // server update.
+        // A lost session or an older server fails every remaining upload the
+        // same way; those records stay retryable and drain after the next
+        // sign-in or server update.
         if (ActivityUploadFailures.blocksEveryUpload(error)) {
-          break;
+          uploadsBlocked = true;
         }
       }
     }

@@ -6,6 +6,7 @@ import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/server_version.dart';
 import 'package:endurain/features/auth/controllers/server_compatibility_controller.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -31,8 +32,9 @@ void main() {
   http.Response version(String value) =>
       http.Response('{"version":"$value"}', 200);
 
-  ServerCompatibilityController controller() {
+  ServerCompatibilityController controller({VoidCallback? onSupportRestored}) {
     final controller = ServerCompatibilityController(
+      onSupportRestored: onSupportRestored,
       serverVersionService: ServerVersionService(
         storage: SecureStorageService(),
         httpClient: MockClient((request) {
@@ -75,6 +77,43 @@ void main() {
     await subject.check();
 
     expect(subject.unsupportedVersion, isNull);
+  });
+
+  test('an update to a supported server resumes what was held', () async {
+    answers
+      ..add(() async => version('v0.21.0'))
+      ..add(() async => version('v0.22.0'))
+      ..add(() async => version('v0.22.0'));
+    var restored = 0;
+    final subject = controller(onSupportRestored: () => restored++);
+
+    await subject.check();
+    expect(restored, 0);
+    await subject.check();
+    await subject.check();
+
+    expect(restored, 1);
+  });
+
+  test('nothing is resumed for a server that was always supported', () async {
+    answers.add(() async => version('v0.22.0'));
+    var restored = 0;
+    final subject = controller(onSupportRestored: () => restored++);
+
+    await subject.check();
+
+    expect(restored, 0);
+  });
+
+  test('logging out resumes nothing', () async {
+    answers.add(() async => version('v0.21.0'));
+    var restored = 0;
+    final subject = controller(onSupportRestored: () => restored++);
+    await subject.check();
+
+    subject.clear();
+
+    expect(restored, 0);
   });
 
   test('a version that cannot be read keeps what was known', () async {

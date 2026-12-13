@@ -208,6 +208,47 @@ void main() {
       expect(retriedKeys.toSet(), {'q_old_a', 'q_old_b'});
     });
 
+    test(
+      'finishes later GPX cleanups after an older server stops uploads',
+      () async {
+        await _createRecord(
+          repository,
+          id: 'q_held',
+          status: LocalActivityUploadStatus.pending,
+        );
+        final uploaded = await _createRecord(
+          repository,
+          id: 'q_cleanup_after',
+          status: LocalActivityUploadStatus.uploaded,
+          endedAt: DateTime.utc(2026, 6, 3, 10, 30),
+        );
+        await repository.upsert(uploaded.copyWith(gpxCleanupPending: true));
+        final attemptedKeys = <String?>[];
+        final queue = ActivityUploadQueue(
+          repository: repository,
+          uploadService: _uploadServiceCapturing(
+            attemptedKeys,
+            status: 201,
+            ensureServerSupported: () async =>
+                throw const AppException(AppErrorCode.serverVersionUnsupported),
+          ),
+        );
+
+        await queue.drain();
+
+        // The cleanup needs no server, so the held upload does not block it.
+        expect(attemptedKeys, isEmpty);
+        expect(
+          (await repository.get('q_cleanup_after'))!.gpxCleanupPending,
+          isFalse,
+        );
+        expect(
+          (await repository.get('q_held'))!.uploadStatus,
+          LocalActivityUploadStatus.failed,
+        );
+      },
+    );
+
     test('skips failed records that require manual retry', () async {
       await _createRecord(
         repository,
@@ -740,13 +781,14 @@ Future<LocalActivityRecord> _createRecord(
   bool autoRetryEligible = true,
   int uploadAttemptCount = 0,
   DateTime? nextUploadAttemptAt,
+  DateTime? endedAt,
 }) async {
   final fileName = await repository.writeGpx(id: id, gpx: '<gpx />');
   final record = LocalActivityRecord(
     id: id,
     activityType: ActivityType.run,
     startedAt: DateTime.utc(2026, 6, 2, 10),
-    endedAt: DateTime.utc(2026, 6, 2, 10, 30),
+    endedAt: endedAt ?? DateTime.utc(2026, 6, 2, 10, 30),
     elapsedDurationSeconds: 1800,
     distanceMeters: 5000,
     pointCount: 40,

@@ -16,16 +16,16 @@ class ServerVersion {
   static final RegExp _pattern = RegExp(r'^v?(\d+)\.(\d+)\.(\d+)');
 
   /// Reads [value] (`v0.21.0`, `0.22.0-beta1`), or returns `null` when it is
-  /// not a version.
+  /// not a version, including one with a part too large for an `int`.
   static ServerVersion? tryParse(Object? value) {
     if (value is! String) return null;
     final match = _pattern.firstMatch(value.trim());
     if (match == null) return null;
-    return ServerVersion(
-      int.parse(match.group(1)!),
-      int.parse(match.group(2)!),
-      int.parse(match.group(3)!),
-    );
+    final major = int.tryParse(match.group(1)!);
+    final minor = int.tryParse(match.group(2)!);
+    final patch = int.tryParse(match.group(3)!);
+    if (major == null || minor == null || patch == null) return null;
+    return ServerVersion(major, minor, patch);
   }
 
   /// Whether this app works with a server of this version.
