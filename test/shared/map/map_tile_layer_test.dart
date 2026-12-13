@@ -77,6 +77,11 @@ void main() {
 
     expect(find.byType(TileLayer), findsOneWidget);
     expect(find.byType(SimpleAttributionLayer), findsOneWidget);
+    // The link keeps the 48 dp tap target, not the map's height.
+    expect(
+      tester.getSize(find.byType(InkWell)).height,
+      kMinInteractiveDimension,
+    );
 
     await tester.tap(find.text(MapAttributionConstants.openStreetMapText));
     await tester.pump();
