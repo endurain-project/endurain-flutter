@@ -18,11 +18,19 @@ on:
       - test/fixtures/**
       - integration_test/**
       - .github/workflows/ios.yml
+      - .github/actions/install-flutter/**
+      - .github/actions/setup-flutter/**
+      - .github/scripts/create_simulator.sh
   workflow_dispatch:
 
 env:
   # Source of truth: .flutter-version (checked by ci.yml).
   FLUTTER_VERSION: 3.50.1
+  # Tags can be moved; the commit the tag pointed to when it was reviewed is
+  # pinned here. Update it with
+  # `git ls-remote https://github.com/flutter/flutter refs/tags/<version>`
+  # whenever FLUTTER_VERSION changes.
+  FLUTTER_SHA: ae9b586f34a8443573f82ef57c3bf914a908cbf7 # 3.50.1
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -33,14 +41,19 @@ concurrency:
 permissions:
   contents: read
 
+# The iPhone and the Apple Watch tests run in separate jobs. With both
+# simulators booted on one runner, the watch failed to boot or launch the test
+# runner (60-second boot timeouts, "server died", hung boots), and the steps
+# together did not fit in one job's time limit.
+#
+# macOS runners cannot use container jobs, so unlike ci.yml these jobs do not
+# use the CI builder image and install Flutter at the pinned version. They run
+# on the Xcode 27 image (arm64 only): App Store uploads need the iOS 27 SDK
+# from April 2027, and the iOS 27.1+ SDK lets the app use the whole iPhone Duo
+# display. The macos-26 image only has Xcode 26.
 jobs:
   ios-test:
     name: iOS build and unit tests
-    # macOS runners cannot use container jobs, so unlike ci.yml this job does
-    # not use the CI builder image and checks out Flutter at the pinned version.
-    # The Xcode 27 image (arm64 only): App Store uploads need the iOS 27 SDK
-    # from April 2027, and the iOS 27.1+ SDK lets the app use the whole
-    # iPhone Duo display. The macos-26 image only has Xcode 26.
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
@@ -51,7 +64,7 @@ jobs:
           persist-credentials: false
 
       # The image defaults to an older Xcode 27; match the one releases are
-      # built with. Selected first, since it decides which simulators exist.
+      # built with. Selected first, since it decides which runtimes match.
       - name: Select Xcode
         shell: bash
         run: |
@@ -61,69 +74,29 @@ jobs:
 
       # Cold-booting a simulator takes minutes on a fresh runner, so start it
       # now and let it boot while Flutter is installed and the app is built.
-      # The iPhone Duo is preferred so the resizable foldable is what the
-      # tests run on; otherwise any available iPhone, since runner images
-      # change which simulators they ship.
-      - name: Boot simulator
+      - name: Create and boot simulator
         shell: bash
-        run: |
-          set -euo pipefail
-          udid=$(xcrun simctl list devices available --json | jq -r \
-            '[.devices | to_entries[] | select(.key | test("iOS")) | .value[]
-              | select(.name | startswith("iPhone"))]
-              | (map(select(.name == "iPhone Duo")) + .)[0].udid // empty')
-          if [ -z "$udid" ]; then
-            echo "No iPhone simulator available" >&2
-            exit 1
-          fi
-          echo "Using simulator $udid"
-          echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
-          xcrun simctl boot "$udid"
-
-      # The watch boots alongside the iPhone for the same reason. Runner
-      # images change which watches they ship, so it is picked by UDID too.
-      - name: Boot watch simulator
-        shell: bash
-        run: |
-          set -euo pipefail
-          watch_udid=$(xcrun simctl list devices available --json | jq -r \
-            '[.devices | to_entries[] | select(.key | test("watchOS")) | .value[]
-              | select(.name | startswith("Apple Watch"))][0].udid // empty')
-          if [ -z "$watch_udid" ]; then
-            echo "No Apple Watch simulator available" >&2
-            exit 1
-          fi
-          echo "Using watch simulator $watch_udid"
-          echo "WATCH_SIMULATOR_UDID=$watch_udid" >> "$GITHUB_ENV"
-          xcrun simctl boot "$watch_udid"
+        timeout-minutes: 10
+        run: .github/scripts/create_simulator.sh iOS SIMULATOR_UDID
 
       - name: Install Flutter
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Tags can be moved; the commit the tag pointed to when it was
-          # reviewed is pinned here. Update it with
-          # `git ls-remote https://github.com/flutter/flutter refs/tags/<version>`
-          # whenever FLUTTER_VERSION changes.
-          flutter_sha=ae9b586f34a8443573f82ef57c3bf914a908cbf7 # 3.50.1
-          git clone --depth 1 --branch "$FLUTTER_VERSION" \
-            https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
-          actual_sha="$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)"
-          if [[ "$actual_sha" != "$flutter_sha" ]]; then
-            echo "Flutter $FLUTTER_VERSION is $actual_sha, expected $flutter_sha." >&2
-            exit 1
-          fi
-          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+        timeout-minutes: 15
+        uses: ./.github/actions/install-flutter
+        with:
+          version: ${{ env.FLUTTER_VERSION }}
+          sha: ${{ env.FLUTTER_SHA }}
 
       - name: Set up Flutter
         uses: ./.github/actions/setup-flutter
 
       - name: Generate Xcode config
         shell: bash
+        timeout-minutes: 15
         run: flutter build ios --simulator --debug --config-only
 
       - name: Run native XCTests
         shell: bash
+        timeout-minutes: 20
         run: |
           set -euo pipefail
           xcrun simctl bootstatus "$SIMULATOR_UDID"
@@ -131,22 +104,6 @@ jobs:
             -workspace ios/Runner.xcworkspace \
             -scheme Runner \
             -destination "id=$SIMULATOR_UDID" \
-            CODE_SIGNING_ALLOWED=NO
-
-      # The EndurainWatchTests target runs from the EndurainWatch scheme on the
-      # watch booted above. Parallel testing is off because it runs the tests
-      # on clones of the watch, each cold-booted with a 60-second limit that a
-      # busy runner misses.
-      - name: Run watchOS unit tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          xcrun simctl bootstatus "$WATCH_SIMULATOR_UDID"
-          xcodebuild test \
-            -workspace ios/Runner.xcworkspace \
-            -scheme EndurainWatch \
-            -destination "id=$WATCH_SIMULATOR_UDID" \
-            -parallel-testing-enabled NO \
             CODE_SIGNING_ALLOWED=NO
 
       # Boots the real app on the simulator and signs in against an in-process
@@ -169,3 +126,59 @@ jobs:
           # over three minutes on the runner; this only confirms the boot.
           xcrun simctl list devices booted
           flutter test integration_test -d "$SIMULATOR_UDID" --reporter expanded
+
+  watchos-test:
+    name: watchOS unit tests
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Select Xcode
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+
+      - name: Create and boot watch simulator
+        shell: bash
+        timeout-minutes: 10
+        run: .github/scripts/create_simulator.sh watchOS WATCH_SIMULATOR_UDID
+
+      - name: Install Flutter
+        timeout-minutes: 15
+        uses: ./.github/actions/install-flutter
+        with:
+          version: ${{ env.FLUTTER_VERSION }}
+          sha: ${{ env.FLUTTER_SHA }}
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      # The watch targets use Flutter's xcconfigs, and the workspace resolves
+      # the Flutter-generated plugin package, so the config is needed here too.
+      - name: Generate Xcode config
+        shell: bash
+        timeout-minutes: 15
+        run: flutter build ios --simulator --debug --config-only
+
+      # Parallel testing is off because it runs the tests on clones of the
+      # watch, each cold-booted with a 60-second limit that a busy runner
+      # misses.
+      - name: Run watchOS unit tests
+        shell: bash
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          xcrun simctl bootstatus "$WATCH_SIMULATOR_UDID"
+          xcodebuild test \
+            -workspace ios/Runner.xcworkspace \
+            -scheme EndurainWatch \
+            -destination "id=$WATCH_SIMULATOR_UDID" \
+            -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO

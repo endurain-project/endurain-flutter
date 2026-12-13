@@ -88,10 +88,11 @@ flutter build apk --config-only
 flutter build apk --debug --target-platform android-arm64
 ```
 
-iOS and watchOS (the `iOS` workflow runs them on a macOS runner for pull
-requests that touch `ios/**`, `lib/**`, the pubspec files, `.flutter-version`,
-`test/fixtures/**` or `integration_test/**`, and on pushes to `main`; needs
-Xcode, and the first command generates the Xcode configuration):
+iOS and watchOS (the `iOS` workflow runs them in two jobs, one per simulator,
+on macOS runners for pull requests that touch `ios/**`, `lib/**`, the pubspec
+files, `.flutter-version`, `test/fixtures/**` or `integration_test/**`, and on
+pushes to `main`; needs Xcode, and the first command generates the Xcode
+configuration):
 
 ```bash
 flutter build ios --simulator --debug --config-only

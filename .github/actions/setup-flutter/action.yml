@@ -9,8 +9,8 @@ runs:
   steps:
     # GitHub container jobs use a runner-owned HOME, so the image build's
     # global Git configuration is not available at runtime. Only the CI builder
-    # image has the SDK at /opt/flutter; elsewhere (ios.yml clones Flutter into
-    # RUNNER_TEMP, owned by the runner user) there is nothing to trust.
+    # image has the SDK at /opt/flutter; elsewhere (ios.yml installs Flutter in
+    # the runner user's home) there is nothing to trust.
     - name: Trust the Flutter SDK checkout
       shell: bash
       run: |
