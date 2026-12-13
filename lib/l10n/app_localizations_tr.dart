@@ -246,6 +246,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sunucu yükseltiliyor. Daha sonra tekrar deneyin.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Bu sunucu Endurain\'in eski bir sürümünü çalıştırıyor. Uygulama Endurain $minimumVersion veya daha yeni bir sürüm gerektirir.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Güvenli depolamadan silinemiyor. Cihaz depolamanız kullanılamıyor olabilir.';
 
@@ -1079,6 +1084,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'Güvenli değil (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Endurain sunucunuzun $minimumVersion veya daha yeni bir sürüme güncellenmesi gerekiyor. O zamana kadar etkinlikler bu telefonda kalır ve güncellemeden sonra yüklenir.';
+  }
 
   @override
   String get notConfigured => 'Yapılandırılmadı';

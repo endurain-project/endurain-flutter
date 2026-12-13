@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:endurain/core/auth/auth_service.dart';
 import 'package:endurain/core/auth/secure_storage_service.dart';
 import 'package:endurain/core/auth/server_settings_service.dart';
+import 'package:endurain/core/auth/server_version_service.dart';
 import 'package:endurain/core/auth/sso_service.dart';
 import 'package:endurain/core/config/api_endpoints.dart';
 import 'package:endurain/core/config/app_config.dart';
@@ -559,6 +560,12 @@ LoginController _controller({
       serverSettingsService: ServerSettingsService(
         storage: storage,
         httpClient: client,
+      ),
+      serverVersionService: ServerVersionService(
+        storage: storage,
+        httpClient: MockClient(
+          (request) async => http.Response('{"version":"v0.22.0"}', 200),
+        ),
       ),
     ),
     appLinksService: const EmptyAppLinksService(),

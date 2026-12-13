@@ -53,6 +53,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     // Screens kept alive across sign-in/out (the map and settings tabs) refresh
     // their server-scoped values from this signal.
     _sessionController.addListener(_services.notifyConnectionChanged);
+    _sessionController.addListener(_syncServerCompatibility);
     // The router redirects declaratively off the session state; no manual
     // listener/setState is needed here (see `app_router.dart`).
     _router = buildAppRouter(
@@ -74,6 +75,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _router.dispose();
     _sessionController.removeListener(_services.notifyConnectionChanged);
+    _sessionController.removeListener(_syncServerCompatibility);
     if (_ownsSessionController) {
       _sessionController.dispose();
     }
@@ -89,6 +91,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     );
     if (state == AppLifecycleState.resumed) {
       unawaited(_sessionController.revalidate());
+      // The server may have been updated (or rolled back) meanwhile.
+      _syncServerCompatibility();
       // Durably retry any activity uploads that did not reach the server
       // (e.g. recorded with no connectivity). Best-effort; errors are handled
       // and recorded inside the queue.
@@ -118,6 +122,16 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       // Persist any buffered diagnostics before the OS can reclaim the
       // backgrounded process. Best-effort; a no-op when diagnostics is off.
       unawaited(_services.infra.diagnostics.flush());
+    }
+  }
+
+  /// Checks the signed-in server's version, or forgets it once signed out.
+  void _syncServerCompatibility() {
+    final compatibility = _services.auth.serverCompatibility;
+    if (_sessionController.mode == SessionMode.authenticated) {
+      unawaited(compatibility.check());
+    } else {
+      compatibility.clear();
     }
   }
 

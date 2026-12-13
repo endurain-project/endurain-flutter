@@ -1,13 +1,14 @@
 import 'package:endurain/core/auth/auth_service.dart';
 import 'package:endurain/core/auth/server_settings_service.dart';
+import 'package:endurain/core/auth/server_version_service.dart';
 import 'package:endurain/core/auth/sso_service.dart';
 import 'package:endurain/core/models/identity_provider.dart';
 import 'package:endurain/core/models/server_settings.dart';
 
 /// Coordinates the auth-related services used by the login flow.
 ///
-/// This is a thin facade over [AuthService], [SsoService], and
-/// [ServerSettingsService]. It is intentionally not a data repository: it owns
+/// This is a thin facade over [AuthService], [SsoService],
+/// [ServerSettingsService] and [ServerVersionService]. It is intentionally not a data repository: it owns
 /// no storage and performs no caching. The name reflects its role of composing
 /// several services behind a single login-facing API.
 class AuthCoordinator {
@@ -15,11 +16,19 @@ class AuthCoordinator {
     required this._authService,
     required SsoService ssoService,
     required this._serverSettingsService,
+    required this._serverVersionService,
   }) : _ssoService = ssoService;
 
   final AuthService _authService;
   final SsoService _ssoService;
   final ServerSettingsService _serverSettingsService;
+  final ServerVersionService _serverVersionService;
+
+  /// Throws `serverVersionUnsupported` when [serverUrl] runs a release older
+  /// than this app supports.
+  Future<void> ensureServerSupported(String serverUrl) {
+    return _serverVersionService.ensureSupported(serverUrl: serverUrl);
+  }
 
   Future<ServerSettings> getServerSettings(String serverUrl) {
     return _serverSettingsService.getServerSettings(serverUrl: serverUrl);

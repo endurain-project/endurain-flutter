@@ -223,6 +223,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorServerUpgradeInProgress => '服务器正在升级。请稍后重试。';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return '此服务器运行的是旧版 Endurain。应用需要 Endurain $minimumVersion 或更高版本。';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed => '无法从安全存储中删除。您的设备存储可能不可用。';
 
   @override
@@ -1001,6 +1006,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get serverNotSecure => '不安全 (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return '您的 Endurain 服务器需要更新到 $minimumVersion 或更高版本。在此之前，活动会保留在这部手机上，并在更新后上传。';
+  }
 
   @override
   String get notConfigured => '未配置';
@@ -1828,6 +1838,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get errorServerUpgradeInProgress => '伺服器正在升級。請稍後重試。';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return '此伺服器執行的是舊版 Endurain。應用程式需要 Endurain $minimumVersion 或更新版本。';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed => '無法從安全儲存空間刪除。您的裝置儲存空間可能無法使用。';
 
   @override
@@ -2608,6 +2623,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get serverNotSecure => '不安全 (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return '您的 Endurain 伺服器需要更新至 $minimumVersion 或更新版本。在此之前，活動會保留在這支手機上，並在更新後上傳。';
+  }
 
   @override
   String get notConfigured => '未設定';

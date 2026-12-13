@@ -14,6 +14,7 @@ import 'package:endurain/features/auth/screens/delete_account_screen.dart';
 import 'package:endurain/features/auth/screens/login_screen.dart';
 import 'package:endurain/features/auth/services/auth_coordinator.dart';
 import 'package:endurain/features/auth/services/sign_up_service.dart';
+import 'package:endurain/features/auth/widgets/server_version_banner.dart';
 import 'package:endurain/features/health/screens/health_save_settings_screen.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
 import 'package:endurain/features/map/controllers/tile_server_settings_controller.dart';
@@ -75,6 +76,15 @@ class AppScreens {
     );
   }
 
+  /// [child] with the warning shown while the signed-in server is older than
+  /// this app supports.
+  Widget serverVersionWarning({required Widget child}) {
+    return ServerVersionBanner(
+      controller: _services.auth.serverCompatibility,
+      child: child,
+    );
+  }
+
   /// The settings tab. [onLogout] is forwarded to the server settings page,
   /// [onSignIn] is what a guest's "connect a server" entry does.
   Widget settings(
@@ -121,6 +131,7 @@ class AppScreens {
           authService: auth.service,
           ssoService: auth.sso,
           serverSettingsService: auth.serverSettings,
+          serverVersionService: auth.serverVersion,
         ),
         appLinksService: infra.appLinks,
         saveServerSettings: _services

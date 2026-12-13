@@ -1,4 +1,5 @@
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/models/server_version.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 
 String localizedErrorMessage(Object error, AppLocalizations l10n) {
@@ -134,6 +135,9 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
     AppErrorCode.secureStorageWriteFailed => l10n.errorSecureStorageWriteFailed,
     AppErrorCode.serverUpgradeInProgress => l10n.errorServerUpgradeInProgress,
     AppErrorCode.serverUrlNotConfigured => l10n.errorServerUrlNotConfigured,
+    AppErrorCode.serverVersionUnsupported => l10n.errorServerVersionUnsupported(
+      ServerVersion.minimumSupported.toString(),
+    ),
     AppErrorCode.sessionExpired => l10n.errorSessionExpired,
     AppErrorCode.signInStepUnsupported => l10n.errorSignInStepUnsupported,
     AppErrorCode.signUpFailed => switch (error.statusCode) {

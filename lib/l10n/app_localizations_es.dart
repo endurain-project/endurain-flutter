@@ -260,6 +260,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'El servidor se está actualizando. Inténtalo de nuevo más tarde.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Este servidor usa una versión antigua de Endurain. La aplicación necesita Endurain $minimumVersion o posterior.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'No se puede eliminar del almacenamiento seguro. Es posible que el almacenamiento del dispositivo no esté disponible.';
 
@@ -1102,6 +1107,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'No seguro (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Tu servidor de Endurain debe actualizarse a la versión $minimumVersion o posterior. Hasta entonces, las actividades se quedan en este teléfono y se subirán después de la actualización.';
+  }
 
   @override
   String get notConfigured => 'No configurado';

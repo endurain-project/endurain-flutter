@@ -85,6 +85,7 @@ class ActivityModule {
     retryPolicy: const ActivityUploadRetryPolicy(maxAttempts: 3),
     activeConnectionProfile: _auth.session.getConnectionProfile,
     isGpxStillNeeded: _isGpxStillNeeded,
+    ensureServerSupported: _auth.serverCompatibility.ensureSupported,
     fetchIngestionJob: (endpoint, {expectedOrigin, expectedProfileId}) async {
       final read = await _auth.apiClient.getJsonObjectWithHeaders(
         endpoint,

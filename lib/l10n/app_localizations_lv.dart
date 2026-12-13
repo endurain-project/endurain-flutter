@@ -253,6 +253,11 @@ class AppLocalizationsLv extends AppLocalizations {
       'Serveris tiek jaunināts. Mēģiniet vēlreiz vēlāk.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Šajā serverī darbojas vecāka Endurain versija. Lietotnei nepieciešama Endurain $minimumVersion vai jaunāka versija.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nevar izdzēst no drošās krātuves. Ierīces krātuve, iespējams, nav pieejama.';
 
@@ -1092,6 +1097,11 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'Nav drošs (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Jūsu Endurain serveris ir jāatjaunina uz versiju $minimumVersion vai jaunāku. Līdz tam aktivitātes paliek šajā tālrunī un tiks augšupielādētas pēc atjaunināšanas.';
+  }
 
   @override
   String get notConfigured => 'Nav konfigurēts';

@@ -121,7 +121,10 @@ Future<void> _pumpUntil(
 Future<void> _handleRequest(HttpRequest request) async {
   final path = request.uri.path;
   Object? body;
-  if (path.endsWith('/public/server-settings')) {
+  if (path.endsWith('/about')) {
+    // The app refuses a server older than it supports.
+    body = {'name': 'Endurain API', 'version': 'v0.22.0'};
+  } else if (path.endsWith('/public/server-settings')) {
     body = {'sso_enabled': false, 'local_login_enabled': true};
   } else if (path.endsWith('/auth/login')) {
     // A mobile password sign-in answers a session to exchange.

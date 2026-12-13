@@ -56,6 +56,7 @@ class ActivityUploadService {
     UploadedActivityMetricsService? uploadedMetrics,
     Future<ConnectionProfile?> Function()? activeConnectionProfile,
     Future<bool> Function(String recordId)? isGpxStillNeeded,
+    this._ensureServerSupported,
   }) : _config = config,
        _uploadFile = uploadFile,
        _retryPolicy = retryPolicy ?? const ActivityUploadRetryPolicy(),
@@ -78,6 +79,10 @@ class ActivityUploadService {
   final UploadedActivityMetricsService? _uploadedMetrics;
   final Future<ConnectionProfile?> Function()? _activeConnectionProfile;
   final UploadedGpxCleanup _gpxCleanup;
+
+  /// Throws `serverVersionUnsupported` while the server is older than this
+  /// app supports, so nothing is sent that the server would refuse.
+  final Future<void> Function()? _ensureServerSupported;
   final Map<String, Future<LocalActivityRecord>> _inFlightAttempts = {};
 
   bool get isConfigured =>
@@ -355,6 +360,7 @@ class ActivityUploadService {
         if (!isConfigured) {
           throw const AppException(AppErrorCode.activityUploadNotConfigured);
         }
+        await _ensureServerSupported?.call();
         final filePath = await repository.readGpxFilePath(updated);
         serverActivityId = await uploadGpx(
           ActivityUploadRequest(
@@ -406,9 +412,10 @@ class ActivityUploadService {
           if (nextWait != null) continue;
         }
         final failedAt = clock().toUtc();
-        // Only failures that fix themselves with time back off. An auth
-        // failure is resolved by signing in, which the drain after sign-in
-        // handles at once, and permanent failures are not retried.
+        // Only failures that fix themselves with time back off. A lost
+        // session or an older server is resolved by signing in or updating
+        // the server, which the next drain handles at once, and permanent
+        // failures are not retried.
         final backsOff =
             ActivityUploadFailures.isTransient(error) ||
             ActivityUploadFailures.isUploadLimit(error);
@@ -418,10 +425,11 @@ class ActivityUploadService {
           updatedAt: failedAt,
           lastUploadAttemptAt: attemptedAt,
           lastUploadErrorCode: _safeUploadErrorCode(error),
-          // An auth failure is resolved by signing in again, not by the user
-          // retrying this record, so it stays eligible for the drain that
-          // follows the next sign-in.
-          autoRetryEligible: backsOff || isAuthFailure(error),
+          // Signing in again or updating the server resolves it, not the
+          // user retrying this record, so it stays eligible for the drain
+          // that follows.
+          autoRetryEligible:
+              backsOff || ActivityUploadFailures.blocksEveryUpload(error),
           uploadAttemptCount: failureCount,
           nextUploadAttemptAt: backsOff
               ? failedAt.add(_backoff.delayAfter(failureCount))
@@ -441,10 +449,6 @@ class ActivityUploadService {
       now: clock,
     );
   }
-
-  /// See [ActivityUploadFailures.isAuthFailure].
-  static bool isAuthFailure(Object error) =>
-      ActivityUploadFailures.isAuthFailure(error);
 
   /// Maps any exception to a typed [AppErrorCode] safe for persistence.
   static AppErrorCode _safeUploadErrorCode(Object error) {

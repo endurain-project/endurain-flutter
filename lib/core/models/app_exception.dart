@@ -79,6 +79,12 @@ enum AppErrorCode {
   /// once the upgrade is done.
   serverUpgradeInProgress,
   serverUrlNotConfigured,
+
+  /// The server runs a release older than this app supports
+  /// (`ServerVersion.minimumSupported`). [AppException.details] carries its
+  /// version when it was read. Not transient: it lasts until the server is
+  /// updated.
+  serverVersionUnsupported,
   sessionExpired,
 
   /// A sign-up was refused. [AppException.statusCode] says why: `403`

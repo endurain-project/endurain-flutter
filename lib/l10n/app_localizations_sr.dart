@@ -257,6 +257,11 @@ class AppLocalizationsSr extends AppLocalizations {
       'Сервер се надограђује. Покушајте поново касније.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Овај сервер користи старију верзију Endurain-а. Апликацији је потребан Endurain $minimumVersion или новији.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Није могуће брисати из безбедног складишта. Складиште уређаја можда није доступно.';
 
@@ -1108,6 +1113,11 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'Није безбедно (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Ваш Endurain сервер треба ажурирати на верзију $minimumVersion или новију. До тада активности остају на овом телефону и биће отпремљене након ажурирања.';
+  }
 
   @override
   String get notConfigured => 'Није подешено';

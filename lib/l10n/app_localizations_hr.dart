@@ -259,6 +259,11 @@ class AppLocalizationsHr extends AppLocalizations {
       'Poslužitelj se nadograđuje. Pokušajte ponovno kasnije.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Ovaj poslužitelj koristi stariju verziju Enduraina. Aplikacija zahtijeva Endurain $minimumVersion ili noviji.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nije moguće izbrisati iz sigurne pohrane. Pohrana uređaja možda nije dostupna.';
 
@@ -1109,6 +1114,11 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'Nije sigurno (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Vaš Endurain poslužitelj treba ažurirati na verziju $minimumVersion ili noviju. Do tada aktivnosti ostaju na ovom telefonu i bit će prenesene nakon ažuriranja.';
+  }
 
   @override
   String get notConfigured => 'Nije konfigurirano';

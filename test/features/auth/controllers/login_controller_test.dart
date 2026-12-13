@@ -4,6 +4,7 @@ import 'package:endurain/core/auth/auth_service.dart';
 import 'package:endurain/core/auth/auth_session_store.dart';
 import 'package:endurain/core/auth/secure_storage_service.dart';
 import 'package:endurain/core/auth/server_settings_service.dart';
+import 'package:endurain/core/auth/server_version_service.dart';
 import 'package:endurain/core/auth/sign_in_flow.dart';
 import 'package:endurain/core/auth/sso_service.dart';
 import 'package:endurain/core/config/api_endpoints.dart';
@@ -293,6 +294,41 @@ void main() {
       expect(controller.isStep2, isFalse);
       expect(controller.isLoading, isFalse);
       expect(errors, hasLength(1));
+      controller.dispose();
+    });
+
+    test('stops at the server step for an older server', () async {
+      final errors = <Object>[];
+      final controller = LoginController(
+        authCoordinator: _repository(
+          storage: SecureStorageService(),
+          serverVersion: 'v0.21.0',
+          client: MockClient((request) async {
+            fail('Nothing else is asked of an unsupported server.');
+          }),
+        ),
+        appLinksService: const EmptyAppLinksService(),
+      );
+      controller.startSsoCallbackListener(
+        onLoginSuccess: () => fail('Login should not complete.'),
+        onError: errors.add,
+      );
+
+      final provider = await controller.submitServerUrl('https://example.test');
+
+      expect(provider, isNull);
+      expect(controller.isStep2, isFalse);
+      expect(controller.isLoading, isFalse);
+      expect(
+        errors.single,
+        isA<AppException>()
+            .having(
+              (error) => error.code,
+              'code',
+              AppErrorCode.serverVersionUnsupported,
+            )
+            .having((error) => error.details, 'details', '0.21.0'),
+      );
       controller.dispose();
     });
 
@@ -1245,6 +1281,7 @@ class _FailingWritesPreferencesStore extends FakePreferencesStore {
 AuthCoordinator _repository({
   required SecureStorageService storage,
   required http.Client client,
+  String serverVersion = 'v0.22.0',
 }) {
   // One shared sign-in flow, as the app wires it: an SSO sign-in with MFA
   // continues at AuthService.verifyMfa.
@@ -1271,6 +1308,12 @@ AuthCoordinator _repository({
     serverSettingsService: ServerSettingsService(
       storage: storage,
       httpClient: client,
+    ),
+    serverVersionService: ServerVersionService(
+      storage: storage,
+      httpClient: MockClient(
+        (request) async => http.Response('{"version":"$serverVersion"}', 200),
+      ),
     ),
   );
 }

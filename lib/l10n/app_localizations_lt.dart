@@ -253,6 +253,11 @@ class AppLocalizationsLt extends AppLocalizations {
       'Serveris naujinamas. Bandykite dar kartą vėliau.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Šiame serveryje veikia senesnė Endurain versija. Programėlei reikia Endurain $minimumVersion arba naujesnės versijos.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nepavyksta ištrinti iš saugios saugyklos. Įrenginio saugykla gali būti nepasiekiama.';
 
@@ -1089,6 +1094,11 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'Nesaugu (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Jūsų Endurain serverį reikia atnaujinti į $minimumVersion arba naujesnę versiją. Iki tol veiklos lieka šiame telefone ir bus įkeltos po atnaujinimo.';
+  }
 
   @override
   String get notConfigured => 'Nesukonfigūruota';

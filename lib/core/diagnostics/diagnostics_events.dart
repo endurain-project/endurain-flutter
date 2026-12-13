@@ -141,6 +141,12 @@ class DiagnosticsEvents {
       'auth.refresh_persist_pending';
   static const String authServerSettingsSaveFailed =
       'auth.server_settings_save_failed';
+
+  /// The signed-in server runs a release older than the app supports.
+  static const String serverVersionUnsupported = 'server.version_unsupported';
+
+  /// The server's version could not be read; what was known is kept.
+  static const String serverVersionCheckFailed = 'server.version_check_failed';
   static const String httpRequestFailed = 'http.request_failed';
   static const String legacyProfileAdopted = 'account.legacy_profile_adopted';
   static const String legacyProfileDeclined = 'account.legacy_profile_declined';

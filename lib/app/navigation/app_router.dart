@@ -78,16 +78,19 @@ GoRouter buildAppRouter({
       ),
       GoRoute(
         path: AppRoutes.home,
-        builder: (context, state) => ListenableBuilder(
-          listenable: session,
-          builder: (context, _) => AppBottomNav(
-            mapTab: screens.map,
-            settingsTab: (context) => screens.settings(
-              context,
-              onLogout: onLogout,
-              isGuest: session.isGuest,
-              // Push so the back button returns to the Settings tab underneath.
-              onSignIn: () => context.push(AppRoutes.login),
+        builder: (context, state) => screens.serverVersionWarning(
+          child: ListenableBuilder(
+            listenable: session,
+            builder: (context, _) => AppBottomNav(
+              mapTab: screens.map,
+              settingsTab: (context) => screens.settings(
+                context,
+                onLogout: onLogout,
+                isGuest: session.isGuest,
+                // Push so the back button returns to the Settings tab
+                // underneath.
+                onSignIn: () => context.push(AppRoutes.login),
+              ),
             ),
           ),
         ),

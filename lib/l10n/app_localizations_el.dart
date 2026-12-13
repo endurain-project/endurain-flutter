@@ -263,6 +263,11 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ο διακομιστής αναβαθμίζεται. Δοκιμάστε ξανά αργότερα.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Αυτός ο διακομιστής εκτελεί παλαιότερη έκδοση του Endurain. Η εφαρμογή χρειάζεται Endurain $minimumVersion ή νεότερη.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Δεν είναι δυνατή η διαγραφή από τον ασφαλή χώρο αποθήκευσης. Ο χώρος αποθήκευσης της συσκευής ενδέχεται να μην είναι διαθέσιμος.';
 
@@ -1117,6 +1122,11 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'Μη ασφαλές (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Ο διακομιστής Endurain σας πρέπει να ενημερωθεί στην έκδοση $minimumVersion ή νεότερη. Μέχρι τότε, οι δραστηριότητες παραμένουν σε αυτό το τηλέφωνο και θα μεταφορτωθούν μετά την ενημέρωση.';
+  }
 
   @override
   String get notConfigured => 'Δεν έχει ρυθμιστεί';
