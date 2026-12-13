@@ -172,13 +172,3 @@ final class WorkoutRouteRecorder {
         )
     }
 }
-
-extension HKWorkoutBuilder {
-    /// The builder of this workout's route, or nil when the user does not let
-    /// Endurain save routes.
-    func routeBuilder(in healthStore: HKHealthStore) -> HKWorkoutRouteBuilder? {
-        let type = HKSeriesType.workoutRoute()
-        guard healthStore.authorizationStatus(for: type) == .sharingAuthorized else { return nil }
-        return seriesBuilder(for: type) as? HKWorkoutRouteBuilder
-    }
-}
