@@ -543,6 +543,29 @@ void main() {
       },
     );
 
+    test('reports a stored recording', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final tempDirectory = await Directory.systemTemp.createTemp(
+        'endurain_local_stored_',
+      );
+      addTearDown(() => tempDirectory.deleteSync(recursive: true));
+      var stored = 0;
+      final controller = createTestRecordingController(
+        recordingService: _recordingService(adapter: adapter),
+        localActivityRepository: _repositoryFor(tempDirectory),
+        onRecordingStored: () async => stored++,
+      );
+      addTearDown(controller.dispose);
+
+      await controller.start(ActivityType.run);
+      adapter.addPosition(recordingPosition(latitude: 41.1, longitude: -8.6));
+      await pumpEventQueue();
+      expect(stored, 0);
+      await controller.stop();
+
+      expect(stored, 1);
+    });
+
     test('does not generate GPX for discarded recordings', () async {
       final adapter = RecordingLocationPlatformAdapter();
       final service = _recordingService(adapter: adapter);

@@ -165,6 +165,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorHealthReadFailed => 'Impossible de lire les données de santé';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Impossible d\'enregistrer l\'entraînement dans Santé';
+
+  @override
   String get errorLoginError => 'Impossible de se connecter';
 
   @override
@@ -1413,6 +1417,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Non importable';
+
+  @override
+  String get healthSaveSettingsTitle => 'Enregistrer dans Santé';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Ajoutez vos enregistrements à votre plateforme de santé';
+
+  @override
+  String get healthSaveToggleLabel => 'Enregistrer les activités';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Chaque entraînement enregistré sur cet iPhone est ajouté à Apple Health, avec son parcours, sa distance et sa fréquence cardiaque. L\'Apple Watch enregistre elle-même ses entraînements.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Chaque entraînement enregistré sur ce téléphone ou sur votre montre Wear OS est ajouté à Health Connect, avec son parcours, sa distance et sa fréquence cardiaque.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain n\'est pas autorisé à enregistrer des entraînements.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Si aucune demande n\'apparaît, ouvrez l\'app Santé, touchez votre photo de profil, puis Apps et services. Sélectionnez Endurain et autorisez le partage des Entraînements, Itinéraires d\'entraînement, distances et Fréquence cardiaque.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Si aucune demande n\'apparaît, ouvrez Health Connect et autorisez Endurain à écrire l\'exercice, les itinéraires d\'exercice, la distance et la fréquence cardiaque.';
+
+  @override
+  String get healthSaveAllowAccess => 'Autoriser l\'accès';
 
   @override
   String get healthSyncViewAvailable => 'Disponibles';

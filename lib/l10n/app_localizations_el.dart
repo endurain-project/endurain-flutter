@@ -167,6 +167,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν ήταν δυνατή η ανάγνωση των δεδομένων υγείας';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Δεν ήταν δυνατή η αποθήκευση της προπόνησης στην υγεία';
+
+  @override
   String get errorLoginError => 'Δεν ήταν δυνατή η σύνδεση';
 
   @override
@@ -1424,6 +1428,39 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Δεν εισάγεται';
+
+  @override
+  String get healthSaveSettingsTitle => 'Αποθήκευση στην υγεία';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Προσθέστε τις καταγραφές σας στην πλατφόρμα υγείας';
+
+  @override
+  String get healthSaveToggleLabel => 'Αποθήκευση καταγραφών';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Κάθε προπόνηση που καταγράφετε σε αυτό το iPhone προστίθεται στο Apple Health, με τη διαδρομή, την απόσταση και τον καρδιακό ρυθμό. Το Apple Watch αποθηκεύει μόνο του τις προπονήσεις του.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Κάθε προπόνηση που καταγράφετε σε αυτό το τηλέφωνο ή στο ρολόι Wear OS προστίθεται στο Health Connect, με τη διαδρομή, την απόσταση και τον καρδιακό ρυθμό.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Το Endurain δεν έχει άδεια να αποθηκεύει προπονήσεις.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Αν δεν εμφανιστεί αίτημα, ανοίξτε την εφαρμογή Υγεία, αγγίξτε την εικόνα προφίλ σας και μετά Εφαρμογές και υπηρεσίες. Επιλέξτε το Endurain και επιτρέψτε την κοινοποίηση Προπονήσεων, Διαδρομών προπόνησης, αποστάσεων και Καρδιακού ρυθμού.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Αν δεν εμφανιστεί αίτημα, ανοίξτε το Health Connect και επιτρέψτε στο Endurain να γράφει άσκηση, διαδρομές άσκησης, απόσταση και καρδιακό ρυθμό.';
+
+  @override
+  String get healthSaveAllowAccess => 'Να επιτρέπεται η πρόσβαση';
 
   @override
   String get healthSyncViewAvailable => 'Διαθέσιμα';

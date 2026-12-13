@@ -734,6 +734,40 @@ void main() {
       expect(await repository.hasGpx(result), isFalse);
     });
 
+    test(
+      'keeps the GPX of an uploaded record while it is still needed',
+      () async {
+        final record = await _createRecord(repository, id: 'svc_gpx_needed');
+        final needed = {record.id};
+        final service = _serviceReturningStatus(
+          201,
+          isGpxStillNeeded: (id) async => needed.contains(id),
+        );
+        const deleting = _FakeRetentionSettings(enabled: false);
+
+        final uploaded = await service.performUploadAttempt(
+          record: record,
+          repository: repository,
+          retentionRepository: deleting,
+        );
+
+        expect(uploaded.uploadStatus, LocalActivityUploadStatus.uploaded);
+        expect(uploaded.gpxCleanupPending, isTrue);
+        expect(uploaded.lastUploadErrorCode, isNull);
+        expect(await repository.hasGpx(uploaded), isTrue);
+
+        needed.clear();
+        final cleaned = await service.performUploadAttempt(
+          record: uploaded,
+          repository: repository,
+          retentionRepository: deleting,
+        );
+
+        expect(cleaned.gpxCleanupPending, isFalse);
+        expect(await repository.hasGpx(cleaned), isFalse);
+      },
+    );
+
     test('marks record failed and rethrows on upload error', () async {
       final record = await _createRecord(repository, id: 'svc_fail');
       final service = _serviceReturningStatus(500);
@@ -1348,9 +1382,13 @@ class _FakeRetentionSettings implements ActivityRetentionSettingsRepository {
   Future<void> setRetainUploadedGpxEnabled(bool enabled) async {}
 }
 
-ActivityUploadService _serviceReturningStatus(int statusCode) {
+ActivityUploadService _serviceReturningStatus(
+  int statusCode, {
+  Future<bool> Function(String recordId)? isGpxStillNeeded,
+}) {
   return ActivityUploadService(
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
+    isGpxStillNeeded: isGpxStillNeeded,
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
           return http.StreamedResponse(

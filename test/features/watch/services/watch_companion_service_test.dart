@@ -140,6 +140,7 @@ void main() {
       repository: repository,
       ledger: WatchIngestionLedger(preferences: FakePreferencesStore()),
       finalizer: createTestFinalizer(repository),
+      watchSavesToHealth: false,
     );
   });
 

@@ -148,6 +148,8 @@ dependencies {
     // (HealthBackgroundSyncWorker), run on the app's or a headless engine.
     implementation(libs.androidx.work.runtime)
     implementation(libs.kotlinx.coroutines.android)
+    // Saves recordings to Health Connect (HealthWorkoutSaveChannel).
+    implementation(libs.androidx.health.connect.client)
 
     if (watchLinkEnabled) {
         implementation(libs.play.services.wearable)

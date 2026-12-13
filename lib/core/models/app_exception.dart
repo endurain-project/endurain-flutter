@@ -32,6 +32,7 @@ enum AppErrorCode {
   healthImportFailed,
   healthPermissionDenied,
   healthReadFailed,
+  healthSaveFailed,
 
   /// The health platform is missing or unsupported (for example Health
   /// Connect is not installed), as opposed to access being denied.

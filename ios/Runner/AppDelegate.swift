@@ -24,6 +24,7 @@ import os
   /// Strong reference so the automatic import's workout changes reader stays
   /// registered.
   private var healthWorkoutChangesChannel: HealthWorkoutChangesChannel?
+  private var healthWorkoutSaveChannel: HealthWorkoutSaveChannel?
 
   /// Strong reference so the app's engine keeps running background health
   /// imports.
@@ -134,6 +135,13 @@ import os
       let channel = HealthWorkoutChangesChannel()
       channel.register(with: registrar.messenger())
       healthWorkoutChangesChannel = channel
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(
+      forPlugin: "EndurainHealthWorkoutSaveChannel"
+    ) {
+      let channel = HealthWorkoutSaveChannel()
+      channel.register(with: registrar.messenger())
+      healthWorkoutSaveChannel = channel
     }
     if let healthSync = healthBackgroundSync,
       let registrar = engineBridge.pluginRegistry.registrar(

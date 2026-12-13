@@ -14,6 +14,7 @@ import 'package:endurain/features/activity/controllers/activity_recording_contro
 import 'package:endurain/features/activity/controllers/audio_announcement_settings_controller.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
+import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/audio_announcement_settings_repository.dart';
@@ -51,10 +52,16 @@ class ActivityModule {
     required AuthModule auth,
     required SensorsModule sensors,
     Future<void> Function(ConnectionProfile profile)? reconcileProfile,
+    Future<void> Function(LocalActivityRecord record)? queueHealthSave,
+    Future<bool> Function(String recordId)? isGpxStillNeeded,
+    Future<void> Function()? onRecordingStored,
   }) : _infra = infra,
        _auth = auth,
        _sensors = sensors,
-       _reconcileProfile = reconcileProfile;
+       _reconcileProfile = reconcileProfile,
+       _queueHealthSave = queueHealthSave,
+       _isGpxStillNeeded = isGpxStillNeeded,
+       _onRecordingStored = onRecordingStored;
 
   final AppInfrastructure _infra;
   final AuthModule _auth;
@@ -65,11 +72,19 @@ class ActivityModule {
   /// cross-feature legacy-profile migration.
   final Future<void> Function(ConnectionProfile profile)? _reconcileProfile;
 
+  /// The save of recordings to Health, which the health feature owns: queues
+  /// a stored recording, tells whether its GPX is still needed, and saves
+  /// after a phone recording is stored.
+  final Future<void> Function(LocalActivityRecord record)? _queueHealthSave;
+  final Future<bool> Function(String recordId)? _isGpxStillNeeded;
+  final Future<void> Function()? _onRecordingStored;
+
   late final ActivityUploadService upload = ActivityUploadService(
     uploadFile: _auth.apiClient.uploadFile,
     config: ActivityUploadConfig.fromEndpoints(_infra.endpoints),
     retryPolicy: const ActivityUploadRetryPolicy(maxAttempts: 3),
     activeConnectionProfile: _auth.session.getConnectionProfile,
+    isGpxStillNeeded: _isGpxStillNeeded,
     ensureServerSupported: _auth.serverCompatibility.ensureSupported,
     fetchIngestionJob: (endpoint, {expectedOrigin, expectedProfileId}) async {
       final read = await _auth.apiClient.getJsonObjectWithHeaders(
@@ -109,6 +124,7 @@ class ActivityModule {
   late final ActivityFinalizer finalizer = ActivityFinalizer(
     repository: localActivities,
     summaryBuilder: const LocalActivitySummaryBuilder(),
+    queueHealthSave: _queueHealthSave,
   );
 
   late final ActivityRetentionSettingsRepository retentionSettings =
@@ -187,6 +203,7 @@ class ActivityModule {
             : const UnsupportedRecordingLiveActivityAdapter(),
         diagnostics: _infra.diagnostics,
       ),
+      onRecordingStored: _onRecordingStored,
     );
     // When a recording ends, the native recorder releases the sensor handoff;
     // bring the Dart-side sensor links back so they are ready again without the

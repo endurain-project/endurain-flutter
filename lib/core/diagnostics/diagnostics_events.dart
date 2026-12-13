@@ -73,6 +73,10 @@ class DiagnosticsEvents {
   static const String activityServerMetricsFailed =
       'activity.server_metrics_failed';
   static const String healthAutoSyncFailed = 'health.auto_sync_failed';
+  static const String healthSaveQueueFailed = 'health.save_queue_failed';
+  static const String healthSaveFailed = 'health.save_failed';
+  static const String healthSaveHeartRateCheckFailed =
+      'health.save_heart_rate_check_failed';
   static const String healthBackgroundSyncFailed =
       'health.background_sync_failed';
   static const String healthBackgroundScheduleFailed =

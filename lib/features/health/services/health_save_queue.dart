@@ -1,0 +1,214 @@
+import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/utils/single_flight.dart';
+import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
+import 'package:endurain/features/activity/services/activity_upload_retry_policy.dart';
+import 'package:endurain/features/activity/services/gpx_route_parser.dart';
+import 'package:endurain/features/health/models/health_pending_save.dart';
+import 'package:endurain/features/health/models/health_workout_save.dart';
+import 'package:endurain/features/health/repositories/health_save_settings_repository.dart';
+import 'package:endurain/features/health/repositories/sqflite_health_save_store.dart';
+import 'package:endurain/features/health/services/health_workout_save_adapter.dart';
+import 'package:endurain/features/health/services/health_workout_save_builder.dart';
+
+/// Saves the recordings made in Endurain to Apple Health or Health Connect.
+///
+/// A finished recording is queued in a durable store and saved by a later
+/// [drain], so a save that cannot run now (Health busy, the phone locked) is
+/// retried with a growing wait, up to `maxAttempts` attempts. While a save is
+/// pending its GPX stays on the device ([isPending]).
+///
+/// Access is asked for once, after the first recording
+/// ([saveAfterRecording]). Saves wait while it was never asked for, and are
+/// dropped once it was refused or saving is turned off.
+class HealthSaveQueue {
+  HealthSaveQueue({
+    required SqfliteHealthSaveStore store,
+    required HealthSaveSettingsRepository settings,
+    required HealthWorkoutSaveAdapter adapter,
+    required LocalActivityRepository localActivities,
+    GpxRouteParser parser = const GpxRouteParser(),
+    HealthWorkoutSaveBuilder builder = const HealthWorkoutSaveBuilder(),
+    ActivityUploadBackoff backoff = const ActivityUploadBackoff(),
+    int maxAttempts = 8,
+    Future<void> Function()? onSavesSettled,
+    DiagnosticsRecorder? diagnostics,
+    DateTime Function()? now,
+  }) : _store = store,
+       _settings = settings,
+       _adapter = adapter,
+       _localActivities = localActivities,
+       _parser = parser,
+       _builder = builder,
+       _backoff = backoff,
+       _maxAttempts = maxAttempts,
+       _onSavesSettled = onSavesSettled,
+       _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
+       _now = now ?? DateTime.now;
+
+  final SqfliteHealthSaveStore _store;
+  final HealthSaveSettingsRepository _settings;
+  final HealthWorkoutSaveAdapter _adapter;
+  final LocalActivityRepository _localActivities;
+  final GpxRouteParser _parser;
+  final HealthWorkoutSaveBuilder _builder;
+  final ActivityUploadBackoff _backoff;
+  final int _maxAttempts;
+
+  /// Runs after a pass that settled saves (saved or dropped them), so the
+  /// upload queue can delete the GPX files it kept for them.
+  final Future<void> Function()? _onSavesSettled;
+  final DiagnosticsRecorder _diagnostics;
+  final DateTime Function() _now;
+
+  late final SingleFlight<void> _flight = SingleFlight(pass: _pass);
+
+  /// Queues [record] for saving while saving is on. Never throws: the
+  /// recording is stored whether or not it can be queued.
+  Future<void> enqueue(LocalActivityRecord record) async {
+    try {
+      if (!_adapter.isSupported || !await _settings.isEnabled()) return;
+      await _store.add(record.id);
+    } catch (error) {
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthSaveQueueFailed,
+        details: diagnosticErrorDetails(error),
+      );
+    }
+  }
+
+  /// Whether a save of the recording [activityId] is pending, so its GPX is
+  /// still needed.
+  Future<bool> isPending(String activityId) => _store.contains(activityId);
+
+  /// Saves the pending recordings without asking for access. Never throws.
+  Future<void> drain() => _flight.run();
+
+  /// Saves the pending recordings after a recording finished, asking for
+  /// access first when it was never asked for. Never throws.
+  Future<void> saveAfterRecording() async {
+    try {
+      if (_adapter.isSupported &&
+          await _settings.isEnabled() &&
+          !await _settings.isAccessRequested() &&
+          (await _store.list()).isNotEmpty) {
+        await _settings.setAccessRequested();
+        await _adapter.requestWriteAccess();
+      }
+    } catch (error) {
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthSaveQueueFailed,
+        details: diagnosticErrorDetails(error),
+      );
+    }
+    return drain();
+  }
+
+  /// Drops every pending save.
+  Future<void> clear() => _store.deleteAll();
+
+  Future<void> _pass() async {
+    try {
+      if (!_adapter.isSupported) return;
+      final pending = await _store.list();
+      if (pending.isEmpty) return;
+      if (!await _settings.isEnabled()) {
+        await _dropAll();
+        return;
+      }
+      if (!await _adapter.hasWriteAccess()) {
+        if (await _settings.isAccessRequested()) {
+          await _dropAll();
+        }
+        return;
+      }
+      var settled = false;
+      for (final save in pending) {
+        if (save.nextAttemptAt?.isAfter(_now()) ?? false) continue;
+        settled = await _attempt(save) || settled;
+      }
+      if (settled) await _onSavesSettled?.call();
+    } catch (error) {
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthSaveQueueFailed,
+        details: diagnosticErrorDetails(error),
+      );
+    }
+  }
+
+  Future<void> _dropAll() async {
+    await _store.deleteAll();
+    await _onSavesSettled?.call();
+  }
+
+  /// Saves [save]'s recording; returns whether the save is settled (saved
+  /// or dropped) rather than left for a retry.
+  Future<bool> _attempt(HealthPendingSave save) async {
+    final record = await _localActivities.get(save.activityId);
+    if (record == null) {
+      await _store.remove(save.activityId);
+      return true;
+    }
+    try {
+      await _adapter.save(await _workoutOf(record));
+      await _store.remove(save.activityId);
+      return true;
+    } catch (error) {
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthSaveFailed,
+        details: {
+          ...diagnosticErrorDetails(error),
+          'attempt': save.attemptCount + 1,
+        },
+      );
+      final attempts = save.attemptCount + 1;
+      if (_isRefusal(error) || attempts >= _maxAttempts) {
+        await _store.remove(save.activityId);
+        return true;
+      }
+      await _store.recordFailure(
+        save.activityId,
+        attemptCount: attempts,
+        nextAttemptAt: _now().toUtc().add(_backoff.delayAfter(attempts)),
+      );
+      return false;
+    }
+  }
+
+  bool _isRefusal(Object error) =>
+      error is AppException &&
+      error.code == AppErrorCode.healthPermissionDenied;
+
+  Future<HealthWorkoutSave> _workoutOf(LocalActivityRecord record) async {
+    final workout = _builder.build(
+      record: record,
+      segments: _parser.parseTrack(
+        await _localActivities.readGpxContents(record),
+      ),
+    );
+    if (workout.heartRate.isEmpty || !await _healthHasHeartRate(workout)) {
+      return workout;
+    }
+    return workout.withoutHeartRate();
+  }
+
+  /// Whether Health has heart rate for [workout]'s time already, from a watch
+  /// or the recording's own sensor. Readings carry no source, so the
+  /// recording's are saved only when Health has none; when that cannot be
+  /// read they are left out rather than risk saving them twice.
+  Future<bool> _healthHasHeartRate(HealthWorkoutSave workout) async {
+    try {
+      return await _adapter.hasHeartRate(
+        start: workout.start,
+        end: workout.end,
+      );
+    } catch (error) {
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthSaveHeartRateCheckFailed,
+        details: diagnosticErrorDetails(error),
+      );
+      return true;
+    }
+  }
+}

@@ -162,6 +162,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get errorHealthReadFailed => 'Terviseandmeid ei õnnestunud lugeda';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Treeningut ei õnnestunud terviseandmetesse salvestada';
+
+  @override
   String get errorLoginError => 'Sisselogimine ebaõnnestus';
 
   @override
@@ -1397,6 +1401,39 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Pole imporditav';
+
+  @override
+  String get healthSaveSettingsTitle => 'Salvesta terviseandmetesse';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Lisa oma salvestised terviseplatvormile';
+
+  @override
+  String get healthSaveToggleLabel => 'Salvesta treeningud';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Iga selles iPhone\'is salvestatud treening lisatakse Apple Healthi koos marsruudi, distantsi ja pulsiga. Apple Watch salvestab oma treeningud ise.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Iga selles telefonis või Wear OS-i kellas salvestatud treening lisatakse Health Connecti koos marsruudi, distantsi ja pulsiga.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurainil pole luba treeninguid salvestada.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Kui päringut ei kuvata, ava rakendus Tervis, puuduta oma profiilipilti ning seejärel Rakendused ja teenused. Vali Endurain ja luba jagada treeninguid, treeningmarsruute, distantse ja pulssi.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Kui päringut ei kuvata, ava Health Connect ja luba Endurainil kirjutada treeninguid, treeningmarsruute, distantsi ja pulssi.';
+
+  @override
+  String get healthSaveAllowAccess => 'Luba juurdepääs';
 
   @override
   String get healthSyncViewAvailable => 'Saadaval';

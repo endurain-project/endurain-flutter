@@ -164,6 +164,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się odczytać danych zdrowotnych';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Nie udało się zapisać treningu w zdrowiu';
+
+  @override
   String get errorLoginError => 'Nie udało się zalogować';
 
   @override
@@ -1409,6 +1413,39 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Nie można zaimportować';
+
+  @override
+  String get healthSaveSettingsTitle => 'Zapisuj w zdrowiu';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Dodawaj swoje nagrania do platformy zdrowotnej';
+
+  @override
+  String get healthSaveToggleLabel => 'Zapisuj nagrania';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Każdy trening nagrany na tym iPhonie jest dodawany do Apple Health wraz z trasą, dystansem i tętnem. Apple Watch sam zapisuje swoje treningi.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Każdy trening nagrany na tym telefonie lub na zegarku z Wear OS jest dodawany do Health Connect wraz z trasą, dystansem i tętnem.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain nie ma uprawnień do zapisywania treningów.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Jeśli prośba się nie pojawi, otwórz aplikację Zdrowie, stuknij swoje zdjęcie profilowe, a następnie Aplikacje i usługi. Wybierz Endurain i zezwól na udostępnianie Treningów, Tras treningów, dystansów i Tętna.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Jeśli prośba się nie pojawi, otwórz Health Connect i zezwól Endurain na zapisywanie ćwiczeń, tras ćwiczeń, dystansu i tętna.';
+
+  @override
+  String get healthSaveAllowAccess => 'Zezwól na dostęp';
 
   @override
   String get healthSyncViewAvailable => 'Dostępne';

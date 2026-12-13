@@ -14,27 +14,19 @@ enum InterruptedWorkout {
         endedAt: Date,
         to healthStore: HKHealthStore
     ) async throws {
-        let builder = HKWorkoutBuilder(
-            healthStore: healthStore,
-            configuration: WorkoutHealthKit.configuration(for: recording.activityType),
-            device: .local()
+        let configuration = WorkoutHealthKit.configuration(for: recording.activityType)
+        try await HealthWorkoutWriter.save(
+            HealthWorkoutContent(
+                syncIdentifier: recording.sessionId,
+                configuration: configuration,
+                start: recording.startedAt,
+                end: endedAt,
+                events: events(of: recording, endedAt: endedAt),
+                samples: distanceSamples(of: recording, points: points),
+                route: points.map(WorkoutRouteRecorder.location(from:))
+            ),
+            to: healthStore
         )
-        try await builder.beginCollection(at: recording.startedAt)
-        try await builder.addMetadata(WorkoutHealthKit.metadata(sessionId: recording.sessionId))
-        let events = events(of: recording, endedAt: endedAt)
-        if !events.isEmpty {
-            try await builder.addWorkoutEvents(events)
-        }
-        let distance = distanceSamples(of: recording, points: points)
-        if !distance.isEmpty,
-           healthStore.authorizationStatus(for: distanceType(of: recording)) == .sharingAuthorized {
-            try await builder.addSamples(distance)
-        }
-        if !points.isEmpty, let route = builder.routeBuilder(in: healthStore) {
-            try await route.insertRouteData(points.map(WorkoutRouteRecorder.location(from:)))
-        }
-        try await builder.endCollection(at: endedAt)
-        _ = try await builder.finishWorkout()
     }
 
     /// The pauses of [recording] up to [endedAt], as HealthKit stores them.
@@ -47,9 +39,7 @@ enum InterruptedWorkout {
         }
         return transitions
             .filter { $0.1 <= endedAt }
-            .map { type, date in
-                HKWorkoutEvent(type: type, dateInterval: DateInterval(start: date, duration: 0), metadata: nil)
-            }
+            .map { type, date in HealthWorkoutWriter.event(type, at: date) }
     }
 
     /// The distance along the track, one sample per segment, so the ground
@@ -62,7 +52,7 @@ enum InterruptedWorkout {
         of recording: WatchRecording,
         points: [WatchRecordedPoint]
     ) -> [HKQuantitySample] {
-        let type = distanceType(of: recording)
+        let type = HealthWorkoutWriter.distanceType(for: recording.activityType.healthKitActivityType)
         let activePoints = points.filter { isActive(at: $0.timestamp, in: recording) }
         return Dictionary(grouping: activePoints, by: \.segmentIndex)
             .sorted { $0.key < $1.key }
@@ -86,9 +76,5 @@ enum InterruptedWorkout {
             return false
         }
         return !recording.pauses.contains { date > $0.start && date < $0.end }
-    }
-
-    private static func distanceType(of recording: WatchRecording) -> HKQuantityType {
-        return HKQuantityType(recording.activityType == .ride ? .distanceCycling : .distanceWalkingRunning)
     }
 }

@@ -21,6 +21,7 @@ class HealthPermissionsRationaleActivity : ComponentActivity() {
             text = listOf(
                 R.string.health_rationale_title,
                 R.string.health_rationale_usage,
+                R.string.health_rationale_write,
                 R.string.health_rationale_storage,
             ).joinToString(separator = "\n\n") { getString(it) }
         }

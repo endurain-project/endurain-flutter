@@ -1,6 +1,7 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/features/activity/controllers/activity_recording_controller.dart';
+import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
@@ -29,6 +30,7 @@ ActivityRecordingController createTestRecordingController({
   String Function()? localActivityIdProvider,
   DateTime Function()? now,
   RecordingLiveActivityPublisher? liveActivity,
+  Future<void> Function()? onRecordingStored,
   bool ownsService = true,
 }) {
   final repository = localActivityRepository ?? LocalActivityRepository();
@@ -50,6 +52,7 @@ ActivityRecordingController createTestRecordingController({
     localActivityIdProvider: localActivityIdProvider,
     now: now,
     liveActivity: liveActivity,
+    onRecordingStored: onRecordingStored,
     ownsService: ownsService,
   );
 }
@@ -59,9 +62,11 @@ ActivityFinalizer createTestFinalizer(
   LocalActivityRepository repository, {
   DateTime Function()? now,
   ActivityGpxBuilder gpxBuilder = const ActivityGpxBuilder(),
+  Future<void> Function(LocalActivityRecord record)? queueHealthSave,
 }) => ActivityFinalizer(
   repository: repository,
   summaryBuilder: const LocalActivitySummaryBuilder(),
   gpxBuilder: gpxBuilder,
+  queueHealthSave: queueHealthSave,
   now: now,
 );

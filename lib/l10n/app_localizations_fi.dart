@@ -162,6 +162,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get errorHealthReadFailed => 'Terveystietoja ei voitu lukea';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Treeniä ei voitu tallentaa terveystietoihin';
+
+  @override
   String get errorLoginError => 'Kirjautuminen ei onnistunut';
 
   @override
@@ -1400,6 +1404,39 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Ei tuotavissa';
+
+  @override
+  String get healthSaveSettingsTitle => 'Tallenna terveystietoihin';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Lisää tallenteesi terveysalustallesi';
+
+  @override
+  String get healthSaveToggleLabel => 'Tallenna treenit';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Jokainen tällä iPhonella tallentamasi treeni lisätään Apple Healthiin reitin, matkan ja sykkeen kanssa. Apple Watch tallentaa omat treeninsä itse.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Jokainen tällä puhelimella tai Wear OS -kellolla tallentamasi treeni lisätään Health Connectiin reitin, matkan ja sykkeen kanssa.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurainilla ei ole lupaa tallentaa treenejä.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Jos pyyntöä ei näy, avaa Terveys-app, napauta profiilikuvaasi ja sitten Apit ja palvelut. Valitse Endurain ja salli treenien, treenireittien, matkojen ja sykkeen jakaminen.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Jos pyyntöä ei näy, avaa Health Connect ja salli Endurainin kirjoittaa liikuntaa, liikuntareittejä, matkaa ja sykettä.';
+
+  @override
+  String get healthSaveAllowAccess => 'Salli pääsy';
 
   @override
   String get healthSyncViewAvailable => 'Saatavilla';

@@ -160,6 +160,10 @@ class AppLocalizationsLv extends AppLocalizations {
   String get errorHealthReadFailed => 'Nevarēja nolasīt veselības datus';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Neizdevās saglabāt treniņu veselības datos';
+
+  @override
   String get errorLoginError => 'Neizdevās pieteikties';
 
   @override
@@ -1397,6 +1401,39 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Neimportējams';
+
+  @override
+  String get healthSaveSettingsTitle => 'Saglabāt veselības datos';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Pievienojiet savus ierakstus veselības platformai';
+
+  @override
+  String get healthSaveToggleLabel => 'Saglabāt ierakstus';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Katrs šajā iPhone ierakstītais treniņš tiek pievienots Apple Health ar maršrutu, attālumu un sirdsdarbību. Apple Watch savus treniņus saglabā pats.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Katrs šajā tālrunī vai Wear OS pulkstenī ierakstītais treniņš tiek pievienots Health Connect ar maršrutu, attālumu un sirdsdarbību.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain nav atļauts saglabāt treniņus.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Ja pieprasījums neparādās, atveriet lietotni Veselība, pieskarieties savam profila attēlam un pēc tam Lietotnes un pakalpojumi. Izvēlieties Endurain un atļaujiet kopīgot treniņus, treniņu maršrutus, attālumus un sirdsdarbību.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Ja pieprasījums neparādās, atveriet Health Connect un atļaujiet Endurain rakstīt vingrošanu, vingrošanas maršrutus, attālumu un sirdsdarbību.';
+
+  @override
+  String get healthSaveAllowAccess => 'Atļaut piekļuvi';
 
   @override
   String get healthSyncViewAvailable => 'Pieejami';

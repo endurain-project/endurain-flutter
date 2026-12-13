@@ -41,6 +41,7 @@ class ActivityRecordingController extends SafeNotifier {
     String Function()? localActivityIdProvider,
     DateTime Function()? now,
     RecordingLiveActivityPublisher? liveActivity,
+    this._onRecordingStored,
     this._ownsService = true,
   }) : _liveActivity =
            liveActivity ??
@@ -70,6 +71,9 @@ class ActivityRecordingController extends SafeNotifier {
   final String Function() _localActivityIdProvider;
   final DateTime Function() _now;
   final RecordingLiveActivityPublisher _liveActivity;
+
+  /// Runs once a finished recording is stored (saving it to Health).
+  final Future<void> Function()? _onRecordingStored;
   final bool _ownsService;
   late final StreamSubscription<ActivityRecordingState> _stateSubscription;
 
@@ -186,15 +190,9 @@ class ActivityRecordingController extends SafeNotifier {
   ///
   /// Returns `true` when an active or completed recording was restored.
   Future<bool> recoverActiveRecording() {
-    final existing = _activeRecovery;
-    if (existing != null) {
-      return existing;
-    }
-    final recovery = _recoverActiveRecording().whenComplete(() {
-      _activeRecovery = null;
-    });
-    _activeRecovery = recovery;
-    return recovery;
+    return _activeRecovery ??= _recoverActiveRecording().whenComplete(
+      () => _activeRecovery = null,
+    );
   }
 
   Future<bool> _recoverActiveRecording() async {
@@ -257,6 +255,7 @@ class ActivityRecordingController extends SafeNotifier {
       completedState.copyWith(localActivityId: localRecord.id),
       isDurablyFinalized: true,
     );
+    unawaited(_onRecordingStored?.call());
     if (await _isUploadAuthorized()) {
       unawaited(uploadCompletedGpx());
     } else {

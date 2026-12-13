@@ -164,6 +164,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'Здравните данни не можаха да бъдат прочетени';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Тренировката не можа да бъде записана в здравните данни';
+
+  @override
   String get errorLoginError => 'Входът не бе успешен';
 
   @override
@@ -1404,6 +1408,39 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Не може да се импортира';
+
+  @override
+  String get healthSaveSettingsTitle => 'Запис в здравни данни';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Добавяйте записите си в здравната платформа';
+
+  @override
+  String get healthSaveToggleLabel => 'Запис на тренировките';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Всяка тренировка, записана на този iPhone, се добавя в Apple Health с маршрута, разстоянието и пулса. Apple Watch записва своите тренировки сам.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Всяка тренировка, записана на този телефон или на часовника с Wear OS, се добавя в Health Connect с маршрута, разстоянието и пулса.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain няма разрешение да записва тренировки.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Ако не се появи запитване, отворете приложението Здраве, докоснете профилната си снимка, след това Приложения и услуги. Изберете Endurain и разрешете споделяне на Тренировки, Маршрути на тренировки, разстояния и Пулс.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Ако не се появи запитване, отворете Health Connect и разрешете на Endurain да записва упражнения, маршрути на упражнения, разстояние и пулс.';
+
+  @override
+  String get healthSaveAllowAccess => 'Разрешаване на достъп';
 
   @override
   String get healthSyncViewAvailable => 'Налични';

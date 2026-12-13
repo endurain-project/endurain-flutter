@@ -163,6 +163,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get errorHealthReadFailed => 'Nepodařilo se přečíst zdravotní údaje';
 
   @override
+  String get errorHealthSaveFailed => 'Trénink se nepodařilo uložit do zdraví';
+
+  @override
   String get errorLoginError => 'Nepodařilo se přihlásit';
 
   @override
@@ -1406,6 +1409,39 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Nelze importovat';
+
+  @override
+  String get healthSaveSettingsTitle => 'Ukládat do zdraví';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Přidávejte své záznamy do zdravotní platformy';
+
+  @override
+  String get healthSaveToggleLabel => 'Ukládat záznamy';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Každý trénink zaznamenaný na tomto iPhonu se přidá do Apple Health i s trasou, vzdáleností a tepovou frekvencí. Apple Watch si své tréninky ukládají samy.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Každý trénink zaznamenaný na tomto telefonu nebo na hodinkách s Wear OS se přidá do Health Connect i s trasou, vzdáleností a tepovou frekvencí.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain nemá povolení ukládat tréninky.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Pokud se žádost nezobrazí, otevřete aplikaci Zdraví, klepněte na svůj profilový obrázek a pak na Aplikace a služby. Vyberte Endurain a povolte sdílení Tréninků, Tras tréninků, vzdáleností a Tepové frekvence.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Pokud se žádost nezobrazí, otevřete Health Connect a povolte aplikaci Endurain zapisovat cvičení, trasy cvičení, vzdálenost a tepovou frekvenci.';
+
+  @override
+  String get healthSaveAllowAccess => 'Povolit přístup';
 
   @override
   String get healthSyncViewAvailable => 'Dostupné';

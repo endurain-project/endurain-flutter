@@ -72,15 +72,21 @@ class WatchSessionIngestionService {
     required LocalActivityRepository repository,
     required WatchIngestionLedger ledger,
     required ActivityFinalizer finalizer,
+    required bool watchSavesToHealth,
     DiagnosticsRecorder? diagnostics,
   }) : _repository = repository,
        _ledger = ledger,
        _finalizer = finalizer,
+       _watchSavesToHealth = watchSavesToHealth,
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder();
 
   final LocalActivityRepository _repository;
   final WatchIngestionLedger _ledger;
   final ActivityFinalizer _finalizer;
+
+  /// Whether the watch saves its workouts to Health itself (the Apple Watch
+  /// app), so the phone must not save them again.
+  final bool _watchSavesToHealth;
   final DiagnosticsRecorder _diagnostics;
 
   /// Deterministic local activity id for a watch session.
@@ -159,6 +165,7 @@ class WatchSessionIngestionService {
         id: localActivityId,
         connectionOrigin: handoff.session.connectionOrigin,
         connectionProfileId: handoff.session.connectionProfileId,
+        saveToHealth: !_watchSavesToHealth,
       );
       await _ledger.record(
         localActivityId,

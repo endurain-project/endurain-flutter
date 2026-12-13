@@ -164,6 +164,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get errorHealthReadFailed => 'Nu s-au putut citi datele de sănătate';
 
   @override
+  String get errorHealthSaveFailed =>
+      'Antrenamentul nu a putut fi salvat în sănătate';
+
+  @override
   String get errorLoginError => 'Autentificarea nu a reușit';
 
   @override
@@ -1424,6 +1428,39 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get healthSyncBadgeNonImportable => 'Neimportabil';
+
+  @override
+  String get healthSaveSettingsTitle => 'Salvează în sănătate';
+
+  @override
+  String get healthSaveSettingsSubtitle =>
+      'Adaugă înregistrările tale în platforma de sănătate';
+
+  @override
+  String get healthSaveToggleLabel => 'Salvează înregistrările';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Fiecare antrenament înregistrat pe acest iPhone este adăugat în Apple Health, cu traseul, distanța și pulsul. Apple Watch își salvează singur antrenamentele.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Fiecare antrenament înregistrat pe acest telefon sau pe ceasul Wear OS este adăugat în Health Connect, cu traseul, distanța și pulsul.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Endurain nu are permisiunea de a salva antrenamente.';
+
+  @override
+  String get healthSaveAccessHintIos =>
+      'Dacă nu apare nicio solicitare, deschide aplicația Sănătate, atinge poza de profil, apoi Aplicații și servicii. Selectează Endurain și permite partajarea Antrenamentelor, Traseelor antrenamentelor, distanțelor și Pulsului.';
+
+  @override
+  String get healthSaveAccessHintAndroid =>
+      'Dacă nu apare nicio solicitare, deschide Health Connect și permite Endurain să scrie exerciții, trasee de exerciții, distanța și pulsul.';
+
+  @override
+  String get healthSaveAllowAccess => 'Permite accesul';
 
   @override
   String get healthSyncViewAvailable => 'Disponibile';
