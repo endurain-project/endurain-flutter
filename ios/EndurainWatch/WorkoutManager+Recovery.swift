@@ -24,7 +24,7 @@ extension WorkoutManager {
                         "Could not check for a running workout: \(error.localizedDescription, privacy: .private)"
                     )
                 } else {
-                    self.finishInterrupted(saved.recording, points: saved.points)
+                    await self.finishInterrupted(saved.recording, points: saved.points)
                 }
             }
         }
@@ -110,16 +110,19 @@ extension WorkoutManager {
         }
     }
 
-    /// Sends a recording whose HealthKit session is gone. Its workout was
-    /// never saved to HealthKit, so the handoff carries no health id.
-    private func finishInterrupted(_ recording: WatchRecording, points: [WatchRecordedPoint]) {
+    /// Sends a recording whose HealthKit session is gone, then saves it to
+    /// Health, where the lost session left nothing.
+    ///
+    /// The iPhone's copy comes first: the user can start another workout while
+    /// HealthKit saves this one, and by then the stored recording is done with.
+    func finishInterrupted(_ recording: WatchRecording, points: [WatchRecordedPoint]) async {
         let end = WatchHandoffBuilder.endOfInterruptedRecording(recording, points: points)
         let elapsed = recording.elapsedSeconds(at: end)
         if points.isEmpty && elapsed < 1 {
             store.clear()
             return
         }
-        enqueueHandoff(
+        let isQueued = enqueueHandoff(
             recording: recording,
             points: points,
             endedAt: end,
@@ -128,5 +131,15 @@ extension WorkoutManager {
             distanceMeters: nil,
             healthWorkoutId: nil
         )
+        // Without points the end is unknown, so there is no workout to save.
+        guard isQueued, end > recording.startedAt else { return }
+        do {
+            try await saveInterrupted(recording, points, end)
+        } catch {
+            Self.log.error(
+                "Could not save an interrupted workout to Health: \(error.localizedDescription, privacy: .private)"
+            )
+            errorMessage = String(localized: "The workout could not be saved to Health. Endurain still gets it.")
+        }
     }
 }

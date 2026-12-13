@@ -48,7 +48,11 @@ final class WorkoutManager: NSObject {
         let elapsedSeconds: TimeInterval
         let distanceMeters: Double?
         let hasRoute: Bool
+        let isSavedToHealth: Bool
     }
+
+    /// Saves a workout whose HealthKit session is gone, ended at the date.
+    typealias SaveInterrupted = @MainActor (WatchRecording, [WatchRecordedPoint], Date) async throws -> Void
 
     nonisolated static let log = AppLogger.make(category: "WorkoutManager")
 
@@ -102,6 +106,7 @@ final class WorkoutManager: NSObject {
     @ObservationIgnored let endTimeout: Duration
     /// Finishes the workout when HealthKit never reports the end.
     @ObservationIgnored var endTimeoutTask: Task<Void, Never>?
+    @ObservationIgnored let saveInterrupted: SaveInterrupted
     /// Set while `finish` runs, so a second call cannot queue the workout twice.
     @ObservationIgnored var isFinishing = false
 
@@ -109,12 +114,16 @@ final class WorkoutManager: NSObject {
         store: WatchRecordingStore = WatchRecordingStore(directory: WorkoutManager.defaultRecordingDirectory()),
         glance: WorkoutGlanceStore = .shared,
         phoneLink: PhoneLink = .shared,
-        endTimeout: Duration = .seconds(20)
+        endTimeout: Duration = .seconds(20),
+        saveInterrupted: SaveInterrupted? = nil
     ) {
         self.store = store
         self.glance = glance
         self.phoneLink = phoneLink
         self.endTimeout = endTimeout
+        self.saveInterrupted = saveInterrupted ?? { [healthStore] recording, points, endedAt in
+            try await InterruptedWorkout.save(recording, points: points, endedAt: endedAt, to: healthStore)
+        }
         self.route = WorkoutRouteRecorder(healthStore: healthStore, store: store)
         self.locationAuthorization = location.authorizationStatus
         let savedCountdown = UserDefaults.standard.integer(forKey: Self.countdownSecondsKey)
@@ -356,7 +365,7 @@ final class WorkoutManager: NSObject {
         awaitingAutomaticTransition = false
         resumeFixes = []
         isPausedAutomatically = recording.isPaused && recording.pausedAutomatically
-        route.begin(with: points)
+        route.begin(with: points, workoutBuilder: builder)
     }
 
     func detach() {

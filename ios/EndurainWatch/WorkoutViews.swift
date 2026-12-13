@@ -294,10 +294,19 @@ struct SummaryView: View {
                     Text("Endurain on your iPhone uploads it the next time it opens.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                } else {
+                } else if summary.isSavedToHealth {
                     Text("No GPS route was recorded, so this workout can't be uploaded yet. It stays saved in Health.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                } else {
+                    Text("No GPS route was recorded, so this workout can't be uploaded yet.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                if !summary.isSavedToHealth {
+                    Text("Not saved to Health. Check Health access for Endurain.")
+                        .font(.footnote)
+                        .foregroundStyle(.yellow)
                 }
                 Button("Done") {
                     workout.dismissSummary()
