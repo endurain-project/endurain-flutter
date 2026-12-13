@@ -312,6 +312,16 @@
   "@errorServerUpgradeInProgress": {
     "description": "Shown when the server refuses requests while it upgrades its stored data to a new release - Used in: error_localizations.dart"
   },
+  "errorServerVersionUnsupported": "Este servidor usa uma versão antiga do Endurain. A aplicação precisa do Endurain {minimumVersion} ou mais recente.",
+  "@errorServerVersionUnsupported": {
+    "description": "Shown when the server runs an Endurain release older than the app supports; minimumVersion is the oldest supported release - Used in: error_localizations.dart",
+    "placeholders": {
+      "minimumVersion": {
+        "type": "String",
+        "example": "0.22.0"
+      }
+    }
+  },
   "errorSecureStorageDeleteFailed": "Não foi possível eliminar do armazenamento seguro. O armazenamento do seu dispositivo pode estar indisponível.",
   "@errorSecureStorageDeleteFailed": {
     "description": "Error shown when the platform keychain or secure storage fails to delete - Used in: error_localizations.dart"
@@ -1334,6 +1344,16 @@
     "description": "Cabeçalho da secção de autenticação - Usado em: server_settings_screen.dart"
   },
   "serverNotSecure": "Não seguro (HTTP)",
+  "serverVersionUnsupportedBanner": "O seu servidor Endurain tem de ser atualizado para a versão {minimumVersion} ou mais recente. Até lá, as atividades ficam neste telemóvel e são enviadas após a atualização.",
+  "@serverVersionUnsupportedBanner": {
+    "description": "Banner above the app while the signed-in server runs an Endurain release older than the app supports; minimumVersion is the oldest supported release - Used in: server_version_banner.dart",
+    "placeholders": {
+      "minimumVersion": {
+        "type": "String",
+        "example": "0.22.0"
+      }
+    }
+  },
   "notConfigured": "Não configurado",
   "@notConfigured": {
     "description": "Texto exibido quando uma definição do servidor não tem valor configurado - Usado em: server_settings_screen.dart"

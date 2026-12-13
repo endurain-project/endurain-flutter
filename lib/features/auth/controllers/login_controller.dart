@@ -108,6 +108,8 @@ class LoginController extends SafeNotifier {
     return _guarded<IdentityProvider?>(() async {
       final url = serverUrl.trim();
       _serverUrl = url;
+      // An older server is refused before anything else is asked of it.
+      await _authCoordinator.ensureServerSupported(url);
       final settings = await _authCoordinator.getServerSettings(url);
 
       List<IdentityProvider> providers = const [];

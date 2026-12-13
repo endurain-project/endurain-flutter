@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:endurain/app/app_infrastructure.dart';
 import 'package:endurain/app/local_data_deletion.dart';
 import 'package:endurain/app/modules/activity_module.dart';
@@ -33,6 +35,8 @@ import 'package:flutter/foundation.dart';
 ///   cleanup is injected here (see [createLocalActivityHistoryController]).
 /// - watch → health: Health Sync skips workouts a companion-watch session
 ///   already covers, through a lazy closure over [WatchModule.ledger].
+/// - auth → activity: the uploads held while the server was too old start
+///   once it is updated, through a lazy closure over the upload queue.
 class AppServices {
   AppServices({this.config = AppConfig.defaults});
 
@@ -40,7 +44,12 @@ class AppServices {
   final AppConfig config;
 
   late final AppInfrastructure _infra = AppInfrastructure(config: config);
-  late final AuthModule _auth = AuthModule(_infra);
+  // Lazy like the sensors gate below: the activity module depends on this
+  // one.
+  late final AuthModule _auth = AuthModule(
+    _infra,
+    resumeHeldUploads: () => unawaited(_activity.uploadQueue.drain()),
+  );
 
   // [SensorsModule] and [ActivityModule] reference each other; the gate closure
   // below is only evaluated at runtime, so the `late final` fields can be built

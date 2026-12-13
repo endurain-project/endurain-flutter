@@ -256,6 +256,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Servern uppgraderas. Försök igen senare.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Den här servern kör en äldre version av Endurain. Appen kräver Endurain $minimumVersion eller senare.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Det går inte att ta bort från säker lagring. Enhetens lagring kanske inte är tillgänglig.';
 
@@ -1091,6 +1096,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'Inte säker (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Din Endurain-server behöver uppdateras till $minimumVersion eller senare. Till dess stannar aktiviteter på den här telefonen och laddas upp efter uppdateringen.';
+  }
 
   @override
   String get notConfigured => 'Inte konfigurerad';

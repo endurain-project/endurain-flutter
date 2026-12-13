@@ -256,6 +256,11 @@ class AppLocalizationsRo extends AppLocalizations {
       'Serverul este în curs de actualizare. Încercați din nou mai târziu.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Acest server rulează o versiune mai veche de Endurain. Aplicația necesită Endurain $minimumVersion sau mai nou.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nu se poate șterge din stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.';
 
@@ -1114,6 +1119,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'Nesecurizat (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Serverul dvs. Endurain trebuie actualizat la versiunea $minimumVersion sau mai nouă. Până atunci, activitățile rămân pe acest telefon și vor fi încărcate după actualizare.';
+  }
 
   @override
   String get notConfigured => 'Neconfigurat';

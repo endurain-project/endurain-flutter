@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:endurain/core/diagnostics/diagnostics_events.dart';
+import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
@@ -162,6 +163,91 @@ void main() {
       ).drain();
       expect(retriedKeys.toSet(), {'q_auth_a', 'q_auth_b'});
     });
+
+    test('stops at an older server and uploads once it is updated', () async {
+      await _createRecord(
+        repository,
+        id: 'q_old_a',
+        status: LocalActivityUploadStatus.pending,
+      );
+      await _createRecord(
+        repository,
+        id: 'q_old_b',
+        status: LocalActivityUploadStatus.pending,
+      );
+      var versionChecks = 0;
+      final attemptedKeys = <String?>[];
+      final queue = ActivityUploadQueue(
+        repository: repository,
+        uploadService: _uploadServiceCapturing(
+          attemptedKeys,
+          status: 201,
+          ensureServerSupported: () async {
+            versionChecks++;
+            throw const AppException(AppErrorCode.serverVersionUnsupported);
+          },
+        ),
+      );
+
+      await queue.drain();
+
+      // Every record would be refused the same way: one check, no upload.
+      expect(versionChecks, 1);
+      expect(attemptedKeys, isEmpty);
+      for (final record in await repository.list()) {
+        expect(record.autoRetryEligible, isTrue);
+        expect(record.nextUploadAttemptAt, isNull);
+      }
+
+      // Once the server is updated, the next drain uploads the whole backlog.
+      final retriedKeys = <String?>[];
+      await ActivityUploadQueue(
+        repository: repository,
+        uploadService: _uploadServiceCapturing(retriedKeys, status: 201),
+      ).drain();
+      expect(retriedKeys.toSet(), {'q_old_a', 'q_old_b'});
+    });
+
+    test(
+      'finishes later GPX cleanups after an older server stops uploads',
+      () async {
+        await _createRecord(
+          repository,
+          id: 'q_held',
+          status: LocalActivityUploadStatus.pending,
+        );
+        final uploaded = await _createRecord(
+          repository,
+          id: 'q_cleanup_after',
+          status: LocalActivityUploadStatus.uploaded,
+          endedAt: DateTime.utc(2026, 6, 3, 10, 30),
+        );
+        await repository.upsert(uploaded.copyWith(gpxCleanupPending: true));
+        final attemptedKeys = <String?>[];
+        final queue = ActivityUploadQueue(
+          repository: repository,
+          uploadService: _uploadServiceCapturing(
+            attemptedKeys,
+            status: 201,
+            ensureServerSupported: () async =>
+                throw const AppException(AppErrorCode.serverVersionUnsupported),
+          ),
+        );
+
+        await queue.drain();
+
+        // The cleanup needs no server, so the held upload does not block it.
+        expect(attemptedKeys, isEmpty);
+        expect(
+          (await repository.get('q_cleanup_after'))!.gpxCleanupPending,
+          isFalse,
+        );
+        expect(
+          (await repository.get('q_held'))!.uploadStatus,
+          LocalActivityUploadStatus.failed,
+        );
+      },
+    );
 
     test('skips failed records that require manual retry', () async {
       await _createRecord(
@@ -673,9 +759,11 @@ ActivityUploadService _failingUploadService(
 ActivityUploadService _uploadServiceCapturing(
   List<String?> keys, {
   required int status,
+  Future<void> Function()? ensureServerSupported,
 }) {
   return ActivityUploadService(
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
+    ensureServerSupported: ensureServerSupported,
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
           keys.add(idempotencyKey);
@@ -693,13 +781,14 @@ Future<LocalActivityRecord> _createRecord(
   bool autoRetryEligible = true,
   int uploadAttemptCount = 0,
   DateTime? nextUploadAttemptAt,
+  DateTime? endedAt,
 }) async {
   final fileName = await repository.writeGpx(id: id, gpx: '<gpx />');
   final record = LocalActivityRecord(
     id: id,
     activityType: ActivityType.run,
     startedAt: DateTime.utc(2026, 6, 2, 10),
-    endedAt: DateTime.utc(2026, 6, 2, 10, 30),
+    endedAt: endedAt ?? DateTime.utc(2026, 6, 2, 10, 30),
     elapsedDurationSeconds: 1800,
     distanceMeters: 5000,
     pointCount: 40,

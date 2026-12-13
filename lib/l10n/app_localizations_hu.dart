@@ -258,6 +258,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A kiszolgáló frissítése folyamatban van. Próbálja újra később.';
 
   @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Ez a kiszolgáló az Endurain egy régebbi verzióját futtatja. Az alkalmazáshoz Endurain $minimumVersion vagy újabb verzió szükséges.';
+  }
+
+  @override
   String get errorSecureStorageDeleteFailed =>
       'Nem lehet törölni a biztonságos tárolóból. Előfordulhat, hogy az eszköz tárhelye nem érhető el.';
 
@@ -1100,6 +1105,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get serverNotSecure => 'Nem biztonságos (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Az Endurain-kiszolgálót frissíteni kell a(z) $minimumVersion vagy újabb verzióra. Addig a tevékenységek ezen a telefonon maradnak, és a frissítés után töltődnek fel.';
+  }
 
   @override
   String get notConfigured => 'Nincs beállítva';
