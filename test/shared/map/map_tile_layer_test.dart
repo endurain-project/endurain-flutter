@@ -75,7 +75,7 @@ void main() {
     );
 
     expect(find.byType(TileLayer), findsOneWidget);
-    expect(find.byType(RichAttributionWidget), findsOneWidget);
+    expect(find.byType(ExpandableAttributionLayer), findsOneWidget);
     expect(find.byTooltip(MapAttributionConstants.openStreetMapText), findsOne);
 
     await tester.tap(find.byIcon(Icons.info_outline));

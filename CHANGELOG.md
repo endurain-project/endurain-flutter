@@ -119,6 +119,12 @@ This release requires Endurain server v0.22 or newer. Older app versions cannot 
 - On iPhone, a bike cadence sensor keeps reporting 0 rpm while you coast, as on Android, so the points recorded while coasting carry 0 rpm instead of no cadence.
 - The Wear OS workout note follows the Apple Watch order: a missing location permission shows right after auto-pause, and the GPS and heart-rate notes show only while the workout runs. Wear OS shows no pace or speed while a workout is paused, as the Apple Watch does. The Wear OS start countdown also follows the Apple Watch: it shows the missing-permission note first, then "Acquiring GPS…", and no longer "GPS signal lost" before the workout starts.
 - Diagnostics record a Health Sync read that skipped every workout it found, with the number skipped and the Endurain app ids they were saved under. Before, such a read left no trace of why the list was empty.
+- Dependency updates:
+  - Flutter 3.50.3 for builds, in the CI builder image and the workflows.
+  - `material_ui` 1.13.0, `cupertino_ui` 1.1.8, `flutter_map` 8.4.0, `geolocator` 14.2.0, `go_router` 18.2.0, `http` 1.7.0, `sentry` 10.8.0, `sqflite` 2.4.7 and `universal_ble` 3.4.2, plus their transitive updates. The dead-code checker builds on `analyzer` 14.
+  - The map's tile credit uses `flutter_map`'s new expandable attribution layer, which replaces the deprecated one. It follows the light or dark theme and no longer shows the © sign twice.
+  - Gradle 9.9.4 and Kotlin 2.5.0 for the phone and Wear OS builds.
+  - Compose BOM 2026.12.00 and `wear-ongoing` 1.1.1 for the Wear OS app.
 
 ### Fixed
 

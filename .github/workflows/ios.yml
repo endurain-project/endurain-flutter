@@ -25,12 +25,12 @@ on:
 
 env:
   # Source of truth: .flutter-version (checked by ci.yml).
-  FLUTTER_VERSION: 3.50.1
+  FLUTTER_VERSION: 3.50.3
   # Tags can be moved; the commit the tag pointed to when it was reviewed is
   # pinned here. Update it with
   # `git ls-remote https://github.com/flutter/flutter refs/tags/<version>`
   # whenever FLUTTER_VERSION changes.
-  FLUTTER_SHA: ae9b586f34a8443573f82ef57c3bf914a908cbf7 # 3.50.1
+  FLUTTER_SHA: 493b58a7f990b9f69491a0116208c713946ece77 # 3.50.3
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

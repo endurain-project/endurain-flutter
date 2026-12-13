@@ -52,7 +52,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(RichAttributionWidget), findsOneWidget);
+      expect(find.byType(ExpandableAttributionLayer), findsOneWidget);
       expect(find.byTooltip('Example Maps'), findsOneWidget);
     });
 

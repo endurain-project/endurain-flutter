@@ -9,7 +9,7 @@ on:
 env:
   # Source of truth: .flutter-version. The `versions` job fails when this, the
   # other workflows or the Dockerfile drift from it.
-  FLUTTER_VERSION: 3.50.1
+  FLUTTER_VERSION: 3.50.3
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     container:
-      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.1
+      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,7 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container:
-      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.1
+      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -83,7 +83,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
-      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.1
+      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -107,7 +107,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     container:
-      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.1
+      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -168,7 +168,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
-      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.1
+      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

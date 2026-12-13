@@ -20,7 +20,7 @@ on:
 
 env:
   # Source of truth: .flutter-version (checked by ci.yml).
-  FLUTTER_VERSION: 3.50.1
+  FLUTTER_VERSION: 3.50.3
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -41,7 +41,7 @@ jobs:
       # defines ANDROID_SDK_ROOT, which leaves the emulator path "undefined".
       ANDROID_HOME: /opt/android-sdk
     container:
-      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.1
+      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3
       options: --device /dev/kvm
     steps:
       - name: Checkout code

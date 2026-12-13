@@ -23,7 +23,7 @@ env:
   # Published alongside this repository in GitHub Container Registry.
   IMAGE_NAME: ghcr.io/endurain-project/endurain-flutter-ci
   # Source of truth: .flutter-version (checked by ci.yml).
-  IMAGE_TAG: '3.50.1'
+  IMAGE_TAG: '3.50.3'
 
 jobs:
   build-image:

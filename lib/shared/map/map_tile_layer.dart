@@ -27,7 +27,8 @@ String resolveTileAttribution({
 }
 
 /// The layers every Endurain map starts with: the raster tile layer for
-/// [tileServerUrl] and a [RichAttributionWidget] crediting the tile source.
+/// [tileServerUrl] and an [ExpandableAttributionLayer] crediting the tile
+/// source.
 ///
 /// Shared by the live map and the activity route preview so the tile setup
 /// and its legally required attribution cannot drift apart. Place the result
@@ -46,57 +47,59 @@ List<Widget> buildMapTileLayers({
     tileServerUrl: tileServerUrl,
     attribution: attribution,
   );
-  final isOpenStreetMap = text == MapAttributionConstants.openStreetMapText;
   return [
     TileLayer(
       urlTemplate: tileServerUrl,
       userAgentPackageName: MapConstants.userAgent,
     ),
-    RichAttributionWidget(
-      alignment: AttributionAlignment.bottomLeft,
-      showFlutterMapAttribution: false,
-      attributions: [
-        TextSourceAttribution(
-          text,
-          onTap: isOpenStreetMap
-              ? () => urlLauncher.launchExternalApplication(
-                  MapAttributionConstants.openStreetMapCopyright,
-                )
-              : null,
-        ),
-      ],
-      openButton: (context, open) => _AttributionButton(
-        icon: Icons.info_outline,
-        label: text,
-        onPressed: open,
-      ),
-      closeButton: (context, close) => _AttributionButton(
-        icon: Icons.cancel_outlined,
-        label: text,
-        onPressed: close,
-      ),
+    _TileAttribution(
+      text: text,
+      onTap: text == MapAttributionConstants.openStreetMapText
+          ? () => urlLauncher.launchExternalApplication(
+              MapAttributionConstants.openStreetMapCopyright,
+            )
+          : null,
     ),
   ];
 }
 
-class _AttributionButton extends StatelessWidget {
-  const _AttributionButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
+/// The tile credit, collapsed to an info button until tapped. It uses the
+/// theme's surface colours so it reads in light and dark mode, and the
+/// button keeps the 48 dp tap target accessibility asks for.
+class _TileAttribution extends StatelessWidget {
+  const _TileAttribution({required this.text, required this.onTap});
 
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
+  final String text;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      icon: Icon(icon),
-      tooltip: label,
-      // Standard density keeps the 48 dp tap target accessibility asks for.
-      onPressed: onPressed,
+    final colors = Theme.of(context).colorScheme;
+    return ExpandableAttributionLayer(
+      alignment: Alignment.bottomLeft,
+      initialExpansionDuration: Duration.zero,
+      backgroundColor: colors.surface,
+      foregroundColor: colors.onSurface,
+      // The layer fills the button circle with the foreground colour while
+      // expanded, so the icon switches to the surface colour to stay visible.
+      customButtonIconBuilder: (context, isExpanded) => SizedBox.square(
+        dimension: 40,
+        child: Icon(
+          isExpanded ? Icons.cancel_outlined : Icons.info_outline,
+          color: isExpanded ? colors.surface : colors.onSurface,
+        ),
+      ),
+      customButtonTooltipBuilder: (context, child, isExpanded) =>
+          Tooltip(message: text, child: child),
+      expandedBuilder: (context) => onTap == null
+          ? Text(text)
+          : GestureDetector(
+              onTap: onTap,
+              child: Text(
+                text,
+                style: const TextStyle(decoration: TextDecoration.underline),
+              ),
+            ),
     );
   }
 }
