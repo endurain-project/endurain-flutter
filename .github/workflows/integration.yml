@@ -55,6 +55,8 @@ jobs:
 
       - name: Cache Gradle dependencies
         uses: ./.github/actions/gradle-cache
+        with:
+          name: android-integration
 
       # The emulator binary links against X11, audio and GL libraries that the
       # builder image does not ship. Installed per run to keep the shared image

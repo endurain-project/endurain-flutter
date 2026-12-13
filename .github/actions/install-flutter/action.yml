@@ -1,0 +1,56 @@
+name: Install Flutter
+description: >-
+  Install the pinned Flutter SDK on a runner without the CI builder image
+  (the macOS jobs in ios.yml). The checkout, including the engine artifacts
+  Flutter downloads into bin/cache, is cached by commit, so a run only clones
+  when the pin changes or the cache was evicted.
+
+inputs:
+  version:
+    description: The Flutter release tag to clone (FLUTTER_VERSION).
+    required: true
+  sha:
+    description: >-
+      The commit the tag pointed to when it was reviewed. Tags can be moved, so
+      the checkout must be at this commit, cached or not.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Restore Flutter SDK
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/flutter-sdk
+        key: flutter-sdk-${{ runner.os }}-${{ runner.arch }}-${{ inputs.sha }}
+
+    - name: Clone and verify Flutter
+      shell: bash
+      env:
+        FLUTTER_TAG: ${{ inputs.version }}
+        FLUTTER_SHA: ${{ inputs.sha }}
+      run: |
+        set -euo pipefail
+        sdk="$HOME/flutter-sdk"
+        # GitHub drops the connection on some clones (RPC failed ... early
+        # EOF), so a cache miss retries a few times before failing.
+        if [[ ! -d "$sdk/.git" ]]; then
+          for attempt in 1 2 3; do
+            rm -rf "$sdk"
+            if git clone --depth 1 --branch "$FLUTTER_TAG" \
+              https://github.com/flutter/flutter.git "$sdk"; then
+              break
+            fi
+            if [[ "$attempt" == 3 ]]; then
+              exit 1
+            fi
+            echo "Flutter clone attempt $attempt failed; retrying"
+            sleep $((attempt * 15))
+          done
+        fi
+        actual_sha="$(git -C "$sdk" rev-parse HEAD)"
+        if [[ "$actual_sha" != "$FLUTTER_SHA" ]]; then
+          echo "Flutter $FLUTTER_TAG is $actual_sha, expected $FLUTTER_SHA." >&2
+          exit 1
+        fi
+        echo "$sdk/bin" >> "$GITHUB_PATH"

@@ -1,7 +1,16 @@
 allprojects {
     repositories {
-        google()
-        mavenCentral()
+        // Flutter's engine artifacts (io.flutter) are only published to the
+        // repository the Flutter Gradle plugin adds after these. Excluding the
+        // group keeps Gradle from asking Google and Maven Central for them on
+        // every build once its 24-hour "not found" cache expires; a rate-limit
+        // reply (429) from either would otherwise fail the whole build.
+        google {
+            content { excludeGroup("io.flutter") }
+        }
+        mavenCentral {
+            content { excludeGroup("io.flutter") }
+        }
     }
 }
 

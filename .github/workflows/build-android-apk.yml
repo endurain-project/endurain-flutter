@@ -51,10 +51,12 @@ jobs:
 
       # Restore-only: this job signs the release, so it must never consume a
       # cache entry that a pull request run could have written. Entries come
-      # from runs of the default branch (see the gradle-cache action).
+      # from runs of the default branch (see the gradle-cache action). The
+      # release resolves what ci.yml's APK build does, so it reads that cache.
       - name: Restore Gradle dependencies
         uses: ./.github/actions/gradle-cache
         with:
+          name: android-build
           save: 'false'
 
       - name: Prepare signed release inputs

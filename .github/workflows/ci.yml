@@ -120,6 +120,8 @@ jobs:
 
       - name: Cache Gradle dependencies
         uses: ./.github/actions/gradle-cache
+        with:
+          name: android-unit-tests
 
       - name: Generate Gradle config
         shell: bash
@@ -179,6 +181,8 @@ jobs:
 
       - name: Cache Gradle dependencies
         uses: ./.github/actions/gradle-cache
+        with:
+          name: android-build
 
       # Debug signing keeps this gate safe for forks and pull requests.
       - name: Build debug APK
