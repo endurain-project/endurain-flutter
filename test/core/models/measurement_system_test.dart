@@ -40,7 +40,7 @@ void main() {
     });
 
     test('uses imperial for imperial regions', () {
-      for (final region in ['US', 'GB', 'LR', 'MM', 'PR', 'GU']) {
+      for (final region in ['US', 'GB', 'LR', 'MM']) {
         expect(
           MeasurementSystem.forLocale(Locale('en', region)),
           MeasurementSystem.imperial,
@@ -56,6 +56,12 @@ void main() {
         const Locale('pt', 'PT'),
         const Locale('de', 'DE'),
         const Locale('fr', 'CA'),
+        // Metric in the platform's data, which the device default follows.
+        const Locale('en', 'PR'),
+        const Locale('en', 'GU'),
+        const Locale('en', 'VI'),
+        const Locale('en', 'AS'),
+        const Locale('en', 'MP'),
       ]) {
         expect(
           MeasurementSystem.forLocale(locale),

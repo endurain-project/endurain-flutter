@@ -6,8 +6,9 @@ import 'package:endurain/core/models/measurement_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  // The Wear OS app keeps its own copy of the imperial regions
-  // (WorkoutFormat.IMPERIAL_REGIONS) and checks it against the same file.
+  // The Android 8.x fallback keeps its own copy of the imperial regions
+  // (DeviceMeasurementSystemChannel.measurementSystemForCountry) and checks it
+  // against the same file.
   test('MeasurementSystem.forLocale imperial regions match the fixture', () {
     final json = jsonDecode(
       File('test/fixtures/imperial_regions.json').readAsStringSync(),

@@ -1,5 +1,6 @@
 package com.endurain.endurain
 
+import com.endurain.endurain.activity.SharedFixtures
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import org.junit.Assert.assertEquals
@@ -17,6 +18,18 @@ class DeviceMeasurementSystemChannelTest {
         assertEquals("metric", forCountry("PT"))
         assertEquals("metric", forCountry("DE"))
         assertEquals(null, forCountry(""))
+    }
+
+    /** The regions Dart falls back to (test/fixtures/imperial_regions.json). */
+    @Test
+    fun theImperialRegionsBeforeAndroid9MatchTheSharedFixture() {
+        val regions = SharedFixtures.load("imperial_regions.json").getJSONArray("regions")
+        val fixture = (0 until regions.length()).map { regions.getString(it) }.toSet()
+        val imperial = ('A'..'Z').flatMap { a -> ('A'..'Z').map { b -> "$a$b" } }
+            .filter { DeviceMeasurementSystemChannel.measurementSystemForCountry(it) == "imperial" }
+            .toSet()
+
+        assertEquals(fixture, imperial)
     }
 
     @Test
