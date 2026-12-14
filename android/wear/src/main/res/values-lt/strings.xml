@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Endurain vietos nustatymas išjungtas. Įjunkite jį nustatymuose, kad galėtumėte įrašyti treniruotes.</string>
     <string name="open_settings">Atidaryti nustatymus</string>
     <string name="start_failed">Nepavyko pradėti treniruotės.</string>
+    <string name="workout_stopped">Treniruotės seansas netikėtai sustojo.</string>
     <string name="exercise_unsupported">Šis laikrodis negali įrašyti šios veiklos.</string>
     <string name="queue_failed">Nepavyko įtraukti treniruotės į telefono eilę. Bus bandoma dar kartą.</string>
     <string name="notification_channel">Treniruotė</string>

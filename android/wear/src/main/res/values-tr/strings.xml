@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Endurain için konum kapalı. Antrenman kaydetmek için Ayarlar\'dan açın.</string>
     <string name="open_settings">Ayarları aç</string>
     <string name="start_failed">Antrenman başlatılamadı.</string>
+    <string name="workout_stopped">Antrenman oturumu beklenmedik şekilde durdu.</string>
     <string name="exercise_unsupported">Bu saat bu etkinliği kaydedemiyor.</string>
     <string name="queue_failed">Antrenman telefonunuz için sıraya alınamadı. Yeniden denenecek.</string>
     <string name="notification_channel">Antrenman</string>

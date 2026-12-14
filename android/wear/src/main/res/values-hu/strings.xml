@@ -20,6 +20,7 @@
     <string name="permissions_blocked">A helyadatok ki vannak kapcsolva az Endurain számára. Kapcsold be a Beállításokban az edzések rögzítéséhez.</string>
     <string name="open_settings">Beállítások megnyitása</string>
     <string name="start_failed">Az edzést nem sikerült elindítani.</string>
+    <string name="workout_stopped">Az edzésmenet váratlanul leállt.</string>
     <string name="exercise_unsupported">Ez az óra nem tudja rögzíteni ezt a tevékenységet.</string>
     <string name="queue_failed">Az edzést nem sikerült sorba állítani a telefon számára. Később újrapróbálkozik.</string>
     <string name="notification_channel">Edzés</string>

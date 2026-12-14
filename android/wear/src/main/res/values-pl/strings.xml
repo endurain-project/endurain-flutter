@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Lokalizacja jest wyłączona dla Endurain. Włącz ją w Ustawieniach, aby nagrywać treningi.</string>
     <string name="open_settings">Otwórz ustawienia</string>
     <string name="start_failed">Nie udało się rozpocząć treningu.</string>
+    <string name="workout_stopped">Sesja treningowa nieoczekiwanie się zatrzymała.</string>
     <string name="exercise_unsupported">Ten zegarek nie może nagrać tej aktywności.</string>
     <string name="queue_failed">Nie udało się dodać treningu do kolejki dla telefonu. Nastąpi ponowna próba.</string>
     <string name="notification_channel">Trening</string>

@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Atrašanās vieta Endurain ir izslēgta. Ieslēdziet to iestatījumos, lai ierakstītu treniņus.</string>
     <string name="open_settings">Atvērt iestatījumus</string>
     <string name="start_failed">Treniņu neizdevās sākt.</string>
+    <string name="workout_stopped">Treniņa sesija negaidīti apstājās.</string>
     <string name="exercise_unsupported">Šis pulkstenis nevar ierakstīt šo aktivitāti.</string>
     <string name="queue_failed">Treniņu neizdevās ievietot tālruņa rindā. Tiks mēģināts vēlreiz.</string>
     <string name="notification_channel">Treniņš</string>

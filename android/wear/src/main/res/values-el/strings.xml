@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Η τοποθεσία είναι απενεργοποιημένη για το Endurain. Ενεργοποιήστε την στις Ρυθμίσεις για να καταγράφετε προπονήσεις.</string>
     <string name="open_settings">Άνοιγμα ρυθμίσεων</string>
     <string name="start_failed">Δεν ήταν δυνατή η έναρξη της προπόνησης.</string>
+    <string name="workout_stopped">Η συνεδρία προπόνησης σταμάτησε απροσδόκητα.</string>
     <string name="exercise_unsupported">Αυτό το ρολόι δεν μπορεί να καταγράψει αυτήν τη δραστηριότητα.</string>
     <string name="queue_failed">Δεν ήταν δυνατή η προετοιμασία της προπόνησης για το τηλέφωνό σας. Θα γίνει νέα προσπάθεια.</string>
     <string name="notification_channel">Προπόνηση</string>

@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Plats är avstängd för Endurain. Slå på den i Inställningar för att spela in träningspass.</string>
     <string name="open_settings">Öppna inställningar</string>
     <string name="start_failed">Träningspasset kunde inte startas.</string>
+    <string name="workout_stopped">Träningspasset avbröts oväntat.</string>
     <string name="exercise_unsupported">Den här klockan kan inte spela in den här aktiviteten.</string>
     <string name="queue_failed">Träningspasset kunde inte köas för telefonen. Ett nytt försök görs.</string>
     <string name="notification_channel">Träningspass</string>

@@ -20,6 +20,7 @@
     <string name="permissions_blocked">La position est désactivée pour Endurain. Activez-la dans les paramètres pour enregistrer des entraînements.</string>
     <string name="open_settings">Ouvrir les paramètres</string>
     <string name="start_failed">Impossible de démarrer l\'entraînement.</string>
+    <string name="workout_stopped">La séance d’entraînement s’est arrêtée de manière inattendue.</string>
     <string name="exercise_unsupported">Cette montre ne peut pas enregistrer cette activité.</string>
     <string name="queue_failed">Impossible de mettre l\'entraînement en file d\'attente pour votre téléphone. Une nouvelle tentative aura lieu.</string>
     <string name="notification_channel">Entraînement</string>

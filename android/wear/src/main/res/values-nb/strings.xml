@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Posisjon er slått av for Endurain. Slå den på i Innstillinger for å registrere treningsøkter.</string>
     <string name="open_settings">Åpne innstillinger</string>
     <string name="start_failed">Treningen kunne ikke startes.</string>
+    <string name="workout_stopped">Treningsøkten stoppet uventet.</string>
     <string name="exercise_unsupported">Denne klokken kan ikke registrere denne aktiviteten.</string>
     <string name="queue_failed">Treningen kunne ikke settes i kø for telefonen. Det blir prøvd på nytt.</string>
     <string name="notification_channel">Trening</string>

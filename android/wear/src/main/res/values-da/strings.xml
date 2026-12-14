@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Placering er slået fra for Endurain. Slå den til i Indstillinger for at optage træninger.</string>
     <string name="open_settings">Åbn indstillinger</string>
     <string name="start_failed">Træningen kunne ikke startes.</string>
+    <string name="workout_stopped">Træningssessionen stoppede uventet.</string>
     <string name="exercise_unsupported">Dette ur kan ikke registrere denne aktivitet.</string>
     <string name="queue_failed">Træningen kunne ikke sættes i kø til din telefon. Der prøves igen.</string>
     <string name="notification_channel">Træning</string>

@@ -20,6 +20,7 @@
     <string name="permissions_blocked">La ubicació està desactivada per a Endurain. Activa-la a Configuració per enregistrar entrenaments.</string>
     <string name="open_settings">Obre la configuració</string>
     <string name="start_failed">No s\'ha pogut iniciar l\'entrenament.</string>
+    <string name="workout_stopped">La sessió d\'entrenament s\'ha aturat inesperadament.</string>
     <string name="exercise_unsupported">Aquest rellotge no pot enregistrar aquesta activitat.</string>
     <string name="queue_failed">No s\'ha pogut posar l\'entrenament a la cua per al telèfon. Es tornarà a provar.</string>
     <string name="notification_channel">Entrenament</string>

@@ -154,6 +154,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
 - The recording control buttons and the start button are read once by screen readers, without their tooltip repeating the name.
 - In the Wear OS app:
   - A workout no longer stays on "Saving…" when Health Services never reports that it ended. The app finishes with what it recorded after 20 seconds.
+  - When Health Services cannot send the workout's updates, the workout ends and is sent to the phone with what it recorded, and the watch says the workout session stopped unexpectedly, as the Apple Watch app does when its session fails. During the countdown, the countdown stops. Before, the workout stayed on screen without recording anything.
   - A recording that cannot be read after a crash is cleared instead of being left on the watch to fail the same way on every launch.
   - A long unfinished workout no longer slows the app's launch. It is loaded off the main thread.
   - The app requests approximate location together with precise location. Some Android 12 releases ignore a request for precise location on its own.

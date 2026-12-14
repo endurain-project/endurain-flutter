@@ -20,6 +20,7 @@
     <string name="permissions_blocked">A localização está desativada para o Endurain. Ative-a nas Definições para gravar treinos.</string>
     <string name="open_settings">Abrir definições</string>
     <string name="start_failed">Não foi possível iniciar o treino.</string>
+    <string name="workout_stopped">A sessão de treino parou inesperadamente.</string>
     <string name="exercise_unsupported">Este relógio não consegue gravar esta atividade.</string>
     <string name="queue_failed">Não foi possível colocar o treino em fila para o telemóvel. Será tentado novamente.</string>
     <string name="notification_channel">Treino</string>

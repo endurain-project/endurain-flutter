@@ -13,6 +13,7 @@ internal class FakeGateway : ExerciseGateway {
     var paused = 0
     var ended = 0
     var startFailure: Exception? = null
+    var registrationFailureOnStart: Exception? = null
     var endFailure: Exception? = null
     var endReportsEnded = true
     var otherApp = false
@@ -37,6 +38,7 @@ internal class FakeGateway : ExerciseGateway {
         autoPause: Boolean,
     ) {
         startFailure?.let { throw it }
+        registrationFailureOnStart?.let { registered?.onRegistrationFailed(it) }
         started++
         startedMetrics = metrics
         startedAutoPause = autoPause

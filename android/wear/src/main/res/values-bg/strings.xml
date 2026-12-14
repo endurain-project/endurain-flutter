@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Местоположението е изключено за Endurain. Включете го в Настройки, за да записвате тренировки.</string>
     <string name="open_settings">Отвори настройките</string>
     <string name="start_failed">Тренировката не можа да започне.</string>
+    <string name="workout_stopped">Тренировъчната сесия спря неочаквано.</string>
     <string name="exercise_unsupported">Този часовник не може да записва тази дейност.</string>
     <string name="queue_failed">Тренировката не можа да бъде подготвена за телефона ви. Ще бъде опитано отново.</string>
     <string name="notification_channel">Тренировка</string>

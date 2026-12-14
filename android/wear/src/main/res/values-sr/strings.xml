@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Локација је искључена за Endurain. Укључите је у Подешавањима да бисте снимали вежбе.</string>
     <string name="open_settings">Отвори подешавања</string>
     <string name="start_failed">Вежбу није могуће покренути.</string>
+    <string name="workout_stopped">Сесија вежбе се неочекивано зауставила.</string>
     <string name="exercise_unsupported">Овај сат не може да сними ову активност.</string>
     <string name="queue_failed">Вежбу није могуће ставити у ред за телефон. Покушаће се поново.</string>
     <string name="notification_channel">Вежба</string>

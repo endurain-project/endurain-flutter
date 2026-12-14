@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Endurain 的位置权限已关闭。请在设置中开启以记录锻炼。</string>
     <string name="open_settings">打开设置</string>
     <string name="start_failed">无法开始锻炼。</string>
+    <string name="workout_stopped">锻炼会话意外停止。</string>
     <string name="exercise_unsupported">此手表无法记录此活动。</string>
     <string name="queue_failed">无法将锻炼加入手机队列。稍后将重试。</string>
     <string name="notification_channel">锻炼</string>

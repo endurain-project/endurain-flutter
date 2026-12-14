@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Der Standort ist für Endurain deaktiviert. Aktiviere ihn in den Einstellungen, um Trainings aufzuzeichnen.</string>
     <string name="open_settings">Einstellungen öffnen</string>
     <string name="start_failed">Das Training konnte nicht gestartet werden.</string>
+    <string name="workout_stopped">Die Trainingssitzung wurde unerwartet beendet.</string>
     <string name="exercise_unsupported">Diese Uhr kann diese Aktivität nicht aufzeichnen.</string>
     <string name="queue_failed">Das Training konnte nicht für dein Smartphone eingereiht werden. Es wird erneut versucht.</string>
     <string name="notification_channel">Training</string>

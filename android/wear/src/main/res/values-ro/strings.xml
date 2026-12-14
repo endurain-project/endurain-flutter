@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Locația este dezactivată pentru Endurain. Activeaz-o în Setări pentru a înregistra antrenamente.</string>
     <string name="open_settings">Deschide setările</string>
     <string name="start_failed">Antrenamentul nu a putut fi pornit.</string>
+    <string name="workout_stopped">Sesiunea de antrenament s-a oprit neașteptat.</string>
     <string name="exercise_unsupported">Acest ceas nu poate înregistra această activitate.</string>
     <string name="queue_failed">Antrenamentul nu a putut fi pus în coadă pentru telefon. Se va reîncerca.</string>
     <string name="notification_channel">Antrenament</string>

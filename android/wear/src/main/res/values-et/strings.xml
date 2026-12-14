@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Endurain\'i asukoht on välja lülitatud. Lülita see seadetes sisse, et treeninguid salvestada.</string>
     <string name="open_settings">Ava seaded</string>
     <string name="start_failed">Treeningut ei õnnestunud alustada.</string>
+    <string name="workout_stopped">Treeningseanss peatus ootamatult.</string>
     <string name="exercise_unsupported">See kell ei saa seda tegevust salvestada.</string>
     <string name="queue_failed">Treeningut ei õnnestunud telefoni jaoks järjekorda panna. Proovitakse uuesti.</string>
     <string name="notification_channel">Treening</string>

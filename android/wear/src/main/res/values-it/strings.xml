@@ -20,6 +20,7 @@
     <string name="permissions_blocked">La posizione è disattivata per Endurain. Attivala nelle Impostazioni per registrare gli allenamenti.</string>
     <string name="open_settings">Apri impostazioni</string>
     <string name="start_failed">Impossibile avviare l\'allenamento.</string>
+    <string name="workout_stopped">La sessione di allenamento si è interrotta inaspettatamente.</string>
     <string name="exercise_unsupported">Questo orologio non può registrare questa attività.</string>
     <string name="queue_failed">Impossibile mettere in coda l\'allenamento per il telefono. Verrà ritentato.</string>
     <string name="notification_channel">Allenamento</string>

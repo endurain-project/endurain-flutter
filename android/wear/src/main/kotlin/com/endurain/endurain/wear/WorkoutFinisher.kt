@@ -46,6 +46,34 @@ internal class WorkoutFinisher(
         }
     }
 
+    /**
+     * Ends the workout after Health Services stopped sending its updates (see
+     * [WorkoutRecorder]): no update will report the end, so the workout is
+     * finished at once with what was recorded, and the user is told why it
+     * stopped. A workout that is not running or ending is left alone.
+     */
+    fun endAfterLostUpdates() {
+        val phase = session.state.value.phase
+        if (phase !is WorkoutPhase.Active && phase != WorkoutPhase.Ending) return
+        session.state.update { it.copy(phase = WorkoutPhase.Ending) }
+        scope.launch {
+            // While ending, [end] has already asked Health Services to end it.
+            if (phase is WorkoutPhase.Active) {
+                try {
+                    gateway.end()
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    Log.w(TAG, "Could not end the exercise", error)
+                }
+            }
+            // A reported end finished the workout meanwhile, so the updates came.
+            if (session.recording == null) return@launch
+            finish()
+            session.state.update { it.copy(errorMessage = it.errorMessage ?: R.string.workout_stopped) }
+        }
+    }
+
     private fun scheduleEndTimeout() {
         endTimeout?.cancel()
         endTimeout =

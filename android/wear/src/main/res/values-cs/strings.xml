@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Poloha je pro Endurain vypnutá. Zapněte ji v Nastavení, abyste mohli zaznamenávat tréninky.</string>
     <string name="open_settings">Otevřít nastavení</string>
     <string name="start_failed">Trénink se nepodařilo spustit.</string>
+    <string name="workout_stopped">Tréninková relace se neočekávaně zastavila.</string>
     <string name="exercise_unsupported">Tyto hodinky nemohou zaznamenat tuto aktivitu.</string>
     <string name="queue_failed">Trénink se nepodařilo zařadit do fronty pro telefon. Akce se zopakuje.</string>
     <string name="notification_channel">Trénink</string>

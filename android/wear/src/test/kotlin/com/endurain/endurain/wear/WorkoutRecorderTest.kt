@@ -14,6 +14,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -382,6 +383,78 @@ class WorkoutRecorderTest {
             advanceTimeBy(2)
             runCurrent()
             assertTrue(recorder.state.value.phase is WorkoutPhase.Finished)
+            assertEquals(1, handoffs.size)
+        }
+
+    @Test
+    fun lostUpdatesDuringTheCountdownCancelItAndSayWhy() =
+        runTest {
+            setting.seconds = 5
+            val recorder = recorder(this)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+
+            gateway.registered!!.onRegistrationFailed(IllegalStateException("unbound"))
+            advanceUntilIdle()
+
+            assertEquals(WorkoutPhase.Idle, recorder.state.value.phase)
+            assertEquals(R.string.workout_stopped, recorder.state.value.errorMessage)
+            assertEquals(1, gateway.ended)
+            assertEquals(0, gateway.started)
+        }
+
+    @Test
+    fun lostUpdatesWhileStartingFinishTheWorkoutOnceItRuns() =
+        runTest {
+            gateway.endReportsEnded = false
+            gateway.registrationFailureOnStart = IllegalStateException("unbound")
+            val recorder = recorder(this)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+
+            assertTrue(recorder.state.value.phase is WorkoutPhase.Finished)
+            assertEquals(R.string.workout_stopped, recorder.state.value.errorMessage)
+            assertEquals(1, gateway.ended)
+            assertEquals(1, handoffs.size)
+        }
+
+    @Test
+    fun lostUpdatesDuringAWorkoutFinishItAtOnceAndSayWhy() =
+        runTest {
+            gateway.endReportsEnded = false
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+
+            gateway.registered!!.onRegistrationFailed(IllegalStateException("unbound"))
+            runCurrent()
+
+            assertTrue(recorder.state.value.phase is WorkoutPhase.Finished)
+            assertEquals(R.string.workout_stopped, recorder.state.value.errorMessage)
+            assertEquals(1, gateway.ended)
+            assertEquals(1, handoffs.size)
+            assertEquals(1, platform.serviceStops)
+            assertFalse(store.hasRecording())
+        }
+
+    @Test
+    fun lostUpdatesWhileEndingFinishWithoutWaitingForTheTimeout() =
+        runTest {
+            gateway.endReportsEnded = false
+            val recorder = recorder(this)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            recorder.end()
+            runCurrent()
+            assertEquals(WorkoutPhase.Ending, recorder.state.value.phase)
+
+            gateway.registered!!.onRegistrationFailed(IllegalStateException("unbound"))
+            runCurrent()
+
+            assertTrue(recorder.state.value.phase is WorkoutPhase.Finished)
+            assertEquals(R.string.workout_stopped, recorder.state.value.errorMessage)
+            assertEquals(1, gateway.ended)
             assertEquals(1, handoffs.size)
         }
 
