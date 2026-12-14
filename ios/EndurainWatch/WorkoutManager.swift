@@ -78,7 +78,8 @@ final class WorkoutManager: NSObject {
     var speed = WorkoutSpeed()
     /// Whether auto-pause, not the user, paused the workout.
     private(set) var isPausedAutomatically = false
-    private(set) var locationAuthorization: CLAuthorizationStatus
+    /// Set from Core Location; a workout starts only when it is `allowed`.
+    var locationAccess: WorkoutLocationAccess
     /// Notices not yet shown, oldest first, so a later failure does not
     /// replace one the user has not read.
     private var errorMessages: [String] = []
@@ -144,7 +145,7 @@ final class WorkoutManager: NSObject {
         }
         self.restoreBackoff = restoreBackoff
         self.route = WorkoutRouteRecorder(healthStore: healthStore, writer: writer)
-        self.locationAuthorization = location.authorizationStatus
+        self.locationAccess = location.access
         let savedCountdown = UserDefaults.standard.integer(forKey: Self.countdownSecondsKey)
         self.countdownSeconds = WorkoutCountdown.sanitize(savedCountdown)
         super.init()
@@ -153,8 +154,8 @@ final class WorkoutManager: NSObject {
             self.signals.noteFixes(locations)
             self.record(locations)
         }
-        location.onAuthorizationChange = { [weak self] status in
-            self?.locationAuthorization = status
+        location.onAccessChange = { [weak self] access in
+            self?.locationAccess = access
         }
     }
 
@@ -169,7 +170,7 @@ final class WorkoutManager: NSObject {
     }
 
     var isLocationDenied: Bool {
-        return locationAuthorization == .denied || locationAuthorization == .restricted
+        return locationAccess == .denied
     }
 
     /// What the metrics page shows at [date], while a workout is recorded.
@@ -220,12 +221,17 @@ final class WorkoutManager: NSObject {
             showError(String(localized: "Health data is not available on this watch."))
             return
         }
+        // The start screen says why while access is denied or approximate;
+        // the user starts again once they answered the prompt.
+        guard locationAccess == .allowed else {
+            location.requestAuthorizationIfNeeded()
+            return
+        }
         phase = .starting
         signals = WorkoutSignals()
         var startedSession: HKWorkoutSession?
         do {
             try await WorkoutHealthKit.requestAuthorization(healthStore)
-            location.requestAuthorizationIfNeeded()
             let configuration = WorkoutHealthKit.configuration(for: type)
             let session = try HKWorkoutSession(
                 healthStore: healthStore,

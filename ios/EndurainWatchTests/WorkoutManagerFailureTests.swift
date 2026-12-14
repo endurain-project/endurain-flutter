@@ -1,3 +1,4 @@
+import CoreLocation
 import HealthKit
 import XCTest
 
@@ -341,5 +342,27 @@ final class WorkoutManagerFailureTests: XCTestCase {
 
         XCTAssertEqual(queuedCount(), 0)
         XCTAssertEqual(savedInterrupted, [])
+    }
+
+    func testLocationAccessFollowsTheAuthorizationAndAccuracy() {
+        XCTAssertEqual(WorkoutLocationAccess(status: .notDetermined, accuracy: .fullAccuracy), .notAsked)
+        XCTAssertEqual(WorkoutLocationAccess(status: .denied, accuracy: .fullAccuracy), .denied)
+        XCTAssertEqual(WorkoutLocationAccess(status: .restricted, accuracy: .reducedAccuracy), .denied)
+        XCTAssertEqual(WorkoutLocationAccess(status: .authorizedWhenInUse, accuracy: .reducedAccuracy), .approximate)
+        XCTAssertEqual(WorkoutLocationAccess(status: .authorizedAlways, accuracy: .reducedAccuracy), .approximate)
+        XCTAssertEqual(WorkoutLocationAccess(status: .authorizedWhenInUse, accuracy: .fullAccuracy), .allowed)
+        XCTAssertEqual(WorkoutLocationAccess(status: .authorizedAlways, accuracy: .fullAccuracy), .allowed)
+    }
+
+    func testAWorkoutDoesNotStartWithoutPreciseLocation() async {
+        for access in [WorkoutLocationAccess.notAsked, .denied, .approximate] {
+            manager.locationAccess = access
+
+            await manager.start(.run)
+
+            XCTAssertEqual(manager.phase, .idle, "\(access)")
+            XCTAssertNil(manager.activityType, "\(access)")
+            XCTAssertNil(manager.errorMessage, "\(access)")
+        }
     }
 }

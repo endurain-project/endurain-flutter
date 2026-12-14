@@ -2,6 +2,31 @@ import CoreLocation
 import Foundation
 import os
 
+/// What location access lets a workout do. Only `allowed` starts one: like
+/// the phone recorders and the Wear OS app, the watch records only with
+/// precise location, as approximate fixes all fail
+/// `WorkoutRouteRecorder.isUsable`.
+enum WorkoutLocationAccess: Equatable {
+    case allowed
+    /// Not answered yet: starting asks.
+    case notAsked
+    /// Denied or restricted: only the Settings app can change it.
+    case denied
+    /// Granted with Precise Location off.
+    case approximate
+
+    init(status: CLAuthorizationStatus, accuracy: CLAccuracyAuthorization) {
+        switch status {
+        case .notDetermined:
+            self = .notAsked
+        case .denied, .restricted:
+            self = .denied
+        default:
+            self = accuracy == .reducedAccuracy ? .approximate : .allowed
+        }
+    }
+}
+
 /// The Core Location stream of a watch workout.
 ///
 /// Runs best-accuracy fitness updates, background included, from the start
@@ -22,16 +47,19 @@ final class WorkoutLocationSource: NSObject {
     /// Called with every batch of fixes Core Location delivers.
     var onLocations: (([CLLocation]) -> Void)?
 
-    /// Called when the location authorization changes.
-    var onAuthorizationChange: ((CLAuthorizationStatus) -> Void)?
+    /// Called when the location authorization or its accuracy changes.
+    var onAccessChange: ((WorkoutLocationAccess) -> Void)?
 
     override init() {
         super.init()
         manager.delegate = self
     }
 
-    var authorizationStatus: CLAuthorizationStatus {
-        return manager.authorizationStatus
+    var access: WorkoutLocationAccess {
+        return WorkoutLocationAccess(
+            status: manager.authorizationStatus,
+            accuracy: manager.accuracyAuthorization
+        )
     }
 
     /// Asks for When In Use access if the user has not answered yet.
@@ -43,9 +71,9 @@ final class WorkoutLocationSource: NSObject {
         }
     }
 
-    /// A route recorded with approximate location is useless, so when the
-    /// user granted access but turned Precise Location off, asks once per
-    /// launch to turn it on for now. The workout records either way.
+    /// When the user granted access but turned Precise Location off, asks
+    /// once per launch to turn it on for now; a workout does not start
+    /// until it is on.
     func requestFullAccuracyIfNeeded() {
         guard !didRequestFullAccuracy else { return }
         didRequestFullAccuracy = manager.requestPreciseLocationIfNeeded(
@@ -86,9 +114,12 @@ extension WorkoutLocationSource: CLLocationManagerDelegate {
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        let status = manager.authorizationStatus
+        let access = WorkoutLocationAccess(
+            status: manager.authorizationStatus,
+            accuracy: manager.accuracyAuthorization
+        )
         Task { @MainActor in
-            self.onAuthorizationChange?(status)
+            self.onAccessChange?(access)
             self.requestFullAccuracyIfNeeded()
         }
     }

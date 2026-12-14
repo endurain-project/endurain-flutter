@@ -2599,6 +2599,191 @@
       "comment" : "App name.",
       "shouldTranslate" : false
     },
+    "Endurain needs precise location to record a workout." : {
+      "comment" : "Start screen note: Precise Location is off, so a workout does not start.",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain се нуждае от точно местоположение, за да записва тренировка."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain necessita la ubicació precisa per enregistrar un entrenament."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain potřebuje k záznamu tréninku přesnou polohu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain skal bruge præcis placering for at optage en træning."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain benötigt den genauen Standort, um ein Training aufzuzeichnen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Endurain χρειάζεται ακριβή τοποθεσία για να καταγράψει μια προπόνηση."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain necesita la ubicación precisa para registrar un entrenamiento."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain vajab treeningu salvestamiseks täpset asukohta."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain tarvitsee tarkan sijainnin harjoituksen tallentamiseen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain a besoin de la position exacte pour enregistrer un entraînement."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain necesita a localización precisa para rexistrar un adestramento."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain treba preciznu lokaciju za snimanje vježbe."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Endurainnak pontos helyadatra van szüksége az edzés rögzítéséhez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain ha bisogno della posizione precisa per registrare un allenamento."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain reikia tikslios vietos treniruotei įrašyti."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain ir nepieciešama precīza atrašanās vieta, lai ierakstītu treniņu."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain trenger nøyaktig posisjon for å registrere en treningsøkt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain heeft je precieze locatie nodig om een training vast te leggen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain potrzebuje dokładnej lokalizacji, aby nagrać trening."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Endurain precisa da localização exata para gravar um treino."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Endurain precisa da localização exata para gravar um treino."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain are nevoie de locația exactă pentru a înregistra un antrenament."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain potrebuje na záznam tréningu presnú polohu."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain za snemanje vadbe potrebuje natančno lokacijo."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain-у је потребна прецизна локација за снимање вежбе."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain behöver exakt plats för att spela in ett träningspass."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain'in antrenman kaydetmek için tam konuma ihtiyacı var."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain потрібне точне місцезнаходження, щоб записати тренування."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain 需要精确位置才能记录锻炼。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain 需要精確位置才能記錄鍛鍊。"
+          }
+        }
+      }
+    },
     "Endurain on your iPhone uploads it the next time it opens." : {
       "comment" : "Summary note when the workout has a route.",
       "localizations" : {
@@ -3709,187 +3894,187 @@
         }
       }
     },
-    "Location is off for Endurain. Workouts without a GPS route can't be uploaded yet." : {
-      "comment" : "Shown on the start screen when location access is denied.",
+    "Location is off for Endurain. Turn it on in Settings to record a workout." : {
+      "comment" : "Start screen note: location access is denied, so a workout does not start.",
       "localizations" : {
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Местоположението е изключено за Endurain. Тренировки без GPS маршрут все още не могат да бъдат качени."
+            "value" : "Местоположението е изключено за Endurain. Включете го в Настройки, за да записвате тренировки."
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La ubicació està desactivada per a Endurain. Els entrenaments sense ruta GPS encara no es poden penjar."
+            "value" : "La ubicació està desactivada per a Endurain. Activa-la a Configuració per enregistrar entrenaments."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poloha je pro Endurain vypnutá. Tréninky bez trasy GPS zatím nelze nahrát."
+            "value" : "Poloha je pro Endurain vypnutá. Zapněte ji v Nastavení, abyste mohli zaznamenávat tréninky."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Placering er slået fra for Endurain. Træning uden GPS-rute kan endnu ikke uploades."
+            "value" : "Placering er slået fra for Endurain. Slå den til i Indstillinger for at optage træninger."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Standort ist für Endurain deaktiviert. Trainings ohne GPS-Route können noch nicht hochgeladen werden."
+            "value" : "Der Standort ist für Endurain deaktiviert. Aktiviere ihn in den Einstellungen, um Trainings aufzuzeichnen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η τοποθεσία είναι απενεργοποιημένη για το Endurain. Οι προπονήσεις χωρίς διαδρομή GPS δεν μπορούν ακόμη να μεταφορτωθούν."
+            "value" : "Η τοποθεσία είναι απενεργοποιημένη για το Endurain. Ενεργοποιήστε την στις Ρυθμίσεις για να καταγράφετε προπονήσεις."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La ubicación está desactivada para Endurain. Los entrenamientos sin ruta GPS aún no se pueden subir."
+            "value" : "La ubicación está desactivada para Endurain. Actívala en Ajustes para registrar entrenamientos."
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asukoht on Endurainil välja lülitatud. GPS-marsruudita treeninguid ei saa veel üles laadida."
+            "value" : "Endurain'i asukoht on välja lülitatud. Lülita see seadetes sisse, et treeninguid salvestada."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sijainti on pois päältä Endurainilta. Harjoituksia ilman GPS-reittiä ei voi vielä ladata."
+            "value" : "Sijainti on pois päältä Endurainilta. Ota se käyttöön asetuksista tallentaaksesi harjoituksia."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La localisation est désactivée pour Endurain. Les entraînements sans itinéraire GPS ne peuvent pas encore être envoyés."
+            "value" : "La position est désactivée pour Endurain. Activez-la dans Réglages pour enregistrer des entraînements."
           }
         },
         "gl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A localización está desactivada para Endurain. Os adestramentos sen ruta GPS aínda non se poden subir."
+            "value" : "A localización está desactivada para Endurain. Actívaa en Configuración para rexistrar adestramentos."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lokacija je isključena za Endurain. Vježbe bez GPS rute još se ne mogu prenijeti."
+            "value" : "Lokacija je isključena za Endurain. Uključite je u Postavkama za snimanje vježbi."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A helymeghatározás ki van kapcsolva az Endurain számára. A GPS-útvonal nélküli edzések még nem tölthetők fel."
+            "value" : "A helyadatok ki vannak kapcsolva az Endurain számára. Kapcsold be a Beállításokban az edzések rögzítéséhez."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La posizione è disattivata per Endurain. Gli allenamenti senza percorso GPS non possono ancora essere caricati."
+            "value" : "La posizione è disattivata per Endurain. Attivala nelle Impostazioni per registrare gli allenamenti."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain vietos nustatymas išjungtas. Treniruočių be GPS maršruto kol kas negalima įkelti."
+            "value" : "Endurain vietos nustatymas išjungtas. Įjunkite jį nustatymuose, kad galėtumėte įrašyti treniruotes."
           }
         },
         "lv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain atrašanās vieta ir izslēgta. Treniņus bez GPS maršruta vēl nevar augšupielādēt."
+            "value" : "Atrašanās vieta Endurain ir izslēgta. Ieslēdziet to iestatījumos, lai ierakstītu treniņus."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posisjon er slått av for Endurain. Treninger uten GPS-rute kan ikke lastes opp ennå."
+            "value" : "Posisjon er slått av for Endurain. Slå den på i Innstillinger for å registrere treningsøkter."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Locatie staat uit voor Endurain. Trainingen zonder gps-route kunnen nog niet worden geüpload."
+            "value" : "Locatie staat uit voor Endurain. Zet deze aan in Instellingen om trainingen vast te leggen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lokalizacja jest wyłączona dla Endurain. Treningów bez trasy GPS nie można jeszcze przesłać."
+            "value" : "Lokalizacja jest wyłączona dla Endurain. Włącz ją w Ustawieniach, aby nagrywać treningi."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A localização está desativada para o Endurain. Os treinos sem percurso GPS ainda não podem ser enviados."
+            "value" : "A localização está desativada para o Endurain. Ative-a em Ajustes para gravar treinos."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A localização está desativada para o Endurain. Os treinos sem percurso GPS ainda não podem ser enviados."
+            "value" : "A localização está desativada para o Endurain. Ative-a nas Definições para gravar treinos."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Localizarea este dezactivată pentru Endurain. Antrenamentele fără traseu GPS nu pot fi încă încărcate."
+            "value" : "Locația este dezactivată pentru Endurain. Activeaz-o în Setări pentru a înregistra antrenamente."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poloha je pre Endurain vypnutá. Tréningy bez trasy GPS zatiaľ nie je možné nahrať."
+            "value" : "Poloha je pre Endurain vypnutá. Zapnite ju v Nastaveniach, aby ste mohli zaznamenávať tréningy."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lokacija je za Endurain izklopljena. Vadb brez poti GPS še ni mogoče naložiti."
+            "value" : "Lokacija je za Endurain izklopljena. Vklopite jo v Nastavitvah, da boste lahko snemali vadbe."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Локација је искључена за Endurain. Вежбе без GPS руте још не могу да се отпреме."
+            "value" : "Локација је искључена за Endurain. Укључите је у Подешавањима да бисте снимали вежбе."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plats är avstängt för Endurain. Träningspass utan GPS-rutt kan inte laddas upp än."
+            "value" : "Plats är avstängd för Endurain. Slå på den i Inställningar för att spela in träningspass."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain için konum kapalı. GPS rotası olmayan antrenmanlar henüz yüklenemez."
+            "value" : "Endurain için konum kapalı. Antrenman kaydetmek için Ayarlar'dan açın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Геопозицію для Endurain вимкнено. Тренування без GPS-маршруту поки не можна завантажити."
+            "value" : "Місцезнаходження для Endurain вимкнено. Увімкніть його в Параметрах, щоб записувати тренування."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain 的定位已关闭。没有 GPS 路线的锻炼暂时无法上传。"
+            "value" : "Endurain 的位置权限已关闭。请在设置中开启以记录锻炼。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain 的定位已關閉。沒有 GPS 路線的鍛鍊暫時無法上傳。"
+            "value" : "Endurain 的位置權限已關閉。請在設定中開啟以記錄鍛鍊。"
           }
         }
       }

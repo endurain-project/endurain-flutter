@@ -48,7 +48,7 @@ struct StartView: View {
                         } label: {
                             Label(type.title, systemImage: type.symbolName)
                         }
-                        .disabled(workout.phase != .idle)
+                        .disabled(workout.phase != .idle || workout.locationAccess == .denied)
                     }
                 }
                 Section {
@@ -61,9 +61,9 @@ struct StartView: View {
                 } footer: {
                     Text("Time to get ready before recording starts.")
                 }
-                if workout.isLocationDenied {
+                if let note = Self.locationNote(workout.locationAccess) {
                     Section {
-                        Text("Location is off for Endurain. Workouts without a GPS route can't be uploaded yet.")
+                        Text(note)
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -77,6 +77,18 @@ struct StartView: View {
                 }
             }
             .navigationTitle("Endurain")
+        }
+    }
+
+    /// Why a workout does not start, while location access stops it.
+    private static func locationNote(_ access: WorkoutLocationAccess) -> LocalizedStringKey? {
+        switch access {
+        case .denied:
+            return "Location is off for Endurain. Turn it on in Settings to record a workout."
+        case .approximate:
+            return "Endurain needs precise location to record a workout."
+        case .allowed, .notAsked:
+            return nil
         }
     }
 

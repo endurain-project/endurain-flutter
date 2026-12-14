@@ -490,9 +490,9 @@ are in `ios/Shared/Platform`.
 - To run it, open `ios/Runner.xcworkspace` in Xcode and run the
   `EndurainWatch` scheme on a paired watch or a watchOS simulator paired with
   an iPhone simulator.
-- Workouts without a GPS route (location denied, or no fix) stay queued on
-  both devices, because the server does not accept a GPX without track points
-  yet. The watch keeps every workout until the phone confirms it, and sends a
+- Workouts without a GPS route (no fix, or location turned off during the
+  workout) stay queued on both devices, because the server does not accept a
+  GPX without track points yet. The watch keeps every workout until the phone confirms it, and sends a
   delivered workout again if the phone has not confirmed it, the next time
   the watch syncs (the phone ignores duplicates). The first resend waits 10
   minutes and each later one twice as long, up to 24 hours. Workouts the phone
