@@ -5,12 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// Architecture guard: source files stay small enough to review.
 ///
 /// New files must stay within [_maxLines]. Files that were already larger when
-/// this guard was added are capped at their size then, so they can shrink but
-/// never grow; lower or drop an entry when a file is split.
+/// this guard was added are capped at their size, so they can shrink but never
+/// grow; a cap is lowered as soon as its file shrinks, and dropped once the
+/// file is within [_maxLines].
 const int _maxLines = 500;
 
 const Map<String, int> _legacyCaps = {
-  'lib/features/activity/services/activity_recording_service.dart': 803,
+  'lib/features/activity/services/activity_recording_service.dart': 778,
   'lib/features/auth/screens/login_screen.dart': 557,
   'lib/features/health/services/health_sync_service.dart': 580,
 };
@@ -75,6 +76,9 @@ void main() {
         stale.add('$path no longer exists');
       } else if (lineCount(file) <= _maxLines) {
         stale.add('$path is within $_maxLines lines; remove its cap ($cap)');
+      } else if (lineCount(file) < cap) {
+        // Slack under a cap would let the file grow back unnoticed.
+        stale.add('$path has ${lineCount(file)} lines; lower its cap ($cap)');
       }
     }
 

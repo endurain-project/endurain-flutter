@@ -114,6 +114,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
   - An architecture test pins which activity files the map, health, watch and account migration features import.
   - JSON requests and uploads share one refresh-and-retry path after a `401`.
   - The health save queue depends on a store interface.
+  - A legacy file-size cap must match its file's size, so a file that shrank cannot grow back.
   - `android/watch_shared` is split into `common` (compiled by the phone and Wear OS builds) and `watch` (Wear OS only).
   - The Wear OS `PhoneLink` reaches the Data Layer through an interface, so its outbox and the handoff flow have JVM tests. The Wear OS screens have Compose UI tests that run on Robolectric in the existing unit-test task.
   - More of the logic the native apps each implement is pinned by shared test vectors in `test/fixtures`: GPS fix filtering, the recorder channel contract, the watch handoff payload, the watch workout note, the start countdown, activity types, and RSC and crank cadence. Constants written on several sides are compared with `shared_constants.json`.
