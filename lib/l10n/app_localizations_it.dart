@@ -261,6 +261,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile raggiungere il server. Controlla la connessione e l\'indirizzo del server';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Impossibile stabilire una connessione sicura con il server. Controlla che il suo certificato sia valido e attendibile per questo dispositivo e che la data e l\'ora del dispositivo siano corrette.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Il server è in fase di aggiornamento. Riprova più tardi.';
 

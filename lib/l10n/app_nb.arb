@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "Tokenutveksling mislyktes: {details}",
   "errorRequestTimeout": "Forespørselen ble tidsavbrutt. Sjekk tilkoblingen og prøv igjen.",
   "errorNetworkUnavailable": "Kunne ikke nå serveren. Sjekk tilkoblingen og serveradressen",
+  "errorSecureConnectionFailed": "Kunne ikke opprette en sikker tilkobling til serveren. Sjekk at sertifikatet er gyldig og klarert på denne enheten, og at dato og klokkeslett på enheten er riktig.",
   "errorServerUpgradeInProgress": "Serveren oppgraderes. Prøv igjen senere.",
   "errorServerVersionUnsupported": "Denne serveren kjører en eldre versjon av Endurain. Appen krever Endurain {minimumVersion} eller nyere.",
   "errorSecureStorageDeleteFailed": "Kan ikke slette fra sikker lagring. Enhetens lagring er kanskje ikke tilgjengelig.",

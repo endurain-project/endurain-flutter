@@ -255,6 +255,10 @@ class AppLocalizationsNb extends AppLocalizations {
       'Kunne ikke nå serveren. Sjekk tilkoblingen og serveradressen';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Kunne ikke opprette en sikker tilkobling til serveren. Sjekk at sertifikatet er gyldig og klarert på denne enheten, og at dato og klokkeslett på enheten er riktig.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Serveren oppgraderes. Prøv igjen senere.';
 

@@ -63,8 +63,8 @@ enum AppErrorCode {
   mfaVerificationFailed,
 
   /// The server could not be reached, or the connection to it failed (no
-  /// network, a refused connection or unknown host, a TLS failure, a dropped
-  /// connection). [AppException.cause] holds the transport error.
+  /// network, a refused connection or unknown host, a dropped connection).
+  /// [AppException.cause] holds the transport error.
   networkUnavailable,
   noSessionIdReceived,
   notAuthenticated,
@@ -74,6 +74,13 @@ enum AppErrorCode {
   passwordChangeFailed,
   pkceVerifierMissingRestartLogin,
   requestTimeout,
+
+  /// The TLS handshake with the server failed: its certificate is not trusted
+  /// (self-signed, expired, issued for another host), the device's clock is
+  /// wrong, or a network (such as a captive portal) intercepted the
+  /// connection. Transient, since the network or the certificate may be fixed
+  /// without the app. [AppException.cause] holds the TLS error.
+  secureConnectionFailed,
   secureStorageDeleteFailed,
   secureStorageReadFailed,
   secureStorageWriteFailed,

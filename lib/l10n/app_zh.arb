@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "令牌交换失败：{details}",
   "errorRequestTimeout": "请求超时。请检查您的连接并重试。",
   "errorNetworkUnavailable": "无法连接到服务器。请检查您的连接和服务器地址",
+  "errorSecureConnectionFailed": "无法与服务器建立安全连接。请检查其证书是否有效且受此设备信任，以及设备的日期和时间是否正确。",
   "errorServerUpgradeInProgress": "服务器正在升级。请稍后重试。",
   "errorServerVersionUnsupported": "此服务器运行的是旧版 Endurain。应用需要 Endurain {minimumVersion} 或更高版本。",
   "errorSecureStorageDeleteFailed": "无法从安全存储中删除。您的设备存储可能不可用。",

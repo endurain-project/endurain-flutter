@@ -258,6 +258,10 @@ class AppLocalizationsSk extends AppLocalizations {
       'Server nie je dostupný. Skontrolujte pripojenie a adresu servera';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Nepodarilo sa nadviazať zabezpečené pripojenie k serveru. Skontrolujte, či je jeho certifikát platný a dôveryhodný pre toto zariadenie a či má zariadenie správny dátum a čas.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Server sa práve aktualizuje. Skúste to znova neskôr.';
 

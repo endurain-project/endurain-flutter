@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "Tokenutbytet misslyckades: {details}",
   "errorRequestTimeout": "Begäran tog för lång tid. Kontrollera din anslutning och försök igen.",
   "errorNetworkUnavailable": "Det gick inte att nå servern. Kontrollera din anslutning och serveradressen",
+  "errorSecureConnectionFailed": "Det gick inte att upprätta en säker anslutning till servern. Kontrollera att dess certifikat är giltigt och betrott av den här enheten, och att enhetens datum och tid är rätt.",
   "errorServerUpgradeInProgress": "Servern uppgraderas. Försök igen senare.",
   "errorServerVersionUnsupported": "Den här servern kör en äldre version av Endurain. Appen kräver Endurain {minimumVersion} eller senare.",
   "errorSecureStorageDeleteFailed": "Det går inte att ta bort från säker lagring. Enhetens lagring kanske inte är tillgänglig.",

@@ -70,9 +70,10 @@ abstract final class ActivityUploadFailures {
           error.code == AppErrorCode.serverVersionUnsupported);
 
   /// Returns true if [error] represents a failure worth retrying (5xx, 408 or
-  /// 429 response, a server upgrade, a timeout, an unreachable server or other
-  /// network-level I/O error, or secure storage temporarily unreadable). Auth failures,
-  /// missing GPX, and configuration errors are not transient.
+  /// 429 response, a server upgrade, a timeout, an unreachable server, a failed
+  /// TLS handshake or other network-level I/O error, or secure storage
+  /// temporarily unreadable). Auth failures, missing GPX, and configuration
+  /// errors are not transient.
   ///
   /// An unexpected non-[AppException] (e.g. a `TypeError`/`StateError` from a
   /// programming bug) is only retried when it is a known I/O/network failure;
@@ -84,6 +85,7 @@ abstract final class ActivityUploadFailures {
     }
     if (error.code == AppErrorCode.requestTimeout ||
         error.code == AppErrorCode.networkUnavailable ||
+        error.code == AppErrorCode.secureConnectionFailed ||
         error.code == AppErrorCode.serverUpgradeInProgress ||
         error.code == AppErrorCode.transientAuthUnavailable ||
         error.code == AppErrorCode.secureStorageReadFailed) {

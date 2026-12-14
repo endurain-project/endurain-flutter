@@ -246,6 +246,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sunucuya ulaşılamadı. Bağlantınızı ve sunucu adresini kontrol edin';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Sunucuyla güvenli bağlantı kurulamadı. Sertifikasının geçerli olduğunu ve bu cihaz tarafından güvenilir kabul edildiğini, ayrıca cihazın tarih ve saatinin doğru olduğunu kontrol edin.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Sunucu yükseltiliyor. Daha sonra tekrar deneyin.';
 

@@ -260,6 +260,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo conectar con el servidor. Comprueba tu conexión y la dirección del servidor';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'No se pudo establecer una conexión segura con el servidor. Comprueba que su certificado sea válido y de confianza en este dispositivo, y que la fecha y la hora del dispositivo sean correctas.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'El servidor se está actualizando. Inténtalo de nuevo más tarde.';
 

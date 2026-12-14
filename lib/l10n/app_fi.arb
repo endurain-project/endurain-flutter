@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "Tunnusten vaihto epäonnistui: {details}",
   "errorRequestTimeout": "Pyyntö aikakatkaistiin. Tarkista yhteytesi ja yritä uudelleen.",
   "errorNetworkUnavailable": "Palvelimeen ei saatu yhteyttä. Tarkista yhteytesi ja palvelimen osoite",
+  "errorSecureConnectionFailed": "Suojattua yhteyttä palvelimeen ei voitu muodostaa. Tarkista, että sen varmenne on voimassa ja tämän laitteen luottama ja että laitteen päivämäärä ja kellonaika ovat oikein.",
   "errorServerUpgradeInProgress": "Palvelinta päivitetään. Yritä myöhemmin uudelleen.",
   "errorServerVersionUnsupported": "Tämä palvelin käyttää Endurainin vanhempaa versiota. Sovellus vaatii Endurainin version {minimumVersion} tai uudemman.",
   "errorSecureStorageDeleteFailed": "Suojatusta tallennustilasta ei voi poistaa. Laitteen tallennustila ei ehkä ole käytettävissä.",

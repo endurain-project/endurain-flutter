@@ -259,6 +259,10 @@ class AppLocalizationsHr extends AppLocalizations {
       'Poslužitelj nije dostupan. Provjerite vezu i adresu poslužitelja';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Nije moguće uspostaviti sigurnu vezu s poslužiteljem. Provjerite je li njegov certifikat valjan i pouzdan na ovom uređaju te jesu li datum i vrijeme uređaja točni.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Poslužitelj se nadograđuje. Pokušajte ponovno kasnije.';
 

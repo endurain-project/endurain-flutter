@@ -261,6 +261,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de joindre le serveur. Vérifiez votre connexion et l\'adresse du serveur';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Impossible d\'établir une connexion sécurisée avec le serveur. Vérifiez que son certificat est valide et approuvé par cet appareil, et que la date et l\'heure de l\'appareil sont correctes.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Le serveur est en cours de mise à niveau. Réessayez plus tard.';
 

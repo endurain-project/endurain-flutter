@@ -224,6 +224,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorNetworkUnavailable => '无法连接到服务器。请检查您的连接和服务器地址';
 
   @override
+  String get errorSecureConnectionFailed =>
+      '无法与服务器建立安全连接。请检查其证书是否有效且受此设备信任，以及设备的日期和时间是否正确。';
+
+  @override
   String get errorServerUpgradeInProgress => '服务器正在升级。请稍后重试。';
 
   @override
@@ -1844,6 +1848,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get errorNetworkUnavailable => '無法連線到伺服器。請檢查您的連線和伺服器位址';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      '無法與伺服器建立安全連線。請檢查其憑證是否有效且受此裝置信任，以及裝置的日期和時間是否正確。';
 
   @override
   String get errorServerUpgradeInProgress => '伺服器正在升級。請稍後重試。';

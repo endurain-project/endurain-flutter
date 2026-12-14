@@ -264,6 +264,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'No s\'ha pogut connectar amb el servidor. Comproveu la connexió i l\'adreça del servidor';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'No s\'ha pogut establir una connexió segura amb el servidor. Comproveu que el seu certificat sigui vàlid i de confiança en aquest dispositiu, i que la data i l\'hora del dispositiu siguin correctes.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'El servidor s\'està actualitzant. Torneu-ho a provar més tard.';
 

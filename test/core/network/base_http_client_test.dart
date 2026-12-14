@@ -315,7 +315,6 @@ void main() {
       for (final error in <Exception>[
         const SocketException('Connection refused'),
         http.ClientException('Connection reset by peer'),
-        const HandshakeException('Bad certificate'),
       ]) {
         test('reports ${error.runtimeType} as an unreachable server', () async {
           final client = BaseHttpClient(
@@ -337,6 +336,27 @@ void main() {
           );
         });
       }
+
+      test('reports a TLS failure as a failed secure connection', () async {
+        const error = HandshakeException('Bad certificate');
+        final client = BaseHttpClient(
+          httpClient: MockClient((_) async => throw error),
+        );
+
+        await expectLater(
+          client.get(Uri.parse('https://example.test/endpoint')),
+          throwsA(
+            isA<AppException>()
+                .having(
+                  (e) => e.code,
+                  'code',
+                  AppErrorCode.secureConnectionFailed,
+                )
+                .having((e) => e.cause, 'cause', same(error))
+                .having((e) => e.isTransient, 'isTransient', isTrue),
+          ),
+        );
+      });
 
       test('reports an abort it did not cause as an unreachable server', () {
         final aborted = http.RequestAbortedException();

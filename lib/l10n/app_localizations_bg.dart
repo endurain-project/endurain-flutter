@@ -259,6 +259,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'Не може да се установи връзка със сървъра. Проверете връзката си и адреса на сървъра';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Не може да се установи защитена връзка със сървъра. Проверете дали сертификатът му е валиден и доверен от това устройство и дали датата и часът на устройството са верни.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Сървърът се обновява. Опитайте отново по-късно.';
 

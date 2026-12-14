@@ -258,6 +258,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Palvelimeen ei saatu yhteyttä. Tarkista yhteytesi ja palvelimen osoite';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Suojattua yhteyttä palvelimeen ei voitu muodostaa. Tarkista, että sen varmenne on voimassa ja tämän laitteen luottama ja että laitteen päivämäärä ja kellonaika ovat oikein.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Palvelinta päivitetään. Yritä myöhemmin uudelleen.';
 

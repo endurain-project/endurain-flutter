@@ -260,6 +260,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att nå servern. Kontrollera din anslutning och serveradressen';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Det gick inte att upprätta en säker anslutning till servern. Kontrollera att dess certifikat är giltigt och betrott av den här enheten, och att enhetens datum och tid är rätt.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Servern uppgraderas. Försök igen senare.';
 

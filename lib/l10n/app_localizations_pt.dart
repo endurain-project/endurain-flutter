@@ -261,6 +261,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível contactar o servidor. Verifique a sua ligação e o endereço do servidor';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Não foi possível estabelecer uma ligação segura ao servidor. Verifique se o certificado é válido e considerado fidedigno por este dispositivo, e se a data e a hora do dispositivo estão corretas.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'O servidor está a ser atualizado. Tente novamente mais tarde.';
 

@@ -319,6 +319,10 @@
   "@errorNetworkUnavailable": {
     "description": "Error shown when the server cannot be reached or the connection to it fails - Used in: error_localizations.dart"
   },
+  "errorSecureConnectionFailed": "Could not connect securely to the server. Check that its certificate is valid and trusted by this device, and that the device's date and time are correct.",
+  "@errorSecureConnectionFailed": {
+    "description": "Error shown when the TLS handshake with the server fails (an untrusted, expired or mismatched certificate, a wrong device clock, or a network that intercepts the connection) - Used in: error_localizations.dart"
+  },
   "errorServerUpgradeInProgress": "The server is being upgraded. Try again later.",
   "@errorServerUpgradeInProgress": {
     "description": "Shown when the server refuses requests while it upgrades its stored data to a new release - Used in: error_localizations.dart"

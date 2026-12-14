@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "Lubade vahetus ebaõnnestus: {details}",
   "errorRequestTimeout": "Päring aegus. Kontrollige ühendust ja proovige uuesti.",
   "errorNetworkUnavailable": "Serveriga ei saanud ühendust. Kontrollige ühendust ja serveri aadressi",
+  "errorSecureConnectionFailed": "Serveriga ei saanud turvalist ühendust luua. Kontrollige, et selle sertifikaat on kehtiv ja selles seadmes usaldusväärne ning et seadme kuupäev ja kellaaeg on õiged.",
   "errorServerUpgradeInProgress": "Serverit uuendatakse. Proovige hiljem uuesti.",
   "errorServerVersionUnsupported": "See server kasutab Endurain'i vanemat versiooni. Rakendus vajab Endurain'i versiooni {minimumVersion} või uuemat.",
   "errorSecureStorageDeleteFailed": "Turvamälust ei saa kustutada. Seadme mälu ei pruugi olla saadaval.",

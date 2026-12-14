@@ -11,16 +11,24 @@ import 'package:endurain/core/network/http_diagnostics.dart';
 import 'package:endurain/core/network/redirect_policy_client.dart';
 import 'package:http/http.dart' as http;
 
-/// Returns [error] as an [AppException] with [AppErrorCode.networkUnavailable]
-/// (transient, with [error] as its cause) when it is a transport failure: a
-/// socket, TLS or HTTP-protocol error, or an [http.ClientException]. Any other
-/// error is returned unchanged.
+/// Returns [error] as a transient [AppException] with [error] as its cause
+/// when it is a transport failure: [AppErrorCode.secureConnectionFailed] for a
+/// TLS error, so the user is told to check the certificate rather than the
+/// connection, and [AppErrorCode.networkUnavailable] for a socket or
+/// HTTP-protocol error or an [http.ClientException]. Any other error is
+/// returned unchanged.
 ///
 /// An [http.RequestAbortedException] reaching a caller is never its own
 /// timeout: that abort fails a request the timeout has already given up on.
-Object asNetworkUnavailable(Object error) {
+Object asTransportFailure(Object error) {
+  if (error is TlsException) {
+    return AppException(
+      AppErrorCode.secureConnectionFailed,
+      cause: error,
+      isTransient: true,
+    );
+  }
   if (error is SocketException ||
-      error is TlsException ||
       error is HttpException ||
       error is http.ClientException) {
     return AppException(
@@ -102,8 +110,9 @@ class BaseHttpClient {
   /// caller's responsibility (or use the high-level helpers below).
   ///
   /// Throws [AppException] with [AppErrorCode.unsupportedHttpMethod] for an
-  /// unrecognized [method], and with [AppErrorCode.networkUnavailable] when
-  /// the server cannot be reached (see [asNetworkUnavailable]).
+  /// unrecognized [method], and with [AppErrorCode.networkUnavailable] or
+  /// [AppErrorCode.secureConnectionFailed] when the server cannot be reached
+  /// (see [asTransportFailure]).
   Future<http.Response> send(
     String method,
     Uri url, {
@@ -152,7 +161,7 @@ class BaseHttpClient {
               error: error,
             );
             return Future<http.Response>.error(
-              asNetworkUnavailable(error),
+              asTransportFailure(error),
               stackTrace,
             );
           },

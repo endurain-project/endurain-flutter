@@ -251,6 +251,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not reach the server. Check your connection and the server address';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Could not connect securely to the server. Check that its certificate is valid and trusted by this device, and that the device\'s date and time are correct.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'The server is being upgraded. Try again later.';
 

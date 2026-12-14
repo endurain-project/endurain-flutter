@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "Размена токена није успела: {details}",
   "errorRequestTimeout": "Захтев је истекао. Проверите везу и покушајте поново.",
   "errorNetworkUnavailable": "Сервер није доступан. Проверите везу и адресу сервера",
+  "errorSecureConnectionFailed": "Није могуће успоставити безбедну везу са сервером. Проверите да ли је његов сертификат важећи и поуздан на овом уређају и да ли су датум и време уређаја тачни.",
   "errorServerUpgradeInProgress": "Сервер се надограђује. Покушајте поново касније.",
   "errorServerVersionUnsupported": "Овај сервер користи старију верзију Endurain-а. Апликацији је потребан Endurain {minimumVersion} или новији.",
   "errorSecureStorageDeleteFailed": "Није могуће брисати из безбедног складишта. Складиште уређаја можда није доступно.",

@@ -534,6 +534,12 @@ abstract class AppLocalizations {
   /// **'Could not reach the server. Check your connection and the server address'**
   String get errorNetworkUnavailable;
 
+  /// Error shown when the TLS handshake with the server fails (an untrusted, expired or mismatched certificate, a wrong device clock, or a network that intercepts the connection) - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect securely to the server. Check that its certificate is valid and trusted by this device, and that the device\'s date and time are correct.'**
+  String get errorSecureConnectionFailed;
+
   /// Shown when the server refuses requests while it upgrades its stored data to a new release - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:

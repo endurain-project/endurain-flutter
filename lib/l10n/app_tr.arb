@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "Belirteç değişimi başarısız oldu: {details}",
   "errorRequestTimeout": "İstek zaman aşımına uğradı. Bağlantınızı kontrol edip tekrar deneyin.",
   "errorNetworkUnavailable": "Sunucuya ulaşılamadı. Bağlantınızı ve sunucu adresini kontrol edin",
+  "errorSecureConnectionFailed": "Sunucuyla güvenli bağlantı kurulamadı. Sertifikasının geçerli olduğunu ve bu cihaz tarafından güvenilir kabul edildiğini, ayrıca cihazın tarih ve saatinin doğru olduğunu kontrol edin.",
   "errorServerUpgradeInProgress": "Sunucu yükseltiliyor. Daha sonra tekrar deneyin.",
   "errorServerVersionUnsupported": "Bu sunucu Endurain'in eski bir sürümünü çalıştırıyor. Uygulama Endurain {minimumVersion} veya daha yeni bir sürüm gerektirir.",
   "errorSecureStorageDeleteFailed": "Güvenli depolamadan silinemiyor. Cihaz depolamanız kullanılamıyor olabilir.",

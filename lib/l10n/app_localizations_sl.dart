@@ -255,6 +255,10 @@ class AppLocalizationsSl extends AppLocalizations {
       'Strežnika ni bilo mogoče doseči. Preverite povezavo in naslov strežnika';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Varne povezave s strežnikom ni bilo mogoče vzpostaviti. Preverite, ali je njegovo potrdilo veljavno in mu ta naprava zaupa ter ali sta datum in ura naprave pravilna.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Strežnik se nadgrajuje. Poskusite znova pozneje.';
 

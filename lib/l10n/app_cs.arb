@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "Výměna tokenů se nezdařila: {details}",
   "errorRequestTimeout": "Vypršel časový limit požadavku. Zkontrolujte připojení a zkuste to znovu.",
   "errorNetworkUnavailable": "Server není dostupný. Zkontrolujte připojení a adresu serveru",
+  "errorSecureConnectionFailed": "Nepodařilo se navázat zabezpečené připojení k serveru. Zkontrolujte, že je jeho certifikát platný a důvěryhodný pro toto zařízení a že má zařízení správné datum a čas.",
   "errorServerUpgradeInProgress": "Server se právě aktualizuje. Zkuste to znovu později.",
   "errorServerVersionUnsupported": "Tento server používá starší verzi Endurainu. Aplikace vyžaduje Endurain {minimumVersion} nebo novější.",
   "errorSecureStorageDeleteFailed": "Ze zabezpečeného úložiště nelze odstranit. Úložiště zařízení nemusí být dostupné.",

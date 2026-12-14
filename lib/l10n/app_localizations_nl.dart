@@ -257,6 +257,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kan de server niet bereiken. Controleer je verbinding en het serveradres';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Kan geen beveiligde verbinding met de server maken. Controleer of het certificaat geldig is en door dit apparaat wordt vertrouwd, en of de datum en tijd van het apparaat kloppen.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'De server wordt bijgewerkt. Probeer het later opnieuw.';
 

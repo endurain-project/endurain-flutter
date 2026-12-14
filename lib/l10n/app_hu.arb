@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "A tokencsere sikertelen: {details}",
   "errorRequestTimeout": "A kérés időtúllépést eredményezett. Ellenőrizze a kapcsolatot, és próbálja újra.",
   "errorNetworkUnavailable": "A kiszolgáló nem érhető el. Ellenőrizze a kapcsolatot és a kiszolgáló címét",
+  "errorSecureConnectionFailed": "Nem sikerült biztonságos kapcsolatot létesíteni a kiszolgálóval. Ellenőrizze, hogy a tanúsítványa érvényes-e és megbízható-e ezen az eszközön, valamint hogy az eszköz dátuma és ideje helyes-e.",
   "errorServerUpgradeInProgress": "A kiszolgáló frissítése folyamatban van. Próbálja újra később.",
   "errorServerVersionUnsupported": "Ez a kiszolgáló az Endurain egy régebbi verzióját futtatja. Az alkalmazáshoz Endurain {minimumVersion} vagy újabb verzió szükséges.",
   "errorSecureStorageDeleteFailed": "Nem lehet törölni a biztonságos tárolóból. Előfordulhat, hogy az eszköz tárhelye nem érhető el.",

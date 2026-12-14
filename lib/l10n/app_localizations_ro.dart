@@ -260,6 +260,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Serverul nu a putut fi contactat. Verificați conexiunea și adresa serverului';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Nu s-a putut stabili o conexiune securizată cu serverul. Verificați dacă certificatul său este valid și de încredere pe acest dispozitiv și dacă data și ora dispozitivului sunt corecte.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Serverul este în curs de actualizare. Încercați din nou mai târziu.';
 

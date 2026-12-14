@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "Razmjena tokena nije uspjela: {details}",
   "errorRequestTimeout": "Zahtjev je istekao. Provjerite vezu i pokušajte ponovno.",
   "errorNetworkUnavailable": "Poslužitelj nije dostupan. Provjerite vezu i adresu poslužitelja",
+  "errorSecureConnectionFailed": "Nije moguće uspostaviti sigurnu vezu s poslužiteljem. Provjerite je li njegov certifikat valjan i pouzdan na ovom uređaju te jesu li datum i vrijeme uređaja točni.",
   "errorServerUpgradeInProgress": "Poslužitelj se nadograđuje. Pokušajte ponovno kasnije.",
   "errorServerVersionUnsupported": "Ovaj poslužitelj koristi stariju verziju Enduraina. Aplikacija zahtijeva Endurain {minimumVersion} ili noviji.",
   "errorSecureStorageDeleteFailed": "Nije moguće izbrisati iz sigurne pohrane. Pohrana uređaja možda nije dostupna.",

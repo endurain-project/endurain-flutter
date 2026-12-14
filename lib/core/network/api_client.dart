@@ -76,9 +76,8 @@ class ApiClient {
   /// escaping.
   ///
   /// A final `4xx`/`5xx` answer or a transport error is recorded to
-  /// diagnostics, and a transport error becomes
-  /// [AppErrorCode.networkUnavailable], as `BaseHttpClient` does for the JSON
-  /// verbs.
+  /// diagnostics, and a transport error becomes an [AppException] through
+  /// [asTransportFailure], as `BaseHttpClient` does for the JSON verbs.
   Future<http.StreamedResponse> uploadFile(
     String endpoint,
     String filePath,
@@ -117,7 +116,7 @@ class ApiClient {
         elapsed: stopwatch.elapsed,
         error: error,
       );
-      Error.throwWithStackTrace(asNetworkUnavailable(error), stackTrace);
+      Error.throwWithStackTrace(asTransportFailure(error), stackTrace);
     }
   }
 

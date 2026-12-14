@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "Schimbul de token-uri a eșuat: {details}",
   "errorRequestTimeout": "Cererea a expirat. Verificați conexiunea și încercați din nou.",
   "errorNetworkUnavailable": "Serverul nu a putut fi contactat. Verificați conexiunea și adresa serverului",
+  "errorSecureConnectionFailed": "Nu s-a putut stabili o conexiune securizată cu serverul. Verificați dacă certificatul său este valid și de încredere pe acest dispozitiv și dacă data și ora dispozitivului sunt corecte.",
   "errorServerUpgradeInProgress": "Serverul este în curs de actualizare. Încercați din nou mai târziu.",
   "errorServerVersionUnsupported": "Acest server rulează o versiune mai veche de Endurain. Aplicația necesită Endurain {minimumVersion} sau mai nou.",
   "errorSecureStorageDeleteFailed": "Nu se poate șterge din stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.",

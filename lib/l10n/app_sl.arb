@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "Izmenjava žetonov ni uspela: {details}",
   "errorRequestTimeout": "Zahteva je potekla. Preverite povezavo in poskusite znova.",
   "errorNetworkUnavailable": "Strežnika ni bilo mogoče doseči. Preverite povezavo in naslov strežnika",
+  "errorSecureConnectionFailed": "Varne povezave s strežnikom ni bilo mogoče vzpostaviti. Preverite, ali je njegovo potrdilo veljavno in mu ta naprava zaupa ter ali sta datum in ura naprave pravilna.",
   "errorServerUpgradeInProgress": "Strežnik se nadgrajuje. Poskusite znova pozneje.",
   "errorServerVersionUnsupported": "Ta strežnik uporablja starejšo različico Enduraina. Aplikacija potrebuje Endurain {minimumVersion} ali novejšo.",
   "errorSecureStorageDeleteFailed": "Iz varne shrambe ni mogoče izbrisati. Shramba naprave morda ni na voljo.",

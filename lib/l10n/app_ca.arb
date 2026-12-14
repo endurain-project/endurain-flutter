@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "Ha fallat l'intercanvi de testimonis: {details}",
   "errorRequestTimeout": "La sol·licitud ha esgotat el temps d'espera. Comproveu la connexió i torneu-ho a provar.",
   "errorNetworkUnavailable": "No s'ha pogut connectar amb el servidor. Comproveu la connexió i l'adreça del servidor",
+  "errorSecureConnectionFailed": "No s'ha pogut establir una connexió segura amb el servidor. Comproveu que el seu certificat sigui vàlid i de confiança en aquest dispositiu, i que la data i l'hora del dispositiu siguin correctes.",
   "errorServerUpgradeInProgress": "El servidor s'està actualitzant. Torneu-ho a provar més tard.",
   "errorServerVersionUnsupported": "Aquest servidor executa una versió antiga d'Endurain. L'aplicació necessita Endurain {minimumVersion} o posterior.",
   "errorSecureStorageDeleteFailed": "No es pot suprimir de l'emmagatzematge segur. És possible que l'emmagatzematge del dispositiu no estigui disponible.",

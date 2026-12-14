@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "Pilnvaru apmaiņa neizdevās: {details}",
   "errorRequestTimeout": "Pieprasījuma noildze. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
   "errorNetworkUnavailable": "Neizdevās sasniegt serveri. Pārbaudiet savienojumu un servera adresi",
+  "errorSecureConnectionFailed": "Neizdevās izveidot drošu savienojumu ar serveri. Pārbaudiet, vai tā sertifikāts ir derīgs un šajā ierīcē uzticams un vai ierīces datums un laiks ir pareizi.",
   "errorServerUpgradeInProgress": "Serveris tiek jaunināts. Mēģiniet vēlreiz vēlāk.",
   "errorServerVersionUnsupported": "Šajā serverī darbojas vecāka Endurain versija. Lietotnei nepieciešama Endurain {minimumVersion} vai jaunāka versija.",
   "errorSecureStorageDeleteFailed": "Nevar izdzēst no drošās krātuves. Ierīces krātuve, iespējams, nav pieejama.",

@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "權杖交換失敗：{details}",
   "errorRequestTimeout": "要求逾時。請檢查您的連線並重試。",
   "errorNetworkUnavailable": "無法連線到伺服器。請檢查您的連線和伺服器位址",
+  "errorSecureConnectionFailed": "無法與伺服器建立安全連線。請檢查其憑證是否有效且受此裝置信任，以及裝置的日期和時間是否正確。",
   "errorServerUpgradeInProgress": "伺服器正在升級。請稍後重試。",
   "errorServerVersionUnsupported": "此伺服器執行的是舊版 Endurain。應用程式需要 Endurain {minimumVersion} 或更新版本。",
   "errorSecureStorageDeleteFailed": "無法從安全儲存空間刪除。您的裝置儲存空間可能無法使用。",

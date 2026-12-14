@@ -18,6 +18,18 @@ void main() {
       );
     });
 
+    test('retries a failed secure connection', () {
+      expect(
+        ActivityUploadFailures.isTransient(
+          const AppException(
+            AppErrorCode.secureConnectionFailed,
+            cause: HandshakeException('Bad certificate'),
+          ),
+        ),
+        isTrue,
+      );
+    });
+
     test('retries once the server has finished upgrading', () {
       expect(
         ActivityUploadFailures.isTransient(

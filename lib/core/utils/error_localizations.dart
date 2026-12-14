@@ -131,6 +131,7 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
     AppErrorCode.pkceVerifierMissingRestartLogin =>
       l10n.errorPkceVerifierMissingRestartLogin,
     AppErrorCode.requestTimeout => l10n.errorRequestTimeout,
+    AppErrorCode.secureConnectionFailed => l10n.errorSecureConnectionFailed,
     AppErrorCode.secureStorageDeleteFailed =>
       l10n.errorSecureStorageDeleteFailed,
     AppErrorCode.secureStorageReadFailed => l10n.errorSecureStorageReadFailed,

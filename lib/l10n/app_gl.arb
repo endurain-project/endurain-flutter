@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "Produciuse un erro no intercambio de tokens: {details}",
   "errorRequestTimeout": "A solicitude esgotou o tempo de espera. Comproba a túa conexión e téntao de novo.",
   "errorNetworkUnavailable": "Non se puido conectar co servidor. Comproba a túa conexión e o enderezo do servidor",
+  "errorSecureConnectionFailed": "Non se puido establecer unha conexión segura co servidor. Comproba que o seu certificado sexa válido e de confianza neste dispositivo, e que a data e a hora do dispositivo sexan correctas.",
   "errorServerUpgradeInProgress": "O servidor estase a actualizar. Téntao de novo máis tarde.",
   "errorServerVersionUnsupported": "Este servidor executa unha versión antiga de Endurain. A aplicación necesita Endurain {minimumVersion} ou posterior.",
   "errorSecureStorageDeleteFailed": "Non se pode eliminar do almacenamento seguro. É posible que o almacenamento do dispositivo non estea dispoñible.",

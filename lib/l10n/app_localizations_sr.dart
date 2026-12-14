@@ -257,6 +257,10 @@ class AppLocalizationsSr extends AppLocalizations {
       'Сервер није доступан. Проверите везу и адресу сервера';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Није могуће успоставити безбедну везу са сервером. Проверите да ли је његов сертификат важећи и поуздан на овом уређају и да ли су датум и време уређаја тачни.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Сервер се надограђује. Покушајте поново касније.';
 

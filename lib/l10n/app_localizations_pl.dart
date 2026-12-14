@@ -260,6 +260,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie można połączyć się z serwerem. Sprawdź połączenie i adres serwera';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Nie można nawiązać bezpiecznego połączenia z serwerem. Sprawdź, czy jego certyfikat jest ważny i zaufany na tym urządzeniu oraz czy data i godzina urządzenia są prawidłowe.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Trwa aktualizacja serwera. Spróbuj ponownie później.';
 

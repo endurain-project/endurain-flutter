@@ -263,6 +263,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Server nicht erreichbar. Überprüfe deine Verbindung und die Serveradresse';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Keine sichere Verbindung zum Server möglich. Überprüfe, ob sein Zertifikat gültig ist und von diesem Gerät als vertrauenswürdig eingestuft wird und ob Datum und Uhrzeit des Geräts stimmen.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Der Server wird gerade aktualisiert. Versuche es später erneut.';
 

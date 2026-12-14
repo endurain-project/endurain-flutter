@@ -166,6 +166,9 @@ void main() {
           if (fetches == 3) {
             throw const SocketException('offline');
           }
+          if (fetches == 4) {
+            throw const AppException(AppErrorCode.secureConnectionFailed);
+          }
           return {
             'id': 'job-1',
             'status': 'succeeded',
@@ -176,7 +179,7 @@ void main() {
 
       await service.uploadGpx(_request());
 
-      expect(fetches, 4);
+      expect(fetches, 5);
     });
 
     for (final status in [408, 429]) {

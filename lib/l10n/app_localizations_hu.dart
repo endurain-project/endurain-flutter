@@ -262,6 +262,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A kiszolgáló nem érhető el. Ellenőrizze a kapcsolatot és a kiszolgáló címét';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Nem sikerült biztonságos kapcsolatot létesíteni a kiszolgálóval. Ellenőrizze, hogy a tanúsítványa érvényes-e és megbízható-e ezen az eszközön, valamint hogy az eszköz dátuma és ideje helyes-e.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'A kiszolgáló frissítése folyamatban van. Próbálja újra később.';
 

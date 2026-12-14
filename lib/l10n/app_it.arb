@@ -59,6 +59,7 @@
   "errorTokenExchangeFailedWithDetails": "Scambio di token non riuscito: {details}",
   "errorRequestTimeout": "La richiesta è scaduta. Controlla la connessione e riprova.",
   "errorNetworkUnavailable": "Impossibile raggiungere il server. Controlla la connessione e l'indirizzo del server",
+  "errorSecureConnectionFailed": "Impossibile stabilire una connessione sicura con il server. Controlla che il suo certificato sia valido e attendibile per questo dispositivo e che la data e l'ora del dispositivo siano corrette.",
   "errorServerUpgradeInProgress": "Il server è in fase di aggiornamento. Riprova più tardi.",
   "errorServerVersionUnsupported": "Questo server usa una versione precedente di Endurain. L'app richiede Endurain {minimumVersion} o successiva.",
   "errorSecureStorageDeleteFailed": "Impossibile eliminare dall'archivio sicuro. L'archivio del dispositivo potrebbe non essere disponibile.",

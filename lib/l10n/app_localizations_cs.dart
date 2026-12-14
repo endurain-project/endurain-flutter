@@ -257,6 +257,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Server není dostupný. Zkontrolujte připojení a adresu serveru';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Nepodařilo se navázat zabezpečené připojení k serveru. Zkontrolujte, že je jeho certifikát platný a důvěryhodný pro toto zařízení a že má zařízení správné datum a čas.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Server se právě aktualizuje. Zkuste to znovu později.';
 

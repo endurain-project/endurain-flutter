@@ -253,6 +253,10 @@ class AppLocalizationsLv extends AppLocalizations {
       'Neizdevās sasniegt serveri. Pārbaudiet savienojumu un servera adresi';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Neizdevās izveidot drošu savienojumu ar serveri. Pārbaudiet, vai tā sertifikāts ir derīgs un šajā ierīcē uzticams un vai ierīces datums un laiks ir pareizi.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Serveris tiek jaunināts. Mēģiniet vēlreiz vēlāk.';
 

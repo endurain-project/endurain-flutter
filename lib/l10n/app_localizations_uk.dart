@@ -256,6 +256,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Не вдалося зв\'язатися із сервером. Перевірте з\'єднання й адресу сервера';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Не вдалося встановити захищене з\'єднання із сервером. Перевірте, чи його сертифікат дійсний і довірений на цьому пристрої, а також чи правильні дата й час пристрою.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Сервер оновлюється. Спробуйте ще раз пізніше.';
 

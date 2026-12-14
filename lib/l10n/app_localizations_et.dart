@@ -256,6 +256,10 @@ class AppLocalizationsEt extends AppLocalizations {
       'Serveriga ei saanud ühendust. Kontrollige ühendust ja serveri aadressi';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Serveriga ei saanud turvalist ühendust luua. Kontrollige, et selle sertifikaat on kehtiv ja selles seadmes usaldusväärne ning et seadme kuupäev ja kellaaeg on õiged.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Serverit uuendatakse. Proovige hiljem uuesti.';
 

@@ -253,6 +253,10 @@ class AppLocalizationsLt extends AppLocalizations {
       'Nepavyko pasiekti serverio. Patikrinkite ryšį ir serverio adresą';
 
   @override
+  String get errorSecureConnectionFailed =>
+      'Nepavyko užmegzti saugaus ryšio su serveriu. Patikrinkite, ar jo sertifikatas galioja ir yra patikimas šiame įrenginyje, ir ar įrenginio data bei laikas teisingi.';
+
+  @override
   String get errorServerUpgradeInProgress =>
       'Serveris naujinamas. Bandykite dar kartą vėliau.';
 
