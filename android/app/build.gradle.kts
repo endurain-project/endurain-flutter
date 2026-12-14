@@ -54,11 +54,19 @@ if (isReleaseBuild && configuredReleaseStoreFile?.isFile != true) {
 // Wear OS link. The Wearable Data Layer comes from Google Play Services
 // (play-services-wearable); -Pendurain.wearable=false leaves it out (with
 // Flutter: `flutter build apk --android-project-arg=endurain.wearable=false`).
-// The watch link then reports "unsupported" and nothing else changes. Note
-// that geolocator_android still brings play-services-location either way.
+// The watch link then reports "unsupported". Without it nothing else needs
+// Google Play Services, so none is packaged: geolocator_android, which would
+// bring play-services-location, catches the missing classes and reads the
+// map's position from Android's LocationManager instead. CI checks that this
+// build resolves no com.google.android.gms dependency.
 val watchLinkEnabled =
     providers.gradleProperty("endurain.wearable").map { it.toBoolean() }.getOrElse(true)
 val watchLinkSourceDir = if (watchLinkEnabled) "src/watchLinkPlay" else "src/watchLinkNone"
+if (!watchLinkEnabled) {
+    configurations.configureEach {
+        exclude(group = "com.google.android.gms")
+    }
+}
 
 android {
     namespace = "com.endurain.endurain"
@@ -96,6 +104,9 @@ android {
             // Never publish a debug-signed artifact. The release task checks
             // required upload-key inputs before this variant is configured.
             signingConfig = signingConfigs.getByName("release")
+            if (!watchLinkEnabled) {
+                proguardFiles("proguard-no-play-services.pro")
+            }
         }
     }
 

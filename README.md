@@ -645,9 +645,12 @@ the rest of the app is unchanged:
 flutter build apk --release --android-project-arg=endurain.wearable=false
 ```
 
-Releases ship one APK (arm64 only, built with `--target-platform android-arm64`), with the Wear OS link. Leaving the link out does not
-make the app free of Google Play Services: `geolocator_android` brings
-`play-services-location` either way.
+Releases ship one APK (arm64 only, built with `--target-platform android-arm64`), with the Wear OS link. Leaving the link out also
+leaves out every other Google Play Services library, so that build is free of
+Google Play Services: `geolocator_android`, which would bring
+`play-services-location`, then reads the map's position from Android's
+`LocationManager` instead of the fused location provider. CI checks that this
+build depends on no Google Play Services library.
 
 ## Project Structure
 
