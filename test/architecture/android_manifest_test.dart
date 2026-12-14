@@ -206,6 +206,15 @@ void main() {
     );
   });
 
+  test('Android turns off backup', () {
+    // Every file of the app's own is excluded below, so a backup would only
+    // carry plugin files, such as WorkManager's database, whose restore
+    // without the rest of the app's data helps nothing.
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(manifest, contains('android:allowBackup="false"'));
+  });
+
   test('Android excludes every private activity and health storage root', () {
     for (final path in const [
       'android/app/src/main/res/xml/backup_rules.xml',

@@ -179,6 +179,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
 - The app refuses a server answer larger than 8 MB instead of reading it all into memory.
 - On iPhone, the error text of HealthKit failures is logged as private, so it no longer shows in device logs.
 - Release builds no longer print app errors to the device log, where their text skipped the redaction diagnostics apply. Diagnostics and opt-in crash reports still record them.
+- The Android app turns off backup, as the Wear OS app already did. Its own files were already left out, so a backup only carried files the app's libraries keep, such as the background job database. Device-to-device transfer, which some Android 12 and later devices still run, keeps leaving out the activity, health and secure-storage files.
 
 ### Removed
 
