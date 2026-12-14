@@ -127,63 +127,31 @@ void main() {
       );
     });
 
-    test('maps auth failures to session expired', () async {
-      final service = _serviceReturningStatus(401);
-
-      await expectLater(
-        service.uploadGpx(_request()),
-        throwsA(
-          isA<AppException>().having(
-            (exception) => exception.code,
-            'code',
-            AppErrorCode.sessionExpired,
-          ),
+    test('reads a successful answer to the end of its body', () async {
+      var listened = false;
+      final body = StreamController<List<int>>();
+      body.onListen = () {
+        listened = true;
+        unawaited(body.close());
+      };
+      final service = ActivityUploadService(
+        config: const ActivityUploadConfig(
+          endpoint: '/upload',
+          fieldName: 'file',
         ),
+        uploadFile: (
+          _,
+          _,
+          _, {
+          idempotencyKey,
+          expectedOrigin,
+          expectedProfileId,
+        }) => Future.value(http.StreamedResponse(body.stream, 200)),
       );
+
+      await service.uploadGpx(_request());
+      expect(listened, isTrue);
     });
-
-    for (final status in [200, 401]) {
-      test('reads a $status answer to the end of its body', () async {
-        var listened = false;
-        final body = StreamController<List<int>>();
-        body.onListen = () {
-          listened = true;
-          unawaited(body.close());
-        };
-        final service = ActivityUploadService(
-          config: const ActivityUploadConfig(
-            endpoint: '/upload',
-            fieldName: 'file',
-          ),
-          uploadFile: (
-            _,
-            _,
-            _, {
-            idempotencyKey,
-            expectedOrigin,
-            expectedProfileId,
-          }) => Future.value(http.StreamedResponse(body.stream, status)),
-        );
-
-        final upload = service.uploadGpx(_request());
-
-        if (status == 401) {
-          await expectLater(
-            upload,
-            throwsA(
-              isA<AppException>().having(
-                (exception) => exception.code,
-                'code',
-                AppErrorCode.sessionExpired,
-              ),
-            ),
-          );
-        } else {
-          await upload;
-        }
-        expect(listened, isTrue);
-      });
-    }
 
     test(
       'maps validation failures without raw server response details',
@@ -352,10 +320,8 @@ void main() {
               expectedOrigin,
               expectedProfileId,
             }) async {
-              return http.StreamedResponse(
-                const Stream<List<int>>.empty(),
-                401,
-              );
+              // A `401` that survives the session refresh.
+              throw const AppException(AppErrorCode.sessionExpired);
             },
       );
 
@@ -1187,7 +1153,7 @@ void main() {
       });
     }
 
-    test('401 is not retried', () async {
+    test('an expired session is not retried', () async {
       final record = await _createRecord(repository, id: 'svc_no_retry_401');
       final service = ActivityUploadService(
         config: const ActivityUploadConfig(
@@ -1207,10 +1173,8 @@ void main() {
               expectedOrigin,
               expectedProfileId,
             }) async {
-              return http.StreamedResponse(
-                const Stream<List<int>>.empty(),
-                401,
-              );
+              // A `401` that survives the session refresh.
+              throw const AppException(AppErrorCode.sessionExpired);
             },
       );
 

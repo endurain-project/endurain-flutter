@@ -1051,7 +1051,7 @@ void main() {
         recordingService: service,
         localActivityRepository: repository,
         localActivityIdProvider: () => 'upload_auth_failed',
-        uploadService: _uploadServiceReturning(401),
+        uploadService: _sessionExpiredUploadService(),
         activeConnectionProfile: () async => _profile,
       );
       addTearDown(controller.dispose);
@@ -1481,6 +1481,22 @@ RecordedActivityPoint _recordedPoint({
     latitude: latitude,
     longitude: -8,
     segmentIndex: segmentIndex,
+  );
+}
+
+/// An upload service whose session expired: the API client throws once a
+/// `401` survives the session refresh.
+ActivityUploadService _sessionExpiredUploadService() {
+  return ActivityUploadService(
+    config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
+    uploadFile: (
+      _,
+      _,
+      _, {
+      idempotencyKey,
+      expectedOrigin,
+      expectedProfileId,
+    }) async => throw const AppException(AppErrorCode.sessionExpired),
   );
 }
 

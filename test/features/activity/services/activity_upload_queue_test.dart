@@ -143,7 +143,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 401),
+        uploadService: _sessionExpiredUploadService(attemptedKeys),
       );
 
       await queue.drain();
@@ -665,7 +665,7 @@ void main() {
         );
         final queue = ActivityUploadQueue(
           repository: repository,
-          uploadService: _failingUploadService(401),
+          uploadService: _sessionExpiredUploadService([]),
           now: () => failedAt,
         );
 
@@ -753,6 +753,19 @@ ActivityUploadService _failingUploadService(
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
           return http.StreamedResponse(const Stream<List<int>>.empty(), status);
+        },
+  );
+}
+
+/// An upload service whose session expired: the API client throws once a
+/// `401` survives the session refresh. Each attempt's key lands in [keys].
+ActivityUploadService _sessionExpiredUploadService(List<String?> keys) {
+  return ActivityUploadService(
+    config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
+    uploadFile:
+        (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
+          keys.add(idempotencyKey);
+          throw const AppException(AppErrorCode.sessionExpired);
         },
   );
 }

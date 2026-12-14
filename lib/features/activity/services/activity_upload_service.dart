@@ -123,12 +123,12 @@ class ActivityUploadService {
         expectedProfileId: request.expectedProfileId,
       );
     }
-    final succeeded = status >= 200 && status < 300;
-    if (succeeded || status == 401) {
-      // Neither outcome reads the body; drain it so the connection is freed.
+    if (status >= 200 && status < 300) {
+      // Success does not read the body; drain it so the connection is freed.
+      // (A `401` never gets here: the API client refreshes the session, or
+      // throws [AppErrorCode.sessionExpired].)
       await response.stream.drain<void>();
-      if (succeeded) return null;
-      throw const AppException(AppErrorCode.sessionExpired);
+      return null;
     }
     final problemType = await _readProblemType(response);
     if (status == 409) {

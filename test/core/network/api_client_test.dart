@@ -136,6 +136,51 @@ void main() {
       expect((await _readSession(storage))?.accessToken, 'access-2');
     });
 
+    test(
+      'throws sessionExpired when an upload 401 persists after refresh',
+      () async {
+        final storage = SecureStorageService();
+        await _seedSession(storage);
+        final uploadAdapter = _FakeMultipartUploadAdapter(
+          statusCodes: [401, 401],
+        );
+        final authService = AuthService(
+          storage: storage,
+          httpClient: MockClient(
+            (request) async => http.Response(
+              jsonEncode({
+                'access_token': 'access-2',
+                'refresh_token': 'refresh-2',
+                'session_id': 'session-2',
+                'expires_in': 3600,
+              }),
+              200,
+            ),
+          ),
+        );
+        final client = ApiClient(
+          storage: storage,
+          authService: authService,
+          uploadAdapter: uploadAdapter,
+        );
+
+        await expectLater(
+          client.uploadFile('/api/files', '/tmp/activity.gpx', 'file'),
+          throwsA(
+            isA<AppException>().having(
+              (exception) => exception.code,
+              'code',
+              AppErrorCode.sessionExpired,
+            ),
+          ),
+        );
+        expect(uploadAdapter.authorizationHeaders, [
+          'Bearer access-1',
+          'Bearer access-2',
+        ]);
+      },
+    );
+
     test('throws when uploading without a committed session', () async {
       final storage = SecureStorageService();
       await storage.write(key: 'access_token', value: 'access-1');

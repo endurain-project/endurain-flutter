@@ -128,31 +128,14 @@ class ApiClient {
     String? idempotencyKey,
     String? expectedOrigin,
     String? expectedProfileId,
-  }) async {
-    final session = await _getValidSession(
-      expectedOrigin: expectedOrigin,
-      expectedProfileId: expectedProfileId,
-    );
-    final serverUrl = ServerUrlResolver.normalize(
-      session.origin,
-      config: _config,
-    );
-
-    final url = Uri.parse('$serverUrl$endpoint');
-    final headers = {
-      ApiConstants.authorizationHeader: 'Bearer ${session.accessToken}',
-      ApiConstants.clientTypeHeader: ApiConstants.clientTypeValue,
-      if (idempotencyKey != null && idempotencyKey.isNotEmpty)
-        ApiConstants.idempotencyKeyHeader: '"$idempotencyKey"',
-    };
-
+  }) {
     // An upload that sends nothing more of its file, or gets no response
     // headers after sending it, for the idle timeout is aborted; a large file
     // on a slow link keeps going as long as it moves. Each attempt has its
     // own trigger, so the retry after a `401` is never aborted by the first
     // attempt's. A retry of an upload the server processed before the abort
     // is safe: it carries the same Idempotency-Key.
-    Future<http.StreamedResponse> upload() async {
+    Future<http.StreamedResponse> upload(Uri url, String accessToken) async {
       final abort = Completer<void>();
       final timedOut = Completer<Never>();
       Timer? idle;
@@ -171,7 +154,12 @@ class ApiClient {
         return await Future.any([
           _uploadAdapter.uploadFile(
             url: url,
-            headers: headers,
+            headers: {
+              ApiConstants.authorizationHeader: 'Bearer $accessToken',
+              ApiConstants.clientTypeHeader: ApiConstants.clientTypeValue,
+              if (idempotencyKey != null && idempotencyKey.isNotEmpty)
+                ApiConstants.idempotencyKeyHeader: '"$idempotencyKey"',
+            },
             filePath: filePath,
             fieldName: fieldName,
             abortTrigger: abort.future,
@@ -184,21 +172,12 @@ class ApiClient {
       }
     }
 
-    http.StreamedResponse response = await upload();
-
-    if (response.statusCode == 401) {
-      await response.stream.drain<void>();
-      final refreshedSession = await _refreshSessionAfter401(
-        serverUrl: serverUrl,
-        expectedOrigin: expectedOrigin,
-        expectedProfileId: expectedProfileId,
-      );
-      headers[ApiConstants.authorizationHeader] =
-          'Bearer ${refreshedSession.accessToken}';
-      response = await upload();
-    }
-
-    return response;
+    return _sendRetryingAfter401(
+      endpoint,
+      upload,
+      expectedOrigin: expectedOrigin,
+      expectedProfileId: expectedProfileId,
+    );
   }
 
   // ── Authenticated JSON verbs ─────────────────────────────────────────────
@@ -332,15 +311,36 @@ class ApiClient {
     return ApiResponse.decodeOk(response, failureCode, decode);
   }
 
-  /// Resolves the active session, issues [method] against `<origin><endpoint>`
-  /// with a bearer token, and transparently refreshes-and-retries once on a
-  /// `401`. A `401` that persists after the refresh throws
-  /// [AppErrorCode.sessionExpired].
+  /// Issues [method] against `<origin><endpoint>` with a bearer token; see
+  /// [_sendRetryingAfter401].
   Future<http.Response> _sendAuthorized(
     String method,
     String endpoint, {
     Object? body,
     Map<String, String>? extraHeaders,
+    String? expectedOrigin,
+    String? expectedProfileId,
+  }) {
+    return _sendRetryingAfter401(
+      endpoint,
+      (url, accessToken) => _baseClient.send(
+        method,
+        url,
+        extraHeaders: _authHeaders(accessToken, extraHeaders),
+        body: body,
+      ),
+      expectedOrigin: expectedOrigin,
+      expectedProfileId: expectedProfileId,
+    );
+  }
+
+  /// Resolves the active session and [send]s to `<origin><endpoint>` with its
+  /// access token. A `401` refreshes the session and sends once more; a `401`
+  /// that persists after the refresh throws [AppErrorCode.sessionExpired].
+  /// The body of a `401` is read to the end, so its connection is freed.
+  Future<R> _sendRetryingAfter401<R extends http.BaseResponse>(
+    String endpoint,
+    Future<R> Function(Uri url, String accessToken) send, {
     String? expectedOrigin,
     String? expectedProfileId,
   }) async {
@@ -354,31 +354,29 @@ class ApiClient {
     );
     final url = Uri.parse('$serverUrl$endpoint');
 
-    var response = await _baseClient.send(
-      method,
-      url,
-      extraHeaders: _authHeaders(session.accessToken, extraHeaders),
-      body: body,
-    );
+    final response = await send(url, session.accessToken);
     if (response.statusCode != 401) {
       return response;
     }
-
+    await _discardBody(response);
     final refreshed = await _refreshSessionAfter401(
       serverUrl: serverUrl,
       expectedOrigin: expectedOrigin,
       expectedProfileId: expectedProfileId,
     );
-    response = await _baseClient.send(
-      method,
-      url,
-      extraHeaders: _authHeaders(refreshed.accessToken, extraHeaders),
-      body: body,
-    );
-    if (response.statusCode == 401) {
+    final retried = await send(url, refreshed.accessToken);
+    if (retried.statusCode == 401) {
+      await _discardBody(retried);
       throw const AppException(AppErrorCode.sessionExpired);
     }
-    return response;
+    return retried;
+  }
+
+  /// Reads a streamed body to the end; a buffered one is already read.
+  Future<void> _discardBody(http.BaseResponse response) async {
+    if (response is http.StreamedResponse) {
+      await response.stream.drain<void>();
+    }
   }
 
   Map<String, String> _authHeaders(String token, [Map<String, String>? extra]) {
