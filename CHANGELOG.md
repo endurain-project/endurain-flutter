@@ -101,30 +101,18 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
   - The GitLab mirror runs only for `main` and `v*` tags, and pushes only branches and tags.
   - Release builds keep their Dart debug symbols and attach them to the GitHub release as `app-release-debug-info.zip`, so crash reports from a release can be symbolicated.
 - Internal changes:
-  - Audio announcement settings moved into the activity feature, and `MapSettingsRepository` to `lib/core/services`.
-  - Settings repositories share typed preference helpers. A shared map tile layer and a shared adaptive choice picker replace duplicated code.
-  - The upload queue and watch sync share one single-flight helper, and both databases share one open helper.
-  - Auto-pause handling moved out of the recording service, and import and discovery out of the Health Sync service.
-  - The launch steps moved from `lib/main.dart` to `lib/app/app_startup.dart`, which is tested.
-  - Files over the size limit are split, including the Android recorder service, the Wear OS main screen and recorder, the Apple Watch workout manager and the health platform adapter. The file-size guard checks the native sources too.
-  - Architecture tests stop the sign-in feature from importing the map feature, the settings feature from importing activity code or health internals, the activity feature from importing the map feature, and any feature from importing the composition root (`lib/app`). The unit-preference scope moved to `lib/shared`.
-  - The three local databases no longer keep a `schema_version` table of their own; SQLite's version is the one the migrations follow.
-  - The local activity table is indexed for the history list and the connection-profile lookups.
-  - The retry backoff and the lazy list section moved to `lib/core` and `lib/shared`.
-  - An architecture test pins which activity files the map, health, watch and account migration features import.
-  - JSON requests and uploads share one refresh-and-retry path after a `401`.
-  - The health save queue depends on a store interface.
-  - A legacy file-size cap must match its file's size, so a file that shrank cannot grow back.
-  - Every notifier in a feature, not only controllers, uses the guarded `SafeNotifier`.
-  - The Android app no longer declares the location foreground service the geolocator plugin adds; recording uses the app's own service.
-  - An architecture test keeps error text out of public Swift logs.
-  - `android/watch_shared` is split into `common` (compiled by the phone and Wear OS builds) and `watch` (Wear OS only).
-  - The Wear OS `PhoneLink` reaches the Data Layer through an interface, so its outbox and the handoff flow have JVM tests. The Wear OS screens have Compose UI tests that run on Robolectric in the existing unit-test task.
+  - Code moved to where it belongs: audio announcement settings into the activity feature, `MapSettingsRepository` to `lib/core/services`, the retry backoff to `lib/core`, the unit-preference scope to `lib/shared`, auto-pause handling out of the recording service, import and discovery out of the Health Sync service, and the launch steps from `lib/main.dart` to `lib/app/app_startup.dart`, which is tested.
+  - Shared code replaces duplicates: typed preference helpers for the settings repositories, a map tile layer, an adaptive choice picker, one single-flight helper for the upload queue and watch sync, one open helper for the databases, and one refresh-and-retry path after a `401` for JSON requests and uploads.
+  - Files over the size limit are split, including the Android recorder service, the Wear OS main screen and recorder, the Apple Watch workout manager and the health platform adapter. The file-size guard checks the native sources too, and a legacy cap must match its file's size, so a file that shrank cannot grow back.
+  - Architecture tests stop the sign-in feature from importing the map feature, the settings feature from importing activity code or health internals, the activity feature from importing the map feature, and any feature from importing the composition root (`lib/app`). They also pin which activity files the map, health, watch and account migration features import. Every notifier in a feature, not only controllers, uses the guarded `SafeNotifier`.
+  - The three local databases no longer keep a `schema_version` table of their own; SQLite's version is the one the migrations follow. The local activity table is indexed for the history list and the connection-profile lookups.
   - More of the logic the native apps each implement is pinned by shared test vectors in `test/fixtures`: GPS fix filtering, the recorder channel contract, the watch handoff payload, the watch workout note, the start countdown, activity types, and RSC and crank cadence. Constants written on several sides are compared with `shared_constants.json`.
   - Dart, Android and iOS read a watch handoff by the same version rule: one without a version is read as the first version, and a newer one stays queued for an app update.
   - The Android recorder and the Wear OS app append points through one helper, and so do the iPhone recorder and the Apple Watch app.
+  - The Wear OS `PhoneLink` reaches the Data Layer through an interface, so its outbox and the handoff flow have JVM tests. The Wear OS screens have Compose UI tests that run on Robolectric in the existing unit-test task.
   - The Apple Watch app uses the Observation framework (`@Observable`) instead of `ObservableObject`.
-  - Android and Wear OS dependencies, the Android Gradle plugin and the Kotlin version are declared once, in the Gradle version catalog `android/gradle/libs.versions.toml`.
+  - The Android app no longer declares the location foreground service the geolocator plugin adds; recording uses the app's own service.
+  - `android/watch_shared` is split into `common` (compiled by the phone and Wear OS builds) and `watch` (Wear OS only). Android and Wear OS dependencies, the Android Gradle plugin and the Kotlin version are declared once, in the Gradle version catalog `android/gradle/libs.versions.toml`.
   - Dependency updates:
     - Flutter 3.50.3 for builds, in the CI builder image and the workflows.
     - `material_ui` 1.13.0, `cupertino_ui` 1.1.8, `flutter_map` 8.4.0, `geolocator` 14.2.0, `go_router` 18.2.0, `http` 1.7.0, `sentry` 10.8.0, `sqflite` 2.4.7 and `universal_ble` 3.4.2, plus their transitive updates. The dead-code checker builds on `analyzer` 14.
@@ -147,9 +135,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
 - A `403` from the server or a proxy while the app renews the session no longer signs you out. Only a `401` ends the session.
 - An error page from a proxy no longer shows as the error message. Only a plain-text answer from the server does.
 - On Android, a recording that cannot be saved when it starts reports a save error instead of a read error, as on iPhone.
-- On iPhone, a recording whose location updates stop by themselves ends with an error instead of carrying on without a route.
 - On iPhone, resuming a recording without location access keeps it paused, as on Android, so it can be resumed once access is back. Before, the recording failed.
-- On Android, discarding a recording while a location fix is being saved no longer brings the recording back as a failed one.
 - On Android, resuming a recording no longer leaves the saved session marked as recording when the system refuses to restart the recorder. The session stays paused and can be resumed again.
 - Pausing or stopping a recording that had failed no longer adds the time since the failure to its duration, on Android and iPhone.
 - Opening the map while a finished recording is being saved no longer saves it twice, which could corrupt its GPX file or mark it as failed.
