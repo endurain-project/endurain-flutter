@@ -152,6 +152,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
   - A recording that cannot be read after a crash is cleared instead of being left on the watch to fail the same way on every launch.
   - A long unfinished workout no longer slows the app's launch. It is loaded off the main thread.
   - The app requests approximate location together with precise location. Some Android 12 releases ignore a request for precise location on its own.
+  - A GPS fix whose accuracy Health Services reports as negative is dropped, as the Apple Watch drops one, instead of being recorded without an accuracy.
 - In the Apple Watch app:
   - A workout whose HealthKit session fails ends and is sent to the iPhone with what it recorded, instead of staying on screen with GPS on until the next launch. Ending a workout finishes after 20 seconds when HealthKit never reports the end, as on Wear OS.
   - A workout that ends while the watch is locked keeps its GPS route in Health.

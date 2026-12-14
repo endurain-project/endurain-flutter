@@ -15,6 +15,13 @@ final class WorkoutRouteRecorder {
     /// GPS fixes less accurate than this are not recorded.
     nonisolated static let maxHorizontalAccuracyMeters: CLLocationAccuracy = 50
 
+    /// Whether [location] is accurate enough to record, show or time GPS by.
+    /// A negative accuracy marks an invalid fix.
+    nonisolated static func isUsable(_ location: CLLocation) -> Bool {
+        return location.horizontalAccuracy >= 0
+            && location.horizontalAccuracy <= maxHorizontalAccuracyMeters
+    }
+
     /// A heart rate reading older than this is not attached to a point.
     static let heartRateFreshness: TimeInterval = 10
 
@@ -68,9 +75,7 @@ final class WorkoutRouteRecorder {
     /// Adds the usable fixes of a running [recording] to the track.
     func record(_ locations: [CLLocation], for recording: WatchRecording) {
         let accepted = locations.filter { location in
-            location.horizontalAccuracy >= 0
-                && location.horizontalAccuracy <= Self.maxHorizontalAccuracyMeters
-                && location.timestamp >= recording.startedAt
+            Self.isUsable(location) && location.timestamp >= recording.startedAt
         }
         guard !accepted.isEmpty else { return }
         let newPoints = accepted.map { location in

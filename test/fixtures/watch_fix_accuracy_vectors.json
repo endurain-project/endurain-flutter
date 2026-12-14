@@ -1,0 +1,10 @@
+{
+  "description": "Which GPS fixes the watch apps record, by their reported horizontal accuracy in meters: Wear OS LocationSampleMapper.isUsableHorizontalError and Apple Watch WorkoutRouteRecorder.isUsable. A fix is kept when its accuracy is at least 0 and at most the watch limit (watchMaxHorizontalAccuracyMeters in shared_constants.json). A negative accuracy marks an invalid fix: Core Location reports one that way, and Health Services logs it as out of range but still delivers it. Not here: a non-finite accuracy, which JSON cannot hold and both drop, and a fix with no accuracy, which only Health Services can deliver and Wear OS keeps.",
+  "cases": [
+    { "name": "exact fix", "horizontalAccuracyMeters": 0.0, "usable": true },
+    { "name": "accurate fix", "horizontalAccuracyMeters": 12.5, "usable": true },
+    { "name": "at the limit", "horizontalAccuracyMeters": 50.0, "usable": true },
+    { "name": "over the limit", "horizontalAccuracyMeters": 50.5, "usable": false },
+    { "name": "negative marks an invalid fix", "horizontalAccuracyMeters": -1.0, "usable": false }
+  ]
+}

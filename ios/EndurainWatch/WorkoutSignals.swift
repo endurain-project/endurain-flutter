@@ -40,7 +40,7 @@ struct WorkoutSignals: Equatable {
 
     /// Keeps the time of the newest fix accurate enough for the route.
     mutating func noteFixes(_ locations: [CLLocation]) {
-        let usable = locations.filter(WorkoutSpeed.isUsable).map(\.timestamp)
+        let usable = locations.filter(WorkoutRouteRecorder.isUsable).map(\.timestamp)
         guard let newest = usable.max() else { return }
         lastFixAt = max(newest, lastFixAt ?? newest)
     }
@@ -94,16 +94,9 @@ struct WorkoutSpeed: Equatable {
         let metersPerSecond: Double
     }
 
-    /// Whether [location] is accurate enough to show or record: the route
-    /// keeps the same fixes.
-    static func isUsable(_ location: CLLocation) -> Bool {
-        return location.horizontalAccuracy >= 0
-            && location.horizontalAccuracy <= WorkoutRouteRecorder.maxHorizontalAccuracyMeters
-    }
-
     mutating func add(_ locations: [CLLocation]) {
         let new = locations
-            .filter { Self.isUsable($0) && $0.speed >= 0 }
+            .filter { WorkoutRouteRecorder.isUsable($0) && $0.speed >= 0 }
             .map { Sample(at: $0.timestamp, metersPerSecond: $0.speed) }
         guard !new.isEmpty else { return }
         samples = (samples + new).sorted { $0.at < $1.at }

@@ -43,9 +43,27 @@ class LocationSampleMapperTest {
     @Test
     fun dropsInaccurateOrInvalidFixes() {
         assertNull(map(horizontal = 80.0))
+        assertNull(map(horizontal = Double.NaN))
+        assertNull(map(horizontal = Double.POSITIVE_INFINITY))
         assertNull(map(latitude = Double.NaN))
         assertNull(map(longitude = 200.0))
         assertNotNull(map(horizontal = null))
+    }
+
+    /**
+     * test/fixtures/watch_fix_accuracy_vectors.json: the Apple Watch (Swift)
+     * reads the same cases, so both watches keep the same fixes.
+     */
+    @Test
+    fun keepsTheFixesTheAppleWatchKeeps() {
+        for (vector in SharedFixtures.load("watch_fix_accuracy_vectors.json").objects("cases")) {
+            val accuracy = vector.getDouble("horizontalAccuracyMeters")
+            assertEquals(
+                vector.getString("name"),
+                vector.getBoolean("usable"),
+                map(horizontal = accuracy) != null,
+            )
+        }
     }
 
     @Test

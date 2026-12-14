@@ -24,6 +24,24 @@ final class WorkoutSignalsTests: XCTestCase {
         )
     }
 
+    // MARK: - Shared vectors (test/fixtures/watch_fix_accuracy_vectors.json)
+
+    /// The cases the Wear OS (Kotlin) tests also read, so both watches keep
+    /// the same fixes.
+    func testKeepsTheFixesWearOSKeeps() throws {
+        let vectors = try sharedFixture("watch_fix_accuracy_vectors.json")
+        for vector in try sharedCases(vectors, "cases") {
+            let accuracy = try XCTUnwrap((vector["horizontalAccuracyMeters"] as? NSNumber)?.doubleValue)
+            XCTAssertEqual(
+                WorkoutRouteRecorder.isUsable(fix(0, accuracy: accuracy)),
+                try XCTUnwrap(vector["usable"] as? Bool),
+                vector["name"] as? String ?? ""
+            )
+        }
+        XCTAssertFalse(WorkoutRouteRecorder.isUsable(fix(0, accuracy: .nan)))
+        XCTAssertFalse(WorkoutRouteRecorder.isUsable(fix(0, accuracy: .infinity)))
+    }
+
     // MARK: - GPS
 
     func testGpsIsAcquiringUntilAnAccurateFixArrives() {
