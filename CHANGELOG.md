@@ -94,6 +94,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
   - The coverage gate counts every file in `lib/`, so a file no test loads counts as 0%, and the Test job keeps its coverage report (`lcov.info`) as an artifact for seven days.
   - A dead-code check (`tool/check_dead_code.dart`) fails when a public declaration in `lib/` is referenced nowhere in `lib/`. Justified exceptions are listed, each with a reason, in `.github/dead-code-allowlist.txt`.
   - The GitLab mirror runs only for `main` and `v*` tags, and pushes only branches and tags.
+  - Release builds keep their Dart debug symbols and attach them to the GitHub release as `app-release-debug-info.zip`, so crash reports from a release can be symbolicated.
 - Internal changes:
   - Audio announcement settings moved into the activity feature, and `MapSettingsRepository` to `lib/core/services`.
   - Settings repositories share typed preference helpers. A shared map tile layer and a shared adaptive choice picker replace duplicated code.

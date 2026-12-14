@@ -615,6 +615,7 @@ key:
 ```bash
 # Phone app → build/app/outputs/bundle/release/app-release.aab
 flutter build appbundle --release \
+  --split-debug-info=build/debug-info \
   --dart-define=ENDURAIN_CRASH_REPORTING_DSN='https://<key>@diagnostics.endurain.com/<project>'
 
 # Wear OS app → android/wear/build/outputs/bundle/release/endurain-wear-release.aab
@@ -625,6 +626,11 @@ cd android
 
 The `--dart-define` only applies to the Flutter phone app; the watch app is
 native Kotlin and has no crash-reporting DSN.
+
+Keep `build/debug-info` from each release build: its crash reports can only be
+symbolicated with that build's symbols (`flutter symbolize`). The **Build
+Android** workflow attaches them to the GitHub release as
+`app-release-debug-info.zip`.
 
 #### Builds without the Wear OS link
 

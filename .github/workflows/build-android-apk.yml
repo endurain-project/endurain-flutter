@@ -219,8 +219,19 @@ jobs:
           retention-days: ${{ github.event_name == 'release' && 1 || 0 }}
           if-no-files-found: error
 
+      # The Dart symbols of this exact build: without them its crash reports
+      # cannot be symbolicated (`flutter symbolize`).
+      - name: Upload Dart debug symbols as workflow artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: endurain-release-debug-info
+          path: build/debug-info
+          retention-days: ${{ github.event_name == 'release' && 1 || 0 }}
+          if-no-files-found: error
+
   # Attaching needs a write token, so it is a separate job that only handles
-  # the verified APKs and runs none of the build code.
+  # the verified APKs and the build's debug symbols, and runs none of the
+  # build code.
   attach-release:
     name: Attach APKs to the release
     needs: build-android
@@ -236,9 +247,22 @@ jobs:
           name: endurain-release-apk
           path: apks
 
-      # A rerun after a partial upload finds some APKs already attached, and
+      - name: Download Dart debug symbols
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: endurain-release-debug-info
+          path: debug-info
+
+      - name: Package Dart debug symbols
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd debug-info
+          zip -r ../apks/app-release-debug-info.zip .
+
+      # A rerun after a partial upload finds some assets already attached, and
       # GitHub rejects a second asset with the same name. Replace them, so every
-      # APK on the release comes from this run.
+      # asset on the release comes from this run.
       - name: Attach APKs to the release
         shell: bash
         env:
@@ -258,20 +282,24 @@ jobs:
             --output "$assets_json" \
             "$releases_api/$RELEASE_ID/assets?per_page=100"
 
-          for apk_name in app-release.apk wear-release.apk; do
+          for asset_name in app-release.apk wear-release.apk app-release-debug-info.zip; do
+            case "$asset_name" in
+              *.apk) content_type=application/vnd.android.package-archive ;;
+              *.zip) content_type=application/zip ;;
+            esac
             existing_id="$(
-              jq --raw-output --arg name "$apk_name" \
+              jq --raw-output --arg name "$asset_name" \
                 '.[] | select(.name == $name) | .id' "$assets_json"
             )"
             if [[ -n "$existing_id" ]]; then
-              echo "Replacing the existing $apk_name (asset $existing_id)."
+              echo "Replacing the existing $asset_name (asset $existing_id)."
               curl --fail --show-error --location "${auth_headers[@]}" \
                 --request DELETE \
                 "$releases_api/assets/$existing_id"
             fi
             curl --fail --show-error --location "${auth_headers[@]}" \
               --request POST \
-              --header "Content-Type: application/vnd.android.package-archive" \
-              --data-binary "@apks/$apk_name" \
-              "${upload_url}?name=$apk_name"
+              --header "Content-Type: $content_type" \
+              --data-binary "@apks/$asset_name" \
+              "${upload_url}?name=$asset_name"
           done
