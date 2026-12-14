@@ -111,7 +111,7 @@ extension WorkoutManager {
                 healthWorkoutId: healthWorkoutId
             )
             try phoneLink.enqueue(data, sessionId: recording.sessionId)
-            store.clear()
+            writer.postClear()
             glance.saveLastWorkout(WorkoutGlance.LastWorkout(
                 activityType: recording.activityType,
                 endedAt: endedAt,
@@ -129,10 +129,6 @@ extension WorkoutManager {
 
     func persistRecording() {
         guard let recording else { return }
-        do {
-            try store.update(recording)
-        } catch {
-            Self.log.error("Could not save the workout state: \(error.localizedDescription, privacy: .private)")
-        }
+        writer.postRecording(recording)
     }
 }

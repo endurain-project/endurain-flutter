@@ -10,8 +10,9 @@ import WatchKit
 /// live builder collects heart rate, distance and energy; the finished
 /// workout and its route are saved to HealthKit like any watch workout. GPS
 /// fixes come from Core Location and are written to a durable
-/// [WatchRecordingStore] as they arrive, so a crash costs at most a few
-/// seconds of track. On finish the session is turned into a handoff envelope
+/// [WatchRecordingStore] as they arrive, through the [WatchRecordingWriter]
+/// that keeps that disk work off the main actor, so a crash costs at most a
+/// few seconds of track. On finish the session is turned into a handoff envelope
 /// and queued in [PhoneLink]'s outbox.
 ///
 /// The track is kept by [WorkoutRouteRecorder], the GPS stream by
@@ -54,6 +55,9 @@ final class WorkoutManager: NSObject {
     /// Saves a workout whose HealthKit session is gone, ended at the date.
     typealias SaveInterrupted = @MainActor (WatchRecording, [WatchRecordedPoint], Date) async throws -> Void
 
+    /// Asks HealthKit for the workout session it still runs for the app.
+    typealias RecoverSession = @MainActor () async throws -> HKWorkoutSession?
+
     nonisolated static let log = AppLogger.make(category: "WorkoutManager")
 
     private static let countdownSecondsKey = "startCountdownSeconds"
@@ -81,7 +85,7 @@ final class WorkoutManager: NSObject {
 
     @ObservationIgnored let healthStore = HKHealthStore()
     @ObservationIgnored let location = WorkoutLocationSource()
-    @ObservationIgnored let store: WatchRecordingStore
+    @ObservationIgnored let writer: WatchRecordingWriter
     @ObservationIgnored let glance: WorkoutGlanceStore
     @ObservationIgnored let route: WorkoutRouteRecorder
     @ObservationIgnored var session: HKWorkoutSession?
@@ -109,6 +113,13 @@ final class WorkoutManager: NSObject {
     /// Finishes the workout when HealthKit never reports the end.
     @ObservationIgnored var endTimeoutTask: Task<Void, Never>?
     @ObservationIgnored let saveInterrupted: SaveInterrupted
+    @ObservationIgnored let recoverSession: RecoverSession
+    /// The waits before each new try of a recovery query that failed (the
+    /// Wear OS `RESTORE_BACKOFF_MILLIS`).
+    @ObservationIgnored let restoreBackoff: [Duration]
+    /// Set while a restore could not tell whether HealthKit still runs the
+    /// workout; dismissing its notice tries again.
+    @ObservationIgnored var restoreFailed = false
     /// Set while `finish` runs, so a second call cannot queue the workout twice.
     @ObservationIgnored var isFinishing = false
 
@@ -117,16 +128,22 @@ final class WorkoutManager: NSObject {
         glance: WorkoutGlanceStore = .shared,
         phoneLink: PhoneLink = .shared,
         endTimeout: Duration = .seconds(20),
-        saveInterrupted: SaveInterrupted? = nil
+        saveInterrupted: SaveInterrupted? = nil,
+        recoverSession: RecoverSession? = nil,
+        restoreBackoff: [Duration] = [.seconds(1), .seconds(2), .seconds(4), .seconds(8)]
     ) {
-        self.store = store
+        self.writer = WatchRecordingWriter(store: store)
         self.glance = glance
         self.phoneLink = phoneLink
         self.endTimeout = endTimeout
         self.saveInterrupted = saveInterrupted ?? { [healthStore] recording, points, endedAt in
             try await InterruptedWorkout.save(recording, points: points, endedAt: endedAt, to: healthStore)
         }
-        self.route = WorkoutRouteRecorder(healthStore: healthStore, store: store)
+        self.recoverSession = recoverSession ?? { [healthStore] in
+            try await healthStore.recoverActiveWorkoutSession()
+        }
+        self.restoreBackoff = restoreBackoff
+        self.route = WorkoutRouteRecorder(healthStore: healthStore, writer: writer)
         self.locationAuthorization = location.authorizationStatus
         let savedCountdown = UserDefaults.standard.integer(forKey: Self.countdownSecondsKey)
         self.countdownSeconds = WorkoutCountdown.sanitize(savedCountdown)
@@ -184,10 +201,15 @@ final class WorkoutManager: NSObject {
         errorMessages.append(message)
     }
 
-    /// Clears the notice shown now, bringing up the next one.
+    /// Clears the notice shown now, bringing up the next one. Dismissing the
+    /// notice of a failed restore tries the restore again.
     func dismissError() {
         guard !errorMessages.isEmpty else { return }
-        errorMessages.removeFirst()
+        let dismissed = errorMessages.removeFirst()
+        if dismissed == Self.restoreFailedMessage, restoreFailed {
+            restoreFailed = false
+            restoreUnfinishedRecording()
+        }
     }
 
     // MARK: - Controls
@@ -304,7 +326,7 @@ final class WorkoutManager: NSObject {
             startedAt: start,
             autoPause: phoneLink.autoPauseSettings
         )
-        try store.begin(recording)
+        try await writer.begin(recording)
         attach(session: session, builder: builder, recording: recording, points: [])
         session.startActivity(with: start)
         try await builder.beginCollection(at: start)
@@ -317,7 +339,7 @@ final class WorkoutManager: NSObject {
         Self.log.error("Could not start a workout: \(error.localizedDescription, privacy: .private)")
         session?.end()
         startingSession = nil
-        store.clear()
+        writer.postClear()
         detach()
         phase = .idle
         showError(String(localized: "The workout could not be started."))

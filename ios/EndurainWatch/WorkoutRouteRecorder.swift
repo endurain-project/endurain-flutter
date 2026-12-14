@@ -6,8 +6,9 @@ import os
 /// The GPS track of the workout being recorded on the watch.
 ///
 /// Filters Core Location fixes, stamps them with the latest heart rate, adds
-/// them to the HealthKit workout route, and writes them in batches to the
-/// durable [WatchRecordingStore], so a crash costs at most one batch.
+/// them to the HealthKit workout route, and hands them in batches to the
+/// [WatchRecordingWriter] for the durable store, so a crash costs at most
+/// one batch.
 @MainActor
 final class WorkoutRouteRecorder {
     nonisolated private static let log = AppLogger.make(category: "WorkoutRouteRecorder")
@@ -29,7 +30,7 @@ final class WorkoutRouteRecorder {
     static let pointFlushThreshold = 10
 
     private let healthStore: HKHealthStore
-    private let store: WatchRecordingStore
+    private let writer: WatchRecordingWriter
     private var workoutBuilder: HKWorkoutBuilder?
     /// The newest insertion into the route; it waits for the earlier ones.
     private var routeInsertion: Task<Void, Never>?
@@ -40,9 +41,9 @@ final class WorkoutRouteRecorder {
     /// relaunch.
     private(set) var points: [WatchRecordedPoint] = []
 
-    init(healthStore: HKHealthStore, store: WatchRecordingStore) {
+    init(healthStore: HKHealthStore, writer: WatchRecordingWriter) {
         self.healthStore = healthStore
-        self.store = store
+        self.writer = writer
     }
 
     /// Starts the track of a new or recovered workout. Its fixes go to the
@@ -93,16 +94,12 @@ final class WorkoutRouteRecorder {
         }
     }
 
-    /// Writes the points not yet on disk.
+    /// Hands the points not yet saved to the writer, which keeps any whose
+    /// write fails for the next batch.
     func flush() {
         guard !unsavedPoints.isEmpty else { return }
-        do {
-            try store.append(unsavedPoints)
-            unsavedPoints = []
-        } catch {
-            // Kept in memory and retried with the next batch.
-            Self.log.error("Could not save workout points: \(error.localizedDescription, privacy: .private)")
-        }
+        writer.postPoints(unsavedPoints)
+        unsavedPoints = []
     }
 
     /// Returns once HealthKit has every fix, which must be before the workout

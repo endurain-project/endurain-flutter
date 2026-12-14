@@ -55,7 +55,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
 - The iPhone recorder uses the Core Location live updates. After iOS terminates the app during a recording, iOS relaunches it by resuming those updates instead of by a significant location change. With auto-pause on, a recording still auto-pauses when the iPhone stops reporting fixes because it is standing still.
 - The minimum iOS version is now 17.0. The Apple Watch app still needs watchOS 10.0.
 - Long recordings stay responsive. The app no longer keeps every recorded point in memory, the live stats update with each new point instead of being recalculated over the whole track, and the map redraws only the newest part of the route. The recorder channel reads stored points in pages, and on iPhone the points file is indexed, as on Android, so finishing a recording streams the GPX file page by page.
-- The recorders do their file and sensor work off the main thread on Android, Wear OS and iPhone, where one queue keeps fixes, heart-rate samples and commands in order. The phone recorders keep the active session in memory instead of reading it from disk on every GPS fix.
+- The recorders do their file and sensor work off the main thread on Android, Wear OS and iPhone, where one queue keeps fixes, heart-rate samples and commands in order. The phone recorders keep the active session in memory instead of reading it from disk on every GPS fix. The Apple Watch app saves the workout state and points through one queue off the main thread, as Wear OS does.
 - Pace now shows for a walk or hike in the phone app too, not only for a run. The phone, Wear OS and Apple Watch apps share the same pace rules: no pace below 0.25 m/s, and hours from an hour per kilometre or mile (for example "1:02:05 min/km"). Voice announcements say "No pace" for a lap or overall pace slower than that.
 - On iPhone, a bike cadence sensor keeps reporting 0 rpm while you coast, as on Android, so the points recorded while coasting carry 0 rpm instead of no cadence.
 - An upload waiting out a retry delay is retried by a timer while the app stays open, instead of waiting for a resume or a connectivity change.
@@ -158,6 +158,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
   - A workout that ends while the watch is locked keeps its GPS route in Health.
   - A workout cut short by a crash or a restart of the watch is saved to Health, with its route, pauses and distance, as well as sent to the iPhone.
   - The workout summary says when a workout could not be saved to Health. Before, nothing showed it, and a workout without a GPS route was always said to be in Health.
+  - When the app cannot check whether HealthKit still runs a workout left from before, it tries again for a few seconds, then says so and tries again when you tap OK, as on Wear OS. Before, it only gave up silently until the next launch.
 
 ### Security
 

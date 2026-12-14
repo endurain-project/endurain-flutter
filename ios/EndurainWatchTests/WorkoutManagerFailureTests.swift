@@ -13,11 +13,16 @@ final class WorkoutManagerFailureTests: XCTestCase {
     /// The interrupted workouts the manager asked to save to Health.
     private var savedInterrupted: [String] = []
     private var interruptedSaveError: Error?
+    /// What each HealthKit recovery query answers, in order; a failure once
+    /// they run out.
+    private var recoveryAnswers: [Result<HKWorkoutSession?, Error>] = []
+    private var recoveryQueries = 0
 
     private var directory: URL!
     private var outbox: HandoffFileStore!
     private var defaults: UserDefaults!
     private var suiteName: String!
+    private var store: WatchRecordingStore!
     private var manager: WorkoutManager!
     private var sessionId: ObjectIdentifier!
 
@@ -38,8 +43,9 @@ final class WorkoutManagerFailureTests: XCTestCase {
 
     private func makeManager(endTimeout: Duration) -> WorkoutManager {
         let glance = WorkoutGlanceStore(defaults: defaults) {}
+        store = WatchRecordingStore(directory: directory.appendingPathComponent("recording", isDirectory: true))
         return WorkoutManager(
-            store: WatchRecordingStore(directory: directory.appendingPathComponent("recording", isDirectory: true)),
+            store: store,
             glance: glance,
             phoneLink: PhoneLink(outbox: outbox, defaults: defaults, glance: glance),
             endTimeout: endTimeout,
@@ -48,7 +54,13 @@ final class WorkoutManagerFailureTests: XCTestCase {
                 XCTAssertEqual(self.queuedCount(), 1)
                 self.savedInterrupted.append(recording.sessionId)
                 if let error = self.interruptedSaveError { throw error }
-            }
+            },
+            recoverSession: { [unowned self] in
+                self.recoveryQueries += 1
+                guard !self.recoveryAnswers.isEmpty else { throw SessionFailure() }
+                return try self.recoveryAnswers.removeFirst().get()
+            },
+            restoreBackoff: [.zero, .zero]
         )
     }
 
@@ -67,7 +79,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
             activityType: .run,
             startedAt: Date().addingTimeInterval(-60)
         )
-        try manager.store.begin(recording)
+        try store.begin(recording)
         manager.attach(
             session: session,
             builder: session.associatedWorkoutBuilder(),
@@ -235,8 +247,8 @@ final class WorkoutManagerFailureTests: XCTestCase {
                 segmentIndex: 0
             )
         }
-        try manager.store.begin(recording)
-        try manager.store.append(points)
+        try store.begin(recording)
+        try store.append(points)
         return (recording, points)
     }
 
@@ -274,6 +286,51 @@ final class WorkoutManagerFailureTests: XCTestCase {
             String(localized: "The workout could not be saved to Health. Endurain still gets it.")
         )
         manager.dismissError()
+        XCTAssertNil(manager.errorMessage)
+    }
+
+    // MARK: - Restoring at launch
+
+    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) async {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline, !condition() {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
+    func testARecordingHealthKitNoLongerRunsIsQueuedAndCleared() async throws {
+        _ = try interruptedWorkout()
+        recoveryAnswers = [.success(nil)]
+
+        manager.restoreUnfinishedRecording()
+        await waitUntil { self.savedInterrupted == ["session-1"] }
+
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertEqual(manager.phase, .idle)
+        let left = await manager.writer.load()
+        XCTAssertNil(left)
+    }
+
+    func testARestoreThatCannotAskHealthKitKeepsTheRecordingAndRetriesOnDismiss() async throws {
+        _ = try interruptedWorkout()
+        recoveryAnswers = []
+
+        manager.restoreUnfinishedRecording()
+        await waitUntil { self.manager.errorMessage != nil }
+
+        // The first try and one per backoff wait.
+        XCTAssertEqual(recoveryQueries, 3)
+        XCTAssertEqual(manager.errorMessage, WorkoutManager.restoreFailedMessage)
+        XCTAssertEqual(manager.phase, .idle)
+        XCTAssertEqual(queuedCount(), 0)
+        let kept = await manager.writer.load()
+        XCTAssertEqual(kept?.recording.sessionId, "session-1")
+
+        recoveryAnswers = [.success(nil)]
+        manager.dismissError()
+        await waitUntil { self.savedInterrupted == ["session-1"] }
+
+        XCTAssertEqual(queuedCount(), 1)
         XCTAssertNil(manager.errorMessage)
     }
 
