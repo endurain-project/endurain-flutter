@@ -218,6 +218,7 @@ export 'package:endurain/features/health/models/health_workout_type.dart';
 export 'package:endurain/features/health/repositories/health_import_repository.dart';
 export 'package:endurain/features/health/repositories/health_import_store.dart';
 export 'package:endurain/features/health/repositories/health_save_settings_repository.dart';
+export 'package:endurain/features/health/repositories/health_save_store.dart';
 export 'package:endurain/features/health/repositories/health_sync_settings_repository.dart';
 export 'package:endurain/features/health/repositories/sqflite_health_import_store.dart';
 export 'package:endurain/features/health/repositories/sqflite_health_save_store.dart';

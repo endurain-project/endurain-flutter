@@ -1,15 +1,16 @@
 import 'package:endurain/core/utils/sqlite_database_handle.dart';
 import 'package:endurain/core/utils/sqlite_migration_runner.dart';
 import 'package:endurain/features/health/models/health_pending_save.dart';
+import 'package:endurain/features/health/repositories/health_save_store.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 
-/// The recordings waiting to be saved to Health, in `health_save.db`.
+/// The [HealthSaveStore] in `health_save.db`.
 ///
 /// Kept apart from `activity.db` because the upload service rewrites whole
 /// activity rows: a save state stored in them could be overwritten by an
 /// older copy of the row. A row exists only while a save is pending.
-class SqfliteHealthSaveStore {
+class SqfliteHealthSaveStore implements HealthSaveStore {
   SqfliteHealthSaveStore({
     DatabaseFactory? databaseFactory,
     String? databasePath,
@@ -65,8 +66,7 @@ class SqfliteHealthSaveStore {
     await db.execute('DROP TABLE IF EXISTS $_tableVersion');
   }
 
-  /// Adds [activityId] as pending; a recording already pending keeps its
-  /// state.
+  @override
   Future<void> add(String activityId) async {
     final db = await _database.open();
     await db.insert(_tablePending, {
@@ -76,6 +76,7 @@ class SqfliteHealthSaveStore {
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
   }
 
+  @override
   Future<bool> contains(String activityId) async {
     final db = await _database.open();
     final rows = await db.query(
@@ -87,7 +88,7 @@ class SqfliteHealthSaveStore {
     return rows.isNotEmpty;
   }
 
-  /// The pending saves, oldest first.
+  @override
   Future<List<HealthPendingSave>> list() async {
     final db = await _database.open();
     final rows = await db.query(_tablePending, orderBy: 'created_at ASC');
@@ -104,8 +105,7 @@ class SqfliteHealthSaveStore {
     ];
   }
 
-  /// Records a failed attempt of [activityId]: [attemptCount] failures so
-  /// far, retried no earlier than [nextAttemptAt].
+  @override
   Future<void> recordFailure(
     String activityId, {
     required int attemptCount,
@@ -123,6 +123,7 @@ class SqfliteHealthSaveStore {
     );
   }
 
+  @override
   Future<void> remove(String activityId) async {
     final db = await _database.open();
     await db.delete(
@@ -132,6 +133,7 @@ class SqfliteHealthSaveStore {
     );
   }
 
+  @override
   Future<void> deleteAll() async {
     final db = await _database.open();
     await db.delete(_tablePending);

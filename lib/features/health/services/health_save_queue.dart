@@ -8,7 +8,7 @@ import 'package:endurain/features/activity/services/gpx_route_parser.dart';
 import 'package:endurain/features/health/models/health_pending_save.dart';
 import 'package:endurain/features/health/models/health_workout_save.dart';
 import 'package:endurain/features/health/repositories/health_save_settings_repository.dart';
-import 'package:endurain/features/health/repositories/sqflite_health_save_store.dart';
+import 'package:endurain/features/health/repositories/health_save_store.dart';
 import 'package:endurain/features/health/services/health_workout_save_adapter.dart';
 import 'package:endurain/features/health/services/health_workout_save_builder.dart';
 
@@ -24,7 +24,7 @@ import 'package:endurain/features/health/services/health_workout_save_builder.da
 /// dropped once it was refused or saving is turned off.
 class HealthSaveQueue {
   HealthSaveQueue({
-    required SqfliteHealthSaveStore store,
+    required HealthSaveStore store,
     required HealthSaveSettingsRepository settings,
     required HealthWorkoutSaveAdapter adapter,
     required LocalActivityRepository localActivities,
@@ -47,7 +47,7 @@ class HealthSaveQueue {
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
        _now = now ?? DateTime.now;
 
-  final SqfliteHealthSaveStore _store;
+  final HealthSaveStore _store;
   final HealthSaveSettingsRepository _settings;
   final HealthWorkoutSaveAdapter _adapter;
   final LocalActivityRepository _localActivities;
