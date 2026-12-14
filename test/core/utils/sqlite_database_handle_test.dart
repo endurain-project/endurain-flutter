@@ -22,7 +22,6 @@ void main() {
             await db.execute('CREATE TABLE t (id INTEGER)');
           },
         },
-        recordVersion: (db, version) async {},
       );
     });
 
@@ -75,7 +74,6 @@ void main() {
               1: (db) => db.execute('CREATE TABLE t (id INTEGER)'),
               2: (db) => db.execute('ALTER TABLE t ADD COLUMN name TEXT'),
             },
-            recordVersion: (db, version) async {},
           ),
           databaseFactory: databaseFactoryFfi,
           databasePath: path,

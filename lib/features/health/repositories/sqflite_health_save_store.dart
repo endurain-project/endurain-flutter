@@ -18,8 +18,11 @@ class SqfliteHealthSaveStore {
        _databasePath = databasePath,
        _now = now ?? DateTime.now;
 
-  static const int _schemaVersion = 1;
+  static const int _schemaVersion = 2;
   static const String _dbFileName = 'health_save.db';
+
+  /// Created by the first migration and dropped by version 2: sqflite's own
+  /// version is the one the migrations follow.
   static const String _tableVersion = 'schema_version';
   static const String _tablePending = 'pending_saves';
 
@@ -31,8 +34,7 @@ class SqfliteHealthSaveStore {
     fileName: _dbFileName,
     schemaVersion: _schemaVersion,
     migrationRunner: SqliteMigrationRunner(
-      migrations: {1: _migrateToV1},
-      recordVersion: _recordSchemaVersion,
+      migrations: {1: _migrateToV1, 2: _migrateToV2},
     ),
     databaseFactory: _databaseFactory,
     databasePath: _databasePath,
@@ -41,13 +43,6 @@ class SqfliteHealthSaveStore {
   /// Closes the underlying database; a later call reopens it.
   @visibleForTesting
   Future<void> close() => _database.close();
-
-  Future<void> _recordSchemaVersion(Database db, int version) async {
-    await db.execute(
-      'INSERT OR REPLACE INTO $_tableVersion (id, version) VALUES (1, ?)',
-      [version],
-    );
-  }
 
   Future<void> _migrateToV1(Database db) async {
     await db.execute('''
@@ -64,6 +59,10 @@ class SqfliteHealthSaveStore {
         created_at      TEXT NOT NULL
       )
     ''');
+  }
+
+  Future<void> _migrateToV2(Database db) async {
+    await db.execute('DROP TABLE IF EXISTS $_tableVersion');
   }
 
   /// Adds [activityId] as pending; a recording already pending keeps its

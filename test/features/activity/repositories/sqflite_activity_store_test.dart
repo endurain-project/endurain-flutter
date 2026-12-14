@@ -356,27 +356,36 @@ void main() {
       await second.close();
     });
 
-    test('records the current schema version in schema_version', () async {
-      final dbPath = '${tempDir.path}${Platform.pathSeparator}activity.db';
-      final store = SqfliteActivityStore(
-        databaseFactory: databaseFactoryFfi,
-        databasePath: dbPath,
-      );
-      // Force the database to open by issuing a query.
-      await store.list();
+    test(
+      'is at the current schema version, without a schema_version table',
+      () async {
+        final dbPath = '${tempDir.path}${Platform.pathSeparator}activity.db';
+        final store = SqfliteActivityStore(
+          databaseFactory: databaseFactoryFfi,
+          databasePath: dbPath,
+        );
+        // Force the database to open by issuing a query.
+        await store.list();
 
-      final db = await databaseFactoryFfi.openDatabase(dbPath);
-      final rows = await db.query('schema_version');
-      expect(rows, hasLength(1));
-      expect(rows.first['version'], 13);
-      final columns = await db.rawQuery('PRAGMA table_info(local_activity)');
-      final columnNames = columns.map((column) => column['name']);
-      expect(columnNames, isNot(contains('server_activity_id')));
-      expect(columnNames, contains('max_speed_meters_per_second'));
-      expect(columnNames, contains('elevation_gain_meters'));
-      await db.close();
-      await store.close();
-    });
+        final db = await databaseFactoryFfi.openDatabase(dbPath);
+        expect(await db.getVersion(), 14);
+        expect(
+          await db.query(
+            'sqlite_master',
+            where: 'name = ?',
+            whereArgs: ['schema_version'],
+          ),
+          isEmpty,
+        );
+        final columns = await db.rawQuery('PRAGMA table_info(local_activity)');
+        final columnNames = columns.map((column) => column['name']);
+        expect(columnNames, isNot(contains('server_activity_id')));
+        expect(columnNames, contains('max_speed_meters_per_second'));
+        expect(columnNames, contains('elevation_gain_meters'));
+        await db.close();
+        await store.close();
+      },
+    );
 
     test('persists and restores the idempotency key', () async {
       final dbPath = '${tempDir.path}${Platform.pathSeparator}activity.db';

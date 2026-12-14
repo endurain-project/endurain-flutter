@@ -29,8 +29,11 @@ class SqfliteHealthImportStore implements HealthImportStore {
        _databasePath = databasePath,
        _now = now ?? DateTime.now;
 
-  static const int _schemaVersion = 3;
+  static const int _schemaVersion = 4;
   static const String _dbFileName = 'health_import.db';
+
+  /// Created by the first migration and dropped by version 4: sqflite's own
+  /// version is the one the migrations follow.
   static const String _tableVersion = 'schema_version';
   static const String _tableImported = 'imported_workouts';
   static const String _tableSync = 'sync_state';
@@ -41,8 +44,12 @@ class SqfliteHealthImportStore implements HealthImportStore {
   final DateTime Function() _now;
 
   late final SqliteMigrationRunner _migrationRunner = SqliteMigrationRunner(
-    migrations: {1: _migrateToV1, 2: _migrateToV2, 3: _migrateToV3},
-    recordVersion: _recordSchemaVersion,
+    migrations: {
+      1: _migrateToV1,
+      2: _migrateToV2,
+      3: _migrateToV3,
+      4: _migrateToV4,
+    },
   );
 
   late final SqliteDatabaseHandle _database = SqliteDatabaseHandle(
@@ -58,13 +65,6 @@ class SqfliteHealthImportStore implements HealthImportStore {
   /// Closes the underlying database; a later call reopens it.
   @visibleForTesting
   Future<void> close() => _database.close();
-
-  Future<void> _recordSchemaVersion(Database db, int version) async {
-    await db.execute(
-      'INSERT OR REPLACE INTO $_tableVersion (id, version) VALUES (1, ?)',
-      [version],
-    );
-  }
 
   Future<void> _migrateToV1(Database db) async {
     await db.execute('''
@@ -180,6 +180,10 @@ class SqfliteHealthImportStore implements HealthImportStore {
       SELECT origin, last_sync_at FROM sync_state_v2
     ''');
     await db.execute('DROP TABLE sync_state_v2');
+  }
+
+  Future<void> _migrateToV4(Database db) async {
+    await db.execute('DROP TABLE IF EXISTS $_tableVersion');
   }
 
   // ── HealthImportStore ───────────────────────────────────────────────────

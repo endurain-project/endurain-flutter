@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:endurain/features/health/repositories/sqflite_health_save_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -54,5 +56,55 @@ void main() {
 
     await store.deleteAll();
     expect(await store.list(), isEmpty);
+  });
+
+  test('drops the schema_version table a version 1 database has', () async {
+    final dir = await Directory.systemTemp.createTemp('health_save_v1');
+    addTearDown(() => dir.delete(recursive: true));
+    final dbPath = '${dir.path}/health_save.db';
+    final legacy = await databaseFactoryFfi.openDatabase(
+      dbPath,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: (db, version) async {
+          await db.execute(
+            'CREATE TABLE schema_version '
+            '(id INTEGER PRIMARY KEY, version INTEGER NOT NULL)',
+          );
+          await db.execute(
+            'CREATE TABLE pending_saves ('
+            'activity_id TEXT PRIMARY KEY, '
+            'attempt_count INTEGER NOT NULL, '
+            'next_attempt_at TEXT, '
+            'created_at TEXT NOT NULL)',
+          );
+          await db.insert('pending_saves', {
+            'activity_id': 'a',
+            'attempt_count': 0,
+            'created_at': '2026-06-03T09:00:00.000Z',
+          });
+        },
+      ),
+    );
+    await legacy.close();
+    final upgraded = SqfliteHealthSaveStore(
+      databaseFactory: databaseFactoryFfi,
+      databasePath: dbPath,
+    );
+    addTearDown(upgraded.close);
+
+    expect(await upgraded.contains('a'), isTrue);
+
+    final db = await databaseFactoryFfi.openDatabase(dbPath);
+    addTearDown(db.close);
+    expect(await db.getVersion(), 2);
+    expect(
+      await db.query(
+        'sqlite_master',
+        where: 'name = ?',
+        whereArgs: ['schema_version'],
+      ),
+      isEmpty,
+    );
   });
 }

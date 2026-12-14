@@ -10,96 +10,61 @@ void main() {
     options: OpenDatabaseOptions(version: 1),
   );
 
-  test('applies migrations in ascending order then records once', () async {
+  /// A runner whose migrations 1 to 3 only note that they ran.
+  SqliteMigrationRunner recordingRunner(List<int> applied) =>
+      SqliteMigrationRunner(
+        migrations: {
+          for (final version in const [1, 2, 3])
+            version: (db) async {
+              applied.add(version);
+            },
+        },
+      );
+
+  test('applies migrations in ascending order', () async {
     final db = await openDb();
     addTearDown(db.close);
     final applied = <int>[];
-    final recorded = <int>[];
-    final runner = SqliteMigrationRunner(
-      migrations: {
-        1: (db) async {
-          applied.add(1);
-        },
-        2: (db) async {
-          applied.add(2);
-        },
-        3: (db) async {
-          applied.add(3);
-        },
-      },
-      recordVersion: (db, version) async {
-        recorded.add(version);
-      },
-    );
 
-    await runner.run(db, from: 0, to: 3);
+    await recordingRunner(applied).run(db, from: 0, to: 3);
 
     expect(applied, [1, 2, 3]);
-    expect(recorded, [3], reason: 'records only the final version, once');
   });
 
   test('runs only the migrations in the (from, to] range', () async {
     final db = await openDb();
     addTearDown(db.close);
     final applied = <int>[];
-    final runner = SqliteMigrationRunner(
-      migrations: {
-        1: (db) async {
-          applied.add(1);
-        },
-        2: (db) async {
-          applied.add(2);
-        },
-        3: (db) async {
-          applied.add(3);
-        },
-      },
-      recordVersion: (db, version) async {},
-    );
 
-    await runner.run(db, from: 1, to: 3);
+    await recordingRunner(applied).run(db, from: 1, to: 3);
 
     expect(applied, [2, 3]);
   });
 
-  test(
-    'throws when a migration in range is missing, recording nothing',
-    () async {
-      final db = await openDb();
-      addTearDown(db.close);
-      var recorded = false;
-      final runner = SqliteMigrationRunner(
-        migrations: {
-          1: (db) async {},
-          // Version 2 intentionally omitted.
-          3: (db) async {},
-        },
-        recordVersion: (db, version) async {
-          recorded = true;
-        },
-      );
-
-      await expectLater(
-        runner.run(db, from: 0, to: 3),
-        throwsA(isA<StateError>()),
-      );
-      expect(recorded, isFalse, reason: 'never records an incomplete schema');
-    },
-  );
-
-  test('records nothing when there is no version change', () async {
+  test('throws when a migration in range is missing', () async {
     final db = await openDb();
     addTearDown(db.close);
-    var recorded = false;
     final runner = SqliteMigrationRunner(
-      migrations: const {},
-      recordVersion: (db, version) async {
-        recorded = true;
+      migrations: {
+        1: (db) async {},
+        // Version 2 intentionally omitted.
+        3: (db) async {},
       },
     );
 
-    await runner.run(db, from: 3, to: 3);
+    await expectLater(
+      runner.run(db, from: 0, to: 3),
+      throwsA(isA<StateError>()),
+    );
+  });
 
-    expect(recorded, isFalse);
+  test('runs nothing when there is no version change', () async {
+    final db = await openDb();
+    addTearDown(db.close);
+    final applied = <int>[];
+
+    await recordingRunner(applied).run(db, from: 3, to: 3);
+
+    expect(applied, isEmpty);
   });
 }
