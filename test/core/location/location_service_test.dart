@@ -1,8 +1,8 @@
 import 'package:endurain/core/location/location_service.dart';
+import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/core/services/platform/location_platform_adapter.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:geolocator/geolocator.dart';
 
 import '../../helpers/fake_location_platform_adapter.dart';
 
@@ -21,8 +21,8 @@ void main() {
       () async {
         final position = _position(latitude: 41.1, longitude: -8.6);
         final adapter = _FakeLocationPlatformAdapter(
-          permission: LocationPermission.denied,
-          requestedPermission: LocationPermission.whileInUse,
+          permission: LocationAccess.denied,
+          requestedPermission: LocationAccess.whileInUse,
           currentPosition: position,
         );
         final service = LocationService(platformAdapter: adapter);
@@ -34,7 +34,7 @@ void main() {
 
     test('returns null when permission is denied forever', () async {
       final adapter = _FakeLocationPlatformAdapter(
-        permission: LocationPermission.deniedForever,
+        permission: LocationAccess.deniedForever,
       );
       final service = LocationService(platformAdapter: adapter);
 
@@ -53,50 +53,35 @@ void main() {
   });
 }
 
-Position _position({required double latitude, required double longitude}) {
-  return Position(
-    latitude: latitude,
-    longitude: longitude,
-    timestamp: DateTime.utc(2026),
-    accuracy: 5,
-    altitude: 10,
-    altitudeAccuracy: 1,
-    heading: 90,
-    headingAccuracy: 1,
-    speed: 3,
-    speedAccuracy: 1,
-  );
+LocationFix _position({required double latitude, required double longitude}) {
+  return LocationFix(latitude: latitude, longitude: longitude);
 }
 
 class _FakeLocationPlatformAdapter implements LocationPlatformAdapter {
   _FakeLocationPlatformAdapter({
     this.serviceEnabled = true,
-    this.permission = LocationPermission.whileInUse,
-    this.requestedPermission = LocationPermission.whileInUse,
-    Position? currentPosition,
+    this.permission = LocationAccess.whileInUse,
+    this.requestedPermission = LocationAccess.whileInUse,
+    LocationFix? currentPosition,
   }) : currentPosition =
            currentPosition ?? _position(latitude: 41.0, longitude: -8.0);
 
   final bool serviceEnabled;
-  LocationPermission permission;
-  final LocationPermission requestedPermission;
-  final Position currentPosition;
+  LocationAccess permission;
+  final LocationAccess requestedPermission;
+  final LocationFix currentPosition;
   bool requestPermissionCalled = false;
 
   @override
-  Future<LocationPermission> checkPermission() async => permission;
+  Future<LocationAccess> checkPermission() async => permission;
 
   @override
-  Future<Position> getCurrentPosition({
-    required LocationSettings locationSettings,
-  }) async {
+  Future<LocationFix> getCurrentPosition() async {
     return currentPosition;
   }
 
   @override
-  Stream<Position> getPositionStream({
-    required LocationSettings locationSettings,
-  }) {
+  Stream<LocationFix> getPositionStream({required int distanceFilterMeters}) {
     return Stream.value(currentPosition);
   }
 
@@ -110,19 +95,19 @@ class _FakeLocationPlatformAdapter implements LocationPlatformAdapter {
   Future<bool> openAppSettings() async => true;
 
   @override
-  Future<LocationPermission> requestPermission() async {
+  Future<LocationAccess> requestPermission() async {
     requestPermissionCalled = true;
     permission = requestedPermission;
     return permission;
   }
 
   @override
-  Future<LocationAccuracyStatus> getLocationAccuracy() async {
-    return LocationAccuracyStatus.precise;
+  Future<LocationPrecision> getLocationAccuracy() async {
+    return LocationPrecision.precise;
   }
 
   @override
-  Future<LocationAccuracyStatus> requestPreciseAccuracy() async {
-    return LocationAccuracyStatus.precise;
+  Future<LocationPrecision> requestPreciseAccuracy() async {
+    return LocationPrecision.precise;
   }
 }

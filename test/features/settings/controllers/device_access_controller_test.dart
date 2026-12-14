@@ -1,9 +1,9 @@
 import 'package:endurain/core/location/location_service.dart';
+import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/features/settings/controllers/device_access_controller.dart';
 import 'package:endurain/features/settings/models/bluetooth_access_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:geolocator/geolocator.dart';
 
 import '../../../helpers/fake_location_platform_adapter.dart';
 
@@ -16,7 +16,7 @@ void main() {
 
   test('load reads service and permission state', () async {
     final controller = makeController(
-      FakeLocationPlatformAdapter(permission: LocationPermission.always),
+      FakeLocationPlatformAdapter(permission: LocationAccess.always),
     );
     addTearDown(controller.dispose);
 
@@ -24,7 +24,7 @@ void main() {
 
     expect(controller.isLoading, isFalse);
     expect(controller.isLocationServiceEnabled, isTrue);
-    expect(controller.locationPermission, LocationPermission.always);
+    expect(controller.locationPermission, LocationAccess.always);
   });
 
   test('load stops loading when the platform throws', () async {
@@ -39,7 +39,7 @@ void main() {
 
     expect(controller.isLoading, isFalse);
     expect(controller.isLocationServiceEnabled, isFalse);
-    expect(controller.locationPermission, LocationPermission.unableToDetermine);
+    expect(controller.locationPermission, LocationAccess.unableToDetermine);
   });
 
   test('requestLocationAccess survives a platform failure', () async {
@@ -52,7 +52,7 @@ void main() {
 
     await controller.requestLocationAccess();
 
-    expect(controller.locationPermission, LocationPermission.unableToDetermine);
+    expect(controller.locationPermission, LocationAccess.unableToDetermine);
   });
 
   group('bluetooth access', () {

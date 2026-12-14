@@ -1,6 +1,6 @@
-import 'package:endurain/core/location/location_settings_builder.dart';
+import 'package:endurain/core/location/location_settings.dart';
+import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/core/services/platform/location_platform_adapter.dart';
-import 'package:geolocator/geolocator.dart';
 
 class LocationService {
   LocationService({LocationPlatformAdapter? platformAdapter})
@@ -15,28 +15,28 @@ class LocationService {
   }
 
   /// Check location permission status
-  Future<LocationPermission> checkPermission() async {
+  Future<LocationAccess> checkPermission() async {
     return _platformAdapter.checkPermission();
   }
 
   /// Request location permission
-  Future<LocationPermission> requestPermission() async {
+  Future<LocationAccess> requestPermission() async {
     return _platformAdapter.requestPermission();
   }
 
   /// Whether granted location access is precise or approximate.
-  Future<LocationAccuracyStatus> getLocationAccuracy() {
+  Future<LocationPrecision> getLocationAccuracy() {
     return _platformAdapter.getLocationAccuracy();
   }
 
-  /// Asks the user to allow precise location; returns the resulting accuracy.
-  Future<LocationAccuracyStatus> requestPreciseAccuracy() {
+  /// Asks the user to allow precise location; returns the resulting precision.
+  Future<LocationPrecision> requestPreciseAccuracy() {
     return _platformAdapter.requestPreciseAccuracy();
   }
 
   /// Get current position
   /// Returns null if permission is denied or location service is disabled
-  Future<Position?> getCurrentPosition() async {
+  Future<LocationFix?> getCurrentPosition() async {
     // Every platform call can throw (e.g. a PlatformException from the
     // permission or service channels), so the whole flow is guarded.
     try {
@@ -45,31 +45,24 @@ class LocationService {
       }
 
       var permission = await checkPermission();
-      if (permission == LocationPermission.denied) {
+      if (permission == LocationAccess.denied) {
         permission = await requestPermission();
       }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
+      if (permission == LocationAccess.denied ||
+          permission == LocationAccess.deniedForever) {
         return null;
       }
 
-      return await _platformAdapter.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          distanceFilter: LocationDistanceFilters.currentPositionMeters,
-        ),
-      );
+      return await _platformAdapter.getCurrentPosition();
     } catch (_) {
       return null;
     }
   }
 
-  /// Get position stream for continuous (foreground) tracking.
-  Stream<Position> getPositionStream({
-    int distanceFilter = LocationDistanceFilters.mapMeters,
-  }) {
+  /// Positions for the map while it is in the foreground.
+  Stream<LocationFix> getPositionStream() {
     return _platformAdapter.getPositionStream(
-      locationSettings: buildLocationSettings(distanceFilter: distanceFilter),
+      distanceFilterMeters: LocationDistanceFilters.mapMeters,
     );
   }
 

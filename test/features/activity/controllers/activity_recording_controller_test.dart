@@ -1435,14 +1435,13 @@ ActivityRecordingService _recordingService({
   RecordingLocationPlatformAdapter? adapter,
   ActiveActivityStore? store,
 }) {
-  final locationService = LocationService(
-    platformAdapter: adapter ?? RecordingLocationPlatformAdapter(),
-  );
+  final platform = adapter ?? RecordingLocationPlatformAdapter();
+  final locationService = LocationService(platformAdapter: platform);
   final activeStore = store ?? InMemoryActiveActivityStore();
   return ActivityRecordingService(
     recorder: GeolocatorActivityLocationRecorder(
       store: activeStore,
-      locationService: locationService,
+      positions: platform.positions,
     ),
     locationService: locationService,
   );

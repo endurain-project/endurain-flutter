@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
-import 'package:endurain/core/location/location_service.dart';
-import 'package:endurain/core/location/location_settings_builder.dart';
+import 'package:endurain/core/location/location_settings.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
@@ -18,8 +17,8 @@ import 'movement_auto_pause_detector.dart';
 /// Distance filter (metres) the geolocator stream uses while auto-paused.
 const int autoPauseDistanceFilterMeters = 0;
 
-/// Foreground/fallback [ActivityLocationRecorder] backed by the `geolocator`
-/// position stream.
+/// Foreground/fallback [ActivityLocationRecorder] backed by a `geolocator`
+/// position stream, such as a fake adapter's `positions`.
 ///
 /// Every received point is persisted to the [ActiveActivityStore] before it is
 /// emitted to Flutter, so the Dart isolate is never the only owner of active
@@ -29,16 +28,16 @@ const int autoPauseDistanceFilterMeters = 0;
 class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
   GeolocatorActivityLocationRecorder({
     required this._store,
-    LocationService? locationService,
+    required Stream<Position> Function(int distanceFilterMeters) positions,
     this._segmentPolicy = const ActivitySegmentPolicy(),
     DiagnosticsRecorder? diagnostics,
     DateTime Function()? now,
-  }) : _locationService = locationService ?? LocationService(),
+  }) : _positions = positions,
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
        _now = now ?? DateTime.now;
 
   final ActiveActivityStore _store;
-  final LocationService _locationService;
+  final Stream<Position> Function(int distanceFilterMeters) _positions;
   final ActivitySegmentPolicy _segmentPolicy;
   final DiagnosticsRecorder _diagnostics;
   final DateTime Function() _now;
@@ -261,8 +260,7 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
         ? autoPauseDistanceFilterMeters
         : LocationDistanceFilters.recordingMeters;
     try {
-      _positionSubscription = _locationService
-          .getPositionStream(distanceFilter: distanceFilter)
+      _positionSubscription = _positions(distanceFilter)
           .listen(_onPosition, onError: _onStreamError);
     } catch (error, stackTrace) {
       _diagnostics.recordErrorSync(
@@ -318,7 +316,7 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
     ActiveActivitySession session,
     Position position,
   ) async {
-    final trackPoint = ActivityTrackPoint.fromPosition(position);
+    final trackPoint = trackPointFromPosition(position);
     var segmentIndex = session.currentSegmentIndex;
     final candidate = RecordedActivityPoint.fromTrackPoint(
       trackPoint,
@@ -405,7 +403,7 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
     if (detector == null) {
       return;
     }
-    final trackPoint = ActivityTrackPoint.fromPosition(position);
+    final trackPoint = trackPointFromPosition(position);
     final candidate = RecordedActivityPoint.fromTrackPoint(
       trackPoint,
       segmentIndex: session.currentSegmentIndex,
@@ -541,4 +539,36 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
     return session.elapsedDurationSeconds +
         (segmentSeconds < 0 ? 0 : segmentSeconds);
   }
+}
+
+/// [position] as a track point; readings the platform marks unknown
+/// (negative or non-finite) are `null`.
+ActivityTrackPoint trackPointFromPosition(Position position) {
+  return ActivityTrackPoint(
+    latitude: position.latitude,
+    longitude: position.longitude,
+    timestamp: position.timestamp,
+    elevationMeters: _finiteOrNull(position.altitude),
+    speedMetersPerSecond: _nonNegativeOrNull(position.speed),
+    headingDegrees: _headingOrNull(position.heading),
+    horizontalAccuracyMeters: _nonNegativeOrNull(position.accuracy),
+    verticalAccuracyMeters: _nonNegativeOrNull(position.altitudeAccuracy),
+    speedAccuracyMetersPerSecond: _nonNegativeOrNull(position.speedAccuracy),
+    headingAccuracyDegrees: _nonNegativeOrNull(position.headingAccuracy),
+  );
+}
+
+double? _finiteOrNull(double value) {
+  return value.isFinite ? value : null;
+}
+
+double? _nonNegativeOrNull(double value) {
+  return value.isFinite && !value.isNegative ? value : null;
+}
+
+double? _headingOrNull(double value) {
+  if (!value.isFinite || value.isNegative) {
+    return null;
+  }
+  return value.remainder(360);
 }

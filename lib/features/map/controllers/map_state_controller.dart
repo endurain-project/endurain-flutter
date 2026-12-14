@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:endurain/core/constants/map_constants.dart';
 import 'package:endurain/core/location/location_service.dart';
+import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/core/services/map_settings_repository.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 class MapStateController extends SafeNotifier {
@@ -16,7 +16,7 @@ class MapStateController extends SafeNotifier {
   final LocationService _locationService;
   final MapSettingsRepository _mapSettingsRepository;
 
-  StreamSubscription<Position>? _positionSubscription;
+  StreamSubscription<LocationFix>? _positionSubscription;
   bool _initialized = false;
   bool _recordingActive = false;
   bool _appInForeground = true;
@@ -88,7 +88,7 @@ class MapStateController extends SafeNotifier {
     _isLoadingLocation = true;
     notify();
 
-    Position? position;
+    LocationFix? position;
     try {
       position = await _locationService.getCurrentPosition();
     } catch (_) {
@@ -148,7 +148,7 @@ class MapStateController extends SafeNotifier {
     }
   }
 
-  void _handlePositionUpdate(Position position) {
+  void _handlePositionUpdate(LocationFix position) {
     _currentLocation = LatLng(position.latitude, position.longitude);
     _updateHeading(position);
     _hasLocationPermission = true;
@@ -161,11 +161,10 @@ class MapStateController extends SafeNotifier {
     notify();
   }
 
-  void _updateHeading(Position position) {
-    if (position.heading.isNaN || position.heading < 0) {
-      return;
+  void _updateHeading(LocationFix position) {
+    if (position.headingDegrees case final heading?) {
+      _heading = heading;
     }
-    _heading = position.heading;
   }
 
   void toggleLocationLock() {

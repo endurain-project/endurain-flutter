@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/location/location_service.dart';
-import 'package:endurain/core/location/location_settings_builder.dart';
+import 'package:endurain/core/location/location_settings.dart';
 import 'package:endurain/core/utils/id_generation.dart';
 import 'package:endurain/core/utils/serial_task_queue.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';

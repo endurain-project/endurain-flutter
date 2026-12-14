@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:async/async.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/location/location_service.dart';
-import 'package:endurain/core/location/location_settings_builder.dart';
+import 'package:endurain/core/location/location_settings.dart';
+import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
@@ -20,7 +21,6 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:geolocator/geolocator.dart' hide ActivityType;
 
 import '../../../helpers/recorded_track_builders.dart';
 import '../../../helpers/recording_location_platform_adapter.dart';
@@ -493,7 +493,7 @@ void main() {
       final recorder = _ControllableRecorder();
       final service = _buildService(
         recorder: recorder,
-        locationService: _location(LocationPermission.always),
+        locationService: _location(LocationAccess.always),
       );
       service.configureBackgroundTracking(
         const BackgroundLocationConfig(
@@ -516,7 +516,7 @@ void main() {
       final recorder = _ControllableRecorder();
       final service = _buildService(
         recorder: recorder,
-        locationService: _location(LocationPermission.whileInUse),
+        locationService: _location(LocationAccess.whileInUse),
       );
       addTearDown(service.dispose);
 
@@ -640,8 +640,8 @@ void main() {
     test('does not start when permission is denied', () async {
       final recorder = _ControllableRecorder();
       final adapter = RecordingLocationPlatformAdapter(
-        permission: LocationPermission.denied,
-        requestedPermission: LocationPermission.denied,
+        permission: LocationAccess.denied,
+        requestedPermission: LocationAccess.denied,
       );
       final service = _buildService(
         recorder: recorder,
@@ -664,7 +664,7 @@ void main() {
       final recorder = _ControllableRecorder();
       final service = _buildService(
         recorder: recorder,
-        locationService: _location(LocationPermission.deniedForever),
+        locationService: _location(LocationAccess.deniedForever),
       );
       addTearDown(service.dispose);
 
@@ -684,8 +684,8 @@ void main() {
         recorder: recorder,
         locationService: LocationService(
           platformAdapter: RecordingLocationPlatformAdapter(
-            accuracy: LocationAccuracyStatus.reduced,
-            requestedAccuracy: LocationAccuracyStatus.reduced,
+            accuracy: LocationPrecision.reduced,
+            requestedAccuracy: LocationPrecision.reduced,
           ),
         ),
       );
@@ -704,7 +704,7 @@ void main() {
     test('does not resume once location became approximate', () async {
       final recorder = _ControllableRecorder();
       final adapter = RecordingLocationPlatformAdapter(
-        requestedAccuracy: LocationAccuracyStatus.reduced,
+        requestedAccuracy: LocationPrecision.reduced,
       );
       final service = _buildService(
         recorder: recorder,
@@ -714,7 +714,7 @@ void main() {
       await service.start(activityType: ActivityType.run);
       await service.pause();
 
-      adapter.accuracy = LocationAccuracyStatus.reduced;
+      adapter.accuracy = LocationPrecision.reduced;
       await service.resume();
 
       expect(service.state.status, ActivityRecordingStatus.paused);
@@ -1833,7 +1833,7 @@ void main() {
         final firstRecorder = _ControllableRecorder();
         final first = ActivityRecordingService(
           recorder: firstRecorder,
-          locationService: _location(LocationPermission.always),
+          locationService: _location(LocationAccess.always),
           sensorRecorder: _StoredSensorRecorder(storedSamples),
           sensorReadings: readings.stream,
           now: () => pointTime,
@@ -2167,7 +2167,7 @@ ActivityRecordingService _buildService({
   );
 }
 
-LocationService _location(LocationPermission permission) {
+LocationService _location(LocationAccess permission) {
   return LocationService(
     platformAdapter: RecordingLocationPlatformAdapter(permission: permission),
   );

@@ -1,4 +1,5 @@
 import 'package:endurain/core/location/location_service.dart';
+import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/core/services/platform/location_platform_adapter.dart';
 import 'package:endurain/features/health/controllers/health_sync_controller.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
@@ -8,7 +9,6 @@ import 'package:endurain/features/settings/screens/device_access_screen.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:geolocator/geolocator.dart';
 
 import '../../health/fakes/fake_health_auto_sync_service.dart';
 import '../../health/fakes/fake_health_sync_service.dart';
@@ -20,8 +20,8 @@ void main() {
     tester,
   ) async {
     final adapter = _FakeLocationPlatformAdapter(
-      permission: LocationPermission.denied,
-      requestedPermission: LocationPermission.whileInUse,
+      permission: LocationAccess.denied,
+      requestedPermission: LocationAccess.whileInUse,
     );
     final controller = DeviceAccessController(
       locationService: LocationService(platformAdapter: adapter),
@@ -53,8 +53,8 @@ void main() {
     tester,
   ) async {
     final adapter = _FakeLocationPlatformAdapter(
-      permission: LocationPermission.whileInUse,
-      requestedPermission: LocationPermission.whileInUse,
+      permission: LocationAccess.whileInUse,
+      requestedPermission: LocationAccess.whileInUse,
       locationServiceEnabled: false,
     );
     final controller = DeviceAccessController(
@@ -84,8 +84,8 @@ void main() {
     tester,
   ) async {
     final adapter = _FakeLocationPlatformAdapter(
-      permission: LocationPermission.deniedForever,
-      requestedPermission: LocationPermission.deniedForever,
+      permission: LocationAccess.deniedForever,
+      requestedPermission: LocationAccess.deniedForever,
     );
     final controller = DeviceAccessController(
       locationService: LocationService(platformAdapter: adapter),
@@ -114,9 +114,9 @@ void main() {
     tester,
   ) async {
     final adapter = _FakeLocationPlatformAdapter(
-      permission: LocationPermission.whileInUse,
-      requestedPermission: LocationPermission.whileInUse,
-      accuracy: LocationAccuracyStatus.reduced,
+      permission: LocationAccess.whileInUse,
+      requestedPermission: LocationAccess.whileInUse,
+      accuracy: LocationPrecision.reduced,
     );
     final controller = DeviceAccessController(
       locationService: LocationService(platformAdapter: adapter),
@@ -145,8 +145,8 @@ void main() {
     tester,
   ) async {
     final adapter = _FakeLocationPlatformAdapter(
-      permission: LocationPermission.always,
-      requestedPermission: LocationPermission.always,
+      permission: LocationAccess.always,
+      requestedPermission: LocationAccess.always,
     );
     final controller = DeviceAccessController(
       locationService: LocationService(platformAdapter: adapter),
@@ -178,8 +178,8 @@ void main() {
     tester,
   ) async {
     final adapter = _FakeLocationPlatformAdapter(
-      permission: LocationPermission.always,
-      requestedPermission: LocationPermission.always,
+      permission: LocationAccess.always,
+      requestedPermission: LocationAccess.always,
     );
     var state = BluetoothAccessState.notDetermined;
     final controller = DeviceAccessController(
@@ -213,8 +213,8 @@ void main() {
     tester,
   ) async {
     final adapter = _FakeLocationPlatformAdapter(
-      permission: LocationPermission.always,
-      requestedPermission: LocationPermission.always,
+      permission: LocationAccess.always,
+      requestedPermission: LocationAccess.always,
     );
     final controller = DeviceAccessController(
       locationService: LocationService(platformAdapter: adapter),
@@ -248,31 +248,27 @@ class _FakeLocationPlatformAdapter implements LocationPlatformAdapter {
     required this.permission,
     required this.requestedPermission,
     this.locationServiceEnabled = true,
-    this.accuracy = LocationAccuracyStatus.precise,
+    this.accuracy = LocationPrecision.precise,
   });
 
-  LocationPermission permission;
-  final LocationPermission requestedPermission;
+  LocationAccess permission;
+  final LocationAccess requestedPermission;
   final bool locationServiceEnabled;
-  final LocationAccuracyStatus accuracy;
+  final LocationPrecision accuracy;
   bool requestPermissionCalled = false;
   bool openAppSettingsCalled = false;
   bool openLocationSettingsCalled = false;
 
   @override
-  Future<LocationPermission> checkPermission() async => permission;
+  Future<LocationAccess> checkPermission() async => permission;
 
   @override
-  Future<Position> getCurrentPosition({
-    required LocationSettings locationSettings,
-  }) {
+  Future<LocationFix> getCurrentPosition() {
     throw UnimplementedError();
   }
 
   @override
-  Stream<Position> getPositionStream({
-    required LocationSettings locationSettings,
-  }) {
+  Stream<LocationFix> getPositionStream({required int distanceFilterMeters}) {
     return const Stream.empty();
   }
 
@@ -292,17 +288,17 @@ class _FakeLocationPlatformAdapter implements LocationPlatformAdapter {
   }
 
   @override
-  Future<LocationPermission> requestPermission() async {
+  Future<LocationAccess> requestPermission() async {
     requestPermissionCalled = true;
     permission = requestedPermission;
     return permission;
   }
 
   @override
-  Future<LocationAccuracyStatus> getLocationAccuracy() async => accuracy;
+  Future<LocationPrecision> getLocationAccuracy() async => accuracy;
 
   @override
-  Future<LocationAccuracyStatus> requestPreciseAccuracy() async => accuracy;
+  Future<LocationPrecision> requestPreciseAccuracy() async => accuracy;
 }
 
 /// A health controller for screens that take one but do not show it (Health

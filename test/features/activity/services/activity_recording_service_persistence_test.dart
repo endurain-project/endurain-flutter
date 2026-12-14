@@ -26,7 +26,7 @@ void main() {
         locationService: locationService,
         recorder: GeolocatorActivityLocationRecorder(
           store: store,
-          locationService: locationService,
+          positions: adapter.positions,
           now: () => DateTime.utc(2026, 6, 3, 9),
         ),
       );
