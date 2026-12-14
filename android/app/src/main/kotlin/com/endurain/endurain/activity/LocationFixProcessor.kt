@@ -88,7 +88,10 @@ internal data class LocationFix(
  * location_fix_vectors.json): fixes with a poor horizontal accuracy
  * (e.g. network triangulation "ghost" points) or an impossible speed are
  * dropped, and a pause resume or a long time gap starts a new segment so no
- * false line is bridged. Holds the small amount of state this needs
+ * false line is bridged. The iOS checks for stale and cached first fixes have
+ * no Android counterpart: LocationManager hands a new listener its cached
+ * last location only when the update interval is over 30 s, and the recorder
+ * asks for one fix a second. Holds the small amount of state this needs
  * ([lastPointEpochMillis], [resumedFromPause]); not thread-safe, it is used
  * only on the recorder thread.
  */
