@@ -17,9 +17,14 @@ import 'package:flutter/foundation.dart';
 /// never keep the app from reaching `runApp`, nor a background sync from
 /// reporting back.
 class AppStartup {
-  AppStartup(this._services);
+  AppStartup(this._services, {this._logErrorsToConsole = kDebugMode});
 
   final AppServices _services;
+
+  /// Whether framework and platform errors are also printed to the console.
+  /// Only debug builds print them: the printed text skips the redaction
+  /// diagnostics apply, and a release build's log is readable over adb.
+  final bool _logErrorsToConsole;
 
   static const Duration _stepTimeout = Duration(seconds: 3);
   static const Duration _crashReportingTimeout = Duration(seconds: 5);
@@ -112,11 +117,14 @@ class AppStartup {
   }
 
   /// Routes framework and platform errors to local diagnostics and to remote
-  /// crash reporting (a no-op unless the user opted in).
+  /// crash reporting (a no-op unless the user opted in). Outside debug builds
+  /// a platform error is reported handled, so the engine does not print it.
   void installErrorHandlers() {
     final diagnostics = _services.infra.diagnostics;
     FlutterError.onError = (details) {
-      FlutterError.presentError(details);
+      if (_logErrorsToConsole) {
+        FlutterError.presentError(details);
+      }
       diagnostics.recordFlutterErrorSync(details);
       _reportCrash(
         details.exception,
@@ -131,7 +139,7 @@ class AppStartup {
         source: DiagnosticsSources.platformDispatcher,
       );
       _reportCrash(error, stackTrace, DiagnosticsSources.platformDispatcher);
-      return false;
+      return !_logErrorsToConsole;
     };
   }
 

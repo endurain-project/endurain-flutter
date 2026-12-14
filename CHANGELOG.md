@@ -178,6 +178,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
 - When the server redirects a request to another host, the device ID is dropped along with the credentials.
 - The app refuses a server answer larger than 8 MB instead of reading it all into memory.
 - On iPhone, the error text of HealthKit failures is logged as private, so it no longer shows in device logs.
+- Release builds no longer print app errors to the device log, where their text skipped the redaction diagnostics apply. Diagnostics and opt-in crash reports still record them.
 
 ### Removed
 
