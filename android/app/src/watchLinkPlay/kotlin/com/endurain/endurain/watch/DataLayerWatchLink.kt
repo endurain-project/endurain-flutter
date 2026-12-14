@@ -62,12 +62,15 @@ class DataLayerWatchLink(private val context: Context) : WatchLink {
             items(WatchProtocol.ACK_PATH_PREFIX)
                 .mapNotNull { WatchProtocol.sessionIdFromPath(it.uri.path, WatchProtocol.ACK_PATH_PREFIX) }
                 .toSet()
-        for (item in items(WatchProtocol.HANDOFF_PATH_PREFIX)) {
-            val sessionId = WatchProtocol.sessionIdFromPath(item.uri.path, WatchProtocol.HANDOFF_PATH_PREFIX)
-            if (sessionId == null || sessionId in acknowledged || inbox.entry(sessionId) != null) {
-                continue
-            }
-            storeHandoff(context, item, inbox)
+        val published =
+            items(WatchProtocol.HANDOFF_PATH_PREFIX)
+                .mapNotNull { item ->
+                    WatchProtocol.sessionIdFromPath(item.uri.path, WatchProtocol.HANDOFF_PATH_PREFIX)?.let { it to item }
+                }
+                .toMap()
+        val rejected = PendingHandoffs.rejectedStore(context)
+        for (sessionId in PendingHandoffs.select(published.keys.toList(), acknowledged, inbox, rejected)) {
+            storeHandoff(context, published.getValue(sessionId), inbox, rejected)
         }
     }
 
@@ -123,9 +126,15 @@ class DataLayerWatchLink(private val context: Context) : WatchLink {
 
         /**
          * Downloads the envelope asset of a handoff [item] into [inbox].
-         * Returns false when the item carries no usable session.
+         * Returns false when the item carries no usable session; one over
+         * [WatchProtocol.MAX_PAYLOAD_BYTES] is also recorded in [rejected].
          */
-        fun storeHandoff(context: Context, item: DataItem, inbox: HandoffFileStore): Boolean {
+        fun storeHandoff(
+            context: Context,
+            item: DataItem,
+            inbox: HandoffFileStore,
+            rejected: HandoffFileStore,
+        ): Boolean {
             val sessionId = WatchProtocol.sessionIdFromPath(item.uri.path, WatchProtocol.HANDOFF_PATH_PREFIX) ?: return false
             val dataMap = DataMapItem.fromDataItem(item).dataMap
             val version = if (dataMap.containsKey(WatchProtocol.KEY_VERSION)) dataMap.getInt(WatchProtocol.KEY_VERSION) else null
@@ -139,7 +148,8 @@ class DataLayerWatchLink(private val context: Context) : WatchLink {
                 val response = await(Wearable.getDataClient(context).getFdForAsset(asset))
                 val bytes = response.inputStream.use { WatchProtocol.readCapped(it) }
                 if (bytes == null) {
-                    Log.w(TAG, "Dropping a session larger than ${WatchProtocol.MAX_PAYLOAD_BYTES} bytes")
+                    Log.w(TAG, "Rejecting a session larger than ${WatchProtocol.MAX_PAYLOAD_BYTES} bytes")
+                    PendingHandoffs.reject(rejected, sessionId)
                     return false
                 }
                 inbox.save(bytes, sessionId)

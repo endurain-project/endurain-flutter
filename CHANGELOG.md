@@ -123,6 +123,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
 - The server shows the cadence of a run recorded with a foot pod as the app does, in steps per minute, instead of twice that value. Runs already on the server keep the doubled cadence. If your foot pod's cadence looks like half your real one, please report its model.
 - Android and Wear OS no longer lose the first point written after a crash cut the last line of the recording file short. The Android, Wear OS and Apple Watch apps sync each batch of points to disk, as the iPhone already did.
 - A crash or power loss while the Wear OS or Apple Watch app saves its workout state, or while a phone or watch stores a workout handoff, no longer leaves an empty file. On Wear OS such a file cleared the workout's saved route on the next launch.
+- On Android, a Wear OS workout too large for the phone to accept is no longer read again each time the app checks for workouts from the watch.
 - GPX files are written atomically, so an interrupted write can no longer leave a truncated file.
 - On Android, discarding a recording while a location fix is being saved no longer brings the recording back as a failed one.
 - On Android, resuming a recording no longer leaves the saved session marked as recording when the system refuses to restart the recorder. The session stays paused and can be resumed again.

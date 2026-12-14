@@ -91,3 +91,38 @@ object WatchInbox {
     fun create(context: Context): HandoffFileStore =
         HandoffFileStore(File(context.noBackupFilesDir, "watch_inbox"))
 }
+
+/**
+ * Which published sessions a pull still has to download.
+ *
+ * A session over [com.endurain.endurain.watchlink.WatchProtocol.MAX_PAYLOAD_BYTES]
+ * can never be stored, and the watch keeps publishing it until the phone
+ * acknowledges it, so it is recorded as rejected instead of being read again
+ * on every pull.
+ */
+object PendingHandoffs {
+    /** An empty marker per rejected session, beside the inbox. */
+    fun rejectedStore(context: Context): HandoffFileStore =
+        HandoffFileStore(File(context.noBackupFilesDir, "watch_rejected"))
+
+    fun reject(rejected: HandoffFileStore, sessionId: String) {
+        rejected.save(ByteArray(0), sessionId)
+    }
+
+    /**
+     * The [published] sessions that are neither [acknowledged], already in
+     * [inbox], nor [rejected]. Forgets the rejection of a session the watch
+     * no longer publishes.
+     */
+    fun select(
+        published: List<String>,
+        acknowledged: Set<String>,
+        inbox: HandoffFileStore,
+        rejected: HandoffFileStore,
+    ): List<String> {
+        val rejectedIds = rejected.entries().map { it.sessionId }.toSet()
+        rejectedIds.filterNot { it in published }.forEach(rejected::remove)
+        val stored = inbox.entries().map { it.sessionId }.toSet()
+        return published.filter { it !in acknowledged && it !in stored && it !in rejectedIds }
+    }
+}
