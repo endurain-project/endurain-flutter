@@ -117,6 +117,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
   - A legacy file-size cap must match its file's size, so a file that shrank cannot grow back.
   - Every notifier in a feature, not only controllers, uses the guarded `SafeNotifier`.
   - The Android app no longer declares the location foreground service the geolocator plugin adds; recording uses the app's own service.
+  - An architecture test keeps error text out of public Swift logs.
   - `android/watch_shared` is split into `common` (compiled by the phone and Wear OS builds) and `watch` (Wear OS only).
   - The Wear OS `PhoneLink` reaches the Data Layer through an interface, so its outbox and the handoff flow have JVM tests. The Wear OS screens have Compose UI tests that run on Robolectric in the existing unit-test task.
   - More of the logic the native apps each implement is pinned by shared test vectors in `test/fixtures`: GPS fix filtering, the recorder channel contract, the watch handoff payload, the watch workout note, the start countdown, activity types, and RSC and crank cadence. Constants written on several sides are compared with `shared_constants.json`.
@@ -186,6 +187,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
 - App settings, including the server address, are no longer in device backups on Android and iPhone. They are kept in the app's private folder, which backups leave out, and move there on the first launch after the update. A restored device starts with default settings, as it already started signed out.
 - When the server redirects a request to another host, the device ID is dropped along with the credentials.
 - The app refuses a server answer larger than 8 MB instead of reading it all into memory.
+- On iPhone, the error text of HealthKit failures is logged as private, so it no longer shows in device logs.
 
 ### Removed
 

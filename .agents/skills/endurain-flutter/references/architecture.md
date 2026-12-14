@@ -42,6 +42,7 @@
 | `layering_guard_test.dart` | `lib/core` or `lib/shared` imports `lib/features` or `lib/app` |
 | `feature_boundary_guard_test.dart` | a feature imports another feature's store, or a store is used outside repositories, services and the root |
 | `feature_coupling_guard_test.dart`, `activity_coupling_guard_test.dart` | a feature import edge above is crossed, or map, health, watch or account_migration imports an activity file outside its list |
+| `native_log_privacy_guard_test.dart` | a Swift log interpolates error text with `privacy: .public` |
 | `file_size_guard_test.dart` | a Dart, Kotlin or Swift source reaches 500 lines, or a capped legacy file grows |
 | `design_system_migration_guard_test.dart` | core-SDK Material or Cupertino is imported, or the generated `localizationsDelegates` is used |
 | `android_manifest_test.dart` | Health Connect permissions, the network security config or backup exclusions drift |
