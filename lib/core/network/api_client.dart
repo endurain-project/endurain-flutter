@@ -361,6 +361,7 @@ class ApiClient {
     await _discardBody(response);
     final refreshed = await _refreshSessionAfter401(
       serverUrl: serverUrl,
+      rejectedAccessToken: session.accessToken,
       expectedOrigin: expectedOrigin,
       expectedProfileId: expectedProfileId,
     );
@@ -383,8 +384,11 @@ class ApiClient {
     return {ApiConstants.authorizationHeader: 'Bearer $token', ...?extra};
   }
 
-  /// Refreshes the session after a `401`, returning the refreshed session when
-  /// it still matches the expected profile and origin.
+  /// Refreshes the session after a `401` refused [rejectedAccessToken],
+  /// returning the refreshed session when it still matches the expected
+  /// profile and origin. When the stored session already holds another access
+  /// token, a concurrent request refreshed it meanwhile: that session is
+  /// returned without rotating the refresh token a second time.
   ///
   /// Throws [AppErrorCode.transientAuthUnavailable] when the refresh could not
   /// complete but the profile's session is still present (retryable),
@@ -393,23 +397,27 @@ class ApiClient {
   /// no longer matches (terminal).
   Future<AuthSession> _refreshSessionAfter401({
     required String serverUrl,
+    required String rejectedAccessToken,
     String? expectedOrigin,
     String? expectedProfileId,
   }) async {
-    final refreshed = await _authService.refreshToken();
-    if (!refreshed) {
-      final retainedSession = await _sessionStore.readSession();
-      if (_matchesExpectedProfile(
-        retainedSession,
-        expectedOrigin: expectedOrigin,
-        expectedProfileId: expectedProfileId,
-      )) {
-        // The refresh could not complete (transient network/server issue) but
-        // the session for this profile is still present. Signal a retryable
-        // condition rather than a terminal session-expired error.
-        throw const AppException(AppErrorCode.transientAuthUnavailable);
+    final current = await _sessionStore.readSession();
+    if (current == null || current.accessToken == rejectedAccessToken) {
+      final refreshed = await _authService.refreshToken();
+      if (!refreshed) {
+        final retainedSession = await _sessionStore.readSession();
+        if (_matchesExpectedProfile(
+          retainedSession,
+          expectedOrigin: expectedOrigin,
+          expectedProfileId: expectedProfileId,
+        )) {
+          // The refresh could not complete (transient network/server issue)
+          // but the session for this profile is still present. Signal a
+          // retryable condition rather than a terminal session-expired error.
+          throw const AppException(AppErrorCode.transientAuthUnavailable);
+        }
+        throw const AppException(AppErrorCode.sessionExpired);
       }
-      throw const AppException(AppErrorCode.sessionExpired);
     }
 
     final refreshedSession = await _sessionStore.readSession();
