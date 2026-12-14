@@ -1,18 +1,23 @@
 import 'package:endurain/core/models/measurement_system.dart';
-import 'package:endurain/features/settings/controllers/measurement_system_controller.dart';
 import 'package:flutter/widgets.dart';
+
+/// The unit preference [MeasurementSystemScope] provides: resolves the unit
+/// system for a device locale and notifies when the preference changes.
+abstract interface class MeasurementSystemSource implements Listenable {
+  MeasurementSystem resolve(Locale? locale);
+}
 
 /// Provides the unit preference to the widget tree.
 ///
 /// An [InheritedNotifier] so that a units change rebuilds only the widgets that
 /// read [of], instead of the whole app and its router.
 class MeasurementSystemScope
-    extends InheritedNotifier<MeasurementSystemController> {
+    extends InheritedNotifier<MeasurementSystemSource> {
   const MeasurementSystemScope({
     super.key,
-    required MeasurementSystemController controller,
+    required MeasurementSystemSource source,
     required super.child,
-  }) : super(notifier: controller);
+  }) : super(notifier: source);
 
   /// The unit system to display for [context], registering [context] as a
   /// dependant so it rebuilds when the preference changes.

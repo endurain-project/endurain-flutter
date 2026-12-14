@@ -2,7 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/utils/date_time_formatting.dart';
 import 'package:endurain/core/utils/dialog_utils.dart';
-import 'package:endurain/features/activity/services/activity_stats_formatter_scope.dart';
+import 'package:endurain/features/activity/widgets/activity_stats_formatter_scope.dart';
 import 'package:endurain/features/activity/widgets/activity_type_label.dart';
 import 'package:endurain/features/activity/widgets/lazy_list_section.dart';
 import 'package:endurain/features/health/controllers/health_sync_controller.dart';

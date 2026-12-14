@@ -1,6 +1,6 @@
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/services/activity_stats_formatter.dart';
-import 'package:endurain/features/activity/services/activity_stats_formatter_scope.dart';
+import 'package:endurain/features/activity/widgets/activity_stats_formatter_scope.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 

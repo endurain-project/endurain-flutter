@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/core/services/platform/device_measurement_system_service.dart';
 import 'package:endurain/features/settings/repositories/measurement_settings_repository.dart';
+import 'package:endurain/shared/state/measurement_system_scope.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
 
 /// App-wide unit preference (metric vs imperial).
@@ -14,7 +15,8 @@ import 'package:endurain/shared/state/safe_notifier.dart';
 /// A `null` [preference] follows the operating-system measurement setting,
 /// falling back to [MeasurementSystem.forLocale] when the platform cannot
 /// report one.
-class MeasurementSystemController extends SafeNotifier {
+class MeasurementSystemController extends SafeNotifier
+    implements MeasurementSystemSource {
   MeasurementSystemController({
     required MeasurementSettingsRepository repository,
     DeviceMeasurementSystemService deviceMeasurementSystem =
@@ -54,6 +56,7 @@ class MeasurementSystemController extends SafeNotifier {
   }
 
   /// Resolves the explicit preference, then the device default.
+  @override
   MeasurementSystem resolve(Locale? locale) {
     return _preference ?? deviceDefault(locale);
   }

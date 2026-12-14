@@ -1,11 +1,11 @@
-import 'package:endurain/app/measurement_system_scope.dart';
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/settings/controllers/measurement_system_controller.dart';
 import 'package:endurain/features/settings/repositories/measurement_settings_repository.dart';
+import 'package:endurain/shared/state/measurement_system_scope.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/fake_preferences_store.dart';
+import '../../helpers/fake_preferences_store.dart';
 
 void main() {
   const usLocale = Locale('en', 'US');
@@ -29,7 +29,7 @@ void main() {
       Directionality(
         textDirection: TextDirection.ltr,
         child: MeasurementSystemScope(
-          controller: controller,
+          source: controller,
           child: Column(
             children: [
               Builder(
