@@ -18,6 +18,8 @@ final class WorkoutManagerFailureTests: XCTestCase {
     /// they run out.
     private var recoveryAnswers: [Result<HKWorkoutSession?, Error>] = []
     private var recoveryQueries = 0
+    /// How many times the user was told a workout ended early.
+    private var endedEarlyNotices = 0
 
     private var directory: URL!
     private var outbox: HandoffFileStore!
@@ -61,7 +63,8 @@ final class WorkoutManagerFailureTests: XCTestCase {
                 guard !self.recoveryAnswers.isEmpty else { throw SessionFailure() }
                 return try self.recoveryAnswers.removeFirst().get()
             },
-            restoreBackoff: [.zero, .zero]
+            restoreBackoff: [.zero, .zero],
+            notifyEndedEarly: { [unowned self] in self.endedEarlyNotices += 1 }
         )
     }
 
@@ -263,6 +266,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
         XCTAssertEqual(queuedCount(), 1)
         XCTAssertEqual(savedInterrupted, ["session-1"])
         XCTAssertNil(manager.errorMessage)
+        XCTAssertEqual(endedEarlyNotices, 1)
     }
 
     func testAnInterruptedWorkoutHealthRefusesStillReachesTheIPhone() async throws {
@@ -273,6 +277,26 @@ final class WorkoutManagerFailureTests: XCTestCase {
 
         XCTAssertEqual(queuedCount(), 1)
         XCTAssertNotNil(manager.errorMessage)
+        // The iPhone still gets it, as the notice says.
+        XCTAssertEqual(endedEarlyNotices, 1)
+    }
+
+    func testAnInterruptedWorkoutThatCannotBeQueuedIsNotAnnouncedAsSaved() async throws {
+        let workout = try interruptedWorkout()
+        // A file where the outbox folder goes makes the write fail.
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try Data().write(to: directory.appendingPathComponent("outbox"))
+
+        await manager.finishInterrupted(workout.recording, points: workout.points)
+
+        XCTAssertEqual(
+            manager.errorMessage,
+            String(localized: "The workout could not be queued for your iPhone. It will be retried.")
+        )
+        XCTAssertEqual(savedInterrupted, [])
+        XCTAssertEqual(endedEarlyNotices, 0)
+        let kept = await manager.writer.load()
+        XCTAssertEqual(kept?.recording.sessionId, "session-1")
     }
 
     func testAnInterruptedWorkoutHealthRefusesKeepsAnEarlierNotice() async throws {
@@ -309,6 +333,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
         await waitUntil { self.savedInterrupted == ["session-1"] }
 
         XCTAssertEqual(queuedCount(), 1)
+        XCTAssertEqual(endedEarlyNotices, 1)
         XCTAssertEqual(manager.phase, .idle)
         let left = await manager.writer.load()
         XCTAssertNil(left)
@@ -326,6 +351,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
         XCTAssertEqual(manager.errorMessage, WorkoutManager.restoreFailedMessage)
         XCTAssertEqual(manager.phase, .idle)
         XCTAssertEqual(queuedCount(), 0)
+        XCTAssertEqual(endedEarlyNotices, 0)
         let kept = await manager.writer.load()
         XCTAssertEqual(kept?.recording.sessionId, "session-1")
 
@@ -344,6 +370,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
 
         XCTAssertEqual(queuedCount(), 0)
         XCTAssertEqual(savedInterrupted, [])
+        XCTAssertEqual(endedEarlyNotices, 0)
     }
 
     func testLocationAccessFollowsTheAuthorizationAndAccuracy() {

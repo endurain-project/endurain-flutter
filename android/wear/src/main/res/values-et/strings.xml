@@ -55,4 +55,9 @@
     <string name="complication_label">Viimane treening</string>
     <string name="complication_to_sync">Sünkr.</string>
     <string name="heart_rate_description">Pulss %1$d lööki minutis</string>
+    <string name="workout_alert_channel">Treeningu teavitused</string>
+    <string name="workout_interrupted_title">Treening katkes</string>
+    <string name="workout_interrupted_text">Puudutage, et selle juurde naasta</string>
+    <string name="workout_ended_early_title">Treening lõppes enneaegselt</string>
+    <string name="workout_ended_early_text">See salvestati ja saadetakse teie telefoni.</string>
 </resources>

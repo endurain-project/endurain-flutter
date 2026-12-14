@@ -55,4 +55,9 @@
     <string name="complication_label">Zadnja vježba</string>
     <string name="complication_to_sync">Za sink.</string>
     <string name="heart_rate_description">Puls %1$d otkucaja u minuti</string>
+    <string name="workout_alert_channel">Upozorenja o vježbi</string>
+    <string name="workout_interrupted_title">Vježba je prekinuta</string>
+    <string name="workout_interrupted_text">Dodirnite za povratak na nju</string>
+    <string name="workout_ended_early_title">Vježba je prerano završila</string>
+    <string name="workout_ended_early_text">Spremljena je i bit će poslana na vaš telefon.</string>
 </resources>

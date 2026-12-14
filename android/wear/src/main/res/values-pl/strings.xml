@@ -55,4 +55,9 @@
     <string name="complication_label">Ostatni trening</string>
     <string name="complication_to_sync">Do synchr.</string>
     <string name="heart_rate_description">Tętno %1$d uderzeń na minutę</string>
+    <string name="workout_alert_channel">Alerty treningowe</string>
+    <string name="workout_interrupted_title">Trening przerwany</string>
+    <string name="workout_interrupted_text">Kliknij, aby do niego wrócić</string>
+    <string name="workout_ended_early_title">Trening zakończył się przedwcześnie</string>
+    <string name="workout_ended_early_text">Został zapisany i zostanie wysłany na telefon.</string>
 </resources>

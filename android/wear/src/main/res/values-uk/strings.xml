@@ -55,4 +55,9 @@
     <string name="complication_label">Останнє тренування</string>
     <string name="complication_to_sync">До синхр.</string>
     <string name="heart_rate_description">Пульс %1$d ударів на хвилину</string>
+    <string name="workout_alert_channel">Сповіщення про тренування</string>
+    <string name="workout_interrupted_title">Тренування перервано</string>
+    <string name="workout_interrupted_text">Торкніться, щоб повернутися до нього</string>
+    <string name="workout_ended_early_title">Тренування завершилося достроково</string>
+    <string name="workout_ended_early_text">Його збережено, і його буде надіслано на телефон.</string>
 </resources>

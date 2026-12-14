@@ -55,4 +55,9 @@
     <string name="complication_label">Siste trening</string>
     <string name="complication_to_sync">Til synk</string>
     <string name="heart_rate_description">Puls %1$d slag per minutt</string>
+    <string name="workout_alert_channel">Treningsvarsler</string>
+    <string name="workout_interrupted_title">Treningen ble avbrutt</string>
+    <string name="workout_interrupted_text">Trykk for å gå tilbake til den</string>
+    <string name="workout_ended_early_title">Treningen ble avsluttet tidlig</string>
+    <string name="workout_ended_early_text">Den er lagret og blir sendt til telefonen din.</string>
 </resources>

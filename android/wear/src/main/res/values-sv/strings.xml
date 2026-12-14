@@ -55,4 +55,9 @@
     <string name="complication_label">Senaste träningspass</string>
     <string name="complication_to_sync">Att synka</string>
     <string name="heart_rate_description">Puls %1$d slag per minut</string>
+    <string name="workout_alert_channel">Träningsaviseringar</string>
+    <string name="workout_interrupted_title">Träningspasset avbröts</string>
+    <string name="workout_interrupted_text">Tryck för att återgå till det</string>
+    <string name="workout_ended_early_title">Träningspasset avslutades i förtid</string>
+    <string name="workout_ended_early_text">Det har sparats och skickas till telefonen.</string>
 </resources>

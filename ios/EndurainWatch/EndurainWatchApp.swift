@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import WatchKit
 
 @main
@@ -14,8 +15,10 @@ struct EndurainWatchApp: App {
     }
 }
 
-final class WatchAppDelegate: NSObject, WKApplicationDelegate {
+final class WatchAppDelegate: NSObject, WKApplicationDelegate, UNUserNotificationCenterDelegate {
     func applicationDidFinishLaunching() {
+        // Set before the restore, which may post a notice.
+        UNUserNotificationCenter.current().delegate = self
         PhoneLink.shared.activate()
         WorkoutManager.shared.restoreUnfinishedRecording()
     }
@@ -26,5 +29,14 @@ final class WatchAppDelegate: NSObject, WKApplicationDelegate {
 
     func handleActiveWorkoutRecovery() {
         WorkoutManager.shared.recoverActiveWorkout()
+    }
+
+    /// Shows a workout notice while the app is open too: the restore posts it
+    /// as the app launches.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        return [.banner, .sound]
     }
 }

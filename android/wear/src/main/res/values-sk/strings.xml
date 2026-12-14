@@ -55,4 +55,9 @@
     <string name="complication_label">Posledný tréning</string>
     <string name="complication_to_sync">Na synchr.</string>
     <string name="heart_rate_description">Tepová frekvencia %1$d úderov za minútu</string>
+    <string name="workout_alert_channel">Upozornenia na tréning</string>
+    <string name="workout_interrupted_title">Tréning bol prerušený</string>
+    <string name="workout_interrupted_text">Ťuknutím sa k nemu vrátite</string>
+    <string name="workout_ended_early_title">Tréning skončil predčasne</string>
+    <string name="workout_ended_early_text">Bol uložený a odošle sa do telefónu.</string>
 </resources>

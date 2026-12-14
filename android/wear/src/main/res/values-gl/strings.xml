@@ -55,4 +55,9 @@
     <string name="complication_label">Último adestramento</string>
     <string name="complication_to_sync">Pendentes</string>
     <string name="heart_rate_description">Frecuencia cardíaca: %1$d pulsacións por minuto</string>
+    <string name="workout_alert_channel">Avisos de adestramento</string>
+    <string name="workout_interrupted_title">Adestramento interrompido</string>
+    <string name="workout_interrupted_text">Toca para volver a el</string>
+    <string name="workout_ended_early_title">O adestramento rematou antes de tempo</string>
+    <string name="workout_ended_early_text">Gardouse e enviarase ao teu teléfono.</string>
 </resources>

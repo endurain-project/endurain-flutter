@@ -59,6 +59,9 @@ final class WorkoutManager: NSObject {
     /// Asks HealthKit for the workout session it still runs for the app.
     typealias RecoverSession = @MainActor () async throws -> HKWorkoutSession?
 
+    /// Tells the user an interrupted workout was queued for the iPhone.
+    typealias NotifyEndedEarly = @MainActor () -> Void
+
     nonisolated static let log = AppLogger.make(category: "WorkoutManager")
 
     private static let countdownSecondsKey = "startCountdownSeconds"
@@ -118,6 +121,7 @@ final class WorkoutManager: NSObject {
     @ObservationIgnored var endTimeoutTask: Task<Void, Never>?
     @ObservationIgnored let saveInterrupted: SaveInterrupted
     @ObservationIgnored let recoverSession: RecoverSession
+    @ObservationIgnored let notifyEndedEarly: NotifyEndedEarly
     /// The waits before each new try of a recovery query that failed (the
     /// Wear OS `RESTORE_BACKOFF_MILLIS`).
     @ObservationIgnored let restoreBackoff: [Duration]
@@ -134,7 +138,8 @@ final class WorkoutManager: NSObject {
         endTimeout: Duration = .seconds(20),
         saveInterrupted: SaveInterrupted? = nil,
         recoverSession: RecoverSession? = nil,
-        restoreBackoff: [Duration] = [.seconds(1), .seconds(2), .seconds(4), .seconds(8)]
+        restoreBackoff: [Duration] = [.seconds(1), .seconds(2), .seconds(4), .seconds(8)],
+        notifyEndedEarly: @escaping NotifyEndedEarly = WorkoutNotices.postEndedEarly
     ) {
         self.writer = WatchRecordingWriter(store: store)
         self.glance = glance
@@ -147,6 +152,7 @@ final class WorkoutManager: NSObject {
             try await healthStore.recoverActiveWorkoutSession()
         }
         self.restoreBackoff = restoreBackoff
+        self.notifyEndedEarly = notifyEndedEarly
         self.route = WorkoutRouteRecorder(healthStore: healthStore, writer: writer)
         self.locationAccess = location.access
         let savedCountdown = UserDefaults.standard.integer(forKey: Self.countdownSecondsKey)
@@ -236,6 +242,7 @@ final class WorkoutManager: NSObject {
         var startedSession: HKWorkoutSession?
         do {
             try await WorkoutHealthKit.requestAuthorization(healthStore)
+            await WorkoutNotices.requestAuthorization()
             let configuration = WorkoutHealthKit.configuration(for: type)
             let session = try HKWorkoutSession(
                 healthStore: healthStore,

@@ -55,4 +55,9 @@
     <string name="complication_label">Ultimo allenamento</string>
     <string name="complication_to_sync">Da sincr.</string>
     <string name="heart_rate_description">Frequenza cardiaca: %1$d battiti al minuto</string>
+    <string name="workout_alert_channel">Avvisi allenamento</string>
+    <string name="workout_interrupted_title">Allenamento interrotto</string>
+    <string name="workout_interrupted_text">Tocca per tornarci</string>
+    <string name="workout_ended_early_title">Allenamento terminato in anticipo</string>
+    <string name="workout_ended_early_text">È stato salvato e verrà inviato al telefono.</string>
 </resources>

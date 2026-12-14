@@ -55,4 +55,9 @@
     <string name="complication_label">Pēdējais treniņš</string>
     <string name="complication_to_sync">Sinhr.</string>
     <string name="heart_rate_description">Pulss: %1$d sitieni minūtē</string>
+    <string name="workout_alert_channel">Treniņu brīdinājumi</string>
+    <string name="workout_interrupted_title">Treniņš ir pārtraukts</string>
+    <string name="workout_interrupted_text">Pieskarieties, lai atgrieztos pie tā</string>
+    <string name="workout_ended_early_title">Treniņš beidzās priekšlaicīgi</string>
+    <string name="workout_ended_early_text">Tas ir saglabāts un tiks nosūtīts uz jūsu tālruni.</string>
 </resources>

@@ -55,4 +55,9 @@
     <string name="complication_label">Laatste training</string>
     <string name="complication_to_sync">Te sync.</string>
     <string name="heart_rate_description">Hartslag %1$d slagen per minuut</string>
+    <string name="workout_alert_channel">Trainingsmeldingen</string>
+    <string name="workout_interrupted_title">Training onderbroken</string>
+    <string name="workout_interrupted_text">Tik om ernaar terug te gaan</string>
+    <string name="workout_ended_early_title">Training vroegtijdig beëindigd</string>
+    <string name="workout_ended_early_text">Hij is opgeslagen en wordt naar je telefoon gestuurd.</string>
 </resources>

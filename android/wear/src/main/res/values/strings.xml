@@ -63,4 +63,9 @@
     <string name="heart_rate_none_value" translatable="false">--</string>
     <string name="calories_none" translatable="false">--</string>
     <string name="heart_rate_description" tools:ignore="PluralsCandidate">Heart rate %1$d beats per minute</string>
+    <string name="workout_alert_channel">Workout alerts</string>
+    <string name="workout_interrupted_title">Workout interrupted</string>
+    <string name="workout_interrupted_text">Tap to return to it</string>
+    <string name="workout_ended_early_title">Workout ended early</string>
+    <string name="workout_ended_early_text">It was saved and will be sent to your phone.</string>
 </resources>

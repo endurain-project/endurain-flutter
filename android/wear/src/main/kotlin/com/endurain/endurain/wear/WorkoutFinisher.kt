@@ -111,7 +111,10 @@ internal class WorkoutFinisher(
         }
     }
 
-    /** Queues a saved recording whose exercise is gone. */
+    /**
+     * Queues a saved recording whose exercise is gone, and tells the user,
+     * who did not end it and may not be looking at the watch.
+     */
     suspend fun finishInterrupted(
         saved: WatchRecording,
         savedPoints: List<WatchRecordedPoint>,
@@ -119,15 +122,24 @@ internal class WorkoutFinisher(
         // A sticky restart may have put the service back in the foreground
         // for a workout that no longer runs: drop its notification.
         platform.stopService()
-        val queued =
+        val outcome =
             try {
                 session.writer.submit { handoff.enqueueInterrupted(saved, savedPoints) }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 Log.w(TAG, "Could not queue the interrupted workout", error)
-                false
+                InterruptedHandoff.FAILED
             }
-        if (!queued) session.queueFailed()
+        // The exercise is gone, so the notice to return to it is stale
+        // whatever became of the recording. Clearing it after the queue step,
+        // on the main thread, means ExerciseService (which posts it only while
+        // a recording is saved) cannot post it again for a cleared one.
+        platform.clearWorkoutInterrupted()
+        when (outcome) {
+            InterruptedHandoff.QUEUED -> platform.notifyWorkoutEndedEarly()
+            InterruptedHandoff.FAILED -> session.queueFailed()
+            InterruptedHandoff.DROPPED -> Unit
+        }
     }
 }

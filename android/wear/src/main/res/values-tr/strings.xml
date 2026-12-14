@@ -55,4 +55,9 @@
     <string name="complication_label">Son antrenman</string>
     <string name="complication_to_sync">Eşitlenecek</string>
     <string name="heart_rate_description">Kalp atış hızı dakikada %1$d atım</string>
+    <string name="workout_alert_channel">Antrenman uyarıları</string>
+    <string name="workout_interrupted_title">Antrenman kesintiye uğradı</string>
+    <string name="workout_interrupted_text">Geri dönmek için dokunun</string>
+    <string name="workout_ended_early_title">Antrenman erken sona erdi</string>
+    <string name="workout_ended_early_text">Kaydedildi ve telefonunuza gönderilecek.</string>
 </resources>

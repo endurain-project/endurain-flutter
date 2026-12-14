@@ -55,4 +55,9 @@
     <string name="complication_label">Último entrenamiento</string>
     <string name="complication_to_sync">Pendientes</string>
     <string name="heart_rate_description">Frecuencia cardíaca: %1$d latidos por minuto</string>
+    <string name="workout_alert_channel">Avisos de entrenamiento</string>
+    <string name="workout_interrupted_title">Entrenamiento interrumpido</string>
+    <string name="workout_interrupted_text">Toca para volver a él</string>
+    <string name="workout_ended_early_title">El entrenamiento terminó antes de tiempo</string>
+    <string name="workout_ended_early_text">Se guardó y se enviará a tu teléfono.</string>
 </resources>

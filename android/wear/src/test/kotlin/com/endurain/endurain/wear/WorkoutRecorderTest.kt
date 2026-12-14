@@ -226,7 +226,8 @@ class WorkoutRecorderTest {
         runTest {
             saveRecording(distance = 4200.0)
             gateway.ownership += Result.success(true)
-            val recorder = recorder(this)
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
 
             recorder.restoreUnfinishedRecording()
             runCurrent()
@@ -235,6 +236,7 @@ class WorkoutRecorderTest {
             assertEquals(4200.0, recorder.state.value.distanceMeters)
             assertTrue(store.hasRecording())
             assertTrue(handoffs.isEmpty())
+            assertEquals(0, platform.endedEarlyNotices)
         }
 
     @Test
@@ -242,7 +244,8 @@ class WorkoutRecorderTest {
         runTest {
             saveRecording()
             gateway.ownership += Result.success(false)
-            val recorder = recorder(this)
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
 
             recorder.restoreUnfinishedRecording()
             runCurrent()
@@ -254,6 +257,44 @@ class WorkoutRecorderTest {
                 listOf(WorkoutSummary(WatchActivityType.RUN, BASE_TIME - 300_000, 300_000, null, hasRoute = true)),
                 lastWorkouts,
             )
+            // The user did not end it, and may not be looking at the watch.
+            assertEquals(1, platform.endedEarlyNotices)
+            assertEquals(1, platform.interruptedNoticesCleared)
+        }
+
+    @Test
+    fun restoreDropsAnEmptyRecordingWithoutANotice() =
+        runTest {
+            saveRecording(withPoint = false)
+            gateway.ownership += Result.success(false)
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
+
+            recorder.restoreUnfinishedRecording()
+            runCurrent()
+
+            assertTrue(handoffs.isEmpty())
+            assertEquals(false, store.hasRecording())
+            assertEquals(0, platform.endedEarlyNotices)
+            // Nothing is left to return to.
+            assertEquals(1, platform.interruptedNoticesCleared)
+        }
+
+    @Test
+    fun anInterruptedWorkoutThatCannotBeQueuedIsNotAnnouncedAsSaved() =
+        runTest {
+            saveRecording()
+            gateway.ownership += Result.success(false)
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform, sink = HandoffSink { _, _ -> throw IOException("full") })
+
+            recorder.restoreUnfinishedRecording()
+            runCurrent()
+
+            assertEquals(R.string.queue_failed, recorder.state.value.errorMessage)
+            assertTrue(store.hasRecording())
+            assertEquals(0, platform.endedEarlyNotices)
+            assertEquals(1, platform.interruptedNoticesCleared)
         }
 
     @Test

@@ -156,7 +156,8 @@ extension WorkoutManager {
         }
     }
 
-    /// Sends a recording whose HealthKit session is gone, then saves it to
+    /// Sends a recording whose HealthKit session is gone, tells the user, who
+    /// did not end it and may not be looking at the watch, then saves it to
     /// Health, where the lost session left nothing.
     ///
     /// The iPhone's copy comes first: the user can start another workout while
@@ -177,8 +178,10 @@ extension WorkoutManager {
             distanceMeters: nil,
             healthWorkoutId: nil
         )
+        guard isQueued else { return }
+        notifyEndedEarly()
         // Without points the end is unknown, so there is no workout to save.
-        guard isQueued, end > recording.startedAt else { return }
+        guard end > recording.startedAt else { return }
         do {
             try await saveInterrupted(recording, points, end)
         } catch {

@@ -55,4 +55,9 @@
     <string name="complication_label">Letztes Training</string>
     <string name="complication_to_sync">Zu synchr.</string>
     <string name="heart_rate_description">Herzfrequenz %1$d Schläge pro Minute</string>
+    <string name="workout_alert_channel">Trainingshinweise</string>
+    <string name="workout_interrupted_title">Training unterbrochen</string>
+    <string name="workout_interrupted_text">Tippe, um zurückzukehren</string>
+    <string name="workout_ended_early_title">Training vorzeitig beendet</string>
+    <string name="workout_ended_early_text">Es wurde gespeichert und wird an dein Smartphone gesendet.</string>
 </resources>

@@ -54,12 +54,17 @@ class ExerciseService : Service() {
             .build()
             .apply(applicationContext)
 
+        val notices = WorkoutNotices(this)
         try {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification.build(), foregroundTypes())
+            notices.cancelInterrupted()
         } catch (error: Exception) {
-            // Starting from the background (for example a relaunch by Play
-            // Services) can be refused; Health Services keeps recording.
+            // Starting from the background (for example a restart after the
+            // process died, or with location revoked) can be refused. Health
+            // Services may still run the workout, and opening the app returns
+            // to it; if it ended, the restore replaces this notice.
             Log.w(TAG, "Could not start the workout foreground service", error)
+            if ((application as EndurainWearApplication).recorder.hasSavedRecording()) notices.postInterrupted()
             stopSelf()
         }
         return START_STICKY
