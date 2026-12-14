@@ -356,6 +356,35 @@ void main() {
       await second.close();
     });
 
+    test('lists and binds activities through an index', () async {
+      final dbPath = '${tempDir.path}${Platform.pathSeparator}activity.db';
+      final store = SqfliteActivityStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: dbPath,
+      );
+      await store.list();
+      await store.close();
+
+      final db = await databaseFactoryFfi.openDatabase(dbPath);
+      addTearDown(db.close);
+      Future<String> plan(String query) async =>
+          (await db.rawQuery('EXPLAIN QUERY PLAN $query'))
+              .map((row) => row['detail'])
+              .join('; ');
+
+      expect(
+        await plan('SELECT * FROM local_activity ORDER BY ended_at DESC'),
+        contains('USING INDEX'),
+      );
+      expect(
+        await plan(
+          'SELECT * FROM local_activity '
+          "WHERE connection_origin = 'o' AND connection_profile_id = 'p'",
+        ),
+        contains('USING INDEX'),
+      );
+    });
+
     test(
       'is at the current schema version, without a schema_version table',
       () async {
@@ -368,7 +397,7 @@ void main() {
         await store.list();
 
         final db = await databaseFactoryFfi.openDatabase(dbPath);
-        expect(await db.getVersion(), 14);
+        expect(await db.getVersion(), 15);
         expect(
           await db.query(
             'sqlite_master',
@@ -612,8 +641,10 @@ void main() {
       );
       await seeded.close();
       // v11 changes rows, not columns, so without the columns of v12 and v13
-      // the file is back at v10.
+      // and the indexes of v15 the file is back at v10.
       final db = await databaseFactoryFfi.openDatabase(dbPath);
+      await db.execute('DROP INDEX local_activity_ended_at_idx');
+      await db.execute('DROP INDEX local_activity_connection_idx');
       for (final column in const [
         'moving_duration_seconds',
         'average_heart_rate_bpm',
