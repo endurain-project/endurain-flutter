@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:endurain/core/services/app_preferences_store.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 void main() {
   late Directory tempDir;
@@ -86,6 +88,19 @@ void main() {
       supportDirectoryProvider: () async => tempDir,
     );
     expect(await legacy.isFreshInstall(), isFalse);
+  });
+
+  test('an upgrade keeps the install marker it had in the platform '
+      'preferences', () async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData({
+          'endurain.install_marker': 'true',
+        });
+    final upgraded = AppPreferencesStore(
+      supportDirectoryProvider: () async => tempDir,
+    );
+
+    expect(await upgraded.isFreshInstall(), isFalse);
   });
 
   test(

@@ -7,6 +7,19 @@ const String privateStorageDirectoryName = 'endurain_private';
 const String privateDatabaseDirectoryName = 'databases';
 const int _crossDeviceLinkErrorCode = 18;
 
+/// The private storage directory under [supportDirectory], created when
+/// missing. Both platforms exclude it from device backups.
+Directory privateStorageDirectory(Directory supportDirectory) {
+  final directory = Directory(
+    '${supportDirectory.path}${Platform.pathSeparator}'
+    '$privateStorageDirectoryName',
+  );
+  if (!directory.existsSync()) {
+    directory.createSync(recursive: true);
+  }
+  return directory;
+}
+
 Future<String> privateDatabasePath({
   required DatabaseFactory databaseFactory,
   required String fileName,
@@ -15,9 +28,8 @@ Future<String> privateDatabasePath({
   final supportDirectory =
       await (supportDirectoryProvider ?? getApplicationSupportDirectory)();
   final databaseDirectory = Directory(
-    '${supportDirectory.path}${Platform.pathSeparator}'
-    '$privateStorageDirectoryName${Platform.pathSeparator}'
-    '$privateDatabaseDirectoryName',
+    '${privateStorageDirectory(supportDirectory).path}'
+    '${Platform.pathSeparator}$privateDatabaseDirectoryName',
   );
   if (!databaseDirectory.existsSync()) {
     databaseDirectory.createSync(recursive: true);

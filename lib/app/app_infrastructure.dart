@@ -42,6 +42,7 @@ class AppInfrastructure {
   late final ApiEndpoints endpoints = ApiEndpoints(config);
 
   late final SecureStorageService secureStorage = SecureStorageService(
+    preferences: preferences,
     diagnostics: diagnostics,
   );
 

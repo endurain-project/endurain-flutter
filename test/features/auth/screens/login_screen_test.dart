@@ -24,6 +24,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/fake_app_links_service.dart';
+import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/fake_url_launcher_service.dart';
 import '../../../helpers/widget_test_app.dart';
 
@@ -552,7 +553,7 @@ LoginController _controller({
   required http.Client client,
   AppConfig config = AppConfig.defaults,
 }) {
-  final storage = SecureStorageService();
+  final storage = SecureStorageService(preferences: FakePreferencesStore());
   return LoginController(
     authCoordinator: AuthCoordinator(
       authService: AuthService(storage: storage, httpClient: client),

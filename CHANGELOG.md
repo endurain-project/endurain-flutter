@@ -164,6 +164,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
 - Diagnostics and crash reports redact email addresses, host names and IP addresses in socket errors, and the credentials of `Authorization` values (`Bearer`, `Basic` and `Digest`).
 - A single sign-on callback, success or error, is ignored when no sign-in is in progress, so another app can no longer cancel or reset a sign-in that hasn't started.
 - The GitLab mirror passes its tokens in request headers instead of in remote URLs.
+- App settings, including the server address, are no longer in device backups on Android and iPhone. They are kept in the app's private folder, which backups leave out, and move there on the first launch after the update. A restored device starts with default settings, as it already started signed out.
 - When the server redirects a request to another host, the device ID is dropped along with the credentials.
 - The app refuses a server answer larger than 8 MB instead of reading it all into memory.
 
