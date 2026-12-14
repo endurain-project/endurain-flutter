@@ -977,6 +977,61 @@ void main() {
         expect(waits, [const Duration(seconds: 120)]);
       });
 
+      test('a 409 for an upload still in flight is retried at once', () async {
+        final record = await _createRecord(repository, id: 'svc_in_flight');
+        final waits = <Duration>[];
+        final keys = <String?>[];
+        final service = ActivityUploadService(
+          config: const ActivityUploadConfig(
+            endpoint: '/upload',
+            fieldName: 'file',
+          ),
+          retryPolicy: ActivityUploadRetryPolicy(
+            maxAttempts: 3,
+            delay: (_, wait) async => waits.add(wait),
+          ),
+          uploadFile:
+              (
+                _,
+                _,
+                _, {
+                idempotencyKey,
+                expectedOrigin,
+                expectedProfileId,
+              }) async {
+                keys.add(idempotencyKey);
+                if (keys.length == 1) {
+                  // The server is still serving an earlier request with this
+                  // key, for example one sent before the app was killed.
+                  return http.StreamedResponse(
+                    Stream.value(
+                      utf8.encode(
+                        '{"type":"urn:endurain:error:idempotency-key-in-flight"}',
+                      ),
+                    ),
+                    409,
+                    headers: {ApiConstants.retryAfterHeader: '1'},
+                  );
+                }
+                return http.StreamedResponse(
+                  const Stream<List<int>>.empty(),
+                  201,
+                );
+              },
+        );
+
+        final result = await service.performUploadAttempt(
+          record: record,
+          repository: repository,
+        );
+
+        expect(result.uploadStatus, LocalActivityUploadStatus.uploaded);
+        expect(keys, hasLength(2));
+        expect(keys.toSet(), hasLength(1));
+        // The 1 s the server asks for is under the policy delay.
+        expect(waits, [const Duration(seconds: 2)]);
+      });
+
       test('a long Retry-After defers the retry to the next drain', () async {
         final record = await _createRecord(repository, id: 'svc_long_wait');
         final waits = <Duration>[];

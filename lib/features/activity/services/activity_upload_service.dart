@@ -131,6 +131,18 @@ class ActivityUploadService {
       return null;
     }
     final problemType = await _readProblemType(response);
+    if (problemType == ApiResponse.idempotencyKeyInFlightType) {
+      // The server still serves an earlier upload with this record's key,
+      // such as one sent before the app was killed. Repeating it after the
+      // Retry-After returns that upload's outcome.
+      throw AppException(
+        AppErrorCode.activityUploadFailed,
+        details: 'HTTP $status',
+        statusCode: status,
+        isTransient: true,
+        retryAfter: ApiResponse.retryAfter(response.headers),
+      );
+    }
     if (status == 409) {
       // The server's cap on open uploads (10 per user). Not worth an
       // immediate retry, but the next drain uploads it once a job finishes.

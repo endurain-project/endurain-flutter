@@ -71,9 +71,10 @@ abstract final class ActivityUploadFailures {
 
   /// Returns true if [error] represents a failure worth retrying (5xx, 408 or
   /// 429 response, a server upgrade, a timeout, an unreachable server, a failed
-  /// TLS handshake or other network-level I/O error, or secure storage
-  /// temporarily unreadable). Auth failures, missing GPX, and configuration
-  /// errors are not transient.
+  /// TLS handshake or other network-level I/O error, secure storage
+  /// temporarily unreadable, or any failure marked
+  /// [AppException.isTransient]). Auth failures, missing GPX, and
+  /// configuration errors are not transient.
   ///
   /// An unexpected non-[AppException] (e.g. a `TypeError`/`StateError` from a
   /// programming bug) is only retried when it is a known I/O/network failure;
@@ -83,7 +84,8 @@ abstract final class ActivityUploadFailures {
     if (error is! AppException) {
       return isTransientIoError(error);
     }
-    if (error.code == AppErrorCode.requestTimeout ||
+    if (error.isTransient ||
+        error.code == AppErrorCode.requestTimeout ||
         error.code == AppErrorCode.networkUnavailable ||
         error.code == AppErrorCode.secureConnectionFailed ||
         error.code == AppErrorCode.serverUpgradeInProgress ||

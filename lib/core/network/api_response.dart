@@ -45,6 +45,13 @@ class ApiResponse {
   static const String upgradeInProgressType =
       'urn:endurain:error:upgrade-in-progress';
 
+  /// The problem `type` of the `409` refusing a request whose
+  /// `Idempotency-Key` an earlier request still being served carries. Sent
+  /// with a `Retry-After`, after which the repeated request gets that one's
+  /// outcome.
+  static const String idempotencyKeyInFlightType =
+      'urn:endurain:error:idempotency-key-in-flight';
+
   /// The failed [response] as an [AppException] with [code], or with
   /// [AppErrorCode.serverUpgradeInProgress] when the server is upgrading: that
   /// refusal is the same for every request and says nothing about this one.
