@@ -412,6 +412,81 @@ void main() {
         _throwsCode(AppErrorCode.unsupportedHttpMethod),
       );
     });
+    group('response size', () {
+      test('refuses a body larger than the cap and stops reading', () async {
+        var chunksPulled = 0;
+        const chunk = 64 * 1024;
+        final client = BaseHttpClient(
+          httpClient: MockClient.streaming((request, _) async {
+            Stream<List<int>> body() async* {
+              while (true) {
+                chunksPulled++;
+                yield List<int>.filled(chunk, 0x20);
+              }
+            }
+
+            return http.StreamedResponse(body(), 200);
+          }),
+        );
+
+        await expectLater(
+          client.get(Uri.parse('https://example.test/endpoint')),
+          throwsA(
+            isA<AppException>().having(
+              (e) => e.code,
+              'code',
+              AppErrorCode.unexpectedResponseFormat,
+            ),
+          ),
+        );
+        // Reading stopped just past the cap instead of buffering forever.
+        expect(
+          chunksPulled,
+          lessThanOrEqualTo(ApiConstants.maxResponseBytes ~/ chunk + 2),
+        );
+      });
+
+      test('refuses a declared Content-Length over the cap unread', () async {
+        var bodyRead = false;
+        final client = BaseHttpClient(
+          httpClient: MockClient.streaming((request, _) async {
+            Stream<List<int>> body() async* {
+              bodyRead = true;
+              yield const [0x7b, 0x7d];
+            }
+
+            return http.StreamedResponse(
+              body(),
+              200,
+              contentLength: ApiConstants.maxResponseBytes + 1,
+            );
+          }),
+        );
+
+        await expectLater(
+          client.get(Uri.parse('https://example.test/endpoint')),
+          throwsA(isA<AppException>()),
+        );
+        expect(bodyRead, isFalse);
+      });
+
+      test('reads a body at the cap', () async {
+        final client = BaseHttpClient(
+          httpClient: MockClient((request) async {
+            return http.Response.bytes(
+              List<int>.filled(ApiConstants.maxResponseBytes, 0x20),
+              200,
+            );
+          }),
+        );
+
+        final response = await client.get(
+          Uri.parse('https://example.test/endpoint'),
+        );
+
+        expect(response.bodyBytes, hasLength(ApiConstants.maxResponseBytes));
+      });
+    });
   });
 }
 

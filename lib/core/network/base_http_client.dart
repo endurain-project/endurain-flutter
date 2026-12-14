@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
@@ -173,7 +174,43 @@ class BaseHttpClient {
           'Unsupported request body type ${body.runtimeType}',
         );
     }
-    return http.Response.fromStream(await _client.send(request));
+    return _readCapped(await _client.send(request));
+  }
+
+  /// Reads [response] like [http.Response.fromStream], refusing a body over
+  /// [ApiConstants.maxResponseBytes] with
+  /// [AppErrorCode.unexpectedResponseFormat] as soon as it is known to be one.
+  static Future<http.Response> _readCapped(
+    http.StreamedResponse response,
+  ) async {
+    const limit = ApiConstants.maxResponseBytes;
+    final declared = response.contentLength;
+    if (declared != null && declared > limit) {
+      throw const AppException(
+        AppErrorCode.unexpectedResponseFormat,
+        details: 'response too large',
+      );
+    }
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in response.stream) {
+      if (bytes.length + chunk.length > limit) {
+        // Leaving the loop cancels the subscription, which closes the stream.
+        throw const AppException(
+          AppErrorCode.unexpectedResponseFormat,
+          details: 'response too large',
+        );
+      }
+      bytes.add(chunk);
+    }
+    return http.Response.bytes(
+      bytes.takeBytes(),
+      response.statusCode,
+      request: response.request,
+      headers: response.headers,
+      isRedirect: response.isRedirect,
+      persistentConnection: response.persistentConnection,
+      reasonPhrase: response.reasonPhrase,
+    );
   }
 
   // ---------------------------------------------------------------------------

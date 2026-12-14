@@ -114,14 +114,21 @@ class ApiResponse {
         return null;
       }
     } catch (_) {
-      // Body is not JSON — return a bounded, sanitized snippet so a
-      // misbehaving server cannot surface arbitrary HTML or large responses.
-      return _bounded(response.body);
+      // Not JSON: only a plain-text answer is a message meant for people. An
+      // HTML error page from a reverse proxy, or a body of unknown type, is
+      // markup, so the caller falls back to its own message.
+      return _isPlainText(response) ? _bounded(response.body) : null;
     }
 
     // JSON body but not a map (e.g. an array): do not surface raw content.
     return null;
   }
+
+  static bool _isPlainText(http.Response response) =>
+      response.headers['content-type']?.toLowerCase().startsWith(
+        'text/plain',
+      ) ??
+      false;
 
   // Maximum character length returned as an error detail. Long or HTML bodies
   // are truncated to prevent arbitrary server text reaching the UI.

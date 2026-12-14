@@ -127,6 +127,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
 - On Android, a Wear OS workout too large for the phone to accept is no longer read again each time the app checks for workouts from the watch.
 - GPX files are written atomically, so an interrupted write can no longer leave a truncated file.
 - A `403` from the server or a proxy while the app renews the session no longer signs you out. Only a `401` ends the session.
+- An error page from a proxy no longer shows as the error message. Only a plain-text answer from the server does.
 - On Android, discarding a recording while a location fix is being saved no longer brings the recording back as a failed one.
 - On Android, resuming a recording no longer leaves the saved session marked as recording when the system refuses to restart the recorder. The session stays paused and can be resumed again.
 - Pausing or stopping a recording that had failed no longer adds the time since the failure to its duration, on Android and iPhone.
@@ -160,6 +161,8 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
 - Diagnostics and crash reports redact email addresses, host names and IP addresses in socket errors, and the credentials of `Authorization` values (`Bearer`, `Basic` and `Digest`).
 - A single sign-on callback, success or error, is ignored when no sign-in is in progress, so another app can no longer cancel or reset a sign-in that hasn't started.
 - The GitLab mirror passes its tokens in request headers instead of in remote URLs.
+- When the server redirects a request to another host, the device ID is dropped along with the credentials.
+- The app refuses a server answer larger than 8 MB instead of reading it all into memory.
 
 ### Removed
 
