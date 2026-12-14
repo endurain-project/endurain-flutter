@@ -38,6 +38,36 @@ void main() {
       expect(error.statusCode, 400);
     });
 
+    for (final status in [408, 429, 503]) {
+      test('a $status failure carries its Retry-After', () {
+        final response = http.Response(
+          '',
+          status,
+          headers: {'retry-after': '30'},
+        );
+
+        final error = ApiResponse.failure(response, AppErrorCode.loginFailed);
+
+        expect(error.retryAfter, const Duration(seconds: 30));
+      });
+    }
+
+    test('a failure that is not a pacing refusal ignores Retry-After', () {
+      final response = http.Response('', 400, headers: {'retry-after': '30'});
+
+      final error = ApiResponse.failure(response, AppErrorCode.loginFailed);
+
+      expect(error.retryAfter, isNull);
+    });
+
+    test('a malformed Retry-After is ignored', () {
+      final response = http.Response('', 429, headers: {'retry-after': 'soon'});
+
+      final error = ApiResponse.failure(response, AppErrorCode.loginFailed);
+
+      expect(error.retryAfter, isNull);
+    });
+
     test('uses plain body as error detail when response is not JSON', () {
       final response = http.Response(
         'Server unavailable',

@@ -212,6 +212,32 @@ void main() {
       });
     }
 
+    test('waits the Retry-After of a refused status check', () async {
+      final waits = <Duration>[];
+      var fetches = 0;
+      final service = _service(
+        uploadBody: {'id': 'job-1'},
+        jobs: const [],
+        waits: waits,
+        fetch: (_) async {
+          fetches++;
+          if (fetches == 1) {
+            // As ApiResponse reports a 503 the server paces.
+            throw const AppException(
+              AppErrorCode.activityUploadFailed,
+              statusCode: 503,
+              retryAfter: Duration(seconds: 5),
+            );
+          }
+          return {'id': 'job-1', 'status': 'succeeded'};
+        },
+      );
+
+      await service.uploadGpx(_request());
+
+      expect(waits, const [Duration(seconds: 2), Duration(seconds: 5)]);
+    });
+
     test('stops on a permanent status check error', () async {
       var fetches = 0;
       final service = _service(

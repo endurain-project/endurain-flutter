@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:http/http.dart' as http;
 
@@ -56,8 +57,27 @@ class ApiResponse {
       statusCode: response.statusCode,
       problemType: type,
       isTransient: isUpgrading,
+      retryAfter: refusalRetryAfter(response.statusCode, response.headers),
     );
   }
+
+  /// The `Retry-After` in [headers] (lower-cased names), given in seconds,
+  /// the form Endurain sends; `null` when absent or malformed.
+  static Duration? retryAfter(Map<String, String> headers) {
+    final seconds = int.tryParse(
+      headers[ApiConstants.retryAfterHeader]?.trim() ?? '',
+    );
+    return seconds == null || seconds < 0 ? null : Duration(seconds: seconds);
+  }
+
+  /// The [retryAfter] of a refusal whose [status] asks the client to wait
+  /// before trying again; `null` for any other status.
+  static Duration? refusalRetryAfter(int status, Map<String, String> headers) {
+    return _pacingStatuses.contains(status) ? retryAfter(headers) : null;
+  }
+
+  /// Refusals whose `Retry-After` paces the next attempt.
+  static const Set<int> _pacingStatuses = {408, 429, 503};
 
   /// The RFC 9457 problem `type` of [response], or `null` when its body is not
   /// a problem document.

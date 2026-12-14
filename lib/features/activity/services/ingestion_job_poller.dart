@@ -100,7 +100,9 @@ class IngestionJobPoller {
       } on AppException catch (error) {
         // A transient status check failure must not abandon a job that may
         // still succeed; auth and permanent (4xx) failures end the attempt.
+        // A refusal's Retry-After paces the next check.
         if (_isTransientPollError(error)) {
+          nextWait = error.retryAfter;
           continue;
         }
         rethrow;

@@ -140,9 +140,7 @@ class ActivityUploadService {
         statusCode: 409,
       );
     }
-    final retryAfter = _retryAfterStatuses.contains(status)
-        ? parseRetryAfter(response.headers[ApiConstants.retryAfterHeader])
-        : null;
+    final retryAfter = ApiResponse.refusalRetryAfter(status, response.headers);
     if (problemType == ApiResponse.upgradeInProgressType) {
       throw AppException(
         AppErrorCode.serverUpgradeInProgress,
@@ -163,9 +161,6 @@ class ActivityUploadService {
       retryAfter: retryAfter,
     );
   }
-
-  /// Refused-upload statuses whose `Retry-After` paces the next attempt.
-  static const Set<int> _retryAfterStatuses = {408, 429, 503};
 
   /// [AppException.details] of an upload the server refused because an
   /// administrator requires two-step verification the account has not set up.
@@ -199,9 +194,7 @@ class ActivityUploadService {
     http.StreamedResponse response,
     ActivityUploadConfig config,
   ) async {
-    final retryAfter = parseRetryAfter(
-      response.headers[ApiConstants.retryAfterHeader],
-    );
+    final retryAfter = ApiResponse.retryAfter(response.headers);
     final location = response.headers[ApiConstants.contentLocationHeader];
     if (location != null && config.isJobPath(location)) {
       await response.stream.drain<void>();
@@ -220,12 +213,6 @@ class ActivityUploadService {
       // No readable job: treated as finished, like an inline import.
     }
     return null;
-  }
-
-  /// Parses a `Retry-After` given in seconds (the form Endurain sends).
-  static Duration? parseRetryAfter(String? value) {
-    final seconds = int.tryParse(value?.trim() ?? '');
-    return seconds == null || seconds < 0 ? null : Duration(seconds: seconds);
   }
 
   /// Performs a complete upload workflow for [record]:
