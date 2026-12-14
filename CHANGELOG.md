@@ -131,6 +131,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
 - An error page from a proxy no longer shows as the error message. Only a plain-text answer from the server does.
 - On Android, a recording that cannot be saved when it starts reports a save error instead of a read error, as on iPhone.
 - On iPhone, a recording whose location updates stop by themselves ends with an error instead of carrying on without a route.
+- On iPhone, resuming a recording without location access keeps it paused, as on Android, so it can be resumed once access is back. Before, the recording failed.
 - On Android, discarding a recording while a location fix is being saved no longer brings the recording back as a failed one.
 - On Android, resuming a recording no longer leaves the saved session marked as recording when the system refuses to restart the recorder. The session stays paused and can be resumed again.
 - Pausing or stopping a recording that had failed no longer adds the time since the failure to its duration, on Android and iPhone.

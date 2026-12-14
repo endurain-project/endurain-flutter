@@ -249,10 +249,10 @@ final class ActivityRecorderChannel:
             return
         }
         if !(await recorder.resumeCollection(nowMillis: nowMillis)) {
-            guard await persistSession(
-                updated.copyWith(status: ActiveActivitySessionData.statusFailed),
-                result: result
-            ) else {
+            // The recorder already reported why (location access). The
+            // recording itself is intact, so the paused session goes back,
+            // as on Android, and can be resumed once access is back.
+            guard await persistSession(session, result: result) else {
                 return
             }
             result(FlutterError(

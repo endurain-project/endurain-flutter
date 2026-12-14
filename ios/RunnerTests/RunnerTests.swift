@@ -157,6 +157,42 @@ final class ActivityRecorderChannelPersistenceTests: XCTestCase {
     )
   }
 
+  func testAResumeWithoutLocationAccessKeepsTheSessionPaused() async throws {
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent(UUID().uuidString, isDirectory: true)
+    addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+    let store = ActiveActivityStore(activeDirectory: directory)
+    let paused = ActiveActivitySessionData(
+      localSessionId: "paused_session",
+      activityType: "run",
+      status: ActiveActivitySessionData.statusPaused,
+      startedAt: IsoTime.format(Date().addingTimeInterval(-600)),
+      pausedAt: IsoTime.nowUtc(),
+      elapsedDurationSeconds: 120
+    )
+    try await store.saveSession(paused)
+    let manager = RecoveryLocationManager()
+    manager.permission = .denied
+    let source = FakeLiveLocationSource()
+    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
+    let channel = ActivityRecorderChannel(store: store, recorder: recorder)
+    var reply: Any? = "pending"
+
+    channel.handle(FlutterMethodCall(methodName: ActivityRecorderChannel.methodResume, arguments: nil)) {
+      reply = $0
+    }
+    await recorder.pipeline.settle()
+
+    // As on Android: the recording is intact, so it stays paused and can be
+    // resumed once access is back.
+    XCTAssertEqual((reply as? FlutterError)?.code, ActivityRecorderChannel.errorService)
+    XCTAssertEqual(source.startCount, 0)
+    let stored = try unwrapped(await store.loadSession())
+    XCTAssertEqual(stored.status, ActiveActivitySessionData.statusPaused)
+    XCTAssertEqual(stored.pausedAt, paused.pausedAt)
+    XCTAssertEqual(stored.elapsedDurationSeconds, 120)
+  }
+
   func testStoppingAFailedSessionKeepsTheElapsedTimeStoredAtTheFailure() async throws {
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
