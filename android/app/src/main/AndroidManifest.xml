@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Location permissions -->
@@ -124,6 +125,11 @@
             android:name="com.endurain.endurain.activity.ActivityRecorderService"
             android:exported="false"
             android:foregroundServiceType="location|connectedDevice" />
+        <!-- geolocator's foreground service: positions come from geolocator only
+             in the foreground, and recording runs in ActivityRecorderService. -->
+        <service
+            android:name="com.baseflow.geolocator.GeolocatorLocationService"
+            tools:node="remove" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

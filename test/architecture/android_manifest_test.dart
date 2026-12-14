@@ -229,6 +229,24 @@ void main() {
       expect(rules, isNot(contains('path="app_support"')));
     }
   });
+
+  test('Android drops the location service geolocator merges in', () {
+    // The app records through its own ActivityRecorderService and asks
+    // geolocator only for foreground positions, so the plugin's foreground
+    // service would be an unused component declaring a location type.
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+
+    expect(
+      manifest,
+      matches(
+        RegExp(
+          r'<service\s+android:name="com\.baseflow\.geolocator\.'
+          r'GeolocatorLocationService"\s+tools:node="remove"\s*/>',
+        ),
+      ),
+    );
+  });
 }
 
 /// The managed ("Endurain Cloud") origin this build targets, or `null` when it
