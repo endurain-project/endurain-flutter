@@ -33,7 +33,7 @@ extension CoreLocationActivityRecorder {
             return
         }
         segmenter.resumedFromPause = true
-        ActivityRecorderCoordinator.shared.emitSession(
+        pipeline.events.emitSession(
             type: ActivityRecorderCoordinator.eventAutoResumed,
             session: resumed
         )
@@ -114,7 +114,7 @@ extension CoreLocationActivityRecorder {
             await stopAfterPersistenceFailure()
             return
         }
-        ActivityRecorderCoordinator.shared.emitSession(
+        pipeline.events.emitSession(
             type: ActivityRecorderCoordinator.eventAutoPaused,
             session: paused
         )

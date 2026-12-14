@@ -11,7 +11,7 @@ extension CoreLocationActivityRecorder {
     func mayCollect() -> Bool {
         switch manager.authorizationStatus {
         case .denied, .restricted:
-            ActivityRecorderCoordinator.shared.emitFailed(
+            pipeline.events.emitFailed(
                 ActivityRecorderCoordinator.reasonPermissionLost
             )
             return false
@@ -19,7 +19,7 @@ extension CoreLocationActivityRecorder {
             // When In Use is enough: the background activity session keeps
             // updates coming with the screen locked.
             manager.requestWhenInUseAuthorization()
-            ActivityRecorderCoordinator.shared.emitFailed(
+            pipeline.events.emitFailed(
                 ActivityRecorderCoordinator.reasonPermissionLost
             )
             return false
@@ -30,7 +30,7 @@ extension CoreLocationActivityRecorder {
             // Approximate fixes all fail `LocationFixPolicy`'s accuracy gate,
             // so the recording would have no route.
             requestFullAccuracyIfNeeded()
-            ActivityRecorderCoordinator.shared.emitFailed(
+            pipeline.events.emitFailed(
                 ActivityRecorderCoordinator.reasonPrecisionRequired
             )
             return false
@@ -75,7 +75,7 @@ extension CoreLocationActivityRecorder {
     func stopAndFail(_ reason: String) async {
         await stopCollection()
         await persistFailure()
-        ActivityRecorderCoordinator.shared.emitFailed(reason)
+        pipeline.events.emitFailed(reason)
     }
 
     /// Persists `statusFailed` so recovery requires explicit user action even

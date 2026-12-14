@@ -273,6 +273,41 @@ final class ActivityRecorderChannelPersistenceTests: XCTestCase {
     XCTAssertEqual(events.last, ActivityRecorderCoordinator.eventRecoverableStateChanged)
   }
 
+  /// Each recorder reports to the Flutter listener of its own channel only,
+  /// so another recorder (such as the hosted app's) cannot take its events.
+  func testEachRecorderReportsOnlyToItsOwnListener() async throws {
+    func makeChannel() -> (ActivityRecorderChannel, CoreLocationActivityRecorder) {
+      let directory = FileManager.default.temporaryDirectory
+        .appendingPathComponent(UUID().uuidString, isDirectory: true)
+      addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+      let store = ActiveActivityStore(activeDirectory: directory)
+      let recorder = CoreLocationActivityRecorder(
+        store: store, manager: RecoveryLocationManager(), locationSource: FakeLiveLocationSource()
+      )
+      return (ActivityRecorderChannel(store: store, recorder: recorder), recorder)
+    }
+    let (first, firstRecorder) = makeChannel()
+    let (second, _) = makeChannel()
+    defer {
+      _ = first.onCancel(withArguments: nil)
+      _ = second.onCancel(withArguments: nil)
+    }
+    var firstEvents: [String] = []
+    var secondEvents: [String] = []
+    _ = first.onListen(withArguments: nil) { payload in
+      if let type = (payload as? [String: Any])?["type"] as? String { firstEvents.append(type) }
+    }
+    _ = second.onListen(withArguments: nil) { payload in
+      if let type = (payload as? [String: Any])?["type"] as? String { secondEvents.append(type) }
+    }
+
+    first.handle(FlutterMethodCall(methodName: ActivityRecorderChannel.methodDiscard, arguments: nil)) { _ in }
+    await firstRecorder.pipeline.settle()
+
+    XCTAssertEqual(firstEvents, [ActivityRecorderCoordinator.eventRecoverableStateChanged])
+    XCTAssertEqual(secondEvents, [])
+  }
+
   private func assertFailedWrite(method: String, initialStatus: String? = nil) async throws {
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -417,12 +452,12 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     let source = FakeLiveLocationSource()
     let recorder = makeRecorder(store, source: source)
     var events: [[String: Any]] = []
-    ActivityRecorderCoordinator.shared.attach { payload in
+    recorder.pipeline.events.attach { payload in
       if let event = payload as? [String: Any] {
         events.append(event)
       }
     }
-    defer { ActivityRecorderCoordinator.shared.detach() }
+    defer { recorder.pipeline.events.detach() }
     let started = await recorder.startCollection()
     XCTAssertTrue(started)
 
@@ -540,12 +575,12 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     manager.permission = .denied
     let recorder = makeRecorder(store, manager: manager, source: source)
     var events: [[String: Any]] = []
-    ActivityRecorderCoordinator.shared.attach { payload in
+    recorder.pipeline.events.attach { payload in
       if let event = payload as? [String: Any] {
         events.append(event)
       }
     }
-    defer { ActivityRecorderCoordinator.shared.detach() }
+    defer { recorder.pipeline.events.detach() }
 
     let recovered = await recorder.recoverActiveSession()
     XCTAssertEqual(recovered?.status, ActiveActivitySessionData.statusPaused)
@@ -797,12 +832,12 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     let source = FakeLiveLocationSource()
     let recorder = makeRecorder(store, manager: manager, source: source)
     var events: [[String: Any]] = []
-    ActivityRecorderCoordinator.shared.attach { payload in
+    recorder.pipeline.events.attach { payload in
       if let event = payload as? [String: Any] {
         events.append(event)
       }
     }
-    defer { ActivityRecorderCoordinator.shared.detach() }
+    defer { recorder.pipeline.events.detach() }
 
     var started = await recorder.startCollection()
     XCTAssertFalse(started)
@@ -878,12 +913,12 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     let source = FakeLiveLocationSource()
     let recorder = makeRecorder(store, manager: manager, source: source)
     var events: [[String: Any]] = []
-    ActivityRecorderCoordinator.shared.attach { payload in
+    recorder.pipeline.events.attach { payload in
       if let event = payload as? [String: Any] {
         events.append(event)
       }
     }
-    defer { ActivityRecorderCoordinator.shared.detach() }
+    defer { recorder.pipeline.events.detach() }
     let started = await recorder.startCollection()
     XCTAssertTrue(started)
 

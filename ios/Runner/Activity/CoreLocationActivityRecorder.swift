@@ -434,7 +434,7 @@ final class CoreLocationActivityRecorder:
         lastStoredLocation = location
 
         // Emitted only now that the point is durable.
-        ActivityRecorderCoordinator.shared.emitPointBatch(
+        pipeline.events.emitPointBatch(
             [point],
             localSessionId: session.localSessionId,
             pointOffset: nextPointOffset
