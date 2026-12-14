@@ -26,6 +26,19 @@ object SessionTiming {
         return session.elapsedDurationSeconds + max(0, segmentSeconds)
     }
 
+    /**
+     * When an elapsed-time counter that runs while [session] records read
+     * zero, so it shows the recorded time without an update every second (the
+     * recording notification); null when it does not record.
+     */
+    fun counterStartMillis(session: ActiveActivitySessionData, nowMillis: Long): Long? {
+        if (session.status != ActiveActivitySessionData.STATUS_RECORDING) {
+            return null
+        }
+        val anchor = IsoTime.toEpochMillis(session.resumedAt ?: session.startedAt) ?: nowMillis
+        return anchor - session.elapsedDurationSeconds * 1000L
+    }
+
     fun afterInterruption(
         session: ActiveActivitySessionData,
         lastPointMillis: Long?,

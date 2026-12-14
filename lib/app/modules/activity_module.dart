@@ -197,8 +197,9 @@ class ActivityModule {
       activeConnectionProfile: _auth.session.getConnectionProfile,
       diagnostics: _infra.diagnostics,
       liveActivity: RecordingLiveActivityPublisher(
-        // Only iOS has a Live Activity.
-        adapter: defaultTargetPlatform == TargetPlatform.iOS
+        // The native recorders show it: iOS on its Live Activity, Android in
+        // the recording notification.
+        adapter: isMobilePlatform
             ? MethodChannelRecordingLiveActivityAdapter()
             : const UnsupportedRecordingLiveActivityAdapter(),
         diagnostics: _infra.diagnostics,

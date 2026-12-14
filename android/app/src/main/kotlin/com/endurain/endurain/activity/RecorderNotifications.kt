@@ -9,7 +9,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.text.format.DateUtils
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.endurain.endurain.MainActivity
 import com.endurain.endurain.R
@@ -27,7 +29,60 @@ internal class RecorderNotifications(private val context: Context) {
     fun startingText(): String =
         context.getString(R.string.activity_recording_notification_starting)
 
-    fun build(title: String, text: String): Notification {
+    fun build(title: String, text: String): Notification = builder(title, text).build()
+
+    /**
+     * The notification of [session] with Flutter's [metrics]: a counter of the
+     * recorded time while it records, or the paused label and the time
+     * recorded while it is paused.
+     */
+    fun buildLive(metrics: RecordingNotificationMetrics, session: ActiveActivitySessionData): Notification {
+        val text = context.getString(
+            R.string.activity_recording_notification_metrics,
+            metrics.distanceLabel,
+            metrics.distanceValue,
+            metrics.speedLabel,
+            metrics.speedValue,
+        )
+        val counterStart = SessionTiming.counterStartMillis(session, System.currentTimeMillis())
+        if (counterStart != null) {
+            return builder(metrics.title, text)
+                .setWhen(counterStart)
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .build()
+        }
+        val title = context.getString(
+            R.string.activity_recording_notification_paused,
+            metrics.title,
+            metrics.pausedLabel,
+        )
+        return builder(title, text)
+            .setSubText(DateUtils.formatElapsedTime(session.elapsedDurationSeconds.toLong()))
+            .build()
+    }
+
+    /**
+     * Replaces the shown recording notification. Without the Android 13+
+     * notification permission it is not shown, so there is nothing to update.
+     */
+    fun show(notification: Notification) {
+        if (!hasNotificationPermission()) {
+            return
+        }
+        try {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        } catch (_: SecurityException) {
+            // The permission was revoked since the check.
+        }
+    }
+
+    private fun hasNotificationPermission(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+
+    private fun builder(title: String, text: String): NotificationCompat.Builder {
         val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentIntent = launchIntent?.let {
             PendingIntent.getActivity(
@@ -47,7 +102,6 @@ internal class RecorderNotifications(private val context: Context) {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .apply { contentIntent?.let { setContentIntent(it) } }
-            .build()
     }
 
     fun createChannel() {
@@ -71,10 +125,7 @@ internal class RecorderNotifications(private val context: Context) {
      * Tapping it opens the app, whose recovery offers to resume.
      */
     fun postInterrupted() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
+        if (!hasNotificationPermission()) {
             return
         }
         val manager =

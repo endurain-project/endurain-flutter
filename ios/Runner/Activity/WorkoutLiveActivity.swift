@@ -102,16 +102,14 @@ final class WorkoutLiveActivity {
         metrics: WorkoutActivityAttributes.Metrics,
         nowMillis: Int64
     ) -> WorkoutActivityAttributes.ContentState {
-        let elapsedMillis = Int64(session.elapsedDurationSeconds) * 1000
-        if session.status == ActiveActivitySessionData.statusRecording {
-            let anchorMillis = IsoTime.toEpochMillis(session.resumedAt ?? session.startedAt)
-                ?? nowMillis
+        if let counterStart = SessionTiming.counterStartMillis(session, nowMillis: nowMillis) {
             return WorkoutActivityAttributes.ContentState(
-                timerStart: date(anchorMillis - elapsedMillis),
+                timerStart: date(counterStart),
                 pausedAt: nil,
                 metrics: metrics
             )
         }
+        let elapsedMillis = Int64(session.elapsedDurationSeconds) * 1000
         let pausedAtMillis = IsoTime.toEpochMillis(session.pausedAt) ?? nowMillis
         return WorkoutActivityAttributes.ContentState(
             timerStart: date(pausedAtMillis - elapsedMillis),

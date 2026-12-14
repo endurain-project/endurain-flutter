@@ -1,5 +1,6 @@
-/// What the Lock Screen and Dynamic Island show for a recording, localized
-/// and formatted exactly as the recording screen shows it.
+/// What the iPhone Lock Screen and Dynamic Island, and the Android recording
+/// notification, show for a recording, localized and formatted exactly as
+/// the recording screen shows it.
 ///
 /// The elapsed time and the paused state are not part of it: the native
 /// recorder owns them, so they stay right while Flutter is not running.

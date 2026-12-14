@@ -40,6 +40,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
   - The activity details show the route map in a column of its own beside the summary.
   - The map screen docks the recording controls in a panel beside the map instead of floating them over it.
 - Screen readers announce the map and the route preview, read each live recording stat as its name and value together, and announce when a recording pauses itself.
+- On Android, the recording notification shows the elapsed time, distance and pace or speed, as the iPhone Live Activity does, and says when the recording is paused.
 
 ### Changed
 

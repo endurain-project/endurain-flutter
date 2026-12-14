@@ -50,8 +50,8 @@ class NativeActivityRecorderChannelContract {
   static const String requestNotificationPermission =
       'requestNotificationPermission';
 
-  /// iOS only: shows the formatted distance and pace or speed of the active
-  /// recording on its Live Activity. Android does not implement it.
+  /// Shows the formatted distance and pace or speed of the active recording
+  /// on the iOS Live Activity and in the Android recording notification.
   static const String updateLiveActivity = 'updateLiveActivity';
 
   // Event payload keys.
