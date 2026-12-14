@@ -23,22 +23,22 @@ class WorkoutFormatTest {
     }
 
     @Test
-    fun distanceIsKilometresOutsideImperialRegions() {
-        val distance = WorkoutFormat.distance(1500.0, Locale.GERMANY)
+    fun distanceIsKilometresInMetricUnits() {
+        val distance = WorkoutFormat.distance(1500.0, imperial = false, locale = Locale.GERMANY)
         assertFalse(distance.imperial)
         assertEquals("1,50", distance.value)
     }
 
     @Test
-    fun distanceIsMilesInImperialRegions() {
-        val distance = WorkoutFormat.distance(1609.344, Locale.US)
+    fun distanceIsMilesInImperialUnits() {
+        val distance = WorkoutFormat.distance(1609.344, imperial = true, locale = Locale.US)
         assertTrue(distance.imperial)
         assertEquals("1.00", distance.value)
     }
 
     @Test
     fun missingDistanceIsZero() {
-        assertEquals("0.00", WorkoutFormat.distance(null, Locale.forLanguageTag("en-AU")).value)
+        assertEquals("0.00", WorkoutFormat.distance(null, imperial = false, locale = Locale.forLanguageTag("en-AU")).value)
     }
 
     @Test
@@ -53,13 +53,6 @@ class WorkoutFormatTest {
                 ),
             )
         }
-    }
-
-    @Test
-    fun imperialRegionsMatchTheSharedFixture() {
-        val regions = SharedFixtures.load("imperial_regions.json").getJSONArray("regions")
-        val fixture = (0 until regions.length()).map { regions.getString(it) }.toSet()
-        assertEquals(fixture, WorkoutFormat.IMPERIAL_REGIONS)
     }
 
     @Test
@@ -107,11 +100,5 @@ class WorkoutFormatTest {
         assertEquals("36,0", WorkoutFormat.speed(10.0, imperial = false, locale = Locale.GERMANY))
         assertEquals("22.4", WorkoutFormat.speed(10.0, imperial = true, locale = Locale.US))
         assertEquals("0.0", WorkoutFormat.speed(null, imperial = false, locale = Locale.US))
-    }
-
-    @Test
-    fun imperialRegionsUseMiles() {
-        assertTrue(WorkoutFormat.imperial(Locale.US))
-        assertFalse(WorkoutFormat.imperial(Locale.GERMANY))
     }
 }

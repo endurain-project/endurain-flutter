@@ -102,6 +102,22 @@ final class WorkoutFormatTests: XCTestCase {
         }
     }
 
+    func testThePhoneAppsUnitsWinOverTheWatchsOwn() {
+        XCTAssertTrue(WorkoutFormat.usesMiles(phoneChoice: true, locale: Locale(identifier: "de_DE")))
+        XCTAssertFalse(WorkoutFormat.usesMiles(phoneChoice: false, locale: Locale(identifier: "en_US")))
+    }
+
+    func testBeforeThePhoneSendsItsUnitsTheWatchFollowsItsOwnMeasurementSystem() {
+        XCTAssertTrue(WorkoutFormat.usesMiles(phoneChoice: nil, locale: Locale(identifier: "en_US")))
+        XCTAssertTrue(WorkoutFormat.usesMiles(phoneChoice: nil, locale: Locale(identifier: "en_GB")))
+        XCTAssertFalse(WorkoutFormat.usesMiles(phoneChoice: nil, locale: Locale(identifier: "de_DE")))
+    }
+
+    func testDistanceShowsTheChosenUnit() {
+        XCTAssertEqual(WorkoutFormat.distance(1609.344, usesMiles: true, locale: posix), "1.00 mi")
+        XCTAssertEqual(WorkoutFormat.distance(1500, usesMiles: false, locale: posix), "1.50 km")
+    }
+
     func testDistanceValueHasTwoDecimalsWithoutAUnit() {
         XCTAssertEqual(WorkoutFormat.distanceValue(1500, imperial: false, locale: posix), "1.50")
         XCTAssertEqual(WorkoutFormat.distanceValue(1609.344, imperial: true, locale: posix), "1.00")

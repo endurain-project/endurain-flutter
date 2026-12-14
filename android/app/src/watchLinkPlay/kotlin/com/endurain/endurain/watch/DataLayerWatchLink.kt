@@ -91,6 +91,7 @@ class DataLayerWatchLink(private val context: Context) : WatchLink {
                 dataMap.putInt(WatchProtocol.KEY_VERSION, WatchProtocol.PAYLOAD_VERSION)
                 dataMap.putBoolean(WatchProtocol.KEY_AUTO_PAUSE_ENABLED, settings.autoPauseEnabled)
                 dataMap.putInt(WatchProtocol.KEY_AUTO_PAUSE_DELAY_SECONDS, settings.autoPauseDelaySeconds)
+                settings.measurementSystem?.let { dataMap.putString(WatchProtocol.KEY_MEASUREMENT_SYSTEM, it) }
             }
         // An unchanged item is not synced again, so publishing at every launch is cheap.
         await(dataClient.putDataItem(request.asPutDataRequest().setUrgent()))

@@ -90,7 +90,16 @@ class WatchTransportChannel(
                     return
                 }
                 runInBackground(result) {
-                    link.publishSettings(WatchSettings(enabled, delaySeconds))
+                    link.publishSettings(
+                        WatchSettings(
+                            autoPauseEnabled = enabled,
+                            autoPauseDelaySeconds = delaySeconds,
+                            measurementSystem =
+                                WatchProtocol.knownMeasurementSystem(
+                                    call.argument<Any>(WatchProtocol.KEY_MEASUREMENT_SYSTEM),
+                                ),
+                        ),
+                    )
                     null
                 }
             }

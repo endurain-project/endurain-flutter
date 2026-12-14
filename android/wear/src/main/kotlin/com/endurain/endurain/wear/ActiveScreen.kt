@@ -123,6 +123,7 @@ private fun MetricsPage(
     }
     val elapsed = WorkoutFormat.duration(state.recording?.elapsedMillis(now) ?: 0)
     val resources = LocalResources.current
+    val imperial = imperialUnits()
     CenteredColumn(contentPadding, Arrangement.Center) {
         state.activityType?.let {
             Text(
@@ -146,7 +147,7 @@ private fun MetricsPage(
         if (ambient.isAmbient) return@CenteredColumn
         val missing = state.missingMetrics
         if (WorkoutMetric.SPEED !in missing) {
-            state.activityType?.let { MetricLine(resources.paceOrSpeedMetric(it, shownSpeed(state))) }
+            state.activityType?.let { MetricLine(resources.paceOrSpeedMetric(it, shownSpeed(state), imperial)) }
         }
         if (WorkoutMetric.HEART_RATE !in missing) {
             val bpm = state.heartRateBpm
@@ -160,7 +161,7 @@ private fun MetricsPage(
                     },
             )
         }
-        if (WorkoutMetric.DISTANCE !in missing) MetricLine(resources.distanceMetric(state.distanceMeters))
+        if (WorkoutMetric.DISTANCE !in missing) MetricLine(resources.distanceMetric(state.distanceMeters, imperial))
         if (WorkoutMetric.CALORIES !in missing) MetricLine(resources.caloriesMetric(state.caloriesKilocalories))
         workoutNote(state, ending)?.let { FootnoteText(stringResource(it), maxLines = 1) }
     }

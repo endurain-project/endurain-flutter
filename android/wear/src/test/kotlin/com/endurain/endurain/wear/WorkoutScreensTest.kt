@@ -108,7 +108,7 @@ class WorkoutScreensTest {
         show { SummaryScreen(summary) { done++ } }
 
         compose.onNode(hasText("01:05")).assertExists()
-        compose.onNode(hasText(compose.activity.resources.distanceText(1_500.0))).assertExists()
+        compose.onNode(hasText(compose.activity.resources.distanceText(1_500.0, imperial()))).assertExists()
         compose.onNode(hasText(string(R.string.calories_kcal, "99"))).assertExists()
         scrollTo(string(R.string.done))
         compose.onNode(hasText(string(R.string.summary_no_route))).assertExists()
@@ -119,6 +119,21 @@ class WorkoutScreensTest {
 
     private fun top(text: String) = compose.onNode(hasText(text)).fetchSemanticsNode().boundsInRoot.top
 
+    /** The units the screens show, as [imperialUnits] resolves them. */
+    private fun imperial() = compose.activity.imperialUnits()
+
+    // The test device's region (US) measures in miles; the phone app's
+    // choice of kilometres wins.
+    @Test
+    fun theScreensShowThePhoneAppsUnits() {
+        WatchSettingsPreferences(compose.activity).save(PhoneSettings(autoPauseEnabled = null, imperialUnits = false))
+        val summary =
+            WorkoutSummary(WatchActivityType.RIDE, 0, 65_000, 1_500.0, hasRoute = true)
+        show { SummaryScreen(summary) {} }
+
+        compose.onNode(hasText(string(R.string.distance_km, "1.50"))).assertExists()
+    }
+
     @Test
     fun theMetricsPageShowsTimePaceHeartRateDistanceAndCaloriesInThatOrder() {
         showActive(activeState())
@@ -126,9 +141,9 @@ class WorkoutScreensTest {
         val tops =
             listOf(
                 "00:00",
-                resources.paceOrSpeedMetric(WatchActivityType.RUN, 3.0).text,
+                resources.paceOrSpeedMetric(WatchActivityType.RUN, 3.0, imperial()).text,
                 string(R.string.heart_rate_display, 142),
-                resources.distanceText(2_400.0),
+                resources.distanceText(2_400.0, imperial()),
                 string(R.string.calories_kcal, "187"),
             ).map { top(it) }
 
@@ -169,7 +184,7 @@ class WorkoutScreensTest {
         compose.onNode(hasText(string(R.string.distance_not_recorded))).assertExists()
         compose.onNode(hasText(string(R.string.hr_not_recorded))).assertDoesNotExist()
         compose.onNode(hasText(string(R.string.heart_rate_display, 142))).assertDoesNotExist()
-        compose.onNode(hasText(compose.activity.resources.distanceText(2_400.0))).assertDoesNotExist()
+        compose.onNode(hasText(compose.activity.resources.distanceText(2_400.0, imperial()))).assertDoesNotExist()
     }
 
     @Test
@@ -177,8 +192,8 @@ class WorkoutScreensTest {
         showActive(activeState(paused = true))
         val resources = compose.activity.resources
 
-        compose.onNode(hasText(resources.paceOrSpeedMetric(WatchActivityType.RUN, null).text)).assertExists()
-        compose.onNode(hasText(resources.paceOrSpeedMetric(WatchActivityType.RUN, 3.0).text)).assertDoesNotExist()
+        compose.onNode(hasText(resources.paceOrSpeedMetric(WatchActivityType.RUN, null, imperial()).text)).assertExists()
+        compose.onNode(hasText(resources.paceOrSpeedMetric(WatchActivityType.RUN, 3.0, imperial()).text)).assertDoesNotExist()
     }
 
     @Test
@@ -214,7 +229,7 @@ class WorkoutScreensTest {
     fun ambientModeShowsOnlyTheElapsedTime() {
         showActive(activeState(), ambient = AmbientState(isAmbient = true))
 
-        compose.onNode(hasText(compose.activity.resources.distanceText(2_400.0))).assertDoesNotExist()
+        compose.onNode(hasText(compose.activity.resources.distanceText(2_400.0, imperial()))).assertDoesNotExist()
         compose.onNode(hasText(string(R.string.pause))).assertDoesNotExist()
     }
 

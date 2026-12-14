@@ -49,6 +49,9 @@ interface WorkoutPlatform {
     fun vibrateAutoPause()
 
     fun nowMillis(): Long
+
+    /** Whether the ongoing activity shows miles ([android.content.Context.imperialUnits]). */
+    fun imperialUnits(): Boolean
 }
 
 class AndroidWorkoutPlatform(context: Context) : WorkoutPlatform {
@@ -85,6 +88,8 @@ class AndroidWorkoutPlatform(context: Context) : WorkoutPlatform {
     override fun vibrateAutoPause() = vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_DOUBLE_CLICK))
 
     override fun nowMillis(): Long = System.currentTimeMillis()
+
+    override fun imperialUnits(): Boolean = appContext.imperialUnits()
 
     private fun vibrate(effect: VibrationEffect) {
         runCatching { vibrator?.vibrate(effect) }

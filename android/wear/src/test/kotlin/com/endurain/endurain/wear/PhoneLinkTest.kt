@@ -26,7 +26,7 @@ private class FakePhoneDataLayer : PhoneDataLayer {
     var acknowledged: List<String> = emptyList()
     var publishFailure: Exception? = null
     var acknowledgementFailure: Exception? = null
-    var autoPauseEnabled: Boolean? = null
+    var settings: PhoneSettings? = null
 
     override suspend fun publishHandoff(
         sessionId: String,
@@ -40,7 +40,7 @@ private class FakePhoneDataLayer : PhoneDataLayer {
         deleted += sessionId
     }
 
-    override suspend fun autoPauseEnabled(): Boolean? = autoPauseEnabled
+    override suspend fun phoneSettings(): PhoneSettings? = settings
 
     override suspend fun acknowledgedSessionIds(): List<String> {
         acknowledgementFailure?.let { throw it }
@@ -175,13 +175,14 @@ class PhoneLinkTest {
     @Test
     fun theLaunchPicksUpTheSettingsThePhoneLastPublished() =
         runTest {
-            dataLayer.autoPauseEnabled = true
+            dataLayer.settings = PhoneSettings(autoPauseEnabled = true, imperialUnits = true)
             val link = phoneLink()
 
             link.republishPending()
             runCurrent()
 
             assertEquals(true, phoneSettings.autoPauseEnabled)
+            assertEquals(true, phoneSettings.imperialUnits)
         }
 
     @Test

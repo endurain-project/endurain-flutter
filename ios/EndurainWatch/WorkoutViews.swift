@@ -210,6 +210,8 @@ struct MetricsView: View {
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     var body: some View {
+        // Read with the view, not on every tick of the timeline below.
+        let usesMiles = WorkoutFormat.usesMiles(phoneChoice: WorkoutGlanceStore.shared.load().usesMiles)
         // The always-on display refreshes once a minute, so it shows whole
         // minutes and the timeline does not wake the app every second.
         TimelineView(.periodic(from: .now, by: isLuminanceReduced ? 60 : 1)) { context in
@@ -217,7 +219,7 @@ struct MetricsView: View {
                 let display = WorkoutMetricsDisplay(
                     state,
                     alwaysOn: isLuminanceReduced,
-                    imperial: WorkoutFormat.usesMiles
+                    imperial: usesMiles
                 )
                 VStack(alignment: .leading, spacing: 0) {
                     MetricLine(line: .init(value: display.time), color: timeColor)
@@ -231,7 +233,7 @@ struct MetricsView: View {
                         .accessibilityValue(Text(display.heartRate.spokenValue))
                     MetricLine(line: display.distance)
                         .accessibilityLabel(Text("Distance"))
-                        .accessibilityValue(Text(WorkoutFormat.spokenDistance(state.distanceMeters)))
+                        .accessibilityValue(Text(WorkoutFormat.spokenDistance(state.distanceMeters, usesMiles: usesMiles)))
                     MetricLine(line: display.calories)
                         .accessibilityLabel(Text("Calories"))
                         .accessibilityValue(Text(display.calories.spokenValue))
@@ -304,7 +306,10 @@ struct SummaryView: View {
                 Text(WorkoutFormat.duration(summary.elapsedSeconds))
                     .font(.system(.title2, design: .rounded).monospacedDigit())
                 if summary.distanceMeters != nil {
-                    Text(WorkoutFormat.distance(summary.distanceMeters))
+                    Text(WorkoutFormat.distance(
+                        summary.distanceMeters,
+                        usesMiles: WorkoutFormat.usesMiles(phoneChoice: WorkoutGlanceStore.shared.load().usesMiles)
+                    ))
                         .font(.system(.title3, design: .rounded).monospacedDigit())
                 }
                 if let calories = WorkoutFormat.calories(summary.caloriesKilocalories) {

@@ -97,7 +97,7 @@ final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandle
                 }
             }
         case "publishSettings":
-            guard let arguments, let settings = WatchProtocol.autoPauseSettings(in: arguments) else {
+            guard let arguments, let settings = WatchProtocol.settings(in: arguments) else {
                 result(FlutterError(
                     code: Self.errorInvalidArguments,
                     message: "Missing or malformed auto-pause settings",
@@ -145,7 +145,7 @@ final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandle
     @concurrent
     nonisolated private static func publishInBackground(
         _ bridge: WatchConnectivityBridge,
-        settings: WatchAutoPauseSettings
+        settings: WatchSettings
     ) async {
         bridge.publishSettings(settings)
     }

@@ -18,7 +18,8 @@ import WatchConnectivity
 ///
 /// The phone's auto-pause setting arrives as the application context, also
 /// while the app is not running, and is kept in `UserDefaults` for the next
-/// workout to start with.
+/// workout to start with. The units the phone app shows arrive with it and go
+/// to the `WorkoutGlance`.
 ///
 /// Main-actor isolated for SwiftUI. WatchConnectivity calls the delegate on a
 /// background queue, so the delegate methods and the transfer logic are
@@ -75,14 +76,21 @@ final class PhoneLink: NSObject, WCSessionDelegate {
             ?? .disabled
     }
 
-    /// Keeps the setting in a received application context. One that cannot
+    /// Keeps the settings in a received application context. One that cannot
     /// be read (from a newer phone app, or without the setting) leaves the
-    /// previous setting in place.
+    /// previous settings in place, and one without units the previous units.
+    /// The units go to the glance, which the widgets read as well, from the
+    /// main actor like every other glance write.
     nonisolated func receive(applicationContext: [String: Any]) {
-        guard let settings = WatchProtocol.autoPauseSettings(in: applicationContext) else {
+        guard let settings = WatchProtocol.settings(in: applicationContext) else {
             return
         }
         defaults.set(WatchProtocol.settingsContext(settings), forKey: Self.autoPauseSettingsKey)
+        guard let units = settings.measurementSystem else { return }
+        let usesMiles = units == WatchProtocol.measurementSystemImperial
+        Task { @MainActor [glance] in
+            glance.saveUsesMiles(usesMiles)
+        }
     }
 
     nonisolated static func defaultOutboxDirectory() -> URL {

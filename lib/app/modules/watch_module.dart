@@ -1,5 +1,6 @@
 import 'package:endurain/app/app_infrastructure.dart';
 import 'package:endurain/app/modules/activity_module.dart';
+import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:endurain/features/watch/models/watch_settings.dart';
@@ -56,6 +57,7 @@ class WatchModule {
     transport: createTransportAdapter(),
     ingestionService: ingestion,
     readSettings: _readSettings,
+    settingsChanges: _infra.measurementSystemController,
     onActivitiesIngested: () async {
       await Future.wait([
         _activity.uploadQueue.drain(),
@@ -65,16 +67,25 @@ class WatchModule {
     diagnostics: _infra.diagnostics,
   );
 
-  /// The phone's auto-pause choice, which the watch apps follow.
-  Future<WatchSettings> _readSettings() async =>
-      watchSettingsFor(await _activity.autoPauseSettings.getConfig());
+  /// The phone's auto-pause choice and units, which the watch apps follow.
+  /// The units resolve against the device locale, as the app's screens do.
+  Future<WatchSettings> _readSettings() async => watchSettingsFor(
+    await _activity.autoPauseSettings.getConfig(),
+    _infra.measurementSystemController.resolve(
+      PlatformDispatcher.instance.locale,
+    ),
+  );
 
-  /// The [WatchSettings] that carry the phone's [autoPause] configuration.
-  static WatchSettings watchSettingsFor(MovementAutoPauseConfig autoPause) =>
-      WatchSettings(
-        autoPauseEnabled: autoPause.enabled,
-        autoPauseDelaySeconds: autoPause.pauseDelay.inSeconds,
-      );
+  /// The [WatchSettings] that carry the phone's [autoPause] configuration
+  /// and [measurementSystem].
+  static WatchSettings watchSettingsFor(
+    MovementAutoPauseConfig autoPause,
+    MeasurementSystem measurementSystem,
+  ) => WatchSettings(
+    autoPauseEnabled: autoPause.enabled,
+    autoPauseDelaySeconds: autoPause.pauseDelay.inSeconds,
+    measurementSystem: measurementSystem,
+  );
 
   /// Builds the watch transport for the current platform.
   ///

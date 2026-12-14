@@ -15,16 +15,28 @@ import android.text.format.DateUtils
  */
 internal data class MetricText(val text: String, val value: String)
 
-/** [WorkoutFormat.distance] with its localized unit, such as "1.50 km". */
-internal fun Resources.distanceMetric(meters: Double?): MetricText {
-    val distance = WorkoutFormat.distance(meters)
+/**
+ * Whether the watch shows miles: the phone app's units as last received,
+ * or the watch's own measurement system before ([WorkoutFormat.imperial]).
+ */
+internal fun Context.imperialUnits(): Boolean = WorkoutFormat.imperial(WatchSettingsPreferences(this).imperialUnits())
+
+/** [WorkoutFormat.distance] with its localized unit, such as "1.50 km" or "0.93 mi". */
+internal fun Resources.distanceMetric(
+    meters: Double?,
+    imperial: Boolean,
+): MetricText {
+    val distance = WorkoutFormat.distance(meters, imperial)
     return MetricText(
         getString(if (distance.imperial) R.string.distance_mi else R.string.distance_km, distance.value),
         distance.value,
     )
 }
 
-internal fun Resources.distanceText(meters: Double?): String = distanceMetric(meters).text
+internal fun Resources.distanceText(
+    meters: Double?,
+    imperial: Boolean,
+): String = distanceMetric(meters, imperial).text
 
 internal fun Resources.heartRateText(bpm: Int): String = getString(R.string.heart_rate_display, bpm)
 
@@ -44,8 +56,8 @@ internal fun Resources.heartRateMetric(bpm: Int?): MetricText =
 internal fun Resources.paceOrSpeedMetric(
     type: WatchActivityType,
     metersPerSecond: Double?,
+    imperial: Boolean,
 ): MetricText {
-    val imperial = WorkoutFormat.imperial()
     if (!WorkoutFormat.showsPace(type)) {
         val speed = WorkoutFormat.speed(metersPerSecond, imperial)
         return MetricText(getString(if (imperial) R.string.speed_mph else R.string.speed_kmh, speed), speed)
@@ -61,13 +73,18 @@ internal fun Resources.caloriesMetric(kilocalories: Double?): MetricText {
 }
 
 /** The distance (when known) and duration of [summary], such as "5.20 km · 32:10". */
-internal fun Resources.workoutMetrics(summary: WorkoutSummary): String =
-    listOfNotNull(summary.distanceMeters?.let { distanceText(it) }, WorkoutFormat.duration(summary.elapsedMillis))
+internal fun Resources.workoutMetrics(
+    summary: WorkoutSummary,
+    imperial: Boolean,
+): String =
+    listOfNotNull(summary.distanceMeters?.let { distanceText(it, imperial) }, WorkoutFormat.duration(summary.elapsedMillis))
         .joinToString(getString(R.string.metric_separator))
 
 /** The activity and metrics of [summary], such as "Run · 5.20 km · 32:10". */
-internal fun Resources.workoutLine(summary: WorkoutSummary): String =
-    getString(summary.activityType.label) + getString(R.string.metric_separator) + workoutMetrics(summary)
+internal fun Resources.workoutLine(
+    summary: WorkoutSummary,
+    imperial: Boolean,
+): String = getString(summary.activityType.label) + getString(R.string.metric_separator) + workoutMetrics(summary, imperial)
 
 /** The day [summary] ended, such as "Nov 27", with the year when it is not this one. */
 internal fun Context.workoutDate(summary: WorkoutSummary): String =

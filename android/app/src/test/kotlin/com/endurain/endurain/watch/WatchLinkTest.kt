@@ -218,7 +218,31 @@ class WatchTransportChannelTest {
             )
 
         assertTrue(result.succeeded)
-        assertEquals(listOf(WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 15)), link.published)
+        assertEquals(
+            listOf(WatchSettings(autoPauseEnabled = true, autoPauseDelaySeconds = 15, measurementSystem = null)),
+            link.published,
+        )
+    }
+
+    @Test
+    fun publishingSettingsPassesTheUnitsOnAndDropsAnUnknownOne() {
+        for ((sent, published) in listOf("imperial" to "imperial", "metric" to "metric", "nautical" to null)) {
+            link.published.clear()
+
+            val result =
+                call(
+                    "publishSettings",
+                    mapOf(
+                        "version" to 1,
+                        "autoPauseEnabled" to false,
+                        "autoPauseDelaySeconds" to 5,
+                        "measurementSystem" to sent,
+                    ),
+                )
+
+            assertTrue(result.succeeded)
+            assertEquals(published, link.published.single().measurementSystem)
+        }
     }
 
     @Test

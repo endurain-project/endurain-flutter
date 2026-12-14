@@ -91,8 +91,8 @@ class LocationSampleMapperTest {
         assertEquals("1:01:05", WorkoutFormat.duration(3_665_000))
         assertEquals(
             WorkoutFormat.Distance("1,50", imperial = false),
-            WorkoutFormat.distance(1500.0, Locale.Builder().setLanguage("pt").setRegion("PT").build()),
+            WorkoutFormat.distance(1500.0, imperial = false, locale = Locale.Builder().setLanguage("pt").setRegion("PT").build()),
         )
-        assertEquals(WorkoutFormat.Distance("1.00", imperial = true), WorkoutFormat.distance(1609.344, Locale.US))
+        assertEquals(WorkoutFormat.Distance("1.00", imperial = true), WorkoutFormat.distance(1609.344, imperial = true, locale = Locale.US))
     }
 }

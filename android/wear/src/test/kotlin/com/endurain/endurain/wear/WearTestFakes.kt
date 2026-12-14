@@ -117,14 +117,22 @@ internal class FakePlatform(private val clock: () -> Long) : WorkoutPlatform {
     }
 
     override fun nowMillis() = clock()
+
+    override fun imperialUnits() = false
 }
 
 internal class FakeCountdownSetting(override var seconds: Int = 0) : CountdownSetting
 
-internal class FakeWatchSettingsStore(var autoPauseEnabled: Boolean? = null) : WatchSettingsStore {
+internal class FakeWatchSettingsStore(
+    var autoPauseEnabled: Boolean? = null,
+    var imperialUnits: Boolean? = null,
+) : WatchSettingsStore {
     override fun autoPauseEnabled(): Boolean? = autoPauseEnabled
 
-    override fun saveAutoPauseEnabled(enabled: Boolean) {
-        autoPauseEnabled = enabled
+    override fun imperialUnits(): Boolean? = imperialUnits
+
+    override fun save(settings: PhoneSettings) {
+        settings.autoPauseEnabled?.let { autoPauseEnabled = it }
+        settings.imperialUnits?.let { imperialUnits = it }
     }
 }

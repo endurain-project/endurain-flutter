@@ -85,7 +85,7 @@ class StartWorkoutTileService : TileService() {
                         titleCard(
                             onClick = opensApp,
                             title = { text(getString(last.activityType.label).layoutString) },
-                            content = { text(resources.workoutMetrics(last).layoutString) },
+                            content = { text(resources.workoutMetrics(last, imperialUnits()).layoutString) },
                             time = { text(workoutDate(last).layoutString) },
                         )
                     }

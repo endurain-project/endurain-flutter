@@ -1,3 +1,4 @@
+import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/watch/models/watch_settings.dart';
 import 'package:endurain/features/watch/models/watch_transport_event.dart';
 import 'package:endurain/features/watch/services/watch_transport_channel.dart';
@@ -54,7 +55,7 @@ void main() {
       expect(handoffs.single.sessionId, 'session_1');
     });
 
-    test('sends the auto-pause settings to the watch', () async {
+    test('sends the auto-pause settings and units to the watch', () async {
       final calls = <MethodCall>[];
       messenger.setMockMethodCallHandler(methodChannel, (call) async {
         calls.add(call);
@@ -62,7 +63,11 @@ void main() {
       });
 
       await MethodChannelWatchTransport().publishSettings(
-        const WatchSettings(autoPauseEnabled: true, autoPauseDelaySeconds: 15),
+        const WatchSettings(
+          autoPauseEnabled: true,
+          autoPauseDelaySeconds: 15,
+          measurementSystem: MeasurementSystem.imperial,
+        ),
       );
 
       expect(
@@ -79,6 +84,10 @@ void main() {
         15,
       );
       expect(
+        arguments[WatchTransportChannelContract.argMeasurementSystem],
+        'imperial',
+      );
+      expect(
         arguments[WatchTransportChannelContract.argVersion],
         WatchTransportChannelContract.payloadVersion,
       );
@@ -91,6 +100,7 @@ void main() {
           const WatchSettings(
             autoPauseEnabled: false,
             autoPauseDelaySeconds: 5,
+            measurementSystem: MeasurementSystem.metric,
           ),
         );
       },

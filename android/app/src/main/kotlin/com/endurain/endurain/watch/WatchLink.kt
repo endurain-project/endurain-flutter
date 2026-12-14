@@ -38,14 +38,16 @@ interface WatchLink {
 }
 
 /**
- * The recording settings the phone shares with the watch (the Dart
- * `WatchSettings`). The Wear OS app reads only [autoPauseEnabled]: Health
+ * The settings the phone shares with the watch (the Dart `WatchSettings`).
+ * The Wear OS app reads [autoPauseEnabled] but not the delay: Health
  * Services pauses on its own, with no delay to set. The delay stays in the
  * item, which Wear OS apps released before this one require.
  */
 data class WatchSettings(
     val autoPauseEnabled: Boolean,
     val autoPauseDelaySeconds: Int,
+    /** The units the phone app shows, `metric` or `imperial`; null when unknown. */
+    val measurementSystem: String?,
 )
 
 /** Maps the link state to a Dart `WatchLinkStatus` name. */

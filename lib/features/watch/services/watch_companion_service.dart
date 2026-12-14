@@ -8,6 +8,7 @@ import 'package:endurain/features/watch/models/watch_settings.dart';
 import 'package:endurain/features/watch/models/watch_transport_event.dart';
 import 'package:endurain/features/watch/services/watch_session_ingestion_service.dart';
 import 'package:endurain/features/watch/services/watch_transport_adapter.dart';
+import 'package:flutter/foundation.dart';
 
 /// Summary of one sync pass over the pending watch handoffs.
 class WatchSyncSummary {
@@ -60,11 +61,13 @@ class WatchCompanionService {
     required WatchTransportAdapter transport,
     required WatchSessionIngestionService ingestionService,
     required Future<WatchSettings> Function() readSettings,
+    Listenable? settingsChanges,
     Future<void> Function()? onActivitiesIngested,
     DiagnosticsRecorder? diagnostics,
   }) : _transport = transport,
        _ingestionService = ingestionService,
        _readSettings = readSettings,
+       _settingsChanges = settingsChanges,
        _onActivitiesIngested = onActivitiesIngested,
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder() {
     _eventSubscription = _transport.events.listen(
@@ -73,11 +76,16 @@ class WatchCompanionService {
       // the handoffs stay queued and the next sync pass retries them.
       onError: _recordFailure,
     );
+    _settingsChanges?.addListener(_publishChangedSettings);
   }
 
   final WatchTransportAdapter _transport;
   final WatchSessionIngestionService _ingestionService;
   final Future<WatchSettings> Function() _readSettings;
+
+  /// Notifies when a setting [_readSettings] reads changed outside the
+  /// settings screens that publish on save, such as the units.
+  final Listenable? _settingsChanges;
   final Future<void> Function()? _onActivitiesIngested;
   final DiagnosticsRecorder _diagnostics;
 
@@ -223,6 +231,8 @@ class WatchCompanionService {
     }
   }
 
+  void _publishChangedSettings() => unawaited(publishSettings());
+
   /// Returns `null` when the transport could not be read, so the caller can
   /// leave every handoff queued for the next pass.
   Future<List<WatchSessionHandoff>?> _drainHandoffs() async {
@@ -259,6 +269,7 @@ class WatchCompanionService {
 
   Future<void> dispose() async {
     _disposed = true;
+    _settingsChanges?.removeListener(_publishChangedSettings);
     await _eventSubscription?.cancel();
     _eventSubscription = null;
     await _transport.dispose();

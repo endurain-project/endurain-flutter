@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/watch/models/watch_link_status.dart';
 import 'package:endurain/features/watch/models/watch_session_handoff.dart';
@@ -11,6 +12,7 @@ import 'package:endurain/features/watch/repositories/watch_ingestion_ledger.dart
 import 'package:endurain/features/watch/services/watch_companion_service.dart';
 import 'package:endurain/features/watch/services/watch_session_ingestion_service.dart';
 import 'package:endurain/features/watch/services/watch_transport_adapter.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_preferences_store.dart';
@@ -130,6 +132,7 @@ void main() {
   const settings = WatchSettings(
     autoPauseEnabled: true,
     autoPauseDelaySeconds: 10,
+    measurementSystem: MeasurementSystem.metric,
   );
   Future<WatchSettings> readSettings() async => settings;
 
@@ -162,6 +165,26 @@ void main() {
 
     expect(transport.publishedSettings, [settings]);
     await service.dispose();
+  });
+
+  test('publishes the settings again when they change', () async {
+    final transport = FakeWatchTransport();
+    final changes = ChangeNotifier();
+    final service = WatchCompanionService(
+      transport: transport,
+      ingestionService: ingestion,
+      readSettings: readSettings,
+      settingsChanges: changes,
+    );
+
+    changes.notifyListeners();
+    await pumpEventQueue();
+
+    expect(transport.publishedSettings, [settings]);
+    await service.dispose();
+    changes.notifyListeners();
+    await pumpEventQueue();
+    expect(transport.publishedSettings, [settings]);
   });
 
   test('a failed settings publish is recorded, not thrown', () async {
@@ -530,8 +553,10 @@ void main() {
   test('the unsupported transport is inert', () async {
     const transport = UnsupportedWatchTransport();
 
+    expect(await transport.events.isEmpty, isTrue);
     expect(await transport.drainPendingHandoffs(), isEmpty);
     await transport.acknowledgeHandoff('session_1');
+    await transport.publishSettings(settings);
     await transport.dispose();
   });
 }

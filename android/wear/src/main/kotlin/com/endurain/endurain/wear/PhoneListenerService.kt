@@ -19,7 +19,7 @@ class PhoneListenerService : WearableListenerService() {
             try {
                 val item = event.dataItem
                 if (item.uri.path == WatchProtocol.SETTINGS_PATH) {
-                    DataMapItem.fromDataItem(item).dataMap.autoPauseEnabled()?.let(app.phoneSettings::saveAutoPauseEnabled)
+                    DataMapItem.fromDataItem(item).dataMap.phoneSettings()?.let(app.phoneSettings::save)
                     continue
                 }
                 val sessionId = AcknowledgementReader.sessionIds(listOf(item.uri.path)).firstOrNull() ?: continue

@@ -107,7 +107,7 @@ struct GlanceView: View {
             if let last = glance.lastWorkout {
                 Label(last.activityType.title, systemImage: last.activityType.symbolName)
                     .font(.footnote)
-                Text(Self.metrics(last))
+                Text(metrics(last))
                     .font(.system(.footnote, design: .rounded).monospacedDigit())
             } else {
                 Text("No workouts yet")
@@ -130,22 +130,27 @@ struct GlanceView: View {
         guard let last = glance.lastWorkout else {
             return Text("Start workout")
         }
-        return Text(last.activityType.title) + Text(verbatim: " · " + Self.headline(last))
+        return Text(last.activityType.title) + Text(verbatim: " · " + headline(last))
     }
 
     /// The distance when known, otherwise the duration.
-    private static func headline(_ last: WorkoutGlance.LastWorkout) -> String {
-        return last.distanceMeters.map(WorkoutFormat.distance) ?? WorkoutFormat.duration(last.elapsedSeconds)
+    private func headline(_ last: WorkoutGlance.LastWorkout) -> String {
+        return last.distanceMeters.map { distance($0) } ?? WorkoutFormat.duration(last.elapsedSeconds)
     }
 
     /// The distance (when known), duration and day, such as "5.20 km · 32:10 · Nov 27".
-    private static func metrics(_ last: WorkoutGlance.LastWorkout) -> String {
+    private func metrics(_ last: WorkoutGlance.LastWorkout) -> String {
         return [
-            last.distanceMeters.map(WorkoutFormat.distance),
+            last.distanceMeters.map { distance($0) },
             WorkoutFormat.duration(last.elapsedSeconds),
             last.endedAt.formatted(.dateTime.month(.abbreviated).day()),
         ]
         .compactMap { $0 }
         .joined(separator: " · ")
+    }
+
+    /// In the units the iPhone app shows (`WorkoutFormat.usesMiles`).
+    private func distance(_ meters: Double) -> String {
+        return WorkoutFormat.distance(meters, usesMiles: WorkoutFormat.usesMiles(phoneChoice: glance.usesMiles))
     }
 }

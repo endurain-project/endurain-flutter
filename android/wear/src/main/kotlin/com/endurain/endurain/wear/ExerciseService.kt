@@ -187,7 +187,7 @@ class ExerciseService : Service() {
             builder.addPart("time", stopwatch)
             val parts = mutableListOf("#time#")
             status.distanceMeters?.let {
-                builder.addPart("distance", Status.TextPart(context.resources.distanceText(it)))
+                builder.addPart("distance", Status.TextPart(context.resources.distanceText(it, context.imperialUnits())))
                 parts += "#distance#"
             }
             status.heartRateBpm?.let {
