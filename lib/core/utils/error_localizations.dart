@@ -88,6 +88,8 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
     AppErrorCode.localDataDeleteFailed => l10n.errorLocalDataDeleteFailed,
     AppErrorCode.localDataDeleteRecordingInProgress =>
       l10n.errorLocalDataDeleteRecordingInProgress,
+    AppErrorCode.localDataFromNewerAppVersion =>
+      l10n.errorLocalDataFromNewerAppVersion,
     AppErrorCode.loginError =>
       details == null
           ? l10n.errorLoginError
@@ -129,6 +131,7 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
     AppErrorCode.pkceVerifierMissingRestartLogin =>
       l10n.errorPkceVerifierMissingRestartLogin,
     AppErrorCode.requestTimeout => l10n.errorRequestTimeout,
+    AppErrorCode.secureConnectionFailed => l10n.errorSecureConnectionFailed,
     AppErrorCode.secureStorageDeleteFailed =>
       l10n.errorSecureStorageDeleteFailed,
     AppErrorCode.secureStorageReadFailed => l10n.errorSecureStorageReadFailed,

@@ -1,5 +1,7 @@
 package com.endurain.endurain.wear
 
+import android.icu.util.LocaleData
+import android.icu.util.ULocale
 import com.endurain.endurain.watchlink.WatchActivityType
 import java.util.Locale
 import kotlin.math.roundToLong
@@ -20,19 +22,26 @@ object WorkoutFormat {
     /** A distance formatted without its unit, which the string resources add. */
     data class Distance(val value: String, val imperial: Boolean)
 
-    /** Kilometres, or miles in the regions that use them. */
+    /** Kilometres, or miles with [imperial]. */
     fun distance(
         meters: Double?,
+        imperial: Boolean,
         locale: Locale = Locale.getDefault(),
     ): Distance {
         val value = meters ?: 0.0
-        val imperial = imperial(locale)
         val converted = if (imperial) value / METERS_PER_MILE else value / 1000
         return Distance(String.format(locale, "%.2f", converted), imperial)
     }
 
-    /** Whether [locale]'s region measures distance in miles. */
-    fun imperial(locale: Locale = Locale.getDefault()): Boolean = locale.country in IMPERIAL_REGIONS
+    /**
+     * Whether the watch shows miles: as the phone app does once it sent its
+     * [phoneChoice], and before that as the watch's own measurement system
+     * for [locale], the default the phone app also starts from.
+     */
+    fun imperial(
+        phoneChoice: Boolean?,
+        locale: ULocale = ULocale.getDefault(),
+    ): Boolean = phoneChoice ?: (LocaleData.getMeasurementSystem(locale) != LocaleData.MeasurementSystem.SI)
 
     /**
      * Time per kilometre, or per mile with [imperial], such as "5:12"; null
@@ -65,14 +74,19 @@ object WorkoutFormat {
         return String.format(locale, "%.1f", perHour)
     }
 
+    /**
+     * Whole kilocalories without the unit, an exact half rounding up; null
+     * when not known. Pinned by test/fixtures/watch_calories_vectors.json.
+     */
+    fun calories(
+        kilocalories: Double?,
+        locale: Locale = Locale.getDefault(),
+    ): String? = kilocalories?.let { String.format(locale, "%d", it.roundToLong()) }
+
     // The rules here are pinned by test/fixtures/pace_speed_vectors.json,
     // which the phone and the Apple Watch are tested against too.
 
     /** 0.25 m/s, a pace of about 67 minutes per kilometre: slower than that is standing still. */
     internal const val MIN_PACE_SPEED = 0.25
     private const val METERS_PER_MILE = 1609.344
-
-    // Mirrors MeasurementSystem.forLocale in the phone app; both are checked
-    // against test/fixtures/imperial_regions.json.
-    internal val IMPERIAL_REGIONS = setOf("US", "AS", "GU", "MP", "PR", "VI", "LR", "MM", "GB")
 }

@@ -42,6 +42,8 @@ struct WorkoutMetricsDisplay: Equatable {
         var distanceMeters: Double?
         var speedMetersPerSecond: Double?
         var heartRateBpm: Int?
+        /// Total kilocalories burned, resting and active.
+        var caloriesKilocalories: Double?
         var gps: WorkoutSignal
         var heartRate: WorkoutSignal
         var isLocationDenied: Bool
@@ -55,6 +57,7 @@ struct WorkoutMetricsDisplay: Equatable {
     let paceOrSpeed: Line
     let heartRate: Line
     let distance: Line
+    let calories: Line
     let showsPace: Bool
     let note: Note?
 
@@ -88,6 +91,12 @@ struct WorkoutMetricsDisplay: Equatable {
         distance = Line(
             value: WorkoutFormat.distanceValue(state.distanceMeters, imperial: imperial, locale: locale),
             unit: imperial ? String(localized: "mi") : String(localized: "km")
+        )
+        let calories = WorkoutFormat.calories(state.caloriesKilocalories, locale: locale)
+        self.calories = Line(
+            value: calories ?? Self.none,
+            unit: String(localized: "kcal"),
+            isKnown: calories != nil
         )
         note = Self.note(for: state)
     }

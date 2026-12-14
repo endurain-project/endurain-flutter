@@ -85,6 +85,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yerel verileri silmeden önce geçerli kaydı bitirin veya atın';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Bu veriler Endurain\'in daha yeni bir sürümü tarafından kaydedildi. Açmak için uygulamayı güncelleyin.';
+
+  @override
   String get errorAccountDeletionAlreadyPending => 'Bu hesap zaten siliniyor';
 
   @override
@@ -240,6 +244,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Sunucuya ulaşılamadı. Bağlantınızı ve sunucu adresini kontrol edin';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Sunucuyla güvenli bağlantı kurulamadı. Sertifikasının geçerli olduğunu ve bu cihaz tarafından güvenilir kabul edildiğini, ayrıca cihazın tarih ve saatinin doğru olduğunu kontrol edin.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -799,6 +807,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'Duraklatıldı';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Kayda devam etmek için Endurain\'i açın';
 
   @override
   String get startCountdownSettingsTitle => 'Başlangıç geri sayımı';

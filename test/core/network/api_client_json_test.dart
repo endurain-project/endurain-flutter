@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:endurain/core/auth/auth_service.dart';
@@ -148,6 +149,62 @@ void main() {
       expect(data['id'], 7);
       expect(authHeaders, ['Bearer access-1', 'Bearer access-2']);
       expect((await _readSession(storage))?.accessToken, 'access-2');
+    });
+
+    test('retries with the token another request already refreshed instead '
+        'of rotating the refresh token again', () async {
+      final storage = SecureStorageService();
+      await _seedSession(storage);
+      var refreshes = 0;
+      final authService = AuthService(
+        storage: storage,
+        httpClient: MockClient((request) async {
+          refreshes++;
+          return http.Response(
+            jsonEncode({
+              'access_token': 'access-${refreshes + 1}',
+              'refresh_token': 'refresh-${refreshes + 1}',
+              'session_id': 'session-${refreshes + 1}',
+              'expires_in': 3600,
+            }),
+            200,
+          );
+        }),
+      );
+      // The second request's 401 arrives only after the first request has
+      // refreshed the session and retried.
+      final releaseSecond401 = Completer<void>();
+      final staleRequests = <String>[];
+      final client = ApiClient(
+        storage: storage,
+        authService: authService,
+        baseClient: BaseHttpClient(
+          httpClient: MockClient((request) async {
+            if (request.headers['Authorization'] == 'Bearer access-1') {
+              staleRequests.add(request.url.path);
+              if (staleRequests.length == 2) await releaseSecond401.future;
+              return http.Response('{"detail":"expired"}', 401);
+            }
+            return http.Response('{"id":7}', 200);
+          }),
+        ),
+      );
+
+      final first = client.getJsonObject(
+        '/api/v1/activities/7',
+        failureCode: AppErrorCode.activityUploadFailed,
+      );
+      final second = client.getJsonObject(
+        '/api/v1/activities/8',
+        failureCode: AppErrorCode.activityUploadFailed,
+      );
+      await first;
+      releaseSecond401.complete();
+      await second;
+
+      expect(staleRequests, hasLength(2));
+      expect(refreshes, 1);
+      expect((await _readSession(storage))?.refreshToken, 'refresh-2');
     });
 
     test('throws sessionExpired when a 401 persists after refresh', () async {

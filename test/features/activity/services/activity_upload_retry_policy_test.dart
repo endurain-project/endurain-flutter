@@ -18,6 +18,18 @@ void main() {
       );
     });
 
+    test('retries a failed secure connection', () {
+      expect(
+        ActivityUploadFailures.isTransient(
+          const AppException(
+            AppErrorCode.secureConnectionFailed,
+            cause: HandshakeException('Bad certificate'),
+          ),
+        ),
+        isTrue,
+      );
+    });
+
     test('retries once the server has finished upgrading', () {
       expect(
         ActivityUploadFailures.isTransient(
@@ -38,5 +50,35 @@ void main() {
         isTrue,
       );
     });
+
+    for (final status in [408, 429, 500, 503]) {
+      test('retries a $status whatever text the server sent', () {
+        expect(
+          ActivityUploadFailures.isTransient(
+            AppException(
+              AppErrorCode.activityUploadFailed,
+              statusCode: status,
+              details: 'Server says no',
+            ),
+          ),
+          isTrue,
+        );
+      });
+    }
+
+    for (final status in [400, 403, 404, 422]) {
+      test('does not retry a $status', () {
+        expect(
+          ActivityUploadFailures.isTransient(
+            AppException(
+              AppErrorCode.activityUploadFailed,
+              statusCode: status,
+              details: 'HTTP 503',
+            ),
+          ),
+          isFalse,
+        );
+      });
+    }
   });
 }

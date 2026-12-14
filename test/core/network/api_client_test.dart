@@ -136,6 +136,51 @@ void main() {
       expect((await _readSession(storage))?.accessToken, 'access-2');
     });
 
+    test(
+      'throws sessionExpired when an upload 401 persists after refresh',
+      () async {
+        final storage = SecureStorageService();
+        await _seedSession(storage);
+        final uploadAdapter = _FakeMultipartUploadAdapter(
+          statusCodes: [401, 401],
+        );
+        final authService = AuthService(
+          storage: storage,
+          httpClient: MockClient(
+            (request) async => http.Response(
+              jsonEncode({
+                'access_token': 'access-2',
+                'refresh_token': 'refresh-2',
+                'session_id': 'session-2',
+                'expires_in': 3600,
+              }),
+              200,
+            ),
+          ),
+        );
+        final client = ApiClient(
+          storage: storage,
+          authService: authService,
+          uploadAdapter: uploadAdapter,
+        );
+
+        await expectLater(
+          client.uploadFile('/api/files', '/tmp/activity.gpx', 'file'),
+          throwsA(
+            isA<AppException>().having(
+              (exception) => exception.code,
+              'code',
+              AppErrorCode.sessionExpired,
+            ),
+          ),
+        );
+        expect(uploadAdapter.authorizationHeaders, [
+          'Bearer access-1',
+          'Bearer access-2',
+        ]);
+      },
+    );
+
     test('throws when uploading without a committed session', () async {
       final storage = SecureStorageService();
       await storage.write(key: 'access_token', value: 'access-1');
@@ -374,7 +419,7 @@ void main() {
         storage: storage,
         authService: AuthService(storage: storage),
         uploadAdapter: uploadAdapter,
-        uploadTimeout: const Duration(milliseconds: 1),
+        uploadIdleTimeout: const Duration(milliseconds: 1),
       );
 
       await expectLater(
@@ -389,6 +434,32 @@ void main() {
       );
       await expectLater(uploadAdapter.abortTriggers.single, completes);
     });
+
+    test(
+      'keeps an upload alive past the timeout while it progresses',
+      () async {
+        final storage = SecureStorageService();
+        await _seedSession(storage);
+        final uploadAdapter = _FakeMultipartUploadAdapter(
+          progressTicks: 10,
+          progressInterval: const Duration(milliseconds: 20),
+        );
+        final client = ApiClient(
+          storage: storage,
+          authService: AuthService(storage: storage),
+          uploadAdapter: uploadAdapter,
+          uploadIdleTimeout: const Duration(milliseconds: 100),
+        );
+
+        final response = await client.uploadFile(
+          '/api/files',
+          '/tmp/activity.gpx',
+          'file',
+        );
+
+        expect(response.statusCode, 200);
+      },
+    );
 
     test('reports an unreachable server as a typed error', () async {
       final storage = SecureStorageService();
@@ -461,11 +532,18 @@ class _FakeMultipartUploadAdapter implements MultipartUploadAdapter {
     List<int>? statusCodes,
     this.hangs = false,
     this.failure,
+    this.progressTicks = 0,
+    this.progressInterval = Duration.zero,
   }) : _statusCodes = statusCodes ?? [200];
 
   final List<int> _statusCodes;
   final bool hangs;
   final Exception? failure;
+
+  /// How many progress reports a slow upload makes before it answers, one
+  /// every [progressInterval].
+  final int progressTicks;
+  final Duration progressInterval;
   late Uri url;
   late Map<String, String> headers;
   late String filePath;
@@ -481,6 +559,7 @@ class _FakeMultipartUploadAdapter implements MultipartUploadAdapter {
     required String filePath,
     required String fieldName,
     Future<void>? abortTrigger,
+    void Function()? onProgress,
   }) async {
     uploadCalls++;
     this.url = url;
@@ -493,6 +572,10 @@ class _FakeMultipartUploadAdapter implements MultipartUploadAdapter {
     }
     if (failure case final failure?) {
       throw failure;
+    }
+    for (var tick = 0; tick < progressTicks; tick++) {
+      await Future<void>.delayed(progressInterval);
+      onProgress?.call();
     }
     authorizationHeaders.add(headers['Authorization']);
     final statusCode = _statusCodes.length > authorizationHeaders.length - 1

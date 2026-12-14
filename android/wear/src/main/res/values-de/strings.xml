@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Der Standort ist für Endurain deaktiviert. Aktiviere ihn in den Einstellungen, um Trainings aufzuzeichnen.</string>
     <string name="open_settings">Einstellungen öffnen</string>
     <string name="start_failed">Das Training konnte nicht gestartet werden.</string>
+    <string name="workout_stopped">Die Trainingssitzung wurde unerwartet beendet.</string>
     <string name="exercise_unsupported">Diese Uhr kann diese Aktivität nicht aufzeichnen.</string>
     <string name="queue_failed">Das Training konnte nicht für dein Smartphone eingereiht werden. Es wird erneut versucht.</string>
     <string name="notification_channel">Training</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Verbleibende Sekunden: %1$d</string>
     <string name="countdown_start_now">Jetzt starten</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Letztes Training</string>
     <string name="complication_to_sync">Zu synchr.</string>
     <string name="heart_rate_description">Herzfrequenz %1$d Schläge pro Minute</string>
+    <string name="workout_alert_channel">Trainingshinweise</string>
+    <string name="workout_interrupted_title">Training unterbrochen</string>
+    <string name="workout_interrupted_text">Tippe, um zurückzukehren</string>
+    <string name="workout_ended_early_title">Training vorzeitig beendet</string>
+    <string name="workout_ended_early_text">Es wurde gespeichert und wird an dein Smartphone gesendet.</string>
 </resources>

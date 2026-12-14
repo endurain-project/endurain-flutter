@@ -5,7 +5,7 @@
 import 'dart:async';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
-import 'package:endurain/core/location/location_settings_builder.dart';
+import 'package:endurain/core/location/location_settings.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/utils/id_generation.dart';

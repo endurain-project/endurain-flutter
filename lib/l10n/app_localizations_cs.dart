@@ -87,6 +87,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Před odstraněním místních dat dokončete nebo zahoďte aktuální záznam';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Tato data uložila novější verze aplikace Endurain. Aktualizujte aplikaci, abyste je mohli otevřít.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Tento účet se již odstraňuje';
 
@@ -251,6 +255,10 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Server není dostupný. Zkontrolujte připojení a adresu serveru';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Nepodařilo se navázat zabezpečené připojení k serveru. Zkontrolujte, že je jeho certifikát platný a důvěryhodný pro toto zařízení a že má zařízení správné datum a čas.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -817,6 +825,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'Pozastaveno';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Otevřete Endurain a pokračujte v nahrávání';
 
   @override
   String get startCountdownSettingsTitle => 'Odpočet před startem';

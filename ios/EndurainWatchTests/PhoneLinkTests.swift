@@ -113,7 +113,8 @@ final class PhoneLinkTests: XCTestCase {
 
     func testEnqueueKeepsTheWorkoutAndCountsItAsWaiting() async throws {
         let link = makeLink()
-        try link.enqueue(Data("w".utf8), sessionId: "queued")
+        // Off the main actor, where the workout manager's writer calls it.
+        try await Task.detached { try link.enqueue(Data("w".utf8), sessionId: "queued") }.value
 
         XCTAssertEqual(storedData("queued"), Data("w".utf8))
         // The count is published from a task hopped to the main actor.
@@ -150,18 +151,61 @@ final class PhoneLinkTests: XCTestCase {
         let settings = WatchAutoPauseSettings(enabled: true, delaySeconds: 20)
         makeLink().session(
             .default,
-            didReceiveApplicationContext: WatchProtocol.settingsContext(settings)
+            didReceiveApplicationContext: WatchProtocol.settingsContext(
+                WatchSettings(autoPause: settings, measurementSystem: nil)
+            )
         )
 
         XCTAssertEqual(makeLink().autoPauseSettings, settings)
     }
 
+    /// Receives [units] and waits for the glance to change.
+    private func receive(_ units: String, on link: PhoneLink, changed: XCTestExpectation) async {
+        link.receive(applicationContext: WatchProtocol.settingsContext(
+            WatchSettings(autoPause: .disabled, measurementSystem: units)
+        ))
+        await fulfillment(of: [changed], timeout: 5)
+    }
+
+    func testTheReceivedUnitsReachTheScreensAndTheWidgets() async {
+        let toMiles = expectation(description: "miles saved")
+        let toKilometers = expectation(description: "kilometres saved")
+        nonisolated(unsafe) var changes = [toMiles, toKilometers]
+        let glance = WorkoutGlanceStore(defaults: defaults) { changes.removeFirst().fulfill() }
+        let link = PhoneLink(outbox: outbox, defaults: defaults, glance: glance)
+        XCTAssertNil(glance.load().usesMiles)
+
+        await receive("imperial", on: link, changed: toMiles)
+        XCTAssertEqual(glance.load().usesMiles, true)
+
+        await receive("metric", on: link, changed: toKilometers)
+        XCTAssertEqual(glance.load().usesMiles, false)
+    }
+
+    // A phone app released before the units were shared sends none.
+    func testAContextWithoutUnitsKeepsThePreviousOnes() async {
+        let changed = expectation(description: "miles saved")
+        let glance = WorkoutGlanceStore(defaults: defaults) { changed.fulfill() }
+        let link = PhoneLink(outbox: outbox, defaults: defaults, glance: glance)
+        await receive("imperial", on: link, changed: changed)
+
+        let enabled = WatchAutoPauseSettings(enabled: true, delaySeconds: 5)
+        link.receive(applicationContext: WatchProtocol.settingsContext(
+            WatchSettings(autoPause: enabled, measurementSystem: nil)
+        ))
+
+        XCTAssertEqual(glance.load().usesMiles, true)
+        XCTAssertEqual(link.autoPauseSettings, enabled)
+    }
+
     func testAnUnreadableContextKeepsThePreviousSetting() {
         let link = makeLink()
         let settings = WatchAutoPauseSettings(enabled: true, delaySeconds: 10)
-        link.receive(applicationContext: WatchProtocol.settingsContext(settings))
+        link.receive(applicationContext: WatchProtocol.settingsContext(
+            WatchSettings(autoPause: settings, measurementSystem: nil)
+        ))
 
-        var newer = WatchProtocol.settingsContext(.disabled)
+        var newer = WatchProtocol.settingsContext(WatchSettings(autoPause: .disabled, measurementSystem: nil))
         newer[WatchProtocol.keyVersion] = WatchProtocol.payloadVersion + 1
         link.receive(applicationContext: newer)
         link.receive(applicationContext: ["autoPauseEnabled": false])

@@ -278,8 +278,15 @@ void main() {
 
         final db = await databaseFactoryFfi.openDatabase(dbPath);
         addTearDown(db.close);
-        final version = await db.query('schema_version');
-        expect(version.first['version'], 3);
+        expect(await db.getVersion(), 4);
+        expect(
+          await db.query(
+            'sqlite_master',
+            where: 'name = ?',
+            whereArgs: ['schema_version'],
+          ),
+          isEmpty,
+        );
         for (final table in const ['imported_workouts', 'sync_state']) {
           final columns = await db.rawQuery('PRAGMA table_info($table)');
           final names = columns.map((column) => column['name']).toSet();
@@ -351,7 +358,7 @@ void main() {
 
       final db = await databaseFactoryFfi.openDatabase(dbPath);
       addTearDown(db.close);
-      expect((await db.query('schema_version')).first['version'], 3);
+      expect(await db.getVersion(), 4);
       final columns = await db.rawQuery('PRAGMA table_info(imported_workouts)');
       final names = columns.map((column) => column['name']).toSet();
       expect(names, contains('profile_id'));

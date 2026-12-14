@@ -87,6 +87,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Termine ou descarte a gravação atual antes de apagar os dados locais';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Estes dados foram guardados por uma versão mais recente do Endurain. Atualize a aplicação para os abrir.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Esta conta já está a ser eliminada';
 
@@ -255,6 +259,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Não foi possível contactar o servidor. Verifique a sua ligação e o endereço do servidor';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Não foi possível estabelecer uma ligação segura ao servidor. Verifique se o certificado é válido e considerado fidedigno por este dispositivo, e se a data e a hora do dispositivo estão corretas.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -816,6 +824,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'Em pausa';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Abra o Endurain para continuar a gravação';
 
   @override
   String get startCountdownSettingsTitle => 'Contagem decrescente';

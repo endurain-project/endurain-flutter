@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Местоположението е изключено за Endurain. Включете го в Настройки, за да записвате тренировки.</string>
     <string name="open_settings">Отвори настройките</string>
     <string name="start_failed">Тренировката не можа да започне.</string>
+    <string name="workout_stopped">Тренировъчната сесия спря неочаквано.</string>
     <string name="exercise_unsupported">Този часовник не може да записва тази дейност.</string>
     <string name="queue_failed">Тренировката не можа да бъде подготвена за телефона ви. Ще бъде опитано отново.</string>
     <string name="notification_channel">Тренировка</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Оставащи секунди: %1$d</string>
     <string name="countdown_start_now">Старт сега</string>
     <string name="distance_km">%1$s км</string>
+    <string name="calories_kcal">%1$s ккал</string>
     <string name="distance_mi">%1$s ми</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Последна тренировка</string>
     <string name="complication_to_sync">За синхр.</string>
     <string name="heart_rate_description">Пулс: %1$d удара в минута</string>
+    <string name="workout_alert_channel">Известия за тренировки</string>
+    <string name="workout_interrupted_title">Тренировката е прекъсната</string>
+    <string name="workout_interrupted_text">Докоснете, за да се върнете към нея</string>
+    <string name="workout_ended_early_title">Тренировката приключи по-рано</string>
+    <string name="workout_ended_early_text">Запазена е и ще бъде изпратена на телефона ви.</string>
 </resources>

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/core/services/platform/location_platform_adapter.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -27,30 +28,30 @@ Position recordingPosition({
 
 /// A controllable [LocationPlatformAdapter] fake for recording flows.
 ///
-/// Each call to [getPositionStream] creates a fresh subscription-counting
+/// Each call to [positions] creates a fresh subscription-counting
 /// controller so tests can assert how many times the service listened to or
 /// cancelled the location stream, and push positions/errors on demand.
 class RecordingLocationPlatformAdapter implements LocationPlatformAdapter {
   RecordingLocationPlatformAdapter({
     this.serviceEnabled = true,
-    this.permission = LocationPermission.whileInUse,
-    this.requestedPermission = LocationPermission.whileInUse,
-    this.accuracy = LocationAccuracyStatus.precise,
-    this.requestedAccuracy = LocationAccuracyStatus.precise,
+    this.permission = LocationAccess.whileInUse,
+    this.requestedPermission = LocationAccess.whileInUse,
+    this.accuracy = LocationPrecision.precise,
+    this.requestedAccuracy = LocationPrecision.precise,
   });
 
   final List<StreamController<Position>> _controllers = [];
   final bool serviceEnabled;
-  LocationPermission permission;
-  final LocationPermission requestedPermission;
+  LocationAccess permission;
+  final LocationAccess requestedPermission;
 
   /// The accuracy granted now, and after a request for precise location.
-  LocationAccuracyStatus accuracy;
-  final LocationAccuracyStatus requestedAccuracy;
+  LocationPrecision accuracy;
+  final LocationPrecision requestedAccuracy;
   int listenCount = 0;
   int cancelCount = 0;
   bool requestPermissionCalled = false;
-  LocationSettings? lastPositionStreamSettings;
+  int? lastDistanceFilterMeters;
 
   void addPosition(Position position) {
     _controllers.last.add(position);
@@ -67,22 +68,24 @@ class RecordingLocationPlatformAdapter implements LocationPlatformAdapter {
   }
 
   @override
-  Future<LocationPermission> checkPermission() async {
+  Future<LocationAccess> checkPermission() async {
     return permission;
   }
 
   @override
-  Future<Position> getCurrentPosition({
-    required LocationSettings locationSettings,
-  }) async {
-    return recordingPosition();
+  Future<LocationFix> getCurrentPosition() async {
+    return GeolocatorLocationPlatformAdapter.fixOf(recordingPosition());
   }
 
   @override
-  Stream<Position> getPositionStream({
-    required LocationSettings locationSettings,
-  }) {
-    lastPositionStreamSettings = locationSettings;
+  Stream<LocationFix> getPositionStream({required int distanceFilterMeters}) {
+    return positions(distanceFilterMeters)
+        .map(GeolocatorLocationPlatformAdapter.fixOf);
+  }
+
+  /// A fresh position stream, as the test-only geolocator recorder reads it.
+  Stream<Position> positions(int distanceFilterMeters) {
+    lastDistanceFilterMeters = distanceFilterMeters;
     final controller = StreamController<Position>(
       onListen: () => listenCount += 1,
       onCancel: () => cancelCount += 1,
@@ -107,19 +110,19 @@ class RecordingLocationPlatformAdapter implements LocationPlatformAdapter {
   }
 
   @override
-  Future<LocationPermission> requestPermission() async {
+  Future<LocationAccess> requestPermission() async {
     requestPermissionCalled = true;
     permission = requestedPermission;
     return permission;
   }
 
   @override
-  Future<LocationAccuracyStatus> getLocationAccuracy() async {
+  Future<LocationPrecision> getLocationAccuracy() async {
     return accuracy;
   }
 
   @override
-  Future<LocationAccuracyStatus> requestPreciseAccuracy() async {
+  Future<LocationPrecision> requestPreciseAccuracy() async {
     accuracy = requestedAccuracy;
     return accuracy;
   }

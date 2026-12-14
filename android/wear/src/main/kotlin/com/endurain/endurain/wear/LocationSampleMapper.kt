@@ -14,6 +14,15 @@ object LocationSampleMapper {
     /** A heart rate reading older than this is not attached to a point. */
     const val HEART_RATE_FRESHNESS_MILLIS = 10_000L
 
+    /**
+     * Whether a fix with this horizontal error is accurate enough to record.
+     * Health Services delivers a negative error, which it logs as out of
+     * range; Core Location marks an invalid fix the same way, and the Apple
+     * Watch drops it too. A sample with no error reported is kept.
+     */
+    fun isUsableHorizontalError(meters: Double): Boolean =
+        meters.isFinite() && meters >= 0 && meters <= MAX_HORIZONTAL_ERROR_METERS
+
     fun point(
         timestampMillis: Long,
         latitude: Double,
@@ -27,8 +36,7 @@ object LocationSampleMapper {
     ): WatchRecordedPoint? {
         if (!latitude.isFinite() || !longitude.isFinite()) return null
         if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) return null
-        val horizontal = horizontalErrorMeters?.takeIf { it.isFinite() && it >= 0 }
-        if (horizontal != null && horizontal > MAX_HORIZONTAL_ERROR_METERS) return null
+        if (horizontalErrorMeters != null && !isUsableHorizontalError(horizontalErrorMeters)) return null
         val elevation = altitude?.takeIf { it.isFinite() }
         val heartRate =
             lastHeartRate
@@ -40,7 +48,7 @@ object LocationSampleMapper {
             longitude = longitude,
             segmentIndex = segmentIndex,
             elevationMeters = elevation,
-            horizontalAccuracyMeters = horizontal,
+            horizontalAccuracyMeters = horizontalErrorMeters,
             verticalAccuracyMeters =
                 verticalErrorMeters?.takeIf { elevation != null && it.isFinite() && it >= 0 },
             headingDegrees = bearing?.takeIf { it.isFinite() && it >= 0 },

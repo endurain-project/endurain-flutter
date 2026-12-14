@@ -24,6 +24,17 @@ enum SessionTiming {
         return session.elapsedDurationSeconds + max(0, segmentSeconds)
     }
 
+    /// When an elapsed-time counter that runs while [session] records read
+    /// zero, so it shows the recorded time without an update every second
+    /// (the Live Activity); nil when it does not record.
+    static func counterStartMillis(_ session: ActiveActivitySessionData, nowMillis: Int64) -> Int64? {
+        guard session.status == ActiveActivitySessionData.statusRecording else {
+            return nil
+        }
+        let anchor = IsoTime.toEpochMillis(session.resumedAt ?? session.startedAt) ?? nowMillis
+        return anchor - Int64(session.elapsedDurationSeconds) * 1000
+    }
+
     static func afterInterruption(
         _ session: ActiveActivitySessionData,
         lastPointMillis: Int64?,

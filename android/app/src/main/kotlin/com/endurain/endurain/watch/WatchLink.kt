@@ -38,14 +38,16 @@ interface WatchLink {
 }
 
 /**
- * The recording settings the phone shares with the watch (the Dart
- * `WatchSettings`). The Wear OS app reads only [autoPauseEnabled]: Health
+ * The settings the phone shares with the watch (the Dart `WatchSettings`).
+ * The Wear OS app reads [autoPauseEnabled] but not the delay: Health
  * Services pauses on its own, with no delay to set. The delay stays in the
  * item, which Wear OS apps released before this one require.
  */
 data class WatchSettings(
     val autoPauseEnabled: Boolean,
     val autoPauseDelaySeconds: Int,
+    /** The units the phone app shows, `metric` or `imperial`; null when unknown. */
+    val measurementSystem: String?,
 )
 
 /** Maps the link state to a Dart `WatchLinkStatus` name. */
@@ -90,4 +92,39 @@ object WatchInbox {
     /** `noBackupFilesDir` keeps workout routes out of device backups. */
     fun create(context: Context): HandoffFileStore =
         HandoffFileStore(File(context.noBackupFilesDir, "watch_inbox"))
+}
+
+/**
+ * Which published sessions a pull still has to download.
+ *
+ * A session over [com.endurain.endurain.watchlink.WatchProtocol.MAX_PAYLOAD_BYTES]
+ * can never be stored, and the watch keeps publishing it until the phone
+ * acknowledges it, so it is recorded as rejected instead of being read again
+ * on every pull.
+ */
+object PendingHandoffs {
+    /** An empty marker per rejected session, beside the inbox. */
+    fun rejectedStore(context: Context): HandoffFileStore =
+        HandoffFileStore(File(context.noBackupFilesDir, "watch_rejected"))
+
+    fun reject(rejected: HandoffFileStore, sessionId: String) {
+        rejected.save(ByteArray(0), sessionId)
+    }
+
+    /**
+     * The [published] sessions that are neither [acknowledged], already in
+     * [inbox], nor [rejected]. Forgets the rejection of a session the watch
+     * no longer publishes.
+     */
+    fun select(
+        published: List<String>,
+        acknowledged: Set<String>,
+        inbox: HandoffFileStore,
+        rejected: HandoffFileStore,
+    ): List<String> {
+        val rejectedIds = rejected.entries().map { it.sessionId }.toSet()
+        rejectedIds.filterNot { it in published }.forEach(rejected::remove)
+        val stored = inbox.entries().map { it.sessionId }.toSet()
+        return published.filter { it !in acknowledged && it !in stored && it !in rejectedIds }
+    }
 }

@@ -87,6 +87,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Zakończ lub odrzuć bieżące nagrywanie przed usunięciem danych lokalnych';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Te dane zapisała nowsza wersja Endurain. Zaktualizuj aplikację, aby je otworzyć.';
+
+  @override
   String get errorAccountDeletionAlreadyPending => 'To konto jest już usuwane';
 
   @override
@@ -254,6 +258,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Nie można połączyć się z serwerem. Sprawdź połączenie i adres serwera';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Nie można nawiązać bezpiecznego połączenia z serwerem. Sprawdź, czy jego certyfikat jest ważny i zaufany na tym urządzeniu oraz czy data i godzina urządzenia są prawidłowe.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -815,6 +823,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'Wstrzymano';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Otwórz Endurain, aby kontynuować nagrywanie';
 
   @override
   String get startCountdownSettingsTitle => 'Odliczanie przed startem';

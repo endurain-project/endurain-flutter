@@ -38,6 +38,9 @@ struct WorkoutActivityAttributes: ActivityAttributes {
         var speedValue: String
         /// Shown while the recording is paused.
         var pausedLabel: String
+        /// Shown in place of the elapsed time once the app stopped
+        /// refreshing a recording's activity, for example after it was closed.
+        var staleLabel: String
     }
 
     /// The recording's local session ID.

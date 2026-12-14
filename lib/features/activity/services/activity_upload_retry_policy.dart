@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:http/http.dart' as http;
@@ -71,9 +70,11 @@ abstract final class ActivityUploadFailures {
           error.code == AppErrorCode.serverVersionUnsupported);
 
   /// Returns true if [error] represents a failure worth retrying (5xx, 408 or
-  /// 429 response, a server upgrade, a timeout, an unreachable server or other
-  /// network-level I/O error, or secure storage temporarily unreadable). Auth failures,
-  /// missing GPX, and configuration errors are not transient.
+  /// 429 response, a server upgrade, a timeout, an unreachable server, a failed
+  /// TLS handshake or other network-level I/O error, secure storage
+  /// temporarily unreadable, or any failure marked
+  /// [AppException.isTransient]). Auth failures, missing GPX, and
+  /// configuration errors are not transient.
   ///
   /// An unexpected non-[AppException] (e.g. a `TypeError`/`StateError` from a
   /// programming bug) is only retried when it is a known I/O/network failure;
@@ -83,8 +84,10 @@ abstract final class ActivityUploadFailures {
     if (error is! AppException) {
       return isTransientIoError(error);
     }
-    if (error.code == AppErrorCode.requestTimeout ||
+    if (error.isTransient ||
+        error.code == AppErrorCode.requestTimeout ||
         error.code == AppErrorCode.networkUnavailable ||
+        error.code == AppErrorCode.secureConnectionFailed ||
         error.code == AppErrorCode.serverUpgradeInProgress ||
         error.code == AppErrorCode.transientAuthUnavailable ||
         error.code == AppErrorCode.secureStorageReadFailed) {
@@ -98,17 +101,14 @@ abstract final class ActivityUploadFailures {
     if (error.cause case final cause?) {
       return isTransientIoError(cause);
     }
-    // HTTP 5xx, 408 (request timeout) and 429 (rate limited): transient.
-    // Any other HTTP 4xx: permanent.
-    final details = error.details;
-    if (details != null &&
-        (details.startsWith('HTTP 5') ||
-            details == 'HTTP 408' ||
-            details == 'HTTP 429')) {
-      return true;
-    }
-    return false;
+    final status = error.statusCode;
+    return status != null && isTransientStatus(status);
   }
+
+  /// Whether an HTTP [status] refusal is worth retrying: 5xx, 408 (request
+  /// timeout) or 429 (rate limited). Any other status is permanent.
+  static bool isTransientStatus(int status) =>
+      status == 408 || status == 429 || (status >= 500 && status < 600);
 
   /// Whether [error] is the server's cap on open uploads: retried at the next
   /// drain, not at once.
@@ -123,43 +123,5 @@ abstract final class ActivityUploadFailures {
         error is http.ClientException ||
         error is TimeoutException ||
         error is HttpException;
-  }
-}
-
-/// Persisted backoff between the durable queue's own retries of one record.
-///
-/// Unlike [ActivityUploadRetryPolicy] (a few quick in-process attempts), this
-/// spaces out the attempts across queue drains, so a record that keeps failing
-/// does not hit the server on every app resume or connectivity change. The
-/// wait doubles from [initialDelay] up to [maxDelay], with up to [jitter] of
-/// it added so many devices do not retry in step.
-class ActivityUploadBackoff {
-  const ActivityUploadBackoff({
-    this.initialDelay = const Duration(minutes: 1),
-    this.maxDelay = const Duration(hours: 6),
-    this.jitter = 0.2,
-    double Function()? random,
-  }) : _random = random;
-
-  final Duration initialDelay;
-  final Duration maxDelay;
-
-  /// Fraction of the delay added at random, in `[0, 1]`.
-  final double jitter;
-
-  final double Function()? _random;
-
-  static final math.Random _defaultRandom = math.Random();
-
-  /// The wait after the [failureCount]-th consecutive failure (1-based).
-  Duration delayAfter(int failureCount) {
-    final exponent = (failureCount - 1).clamp(0, 30);
-    final base = initialDelay.inMilliseconds * (1 << exponent);
-    final capped = math.min(base, maxDelay.inMilliseconds);
-    final fraction = (_random ?? _defaultRandom.nextDouble)();
-    final withJitter = capped * (1 + jitter * fraction);
-    return Duration(
-      milliseconds: math.min(withJitter.round(), maxDelay.inMilliseconds),
-    );
   }
 }

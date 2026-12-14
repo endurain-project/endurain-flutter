@@ -21,8 +21,9 @@ import 'package:http/http.dart' as http;
 /// 2. A redirect that would downgrade `https` to `http` is refused outright —
 ///    there is no legitimate reason for a server to ask for that, and it is the
 ///    classic way to strip TLS before harvesting a credential.
-/// 3. Credential headers ([ApiConstants.authorizationHeader], `Cookie`) are
-///    dropped when the redirect crosses to a different origin
+/// 3. Credential headers ([ApiConstants.authorizationHeader], `Cookie`) and
+///    the install's [ApiConstants.deviceIdHeader] are dropped when the
+///    redirect crosses to a different origin
 ///    (scheme + host + port). Same-origin redirects keep them, which is what
 ///    makes a trailing-slash or canonical-host redirect keep working.
 /// 4. At most [maxRedirects] hops, after which the request fails rather than
@@ -49,7 +50,11 @@ class RedirectPolicyClient extends http.BaseClient {
   static const Set<int> _redirectStatuses = {301, 302, 303, 307, 308};
 
   /// Headers that must not survive a cross-origin redirect.
-  static const Set<String> _credentialHeaders = {'authorization', 'cookie'};
+  static const Set<String> _credentialHeaders = {
+    'authorization',
+    'cookie',
+    'x-device-id',
+  };
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {

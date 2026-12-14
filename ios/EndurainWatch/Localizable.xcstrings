@@ -1,6 +1,191 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ kcal" : {
+      "comment" : "The calories burned in a finished workout, in whole kilocalories, such as \"187 kcal\".",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ккал"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ккал"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ккал"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 千卡"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 大卡"
+          }
+        }
+      }
+    },
     "%lld" : {
       "comment" : "A number: the seconds left in the start countdown.",
       "shouldTranslate" : false
@@ -930,6 +1115,191 @@
         }
       }
     },
+    "Calories" : {
+      "comment" : "Label of the calories line on the workout metrics page, read by VoiceOver.",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Калории"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorie"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorier"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorien"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θερμίδες"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorías"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorid"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories"
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorías"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorije"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalória"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorie"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorijos"
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorijas"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorier"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorieën"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorias"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorias"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorii"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalórie"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorije"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Калорије"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorier"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalori"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Калорії"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡路里"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡路里"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "comment" : "Cancels the countdown or the end-workout dialog.",
       "localizations" : {
@@ -1111,6 +1481,191 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消"
+          }
+        }
+      }
+    },
+    "Couldn't check your workout. Tap OK to try again." : {
+      "comment" : "Error alert: whether a workout left from before still runs could not be checked. OK checks again.",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренировката не можа да бъде проверена. Докоснете OK, за да опитате отново."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s'ha pogut comprovar l'entrenament. Toca D'acord per tornar-ho a provar."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trénink se nepodařilo zkontrolovat. Klepnutím na OK to zkuste znovu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Træningen kunne ikke kontrolleres. Tryk på OK for at prøve igen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Training konnte nicht geprüft werden. Tippe auf OK, um es erneut zu versuchen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατός ο έλεγχος της προπόνησης. Πατήστε OK για νέα προσπάθεια."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar el entrenamiento. Toca Aceptar para reintentarlo."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treeningut ei õnnestunud kontrollida. Proovimiseks puuduta OK."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harjoitusta ei voitu tarkistaa. Yritä uudelleen napauttamalla OK."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de vérifier votre séance. Appuyez sur OK pour réessayer."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non se puido comprobar o adestramento. Toca Aceptar para tentalo de novo."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trening nije bilo moguće provjeriti. Dodirnite U redu za ponovni pokušaj."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az edzést nem sikerült ellenőrizni. Koppintson az OK gombra az újrapróbáláshoz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile controllare l'allenamento. Tocca OK per riprovare."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepavyko patikrinti treniruotės. Palieskite Gerai, kad bandytumėte dar kartą."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neizdevās pārbaudīt treniņu. Pieskarieties Labi, lai mēģinātu vēlreiz."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke kontrollere treningsøkten. Trykk OK for å prøve igjen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De training kon niet worden gecontroleerd. Tik op OK om het opnieuw te proberen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można sprawdzić treningu. Dotknij OK, aby spróbować ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar o treino. Toque em OK para tentar novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar o treino. Toque em OK para tentar novamente."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenamentul nu a putut fi verificat. Atingeți OK pentru a încerca din nou."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tréning sa nepodarilo skontrolovať. Klepnutím na OK to skúste znova."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vadbe ni bilo mogoče preveriti. Tapnite V redu za ponoven poskus."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренинг није могуће проверити. Додирните У реду за поновни покушај."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att kontrollera träningspasset. Tryck på OK för att försöka igen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman kontrol edilemedi. Tekrar denemek için Tamam'a dokunun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося перевірити тренування. Торкніться OK, щоб повторити."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法检查您的锻炼。点按“确定”重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法檢查你的運動。點按「確定」重試。"
           }
         }
       }
@@ -2414,6 +2969,191 @@
       "comment" : "App name.",
       "shouldTranslate" : false
     },
+    "Endurain needs precise location to record a workout." : {
+      "comment" : "Start screen note: Precise Location is off, so a workout does not start.",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain се нуждае от точно местоположение, за да записва тренировка."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain necessita la ubicació precisa per enregistrar un entrenament."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain potřebuje k záznamu tréninku přesnou polohu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain skal bruge præcis placering for at optage en træning."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain benötigt den genauen Standort, um ein Training aufzuzeichnen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Endurain χρειάζεται ακριβή τοποθεσία για να καταγράψει μια προπόνηση."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain necesita la ubicación precisa para registrar un entrenamiento."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain vajab treeningu salvestamiseks täpset asukohta."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain tarvitsee tarkan sijainnin harjoituksen tallentamiseen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain a besoin de la position exacte pour enregistrer un entraînement."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain necesita a localización precisa para rexistrar un adestramento."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain treba preciznu lokaciju za snimanje vježbe."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Endurainnak pontos helyadatra van szüksége az edzés rögzítéséhez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain ha bisogno della posizione precisa per registrare un allenamento."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain reikia tikslios vietos treniruotei įrašyti."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain ir nepieciešama precīza atrašanās vieta, lai ierakstītu treniņu."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain trenger nøyaktig posisjon for å registrere en treningsøkt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain heeft je precieze locatie nodig om een training vast te leggen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain potrzebuje dokładnej lokalizacji, aby nagrać trening."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Endurain precisa da localização exata para gravar um treino."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Endurain precisa da localização exata para gravar um treino."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain are nevoie de locația exactă pentru a înregistra un antrenament."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain potrebuje na záznam tréningu presnú polohu."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain za snemanje vadbe potrebuje natančno lokacijo."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain-у је потребна прецизна локација за снимање вежбе."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain behöver exakt plats för att spela in ett träningspass."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain'in antrenman kaydetmek için tam konuma ihtiyacı var."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain потрібне точне місцезнаходження, щоб записати тренування."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain 需要精确位置才能记录锻炼。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain 需要精確位置才能記錄鍛鍊。"
+          }
+        }
+      }
+    },
     "Endurain on your iPhone uploads it the next time it opens." : {
       "comment" : "Summary note when the workout has a route.",
       "localizations" : {
@@ -3524,187 +4264,372 @@
         }
       }
     },
-    "Location is off for Endurain. Workouts without a GPS route can't be uploaded yet." : {
-      "comment" : "Shown on the start screen when location access is denied.",
+    "It was saved and will be sent to your iPhone." : {
+      "comment" : "Text of the notification when the watch finds a workout it did not end and sends it to the iPhone.",
       "localizations" : {
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Местоположението е изключено за Endurain. Тренировки без GPS маршрут все още не могат да бъдат качени."
+            "value" : "Запазена е и ще бъде изпратена на iPhone."
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La ubicació està desactivada per a Endurain. Els entrenaments sense ruta GPS encara no es poden penjar."
+            "value" : "S’ha desat i s’enviarà a l’iPhone."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poloha je pro Endurain vypnutá. Tréninky bez trasy GPS zatím nelze nahrát."
+            "value" : "Byl uložen a bude odeslán do iPhonu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Placering er slået fra for Endurain. Træning uden GPS-rute kan endnu ikke uploades."
+            "value" : "Den er gemt og sendes til din iPhone."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Standort ist für Endurain deaktiviert. Trainings ohne GPS-Route können noch nicht hochgeladen werden."
+            "value" : "Es wurde gespeichert und wird an Ihr iPhone gesendet."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η τοποθεσία είναι απενεργοποιημένη για το Endurain. Οι προπονήσεις χωρίς διαδρομή GPS δεν μπορούν ακόμη να μεταφορτωθούν."
+            "value" : "Αποθηκεύτηκε και θα σταλεί στο iPhone σας."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La ubicación está desactivada para Endurain. Los entrenamientos sin ruta GPS aún no se pueden subir."
+            "value" : "Se guardó y se enviará a tu iPhone."
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asukoht on Endurainil välja lülitatud. GPS-marsruudita treeninguid ei saa veel üles laadida."
+            "value" : "See salvestati ja saadetakse teie iPhone’i."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sijainti on pois päältä Endurainilta. Harjoituksia ilman GPS-reittiä ei voi vielä ladata."
+            "value" : "Se tallennettiin ja lähetetään iPhoneesi."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La localisation est désactivée pour Endurain. Les entraînements sans itinéraire GPS ne peuvent pas encore être envoyés."
+            "value" : "Il a été enregistré et sera envoyé à votre iPhone."
           }
         },
         "gl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A localización está desactivada para Endurain. Os adestramentos sen ruta GPS aínda non se poden subir."
+            "value" : "Gardouse e enviarase ao teu iPhone."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lokacija je isključena za Endurain. Vježbe bez GPS rute još se ne mogu prenijeti."
+            "value" : "Spremljena je i bit će poslana na vaš iPhone."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A helymeghatározás ki van kapcsolva az Endurain számára. A GPS-útvonal nélküli edzések még nem tölthetők fel."
+            "value" : "Mentve, és el lesz küldve az iPhone-jára."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La posizione è disattivata per Endurain. Gli allenamenti senza percorso GPS non possono ancora essere caricati."
+            "value" : "È stato salvato e verrà inviato all’iPhone."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain vietos nustatymas išjungtas. Treniruočių be GPS maršruto kol kas negalima įkelti."
+            "value" : "Ji išsaugota ir bus išsiųsta į jūsų iPhone."
           }
         },
         "lv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain atrašanās vieta ir izslēgta. Treniņus bez GPS maršruta vēl nevar augšupielādēt."
+            "value" : "Tas ir saglabāts un tiks nosūtīts uz jūsu iPhone."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posisjon er slått av for Endurain. Treninger uten GPS-rute kan ikke lastes opp ennå."
+            "value" : "Den er lagret og blir sendt til iPhone."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Locatie staat uit voor Endurain. Trainingen zonder gps-route kunnen nog niet worden geüpload."
+            "value" : "Hij is bewaard en wordt naar je iPhone gestuurd."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lokalizacja jest wyłączona dla Endurain. Treningów bez trasy GPS nie można jeszcze przesłać."
+            "value" : "Został zapisany i zostanie wysłany na iPhone’a."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A localização está desativada para o Endurain. Os treinos sem percurso GPS ainda não podem ser enviados."
+            "value" : "Foi guardado e será enviado para o iPhone."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A localização está desativada para o Endurain. Os treinos sem percurso GPS ainda não podem ser enviados."
+            "value" : "Foi guardado e será enviado para o iPhone."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Localizarea este dezactivată pentru Endurain. Antrenamentele fără traseu GPS nu pot fi încă încărcate."
+            "value" : "A fost salvat și va fi trimis pe iPhone."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poloha je pre Endurain vypnutá. Tréningy bez trasy GPS zatiaľ nie je možné nahrať."
+            "value" : "Bol uložený a odošle sa do iPhonu."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lokacija je za Endurain izklopljena. Vadb brez poti GPS še ni mogoče naložiti."
+            "value" : "Shranjena je in bo poslana v iPhone."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Локација је искључена за Endurain. Вежбе без GPS руте још не могу да се отпреме."
+            "value" : "Сачувана је и биће послата на iPhone."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plats är avstängt för Endurain. Träningspass utan GPS-rutt kan inte laddas upp än."
+            "value" : "Det har sparats och skickas till din iPhone."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain için konum kapalı. GPS rotası olmayan antrenmanlar henüz yüklenemez."
+            "value" : "Kaydedildi ve iPhone’unuza gönderilecek."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Геопозицію для Endurain вимкнено. Тренування без GPS-маршруту поки не можна завантажити."
+            "value" : "Його збережено, і його буде надіслано на iPhone."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain 的定位已关闭。没有 GPS 路线的锻炼暂时无法上传。"
+            "value" : "锻炼已保存，将发送到你的 iPhone。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain 的定位已關閉。沒有 GPS 路線的鍛鍊暫時無法上傳。"
+            "value" : "鍛鍊已儲存，將傳送到你的 iPhone。"
+          }
+        }
+      }
+    },
+    "Location is off for Endurain. Turn it on in Settings to record a workout." : {
+      "comment" : "Start screen note: location access is denied, so a workout does not start.",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Местоположението е изключено за Endurain. Включете го в Настройки, за да записвате тренировки."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicació està desactivada per a Endurain. Activa-la a Configuració per enregistrar entrenaments."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poloha je pro Endurain vypnutá. Zapněte ji v Nastavení, abyste mohli zaznamenávat tréninky."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placering er slået fra for Endurain. Slå den til i Indstillinger for at optage træninger."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Standort ist für Endurain deaktiviert. Aktiviere ihn in den Einstellungen, um Trainings aufzuzeichnen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η τοποθεσία είναι απενεργοποιημένη για το Endurain. Ενεργοποιήστε την στις Ρυθμίσεις για να καταγράφετε προπονήσεις."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación está desactivada para Endurain. Actívala en Ajustes para registrar entrenamientos."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain'i asukoht on välja lülitatud. Lülita see seadetes sisse, et treeninguid salvestada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sijainti on pois päältä Endurainilta. Ota se käyttöön asetuksista tallentaaksesi harjoituksia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La position est désactivée pour Endurain. Activez-la dans Réglages pour enregistrer des entraînements."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A localización está desactivada para Endurain. Actívaa en Configuración para rexistrar adestramentos."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokacija je isključena za Endurain. Uključite je u Postavkama za snimanje vježbi."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A helyadatok ki vannak kapcsolva az Endurain számára. Kapcsold be a Beállításokban az edzések rögzítéséhez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La posizione è disattivata per Endurain. Attivala nelle Impostazioni per registrare gli allenamenti."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain vietos nustatymas išjungtas. Įjunkite jį nustatymuose, kad galėtumėte įrašyti treniruotes."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atrašanās vieta Endurain ir izslēgta. Ieslēdziet to iestatījumos, lai ierakstītu treniņus."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posisjon er slått av for Endurain. Slå den på i Innstillinger for å registrere treningsøkter."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locatie staat uit voor Endurain. Zet deze aan in Instellingen om trainingen vast te leggen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokalizacja jest wyłączona dla Endurain. Włącz ją w Ustawieniach, aby nagrywać treningi."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A localização está desativada para o Endurain. Ative-a em Ajustes para gravar treinos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A localização está desativada para o Endurain. Ative-a nas Definições para gravar treinos."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locația este dezactivată pentru Endurain. Activeaz-o în Setări pentru a înregistra antrenamente."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poloha je pre Endurain vypnutá. Zapnite ju v Nastaveniach, aby ste mohli zaznamenávať tréningy."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokacija je za Endurain izklopljena. Vklopite jo v Nastavitvah, da boste lahko snemali vadbe."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локација је искључена за Endurain. Укључите је у Подешавањима да бисте снимали вежбе."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plats är avstängd för Endurain. Slå på den i Inställningar för att spela in träningspass."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain için konum kapalı. Antrenman kaydetmek için Ayarlar'dan açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Місцезнаходження для Endurain вимкнено. Увімкніть його в Параметрах, щоб записувати тренування."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain 的位置权限已关闭。请在设置中开启以记录锻炼。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endurain 的位置權限已關閉。請在設定中開啟以記錄鍛鍊。"
           }
         }
       }
@@ -8149,6 +9074,191 @@
         }
       }
     },
+    "Workout ended early" : {
+      "comment" : "Title of the notification when the watch finds a workout it did not end and sends it to the iPhone.",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренировката приключи по-рано"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’entrenament ha acabat abans d’hora"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trénink skončil předčasně"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Træningen sluttede før tid"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training vorzeitig beendet"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η προπόνηση τελείωσε νωρίτερα"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El entrenamiento terminó antes de tiempo"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treening lõppes enneaegselt"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harjoitus päättyi ennenaikaisesti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînement terminé prématurément"
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O adestramento rematou antes de tempo"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vježba je prerano završila"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az edzés idő előtt véget ért"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamento terminato in anticipo"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treniruotė baigėsi anksčiau"
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treniņš beidzās priekšlaicīgi"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treningen ble avsluttet tidlig"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training vroegtijdig beëindigd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trening zakończył się przedwcześnie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O treino terminou mais cedo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O treino terminou mais cedo"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenamentul s-a încheiat mai devreme"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tréning skončil predčasne"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vadba se je končala predčasno"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вежба је раније завршена"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Träningspasset avslutades i förtid"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman erken sona erdi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренування завершилося достроково"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锻炼已提前结束"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鍛鍊已提前結束"
+          }
+        }
+      }
+    },
     "Workout saved" : {
       "comment" : "Summary screen title.",
       "localizations" : {
@@ -8515,6 +9625,191 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bpm"
+          }
+        }
+      }
+    },
+    "kcal" : {
+      "comment" : "Unit after the calories burned in a workout, in kilocalories.",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ккал"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ккал"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ккал"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "千卡"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大卡"
           }
         }
       }

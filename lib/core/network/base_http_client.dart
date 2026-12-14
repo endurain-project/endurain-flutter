@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
@@ -10,16 +11,24 @@ import 'package:endurain/core/network/http_diagnostics.dart';
 import 'package:endurain/core/network/redirect_policy_client.dart';
 import 'package:http/http.dart' as http;
 
-/// Returns [error] as an [AppException] with [AppErrorCode.networkUnavailable]
-/// (transient, with [error] as its cause) when it is a transport failure: a
-/// socket, TLS or HTTP-protocol error, or an [http.ClientException]. Any other
-/// error is returned unchanged.
+/// Returns [error] as a transient [AppException] with [error] as its cause
+/// when it is a transport failure: [AppErrorCode.secureConnectionFailed] for a
+/// TLS error, so the user is told to check the certificate rather than the
+/// connection, and [AppErrorCode.networkUnavailable] for a socket or
+/// HTTP-protocol error or an [http.ClientException]. Any other error is
+/// returned unchanged.
 ///
 /// An [http.RequestAbortedException] reaching a caller is never its own
 /// timeout: that abort fails a request the timeout has already given up on.
-Object asNetworkUnavailable(Object error) {
+Object asTransportFailure(Object error) {
+  if (error is TlsException) {
+    return AppException(
+      AppErrorCode.secureConnectionFailed,
+      cause: error,
+      isTransient: true,
+    );
+  }
   if (error is SocketException ||
-      error is TlsException ||
       error is HttpException ||
       error is http.ClientException) {
     return AppException(
@@ -101,8 +110,9 @@ class BaseHttpClient {
   /// caller's responsibility (or use the high-level helpers below).
   ///
   /// Throws [AppException] with [AppErrorCode.unsupportedHttpMethod] for an
-  /// unrecognized [method], and with [AppErrorCode.networkUnavailable] when
-  /// the server cannot be reached (see [asNetworkUnavailable]).
+  /// unrecognized [method], and with [AppErrorCode.networkUnavailable] or
+  /// [AppErrorCode.secureConnectionFailed] when the server cannot be reached
+  /// (see [asTransportFailure]).
   Future<http.Response> send(
     String method,
     Uri url, {
@@ -151,7 +161,7 @@ class BaseHttpClient {
               error: error,
             );
             return Future<http.Response>.error(
-              asNetworkUnavailable(error),
+              asTransportFailure(error),
               stackTrace,
             );
           },
@@ -173,7 +183,43 @@ class BaseHttpClient {
           'Unsupported request body type ${body.runtimeType}',
         );
     }
-    return http.Response.fromStream(await _client.send(request));
+    return _readCapped(await _client.send(request));
+  }
+
+  /// Reads [response] like [http.Response.fromStream], refusing a body over
+  /// [ApiConstants.maxResponseBytes] with
+  /// [AppErrorCode.unexpectedResponseFormat] as soon as it is known to be one.
+  static Future<http.Response> _readCapped(
+    http.StreamedResponse response,
+  ) async {
+    const limit = ApiConstants.maxResponseBytes;
+    final declared = response.contentLength;
+    if (declared != null && declared > limit) {
+      throw const AppException(
+        AppErrorCode.unexpectedResponseFormat,
+        details: 'response too large',
+      );
+    }
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in response.stream) {
+      if (bytes.length + chunk.length > limit) {
+        // Leaving the loop cancels the subscription, which closes the stream.
+        throw const AppException(
+          AppErrorCode.unexpectedResponseFormat,
+          details: 'response too large',
+        );
+      }
+      bytes.add(chunk);
+    }
+    return http.Response.bytes(
+      bytes.takeBytes(),
+      response.statusCode,
+      request: response.request,
+      headers: response.headers,
+      isRedirect: response.isRedirect,
+      persistentConnection: response.persistentConnection,
+      reasonPhrase: response.reasonPhrase,
+    );
   }
 
   // ---------------------------------------------------------------------------

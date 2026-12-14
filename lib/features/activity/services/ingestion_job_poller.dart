@@ -100,7 +100,9 @@ class IngestionJobPoller {
       } on AppException catch (error) {
         // A transient status check failure must not abandon a job that may
         // still succeed; auth and permanent (4xx) failures end the attempt.
+        // A refusal's Retry-After paces the next check.
         if (_isTransientPollError(error)) {
+          nextWait = error.retryAfter;
           continue;
         }
         rethrow;
@@ -138,18 +140,19 @@ class IngestionJobPoller {
       };
 
   /// Whether a failed job status check is worth polling through: a request
-  /// timeout, an unreachable server, a recognized I/O failure, or a 5xx
-  /// response.
+  /// timeout, an unreachable server, a failed TLS handshake, a recognized I/O
+  /// failure, or a 5xx, 408 or 429 response.
   static bool _isTransientPollError(AppException error) {
     if (error.code == AppErrorCode.requestTimeout ||
-        error.code == AppErrorCode.networkUnavailable) {
+        error.code == AppErrorCode.networkUnavailable ||
+        error.code == AppErrorCode.secureConnectionFailed) {
       return true;
     }
     if (error.cause case final cause?) {
       return ActivityUploadFailures.isTransientIoError(cause);
     }
     final status = error.statusCode;
-    return status != null && status >= 500;
+    return status != null && ActivityUploadFailures.isTransientStatus(status);
   }
 
   /// Classifies a job status: `queued` and `running` are still running,

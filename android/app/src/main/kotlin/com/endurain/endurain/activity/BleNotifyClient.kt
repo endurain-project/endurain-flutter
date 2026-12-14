@@ -13,6 +13,7 @@ import android.bluetooth.BluetoothStatusCodes
 import android.content.Context
 import android.util.Log
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicReference
 
 /** Expands a 16-bit Bluetooth SIG assigned number to its full 128-bit UUID. */
 fun bluetoothUuid(short: Int): UUID =
@@ -39,8 +40,13 @@ abstract class BleNotifyClient internal constructor(
     constructor(context: Context, logTag: String) :
         this(context, logTag, MainLooperReconnectScheduler())
 
-    @Volatile
-    private var gatt: BluetoothGatt? = null
+    /**
+     * The link in use. Start, stop and reconnect run on the main thread, while
+     * GATT callbacks report failures on a binder thread; each change is a
+     * single atomic step, so a failure of a link that was just replaced can
+     * never close its replacement.
+     */
+    private val gatt = AtomicReference<BluetoothGatt?>(null)
 
     @Volatile
     private var deviceId: String? = null
@@ -63,7 +69,7 @@ abstract class BleNotifyClient internal constructor(
             status: Int,
             newState: Int,
         ) {
-            if (connectedGatt !== gatt) {
+            if (connectedGatt !== gatt.get()) {
                 return
             }
             if (status != BluetoothGatt.GATT_SUCCESS) {
@@ -88,7 +94,7 @@ abstract class BleNotifyClient internal constructor(
 
         @SuppressLint("MissingPermission")
         override fun onServicesDiscovered(discoveredGatt: BluetoothGatt, status: Int) {
-            if (discoveredGatt !== gatt) {
+            if (discoveredGatt !== gatt.get()) {
                 return
             }
             if (status != BluetoothGatt.GATT_SUCCESS) {
@@ -126,7 +132,7 @@ abstract class BleNotifyClient internal constructor(
             descriptor: BluetoothGattDescriptor,
             status: Int,
         ) {
-            if (writtenGatt !== gatt || descriptor.uuid != CLIENT_CHARACTERISTIC_CONFIG) {
+            if (writtenGatt !== gatt.get() || descriptor.uuid != CLIENT_CHARACTERISTIC_CONFIG) {
                 return
             }
             if (status == BluetoothGatt.GATT_SUCCESS) {
@@ -182,13 +188,15 @@ abstract class BleNotifyClient internal constructor(
             if (!adapter.isEnabled) {
                 return
             }
-            gatt = adapter.getRemoteDevice(deviceId)
-                .connectGatt(context, true, callback, BluetoothDevice.TRANSPORT_LE)
+            gatt.set(
+                adapter.getRemoteDevice(deviceId)
+                    .connectGatt(context, true, callback, BluetoothDevice.TRANSPORT_LE),
+            )
         } catch (error: Exception) {
             // Bluetooth unavailable, permission missing, or malformed address:
             // degrade gracefully to recording without this sensor.
             Log.w(logTag, "Could not connect to the sensor", error)
-            gatt = null
+            gatt.set(null)
         }
     }
 
@@ -200,8 +208,8 @@ abstract class BleNotifyClient internal constructor(
 
     private fun fail(failedGatt: BluetoothGatt, reason: String, error: Exception? = null) {
         Log.w(logTag, reason, error)
-        if (failedGatt === gatt) {
-            release()
+        if (gatt.compareAndSet(failedGatt, null)) {
+            close(failedGatt)
         }
         onLinkLost()
         if (deviceId != null && !reconnect.onFailure()) {
@@ -209,10 +217,12 @@ abstract class BleNotifyClient internal constructor(
         }
     }
 
-    @SuppressLint("MissingPermission")
     private fun release() {
-        val active = gatt ?: return
-        gatt = null
+        gatt.getAndSet(null)?.let(::close)
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun close(active: BluetoothGatt) {
         try {
             active.disconnect()
         } catch (_: Exception) {

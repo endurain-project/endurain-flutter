@@ -1,7 +1,7 @@
-import 'package:endurain/app/measurement_system_scope.dart';
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/activity/services/activity_stats_formatter.dart';
 import 'package:endurain/l10n/app_localizations.dart';
+import 'package:endurain/shared/state/measurement_system_scope.dart';
 import 'package:flutter/widgets.dart';
 
 /// Resolves an [ActivityStatsFormatter] for the current locale and unit

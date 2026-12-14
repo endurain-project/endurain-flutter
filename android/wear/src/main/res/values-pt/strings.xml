@@ -20,6 +20,7 @@
     <string name="permissions_blocked">A localização está desativada para o Endurain. Ative-a nas Definições para gravar treinos.</string>
     <string name="open_settings">Abrir definições</string>
     <string name="start_failed">Não foi possível iniciar o treino.</string>
+    <string name="workout_stopped">A sessão de treino parou inesperadamente.</string>
     <string name="exercise_unsupported">Este relógio não consegue gravar esta atividade.</string>
     <string name="queue_failed">Não foi possível colocar o treino em fila para o telemóvel. Será tentado novamente.</string>
     <string name="notification_channel">Treino</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Segundos restantes: %1$d</string>
     <string name="countdown_start_now">Começar já</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Último treino</string>
     <string name="complication_to_sync">Pendentes</string>
     <string name="heart_rate_description">Frequência cardíaca: %1$d batimentos por minuto</string>
+    <string name="workout_alert_channel">Alertas de treino</string>
+    <string name="workout_interrupted_title">Treino interrompido</string>
+    <string name="workout_interrupted_text">Toque para voltar ao treino</string>
+    <string name="workout_ended_early_title">O treino terminou mais cedo</string>
+    <string name="workout_ended_early_text">Foi guardado e será enviado para o telemóvel.</string>
 </resources>

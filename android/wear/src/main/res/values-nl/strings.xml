@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Locatie staat uit voor Endurain. Zet deze aan in Instellingen om trainingen vast te leggen.</string>
     <string name="open_settings">Instellingen openen</string>
     <string name="start_failed">De training kon niet worden gestart.</string>
+    <string name="workout_stopped">De trainingssessie is onverwacht gestopt.</string>
     <string name="exercise_unsupported">Dit horloge kan deze activiteit niet opnemen.</string>
     <string name="queue_failed">De training kon niet in de wachtrij voor je telefoon worden gezet. Er wordt opnieuw geprobeerd.</string>
     <string name="notification_channel">Training</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Resterende seconden: %1$d</string>
     <string name="countdown_start_now">Nu starten</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Laatste training</string>
     <string name="complication_to_sync">Te sync.</string>
     <string name="heart_rate_description">Hartslag %1$d slagen per minuut</string>
+    <string name="workout_alert_channel">Trainingsmeldingen</string>
+    <string name="workout_interrupted_title">Training onderbroken</string>
+    <string name="workout_interrupted_text">Tik om ernaar terug te gaan</string>
+    <string name="workout_ended_early_title">Training vroegtijdig beëindigd</string>
+    <string name="workout_ended_early_text">Hij is opgeslagen en wordt naar je telefoon gestuurd.</string>
 </resources>

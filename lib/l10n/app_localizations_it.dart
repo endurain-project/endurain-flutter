@@ -87,6 +87,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Termina o scarta la registrazione in corso prima di eliminare i dati locali';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Questi dati sono stati salvati da una versione più recente di Endurain. Aggiorna l\'app per aprirli.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Questo account è già in fase di eliminazione';
 
@@ -255,6 +259,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Impossibile raggiungere il server. Controlla la connessione e l\'indirizzo del server';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Impossibile stabilire una connessione sicura con il server. Controlla che il suo certificato sia valido e attendibile per questo dispositivo e che la data e l\'ora del dispositivo siano corrette.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -815,6 +823,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'In pausa';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Apri Endurain per continuare la registrazione';
 
   @override
   String get startCountdownSettingsTitle => 'Conto alla rovescia di partenza';

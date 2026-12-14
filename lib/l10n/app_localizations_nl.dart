@@ -87,6 +87,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voltooi of verwijder de huidige opname voordat je lokale gegevens verwijdert';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Deze gegevens zijn opgeslagen door een nieuwere versie van Endurain. Werk de app bij om ze te openen.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Dit account wordt al verwijderd';
 
@@ -251,6 +255,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Kan de server niet bereiken. Controleer je verbinding en het serveradres';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Kan geen beveiligde verbinding met de server maken. Controleer of het certificaat geldig is en door dit apparaat wordt vertrouwd, en of de datum en tijd van het apparaat kloppen.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -812,6 +820,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'Gepauzeerd';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Open Endurain om de opname voort te zetten';
 
   @override
   String get startCountdownSettingsTitle => 'Startaftelling';

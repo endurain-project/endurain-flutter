@@ -12,7 +12,8 @@ import java.util.Date
  * ([autoPauseDetector], [nextPointOffset]). Session rewrites go through
  * [ActiveActivityStore.updateSession] so a pause or stop issued from another
  * thread meanwhile is never overwritten. A failed point append calls
- * [onPersistenceFailure].
+ * [onPersistenceFailure]; an automatic pause or resume calls
+ * [onSessionChanged] with the session it stored.
  */
 internal class RecordingFixPipeline(
     private val store: ActiveActivityStore,
@@ -21,6 +22,7 @@ internal class RecordingFixPipeline(
     private val announcements: RecorderAnnouncementDriver,
     private val wakeLock: RecordingWakeLock,
     private val onPersistenceFailure: () -> Unit,
+    private val onSessionChanged: (ActiveActivitySessionData) -> Unit,
 ) {
     private var autoPauseDetector: MovementAutoPauseDetector? = null
     private var nextPointOffset = 0
@@ -144,6 +146,7 @@ internal class RecordingFixPipeline(
             ActivityRecorderCoordinator.TYPE_AUTO_RESUMED,
             resumed,
         )
+        onSessionChanged(resumed)
         // Queue the state cue before this fix can enqueue a progress update.
         announcements.speakTransitionCue(autoPaused = false)
         // Persist this same triggering fix as the first point of the new
@@ -176,6 +179,7 @@ internal class RecordingFixPipeline(
             ActivityRecorderCoordinator.TYPE_AUTO_PAUSED,
             paused,
         )
+        onSessionChanged(paused)
         // Cancel queued progress speech before announcing the state change.
         AudioAnnouncer.stop()
         announcements.speakTransitionCue(autoPaused = true)

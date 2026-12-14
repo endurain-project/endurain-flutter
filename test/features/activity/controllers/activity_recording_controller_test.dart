@@ -93,6 +93,7 @@ void main() {
           speed: l10n.activityStatSpeed,
           paused: l10n.activityPausedIndicator,
           autoPaused: l10n.activityAutoPausedIndicator,
+          stale: l10n.activityLiveActivityStale,
         ),
       );
       await controller.start(ActivityType.ride);
@@ -1050,7 +1051,7 @@ void main() {
         recordingService: service,
         localActivityRepository: repository,
         localActivityIdProvider: () => 'upload_auth_failed',
-        uploadService: _uploadServiceReturning(401),
+        uploadService: _sessionExpiredUploadService(),
         activeConnectionProfile: () async => _profile,
       );
       addTearDown(controller.dispose);
@@ -1434,14 +1435,13 @@ ActivityRecordingService _recordingService({
   RecordingLocationPlatformAdapter? adapter,
   ActiveActivityStore? store,
 }) {
-  final locationService = LocationService(
-    platformAdapter: adapter ?? RecordingLocationPlatformAdapter(),
-  );
+  final platform = adapter ?? RecordingLocationPlatformAdapter();
+  final locationService = LocationService(platformAdapter: platform);
   final activeStore = store ?? InMemoryActiveActivityStore();
   return ActivityRecordingService(
     recorder: GeolocatorActivityLocationRecorder(
       store: activeStore,
-      locationService: locationService,
+      positions: platform.positions,
     ),
     locationService: locationService,
   );
@@ -1480,6 +1480,22 @@ RecordedActivityPoint _recordedPoint({
     latitude: latitude,
     longitude: -8,
     segmentIndex: segmentIndex,
+  );
+}
+
+/// An upload service whose session expired: the API client throws once a
+/// `401` survives the session refresh.
+ActivityUploadService _sessionExpiredUploadService() {
+  return ActivityUploadService(
+    config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
+    uploadFile: (
+      _,
+      _,
+      _, {
+      idempotencyKey,
+      expectedOrigin,
+      expectedProfileId,
+    }) async => throw const AppException(AppErrorCode.sessionExpired),
   );
 }
 

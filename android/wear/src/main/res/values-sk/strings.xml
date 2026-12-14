@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Poloha je pre Endurain vypnutá. Zapnite ju v Nastaveniach, aby ste mohli zaznamenávať tréningy.</string>
     <string name="open_settings">Otvoriť nastavenia</string>
     <string name="start_failed">Tréning sa nepodarilo spustiť.</string>
+    <string name="workout_stopped">Tréningová relácia sa neočakávane zastavila.</string>
     <string name="exercise_unsupported">Tieto hodinky nemôžu zaznamenať túto aktivitu.</string>
     <string name="queue_failed">Tréning sa nepodarilo zaradiť do frontu pre telefón. Akcia sa zopakuje.</string>
     <string name="notification_channel">Tréning</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Zostáva sekúnd: %1$d</string>
     <string name="countdown_start_now">Spustiť hneď</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Posledný tréning</string>
     <string name="complication_to_sync">Na synchr.</string>
     <string name="heart_rate_description">Tepová frekvencia %1$d úderov za minútu</string>
+    <string name="workout_alert_channel">Upozornenia na tréning</string>
+    <string name="workout_interrupted_title">Tréning bol prerušený</string>
+    <string name="workout_interrupted_text">Ťuknutím sa k nemu vrátite</string>
+    <string name="workout_ended_early_title">Tréning skončil predčasne</string>
+    <string name="workout_ended_early_text">Bol uložený a odošle sa do telefónu.</string>
 </resources>

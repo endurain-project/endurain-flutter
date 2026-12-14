@@ -12,6 +12,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/widget_test_app.dart';
 
 void main() {
@@ -30,7 +31,7 @@ void main() {
     testWidgets('shows the stored account and no tile server field', (
       tester,
     ) async {
-      final storage = SecureStorageService();
+      final storage = SecureStorageService(preferences: FakePreferencesStore());
       await storage.setServerUrl('https://endurain.example.test');
       await AuthSessionStore(storage: storage).saveSession(
         origin: 'https://endurain.example.test',
@@ -61,7 +62,7 @@ void main() {
     });
 
     testWidgets('opens the account deletion when it is wired', (tester) async {
-      final storage = SecureStorageService();
+      final storage = SecureStorageService(preferences: FakePreferencesStore());
 
       await _pumpPushed(
         tester,
@@ -83,7 +84,9 @@ void main() {
       await tester.pumpWidget(
         _SettingsTestApp(
           child: ServerSettingsScreen(
-            repository: _repository(SecureStorageService()),
+            repository: _repository(
+              SecureStorageService(preferences: FakePreferencesStore()),
+            ),
           ),
         ),
       );
@@ -98,7 +101,9 @@ void main() {
       await tester.pumpWidget(
         _SettingsTestApp(
           child: ServerSettingsScreen(
-            repository: _repository(SecureStorageService()),
+            repository: _repository(
+              SecureStorageService(preferences: FakePreferencesStore()),
+            ),
           ),
         ),
       );
@@ -110,7 +115,7 @@ void main() {
     });
 
     testWidgets('flags a plain HTTP server as not secure', (tester) async {
-      final storage = SecureStorageService();
+      final storage = SecureStorageService(preferences: FakePreferencesStore());
       await storage.setServerUrl('http://192.168.1.10:8080');
 
       await tester.pumpWidget(
@@ -124,7 +129,7 @@ void main() {
     });
 
     testWidgets('shows no insecure badge for an HTTPS server', (tester) async {
-      final storage = SecureStorageService();
+      final storage = SecureStorageService(preferences: FakePreferencesStore());
       await storage.setServerUrl('https://endurain.example.test');
 
       await tester.pumpWidget(
@@ -140,7 +145,7 @@ void main() {
     testWidgets('signs out of the app even when the local clear fails', (
       tester,
     ) async {
-      final storage = SecureStorageService();
+      final storage = SecureStorageService(preferences: FakePreferencesStore());
       var loggedOut = false;
       final repository = ServerSettingsRepository(
         storage: storage,
@@ -171,7 +176,7 @@ void main() {
     testWidgets('logs out and deletes local data once confirmed', (
       tester,
     ) async {
-      final storage = SecureStorageService();
+      final storage = SecureStorageService(preferences: FakePreferencesStore());
       var loggedOut = false;
       var deletions = 0;
       final repository = ServerSettingsRepository(
@@ -209,7 +214,7 @@ void main() {
     testWidgets('keeps the session while a recording is in progress', (
       tester,
     ) async {
-      final storage = SecureStorageService();
+      final storage = SecureStorageService(preferences: FakePreferencesStore());
       var loggedOut = false;
       final repository = ServerSettingsRepository(
         storage: storage,

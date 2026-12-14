@@ -136,7 +136,7 @@ final class HealthBackgroundSync {
                 // HealthKit calls this on its own background queue.
                 let completion = ObserverCompletion(completionHandler)
                 if let error {
-                    Self.log.error("Observer query failed: \(error.localizedDescription, privacy: .public)")
+                    Self.log.error("Observer query failed: \(error.localizedDescription, privacy: .private)")
                     completion.call()
                     return
                 }

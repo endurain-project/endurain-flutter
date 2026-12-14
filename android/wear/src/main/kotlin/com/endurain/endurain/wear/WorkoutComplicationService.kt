@@ -64,9 +64,10 @@ class WorkoutComplicationService : SuspendingComplicationDataSourceService() {
                 description = getString(R.string.waiting_to_sync, glance.waitingCount)
             }
             last != null -> {
-                text = last.distanceMeters?.let { resources.distanceText(it) } ?: WorkoutFormat.duration(last.elapsedMillis)
+                text = last.distanceMeters?.let { resources.distanceText(it, imperialUnits()) }
+                    ?: WorkoutFormat.duration(last.elapsedMillis)
                 title = getString(last.activityType.label)
-                description = resources.workoutLine(last)
+                description = resources.workoutLine(last, imperialUnits())
             }
             else -> {
                 text = getString(R.string.tile_start)
@@ -84,7 +85,7 @@ class WorkoutComplicationService : SuspendingComplicationDataSourceService() {
     /** "Run · 5.20 km · 32:10", titled with the waiting count or the date. */
     private fun longText(glance: WorkoutGlance): LongTextComplicationData {
         val last = glance.lastWorkout
-        val text = last?.let { resources.workoutLine(it) } ?: getString(R.string.tile_label)
+        val text = last?.let { resources.workoutLine(it, imperialUnits()) } ?: getString(R.string.tile_label)
         val title =
             when {
                 glance.waitingCount > 0 -> getString(R.string.waiting_to_sync, glance.waitingCount)

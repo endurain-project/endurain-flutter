@@ -26,7 +26,14 @@ class ApiConstants {
 
   // Request timeouts
   static const Duration defaultRequestTimeout = Duration(seconds: 30);
-  static const Duration defaultUploadTimeout = Duration(seconds: 120);
+
+  /// How long an upload may go without sending more of its file, or, once
+  /// the file is sent, without the server answering.
+  static const Duration uploadIdleTimeout = Duration(seconds: 120);
+
+  /// The largest response body `BaseHttpClient` reads. Its answers are small
+  /// JSON documents; a larger body is refused instead of buffered.
+  static const int maxResponseBytes = 8 * 1024 * 1024;
 
   /// Maximum redirect hops followed by `RedirectPolicyClient`. Matches the
   /// `dart:io` default so behaviour is unchanged for well-behaved servers.

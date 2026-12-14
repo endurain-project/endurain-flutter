@@ -2,13 +2,15 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:endurain/core/utils/private_storage_paths.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// A simple file-backed key/value store for non-secret application preferences.
 ///
-/// Values are persisted with the platform preference store. Existing values from
-/// the pre-0.3 JSON file are imported once on first access.
+/// Values are persisted by [PrivateFilePreferencesBackend], outside device
+/// backups. Existing values from the pre-0.3 JSON file are imported once on
+/// first access.
 ///
 /// Unlike `SecureStorageService`, this store does not use the platform keychain
 /// and is suitable for display settings (map tile URL, attribution, color) that
@@ -18,9 +20,21 @@ class AppPreferencesStore {
   AppPreferencesStore({
     AppPreferencesBackend? backend,
     Future<Directory> Function()? supportDirectoryProvider,
-  }) : _backend = backend ?? SharedPreferencesAsyncBackend(),
+  }) : _backend =
+           backend ??
+           (supportDirectoryProvider == null
+               ? _defaultBackend
+               : PrivateFilePreferencesBackend(
+                   supportDirectoryProvider: supportDirectoryProvider,
+                 )),
        _supportDirectoryProvider =
            supportDirectoryProvider ?? getApplicationSupportDirectory;
+
+  /// Shared by every store on the default file: each backend caches the
+  /// file's values, so two over the same file would overwrite each other's
+  /// writes.
+  static final PrivateFilePreferencesBackend _defaultBackend =
+      PrivateFilePreferencesBackend();
 
   static const String _fileName = 'preferences.json';
   static const String _migrationKey =
@@ -173,33 +187,121 @@ abstract interface class AppPreferencesBackend {
   Future<void> delete(String key);
 }
 
-/// [AppPreferencesBackend] backed by the official asynchronous plugin API.
-final class SharedPreferencesAsyncBackend implements AppPreferencesBackend {
-  SharedPreferencesAsyncBackend({SharedPreferencesAsync? preferences})
-    : _injected = preferences;
+/// [AppPreferencesBackend] keeping every preference in one JSON file in the
+/// private storage directory, which device backups exclude on both platforms.
+///
+/// Platform preferences cannot be kept out of an iOS backup, and a restored
+/// copy would bring back another install's server, settings and install
+/// marker. The values earlier versions kept there move into the file on first
+/// use and are then removed from the platform store, so later backups no
+/// longer carry them. Only text values move: the app only ever stored text
+/// there, while the native code keeps its own flags and lists in the same
+/// iOS defaults domain.
+///
+/// Each save writes a staging file that is renamed over the file, so a process
+/// killed mid-write keeps the last complete set.
+final class PrivateFilePreferencesBackend implements AppPreferencesBackend {
+  PrivateFilePreferencesBackend({
+    Future<Directory> Function()? supportDirectoryProvider,
+  }) : _supportDirectoryProvider =
+           supportDirectoryProvider ?? getApplicationSupportDirectory;
 
-  final SharedPreferencesAsync? _injected;
+  static const String fileName = 'app_preferences.json';
+  static const String _stagingSuffix = '.tmp';
 
-  /// Resolved on first use rather than at construction.
-  ///
-  /// `SharedPreferencesAsync()` asserts that the platform implementation is
-  /// registered, so building it eagerly makes merely *constructing* the
-  /// composition root depend on plugin registration. Deferring it keeps
-  /// unrelated widgets (which only read an in-memory preference value) working
-  /// in tests and previews that never touch preference storage.
-  late final SharedPreferencesAsync _preferences =
-      _injected ?? SharedPreferencesAsync();
+  /// Recorded in the file once the platform values have moved, so a value
+  /// written to the platform store later is never taken for one of them.
+  static const String _movedFromPlatformKey =
+      'endurain.platform_preferences_moved';
+
+  final Future<Directory> Function() _supportDirectoryProvider;
+
+  /// The committed values, loaded once and shared by concurrent callers. A
+  /// failed load is dropped so the next call retries it.
+  Future<Map<String, String>>? _values;
+
+  /// The tail of the save queue: saves run one after another, each starting
+  /// from the values the previous one committed.
+  Future<void> _saves = Future<void>.value();
 
   @override
-  Future<String?> read(String key) => _preferences.getString(key);
+  Future<String?> read(String key) async => (await _load())[key];
 
   @override
   Future<void> write(String key, String value) {
-    return _preferences.setString(key, value);
+    return _update((values) => values[key] = value);
   }
 
   @override
-  Future<void> delete(String key) {
-    return _preferences.remove(key);
+  Future<void> delete(String key) => _update((values) => values.remove(key));
+
+  Future<Map<String, String>> _load() {
+    return _values ??= _loadAndMovePlatformValues().catchError((
+      Object error,
+      StackTrace stackTrace,
+    ) {
+      _values = null;
+      Error.throwWithStackTrace(error, stackTrace);
+    });
+  }
+
+  Future<void> _update(void Function(Map<String, String> values) change) {
+    final update = _saves.then((_) async {
+      final next = Map.of(await _load());
+      change(next);
+      await _save(next);
+      _values = Future.value(next);
+    });
+    // The caller gets the failure; the queue only needs to know it finished.
+    _saves = update.then<void>((_) {}, onError: (Object _) {});
+    return update;
+  }
+
+  Future<Map<String, String>> _loadAndMovePlatformValues() async {
+    var values = await _readFile();
+    if (values.containsKey(_movedFromPlatformKey)) {
+      return values;
+    }
+    final platform = SharedPreferencesAsync();
+    final platformValues = {
+      for (final entry in (await platform.getAll()).entries)
+        if (entry.value case final String value) entry.key: value,
+    };
+    if (platformValues.isNotEmpty) {
+      values = {...platformValues, ...values};
+      // Saved before the platform copies go, so a failure in between keeps
+      // both and the next load finishes the move.
+      await _save(values);
+      await platform.clear(allowList: platformValues.keys.toSet());
+    }
+    values = {...values, _movedFromPlatformKey: 'true'};
+    await _save(values);
+    return values;
+  }
+
+  Future<File> _file() async {
+    final directory = privateStorageDirectory(
+      await _supportDirectoryProvider(),
+    );
+    return File('${directory.path}${Platform.pathSeparator}$fileName');
+  }
+
+  Future<Map<String, String>> _readFile() async {
+    final file = await _file();
+    if (!file.existsSync()) {
+      return {};
+    }
+    final decoded = jsonDecode(await file.readAsString());
+    if (decoded is! Map || decoded.values.any((value) => value is! String)) {
+      throw FormatException('Preferences file is not a map of text', file.path);
+    }
+    return decoded.cast<String, String>();
+  }
+
+  Future<void> _save(Map<String, String> values) async {
+    final file = await _file();
+    final staging = File('${file.path}$_stagingSuffix');
+    await staging.writeAsString(jsonEncode(values), flush: true);
+    await staging.rename(file.path);
   }
 }

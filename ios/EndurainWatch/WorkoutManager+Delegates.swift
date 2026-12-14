@@ -47,6 +47,10 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
         let distance = [HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling)]
             .compactMap { workoutBuilder.statistics(for: $0)?.sumQuantity()?.doubleValue(for: .meter()) }
             .max()
+        // The total, resting and active, as Wear OS shows it.
+        let energy = [HKQuantityType(.activeEnergyBurned), HKQuantityType(.basalEnergyBurned)]
+            .compactMap { workoutBuilder.statistics(for: $0)?.sumQuantity()?.doubleValue(for: .kilocalorie()) }
+        let calories = energy.isEmpty ? nil : energy.reduce(0, +)
         Task { @MainActor in
             if let heartRate {
                 self.heartRateBpm = heartRate.bpm
@@ -55,6 +59,9 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
             }
             if let distance {
                 self.distanceMeters = distance
+            }
+            if let calories {
+                self.caloriesKilocalories = calories
             }
         }
     }

@@ -254,4 +254,18 @@ class NativeSharedVectorsTest {
             )
         }
     }
+
+    @Test
+    fun sessionTimingCounterVectors() {
+        val cases = SharedFixtures.load("session_timing_vectors.json")
+            .getJSONArray("counterCases").objects()
+        assertTrue(cases.isNotEmpty())
+        for (spec in cases) {
+            val actual = SessionTiming.counterStartMillis(
+                sessionFrom(spec.getJSONObject("session")),
+                spec.getLong("nowMillis"),
+            )
+            assertEquals(spec.getString("name"), spec.longOrNull("counterStartMillis"), actual)
+        }
+    }
 }

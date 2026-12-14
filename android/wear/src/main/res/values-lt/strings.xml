@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Endurain vietos nustatymas išjungtas. Įjunkite jį nustatymuose, kad galėtumėte įrašyti treniruotes.</string>
     <string name="open_settings">Atidaryti nustatymus</string>
     <string name="start_failed">Nepavyko pradėti treniruotės.</string>
+    <string name="workout_stopped">Treniruotės seansas netikėtai sustojo.</string>
     <string name="exercise_unsupported">Šis laikrodis negali įrašyti šios veiklos.</string>
     <string name="queue_failed">Nepavyko įtraukti treniruotės į telefono eilę. Bus bandoma dar kartą.</string>
     <string name="notification_channel">Treniruotė</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Liko sekundžių: %1$d</string>
     <string name="countdown_start_now">Pradėti dabar</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Paskutinė treniruotė</string>
     <string name="complication_to_sync">Sinchr.</string>
     <string name="heart_rate_description">Pulsas: %1$d dūžių per minutę</string>
+    <string name="workout_alert_channel">Treniruočių įspėjimai</string>
+    <string name="workout_interrupted_title">Treniruotė nutraukta</string>
+    <string name="workout_interrupted_text">Palieskite, kad grįžtumėte prie jos</string>
+    <string name="workout_ended_early_title">Treniruotė baigėsi anksčiau</string>
+    <string name="workout_ended_early_text">Ji išsaugota ir bus išsiųsta į jūsų telefoną.</string>
 </resources>

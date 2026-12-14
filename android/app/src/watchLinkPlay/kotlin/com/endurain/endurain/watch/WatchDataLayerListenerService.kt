@@ -17,13 +17,14 @@ import com.google.android.gms.wearable.WearableListenerService
 class WatchDataLayerListenerService : WearableListenerService() {
     override fun onDataChanged(dataEvents: DataEventBuffer) {
         val inbox = WatchInbox.create(applicationContext)
+        val rejected = PendingHandoffs.rejectedStore(applicationContext)
         var received = false
         for (event in dataEvents) {
             val path = event.dataItem.uri.path
             val sessionId = WatchProtocol.sessionIdFromPath(path, WatchProtocol.HANDOFF_PATH_PREFIX) ?: continue
             when (event.type) {
                 DataEvent.TYPE_CHANGED ->
-                    if (DataLayerWatchLink.storeHandoff(applicationContext, event.dataItem, inbox)) {
+                    if (DataLayerWatchLink.storeHandoff(applicationContext, event.dataItem, inbox, rejected)) {
                         received = true
                     }
                 DataEvent.TYPE_DELETED -> deleteAcknowledgement(sessionId)

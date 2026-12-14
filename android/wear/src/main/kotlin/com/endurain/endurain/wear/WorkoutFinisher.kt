@@ -46,6 +46,34 @@ internal class WorkoutFinisher(
         }
     }
 
+    /**
+     * Ends the workout after Health Services stopped sending its updates (see
+     * [WorkoutRecorder]): no update will report the end, so the workout is
+     * finished at once with what was recorded, and the user is told why it
+     * stopped. A workout that is not running or ending is left alone.
+     */
+    fun endAfterLostUpdates() {
+        val phase = session.state.value.phase
+        if (phase !is WorkoutPhase.Active && phase != WorkoutPhase.Ending) return
+        session.state.update { it.copy(phase = WorkoutPhase.Ending) }
+        scope.launch {
+            // While ending, [end] has already asked Health Services to end it.
+            if (phase is WorkoutPhase.Active) {
+                try {
+                    gateway.end()
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    Log.w(TAG, "Could not end the exercise", error)
+                }
+            }
+            // A reported end finished the workout meanwhile, so the updates came.
+            if (session.recording == null) return@launch
+            finish()
+            session.state.update { it.copy(errorMessage = it.errorMessage ?: R.string.workout_stopped) }
+        }
+    }
+
     private fun scheduleEndTimeout() {
         endTimeout?.cancel()
         endTimeout =
@@ -78,6 +106,7 @@ internal class WorkoutFinisher(
         val elapsed = session.activeDurationMillis ?: current.elapsedMillis(end)
         val recorded = session.track.points()
         val distance = session.state.value.distanceMeters
+        val calories = session.state.value.caloriesKilocalories
         session.detach()
         session.state.update { it.copy(phase = WorkoutPhase.Ending) }
 
@@ -88,6 +117,7 @@ internal class WorkoutFinisher(
                 elapsedMillis = elapsed,
                 distanceMeters = distance,
                 hasRoute = recorded.isNotEmpty(),
+                caloriesKilocalories = calories,
             )
         val queued =
             try {
@@ -109,7 +139,10 @@ internal class WorkoutFinisher(
         }
     }
 
-    /** Queues a saved recording whose exercise is gone. */
+    /**
+     * Queues a saved recording whose exercise is gone, and tells the user,
+     * who did not end it and may not be looking at the watch.
+     */
     suspend fun finishInterrupted(
         saved: WatchRecording,
         savedPoints: List<WatchRecordedPoint>,
@@ -117,15 +150,24 @@ internal class WorkoutFinisher(
         // A sticky restart may have put the service back in the foreground
         // for a workout that no longer runs: drop its notification.
         platform.stopService()
-        val queued =
+        val outcome =
             try {
                 session.writer.submit { handoff.enqueueInterrupted(saved, savedPoints) }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 Log.w(TAG, "Could not queue the interrupted workout", error)
-                false
+                InterruptedHandoff.FAILED
             }
-        if (!queued) session.queueFailed()
+        // The exercise is gone, so the notice to return to it is stale
+        // whatever became of the recording. Clearing it after the queue step,
+        // on the main thread, means ExerciseService (which posts it only while
+        // a recording is saved) cannot post it again for a cleared one.
+        platform.clearWorkoutInterrupted()
+        when (outcome) {
+            InterruptedHandoff.QUEUED -> platform.notifyWorkoutEndedEarly()
+            InterruptedHandoff.FAILED -> session.queueFailed()
+            InterruptedHandoff.DROPPED -> Unit
+        }
     }
 }

@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Endurain için konum kapalı. Antrenman kaydetmek için Ayarlar\'dan açın.</string>
     <string name="open_settings">Ayarları aç</string>
     <string name="start_failed">Antrenman başlatılamadı.</string>
+    <string name="workout_stopped">Antrenman oturumu beklenmedik şekilde durdu.</string>
     <string name="exercise_unsupported">Bu saat bu etkinliği kaydedemiyor.</string>
     <string name="queue_failed">Antrenman telefonunuz için sıraya alınamadı. Yeniden denenecek.</string>
     <string name="notification_channel">Antrenman</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Kalan saniye: %1$d</string>
     <string name="countdown_start_now">Şimdi başlat</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Son antrenman</string>
     <string name="complication_to_sync">Eşitlenecek</string>
     <string name="heart_rate_description">Kalp atış hızı dakikada %1$d atım</string>
+    <string name="workout_alert_channel">Antrenman uyarıları</string>
+    <string name="workout_interrupted_title">Antrenman kesintiye uğradı</string>
+    <string name="workout_interrupted_text">Geri dönmek için dokunun</string>
+    <string name="workout_ended_early_title">Antrenman erken sona erdi</string>
+    <string name="workout_ended_early_text">Kaydedildi ve telefonunuza gönderilecek.</string>
 </resources>

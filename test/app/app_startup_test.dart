@@ -164,6 +164,46 @@ void main() {
     );
   });
 
+  test(
+    'installErrorHandlers keeps errors off the console in release builds',
+    () async {
+      final previousFlutterHandler = FlutterError.onError;
+      final previousPlatformHandler = PlatformDispatcher.instance.onError;
+      final presentError = FlutterError.presentError;
+      addTearDown(() {
+        FlutterError.onError = previousFlutterHandler;
+        PlatformDispatcher.instance.onError = previousPlatformHandler;
+        FlutterError.presentError = presentError;
+      });
+      final presented = <FlutterErrorDetails>[];
+      FlutterError.presentError = presented.add;
+      final services = await servicesWithDiagnostics();
+
+      AppStartup(services, logErrorsToConsole: false).installErrorHandlers();
+      FlutterError.onError!(
+        FlutterErrorDetails(exception: StateError('framework')),
+      );
+      final handled = PlatformDispatcher.instance.onError!(
+        StateError('platform'),
+        StackTrace.current,
+      );
+
+      // Neither the framework nor the engine prints them: an error's text can
+      // hold what diagnostics redact, and a release build's log is readable
+      // over adb. Both still reach diagnostics.
+      expect(presented, isEmpty);
+      expect(handled, isTrue);
+      final report = await services.infra.diagnostics.readReport();
+      expect(
+        report!.errors.map((error) => error.source),
+        containsAll([
+          DiagnosticsSources.flutter,
+          DiagnosticsSources.platformDispatcher,
+        ]),
+      );
+    },
+  );
+
   test('runHealthBackgroundSync runs the sync and reports back', () async {
     final reports = <Object?>[];
     const channel = MethodChannel(

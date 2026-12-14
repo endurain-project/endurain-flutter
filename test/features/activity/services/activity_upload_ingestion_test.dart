@@ -166,6 +166,9 @@ void main() {
           if (fetches == 3) {
             throw const SocketException('offline');
           }
+          if (fetches == 4) {
+            throw const AppException(AppErrorCode.secureConnectionFailed);
+          }
           return {
             'id': 'job-1',
             'status': 'succeeded',
@@ -176,7 +179,63 @@ void main() {
 
       await service.uploadGpx(_request());
 
-      expect(fetches, 4);
+      expect(fetches, 5);
+    });
+
+    for (final status in [408, 429]) {
+      test('keeps polling through a $status status check', () async {
+        var fetches = 0;
+        final service = _service(
+          uploadBody: {'id': 'job-1'},
+          jobs: const [],
+          fetch: (_) async {
+            fetches++;
+            if (fetches == 1) {
+              // As ApiResponse reports it: the server's own text as details.
+              throw AppException(
+                AppErrorCode.activityUploadFailed,
+                statusCode: status,
+                details: 'Slow down',
+              );
+            }
+            return {
+              'id': 'job-1',
+              'status': 'succeeded',
+              'finished_at': '2026-10-19T21:14:33Z',
+            };
+          },
+        );
+
+        await service.uploadGpx(_request());
+
+        expect(fetches, 2);
+      });
+    }
+
+    test('waits the Retry-After of a refused status check', () async {
+      final waits = <Duration>[];
+      var fetches = 0;
+      final service = _service(
+        uploadBody: {'id': 'job-1'},
+        jobs: const [],
+        waits: waits,
+        fetch: (_) async {
+          fetches++;
+          if (fetches == 1) {
+            // As ApiResponse reports a 503 the server paces.
+            throw const AppException(
+              AppErrorCode.activityUploadFailed,
+              statusCode: 503,
+              retryAfter: Duration(seconds: 5),
+            );
+          }
+          return {'id': 'job-1', 'status': 'succeeded'};
+        },
+      );
+
+      await service.uploadGpx(_request());
+
+      expect(waits, const [Duration(seconds: 2), Duration(seconds: 5)]);
     });
 
     test('stops on a permanent status check error', () async {

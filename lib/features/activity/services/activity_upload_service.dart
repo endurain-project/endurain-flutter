@@ -5,6 +5,7 @@ import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/network/api_response.dart';
+import 'package:endurain/core/utils/retry_backoff.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
@@ -18,10 +19,7 @@ import 'package:http/http.dart' as http;
 export 'activity_upload_config.dart'
     show ActivityUploadConfig, ActivityUploadRequest;
 export 'activity_upload_retry_policy.dart'
-    show
-        ActivityUploadBackoff,
-        ActivityUploadFailures,
-        ActivityUploadRetryPolicy;
+    show ActivityUploadFailures, ActivityUploadRetryPolicy;
 export 'ingestion_job_poller.dart'
     show
         IngestionJobFetcher,
@@ -50,7 +48,7 @@ class ActivityUploadService {
     ActivityUploadConfig? config,
     ActivityFileUploader? uploadFile,
     ActivityUploadRetryPolicy? retryPolicy,
-    ActivityUploadBackoff backoff = const ActivityUploadBackoff(),
+    RetryBackoff backoff = const RetryBackoff(),
     IngestionJobFetcher? fetchIngestionJob,
     IngestionPollPolicy? pollPolicy,
     UploadedActivityMetricsService? uploadedMetrics,
@@ -74,7 +72,7 @@ class ActivityUploadService {
   final ActivityUploadConfig? _config;
   final ActivityFileUploader? _uploadFile;
   final ActivityUploadRetryPolicy _retryPolicy;
-  final ActivityUploadBackoff _backoff;
+  final RetryBackoff _backoff;
   final IngestionJobPoller? _jobPoller;
   final UploadedActivityMetricsService? _uploadedMetrics;
   final Future<ConnectionProfile?> Function()? _activeConnectionProfile;
@@ -125,25 +123,36 @@ class ActivityUploadService {
         expectedProfileId: request.expectedProfileId,
       );
     }
-    final succeeded = status >= 200 && status < 300;
-    if (succeeded || status == 401) {
-      // Neither outcome reads the body; drain it so the connection is freed.
+    if (status >= 200 && status < 300) {
+      // Success does not read the body; drain it so the connection is freed.
+      // (A `401` never gets here: the API client refreshes the session, or
+      // throws [AppErrorCode.sessionExpired].)
       await response.stream.drain<void>();
-      if (succeeded) return null;
-      throw const AppException(AppErrorCode.sessionExpired);
+      return null;
     }
     final problemType = await _readProblemType(response);
+    if (problemType == ApiResponse.idempotencyKeyInFlightType) {
+      // The server still serves an earlier upload with this record's key,
+      // such as one sent before the app was killed. Repeating it after the
+      // Retry-After returns that upload's outcome.
+      throw AppException(
+        AppErrorCode.activityUploadFailed,
+        details: 'HTTP $status',
+        statusCode: status,
+        isTransient: true,
+        retryAfter: ApiResponse.retryAfter(response.headers),
+      );
+    }
     if (status == 409) {
       // The server's cap on open uploads (10 per user). Not worth an
       // immediate retry, but the next drain uploads it once a job finishes.
       throw const AppException(
         AppErrorCode.activityUploadFailed,
         details: uploadLimitDetails,
+        statusCode: 409,
       );
     }
-    final retryAfter = _retryAfterStatuses.contains(status)
-        ? parseRetryAfter(response.headers[ApiConstants.retryAfterHeader])
-        : null;
+    final retryAfter = ApiResponse.refusalRetryAfter(status, response.headers);
     if (problemType == ApiResponse.upgradeInProgressType) {
       throw AppException(
         AppErrorCode.serverUpgradeInProgress,
@@ -160,12 +169,10 @@ class ActivityUploadService {
         415 => unsupportedFileTypeDetails,
         _ => 'HTTP $status',
       },
+      statusCode: status,
       retryAfter: retryAfter,
     );
   }
-
-  /// Refused-upload statuses whose `Retry-After` paces the next attempt.
-  static const Set<int> _retryAfterStatuses = {408, 429, 503};
 
   /// [AppException.details] of an upload the server refused because an
   /// administrator requires two-step verification the account has not set up.
@@ -199,9 +206,7 @@ class ActivityUploadService {
     http.StreamedResponse response,
     ActivityUploadConfig config,
   ) async {
-    final retryAfter = parseRetryAfter(
-      response.headers[ApiConstants.retryAfterHeader],
-    );
+    final retryAfter = ApiResponse.retryAfter(response.headers);
     final location = response.headers[ApiConstants.contentLocationHeader];
     if (location != null && config.isJobPath(location)) {
       await response.stream.drain<void>();
@@ -220,12 +225,6 @@ class ActivityUploadService {
       // No readable job: treated as finished, like an inline import.
     }
     return null;
-  }
-
-  /// Parses a `Retry-After` given in seconds (the form Endurain sends).
-  static Duration? parseRetryAfter(String? value) {
-    final seconds = int.tryParse(value?.trim() ?? '');
-    return seconds == null || seconds < 0 ? null : Duration(seconds: seconds);
   }
 
   /// Performs a complete upload workflow for [record]:

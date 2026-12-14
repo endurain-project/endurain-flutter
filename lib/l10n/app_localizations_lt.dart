@@ -87,6 +87,10 @@ class AppLocalizationsLt extends AppLocalizations {
       'Prieš ištrindami vietinius duomenis užbaikite arba atmeskite dabartinį įrašą';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Šiuos duomenis išsaugojo naujesnė Endurain versija. Atnaujinkite programą, kad juos atidarytumėte.';
+
+  @override
   String get errorAccountDeletionAlreadyPending => 'Ši paskyra jau trinama';
 
   @override
@@ -247,6 +251,10 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Nepavyko pasiekti serverio. Patikrinkite ryšį ir serverio adresą';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Nepavyko užmegzti saugaus ryšio su serveriu. Patikrinkite, ar jo sertifikatas galioja ir yra patikimas šiame įrenginyje, ir ar įrenginio data bei laikas teisingi.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -807,6 +815,10 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'Pristabdyta';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Atidarykite Endurain, kad tęstumėte įrašymą';
 
   @override
   String get startCountdownSettingsTitle => 'Pradžios atgalinis skaičiavimas';

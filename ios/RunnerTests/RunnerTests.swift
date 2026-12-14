@@ -157,6 +157,42 @@ final class ActivityRecorderChannelPersistenceTests: XCTestCase {
     )
   }
 
+  func testAResumeWithoutLocationAccessKeepsTheSessionPaused() async throws {
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent(UUID().uuidString, isDirectory: true)
+    addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+    let store = ActiveActivityStore(activeDirectory: directory)
+    let paused = ActiveActivitySessionData(
+      localSessionId: "paused_session",
+      activityType: "run",
+      status: ActiveActivitySessionData.statusPaused,
+      startedAt: IsoTime.format(Date().addingTimeInterval(-600)),
+      pausedAt: IsoTime.nowUtc(),
+      elapsedDurationSeconds: 120
+    )
+    try await store.saveSession(paused)
+    let manager = RecoveryLocationManager()
+    manager.permission = .denied
+    let source = FakeLiveLocationSource()
+    let recorder = CoreLocationActivityRecorder(store: store, manager: manager, locationSource: source)
+    let channel = ActivityRecorderChannel(store: store, recorder: recorder)
+    var reply: Any? = "pending"
+
+    channel.handle(FlutterMethodCall(methodName: ActivityRecorderChannel.methodResume, arguments: nil)) {
+      reply = $0
+    }
+    await recorder.pipeline.settle()
+
+    // As on Android: the recording is intact, so it stays paused and can be
+    // resumed once access is back.
+    XCTAssertEqual((reply as? FlutterError)?.code, ActivityRecorderChannel.errorService)
+    XCTAssertEqual(source.startCount, 0)
+    let stored = try unwrapped(await store.loadSession())
+    XCTAssertEqual(stored.status, ActiveActivitySessionData.statusPaused)
+    XCTAssertEqual(stored.pausedAt, paused.pausedAt)
+    XCTAssertEqual(stored.elapsedDurationSeconds, 120)
+  }
+
   func testStoppingAFailedSessionKeepsTheElapsedTimeStoredAtTheFailure() async throws {
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -235,6 +271,41 @@ final class ActivityRecorderChannelPersistenceTests: XCTestCase {
     let recoverable = await store.hasRecoverableData()
     XCTAssertFalse(recoverable)
     XCTAssertEqual(events.last, ActivityRecorderCoordinator.eventRecoverableStateChanged)
+  }
+
+  /// Each recorder reports to the Flutter listener of its own channel only,
+  /// so another recorder (such as the hosted app's) cannot take its events.
+  func testEachRecorderReportsOnlyToItsOwnListener() async throws {
+    func makeChannel() -> (ActivityRecorderChannel, CoreLocationActivityRecorder) {
+      let directory = FileManager.default.temporaryDirectory
+        .appendingPathComponent(UUID().uuidString, isDirectory: true)
+      addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+      let store = ActiveActivityStore(activeDirectory: directory)
+      let recorder = CoreLocationActivityRecorder(
+        store: store, manager: RecoveryLocationManager(), locationSource: FakeLiveLocationSource()
+      )
+      return (ActivityRecorderChannel(store: store, recorder: recorder), recorder)
+    }
+    let (first, firstRecorder) = makeChannel()
+    let (second, _) = makeChannel()
+    defer {
+      _ = first.onCancel(withArguments: nil)
+      _ = second.onCancel(withArguments: nil)
+    }
+    var firstEvents: [String] = []
+    var secondEvents: [String] = []
+    _ = first.onListen(withArguments: nil) { payload in
+      if let type = (payload as? [String: Any])?["type"] as? String { firstEvents.append(type) }
+    }
+    _ = second.onListen(withArguments: nil) { payload in
+      if let type = (payload as? [String: Any])?["type"] as? String { secondEvents.append(type) }
+    }
+
+    first.handle(FlutterMethodCall(methodName: ActivityRecorderChannel.methodDiscard, arguments: nil)) { _ in }
+    await firstRecorder.pipeline.settle()
+
+    XCTAssertEqual(firstEvents, [ActivityRecorderCoordinator.eventRecoverableStateChanged])
+    XCTAssertEqual(secondEvents, [])
   }
 
   private func assertFailedWrite(method: String, initialStatus: String? = nil) async throws {
@@ -375,6 +446,34 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     XCTAssertEqual(points.map { $0.segmentIndex }, [0, 0])
   }
 
+  func testALocationStreamThatEndsByItselfFailsTheRecording() async throws {
+    let store = makeStore()
+    try await store.saveSession(session())
+    let source = FakeLiveLocationSource()
+    let recorder = makeRecorder(store, source: source)
+    var events: [[String: Any]] = []
+    recorder.pipeline.events.attach { payload in
+      if let event = payload as? [String: Any] {
+        events.append(event)
+      }
+    }
+    defer { recorder.pipeline.events.detach() }
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
+
+    source.end()
+    await recorder.pipeline.settle()
+
+    // Like a lost permission: collection stops and the session is kept
+    // failed, so a later `recover` brings it back paused.
+    XCTAssertFalse(source.isRunning)
+    let stored = await store.loadSession()
+    XCTAssertEqual(stored?.status, ActiveActivitySessionData.statusFailed)
+    XCTAssertEqual(events.map { $0["type"] as? String }, [ActivityRecorderCoordinator.eventFailed])
+    XCTAssertEqual(
+      events.first?["reason"] as? String, ActivityRecorderCoordinator.reasonLocationStreamFailed)
+  }
+
   func testRestartUsesTheSameSessionAndOpensANewSegment() async throws {
     let store = makeStore()
     let original = session()
@@ -476,12 +575,12 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     manager.permission = .denied
     let recorder = makeRecorder(store, manager: manager, source: source)
     var events: [[String: Any]] = []
-    ActivityRecorderCoordinator.shared.attach { payload in
+    recorder.pipeline.events.attach { payload in
       if let event = payload as? [String: Any] {
         events.append(event)
       }
     }
-    defer { ActivityRecorderCoordinator.shared.detach() }
+    defer { recorder.pipeline.events.detach() }
 
     let recovered = await recorder.recoverActiveSession()
     XCTAssertEqual(recovered?.status, ActiveActivitySessionData.statusPaused)
@@ -733,12 +832,12 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     let source = FakeLiveLocationSource()
     let recorder = makeRecorder(store, manager: manager, source: source)
     var events: [[String: Any]] = []
-    ActivityRecorderCoordinator.shared.attach { payload in
+    recorder.pipeline.events.attach { payload in
       if let event = payload as? [String: Any] {
         events.append(event)
       }
     }
-    defer { ActivityRecorderCoordinator.shared.detach() }
+    defer { recorder.pipeline.events.detach() }
 
     var started = await recorder.startCollection()
     XCTAssertFalse(started)
@@ -814,12 +913,12 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     let source = FakeLiveLocationSource()
     let recorder = makeRecorder(store, manager: manager, source: source)
     var events: [[String: Any]] = []
-    ActivityRecorderCoordinator.shared.attach { payload in
+    recorder.pipeline.events.attach { payload in
       if let event = payload as? [String: Any] {
         events.append(event)
       }
     }
-    defer { ActivityRecorderCoordinator.shared.detach() }
+    defer { recorder.pipeline.events.detach() }
     let started = await recorder.startCollection()
     XCTAssertTrue(started)
 
@@ -1007,19 +1106,33 @@ final class FakeLiveLocationSource: LiveLocationSource {
   private(set) var startCount = 0
   private(set) var stopCount = 0
   private var onUpdate: (@MainActor (LiveLocationUpdate) -> Void)?
+  private var onEnd: (@MainActor () -> Void)?
 
   var isRunning: Bool { onUpdate != nil }
 
-  func start(onUpdate: @escaping @MainActor (LiveLocationUpdate) -> Void) {
+  func start(
+    onUpdate: @escaping @MainActor (LiveLocationUpdate) -> Void,
+    onEnd: @escaping @MainActor () -> Void
+  ) {
     guard self.onUpdate == nil else { return }
     startCount += 1
     self.onUpdate = onUpdate
+    self.onEnd = onEnd
   }
 
   func stop() {
     guard onUpdate != nil else { return }
     stopCount += 1
     onUpdate = nil
+    onEnd = nil
+  }
+
+  /// Ends the stream by itself, as Core Location can.
+  func end() {
+    let onEnd = self.onEnd
+    onUpdate = nil
+    self.onEnd = nil
+    onEnd?()
   }
 
   /// Delivers [locations] like the stream does, queueing each on the

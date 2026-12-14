@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:endurain/app/app_services.dart';
-import 'package:endurain/app/measurement_system_scope.dart';
 import 'package:endurain/app/navigation/app_router.dart';
 import 'package:endurain/app/navigation/app_screens.dart';
 import 'package:endurain/core/auth/auth_service.dart';
@@ -10,6 +9,7 @@ import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/features/account_migration/widgets/legacy_profile_adoption_dialog.dart';
 import 'package:endurain/features/auth/controllers/auth_session_controller.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
+import 'package:endurain/shared/state/measurement_system_scope.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -173,7 +173,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     return DiagnosticsScope(
       recorder: _services.infra.diagnostics,
       child: MeasurementSystemScope(
-        controller: _services.infra.measurementSystemController,
+        source: _services.infra.measurementSystemController,
         child: ListenableBuilder(
           listenable: _services.infra.localeController,
           builder: (context, _) => AdaptiveApp.router(

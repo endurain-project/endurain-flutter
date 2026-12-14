@@ -11,6 +11,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
@@ -82,12 +83,13 @@ class WorkoutRecorder(
                     when (metric) {
                         WorkoutMetric.LOCATION -> mutableState.update { it.copy(locationStatus = status) }
                         WorkoutMetric.HEART_RATE -> mutableState.update { it.copy(heartRateStatus = status) }
-                        WorkoutMetric.DISTANCE, WorkoutMetric.SPEED -> Unit
+                        WorkoutMetric.DISTANCE, WorkoutMetric.SPEED, WorkoutMetric.CALORIES -> Unit
                     }
                 }
 
                 override fun onRegistrationFailed(error: Throwable) {
                     Log.w(TAG, "Could not receive exercise updates", error)
+                    stopAfterLostUpdates()
                 }
             },
         )
@@ -191,6 +193,29 @@ class WorkoutRecorder(
 
     // MARK: - Exercise updates
 
+    /**
+     * Stops the workout once Health Services cannot send its updates: without
+     * them no fix, pause or end reaches the recorder, so it would show a
+     * workout that records nothing. The Apple Watch app stops its workout the
+     * same way when its session fails.
+     */
+    private fun stopAfterLostUpdates() {
+        when (mutableState.value.phase) {
+            is WorkoutPhase.CountingDown -> {
+                starter.cancelCountdown()
+                session.fail(R.string.workout_stopped)
+            }
+            // The start is still running: stop the workout it begins.
+            WorkoutPhase.Starting ->
+                scope.launch {
+                    mutableState.first { it.phase != WorkoutPhase.Starting }
+                    finisher.endAfterLostUpdates()
+                }
+            is WorkoutPhase.Active, WorkoutPhase.Ending -> finisher.endAfterLostUpdates()
+            WorkoutPhase.Idle, WorkoutPhase.ConfirmingTakeover, is WorkoutPhase.Finished -> Unit
+        }
+    }
+
     /** Applies a Health Services update; runs on the main thread, writes go through the session's writer. */
     private fun handle(snapshot: ExerciseSnapshot) {
         val current = session.recording ?: return
@@ -204,6 +229,9 @@ class WorkoutRecorder(
         }
         snapshot.speedMetersPerSecond?.let { speed ->
             mutableState.update { it.copy(speedMetersPerSecond = speed) }
+        }
+        snapshot.caloriesTotal?.let { calories ->
+            mutableState.update { it.copy(caloriesKilocalories = calories) }
         }
         snapshot.activeDurationMillis?.let { session.activeDurationMillis = it }
 

@@ -11,7 +11,8 @@ final class WorkoutLiveActivityTests: XCTestCase {
     distanceValue: "5.20 km",
     speedLabel: "Pace",
     speedValue: "5:12 /km",
-    pausedLabel: "Paused"
+    pausedLabel: "Paused",
+    staleLabel: "Open Endurain to keep recording"
   )
 
   private func session(
@@ -94,6 +95,40 @@ final class WorkoutLiveActivityTests: XCTestCase {
     XCTAssertEqual(state.timerStart, Date(timeIntervalSince1970: 1_800_000_000 - 60))
   }
 
+  func testARecordingGoesStaleUnlessTheAppRefreshesItInTime() {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let state = WorkoutLiveActivity.contentState(
+      for: session(status: ActiveActivitySessionData.statusRecording),
+      metrics: metrics,
+      nowMillis: 0
+    )
+
+    XCTAssertEqual(
+      WorkoutLiveActivity.staleDate(for: state, now: now),
+      now.addingTimeInterval(WorkoutLiveActivity.staleAfter)
+    )
+    // Refreshed at least twice before it goes stale, so one late refresh
+    // does not mark a live recording stale.
+    XCTAssertLessThanOrEqual(
+      WorkoutLiveActivity.refreshInterval * 2,
+      .seconds(WorkoutLiveActivity.staleAfter)
+    )
+  }
+
+  func testAPausedRecordingNeverGoesStale() {
+    let state = WorkoutLiveActivity.contentState(
+      for: session(
+        status: ActiveActivitySessionData.statusPaused,
+        pausedAt: "2026-11-27T10:15:00.000Z",
+        elapsedDurationSeconds: 900
+      ),
+      metrics: metrics,
+      nowMillis: 0
+    )
+
+    XCTAssertNil(WorkoutLiveActivity.staleDate(for: state, now: Date()))
+  }
+
   func testMetricsReadEveryChannelArgumentAndRejectAMissingOne() {
     let arguments: [String: Any] = [
       "title": "Run",
@@ -102,6 +137,7 @@ final class WorkoutLiveActivityTests: XCTestCase {
       "speedLabel": "Pace",
       "speedValue": "5:12 /km",
       "pausedLabel": "Paused",
+      "staleLabel": "Open Endurain to keep recording",
     ]
     XCTAssertEqual(WorkoutActivityAttributes.Metrics(channelArguments: arguments), metrics)
     for key in arguments.keys {

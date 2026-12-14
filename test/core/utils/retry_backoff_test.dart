@@ -1,9 +1,9 @@
-import 'package:endurain/features/activity/services/activity_upload_retry_policy.dart';
+import 'package:endurain/core/utils/retry_backoff.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('ActivityUploadBackoff', () {
-    final backoff = ActivityUploadBackoff(random: () => 0);
+  group('RetryBackoff', () {
+    final backoff = RetryBackoff(random: () => 0);
 
     test('starts at one minute and doubles', () {
       expect(backoff.delayAfter(1), const Duration(minutes: 1));
@@ -17,7 +17,7 @@ void main() {
     });
 
     test('adds jitter without exceeding the cap', () {
-      final jittered = ActivityUploadBackoff(random: () => 1);
+      final jittered = RetryBackoff(random: () => 1);
 
       expect(jittered.delayAfter(1), const Duration(seconds: 72));
       expect(jittered.delayAfter(500), const Duration(hours: 6));

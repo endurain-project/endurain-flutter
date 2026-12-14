@@ -21,6 +21,7 @@
     <string name="permissions_blocked">Location is off for Endurain. Turn it on in Settings to record a workout.</string>
     <string name="open_settings">Open settings</string>
     <string name="start_failed">The workout could not be started.</string>
+    <string name="workout_stopped">The workout session stopped unexpectedly.</string>
     <string name="exercise_unsupported">This watch can\'t record this activity.</string>
     <string name="queue_failed">The workout could not be queued for your phone. It will be retried.</string>
     <string name="notification_channel">Workout</string>
@@ -33,6 +34,8 @@
     <string name="countdown_seconds_left">Seconds left: %1$d</string>
     <string name="countdown_start_now">Start now</string>
     <string name="distance_km">%1$s km</string>
+    <!-- The calories burned in a workout, in whole kilocalories. -->
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -59,5 +62,11 @@
     <string name="heart_rate_display" translatable="false">♥ %1$d</string>
     <string name="heart_rate_none" translatable="false">♥ --</string>
     <string name="heart_rate_none_value" translatable="false">--</string>
+    <string name="calories_none" translatable="false">--</string>
     <string name="heart_rate_description" tools:ignore="PluralsCandidate">Heart rate %1$d beats per minute</string>
+    <string name="workout_alert_channel">Workout alerts</string>
+    <string name="workout_interrupted_title">Workout interrupted</string>
+    <string name="workout_interrupted_text">Tap to return to it</string>
+    <string name="workout_ended_early_title">Workout ended early</string>
+    <string name="workout_ended_early_text">It was saved and will be sent to your phone.</string>
 </resources>

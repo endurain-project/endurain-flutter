@@ -356,27 +356,65 @@ void main() {
       await second.close();
     });
 
-    test('records the current schema version in schema_version', () async {
+    test('lists and binds activities through an index', () async {
       final dbPath = '${tempDir.path}${Platform.pathSeparator}activity.db';
       final store = SqfliteActivityStore(
         databaseFactory: databaseFactoryFfi,
         databasePath: dbPath,
       );
-      // Force the database to open by issuing a query.
       await store.list();
+      await store.close();
 
       final db = await databaseFactoryFfi.openDatabase(dbPath);
-      final rows = await db.query('schema_version');
-      expect(rows, hasLength(1));
-      expect(rows.first['version'], 13);
-      final columns = await db.rawQuery('PRAGMA table_info(local_activity)');
-      final columnNames = columns.map((column) => column['name']);
-      expect(columnNames, isNot(contains('server_activity_id')));
-      expect(columnNames, contains('max_speed_meters_per_second'));
-      expect(columnNames, contains('elevation_gain_meters'));
-      await db.close();
-      await store.close();
+      addTearDown(db.close);
+      Future<String> plan(String query) async =>
+          (await db.rawQuery('EXPLAIN QUERY PLAN $query'))
+              .map((row) => row['detail'])
+              .join('; ');
+
+      expect(
+        await plan('SELECT * FROM local_activity ORDER BY ended_at DESC'),
+        contains('USING INDEX'),
+      );
+      expect(
+        await plan(
+          'SELECT * FROM local_activity '
+          "WHERE connection_origin = 'o' AND connection_profile_id = 'p'",
+        ),
+        contains('USING INDEX'),
+      );
     });
+
+    test(
+      'is at the current schema version, without a schema_version table',
+      () async {
+        final dbPath = '${tempDir.path}${Platform.pathSeparator}activity.db';
+        final store = SqfliteActivityStore(
+          databaseFactory: databaseFactoryFfi,
+          databasePath: dbPath,
+        );
+        // Force the database to open by issuing a query.
+        await store.list();
+
+        final db = await databaseFactoryFfi.openDatabase(dbPath);
+        expect(await db.getVersion(), 15);
+        expect(
+          await db.query(
+            'sqlite_master',
+            where: 'name = ?',
+            whereArgs: ['schema_version'],
+          ),
+          isEmpty,
+        );
+        final columns = await db.rawQuery('PRAGMA table_info(local_activity)');
+        final columnNames = columns.map((column) => column['name']);
+        expect(columnNames, isNot(contains('server_activity_id')));
+        expect(columnNames, contains('max_speed_meters_per_second'));
+        expect(columnNames, contains('elevation_gain_meters'));
+        await db.close();
+        await store.close();
+      },
+    );
 
     test('persists and restores the idempotency key', () async {
       final dbPath = '${tempDir.path}${Platform.pathSeparator}activity.db';
@@ -603,8 +641,10 @@ void main() {
       );
       await seeded.close();
       // v11 changes rows, not columns, so without the columns of v12 and v13
-      // the file is back at v10.
+      // and the indexes of v15 the file is back at v10.
       final db = await databaseFactoryFfi.openDatabase(dbPath);
+      await db.execute('DROP INDEX local_activity_ended_at_idx');
+      await db.execute('DROP INDEX local_activity_connection_idx');
       for (final column in const [
         'moving_duration_seconds',
         'average_heart_rate_bpm',

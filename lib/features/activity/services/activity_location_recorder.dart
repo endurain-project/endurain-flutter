@@ -1,6 +1,6 @@
 import 'dart:collection';
 
-import 'package:endurain/core/location/location_settings_builder.dart';
+import 'package:endurain/core/location/location_settings.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';

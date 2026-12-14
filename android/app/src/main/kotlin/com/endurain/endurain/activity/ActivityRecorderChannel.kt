@@ -85,6 +85,7 @@ class ActivityRecorderChannel(
             METHOD_SPEAK_CUE -> handleSpeakCue(call, result)
             METHOD_BEGIN_START_WARM_UP -> offMain(result) { handleBeginStartWarmUp(call, it) }
             METHOD_REQUEST_NOTIFICATION_PERMISSION -> handleRequestNotificationPermission(result)
+            METHOD_UPDATE_LIVE_ACTIVITY -> handleUpdateLiveActivity(call, result)
             METHOD_END_START_WARM_UP -> {
                 warmUpBegun = false
                 ActivityRecorderService.endWarmUp()
@@ -192,7 +193,7 @@ class ActivityRecorderChannel(
             } catch (_: Exception) {
                 // Best effort; the store reports its own failure below.
             }
-            result.error(ERROR_STORE, "Unable to persist the new recording", null)
+            result.error(ERROR_STORE_WRITE, "Unable to persist the new recording", null)
             return
         }
         try {
@@ -433,6 +434,17 @@ class ActivityRecorderChannel(
         requester.request { granted -> result.success(granted) }
     }
 
+    /** Shows Flutter's Live Activity content in the recording notification; the store is untouched. */
+    private fun handleUpdateLiveActivity(call: MethodCall, result: MethodChannel.Result) {
+        val metrics = RecordingNotificationMetrics.fromArguments(call.arguments as? Map<*, *>)
+        if (!isSupportedVersion(call) || metrics == null) {
+            result.error(ERROR_ARGS, "Invalid notification metrics", null)
+            return
+        }
+        ActivityRecorderService.showMetrics(metrics)
+        result.success(null)
+    }
+
     /**
      * Speaks one short start-countdown cue. Like the preview, it never
      * touches the durable session store.
@@ -454,7 +466,7 @@ class ActivityRecorderChannel(
     }
 
     companion object {
-        const val PAYLOAD_VERSION = 5
+        const val PAYLOAD_VERSION = 6
 
         const val METHOD_CHANNEL = "endurain/activity_recorder/methods"
         const val EVENT_CHANNEL = "endurain/activity_recorder/events"
@@ -471,6 +483,7 @@ class ActivityRecorderChannel(
         const val METHOD_BEGIN_START_WARM_UP = "beginStartWarmUp"
         const val METHOD_END_START_WARM_UP = "endStartWarmUp"
         const val METHOD_REQUEST_NOTIFICATION_PERMISSION = "requestNotificationPermission"
+        const val METHOD_UPDATE_LIVE_ACTIVITY = "updateLiveActivity"
 
         private const val ARG_COUNTDOWN_SECONDS = "countdownSeconds"
 
@@ -478,6 +491,7 @@ class ActivityRecorderChannel(
         private const val ERROR_STATE = "invalid_state"
         private const val ERROR_SERVICE = "service_start_failed"
         private const val ERROR_STORE = "store_read_failed"
+        private const val ERROR_STORE_WRITE = "store_write_failed"
         private const val ERROR_VERSION = "unsupported_version"
     }
 }

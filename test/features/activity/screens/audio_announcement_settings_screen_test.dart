@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:endurain/app/measurement_system_scope.dart';
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/audio_announcement_settings_controller.dart';
@@ -15,6 +14,7 @@ import 'package:endurain/features/settings/controllers/measurement_system_contro
 import 'package:endurain/features/settings/repositories/measurement_settings_repository.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
+import 'package:endurain/shared/state/measurement_system_scope.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -60,7 +60,7 @@ void main() {
         title: 'Test',
         locale: const Locale('en'),
         home: MeasurementSystemScope(
-          controller: measurementController,
+          source: measurementController,
           child: AudioAnnouncementSettingsScreen(controller: controller),
         ),
       ),

@@ -7,6 +7,17 @@ import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchRecordingStore
 import java.io.IOException
 
+/** What became of a recording whose exercise is gone. */
+internal enum class InterruptedHandoff {
+    QUEUED,
+
+    /** Nothing was recorded: the recording was cleared, not sent. */
+    DROPPED,
+
+    /** It could not be queued and stays on disk for the next launch. */
+    FAILED,
+}
+
 /**
  * Turns a recorded workout into a handoff envelope and queues it for the
  * phone, then keeps its summary as the last workout.
@@ -37,16 +48,16 @@ internal class WorkoutHandoff(
             false
         }
 
-    /** Queues a recording whose exercise is gone; false when it could not be queued. */
+    /** Queues a recording whose exercise is gone. */
     fun enqueueInterrupted(
         saved: WatchRecording,
         savedPoints: List<WatchRecordedPoint>,
-    ): Boolean {
+    ): InterruptedHandoff {
         val end = WatchHandoffBuilder.endOfInterruptedRecording(saved, savedPoints)
         val elapsed = saved.elapsedMillis(end)
         if (savedPoints.isEmpty() && elapsed < 1000) {
             store.clear()
-            return true
+            return InterruptedHandoff.DROPPED
         }
         val summary =
             WorkoutSummary(
@@ -56,6 +67,6 @@ internal class WorkoutHandoff(
                 distanceMeters = saved.lastDistanceMeters,
                 hasRoute = savedPoints.isNotEmpty(),
             )
-        return enqueue(saved, savedPoints, summary)
+        return if (enqueue(saved, savedPoints, summary)) InterruptedHandoff.QUEUED else InterruptedHandoff.FAILED
     }
 }

@@ -35,6 +35,8 @@ data class WorkoutSummary(
     val elapsedMillis: Long,
     val distanceMeters: Double?,
     val hasRoute: Boolean,
+    /** Total kilocalories burned, when Health Services reported them; none for a workout finished after its exercise was lost. */
+    val caloriesKilocalories: Double? = null,
 )
 
 data class WorkoutUiState(
@@ -44,6 +46,8 @@ data class WorkoutUiState(
     val distanceMeters: Double? = null,
     val heartRateBpm: Int? = null,
     val speedMetersPerSecond: Double? = null,
+    /** Total kilocalories burned since the start, resting and active. */
+    val caloriesKilocalories: Double? = null,
     /** Metrics the workout leaves out because their permission is denied. */
     val missingMetrics: Set<WorkoutMetric> = emptySet(),
     val locationStatus: SensorStatus = SensorStatus.UNKNOWN,

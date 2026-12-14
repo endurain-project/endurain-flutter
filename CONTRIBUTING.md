@@ -83,6 +83,9 @@ flutter build apk --config-only
 (cd android && ./gradlew :app:lintDebug --console=plain)
 # Keeps the stub used when the Wear OS link is disabled compiling
 (cd android && ./gradlew :app:compileDebugKotlin -Pendurain.wearable=false --console=plain)
+# Fails when that build depends on Google Play Services (prints nothing when it passes)
+(cd android && ! ./gradlew :app:dependencies --configuration releaseRuntimeClasspath \
+  -Pendurain.wearable=false --console=plain -q | grep com.google.android.gms)
 # The Wear OS app is a separate Gradle build
 (cd android && ./gradlew -p wear assembleDebug testDebugUnitTest lintDebug --console=plain)
 flutter build apk --debug --target-platform android-arm64

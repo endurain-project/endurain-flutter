@@ -4,11 +4,13 @@ import 'package:sqflite/sqflite.dart';
 /// The schema of `activity.db`: its tables, its version and the migrations
 /// that build it.
 abstract final class ActivityDatabaseSchema {
-  static const int version = 13;
+  static const int version = 15;
 
   /// The table of local activity metadata.
   static const String activityTable = 'local_activity';
 
+  /// Created by the first migration and dropped by version 14: sqflite's
+  /// own version is the one the migrations follow.
   static const String _tableVersion = 'schema_version';
 
   /// Ordered schema migrations keyed by the version they upgrade the database
@@ -39,15 +41,10 @@ abstract final class ActivityDatabaseSchema {
       11: _migrateToV11,
       12: _migrateToV12,
       13: _migrateToV13,
+      14: _migrateToV14,
+      15: _migrateToV15,
     },
-    recordVersion: _recordSchemaVersion,
   );
-
-  /// Persists the current schema [version] in [_tableVersion] (single-row).
-  static Future<void> _recordSchemaVersion(Database db, int version) async {
-    await db.delete(_tableVersion);
-    await db.insert(_tableVersion, {'version': version});
-  }
 
   /// Initial schema (version 1): the schema-version bookkeeping table and the
   /// local activity metadata table.
@@ -235,5 +232,21 @@ abstract final class ActivityDatabaseSchema {
     ]) {
       await db.execute('ALTER TABLE $activityTable ADD COLUMN $column INTEGER');
     }
+  }
+
+  static Future<void> _migrateToV14(Database db) async {
+    await db.execute('DROP TABLE IF EXISTS $_tableVersion');
+  }
+
+  /// Indexes the history's paging order (and the upload queue's) and the
+  /// lookups by connection profile.
+  static Future<void> _migrateToV15(Database db) async {
+    await db.execute(
+      'CREATE INDEX local_activity_ended_at_idx ON $activityTable (ended_at)',
+    );
+    await db.execute(
+      'CREATE INDEX local_activity_connection_idx '
+      'ON $activityTable (connection_origin, connection_profile_id)',
+    );
   }
 }

@@ -477,7 +477,7 @@ class ActivityRecorderChannelTest {
 
         channel().callAndWait(MethodCall("start", startArguments()), result)
 
-        assertEquals("store_read_failed", result.errorCode)
+        assertEquals("store_write_failed", result.errorCode)
         assertNull(shadowOf(application).nextStartedService)
         // The failed start leaves nothing behind to block the next one.
         assertFalse(store.hasRecoverableData())

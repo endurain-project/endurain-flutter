@@ -93,6 +93,10 @@
   "@errorLocalDataDeleteRecordingInProgress": {
     "description": "Shown when local data cannot be deleted because a recording is in progress; the user stays logged in - Used in: error_localizations.dart"
   },
+  "errorLocalDataFromNewerAppVersion": "This data was saved by a newer version of Endurain. Update the app to open it.",
+  "@errorLocalDataFromNewerAppVersion": {
+    "description": "Shown when the app finds local data a newer app version saved, after the user went back to an older version - Used in: error_localizations.dart"
+  },
   "errorAccountDeletionAlreadyPending": "This account is already being deleted",
   "@errorAccountDeletionAlreadyPending": {
     "description": "Shown when the server is already deleting the account - Used in: error_localizations.dart"
@@ -314,6 +318,10 @@
   "errorNetworkUnavailable": "Could not reach the server. Check your connection and the server address",
   "@errorNetworkUnavailable": {
     "description": "Error shown when the server cannot be reached or the connection to it fails - Used in: error_localizations.dart"
+  },
+  "errorSecureConnectionFailed": "Could not connect securely to the server. Check that its certificate is valid and trusted by this device, and that the device's date and time are correct.",
+  "@errorSecureConnectionFailed": {
+    "description": "Error shown when the TLS handshake with the server fails (an untrusted, expired or mismatched certificate, a wrong device clock, or a network that intercepts the connection) - Used in: error_localizations.dart"
   },
   "errorServerUpgradeInProgress": "The server is being upgraded. Try again later.",
   "@errorServerUpgradeInProgress": {
@@ -1018,6 +1026,10 @@
   "activityPausedIndicator": "Paused",
   "@activityPausedIndicator": {
     "description": "Shown on the Lock Screen and Dynamic Island Live Activity while a recording is paused by hand - Used in: activity_recording_overlay.dart"
+  },
+  "activityLiveActivityStale": "Open Endurain to keep recording",
+  "@activityLiveActivityStale": {
+    "description": "Shown on the Lock Screen and Dynamic Island Live Activity in place of the elapsed time once the app stopped updating a recording, for example after it was closed - Used in: activity_recording_overlay.dart"
   },
   "startCountdownSettingsTitle": "Start countdown",
   "@startCountdownSettingsTitle": {

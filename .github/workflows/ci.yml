@@ -168,6 +168,22 @@ jobs:
         shell: bash
         run: cd android && ./gradlew :app:compileDebugKotlin -Pendurain.wearable=false --console=plain
 
+      # Without the Wear OS link the app packages no Google Play Services
+      # (android/app/build.gradle.kts). Fail when a dependency brings one back.
+      # The report lists every configuration, releaseRuntimeClasspath included;
+      # naming a release configuration on the command line would trip the
+      # release-signing check, and this job has no upload key.
+      - name: Check the build without the Wear OS link has no Google Play Services
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd android
+          deps="$(./gradlew :app:dependencies -Pendurain.wearable=false --console=plain -q)"
+          if grep 'com.google.android.gms' <<<"$deps"; then
+            echo "::error::The build without the Wear OS link depends on Google Play Services (listed above)."
+            exit 1
+          fi
+
       # The Wear OS app is a standalone Gradle build (android/wear), so the
       # Flutter build never compiles it.
       - name: Build, test and lint the Wear OS app

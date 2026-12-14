@@ -1,5 +1,6 @@
 import 'package:endurain/core/constants/map_constants.dart';
 import 'package:endurain/core/location/location_service.dart';
+import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/core/services/map_settings_repository.dart';
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
@@ -25,7 +26,6 @@ import 'package:endurain/shared/adaptive/adaptive_floating_action_button.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:geolocator/geolocator.dart' hide ActivityType;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -501,7 +501,7 @@ void main() {
       });
       final platform = FakeLocationPlatformAdapter(
         currentPosition: testPosition(latitude: 41.1579, longitude: -8.6291),
-        permission: LocationPermission.whileInUse,
+        permission: LocationAccess.whileInUse,
       );
       final mapController = await _mapController(platform);
       final activityController = _activityController(platform);
@@ -755,7 +755,7 @@ void main() {
     ) async {
       final platform = FakeLocationPlatformAdapter(
         currentPosition: testPosition(latitude: 41.1579, longitude: -8.6291),
-        permission: LocationPermission.deniedForever,
+        permission: LocationAccess.deniedForever,
       );
       final mapController = await _mapController(platform);
       final activityController = _activityController(platform);
@@ -1106,7 +1106,7 @@ ActivityRecordingController _activityController(
       locationService: locationService,
       recorder: GeolocatorActivityLocationRecorder(
         store: InMemoryActiveActivityStore(),
-        locationService: locationService,
+        positions: platform.positions,
       ),
     ),
     uploadService: ActivityUploadService(

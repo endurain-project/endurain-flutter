@@ -49,6 +49,8 @@ data class ExerciseSnapshot(
     val heartRateAtMillis: Long? = null,
     val distanceTotalMeters: Double? = null,
     val speedMetersPerSecond: Double? = null,
+    /** Kilocalories burned since the exercise started, resting and active. */
+    val caloriesTotal: Double? = null,
     val activeDurationMillis: Long? = null,
     val locations: List<GatewayLocation> = emptyList(),
 )
@@ -240,6 +242,7 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
             heartRateAtMillis = heartRate?.getTimeInstant(bootInstant)?.toEpochMilli(),
             distanceTotalMeters = metrics.getData(DataType.DISTANCE_TOTAL)?.total,
             speedMetersPerSecond = metrics.getData(DataType.SPEED).lastOrNull()?.value,
+            caloriesTotal = metrics.getData(DataType.CALORIES_TOTAL)?.total,
             activeDurationMillis = update.activeDurationCheckpoint?.activeDuration?.toMillis(),
             locations =
                 metrics.getData(DataType.LOCATION).map { sample ->
@@ -279,6 +282,7 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
             DataType.LOCATION -> WorkoutMetric.LOCATION
             DataType.DISTANCE_TOTAL -> WorkoutMetric.DISTANCE
             DataType.SPEED -> WorkoutMetric.SPEED
+            DataType.CALORIES_TOTAL -> WorkoutMetric.CALORIES
             else -> null
         }
 
@@ -289,6 +293,7 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
                 WorkoutMetric.LOCATION -> DataType.LOCATION
                 WorkoutMetric.DISTANCE -> DataType.DISTANCE_TOTAL
                 WorkoutMetric.SPEED -> DataType.SPEED
+                WorkoutMetric.CALORIES -> DataType.CALORIES_TOTAL
             }
 
         fun exerciseType(type: WatchActivityType): ExerciseType =

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:http/http.dart' as http;
 
@@ -44,6 +45,13 @@ class ApiResponse {
   static const String upgradeInProgressType =
       'urn:endurain:error:upgrade-in-progress';
 
+  /// The problem `type` of the `409` refusing a request whose
+  /// `Idempotency-Key` an earlier request still being served carries. Sent
+  /// with a `Retry-After`, after which the repeated request gets that one's
+  /// outcome.
+  static const String idempotencyKeyInFlightType =
+      'urn:endurain:error:idempotency-key-in-flight';
+
   /// The failed [response] as an [AppException] with [code], or with
   /// [AppErrorCode.serverUpgradeInProgress] when the server is upgrading: that
   /// refusal is the same for every request and says nothing about this one.
@@ -56,8 +64,27 @@ class ApiResponse {
       statusCode: response.statusCode,
       problemType: type,
       isTransient: isUpgrading,
+      retryAfter: refusalRetryAfter(response.statusCode, response.headers),
     );
   }
+
+  /// The `Retry-After` in [headers] (lower-cased names), given in seconds,
+  /// the form Endurain sends; `null` when absent or malformed.
+  static Duration? retryAfter(Map<String, String> headers) {
+    final seconds = int.tryParse(
+      headers[ApiConstants.retryAfterHeader]?.trim() ?? '',
+    );
+    return seconds == null || seconds < 0 ? null : Duration(seconds: seconds);
+  }
+
+  /// The [retryAfter] of a refusal whose [status] asks the client to wait
+  /// before trying again; `null` for any other status.
+  static Duration? refusalRetryAfter(int status, Map<String, String> headers) {
+    return _pacingStatuses.contains(status) ? retryAfter(headers) : null;
+  }
+
+  /// Refusals whose `Retry-After` paces the next attempt.
+  static const Set<int> _pacingStatuses = {408, 429, 503};
 
   /// The RFC 9457 problem `type` of [response], or `null` when its body is not
   /// a problem document.
@@ -114,14 +141,21 @@ class ApiResponse {
         return null;
       }
     } catch (_) {
-      // Body is not JSON — return a bounded, sanitized snippet so a
-      // misbehaving server cannot surface arbitrary HTML or large responses.
-      return _bounded(response.body);
+      // Not JSON: only a plain-text answer is a message meant for people. An
+      // HTML error page from a reverse proxy, or a body of unknown type, is
+      // markup, so the caller falls back to its own message.
+      return _isPlainText(response) ? _bounded(response.body) : null;
     }
 
     // JSON body but not a map (e.g. an array): do not surface raw content.
     return null;
   }
+
+  static bool _isPlainText(http.Response response) =>
+      response.headers['content-type']?.toLowerCase().startsWith(
+        'text/plain',
+      ) ??
+      false;
 
   // Maximum character length returned as an error detail. Long or HTML bodies
   // are truncated to prevent arbitrary server text reaching the UI.

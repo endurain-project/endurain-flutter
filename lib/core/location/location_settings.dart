@@ -1,8 +1,5 @@
-import 'package:geolocator/geolocator.dart';
-
-class LocationDistanceFilters {
-  const LocationDistanceFilters._();
-
+/// Distance filters (meters) of the location requests.
+abstract final class LocationDistanceFilters {
   static const int currentPositionMeters = 10;
   static const int mapMeters = 5;
   static const int recordingMeters = 3;
@@ -21,12 +18,4 @@ class BackgroundLocationConfig {
 
   final String notificationTitle;
   final String notificationText;
-}
-
-/// Builds foreground [LocationSettings] for the map position stream.
-LocationSettings buildLocationSettings({
-  LocationAccuracy accuracy = LocationAccuracy.high,
-  int distanceFilter = LocationDistanceFilters.mapMeters,
-}) {
-  return LocationSettings(accuracy: accuracy, distanceFilter: distanceFilter);
 }

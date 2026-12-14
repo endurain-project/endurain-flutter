@@ -88,6 +88,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ολοκληρώστε ή απορρίψτε την τρέχουσα καταγραφή πριν διαγράψετε τα τοπικά δεδομένα';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Αυτά τα δεδομένα αποθηκεύτηκαν από νεότερη έκδοση του Endurain. Ενημερώστε την εφαρμογή για να τα ανοίξετε.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Αυτός ο λογαριασμός διαγράφεται ήδη';
 
@@ -257,6 +261,10 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Δεν ήταν δυνατή η σύνδεση με τον διακομιστή. Ελέγξτε τη σύνδεσή σας και τη διεύθυνση του διακομιστή';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Δεν ήταν δυνατή η ασφαλής σύνδεση με τον διακομιστή. Ελέγξτε ότι το πιστοποιητικό του είναι έγκυρο και αξιόπιστο για αυτή τη συσκευή και ότι η ημερομηνία και η ώρα της συσκευής είναι σωστές.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -827,6 +835,10 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'Σε παύση';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Ανοίξτε το Endurain για να συνεχιστεί η καταγραφή';
 
   @override
   String get startCountdownSettingsTitle => 'Αντίστροφη μέτρηση έναρξης';

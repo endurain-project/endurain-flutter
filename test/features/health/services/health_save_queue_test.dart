@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/gpx_document_builder.dart';
+import 'package:endurain/core/utils/retry_backoff.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
-import 'package:endurain/features/activity/services/activity_upload_retry_policy.dart';
 import 'package:endurain/features/health/repositories/health_save_settings_repository.dart';
 import 'package:endurain/features/health/repositories/sqflite_health_save_store.dart';
 import 'package:endurain/features/health/services/health_save_queue.dart';
@@ -54,7 +54,7 @@ void main() {
     settings: settings,
     adapter: adapter,
     localActivities: activities,
-    backoff: ActivityUploadBackoff(random: () => 0),
+    backoff: RetryBackoff(random: () => 0),
     maxAttempts: maxAttempts,
     onSavesSettled: () async => settledCount++,
     now: () => now,

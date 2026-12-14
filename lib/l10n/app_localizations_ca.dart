@@ -87,6 +87,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'Acabeu o descarteu l\'enregistrament actual abans de suprimir les dades locals';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Aquestes dades les ha desat una versió més nova d\'Endurain. Actualitza l\'aplicació per obrir-les.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Aquest compte ja s\'està suprimint';
 
@@ -258,6 +262,10 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'No s\'ha pogut connectar amb el servidor. Comproveu la connexió i l\'adreça del servidor';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'No s\'ha pogut establir una connexió segura amb el servidor. Comproveu que el seu certificat sigui vàlid i de confiança en aquest dispositiu, i que la data i l\'hora del dispositiu siguin correctes.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -822,6 +830,10 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'En pausa';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Obriu Endurain per continuar l\'enregistrament';
 
   @override
   String get startCountdownSettingsTitle => 'Compte enrere d\'inici';

@@ -276,6 +276,12 @@ abstract class AppLocalizations {
   /// **'Finish or discard the current recording before deleting local data'**
   String get errorLocalDataDeleteRecordingInProgress;
 
+  /// Shown when the app finds local data a newer app version saved, after the user went back to an older version - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This data was saved by a newer version of Endurain. Update the app to open it.'**
+  String get errorLocalDataFromNewerAppVersion;
+
   /// Shown when the server is already deleting the account - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
@@ -527,6 +533,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not reach the server. Check your connection and the server address'**
   String get errorNetworkUnavailable;
+
+  /// Error shown when the TLS handshake with the server fails (an untrusted, expired or mismatched certificate, a wrong device clock, or a network that intercepts the connection) - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect securely to the server. Check that its certificate is valid and trusted by this device, and that the device\'s date and time are correct.'**
+  String get errorSecureConnectionFailed;
 
   /// Shown when the server refuses requests while it upgrades its stored data to a new release - Used in: error_localizations.dart
   ///
@@ -1499,6 +1511,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paused'**
   String get activityPausedIndicator;
+
+  /// Shown on the Lock Screen and Dynamic Island Live Activity in place of the elapsed time once the app stopped updating a recording, for example after it was closed - Used in: activity_recording_overlay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Open Endurain to keep recording'**
+  String get activityLiveActivityStale;
 
   /// Start countdown settings screen title and settings navigation label - Used in: start_countdown_settings_screen.dart, settings_screen.dart
   ///

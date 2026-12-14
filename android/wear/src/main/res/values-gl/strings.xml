@@ -20,6 +20,7 @@
     <string name="permissions_blocked">A localización está desactivada para Endurain. Actívaa en Configuración para rexistrar adestramentos.</string>
     <string name="open_settings">Abrir configuración</string>
     <string name="start_failed">Non se puido iniciar o adestramento.</string>
+    <string name="workout_stopped">A sesión de adestramento detívose inesperadamente.</string>
     <string name="exercise_unsupported">Este reloxo non pode gravar esta actividade.</string>
     <string name="queue_failed">Non se puido poñer o adestramento en cola para o teu teléfono. Volverase tentar.</string>
     <string name="notification_channel">Adestramento</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Segundos restantes: %1$d</string>
     <string name="countdown_start_now">Comezar agora</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Último adestramento</string>
     <string name="complication_to_sync">Pendentes</string>
     <string name="heart_rate_description">Frecuencia cardíaca: %1$d pulsacións por minuto</string>
+    <string name="workout_alert_channel">Avisos de adestramento</string>
+    <string name="workout_interrupted_title">Adestramento interrompido</string>
+    <string name="workout_interrupted_text">Toca para volver a el</string>
+    <string name="workout_ended_early_title">O adestramento rematou antes de tempo</string>
+    <string name="workout_ended_early_text">Gardouse e enviarase ao teu teléfono.</string>
 </resources>

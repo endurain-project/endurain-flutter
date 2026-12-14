@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Lokacija je za Endurain izklopljena. Vklopite jo v Nastavitvah, da boste lahko snemali vadbe.</string>
     <string name="open_settings">Odpri nastavitve</string>
     <string name="start_failed">Vadbe ni bilo mogoče začeti.</string>
+    <string name="workout_stopped">Seja vadbe se je nepričakovano ustavila.</string>
     <string name="exercise_unsupported">Ta ura ne more posneti te aktivnosti.</string>
     <string name="queue_failed">Vadbe ni bilo mogoče uvrstiti v čakalno vrsto za telefon. Poskus bo ponovljen.</string>
     <string name="notification_channel">Vadba</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Preostale sekunde: %1$d</string>
     <string name="countdown_start_now">Začni zdaj</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Zadnja vadba</string>
     <string name="complication_to_sync">Za sinhr.</string>
     <string name="heart_rate_description">Srčni utrip: %1$d utripov na minuto</string>
+    <string name="workout_alert_channel">Opozorila o vadbi</string>
+    <string name="workout_interrupted_title">Vadba je prekinjena</string>
+    <string name="workout_interrupted_text">Tapnite za vrnitev k njej</string>
+    <string name="workout_ended_early_title">Vadba se je končala predčasno</string>
+    <string name="workout_ended_early_text">Shranjena je in bo poslana v vaš telefon.</string>
 </resources>

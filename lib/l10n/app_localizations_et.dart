@@ -87,6 +87,10 @@ class AppLocalizationsEt extends AppLocalizations {
       'Lõpeta või loobu praegusest salvestusest enne kohalike andmete kustutamist';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Need andmed salvestas Endurain\'i uuem versioon. Nende avamiseks värskendage rakendust.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Seda kontot kustutatakse juba';
 
@@ -250,6 +254,10 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Serveriga ei saanud ühendust. Kontrollige ühendust ja serveri aadressi';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Serveriga ei saanud turvalist ühendust luua. Kontrollige, et selle sertifikaat on kehtiv ja selles seadmes usaldusväärne ning et seadme kuupäev ja kellaaeg on õiged.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -808,6 +816,10 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'Peatatud';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Avage Endurain, et salvestamist jätkata';
 
   @override
   String get startCountdownSettingsTitle => 'Alguse loendus';

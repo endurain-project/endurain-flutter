@@ -87,6 +87,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Завершіть або скасуйте поточний запис, перш ніж видаляти локальні дані';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Ці дані збережено новішою версією Endurain. Оновіть застосунок, щоб відкрити їх.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Цей обліковий запис уже видаляється';
 
@@ -250,6 +254,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Не вдалося зв\'язатися із сервером. Перевірте з\'єднання й адресу сервера';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Не вдалося встановити захищене з\'єднання із сервером. Перевірте, чи його сертифікат дійсний і довірений на цьому пристрої, а також чи правильні дата й час пристрою.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -809,6 +817,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'Призупинено';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Відкрийте Endurain, щоб продовжити запис';
 
   @override
   String get startCountdownSettingsTitle => 'Зворотний відлік перед стартом';

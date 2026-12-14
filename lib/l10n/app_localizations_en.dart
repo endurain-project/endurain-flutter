@@ -87,6 +87,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Finish or discard the current recording before deleting local data';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'This data was saved by a newer version of Endurain. Update the app to open it.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'This account is already being deleted';
 
@@ -245,6 +249,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Could not reach the server. Check your connection and the server address';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Could not connect securely to the server. Check that its certificate is valid and trusted by this device, and that the device\'s date and time are correct.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -801,6 +809,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'Paused';
+
+  @override
+  String get activityLiveActivityStale => 'Open Endurain to keep recording';
 
   @override
   String get startCountdownSettingsTitle => 'Start countdown';

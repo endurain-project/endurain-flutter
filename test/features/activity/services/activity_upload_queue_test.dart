@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:endurain/core/diagnostics/diagnostics_events.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
+import 'package:endurain/core/utils/retry_backoff.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
@@ -142,7 +143,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 401),
+        uploadService: _sessionExpiredUploadService(attemptedKeys),
       );
 
       await queue.drain();
@@ -587,7 +588,7 @@ void main() {
           repository: repository,
           uploadService: _failingUploadService(
             500,
-            backoff: ActivityUploadBackoff(random: () => 0),
+            backoff: RetryBackoff(random: () => 0),
           ),
           now: () => failedAt,
         );
@@ -642,7 +643,7 @@ void main() {
           repository: repository,
           uploadService: _failingUploadService(
             503,
-            backoff: ActivityUploadBackoff(random: () => 0),
+            backoff: RetryBackoff(random: () => 0),
           ),
           now: () => now,
         );
@@ -664,7 +665,7 @@ void main() {
         );
         final queue = ActivityUploadQueue(
           repository: repository,
-          uploadService: _failingUploadService(401),
+          uploadService: _sessionExpiredUploadService([]),
           now: () => failedAt,
         );
 
@@ -744,7 +745,7 @@ void main() {
 
 ActivityUploadService _failingUploadService(
   int status, {
-  ActivityUploadBackoff backoff = const ActivityUploadBackoff(),
+  RetryBackoff backoff = const RetryBackoff(),
 }) {
   return ActivityUploadService(
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
@@ -752,6 +753,19 @@ ActivityUploadService _failingUploadService(
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
           return http.StreamedResponse(const Stream<List<int>>.empty(), status);
+        },
+  );
+}
+
+/// An upload service whose session expired: the API client throws once a
+/// `401` survives the session refresh. Each attempt's key lands in [keys].
+ActivityUploadService _sessionExpiredUploadService(List<String?> keys) {
+  return ActivityUploadService(
+    config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
+    uploadFile:
+        (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
+          keys.add(idempotencyKey);
+          throw const AppException(AppErrorCode.sessionExpired);
         },
   );
 }

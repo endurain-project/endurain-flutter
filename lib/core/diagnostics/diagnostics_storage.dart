@@ -30,12 +30,7 @@ class DiagnosticsStorage {
   /// (which is backed up) into it.
   static DiagnosticsStorage open(Directory supportDirectory) {
     final separator = Platform.pathSeparator;
-    final privateDirectory = Directory(
-      '${supportDirectory.path}$separator$privateStorageDirectoryName',
-    );
-    if (!privateDirectory.existsSync()) {
-      privateDirectory.createSync(recursive: true);
-    }
+    final privateDirectory = privateStorageDirectory(supportDirectory);
     final file = File('${privateDirectory.path}$separator$fileName');
     _migrateLegacy(File('${supportDirectory.path}$separator$fileName'), file);
     return DiagnosticsStorage._(file);

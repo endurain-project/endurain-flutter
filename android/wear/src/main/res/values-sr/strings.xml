@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Локација је искључена за Endurain. Укључите је у Подешавањима да бисте снимали вежбе.</string>
     <string name="open_settings">Отвори подешавања</string>
     <string name="start_failed">Вежбу није могуће покренути.</string>
+    <string name="workout_stopped">Сесија вежбе се неочекивано зауставила.</string>
     <string name="exercise_unsupported">Овај сат не може да сними ову активност.</string>
     <string name="queue_failed">Вежбу није могуће ставити у ред за телефон. Покушаће се поново.</string>
     <string name="notification_channel">Вежба</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Преостало секунди: %1$d</string>
     <string name="countdown_start_now">Почни одмах</string>
     <string name="distance_km">%1$s км</string>
+    <string name="calories_kcal">%1$s ккал</string>
     <string name="distance_mi">%1$s ми</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Последња вежба</string>
     <string name="complication_to_sync">За синхр.</string>
     <string name="heart_rate_description">Пулс %1$d откуцаја у минути</string>
+    <string name="workout_alert_channel">Обавештења о вежби</string>
+    <string name="workout_interrupted_title">Вежба је прекинута</string>
+    <string name="workout_interrupted_text">Додирните да бисте се вратили на њу</string>
+    <string name="workout_ended_early_title">Вежба је раније завршена</string>
+    <string name="workout_ended_early_text">Сачувана је и биће послата на телефон.</string>
 </resources>

@@ -4,10 +4,10 @@ import 'package:async/async.dart';
 import 'package:endurain/app/app_infrastructure.dart';
 import 'package:endurain/app/modules/auth_module.dart';
 import 'package:endurain/app/modules/sensors_module.dart';
-import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/location/location_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
+import 'package:endurain/core/network/api_response.dart';
 import 'package:endurain/core/services/platform/share_service.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/activity_recording_controller.dart';
@@ -93,12 +93,7 @@ class ActivityModule {
         expectedOrigin: expectedOrigin,
         expectedProfileId: expectedProfileId,
       );
-      return (
-        job: read.body,
-        retryAfter: ActivityUploadService.parseRetryAfter(
-          read.headers[ApiConstants.retryAfterHeader],
-        ),
-      );
+      return (job: read.body, retryAfter: ApiResponse.retryAfter(read.headers));
     },
     uploadedMetrics: UploadedActivityMetricsService(
       fetchActivity: (activityId, {expectedOrigin, expectedProfileId}) =>
@@ -197,8 +192,9 @@ class ActivityModule {
       activeConnectionProfile: _auth.session.getConnectionProfile,
       diagnostics: _infra.diagnostics,
       liveActivity: RecordingLiveActivityPublisher(
-        // Only iOS has a Live Activity.
-        adapter: defaultTargetPlatform == TargetPlatform.iOS
+        // The native recorders show it: iOS on its Live Activity, Android in
+        // the recording notification.
+        adapter: isMobilePlatform
             ? MethodChannelRecordingLiveActivityAdapter()
             : const UnsupportedRecordingLiveActivityAdapter(),
         diagnostics: _infra.diagnostics,

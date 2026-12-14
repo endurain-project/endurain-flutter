@@ -93,6 +93,10 @@
   "@errorLocalDataDeleteRecordingInProgress": {
     "description": "Mostrado quando os dados locais não podem ser apagados por haver uma gravação em curso; a sessão mantém-se - Usado em: error_localizations.dart"
   },
+  "errorLocalDataFromNewerAppVersion": "Estes dados foram guardados por uma versão mais recente do Endurain. Atualize a aplicação para os abrir.",
+  "@errorLocalDataFromNewerAppVersion": {
+    "description": "Shown when the app finds local data a newer app version saved, after the user went back to an older version - Used in: error_localizations.dart"
+  },
   "errorAccountDeletionAlreadyPending": "Esta conta já está a ser eliminada",
   "@errorAccountDeletionAlreadyPending": {
     "description": "Mostrado quando o servidor já está a eliminar a conta - Usado em: error_localizations.dart"
@@ -311,6 +315,10 @@
   "errorNetworkUnavailable": "Não foi possível contactar o servidor. Verifique a sua ligação e o endereço do servidor",
   "@errorNetworkUnavailable": {
     "description": "Erro mostrado quando não é possível contactar o servidor ou a ligação a ele falha - Usado em: error_localizations.dart"
+  },
+  "errorSecureConnectionFailed": "Não foi possível estabelecer uma ligação segura ao servidor. Verifique se o certificado é válido e considerado fidedigno por este dispositivo, e se a data e a hora do dispositivo estão corretas.",
+  "@errorSecureConnectionFailed": {
+    "description": "Erro mostrado quando o handshake TLS com o servidor falha (certificado não fidedigno, expirado ou de outro anfitrião, relógio do dispositivo errado ou rede que interceta a ligação) - Usado em: error_localizations.dart"
   },
   "errorServerUpgradeInProgress": "O servidor está a ser atualizado. Tente novamente mais tarde.",
   "@errorServerUpgradeInProgress": {
@@ -956,6 +964,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds} segundos",
   "activityAutoPausedIndicator": "Em pausa automática",
   "activityPausedIndicator": "Em pausa",
+  "activityLiveActivityStale": "Abra o Endurain para continuar a gravação",
   "@activityPausedIndicator": {
     "description": "Mostrado na Live Activity do ecrã bloqueado e da Dynamic Island enquanto uma gravação está em pausa manual - Usado em: activity_recording_overlay.dart"
   },

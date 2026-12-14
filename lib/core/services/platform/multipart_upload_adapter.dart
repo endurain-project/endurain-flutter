@@ -4,12 +4,14 @@ import 'package:http/http.dart' as http;
 abstract class MultipartUploadAdapter {
   /// Uploads [filePath] as the multipart field [fieldName]; completing
   /// [abortTrigger] aborts the upload, before or after the response headers.
+  /// [onProgress] is called each time another part of the file is sent.
   Future<http.StreamedResponse> uploadFile({
     required Uri url,
     required Map<String, String> headers,
     required String filePath,
     required String fieldName,
     Future<void>? abortTrigger,
+    void Function()? onProgress,
   });
 }
 
@@ -29,6 +31,7 @@ class HttpMultipartUploadAdapter implements MultipartUploadAdapter {
     required String filePath,
     required String fieldName,
     Future<void>? abortTrigger,
+    void Function()? onProgress,
   }) async {
     final request = http.AbortableMultipartRequest(
       'POST',
@@ -36,7 +39,21 @@ class HttpMultipartUploadAdapter implements MultipartUploadAdapter {
       abortTrigger: abortTrigger,
     );
     request.headers.addAll(headers);
-    request.files.add(await http.MultipartFile.fromPath(fieldName, filePath));
+    final file = await http.MultipartFile.fromPath(fieldName, filePath);
+    // The file is read as the connection takes it, so each chunk read is a
+    // chunk the upload moved forward.
+    request.files.add(
+      http.MultipartFile(
+        fieldName,
+        file.finalize().map((chunk) {
+          onProgress?.call();
+          return chunk;
+        }),
+        file.length,
+        filename: file.filename,
+        contentType: file.contentType,
+      ),
+    );
 
     // Sent through the redirect policy rather than `request.send()`, which uses
     // a bare client that would auto-follow a redirect and re-send the bearer

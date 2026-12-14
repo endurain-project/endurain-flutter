@@ -20,6 +20,7 @@
     <string name="permissions_blocked">La posizione è disattivata per Endurain. Attivala nelle Impostazioni per registrare gli allenamenti.</string>
     <string name="open_settings">Apri impostazioni</string>
     <string name="start_failed">Impossibile avviare l\'allenamento.</string>
+    <string name="workout_stopped">La sessione di allenamento si è interrotta inaspettatamente.</string>
     <string name="exercise_unsupported">Questo orologio non può registrare questa attività.</string>
     <string name="queue_failed">Impossibile mettere in coda l\'allenamento per il telefono. Verrà ritentato.</string>
     <string name="notification_channel">Allenamento</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Secondi rimanenti: %1$d</string>
     <string name="countdown_start_now">Inizia ora</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Ultimo allenamento</string>
     <string name="complication_to_sync">Da sincr.</string>
     <string name="heart_rate_description">Frequenza cardiaca: %1$d battiti al minuto</string>
+    <string name="workout_alert_channel">Avvisi allenamento</string>
+    <string name="workout_interrupted_title">Allenamento interrotto</string>
+    <string name="workout_interrupted_text">Tocca per tornarci</string>
+    <string name="workout_ended_early_title">Allenamento terminato in anticipo</string>
+    <string name="workout_ended_early_text">È stato salvato e verrà inviato al telefono.</string>
 </resources>

@@ -4,7 +4,7 @@ import XCTest
 
 @testable import Runner
 
-/// The phone's auto-pause setting on its way to the Apple Watch: the
+/// The phone's auto-pause setting and units on their way to the Apple Watch: the
 /// `publishSettings` channel method, the bridge's pending copy and the
 /// application context it becomes.
 @MainActor
@@ -50,13 +50,31 @@ final class WatchSettingsTests: XCTestCase {
             "version": WatchProtocol.payloadVersion,
             "autoPauseEnabled": true,
             "autoPauseDelaySeconds": 20,
+            "measurementSystem": "imperial",
         ])
 
         XCTAssertNil(reply)
         XCTAssertEqual(
             bridge.pendingSettings(),
-            WatchAutoPauseSettings(enabled: true, delaySeconds: 20)
+            WatchSettings(
+                autoPause: WatchAutoPauseSettings(enabled: true, delaySeconds: 20),
+                measurementSystem: "imperial"
+            )
         )
+    }
+
+    func testPublishSettingsDropsUnitsItDoesNotKnow() {
+        for units: Any in ["nautical", 1] {
+            _ = publish([
+                "version": WatchProtocol.payloadVersion,
+                "autoPauseEnabled": true,
+                "autoPauseDelaySeconds": 20,
+                "measurementSystem": units,
+            ])
+
+            XCTAssertNil(bridge.pendingSettings()?.measurementSystem)
+            XCTAssertEqual(bridge.pendingSettings()?.autoPause, WatchAutoPauseSettings(enabled: true, delaySeconds: 20))
+        }
     }
 
     func testPublishSettingsRejectsMissingOrMalformedArguments() {
@@ -96,8 +114,14 @@ final class WatchSettingsTests: XCTestCase {
     // MARK: - Bridge
 
     func testTheLatestSettingStaysQueuedUntilHandedToTheWatch() {
-        bridge.publishSettings(WatchAutoPauseSettings(enabled: true, delaySeconds: 10))
-        bridge.publishSettings(WatchAutoPauseSettings(enabled: false, delaySeconds: 30))
+        bridge.publishSettings(WatchSettings(
+            autoPause: WatchAutoPauseSettings(enabled: true, delaySeconds: 10),
+            measurementSystem: "metric"
+        ))
+        bridge.publishSettings(WatchSettings(
+            autoPause: WatchAutoPauseSettings(enabled: false, delaySeconds: 30),
+            measurementSystem: "imperial"
+        ))
         var sent: [[String: Any]] = []
 
         bridge.transferPendingSettings { context in
@@ -106,15 +130,21 @@ final class WatchSettingsTests: XCTestCase {
 
         XCTAssertEqual(sent.count, 1, "only the latest value is sent")
         XCTAssertEqual(
-            WatchProtocol.autoPauseSettings(in: sent[0]),
-            WatchAutoPauseSettings(enabled: false, delaySeconds: 30)
+            WatchProtocol.settings(in: sent[0]),
+            WatchSettings(
+                autoPause: WatchAutoPauseSettings(enabled: false, delaySeconds: 30),
+                measurementSystem: "imperial"
+            )
         )
         XCTAssertNil(bridge.pendingSettings())
     }
 
     func testASettingTheWatchDidNotTakeStaysQueued() {
         struct Refused: Error {}
-        let settings = WatchAutoPauseSettings(enabled: true, delaySeconds: 15)
+        let settings = WatchSettings(
+            autoPause: WatchAutoPauseSettings(enabled: true, delaySeconds: 15),
+            measurementSystem: nil
+        )
         bridge.publishSettings(settings)
 
         bridge.transferPendingSettings { _ in throw Refused() }
@@ -131,21 +161,35 @@ final class WatchSettingsTests: XCTestCase {
     // MARK: - Protocol
 
     func testTheSettingsContextRoundTrips() {
-        let settings = WatchAutoPauseSettings(enabled: true, delaySeconds: 45)
+        let settings = WatchSettings(
+            autoPause: WatchAutoPauseSettings(enabled: true, delaySeconds: 45),
+            measurementSystem: "metric"
+        )
         let context = WatchProtocol.settingsContext(settings)
 
         XCTAssertEqual(context["version"] as? Int, WatchProtocol.payloadVersion)
         XCTAssertEqual(context["autoPauseEnabled"] as? Bool, true)
         XCTAssertEqual(context["autoPauseDelaySeconds"] as? Int, 45)
-        XCTAssertEqual(WatchProtocol.autoPauseSettings(in: context), settings)
+        XCTAssertEqual(context["measurementSystem"] as? String, "metric")
+        XCTAssertEqual(WatchProtocol.settings(in: context), settings)
+    }
+
+    // A phone app released before the units were shared sends none.
+    func testASettingsContextWithoutUnitsLeavesThemOut() {
+        let settings = WatchSettings(
+            autoPause: WatchAutoPauseSettings(enabled: true, delaySeconds: 45),
+            measurementSystem: nil
+        )
+        let context = WatchProtocol.settingsContext(settings)
+
+        XCTAssertNil(context["measurementSystem"])
+        XCTAssertEqual(WatchProtocol.settings(in: context), settings)
     }
 
     func testASettingsContextFromANewerPhoneAppIsNotRead() {
-        var context = WatchProtocol.settingsContext(
-            WatchAutoPauseSettings(enabled: true, delaySeconds: 5)
-        )
+        var context = WatchProtocol.settingsContext(WatchSettings(autoPause: .disabled, measurementSystem: "metric"))
         context["version"] = WatchProtocol.payloadVersion + 1
-        XCTAssertNil(WatchProtocol.autoPauseSettings(in: context))
-        XCTAssertNil(WatchProtocol.autoPauseSettings(in: [:]))
+        XCTAssertNil(WatchProtocol.settings(in: context))
+        XCTAssertNil(WatchProtocol.settings(in: [:]))
     }
 }

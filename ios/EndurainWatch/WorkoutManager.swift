@@ -10,8 +10,9 @@ import WatchKit
 /// live builder collects heart rate, distance and energy; the finished
 /// workout and its route are saved to HealthKit like any watch workout. GPS
 /// fixes come from Core Location and are written to a durable
-/// [WatchRecordingStore] as they arrive, so a crash costs at most a few
-/// seconds of track. On finish the session is turned into a handoff envelope
+/// [WatchRecordingStore] as they arrive, through the [WatchRecordingWriter]
+/// that keeps that disk work off the main actor, so a crash costs at most a
+/// few seconds of track. On finish the session is turned into a handoff envelope
 /// and queued in [PhoneLink]'s outbox.
 ///
 /// The track is kept by [WorkoutRouteRecorder], the GPS stream by
@@ -49,10 +50,17 @@ final class WorkoutManager: NSObject {
         let distanceMeters: Double?
         let hasRoute: Bool
         let isSavedToHealth: Bool
+        let caloriesKilocalories: Double?
     }
 
     /// Saves a workout whose HealthKit session is gone, ended at the date.
     typealias SaveInterrupted = @MainActor (WatchRecording, [WatchRecordedPoint], Date) async throws -> Void
+
+    /// Asks HealthKit for the workout session it still runs for the app.
+    typealias RecoverSession = @MainActor () async throws -> HKWorkoutSession?
+
+    /// Tells the user an interrupted workout was queued for the iPhone.
+    typealias NotifyEndedEarly = @MainActor () -> Void
 
     nonisolated static let log = AppLogger.make(category: "WorkoutManager")
 
@@ -69,19 +77,22 @@ final class WorkoutManager: NSObject {
     private(set) var activityType: WatchActivityType?
     var distanceMeters: Double?
     var heartRateBpm: Int?
+    /// Total kilocalories burned so far, active and resting.
+    var caloriesKilocalories: Double?
     /// Whether GPS fixes and heart-rate readings arrive, from the countdown on.
     var signals = WorkoutSignals()
     var speed = WorkoutSpeed()
     /// Whether auto-pause, not the user, paused the workout.
     private(set) var isPausedAutomatically = false
-    private(set) var locationAuthorization: CLAuthorizationStatus
+    /// Set from Core Location; a workout starts only when it is `allowed`.
+    var locationAccess: WorkoutLocationAccess
     /// Notices not yet shown, oldest first, so a later failure does not
     /// replace one the user has not read.
     private var errorMessages: [String] = []
 
     @ObservationIgnored let healthStore = HKHealthStore()
     @ObservationIgnored let location = WorkoutLocationSource()
-    @ObservationIgnored let store: WatchRecordingStore
+    @ObservationIgnored let writer: WatchRecordingWriter
     @ObservationIgnored let glance: WorkoutGlanceStore
     @ObservationIgnored let route: WorkoutRouteRecorder
     @ObservationIgnored var session: HKWorkoutSession?
@@ -109,6 +120,14 @@ final class WorkoutManager: NSObject {
     /// Finishes the workout when HealthKit never reports the end.
     @ObservationIgnored var endTimeoutTask: Task<Void, Never>?
     @ObservationIgnored let saveInterrupted: SaveInterrupted
+    @ObservationIgnored let recoverSession: RecoverSession
+    @ObservationIgnored let notifyEndedEarly: NotifyEndedEarly
+    /// The waits before each new try of a recovery query that failed (the
+    /// Wear OS `RESTORE_BACKOFF_MILLIS`).
+    @ObservationIgnored let restoreBackoff: [Duration]
+    /// Set while a restore could not tell whether HealthKit still runs the
+    /// workout; dismissing its notice tries again.
+    @ObservationIgnored var restoreFailed = false
     /// Set while `finish` runs, so a second call cannot queue the workout twice.
     @ObservationIgnored var isFinishing = false
 
@@ -117,17 +136,25 @@ final class WorkoutManager: NSObject {
         glance: WorkoutGlanceStore = .shared,
         phoneLink: PhoneLink = .shared,
         endTimeout: Duration = .seconds(20),
-        saveInterrupted: SaveInterrupted? = nil
+        saveInterrupted: SaveInterrupted? = nil,
+        recoverSession: RecoverSession? = nil,
+        restoreBackoff: [Duration] = [.seconds(1), .seconds(2), .seconds(4), .seconds(8)],
+        notifyEndedEarly: @escaping NotifyEndedEarly = WorkoutNotices.postEndedEarly
     ) {
-        self.store = store
+        self.writer = WatchRecordingWriter(store: store)
         self.glance = glance
         self.phoneLink = phoneLink
         self.endTimeout = endTimeout
         self.saveInterrupted = saveInterrupted ?? { [healthStore] recording, points, endedAt in
             try await InterruptedWorkout.save(recording, points: points, endedAt: endedAt, to: healthStore)
         }
-        self.route = WorkoutRouteRecorder(healthStore: healthStore, store: store)
-        self.locationAuthorization = location.authorizationStatus
+        self.recoverSession = recoverSession ?? { [healthStore] in
+            try await healthStore.recoverActiveWorkoutSession()
+        }
+        self.restoreBackoff = restoreBackoff
+        self.notifyEndedEarly = notifyEndedEarly
+        self.route = WorkoutRouteRecorder(healthStore: healthStore, writer: writer)
+        self.locationAccess = location.access
         let savedCountdown = UserDefaults.standard.integer(forKey: Self.countdownSecondsKey)
         self.countdownSeconds = WorkoutCountdown.sanitize(savedCountdown)
         super.init()
@@ -136,8 +163,8 @@ final class WorkoutManager: NSObject {
             self.signals.noteFixes(locations)
             self.record(locations)
         }
-        location.onAuthorizationChange = { [weak self] status in
-            self?.locationAuthorization = status
+        location.onAccessChange = { [weak self] access in
+            self?.locationAccess = access
         }
     }
 
@@ -152,7 +179,7 @@ final class WorkoutManager: NSObject {
     }
 
     var isLocationDenied: Bool {
-        return locationAuthorization == .denied || locationAuthorization == .restricted
+        return locationAccess == .denied
     }
 
     /// What the metrics page shows at [date], while a workout is recorded.
@@ -167,6 +194,7 @@ final class WorkoutManager: NSObject {
             distanceMeters: distanceMeters,
             speedMetersPerSecond: speed.metersPerSecond(at: date),
             heartRateBpm: heartRateBpm,
+            caloriesKilocalories: caloriesKilocalories,
             gps: signals.gps(at: date),
             heartRate: signals.heartRate(at: date),
             isLocationDenied: isLocationDenied
@@ -184,10 +212,15 @@ final class WorkoutManager: NSObject {
         errorMessages.append(message)
     }
 
-    /// Clears the notice shown now, bringing up the next one.
+    /// Clears the notice shown now, bringing up the next one. Dismissing the
+    /// notice of a failed restore tries the restore again.
     func dismissError() {
         guard !errorMessages.isEmpty else { return }
-        errorMessages.removeFirst()
+        let dismissed = errorMessages.removeFirst()
+        if dismissed == Self.restoreFailedMessage, restoreFailed {
+            restoreFailed = false
+            restoreUnfinishedRecording()
+        }
     }
 
     // MARK: - Controls
@@ -198,12 +231,18 @@ final class WorkoutManager: NSObject {
             showError(String(localized: "Health data is not available on this watch."))
             return
         }
+        // The start screen says why while access is denied or approximate;
+        // the user starts again once they answered the prompt.
+        guard locationAccess == .allowed else {
+            location.requestAuthorizationIfNeeded()
+            return
+        }
         phase = .starting
         signals = WorkoutSignals()
         var startedSession: HKWorkoutSession?
         do {
             try await WorkoutHealthKit.requestAuthorization(healthStore)
-            location.requestAuthorizationIfNeeded()
+            await WorkoutNotices.requestAuthorization()
             let configuration = WorkoutHealthKit.configuration(for: type)
             let session = try HKWorkoutSession(
                 healthStore: healthStore,
@@ -304,7 +343,7 @@ final class WorkoutManager: NSObject {
             startedAt: start,
             autoPause: phoneLink.autoPauseSettings
         )
-        try store.begin(recording)
+        try await writer.begin(recording)
         attach(session: session, builder: builder, recording: recording, points: [])
         session.startActivity(with: start)
         try await builder.beginCollection(at: start)
@@ -317,7 +356,7 @@ final class WorkoutManager: NSObject {
         Self.log.error("Could not start a workout: \(error.localizedDescription, privacy: .private)")
         session?.end()
         startingSession = nil
-        store.clear()
+        writer.postClear()
         detach()
         phase = .idle
         showError(String(localized: "The workout could not be started."))
@@ -379,6 +418,7 @@ final class WorkoutManager: NSObject {
         activityType = recording.activityType
         distanceMeters = nil
         heartRateBpm = nil
+        caloriesKilocalories = nil
         speed.reset()
         autoPause = WorkoutAutoPause(settings: recording.autoPause, now: Date())
         awaitingAutomaticTransition = false

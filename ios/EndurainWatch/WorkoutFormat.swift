@@ -37,9 +37,12 @@ enum WorkoutFormat {
 
     private static let metersPerMile = 1609.344
 
-    /// Whether the watch's region measures distance in miles.
-    static var usesMiles: Bool {
-        return Locale.current.measurementSystem != .metric
+    /// Whether the watch shows miles: as the iPhone app does once it sent its
+    /// [phoneChoice] (`WorkoutGlance.usesMiles`), and before that as the
+    /// watch's own measurement system, the default the iPhone app also
+    /// starts from. Wear OS decides the same way.
+    static func usesMiles(phoneChoice: Bool?, locale: Locale = .current) -> Bool {
+        return phoneChoice ?? (locale.measurementSystem != .metric)
     }
 
     static func duration(_ seconds: TimeInterval) -> String {
@@ -76,16 +79,17 @@ enum WorkoutFormat {
     }
 
     /// Distance as words for VoiceOver (for example "1.25 kilometers").
-    static func spokenDistance(_ meters: Double?) -> String {
-        return distanceMeasurement(meters).formatted(
+    static func spokenDistance(_ meters: Double?, usesMiles: Bool) -> String {
+        return distanceMeasurement(meters, usesMiles: usesMiles).formatted(
             .measurement(width: .wide, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(2)))
         )
     }
 
-    /// Kilometres or miles with the unit, such as "1.25 km".
-    static func distance(_ meters: Double?) -> String {
-        return distanceMeasurement(meters).formatted(
+    /// Kilometres, or miles with [usesMiles], with the unit, such as "1.25 km".
+    static func distance(_ meters: Double?, usesMiles: Bool, locale: Locale = .current) -> String {
+        return distanceMeasurement(meters, usesMiles: usesMiles).formatted(
             .measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(2)))
+                .locale(locale)
         )
     }
 
@@ -116,6 +120,12 @@ enum WorkoutFormat {
         return perHour.formatted(decimals(fractionLength: 1, locale: locale))
     }
 
+    /// Whole kilocalories without the unit, an exact half rounding up; nil
+    /// when not known. Pinned by test/fixtures/watch_calories_vectors.json.
+    static func calories(_ kilocalories: Double?, locale: Locale = .current) -> String? {
+        return kilocalories.map { $0.formatted(decimals(fractionLength: 0, locale: locale)) }
+    }
+
     /// A number with [fractionLength] decimals, an exact tie rounded up as
     /// on the phone and Wear OS (`FormatStyle` rounds ties to even).
     private static func decimals(fractionLength: Int, locale: Locale) -> FloatingPointFormatStyle<Double> {
@@ -126,7 +136,7 @@ enum WorkoutFormat {
             .locale(locale)
     }
 
-    private static func distanceMeasurement(_ meters: Double?) -> Measurement<UnitLength> {
+    private static func distanceMeasurement(_ meters: Double?, usesMiles: Bool) -> Measurement<UnitLength> {
         let measurement = Measurement(value: meters ?? 0, unit: UnitLength.meters)
         return measurement.converted(to: usesMiles ? .miles : .kilometers)
     }

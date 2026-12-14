@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Placering er slået fra for Endurain. Slå den til i Indstillinger for at optage træninger.</string>
     <string name="open_settings">Åbn indstillinger</string>
     <string name="start_failed">Træningen kunne ikke startes.</string>
+    <string name="workout_stopped">Træningssessionen stoppede uventet.</string>
     <string name="exercise_unsupported">Dette ur kan ikke registrere denne aktivitet.</string>
     <string name="queue_failed">Træningen kunne ikke sættes i kø til din telefon. Der prøves igen.</string>
     <string name="notification_channel">Træning</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Sekunder tilbage: %1$d</string>
     <string name="countdown_start_now">Start nu</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Seneste træning</string>
     <string name="complication_to_sync">Til synk</string>
     <string name="heart_rate_description">Puls %1$d slag i minuttet</string>
+    <string name="workout_alert_channel">Træningsadvarsler</string>
+    <string name="workout_interrupted_title">Træning afbrudt</string>
+    <string name="workout_interrupted_text">Tryk for at vende tilbage til den</string>
+    <string name="workout_ended_early_title">Træningen sluttede før tid</string>
+    <string name="workout_ended_early_text">Den er gemt og sendes til din telefon.</string>
 </resources>

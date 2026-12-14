@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Atrašanās vieta Endurain ir izslēgta. Ieslēdziet to iestatījumos, lai ierakstītu treniņus.</string>
     <string name="open_settings">Atvērt iestatījumus</string>
     <string name="start_failed">Treniņu neizdevās sākt.</string>
+    <string name="workout_stopped">Treniņa sesija negaidīti apstājās.</string>
     <string name="exercise_unsupported">Šis pulkstenis nevar ierakstīt šo aktivitāti.</string>
     <string name="queue_failed">Treniņu neizdevās ievietot tālruņa rindā. Tiks mēģināts vēlreiz.</string>
     <string name="notification_channel">Treniņš</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Atlikušās sekundes: %1$d</string>
     <string name="countdown_start_now">Sākt tagad</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Pēdējais treniņš</string>
     <string name="complication_to_sync">Sinhr.</string>
     <string name="heart_rate_description">Pulss: %1$d sitieni minūtē</string>
+    <string name="workout_alert_channel">Treniņu brīdinājumi</string>
+    <string name="workout_interrupted_title">Treniņš ir pārtraukts</string>
+    <string name="workout_interrupted_text">Pieskarieties, lai atgrieztos pie tā</string>
+    <string name="workout_ended_early_title">Treniņš beidzās priekšlaicīgi</string>
+    <string name="workout_ended_early_text">Tas ir saglabāts un tiks nosūtīts uz jūsu tālruni.</string>
 </resources>

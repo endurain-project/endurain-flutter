@@ -20,6 +20,7 @@
     <string name="permissions_blocked">La ubicació està desactivada per a Endurain. Activa-la a Configuració per enregistrar entrenaments.</string>
     <string name="open_settings">Obre la configuració</string>
     <string name="start_failed">No s\'ha pogut iniciar l\'entrenament.</string>
+    <string name="workout_stopped">La sessió d\'entrenament s\'ha aturat inesperadament.</string>
     <string name="exercise_unsupported">Aquest rellotge no pot enregistrar aquesta activitat.</string>
     <string name="queue_failed">No s\'ha pogut posar l\'entrenament a la cua per al telèfon. Es tornarà a provar.</string>
     <string name="notification_channel">Entrenament</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Segons restants: %1$d</string>
     <string name="countdown_start_now">Comença ara</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Últim entrenament</string>
     <string name="complication_to_sync">Pendents</string>
     <string name="heart_rate_description">Freqüència cardíaca: %1$d batecs per minut</string>
+    <string name="workout_alert_channel">Alertes d\'entrenament</string>
+    <string name="workout_interrupted_title">Entrenament interromput</string>
+    <string name="workout_interrupted_text">Toca per tornar-hi</string>
+    <string name="workout_ended_early_title">L\'entrenament ha acabat abans d\'hora</string>
+    <string name="workout_ended_early_text">S\'ha desat i s\'enviarà al telèfon.</string>
 </resources>

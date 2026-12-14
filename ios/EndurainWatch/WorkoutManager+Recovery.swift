@@ -4,40 +4,85 @@ import HealthKit
 // MARK: - Recovery
 
 extension WorkoutManager {
+    /// Shown when the restore could not tell whether HealthKit still runs the
+    /// workout; dismissing it tries again.
+    static var restoreFailedMessage: String {
+        return String(localized: "Couldn't check your workout. Tap OK to try again.")
+    }
+
     /// Called at launch: resumes a workout that was running when the app was
     /// killed, or finishes and sends it when HealthKit no longer has it.
     ///
     /// A failed recovery query says nothing about whether HealthKit still
     /// runs the workout, and finishing it then could save a second,
-    /// overlapping one. The stored recording is kept for the next launch.
+    /// overlapping one. It is retried with backoff; when it keeps failing,
+    /// the stored recording is kept and a notice offers another try, as on
+    /// Wear OS (`WorkoutRestorer`).
     func restoreUnfinishedRecording() {
-        guard session == nil, phase == .idle, let saved = store.load() else {
+        guard session == nil, phase == .idle else { return }
+        // Blocks starting a new workout, which would replace the saved one,
+        // while the recording loads off the main actor and HealthKit is asked.
+        phase = .starting
+        Task { await restore() }
+    }
+
+    private func restore() async {
+        guard let saved = await writer.load() else {
+            endRestore()
             return
         }
-        healthStore.recoverActiveWorkoutSession { [weak self] recovered, error in
-            Task { @MainActor in
-                guard let self, self.session == nil else { return }
-                if let recovered {
-                    self.adopt(recovered, saved: saved)
-                } else if let error {
-                    Self.log.error(
-                        "Could not check for a running workout: \(error.localizedDescription, privacy: .private)"
-                    )
-                } else {
-                    await self.finishInterrupted(saved.recording, points: saved.points)
-                }
+        guard let recovered = await recoverSessionRetrying() else {
+            endRestore()
+            restoreFailed = true
+            showError(Self.restoreFailedMessage)
+            return
+        }
+        // `recoverActiveWorkout` may have adopted the session meanwhile.
+        guard session == nil else { return }
+        if let session = recovered {
+            adopt(session, saved: saved)
+            endRestore()
+        } else {
+            // Idle before the handoff clears the stored recording, with no
+            // suspension in between: a workout started from here on is new.
+            endRestore()
+            await finishInterrupted(saved.recording, points: saved.points)
+        }
+    }
+
+    /// The session HealthKit still runs, `.some(nil)` when it runs none, or
+    /// `nil` when it could not be asked after the [restoreBackoff] retries.
+    private func recoverSessionRetrying() async -> HKWorkoutSession?? {
+        var attempt = 0
+        while true {
+            do {
+                return .some(try await recoverSession())
+            } catch {
+                Self.log.error(
+                    "Could not check for a running workout: \(error.localizedDescription, privacy: .private)"
+                )
             }
+            guard attempt < restoreBackoff.count else { return nil }
+            try? await Task.sleep(for: restoreBackoff[attempt])
+            attempt += 1
+        }
+    }
+
+    /// Lets a new workout start again, unless the restore adopted one.
+    private func endRestore() {
+        if session == nil, phase == .starting {
+            phase = .idle
         }
     }
 
     /// Called by watchOS when it relaunched the app for a running workout.
     func recoverActiveWorkout() {
         guard session == nil else { return }
-        healthStore.recoverActiveWorkoutSession { [weak self] recovered, _ in
-            Task { @MainActor in
-                guard let self, self.session == nil, let recovered else { return }
-                self.adopt(recovered, saved: self.store.load())
-            }
+        Task {
+            guard let recovered = try? await recoverSession() else { return }
+            let saved = await writer.load()
+            guard session == nil else { return }
+            adopt(recovered, saved: saved)
         }
     }
 
@@ -59,13 +104,14 @@ extension WorkoutManager {
         } else {
             // HealthKit kept a session the store never saw (a crash right
             // after it started): record it from here on.
-            recording = WatchRecording(
+            let started = WatchRecording(
                 sessionId: UUID().uuidString,
                 activityType: WorkoutHealthKit.activityType(for: session.workoutConfiguration),
                 startedAt: session.startDate ?? Date(),
                 autoPause: phoneLink.autoPauseSettings
             )
-            try? store.begin(recording)
+            writer.post("save the recovered workout") { try $0.begin(started) }
+            recording = started
             savedPoints = []
         }
         let builder = session.associatedWorkoutBuilder()
@@ -89,7 +135,7 @@ extension WorkoutManager {
         default:
             break
         }
-        try? store.update(recording)
+        writer.postRecording(recording)
         attach(session: session, builder: builder, recording: recording, points: savedPoints)
 
         switch session.state {
@@ -110,7 +156,8 @@ extension WorkoutManager {
         }
     }
 
-    /// Sends a recording whose HealthKit session is gone, then saves it to
+    /// Sends a recording whose HealthKit session is gone, tells the user, who
+    /// did not end it and may not be looking at the watch, then saves it to
     /// Health, where the lost session left nothing.
     ///
     /// The iPhone's copy comes first: the user can start another workout while
@@ -119,10 +166,10 @@ extension WorkoutManager {
         let end = WatchHandoffBuilder.endOfInterruptedRecording(recording, points: points)
         let elapsed = recording.elapsedSeconds(at: end)
         if points.isEmpty && elapsed < 1 {
-            store.clear()
+            writer.postClear()
             return
         }
-        let isQueued = enqueueHandoff(
+        let isQueued = await enqueueHandoff(
             recording: recording,
             points: points,
             endedAt: end,
@@ -131,8 +178,10 @@ extension WorkoutManager {
             distanceMeters: nil,
             healthWorkoutId: nil
         )
+        guard isQueued else { return }
+        notifyEndedEarly()
         // Without points the end is unknown, so there is no workout to save.
-        guard isQueued, end > recording.startedAt else { return }
+        guard end > recording.startedAt else { return }
         do {
             try await saveInterrupted(recording, points, end)
         } catch {

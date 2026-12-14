@@ -14,7 +14,7 @@ class NativeActivityRecorderChannelContract {
 
   /// Schema version for method arguments and event payloads. Native code
   /// rejects a call carrying another version (`unsupported_version`).
-  static const int payloadVersion = 5;
+  static const int payloadVersion = 6;
 
   static const String methodChannelName = 'endurain/activity_recorder/methods';
   static const String eventChannelName = 'endurain/activity_recorder/events';
@@ -50,8 +50,8 @@ class NativeActivityRecorderChannelContract {
   static const String requestNotificationPermission =
       'requestNotificationPermission';
 
-  /// iOS only: shows the formatted distance and pace or speed of the active
-  /// recording on its Live Activity. Android does not implement it.
+  /// Shows the formatted distance and pace or speed of the active recording
+  /// on the iOS Live Activity and in the Android recording notification.
   static const String updateLiveActivity = 'updateLiveActivity';
 
   // Event payload keys.

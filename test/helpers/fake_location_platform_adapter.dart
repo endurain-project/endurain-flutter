@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/core/services/platform/location_platform_adapter.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
@@ -28,22 +29,22 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
     Position? currentPosition,
     this.completeCurrentPosition = true,
     this.serviceEnabled = true,
-    this.permission = LocationPermission.whileInUse,
-    this.requestedPermission = LocationPermission.whileInUse,
-    this.accuracy = LocationAccuracyStatus.precise,
-    this.requestedAccuracy = LocationAccuracyStatus.precise,
+    this.permission = LocationAccess.whileInUse,
+    this.requestedPermission = LocationAccess.whileInUse,
+    this.accuracy = LocationPrecision.precise,
+    this.requestedAccuracy = LocationPrecision.precise,
     this.platformError,
   }) : currentPosition = currentPosition ?? testPosition();
 
   final Position currentPosition;
   final bool completeCurrentPosition;
   final bool serviceEnabled;
-  final LocationPermission permission;
-  final LocationPermission requestedPermission;
+  final LocationAccess permission;
+  final LocationAccess requestedPermission;
 
   /// The accuracy granted now, and after a request for precise location.
-  LocationAccuracyStatus accuracy;
-  final LocationAccuracyStatus requestedAccuracy;
+  LocationPrecision accuracy;
+  final LocationPrecision requestedAccuracy;
 
   /// When set, the service/permission calls throw it (e.g. a
   /// PlatformException from the native channel).
@@ -78,26 +79,31 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
   }
 
   @override
-  Future<LocationPermission> checkPermission() async {
+  Future<LocationAccess> checkPermission() async {
     _throwIfConfigured();
     return permission;
   }
 
   @override
-  Future<Position> getCurrentPosition({
-    required LocationSettings locationSettings,
-  }) async {
+  Future<LocationFix> getCurrentPosition() async {
     if (completeCurrentPosition) {
-      return currentPosition;
+      return GeolocatorLocationPlatformAdapter.fixOf(currentPosition);
     }
 
-    return _currentPositionCompleter.future;
+    return GeolocatorLocationPlatformAdapter.fixOf(
+      await _currentPositionCompleter.future,
+    );
   }
 
   @override
-  Stream<Position> getPositionStream({
-    required LocationSettings locationSettings,
-  }) {
+  Stream<LocationFix> getPositionStream({required int distanceFilterMeters}) {
+    return positions(distanceFilterMeters)
+        .map(GeolocatorLocationPlatformAdapter.fixOf);
+  }
+
+  /// The positions [addPosition] pushes, as the test-only geolocator
+  /// recorder reads them.
+  Stream<Position> positions(int distanceFilterMeters) {
     return _positionController.stream;
   }
 
@@ -119,19 +125,19 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
   }
 
   @override
-  Future<LocationPermission> requestPermission() async {
+  Future<LocationAccess> requestPermission() async {
     _throwIfConfigured();
     return requestedPermission;
   }
 
   @override
-  Future<LocationAccuracyStatus> getLocationAccuracy() async {
+  Future<LocationPrecision> getLocationAccuracy() async {
     _throwIfConfigured();
     return accuracy;
   }
 
   @override
-  Future<LocationAccuracyStatus> requestPreciseAccuracy() async {
+  Future<LocationPrecision> requestPreciseAccuracy() async {
     _throwIfConfigured();
     accuracy = requestedAccuracy;
     return accuracy;

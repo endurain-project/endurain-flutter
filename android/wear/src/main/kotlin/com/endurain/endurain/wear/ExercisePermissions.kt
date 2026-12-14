@@ -8,6 +8,9 @@ enum class WorkoutMetric {
     LOCATION,
     DISTANCE,
     SPEED,
+
+    /** The total burned since the start, resting and active (Health Services `CALORIES_TOTAL`). */
+    CALORIES,
 }
 
 /** What the start screen offers after the user declined location, which a workout needs. */
@@ -39,7 +42,8 @@ object ExercisePermissions {
         when (metric) {
             WorkoutMetric.HEART_RATE -> heartRate(sdkInt)
             WorkoutMetric.LOCATION -> Manifest.permission.ACCESS_FINE_LOCATION
-            WorkoutMetric.DISTANCE, WorkoutMetric.SPEED -> Manifest.permission.ACTIVITY_RECOGNITION
+            WorkoutMetric.DISTANCE, WorkoutMetric.SPEED, WorkoutMetric.CALORIES ->
+                Manifest.permission.ACTIVITY_RECOGNITION
         }
 
     /**

@@ -38,8 +38,42 @@ void main() {
       expect(error.statusCode, 400);
     });
 
+    for (final status in [408, 429, 503]) {
+      test('a $status failure carries its Retry-After', () {
+        final response = http.Response(
+          '',
+          status,
+          headers: {'retry-after': '30'},
+        );
+
+        final error = ApiResponse.failure(response, AppErrorCode.loginFailed);
+
+        expect(error.retryAfter, const Duration(seconds: 30));
+      });
+    }
+
+    test('a failure that is not a pacing refusal ignores Retry-After', () {
+      final response = http.Response('', 400, headers: {'retry-after': '30'});
+
+      final error = ApiResponse.failure(response, AppErrorCode.loginFailed);
+
+      expect(error.retryAfter, isNull);
+    });
+
+    test('a malformed Retry-After is ignored', () {
+      final response = http.Response('', 429, headers: {'retry-after': 'soon'});
+
+      final error = ApiResponse.failure(response, AppErrorCode.loginFailed);
+
+      expect(error.retryAfter, isNull);
+    });
+
     test('uses plain body as error detail when response is not JSON', () {
-      final response = http.Response('Server unavailable', 503);
+      final response = http.Response(
+        'Server unavailable',
+        503,
+        headers: {'content-type': 'text/plain'},
+      );
 
       final error = ApiResponse.failure(
         response,
@@ -143,13 +177,30 @@ void main() {
         expect(detail.endsWith('\u2026'), isTrue);
       });
 
-      test('truncates a non-JSON body longer than 200 characters', () {
-        final html = '<html><body>${'x' * 300}</body></html>';
-        final response = http.Response(html, 502);
+      test('truncates a plain-text body longer than 200 characters', () {
+        final response = http.Response(
+          'x' * 300,
+          502,
+          headers: {'content-type': 'text/plain; charset=utf-8'},
+        );
         final detail = ApiResponse.errorDetail(response);
         expect(detail, isNotNull);
         expect(detail!.length, 201);
         expect(detail.endsWith('\u2026'), isTrue);
+      });
+
+      test('returns null for an HTML error page from a proxy', () {
+        final response = http.Response(
+          '<html><body><h1>502 Bad Gateway</h1></body></html>',
+          502,
+          headers: {'content-type': 'text/html'},
+        );
+        expect(ApiResponse.errorDetail(response), isNull);
+      });
+
+      test('returns null for a non-JSON body without a content type', () {
+        final response = http.Response('<html>Bad Gateway</html>', 502);
+        expect(ApiResponse.errorDetail(response), isNull);
       });
 
       test('returns null when JSON body is a non-map (array, etc.)', () {

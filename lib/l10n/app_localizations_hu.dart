@@ -88,6 +88,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A helyi adatok törlése előtt fejezze be vagy vesse el az aktuális rögzítést';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Ezeket az adatokat az Endurain egy újabb verziója mentette. Frissítse az alkalmazást a megnyitásukhoz.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Ez a fiók már törlés alatt áll';
 
@@ -256,6 +260,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'A kiszolgáló nem érhető el. Ellenőrizze a kapcsolatot és a kiszolgáló címét';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Nem sikerült biztonságos kapcsolatot létesíteni a kiszolgálóval. Ellenőrizze, hogy a tanúsítványa érvényes-e és megbízható-e ezen az eszközön, valamint hogy az eszköz dátuma és ideje helyes-e.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -817,6 +825,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'Szüneteltetve';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Nyissa meg az Endurain alkalmazást a rögzítés folytatásához';
 
   @override
   String get startCountdownSettingsTitle => 'Visszaszámlálás indítás előtt';

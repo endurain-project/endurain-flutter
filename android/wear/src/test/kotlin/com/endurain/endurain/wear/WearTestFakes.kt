@@ -13,6 +13,7 @@ internal class FakeGateway : ExerciseGateway {
     var paused = 0
     var ended = 0
     var startFailure: Exception? = null
+    var registrationFailureOnStart: Exception? = null
     var endFailure: Exception? = null
     var endReportsEnded = true
     var otherApp = false
@@ -37,6 +38,7 @@ internal class FakeGateway : ExerciseGateway {
         autoPause: Boolean,
     ) {
         startFailure?.let { throw it }
+        registrationFailureOnStart?.let { registered?.onRegistrationFailed(it) }
         started++
         startedMetrics = metrics
         startedAutoPause = autoPause
@@ -80,6 +82,8 @@ internal class FakePlatform(private val clock: () -> Long) : WorkoutPlatform {
     var ticks = 0
     var startVibrations = 0
     var autoPauseVibrations = 0
+    var endedEarlyNotices = 0
+    var interruptedNoticesCleared = 0
     var statusUpdates = 0
     var lastStatus: RecordingStatus? = null
 
@@ -116,15 +120,31 @@ internal class FakePlatform(private val clock: () -> Long) : WorkoutPlatform {
         autoPauseVibrations++
     }
 
+    override fun notifyWorkoutEndedEarly() {
+        endedEarlyNotices++
+    }
+
+    override fun clearWorkoutInterrupted() {
+        interruptedNoticesCleared++
+    }
+
     override fun nowMillis() = clock()
+
+    override fun imperialUnits() = false
 }
 
 internal class FakeCountdownSetting(override var seconds: Int = 0) : CountdownSetting
 
-internal class FakeWatchSettingsStore(var autoPauseEnabled: Boolean? = null) : WatchSettingsStore {
+internal class FakeWatchSettingsStore(
+    var autoPauseEnabled: Boolean? = null,
+    var imperialUnits: Boolean? = null,
+) : WatchSettingsStore {
     override fun autoPauseEnabled(): Boolean? = autoPauseEnabled
 
-    override fun saveAutoPauseEnabled(enabled: Boolean) {
-        autoPauseEnabled = enabled
+    override fun imperialUnits(): Boolean? = imperialUnits
+
+    override fun save(settings: PhoneSettings) {
+        settings.autoPauseEnabled?.let { autoPauseEnabled = it }
+        settings.imperialUnits?.let { imperialUnits = it }
     }
 }

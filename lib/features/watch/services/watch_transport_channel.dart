@@ -37,6 +37,11 @@ class WatchTransportChannelContract {
   static const String argAutoPauseEnabled = 'autoPauseEnabled';
   static const String argAutoPauseDelaySeconds = 'autoPauseDelaySeconds';
 
+  /// `metric` or `imperial`, as the Dart `MeasurementSystem` names them. An
+  /// optional key: a watch app that does not know it reads the rest of the
+  /// settings, so it needs no new [payloadVersion].
+  static const String argMeasurementSystem = 'measurementSystem';
+
   // Event payload keys.
   static const String eventType = 'type';
   static const String eventLinkStatus = 'linkStatus';
@@ -220,6 +225,9 @@ class MethodChannelWatchTransport implements WatchTransportAdapter {
               settings.autoPauseEnabled,
           WatchTransportChannelContract.argAutoPauseDelaySeconds:
               settings.autoPauseDelaySeconds,
+          WatchTransportChannelContract.argMeasurementSystem: settings
+              .measurementSystem
+              .toJson(),
         },
       );
     } on MissingPluginException {

@@ -909,6 +909,27 @@ void main() {
       expect(session?.refreshToken, 'refresh-1');
     });
 
+    test('refreshToken keeps the session on a 403 from a proxy', () async {
+      // The server refuses a refresh token with a 401; a 403 comes from a
+      // reverse proxy or firewall in front of it and says nothing about the
+      // session.
+      final storage = SecureStorageService();
+      await _seedSession(storage);
+      final service = AuthService(
+        storage: storage,
+        httpClient: MockClient((request) async {
+          return http.Response('<html>Forbidden</html>', 403);
+        }),
+      );
+
+      final refreshed = await service.refreshToken();
+
+      expect(refreshed, isFalse);
+      final session = await _readSession(storage);
+      expect(session?.accessToken, 'access-1');
+      expect(session?.refreshToken, 'refresh-1');
+    });
+
     test(
       'concurrent refreshToken calls trigger a single network round-trip',
       () async {

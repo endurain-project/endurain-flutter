@@ -97,7 +97,7 @@ internal class WorkoutSession(
     /** Shows the active time, paused state and metrics in the ongoing activity, restarting the service. */
     fun updateServiceStatus() {
         val status = currentStatus() ?: return
-        shownMetrics = ShownMetrics.of(status)
+        shownMetrics = ShownMetrics.of(status, platform.imperialUnits())
         try {
             platform.startService(status = status)
         } catch (error: Exception) {
@@ -113,7 +113,7 @@ internal class WorkoutSession(
      */
     fun updateServiceMetrics() {
         val status = currentStatus() ?: return
-        val shown = ShownMetrics.of(status)
+        val shown = ShownMetrics.of(status, platform.imperialUnits())
         if (shown == shownMetrics) return
         shownMetrics = shown
         platform.updateStatus(status)
@@ -133,8 +133,10 @@ internal class WorkoutSession(
     /** The metrics of a [RecordingStatus] as the ongoing activity shows them. */
     private data class ShownMetrics(val distance: WorkoutFormat.Distance?, val heartRateBpm: Int?) {
         companion object {
-            fun of(status: RecordingStatus) =
-                ShownMetrics(status.distanceMeters?.let { WorkoutFormat.distance(it) }, status.heartRateBpm)
+            fun of(
+                status: RecordingStatus,
+                imperial: Boolean,
+            ) = ShownMetrics(status.distanceMeters?.let { WorkoutFormat.distance(it, imperial) }, status.heartRateBpm)
         }
     }
 

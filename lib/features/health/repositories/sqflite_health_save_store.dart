@@ -1,15 +1,16 @@
 import 'package:endurain/core/utils/sqlite_database_handle.dart';
 import 'package:endurain/core/utils/sqlite_migration_runner.dart';
 import 'package:endurain/features/health/models/health_pending_save.dart';
+import 'package:endurain/features/health/repositories/health_save_store.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 
-/// The recordings waiting to be saved to Health, in `health_save.db`.
+/// The [HealthSaveStore] in `health_save.db`.
 ///
 /// Kept apart from `activity.db` because the upload service rewrites whole
 /// activity rows: a save state stored in them could be overwritten by an
 /// older copy of the row. A row exists only while a save is pending.
-class SqfliteHealthSaveStore {
+class SqfliteHealthSaveStore implements HealthSaveStore {
   SqfliteHealthSaveStore({
     DatabaseFactory? databaseFactory,
     String? databasePath,
@@ -18,8 +19,11 @@ class SqfliteHealthSaveStore {
        _databasePath = databasePath,
        _now = now ?? DateTime.now;
 
-  static const int _schemaVersion = 1;
+  static const int _schemaVersion = 2;
   static const String _dbFileName = 'health_save.db';
+
+  /// Created by the first migration and dropped by version 2: sqflite's own
+  /// version is the one the migrations follow.
   static const String _tableVersion = 'schema_version';
   static const String _tablePending = 'pending_saves';
 
@@ -31,8 +35,7 @@ class SqfliteHealthSaveStore {
     fileName: _dbFileName,
     schemaVersion: _schemaVersion,
     migrationRunner: SqliteMigrationRunner(
-      migrations: {1: _migrateToV1},
-      recordVersion: _recordSchemaVersion,
+      migrations: {1: _migrateToV1, 2: _migrateToV2},
     ),
     databaseFactory: _databaseFactory,
     databasePath: _databasePath,
@@ -41,13 +44,6 @@ class SqfliteHealthSaveStore {
   /// Closes the underlying database; a later call reopens it.
   @visibleForTesting
   Future<void> close() => _database.close();
-
-  Future<void> _recordSchemaVersion(Database db, int version) async {
-    await db.execute(
-      'INSERT OR REPLACE INTO $_tableVersion (id, version) VALUES (1, ?)',
-      [version],
-    );
-  }
 
   Future<void> _migrateToV1(Database db) async {
     await db.execute('''
@@ -66,8 +62,11 @@ class SqfliteHealthSaveStore {
     ''');
   }
 
-  /// Adds [activityId] as pending; a recording already pending keeps its
-  /// state.
+  Future<void> _migrateToV2(Database db) async {
+    await db.execute('DROP TABLE IF EXISTS $_tableVersion');
+  }
+
+  @override
   Future<void> add(String activityId) async {
     final db = await _database.open();
     await db.insert(_tablePending, {
@@ -77,6 +76,7 @@ class SqfliteHealthSaveStore {
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
   }
 
+  @override
   Future<bool> contains(String activityId) async {
     final db = await _database.open();
     final rows = await db.query(
@@ -88,7 +88,7 @@ class SqfliteHealthSaveStore {
     return rows.isNotEmpty;
   }
 
-  /// The pending saves, oldest first.
+  @override
   Future<List<HealthPendingSave>> list() async {
     final db = await _database.open();
     final rows = await db.query(_tablePending, orderBy: 'created_at ASC');
@@ -105,8 +105,7 @@ class SqfliteHealthSaveStore {
     ];
   }
 
-  /// Records a failed attempt of [activityId]: [attemptCount] failures so
-  /// far, retried no earlier than [nextAttemptAt].
+  @override
   Future<void> recordFailure(
     String activityId, {
     required int attemptCount,
@@ -124,6 +123,7 @@ class SqfliteHealthSaveStore {
     );
   }
 
+  @override
   Future<void> remove(String activityId) async {
     final db = await _database.open();
     await db.delete(
@@ -133,6 +133,7 @@ class SqfliteHealthSaveStore {
     );
   }
 
+  @override
   Future<void> deleteAll() async {
     final db = await _database.open();
     await db.delete(_tablePending);

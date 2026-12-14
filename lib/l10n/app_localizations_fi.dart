@@ -87,6 +87,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Lopeta tai hylkää nykyinen tallennus ennen paikallisten tietojen poistamista';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Nämä tiedot tallensi Endurainin uudempi versio. Päivitä sovellus avataksesi ne.';
+
+  @override
   String get errorAccountDeletionAlreadyPending => 'Tätä tiliä poistetaan jo';
 
   @override
@@ -252,6 +256,10 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Palvelimeen ei saatu yhteyttä. Tarkista yhteytesi ja palvelimen osoite';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Suojattua yhteyttä palvelimeen ei voitu muodostaa. Tarkista, että sen varmenne on voimassa ja tämän laitteen luottama ja että laitteen päivämäärä ja kellonaika ovat oikein.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -812,6 +820,10 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'Keskeytetty';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Avaa Endurain jatkaaksesi tallennusta';
 
   @override
   String get startCountdownSettingsTitle => 'Aloituslaskenta';

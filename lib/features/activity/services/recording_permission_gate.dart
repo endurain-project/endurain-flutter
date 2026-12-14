@@ -1,7 +1,7 @@
 import 'package:endurain/core/location/location_service.dart';
+import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
-import 'package:geolocator/geolocator.dart';
 
 /// Checks whether location access allows a recording to start or resume.
 ///
@@ -31,17 +31,16 @@ class RecordingPermissionGate {
     }
 
     var permission = await _location.checkPermission();
-    if (permission == LocationPermission.denied) {
+    if (permission == LocationAccess.denied) {
       permission = await _location.requestPermission();
     }
 
     final permissionError = switch (permission) {
-      LocationPermission.always || LocationPermission.whileInUse => null,
-      LocationPermission.denied =>
-        ActivityRecordingError.locationPermissionDenied,
-      LocationPermission.deniedForever =>
+      LocationAccess.always || LocationAccess.whileInUse => null,
+      LocationAccess.denied => ActivityRecordingError.locationPermissionDenied,
+      LocationAccess.deniedForever =>
         ActivityRecordingError.locationPermissionDeniedForever,
-      LocationPermission.unableToDetermine =>
+      LocationAccess.unableToDetermine =>
         ActivityRecordingError.locationPermissionDenied,
     };
     return permissionError ?? await _precisionError();
@@ -50,10 +49,8 @@ class RecordingPermissionGate {
   /// Asks for precise location when access is approximate; the error when it
   /// stays approximate.
   Future<ActivityRecordingError?> _precisionError() async {
-    if (await _location.getLocationAccuracy() ==
-            LocationAccuracyStatus.precise ||
-        await _location.requestPreciseAccuracy() ==
-            LocationAccuracyStatus.precise) {
+    if (await _location.getLocationAccuracy() == LocationPrecision.precise ||
+        await _location.requestPreciseAccuracy() == LocationPrecision.precise) {
       return null;
     }
     return ActivityRecordingError.locationPrecisionRequired;

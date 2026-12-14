@@ -1,7 +1,7 @@
 import 'package:endurain/core/location/location_service.dart';
+import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/features/settings/models/bluetooth_access_state.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
-import 'package:geolocator/geolocator.dart';
 
 class DeviceAccessController extends SafeNotifier {
   /// [checkBluetoothAccess] reads the current Bluetooth state and
@@ -28,12 +28,12 @@ class DeviceAccessController extends SafeNotifier {
 
   bool _isLoading = true;
   bool _isLocationServiceEnabled = false;
-  LocationPermission _locationPermission = LocationPermission.unableToDetermine;
+  LocationAccess _locationPermission = LocationAccess.unableToDetermine;
   bool _isLocationApproximate = false;
 
   bool get isLoading => _isLoading;
   bool get isLocationServiceEnabled => _isLocationServiceEnabled;
-  LocationPermission get locationPermission => _locationPermission;
+  LocationAccess get locationPermission => _locationPermission;
 
   /// Whether granted location access is approximate only, which recording
   /// refuses.
@@ -59,7 +59,7 @@ class DeviceAccessController extends SafeNotifier {
     } catch (_) {
       // Platform channel failure: report the state as undetermined.
       _isLocationServiceEnabled = false;
-      _locationPermission = LocationPermission.unableToDetermine;
+      _locationPermission = LocationAccess.unableToDetermine;
       _isLocationApproximate = false;
     }
     final check = _checkBluetoothAccess;
@@ -84,12 +84,12 @@ class DeviceAccessController extends SafeNotifier {
 
   /// Accuracy is only defined once location access is granted.
   Future<bool> _readIsLocationApproximate() async {
-    if (_locationPermission != LocationPermission.always &&
-        _locationPermission != LocationPermission.whileInUse) {
+    if (_locationPermission != LocationAccess.always &&
+        _locationPermission != LocationAccess.whileInUse) {
       return false;
     }
     return await _locationService.getLocationAccuracy() !=
-        LocationAccuracyStatus.precise;
+        LocationPrecision.precise;
   }
 
   Future<void> openLocationSettings() async {

@@ -48,7 +48,16 @@ interface WorkoutPlatform {
     /** Auto-pause paused the workout. */
     fun vibrateAutoPause()
 
+    /** A workout whose exercise was gone was sent to the phone ([WorkoutNotices.postEndedEarly]). */
+    fun notifyWorkoutEndedEarly()
+
+    /** Drops the notice to return to a workout that no longer runs ([WorkoutNotices.cancelInterrupted]). */
+    fun clearWorkoutInterrupted()
+
     fun nowMillis(): Long
+
+    /** Whether the ongoing activity shows miles ([android.content.Context.imperialUnits]). */
+    fun imperialUnits(): Boolean
 }
 
 class AndroidWorkoutPlatform(context: Context) : WorkoutPlatform {
@@ -84,7 +93,13 @@ class AndroidWorkoutPlatform(context: Context) : WorkoutPlatform {
 
     override fun vibrateAutoPause() = vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_DOUBLE_CLICK))
 
+    override fun notifyWorkoutEndedEarly() = WorkoutNotices(appContext).postEndedEarly()
+
+    override fun clearWorkoutInterrupted() = WorkoutNotices(appContext).cancelInterrupted()
+
     override fun nowMillis(): Long = System.currentTimeMillis()
+
+    override fun imperialUnits(): Boolean = appContext.imperialUnits()
 
     private fun vibrate(effect: VibrationEffect) {
         runCatching { vibrator?.vibrate(effect) }

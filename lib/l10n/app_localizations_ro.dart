@@ -87,6 +87,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Finalizați sau renunțați la înregistrarea curentă înainte de a șterge datele locale';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Aceste date au fost salvate de o versiune mai nouă a Endurain. Actualizați aplicația pentru a le deschide.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Acest cont este deja în curs de ștergere';
 
@@ -254,6 +258,10 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Serverul nu a putut fi contactat. Verificați conexiunea și adresa serverului';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Nu s-a putut stabili o conexiune securizată cu serverul. Verificați dacă certificatul său este valid și de încredere pe acest dispozitiv și dacă data și ora dispozitivului sunt corecte.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -824,6 +832,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'În pauză';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Deschideți Endurain pentru a continua înregistrarea';
 
   @override
   String get startCountdownSettingsTitle => 'Numărătoare inversă la start';

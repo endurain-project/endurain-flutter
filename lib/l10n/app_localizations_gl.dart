@@ -87,6 +87,10 @@ class AppLocalizationsGl extends AppLocalizations {
       'Remata ou descarta a gravación actual antes de eliminar os datos locais';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Estes datos gardounos unha versión máis recente de Endurain. Actualiza a app para abrilos.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Esta conta xa se está eliminando';
 
@@ -256,6 +260,10 @@ class AppLocalizationsGl extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Non se puido conectar co servidor. Comproba a túa conexión e o enderezo do servidor';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Non se puido establecer unha conexión segura co servidor. Comproba que o seu certificado sexa válido e de confianza neste dispositivo, e que a data e a hora do dispositivo sexan correctas.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -816,6 +824,9 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'En pausa';
+
+  @override
+  String get activityLiveActivityStale => 'Abre Endurain para seguir gravando';
 
   @override
   String get startCountdownSettingsTitle => 'Conta atrás de inicio';

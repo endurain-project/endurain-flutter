@@ -39,7 +39,7 @@ class ApiClient {
     AuthService? authService,
     BaseHttpClient? baseClient,
     MultipartUploadAdapter? uploadAdapter,
-    Duration? uploadTimeout,
+    Duration? uploadIdleTimeout,
     AppConfig config = AppConfig.defaults,
     DiagnosticsRecorder? diagnostics,
   }) : _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder() {
@@ -54,7 +54,7 @@ class ApiClient {
         authService ??
         AuthService(sessionStore: resolvedStore, storage: storage);
     _baseClient = baseClient ?? BaseHttpClient(diagnostics: _diagnostics);
-    _uploadTimeout = uploadTimeout ?? ApiConstants.defaultUploadTimeout;
+    _uploadIdleTimeout = uploadIdleTimeout ?? ApiConstants.uploadIdleTimeout;
     _uploadAdapter = uploadAdapter ?? HttpMultipartUploadAdapter();
     _config = config;
   }
@@ -63,7 +63,7 @@ class ApiClient {
   late final AuthService _authService;
   late final BaseHttpClient _baseClient;
   late final MultipartUploadAdapter _uploadAdapter;
-  late final Duration _uploadTimeout;
+  late final Duration _uploadIdleTimeout;
   late final AppConfig _config;
   final DiagnosticsRecorder _diagnostics;
 
@@ -76,9 +76,8 @@ class ApiClient {
   /// escaping.
   ///
   /// A final `4xx`/`5xx` answer or a transport error is recorded to
-  /// diagnostics, and a transport error becomes
-  /// [AppErrorCode.networkUnavailable], as `BaseHttpClient` does for the JSON
-  /// verbs.
+  /// diagnostics, and a transport error becomes an [AppException] through
+  /// [asTransportFailure], as `BaseHttpClient` does for the JSON verbs.
   Future<http.StreamedResponse> uploadFile(
     String endpoint,
     String filePath,
@@ -117,7 +116,7 @@ class ApiClient {
         elapsed: stopwatch.elapsed,
         error: error,
       );
-      Error.throwWithStackTrace(asNetworkUnavailable(error), stackTrace);
+      Error.throwWithStackTrace(asTransportFailure(error), stackTrace);
     }
   }
 
@@ -128,62 +127,56 @@ class ApiClient {
     String? idempotencyKey,
     String? expectedOrigin,
     String? expectedProfileId,
-  }) async {
-    final session = await _getValidSession(
-      expectedOrigin: expectedOrigin,
-      expectedProfileId: expectedProfileId,
-    );
-    final serverUrl = ServerUrlResolver.normalize(
-      session.origin,
-      config: _config,
-    );
-
-    final url = Uri.parse('$serverUrl$endpoint');
-    final headers = {
-      ApiConstants.authorizationHeader: 'Bearer ${session.accessToken}',
-      ApiConstants.clientTypeHeader: ApiConstants.clientTypeValue,
-      if (idempotencyKey != null && idempotencyKey.isNotEmpty)
-        ApiConstants.idempotencyKeyHeader: '"$idempotencyKey"',
-    };
-
-    // An upload with no response headers within the timeout is aborted. Each
-    // attempt has its own trigger, so the retry after a `401` is never aborted
-    // by the first attempt's. A retry of an upload the server processed
-    // before the abort is safe: it carries the same Idempotency-Key.
-    Future<http.StreamedResponse> upload() {
+  }) {
+    // An upload that sends nothing more of its file, or gets no response
+    // headers after sending it, for the idle timeout is aborted; a large file
+    // on a slow link keeps going as long as it moves. Each attempt has its
+    // own trigger, so the retry after a `401` is never aborted by the first
+    // attempt's. A retry of an upload the server processed before the abort
+    // is safe: it carries the same Idempotency-Key.
+    Future<http.StreamedResponse> upload(Uri url, String accessToken) async {
       final abort = Completer<void>();
-      return _uploadAdapter
-          .uploadFile(
+      final timedOut = Completer<Never>();
+      Timer? idle;
+      void restartIdleTimer() {
+        idle?.cancel();
+        idle = Timer(_uploadIdleTimeout, () {
+          abort.complete();
+          timedOut.completeError(
+            const AppException(AppErrorCode.requestTimeout),
+          );
+        });
+      }
+
+      restartIdleTimer();
+      try {
+        return await Future.any([
+          _uploadAdapter.uploadFile(
             url: url,
-            headers: headers,
+            headers: {
+              ApiConstants.authorizationHeader: 'Bearer $accessToken',
+              ApiConstants.clientTypeHeader: ApiConstants.clientTypeValue,
+              if (idempotencyKey != null && idempotencyKey.isNotEmpty)
+                ApiConstants.idempotencyKeyHeader: '"$idempotencyKey"',
+            },
             filePath: filePath,
             fieldName: fieldName,
             abortTrigger: abort.future,
-          )
-          .timeout(
-            _uploadTimeout,
-            onTimeout: () {
-              abort.complete();
-              throw const AppException(AppErrorCode.requestTimeout);
-            },
-          );
+            onProgress: restartIdleTimer,
+          ),
+          timedOut.future,
+        ]);
+      } finally {
+        idle?.cancel();
+      }
     }
 
-    http.StreamedResponse response = await upload();
-
-    if (response.statusCode == 401) {
-      await response.stream.drain<void>();
-      final refreshedSession = await _refreshSessionAfter401(
-        serverUrl: serverUrl,
-        expectedOrigin: expectedOrigin,
-        expectedProfileId: expectedProfileId,
-      );
-      headers[ApiConstants.authorizationHeader] =
-          'Bearer ${refreshedSession.accessToken}';
-      response = await upload();
-    }
-
-    return response;
+    return _sendRetryingAfter401(
+      endpoint,
+      upload,
+      expectedOrigin: expectedOrigin,
+      expectedProfileId: expectedProfileId,
+    );
   }
 
   // ── Authenticated JSON verbs ─────────────────────────────────────────────
@@ -317,15 +310,36 @@ class ApiClient {
     return ApiResponse.decodeOk(response, failureCode, decode);
   }
 
-  /// Resolves the active session, issues [method] against `<origin><endpoint>`
-  /// with a bearer token, and transparently refreshes-and-retries once on a
-  /// `401`. A `401` that persists after the refresh throws
-  /// [AppErrorCode.sessionExpired].
+  /// Issues [method] against `<origin><endpoint>` with a bearer token; see
+  /// [_sendRetryingAfter401].
   Future<http.Response> _sendAuthorized(
     String method,
     String endpoint, {
     Object? body,
     Map<String, String>? extraHeaders,
+    String? expectedOrigin,
+    String? expectedProfileId,
+  }) {
+    return _sendRetryingAfter401(
+      endpoint,
+      (url, accessToken) => _baseClient.send(
+        method,
+        url,
+        extraHeaders: _authHeaders(accessToken, extraHeaders),
+        body: body,
+      ),
+      expectedOrigin: expectedOrigin,
+      expectedProfileId: expectedProfileId,
+    );
+  }
+
+  /// Resolves the active session and [send]s to `<origin><endpoint>` with its
+  /// access token. A `401` refreshes the session and sends once more; a `401`
+  /// that persists after the refresh throws [AppErrorCode.sessionExpired].
+  /// The body of a `401` is read to the end, so its connection is freed.
+  Future<R> _sendRetryingAfter401<R extends http.BaseResponse>(
+    String endpoint,
+    Future<R> Function(Uri url, String accessToken) send, {
     String? expectedOrigin,
     String? expectedProfileId,
   }) async {
@@ -339,39 +353,41 @@ class ApiClient {
     );
     final url = Uri.parse('$serverUrl$endpoint');
 
-    var response = await _baseClient.send(
-      method,
-      url,
-      extraHeaders: _authHeaders(session.accessToken, extraHeaders),
-      body: body,
-    );
+    final response = await send(url, session.accessToken);
     if (response.statusCode != 401) {
       return response;
     }
-
+    await _discardBody(response);
     final refreshed = await _refreshSessionAfter401(
       serverUrl: serverUrl,
+      rejectedAccessToken: session.accessToken,
       expectedOrigin: expectedOrigin,
       expectedProfileId: expectedProfileId,
     );
-    response = await _baseClient.send(
-      method,
-      url,
-      extraHeaders: _authHeaders(refreshed.accessToken, extraHeaders),
-      body: body,
-    );
-    if (response.statusCode == 401) {
+    final retried = await send(url, refreshed.accessToken);
+    if (retried.statusCode == 401) {
+      await _discardBody(retried);
       throw const AppException(AppErrorCode.sessionExpired);
     }
-    return response;
+    return retried;
+  }
+
+  /// Reads a streamed body to the end; a buffered one is already read.
+  Future<void> _discardBody(http.BaseResponse response) async {
+    if (response is http.StreamedResponse) {
+      await response.stream.drain<void>();
+    }
   }
 
   Map<String, String> _authHeaders(String token, [Map<String, String>? extra]) {
     return {ApiConstants.authorizationHeader: 'Bearer $token', ...?extra};
   }
 
-  /// Refreshes the session after a `401`, returning the refreshed session when
-  /// it still matches the expected profile and origin.
+  /// Refreshes the session after a `401` refused [rejectedAccessToken],
+  /// returning the refreshed session when it still matches the expected
+  /// profile and origin. When the stored session already holds another access
+  /// token, a concurrent request refreshed it meanwhile: that session is
+  /// returned without rotating the refresh token a second time.
   ///
   /// Throws [AppErrorCode.transientAuthUnavailable] when the refresh could not
   /// complete but the profile's session is still present (retryable),
@@ -380,23 +396,27 @@ class ApiClient {
   /// no longer matches (terminal).
   Future<AuthSession> _refreshSessionAfter401({
     required String serverUrl,
+    required String rejectedAccessToken,
     String? expectedOrigin,
     String? expectedProfileId,
   }) async {
-    final refreshed = await _authService.refreshToken();
-    if (!refreshed) {
-      final retainedSession = await _sessionStore.readSession();
-      if (_matchesExpectedProfile(
-        retainedSession,
-        expectedOrigin: expectedOrigin,
-        expectedProfileId: expectedProfileId,
-      )) {
-        // The refresh could not complete (transient network/server issue) but
-        // the session for this profile is still present. Signal a retryable
-        // condition rather than a terminal session-expired error.
-        throw const AppException(AppErrorCode.transientAuthUnavailable);
+    final current = await _sessionStore.readSession();
+    if (current == null || current.accessToken == rejectedAccessToken) {
+      final refreshed = await _authService.refreshToken();
+      if (!refreshed) {
+        final retainedSession = await _sessionStore.readSession();
+        if (_matchesExpectedProfile(
+          retainedSession,
+          expectedOrigin: expectedOrigin,
+          expectedProfileId: expectedProfileId,
+        )) {
+          // The refresh could not complete (transient network/server issue)
+          // but the session for this profile is still present. Signal a
+          // retryable condition rather than a terminal session-expired error.
+          throw const AppException(AppErrorCode.transientAuthUnavailable);
+        }
+        throw const AppException(AppErrorCode.sessionExpired);
       }
-      throw const AppException(AppErrorCode.sessionExpired);
     }
 
     final refreshedSession = await _sessionStore.readSession();

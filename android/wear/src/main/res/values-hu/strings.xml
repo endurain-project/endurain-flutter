@@ -20,6 +20,7 @@
     <string name="permissions_blocked">A helyadatok ki vannak kapcsolva az Endurain számára. Kapcsold be a Beállításokban az edzések rögzítéséhez.</string>
     <string name="open_settings">Beállítások megnyitása</string>
     <string name="start_failed">Az edzést nem sikerült elindítani.</string>
+    <string name="workout_stopped">Az edzésmenet váratlanul leállt.</string>
     <string name="exercise_unsupported">Ez az óra nem tudja rögzíteni ezt a tevékenységet.</string>
     <string name="queue_failed">Az edzést nem sikerült sorba állítani a telefon számára. Később újrapróbálkozik.</string>
     <string name="notification_channel">Edzés</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Hátralévő másodpercek: %1$d</string>
     <string name="countdown_start_now">Indítás most</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Utolsó edzés</string>
     <string name="complication_to_sync">Szinkr.</string>
     <string name="heart_rate_description">Pulzus: %1$d ütés percenként</string>
+    <string name="workout_alert_channel">Edzésértesítések</string>
+    <string name="workout_interrupted_title">Az edzés megszakadt</string>
+    <string name="workout_interrupted_text">Koppintson a visszatéréshez</string>
+    <string name="workout_ended_early_title">Az edzés idő előtt véget ért</string>
+    <string name="workout_ended_early_text">Mentve, és el lesz küldve a telefonjára.</string>
 </resources>

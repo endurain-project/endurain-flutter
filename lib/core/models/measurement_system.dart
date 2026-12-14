@@ -25,10 +25,13 @@ enum MeasurementSystem {
 
   /// The system conventionally used in [locale]'s region.
   ///
-  /// Used when the user has expressed no preference, so a first launch in the
-  /// US shows miles rather than kilometres. Only the regions that actually use
-  /// imperial units for everyday distance are listed:
-  /// - `US` (and its territories), `LR`, `MM` use imperial broadly.
+  /// Used when the user has expressed no preference and the platform reports
+  /// no measurement system, so a first launch in the US shows miles rather
+  /// than kilometres. The regions are those the platform's own data (CLDR)
+  /// does not put on the metric system, so this agrees with the device
+  /// default on iOS and Android:
+  /// - `US`, `LR`, `MM` use imperial broadly. The US territories are metric
+  ///   in that data.
   /// - `GB` is officially metric but road and running/cycling distances are
   ///   universally quoted in miles, which is what this app displays.
   ///
@@ -46,11 +49,6 @@ enum MeasurementSystem {
 
   static const Set<String> _imperialRegions = {
     'US', // United States
-    'AS', // American Samoa
-    'GU', // Guam
-    'MP', // Northern Mariana Islands
-    'PR', // Puerto Rico
-    'VI', // U.S. Virgin Islands
     'LR', // Liberia
     'MM', // Myanmar
     'GB', // United Kingdom (miles for road/running distances)

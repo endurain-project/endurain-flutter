@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Lokalizacja jest wyłączona dla Endurain. Włącz ją w Ustawieniach, aby nagrywać treningi.</string>
     <string name="open_settings">Otwórz ustawienia</string>
     <string name="start_failed">Nie udało się rozpocząć treningu.</string>
+    <string name="workout_stopped">Sesja treningowa nieoczekiwanie się zatrzymała.</string>
     <string name="exercise_unsupported">Ten zegarek nie może nagrać tej aktywności.</string>
     <string name="queue_failed">Nie udało się dodać treningu do kolejki dla telefonu. Nastąpi ponowna próba.</string>
     <string name="notification_channel">Trening</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Pozostało sekund: %1$d</string>
     <string name="countdown_start_now">Rozpocznij teraz</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Ostatni trening</string>
     <string name="complication_to_sync">Do synchr.</string>
     <string name="heart_rate_description">Tętno %1$d uderzeń na minutę</string>
+    <string name="workout_alert_channel">Alerty treningowe</string>
+    <string name="workout_interrupted_title">Trening przerwany</string>
+    <string name="workout_interrupted_text">Kliknij, aby do niego wrócić</string>
+    <string name="workout_ended_early_title">Trening zakończył się przedwcześnie</string>
+    <string name="workout_ended_early_text">Został zapisany i zostanie wysłany na telefon.</string>
 </resources>

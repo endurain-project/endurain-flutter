@@ -75,6 +75,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorLocalDataDeleteRecordingInProgress => '请先完成或放弃当前记录，再删除本地数据';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      '这些数据由更新版本的 Endurain 保存。请更新应用后再打开。';
+
+  @override
   String get errorAccountDeletionAlreadyPending => '此账户已在删除中';
 
   @override
@@ -218,6 +222,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorNetworkUnavailable => '无法连接到服务器。请检查您的连接和服务器地址';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      '无法与服务器建立安全连接。请检查其证书是否有效且受此设备信任，以及设备的日期和时间是否正确。';
 
   @override
   String get errorServerUpgradeInProgress => '服务器正在升级。请稍后重试。';
@@ -732,6 +740,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => '已暂停';
+
+  @override
+  String get activityLiveActivityStale => '打开 Endurain 以继续记录';
 
   @override
   String get startCountdownSettingsTitle => '开始倒计时';
@@ -1690,6 +1701,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get errorLocalDataDeleteRecordingInProgress => '請先完成或捨棄目前的記錄，再刪除本機資料';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      '這些資料由較新版本的 Endurain 儲存。請更新 App 後再開啟。';
+
+  @override
   String get errorAccountDeletionAlreadyPending => '此帳號已在刪除中';
 
   @override
@@ -1833,6 +1848,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get errorNetworkUnavailable => '無法連線到伺服器。請檢查您的連線和伺服器位址';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      '無法與伺服器建立安全連線。請檢查其憑證是否有效且受此裝置信任，以及裝置的日期和時間是否正確。';
 
   @override
   String get errorServerUpgradeInProgress => '伺服器正在升級。請稍後重試。';
@@ -2349,6 +2368,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get activityPausedIndicator => '已暫停';
+
+  @override
+  String get activityLiveActivityStale => '開啟 Endurain 以繼續記錄';
 
   @override
   String get startCountdownSettingsTitle => '開始倒數';

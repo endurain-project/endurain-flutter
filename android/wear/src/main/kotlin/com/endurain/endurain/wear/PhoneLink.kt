@@ -71,7 +71,7 @@ class PhoneLink(
      */
     fun republishPending() {
         scope.launch {
-            readAutoPauseEnabled()?.let(settingsStore::saveAutoPauseEnabled)
+            readPhoneSettings()?.let(settingsStore::save)
             readAcknowledgedSessions().forEach { acknowledged(it) }
             val cutoff = nowMillis() - RETENTION_MILLIS
             outbox.pruneSavedBefore(cutoff).forEach { deleteHandoffItem(it) }
@@ -107,9 +107,9 @@ class PhoneLink(
     }
 
     /** Settings changed while the app was not running reach no listener, so they are read at launch. */
-    private suspend fun readAutoPauseEnabled(): Boolean? =
+    private suspend fun readPhoneSettings(): PhoneSettings? =
         try {
-            dataLayer.autoPauseEnabled()
+            dataLayer.phoneSettings()
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {

@@ -29,6 +29,7 @@ void main() {
     speed: l10n.activityStatSpeed,
     paused: l10n.activityPausedIndicator,
     autoPaused: l10n.activityAutoPausedIndicator,
+    stale: l10n.activityLiveActivityStale,
   );
   final start = DateTime.utc(2026, 11, 27, 10);
 
@@ -86,6 +87,7 @@ void main() {
     expect(content.speedLabel, 'Pace');
     expect(content.speedValue, labels.formatter.formatPace(11.12));
     expect(content.pausedLabel, 'Paused');
+    expect(content.staleLabel, 'Open Endurain to keep recording');
   });
 
   test('shows speed for any activity other than a run', () async {
@@ -117,6 +119,7 @@ void main() {
           speed: labels.speed,
           paused: labels.paused,
           autoPaused: labels.autoPaused,
+          stale: labels.stale,
         ),
       );
     await pumpEventQueue();

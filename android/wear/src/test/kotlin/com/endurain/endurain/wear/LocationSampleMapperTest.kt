@@ -43,9 +43,27 @@ class LocationSampleMapperTest {
     @Test
     fun dropsInaccurateOrInvalidFixes() {
         assertNull(map(horizontal = 80.0))
+        assertNull(map(horizontal = Double.NaN))
+        assertNull(map(horizontal = Double.POSITIVE_INFINITY))
         assertNull(map(latitude = Double.NaN))
         assertNull(map(longitude = 200.0))
         assertNotNull(map(horizontal = null))
+    }
+
+    /**
+     * test/fixtures/watch_fix_accuracy_vectors.json: the Apple Watch (Swift)
+     * reads the same cases, so both watches keep the same fixes.
+     */
+    @Test
+    fun keepsTheFixesTheAppleWatchKeeps() {
+        for (vector in SharedFixtures.load("watch_fix_accuracy_vectors.json").objects("cases")) {
+            val accuracy = vector.getDouble("horizontalAccuracyMeters")
+            assertEquals(
+                vector.getString("name"),
+                vector.getBoolean("usable"),
+                map(horizontal = accuracy) != null,
+            )
+        }
     }
 
     @Test
@@ -73,8 +91,8 @@ class LocationSampleMapperTest {
         assertEquals("1:01:05", WorkoutFormat.duration(3_665_000))
         assertEquals(
             WorkoutFormat.Distance("1,50", imperial = false),
-            WorkoutFormat.distance(1500.0, Locale.Builder().setLanguage("pt").setRegion("PT").build()),
+            WorkoutFormat.distance(1500.0, imperial = false, locale = Locale.Builder().setLanguage("pt").setRegion("PT").build()),
         )
-        assertEquals(WorkoutFormat.Distance("1.00", imperial = true), WorkoutFormat.distance(1609.344, Locale.US))
+        assertEquals(WorkoutFormat.Distance("1.00", imperial = true), WorkoutFormat.distance(1609.344, imperial = true, locale = Locale.US))
     }
 }

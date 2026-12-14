@@ -14,6 +14,15 @@ struct WatchAutoPauseSettings: Codable, Equatable {
     static let defaultDelaySeconds = 5
 }
 
+/// The phone's settings the watch follows (the Dart `WatchSettings`).
+struct WatchSettings: Equatable {
+    var autoPause: WatchAutoPauseSettings
+
+    /// The units the phone app shows, `metric` or `imperial`; nil when not
+    /// known, as from a phone app released before it shared them.
+    var measurementSystem: String?
+}
+
 /// Wire contract between the Endurain iPhone app and its Apple Watch app.
 ///
 /// Compiled into both targets. The watch sends each finished session as a
@@ -49,6 +58,10 @@ enum WatchProtocol {
     // names of the Dart `publishSettings` channel call, with `keyVersion`.
     static let keyAutoPauseEnabled = "autoPauseEnabled"
     static let keyAutoPauseDelaySeconds = "autoPauseDelaySeconds"
+    /// Optional: a watch app that does not know it reads the rest.
+    static let keyMeasurementSystem = "measurementSystem"
+    static let measurementSystemMetric = "metric"
+    static let measurementSystemImperial = "imperial"
 
     /// The shortest auto-pause delay a settings payload may carry
     /// (`MIN_AUTO_PAUSE_DELAY_SECONDS` in `WatchProtocol.kt`).
@@ -76,12 +89,28 @@ enum WatchProtocol {
         ]
     }
 
-    static func settingsContext(_ settings: WatchAutoPauseSettings) -> [String: Any] {
-        return [
+    static func settingsContext(_ settings: WatchSettings) -> [String: Any] {
+        var context: [String: Any] = [
             keyVersion: payloadVersion,
-            keyAutoPauseEnabled: settings.enabled,
-            keyAutoPauseDelaySeconds: settings.delaySeconds,
+            keyAutoPauseEnabled: settings.autoPause.enabled,
+            keyAutoPauseDelaySeconds: settings.autoPause.delaySeconds,
         ]
+        context[keyMeasurementSystem] = settings.measurementSystem
+        return context
+    }
+
+    /// The settings in a settings context or `publishSettings` arguments, or
+    /// nil when the auto-pause setting is missing, malformed or of a newer
+    /// version. Units this build does not know are left out.
+    static func settings(in payload: [String: Any]) -> WatchSettings? {
+        guard let autoPause = autoPauseSettings(in: payload) else {
+            return nil
+        }
+        let units = payload[keyMeasurementSystem] as? String
+        return WatchSettings(
+            autoPause: autoPause,
+            measurementSystem: [measurementSystemMetric, measurementSystemImperial].contains(units) ? units : nil
+        )
     }
 
     /// The auto-pause setting in a settings context or `publishSettings`

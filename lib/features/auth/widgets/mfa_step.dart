@@ -2,6 +2,7 @@ import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/features/auth/widgets/mfa_code_field.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
+import 'package:endurain/shared/state/safe_notifier.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What the user has entered at the MFA step: the code, its kind, and why
@@ -10,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// Owned by the login screen rather than [MfaStep], so it outlives the
 /// loading indicator that replaces the step while a code is checked: a
 /// rejected backup code leaves the step on backup codes.
-class MfaCodeEntry extends ChangeNotifier {
+class MfaCodeEntry extends SafeNotifier {
   MfaCodeEntry() {
     code.addListener(_clearErrorOnInput);
   }
@@ -29,7 +30,7 @@ class MfaCodeEntry extends ChangeNotifier {
   set error(String? value) {
     if (value == _error) return;
     _error = value;
-    notifyListeners();
+    notify();
   }
 
   /// The code to send, or `null` while some boxes are empty.
@@ -45,7 +46,7 @@ class MfaCodeEntry extends ChangeNotifier {
         : MfaCodeKind.totp;
     _error = null;
     code.clear();
-    notifyListeners();
+    notify();
   }
 
   /// Back to an empty authenticator code, for a new sign-in.
@@ -53,7 +54,7 @@ class MfaCodeEntry extends ChangeNotifier {
     _kind = MfaCodeKind.totp;
     _error = null;
     code.clear();
-    notifyListeners();
+    notify();
   }
 
   void _clearErrorOnInput() {

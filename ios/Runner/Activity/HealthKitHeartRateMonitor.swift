@@ -65,7 +65,7 @@ final class HealthKitHeartRateMonitor: NSObject {
                 }
                 guard success else {
                     if let error {
-                        Self.log.error("authorization failed: \(error.localizedDescription, privacy: .public)")
+                        Self.log.error("authorization failed: \(error.localizedDescription, privacy: .private)")
                     }
                     return
                 }
@@ -134,7 +134,7 @@ final class HealthKitHeartRateMonitor: NSObject {
                     return
                 }
                 if let error {
-                    Self.log.error("recovery failed: \(error.localizedDescription, privacy: .public)")
+                    Self.log.error("recovery failed: \(error.localizedDescription, privacy: .private)")
                 }
                 if let session {
                     Self.log.info("ending orphaned workout session")
@@ -160,7 +160,7 @@ final class HealthKitHeartRateMonitor: NSObject {
         do {
             session = try HKWorkoutSession(healthStore: healthStore, configuration: configuration)
         } catch {
-            Self.log.error("session creation failed: \(error.localizedDescription, privacy: .public)")
+            Self.log.error("session creation failed: \(error.localizedDescription, privacy: .private)")
             scheduleRestart()
             return
         }
@@ -183,7 +183,7 @@ final class HealthKitHeartRateMonitor: NSObject {
             }
             let message = error?.localizedDescription ?? "unknown error"
             Task { @MainActor in
-                Self.log.error("beginCollection failed: \(message, privacy: .public)")
+                Self.log.error("beginCollection failed: \(message, privacy: .private)")
                 guard let self, self.generation == startGeneration else {
                     return
                 }
@@ -283,7 +283,7 @@ extension HealthKitHeartRateMonitor: HKWorkoutSessionDelegate {
         let sessionId = ObjectIdentifier(workoutSession)
         let message = error.localizedDescription
         Task { @MainActor [weak self] in
-            Self.log.error("workout session failed: \(message, privacy: .public)")
+            Self.log.error("workout session failed: \(message, privacy: .private)")
             self?.sessionEnded(sessionId: sessionId)
         }
     }

@@ -47,7 +47,11 @@ void main() {
       await _get(
         client,
         'https://a.test/x',
-        headers: {'Authorization': 'Bearer secret', 'Cookie': 'sid=1'},
+        headers: {
+          'Authorization': 'Bearer secret',
+          'Cookie': 'sid=1',
+          'X-Device-Id': 'device-1',
+        },
       );
 
       expect(inner.requests, hasLength(2));
@@ -55,6 +59,8 @@ void main() {
       expect(followed.url.host, 'evil.test');
       expect(followed.headers.containsKey('Authorization'), isFalse);
       expect(followed.headers.containsKey('Cookie'), isFalse);
+      // The device id identifies this install to its own server only.
+      expect(followed.headers.containsKey('X-Device-Id'), isFalse);
     });
 
     test('treats a different port as a different origin', () async {

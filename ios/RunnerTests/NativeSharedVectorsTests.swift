@@ -226,6 +226,18 @@ final class NativeSharedVectorsTests: XCTestCase {
     }
   }
 
+  func testSessionTimingCounterVectors() throws {
+    let json = try load("session_timing_vectors.json")
+    for spec in try array(json, "counterCases") {
+      let name = spec["name"] as? String ?? "?"
+      let input = try XCTUnwrap(spec["session"] as? [String: Any], name)
+      let actual = SessionTiming.counterStartMillis(
+        session(input), nowMillis: Int64(int(spec["nowMillis"])))
+      let expected = (spec["counterStartMillis"] as? NSNumber).map { Int64(truncating: $0) }
+      XCTAssertEqual(actual, expected, name)
+    }
+  }
+
   func testActivePointsLogPagedReadVectors() throws {
     let json = try load("active_points_log_vectors.json")
     let lines = try XCTUnwrap(json["lines"] as? [String])
@@ -419,6 +431,7 @@ final class NativeSharedVectorsTests: XCTestCase {
       try iosEntries(contract, "eventTypes"))
     XCTAssertEqual(
       Set([
+        ActivityRecorderCoordinator.reasonLocationStreamFailed,
         ActivityRecorderCoordinator.reasonPermissionLost,
         ActivityRecorderCoordinator.reasonPersistenceFailed,
         ActivityRecorderCoordinator.reasonPrecisionRequired,

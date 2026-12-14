@@ -11,11 +11,12 @@ beyond any full-disk encryption the OS or device provides.
 **Practical expectations:**
 - A device with full-disk encryption (enabled by default on modern Android and
   iOS) protects the files while the device is locked.
-- Disabling device encryption may expose local track data. The activity
-  files, the activity and health-import databases, and the secure-storage
-  preferences are excluded from Android cloud backup and device transfer, and
-  the activity storage directories are excluded from iOS backups, so a backup
-  should not contain them.
+- Disabling device encryption may expose local track data. The Android app
+  turns off backup (`allowBackup="false"`). The activity files, the activity
+  and health databases, and the secure-storage preferences are also excluded
+  from device-to-device transfer, which some Android 12+ devices still run for
+  such an app. The activity storage directories are excluded from iOS backups,
+  so a backup should not contain them.
 - No auth tokens or credentials are stored alongside the GPX files; those are
   kept separately in the platform keychain/secure storage.
 

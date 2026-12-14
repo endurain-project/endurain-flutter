@@ -87,6 +87,10 @@ class AppLocalizationsSl extends AppLocalizations {
       'Pred izbrisom lokalnih podatkov dokončajte ali zavrzite trenutno snemanje';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Te podatke je shranila novejša različica aplikacije Endurain. Posodobite aplikacijo, da jih odprete.';
+
+  @override
   String get errorAccountDeletionAlreadyPending => 'Ta račun se že briše';
 
   @override
@@ -249,6 +253,10 @@ class AppLocalizationsSl extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Strežnika ni bilo mogoče doseči. Preverite povezavo in naslov strežnika';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Varne povezave s strežnikom ni bilo mogoče vzpostaviti. Preverite, ali je njegovo potrdilo veljavno in mu ta naprava zaupa ter ali sta datum in ura naprave pravilna.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -816,6 +824,10 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'Prekinjeno';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Odprite Endurain za nadaljevanje snemanja';
 
   @override
   String get startCountdownSettingsTitle => 'Odštevanje pred začetkom';

@@ -149,7 +149,7 @@ final class WatchConnectivityBridge: NSObject, WCSessionDelegate, Sendable {
     /// Sends [settings] to the watch as its application context. The latest
     /// value is queued durably and sent once the session is usable, like an
     /// acknowledgement.
-    func publishSettings(_ settings: WatchAutoPauseSettings) {
+    func publishSettings(_ settings: WatchSettings) {
         settingsLock.lock()
         defaults.set(WatchProtocol.settingsContext(settings), forKey: Self.pendingSettingsKey)
         settingsLock.unlock()
@@ -157,9 +157,9 @@ final class WatchConnectivityBridge: NSObject, WCSessionDelegate, Sendable {
     }
 
     /// The setting queued for the watch, or nil when it has none.
-    func pendingSettings() -> WatchAutoPauseSettings? {
+    func pendingSettings() -> WatchSettings? {
         return defaults.dictionary(forKey: Self.pendingSettingsKey)
-            .flatMap(WatchProtocol.autoPauseSettings(in:))
+            .flatMap(WatchProtocol.settings(in:))
     }
 
     /// Hands the queued setting to WatchConnectivity, which delivers the

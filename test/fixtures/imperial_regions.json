@@ -1,4 +1,4 @@
 {
-  "description": "Regions that default to imperial units. Mirrored by MeasurementSystem.forLocale (Dart) and WorkoutFormat.IMPERIAL_REGIONS (Wear OS); both are tested against this file.",
-  "regions": ["AS", "GB", "GU", "LR", "MM", "MP", "PR", "US", "VI"]
+  "description": "Regions that default to imperial units when the platform reports no measurement system: those the platform's own data (CLDR, through ICU on Android 9+ and Foundation on iOS) does not put on the metric system. Mirrored by MeasurementSystem.forLocale (Dart) and DeviceMeasurementSystemChannel.measurementSystemForCountry (Android 8.x); both are tested against this file.",
+  "regions": ["GB", "LR", "MM", "US"]
 }

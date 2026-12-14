@@ -18,8 +18,9 @@ import java.time.format.DateTimeParseException
  * the acknowledgement when it sees the handoff item deleted.
  *
  * The phone also keeps one item at [SETTINGS_PATH] with its auto-pause
- * settings ([KEY_AUTO_PAUSE_ENABLED], [KEY_AUTO_PAUSE_DELAY_SECONDS]); the
- * watch reads the latest one.
+ * settings ([KEY_AUTO_PAUSE_ENABLED], [KEY_AUTO_PAUSE_DELAY_SECONDS]) and
+ * the units its app shows ([KEY_MEASUREMENT_SYSTEM]); the watch reads the
+ * latest one.
  */
 object WatchProtocol {
     /** Mirrors `WatchSessionHandoff.currentPayloadVersion` in Dart. */
@@ -42,6 +43,14 @@ object WatchProtocol {
     /** Mirror the Dart `WatchTransportChannelContract` argument names. */
     const val KEY_AUTO_PAUSE_ENABLED = "autoPauseEnabled"
     const val KEY_AUTO_PAUSE_DELAY_SECONDS = "autoPauseDelaySeconds"
+
+    /**
+     * [MEASUREMENT_SYSTEM_METRIC] or [MEASUREMENT_SYSTEM_IMPERIAL]. Optional:
+     * a watch app that does not know it reads the rest of the settings.
+     */
+    const val KEY_MEASUREMENT_SYSTEM = "measurementSystem"
+    const val MEASUREMENT_SYSTEM_METRIC = "metric"
+    const val MEASUREMENT_SYSTEM_IMPERIAL = "imperial"
 
     /** The shortest auto-pause delay a settings payload may carry, as `WatchProtocol.swift` checks. */
     const val MIN_AUTO_PAUSE_DELAY_SECONDS = 1
@@ -79,6 +88,10 @@ object WatchProtocol {
      * nor acknowledged. Dart and Swift apply the same rule.
      */
     fun isSupportedVersion(version: Int?): Boolean = version == null || version <= PAYLOAD_VERSION
+
+    /** [value] when it is a measurement system this build knows, otherwise null. */
+    fun knownMeasurementSystem(value: Any?): String? =
+        (value as? String)?.takeIf { it == MEASUREMENT_SYSTEM_METRIC || it == MEASUREMENT_SYSTEM_IMPERIAL }
 
     /**
      * Reads [stream] fully, or returns null once it holds more than

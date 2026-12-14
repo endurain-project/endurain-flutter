@@ -6,15 +6,19 @@ import WidgetKit
 /// Dynamic Island: the elapsed time, which the system keeps counting, and
 /// the distance and pace or speed the app last reported.
 ///
+/// Once a recording's activity is stale, the app is no longer recording, so
+/// a note asking to open the app takes the place of the counter.
+///
 /// Every text comes from the app already localized, so the extension has no
 /// strings of its own.
 struct WorkoutLiveActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
-            LockScreenView(state: context.state)
+            LockScreenView(state: context.state, isLost: Self.isLost(context))
                 .padding()
         } dynamicIsland: { context in
             let state = context.state
+            let isLost = Self.isLost(context)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     MetricView(label: state.metrics.distanceLabel, value: state.metrics.distanceValue)
@@ -23,33 +27,55 @@ struct WorkoutLiveActivityWidget: Widget {
                     MetricView(label: state.metrics.speedLabel, value: state.metrics.speedValue)
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    TitleView(state: state)
+                    TitleView(state: state, isLost: isLost)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    ElapsedTimeView(state: state)
-                        .font(.system(.title, design: .rounded).weight(.semibold))
+                    if isLost {
+                        StaleNote(state: state)
+                    } else {
+                        ElapsedTimeView(state: state)
+                            .font(.system(.title, design: .rounded).weight(.semibold))
+                    }
                 }
             } compactLeading: {
-                StatusIcon(state: state, isStandalone: true)
+                StatusIcon(state: state, isLost: isLost, isStandalone: true)
             } compactTrailing: {
-                ElapsedTimeView(state: state)
-                    .frame(maxWidth: 64)
+                if isLost {
+                    // No room for the note; the symbol before it stands for it.
+                    Text(state.metrics.distanceValue)
+                        .monospacedDigit()
+                        .frame(maxWidth: 64)
+                } else {
+                    ElapsedTimeView(state: state)
+                        .frame(maxWidth: 64)
+                }
             } minimal: {
-                StatusIcon(state: state, isStandalone: true)
+                StatusIcon(state: state, isLost: isLost, isStandalone: true)
             }
         }
+    }
+
+    /// Whether the app stopped refreshing a recording, which the counter
+    /// would otherwise keep counting for.
+    private static func isLost(_ context: ActivityViewContext<WorkoutActivityAttributes>) -> Bool {
+        return context.isStale && !context.state.isPaused
     }
 }
 
 private struct LockScreenView: View {
     let state: WorkoutActivityAttributes.ContentState
+    let isLost: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            TitleView(state: state)
+            TitleView(state: state, isLost: isLost)
             HStack(alignment: .lastTextBaseline, spacing: 16) {
-                ElapsedTimeView(state: state)
-                    .font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                if isLost {
+                    StaleNote(state: state)
+                } else {
+                    ElapsedTimeView(state: state)
+                        .font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                }
                 Spacer(minLength: 0)
                 MetricView(label: state.metrics.distanceLabel, value: state.metrics.distanceValue)
                 MetricView(label: state.metrics.speedLabel, value: state.metrics.speedValue)
@@ -61,10 +87,11 @@ private struct LockScreenView: View {
 /// The activity type, followed by the paused label while paused.
 private struct TitleView: View {
     let state: WorkoutActivityAttributes.ContentState
+    let isLost: Bool
 
     var body: some View {
         HStack(spacing: 6) {
-            StatusIcon(state: state, isStandalone: false)
+            StatusIcon(state: state, isLost: isLost, isStandalone: false)
             Text(state.metrics.title)
                 .font(.headline)
             if state.isPaused {
@@ -94,6 +121,18 @@ private struct ElapsedTimeView: View {
     }
 }
 
+/// Asks the user to open the app, in place of the counter.
+private struct StaleNote: View {
+    let state: WorkoutActivityAttributes.ContentState
+
+    var body: some View {
+        Text(state.metrics.staleLabel)
+            .font(.headline)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+    }
+}
+
 private struct MetricView: View {
     let label: String
     let value: String
@@ -113,9 +152,10 @@ private struct MetricView: View {
     }
 }
 
-/// Recording or paused, as a symbol.
+/// Recording, paused or no longer refreshed by the app, as a symbol.
 private struct StatusIcon: View {
     let state: WorkoutActivityAttributes.ContentState
+    let isLost: Bool
 
     /// Whether no text next to the symbol says the same, as in the compact
     /// and minimal Dynamic Island; VoiceOver then reads the activity type and
@@ -123,13 +163,23 @@ private struct StatusIcon: View {
     let isStandalone: Bool
 
     var body: some View {
-        Image(systemName: state.isPaused ? "pause.fill" : "record.circle")
-            .foregroundStyle(state.isPaused ? Color.secondary : Color.red)
+        Image(systemName: symbol)
+            .foregroundStyle(state.isPaused || isLost ? Color.secondary : Color.red)
             .accessibilityHidden(!isStandalone)
             .accessibilityLabel(accessibilityText)
     }
 
+    private var symbol: String {
+        if isLost {
+            return "exclamationmark.triangle.fill"
+        }
+        return state.isPaused ? "pause.fill" : "record.circle"
+    }
+
     private var accessibilityText: String {
+        if isLost {
+            return "\(state.metrics.title), \(state.metrics.staleLabel)"
+        }
         guard state.isPaused else {
             return state.metrics.title
         }

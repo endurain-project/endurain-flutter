@@ -2,9 +2,10 @@ import Foundation
 import WidgetKit
 
 /// What the complications and Smart Stack widget show: the last workout
-/// queued for the iPhone and how many workouts wait for it. The Wear OS app
-/// keeps the same for its tile and complication (`WorkoutGlance`,
-/// `LastWorkoutPreferences`).
+/// queued for the iPhone, how many workouts wait for it, and the units the
+/// iPhone app shows. The Wear OS app keeps the same for its tile and
+/// complication (`WorkoutGlance`, `LastWorkoutPreferences`,
+/// `WatchSettingsPreferences`).
 struct WorkoutGlance: Codable, Equatable {
     struct LastWorkout: Codable, Equatable {
         let activityType: WatchActivityType
@@ -15,6 +16,10 @@ struct WorkoutGlance: Codable, Equatable {
 
     var lastWorkout: LastWorkout?
     var waitingCount = 0
+
+    /// Whether the iPhone app shows miles, as last received; nil before the
+    /// iPhone sent its units (`WorkoutFormat.usesMiles`).
+    var usesMiles: Bool?
 }
 
 /// Keeps the [WorkoutGlance] in the App Group the watch app shares with its
@@ -53,6 +58,10 @@ final class WorkoutGlanceStore: @unchecked Sendable {
 
     func saveWaitingCount(_ count: Int) {
         update { $0.waitingCount = count }
+    }
+
+    func saveUsesMiles(_ usesMiles: Bool) {
+        update { $0.usesMiles = usesMiles }
     }
 
     /// Saves and reloads the widget only when the glance changed. The app

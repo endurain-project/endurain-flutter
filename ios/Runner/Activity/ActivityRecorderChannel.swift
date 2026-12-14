@@ -68,12 +68,12 @@ final class ActivityRecorderChannel:
         withArguments arguments: Any?,
         eventSink events: @escaping FlutterEventSink
     ) -> FlutterError? {
-        ActivityRecorderCoordinator.shared.attach(events)
+        pipeline.events.attach(events)
         return nil
     }
 
     func onCancel(withArguments arguments: Any?) -> FlutterError? {
-        ActivityRecorderCoordinator.shared.detach()
+        pipeline.events.detach()
         return nil
     }
 
@@ -195,7 +195,7 @@ final class ActivityRecorderChannel:
             return
         }
 
-        ActivityRecorderCoordinator.shared.emitSession(
+        pipeline.events.emitSession(
             type: ActivityRecorderCoordinator.eventStarted,
             session: session
         )
@@ -222,7 +222,7 @@ final class ActivityRecorderChannel:
             return
         }
         await recorder.stopCollection()
-        ActivityRecorderCoordinator.shared.emitSession(
+        pipeline.events.emitSession(
             type: ActivityRecorderCoordinator.eventPaused,
             session: updated
         )
@@ -249,10 +249,10 @@ final class ActivityRecorderChannel:
             return
         }
         if !(await recorder.resumeCollection(nowMillis: nowMillis)) {
-            guard await persistSession(
-                updated.copyWith(status: ActiveActivitySessionData.statusFailed),
-                result: result
-            ) else {
+            // The recorder already reported why (location access). The
+            // recording itself is intact, so the paused session goes back,
+            // as on Android, and can be resumed once access is back.
+            guard await persistSession(session, result: result) else {
                 return
             }
             result(FlutterError(
@@ -262,7 +262,7 @@ final class ActivityRecorderChannel:
             ))
             return
         }
-        ActivityRecorderCoordinator.shared.emitSession(
+        pipeline.events.emitSession(
             type: ActivityRecorderCoordinator.eventResumed,
             session: updated
         )
@@ -285,7 +285,7 @@ final class ActivityRecorderChannel:
         guard await persistSession(updated, result: result) else {
             return
         }
-        ActivityRecorderCoordinator.shared.emitSession(
+        pipeline.events.emitSession(
             type: ActivityRecorderCoordinator.eventStopped,
             session: updated
         )
@@ -313,7 +313,7 @@ final class ActivityRecorderChannel:
         guard await clearStore(result: result) else {
             return
         }
-        ActivityRecorderCoordinator.shared.emitRecoverableStateChanged(nil)
+        pipeline.events.emitRecoverableStateChanged(nil)
         result(nil)
     }
 
@@ -460,7 +460,7 @@ final class ActivityRecorderChannel:
         result(nil)
     }
 
-    static let payloadVersion = 5
+    static let payloadVersion = 6
 
     static let methodChannelName = "endurain/activity_recorder/methods"
     static let eventChannelName = "endurain/activity_recorder/events"

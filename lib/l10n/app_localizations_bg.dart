@@ -87,6 +87,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'Завършете или отхвърлете текущия запис, преди да изтриете локалните данни';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Тези данни са запазени от по-нова версия на Endurain. Обновете приложението, за да ги отворите.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Този акаунт вече се изтрива';
 
@@ -253,6 +257,10 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Не може да се установи връзка със сървъра. Проверете връзката си и адреса на сървъра';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Не може да се установи защитена връзка със сървъра. Проверете дали сертификатът му е валиден и доверен от това устройство и дали датата и часът на устройството са верни.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -814,6 +822,10 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'На пауза';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Отворете Endurain, за да продължи записът';
 
   @override
   String get startCountdownSettingsTitle => 'Обратно броене преди старт';

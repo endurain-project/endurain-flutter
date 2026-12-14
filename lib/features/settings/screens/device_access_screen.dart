@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/location/location_service.dart';
+import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/features/health/controllers/health_sync_controller.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
@@ -13,7 +14,6 @@ import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:endurain/shared/layout/readable_content.dart';
 import 'package:endurain/shared/state/owned_controllers.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DeviceAccessScreen extends StatefulWidget {
@@ -222,32 +222,32 @@ class _DeviceAccessScreenState extends State<DeviceAccessScreen>
   String _locationStatus(
     AppLocalizations l10n,
     bool locationEnabled,
-    LocationPermission permission,
+    LocationAccess permission,
   ) {
     if (!locationEnabled) return l10n.deviceAccessLocationServicesOff;
     if (_controller.isLocationApproximate) {
       return l10n.deviceAccessLocationApproximate;
     }
     return switch (permission) {
-      LocationPermission.always => l10n.deviceAccessLocationAlways,
-      LocationPermission.whileInUse => l10n.deviceAccessLocationWhileUsing,
-      LocationPermission.deniedForever => l10n.deviceAccessLocationBlocked,
-      LocationPermission.denied || LocationPermission.unableToDetermine =>
-        l10n.deviceAccessLocationNotAllowed,
+      LocationAccess.always => l10n.deviceAccessLocationAlways,
+      LocationAccess.whileInUse => l10n.deviceAccessLocationWhileUsing,
+      LocationAccess.deniedForever => l10n.deviceAccessLocationBlocked,
+      LocationAccess.denied ||
+      LocationAccess.unableToDetermine => l10n.deviceAccessLocationNotAllowed,
     };
   }
 
   VoidCallback _locationAction(
     bool locationEnabled,
-    LocationPermission permission,
+    LocationAccess permission,
   ) {
     if (!locationEnabled) return _controller.openLocationSettings;
     return switch (permission) {
-      LocationPermission.denied ||
-      LocationPermission.unableToDetermine => _controller.requestLocationAccess,
-      LocationPermission.deniedForever ||
-      LocationPermission.always ||
-      LocationPermission.whileInUse => _controller.openAppSettings,
+      LocationAccess.denied ||
+      LocationAccess.unableToDetermine => _controller.requestLocationAccess,
+      LocationAccess.deniedForever ||
+      LocationAccess.always ||
+      LocationAccess.whileInUse => _controller.openAppSettings,
     };
   }
 

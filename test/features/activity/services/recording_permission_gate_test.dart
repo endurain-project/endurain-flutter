@@ -1,18 +1,18 @@
 import 'package:endurain/core/location/location_service.dart';
+import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/recording_permission_gate.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:geolocator/geolocator.dart';
 
 import '../../../helpers/fake_location_platform_adapter.dart';
 
 RecordingPermissionGate _gate({
   bool serviceEnabled = true,
-  LocationPermission permission = LocationPermission.whileInUse,
-  LocationPermission requested = LocationPermission.whileInUse,
-  LocationAccuracyStatus accuracy = LocationAccuracyStatus.precise,
-  LocationAccuracyStatus requestedAccuracy = LocationAccuracyStatus.precise,
+  LocationAccess permission = LocationAccess.whileInUse,
+  LocationAccess requested = LocationAccess.whileInUse,
+  LocationPrecision accuracy = LocationPrecision.precise,
+  LocationPrecision requestedAccuracy = LocationPrecision.precise,
 }) {
   return RecordingPermissionGate(
     LocationService(
@@ -39,20 +39,20 @@ void main() {
     test('allows while-in-use and always permission', () async {
       expect(await _gate().locationError(), isNull);
       expect(
-        await _gate(permission: LocationPermission.always).locationError(),
+        await _gate(permission: LocationAccess.always).locationError(),
         isNull,
       );
     });
 
     test('requests permission when undecided and allows a grant', () async {
-      final gate = _gate(permission: LocationPermission.denied);
+      final gate = _gate(permission: LocationAccess.denied);
       expect(await gate.locationError(), isNull);
     });
 
     test('reports a denied request', () async {
       final gate = _gate(
-        permission: LocationPermission.denied,
-        requested: LocationPermission.denied,
+        permission: LocationAccess.denied,
+        requested: LocationAccess.denied,
       );
       expect(
         await gate.locationError(),
@@ -62,15 +62,14 @@ void main() {
 
     test('reports permanent denial', () async {
       expect(
-        await _gate(permission: LocationPermission.deniedForever)
-            .locationError(),
+        await _gate(permission: LocationAccess.deniedForever).locationError(),
         ActivityRecordingError.locationPermissionDeniedForever,
       );
     });
 
     test('treats an undeterminable permission as denied', () async {
       expect(
-        await _gate(permission: LocationPermission.unableToDetermine)
+        await _gate(permission: LocationAccess.unableToDetermine)
             .locationError(),
         ActivityRecordingError.locationPermissionDenied,
       );
@@ -78,15 +77,15 @@ void main() {
 
     test('asks for precise location when access is approximate', () async {
       expect(
-        await _gate(accuracy: LocationAccuracyStatus.reduced).locationError(),
+        await _gate(accuracy: LocationPrecision.reduced).locationError(),
         isNull,
       );
     });
 
     test('refuses to record with approximate location only', () async {
       final gate = _gate(
-        accuracy: LocationAccuracyStatus.reduced,
-        requestedAccuracy: LocationAccuracyStatus.reduced,
+        accuracy: LocationPrecision.reduced,
+        requestedAccuracy: LocationPrecision.reduced,
       );
       expect(
         await gate.locationError(),
@@ -98,9 +97,9 @@ void main() {
     test('reports denied permission before accuracy', () async {
       expect(
         await _gate(
-          permission: LocationPermission.deniedForever,
-          accuracy: LocationAccuracyStatus.reduced,
-          requestedAccuracy: LocationAccuracyStatus.reduced,
+          permission: LocationAccess.deniedForever,
+          accuracy: LocationPrecision.reduced,
+          requestedAccuracy: LocationPrecision.reduced,
         ).locationError(),
         ActivityRecordingError.locationPermissionDeniedForever,
       );

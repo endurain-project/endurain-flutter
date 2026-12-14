@@ -1,6 +1,4 @@
 import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
-import 'package:flutter/foundation.dart';
-import 'package:geolocator/geolocator.dart';
 
 class ActivityTrackPoint {
   const ActivityTrackPoint({
@@ -19,22 +17,6 @@ class ActivityTrackPoint {
     this.cadenceRpm,
   }) : assert(latitude >= -90 && latitude <= 90),
        assert(longitude >= -180 && longitude <= 180);
-
-  @visibleForTesting
-  factory ActivityTrackPoint.fromPosition(Position position) {
-    return ActivityTrackPoint(
-      latitude: position.latitude,
-      longitude: position.longitude,
-      timestamp: position.timestamp,
-      elevationMeters: _finiteOrNull(position.altitude),
-      speedMetersPerSecond: _nonNegativeOrNull(position.speed),
-      headingDegrees: _headingOrNull(position.heading),
-      horizontalAccuracyMeters: _nonNegativeOrNull(position.accuracy),
-      verticalAccuracyMeters: _nonNegativeOrNull(position.altitudeAccuracy),
-      speedAccuracyMetersPerSecond: _nonNegativeOrNull(position.speedAccuracy),
-      headingAccuracyDegrees: _nonNegativeOrNull(position.headingAccuracy),
-    );
-  }
 
   final double latitude;
   final double longitude;
@@ -124,20 +106,5 @@ class ActivityTrackPoint {
       RecordedSensorKind.power => withPowerWatts(value),
       RecordedSensorKind.cadence => withCadenceRpm(value),
     };
-  }
-
-  static double? _finiteOrNull(double value) {
-    return value.isFinite ? value : null;
-  }
-
-  static double? _nonNegativeOrNull(double value) {
-    return value.isFinite && !value.isNegative ? value : null;
-  }
-
-  static double? _headingOrNull(double value) {
-    if (!value.isFinite || value.isNegative) {
-      return null;
-    }
-    return value.remainder(360);
   }
 }

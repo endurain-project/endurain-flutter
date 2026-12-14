@@ -3,6 +3,10 @@
     <string name="activity_recording_notification_title" translatable="false">Endurain</string>
     <string name="activity_recording_notification_text">Recording activity</string>
     <string name="activity_recording_notification_starting">Starting a recording</string>
+    <!-- Recording notification text: the distance and pace or speed labels and values, already localized by the app. -->
+    <string name="activity_recording_notification_metrics" translatable="false">%1$s %2$s · %3$s %4$s</string>
+    <!-- Recording notification title while paused: the activity type and "Paused", already localized by the app. -->
+    <string name="activity_recording_notification_paused" translatable="false">%1$s · %2$s</string>
     <string name="activity_recording_channel_name">Activity recording</string>
     <string name="activity_recording_channel_description">Ongoing notification shown while recording an activity.</string>
     <string name="activity_recording_interrupted_title">Recording interrupted</string>

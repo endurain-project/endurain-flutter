@@ -87,6 +87,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Afslut eller kassér den aktuelle optagelse, før du sletter lokale data';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Disse data blev gemt af en nyere version af Endurain. Opdater appen for at åbne dem.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Denne konto er allerede ved at blive slettet';
 
@@ -249,6 +253,10 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Kunne ikke nå serveren. Tjek din forbindelse og serveradressen';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Kunne ikke oprette en sikker forbindelse til serveren. Tjek, at dens certifikat er gyldigt og godkendt af denne enhed, og at enhedens dato og klokkeslæt er korrekte.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -807,6 +815,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'Sat på pause';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Åbn Endurain for at fortsætte optagelsen';
 
   @override
   String get startCountdownSettingsTitle => 'Nedtælling før start';

@@ -88,6 +88,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Avsluta eller förkasta den pågående inspelningen innan du tar bort lokala data';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'De här uppgifterna sparades av en nyare version av Endurain. Uppdatera appen för att öppna dem.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Det här kontot håller redan på att tas bort';
 
@@ -254,6 +258,10 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get errorNetworkUnavailable =>
       'Det gick inte att nå servern. Kontrollera din anslutning och serveradressen';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Det gick inte att upprätta en säker anslutning till servern. Kontrollera att dess certifikat är giltigt och betrott av den här enheten, och att enhetens datum och tid är rätt.';
 
   @override
   String get errorServerUpgradeInProgress =>
@@ -812,6 +820,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get activityPausedIndicator => 'Pausad';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Öppna Endurain för att fortsätta inspelningen';
 
   @override
   String get startCountdownSettingsTitle => 'Nedräkning före start';

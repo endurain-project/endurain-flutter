@@ -48,7 +48,7 @@ struct StartView: View {
                         } label: {
                             Label(type.title, systemImage: type.symbolName)
                         }
-                        .disabled(workout.phase != .idle)
+                        .disabled(workout.phase != .idle || workout.locationAccess == .denied)
                     }
                 }
                 Section {
@@ -61,9 +61,9 @@ struct StartView: View {
                 } footer: {
                     Text("Time to get ready before recording starts.")
                 }
-                if workout.isLocationDenied {
+                if let note = Self.locationNote(workout.locationAccess) {
                     Section {
-                        Text("Location is off for Endurain. Workouts without a GPS route can't be uploaded yet.")
+                        Text(note)
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -77,6 +77,18 @@ struct StartView: View {
                 }
             }
             .navigationTitle("Endurain")
+        }
+    }
+
+    /// Why a workout does not start, while location access stops it.
+    private static func locationNote(_ access: WorkoutLocationAccess) -> LocalizedStringKey? {
+        switch access {
+        case .denied:
+            return "Location is off for Endurain. Turn it on in Settings to record a workout."
+        case .approximate:
+            return "Endurain needs precise location to record a workout."
+        case .allowed, .notAsked:
+            return nil
         }
     }
 
@@ -190,13 +202,16 @@ struct ActiveWorkoutView: View {
     }
 }
 
-/// The four metrics of a running workout, large enough to read at a glance,
-/// and one note below them.
+/// The five metrics of a running workout, large enough to read at a glance,
+/// and one note below them. The lines share the page's height and shrink
+/// to fit it on the smaller watches.
 struct MetricsView: View {
     @Environment(WorkoutManager.self) private var workout
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     var body: some View {
+        // Read with the view, not on every tick of the timeline below.
+        let usesMiles = WorkoutFormat.usesMiles(phoneChoice: WorkoutGlanceStore.shared.load().usesMiles)
         // The always-on display refreshes once a minute, so it shows whole
         // minutes and the timeline does not wake the app every second.
         TimelineView(.periodic(from: .now, by: isLuminanceReduced ? 60 : 1)) { context in
@@ -204,7 +219,7 @@ struct MetricsView: View {
                 let display = WorkoutMetricsDisplay(
                     state,
                     alwaysOn: isLuminanceReduced,
-                    imperial: WorkoutFormat.usesMiles
+                    imperial: usesMiles
                 )
                 VStack(alignment: .leading, spacing: 0) {
                     MetricLine(line: .init(value: display.time), color: timeColor)
@@ -218,7 +233,10 @@ struct MetricsView: View {
                         .accessibilityValue(Text(display.heartRate.spokenValue))
                     MetricLine(line: display.distance)
                         .accessibilityLabel(Text("Distance"))
-                        .accessibilityValue(Text(WorkoutFormat.spokenDistance(state.distanceMeters)))
+                        .accessibilityValue(Text(WorkoutFormat.spokenDistance(state.distanceMeters, usesMiles: usesMiles)))
+                    MetricLine(line: display.calories)
+                        .accessibilityLabel(Text("Calories"))
+                        .accessibilityValue(Text(display.calories.spokenValue))
                     if let note = display.note {
                         NoteText(note: note)
                     }
@@ -251,7 +269,8 @@ struct MetricLine: View {
             }
         }
         .lineLimit(1)
-        .minimumScaleFactor(0.6)
+        .minimumScaleFactor(0.5)
+        .frame(maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }
@@ -287,7 +306,14 @@ struct SummaryView: View {
                 Text(WorkoutFormat.duration(summary.elapsedSeconds))
                     .font(.system(.title2, design: .rounded).monospacedDigit())
                 if summary.distanceMeters != nil {
-                    Text(WorkoutFormat.distance(summary.distanceMeters))
+                    Text(WorkoutFormat.distance(
+                        summary.distanceMeters,
+                        usesMiles: WorkoutFormat.usesMiles(phoneChoice: WorkoutGlanceStore.shared.load().usesMiles)
+                    ))
+                        .font(.system(.title3, design: .rounded).monospacedDigit())
+                }
+                if let calories = WorkoutFormat.calories(summary.caloriesKilocalories) {
+                    Text("\(calories) kcal")
                         .font(.system(.title3, design: .rounded).monospacedDigit())
                 }
                 if summary.hasRoute {

@@ -243,7 +243,9 @@ Three other features request HealthKit share access, outside Health sync:
   AirPods Pro 3) during a recording. The session is always discarded, never
   saved to Health.
 - The Apple Watch app saves each recorded workout and its route to Health, and
-  requests share access for workouts, routes, distance and active energy.
+  requests share access for workouts, routes, distance and active energy. It
+  also requests read access for the heart rate, distance and active and
+  resting energy its workout screens show.
 - "Save to health" saves each recording made on the iPhone to Health with its
   route, distance and heart rate, and requests share access for workouts,
   routes, walking/running and cycling distance, and heart rate once, after the
@@ -490,9 +492,9 @@ are in `ios/Shared/Platform`.
 - To run it, open `ios/Runner.xcworkspace` in Xcode and run the
   `EndurainWatch` scheme on a paired watch or a watchOS simulator paired with
   an iPhone simulator.
-- Workouts without a GPS route (location denied, or no fix) stay queued on
-  both devices, because the server does not accept a GPX without track points
-  yet. The watch keeps every workout until the phone confirms it, and sends a
+- Workouts without a GPS route (no fix, or location turned off during the
+  workout) stay queued on both devices, because the server does not accept a
+  GPX without track points yet. The watch keeps every workout until the phone confirms it, and sends a
   delivered workout again if the phone has not confirmed it, the next time
   the watch syncs (the phone ignores duplicates). The first resend waits 10
   minutes and each later one twice as long, up to 24 hours. Workouts the phone
@@ -554,8 +556,8 @@ also needs the Wear OS app's bundle; see
 
 The Wear OS app (`android/wear`, Kotlin, Compose for Wear OS, Wear OS 3 or
 newer) records outdoor runs, rides, walks and hikes with Health Services
-(GPS, heart rate, distance) and hands each finished session to the phone
-over the Wearable Data Layer. The phone app keeps it in a durable inbox
+(GPS, heart rate, distance, calories) and hands each finished session to the
+phone over the Wearable Data Layer. The phone app keeps it in a durable inbox
 until Endurain has stored it as a local activity, which then uploads like
 any other; only then does the watch delete its copy. Code shared by both
 apps (the protocol, the handoff envelope and the file stores) lives in
@@ -615,6 +617,7 @@ key:
 ```bash
 # Phone app → build/app/outputs/bundle/release/app-release.aab
 flutter build appbundle --release \
+  --split-debug-info=build/debug-info \
   --dart-define=ENDURAIN_CRASH_REPORTING_DSN='https://<key>@diagnostics.endurain.com/<project>'
 
 # Wear OS app → android/wear/build/outputs/bundle/release/endurain-wear-release.aab
@@ -625,6 +628,11 @@ cd android
 
 The `--dart-define` only applies to the Flutter phone app; the watch app is
 native Kotlin and has no crash-reporting DSN.
+
+Keep `build/debug-info` from each release build: its crash reports can only be
+symbolicated with that build's symbols (`flutter symbolize`). The **Build
+Android** workflow attaches them to the GitHub release as
+`app-release-debug-info.zip`.
 
 #### Builds without the Wear OS link
 
@@ -637,9 +645,17 @@ the rest of the app is unchanged:
 flutter build apk --release --android-project-arg=endurain.wearable=false
 ```
 
-Releases ship one APK (arm64 only, built with `--target-platform android-arm64`), with the Wear OS link. Leaving the link out does not
-make the app free of Google Play Services: `geolocator_android` brings
-`play-services-location` either way.
+Leaving the link out also leaves out every other Google Play Services
+library, so that build is free of Google Play Services: `geolocator_android`,
+which would bring `play-services-location`, then reads the map's position from
+Android's `LocationManager` instead of the fused location provider. CI checks
+that this build depends on no Google Play Services library.
+
+Releases ship both phone APKs, arm64 only (`--target-platform android-arm64`),
+with the same version and upload key: `app-release.apk` with the Wear OS link,
+and `app-release-no-play-services.apk` without it, for phones without Google
+Play Services. Both come from the same Dart code, so
+`app-release-debug-info.zip` symbolicates either.
 
 ## Project Structure
 

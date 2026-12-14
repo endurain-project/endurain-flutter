@@ -31,7 +31,7 @@ class ExercisePermissionsTest {
     fun bodySensorsDoesNotCoverHeartRateFromApi36() {
         val granted = setOf(location, activityRecognition, bodySensors)
         assertEquals(
-            setOf(WorkoutMetric.LOCATION, WorkoutMetric.DISTANCE, WorkoutMetric.SPEED),
+            setOf(WorkoutMetric.LOCATION, WorkoutMetric.DISTANCE, WorkoutMetric.SPEED, WorkoutMetric.CALORIES),
             ExercisePermissions.permitted(36, granted::contains),
         )
         assertEquals(
@@ -43,6 +43,11 @@ class ExercisePermissionsTest {
     @Test
     fun speedNeedsActivityRecognitionLikeDistance() {
         assertEquals(activityRecognition, ExercisePermissions.required(WorkoutMetric.SPEED, 34))
+    }
+
+    @Test
+    fun caloriesNeedActivityRecognition() {
+        assertEquals(activityRecognition, ExercisePermissions.required(WorkoutMetric.CALORIES, 34))
     }
 
     @Test

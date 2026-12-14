@@ -20,6 +20,7 @@
     <string name="permissions_blocked">Locația este dezactivată pentru Endurain. Activeaz-o în Setări pentru a înregistra antrenamente.</string>
     <string name="open_settings">Deschide setările</string>
     <string name="start_failed">Antrenamentul nu a putut fi pornit.</string>
+    <string name="workout_stopped">Sesiunea de antrenament s-a oprit neașteptat.</string>
     <string name="exercise_unsupported">Acest ceas nu poate înregistra această activitate.</string>
     <string name="queue_failed">Antrenamentul nu a putut fi pus în coadă pentru telefon. Se va reîncerca.</string>
     <string name="notification_channel">Antrenament</string>
@@ -32,6 +33,7 @@
     <string name="countdown_seconds_left">Secunde rămase: %1$d</string>
     <string name="countdown_start_now">Pornește acum</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -54,4 +56,9 @@
     <string name="complication_label">Ultimul antrenament</string>
     <string name="complication_to_sync">De sincr.</string>
     <string name="heart_rate_description">Ritm cardiac: %1$d bătăi pe minut</string>
+    <string name="workout_alert_channel">Alerte de antrenament</string>
+    <string name="workout_interrupted_title">Antrenament întrerupt</string>
+    <string name="workout_interrupted_text">Atingeți pentru a reveni la el</string>
+    <string name="workout_ended_early_title">Antrenamentul s-a încheiat mai devreme</string>
+    <string name="workout_ended_early_text">A fost salvat și va fi trimis pe telefon.</string>
 </resources>

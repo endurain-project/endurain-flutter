@@ -1,3 +1,4 @@
+import CoreLocation
 import HealthKit
 import XCTest
 
@@ -13,11 +14,18 @@ final class WorkoutManagerFailureTests: XCTestCase {
     /// The interrupted workouts the manager asked to save to Health.
     private var savedInterrupted: [String] = []
     private var interruptedSaveError: Error?
+    /// What each HealthKit recovery query answers, in order; a failure once
+    /// they run out.
+    private var recoveryAnswers: [Result<HKWorkoutSession?, Error>] = []
+    private var recoveryQueries = 0
+    /// How many times the user was told a workout ended early.
+    private var endedEarlyNotices = 0
 
     private var directory: URL!
     private var outbox: HandoffFileStore!
     private var defaults: UserDefaults!
     private var suiteName: String!
+    private var store: WatchRecordingStore!
     private var manager: WorkoutManager!
     private var sessionId: ObjectIdentifier!
 
@@ -38,8 +46,9 @@ final class WorkoutManagerFailureTests: XCTestCase {
 
     private func makeManager(endTimeout: Duration) -> WorkoutManager {
         let glance = WorkoutGlanceStore(defaults: defaults) {}
+        store = WatchRecordingStore(directory: directory.appendingPathComponent("recording", isDirectory: true))
         return WorkoutManager(
-            store: WatchRecordingStore(directory: directory.appendingPathComponent("recording", isDirectory: true)),
+            store: store,
             glance: glance,
             phoneLink: PhoneLink(outbox: outbox, defaults: defaults, glance: glance),
             endTimeout: endTimeout,
@@ -48,7 +57,14 @@ final class WorkoutManagerFailureTests: XCTestCase {
                 XCTAssertEqual(self.queuedCount(), 1)
                 self.savedInterrupted.append(recording.sessionId)
                 if let error = self.interruptedSaveError { throw error }
-            }
+            },
+            recoverSession: { [unowned self] in
+                self.recoveryQueries += 1
+                guard !self.recoveryAnswers.isEmpty else { throw SessionFailure() }
+                return try self.recoveryAnswers.removeFirst().get()
+            },
+            restoreBackoff: [.zero, .zero],
+            notifyEndedEarly: { [unowned self] in self.endedEarlyNotices += 1 }
         )
     }
 
@@ -67,7 +83,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
             activityType: .run,
             startedAt: Date().addingTimeInterval(-60)
         )
-        try manager.store.begin(recording)
+        try store.begin(recording)
         manager.attach(
             session: session,
             builder: session.associatedWorkoutBuilder(),
@@ -91,6 +107,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
 
     func testAFailedSessionFinishesTheWorkoutAndQueuesItOnce() async throws {
         try attachSession(phase: .running)
+        manager.caloriesKilocalories = 98.6
 
         await manager.handleSessionFailure(SessionFailure(), from: sessionId)
 
@@ -98,6 +115,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
             return XCTFail("expected a finished workout, got \(manager.phase)")
         }
         XCTAssertEqual(summary.activityType, .run)
+        XCTAssertEqual(summary.caloriesKilocalories, 98.6)
         // HealthKit refused to finish a workout it never started.
         XCTAssertFalse(summary.isSavedToHealth)
         XCTAssertNil(manager.session)
@@ -235,8 +253,8 @@ final class WorkoutManagerFailureTests: XCTestCase {
                 segmentIndex: 0
             )
         }
-        try manager.store.begin(recording)
-        try manager.store.append(points)
+        try store.begin(recording)
+        try store.append(points)
         return (recording, points)
     }
 
@@ -248,6 +266,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
         XCTAssertEqual(queuedCount(), 1)
         XCTAssertEqual(savedInterrupted, ["session-1"])
         XCTAssertNil(manager.errorMessage)
+        XCTAssertEqual(endedEarlyNotices, 1)
     }
 
     func testAnInterruptedWorkoutHealthRefusesStillReachesTheIPhone() async throws {
@@ -258,6 +277,26 @@ final class WorkoutManagerFailureTests: XCTestCase {
 
         XCTAssertEqual(queuedCount(), 1)
         XCTAssertNotNil(manager.errorMessage)
+        // The iPhone still gets it, as the notice says.
+        XCTAssertEqual(endedEarlyNotices, 1)
+    }
+
+    func testAnInterruptedWorkoutThatCannotBeQueuedIsNotAnnouncedAsSaved() async throws {
+        let workout = try interruptedWorkout()
+        // A file where the outbox folder goes makes the write fail.
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try Data().write(to: directory.appendingPathComponent("outbox"))
+
+        await manager.finishInterrupted(workout.recording, points: workout.points)
+
+        XCTAssertEqual(
+            manager.errorMessage,
+            String(localized: "The workout could not be queued for your iPhone. It will be retried.")
+        )
+        XCTAssertEqual(savedInterrupted, [])
+        XCTAssertEqual(endedEarlyNotices, 0)
+        let kept = await manager.writer.load()
+        XCTAssertEqual(kept?.recording.sessionId, "session-1")
     }
 
     func testAnInterruptedWorkoutHealthRefusesKeepsAnEarlierNotice() async throws {
@@ -277,6 +316,53 @@ final class WorkoutManagerFailureTests: XCTestCase {
         XCTAssertNil(manager.errorMessage)
     }
 
+    // MARK: - Restoring at launch
+
+    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) async {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline, !condition() {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
+    func testARecordingHealthKitNoLongerRunsIsQueuedAndCleared() async throws {
+        _ = try interruptedWorkout()
+        recoveryAnswers = [.success(nil)]
+
+        manager.restoreUnfinishedRecording()
+        await waitUntil { self.savedInterrupted == ["session-1"] }
+
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertEqual(endedEarlyNotices, 1)
+        XCTAssertEqual(manager.phase, .idle)
+        let left = await manager.writer.load()
+        XCTAssertNil(left)
+    }
+
+    func testARestoreThatCannotAskHealthKitKeepsTheRecordingAndRetriesOnDismiss() async throws {
+        _ = try interruptedWorkout()
+        recoveryAnswers = []
+
+        manager.restoreUnfinishedRecording()
+        await waitUntil { self.manager.errorMessage != nil }
+
+        // The first try and one per backoff wait.
+        XCTAssertEqual(recoveryQueries, 3)
+        XCTAssertEqual(manager.errorMessage, WorkoutManager.restoreFailedMessage)
+        XCTAssertEqual(manager.phase, .idle)
+        XCTAssertEqual(queuedCount(), 0)
+        XCTAssertEqual(endedEarlyNotices, 0)
+        let kept = await manager.writer.load()
+        XCTAssertEqual(kept?.recording.sessionId, "session-1")
+
+        recoveryAnswers = [.success(nil)]
+        manager.dismissError()
+        await waitUntil { self.savedInterrupted == ["session-1"] }
+
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertNil(manager.errorMessage)
+    }
+
     func testAnEmptyInterruptedWorkoutIsDropped() async throws {
         let recording = WatchRecording(sessionId: "session-1", activityType: .run, startedAt: Date())
 
@@ -284,5 +370,28 @@ final class WorkoutManagerFailureTests: XCTestCase {
 
         XCTAssertEqual(queuedCount(), 0)
         XCTAssertEqual(savedInterrupted, [])
+        XCTAssertEqual(endedEarlyNotices, 0)
+    }
+
+    func testLocationAccessFollowsTheAuthorizationAndAccuracy() {
+        XCTAssertEqual(WorkoutLocationAccess(status: .notDetermined, accuracy: .fullAccuracy), .notAsked)
+        XCTAssertEqual(WorkoutLocationAccess(status: .denied, accuracy: .fullAccuracy), .denied)
+        XCTAssertEqual(WorkoutLocationAccess(status: .restricted, accuracy: .reducedAccuracy), .denied)
+        XCTAssertEqual(WorkoutLocationAccess(status: .authorizedWhenInUse, accuracy: .reducedAccuracy), .approximate)
+        XCTAssertEqual(WorkoutLocationAccess(status: .authorizedAlways, accuracy: .reducedAccuracy), .approximate)
+        XCTAssertEqual(WorkoutLocationAccess(status: .authorizedWhenInUse, accuracy: .fullAccuracy), .allowed)
+        XCTAssertEqual(WorkoutLocationAccess(status: .authorizedAlways, accuracy: .fullAccuracy), .allowed)
+    }
+
+    func testAWorkoutDoesNotStartWithoutPreciseLocation() async {
+        for access in [WorkoutLocationAccess.notAsked, .denied, .approximate] {
+            manager.locationAccess = access
+
+            await manager.start(.run)
+
+            XCTAssertEqual(manager.phase, .idle, "\(access)")
+            XCTAssertNil(manager.activityType, "\(access)")
+            XCTAssertNil(manager.errorMessage, "\(access)")
+        }
     }
 }

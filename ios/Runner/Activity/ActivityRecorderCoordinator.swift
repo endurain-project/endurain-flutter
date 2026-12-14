@@ -5,6 +5,11 @@ import Foundation
 
 /// Bridges native recorder events to the Flutter `EventChannel` sink.
 ///
+/// Each recorder pipeline owns one (`ActivityRecorderPipeline.events`), and
+/// the channel that drives the recorder attaches its Flutter listener to it,
+/// so a recorder's events reach only its own channel's listener. The app
+/// runs one recorder; the tests run their own beside the hosted app's.
+///
 /// Mirrors the Android `ActivityRecorderCoordinator`. Event payloads are
 /// versioned and use the same `type`/`session`/`points`/`reason` keys the Dart
 /// channel parser expects. Main-actor isolated, which is where the platform
@@ -13,13 +18,9 @@ import Foundation
 /// diagnostics; only structured, channel-bound payloads.
 @MainActor
 final class ActivityRecorderCoordinator {
-    static let shared = ActivityRecorderCoordinator()
-
     private let payloadVersion = ActivityRecorderChannel.payloadVersion
 
     private var eventSink: FlutterEventSink?
-
-    private init() {}
 
     func attach(_ sink: @escaping FlutterEventSink) {
         eventSink = sink
@@ -87,6 +88,7 @@ final class ActivityRecorderCoordinator {
     static let eventFailed = "failed"
     static let eventRecoverableStateChanged = "recoverableStateChanged"
 
+    static let reasonLocationStreamFailed = "locationStreamFailed"
     static let reasonPermissionLost = "permissionLost"
     static let reasonPersistenceFailed = "persistenceFailed"
     static let reasonPrecisionRequired = "precisionRequired"

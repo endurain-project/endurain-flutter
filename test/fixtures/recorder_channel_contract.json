@@ -1,6 +1,6 @@
 {
-  "description": "The phone recorder channel contract between Dart (NativeActivityRecorderChannelContract and ActivityRecorderFailureReason), Kotlin (ActivityRecorderChannel and ActivityRecorderCoordinator) and Swift (the same two types). Each platform's constants must equal 'shared' plus its own '<platform>Only' list; Dart declares the union of all three, since it calls both platforms. On iOS Dart reads the BLE sensors and hands their samples to the native log (Android's foreground service reads them itself), and only iOS shows a Live Activity; only Android asks for the notification permission; Android reports a failed store write as store_read_failed; the iOS recorder emits only the shared failure reasons. Read by recorder_channel_contract_test.dart, RecorderChannelContractTest.kt and NativeSharedVectorsTests.swift.",
-  "payloadVersion": 5,
+  "description": "The phone recorder channel contract between Dart (NativeActivityRecorderChannelContract and ActivityRecorderFailureReason), Kotlin (ActivityRecorderChannel and ActivityRecorderCoordinator) and Swift (the same two types). Each platform's constants must equal 'shared' plus its own '<platform>Only' list; Dart declares the union of all three, since it calls both platforms. On iOS Dart reads the BLE sensors and hands their samples to the native log (Android's foreground service reads them itself), and Android shows the Live Activity content in its recording notification; only Android asks for the notification permission; the iOS recorder emits only the shared failure reasons. Read by recorder_channel_contract_test.dart, RecorderChannelContractTest.kt and NativeSharedVectorsTests.swift.",
+  "payloadVersion": 6,
   "methodChannel": "endurain/activity_recorder/methods",
   "eventChannel": "endurain/activity_recorder/events",
   "methods": {
@@ -15,15 +15,15 @@
       "speakAnnouncementPreview",
       "speakCue",
       "beginStartWarmUp",
-      "endStartWarmUp"
+      "endStartWarmUp",
+      "updateLiveActivity"
     ],
     "androidOnly": [
       "requestNotificationPermission"
     ],
     "iosOnly": [
       "appendSensorSample",
-      "drainSensorSamples",
-      "updateLiveActivity"
+      "drainSensorSamples"
     ]
   },
   "eventTypes": {
@@ -43,12 +43,12 @@
   },
   "failureReasons": {
     "shared": [
+      "locationStreamFailed",
       "permissionLost",
       "persistenceFailed",
       "precisionRequired"
     ],
     "androidOnly": [
-      "locationStreamFailed",
       "locationUnavailable"
     ],
     "iosOnly": []
@@ -59,11 +59,10 @@
       "invalid_state",
       "service_start_failed",
       "unsupported_version",
-      "store_read_failed"
+      "store_read_failed",
+      "store_write_failed"
     ],
     "androidOnly": [],
-    "iosOnly": [
-      "store_write_failed"
-    ]
+    "iosOnly": []
   }
 }

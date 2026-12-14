@@ -18,6 +18,9 @@ import Foundation
 final class ActivityRecorderPipeline {
     let store: ActiveActivityStore
 
+    /// Where every operation reports to Flutter.
+    let events = ActivityRecorderCoordinator()
+
     /// Called after the pipeline saved a session, or with nil after it
     /// cleared the recording, in the order of the writes. Every native state
     /// change of a recording goes through here, so the Live Activity follows
@@ -51,7 +54,7 @@ final class ActivityRecorderPipeline {
         do {
             try await store.saveSession(session)
         } catch {
-            ActivityRecorderCoordinator.shared.emitFailed(
+            events.emitFailed(
                 ActivityRecorderCoordinator.reasonPersistenceFailed
             )
             return false
@@ -67,7 +70,7 @@ final class ActivityRecorderPipeline {
         do {
             try await store.clear()
         } catch {
-            ActivityRecorderCoordinator.shared.emitFailed(
+            events.emitFailed(
                 ActivityRecorderCoordinator.reasonPersistenceFailed
             )
             return false
