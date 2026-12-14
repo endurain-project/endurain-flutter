@@ -116,6 +116,12 @@ enum WorkoutFormat {
         return perHour.formatted(decimals(fractionLength: 1, locale: locale))
     }
 
+    /// Whole kilocalories without the unit, an exact half rounding up; nil
+    /// when not known. Pinned by test/fixtures/watch_calories_vectors.json.
+    static func calories(_ kilocalories: Double?, locale: Locale = .current) -> String? {
+        return kilocalories.map { $0.formatted(decimals(fractionLength: 0, locale: locale)) }
+    }
+
     /// A number with [fractionLength] decimals, an exact tie rounded up as
     /// on the phone and Wear OS (`FormatStyle` rounds ties to even).
     private static func decimals(fractionLength: Int, locale: Locale) -> FloatingPointFormatStyle<Double> {

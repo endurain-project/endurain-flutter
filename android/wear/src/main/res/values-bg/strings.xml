@@ -32,6 +32,7 @@
     <string name="countdown_seconds_left">Оставащи секунди: %1$d</string>
     <string name="countdown_start_now">Старт сега</string>
     <string name="distance_km">%1$s км</string>
+    <string name="calories_kcal">%1$s ккал</string>
     <string name="distance_mi">%1$s ми</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>

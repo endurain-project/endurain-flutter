@@ -42,6 +42,20 @@ class WorkoutFormatTest {
     }
 
     @Test
+    fun caloriesMatchTheSharedVectors() {
+        for (vector in SharedFixtures.load("watch_calories_vectors.json").objects("cases")) {
+            assertEquals(
+                vector.getString("name"),
+                if (vector.isNull("expected")) null else vector.getString("expected"),
+                WorkoutFormat.calories(
+                    if (vector.isNull("kilocalories")) null else vector.getDouble("kilocalories"),
+                    Locale.US,
+                ),
+            )
+        }
+    }
+
+    @Test
     fun imperialRegionsMatchTheSharedFixture() {
         val regions = SharedFixtures.load("imperial_regions.json").getJSONArray("regions")
         val fixture = (0 until regions.length()).map { regions.getString(it) }.toSet()

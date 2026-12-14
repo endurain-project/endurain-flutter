@@ -33,6 +33,8 @@
     <string name="countdown_seconds_left">Seconds left: %1$d</string>
     <string name="countdown_start_now">Start now</string>
     <string name="distance_km">%1$s km</string>
+    <!-- The calories burned in a workout, in whole kilocalories. -->
+    <string name="calories_kcal">%1$s kcal</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>
@@ -59,5 +61,6 @@
     <string name="heart_rate_display" translatable="false">♥ %1$d</string>
     <string name="heart_rate_none" translatable="false">♥ --</string>
     <string name="heart_rate_none_value" translatable="false">--</string>
+    <string name="calories_none" translatable="false">--</string>
     <string name="heart_rate_description" tools:ignore="PluralsCandidate">Heart rate %1$d beats per minute</string>
 </resources>

@@ -32,6 +32,7 @@
     <string name="countdown_seconds_left">剩餘秒數：%1$d</string>
     <string name="countdown_start_now">立即開始</string>
     <string name="distance_km">%1$s km</string>
+    <string name="calories_kcal">%1$s 大卡</string>
     <string name="distance_mi">%1$s mi</string>
     <string name="pace_km">%1$s /km</string>
     <string name="pace_mi">%1$s /mi</string>

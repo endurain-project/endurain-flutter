@@ -50,6 +50,7 @@ final class WorkoutManager: NSObject {
         let distanceMeters: Double?
         let hasRoute: Bool
         let isSavedToHealth: Bool
+        let caloriesKilocalories: Double?
     }
 
     /// Saves a workout whose HealthKit session is gone, ended at the date.
@@ -73,6 +74,8 @@ final class WorkoutManager: NSObject {
     private(set) var activityType: WatchActivityType?
     var distanceMeters: Double?
     var heartRateBpm: Int?
+    /// Total kilocalories burned so far, active and resting.
+    var caloriesKilocalories: Double?
     /// Whether GPS fixes and heart-rate readings arrive, from the countdown on.
     var signals = WorkoutSignals()
     var speed = WorkoutSpeed()
@@ -185,6 +188,7 @@ final class WorkoutManager: NSObject {
             distanceMeters: distanceMeters,
             speedMetersPerSecond: speed.metersPerSecond(at: date),
             heartRateBpm: heartRateBpm,
+            caloriesKilocalories: caloriesKilocalories,
             gps: signals.gps(at: date),
             heartRate: signals.heartRate(at: date),
             isLocationDenied: isLocationDenied
@@ -407,6 +411,7 @@ final class WorkoutManager: NSObject {
         activityType = recording.activityType
         distanceMeters = nil
         heartRateBpm = nil
+        caloriesKilocalories = nil
         speed.reset()
         autoPause = WorkoutAutoPause(settings: recording.autoPause, now: Date())
         awaitingAutomaticTransition = false

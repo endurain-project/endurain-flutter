@@ -41,6 +41,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
   - The map screen docks the recording controls in a panel beside the map instead of floating them over it.
 - Screen readers announce the map and the route preview, read each live recording stat as its name and value together, and announce when a recording pauses itself.
 - On Android, the recording notification shows the elapsed time, distance and pace or speed, as the iPhone Live Activity does, and says when the recording is paused.
+- The Wear OS and Apple Watch apps show the calories burned on the workout screen and in the summary: the total since the start, resting and active, as Health Services and HealthKit estimate it. The Apple Watch app asks once for read access to active and resting energy in Health.
 
 ### Changed
 

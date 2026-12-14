@@ -54,6 +54,12 @@ internal fun Resources.paceOrSpeedMetric(
     return MetricText(getString(if (imperial) R.string.pace_mi else R.string.pace_km, pace), pace)
 }
 
+/** The calories burned, such as "187 kcal", or "-- kcal" before Health Services reports them. */
+internal fun Resources.caloriesMetric(kilocalories: Double?): MetricText {
+    val value = WorkoutFormat.calories(kilocalories) ?: getString(R.string.calories_none)
+    return MetricText(getString(R.string.calories_kcal, value), value)
+}
+
 /** The distance (when known) and duration of [summary], such as "5.20 km · 32:10". */
 internal fun Resources.workoutMetrics(summary: WorkoutSummary): String =
     listOfNotNull(summary.distanceMeters?.let { distanceText(it) }, WorkoutFormat.duration(summary.elapsedMillis))

@@ -21,6 +21,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecording
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,6 +61,7 @@ class WorkoutScreensTest {
         distanceMeters = 2_400.0,
         heartRateBpm = 142,
         speedMetersPerSecond = 3.0,
+        caloriesKilocalories = 187.4,
         missingMetrics = missing,
     )
 
@@ -101,11 +103,13 @@ class WorkoutScreensTest {
     @Test
     fun theSummaryShowsTheWorkoutAndCloses() {
         var done = 0
-        val summary = WorkoutSummary(WatchActivityType.RUN, 0, 65_000, 1_500.0, hasRoute = false)
+        val summary =
+            WorkoutSummary(WatchActivityType.RUN, 0, 65_000, 1_500.0, hasRoute = false, caloriesKilocalories = 98.6)
         show { SummaryScreen(summary) { done++ } }
 
         compose.onNode(hasText("01:05")).assertExists()
         compose.onNode(hasText(compose.activity.resources.distanceText(1_500.0))).assertExists()
+        compose.onNode(hasText(string(R.string.calories_kcal, "99"))).assertExists()
         scrollTo(string(R.string.done))
         compose.onNode(hasText(string(R.string.summary_no_route))).assertExists()
         compose.onNode(hasText(string(R.string.done))).performClick()
@@ -116,7 +120,7 @@ class WorkoutScreensTest {
     private fun top(text: String) = compose.onNode(hasText(text)).fetchSemanticsNode().boundsInRoot.top
 
     @Test
-    fun theMetricsPageShowsTimePaceHeartRateAndDistanceInThatOrder() {
+    fun theMetricsPageShowsTimePaceHeartRateDistanceAndCaloriesInThatOrder() {
         showActive(activeState())
         val resources = compose.activity.resources
         val tops =
@@ -125,11 +129,36 @@ class WorkoutScreensTest {
                 resources.paceOrSpeedMetric(WatchActivityType.RUN, 3.0).text,
                 string(R.string.heart_rate_display, 142),
                 resources.distanceText(2_400.0),
+                string(R.string.calories_kcal, "187"),
             ).map { top(it) }
 
         assertEquals(tops.sorted(), tops)
         assertEquals(tops.size, tops.toSet().size)
-        compose.onNode(hasText(resources.distanceText(2_400.0))).assertIsDisplayed()
+        compose.onNode(hasText(string(R.string.calories_kcal, "187"))).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w192dp-h192dp-small-notlong-round-watch-xhdpi-keyshidden-nonav")
+    fun everyLineAndTheNoteFitASmallWatch() {
+        showActive(activeState(paused = true, pausedAutomatically = true))
+        val height = compose.onRoot().fetchSemanticsNode().boundsInRoot.bottom
+
+        for (text in listOf("00:00", string(R.string.calories_kcal, "187"), string(R.string.auto_paused))) {
+            val bounds = compose.onNode(hasText(text)).fetchSemanticsNode().boundsInRoot
+            assertTrue(text, bounds.top >= 0f && bounds.bottom <= height)
+        }
+    }
+
+    @Test
+    fun caloriesShowAPlaceholderUntilKnown() {
+        showActive(activeState().copy(caloriesKilocalories = null))
+        compose.onNode(hasText(string(R.string.calories_kcal, string(R.string.calories_none)))).assertExists()
+    }
+
+    @Test
+    fun caloriesHideWithoutTheirPermission() {
+        showActive(activeState(missing = setOf(WorkoutMetric.CALORIES)))
+        compose.onNode(hasText(string(R.string.calories_kcal, "187"))).assertDoesNotExist()
     }
 
     @Test

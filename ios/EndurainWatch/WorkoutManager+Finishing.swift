@@ -63,7 +63,8 @@ extension WorkoutManager {
             elapsedSeconds: elapsed,
             distanceMeters: distanceMeters,
             hasRoute: !recordedPoints.isEmpty,
-            isSavedToHealth: health.isSaved
+            isSavedToHealth: health.isSaved,
+            caloriesKilocalories: caloriesKilocalories
         )
         detach()
         phase = .finished(summary)

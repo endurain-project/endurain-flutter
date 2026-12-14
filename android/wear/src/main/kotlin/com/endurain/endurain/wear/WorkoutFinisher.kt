@@ -78,6 +78,7 @@ internal class WorkoutFinisher(
         val elapsed = session.activeDurationMillis ?: current.elapsedMillis(end)
         val recorded = session.track.points()
         val distance = session.state.value.distanceMeters
+        val calories = session.state.value.caloriesKilocalories
         session.detach()
         session.state.update { it.copy(phase = WorkoutPhase.Ending) }
 
@@ -88,6 +89,7 @@ internal class WorkoutFinisher(
                 elapsedMillis = elapsed,
                 distanceMeters = distance,
                 hasRoute = recorded.isNotEmpty(),
+                caloriesKilocalories = calories,
             )
         val queued =
             try {

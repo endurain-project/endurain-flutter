@@ -104,6 +104,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
 
     func testAFailedSessionFinishesTheWorkoutAndQueuesItOnce() async throws {
         try attachSession(phase: .running)
+        manager.caloriesKilocalories = 98.6
 
         await manager.handleSessionFailure(SessionFailure(), from: sessionId)
 
@@ -111,6 +112,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
             return XCTFail("expected a finished workout, got \(manager.phase)")
         }
         XCTAssertEqual(summary.activityType, .run)
+        XCTAssertEqual(summary.caloriesKilocalories, 98.6)
         // HealthKit refused to finish a workout it never started.
         XCTAssertFalse(summary.isSavedToHealth)
         XCTAssertNil(manager.session)

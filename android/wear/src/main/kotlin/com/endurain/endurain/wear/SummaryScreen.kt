@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
@@ -46,6 +47,15 @@ internal fun SummaryScreen(
                 item {
                     Text(
                         distanceText(summary.distanceMeters),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.transformedHeight(this, transformationSpec),
+                    )
+                }
+            }
+            if (summary.caloriesKilocalories != null) {
+                item {
+                    Text(
+                        LocalResources.current.caloriesMetric(summary.caloriesKilocalories).text,
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.transformedHeight(this, transformationSpec),
                     )

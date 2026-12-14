@@ -14,6 +14,7 @@ final class WorkoutMetricsDisplayTests: XCTestCase {
         isEnding: Bool = false,
         speed: Double? = 4,
         heartRateBpm: Int? = 142,
+        calories: Double? = 187.4,
         gps: WorkoutSignal = .available,
         heartRate: WorkoutSignal = .available,
         isLocationDenied: Bool = false
@@ -27,6 +28,7 @@ final class WorkoutMetricsDisplayTests: XCTestCase {
             distanceMeters: 1_500,
             speedMetersPerSecond: speed,
             heartRateBpm: heartRateBpm,
+            caloriesKilocalories: calories,
             gps: gps,
             heartRate: heartRate,
             isLocationDenied: isLocationDenied
@@ -51,6 +53,11 @@ final class WorkoutMetricsDisplayTests: XCTestCase {
         XCTAssertEqual(shown.paceOrSpeed, .init(value: "4:10", unit: "/km"))
         XCTAssertEqual(shown.heartRate, .init(value: "142", unit: "bpm"))
         XCTAssertEqual(shown.distance, .init(value: "1.50", unit: "km"))
+        XCTAssertEqual(shown.calories, .init(value: "187", unit: "kcal"))
+    }
+
+    func testCaloriesShowAPlaceholderUntilHealthKitReportsThem() {
+        XCTAssertEqual(display(state(calories: nil)).calories, .init(value: "--", unit: "kcal", isKnown: false))
     }
 
     func testARideShowsSpeed() {

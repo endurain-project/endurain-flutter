@@ -65,6 +65,15 @@ object WorkoutFormat {
         return String.format(locale, "%.1f", perHour)
     }
 
+    /**
+     * Whole kilocalories without the unit, an exact half rounding up; null
+     * when not known. Pinned by test/fixtures/watch_calories_vectors.json.
+     */
+    fun calories(
+        kilocalories: Double?,
+        locale: Locale = Locale.getDefault(),
+    ): String? = kilocalories?.let { String.format(locale, "%d", it.roundToLong()) }
+
     // The rules here are pinned by test/fixtures/pace_speed_vectors.json,
     // which the phone and the Apple Watch are tested against too.
 

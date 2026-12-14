@@ -101,8 +101,8 @@ internal fun ActiveScreen(
 }
 
 /**
- * Four large lines, in the order the built-in workout apps use: elapsed
- * time, pace or speed, heart rate, distance; then at most one note.
+ * Five large lines, in the order the built-in workout apps use: elapsed
+ * time, pace or speed, heart rate, distance, calories; then at most one note.
  */
 @Composable
 private fun MetricsPage(
@@ -161,6 +161,7 @@ private fun MetricsPage(
             )
         }
         if (WorkoutMetric.DISTANCE !in missing) MetricLine(resources.distanceMetric(state.distanceMeters))
+        if (WorkoutMetric.CALORIES !in missing) MetricLine(resources.caloriesMetric(state.caloriesKilocalories))
         workoutNote(state, ending)?.let { FootnoteText(stringResource(it), maxLines = 1) }
     }
 }

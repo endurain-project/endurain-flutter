@@ -152,8 +152,9 @@ class WorkoutRecorderTest {
             recorder.start(WatchActivityType.RUN)
             runCurrent()
             gateway.registered!!.onUpdate(
-                ExerciseSnapshot(GatewayExerciseState.ACTIVE, distanceTotalMeters = 1234.0),
+                ExerciseSnapshot(GatewayExerciseState.ACTIVE, distanceTotalMeters = 1234.0, caloriesTotal = 98.6),
             )
+            assertEquals(98.6, recorder.state.value.caloriesKilocalories)
 
             recorder.end()
             runCurrent()
@@ -161,6 +162,7 @@ class WorkoutRecorderTest {
             val phase = recorder.state.value.phase
             assertTrue(phase is WorkoutPhase.Finished)
             assertEquals(1234.0, (phase as WorkoutPhase.Finished).summary.distanceMeters)
+            assertEquals(98.6, phase.summary.caloriesKilocalories)
             assertEquals(1, handoffs.size)
             assertEquals(false, store.hasRecording())
             assertEquals(1, platform.serviceStops)
@@ -653,7 +655,10 @@ class WorkoutRecorderTest {
             recorder.restoreUnfinishedRecording()
             runCurrent()
 
-            assertEquals(setOf(WorkoutMetric.DISTANCE, WorkoutMetric.SPEED), recorder.state.value.missingMetrics)
+            assertEquals(
+                setOf(WorkoutMetric.DISTANCE, WorkoutMetric.SPEED, WorkoutMetric.CALORIES),
+                recorder.state.value.missingMetrics,
+            )
         }
 
     @Test

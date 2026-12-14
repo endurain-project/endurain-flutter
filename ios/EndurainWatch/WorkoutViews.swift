@@ -202,8 +202,9 @@ struct ActiveWorkoutView: View {
     }
 }
 
-/// The four metrics of a running workout, large enough to read at a glance,
-/// and one note below them.
+/// The five metrics of a running workout, large enough to read at a glance,
+/// and one note below them. The lines share the page's height and shrink
+/// to fit it on the smaller watches.
 struct MetricsView: View {
     @Environment(WorkoutManager.self) private var workout
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
@@ -231,6 +232,9 @@ struct MetricsView: View {
                     MetricLine(line: display.distance)
                         .accessibilityLabel(Text("Distance"))
                         .accessibilityValue(Text(WorkoutFormat.spokenDistance(state.distanceMeters)))
+                    MetricLine(line: display.calories)
+                        .accessibilityLabel(Text("Calories"))
+                        .accessibilityValue(Text(display.calories.spokenValue))
                     if let note = display.note {
                         NoteText(note: note)
                     }
@@ -263,7 +267,8 @@ struct MetricLine: View {
             }
         }
         .lineLimit(1)
-        .minimumScaleFactor(0.6)
+        .minimumScaleFactor(0.5)
+        .frame(maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }
@@ -300,6 +305,10 @@ struct SummaryView: View {
                     .font(.system(.title2, design: .rounded).monospacedDigit())
                 if summary.distanceMeters != nil {
                     Text(WorkoutFormat.distance(summary.distanceMeters))
+                        .font(.system(.title3, design: .rounded).monospacedDigit())
+                }
+                if let calories = WorkoutFormat.calories(summary.caloriesKilocalories) {
+                    Text("\(calories) kcal")
                         .font(.system(.title3, design: .rounded).monospacedDigit())
                 }
                 if summary.hasRoute {

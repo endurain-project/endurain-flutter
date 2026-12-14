@@ -243,7 +243,9 @@ Three other features request HealthKit share access, outside Health sync:
   AirPods Pro 3) during a recording. The session is always discarded, never
   saved to Health.
 - The Apple Watch app saves each recorded workout and its route to Health, and
-  requests share access for workouts, routes, distance and active energy.
+  requests share access for workouts, routes, distance and active energy. It
+  also requests read access for the heart rate, distance and active and
+  resting energy its workout screens show.
 - "Save to health" saves each recording made on the iPhone to Health with its
   route, distance and heart rate, and requests share access for workouts,
   routes, walking/running and cycling distance, and heart rate once, after the
@@ -554,8 +556,8 @@ also needs the Wear OS app's bundle; see
 
 The Wear OS app (`android/wear`, Kotlin, Compose for Wear OS, Wear OS 3 or
 newer) records outdoor runs, rides, walks and hikes with Health Services
-(GPS, heart rate, distance) and hands each finished session to the phone
-over the Wearable Data Layer. The phone app keeps it in a durable inbox
+(GPS, heart rate, distance, calories) and hands each finished session to the
+phone over the Wearable Data Layer. The phone app keeps it in a durable inbox
 until Endurain has stored it as a local activity, which then uploads like
 any other; only then does the watch delete its copy. Code shared by both
 apps (the protocol, the handoff envelope and the file stores) lives in

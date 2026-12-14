@@ -55,6 +55,11 @@ final class WatchHealthKitTests: XCTestCase {
         XCTAssertEqual(Set(covered), Set(WatchActivityType.allCases.map(\.rawValue)))
     }
 
+    func testTheWorkoutReadsTheEnergyItShowsAsCalories() {
+        XCTAssertTrue(WorkoutHealthKit.readTypes.contains(HKQuantityType(.activeEnergyBurned)))
+        XCTAssertTrue(WorkoutHealthKit.readTypes.contains(HKQuantityType(.basalEnergyBurned)))
+    }
+
     func testTheWorkoutConfigurationIsOutdoorOfTheRightType() {
         for type in WatchActivityType.allCases {
             let configuration = WorkoutHealthKit.configuration(for: type)

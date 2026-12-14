@@ -1,0 +1,10 @@
+{
+  "description": "The calories the Wear OS (WorkoutFormat.calories, Kotlin) and Apple Watch (WorkoutFormat.calories, Swift) workout screens show: the total burned since the workout started, resting and active, as whole kilocalories with ASCII digits, no grouping and no unit, an exact half rounding up; null when not known yet. Each platform adds the localized unit and its own placeholder.",
+  "cases": [
+    { "name": "none burned yet", "kilocalories": 0.0, "expected": "0" },
+    { "name": "rounds down", "kilocalories": 12.4, "expected": "12" },
+    { "name": "an exact half rounds up", "kilocalories": 12.5, "expected": "13" },
+    { "name": "no grouping", "kilocalories": 1234.4, "expected": "1234" },
+    { "name": "unknown", "kilocalories": null, "expected": null }
+  ]
+}

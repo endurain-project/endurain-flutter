@@ -92,6 +92,16 @@ final class WorkoutFormatTests: XCTestCase {
         }
     }
 
+    func testCaloriesMatchTheSharedVectors() throws {
+        for vector in try sharedCases(try sharedFixture("watch_calories_vectors.json"), "cases") {
+            XCTAssertEqual(
+                WorkoutFormat.calories((vector["kilocalories"] as? NSNumber)?.doubleValue, locale: posix),
+                vector["expected"] as? String,
+                vector["name"] as? String ?? ""
+            )
+        }
+    }
+
     func testDistanceValueHasTwoDecimalsWithoutAUnit() {
         XCTAssertEqual(WorkoutFormat.distanceValue(1500, imperial: false, locale: posix), "1.50")
         XCTAssertEqual(WorkoutFormat.distanceValue(1609.344, imperial: true, locale: posix), "1.00")
