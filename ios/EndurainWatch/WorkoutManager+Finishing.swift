@@ -50,7 +50,7 @@ extension WorkoutManager {
         let health = await saveToHealth(sessionId: recording.sessionId, endedAt: endDate)
 
         let recordedPoints = route.points
-        enqueueHandoff(
+        await enqueueHandoff(
             recording: recording,
             points: recordedPoints,
             endedAt: endDate,
@@ -94,6 +94,11 @@ extension WorkoutManager {
 
     /// Queues the workout for the iPhone. Returns whether it is queued; when
     /// it is not, the recording stays on the watch for the next launch.
+    ///
+    /// The workout is encoded and written on the recording writer's queue,
+    /// not on the main actor, and the stored recording is forgotten there in
+    /// the same step. The step is posted before this suspends, so a workout
+    /// started while it runs comes after it and is kept.
     @discardableResult
     func enqueueHandoff(
         recording: WatchRecording,
@@ -102,17 +107,22 @@ extension WorkoutManager {
         elapsedSeconds: TimeInterval,
         distanceMeters: Double?,
         healthWorkoutId: String?
-    ) -> Bool {
+    ) async -> Bool {
+        let phoneLink = phoneLink
+        let writer = writer
         do {
-            let data = try WatchHandoffBuilder.data(
-                recording: recording,
-                points: points,
-                endedAt: endedAt,
-                elapsedSeconds: elapsedSeconds,
-                healthWorkoutId: healthWorkoutId
-            )
-            try phoneLink.enqueue(data, sessionId: recording.sessionId)
-            writer.postClear()
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                writer.postHandOff({
+                    let data = try WatchHandoffBuilder.data(
+                        recording: recording,
+                        points: points,
+                        endedAt: endedAt,
+                        elapsedSeconds: elapsedSeconds,
+                        healthWorkoutId: healthWorkoutId
+                    )
+                    try phoneLink.enqueue(data, sessionId: recording.sessionId)
+                }, completion: { continuation.resume(with: $0) })
+            }
             glance.saveLastWorkout(WorkoutGlance.LastWorkout(
                 activityType: recording.activityType,
                 endedAt: endedAt,

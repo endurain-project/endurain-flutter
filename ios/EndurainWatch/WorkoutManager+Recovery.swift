@@ -168,7 +168,7 @@ extension WorkoutManager {
             writer.postClear()
             return
         }
-        let isQueued = enqueueHandoff(
+        let isQueued = await enqueueHandoff(
             recording: recording,
             points: points,
             endedAt: end,

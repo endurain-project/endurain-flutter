@@ -106,7 +106,9 @@ final class PhoneLink: NSObject, WCSessionDelegate {
         session.activate()
     }
 
-    func enqueue(_ data: Data, sessionId: String) throws {
+    /// Keeps [data] in the outbox and starts sending it. Nonisolated, so the
+    /// write runs where the caller is: the workout manager's writer queue.
+    nonisolated func enqueue(_ data: Data, sessionId: String) throws {
         try outbox.save(data, sessionId: sessionId)
         refreshWaitingCount()
         sendPending()

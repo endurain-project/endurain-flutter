@@ -77,6 +77,28 @@ final class WatchRecordingWriter: @unchecked Sendable {
         post("save the workout state") { try $0.update(recording) }
     }
 
+    /// Runs [handOff] in the background after every earlier operation and,
+    /// when it succeeds, forgets the saved workout in the same step, so a
+    /// recording begun after this call is never the one forgotten. On
+    /// failure the workout stays for the next launch. [completion] gets the
+    /// outcome, on the writer's queue.
+    func postHandOff(
+        _ handOff: @escaping @Sendable () throws -> Void,
+        completion: @escaping @Sendable (Result<Void, Error>) -> Void
+    ) {
+        queue.async {
+            do {
+                try handOff()
+            } catch {
+                completion(.failure(error))
+                return
+            }
+            self.unwritten = []
+            self.store.clear()
+            completion(.success(()))
+        }
+    }
+
     /// Forgets the saved workout, and any points still waiting to be saved.
     func postClear() {
         queue.async {

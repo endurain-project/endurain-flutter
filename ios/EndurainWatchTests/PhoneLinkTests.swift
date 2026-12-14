@@ -113,7 +113,8 @@ final class PhoneLinkTests: XCTestCase {
 
     func testEnqueueKeepsTheWorkoutAndCountsItAsWaiting() async throws {
         let link = makeLink()
-        try link.enqueue(Data("w".utf8), sessionId: "queued")
+        // Off the main actor, where the workout manager's writer calls it.
+        try await Task.detached { try link.enqueue(Data("w".utf8), sessionId: "queued") }.value
 
         XCTAssertEqual(storedData("queued"), Data("w".utf8))
         // The count is published from a task hopped to the main actor.

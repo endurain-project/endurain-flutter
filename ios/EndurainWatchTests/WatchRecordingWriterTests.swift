@@ -3,8 +3,8 @@ import XCTest
 @testable import EndurainWatch
 
 /// The serial writer the workout manager hands its disk work to: operations
-/// run in the order they were requested, and points whose write failed are
-/// saved ahead of the next batch.
+/// run in the order they were requested, points whose write failed are
+/// saved ahead of the next batch, and a handoff forgets the workout it sent.
 final class WatchRecordingWriterTests: XCTestCase {
     private let start = Date(timeIntervalSince1970: 1_800_000_000)
     private var directory: URL!
@@ -69,5 +69,41 @@ final class WatchRecordingWriterTests: XCTestCase {
 
         let saved = await writer.load()
         XCTAssertEqual(saved?.points, [point(5)])
+    }
+
+    private struct HandOffFailure: Error {}
+
+    func testAHandOffRunsOffTheMainThreadAndForgetsOnlyTheWorkoutItSent() async throws {
+        try await writer.begin(recording)
+        writer.postPoints([point(0)])
+        let handedOff = expectation(description: "handed off")
+        writer.postHandOff({
+            XCTAssertFalse(Thread.isMainThread)
+        }, completion: { result in
+            if case .success = result { handedOff.fulfill() }
+        })
+        // Started while the handoff waits its turn, as a workout begun right
+        // after a restore.
+        let next = WatchRecording(sessionId: "session-2", activityType: .ride, startedAt: start)
+        try await writer.begin(next)
+
+        await fulfillment(of: [handedOff], timeout: 5)
+        let saved = await writer.load()
+        XCTAssertEqual(saved?.recording.sessionId, "session-2")
+        XCTAssertEqual(saved?.points, [])
+    }
+
+    func testAFailedHandOffKeepsTheWorkoutForTheNextLaunch() async throws {
+        try await writer.begin(recording)
+        writer.postPoints([point(0)])
+        let failed = expectation(description: "failed")
+        writer.postHandOff({ throw HandOffFailure() }, completion: { result in
+            if case .failure = result { failed.fulfill() }
+        })
+
+        await fulfillment(of: [failed], timeout: 5)
+        let saved = await writer.load()
+        XCTAssertEqual(saved?.recording.sessionId, "session-1")
+        XCTAssertEqual(saved?.points, [point(0)])
     }
 }
