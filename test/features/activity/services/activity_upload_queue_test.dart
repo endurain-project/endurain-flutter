@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:endurain/core/diagnostics/diagnostics_events.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
+import 'package:endurain/core/utils/retry_backoff.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
@@ -587,7 +588,7 @@ void main() {
           repository: repository,
           uploadService: _failingUploadService(
             500,
-            backoff: ActivityUploadBackoff(random: () => 0),
+            backoff: RetryBackoff(random: () => 0),
           ),
           now: () => failedAt,
         );
@@ -642,7 +643,7 @@ void main() {
           repository: repository,
           uploadService: _failingUploadService(
             503,
-            backoff: ActivityUploadBackoff(random: () => 0),
+            backoff: RetryBackoff(random: () => 0),
           ),
           now: () => now,
         );
@@ -744,7 +745,7 @@ void main() {
 
 ActivityUploadService _failingUploadService(
   int status, {
-  ActivityUploadBackoff backoff = const ActivityUploadBackoff(),
+  RetryBackoff backoff = const RetryBackoff(),
 }) {
   return ActivityUploadService(
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),

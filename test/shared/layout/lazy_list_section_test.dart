@@ -1,8 +1,8 @@
-import 'package:endurain/features/activity/widgets/lazy_list_section.dart';
+import 'package:endurain/shared/layout/lazy_list_section.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../helpers/widget_test_app.dart';
+import '../../helpers/widget_test_app.dart';
 
 void main() {
   testWidgets('builds only the rows near the viewport', (tester) async {

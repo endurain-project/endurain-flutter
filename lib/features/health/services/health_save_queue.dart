@@ -1,9 +1,9 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/utils/retry_backoff.dart';
 import 'package:endurain/core/utils/single_flight.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
-import 'package:endurain/features/activity/services/activity_upload_retry_policy.dart';
 import 'package:endurain/features/activity/services/gpx_route_parser.dart';
 import 'package:endurain/features/health/models/health_pending_save.dart';
 import 'package:endurain/features/health/models/health_workout_save.dart';
@@ -30,7 +30,7 @@ class HealthSaveQueue {
     required LocalActivityRepository localActivities,
     GpxRouteParser parser = const GpxRouteParser(),
     HealthWorkoutSaveBuilder builder = const HealthWorkoutSaveBuilder(),
-    ActivityUploadBackoff backoff = const ActivityUploadBackoff(),
+    RetryBackoff backoff = const RetryBackoff(),
     int maxAttempts = 8,
     Future<void> Function()? onSavesSettled,
     DiagnosticsRecorder? diagnostics,
@@ -53,7 +53,7 @@ class HealthSaveQueue {
   final LocalActivityRepository _localActivities;
   final GpxRouteParser _parser;
   final HealthWorkoutSaveBuilder _builder;
-  final ActivityUploadBackoff _backoff;
+  final RetryBackoff _backoff;
   final int _maxAttempts;
 
   /// Runs after a pass that settled saves (saved or dropped them), so the

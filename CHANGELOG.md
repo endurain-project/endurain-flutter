@@ -110,6 +110,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
   - Architecture tests stop the sign-in feature from importing the map feature, the settings feature from importing activity code or health internals, the activity feature from importing the map feature, and any feature from importing the composition root (`lib/app`). The unit-preference scope moved to `lib/shared`.
   - The three local databases no longer keep a `schema_version` table of their own; SQLite's version is the one the migrations follow.
   - The local activity table is indexed for the history list and the connection-profile lookups.
+  - The retry backoff and the lazy list section moved to `lib/core` and `lib/shared`.
   - `android/watch_shared` is split into `common` (compiled by the phone and Wear OS builds) and `watch` (Wear OS only).
   - The Wear OS `PhoneLink` reaches the Data Layer through an interface, so its outbox and the handoff flow have JVM tests. The Wear OS screens have Compose UI tests that run on Robolectric in the existing unit-test task.
   - More of the logic the native apps each implement is pinned by shared test vectors in `test/fixtures`: GPS fix filtering, the recorder channel contract, the watch handoff payload, the watch workout note, the start countdown, activity types, and RSC and crank cadence. Constants written on several sides are compared with `shared_constants.json`.

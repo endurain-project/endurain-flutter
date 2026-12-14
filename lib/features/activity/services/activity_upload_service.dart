@@ -5,6 +5,7 @@ import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/network/api_response.dart';
+import 'package:endurain/core/utils/retry_backoff.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
@@ -18,10 +19,7 @@ import 'package:http/http.dart' as http;
 export 'activity_upload_config.dart'
     show ActivityUploadConfig, ActivityUploadRequest;
 export 'activity_upload_retry_policy.dart'
-    show
-        ActivityUploadBackoff,
-        ActivityUploadFailures,
-        ActivityUploadRetryPolicy;
+    show ActivityUploadFailures, ActivityUploadRetryPolicy;
 export 'ingestion_job_poller.dart'
     show
         IngestionJobFetcher,
@@ -50,7 +48,7 @@ class ActivityUploadService {
     ActivityUploadConfig? config,
     ActivityFileUploader? uploadFile,
     ActivityUploadRetryPolicy? retryPolicy,
-    ActivityUploadBackoff backoff = const ActivityUploadBackoff(),
+    RetryBackoff backoff = const RetryBackoff(),
     IngestionJobFetcher? fetchIngestionJob,
     IngestionPollPolicy? pollPolicy,
     UploadedActivityMetricsService? uploadedMetrics,
@@ -74,7 +72,7 @@ class ActivityUploadService {
   final ActivityUploadConfig? _config;
   final ActivityFileUploader? _uploadFile;
   final ActivityUploadRetryPolicy _retryPolicy;
-  final ActivityUploadBackoff _backoff;
+  final RetryBackoff _backoff;
   final IngestionJobPoller? _jobPoller;
   final UploadedActivityMetricsService? _uploadedMetrics;
   final Future<ConnectionProfile?> Function()? _activeConnectionProfile;

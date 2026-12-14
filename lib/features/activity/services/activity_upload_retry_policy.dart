@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:http/http.dart' as http;
@@ -120,43 +119,5 @@ abstract final class ActivityUploadFailures {
         error is http.ClientException ||
         error is TimeoutException ||
         error is HttpException;
-  }
-}
-
-/// Persisted backoff between the durable queue's own retries of one record.
-///
-/// Unlike [ActivityUploadRetryPolicy] (a few quick in-process attempts), this
-/// spaces out the attempts across queue drains, so a record that keeps failing
-/// does not hit the server on every app resume or connectivity change. The
-/// wait doubles from [initialDelay] up to [maxDelay], with up to [jitter] of
-/// it added so many devices do not retry in step.
-class ActivityUploadBackoff {
-  const ActivityUploadBackoff({
-    this.initialDelay = const Duration(minutes: 1),
-    this.maxDelay = const Duration(hours: 6),
-    this.jitter = 0.2,
-    double Function()? random,
-  }) : _random = random;
-
-  final Duration initialDelay;
-  final Duration maxDelay;
-
-  /// Fraction of the delay added at random, in `[0, 1]`.
-  final double jitter;
-
-  final double Function()? _random;
-
-  static final math.Random _defaultRandom = math.Random();
-
-  /// The wait after the [failureCount]-th consecutive failure (1-based).
-  Duration delayAfter(int failureCount) {
-    final exponent = (failureCount - 1).clamp(0, 30);
-    final base = initialDelay.inMilliseconds * (1 << exponent);
-    final capped = math.min(base, maxDelay.inMilliseconds);
-    final fraction = (_random ?? _defaultRandom.nextDouble)();
-    final withJitter = capped * (1 + jitter * fraction);
-    return Duration(
-      milliseconds: math.min(withJitter.round(), maxDelay.inMilliseconds),
-    );
   }
 }
