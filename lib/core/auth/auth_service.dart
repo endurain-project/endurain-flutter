@@ -219,8 +219,9 @@ class AuthService {
     // The server explicitly rejected the refresh token (e.g. revoked, expired,
     // rotated away): every refusal is a final `401` with
     // `urn:endurain:error:session-ended`. Clear the session and force
-    // re-login; do not retry.
-    if (response.statusCode == 401 || response.statusCode == 403) {
+    // re-login; do not retry. A `403` comes from a proxy or firewall in front
+    // of the server and says nothing about the session, so it is transient.
+    if (response.statusCode == 401) {
       _recordRefreshFailure('rejected', status: response.statusCode);
       return _clearSessionAfterRefreshFailure(
         session,
@@ -228,8 +229,8 @@ class AuthService {
       );
     }
 
-    // Other non-success statuses (5xx, 429, 408, ...) are transient: keep the
-    // session so a temporary server problem does not log the user out.
+    // Other non-success statuses (5xx, 429, 408, 403, ...) are transient: keep
+    // the session so a temporary server problem does not log the user out.
     _recordRefreshFailure('server_error', status: response.statusCode);
     final failure = ApiResponse.failure(
       response,
