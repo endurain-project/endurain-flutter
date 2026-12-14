@@ -129,6 +129,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
 - An upload of a large activity on a slow connection is no longer cancelled after 2 minutes. It is cancelled only when no data has been sent for 2 minutes, or when the server has not answered 2 minutes after the upload.
 - A `403` from the server or a proxy while the app renews the session no longer signs you out. Only a `401` ends the session.
 - An error page from a proxy no longer shows as the error message. Only a plain-text answer from the server does.
+- On Android, a recording that cannot be saved when it starts reports a save error instead of a read error, as on iPhone.
 - On Android, discarding a recording while a location fix is being saved no longer brings the recording back as a failed one.
 - On Android, resuming a recording no longer leaves the saved session marked as recording when the system refuses to restart the recorder. The session stays paused and can be resumed again.
 - Pausing or stopping a recording that had failed no longer adds the time since the failure to its duration, on Android and iPhone.

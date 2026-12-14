@@ -192,7 +192,7 @@ class ActivityRecorderChannel(
             } catch (_: Exception) {
                 // Best effort; the store reports its own failure below.
             }
-            result.error(ERROR_STORE, "Unable to persist the new recording", null)
+            result.error(ERROR_STORE_WRITE, "Unable to persist the new recording", null)
             return
         }
         try {
@@ -478,6 +478,7 @@ class ActivityRecorderChannel(
         private const val ERROR_STATE = "invalid_state"
         private const val ERROR_SERVICE = "service_start_failed"
         private const val ERROR_STORE = "store_read_failed"
+        private const val ERROR_STORE_WRITE = "store_write_failed"
         private const val ERROR_VERSION = "unsupported_version"
     }
 }
