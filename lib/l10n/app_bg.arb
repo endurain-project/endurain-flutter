@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Локалната дейност не можа да бъде изтрита",
   "errorLocalDataDeleteFailed": "Излязохте, но някои локални данни не можаха да бъдат изтрити",
   "errorLocalDataDeleteRecordingInProgress": "Завършете или отхвърлете текущия запис, преди да изтриете локалните данни",
+  "errorLocalDataFromNewerAppVersion": "Тези данни са запазени от по-нова версия на Endurain. Обновете приложението, за да ги отворите.",
   "errorAccountDeletionAlreadyPending": "Този акаунт вече се изтрива",
   "errorAccountDeletionFailed": "Акаунтът не можа да бъде изтрит. Опитайте отново",
   "errorAccountDeletionLastAdministrator": "Вие сте единственият администратор на този сървър. Направете друг потребител администратор, преди да изтриете акаунта си",

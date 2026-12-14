@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/private_storage_paths.dart';
 import 'package:endurain/core/utils/sqlite_migration_runner.dart';
 import 'package:sqflite/sqflite.dart';
@@ -8,6 +9,10 @@ import 'package:sqflite/sqflite.dart';
 ///
 /// Fresh installs (`onCreate`) and upgrades (`onUpgrade`) both go through the
 /// [SqliteMigrationRunner], so the schema is produced by a single code path.
+/// A database from a newer app version (after the user went back to an older
+/// one) is refused with [AppErrorCode.localDataFromNewerAppVersion]: sqflite
+/// would otherwise lower its version, and the newer app would then run its
+/// migrations again on tables that already have them.
 /// The open [Future] is cached, so concurrent first calls to `open` share one
 /// `openDatabase` instead of racing to open the file twice. A failed open is
 /// not cached: the next call retries.
@@ -73,6 +78,9 @@ class SqliteDatabaseHandle {
             _migrationRunner.run(db, from: 0, to: version),
         onUpgrade: (db, oldVersion, newVersion) =>
             _migrationRunner.run(db, from: oldVersion, to: newVersion),
+        // Thrown inside the open transaction, so the version stays.
+        onDowngrade: (db, oldVersion, newVersion) =>
+            throw const AppException(AppErrorCode.localDataFromNewerAppVersion),
       ),
     );
   }

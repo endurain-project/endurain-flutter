@@ -87,6 +87,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voltooi of verwijder de huidige opname voordat je lokale gegevens verwijdert';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Deze gegevens zijn opgeslagen door een nieuwere versie van Endurain. Werk de app bij om ze te openen.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Dit account wordt al verwijderd';
 

@@ -87,6 +87,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Před odstraněním místních dat dokončete nebo zahoďte aktuální záznam';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Tato data uložila novější verze aplikace Endurain. Aktualizujte aplikaci, abyste je mohli otevřít.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Tento účet se již odstraňuje';
 

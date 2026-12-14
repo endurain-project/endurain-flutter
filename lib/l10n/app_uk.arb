@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Не вдалося видалити локальну активність",
   "errorLocalDataDeleteFailed": "Вихід виконано, але деякі локальні дані не вдалося видалити",
   "errorLocalDataDeleteRecordingInProgress": "Завершіть або скасуйте поточний запис, перш ніж видаляти локальні дані",
+  "errorLocalDataFromNewerAppVersion": "Ці дані збережено новішою версією Endurain. Оновіть застосунок, щоб відкрити їх.",
   "errorAccountDeletionAlreadyPending": "Цей обліковий запис уже видаляється",
   "errorAccountDeletionFailed": "Не вдалося видалити обліковий запис. Спробуйте ще раз",
   "errorAccountDeletionLastAdministrator": "Ви єдиний адміністратор цього сервера. Призначте адміністратором іншого користувача, перш ніж видаляти свій обліковий запис",

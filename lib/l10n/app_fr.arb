@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Impossible de supprimer l'activité locale",
   "errorLocalDataDeleteFailed": "Déconnecté, mais certaines données locales n'ont pas pu être supprimées",
   "errorLocalDataDeleteRecordingInProgress": "Terminez ou supprimez l'enregistrement en cours avant de supprimer les données locales",
+  "errorLocalDataFromNewerAppVersion": "Ces données ont été enregistrées par une version plus récente d'Endurain. Mettez l'application à jour pour les ouvrir.",
   "errorAccountDeletionAlreadyPending": "Ce compte est déjà en cours de suppression",
   "errorAccountDeletionFailed": "Impossible de supprimer le compte. Réessayez",
   "errorAccountDeletionLastAdministrator": "Vous êtes le seul administrateur de ce serveur. Nommez un autre utilisateur administrateur avant de supprimer votre compte",

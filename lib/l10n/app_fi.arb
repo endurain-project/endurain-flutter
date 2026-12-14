@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Paikallista aktiviteettia ei voitu poistaa",
   "errorLocalDataDeleteFailed": "Uloskirjautuminen onnistui, mutta osaa paikallisista tiedoista ei voitu poistaa",
   "errorLocalDataDeleteRecordingInProgress": "Lopeta tai hylkää nykyinen tallennus ennen paikallisten tietojen poistamista",
+  "errorLocalDataFromNewerAppVersion": "Nämä tiedot tallensi Endurainin uudempi versio. Päivitä sovellus avataksesi ne.",
   "errorAccountDeletionAlreadyPending": "Tätä tiliä poistetaan jo",
   "errorAccountDeletionFailed": "Tiliä ei voitu poistaa. Yritä uudelleen",
   "errorAccountDeletionLastAdministrator": "Olet tämän palvelimen ainoa ylläpitäjä. Tee toisesta käyttäjästä ylläpitäjä ennen tilisi poistamista",

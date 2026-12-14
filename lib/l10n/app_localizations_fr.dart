@@ -87,6 +87,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Terminez ou supprimez l\'enregistrement en cours avant de supprimer les données locales';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Ces données ont été enregistrées par une version plus récente d\'Endurain. Mettez l\'application à jour pour les ouvrir.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Ce compte est déjà en cours de suppression';
 

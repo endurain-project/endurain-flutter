@@ -87,6 +87,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Завершіть або скасуйте поточний запис, перш ніж видаляти локальні дані';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Ці дані збережено новішою версією Endurain. Оновіть застосунок, щоб відкрити їх.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Цей обліковий запис уже видаляється';
 

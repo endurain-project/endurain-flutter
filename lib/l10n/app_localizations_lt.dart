@@ -87,6 +87,10 @@ class AppLocalizationsLt extends AppLocalizations {
       'Prieš ištrindami vietinius duomenis užbaikite arba atmeskite dabartinį įrašą';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Šiuos duomenis išsaugojo naujesnė Endurain versija. Atnaujinkite programą, kad juos atidarytumėte.';
+
+  @override
   String get errorAccountDeletionAlreadyPending => 'Ši paskyra jau trinama';
 
   @override

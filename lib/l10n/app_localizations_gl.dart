@@ -87,6 +87,10 @@ class AppLocalizationsGl extends AppLocalizations {
       'Remata ou descarta a gravación actual antes de eliminar os datos locais';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Estes datos gardounos unha versión máis recente de Endurain. Actualiza a app para abrilos.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Esta conta xa se está eliminando';
 

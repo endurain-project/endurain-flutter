@@ -88,6 +88,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A helyi adatok törlése előtt fejezze be vagy vesse el az aktuális rögzítést';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Ezeket az adatokat az Endurain egy újabb verziója mentette. Frissítse az alkalmazást a megnyitásukhoz.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Ez a fiók már törlés alatt áll';
 

@@ -75,6 +75,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorLocalDataDeleteRecordingInProgress => '请先完成或放弃当前记录，再删除本地数据';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      '这些数据由更新版本的 Endurain 保存。请更新应用后再打开。';
+
+  @override
   String get errorAccountDeletionAlreadyPending => '此账户已在删除中';
 
   @override
@@ -1691,6 +1695,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get errorLocalDataDeleteRecordingInProgress => '請先完成或捨棄目前的記錄，再刪除本機資料';
+
+  @override
+  String get errorLocalDataFromNewerAppVersion =>
+      '這些資料由較新版本的 Endurain 儲存。請更新 App 後再開啟。';
 
   @override
   String get errorAccountDeletionAlreadyPending => '此帳號已在刪除中';

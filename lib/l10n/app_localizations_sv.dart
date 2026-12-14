@@ -88,6 +88,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Avsluta eller förkasta den pågående inspelningen innan du tar bort lokala data';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'De här uppgifterna sparades av en nyare version av Endurain. Uppdatera appen för att öppna dem.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Det här kontot håller redan på att tas bort';
 

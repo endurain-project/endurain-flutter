@@ -87,6 +87,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Zakończ lub odrzuć bieżące nagrywanie przed usunięciem danych lokalnych';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Te dane zapisała nowsza wersja Endurain. Zaktualizuj aplikację, aby je otworzyć.';
+
+  @override
   String get errorAccountDeletionAlreadyPending => 'To konto jest już usuwane';
 
   @override

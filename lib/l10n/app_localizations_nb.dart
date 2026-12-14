@@ -87,6 +87,10 @@ class AppLocalizationsNb extends AppLocalizations {
       'Fullfør eller forkast det gjeldende opptaket før du sletter lokale data';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Disse dataene ble lagret av en nyere versjon av Endurain. Oppdater appen for å åpne dem.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Denne kontoen slettes allerede';
 

@@ -93,6 +93,10 @@
   "@errorLocalDataDeleteRecordingInProgress": {
     "description": "Mostrado quando os dados locais não podem ser apagados por haver uma gravação em curso; a sessão mantém-se - Usado em: error_localizations.dart"
   },
+  "errorLocalDataFromNewerAppVersion": "Estes dados foram guardados por uma versão mais recente do Endurain. Atualize a aplicação para os abrir.",
+  "@errorLocalDataFromNewerAppVersion": {
+    "description": "Shown when the app finds local data a newer app version saved, after the user went back to an older version - Used in: error_localizations.dart"
+  },
   "errorAccountDeletionAlreadyPending": "Esta conta já está a ser eliminada",
   "@errorAccountDeletionAlreadyPending": {
     "description": "Mostrado quando o servidor já está a eliminar a conta - Usado em: error_localizations.dart"

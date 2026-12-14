@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Miestnu aktivitu sa nepodarilo odstrániť",
   "errorLocalDataDeleteFailed": "Odhlásenie prebehlo, ale niektoré miestne údaje sa nepodarilo odstrániť",
   "errorLocalDataDeleteRecordingInProgress": "Pred odstránením miestnych údajov dokončite alebo zahoďte aktuálny záznam",
+  "errorLocalDataFromNewerAppVersion": "Tieto údaje uložila novšia verzia aplikácie Endurain. Aktualizujte aplikáciu, aby ste ich mohli otvoriť.",
   "errorAccountDeletionAlreadyPending": "Tento účet sa už odstraňuje",
   "errorAccountDeletionFailed": "Účet sa nepodarilo odstrániť. Skúste to znova",
   "errorAccountDeletionLastAdministrator": "Ste jediným správcom tohto servera. Pred odstránením účtu nastavte za správcu iného používateľa",

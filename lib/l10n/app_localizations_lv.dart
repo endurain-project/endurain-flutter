@@ -87,6 +87,10 @@ class AppLocalizationsLv extends AppLocalizations {
       'Pirms lokālo datu dzēšanas pabeidziet vai atmetiet pašreizējo ierakstu';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Šos datus saglabāja jaunāka Endurain versija. Atjauniniet lietotni, lai tos atvērtu.';
+
+  @override
   String get errorAccountDeletionAlreadyPending => 'Šis konts jau tiek dzēsts';
 
   @override

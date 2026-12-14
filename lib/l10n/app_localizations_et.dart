@@ -87,6 +87,10 @@ class AppLocalizationsEt extends AppLocalizations {
       'Lõpeta või loobu praegusest salvestusest enne kohalike andmete kustutamist';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Need andmed salvestas Endurain\'i uuem versioon. Nende avamiseks värskendage rakendust.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Seda kontot kustutatakse juba';
 

@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Impossibile eliminare l'attività locale",
   "errorLocalDataDeleteFailed": "Disconnessione effettuata, ma non è stato possibile eliminare alcuni dati locali",
   "errorLocalDataDeleteRecordingInProgress": "Termina o scarta la registrazione in corso prima di eliminare i dati locali",
+  "errorLocalDataFromNewerAppVersion": "Questi dati sono stati salvati da una versione più recente di Endurain. Aggiorna l'app per aprirli.",
   "errorAccountDeletionAlreadyPending": "Questo account è già in fase di eliminazione",
   "errorAccountDeletionFailed": "Impossibile eliminare l'account. Riprova",
   "errorAccountDeletionLastAdministrator": "Sei l'unico amministratore di questo server. Nomina amministratore un altro utente prima di eliminare il tuo account",

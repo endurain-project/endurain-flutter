@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Activitatea locală nu a putut fi ștearsă",
   "errorLocalDataDeleteFailed": "V-ați deconectat, dar unele date locale nu au putut fi șterse",
   "errorLocalDataDeleteRecordingInProgress": "Finalizați sau renunțați la înregistrarea curentă înainte de a șterge datele locale",
+  "errorLocalDataFromNewerAppVersion": "Aceste date au fost salvate de o versiune mai nouă a Endurain. Actualizați aplicația pentru a le deschide.",
   "errorAccountDeletionAlreadyPending": "Acest cont este deja în curs de ștergere",
   "errorAccountDeletionFailed": "Contul nu a putut fi șters. Încercați din nou",
   "errorAccountDeletionLastAdministrator": "Sunteți singurul administrator al acestui server. Numiți alt utilizator administrator înainte de a vă șterge contul",

@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Den lokale aktivitet kunne ikke slettes",
   "errorLocalDataDeleteFailed": "Logget ud, men nogle lokale data kunne ikke slettes",
   "errorLocalDataDeleteRecordingInProgress": "Afslut eller kassér den aktuelle optagelse, før du sletter lokale data",
+  "errorLocalDataFromNewerAppVersion": "Disse data blev gemt af en nyere version af Endurain. Opdater appen for at åbne dem.",
   "errorAccountDeletionAlreadyPending": "Denne konto er allerede ved at blive slettet",
   "errorAccountDeletionFailed": "Kontoen kunne ikke slettes. Prøv igen",
   "errorAccountDeletionLastAdministrator": "Du er serverens eneste administrator. Gør en anden bruger til administrator, før du sletter din konto",

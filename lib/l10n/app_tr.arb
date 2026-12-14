@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Yerel etkinlik silinemedi",
   "errorLocalDataDeleteFailed": "Oturum kapatıldı, ancak bazı yerel veriler silinemedi",
   "errorLocalDataDeleteRecordingInProgress": "Yerel verileri silmeden önce geçerli kaydı bitirin veya atın",
+  "errorLocalDataFromNewerAppVersion": "Bu veriler Endurain'in daha yeni bir sürümü tarafından kaydedildi. Açmak için uygulamayı güncelleyin.",
   "errorAccountDeletionAlreadyPending": "Bu hesap zaten siliniyor",
   "errorAccountDeletionFailed": "Hesap silinemedi. Tekrar deneyin",
   "errorAccountDeletionLastAdministrator": "Bu sunucunun tek yöneticisi sizsiniz. Hesabınızı silmeden önce başka bir kullanıcıyı yönetici yapın",

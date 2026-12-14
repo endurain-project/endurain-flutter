@@ -87,6 +87,10 @@ class AppLocalizationsSr extends AppLocalizations {
       'Завршите или одбаците тренутно снимање пре брисања локалних података';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Ове податке је сачувала новија верзија апликације Endurain. Ажурирајте апликацију да бисте их отворили.';
+
+  @override
   String get errorAccountDeletionAlreadyPending => 'Овај налог се већ брише';
 
   @override

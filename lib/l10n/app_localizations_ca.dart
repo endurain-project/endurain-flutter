@@ -87,6 +87,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'Acabeu o descarteu l\'enregistrament actual abans de suprimir les dades locals';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Aquestes dades les ha desat una versió més nova d\'Endurain. Actualitza l\'aplicació per obrir-les.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Aquest compte ja s\'està suprimint';
 

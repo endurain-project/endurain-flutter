@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Kan de lokale activiteit niet verwijderen",
   "errorLocalDataDeleteFailed": "Afgemeld, maar sommige lokale gegevens konden niet worden verwijderd",
   "errorLocalDataDeleteRecordingInProgress": "Voltooi of verwijder de huidige opname voordat je lokale gegevens verwijdert",
+  "errorLocalDataFromNewerAppVersion": "Deze gegevens zijn opgeslagen door een nieuwere versie van Endurain. Werk de app bij om ze te openen.",
   "errorAccountDeletionAlreadyPending": "Dit account wordt al verwijderd",
   "errorAccountDeletionFailed": "Het account kan niet worden verwijderd. Probeer het opnieuw",
   "errorAccountDeletionLastAdministrator": "Je bent de enige beheerder van deze server. Maak een andere gebruiker beheerder voordat je je account verwijdert",

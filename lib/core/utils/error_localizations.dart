@@ -88,6 +88,8 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
     AppErrorCode.localDataDeleteFailed => l10n.errorLocalDataDeleteFailed,
     AppErrorCode.localDataDeleteRecordingInProgress =>
       l10n.errorLocalDataDeleteRecordingInProgress,
+    AppErrorCode.localDataFromNewerAppVersion =>
+      l10n.errorLocalDataFromNewerAppVersion,
     AppErrorCode.loginError =>
       details == null
           ? l10n.errorLoginError

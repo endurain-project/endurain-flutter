@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Neizdevās izdzēst lokālo aktivitāti",
   "errorLocalDataDeleteFailed": "Atteikšanās veikta, bet dažus lokālos datus neizdevās dzēst",
   "errorLocalDataDeleteRecordingInProgress": "Pirms lokālo datu dzēšanas pabeidziet vai atmetiet pašreizējo ierakstu",
+  "errorLocalDataFromNewerAppVersion": "Šos datus saglabāja jaunāka Endurain versija. Atjauniniet lietotni, lai tos atvērtu.",
   "errorAccountDeletionAlreadyPending": "Šis konts jau tiek dzēsts",
   "errorAccountDeletionFailed": "Kontu neizdevās izdzēst. Mēģiniet vēlreiz",
   "errorAccountDeletionLastAdministrator": "Jūs esat šī servera vienīgais administrators. Pirms konta dzēšanas iestatiet citu lietotāju par administratoru",

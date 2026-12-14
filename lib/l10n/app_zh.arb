@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "无法删除本地活动",
   "errorLocalDataDeleteFailed": "已退出登录，但部分本地数据无法删除",
   "errorLocalDataDeleteRecordingInProgress": "请先完成或放弃当前记录，再删除本地数据",
+  "errorLocalDataFromNewerAppVersion": "这些数据由更新版本的 Endurain 保存。请更新应用后再打开。",
   "errorAccountDeletionAlreadyPending": "此账户已在删除中",
   "errorAccountDeletionFailed": "无法删除账户，请重试",
   "errorAccountDeletionLastAdministrator": "你是此服务器唯一的管理员。请先将其他用户设为管理员，再删除你的账户",

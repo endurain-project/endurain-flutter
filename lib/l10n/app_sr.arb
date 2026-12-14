@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Није могуће избрисати локалну активност",
   "errorLocalDataDeleteFailed": "Одјављени сте, али неке локалне податке није било могуће избрисати",
   "errorLocalDataDeleteRecordingInProgress": "Завршите или одбаците тренутно снимање пре брисања локалних података",
+  "errorLocalDataFromNewerAppVersion": "Ове податке је сачувала новија верзија апликације Endurain. Ажурирајте апликацију да бисте их отворили.",
   "errorAccountDeletionAlreadyPending": "Овај налог се већ брише",
   "errorAccountDeletionFailed": "Налог није било могуће избрисати. Покушајте поново",
   "errorAccountDeletionLastAdministrator": "Ви сте једини администратор овог сервера. Поставите другог корисника за администратора пре брисања налога",

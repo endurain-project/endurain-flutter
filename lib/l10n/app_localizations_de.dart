@@ -88,6 +88,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Beende oder verwirf die aktuelle Aufzeichnung, bevor du lokale Daten löschst';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Diese Daten wurden von einer neueren Version von Endurain gespeichert. Aktualisiere die App, um sie zu öffnen.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Dieses Konto wird bereits gelöscht';
 

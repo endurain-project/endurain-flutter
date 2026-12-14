@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Nepavyko ištrinti vietinės veiklos",
   "errorLocalDataDeleteFailed": "Atsijungta, bet kai kurių vietinių duomenų nepavyko ištrinti",
   "errorLocalDataDeleteRecordingInProgress": "Prieš ištrindami vietinius duomenis užbaikite arba atmeskite dabartinį įrašą",
+  "errorLocalDataFromNewerAppVersion": "Šiuos duomenis išsaugojo naujesnė Endurain versija. Atnaujinkite programą, kad juos atidarytumėte.",
   "errorAccountDeletionAlreadyPending": "Ši paskyra jau trinama",
   "errorAccountDeletionFailed": "Paskyros ištrinti nepavyko. Bandykite dar kartą",
   "errorAccountDeletionLastAdministrator": "Esate vienintelis šio serverio administratorius. Prieš ištrindami paskyrą paskirkite administratoriumi kitą naudotoją",

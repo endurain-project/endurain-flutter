@@ -276,6 +276,12 @@ abstract class AppLocalizations {
   /// **'Finish or discard the current recording before deleting local data'**
   String get errorLocalDataDeleteRecordingInProgress;
 
+  /// Shown when the app finds local data a newer app version saved, after the user went back to an older version - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This data was saved by a newer version of Endurain. Update the app to open it.'**
+  String get errorLocalDataFromNewerAppVersion;
+
   /// Shown when the server is already deleting the account - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:

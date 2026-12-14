@@ -52,6 +52,10 @@ enum AppErrorCode {
   /// The local data cannot be deleted while a recording is in progress (or
   /// stopped and recoverable); nothing was signed out or deleted.
   localDataDeleteRecordingInProgress,
+
+  /// A local database was written by a newer app version; this one cannot
+  /// read it, so it is left as it is for the newer version.
+  localDataFromNewerAppVersion,
   loginError,
   loginFailed,
   mfaVerificationError,

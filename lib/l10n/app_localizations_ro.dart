@@ -87,6 +87,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Finalizați sau renunțați la înregistrarea curentă înainte de a șterge datele locale';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Aceste date au fost salvate de o versiune mai nouă a Endurain. Actualizați aplicația pentru a le deschide.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Acest cont este deja în curs de ștergere';
 

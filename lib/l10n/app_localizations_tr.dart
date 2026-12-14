@@ -85,6 +85,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yerel verileri silmeden önce geçerli kaydı bitirin veya atın';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Bu veriler Endurain\'in daha yeni bir sürümü tarafından kaydedildi. Açmak için uygulamayı güncelleyin.';
+
+  @override
   String get errorAccountDeletionAlreadyPending => 'Bu hesap zaten siliniyor';
 
   @override

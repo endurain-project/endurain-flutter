@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "無法刪除本機活動",
   "errorLocalDataDeleteFailed": "已登出，但部分本機資料無法刪除",
   "errorLocalDataDeleteRecordingInProgress": "請先完成或捨棄目前的記錄，再刪除本機資料",
+  "errorLocalDataFromNewerAppVersion": "這些資料由較新版本的 Endurain 儲存。請更新 App 後再開啟。",
   "errorAccountDeletionAlreadyPending": "此帳號已在刪除中",
   "errorAccountDeletionFailed": "無法刪除帳號，請重試",
   "errorAccountDeletionLastAdministrator": "你是此伺服器唯一的管理員。請先將其他使用者設為管理員，再刪除你的帳號",

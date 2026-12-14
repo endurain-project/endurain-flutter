@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Kohalikku tegevust ei õnnestunud kustutada",
   "errorLocalDataDeleteFailed": "Välja logitud, kuid mõningaid kohalikke andmeid ei õnnestunud kustutada",
   "errorLocalDataDeleteRecordingInProgress": "Lõpeta või loobu praegusest salvestusest enne kohalike andmete kustutamist",
+  "errorLocalDataFromNewerAppVersion": "Need andmed salvestas Endurain'i uuem versioon. Nende avamiseks värskendage rakendust.",
   "errorAccountDeletionAlreadyPending": "Seda kontot kustutatakse juba",
   "errorAccountDeletionFailed": "Kontot ei õnnestunud kustutada. Proovi uuesti",
   "errorAccountDeletionLastAdministrator": "Sa oled selle serveri ainus administraator. Määra enne konto kustutamist mõni teine kasutaja administraatoriks",

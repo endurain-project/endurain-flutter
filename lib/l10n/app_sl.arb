@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Lokalne aktivnosti ni bilo mogoče izbrisati",
   "errorLocalDataDeleteFailed": "Odjavljeni ste, vendar nekaterih lokalnih podatkov ni bilo mogoče izbrisati",
   "errorLocalDataDeleteRecordingInProgress": "Pred izbrisom lokalnih podatkov dokončajte ali zavrzite trenutno snemanje",
+  "errorLocalDataFromNewerAppVersion": "Te podatke je shranila novejša različica aplikacije Endurain. Posodobite aplikacijo, da jih odprete.",
   "errorAccountDeletionAlreadyPending": "Ta račun se že briše",
   "errorAccountDeletionFailed": "Računa ni bilo mogoče izbrisati. Poskusite znova",
   "errorAccountDeletionLastAdministrator": "Ste edini skrbnik tega strežnika. Pred brisanjem računa nastavite drugega uporabnika za skrbnika",

@@ -87,6 +87,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Afslut eller kassér den aktuelle optagelse, før du sletter lokale data';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Disse data blev gemt af en nyere version af Endurain. Opdater appen for at åbne dem.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Denne konto er allerede ved at blive slettet';
 

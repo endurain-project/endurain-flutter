@@ -87,6 +87,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Lopeta tai hylkää nykyinen tallennus ennen paikallisten tietojen poistamista';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Nämä tiedot tallensi Endurainin uudempi versio. Päivitä sovellus avataksesi ne.';
+
+  @override
   String get errorAccountDeletionAlreadyPending => 'Tätä tiliä poistetaan jo';
 
   @override

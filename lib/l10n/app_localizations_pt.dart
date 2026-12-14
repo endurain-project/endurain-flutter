@@ -87,6 +87,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Termine ou descarte a gravação atual antes de apagar os dados locais';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Estes dados foram guardados por uma versão mais recente do Endurain. Atualize a aplicação para os abrir.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Esta conta já está a ser eliminada';
 

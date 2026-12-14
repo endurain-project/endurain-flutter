@@ -23,6 +23,7 @@
   "errorActivityLocalDeleteFailed": "Die lokale Aktivität konnte nicht gelöscht werden",
   "errorLocalDataDeleteFailed": "Abgemeldet, aber einige lokale Daten konnten nicht gelöscht werden",
   "errorLocalDataDeleteRecordingInProgress": "Beende oder verwirf die aktuelle Aufzeichnung, bevor du lokale Daten löschst",
+  "errorLocalDataFromNewerAppVersion": "Diese Daten wurden von einer neueren Version von Endurain gespeichert. Aktualisiere die App, um sie zu öffnen.",
   "errorAccountDeletionAlreadyPending": "Dieses Konto wird bereits gelöscht",
   "errorAccountDeletionFailed": "Das Konto konnte nicht gelöscht werden. Versuche es erneut",
   "errorAccountDeletionLastAdministrator": "Du bist der einzige Administrator dieses Servers. Mache einen anderen Benutzer zum Administrator, bevor du dein Konto löschst",

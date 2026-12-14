@@ -88,6 +88,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ολοκληρώστε ή απορρίψτε την τρέχουσα καταγραφή πριν διαγράψετε τα τοπικά δεδομένα';
 
   @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Αυτά τα δεδομένα αποθηκεύτηκαν από νεότερη έκδοση του Endurain. Ενημερώστε την εφαρμογή για να τα ανοίξετε.';
+
+  @override
   String get errorAccountDeletionAlreadyPending =>
       'Αυτός ο λογαριασμός διαγράφεται ήδη';
 
