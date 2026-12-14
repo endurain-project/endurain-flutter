@@ -113,7 +113,6 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
   - The Android recorder and the Wear OS app append points through one helper, and so do the iPhone recorder and the Apple Watch app.
   - The Wear OS `PhoneLink` reaches the Data Layer through an interface, so its outbox and the handoff flow have JVM tests. The Wear OS screens have Compose UI tests that run on Robolectric in the existing unit-test task.
   - The Apple Watch app uses the Observation framework (`@Observable`) instead of `ObservableObject`.
-  - The Android app no longer declares the location foreground service the geolocator plugin adds; recording uses the app's own service.
   - `android/watch_shared` is split into `common` (compiled by the phone and Wear OS builds) and `watch` (Wear OS only). Android and Wear OS dependencies, the Android Gradle plugin and the Kotlin version are declared once, in the Gradle version catalog `android/gradle/libs.versions.toml`.
   - Dependency updates:
     - Flutter 3.50.3 for builds, in the CI builder image and the workflows.

@@ -230,21 +230,17 @@ void main() {
     }
   });
 
-  test('Android drops the location service geolocator merges in', () {
-    // The app records through its own ActivityRecorderService and asks
-    // geolocator only for foreground positions, so the plugin's foreground
-    // service would be an unused component declaring a location type.
+  test('Android keeps the location service geolocator merges in', () {
+    // geolocator_android delivers a position stream only once its
+    // GeolocatorLocationService is bound, even in the foreground: without the
+    // service the map's live position never updates. The app only binds it;
+    // recording runs in ActivityRecorderService.
     final manifest = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();
 
     expect(
       manifest,
-      matches(
-        RegExp(
-          r'<service\s+android:name="com\.baseflow\.geolocator\.'
-          r'GeolocatorLocationService"\s+tools:node="remove"\s*/>',
-        ),
-      ),
+      isNot(contains('com.baseflow.geolocator.GeolocatorLocationService')),
     );
   });
 }
