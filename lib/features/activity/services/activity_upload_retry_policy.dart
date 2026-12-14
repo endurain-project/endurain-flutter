@@ -98,17 +98,14 @@ abstract final class ActivityUploadFailures {
     if (error.cause case final cause?) {
       return isTransientIoError(cause);
     }
-    // HTTP 5xx, 408 (request timeout) and 429 (rate limited): transient.
-    // Any other HTTP 4xx: permanent.
-    final details = error.details;
-    if (details != null &&
-        (details.startsWith('HTTP 5') ||
-            details == 'HTTP 408' ||
-            details == 'HTTP 429')) {
-      return true;
-    }
-    return false;
+    final status = error.statusCode;
+    return status != null && isTransientStatus(status);
   }
+
+  /// Whether an HTTP [status] refusal is worth retrying: 5xx, 408 (request
+  /// timeout) or 429 (rate limited). Any other status is permanent.
+  static bool isTransientStatus(int status) =>
+      status == 408 || status == 429 || (status >= 500 && status < 600);
 
   /// Whether [error] is the server's cap on open uploads: retried at the next
   /// drain, not at once.

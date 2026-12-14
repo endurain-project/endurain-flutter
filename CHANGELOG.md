@@ -118,6 +118,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
 ### Fixed
 
 - Activities upload to an Endurain v0.22 server, which refuses the `Idempotency-Key` header as earlier app versions sent it. Uploads that a server refused are retried once automatically after the app is updated.
+- An upload no longer fails for good when the server answers a check on its processing with "too many requests" (429) or a request timeout (408): the app keeps checking. An upload refused with either status, or with a 5xx, is retried later whatever message the server sends with it.
 - A ride faster than 28 m/s (about 100 km/h) no longer loses GPS points. The speeds above which a point counts as a GPS error are now the server's: 12 m/s on foot, 35 m/s for a ride and 50 m/s for other activities.
 - The server shows the cadence of a run recorded with a foot pod as the app does, in steps per minute, instead of twice that value. Runs already on the server keep the doubled cadence. If your foot pod's cadence looks like half your real one, please report its model.
 - Android and Wear OS no longer lose the first point written after a crash cut the last line of the recording file short. The Android, Wear OS and Apple Watch apps sync each batch of points to disk, as the iPhone already did.

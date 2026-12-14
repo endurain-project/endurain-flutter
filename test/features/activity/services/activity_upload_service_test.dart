@@ -906,7 +906,9 @@ void main() {
       await expectLater(
         service.performUploadAttempt(record: record, repository: repository),
         throwsA(
-          isA<AppException>().having((e) => e.details, 'details', 'HTTP 422'),
+          isA<AppException>()
+              .having((e) => e.details, 'details', 'HTTP 422')
+              .having((e) => e.statusCode, 'statusCode', 422),
         ),
       );
 
@@ -1091,6 +1093,7 @@ void main() {
           throwsA(
             isA<AppException>()
                 .having((e) => e.details, 'details', 'HTTP 429')
+                .having((e) => e.statusCode, 'statusCode', 429)
                 .having(
                   (e) => e.retryAfter,
                   'retryAfter',

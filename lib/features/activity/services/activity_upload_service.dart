@@ -139,6 +139,7 @@ class ActivityUploadService {
       throw const AppException(
         AppErrorCode.activityUploadFailed,
         details: uploadLimitDetails,
+        statusCode: 409,
       );
     }
     final retryAfter = _retryAfterStatuses.contains(status)
@@ -160,6 +161,7 @@ class ActivityUploadService {
         415 => unsupportedFileTypeDetails,
         _ => 'HTTP $status',
       },
+      statusCode: status,
       retryAfter: retryAfter,
     );
   }

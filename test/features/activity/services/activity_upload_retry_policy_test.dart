@@ -38,5 +38,35 @@ void main() {
         isTrue,
       );
     });
+
+    for (final status in [408, 429, 500, 503]) {
+      test('retries a $status whatever text the server sent', () {
+        expect(
+          ActivityUploadFailures.isTransient(
+            AppException(
+              AppErrorCode.activityUploadFailed,
+              statusCode: status,
+              details: 'Server says no',
+            ),
+          ),
+          isTrue,
+        );
+      });
+    }
+
+    for (final status in [400, 403, 404, 422]) {
+      test('does not retry a $status', () {
+        expect(
+          ActivityUploadFailures.isTransient(
+            AppException(
+              AppErrorCode.activityUploadFailed,
+              statusCode: status,
+              details: 'HTTP 503',
+            ),
+          ),
+          isFalse,
+        );
+      });
+    }
   });
 }
