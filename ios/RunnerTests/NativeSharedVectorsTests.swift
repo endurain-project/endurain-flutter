@@ -419,6 +419,7 @@ final class NativeSharedVectorsTests: XCTestCase {
       try iosEntries(contract, "eventTypes"))
     XCTAssertEqual(
       Set([
+        ActivityRecorderCoordinator.reasonLocationStreamFailed,
         ActivityRecorderCoordinator.reasonPermissionLost,
         ActivityRecorderCoordinator.reasonPersistenceFailed,
         ActivityRecorderCoordinator.reasonPrecisionRequired,

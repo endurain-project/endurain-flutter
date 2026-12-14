@@ -68,6 +68,11 @@ extension CoreLocationActivityRecorder {
             }
             reason = ActivityRecorderCoordinator.reasonPrecisionRequired
         }
+        await stopAndFail(reason)
+    }
+
+    /// Stops collecting, keeps the session failed and reports [reason].
+    func stopAndFail(_ reason: String) async {
         await stopCollection()
         await persistFailure()
         ActivityRecorderCoordinator.shared.emitFailed(reason)

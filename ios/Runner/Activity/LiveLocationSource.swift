@@ -23,8 +23,13 @@ protocol LiveLocationSource: AnyObject {
     var isRunning: Bool { get }
 
     /// Starts delivering updates to [onUpdate] on the main actor. Does
-    /// nothing while already running, so a running stream keeps its handler.
-    func start(onUpdate: @escaping @MainActor (LiveLocationUpdate) -> Void)
+    /// nothing while already running, so a running stream keeps its handlers.
+    /// When the stream ends by itself, never after [stop], it stops running
+    /// and calls [onEnd].
+    func start(
+        onUpdate: @escaping @MainActor (LiveLocationUpdate) -> Void,
+        onEnd: @escaping @MainActor () -> Void
+    )
 
     /// Stops the updates. Safe to call when not running.
     func stop()
@@ -53,7 +58,10 @@ final class CoreLocationLiveUpdates: LiveLocationSource {
         return updatesTask != nil
     }
 
-    func start(onUpdate: @escaping @MainActor (LiveLocationUpdate) -> Void) {
+    func start(
+        onUpdate: @escaping @MainActor (LiveLocationUpdate) -> Void,
+        onEnd: @escaping @MainActor () -> Void
+    ) {
         guard updatesTask == nil else {
             return
         }
@@ -64,7 +72,7 @@ final class CoreLocationLiveUpdates: LiveLocationSource {
                 fullAccuracyPurposeKey: CoreLocationActivityRecorder.fullAccuracyPurposeKey
             )
         }
-        updatesTask = Task { @MainActor in
+        updatesTask = Task { @MainActor [weak self] in
             do {
                 for try await update in CLLocationUpdate.liveUpdates(.fitness) {
                     guard !Task.isCancelled else {
@@ -76,10 +84,15 @@ final class CoreLocationLiveUpdates: LiveLocationSource {
                     ))
                 }
             } catch {
-                // The stream ends only when cancelled; a loss of access is
-                // reported through the location manager's authorization
-                // callback, which stops the recording.
+                // Handled below like a stream that finished.
             }
+            // `stop` cancels the task; anything else ending the stream leaves
+            // the recording without fixes, so the owner must hear of it.
+            guard !Task.isCancelled else {
+                return
+            }
+            self?.stop()
+            onEnd()
         }
     }
 

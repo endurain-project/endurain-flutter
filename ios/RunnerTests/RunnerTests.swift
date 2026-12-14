@@ -375,6 +375,34 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     XCTAssertEqual(points.map { $0.segmentIndex }, [0, 0])
   }
 
+  func testALocationStreamThatEndsByItselfFailsTheRecording() async throws {
+    let store = makeStore()
+    try await store.saveSession(session())
+    let source = FakeLiveLocationSource()
+    let recorder = makeRecorder(store, source: source)
+    var events: [[String: Any]] = []
+    ActivityRecorderCoordinator.shared.attach { payload in
+      if let event = payload as? [String: Any] {
+        events.append(event)
+      }
+    }
+    defer { ActivityRecorderCoordinator.shared.detach() }
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
+
+    source.end()
+    await recorder.pipeline.settle()
+
+    // Like a lost permission: collection stops and the session is kept
+    // failed, so a later `recover` brings it back paused.
+    XCTAssertFalse(source.isRunning)
+    let stored = await store.loadSession()
+    XCTAssertEqual(stored?.status, ActiveActivitySessionData.statusFailed)
+    XCTAssertEqual(events.map { $0["type"] as? String }, [ActivityRecorderCoordinator.eventFailed])
+    XCTAssertEqual(
+      events.first?["reason"] as? String, ActivityRecorderCoordinator.reasonLocationStreamFailed)
+  }
+
   func testRestartUsesTheSameSessionAndOpensANewSegment() async throws {
     let store = makeStore()
     let original = session()
@@ -1007,19 +1035,33 @@ final class FakeLiveLocationSource: LiveLocationSource {
   private(set) var startCount = 0
   private(set) var stopCount = 0
   private var onUpdate: (@MainActor (LiveLocationUpdate) -> Void)?
+  private var onEnd: (@MainActor () -> Void)?
 
   var isRunning: Bool { onUpdate != nil }
 
-  func start(onUpdate: @escaping @MainActor (LiveLocationUpdate) -> Void) {
+  func start(
+    onUpdate: @escaping @MainActor (LiveLocationUpdate) -> Void,
+    onEnd: @escaping @MainActor () -> Void
+  ) {
     guard self.onUpdate == nil else { return }
     startCount += 1
     self.onUpdate = onUpdate
+    self.onEnd = onEnd
   }
 
   func stop() {
     guard onUpdate != nil else { return }
     stopCount += 1
     onUpdate = nil
+    onEnd = nil
+  }
+
+  /// Ends the stream by itself, as Core Location can.
+  func end() {
+    let onEnd = self.onEnd
+    onUpdate = nil
+    self.onEnd = nil
+    onEnd?()
   }
 
   /// Delivers [locations] like the stream does, queueing each on the

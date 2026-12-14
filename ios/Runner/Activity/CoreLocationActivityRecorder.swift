@@ -140,11 +140,18 @@ final class CoreLocationActivityRecorder:
     /// on the pipeline behind the running operation, so none is handled
     /// before this setup is done.
     private func beginCollection(_ snapshot: CollectionSnapshot) {
-        locationSource.start { [weak self] update in
-            self?.pipeline.enqueue { [weak self] in
-                await self?.handleUpdate(update)
+        locationSource.start(
+            onUpdate: { [weak self] update in
+                self?.pipeline.enqueue { [weak self] in
+                    await self?.handleUpdate(update)
+                }
+            },
+            onEnd: { [weak self] in
+                self?.pipeline.enqueue { [weak self] in
+                    await self?.failAfterLocationStreamEnded()
+                }
             }
-        }
+        )
         announcements.restore(snapshot.announcementState)
         segmenter.lastPointEpochMillis = IsoTime.toEpochMillis(snapshot.lastPoint?.timestamp)
         let session = snapshot.session
@@ -260,11 +267,17 @@ final class CoreLocationActivityRecorder:
     /// Ends collection after a write failed. Fixes and samples already
     /// queued on the pipeline then find collection stopped and are dropped.
     func stopAfterPersistenceFailure() async {
-        await stopCollection()
-        await persistFailure()
-        ActivityRecorderCoordinator.shared.emitFailed(
-            ActivityRecorderCoordinator.reasonPersistenceFailed
-        )
+        await stopAndFail(ActivityRecorderCoordinator.reasonPersistenceFailed)
+    }
+
+    /// Ends collection after Core Location ended the update stream by itself:
+    /// no fix would arrive any more. A stream ended by `stopCollection` never
+    /// gets here.
+    private func failAfterLocationStreamEnded() async {
+        guard isCollecting else {
+            return
+        }
+        await stopAndFail(ActivityRecorderCoordinator.reasonLocationStreamFailed)
     }
 
     /// Whether a time-based announcement is scheduled. Exposed for tests.

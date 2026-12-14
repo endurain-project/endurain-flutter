@@ -87,6 +87,7 @@ final class ActivityRecorderCoordinator {
     static let eventFailed = "failed"
     static let eventRecoverableStateChanged = "recoverableStateChanged"
 
+    static let reasonLocationStreamFailed = "locationStreamFailed"
     static let reasonPermissionLost = "permissionLost"
     static let reasonPersistenceFailed = "persistenceFailed"
     static let reasonPrecisionRequired = "precisionRequired"
