@@ -38,7 +38,7 @@
 | `feature_service_locator_guard_test.dart` | `lib/features` references `AppScope` or `AppServices` |
 | `app_services_instance_guard_test.dart` | `AppServices` is constructed outside the composition root |
 | `auth_wiring_guard_test.dart` | an auth session service is constructed outside the auth infrastructure |
-| `controller_notifier_guard_test.dart` | a controller skips `SafeNotifier`, calls `notifyListeners()` or keeps its own disposal flag |
+| `controller_notifier_guard_test.dart` | a notifier in `lib/features` skips `SafeNotifier` or calls `notifyListeners()`, or a `SafeNotifier` keeps its own disposal flag |
 | `layering_guard_test.dart` | `lib/core` or `lib/shared` imports `lib/features` or `lib/app` |
 | `feature_boundary_guard_test.dart` | a feature imports another feature's store, or a store is used outside repositories, services and the root |
 | `feature_coupling_guard_test.dart`, `activity_coupling_guard_test.dart` | a feature import edge above is crossed, or map, health, watch or account_migration imports an activity file outside its list |
