@@ -823,6 +823,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get activityPausedIndicator => 'Pausiert';
 
   @override
+  String get activityLiveActivityStale =>
+      'Öffne Endurain, um die Aufzeichnung fortzusetzen';
+
+  @override
   String get startCountdownSettingsTitle => 'Start-Countdown';
 
   @override

@@ -814,6 +814,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get activityPausedIndicator => 'Gepauzeerd';
 
   @override
+  String get activityLiveActivityStale =>
+      'Open Endurain om de opname voort te zetten';
+
+  @override
   String get startCountdownSettingsTitle => 'Startaftelling';
 
   @override

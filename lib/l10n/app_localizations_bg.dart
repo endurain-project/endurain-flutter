@@ -816,6 +816,10 @@ class AppLocalizationsBg extends AppLocalizations {
   String get activityPausedIndicator => 'На пауза';
 
   @override
+  String get activityLiveActivityStale =>
+      'Отворете Endurain, за да продължи записът';
+
+  @override
   String get startCountdownSettingsTitle => 'Обратно броене преди старт';
 
   @override

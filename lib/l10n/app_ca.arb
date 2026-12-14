@@ -212,6 +212,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds} segons",
   "activityAutoPausedIndicator": "En pausa automàtica",
   "activityPausedIndicator": "En pausa",
+  "activityLiveActivityStale": "Obriu Endurain per continuar l'enregistrament",
   "startCountdownSettingsTitle": "Compte enrere d'inici",
   "startCountdownSettingsSubtitle": "Compte enrere abans de començar a enregistrar",
   "startCountdownToggleLabel": "Compte enrere abans de començar",

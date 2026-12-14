@@ -212,6 +212,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds} sekundes",
   "activityAutoPausedIndicator": "Automātiski pauzēts",
   "activityPausedIndicator": "Pauzēts",
+  "activityLiveActivityStale": "Atveriet Endurain, lai turpinātu ierakstīšanu",
   "startCountdownSettingsTitle": "Sākuma atpakaļskaitīšana",
   "startCountdownSettingsSubtitle": "Atpakaļskaitīšana pirms ierakstīšanas sākuma",
   "startCountdownToggleLabel": "Skaitīt atpakaļ pirms sākuma",

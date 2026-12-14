@@ -821,6 +821,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get activityPausedIndicator => 'Pauzirano';
 
   @override
+  String get activityLiveActivityStale =>
+      'Otvorite Endurain da biste nastavili snimanje';
+
+  @override
   String get startCountdownSettingsTitle => 'Odbrojavanje prije početka';
 
   @override

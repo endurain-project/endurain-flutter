@@ -817,6 +817,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get activityPausedIndicator => 'In pausa';
 
   @override
+  String get activityLiveActivityStale =>
+      'Apri Endurain per continuare la registrazione';
+
+  @override
   String get startCountdownSettingsTitle => 'Conto alla rovescia di partenza';
 
   @override

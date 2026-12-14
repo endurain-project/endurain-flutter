@@ -956,6 +956,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds} segundos",
   "activityAutoPausedIndicator": "Em pausa automática",
   "activityPausedIndicator": "Em pausa",
+  "activityLiveActivityStale": "Abra o Endurain para continuar a gravação",
   "@activityPausedIndicator": {
     "description": "Mostrado na Live Activity do ecrã bloqueado e da Dynamic Island enquanto uma gravação está em pausa manual - Usado em: activity_recording_overlay.dart"
   },

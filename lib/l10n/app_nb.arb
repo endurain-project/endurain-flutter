@@ -212,6 +212,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds} sekunder",
   "activityAutoPausedIndicator": "Automatisk pause",
   "activityPausedIndicator": "Satt på pause",
+  "activityLiveActivityStale": "Åpne Endurain for å fortsette opptaket",
   "startCountdownSettingsTitle": "Nedtelling før start",
   "startCountdownSettingsSubtitle": "Tell ned før opptaket starter",
   "startCountdownToggleLabel": "Tell ned før start",

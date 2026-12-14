@@ -212,6 +212,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds} seconden",
   "activityAutoPausedIndicator": "Automatisch gepauzeerd",
   "activityPausedIndicator": "Gepauzeerd",
+  "activityLiveActivityStale": "Open Endurain om de opname voort te zetten",
   "startCountdownSettingsTitle": "Startaftelling",
   "startCountdownSettingsSubtitle": "Aftellen voordat de opname begint",
   "startCountdownToggleLabel": "Aftellen voor het starten",

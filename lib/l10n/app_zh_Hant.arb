@@ -212,6 +212,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds} 秒",
   "activityAutoPausedIndicator": "自動暫停中",
   "activityPausedIndicator": "已暫停",
+  "activityLiveActivityStale": "開啟 Endurain 以繼續記錄",
   "startCountdownSettingsTitle": "開始倒數",
   "startCountdownSettingsSubtitle": "開始記錄前倒數",
   "startCountdownToggleLabel": "開始前倒數",

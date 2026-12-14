@@ -824,6 +824,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get activityPausedIndicator => 'En pausa';
 
   @override
+  String get activityLiveActivityStale =>
+      'Obriu Endurain per continuar l\'enregistrament';
+
+  @override
   String get startCountdownSettingsTitle => 'Compte enrere d\'inici';
 
   @override

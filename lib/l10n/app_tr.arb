@@ -212,6 +212,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds} saniye",
   "activityAutoPausedIndicator": "Otomatik duraklatıldı",
   "activityPausedIndicator": "Duraklatıldı",
+  "activityLiveActivityStale": "Kayda devam etmek için Endurain'i açın",
   "startCountdownSettingsTitle": "Başlangıç geri sayımı",
   "startCountdownSettingsSubtitle": "Kayıt başlamadan önce geri say",
   "startCountdownToggleLabel": "Başlamadan önce geri say",

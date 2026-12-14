@@ -811,6 +811,10 @@ class AppLocalizationsLv extends AppLocalizations {
   String get activityPausedIndicator => 'Pauzēts';
 
   @override
+  String get activityLiveActivityStale =>
+      'Atveriet Endurain, lai turpinātu ierakstīšanu';
+
+  @override
   String get startCountdownSettingsTitle => 'Sākuma atpakaļskaitīšana';
 
   @override

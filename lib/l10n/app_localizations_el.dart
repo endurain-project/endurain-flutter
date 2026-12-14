@@ -829,6 +829,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get activityPausedIndicator => 'Σε παύση';
 
   @override
+  String get activityLiveActivityStale =>
+      'Ανοίξτε το Endurain για να συνεχιστεί η καταγραφή';
+
+  @override
   String get startCountdownSettingsTitle => 'Αντίστροφη μέτρηση έναρξης';
 
   @override

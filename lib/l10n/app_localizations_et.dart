@@ -810,6 +810,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get activityPausedIndicator => 'Peatatud';
 
   @override
+  String get activityLiveActivityStale =>
+      'Avage Endurain, et salvestamist jätkata';
+
+  @override
   String get startCountdownSettingsTitle => 'Alguse loendus';
 
   @override

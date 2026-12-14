@@ -817,6 +817,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get activityPausedIndicator => 'Wstrzymano';
 
   @override
+  String get activityLiveActivityStale =>
+      'Otwórz Endurain, aby kontynuować nagrywanie';
+
+  @override
   String get startCountdownSettingsTitle => 'Odliczanie przed startem';
 
   @override

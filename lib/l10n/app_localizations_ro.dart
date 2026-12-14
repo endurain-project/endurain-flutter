@@ -826,6 +826,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get activityPausedIndicator => 'În pauză';
 
   @override
+  String get activityLiveActivityStale =>
+      'Deschideți Endurain pentru a continua înregistrarea';
+
+  @override
   String get startCountdownSettingsTitle => 'Numărătoare inversă la start';
 
   @override

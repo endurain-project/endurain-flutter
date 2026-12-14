@@ -93,6 +93,7 @@ void main() {
           speed: l10n.activityStatSpeed,
           paused: l10n.activityPausedIndicator,
           autoPaused: l10n.activityAutoPausedIndicator,
+          stale: l10n.activityLiveActivityStale,
         ),
       );
       await controller.start(ActivityType.ride);

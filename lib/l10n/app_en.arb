@@ -1019,6 +1019,10 @@
   "@activityPausedIndicator": {
     "description": "Shown on the Lock Screen and Dynamic Island Live Activity while a recording is paused by hand - Used in: activity_recording_overlay.dart"
   },
+  "activityLiveActivityStale": "Open Endurain to keep recording",
+  "@activityLiveActivityStale": {
+    "description": "Shown on the Lock Screen and Dynamic Island Live Activity in place of the elapsed time once the app stopped updating a recording, for example after it was closed - Used in: activity_recording_overlay.dart"
+  },
   "startCountdownSettingsTitle": "Start countdown",
   "@startCountdownSettingsTitle": {
     "description": "Start countdown settings screen title and settings navigation label - Used in: start_countdown_settings_screen.dart, settings_screen.dart"

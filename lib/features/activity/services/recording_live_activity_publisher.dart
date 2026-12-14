@@ -20,6 +20,7 @@ class RecordingLiveActivityLabels {
     required this.speed,
     required this.paused,
     required this.autoPaused,
+    required this.stale,
   });
 
   final ActivityStatsFormatter formatter;
@@ -37,6 +38,9 @@ class RecordingLiveActivityLabels {
   /// is paused automatically.
   final String paused;
   final String autoPaused;
+
+  /// Shown once the app stopped refreshing the Live Activity.
+  final String stale;
 }
 
 /// Keeps a recording's Live Activity showing the distance and pace or speed
@@ -107,6 +111,7 @@ class RecordingLiveActivityPublisher {
         locale: labels.numberLocale,
       ),
       pausedLabel: state.isAutoPaused ? labels.autoPaused : labels.paused,
+      staleLabel: labels.stale,
     );
     if (content == _lastSent) {
       return;

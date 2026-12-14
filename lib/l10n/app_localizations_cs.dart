@@ -819,6 +819,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get activityPausedIndicator => 'Pozastaveno';
 
   @override
+  String get activityLiveActivityStale =>
+      'Otevřete Endurain a pokračujte v nahrávání';
+
+  @override
   String get startCountdownSettingsTitle => 'Odpočet před startem';
 
   @override

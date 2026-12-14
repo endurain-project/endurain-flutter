@@ -819,6 +819,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityPausedIndicator => 'Szüneteltetve';
 
   @override
+  String get activityLiveActivityStale =>
+      'Nyissa meg az Endurain alkalmazást a rögzítés folytatásához';
+
+  @override
   String get startCountdownSettingsTitle => 'Visszaszámlálás indítás előtt';
 
   @override

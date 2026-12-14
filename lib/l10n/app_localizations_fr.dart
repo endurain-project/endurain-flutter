@@ -822,6 +822,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get activityPausedIndicator => 'En pause';
 
   @override
+  String get activityLiveActivityStale =>
+      'Ouvrez Endurain pour poursuivre l\'enregistrement';
+
+  @override
   String get startCountdownSettingsTitle => 'Compte à rebours de départ';
 
   @override

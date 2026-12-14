@@ -212,6 +212,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds} sek.",
   "activityAutoPausedIndicator": "Automatiškai pristabdyta",
   "activityPausedIndicator": "Pristabdyta",
+  "activityLiveActivityStale": "Atidarykite Endurain, kad tęstumėte įrašymą",
   "startCountdownSettingsTitle": "Pradžios atgalinis skaičiavimas",
   "startCountdownSettingsSubtitle": "Atgalinis skaičiavimas prieš pradedant įrašymą",
   "startCountdownToggleLabel": "Skaičiuoti atgal prieš pradedant",

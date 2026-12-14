@@ -12,18 +12,32 @@ import os
 /// shows them. The activity starts with the first metrics of a recording,
 /// which arrive while the app is in front, and ends when the recording is
 /// stopped or discarded.
+///
+/// While it records, the activity goes stale [staleAfter] after its last
+/// refresh, and the app refreshes it every [refreshInterval] for as long as
+/// it runs. An activity left behind by an app that is gone (closed from the
+/// app switcher, or stopped by the system) so goes stale, and the widget asks
+/// the user to open the app instead of counting on.
 @MainActor
 final class WorkoutLiveActivity {
     nonisolated private static let log = AppLogger.make(category: "WorkoutLiveActivity")
+
+    nonisolated static let staleAfter: TimeInterval = 120
+    nonisolated static let refreshInterval: Duration = .seconds(60)
 
     /// The latest metrics Flutter sent, and the session they belong to.
     private var metrics: WorkoutActivityAttributes.Metrics?
     private var metricsSessionId: String?
 
-    /// The state last asked of each activity, by ID. A new state is compared
-    /// with this rather than with the one shown, which lags behind while an
-    /// update is queued.
+    /// The state this process last asked of each activity, by ID. A new
+    /// state is compared with this rather than with the one shown, which lags
+    /// behind while an update is queued. An activity with none here, such as
+    /// one shown before a relaunch, is always updated, which also brings its
+    /// stale date forward.
     private var requestedStates: [String: WorkoutActivityAttributes.ContentState] = [:]
+
+    /// Refreshes the stale date of the recording activities while one records.
+    private var refreshTask: Task<Void, Never>?
 
     /// The last queued ActivityKit call. Each call waits for the one before,
     /// so they apply in the order they were made and the latest state wins.
@@ -49,6 +63,7 @@ final class WorkoutLiveActivity {
     /// metrics for the recording are known. Ends activities left behind by
     /// any other recording.
     func sessionDidChange(_ session: ActiveActivitySessionData?) {
+        defer { keepRefreshing() }
         let activities = Activity<WorkoutActivityAttributes>.activities
         guard let session, session.status != ActiveActivitySessionData.statusCompleted else {
             end(activities)
@@ -68,7 +83,7 @@ final class WorkoutLiveActivity {
         )
         if let current {
             let activityId = current.id
-            guard (requestedStates[activityId] ?? current.content.state) != state else {
+            guard requestedStates[activityId] != state else {
                 return
             }
             requestedStates[activityId] = state
@@ -83,7 +98,7 @@ final class WorkoutLiveActivity {
         do {
             let activity = try Activity.request(
                 attributes: WorkoutActivityAttributes(localSessionId: session.localSessionId),
-                content: ActivityContent(state: state, staleDate: nil)
+                content: ActivityContent(state: state, staleDate: Self.staleDate(for: state, now: Date()))
             )
             requestedStates[activity.id] = state
         } catch {
@@ -118,6 +133,15 @@ final class WorkoutLiveActivity {
         )
     }
 
+    /// When the content of [state] goes stale if not refreshed by [now]: never
+    /// while paused, since a paused recording shows nothing that changes.
+    nonisolated static func staleDate(
+        for state: WorkoutActivityAttributes.ContentState,
+        now: Date
+    ) -> Date? {
+        return state.isPaused ? nil : now.addingTimeInterval(staleAfter)
+    }
+
     private static func date(_ millis: Int64) -> Date {
         return Date(timeIntervalSince1970: Double(millis) / 1000)
     }
@@ -127,6 +151,32 @@ final class WorkoutLiveActivity {
             requestedStates[activityId] = nil
             enqueue {
                 await Self.end(activityId: activityId)
+            }
+        }
+    }
+
+    /// Runs the refresh while an activity shows a recording, and stops it
+    /// once none does.
+    private func keepRefreshing() {
+        guard requestedStates.values.contains(where: { !$0.isPaused }) else {
+            refreshTask?.cancel()
+            refreshTask = nil
+            return
+        }
+        guard refreshTask == nil else {
+            return
+        }
+        refreshTask = Task { [weak self] in
+            while (try? await Task.sleep(for: Self.refreshInterval)) != nil, let self {
+                self.refreshRecordingActivities()
+            }
+        }
+    }
+
+    private func refreshRecordingActivities() {
+        for (activityId, state) in requestedStates where !state.isPaused {
+            enqueue {
+                await Self.update(activityId: activityId, to: state)
             }
         }
     }
@@ -147,7 +197,7 @@ final class WorkoutLiveActivity {
         to state: WorkoutActivityAttributes.ContentState
     ) async {
         for activity in Activity<WorkoutActivityAttributes>.activities where activity.id == activityId {
-            await activity.update(ActivityContent(state: state, staleDate: nil))
+            await activity.update(ActivityContent(state: state, staleDate: staleDate(for: state, now: Date())))
         }
     }
 
@@ -168,7 +218,8 @@ extension WorkoutActivityAttributes.Metrics {
             let distanceValue = arguments?["distanceValue"] as? String,
             let speedLabel = arguments?["speedLabel"] as? String,
             let speedValue = arguments?["speedValue"] as? String,
-            let pausedLabel = arguments?["pausedLabel"] as? String
+            let pausedLabel = arguments?["pausedLabel"] as? String,
+            let staleLabel = arguments?["staleLabel"] as? String
         else {
             return nil
         }
@@ -178,7 +229,8 @@ extension WorkoutActivityAttributes.Metrics {
             distanceValue: distanceValue,
             speedLabel: speedLabel,
             speedValue: speedValue,
-            pausedLabel: pausedLabel
+            pausedLabel: pausedLabel,
+            staleLabel: staleLabel
         )
     }
 }

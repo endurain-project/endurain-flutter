@@ -212,6 +212,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds} секунди",
   "activityAutoPausedIndicator": "Автоматична пауза",
   "activityPausedIndicator": "На пауза",
+  "activityLiveActivityStale": "Отворете Endurain, за да продължи записът",
   "startCountdownSettingsTitle": "Обратно броене преди старт",
   "startCountdownSettingsSubtitle": "Обратно броене преди началото на записа",
   "startCountdownToggleLabel": "Броене преди старт",

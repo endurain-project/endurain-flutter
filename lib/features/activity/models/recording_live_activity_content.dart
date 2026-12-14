@@ -13,6 +13,7 @@ class RecordingLiveActivityContent {
     required this.speedLabel,
     required this.speedValue,
     required this.pausedLabel,
+    required this.staleLabel,
   });
 
   /// The recording the content belongs to.
@@ -31,6 +32,10 @@ class RecordingLiveActivityContent {
   /// Shown next to the title while the recording is paused.
   final String pausedLabel;
 
+  /// Shown by the iPhone Live Activity in place of the elapsed time once the
+  /// app stopped refreshing it, for example after it was closed.
+  final String staleLabel;
+
   /// The `updateLiveActivity` method-channel arguments, without the payload
   /// version.
   Map<String, Object> toChannelMap() => {
@@ -41,6 +46,7 @@ class RecordingLiveActivityContent {
     'speedLabel': speedLabel,
     'speedValue': speedValue,
     'pausedLabel': pausedLabel,
+    'staleLabel': staleLabel,
   };
 
   @override
@@ -52,7 +58,8 @@ class RecordingLiveActivityContent {
       other.distanceValue == distanceValue &&
       other.speedLabel == speedLabel &&
       other.speedValue == speedValue &&
-      other.pausedLabel == pausedLabel;
+      other.pausedLabel == pausedLabel &&
+      other.staleLabel == staleLabel;
 
   @override
   int get hashCode => Object.hash(
@@ -63,5 +70,6 @@ class RecordingLiveActivityContent {
     speedLabel,
     speedValue,
     pausedLabel,
+    staleLabel,
   );
 }

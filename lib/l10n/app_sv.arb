@@ -212,6 +212,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds} sekunder",
   "activityAutoPausedIndicator": "Automatiskt pausad",
   "activityPausedIndicator": "Pausad",
+  "activityLiveActivityStale": "Öppna Endurain för att fortsätta inspelningen",
   "startCountdownSettingsTitle": "Nedräkning före start",
   "startCountdownSettingsSubtitle": "Räkna ned innan inspelningen startar",
   "startCountdownToggleLabel": "Räkna ned före start",

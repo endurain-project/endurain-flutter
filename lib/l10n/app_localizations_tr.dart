@@ -801,6 +801,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get activityPausedIndicator => 'Duraklatıldı';
 
   @override
+  String get activityLiveActivityStale =>
+      'Kayda devam etmek için Endurain\'i açın';
+
+  @override
   String get startCountdownSettingsTitle => 'Başlangıç geri sayımı';
 
   @override

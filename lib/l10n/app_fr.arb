@@ -212,6 +212,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds} secondes",
   "activityAutoPausedIndicator": "En pause automatique",
   "activityPausedIndicator": "En pause",
+  "activityLiveActivityStale": "Ouvrez Endurain pour poursuivre l'enregistrement",
   "startCountdownSettingsTitle": "Compte à rebours de départ",
   "startCountdownSettingsSubtitle": "Compte à rebours avant l'enregistrement",
   "startCountdownToggleLabel": "Compte à rebours avant le départ",

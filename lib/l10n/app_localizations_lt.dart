@@ -809,6 +809,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get activityPausedIndicator => 'Pristabdyta';
 
   @override
+  String get activityLiveActivityStale =>
+      'Atidarykite Endurain, kad tęstumėte įrašymą';
+
+  @override
   String get startCountdownSettingsTitle => 'Pradžios atgalinis skaičiavimas';
 
   @override

@@ -212,6 +212,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds} sekundit",
   "activityAutoPausedIndicator": "Automaatselt peatatud",
   "activityPausedIndicator": "Peatatud",
+  "activityLiveActivityStale": "Avage Endurain, et salvestamist jätkata",
   "startCountdownSettingsTitle": "Alguse loendus",
   "startCountdownSettingsSubtitle": "Loenda enne salvestamise algust",
   "startCountdownToggleLabel": "Loenda enne alustamist",

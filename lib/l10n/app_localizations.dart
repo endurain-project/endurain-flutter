@@ -1500,6 +1500,12 @@ abstract class AppLocalizations {
   /// **'Paused'**
   String get activityPausedIndicator;
 
+  /// Shown on the Lock Screen and Dynamic Island Live Activity in place of the elapsed time once the app stopped updating a recording, for example after it was closed - Used in: activity_recording_overlay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Open Endurain to keep recording'**
+  String get activityLiveActivityStale;
+
   /// Start countdown settings screen title and settings navigation label - Used in: start_countdown_settings_screen.dart, settings_screen.dart
   ///
   /// In en, this message translates to:

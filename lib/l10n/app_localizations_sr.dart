@@ -820,6 +820,10 @@ class AppLocalizationsSr extends AppLocalizations {
   String get activityPausedIndicator => 'Паузирано';
 
   @override
+  String get activityLiveActivityStale =>
+      'Отворите Endurain да бисте наставили снимање';
+
+  @override
   String get startCountdownSettingsTitle => 'Одбројавање пре почетка';
 
   @override

@@ -212,6 +212,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds} sekuntia",
   "activityAutoPausedIndicator": "Automaattisesti keskeytetty",
   "activityPausedIndicator": "Keskeytetty",
+  "activityLiveActivityStale": "Avaa Endurain jatkaaksesi tallennusta",
   "startCountdownSettingsTitle": "Aloituslaskenta",
   "startCountdownSettingsSubtitle": "Laske alaspäin ennen tallennuksen alkua",
   "startCountdownToggleLabel": "Laske alaspäin ennen aloitusta",

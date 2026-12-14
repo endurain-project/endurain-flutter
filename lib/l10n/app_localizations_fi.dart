@@ -814,6 +814,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activityPausedIndicator => 'Keskeytetty';
 
   @override
+  String get activityLiveActivityStale =>
+      'Avaa Endurain jatkaaksesi tallennusta';
+
+  @override
   String get startCountdownSettingsTitle => 'Aloituslaskenta';
 
   @override

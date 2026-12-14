@@ -212,6 +212,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds} Sekunden",
   "activityAutoPausedIndicator": "Automatisch pausiert",
   "activityPausedIndicator": "Pausiert",
+  "activityLiveActivityStale": "Öffne Endurain, um die Aufzeichnung fortzusetzen",
   "startCountdownSettingsTitle": "Start-Countdown",
   "startCountdownSettingsSubtitle": "Vor dem Aufzeichnen herunterzählen",
   "startCountdownToggleLabel": "Vor dem Start herunterzählen",

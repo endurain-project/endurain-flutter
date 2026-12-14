@@ -818,6 +818,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get activityPausedIndicator => 'Em pausa';
 
   @override
+  String get activityLiveActivityStale =>
+      'Abra o Endurain para continuar a gravação';
+
+  @override
   String get startCountdownSettingsTitle => 'Contagem decrescente';
 
   @override

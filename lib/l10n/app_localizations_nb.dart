@@ -809,6 +809,10 @@ class AppLocalizationsNb extends AppLocalizations {
   String get activityPausedIndicator => 'Satt på pause';
 
   @override
+  String get activityLiveActivityStale =>
+      'Åpne Endurain for å fortsette opptaket';
+
+  @override
   String get startCountdownSettingsTitle => 'Nedtelling før start';
 
   @override

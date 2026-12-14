@@ -15,6 +15,7 @@ void main() {
     speedLabel: 'Pace',
     speedValue: '5:12 /km',
     pausedLabel: 'Paused',
+    staleLabel: 'Open Endurain to keep recording',
   );
 
   test('sends versioned content on the recorder channel', () async {
@@ -48,6 +49,7 @@ void main() {
       'speedLabel': 'Pace',
       'speedValue': '5:12 /km',
       'pausedLabel': 'Paused',
+      'staleLabel': 'Open Endurain to keep recording',
     });
   });
 
@@ -66,6 +68,7 @@ void main() {
         speedLabel: 'Pace',
         speedValue: '5:12 /km',
         pausedLabel: 'Paused',
+        staleLabel: 'Open Endurain to keep recording',
       ),
     );
     expect(content.hashCode, isNot(0));

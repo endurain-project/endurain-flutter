@@ -814,6 +814,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get activityPausedIndicator => 'Pausad';
 
   @override
+  String get activityLiveActivityStale =>
+      'Öppna Endurain för att fortsätta inspelningen';
+
+  @override
   String get startCountdownSettingsTitle => 'Nedräkning före start';
 
   @override

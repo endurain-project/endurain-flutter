@@ -212,6 +212,7 @@
   "activityAutoPauseDelayOptionLabel": "{seconds, plural, one{{seconds} sekunda} few{{seconds} sekundy} many{{seconds} sekundy} other{{seconds} sekúnd}}",
   "activityAutoPausedIndicator": "Automaticky pozastavené",
   "activityPausedIndicator": "Pozastavené",
+  "activityLiveActivityStale": "Otvorte Endurain a pokračujte v nahrávaní",
   "startCountdownSettingsTitle": "Odpočítavanie pred štartom",
   "startCountdownSettingsSubtitle": "Odpočítavať pred začatím nahrávania",
   "startCountdownToggleLabel": "Odpočítavať pred štartom",

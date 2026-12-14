@@ -811,6 +811,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityPausedIndicator => 'Призупинено';
 
   @override
+  String get activityLiveActivityStale =>
+      'Відкрийте Endurain, щоб продовжити запис';
+
+  @override
   String get startCountdownSettingsTitle => 'Зворотний відлік перед стартом';
 
   @override

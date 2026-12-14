@@ -734,6 +734,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityPausedIndicator => '已暂停';
 
   @override
+  String get activityLiveActivityStale => '打开 Endurain 以继续记录';
+
+  @override
   String get startCountdownSettingsTitle => '开始倒计时';
 
   @override
@@ -2349,6 +2352,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get activityPausedIndicator => '已暫停';
+
+  @override
+  String get activityLiveActivityStale => '開啟 Endurain 以繼續記錄';
 
   @override
   String get startCountdownSettingsTitle => '開始倒數';
