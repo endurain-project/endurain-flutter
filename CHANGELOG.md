@@ -43,6 +43,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
 - Screen readers announce the map and the route preview, read each live recording stat as its name and value together, and announce when a recording pauses itself.
 - On Android, the recording notification shows the elapsed time, distance and pace or speed, as the iPhone Live Activity does, and says when the recording is paused.
 - The Wear OS and Apple Watch apps show the calories burned on the workout screen and in the summary: the total since the start, resting and active, as Health Services and HealthKit estimate it. The Apple Watch app asks once for read access to active and resting energy in Health.
+- GitHub releases attach an Android APK for phones without Google Play Services, `app-release-no-play-services.apk`, next to `app-release.apk`. It is the same app with the same version and signing key, without the Wear OS link (`--android-project-arg=endurain.wearable=false`). That build no longer packages `play-services-location`, which `geolocator_android` brought, and its map reads the position from Android's location service instead of Google's fused location provider. `app-release.apk` and the Google Play bundle keep the Wear OS link and are unchanged.
 
 ### Changed
 
@@ -101,7 +102,6 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
   - The GitLab mirror runs only for `main` and `v*` tags, and pushes only branches and tags.
   - Release builds keep their Dart debug symbols and attach them to the GitHub release as `app-release-debug-info.zip`, so crash reports from a release can be symbolicated.
   - CI checks that the Android build without the Wear OS link depends on no Google Play Services library.
-- An Android build without the Wear OS link (`--android-project-arg=endurain.wearable=false`) is free of Google Play Services. It no longer packages `play-services-location`, which `geolocator_android` brought, and the map reads its position from Android's location service instead of Google's fused location provider. Releases and the Google Play bundle keep the Wear OS link and are unchanged.
 - Internal changes:
   - Code moved to where it belongs: audio announcement settings into the activity feature, `MapSettingsRepository` to `lib/core/services`, the retry backoff to `lib/core`, the unit-preference scope to `lib/shared`, auto-pause handling out of the recording service, import and discovery out of the Health Sync service, and the launch steps from `lib/main.dart` to `lib/app/app_startup.dart`, which is tested.
   - Shared code replaces duplicates: typed preference helpers for the settings repositories, a map tile layer, an adaptive choice picker, one single-flight helper for the upload queue and watch sync, one open helper for the databases, and one refresh-and-retry path after a `401` for JSON requests and uploads.
