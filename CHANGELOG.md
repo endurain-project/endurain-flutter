@@ -126,6 +126,7 @@ This release requires Endurain server v0.22 or newer, and shows the activity num
 - A crash or power loss while the Wear OS or Apple Watch app saves its workout state, or while a phone or watch stores a workout handoff, no longer leaves an empty file. On Wear OS such a file cleared the workout's saved route on the next launch.
 - On Android, a Wear OS workout too large for the phone to accept is no longer read again each time the app checks for workouts from the watch.
 - GPX files are written atomically, so an interrupted write can no longer leave a truncated file.
+- An upload of a large activity on a slow connection is no longer cancelled after 2 minutes. It is cancelled only when no data has been sent for 2 minutes, or when the server has not answered 2 minutes after the upload.
 - A `403` from the server or a proxy while the app renews the session no longer signs you out. Only a `401` ends the session.
 - An error page from a proxy no longer shows as the error message. Only a plain-text answer from the server does.
 - On Android, discarding a recording while a location fix is being saved no longer brings the recording back as a failed one.

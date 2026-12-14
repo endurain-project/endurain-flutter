@@ -39,7 +39,7 @@ class ApiClient {
     AuthService? authService,
     BaseHttpClient? baseClient,
     MultipartUploadAdapter? uploadAdapter,
-    Duration? uploadTimeout,
+    Duration? uploadIdleTimeout,
     AppConfig config = AppConfig.defaults,
     DiagnosticsRecorder? diagnostics,
   }) : _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder() {
@@ -54,7 +54,7 @@ class ApiClient {
         authService ??
         AuthService(sessionStore: resolvedStore, storage: storage);
     _baseClient = baseClient ?? BaseHttpClient(diagnostics: _diagnostics);
-    _uploadTimeout = uploadTimeout ?? ApiConstants.defaultUploadTimeout;
+    _uploadIdleTimeout = uploadIdleTimeout ?? ApiConstants.uploadIdleTimeout;
     _uploadAdapter = uploadAdapter ?? HttpMultipartUploadAdapter();
     _config = config;
   }
@@ -63,7 +63,7 @@ class ApiClient {
   late final AuthService _authService;
   late final BaseHttpClient _baseClient;
   late final MultipartUploadAdapter _uploadAdapter;
-  late final Duration _uploadTimeout;
+  late final Duration _uploadIdleTimeout;
   late final AppConfig _config;
   final DiagnosticsRecorder _diagnostics;
 
@@ -146,27 +146,42 @@ class ApiClient {
         ApiConstants.idempotencyKeyHeader: '"$idempotencyKey"',
     };
 
-    // An upload with no response headers within the timeout is aborted. Each
-    // attempt has its own trigger, so the retry after a `401` is never aborted
-    // by the first attempt's. A retry of an upload the server processed
-    // before the abort is safe: it carries the same Idempotency-Key.
-    Future<http.StreamedResponse> upload() {
+    // An upload that sends nothing more of its file, or gets no response
+    // headers after sending it, for the idle timeout is aborted; a large file
+    // on a slow link keeps going as long as it moves. Each attempt has its
+    // own trigger, so the retry after a `401` is never aborted by the first
+    // attempt's. A retry of an upload the server processed before the abort
+    // is safe: it carries the same Idempotency-Key.
+    Future<http.StreamedResponse> upload() async {
       final abort = Completer<void>();
-      return _uploadAdapter
-          .uploadFile(
+      final timedOut = Completer<Never>();
+      Timer? idle;
+      void restartIdleTimer() {
+        idle?.cancel();
+        idle = Timer(_uploadIdleTimeout, () {
+          abort.complete();
+          timedOut.completeError(
+            const AppException(AppErrorCode.requestTimeout),
+          );
+        });
+      }
+
+      restartIdleTimer();
+      try {
+        return await Future.any([
+          _uploadAdapter.uploadFile(
             url: url,
             headers: headers,
             filePath: filePath,
             fieldName: fieldName,
             abortTrigger: abort.future,
-          )
-          .timeout(
-            _uploadTimeout,
-            onTimeout: () {
-              abort.complete();
-              throw const AppException(AppErrorCode.requestTimeout);
-            },
-          );
+            onProgress: restartIdleTimer,
+          ),
+          timedOut.future,
+        ]);
+      } finally {
+        idle?.cancel();
+      }
     }
 
     http.StreamedResponse response = await upload();
