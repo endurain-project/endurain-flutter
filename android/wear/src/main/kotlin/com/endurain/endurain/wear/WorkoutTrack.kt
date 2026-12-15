@@ -36,19 +36,20 @@ internal class WorkoutTrack {
 
     /**
      * Notes a reading: it is attached to the points that follow, and logged
-     * for [recording] unless it repeats the last one, has no signal, predates
-     * the recording or arrives while it is paused. True when enough are
-     * unsaved to [drainUnsavedHeartRate].
+     * for [recording] unless it is not newer than the last one, has no signal,
+     * or was taken before the start or during a pause (by when it was taken:
+     * Health Services delivers batches late). True when enough are unsaved to
+     * [drainUnsavedHeartRate].
      */
     fun noteHeartRate(
         bpm: Int,
         atMillis: Long,
         recording: WatchRecording,
     ): Boolean {
-        if (bpm <= 0 || atMillis == lastHeartRate?.second) return false
+        if (bpm <= 0 || atMillis <= (lastHeartRate?.second ?: Long.MIN_VALUE)) return false
         lastHeartRate = bpm to atMillis
-        if (recording.isPaused || atMillis < recording.startedAtMillis) return false
-        val reading = WatchHeartRateReading(atMillis, bpm, recording.segmentIndex)
+        if (!recording.isRunningAt(atMillis)) return false
+        val reading = WatchHeartRateReading(atMillis, bpm)
         heartRate += reading
         unsavedHeartRate += reading
         return unsavedHeartRate.size >= POINT_FLUSH_THRESHOLD

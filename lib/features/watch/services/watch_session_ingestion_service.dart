@@ -1,5 +1,4 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
-import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
 import 'package:endurain/features/activity/models/recorded_track.dart';
@@ -172,7 +171,10 @@ class WatchSessionIngestionService {
       } else {
         await _finalizer.finalizeWithoutRoute(
           state: state,
-          heartRate: _heartRateBySegment(handoff),
+          heartRate: [
+            for (final reading in handoff.heartRate) reading.toTrackPoint(),
+          ],
+          pauses: handoff.pauses,
           distanceMeters: handoff.distanceMeters,
           id: localActivityId,
           connectionOrigin: handoff.session.connectionOrigin,
@@ -233,21 +235,6 @@ class WatchSessionIngestionService {
     return hasDuration || handoff.heartRate.isNotEmpty
         ? null
         : WatchIngestionOutcome.empty;
-  }
-
-  /// The heart-rate readings of [handoff], one list per segment in segment
-  /// order.
-  List<List<TcxTrackPoint>> _heartRateBySegment(WatchSessionHandoff handoff) {
-    final bySegment = <int, List<TcxTrackPoint>>{};
-    for (final reading in handoff.heartRate) {
-      bySegment
-          .putIfAbsent(reading.segmentIndex, () => [])
-          .add(reading.toTrackPoint());
-    }
-    return [
-      for (final segment in bySegment.keys.toList()..sort())
-        bySegment[segment]!,
-    ];
   }
 
   /// Rebuilds the completed recording state the GPX, TCX and summary builders

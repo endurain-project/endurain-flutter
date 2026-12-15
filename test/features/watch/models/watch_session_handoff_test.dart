@@ -114,6 +114,7 @@ void main() {
           hasLength((expected['heartRate'] as List).length),
         );
         expect(handoff.distanceMeters, expected['distanceMeters']);
+        expect(handoff.pauses, hasLength((expected['pauses'] as List).length));
         expect(handoff.toJson(), expected, reason: '${vector['name']}');
       }
     });
@@ -157,8 +158,10 @@ void main() {
       );
 
       expect(handoff.heartRate, isEmpty);
+      expect(handoff.pauses, isEmpty);
       expect(handoff.distanceMeters, isNull);
       expect(handoff.toJson()['heartRate'], isEmpty);
+      expect(handoff.toJson()['pauses'], isEmpty);
       expect(handoff.toJson(), isNot(contains('distanceMeters')));
     });
 
@@ -167,14 +170,75 @@ void main() {
         validPayload()
           ..['distanceMeters'] = 52.3
           ..['heartRate'] = [
-            {'t': '2026-06-03T09:00:05.000Z', 'bpm': 98, 'seg': 1},
+            {'t': '2026-06-03T09:00:05.000Z', 'bpm': 98},
           ],
       );
 
       expect(handoff.distanceMeters, 52.3);
       expect(handoff.heartRate.single.bpm, 98);
-      expect(handoff.heartRate.single.segmentIndex, 1);
       expect(handoff.heartRate.single.time, DateTime.utc(2026, 6, 3, 9, 0, 5));
+    });
+
+    test('reads the pauses in time order', () {
+      final handoff = WatchSessionHandoff.fromJson(
+        validPayload()
+          ..['pauses'] = [
+            {
+              'start': '2026-06-03T09:10:00.000Z',
+              'end': '2026-06-03T09:11:00.000Z',
+            },
+            {
+              'start': '2026-06-03T09:05:00.000Z',
+              'end': '2026-06-03T09:06:00.000Z',
+            },
+          ],
+      );
+
+      expect(handoff.pauses.map((pause) => pause.start), [
+        DateTime.utc(2026, 6, 3, 9, 5),
+        DateTime.utc(2026, 6, 3, 9, 10),
+      ]);
+      expect(handoff.pauses.first.end, DateTime.utc(2026, 6, 3, 9, 6));
+      expect(handoff.toJson()['pauses'], [
+        {
+          'start': '2026-06-03T09:05:00.000Z',
+          'end': '2026-06-03T09:06:00.000Z',
+        },
+        {
+          'start': '2026-06-03T09:10:00.000Z',
+          'end': '2026-06-03T09:11:00.000Z',
+        },
+      ]);
+    });
+
+    test('skips malformed pauses without failing the session', () {
+      final handoff = WatchSessionHandoff.fromJson(
+        validPayload()
+          ..['pauses'] = [
+            {
+              'start': '2026-06-03T09:05:00.000Z',
+              'end': '2026-06-03T09:06:00.000Z',
+            },
+            {'start': '2026-06-03T09:07:00.000Z'},
+            {'start': 'soon', 'end': '2026-06-03T09:08:00.000Z'},
+            {
+              'start': '2026-06-03T09:09:00.000Z',
+              'end': '2026-06-03T09:08:00.000Z',
+            },
+            'not-a-map',
+          ],
+      );
+
+      expect(handoff.pauses, hasLength(1));
+      expect(handoff.droppedPointCount, 0);
+    });
+
+    test('takes pauses that are not a list as absent', () {
+      final handoff = WatchSessionHandoff.fromJson(
+        validPayload()..['pauses'] = 'none',
+      );
+
+      expect(handoff.pauses, isEmpty);
     });
 
     test('takes a distance that is not above zero as absent', () {
@@ -191,7 +255,7 @@ void main() {
       final handoff = WatchSessionHandoff.fromJson(
         validPayload()
           ..['heartRate'] = [
-            {'t': '2026-06-03T09:00:05.000Z', 'bpm': 98, 'seg': 0},
+            {'t': '2026-06-03T09:00:05.000Z', 'bpm': 98},
             {'bpm': 99},
             {'t': '2026-06-03T09:00:06.000Z', 'bpm': 'fast'},
             {'t': '2026-06-03T09:00:07.000Z', 'bpm': 0},

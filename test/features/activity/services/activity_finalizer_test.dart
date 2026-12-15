@@ -102,6 +102,8 @@ void main() {
           track: trackOfPoints(const [], activityType: ActivityType.run),
         );
 
+    DateTime at(int seconds) => start.add(Duration(seconds: seconds));
+
     List<TcxTrackPoint> segment(List<(int, int)> readings) => [
       for (final (seconds, bpm) in readings)
         TcxTrackPoint(
@@ -113,10 +115,8 @@ void main() {
     test('stores a TCX file and a pending record', () async {
       final record = await finalizer().finalizeWithoutRoute(
         state: routeless(),
-        heartRate: [
-          segment([(10, 100), (20, 120)]),
-          segment([(40, 140)]),
-        ],
+        heartRate: segment([(10, 100), (20, 120), (30, 130), (40, 140)]),
+        pauses: [(start: at(25), end: at(35))],
         distanceMeters: 150.4,
         id: 'indoor',
         connectionOrigin: 'https://example.test',
@@ -128,20 +128,48 @@ void main() {
       expect(record.distanceMeters, 150);
       expect(record.movingDurationSeconds, 50);
       expect(record.elapsedDurationSeconds, 60);
-      expect(record.averageHeartRateBpm, 124);
+      expect(record.averageHeartRateBpm, 126);
       expect(record.endedAt, start.add(const Duration(seconds: 60)));
       expect(record.connectionOrigin, 'https://example.test');
       expect(await repository.get('indoor'), isNotNull);
       final tcx = await repository.readActivityFileContents(record);
       expect('<Track>'.allMatches(tcx), hasLength(2));
       expect(tcx, contains('<Value>140</Value>'));
+      expect(tcx, isNot(contains('<Value>130</Value>')));
       expect(tcx, contains('<TotalTimeSeconds>50</TotalTimeSeconds>'));
     });
+
+    test(
+      'clamps, merges and drops empty pauses into the active spans',
+      () async {
+        final record = await finalizer().finalizeWithoutRoute(
+          state: routeless(),
+          heartRate: const [],
+          pauses: [
+            (start: at(40), end: at(50)),
+            (start: at(-10), end: at(5)),
+            (start: at(45), end: at(55)),
+            (start: at(20), end: at(20)),
+            (start: at(58), end: at(80)),
+          ],
+          id: 'pauses',
+        );
+
+        final tcx = await repository.readActivityFileContents(record);
+        // Active 5-40 and 55-58 of 0-60.
+        expect('<Track>'.allMatches(tcx), hasLength(2));
+        for (final second in ['05', '40', '55', '58']) {
+          expect(tcx, contains('<Time>2026-06-03T09:00:$second.000Z</Time>'));
+        }
+        expect('<Trackpoint>'.allMatches(tcx), hasLength(4));
+      },
+    );
 
     test('spans the activity when there are no readings', () async {
       final record = await finalizer().finalizeWithoutRoute(
         state: routeless(),
         heartRate: const [],
+        pauses: const [],
         id: 'bare',
       );
 
@@ -161,11 +189,13 @@ void main() {
       await finalizer.finalizeWithoutRoute(
         state: routeless(),
         heartRate: const [],
+        pauses: const [],
         id: 'phone',
       );
       await finalizer.finalizeWithoutRoute(
         state: routeless(),
         heartRate: const [],
+        pauses: const [],
         id: 'in-health',
         saveToHealth: false,
       );

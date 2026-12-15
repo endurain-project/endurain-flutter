@@ -1,5 +1,6 @@
 import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
@@ -118,20 +119,22 @@ class ActivityFinalizer {
   );
 
   /// Stores [state], a completed recording without a route, as a TCX file
-  /// holding [heartRate] (one list of readings per segment, the gap between
-  /// two being a pause) and persists it as [persist] does.
+  /// holding [heartRate] and persists it as [persist] does.
   ///
   /// The file spans [ActivityRecordingState.startedAt] to
-  /// [ActivityRecordingState.endedAt], and its moving time is
-  /// [ActivityRecordingState.elapsedDurationSeconds]. [distanceMeters] is the
-  /// distance the device measured, if any.
+  /// [ActivityRecordingState.endedAt] with one track for each stretch between
+  /// the [pauses] (which are clamped to that span, merged where they overlap
+  /// and dropped when empty); readings taken in a pause are left out. Its
+  /// moving time is [ActivityRecordingState.elapsedDurationSeconds].
+  /// [distanceMeters] is the distance the device measured, if any.
   ///
   /// Throws an `AppException` with `activityLocalRecordInvalid` when [state]
   /// has no start, and with `activityLocalSaveFailed` when the file cannot be
   /// stored.
   Future<LocalActivityRecord> finalizeWithoutRoute({
     required ActivityRecordingState state,
-    required List<List<TcxTrackPoint>> heartRate,
+    required List<TcxTrackPoint> heartRate,
+    required List<TimeSpan> pauses,
     required String id,
     double? distanceMeters,
     String? connectionOrigin,
@@ -149,9 +152,8 @@ class ActivityFinalizer {
     }
     final type = state.activityType ?? ActivityType.other;
     final tracks = tcxTracksSpanning(
-      startedAt: startedAt,
-      endedAt: endedAt,
-      segments: heartRate,
+      spans: _activeSpans((start: startedAt, end: endedAt), pauses),
+      readings: heartRate,
     );
     final samples = TrackSamples();
     for (final track in tracks) {
@@ -183,5 +185,35 @@ class ActivityFinalizer {
       connectionProfileId: connectionProfileId,
       saveToHealth: saveToHealth,
     );
+  }
+
+  /// The stretches of [whole] outside [pauses], in time order: each pause is
+  /// clamped to [whole], an empty one is dropped and overlapping ones merge.
+  static List<TimeSpan> _activeSpans(TimeSpan whole, List<TimeSpan> pauses) {
+    final clamped =
+        [
+            for (final pause in pauses)
+              (
+                start: pause.start.isBefore(whole.start)
+                    ? whole.start
+                    : pause.start,
+                end: pause.end.isAfter(whole.end) ? whole.end : pause.end,
+              ),
+          ].where((pause) => pause.end.isAfter(pause.start)).toList()
+          ..sort((a, b) => a.start.compareTo(b.start));
+    final spans = <TimeSpan>[];
+    var from = whole.start;
+    for (final pause in clamped) {
+      if (pause.start.isAfter(from)) {
+        spans.add((start: from, end: pause.start));
+      }
+      if (pause.end.isAfter(from)) {
+        from = pause.end;
+      }
+    }
+    if (from.isBefore(whole.end) || spans.isEmpty) {
+      spans.add((start: from, end: whole.end));
+    }
+    return spans;
   }
 }

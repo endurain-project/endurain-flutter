@@ -28,6 +28,7 @@ void main() {
     int version = WatchSessionHandoff.currentPayloadVersion,
     List<Object?>? points,
     List<Object?>? heartRate,
+    List<Object?>? pauses,
     double? distanceMeters,
     Map<String, Object?> sessionOverrides = const {},
     String? healthWorkoutId,
@@ -37,6 +38,7 @@ void main() {
       'source': source.name,
       'healthWorkoutId': ?healthWorkoutId,
       'heartRate': ?heartRate,
+      'pauses': ?pauses,
       'distanceMeters': ?distanceMeters,
       'session': {
         'localSessionId': sessionId,
@@ -328,9 +330,9 @@ void main() {
 
   group('a session without a route', () {
     final readings = [
-      {'t': '2026-06-03T09:00:02.000Z', 'bpm': 100, 'seg': 0},
-      {'t': '2026-06-03T09:00:06.000Z', 'bpm': 110, 'seg': 0},
-      {'t': '2026-06-03T09:00:08.000Z', 'bpm': 130, 'seg': 1},
+      {'t': '2026-06-03T09:00:02.000Z', 'bpm': 100},
+      {'t': '2026-06-03T09:00:06.000Z', 'bpm': 110},
+      {'t': '2026-06-03T09:00:08.000Z', 'bpm': 130},
     ];
 
     test('is stored as TCX with its readings and distance', () async {
@@ -358,8 +360,40 @@ void main() {
       expect(tcx, contains('<Value>100</Value>'));
       expect(tcx, contains('<Value>110</Value>'));
       expect(tcx, contains('<Value>130</Value>'));
-      expect('<Track>'.allMatches(tcx), hasLength(2));
+      expect('<Track>'.allMatches(tcx), hasLength(1));
       expect(tcx, contains('<DistanceMeters>42.4</DistanceMeters>'));
+    });
+
+    test('is stored with one track per active span', () async {
+      final result = await service.ingest(
+        buildHandoff(
+          points: const [],
+          heartRate: readings,
+          pauses: const [
+            {
+              'start': '2026-06-03T09:00:03.000Z',
+              'end': '2026-06-03T09:00:04.000Z',
+            },
+            {
+              'start': '2026-06-03T09:00:05.000Z',
+              'end': '2026-06-03T09:00:07.000Z',
+            },
+          ],
+        ),
+      );
+
+      expect(result.outcome, WatchIngestionOutcome.ingested);
+      final stored = (await repository.get(result.localActivityId!))!;
+      final tcx = await repository.readActivityFileContents(stored);
+      // Active 0-3, 4-5 (no reading) and 7-10; the reading at 6 s was taken
+      // in a pause.
+      expect('<Track>'.allMatches(tcx), hasLength(3));
+      expect(tcx, contains('<Value>100</Value>'));
+      expect(tcx, isNot(contains('<Value>110</Value>')));
+      expect(tcx, contains('<Value>130</Value>'));
+      for (final second in ['03', '04', '05', '07']) {
+        expect(tcx, contains('<Time>2026-06-03T09:00:$second.000Z</Time>'));
+      }
     });
 
     test('from a version 1 payload imports as duration only', () async {

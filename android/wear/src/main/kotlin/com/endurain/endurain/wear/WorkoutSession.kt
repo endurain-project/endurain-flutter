@@ -7,6 +7,7 @@ import com.endurain.endurain.watchlink.WatchRecordedPoint
 import com.endurain.endurain.watchlink.WatchRecording
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlin.math.floor
 
 /**
  * The state of the workout being recorded, shared by the recorder's
@@ -76,6 +77,23 @@ internal class WorkoutSession(
         persistedDistance = withDistance.lastDistanceMeters
         state.update { it.copy(recording = withDistance) }
         writer.postRecording(withDistance)
+    }
+
+    /**
+     * Remembers [total] in the recording and saves it each time it passes
+     * another multiple of [DISTANCE_SAVE_STEP_METERS], so a workout without
+     * points or heart rate still keeps its distance for a recovery.
+     */
+    fun keepDistance(total: Double) {
+        val current = recording ?: return
+        val step = DISTANCE_SAVE_STEP_METERS
+        val crossedStep = floor(total / step) > floor((current.lastDistanceMeters ?: 0.0) / step)
+        val updated = current.copy(lastDistanceMeters = total)
+        recording = updated
+        if (crossedStep) {
+            persistedDistance = total
+            writer.postRecording(updated)
+        }
     }
 
     /**
@@ -155,5 +173,10 @@ internal class WorkoutSession(
 
     fun fail(@StringRes message: Int) {
         state.update { WorkoutUiState(errorMessage = message) }
+    }
+
+    private companion object {
+        /** The recording is saved each time the distance passes another multiple of this (as on the Apple Watch). */
+        const val DISTANCE_SAVE_STEP_METERS = 100.0
     }
 }

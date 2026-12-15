@@ -60,9 +60,8 @@ class HealthWorkoutFileBuilder {
 
   String _buildTcx(HealthWorkout workout, TrackSamples samples) {
     final tracks = tcxTracksSpanning(
-      startedAt: workout.startedAt,
-      endedAt: workout.endedAt,
-      segments: [workout.heartRate],
+      spans: [(start: workout.startedAt, end: workout.endedAt)],
+      readings: workout.heartRate,
     );
     for (final track in tracks) {
       samples.startSegment();

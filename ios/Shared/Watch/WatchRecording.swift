@@ -83,6 +83,13 @@ struct WatchRecording: Codable, Equatable {
         return activeSecondsBeforeCurrentRun + max(0, date.timeIntervalSince(runStart))
     }
 
+    /// Whether the clock ran at [date]: not before the start, nor in a pause.
+    func isRunning(at date: Date) -> Bool {
+        guard date >= startedAt else { return false }
+        if let pausedAt, date >= pausedAt { return false }
+        return !pauses.contains { $0.start <= date && date < $0.end }
+    }
+
     mutating func noteDistance(_ meters: Double) {
         distanceMeters = meters
     }
@@ -114,22 +121,21 @@ struct WatchRecording: Codable, Equatable {
 struct WatchHeartRateReading: Equatable {
     let timestamp: Date
     let bpm: Int
-    let segmentIndex: Int
 
     func jsonObject() -> [String: Any] {
         return [
             "t": WatchProtocol.timestamp(timestamp),
             "bpm": bpm,
-            "seg": segmentIndex,
         ]
     }
 
-    init(timestamp: Date, bpm: Int, segmentIndex: Int) {
+    init(timestamp: Date, bpm: Int) {
         self.timestamp = timestamp
         self.bpm = bpm
-        self.segmentIndex = segmentIndex
     }
 
+    /// Reads a logged reading; the segment index that lines logged by
+    /// earlier builds carry is ignored.
     init?(json: [String: Any]) {
         guard let time = json["t"] as? String,
               let timestamp = WatchProtocol.date(fromTimestamp: time),
@@ -137,11 +143,7 @@ struct WatchHeartRateReading: Equatable {
         else {
             return nil
         }
-        self.init(
-            timestamp: timestamp,
-            bpm: bpm,
-            segmentIndex: (json["seg"] as? NSNumber)?.intValue ?? 0
-        )
+        self.init(timestamp: timestamp, bpm: bpm)
     }
 }
 
@@ -305,8 +307,9 @@ final class WatchRecordingStore {
         try appendLines(readings.map { $0.jsonObject() }, to: heartRateURL)
     }
 
-    /// The unfinished recording with its points and heart-rate readings, or nil when there is none.
-    /// A corrupt line (for example one cut short by a crash) is skipped.
+    /// The unfinished recording with its points and heart-rate readings, or
+    /// nil when there is none. A corrupt line (for example one cut short by a
+    /// crash) is skipped.
     ///
     /// A `recording.json` that exists but cannot be read or decoded is
     /// unrecoverable (the timing state is lost), so it is cleared here, as

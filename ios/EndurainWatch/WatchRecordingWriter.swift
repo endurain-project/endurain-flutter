@@ -9,8 +9,8 @@ import os
 /// are not guaranteed to run in the order they were made, and a clear that
 /// overtook a write would leave a finished workout on disk.
 ///
-/// The store, [unwritten] and [unwrittenHeartRates] are only touched on [queue], which is what makes
-/// the unchecked `Sendable` conformance sound.
+/// The store, [unwritten] and [unwrittenHeartRates] are only touched on
+/// [queue], which is what makes the unchecked `Sendable` conformance sound.
 final class WatchRecordingWriter: @unchecked Sendable {
     nonisolated private static let log = AppLogger.make(category: "WatchRecordingWriter")
 

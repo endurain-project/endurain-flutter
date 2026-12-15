@@ -27,6 +27,19 @@ extension WorkoutManager {
         }
     }
 
+    /// Finishes with what was recorded when the `.ended` state never arrives.
+    func scheduleEndTimeout() {
+        endTimeoutTask?.cancel()
+        endTimeoutTask = Task { [weak self, endTimeout] in
+            try? await Task.sleep(for: endTimeout)
+            guard !Task.isCancelled, let self, self.phase == .ending else { return }
+            Self.log.warning("The workout end was never reported")
+            // finish() cancels the pending timeout; this task must not cancel itself.
+            self.endTimeoutTask = nil
+            await self.finish(at: Date())
+        }
+    }
+
     /// Queues the workout once: a second call (a late `.ended` after a
     /// failure, say) never replaces the summary or queues it again.
     func finish(at endDate: Date) async {

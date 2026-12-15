@@ -39,7 +39,9 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
     ) {
         // The statistics keep earlier samples, and this is also called for
         // distance alone: only a new heart-rate sample counts as a reading,
-        // at the time it was taken, so a sensor that stops is noticed.
+        // at the time it was taken, so a sensor that stops is noticed. The
+        // screens and the next points get the newest; the log gets every
+        // sample from [WorkoutHeartRateSource].
         let heartRateType = HKQuantityType(.heartRate)
         let heartRate = collectedTypes.contains(heartRateType)
             ? workoutBuilder.statistics(for: heartRateType).flatMap { Self.latestHeartRate(in: $0) }
@@ -55,9 +57,7 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
             if let heartRate {
                 self.heartRateBpm = heartRate.bpm
                 self.signals.noteHeartRate(at: heartRate.at)
-                if let recording = self.recording {
-                    self.route.noteHeartRate(heartRate.bpm, at: heartRate.at, for: recording)
-                }
+                self.route.rememberHeartRate(heartRate.bpm, at: heartRate.at)
             }
             if let distance {
                 self.distanceMeters = distance
@@ -84,6 +84,14 @@ extension WorkoutManager {
 }
 
 extension WorkoutManager {
+    /// Logs the [readings] the heart-rate query delivered, oldest first.
+    func logHeartRates(_ readings: [WatchHeartRateReading]) {
+        guard let recording else { return }
+        for reading in readings {
+            route.noteHeartRate(reading.bpm, at: reading.timestamp, for: recording)
+        }
+    }
+
     /// The recording is saved each time the distance passes another multiple
     /// of this, so a crash costs at most that much of it.
     static let distanceSaveStepMeters: Double = 100

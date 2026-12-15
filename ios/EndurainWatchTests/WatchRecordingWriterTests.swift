@@ -1,3 +1,4 @@
+import CoreLocation
 import HealthKit
 import XCTest
 
@@ -72,12 +73,8 @@ final class WatchRecordingWriterTests: XCTestCase {
         XCTAssertEqual(saved?.points, [point(5)])
     }
 
-    private func reading(_ second: TimeInterval, segment: Int = 0) -> WatchHeartRateReading {
-        return WatchHeartRateReading(
-            timestamp: start.addingTimeInterval(second),
-            bpm: 120 + Int(second),
-            segmentIndex: segment
-        )
+    private func reading(_ second: TimeInterval) -> WatchHeartRateReading {
+        return WatchHeartRateReading(timestamp: start.addingTimeInterval(second), bpm: 120 + Int(second))
     }
 
     func testHeartRateReadingsWhoseWriteFailedAreSavedAheadOfTheNextBatch() async throws {
@@ -147,7 +144,8 @@ final class WatchRecordingWriterTests: XCTestCase {
 }
 
 /// The heart-rate log of the route recorder: independent of GPS fixes,
-/// stamped with the segment, saved in batches and restored on a relaunch.
+/// kept to the running time of the workout, saved in batches and restored on
+/// a relaunch.
 @MainActor
 final class WorkoutRouteRecorderHeartRateTests: XCTestCase {
     private let start = Date(timeIntervalSince1970: 1_800_000_000)
@@ -175,15 +173,52 @@ final class WorkoutRouteRecorderHeartRateTests: XCTestCase {
         recorder.noteHeartRate(bpm, at: start.addingTimeInterval(second), for: recording)
     }
 
-    func testKeepsEveryReadingWithItsSegmentWithoutAnyGpsFix() {
+    func testKeepsEveryReadingWithoutAnyGpsFix() {
         note(120, at: 1)
         recording.pause(at: start.addingTimeInterval(2))
         recording.resume(at: start.addingTimeInterval(3))
         note(130, at: 4)
 
         XCTAssertEqual(recorder.heartRates.map { $0.bpm }, [120, 130])
-        XCTAssertEqual(recorder.heartRates.map { $0.segmentIndex }, [0, 1])
         XCTAssertTrue(recorder.points.isEmpty)
+    }
+
+    func testLogsNoReadingFromBeforeTheStartOrFromAPause() {
+        note(100, at: -5)
+        note(120, at: 1)
+        recording.pause(at: start.addingTimeInterval(2))
+        note(125, at: 3)
+        recording.resume(at: start.addingTimeInterval(4))
+        note(130, at: 5)
+
+        XCTAssertEqual(recorder.heartRates.map { $0.bpm }, [120, 130])
+    }
+
+    func testAReadingCountsByWhenItWasTakenNotWhenItArrived() {
+        recording.pause(at: start.addingTimeInterval(10))
+        note(120, at: 8)
+        recording.resume(at: start.addingTimeInterval(20))
+        note(125, at: 15)
+
+        XCTAssertEqual(recorder.heartRates.map { $0.bpm }, [120])
+    }
+
+    func testAPausedReadingStillStampsTheNextPoint() {
+        recording.pause(at: start.addingTimeInterval(2))
+        note(125, at: 3)
+        recording.resume(at: start.addingTimeInterval(4))
+        recorder.record([
+            CLLocation(
+                coordinate: CLLocationCoordinate2D(latitude: 41, longitude: -8.6),
+                altitude: 0,
+                horizontalAccuracy: 5,
+                verticalAccuracy: -1,
+                timestamp: start.addingTimeInterval(5)
+            ),
+        ], for: recording)
+
+        XCTAssertTrue(recorder.heartRates.isEmpty)
+        XCTAssertEqual(recorder.points.map { $0.heartRateBpm }, [125])
     }
 
     func testIgnoresNonPositiveReadingsAndARepeatedSample() {
@@ -213,7 +248,7 @@ final class WorkoutRouteRecorderHeartRateTests: XCTestCase {
     }
 
     func testAResumedRecorderKeepsTheEarlierReadings() {
-        let earlier = [WatchHeartRateReading(timestamp: start.addingTimeInterval(1), bpm: 110, segmentIndex: 0)]
+        let earlier = [WatchHeartRateReading(timestamp: start.addingTimeInterval(1), bpm: 110)]
         recorder.begin(with: [], heartRates: earlier, workoutBuilder: HKWorkoutBuilder(
             healthStore: HKHealthStore(),
             configuration: HKWorkoutConfiguration(),

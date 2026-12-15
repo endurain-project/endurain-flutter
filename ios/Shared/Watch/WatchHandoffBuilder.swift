@@ -5,7 +5,7 @@ import Foundation
 /// The result is exactly what the Dart `WatchSessionHandoff.fromJson` reads:
 /// the session in the shape of `ActiveActivitySession`, the points in the
 /// shape of `RecordedActivityPoint`, every heart-rate reading (also those
-/// without a GPS fix) and the total distance when there is one.
+/// without a GPS fix), every pause and the total distance when there is one.
 enum WatchHandoffBuilder {
     static func envelope(
         recording: WatchRecording,
@@ -16,13 +16,14 @@ enum WatchHandoffBuilder {
         elapsedSeconds: TimeInterval,
         healthWorkoutId: String?
     ) -> [String: Any] {
+        let end = max(endedAt, recording.startedAt)
         let session: [String: Any] = [
             "schemaVersion": WatchProtocol.sessionSchemaVersion,
             "localSessionId": recording.sessionId,
             "activityType": recording.activityType.rawValue,
             "status": "completed",
             "startedAt": WatchProtocol.timestamp(recording.startedAt),
-            "endedAt": WatchProtocol.timestamp(max(endedAt, recording.startedAt)),
+            "endedAt": WatchProtocol.timestamp(end),
             "elapsedDurationSeconds": max(0, Int(elapsedSeconds.rounded())),
             "currentSegmentIndex": recording.segmentIndex,
             "autoPauseEnabled": recording.autoPause.enabled,
@@ -39,6 +40,12 @@ enum WatchHandoffBuilder {
             "heartRate": heartRates
                 .sorted { $0.timestamp < $1.timestamp }
                 .map { $0.jsonObject() },
+            "pauses": pauses(of: recording, endedAt: end).map { pause in
+                [
+                    "start": WatchProtocol.timestamp(pause.start),
+                    "end": WatchProtocol.timestamp(pause.end),
+                ]
+            },
         ]
         if let distanceMeters, distanceMeters > 0 {
             envelope["distanceMeters"] = distanceMeters
@@ -67,6 +74,16 @@ enum WatchHandoffBuilder {
             elapsedSeconds: elapsedSeconds,
             healthWorkoutId: healthWorkoutId
         ))
+    }
+
+    /// The pauses of [recording] by time; one still open when it ended at
+    /// [endedAt] closes then.
+    private static func pauses(of recording: WatchRecording, endedAt: Date) -> [DateInterval] {
+        var pauses = recording.pauses
+        if let pausedAt = recording.pausedAt {
+            pauses.append(DateInterval(start: pausedAt, end: max(endedAt, pausedAt)))
+        }
+        return pauses.sorted { $0.start < $1.start }
     }
 
     /// When a recording that was cut short ended: its last point or heart-rate

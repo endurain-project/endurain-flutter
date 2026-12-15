@@ -1,3 +1,4 @@
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/core/utils/gpx_formatting.dart';
 
 /// The sports a TCX `Activity` can name that the app writes.
@@ -21,42 +22,30 @@ class TcxTrackPoint {
   final int? heartRate;
 }
 
-/// The tracks a TCX file holds for an activity from [startedAt] to [endedAt]
-/// with the readings in [segments].
+/// The tracks a TCX file holds for an activity that was active during [spans]:
+/// one per span, so the gap between two is a pause.
 ///
-/// Readings outside the activity are dropped (health platforms pad heart rate
-/// reads around a workout), each segment is sorted by time and empty ones are
-/// dropped. A trackpoint without a reading is added at [startedAt] and
-/// [endedAt] where the readings stop short of them, so the file spans the whole
-/// activity and the server computes the right elapsed time.
+/// [spans] are in time order and do not overlap. A track holds a trackpoint
+/// without a reading at the start of its span, the [readings] strictly inside
+/// the span in time order, and a trackpoint without a reading at the end of the
+/// span when it is after the start. A reading outside every span (taken during
+/// a pause, or padded around a workout by a health platform) is dropped.
 List<List<TcxTrackPoint>> tcxTracksSpanning({
-  required DateTime startedAt,
-  required DateTime endedAt,
-  required List<List<TcxTrackPoint>> segments,
+  required List<TimeSpan> spans,
+  required List<TcxTrackPoint> readings,
 }) {
-  final tracks = [
-    for (final segment in segments)
+  final sorted = [...readings]..sort((a, b) => a.time.compareTo(b.time));
+  return [
+    for (final span in spans)
       [
-        for (final point in segment)
-          if (!point.time.isBefore(startedAt) && !point.time.isAfter(endedAt))
-            point,
-      ]..sort((a, b) => a.time.compareTo(b.time)),
-  ].where((track) => track.isNotEmpty).toList();
-  if (tracks.isEmpty) {
-    return [
-      [
-        TcxTrackPoint(time: startedAt),
-        if (endedAt.isAfter(startedAt)) TcxTrackPoint(time: endedAt),
+        TcxTrackPoint(time: span.start),
+        for (final reading in sorted)
+          if (reading.time.isAfter(span.start) &&
+              reading.time.isBefore(span.end))
+            reading,
+        if (span.end.isAfter(span.start)) TcxTrackPoint(time: span.end),
       ],
-    ];
-  }
-  if (tracks.first.first.time.isAfter(startedAt)) {
-    tracks.first.insert(0, TcxTrackPoint(time: startedAt));
-  }
-  if (tracks.last.last.time.isBefore(endedAt)) {
-    tracks.last.add(TcxTrackPoint(time: endedAt));
-  }
-  return tracks;
+  ];
 }
 
 /// Builds a TCX document with one lap that holds [tracks], one `Track` each.

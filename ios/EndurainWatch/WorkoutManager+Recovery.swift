@@ -40,7 +40,7 @@ extension WorkoutManager {
         // `recoverActiveWorkout` may have adopted the session meanwhile.
         guard session == nil else { return }
         if let session = recovered {
-            adopt(session, saved: saved)
+            adopt(session, in: session.state, saved: saved)
             endRestore()
         } else {
             // Idle before the handoff clears the stored recording, with no
@@ -82,15 +82,18 @@ extension WorkoutManager {
             guard let recovered = try? await recoverSession() else { return }
             let saved = await writer.load()
             guard session == nil else { return }
-            adopt(recovered, saved: saved)
+            adopt(recovered, in: recovered.state, saved: saved)
         }
     }
 
-    private func adopt(
+    /// Records [session], recovered in [state], from where the [saved]
+    /// recording left off, its points and heart-rate log included.
+    func adopt(
         _ session: HKWorkoutSession,
+        in state: HKWorkoutSessionState,
         saved: (recording: WatchRecording, points: [WatchRecordedPoint], heartRates: [WatchHeartRateReading])?
     ) {
-        if session.state == .prepared || session.state == .notStarted {
+        if state == .prepared || state == .notStarted {
             // Left over from a countdown the app never finished: nothing was
             // recorded, so drop it rather than start a workout unasked.
             session.end()
@@ -128,7 +131,7 @@ extension WorkoutManager {
         // A pause or resume the app had no time to save happened when the
         // builder's events say, not now: the recording's clock is what the
         // handoff reports.
-        switch session.state {
+        switch state {
         case .paused:
             let pausedAt = WorkoutHealthKit.lastTransition(in: builder.workoutEvents, pausing: true)
             recording.pause(at: min(pausedAt ?? now, now))
@@ -147,7 +150,7 @@ extension WorkoutManager {
             heartRates: savedHeartRates
         )
 
-        switch session.state {
+        switch state {
         case .paused:
             phase = .paused
             if recording.pausedAutomatically {
@@ -194,7 +197,8 @@ extension WorkoutManager {
         )
         guard isQueued else { return }
         notifyEndedEarly()
-        // Without points the end is unknown, so there is no workout to save.
+        // Without points or heart-rate readings the end is unknown, so there
+        // is no workout to save.
         guard end > recording.startedAt else { return }
         do {
             try await saveInterrupted(recording, points, end)

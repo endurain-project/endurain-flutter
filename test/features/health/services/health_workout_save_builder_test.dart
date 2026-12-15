@@ -114,6 +114,43 @@ void main() {
       );
     });
 
+    test('takes the pauses from tracks built from spans', () {
+      final tracks = tcxTracksSpanning(
+        spans: [
+          (start: start, end: start.add(const Duration(minutes: 10))),
+          (
+            start: start.add(const Duration(minutes: 12)),
+            end: start.add(const Duration(minutes: 14)),
+          ),
+          (
+            start: start.add(const Duration(minutes: 20)),
+            end: start.add(const Duration(minutes: 30)),
+          ),
+        ],
+        readings: [tcxPoint(5, heartRate: 120), tcxPoint(25, heartRate: 140)],
+      );
+
+      final save = const HealthWorkoutSaveBuilder().buildWithoutRoute(
+        record: record(),
+        tracks: tracks,
+      );
+
+      expect(
+        [for (final pause in save.pauses) (pause.start, pause.end)],
+        [
+          (
+            start.add(const Duration(minutes: 10)),
+            start.add(const Duration(minutes: 12)),
+          ),
+          (
+            start.add(const Duration(minutes: 14)),
+            start.add(const Duration(minutes: 20)),
+          ),
+        ],
+      );
+      expect([for (final sample in save.heartRate) sample.bpm], [120, 140]);
+    });
+
     test('leaves out a zero distance', () {
       final save = const HealthWorkoutSaveBuilder().buildWithoutRoute(
         record: record(distanceMeters: 0),

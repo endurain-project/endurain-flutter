@@ -10,8 +10,8 @@ import kotlin.math.roundToLong
  * The result is exactly what the Dart `WatchSessionHandoff.fromJson` reads:
  * the session in the shape of `ActiveActivitySession`, the points in the
  * shape of `RecordedActivityPoint`, every heart-rate reading (also for a
- * workout without GPS, which the phone uploads without a map) and the total
- * distance when there is one. The Wear OS app saves no workout to a
+ * workout without GPS, which the phone uploads without a map), every pause
+ * and the total distance when there is one. The Wear OS app saves no workout to a
  * health platform, so unlike the Apple Watch's envelope this one never
  * carries a `healthWorkoutId`.
  */
@@ -40,11 +40,14 @@ object WatchHandoffBuilder {
                 put("autoPauseDelaySeconds", WatchProtocol.DEFAULT_AUTO_PAUSE_DELAY_SECONDS)
                 put("pausedAutomatically", false)
             }
+        val endedAt = maxOf(endedAtMillis, recording.startedAtMillis)
         return JSONObject().apply {
             put("version", WatchProtocol.PAYLOAD_VERSION)
             put("source", WatchProtocol.SOURCE)
             put("session", session)
             distanceMeters?.takeIf { it > 0 }?.let { put("distanceMeters", it) }
+            // A pause still open when the workout ends closes at its end.
+            put("pauses", JSONArray().apply { recording.pausesEndingAt(endedAt).forEach { put(it.toEnvelopeJson()) } })
             put(
                 "heartRate",
                 JSONArray().apply {
@@ -81,6 +84,7 @@ object WatchHandoffBuilder {
         maxOf(
             points.maxOfOrNull { it.timestampMillis } ?: recording.startedAtMillis,
             heartRate.maxOfOrNull { it.timestampMillis } ?: recording.startedAtMillis,
+            recording.currentPauseStartedAtMillis ?: recording.startedAtMillis,
             recording.startedAtMillis,
         )
 }

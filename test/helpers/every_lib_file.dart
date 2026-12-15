@@ -53,6 +53,7 @@ export 'package:endurain/core/models/identity_provider.dart';
 export 'package:endurain/core/models/measurement_system.dart';
 export 'package:endurain/core/models/server_settings.dart';
 export 'package:endurain/core/models/server_version.dart';
+export 'package:endurain/core/models/time_span.dart';
 export 'package:endurain/core/network/api_client.dart';
 export 'package:endurain/core/network/api_response.dart';
 export 'package:endurain/core/network/base_http_client.dart';

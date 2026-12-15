@@ -9,8 +9,9 @@ import os
 /// Filters Core Location fixes, stamps them with the latest heart rate, adds
 /// them to the HealthKit workout route, and hands them in batches to the
 /// [WatchRecordingWriter] for the durable store, so a crash costs at most
-/// one batch. Every heart-rate reading is logged the same way, whether or not
-/// a fix came with it, so a workout without GPS keeps its heart rate.
+/// one batch. Every heart-rate reading taken while the workout runs is logged
+/// the same way, whether or not a fix came with it, so a workout without GPS
+/// keeps its heart rate.
 @MainActor
 final class WorkoutRouteRecorder {
     nonisolated private static let log = AppLogger.make(category: "WorkoutRouteRecorder")
@@ -85,16 +86,27 @@ final class WorkoutRouteRecorder {
         lastHeartRate = nil
     }
 
-    /// Logs a heart-rate reading of a running [recording]. A reading that is
-    /// not positive, or a sample already logged, is ignored.
-    func noteHeartRate(_ bpm: Int, at date: Date, for recording: WatchRecording) {
+    /// Remembers [bpm] for the next points when it is newer than the heart
+    /// rate they get now, without logging it.
+    func rememberHeartRate(_ bpm: Int, at date: Date) {
         guard bpm > 0, date > (lastHeartRate?.at ?? .distantPast) else { return }
         lastHeartRate = (bpm, date)
-        let reading = WatchHeartRateReading(
-            timestamp: date,
-            bpm: bpm,
-            segmentIndex: recording.segmentIndex
-        )
+    }
+
+    /// Remembers a heart-rate reading for the next points, and logs it when
+    /// [recording] ran when it was taken. A reading that is not positive is
+    /// ignored; one from before the start or from a pause is not logged, as
+    /// on Wear OS, nor one not newer than the last logged (a sample a
+    /// recovered query delivers again).
+    func noteHeartRate(_ bpm: Int, at date: Date, for recording: WatchRecording) {
+        guard bpm > 0 else { return }
+        rememberHeartRate(bpm, at: date)
+        guard recording.isRunning(at: date),
+              date > (heartRates.last?.timestamp ?? .distantPast)
+        else {
+            return
+        }
+        let reading = WatchHeartRateReading(timestamp: date, bpm: bpm)
         heartRates.append(reading)
         unsavedHeartRates.append(reading)
         if unsavedHeartRates.count >= Self.pointFlushThreshold {

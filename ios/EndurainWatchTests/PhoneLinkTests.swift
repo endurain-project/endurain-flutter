@@ -258,7 +258,10 @@ final class WatchHandoffVectorsTests: XCTestCase {
             )
             for pause in try XCTUnwrap(input["pauses"] as? [[String: Any]]) {
                 recording.pause(at: startedAt.addingTimeInterval(try XCTUnwrap(double(pause["pausedAtSeconds"]))))
-                recording.resume(at: startedAt.addingTimeInterval(try XCTUnwrap(double(pause["resumedAtSeconds"]))))
+                // A pause without a resume is still open when the recording ends.
+                if let resumedAt = double(pause["resumedAtSeconds"]) {
+                    recording.resume(at: startedAt.addingTimeInterval(resumedAt))
+                }
             }
             let points = try XCTUnwrap(input["points"] as? [[String: Any]]).map { point in
                 WatchRecordedPoint(
@@ -279,8 +282,7 @@ final class WatchHandoffVectorsTests: XCTestCase {
             let heartRates = try (input["heartRate"] as? [[String: Any]] ?? []).map { reading in
                 WatchHeartRateReading(
                     timestamp: try date(reading["t"]),
-                    bpm: try XCTUnwrap(reading["bpm"] as? Int),
-                    segmentIndex: try XCTUnwrap(reading["seg"] as? Int)
+                    bpm: try XCTUnwrap(reading["bpm"] as? Int)
                 )
             }
             let built = try WatchHandoffBuilder.data(

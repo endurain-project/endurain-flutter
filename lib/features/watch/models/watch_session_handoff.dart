@@ -1,3 +1,4 @@
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/core/utils/json_parsing.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
@@ -30,7 +31,8 @@ enum WatchSource {
 /// [RecordedActivityPoint] — the same models the native phone recorders
 /// produce — so a watch session flows into the existing GPX, local-storage,
 /// and upload pipeline without a parallel schema. A session without a route
-/// carries its heart rate and distance beside the points, and is stored as TCX.
+/// carries its heart rate, pauses and distance beside the points, and is stored
+/// as TCX.
 ///
 /// [payloadVersion] is mirrored by `WatchProtocol` on Kotlin and Swift. Every
 /// side reads a payload without a version (it predates the field) and any
@@ -42,6 +44,7 @@ class WatchSessionHandoff {
     required this.session,
     required this.points,
     this.heartRate = const [],
+    this.pauses = const [],
     this.distanceMeters,
     this.droppedPointCount = 0,
     this.healthWorkoutId,
@@ -65,6 +68,14 @@ class WatchSessionHandoff {
   /// a reading is optional data, whereas the points are the route a session
   /// cannot be stored without.
   final List<WatchHeartRateReading> heartRate;
+
+  /// When the recording was paused, in time order, empty for a version 1
+  /// payload. A recording that ended while paused closes its last pause at its
+  /// end.
+  ///
+  /// A malformed pause, or one that ends before it starts, is skipped like a
+  /// malformed reading.
+  final List<TimeSpan> pauses;
 
   /// The distance the watch measured, when it measured one above zero; the
   /// only distance of a session without a route.
@@ -106,6 +117,13 @@ class WatchSessionHandoff {
       'session': session.toJson(),
       'points': [for (final point in points) point.toJson()],
       'heartRate': [for (final reading in heartRate) reading.toJson()],
+      'pauses': [
+        for (final pause in pauses)
+          {
+            'start': pause.start.toUtcIso8601(),
+            'end': pause.end.toUtcIso8601(),
+          },
+      ],
       if (distanceMeters != null) 'distanceMeters': distanceMeters,
       if (healthWorkoutId != null) 'healthWorkoutId': healthWorkoutId,
     };
@@ -117,8 +135,8 @@ class WatchSessionHandoff {
   /// newer than [currentPayloadVersion], the source is unknown, or the session
   /// envelope is malformed. A missing version is read as the first one. Individual
   /// malformed points are skipped and counted in [droppedPointCount], and
-  /// malformed heart-rate readings are skipped, rather than failing the whole
-  /// session, so one corrupt sample cannot cost the user a workout.
+  /// malformed heart-rate readings and pauses are skipped, rather than failing
+  /// the whole session, so one corrupt sample cannot cost the user a workout.
   factory WatchSessionHandoff.fromJson(Map<dynamic, dynamic> json) {
     final version = json['version'] ?? _unversionedPayloadVersion;
     if (version is! int || version > currentPayloadVersion) {
@@ -140,6 +158,7 @@ class WatchSessionHandoff {
       session: ActiveActivitySession.fromJson(session),
       points: parsed.points,
       heartRate: _parseHeartRate(json['heartRate']),
+      pauses: _parsePauses(json['pauses']),
       distanceMeters: switch (jsonDouble(json['distanceMeters'])) {
         final distance? when distance > 0 => distance,
         _ => null,
@@ -168,6 +187,24 @@ class WatchSessionHandoff {
       }
     }
     return readings;
+  }
+
+  static List<TimeSpan> _parsePauses(Object? value) {
+    if (value is! List) {
+      return const [];
+    }
+    final pauses = <TimeSpan>[];
+    for (final entry in value) {
+      if (entry is! Map) {
+        continue;
+      }
+      final start = jsonDateTime(entry['start']);
+      final end = jsonDateTime(entry['end']);
+      if (start != null && end != null && !end.isBefore(start)) {
+        pauses.add((start: start, end: end));
+      }
+    }
+    return pauses..sort((a, b) => a.start.compareTo(b.start));
   }
 
   static ({List<RecordedActivityPoint> points, int dropped}) _parsePoints(

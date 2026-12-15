@@ -1,3 +1,4 @@
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -116,11 +117,12 @@ void main() {
       for (final track in tracks) [for (final point in track) point.time],
     ];
 
-    test('without readings holds the start and the end', () {
+    TimeSpan span(int from, int to) => (start: at(from), end: at(to));
+
+    test('without readings holds the start and the end of the span', () {
       final tracks = tcxTracksSpanning(
-        startedAt: start,
-        endedAt: at(60),
-        segments: const [],
+        spans: [span(0, 60)],
+        readings: const [],
       );
 
       expect(times(tracks), [
@@ -129,11 +131,10 @@ void main() {
       expect(tracks.single.every((point) => point.heartRate == null), isTrue);
     });
 
-    test('without readings and a zero length holds one point', () {
+    test('a span of zero length holds one point', () {
       final tracks = tcxTracksSpanning(
-        startedAt: start,
-        endedAt: start,
-        segments: const [],
+        spans: [span(0, 0)],
+        readings: [TcxTrackPoint(time: at(0), heartRate: 90)],
       );
 
       expect(times(tracks), [
@@ -141,108 +142,79 @@ void main() {
       ]);
     });
 
-    test('drops readings outside the activity', () {
+    test('keeps the readings inside a span and drops the ones outside', () {
       final tracks = tcxTracksSpanning(
-        startedAt: start,
-        endedAt: at(60),
-        segments: [
-          [
-            TcxTrackPoint(time: at(-5), heartRate: 80),
-            TcxTrackPoint(time: at(0), heartRate: 90),
-            TcxTrackPoint(time: at(60), heartRate: 100),
-            TcxTrackPoint(time: at(61), heartRate: 110),
-          ],
+        spans: [span(0, 60)],
+        readings: [
+          TcxTrackPoint(time: at(-5), heartRate: 80),
+          TcxTrackPoint(time: at(0), heartRate: 90),
+          TcxTrackPoint(time: at(30), heartRate: 95),
+          TcxTrackPoint(time: at(60), heartRate: 100),
+          TcxTrackPoint(time: at(61), heartRate: 110),
         ],
       );
 
       expect(times(tracks), [
-        [at(0), at(60)],
+        [at(0), at(30), at(60)],
       ]);
-      expect([for (final p in tracks.single) p.heartRate], [90, 100]);
+      expect([for (final p in tracks.single) p.heartRate], [null, 95, null]);
     });
 
-    test('a segment with only outside readings counts as empty', () {
+    test('sorts the readings by time', () {
       final tracks = tcxTracksSpanning(
-        startedAt: start,
-        endedAt: at(60),
-        segments: [
-          [TcxTrackPoint(time: at(-5), heartRate: 80)],
+        spans: [span(0, 30)],
+        readings: [
+          TcxTrackPoint(time: at(20), heartRate: 3),
+          TcxTrackPoint(time: at(5), heartRate: 1),
+          TcxTrackPoint(time: at(10), heartRate: 2),
+        ],
+      );
+
+      expect(
+        [for (final p in tracks.single) p.heartRate],
+        [null, 1, 2, 3, null],
+      );
+    });
+
+    test('makes one track per span, even one without readings', () {
+      final tracks = tcxTracksSpanning(
+        spans: [span(0, 20), span(30, 40), span(50, 100)],
+        readings: [
+          TcxTrackPoint(time: at(10), heartRate: 90),
+          TcxTrackPoint(time: at(80), heartRate: 99),
         ],
       );
 
       expect(times(tracks), [
-        [start, at(60)],
+        [at(0), at(10), at(20)],
+        [at(30), at(40)],
+        [at(50), at(80), at(100)],
       ]);
     });
 
-    test('sorts the readings of a segment by time', () {
+    test('drops the readings taken in a pause', () {
       final tracks = tcxTracksSpanning(
-        startedAt: start,
-        endedAt: at(30),
-        segments: [
-          [
-            TcxTrackPoint(time: at(30), heartRate: 3),
-            TcxTrackPoint(time: at(0), heartRate: 1),
-            TcxTrackPoint(time: at(15), heartRate: 2),
-          ],
+        spans: [span(0, 20), span(40, 60)],
+        readings: [
+          TcxTrackPoint(time: at(10), heartRate: 90),
+          TcxTrackPoint(time: at(30), heartRate: 95),
+          TcxTrackPoint(time: at(50), heartRate: 99),
         ],
       );
 
-      expect([for (final p in tracks.single) p.heartRate], [1, 2, 3]);
+      expect(
+        [
+          for (final track in tracks) [for (final p in track) p.heartRate],
+        ],
+        [
+          [null, 90, null],
+          [null, 99, null],
+        ],
+      );
     });
 
-    test(
-      'adds a start and an end point only where the readings stop short',
-      () {
-        final tracks = tcxTracksSpanning(
-          startedAt: start,
-          endedAt: at(60),
-          segments: [
-            [TcxTrackPoint(time: at(10), heartRate: 90)],
-          ],
-        );
-
-        expect(times(tracks), [
-          [start, at(10), at(60)],
-        ]);
-        expect([for (final p in tracks.single) p.heartRate], [null, 90, null]);
-      },
-    );
-
-    test('keeps a track that already spans the activity as it is', () {
-      final tracks = tcxTracksSpanning(
-        startedAt: start,
-        endedAt: at(60),
-        segments: [
-          [
-            TcxTrackPoint(time: at(0), heartRate: 90),
-            TcxTrackPoint(time: at(60), heartRate: 100),
-          ],
-        ],
-      );
-
-      expect(times(tracks), [
-        [at(0), at(60)],
-      ]);
-    });
-
-    test('brackets the first and last track of several segments', () {
-      final tracks = tcxTracksSpanning(
-        startedAt: start,
-        endedAt: at(100),
-        segments: [
-          [TcxTrackPoint(time: at(10), heartRate: 90)],
-          const [],
-          [TcxTrackPoint(time: at(50), heartRate: 95)],
-          [TcxTrackPoint(time: at(80), heartRate: 99)],
-        ],
-      );
-
-      expect(times(tracks), [
-        [start, at(10)],
-        [at(50)],
-        [at(80), at(100)],
-      ]);
+    test('has no track without a span', () {
+      expect(tcxTracksSpanning(spans: const [], readings: const []), isEmpty);
     });
   });
 }

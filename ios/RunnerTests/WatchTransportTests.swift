@@ -373,12 +373,33 @@ final class WatchRecordingStoreTests: XCTestCase {
 
     func testRestoresTheHeartRateReadingsInOrder() throws {
         try store.begin(WatchRecording(sessionId: "s", activityType: .run, startedAt: start))
-        try store.appendHeartRates([reading(at: 1, bpm: 120), reading(at: 2, bpm: 125, segment: 1)])
-        try store.appendHeartRates([reading(at: 3, bpm: 130, segment: 1)])
+        try store.appendHeartRates([reading(at: 1, bpm: 120), reading(at: 2, bpm: 125)])
+        try store.appendHeartRates([reading(at: 3, bpm: 130)])
 
         XCTAssertEqual(
             try XCTUnwrap(store.load()).heartRates,
-            [reading(at: 1, bpm: 120), reading(at: 2, bpm: 125, segment: 1), reading(at: 3, bpm: 130, segment: 1)]
+            [reading(at: 1, bpm: 120), reading(at: 2, bpm: 125), reading(at: 3, bpm: 130)]
+        )
+    }
+
+    func testWritesReadingsWithoutASegmentAndReadsOldLinesThatHaveOne() throws {
+        try store.begin(WatchRecording(sessionId: "s", activityType: .run, startedAt: start))
+        try store.appendHeartRates([reading(at: 1, bpm: 120)])
+        let file = directory.appendingPathComponent("heartrate.jsonl")
+        let written = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: try Data(contentsOf: file).dropLast()) as? [String: Any]
+        )
+        XCTAssertEqual(Set(written.keys), ["t", "bpm"])
+
+        // Logged by a build that still stamped each reading with its segment.
+        let handle = try FileHandle(forWritingTo: file)
+        try handle.seekToEnd()
+        try handle.write(contentsOf: Data("{\"t\":\"2027-01-15T08:00:02.000Z\",\"bpm\":125,\"seg\":1}\n".utf8))
+        try handle.close()
+
+        XCTAssertEqual(
+            try XCTUnwrap(store.load()).heartRates,
+            [reading(at: 1, bpm: 120), reading(at: 2, bpm: 125)]
         )
     }
 
@@ -411,8 +432,8 @@ final class WatchRecordingStoreTests: XCTestCase {
         XCTAssertNil(store.load())
     }
 
-    private func reading(at seconds: TimeInterval, bpm: Int, segment: Int = 0) -> WatchHeartRateReading {
-        return WatchHeartRateReading(timestamp: start.addingTimeInterval(seconds), bpm: bpm, segmentIndex: segment)
+    private func reading(at seconds: TimeInterval, bpm: Int) -> WatchHeartRateReading {
+        return WatchHeartRateReading(timestamp: start.addingTimeInterval(seconds), bpm: bpm)
     }
 
     private func point(at seconds: TimeInterval) -> WatchRecordedPoint {
@@ -464,6 +485,36 @@ final class WatchHandoffBuilderTests: XCTestCase {
         XCTAssertEqual(encodedPoints.map { $0["seg"] as? Int }, [0, 1], "points are sorted by time")
     }
 
+    func testListsEveryPauseAndClosesAnOpenOneAtTheEnd() throws {
+        var recording = WatchRecording(sessionId: "s", activityType: .walk, startedAt: start)
+        func envelope(endedAt seconds: TimeInterval) -> [String: Any] {
+            return WatchHandoffBuilder.envelope(
+                recording: recording,
+                points: [],
+                heartRates: [],
+                distanceMeters: nil,
+                endedAt: start.addingTimeInterval(seconds),
+                elapsedSeconds: 0,
+                healthWorkoutId: nil
+            )
+        }
+        func pauses(_ envelope: [String: Any]) -> [[String]] {
+            return (envelope["pauses"] as? [[String: Any]] ?? []).map {
+                [$0["start"] as? String ?? "", $0["end"] as? String ?? ""]
+            }
+        }
+        XCTAssertEqual((envelope(endedAt: 10)["pauses"] as? [Any])?.count, 0)
+
+        recording.pause(at: start.addingTimeInterval(20))
+        recording.resume(at: start.addingTimeInterval(40))
+        recording.pause(at: start.addingTimeInterval(70))
+
+        XCTAssertEqual(pauses(envelope(endedAt: 90)), [
+            ["2027-01-15T08:00:20.000Z", "2027-01-15T08:00:40.000Z"],
+            ["2027-01-15T08:01:10.000Z", "2027-01-15T08:01:30.000Z"],
+        ])
+    }
+
     func testOmitsAMissingHealthWorkoutId() {
         let envelope = WatchHandoffBuilder.envelope(
             recording: WatchRecording(sessionId: "s", activityType: .run, startedAt: start),
@@ -480,8 +531,8 @@ final class WatchHandoffBuilderTests: XCTestCase {
     func testCarriesTheHeartRateByTimeAndTheDistanceOnlyWhenAboveZero() throws {
         let recording = WatchRecording(sessionId: "s", activityType: .run, startedAt: start)
         let readings = [
-            WatchHeartRateReading(timestamp: start.addingTimeInterval(20), bpm: 130, segmentIndex: 1),
-            WatchHeartRateReading(timestamp: start.addingTimeInterval(10), bpm: 120, segmentIndex: 0),
+            WatchHeartRateReading(timestamp: start.addingTimeInterval(20), bpm: 130),
+            WatchHeartRateReading(timestamp: start.addingTimeInterval(10), bpm: 120),
         ]
         func build(_ distance: Double?, _ heartRates: [WatchHeartRateReading]) -> [String: Any] {
             return WatchHandoffBuilder.envelope(
@@ -499,7 +550,7 @@ final class WatchHandoffBuilderTests: XCTestCase {
         XCTAssertEqual(full["distanceMeters"] as? Double, 1500.5)
         let encoded = try XCTUnwrap(full["heartRate"] as? [[String: Any]])
         XCTAssertEqual(encoded.map { $0["bpm"] as? Int }, [120, 130])
-        XCTAssertEqual(encoded.map { $0["seg"] as? Int }, [0, 1])
+        XCTAssertEqual(encoded.map { Set($0.keys) }, [["t", "bpm"], ["t", "bpm"]])
         XCTAssertEqual(encoded.first?["t"] as? String, "2027-01-15T08:00:10.000Z")
 
         XCTAssertNil(build(0, [])["distanceMeters"])
@@ -510,8 +561,8 @@ final class WatchHandoffBuilderTests: XCTestCase {
     func testAnInterruptedRecordingEndsAtItsLastHeartRateWhenThatIsLater() {
         let recording = WatchRecording(sessionId: "s", activityType: .run, startedAt: start)
         let readings = [
-            WatchHeartRateReading(timestamp: start.addingTimeInterval(120), bpm: 130, segmentIndex: 0),
-            WatchHeartRateReading(timestamp: start.addingTimeInterval(40), bpm: 120, segmentIndex: 0),
+            WatchHeartRateReading(timestamp: start.addingTimeInterval(120), bpm: 130),
+            WatchHeartRateReading(timestamp: start.addingTimeInterval(40), bpm: 120),
         ]
         let points = [
             WatchRecordedPoint(timestamp: start.addingTimeInterval(90), latitude: 0, longitude: 0, segmentIndex: 0),

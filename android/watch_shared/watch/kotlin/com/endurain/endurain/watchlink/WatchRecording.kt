@@ -1,5 +1,6 @@
 package com.endurain.endurain.watchlink
 
+import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
@@ -15,6 +16,32 @@ enum class WatchActivityType(val apiValue: String) {
 
     companion object {
         fun fromApiValue(value: String?): WatchActivityType? = entries.firstOrNull { it.apiValue == value }
+    }
+}
+
+/** A pause of a recording, between the clock stopping and starting again. */
+data class WatchPause(
+    val startMillis: Long,
+    val endMillis: Long,
+) {
+    fun toJson(): JSONObject =
+        JSONObject().apply {
+            put("start", startMillis)
+            put("end", endMillis)
+        }
+
+    /** The pause as the handoff envelope lists it. */
+    fun toEnvelopeJson(): JSONObject =
+        JSONObject().apply {
+            put("start", WatchProtocol.timestamp(startMillis))
+            put("end", WatchProtocol.timestamp(endMillis))
+        }
+
+    companion object {
+        fun fromJson(json: JSONObject): WatchPause? {
+            if (!json.has("start") || !json.has("end")) return null
+            return WatchPause(json.optLong("start"), json.optLong("end"))
+        }
     }
 }
 
@@ -40,6 +67,10 @@ data class WatchRecording(
     val autoPauseEnabled: Boolean = false,
     /** Whether the current pause was made by auto-pause rather than the user. */
     val pausedAutomatically: Boolean = false,
+    /** The pauses that ended, in time order. */
+    val pauses: List<WatchPause> = emptyList(),
+    /** When the current pause began; null while the clock runs. */
+    val currentPauseStartedAtMillis: Long? = null,
 ) {
     val isPaused: Boolean
         get() = currentRunStartedAtMillis == null
@@ -48,6 +79,13 @@ data class WatchRecording(
     fun elapsedMillis(nowMillis: Long): Long {
         val runStart = currentRunStartedAtMillis ?: return activeMillisBeforeCurrentRun
         return activeMillisBeforeCurrentRun + maxOf(0L, nowMillis - runStart)
+    }
+
+    /** Whether the clock ran at [atMillis]: not before the start, nor in a pause. */
+    fun isRunningAt(atMillis: Long): Boolean {
+        if (atMillis < startedAtMillis) return false
+        if (currentPauseStartedAtMillis?.let { atMillis >= it } == true) return false
+        return pauses.none { atMillis >= it.startMillis && atMillis < it.endMillis }
     }
 
     /** Stops the clock at [atMillis]; [automatically] says auto-pause made the pause. */
@@ -61,6 +99,7 @@ data class WatchRecording(
             copy(
                 activeMillisBeforeCurrentRun = elapsedMillis(atMillis),
                 currentRunStartedAtMillis = null,
+                currentPauseStartedAtMillis = atMillis,
                 pausedAutomatically = automatically,
             )
         }
@@ -69,8 +108,18 @@ data class WatchRecording(
         if (!isPaused) {
             this
         } else {
-            copy(currentRunStartedAtMillis = atMillis, segmentIndex = segmentIndex + 1, pausedAutomatically = false)
+            copy(
+                currentRunStartedAtMillis = atMillis,
+                segmentIndex = segmentIndex + 1,
+                pausedAutomatically = false,
+                pauses = currentPauseStartedAtMillis?.let { pauses + WatchPause(it, maxOf(it, atMillis)) } ?: pauses,
+                currentPauseStartedAtMillis = null,
+            )
         }
+
+    /** Every pause as of [endedAtMillis]: the ended ones, and the one still open closed there. */
+    fun pausesEndingAt(endedAtMillis: Long): List<WatchPause> =
+        pauses + listOfNotNull(currentPauseStartedAtMillis?.let { WatchPause(it, maxOf(it, endedAtMillis)) })
 
     fun toJson(): JSONObject =
         JSONObject().apply {
@@ -83,6 +132,8 @@ data class WatchRecording(
             lastDistanceMeters?.let { put("lastDistanceMeters", it) }
             put("autoPauseEnabled", autoPauseEnabled)
             put("pausedAutomatically", pausedAutomatically)
+            put("pauses", JSONArray().apply { pauses.forEach { put(it.toJson()) } })
+            currentPauseStartedAtMillis?.let { put("currentPauseStartedAt", it) }
         }
 
     companion object {
@@ -103,8 +154,19 @@ data class WatchRecording(
                 // Recordings saved before auto-pause existed ran without it.
                 autoPauseEnabled = json.optBoolean("autoPauseEnabled", false),
                 pausedAutomatically = json.optBoolean("pausedAutomatically", false),
+                // Recordings saved before the pauses were kept have no history.
+                pauses = json.optJSONArray("pauses").pauseList(),
+                currentPauseStartedAtMillis =
+                    if (json.has("currentPauseStartedAt")) json.optLong("currentPauseStartedAt") else null,
             )
         }
+
+        private fun JSONArray?.pauseList(): List<WatchPause> =
+            if (this == null) {
+                emptyList()
+            } else {
+                (0 until length()).mapNotNull { optJSONObject(it)?.let(WatchPause::fromJson) }
+            }
     }
 }
 
@@ -170,25 +232,24 @@ data class WatchRecordedPoint(
  * One heart-rate reading of a recording, kept apart from the GPS points so a
  * workout without a route still has its heart rate.
  *
- * Serializes with the keys of the Dart `WatchHeartRateReading`.
+ * Serializes with the keys of the Dart `WatchHeartRateReading`. A line of an
+ * older log may carry a segment index; it is ignored.
  */
 data class WatchHeartRateReading(
     val timestampMillis: Long,
     val bpm: Int,
-    val segmentIndex: Int,
 ) {
     fun toJson(): JSONObject =
         JSONObject().apply {
             put("t", WatchProtocol.timestamp(timestampMillis))
             put("bpm", bpm)
-            put("seg", segmentIndex)
         }
 
     companion object {
         fun fromJson(json: JSONObject): WatchHeartRateReading? {
             val time = WatchProtocol.parseTimestamp(json.optString("t", "")) ?: return null
             if (!json.has("bpm")) return null
-            return WatchHeartRateReading(time, json.optInt("bpm"), json.optInt("seg", 0))
+            return WatchHeartRateReading(time, json.optInt("bpm"))
         }
     }
 }

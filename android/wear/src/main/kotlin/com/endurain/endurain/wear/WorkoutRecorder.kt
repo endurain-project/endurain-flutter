@@ -221,12 +221,15 @@ class WorkoutRecorder(
         val current = session.recording ?: return
 
         var flushNeeded = false
-        snapshot.heartRateBpm?.let { bpm ->
-            snapshot.heartRateAtMillis?.let { flushNeeded = session.track.noteHeartRate(bpm, it, current) }
-            mutableState.update { it.copy(heartRateBpm = bpm) }
+        for (sample in snapshot.heartRates) {
+            if (session.track.noteHeartRate(sample.bpm, sample.atMillis, current)) flushNeeded = true
+        }
+        snapshot.heartRates.lastOrNull()?.let { newest ->
+            mutableState.update { it.copy(heartRateBpm = newest.bpm) }
         }
         snapshot.distanceTotalMeters?.let { total ->
             mutableState.update { it.copy(distanceMeters = total) }
+            session.keepDistance(total)
         }
         snapshot.speedMetersPerSecond?.let { speed ->
             mutableState.update { it.copy(speedMetersPerSecond = speed) }

@@ -1,5 +1,5 @@
 {
-  "description": "The watch handoff envelope: what the Wear OS app (WatchHandoffBuilder.kt) and the Apple Watch app (WatchHandoffBuilder.swift) write for a recording, and what the phone (WatchSessionHandoff.fromJson, Dart) reads. A recording starts at startedAt in segment 0; each pause stops the clock pausedAtSeconds after the start and each resume, resumedAtSeconds after it, starts the next segment. elapsedSeconds is the active time handed to the builder; the envelope rounds it to whole seconds. Points are given in any order and the envelope lists them by time. Each heart-rate reading names its segment; the envelope always lists the readings, by time, and carries distanceMeters only when it is above zero. Wear OS has no pause delay (Health Services pauses on its own) and writes 5, the phone's default; it never saves a health workout id. Payload versions: a missing version predates the field and is read as the first one; any version up to the current one is read; a newer one is neither read nor acknowledged, so the watch keeps it for an app update. Version 1 carried no heartRate or distanceMeters; a reader takes them as absent. The Wear OS Data Layer item and the Apple Watch transfer metadata carry the version too, and follow the same rule.",
+  "description": "The watch handoff envelope: what the Wear OS app (WatchHandoffBuilder.kt) and the Apple Watch app (WatchHandoffBuilder.swift) write for a recording, and what the phone (WatchSessionHandoff.fromJson, Dart) reads. A recording starts at startedAt in segment 0; each pause stops the clock pausedAtSeconds after the start and each resume, resumedAtSeconds after it, starts the next segment. elapsedSeconds is the active time handed to the builder; the envelope rounds it to whole seconds. Points are given in any order and the envelope lists them by time. The envelope always lists every heart-rate reading, by time, and every pause, by time, as start and end instants; a recording that ends while paused closes its last pause at endedAt (an open pause in the input has no resumedAtSeconds). It carries distanceMeters only when it is above zero. Wear OS has no pause delay (Health Services pauses on its own) and writes 5, the phone's default; it never saves a health workout id. Payload versions: a missing version predates the field and is read as the first one; any version up to the current one is read; a newer one is neither read nor acknowledged, so the watch keeps it for an app update. Version 1 carried no heartRate or distanceMeters; a reader takes them as absent. The Wear OS Data Layer item and the Apple Watch transfer metadata carry the version too, and follow the same rule.",
   "currentVersion": 2,
   "versions": [
     { "name": "missing", "version": null, "accepted": true },
@@ -23,8 +23,8 @@
         "healthWorkoutId": null,
         "distanceMeters": 180.4,
         "heartRate": [
-          { "t": "2027-01-15T08:01:10.000Z", "bpm": 155, "seg": 1 },
-          { "t": "2027-01-15T08:00:10.000Z", "bpm": 151, "seg": 0 }
+          { "t": "2027-01-15T08:01:10.000Z", "bpm": 155 },
+          { "t": "2027-01-15T08:00:10.000Z", "bpm": 151 }
         ],
         "points": [
           { "t": "2027-01-15T08:01:10.250Z", "lat": 38.701, "lon": -9.1, "seg": 1, "hAcc": 5.0 },
@@ -45,9 +45,10 @@
         "version": 2,
         "source": "wearOs",
         "distanceMeters": 180.4,
+        "pauses": [{ "start": "2027-01-15T08:00:30.000Z", "end": "2027-01-15T08:01:00.000Z" }],
         "heartRate": [
-          { "t": "2027-01-15T08:00:10.000Z", "bpm": 151, "seg": 0 },
-          { "t": "2027-01-15T08:01:10.000Z", "bpm": 155, "seg": 1 }
+          { "t": "2027-01-15T08:00:10.000Z", "bpm": 151 },
+          { "t": "2027-01-15T08:01:10.000Z", "bpm": 155 }
         ],
         "session": {
           "schemaVersion": 3,
@@ -92,8 +93,8 @@
         "healthWorkoutId": null,
         "distanceMeters": 52.3,
         "heartRate": [
-          { "t": "2027-01-15T08:00:20.000Z", "bpm": 101, "seg": 0 },
-          { "t": "2027-01-15T08:00:05.000Z", "bpm": 98, "seg": 0 }
+          { "t": "2027-01-15T08:00:20.000Z", "bpm": 101 },
+          { "t": "2027-01-15T08:00:05.000Z", "bpm": 98 }
         ],
         "points": []
       },
@@ -101,9 +102,10 @@
         "version": 2,
         "source": "wearOs",
         "distanceMeters": 52.3,
+        "pauses": [],
         "heartRate": [
-          { "t": "2027-01-15T08:00:05.000Z", "bpm": 98, "seg": 0 },
-          { "t": "2027-01-15T08:00:20.000Z", "bpm": 101, "seg": 0 }
+          { "t": "2027-01-15T08:00:05.000Z", "bpm": 98 },
+          { "t": "2027-01-15T08:00:20.000Z", "bpm": 101 }
         ],
         "session": {
           "schemaVersion": 3,
@@ -134,7 +136,7 @@
         "elapsedSeconds": 59.6,
         "healthWorkoutId": "6F1C2B9E-2D4A-4C3B-9E1F-0A7B5C3D2E10",
         "distanceMeters": null,
-        "heartRate": [{ "t": "2027-01-15T08:00:10.000Z", "bpm": 151, "seg": 0 }],
+        "heartRate": [{ "t": "2027-01-15T08:00:10.000Z", "bpm": 151 }],
         "points": [
           { "t": "2027-01-15T08:01:10.250Z", "lat": 38.701, "lon": -9.1, "seg": 1, "hAcc": 5 },
           {
@@ -156,7 +158,8 @@
         "version": 2,
         "source": "appleWatch",
         "healthWorkoutId": "6F1C2B9E-2D4A-4C3B-9E1F-0A7B5C3D2E10",
-        "heartRate": [{ "t": "2027-01-15T08:00:10.000Z", "bpm": 151, "seg": 0 }],
+        "heartRate": [{ "t": "2027-01-15T08:00:10.000Z", "bpm": 151 }],
+        "pauses": [{ "start": "2027-01-15T08:00:30.000Z", "end": "2027-01-15T08:01:00.000Z" }],
         "session": {
           "schemaVersion": 3,
           "localSessionId": "0B8E6C1A-5F2D-4E7B-8A9C-3D1E2F4A5B6C",
@@ -208,6 +211,7 @@
         "version": 2,
         "source": "appleWatch",
         "heartRate": [],
+        "pauses": [],
         "session": {
           "schemaVersion": 3,
           "localSessionId": "c2",
@@ -217,6 +221,83 @@
           "endedAt": "2027-01-15T08:00:00.000Z",
           "elapsedDurationSeconds": 0,
           "currentSegmentIndex": 0,
+          "autoPauseEnabled": false,
+          "autoPauseDelaySeconds": 5,
+          "pausedAutomatically": false
+        },
+        "points": []
+      }
+    },
+    {
+      "name": "Apple Watch walk without a route, ended while paused",
+      "platform": "apple_watch",
+      "recording": {
+        "sessionId": "c3",
+        "activityType": "walk",
+        "startedAt": "2027-01-15T08:00:00.000Z",
+        "autoPause": {
+          "enabled": false,
+          "delaySeconds": 5
+        },
+        "pauses": [
+          {
+            "pausedAtSeconds": 20,
+            "resumedAtSeconds": 40
+          },
+          {
+            "pausedAtSeconds": 70
+          }
+        ],
+        "endedAt": "2027-01-15T08:01:30.000Z",
+        "elapsedSeconds": 50.2,
+        "healthWorkoutId": "9A2B3C4D-5E6F-4A1B-8C2D-3E4F5A6B7C8D",
+        "distanceMeters": 75.2,
+        "heartRate": [
+          {
+            "t": "2027-01-15T08:00:50.000Z",
+            "bpm": 120
+          },
+          {
+            "t": "2027-01-15T08:00:10.000Z",
+            "bpm": 110
+          }
+        ],
+        "points": []
+      },
+      "expected": {
+        "version": 2,
+        "source": "appleWatch",
+        "healthWorkoutId": "9A2B3C4D-5E6F-4A1B-8C2D-3E4F5A6B7C8D",
+        "distanceMeters": 75.2,
+        "heartRate": [
+          {
+            "t": "2027-01-15T08:00:10.000Z",
+            "bpm": 110
+          },
+          {
+            "t": "2027-01-15T08:00:50.000Z",
+            "bpm": 120
+          }
+        ],
+        "pauses": [
+          {
+            "start": "2027-01-15T08:00:20.000Z",
+            "end": "2027-01-15T08:00:40.000Z"
+          },
+          {
+            "start": "2027-01-15T08:01:10.000Z",
+            "end": "2027-01-15T08:01:30.000Z"
+          }
+        ],
+        "session": {
+          "schemaVersion": 3,
+          "localSessionId": "c3",
+          "activityType": "walk",
+          "status": "completed",
+          "startedAt": "2027-01-15T08:00:00.000Z",
+          "endedAt": "2027-01-15T08:01:30.000Z",
+          "elapsedDurationSeconds": 50,
+          "currentSegmentIndex": 1,
           "autoPauseEnabled": false,
           "autoPauseDelaySeconds": 5,
           "pausedAutomatically": false
