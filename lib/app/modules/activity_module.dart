@@ -35,6 +35,7 @@ import 'package:endurain/features/activity/services/recording_live_activity_adap
 import 'package:endurain/features/activity/services/recording_live_activity_publisher.dart';
 import 'package:endurain/features/activity/services/start_countdown_platform_adapter.dart';
 import 'package:endurain/features/activity/services/uploaded_activity_metrics_service.dart';
+import 'package:endurain/features/activity/services/uploaded_activity_type_service.dart';
 import 'package:endurain/features/sensors/models/sensor_measurement.dart';
 import 'package:flutter/foundation.dart';
 
@@ -79,6 +80,17 @@ class ActivityModule {
   final Future<bool> Function(String recordId)? _isFileStillNeeded;
   final Future<void> Function()? _onRecordingStored;
 
+  Future<Map<String, dynamic>> _fetchServerActivity(
+    String activityId, {
+    String? expectedOrigin,
+    String? expectedProfileId,
+  }) => _auth.apiClient.getJsonObject(
+    _infra.endpoints.activityEndpoint(activityId),
+    failureCode: AppErrorCode.activityUploadFailed,
+    expectedOrigin: expectedOrigin,
+    expectedProfileId: expectedProfileId,
+  );
+
   late final ActivityUploadService upload = ActivityUploadService(
     uploadFile: _auth.apiClient.uploadFile,
     config: ActivityUploadConfig.fromEndpoints(_infra.endpoints),
@@ -96,9 +108,22 @@ class ActivityModule {
       return (job: read.body, retryAfter: ApiResponse.retryAfter(read.headers));
     },
     uploadedMetrics: UploadedActivityMetricsService(
-      fetchActivity: (activityId, {expectedOrigin, expectedProfileId}) =>
-          _auth.apiClient.getJsonObject(
+      fetchActivity: _fetchServerActivity,
+      diagnostics: _infra.diagnostics,
+    ),
+    uploadedType: UploadedActivityTypeService(
+      fetchActivity: _fetchServerActivity,
+      setActivityType:
+          (
+            activityId,
+            type, {
+            required ifMatch,
+            expectedOrigin,
+            expectedProfileId,
+          }) => _auth.apiClient.patchJsonObject(
             _infra.endpoints.activityEndpoint(activityId),
+            body: {'activity_type': type.apiValue},
+            ifMatch: ifMatch,
             failureCode: AppErrorCode.activityUploadFailed,
             expectedOrigin: expectedOrigin,
             expectedProfileId: expectedProfileId,

@@ -79,6 +79,48 @@ void main() {
       expect(parsed.autoRetryEligible, isFalse);
     });
 
+    test('round trips the server activity whose type is still to be set', () {
+      final record = _record().copyWith(pendingServerTypeActivityId: 'srv-1');
+
+      expect(
+        LocalActivityRecord.fromJson(record.toJson())
+            .pendingServerTypeActivityId,
+        'srv-1',
+      );
+      expect(
+        LocalActivityRecord.fromJson(_record().toJson())
+            .pendingServerTypeActivityId,
+        isNull,
+      );
+      expect(
+        record
+            .copyWith(pendingServerTypeActivityId: null)
+            .pendingServerTypeActivityId,
+        isNull,
+      );
+    });
+
+    test('needs the server type only for a TCX walk or hike', () {
+      LocalActivityRecord of(ActivityType type, String file) =>
+          _record().copyWith(activityType: type, activityFileName: file);
+
+      expect(of(ActivityType.walk, 'a.tcx').needsServerTypeAfterUpload, isTrue);
+      expect(of(ActivityType.hike, 'a.tcx').needsServerTypeAfterUpload, isTrue);
+      expect(
+        of(ActivityType.walk, 'a.gpx').needsServerTypeAfterUpload,
+        isFalse,
+      );
+      expect(of(ActivityType.run, 'a.tcx').needsServerTypeAfterUpload, isFalse);
+      expect(
+        of(ActivityType.ride, 'a.tcx').needsServerTypeAfterUpload,
+        isFalse,
+      );
+      expect(
+        of(ActivityType.other, 'a.tcx').needsServerTypeAfterUpload,
+        isFalse,
+      );
+    });
+
     test('round trips max speed and elevation gain', () {
       final parsed = LocalActivityRecord.fromJson(
         _record()

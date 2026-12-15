@@ -12,7 +12,9 @@ import 'package:endurain/features/activity/repositories/local_activity_repositor
 import 'package:endurain/features/activity/services/activity_upload_config.dart';
 import 'package:endurain/features/activity/services/activity_upload_retry_policy.dart';
 import 'package:endurain/features/activity/services/ingestion_job_poller.dart';
+import 'package:endurain/features/activity/services/uploaded_activity_finisher.dart';
 import 'package:endurain/features/activity/services/uploaded_activity_metrics_service.dart';
+import 'package:endurain/features/activity/services/uploaded_activity_type_service.dart';
 import 'package:endurain/features/activity/services/uploaded_file_cleanup.dart';
 import 'package:http/http.dart' as http;
 
@@ -52,6 +54,7 @@ class ActivityUploadService {
     IngestionJobFetcher? fetchIngestionJob,
     IngestionPollPolicy? pollPolicy,
     UploadedActivityMetricsService? uploadedMetrics,
+    UploadedActivityTypeService? uploadedType,
     Future<ConnectionProfile?> Function()? activeConnectionProfile,
     Future<bool> Function(String recordId)? isFileStillNeeded,
     this._ensureServerSupported,
@@ -65,18 +68,25 @@ class ActivityUploadService {
                fetchJob: fetchIngestionJob,
                policy: pollPolicy ?? const IngestionPollPolicy(),
              ),
-       _uploadedMetrics = uploadedMetrics,
        _activeConnectionProfile = activeConnectionProfile,
-       _fileCleanup = UploadedFileCleanup(isFileStillNeeded: isFileStillNeeded);
+       _fileCleanup = UploadedFileCleanup(
+         isFileStillNeeded: isFileStillNeeded,
+       ) {
+    _finisher = UploadedActivityFinisher(
+      fileCleanup: _fileCleanup,
+      metrics: uploadedMetrics,
+      type: uploadedType,
+    );
+  }
 
   final ActivityUploadConfig? _config;
   final ActivityFileUploader? _uploadFile;
   final ActivityUploadRetryPolicy _retryPolicy;
   final RetryBackoff _backoff;
   final IngestionJobPoller? _jobPoller;
-  final UploadedActivityMetricsService? _uploadedMetrics;
   final Future<ConnectionProfile?> Function()? _activeConnectionProfile;
   final UploadedFileCleanup _fileCleanup;
+  late final UploadedActivityFinisher _finisher;
 
   /// Throws `serverVersionUnsupported` while the server is older than this
   /// app supports, so nothing is sent that the server would refuse.
@@ -229,7 +239,7 @@ class ActivityUploadService {
 
   /// Performs a complete upload workflow for [record]:
   /// pending → upsert → file read → upload → uploaded →
-  /// retention cleanup → the server's metrics.
+  /// retention cleanup → the server's metrics → the server's type.
   ///
   /// On failure the record is persisted as [LocalActivityUploadStatus.failed]
   /// and the exception is re-thrown so callers can update UI state.
@@ -313,15 +323,12 @@ class ActivityUploadService {
       );
     }
     if (current.uploadStatus == LocalActivityUploadStatus.uploaded) {
-      if (current.fileCleanupPending) {
-        return _retryUploadedFileCleanup(
-          record: current,
-          repository: repository,
-          retentionRepository: retentionRepository,
-          now: now ?? DateTime.now,
-        );
-      }
-      return current;
+      return _finisher.finishPending(
+        record: current,
+        repository: repository,
+        retentionRepository: retentionRepository,
+        now: now ?? DateTime.now,
+      );
     }
     final connectionOrigin = current.connectionOrigin;
     if (connectionOrigin == null || connectionOrigin.isEmpty) {
@@ -380,6 +387,9 @@ class ActivityUploadService {
           autoRetryEligible: false,
           uploadAttemptCount: 0,
           nextUploadAttemptAt: null,
+          pendingServerTypeActivityId: updated.needsServerTypeAfterUpload
+              ? serverActivityId
+              : null,
         );
         if (!await repository.updateIfPresent(updated)) {
           throw const AppException(AppErrorCode.activityLocalActivityNotFound);
@@ -439,9 +449,7 @@ class ActivityUploadService {
       }
     }
 
-    final uploadedMetrics = _uploadedMetrics;
-    if (serverActivityId == null || uploadedMetrics == null) return updated;
-    return uploadedMetrics.refresh(
+    return _finisher.finishUpload(
       record: updated,
       serverActivityId: serverActivityId,
       repository: repository,
@@ -454,25 +462,5 @@ class ActivityUploadService {
     return error is AppException
         ? error.code
         : AppErrorCode.activityUploadFailed;
-  }
-
-  Future<LocalActivityRecord> _retryUploadedFileCleanup({
-    required LocalActivityRecord record,
-    required LocalActivityRepository repository,
-    required ActivityRetentionSettingsRepository? retentionRepository,
-    required DateTime Function() now,
-  }) async {
-    final cleanup = await _fileCleanup.run(
-      record: record,
-      repository: repository,
-      retentionRepository: retentionRepository,
-    );
-    final updated = record.copyWith(
-      updatedAt: now().toUtc(),
-      fileCleanupPending: cleanup.isPending,
-      lastUploadErrorCode: cleanup.error?.code,
-    );
-    await repository.updateIfPresent(updated);
-    return updated;
   }
 }

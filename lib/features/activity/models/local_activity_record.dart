@@ -49,6 +49,7 @@ class LocalActivityRecord {
     this.fileCleanupPending = false,
     this.uploadAttemptCount = 0,
     this.nextUploadAttemptAt,
+    this.pendingServerTypeActivityId,
     this.idempotencyKey,
     this.connectionOrigin,
     this.connectionProfileId,
@@ -85,7 +86,8 @@ class LocalActivityRecord {
        autoRetryEligible = true,
        fileCleanupPending = false,
        uploadAttemptCount = 0,
-       nextUploadAttemptAt = null;
+       nextUploadAttemptAt = null,
+       pendingServerTypeActivityId = null;
 
   final String id;
   final ActivityType activityType;
@@ -138,6 +140,19 @@ class LocalActivityRecord {
   /// Earliest time the durable queue may retry this record on its own. `null`
   /// means no backoff is pending. A manual retry ignores it.
   final DateTime? nextUploadAttemptAt;
+
+  /// The id of the server activity whose type is still to be set to
+  /// [activityType], or `null` when nothing is pending.
+  ///
+  /// Set when a TCX walk or hike uploads ([needsServerTypeAfterUpload]), since
+  /// the server types any TCX activity but a run or ride as a workout.
+  final String? pendingServerTypeActivityId;
+
+  /// Whether the server types this record's activity wrongly after the upload
+  /// and it must set the type: a walk or hike sent as TCX.
+  bool get needsServerTypeAfterUpload =>
+      fileFormat == ActivityFileFormat.tcx &&
+      activityType.needsServerTypeAfterTcxUpload;
 
   /// Stable key used for server-side upload de-duplication.
   ///
@@ -203,6 +218,7 @@ class LocalActivityRecord {
     bool? fileCleanupPending,
     int? uploadAttemptCount,
     Object? nextUploadAttemptAt = kUnset,
+    Object? pendingServerTypeActivityId = kUnset,
     Object? idempotencyKey = kUnset,
     Object? connectionOrigin = kUnset,
     Object? connectionProfileId = kUnset,
@@ -257,6 +273,10 @@ class LocalActivityRecord {
       nextUploadAttemptAt: identical(nextUploadAttemptAt, kUnset)
           ? this.nextUploadAttemptAt
           : nextUploadAttemptAt as DateTime?,
+      pendingServerTypeActivityId:
+          identical(pendingServerTypeActivityId, kUnset)
+          ? this.pendingServerTypeActivityId
+          : pendingServerTypeActivityId as String?,
       idempotencyKey: identical(idempotencyKey, kUnset)
           ? this.idempotencyKey
           : idempotencyKey as String?,
@@ -304,6 +324,8 @@ class LocalActivityRecord {
       'uploadAttemptCount': uploadAttemptCount,
       if (nextUploadAttemptAt != null)
         'nextUploadAttemptAt': nextUploadAttemptAt!.toUtcIso8601(),
+      if (pendingServerTypeActivityId != null)
+        'pendingServerTypeActivityId': pendingServerTypeActivityId,
       if (idempotencyKey != null) 'idempotencyKey': idempotencyKey,
       if (connectionOrigin != null) 'connectionOrigin': connectionOrigin,
       if (connectionProfileId != null)
@@ -350,6 +372,9 @@ class LocalActivityRecord {
           : false,
       uploadAttemptCount: jsonInt(json['uploadAttemptCount']) ?? 0,
       nextUploadAttemptAt: jsonDateTime(json['nextUploadAttemptAt']),
+      pendingServerTypeActivityId: jsonString(
+        json['pendingServerTypeActivityId'],
+      ),
       idempotencyKey: jsonString(json['idempotencyKey']),
       connectionOrigin: jsonString(json['connectionOrigin']),
       connectionProfileId: jsonString(json['connectionProfileId']),

@@ -61,12 +61,13 @@ class ActivityUploadQueue {
   /// this re-check keeps the rule in one readable place. The pass carries two
   /// distinct responsibilities, both resolved by
   /// [ActivityUploadService.performUploadAttempt] (which uploads a not-yet-
-  /// uploaded record and, for an already-uploaded one, only finishes its file
-  /// cleanup):
+  /// uploaded record and, for an already-uploaded one, only finishes what is
+  /// pending):
   /// - **upload**: a fresh `pending` record, or a `failed` one whose failure
   ///   was transient and so stays auto-retryable (`autoRetryEligible`); or
-  /// - **cleanup**: an already-`uploaded` record whose post-upload file cleanup
-  ///   was deferred (`fileCleanupPending`) and must be retried, with no network
+  /// - **finish**: an already-`uploaded` record whose post-upload file cleanup
+  ///   was deferred (`fileCleanupPending`) or whose server type is still to be
+  ///   set (`pendingServerTypeActivityId`) and must be retried, with no
   ///   upload.
   bool _requiresDrainPass(LocalActivityRecord record) {
     if (_isBackingOff(record)) {
@@ -76,12 +77,14 @@ class ActivityUploadQueue {
       LocalActivityUploadStatus.pending => true,
       LocalActivityUploadStatus.failed =>
         record.autoRetryEligible || record.fileCleanupPending,
-      LocalActivityUploadStatus.uploaded => record.fileCleanupPending,
+      LocalActivityUploadStatus.uploaded =>
+        record.fileCleanupPending || record.pendingServerTypeActivityId != null,
     };
   }
 
   /// Whether [record] failed transiently and its persisted backoff has not
-  /// elapsed. Only uploads wait: a deferred file cleanup involves no server.
+  /// elapsed. Only uploads wait: finishing an uploaded record is not paced by
+  /// an upload backoff.
   /// A manual retry calls the upload service directly and so ignores it.
   bool _isBackingOff(LocalActivityRecord record) {
     final next = record.nextUploadAttemptAt;
@@ -191,7 +194,8 @@ class ActivityUploadQueue {
       // Once every upload fails the same way, only finish the deferred file
       // cleanups of uploaded records, which need no server.
       if (uploadsBlocked &&
-          record.uploadStatus != LocalActivityUploadStatus.uploaded) {
+          !(record.uploadStatus == LocalActivityUploadStatus.uploaded &&
+              record.fileCleanupPending)) {
         continue;
       }
       try {

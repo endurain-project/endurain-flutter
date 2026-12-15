@@ -203,7 +203,8 @@ class SqfliteActivityStore implements LocalActivityStore {
       where:
           'upload_status = ? '
           'OR (upload_status = ? AND auto_retry_eligible = 1) '
-          'OR gpx_cleanup_pending = 1',
+          'OR gpx_cleanup_pending = 1 '
+          'OR pending_type_activity_id IS NOT NULL',
       whereArgs: [
         LocalActivityUploadStatus.pending.toJson(),
         LocalActivityUploadStatus.failed.toJson(),
@@ -245,6 +246,7 @@ class SqfliteActivityStore implements LocalActivityStore {
       'gpx_cleanup_pending': r.fileCleanupPending ? 1 : 0,
       'attempt_count': r.uploadAttemptCount,
       'next_attempt_at': r.nextUploadAttemptAt?.toUtcIso8601(),
+      'pending_type_activity_id': r.pendingServerTypeActivityId,
       'idempotency_key': r.idempotencyKey,
       'connection_origin': r.connectionOrigin,
       'connection_profile_id': r.connectionProfileId,
@@ -281,6 +283,7 @@ class SqfliteActivityStore implements LocalActivityStore {
       fileCleanupPending: (row['gpx_cleanup_pending'] as int? ?? 0) == 1,
       uploadAttemptCount: row['attempt_count'] as int? ?? 0,
       nextUploadAttemptAt: jsonDateTime(row['next_attempt_at']),
+      pendingServerTypeActivityId: row['pending_type_activity_id'] as String?,
       idempotencyKey: row['idempotency_key'] as String?,
       connectionOrigin: row['connection_origin'] as String?,
       connectionProfileId: row['connection_profile_id'] as String?,

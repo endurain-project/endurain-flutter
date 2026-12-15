@@ -15,6 +15,17 @@ void main() {
       expect(ActivityType.other.tcxSport, TcxSport.other);
     });
 
+    test(
+      'needs the server type set after a TCX upload only for walk and hike',
+      () {
+        expect(ActivityType.walk.needsServerTypeAfterTcxUpload, isTrue);
+        expect(ActivityType.hike.needsServerTypeAfterTcxUpload, isTrue);
+        expect(ActivityType.run.needsServerTypeAfterTcxUpload, isFalse);
+        expect(ActivityType.ride.needsServerTypeAfterTcxUpload, isFalse);
+        expect(ActivityType.other.needsServerTypeAfterTcxUpload, isFalse);
+      },
+    );
+
     test('maps supported API values', () {
       expect(ActivityType.fromApiValue('run'), ActivityType.run);
       expect(ActivityType.fromApiValue('ride'), ActivityType.ride);

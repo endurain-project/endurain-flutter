@@ -428,7 +428,7 @@ void main() {
       );
 
       expect(
-        () => client.send('PATCH', Uri.parse('https://example.test/x')),
+        () => client.send('PUT', Uri.parse('https://example.test/x')),
         _throwsCode(AppErrorCode.unsupportedHttpMethod),
       );
     });

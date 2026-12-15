@@ -72,6 +72,9 @@ class DiagnosticsEvents {
       'activity.upload_retry_failed';
   static const String activityServerMetricsFailed =
       'activity.server_metrics_failed';
+  static const String activityServerTypeFailed = 'activity.server_type_failed';
+  static const String activityServerTypeAbandoned =
+      'activity.server_type_abandoned';
   static const String healthAutoSyncFailed = 'health.auto_sync_failed';
   static const String healthSaveQueueFailed = 'health.save_queue_failed';
   static const String healthSaveFailed = 'health.save_failed';

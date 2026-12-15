@@ -5,6 +5,9 @@ class ApiConstants {
   static const String clientTypeValue = 'mobile';
   static const String authorizationHeader = 'Authorization';
   static const String contentTypeHeader = 'Content-Type';
+
+  /// Precondition of an edit: the entity tag of the version the client read.
+  static const String ifMatchHeader = 'If-Match';
   static const String contentTypeJson = 'application/json';
   static const String contentTypeFormUrlEncoded =
       'application/x-www-form-urlencoded';
