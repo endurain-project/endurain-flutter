@@ -305,6 +305,7 @@ class HealthSyncService {
         'importable': candidates.where((w) => w.isImportable).length,
         'no_route': candidates.where((w) => !w.hasRoute).length,
         'route_withheld': candidates.where((w) => w.routeWithheld).length,
+        'held': candidates.where((w) => w.isHeldBack(_now())).length,
         'has_more': cursor.hasMore,
         'history_unavailable': cursor.historyUnavailable,
       },
@@ -346,32 +347,13 @@ class HealthSyncService {
   }) {
     return _serialize(() async {
       final profile = await _requireActiveProfile();
-      final rows = await _importRepo.listImported(
-        profileId: profile.id,
+      final page = await _importer.listImported(
+        profile,
         offset: offset,
-        limit: limit + 1,
+        limit: limit,
       );
-      final hasMore = rows.length > limit;
-      final pageRows = rows.take(limit).toList();
-      final localActivities = await _localActivities.getByIds(
-        pageRows.map((entry) => entry.localActivityId).toSet(),
-      );
-      final localById = {
-        for (final activity in localActivities) activity.id: activity,
-      };
       await _ensureProfileUnchanged(profile);
-      return HealthImportedWorkoutPage(
-        items: [
-          for (final entry in pageRows)
-            HealthImportedWorkout(
-              sourceId: entry.sourceId,
-              localActivityId: entry.localActivityId,
-              importedAt: entry.importedAt,
-              localActivity: localById[entry.localActivityId],
-            ),
-        ],
-        hasMore: hasMore,
-      );
+      return page;
     });
   }
 
@@ -432,6 +414,7 @@ class HealthSyncService {
     Set<String> sourceIds,
     List<HealthWorkout> candidates, {
     bool incremental = false,
+    int held = 0,
   }) async {
     final candidateIds = {for (final w in candidates) w.sourceId};
     final toImport = candidates
@@ -469,9 +452,11 @@ class HealthSyncService {
       }
     }
 
-    // An incremental pass only moves the watermark when nothing failed: a
-    // failed workout must stay inside the next pass's window to be retried.
-    final advanceWatermark = incremental ? failed == 0 : imported > 0;
+    // An incremental pass only moves the watermark when nothing failed or is
+    // held back: such a workout must stay inside the next pass's window.
+    final advanceWatermark = incremental
+        ? failed == 0 && held == 0
+        : imported > 0;
     if (advanceWatermark) {
       await _importRepo.setLastSyncAt(profile.id, _now());
     }
@@ -481,7 +466,7 @@ class HealthSyncService {
 
     _diagnostics.recordBreadcrumbSync(
       DiagnosticsEvents.healthImportWorkouts,
-      details: {'imported': imported, 'failed': failed},
+      details: {'imported': imported, 'failed': failed, 'held': held},
     );
     return (imported: imported, failed: failed);
   }
@@ -499,41 +484,50 @@ class HealthSyncService {
     }
     return _serialize(() async {
       final profile = await _requireActiveProfile();
-      return _importBounds(
+      final result = await _importBounds(
         profile,
         HealthImportRange.defaultRange.resolve(_now()),
       );
+      return (imported: result.imported, failed: result.failed);
     });
   }
 
   /// Imports every importable workout in [bounds] for [profile], as one
   /// automatic pass (see `HealthAutoSyncService`).
   ///
-  /// The last-sync time only moves when nothing failed, so a failed workout
-  /// stays inside the next pass. With `null` [bounds] nothing is read: the
-  /// pass found no changes and only records the sync time.
+  /// A workout whose route may still arrive ([HealthWorkout.isHeldBack]) is
+  /// left out and counted in `held`. The last-sync time only moves when
+  /// nothing failed or is held, so the next pass reads those again. With
+  /// `null` [bounds] nothing is read and only the sync time is recorded.
   ///
   /// Throws [AppException] with [AppErrorCode.notAuthenticated] when the
   /// active profile is no longer [profile].
-  Future<({int imported, int failed})> importIncremental(
+  Future<({int imported, int failed, int held})> importIncremental(
     ConnectionProfile profile,
     HealthImportBounds? bounds,
   ) {
     if (!_healthSyncEnabled) {
-      return Future.value((imported: 0, failed: 0));
+      return Future.value((imported: 0, failed: 0, held: 0));
     }
     return _serialize(() async {
       await _ensureProfileUnchanged(profile);
       if (bounds == null) {
-        return _importSelected(profile, const {}, const [], incremental: true);
+        final result = await _importSelected(
+          profile,
+          const {},
+          const [],
+          incremental: true,
+        );
+        return (imported: result.imported, failed: result.failed, held: 0);
       }
       return _importBounds(profile, bounds, incremental: true);
     });
   }
 
   /// Discovers and imports [bounds] with its own discovery state, leaving the
-  /// Health Sync screen's list and paging untouched.
-  Future<({int imported, int failed})> _importBounds(
+  /// Health Sync screen's list and paging untouched. An [incremental] pass
+  /// holds back the workouts [HealthWorkout.isHeldBack] names.
+  Future<({int imported, int failed, int held})> _importBounds(
     ConnectionProfile profile,
     HealthImportBounds bounds, {
     bool incremental = false,
@@ -546,16 +540,22 @@ class HealthSyncService {
       reset: true,
       bounds: bounds,
     );
-    final ids = cursor.candidates
-        .where((workout) => workout.isImportable)
-        .map((workout) => workout.sourceId)
-        .toSet();
-    return _importSelected(
+    final now = _now();
+    final held = incremental
+        ? cursor.candidates.where((w) => w.isHeldBack(now)).length
+        : 0;
+    final ids = {
+      for (final w in cursor.candidates)
+        if (w.isImportable && !(incremental && w.isHeldBack(now))) w.sourceId,
+    };
+    final result = await _importSelected(
       profile,
       ids,
       cursor.candidates,
       incremental: incremental,
+      held: held,
     );
+    return (imported: result.imported, failed: result.failed, held: held);
   }
 
   // ── Private ─────────────────────────────────────────────────────────────

@@ -229,7 +229,10 @@ provisioning profile must include), `NSHealthShareUsageDescription`, and
 `NSHealthUpdateUsageDescription` (the iPhone and the Apple Watch app both
 request share access, see below). Background delivery lets HealthKit wake the
 app when a workout or workout route is saved, so automatic import runs without
-the app being opened. For Health sync, Endurain requests read access
+the app being opened. HealthKit may save an outdoor workout's route after the
+workout itself, so automatic import leaves a workout without a route that
+HealthKit does not mark indoor for one hour after it ends; if no route arrives
+by then, a later pass imports it as TCX. For Health sync, Endurain requests read access
 to:
 
 - Workouts, to discover activity sessions and their start/end times.

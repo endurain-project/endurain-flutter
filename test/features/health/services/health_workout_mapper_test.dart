@@ -1,6 +1,7 @@
 import 'package:endurain/core/diagnostics/diagnostics_sanitizer.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_data_access_details.dart';
+import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/services/health_heart_rate_index.dart';
 import 'package:endurain/features/health/services/health_read_failure.dart';
@@ -42,11 +43,13 @@ HealthDataPoint _workout(
   int? distance,
   HealthDataUnit? unit,
   num? duration,
+  bool? indoor,
 }) {
   return _point(
     type: HealthDataType.WORKOUT,
     value: WorkoutHealthValue(
       workoutActivityType: HealthWorkoutActivityType.RUNNING,
+      indoorWorkout: indoor,
       totalDistance: distance,
       totalDistanceUnit: unit,
       duration: duration,
@@ -318,6 +321,27 @@ void main() {
       expect(unknown.distanceMeters, 700);
       expect(none.distanceMeters, isNull);
       expect(none.type, HealthWorkoutType.fromPlatformValue('RUNNING'));
+    });
+
+    group('routeMayArrive', () {
+      HealthWorkout map({bool? indoor, bool lateRoute = true}) =>
+          mapHealthWorkout(
+            routeWithheld: false,
+            routeSavedLate: lateRoute,
+            point: _workout('w', t0, t1, indoor: indoor),
+            locations: const [],
+            heartRate: index,
+          )!;
+
+      test('is set when the platform saves routes late', () {
+        expect(map().routeMayArrive, isTrue);
+        expect(map(indoor: false).routeMayArrive, isTrue);
+      });
+
+      test('is not set for an indoor workout or on other platforms', () {
+        expect(map(indoor: true).routeMayArrive, isFalse);
+        expect(map(lateRoute: false).routeMayArrive, isFalse);
+      });
     });
 
     test('keeps the heart rate of a workout without a route', () {

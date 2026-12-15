@@ -61,15 +61,27 @@ void main() {
     String id, {
     bool hasRoute = true,
     bool routeWithheld = false,
+    bool routeMayArrive = false,
+    DateTime? endedAt,
   }) => HealthWorkout(
     sourceId: id,
     routeWithheld: routeWithheld,
+    routeMayArrive: routeMayArrive,
     type: HealthWorkoutType.run,
     startedAt: start,
-    endedAt: end,
+    endedAt: endedAt ?? end,
     route: hasRoute
         ? [HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start)]
         : const [],
+  );
+
+  /// An outdoor workout without a route that ended 10 minutes before the
+  /// service's clock, so automatic imports still hold it back.
+  HealthWorkout heldWorkout(String id) => makeWorkout(
+    id,
+    hasRoute: false,
+    routeMayArrive: true,
+    endedAt: DateTime.utc(2025, 6, 1, 10, 50),
   );
 
   late Directory tempDir;
@@ -537,6 +549,19 @@ void main() {
       expect(pending.single.pointCount, 0);
     });
 
+    test('imports a workout held back from automatic imports', () async {
+      adapter.workouts = [heldWorkout('held')];
+      await _listImportable(service);
+
+      final result = await service.importWorkouts(['held']);
+
+      expect(result.imported, 1);
+      expect(
+        await importStore.isImported(profileId: profile.id, sourceId: 'held'),
+        isTrue,
+      );
+    });
+
     test('counts a selected workout missing from the list as failed', () async {
       adapter.workouts = [makeWorkout('w1')];
       await _listImportable(service);
@@ -685,6 +710,18 @@ void main() {
       expect(
         await importStore.isImported(profileId: profile.id, sourceId: 'w3'),
         isFalse,
+      );
+    });
+
+    test('imports a workout held back from automatic imports', () async {
+      adapter.workouts = [heldWorkout('held')];
+
+      final result = await service.importAll();
+
+      expect(result.imported, 1);
+      expect(
+        await importStore.isImported(profileId: profile.id, sourceId: 'held'),
+        isTrue,
       );
     });
 

@@ -212,6 +212,10 @@ List<HealthHeartRateSample> heartRateSamplesFromReadings(
 /// Maps a WORKOUT [HealthDataPoint] into a [HealthWorkout], with its heart
 /// rate readings, so a workout without a route keeps them.
 ///
+/// [routeSavedLate] is whether the platform saves a workout's route after the
+/// workout (HealthKit); the workout then [HealthWorkout.routeMayArrive] unless
+/// the platform marks it indoor.
+///
 /// Returns `null` when the data point is not a workout type (should not
 /// happen in practice but guards against API changes).
 HealthWorkout? mapHealthWorkout({
@@ -219,6 +223,7 @@ HealthWorkout? mapHealthWorkout({
   required List<WorkoutRouteLocation> locations,
   required HealthHeartRateIndex heartRate,
   required bool routeWithheld,
+  bool routeSavedLate = false,
 }) {
   final value = point.value;
   if (value is! WorkoutHealthValue) return null;
@@ -259,6 +264,7 @@ HealthWorkout? mapHealthWorkout({
     heartRate: heartRate.readingsWithin(startedAt, endedAt),
     activeDurationSeconds: duration != null && duration > 0 ? duration : null,
     routeWithheld: routeWithheld,
+    routeMayArrive: routeSavedLate && value.indoorWorkout != true,
   );
 }
 

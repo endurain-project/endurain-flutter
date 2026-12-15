@@ -376,6 +376,29 @@ void main() {
       expect(adapter.routeConsentDeniedCount, 0);
     });
 
+    for (final (platform, mayArrive) in [
+      (TargetPlatform.iOS, true),
+      (TargetPlatform.android, false),
+    ]) {
+      test('marks a route-less workout as awaiting a route only on iOS '
+          '($platform)', () async {
+        final health = _FakeHealth(
+          hasPermissionsResult: true,
+          dataByType: {
+            HealthDataType.WORKOUT: [_workoutPoint(start: start, end: end)],
+          },
+        );
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          targetPlatform: () => platform,
+        );
+
+        final workouts = await adapter.readWorkouts(start: start, end: end);
+
+        expect(workouts.single.routeMayArrive, mayArrive);
+      });
+    }
+
     test('counts explicit consent metadata on an empty route', () async {
       final health = _FakeHealth(
         hasPermissionsResult: true,

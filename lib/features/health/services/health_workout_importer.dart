@@ -6,6 +6,7 @@ import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_track_metrics_calculator.dart';
 import 'package:endurain/features/activity/services/track_samples.dart';
+import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
 import 'package:endurain/features/health/services/health_workout_file_builder.dart';
@@ -54,6 +55,39 @@ class HealthWorkoutImporter {
     );
     importedLocalId ??= await _adoptStrayImport(profile, sourceId);
     return importedLocalId != null || await _isRecordedElsewhere(sourceId);
+  }
+
+  /// One page of [profile]'s imported workouts, newest first, each with its
+  /// local activity when it still exists.
+  Future<HealthImportedWorkoutPage> listImported(
+    ConnectionProfile profile, {
+    required int offset,
+    required int limit,
+  }) async {
+    final rows = await _importRepo.listImported(
+      profileId: profile.id,
+      offset: offset,
+      limit: limit + 1,
+    );
+    final pageRows = rows.take(limit).toList();
+    final localActivities = await _localActivities.getByIds(
+      pageRows.map((entry) => entry.localActivityId).toSet(),
+    );
+    final localById = {
+      for (final activity in localActivities) activity.id: activity,
+    };
+    return HealthImportedWorkoutPage(
+      items: [
+        for (final entry in pageRows)
+          HealthImportedWorkout(
+            sourceId: entry.sourceId,
+            localActivityId: entry.localActivityId,
+            importedAt: entry.importedAt,
+            localActivity: localById[entry.localActivityId],
+          ),
+      ],
+      hasMore: rows.length > limit,
+    );
   }
 
   Future<void> persist(ConnectionProfile profile, HealthWorkout workout) async {

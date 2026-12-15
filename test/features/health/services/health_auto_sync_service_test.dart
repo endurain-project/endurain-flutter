@@ -5,6 +5,7 @@ import 'package:endurain/core/auth/secure_storage_service.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
+import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/repositories/sqflite_activity_store.dart';
 import 'package:endurain/features/activity/services/activity_upload_queue.dart';
@@ -27,6 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../../helpers/fake_preferences_store.dart';
+import '../../../helpers/local_activity_listing.dart';
 import '../../../helpers/recording_diagnostics.dart';
 import '../fakes/fake_health_import_store.dart';
 import '../fakes/fake_health_platform_adapter.dart';
@@ -83,21 +85,28 @@ void main() {
     DateTime? startedAt,
     bool hasRoute = true,
     bool routeWithheld = false,
+    bool routeMayArrive = false,
+    Duration length = const Duration(hours: 1),
   }) {
     final start = startedAt ?? DateTime.utc(2025, 6, 1, 9);
     return HealthWorkout(
       sourceId: id,
       type: HealthWorkoutType.run,
       startedAt: start,
-      endedAt: start.add(const Duration(hours: 1)),
+      endedAt: start.add(length),
       routeWithheld: routeWithheld,
+      routeMayArrive: routeMayArrive,
       route: hasRoute
           ? [HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start)]
           : const [],
     );
   }
 
+  /// What the services' clock reads; tests move it to let time pass.
+  var clock = now;
+
   late Directory tempDir;
+  late LocalActivityRepository localActivities;
   late FakeHealthImportStore importStore;
   late FakeHealthPlatformAdapter adapter;
   late _FakeUploadQueue uploadQueue;
@@ -119,14 +128,15 @@ void main() {
       diagnostics: diagnostics,
       healthSyncEnabled: healthSyncEnabled,
       activeConnectionProfile: () async => activeProfile,
-      now: () => now,
+      now: () => clock,
     );
   }
 
   setUp(() async {
     FlutterSecureStorage.setMockInitialValues({});
+    clock = now;
     tempDir = await Directory.systemTemp.createTemp('health_auto_sync_test_');
-    final localActivities = LocalActivityRepository(
+    localActivities = LocalActivityRepository(
       supportDirectoryProvider: () async => tempDir,
       store: SqfliteActivityStore(
         databaseFactory: databaseFactoryFfiNoIsolate,
@@ -153,10 +163,10 @@ void main() {
       uploadQueue: uploadQueue,
       fileBuilder: const HealthWorkoutFileBuilder(),
       syncSettings: settings,
-      diagnostics: const NoopDiagnosticsRecorder(),
+      diagnostics: diagnostics,
       healthSyncEnabled: true,
       activeConnectionProfile: () async => activeProfile,
-      now: () => now,
+      now: () => clock,
     );
     service = makeService();
   });
@@ -301,6 +311,104 @@ void main() {
         ),
         isFalse,
       );
+    });
+
+    group('a workout whose route may still arrive', () {
+      // Ended 30 minutes before [now]: inside the settle period.
+      HealthWorkout outdoor({bool hasRoute = false}) => makeWorkout(
+        'outdoor',
+        startedAt: DateTime.utc(2025, 6, 1, 9, 30),
+        hasRoute: hasRoute,
+        routeMayArrive: true,
+        length: const Duration(hours: 1),
+      );
+
+      Future<bool> imported() =>
+          importStore.isImported(profileId: profile.id, sourceId: 'outdoor');
+
+      test('is not imported before the settle period and is read again '
+          'by the next pass', () async {
+        await enable();
+        await settings.setWorkoutChangesToken(profile.id, 'token-1');
+        final previous = DateTime.utc(2025, 5, 30, 8);
+        await importStore.setLastSyncAt(profile.id, previous);
+        final changedStart = DateTime.utc(2025, 6, 1, 9, 30);
+        adapter.changesByToken = {
+          'token-1': HealthWorkoutChanges(
+            nextToken: 'token-2',
+            earliestStart: changedStart,
+          ),
+        };
+        adapter.workouts = [outdoor()];
+
+        final first = await service.syncOnResume();
+
+        expect(first, (imported: 0, failed: 0));
+        expect(await imported(), isFalse);
+        expect(await settings.workoutChangesToken(profile.id), 'token-1');
+        expect(await importStore.lastSyncAt(profile.id), previous);
+        expect(
+          diagnostics.details.last['held'],
+          1,
+          reason: 'the import breadcrumb counts held workouts',
+        );
+
+        clock = now.add(const Duration(minutes: 31));
+        final second = await service.syncOnResume();
+
+        expect(second, (imported: 1, failed: 0));
+        expect(adapter.changesSinceTokens, ['token-1', 'token-1']);
+        expect(adapter.readWindows.last.start, changedStart);
+        expect(await imported(), isTrue);
+        expect(await settings.workoutChangesToken(profile.id), 'token-2');
+      });
+
+      test('is imported as TCX once the settle period has passed', () async {
+        await enable();
+        adapter.workouts = [outdoor()];
+        clock = now.add(const Duration(hours: 1));
+
+        final result = await service.syncOnResume();
+
+        expect(result, (imported: 1, failed: 0));
+        expect(await imported(), isTrue);
+        final pending = await localActivities.listByUploadStatus({
+          LocalActivityUploadStatus.pending,
+        });
+        expect(pending.single.activityFileName, endsWith('.tcx'));
+      });
+
+      test('is imported as GPX when its route arrives meanwhile', () async {
+        await enable();
+        adapter.workouts = [outdoor(hasRoute: true)];
+
+        final result = await service.syncOnResume();
+
+        expect(result, (imported: 1, failed: 0));
+        final pending = await localActivities.listByUploadStatus({
+          LocalActivityUploadStatus.pending,
+        });
+        expect(pending.single.activityFileName, endsWith('.gpx'));
+      });
+
+      test('is imported at once when HealthKit marks it indoor', () async {
+        await enable();
+        adapter.workouts = [makeWorkout('indoor', hasRoute: false)];
+
+        final result = await service.syncOnResume();
+
+        expect(result, (imported: 1, failed: 0));
+      });
+
+      test('without a changes token keeps the last sync back', () async {
+        await enable();
+        adapter.workouts = [outdoor()];
+
+        await service.syncOnResume();
+
+        expect(await importStore.lastSyncAt(profile.id), isNull);
+        expect(await settings.workoutChangesToken(profile.id), isNull);
+      });
     });
 
     test('without background access it leaves the trigger off', () async {

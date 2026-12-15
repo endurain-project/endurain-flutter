@@ -47,7 +47,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     HealthWorkoutChangesReader? workoutChangesReader,
   }) : _health = health ?? Health(),
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
-       _targetPlatform = targetPlatform ?? _defaultTargetPlatform,
+       _targetPlatform = targetPlatform ?? (() => defaultTargetPlatform),
        _now = now ?? DateTime.now,
        _heartRateSeriesReader = heartRateSeriesReader,
        _injectedChangesReader = workoutChangesReader;
@@ -63,8 +63,6 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   int _routeConsentDeniedCount = 0;
   bool _historyAccessDeclined = false;
   Future<void>? _configureOnce;
-
-  static TargetPlatform _defaultTargetPlatform() => defaultTargetPlatform;
 
   List<HealthDataType> get _readTypes => [
     ..._coreReadTypes,
@@ -308,6 +306,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
               locations: routesByWorkout[pt.uuid] ?? const [],
               heartRate: heartRateIndex,
               routeWithheld: withheldWorkoutIds.contains(pt.uuid),
+              routeSavedLate: _targetPlatform() == TargetPlatform.iOS,
             ),
           )
           .whereType<HealthWorkout>()

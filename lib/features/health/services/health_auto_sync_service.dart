@@ -176,11 +176,12 @@ class HealthAutoSyncService {
     }
 
     final result = await _syncService.importIncremental(profile, bounds);
-    // A failed workout must be read again by the next pass.
-    if (result.failed == 0) {
+    // A failed or held-back workout must be read again by the next pass, so
+    // the token stays where it was and the next pass starts from it again.
+    if (result.failed == 0 && result.held == 0) {
       await _settings.setWorkoutChangesToken(profile.id, nextToken);
     }
-    return result;
+    return (imported: result.imported, failed: result.failed);
   }
 
   /// The default range from [earliestStart] on, or `null` when nothing

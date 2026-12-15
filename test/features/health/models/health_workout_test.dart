@@ -105,5 +105,41 @@ void main() {
       expect(workout.heartRate.single.heartRate, 120);
       expect(without().heartRate, isEmpty);
     });
+
+    group('held back for a late route', () {
+      HealthWorkout candidate({
+        bool routeMayArrive = true,
+        List<HealthRoutePoint> route = const [],
+      }) => HealthWorkout(
+        sourceId: 'uuid-7',
+        type: HealthWorkoutType.run,
+        startedAt: start,
+        endedAt: end,
+        route: route,
+        routeMayArrive: routeMayArrive,
+      );
+
+      test('is held until the settle period after the end has passed', () {
+        final workout = candidate();
+        final settled = end.add(healthRouteSettlePeriod);
+
+        expect(workout.isHeldBack(end), isTrue);
+        expect(
+          workout.isHeldBack(settled.subtract(const Duration(seconds: 1))),
+          isTrue,
+        );
+        expect(workout.isHeldBack(settled), isFalse);
+      });
+
+      test('is never held when the route cannot arrive or has arrived', () {
+        expect(candidate(routeMayArrive: false).isHeldBack(end), isFalse);
+        expect(
+          candidate(
+            route: [HealthRoutePoint(latitude: 1, longitude: 2, time: start)],
+          ).isHeldBack(end),
+          isFalse,
+        );
+      });
+    });
   });
 }
