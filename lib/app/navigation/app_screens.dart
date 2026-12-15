@@ -17,9 +17,7 @@ import 'package:endurain/features/auth/services/sign_up_service.dart';
 import 'package:endurain/features/auth/widgets/server_version_banner.dart';
 import 'package:endurain/features/health/screens/health_save_settings_screen.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
-import 'package:endurain/features/map/controllers/tile_server_settings_controller.dart';
 import 'package:endurain/features/map/screens/map_screen.dart';
-import 'package:endurain/features/map/screens/tile_server_settings_screen.dart';
 import 'package:endurain/features/sensors/models/sensor_bluetooth_state.dart';
 import 'package:endurain/features/sensors/screens/sensor_settings_screen.dart';
 import 'package:endurain/features/settings/controllers/settings_controller.dart';
@@ -202,13 +200,6 @@ class AppScreens {
           LanguageSettingsScreen(localeController: infra.localeController),
       units: (context) =>
           UnitsSettingsScreen(controller: infra.measurementSystemController),
-      tileServer: (context) => TileServerSettingsScreen(
-        createController: () => TileServerSettingsController(
-          repository: _services.createMapSettingsRepository(),
-          config: _services.config,
-          loadServerUrl: infra.secureStorage.getServerUrl,
-        ),
-      ),
       startCountdown: (context) => StartCountdownSettingsScreen(
         createController: () => StartCountdownSettingsController(
           repository: activity.startCountdownSettings,

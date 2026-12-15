@@ -1161,40 +1161,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Continua igualment';
 
   @override
-  String get tileServerUrl => 'URL del servidor de tessel·les del mapa';
-
-  @override
-  String get mapTilesSettingsTitle => 'Tessel·les del mapa';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Servidor de tessel·les per dibuixar els mapes';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'S\'aplica mentre esteu connectat a aquest servidor. Si torneu a iniciar la sessió, se substitueix per la configuració de tessel·les del vostre servidor, si en té.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'No s\'ha pogut carregar la configuració de tessel·les del mapa.';
-
-  @override
-  String get tryAgain => 'Torna-ho a provar';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Servidor de tessel·les diferent';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'L\'amfitrió del servidor de tessel·les és diferent del del vostre servidor Endurain. Les tessel·les es carregaran des d\'un servidor de tercers. Voleu continuar?';
-
-  @override
-  String get savedSuccessfully => 'La configuració s\'ha desat correctament';
-
-  @override
   String get diagnostics => 'Diagnòstics';
 
   @override

@@ -1155,40 +1155,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Folytatás mindenképp';
 
   @override
-  String get tileServerUrl => 'Térképcsempe-kiszolgáló URL-címe';
-
-  @override
-  String get mapTilesSettingsTitle => 'Térképcsempék';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'A térképek rajzolásához használt csempekiszolgáló';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Amíg ehhez a kiszolgálóhoz csatlakozik, ez érvényes. Újbóli bejelentkezéskor a kiszolgáló csempebeállítása lép a helyére, ha van ilyen.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'A térképcsempe-beállítást nem sikerült betölteni.';
-
-  @override
-  String get tryAgain => 'Próbálja újra';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Eltérő csempekiszolgáló-gazdagép';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'A csempekiszolgáló gazdagépe eltér az Endurain-kiszolgáló gazdagépétől. A csempék egy harmadik féltől származó kiszolgálóról töltődnek be. Szeretné folytatni?';
-
-  @override
-  String get savedSuccessfully => 'A beállítások sikeresen elmentve';
-
-  @override
   String get diagnostics => 'Diagnosztika';
 
   @override

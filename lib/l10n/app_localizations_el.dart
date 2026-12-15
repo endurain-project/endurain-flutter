@@ -1166,41 +1166,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Συνέχεια ούτως ή άλλως';
 
   @override
-  String get tileServerUrl => 'URL διακομιστή πλακιδίων χάρτη';
-
-  @override
-  String get mapTilesSettingsTitle => 'Πλακίδια χάρτη';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Διακομιστής πλακιδίων για τη σχεδίαση χαρτών';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Ισχύει όσο είστε συνδεδεμένοι σε αυτόν τον διακομιστή. Με νέα σύνδεση αντικαθίσταται από τη ρύθμιση πλακιδίων του διακομιστή σας, αν υπάρχει.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Δεν ήταν δυνατή η φόρτωση της ρύθμισης πλακιδίων χάρτη.';
-
-  @override
-  String get tryAgain => 'Δοκιμάστε ξανά';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle =>
-      'Διαφορετικός κεντρικός υπολογιστής διακομιστή πλακιδίων';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Ο κεντρικός υπολογιστής του διακομιστή πλακιδίων διαφέρει από τον κεντρικό υπολογιστή του διακομιστή Endurain σας. Τα πλακίδια θα φορτωθούν από διακομιστή τρίτου μέρους. Θέλετε να συνεχίσετε;';
-
-  @override
-  String get savedSuccessfully => 'Οι ρυθμίσεις αποθηκεύτηκαν με επιτυχία';
-
-  @override
   String get diagnostics => 'Διαγνωστικά';
 
   @override

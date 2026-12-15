@@ -1159,41 +1159,6 @@ class AppLocalizationsHr extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Ipak nastavi';
 
   @override
-  String get tileServerUrl => 'URL poslužitelja pločica karte';
-
-  @override
-  String get mapTilesSettingsTitle => 'Pločice karte';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Poslužitelj pločica za crtanje karata';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Vrijedi dok ste povezani s ovim poslužiteljem. Ponovnom prijavom zamjenjuje se postavkom pločica vašeg poslužitelja, ako je ima.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Postavka pločica karte nije se mogla učitati.';
-
-  @override
-  String get tryAgain => 'Pokušaj ponovno';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle =>
-      'Drugačiji host poslužitelja pločica';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Host poslužitelja pločica razlikuje se od hosta vašeg Endurain poslužitelja. Pločice će se učitati s poslužitelja treće strane. Želite li nastaviti?';
-
-  @override
-  String get savedSuccessfully => 'Postavke su uspješno spremljene';
-
-  @override
   String get diagnostics => 'Dijagnostika';
 
   @override

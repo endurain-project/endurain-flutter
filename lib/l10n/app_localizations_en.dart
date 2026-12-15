@@ -1129,39 +1129,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Continue anyway';
 
   @override
-  String get tileServerUrl => 'Map tile server URL';
-
-  @override
-  String get mapTilesSettingsTitle => 'Map tiles';
-
-  @override
-  String get mapTilesSettingsSubtitle => 'Tile server used to draw maps';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Applies while connected to this server. Signing in again replaces it with your server\'s tile setting, if it has one.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Couldn\'t load the map tiles setting.';
-
-  @override
-  String get tryAgain => 'Try again';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Different tile server host';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'The tile server host is different from your Endurain server host. Tiles will be loaded from a third-party server. Do you want to continue?';
-
-  @override
-  String get savedSuccessfully => 'Settings saved successfully';
-
-  @override
   String get diagnostics => 'Diagnostics';
 
   @override

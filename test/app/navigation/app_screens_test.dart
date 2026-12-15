@@ -9,7 +9,6 @@ import 'package:endurain/features/activity/widgets/activity_recording_overlay.da
 import 'package:endurain/features/auth/screens/login_screen.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
 import 'package:endurain/features/map/screens/map_screen.dart';
-import 'package:endurain/features/map/screens/tile_server_settings_screen.dart';
 import 'package:endurain/features/sensors/screens/sensor_settings_screen.dart';
 import 'package:endurain/features/settings/screens/device_access_screen.dart';
 import 'package:endurain/features/settings/screens/diagnostics_screen.dart';
@@ -123,11 +122,6 @@ void main() {
     expect(destinations.sensors(context), isA<SensorSettingsScreen>());
     expect(destinations.activityHistory(context), isA<ActivityHistoryScreen>());
     expect(destinations.diagnostics(context), isA<DiagnosticsScreen>());
-
-    final tileServer =
-        destinations.tileServer(context) as TileServerSettingsScreen;
-    final tileController = tileServer.createController!();
-    addTearDown(tileController.dispose);
 
     final countdown =
         destinations.startCountdown(context) as StartCountdownSettingsScreen;

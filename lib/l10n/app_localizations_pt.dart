@@ -1152,41 +1152,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Continuar mesmo assim';
 
   @override
-  String get tileServerUrl => 'URL do servidor de mapas';
-
-  @override
-  String get mapTilesSettingsTitle => 'Mosaicos do mapa';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Servidor usado para desenhar os mapas';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Aplica-se enquanto estiver ligado a este servidor. Ao iniciar sessão novamente, é substituída pela definição de mapas do seu servidor, se existir.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Não foi possível carregar a definição de mosaicos do mapa.';
-
-  @override
-  String get tryAgain => 'Tentar novamente';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle =>
-      'Host do servidor de tiles diferente';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'O host do servidor de tiles é diferente do host do servidor Endurain. Os tiles serão carregados de um servidor externo. Deseja continuar?';
-
-  @override
-  String get savedSuccessfully => 'Definições guardadas com sucesso';
-
-  @override
   String get diagnostics => 'Diagnóstico';
 
   @override

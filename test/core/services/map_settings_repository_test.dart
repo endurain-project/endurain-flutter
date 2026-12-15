@@ -1,6 +1,5 @@
 import 'package:endurain/core/config/app_config.dart';
 import 'package:endurain/core/constants/map_constants.dart';
-import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/server_settings.dart';
 import 'package:endurain/core/services/map_settings_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +9,7 @@ import '../../helpers/fake_preferences_store.dart';
 void main() {
   const originA = 'https://a.example';
   const originB = 'https://b.example';
+  const tileUrl = 'https://tiles.example.test/{z}/{x}/{y}.png';
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late FakePreferencesStore prefs;
@@ -20,50 +20,132 @@ void main() {
     repository = MapSettingsRepository(preferences: prefs);
   });
 
+  ServerSettings tiles({String? url, String? attribution}) {
+    return ServerSettings.fromJson({
+      'tileserver_url': ?url,
+      'tileserver_attribution': ?attribution,
+    });
+  }
+
+  Future<void> saveTiles(String origin, {String? url, String? attribution}) {
+    return repository.saveFromServerSettings(
+      tiles(url: url, attribution: attribution),
+      origin: origin,
+    );
+  }
+
   group('MapSettingsRepository', () {
     test('uses the default tile server when none is stored', () async {
       expect(
         await repository.getTileServerUrl(),
         MapConstants.defaultTileServerUrl,
       );
+      expect(await repository.getTileAttribution(origin: originA), isNull);
     });
 
-    test('saves and loads the configured tile server', () async {
-      await repository.saveTileServerUrl(
-        'https://tiles.example.test/{z}/{x}/{y}.png',
+    group('saveFromServerSettings', () {
+      test('stores the server tile URL and attribution', () async {
+        await saveTiles(originA, url: tileUrl, attribution: ' (c) Example ');
+
+        expect(await repository.getTileServerUrl(origin: originA), tileUrl);
+        expect(
+          await repository.getTileAttribution(origin: originA),
+          '(c) Example',
+        );
+      });
+
+      test('keeps different connection origins isolated', () async {
+        await saveTiles(originA, url: tileUrl, attribution: 'Example');
+
+        expect(
+          await repository.getTileServerUrl(origin: originB),
+          MapConstants.defaultTileServerUrl,
+        );
+        expect(await repository.getTileAttribution(origin: originB), isNull);
+      });
+
+      test(
+        'replaces a URL stored for the server with the server one',
+        () async {
+          // A URL entered by hand in an earlier app version.
+          await prefs.write(
+            key: 'tile_server_url',
+            value: 'https://mine.example.test/{z}/{x}/{y}.png',
+          );
+
+          await saveTiles('', url: tileUrl);
+
+          expect(await repository.getTileServerUrl(), tileUrl);
+        },
       );
 
-      expect(
-        await repository.getTileServerUrl(),
-        'https://tiles.example.test/{z}/{x}/{y}.png',
-      );
-    });
-
-    test('rejects an invalid tile server URL at the boundary', () async {
-      await expectLater(
-        repository.saveTileServerUrl('not a url'),
-        throwsA(
-          isA<AppException>().having(
-            (e) => e.code,
-            'code',
-            AppErrorCode.invalidTileServerUrl,
-          ),
+      for (final (name, url) in [
+        ('sets no tile URL', null),
+        ('sends an empty tile URL', ''),
+        ('sends an invalid tile URL', 'not a url'),
+        ('sends a URL without placeholders', 'https://tiles.test/tile.png'),
+        (
+          'sends a placeholder the map cannot fill',
+          'https://tiles.test/{z}/{x}/{y}.png?key={apikey}',
         ),
-      );
+      ]) {
+        test('clears the stored source when the server $name', () async {
+          await saveTiles(originA, url: tileUrl, attribution: 'Example');
 
-      // Nothing was persisted, so the default still applies.
-      expect(
-        await repository.getTileServerUrl(),
-        MapConstants.defaultTileServerUrl,
-      );
+          await saveTiles(originA, url: url, attribution: 'Ignored');
+
+          expect(
+            await repository.getTileServerUrl(origin: originA),
+            MapConstants.defaultTileServerUrl,
+          );
+          expect(await repository.getTileAttribution(origin: originA), isNull);
+        });
+      }
+
+      test('clears the attribution when the server sets none', () async {
+        await saveTiles(originA, url: tileUrl, attribution: 'Example');
+
+        await saveTiles(originA, url: tileUrl, attribution: ' ');
+
+        expect(await repository.getTileServerUrl(origin: originA), tileUrl);
+        expect(await repository.getTileAttribution(origin: originA), isNull);
+      });
+
+      test('accepts the z/x/y placeholders with s, r and d', () async {
+        const url = 'https://{s}.tiles.test/{z}/{x}/{y}{r}.png?size={d}';
+
+        await saveTiles(originA, url: url);
+
+        expect(await repository.getTileServerUrl(origin: originA), url);
+      });
+
+      test('clears a host the build does not allow', () async {
+        final restricted = MapSettingsRepository(
+          preferences: prefs,
+          config: const AppConfig(
+            allowedTileServerHosts: {'tiles.allowed.test'},
+          ),
+        );
+
+        await restricted.saveFromServerSettings(
+          tiles(url: 'https://tiles.blocked.test/{z}/{x}/{y}.png'),
+          origin: originA,
+        );
+
+        expect(
+          await restricted.getTileServerUrl(origin: originA),
+          MapConstants.defaultTileServerUrl,
+        );
+      });
     });
 
     test(
       'falls back to the default when a stored URL is no longer allowed',
       () async {
         // Stored while any tile host was permitted.
-        await repository.saveTileServerUrl(
-          'https://tiles.blocked.test/{z}/{x}/{y}.png',
+        await saveTiles(
+          originA,
+          url: 'https://tiles.blocked.test/{z}/{x}/{y}.png',
         );
 
         // A later build tightens the allowlist so the stored host is rejected;
@@ -76,264 +158,42 @@ void main() {
         );
 
         expect(
-          await restricted.getTileServerUrl(),
+          await restricted.getTileServerUrl(origin: originA),
           MapConstants.defaultTileServerUrl,
         );
       },
     );
 
-    test(
-      'skips an invalid server-provided tile URL without throwing',
-      () async {
-        final settings = ServerSettings.fromJson({
-          'tileserver_url': 'not a url',
-          'tileserver_attribution': 'OpenStreetMap',
-        });
+    test('serves the default for a stored URL without placeholders', () async {
+      // Stored by an earlier build that did not check the template.
+      await prefs.write(
+        key: 'tile_server_url',
+        value: 'https://tiles.test/tile.png',
+      );
 
-        await repository.saveFromServerSettings(settings, origin: originA);
-
-        // Invalid URL skipped; attribution still saved.
-        expect(
-          await repository.getTileServerUrl(origin: originA),
-          MapConstants.defaultTileServerUrl,
-        );
-      },
-    );
-
-    group('tile attribution', () {
-      const url = 'https://tiles.example.test/{z}/{x}/{y}.png';
-
-      test('is stored with a server-provided tile source', () async {
-        await repository.saveFromServerSettings(
-          ServerSettings.fromJson({
-            'tileserver_url': url,
-            'tileserver_attribution': ' (c) Example Maps ',
-          }),
-          origin: originA,
-        );
-
-        expect(
-          await repository.getTileAttribution(origin: originA),
-          '(c) Example Maps',
-        );
-        expect(await repository.getTileAttribution(origin: originB), isNull);
-      });
-
-      test('is null for the default source', () async {
-        expect(await repository.getTileAttribution(origin: originA), isNull);
-      });
-
-      test('is dropped when the user saves their own URL', () async {
-        await repository.saveFromServerSettings(
-          ServerSettings.fromJson({
-            'tileserver_url': url,
-            'tileserver_attribution': 'Example Maps',
-          }),
-          origin: originA,
-        );
-        await repository.saveTileServerUrl(
-          'https://mine.example.test/{z}/{x}/{y}.png',
-          origin: originA,
-        );
-
-        expect(await repository.getTileAttribution(origin: originA), isNull);
-      });
-    });
-
-    group('tile URL template', () {
-      test('accepts the z/x/y placeholders with s, r and d', () {
-        expect(
-          repository.isValidTileServerUrl(
-            'https://{s}.tiles.test/{z}/{x}/{y}{r}.png?size={d}',
-          ),
-          isTrue,
-        );
-        expect(
-          repository.isValidTileServerUrl(MapConstants.defaultTileServerUrl),
-          isTrue,
-        );
-      });
-
-      test('rejects a URL missing z, x or y', () {
-        expect(
-          repository.isValidTileServerUrl('https://tiles.test/tile.png'),
-          isFalse,
-        );
-        expect(
-          repository.isValidTileServerUrl('https://tiles.test/{z}/{x}.png'),
-          isFalse,
-        );
-      });
-
-      test('rejects a placeholder the map cannot fill', () async {
-        const url = 'https://tiles.test/{z}/{x}/{y}.png?key={apikey}';
-
-        expect(repository.isValidTileServerUrl(url), isFalse);
-        await expectLater(
-          repository.saveTileServerUrl(url),
-          throwsA(isA<AppException>()),
-        );
-      });
-
-      test(
-        'serves the default for a stored URL without placeholders',
-        () async {
-          // Stored by an earlier build that did not check the template.
-          await prefs.write(
-            key: 'tile_server_url',
-            value: 'https://tiles.test/tile.png',
-          );
-
-          expect(
-            await repository.getTileServerUrl(),
-            MapConstants.defaultTileServerUrl,
-          );
-        },
+      expect(
+        await repository.getTileServerUrl(),
+        MapConstants.defaultTileServerUrl,
       );
     });
 
-    group('change notifications', () {
-      test('notifies after a save, not after a rejected one', () async {
-        final changes = TileServerUrlChanges();
-        addTearDown(changes.dispose);
-        final notifying = MapSettingsRepository(
-          preferences: prefs,
-          changes: changes,
-        );
-        var notified = 0;
-        changes.addListener(() => notified++);
-
-        await notifying.saveTileServerUrl(
-          'https://tiles.example.test/{z}/{x}/{y}.png',
-        );
-        expect(notified, 1);
-
-        await expectLater(
-          notifying.saveTileServerUrl('not a url'),
-          throwsA(isA<AppException>()),
-        );
-        expect(notified, 1);
-      });
-
-      test('notifies when server settings provide a tile URL', () async {
-        final changes = TileServerUrlChanges();
-        addTearDown(changes.dispose);
-        final notifying = MapSettingsRepository(
-          preferences: prefs,
-          changes: changes,
-        );
-        var notified = 0;
-        changes.addListener(() => notified++);
-
-        await notifying.saveFromServerSettings(
-          ServerSettings.fromJson({}),
-          origin: originA,
-        );
-        expect(notified, 0);
-
-        await notifying.saveFromServerSettings(
-          ServerSettings.fromJson({
-            'tileserver_url': 'https://tiles.test/{z}/{x}/{y}.png',
-          }),
-          origin: originA,
-        );
-        expect(notified, 1);
-      });
-    });
-
-    group('saveFromServerSettings', () {
-      test('persists non-empty tile URL, attribution, and map color', () async {
-        final settings = ServerSettings.fromJson({
-          'tileserver_url': 'https://tiles.test/{z}/{x}/{y}.png',
-          'tileserver_attribution': 'OpenStreetMap',
-          'map_background_color': '#102030',
-        });
-
-        await repository.saveFromServerSettings(settings, origin: originA);
-
-        expect(
-          await repository.getTileServerUrl(origin: originA),
-          'https://tiles.test/{z}/{x}/{y}.png',
-        );
-      });
-
-      test('keeps the stored value when server settings omit it', () async {
-        await repository.saveTileServerUrl(
-          'https://tiles.previous.test/{z}/{x}/{y}.png',
-          origin: originA,
-        );
-
-        // fromJson defaults tileserver_url to null when not present.
-        final settings = ServerSettings.fromJson({});
-
-        await repository.saveFromServerSettings(settings, origin: originA);
-
-        // A URL the user chose for this server survives signing in again.
-        expect(
-          await repository.getTileServerUrl(origin: originA),
-          'https://tiles.previous.test/{z}/{x}/{y}.png',
-        );
-      });
-
-      test('keeps the stored value when the server URL is invalid', () async {
-        await repository.saveTileServerUrl(
-          'https://tiles.previous.test/{z}/{x}/{y}.png',
-          origin: originA,
-        );
-
-        await repository.saveFromServerSettings(
-          ServerSettings.fromJson({'tileserver_url': 'not a url'}),
-          origin: originA,
-        );
-
-        expect(
-          await repository.getTileServerUrl(origin: originA),
-          'https://tiles.previous.test/{z}/{x}/{y}.png',
-        );
-      });
-
-      test(
-        'does not overwrite stored values when fields are empty strings',
-        () async {
-          await repository.saveTileServerUrl(
-            'https://tiles.previous.test/{z}/{x}/{y}.png',
-            origin: originA,
-          );
-
-          final settings = ServerSettings.fromJson({
-            'tileserver_url': '',
-            'tileserver_attribution': '',
-            'map_background_color': '',
-          });
-
-          await repository.saveFromServerSettings(settings, origin: originA);
-
-          expect(
-            await repository.getTileServerUrl(origin: originA),
-            'https://tiles.previous.test/{z}/{x}/{y}.png',
-          );
-        },
+    test('notifies after storing server settings', () async {
+      final changes = TileServerUrlChanges();
+      addTearDown(changes.dispose);
+      final notifying = MapSettingsRepository(
+        preferences: prefs,
+        changes: changes,
       );
+      var notified = 0;
+      changes.addListener(() => notified++);
 
-      test('keeps different connection origins isolated', () async {
-        await repository.saveTileServerUrl(
-          'https://tiles.a.test/{z}/{x}/{y}.png',
-          origin: originA,
-        );
-        await repository.saveTileServerUrl(
-          'https://tiles.b.test/{z}/{x}/{y}.png',
-          origin: originB,
-        );
+      await notifying.saveFromServerSettings(
+        tiles(url: tileUrl),
+        origin: originA,
+      );
+      await notifying.saveFromServerSettings(tiles(), origin: originA);
 
-        expect(
-          await repository.getTileServerUrl(origin: originA),
-          'https://tiles.a.test/{z}/{x}/{y}.png',
-        );
-        expect(
-          await repository.getTileServerUrl(origin: originB),
-          'https://tiles.b.test/{z}/{x}/{y}.png',
-        );
-      });
+      expect(notified, 2);
     });
   });
 }

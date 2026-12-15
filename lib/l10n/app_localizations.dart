@@ -2088,66 +2088,6 @@ abstract class AppLocalizations {
   /// **'Continue anyway'**
   String get warnHttpServerUrlConfirm;
 
-  /// Tile server URL field label - Used in: tile_server_settings_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Map tile server URL'**
-  String get tileServerUrl;
-
-  /// Settings entry and screen title for the map tile server - Used in: settings_screen.dart, tile_server_settings_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Map tiles'**
-  String get mapTilesSettingsTitle;
-
-  /// Subtitle for the map tiles settings entry - Used in: settings_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Tile server used to draw maps'**
-  String get mapTilesSettingsSubtitle;
-
-  /// Note under the tile server field explaining it is stored per server and reset on sign-in - Used in: tile_server_settings_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Applies while connected to this server. Signing in again replaces it with your server\'s tile setting, if it has one.'**
-  String get mapTilesSettingsNote;
-
-  /// Error shown when the map tiles setting cannot be read - Used in: tile_server_settings_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load the map tiles setting.'**
-  String get mapTilesSettingsLoadFailed;
-
-  /// Generic retry button label - Used in: tile_server_settings_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Try again'**
-  String get tryAgain;
-
-  /// Tile server URL field hint text
-  ///
-  /// In en, this message translates to:
-  /// **'https://tile.openstreetmap.org/...'**
-  String get tileServerUrlHint;
-
-  /// Title for tile server host mismatch warning dialog - Used in: tile_server_settings_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Different tile server host'**
-  String get tileServerHostWarningTitle;
-
-  /// Body of tile server host mismatch warning dialog - Used in: tile_server_settings_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'The tile server host is different from your Endurain server host. Tiles will be loaded from a third-party server. Do you want to continue?'**
-  String get tileServerHostWarningMessage;
-
-  /// Settings save success message - Used in: server_settings_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Settings saved successfully'**
-  String get savedSuccessfully;
-
   /// Diagnostics settings navigation label - Used in: settings_screen.dart
   ///
   /// In en, this message translates to:

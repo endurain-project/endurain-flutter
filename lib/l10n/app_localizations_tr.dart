@@ -1131,40 +1131,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Yine de devam et';
 
   @override
-  String get tileServerUrl => 'Harita döşeme sunucusu URL\'si';
-
-  @override
-  String get mapTilesSettingsTitle => 'Harita döşemeleri';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Haritaları çizmek için kullanılan döşeme sunucusu';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Bu sunucuya bağlıyken geçerlidir. Yeniden oturum açınca, varsa sunucunuzun döşeme ayarıyla değiştirilir.';
-
-  @override
-  String get mapTilesSettingsLoadFailed => 'Harita döşemesi ayarı yüklenemedi.';
-
-  @override
-  String get tryAgain => 'Tekrar dene';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle =>
-      'Farklı döşeme sunucusu ana bilgisayarı';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Döşeme sunucusu ana bilgisayarı, Endurain sunucunuzun ana bilgisayarından farklı. Döşemeler üçüncü taraf bir sunucudan yüklenecek. Devam etmek istiyor musunuz?';
-
-  @override
-  String get savedSuccessfully => 'Ayarlar başarıyla kaydedildi';
-
-  @override
   String get diagnostics => 'Tanılama';
 
   @override

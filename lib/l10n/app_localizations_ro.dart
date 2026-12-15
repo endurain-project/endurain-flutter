@@ -1168,41 +1168,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Continuă oricum';
 
   @override
-  String get tileServerUrl => 'URL server de dale pentru hartă';
-
-  @override
-  String get mapTilesSettingsTitle => 'Dale pentru hartă';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Serverul de dale folosit pentru desenarea hărților';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Se aplică cât timp sunteți conectat la acest server. La o nouă autentificare este înlocuită de setarea de dale a serverului, dacă există.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Setarea dalelor pentru hartă nu a putut fi încărcată.';
-
-  @override
-  String get tryAgain => 'Încearcă din nou';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle =>
-      'Gazdă diferită a serverului de dale';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Gazda serverului de dale este diferită de gazda serverului dvs. Endurain. Dalele vor fi încărcate de la un server terț. Doriți să continuați?';
-
-  @override
-  String get savedSuccessfully => 'Setările au fost salvate cu succes';
-
-  @override
   String get diagnostics => 'Diagnosticare';
 
   @override

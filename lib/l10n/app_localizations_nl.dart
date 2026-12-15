@@ -1149,40 +1149,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Toch doorgaan';
 
   @override
-  String get tileServerUrl => 'URL van kaarttegelserver';
-
-  @override
-  String get mapTilesSettingsTitle => 'Kaarttegels';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Tegelserver voor het tekenen van kaarten';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Geldt zolang je met deze server verbonden bent. Opnieuw inloggen vervangt deze door de tegelinstelling van je server, als die er een heeft.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'De kaarttegelinstelling kon niet worden geladen.';
-
-  @override
-  String get tryAgain => 'Opnieuw proberen';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Andere tegelserverhost';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'De host van de tegelserver verschilt van de host van je Endurain-server. Tegels worden geladen van een externe server. Wil je doorgaan?';
-
-  @override
-  String get savedSuccessfully => 'Instellingen opgeslagen';
-
-  @override
   String get diagnostics => 'Diagnostiek';
 
   @override

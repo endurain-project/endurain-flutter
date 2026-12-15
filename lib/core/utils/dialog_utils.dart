@@ -102,27 +102,6 @@ class DialogUtils {
     );
   }
 
-  /// Show a success dialog with platform-adaptive UI
-  static Future<void> showSuccessDialog(
-    BuildContext context,
-    String message, {
-    VoidCallback? onDismiss,
-  }) async {
-    final l10n = AppLocalizations.of(context)!;
-
-    if (PlatformUtils.isApplePlatform) {
-      await _showAdaptiveAlert<void>(
-        context,
-        content: Text(message),
-        choices: [DialogChoice(label: l10n.ok, value: null)],
-      );
-    } else {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
-    }
-    onDismiss?.call();
-  }
-
   /// Show a short platform-adaptive message.
   static Future<void> showMessage(BuildContext context, String message) async {
     final l10n = AppLocalizations.of(context)!;

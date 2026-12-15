@@ -1160,40 +1160,6 @@ class AppLocalizationsSl extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Vseeno nadaljuj';
 
   @override
-  String get tileServerUrl => 'URL strežnika ploščic zemljevida';
-
-  @override
-  String get mapTilesSettingsTitle => 'Ploščice zemljevida';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Strežnik ploščic za risanje zemljevidov';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Velja, dokler ste povezani s tem strežnikom. Ob ponovni prijavi jo nadomesti nastavitev ploščic vašega strežnika, če jo ima.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Nastavitve ploščic zemljevida ni bilo mogoče naložiti.';
-
-  @override
-  String get tryAgain => 'Poskusi znova';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Drug gostitelj strežnika ploščic';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Gostitelj strežnika ploščic se razlikuje od gostitelja vašega strežnika Endurain. Ploščice bodo naložene s strežnika tretje osebe. Želite nadaljevati?';
-
-  @override
-  String get savedSuccessfully => 'Nastavitve so uspešno shranjene';
-
-  @override
   String get diagnostics => 'Diagnostika';
 
   @override

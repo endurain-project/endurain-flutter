@@ -1157,41 +1157,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Continuer quand même';
 
   @override
-  String get tileServerUrl => 'URL du serveur de tuiles de la carte';
-
-  @override
-  String get mapTilesSettingsTitle => 'Tuiles de la carte';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Serveur de tuiles utilisé pour dessiner les cartes';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'S\'applique tant que vous êtes connecté à ce serveur. Une nouvelle connexion le remplace par le réglage de tuiles de votre serveur, s\'il en a un.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Impossible de charger le réglage des tuiles de la carte.';
-
-  @override
-  String get tryAgain => 'Réessayer';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle =>
-      'Hôte de serveur de tuiles différent';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'L\'hôte du serveur de tuiles est différent de celui de votre serveur Endurain. Les tuiles seront chargées depuis un serveur tiers. Voulez-vous continuer ?';
-
-  @override
-  String get savedSuccessfully => 'Paramètres enregistrés avec succès';
-
-  @override
   String get diagnostics => 'Diagnostics';
 
   @override

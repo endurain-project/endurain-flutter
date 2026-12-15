@@ -43,7 +43,6 @@ enum AppErrorCode {
   /// strip TLS before harvesting a credential.
   insecureRedirectRejected,
   insecureTransportNotAllowed,
-  invalidTileServerUrl,
 
   /// Signing out and deleting the local data finished signing out, but some
   /// of the data could not be deleted.

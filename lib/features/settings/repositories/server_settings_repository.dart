@@ -16,9 +16,7 @@ class StoredServerSettings {
 /// (`AuthSessionStore`), logout (`AuthService`), and logout with
 /// deleting the local data (injected by the composition root, since it spans
 /// other features) — behind one dependency so the screen stays thin. It is deliberately NOT a
-/// general-purpose repository: each concern still lives in its own owner. The
-/// tile-server URL is a map concern and has its own screen
-/// (`TileServerSettingsScreen`).
+/// general-purpose repository: each concern still lives in its own owner.
 class ServerSettingsRepository {
   const ServerSettingsRepository({
     required this._storage,

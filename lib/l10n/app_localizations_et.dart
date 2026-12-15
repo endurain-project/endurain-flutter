@@ -1143,40 +1143,6 @@ class AppLocalizationsEt extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Jätka sellegipoolest';
 
   @override
-  String get tileServerUrl => 'Kaardipaanide serveri URL';
-
-  @override
-  String get mapTilesSettingsTitle => 'Kaardipaanid';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Paaniserver, millega kaarte joonistatakse';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Kehtib, kuni olete selle serveriga ühendatud. Uuesti sisselogimisel asendatakse see teie serveri paaniseadega, kui serveril see on.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Kaardipaanide seadet ei õnnestunud laadida.';
-
-  @override
-  String get tryAgain => 'Proovi uuesti';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Erinev paaniserveri host';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Paaniserveri host erineb teie Enduraini serveri hostist. Paanid laaditakse kolmanda osapoole serverist. Kas soovite jätkata?';
-
-  @override
-  String get savedSuccessfully => 'Sätted edukalt salvestatud';
-
-  @override
   String get diagnostics => 'Diagnostika';
 
   @override
