@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Health Sync imports workouts without a GPS route, such as a treadmill or indoor workout, or one another app saved without a route. Endurain server v0.22 accepts activity files without GPS coordinates. These workouts are listed with "No GPS route", can be selected, and are imported by "Import all" and by automatic import. They upload as a TCX file with the heart rate, the distance from Apple Health or Health Connect and the moving time, and have no map on the server. Workouts with a route still upload as GPX.
+- Wear OS and Apple Watch workouts recorded without GPS (no fix, location off, or indoors) are no longer held on the phone: the phone uploads them as TCX files with the watch's heart rate and distance. The watch summary says "No GPS route was recorded" and that the workout is uploaded without a map the next time Endurain opens on the phone. A GPS-free Wear OS workout is also saved to Health Connect by the phone, with its heart rate and pauses but no route.
+- On the server, the TCX file names the sport as Running, Biking or Other, so a GPS-free run or ride keeps its type, while a walk, hike or other workout is created as the server's "Workout" type. The app still shows its own activity type. Calories are not written to the file, so the server estimates them.
+
+### Changed
+
+- On Android, a workout whose route Health Connect withholds until exercise routes are allowed for Endurain is still not importable, because its route would be lost for good. Its row shows a "Non-importable" badge and "Route access needed", and the guidance says to open Health Connect, then Permissions, and allow exercise routes for Endurain.
+- Both watch apps keep every heart-rate reading, not only those attached to GPS fixes, in a log that survives a crash and is recovered with the workout. The Apple Watch also keeps the last distance of a workout that was cut short. GPS-free workouts already waiting from older watch versions are imported with their duration only, without heart rate and with a distance of 0.
+- "Share GPX file" is now "Share activity file", "Keep uploaded GPX files" is "Keep uploaded activity files", and the "GPX file" row on the details screen is "Activity file"; the error messages say "activity file". The shared file is a .gpx or .tcx file with the matching type.
+- The watch workout payload is now version 2. The phone still reads version 1. Because the same version guards the settings the phone sends to the watch, a watch app that is not yet updated ignores the phone's settings, and a phone app that is not yet updated keeps version 2 workouts queued, until both are updated.
+
 ## [v0.13.0+26] - 2026-12-13
 
 This release requires Endurain server v0.22 or newer, and shows the activity numbers the server computes. It saves recorded workouts to Apple Health and Health Connect, imports health workouts in the background, and adds signing up, account deletion and a Live Activity on iPhone. The Apple Watch and Wear OS apps gain pace, auto-pause, complications and status notes, and the app adapts to tablets and foldables. The minimum iOS version is now 17.0. Older app versions cannot upload activities to a v0.22 server.
