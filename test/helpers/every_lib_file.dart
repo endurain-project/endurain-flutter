@@ -63,6 +63,7 @@ export 'package:endurain/core/network/http_diagnostics.dart';
 export 'package:endurain/core/network/redirect_policy_client.dart';
 export 'package:endurain/core/services/app_preferences_store.dart';
 export 'package:endurain/core/services/map_settings_repository.dart';
+export 'package:endurain/core/services/map_settings_sync_service.dart';
 export 'package:endurain/core/services/platform/app_links_service.dart';
 export 'package:endurain/core/services/platform/device_info_service.dart';
 export 'package:endurain/core/services/platform/device_measurement_system_service.dart';

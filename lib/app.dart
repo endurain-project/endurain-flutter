@@ -53,7 +53,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     // Screens kept alive across sign-in/out (the map and settings tabs) refresh
     // their server-scoped values from this signal.
     _sessionController.addListener(_services.notifyConnectionChanged);
-    _sessionController.addListener(_syncServerCompatibility);
+    _sessionController.addListener(_syncWithServer);
     // The router redirects declaratively off the session state; no manual
     // listener/setState is needed here (see `app_router.dart`).
     _router = buildAppRouter(
@@ -75,7 +75,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _router.dispose();
     _sessionController.removeListener(_services.notifyConnectionChanged);
-    _sessionController.removeListener(_syncServerCompatibility);
+    _sessionController.removeListener(_syncWithServer);
     if (_ownsSessionController) {
       _sessionController.dispose();
     }
@@ -91,8 +91,9 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     );
     if (state == AppLifecycleState.resumed) {
       unawaited(_sessionController.revalidate());
-      // The server may have been updated (or rolled back) meanwhile.
-      _syncServerCompatibility();
+      // The server may have been updated (or rolled back), or its tile
+      // settings changed, meanwhile.
+      _syncWithServer();
       // Durably retry any activity uploads that did not reach the server
       // (e.g. recorded with no connectivity). Best-effort; errors are handled
       // and recorded inside the queue.
@@ -125,11 +126,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     }
   }
 
-  /// Checks the signed-in server's version, or forgets it once signed out.
-  void _syncServerCompatibility() {
+  /// Checks the signed-in server's version and stores its map tile settings,
+  /// or forgets the version once signed out.
+  void _syncWithServer() {
     final compatibility = _services.auth.serverCompatibility;
     if (_sessionController.mode == SessionMode.authenticated) {
       unawaited(compatibility.check());
+      unawaited(_services.mapSettingsSync.sync());
     } else {
       compatibility.clear();
     }

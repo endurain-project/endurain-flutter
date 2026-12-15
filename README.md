@@ -52,7 +52,7 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Real-time location display on OpenStreetMap
 - Location lock/unlock with visual indicators (filled/outline arrow icons)
 - Auto-centering map when location is locked
-- Map tiles from the tile server set on the Endurain server
+- Map tiles from the tile server set on the Endurain server, refreshed at launch, on resume and at sign-in
 - Directional compass heading indicator
 - Platform-adaptive UI (Cupertino for iOS, Material for Android)
 - A lasting "Not secure (HTTP)" indicator for servers reached over plain HTTP

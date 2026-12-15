@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The app reads the map tile settings from the Endurain server at launch, on every resume and after a sign-in, not only when signing in, so a tile server the administrator changes reaches the map without signing in again.
+
 ### Removed
 
 - The "Map tiles" setting. Maps use the tile server set on the Endurain server, with its attribution, and fall back to OpenStreetMap when the server sets none. A tile server entered in the app is replaced by the server's setting.
