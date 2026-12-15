@@ -232,7 +232,11 @@ app when a workout or workout route is saved, so automatic import runs without
 the app being opened. HealthKit may save an outdoor workout's route after the
 workout itself, so automatic import leaves a workout without a route that
 HealthKit does not mark indoor for one hour after it ends; if no route arrives
-by then, a later pass imports it as TCX. For Health sync, Endurain requests read access
+by then, a later pass imports it as TCX. To run that pass without the app being
+opened, the Runner lists the `fetch` background mode and the
+`com.endurain.endurain.health-import` task in `BGTaskSchedulerPermittedIdentifiers`:
+a background app refresh is requested for when the hold ends, and iOS decides
+when it actually runs. For Health sync, Endurain requests read access
 to:
 
 - Workouts, to discover activity sessions and their start/end times.

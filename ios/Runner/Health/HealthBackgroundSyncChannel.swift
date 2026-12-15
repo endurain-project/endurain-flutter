@@ -14,25 +14,31 @@ import Foundation
 final class HealthBackgroundSyncChannel {
     static let channelName = "endurain/health_background_sync"
     static let setScheduledMethod = "setScheduled"
+    static let scheduleRecheckMethod = "scheduleRecheck"
     static let listenMethod = "listen"
     static let runMethod = "run"
     static let reportFinishedMethod = "reportFinished"
     static let scheduledArgument = "scheduled"
     static let succeededArgument = "succeeded"
+    /// Milliseconds since the Unix epoch.
+    static let atArgument = "at"
     static let invalidArgumentsError = "invalid_arguments"
     static let scheduleFailedError = "schedule_failed"
 
     private let setScheduled: @MainActor (Bool) async throws -> Void
+    private let scheduleRecheck: @MainActor (Date) throws -> Void
     private let onListen: @MainActor (HealthBackgroundSyncChannel) -> Void
     private let onFinished: @MainActor (Bool) -> Void
     private var channel: FlutterMethodChannel?
 
     init(
         setScheduled: @escaping @MainActor (Bool) async throws -> Void,
+        scheduleRecheck: @escaping @MainActor (Date) throws -> Void,
         onListen: @escaping @MainActor (HealthBackgroundSyncChannel) -> Void,
         onFinished: @escaping @MainActor (Bool) -> Void
     ) {
         self.setScheduled = setScheduled
+        self.scheduleRecheck = scheduleRecheck
         self.onListen = onListen
         self.onFinished = onFinished
     }
@@ -50,12 +56,12 @@ final class HealthBackgroundSyncChannel {
         self.channel = channel
     }
 
-    private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let arguments = call.arguments as? [String: Any]
         switch call.method {
         case Self.setScheduledMethod:
             guard let scheduled = arguments?[Self.scheduledArgument] as? Bool else {
-                result(Self.invalidArguments(Self.scheduledArgument))
+                result(Self.invalidArguments(Self.scheduledArgument, type: "a boolean"))
                 return
             }
             Task {
@@ -70,12 +76,27 @@ final class HealthBackgroundSyncChannel {
                     ))
                 }
             }
+        case Self.scheduleRecheckMethod:
+            guard let at = arguments?[Self.atArgument] as? Int else {
+                result(Self.invalidArguments(Self.atArgument, type: "an integer"))
+                return
+            }
+            do {
+                try scheduleRecheck(Date(timeIntervalSince1970: Double(at) / 1000))
+                result(nil)
+            } catch {
+                result(FlutterError(
+                    code: Self.scheduleFailedError,
+                    message: error.localizedDescription,
+                    details: nil
+                ))
+            }
         case Self.listenMethod:
             onListen(self)
             result(nil)
         case Self.reportFinishedMethod:
             guard let succeeded = arguments?[Self.succeededArgument] as? Bool else {
-                result(Self.invalidArguments(Self.succeededArgument))
+                result(Self.invalidArguments(Self.succeededArgument, type: "a boolean"))
                 return
             }
             onFinished(succeeded)
@@ -99,10 +120,10 @@ final class HealthBackgroundSyncChannel {
         }
     }
 
-    private static func invalidArguments(_ name: String) -> FlutterError {
+    private static func invalidArguments(_ name: String, type: String) -> FlutterError {
         FlutterError(
             code: invalidArgumentsError,
-            message: "\(name) must be a boolean",
+            message: "\(name) must be \(type)",
             details: nil
         )
     }

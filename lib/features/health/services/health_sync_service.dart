@@ -496,66 +496,65 @@ class HealthSyncService {
   /// automatic pass (see `HealthAutoSyncService`).
   ///
   /// A workout whose route may still arrive ([HealthWorkout.isHeldBack]) is
-  /// left out and counted in `held`. The last-sync time only moves when
-  /// nothing failed or is held, so the next pass reads those again. With
-  /// `null` [bounds] nothing is read and only the sync time is recorded.
+  /// left out; `heldUntil` is when the first such hold ends. The last-sync
+  /// time only moves when nothing failed or is held, so the next pass reads
+  /// those again. With `null` [bounds] nothing is read and only the sync time
+  /// is recorded.
   ///
   /// Throws [AppException] with [AppErrorCode.notAuthenticated] when the
   /// active profile is no longer [profile].
-  Future<({int imported, int failed, int held})> importIncremental(
+  Future<({int imported, int failed, DateTime? heldUntil})> importIncremental(
     ConnectionProfile profile,
     HealthImportBounds? bounds,
   ) {
     if (!_healthSyncEnabled) {
-      return Future.value((imported: 0, failed: 0, held: 0));
+      return Future.value((imported: 0, failed: 0, heldUntil: null));
     }
     return _serialize(() async {
       await _ensureProfileUnchanged(profile);
-      if (bounds == null) {
-        final result = await _importSelected(
-          profile,
-          const {},
-          const [],
-          incremental: true,
-        );
-        return (imported: result.imported, failed: result.failed, held: 0);
-      }
       return _importBounds(profile, bounds, incremental: true);
     });
   }
 
-  /// Discovers and imports [bounds] with its own discovery state, leaving the
-  /// Health Sync screen's list and paging untouched. An [incremental] pass
-  /// holds back the workouts [HealthWorkout.isHeldBack] names.
-  Future<({int imported, int failed, int held})> _importBounds(
+  /// Discovers and imports [bounds] (nothing when `null`) with its own
+  /// discovery state, leaving the Health Sync screen's list and paging
+  /// untouched. An [incremental] pass holds back the workouts
+  /// [HealthWorkout.isHeldBack] names.
+  Future<({int imported, int failed, DateTime? heldUntil})> _importBounds(
     ConnectionProfile profile,
-    HealthImportBounds bounds, {
+    HealthImportBounds? bounds, {
     bool incremental = false,
   }) async {
     final cursor = HealthDiscoveryCursor();
-    await _loadAvailableForProfile(
-      profile,
-      cursor: cursor,
-      range: HealthImportRange.defaultRange,
-      reset: true,
-      bounds: bounds,
-    );
+    if (bounds != null) {
+      await _loadAvailableForProfile(
+        profile,
+        cursor: cursor,
+        range: HealthImportRange.defaultRange,
+        reset: true,
+        bounds: bounds,
+      );
+    }
     final now = _now();
-    final held = incremental
-        ? cursor.candidates.where((w) => w.isHeldBack(now)).length
-        : 0;
+    final held = [
+      if (incremental) ...cursor.candidates.where((w) => w.isHeldBack(now)),
+    ];
     final ids = {
       for (final w in cursor.candidates)
-        if (w.isImportable && !(incremental && w.isHeldBack(now))) w.sourceId,
+        if (w.isImportable && !held.contains(w)) w.sourceId,
     };
     final result = await _importSelected(
       profile,
       ids,
       cursor.candidates,
       incremental: incremental,
-      held: held,
+      held: held.length,
     );
-    return (imported: result.imported, failed: result.failed, held: held);
+    return (
+      imported: result.imported,
+      failed: result.failed,
+      heldUntil: firstHoldEnd(held),
+    );
   }
 
   // ── Private ─────────────────────────────────────────────────────────────

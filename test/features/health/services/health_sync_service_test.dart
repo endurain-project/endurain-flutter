@@ -662,6 +662,40 @@ void main() {
     });
   });
 
+  group('importIncremental', () {
+    final bounds = HealthImportBounds(
+      startInclusive: DateTime.utc(2025, 5, 31),
+      endExclusive: DateTime.utc(2025, 6, 2),
+    );
+
+    test('reports when the first held workout stops being held', () async {
+      adapter.workouts = [
+        makeWorkout(
+          'later',
+          hasRoute: false,
+          routeMayArrive: true,
+          endedAt: DateTime.utc(2025, 6, 1, 10, 55),
+        ),
+        heldWorkout('held'),
+        makeWorkout('w1'),
+      ];
+
+      final result = await service.importIncremental(profile, bounds);
+
+      expect(result.imported, 1);
+      expect(result.heldUntil, DateTime.utc(2025, 6, 1, 11, 50));
+    });
+
+    test('reports no hold when nothing is held back', () async {
+      adapter.workouts = [makeWorkout('w1')];
+
+      final result = await service.importIncremental(profile, bounds);
+
+      expect(result.imported, 1);
+      expect(result.heldUntil, isNull);
+    });
+  });
+
   group('importAll', () {
     test('always discovers only the default range', () async {
       adapter.workoutPages = [

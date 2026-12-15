@@ -129,6 +129,7 @@ void main() {
           isTrue,
         );
         expect(workout.isHeldBack(settled), isFalse);
+        expect(workout.holdEndsAt, settled);
       });
 
       test('is never held when the route cannot arrive or has arrived', () {

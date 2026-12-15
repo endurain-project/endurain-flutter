@@ -30,9 +30,10 @@ import os
   /// imports.
   private var healthBackgroundSyncChannel: HealthBackgroundSyncChannel?
 
-  /// Imports new workouts on HealthKit background delivery. Created at launch,
-  /// where HealthKit expects the observer queries to be set up again, since a
-  /// delivery may be what launched the app.
+  /// Imports new workouts on HealthKit background delivery and on the recheck
+  /// task. Created at launch, where HealthKit expects the observer queries to
+  /// be set up again and iOS the task handler registered, since either may be
+  /// what launched the app.
   private var healthBackgroundSync: HealthBackgroundSync?
 
   /// The single activity recorder, created at launch so its location
@@ -76,6 +77,7 @@ import os
     WatchConnectivityBridge.shared.activate()
     let healthSync = HealthBackgroundSync()
     healthBackgroundSync = healthSync
+    healthSync.registerRecheckTask()
     healthSync.startIfScheduled()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
@@ -151,6 +153,9 @@ import os
       let channel = HealthBackgroundSyncChannel(
         setScheduled: { [weak healthSync] scheduled in
           try await healthSync?.setScheduled(scheduled)
+        },
+        scheduleRecheck: { [weak healthSync] date in
+          try healthSync?.scheduleRecheck(at: date)
         },
         onListen: { [weak healthSync] channel in
           healthSync?.listen(channel)

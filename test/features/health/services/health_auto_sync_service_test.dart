@@ -23,6 +23,7 @@ import 'package:endurain/features/health/services/health_auto_sync_service.dart'
 import 'package:endurain/features/health/services/health_background_sync_adapter.dart';
 import 'package:endurain/features/health/services/health_sync_service.dart';
 import 'package:endurain/features/health/services/health_workout_file_builder.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -55,10 +56,20 @@ class _FakeBackgroundSync implements HealthBackgroundSyncAdapter {
   final List<bool> scheduled = [];
   Error? setScheduledError;
 
+  /// The times of the background rechecks asked for, in order.
+  final List<DateTime> rechecks = [];
+  Error? scheduleRecheckError;
+
   @override
   Future<void> setScheduled(bool scheduled) async {
     if (setScheduledError case final error?) throw error;
     this.scheduled.add(scheduled);
+  }
+
+  @override
+  Future<void> scheduleRecheck(DateTime at) async {
+    if (scheduleRecheckError case final error?) throw error;
+    rechecks.add(at);
   }
 
   @override
@@ -117,6 +128,21 @@ void main() {
   late ConnectionProfile? activeProfile;
   late HealthAutoSyncService service;
 
+  HealthSyncService makeSyncService() {
+    return HealthSyncService(
+      adapter: adapter,
+      importRepository: HealthImportRepository(store: importStore),
+      localActivities: localActivities,
+      uploadQueue: uploadQueue,
+      fileBuilder: const HealthWorkoutFileBuilder(),
+      syncSettings: settings,
+      diagnostics: diagnostics,
+      healthSyncEnabled: true,
+      activeConnectionProfile: () async => activeProfile,
+      now: () => clock,
+    );
+  }
+
   HealthAutoSyncService makeService({bool healthSyncEnabled = true}) {
     return HealthAutoSyncService(
       syncService: syncService,
@@ -156,22 +182,12 @@ void main() {
       storage: SecureStorageService(),
     );
     activeProfile = profile;
-    syncService = HealthSyncService(
-      adapter: adapter,
-      importRepository: HealthImportRepository(store: importStore),
-      localActivities: localActivities,
-      uploadQueue: uploadQueue,
-      fileBuilder: const HealthWorkoutFileBuilder(),
-      syncSettings: settings,
-      diagnostics: diagnostics,
-      healthSyncEnabled: true,
-      activeConnectionProfile: () async => activeProfile,
-      now: () => clock,
-    );
+    syncService = makeSyncService();
     service = makeService();
   });
 
   tearDown(() async {
+    service.dispose();
     await tempDir.delete(recursive: true);
   });
 
@@ -689,4 +705,160 @@ void main() {
       expect(background.scheduled, isEmpty);
     });
   });
+
+  group('recheck of held workouts', () {
+    // Ended 30 minutes before [now], so held back until 11:30.
+    HealthWorkout outdoor(String id, {Duration endedBefore = _halfHour}) =>
+        makeWorkout(
+          id,
+          startedAt: now.subtract(endedBefore + const Duration(hours: 1)),
+          hasRoute: false,
+          routeMayArrive: true,
+        );
+    final holdEnd = DateTime.utc(2025, 6, 1, 11, 30);
+
+    test('a pass that holds workouts asks for a background recheck when '
+        'the first hold ends', () async {
+      await enable();
+      adapter.workouts = [
+        outdoor('later', endedBefore: const Duration(minutes: 10)),
+        outdoor('first'),
+      ];
+
+      await service.syncOnResume();
+
+      expect(background.scheduled, [true]);
+      expect(background.rechecks, [holdEnd]);
+    });
+
+    test('a pass without held workouts asks for no recheck', () async {
+      await enable();
+      adapter.workouts = [makeWorkout('w1')];
+
+      await service.syncOnResume();
+
+      expect(background.rechecks, isEmpty);
+    });
+
+    test('without background access the recheck stays in the app', () async {
+      await enable();
+      adapter.backgroundReadAccess = false;
+      adapter.workouts = [outdoor('held')];
+
+      await service.syncOnResume();
+
+      expect(background.scheduled, [false]);
+      expect(background.rechecks, isEmpty);
+    });
+
+    test('a background pass that still holds asks again', () async {
+      await enable();
+      adapter.workouts = [outdoor('held')];
+
+      expect(await service.syncInBackground(), isTrue);
+
+      expect(background.rechecks, [holdEnd]);
+    });
+
+    test('a failure to ask is recorded and does not fail the pass', () async {
+      await enable();
+      adapter.workouts = [outdoor('held')];
+      background.scheduleRecheckError = StateError('unavailable');
+
+      final result = await service.syncOnResume();
+
+      expect(result, (imported: 0, failed: 0));
+      expect(
+        diagnostics.single(DiagnosticsEvents.healthBackgroundScheduleFailed),
+        containsPair('recheck', true),
+      );
+    });
+
+    group('in the foreground', () {
+      /// Runs [body] in fake time, after a pass that held [held]; `advance`
+      /// moves the services' clock with fake time. The services are built in
+      /// fake time, so their queues run on its microtasks.
+      void afterHeldPass(
+        List<HealthWorkout> held,
+        void Function(FakeAsync async, void Function(Duration) advance) body,
+      ) {
+        fakeAsync((async) {
+          service.dispose();
+          syncService = makeSyncService();
+          service = makeService();
+          unawaited(enable());
+          async.flushMicrotasks();
+          adapter.workouts = held;
+          unawaited(service.syncOnResume());
+          async.flushMicrotasks();
+          expect(adapter.readWorkoutsCallCount, 1);
+          body(async, (duration) {
+            clock = clock.add(duration);
+            async.elapse(duration);
+          });
+        });
+      }
+
+      test('runs a pass when the first hold ends', () {
+        afterHeldPass([outdoor('held')], (async, advance) {
+          advance(const Duration(minutes: 29, seconds: 59));
+          expect(adapter.readWorkoutsCallCount, 1);
+
+          adapter.workouts = [];
+          advance(const Duration(seconds: 1));
+          expect(adapter.readWorkoutsCallCount, 2);
+
+          advance(const Duration(hours: 2));
+          expect(
+            adapter.readWorkoutsCallCount,
+            2,
+            reason: 'a pass without held workouts arms no timer',
+          );
+        });
+      });
+
+      test('a later pass re-arms the timer for its own holds', () {
+        afterHeldPass([outdoor('held')], (async, advance) {
+          // Ended at 10:10, so held until 11:10.
+          adapter.workouts = [
+            outdoor('held', endedBefore: const Duration(minutes: 50)),
+          ];
+          advance(const Duration(minutes: 1));
+          unawaited(service.syncOnResume());
+          async.flushMicrotasks();
+          expect(adapter.readWorkoutsCallCount, 2);
+
+          adapter.workouts = [];
+          advance(const Duration(minutes: 9));
+          expect(adapter.readWorkoutsCallCount, 3);
+          advance(const Duration(hours: 1));
+          expect(adapter.readWorkoutsCallCount, 3);
+        });
+      });
+
+      final stops = <String, void Function(HealthAutoSyncService)>{
+        'turning automatic import off': (s) => unawaited(s.setEnabled(false)),
+        'a sign-out': (s) =>
+            unawaited(s.deleteLocalData(signedOutProfileId: profile.id)),
+        'a pass that finds nobody signed in': (s) {
+          activeProfile = null;
+          unawaited(s.syncInBackground());
+        },
+        'dispose': (s) => s.dispose(),
+      };
+      for (final MapEntry(key: name, value: stop) in stops.entries) {
+        test('$name cancels the timer', () {
+          afterHeldPass([outdoor('held')], (async, advance) {
+            stop(service);
+            async.flushMicrotasks();
+            advance(const Duration(hours: 2));
+
+            expect(adapter.readWorkoutsCallCount, 1);
+          });
+        });
+      }
+    });
+  });
 }
+
+const Duration _halfHour = Duration(minutes: 30);

@@ -12,6 +12,17 @@ import 'package:endurain/features/health/models/health_workout_type.dart';
 /// workout that really has no route for long.
 const Duration healthRouteSettlePeriod = Duration(hours: 1);
 
+/// When the first hold of the [held] workouts ends ([HealthWorkout.holdEndsAt]),
+/// or `null` without held workouts.
+DateTime? firstHoldEnd(Iterable<HealthWorkout> held) {
+  DateTime? first;
+  for (final workout in held) {
+    final end = workout.holdEndsAt;
+    if (first == null || end.isBefore(first)) first = end;
+  }
+  return first;
+}
+
 /// An imported workout from the health platform.
 ///
 /// Immutable snapshot of all data read from HealthKit / Health Connect for a
@@ -87,9 +98,11 @@ class HealthWorkout {
   /// pass: it has no route, one may still arrive, and [healthRouteSettlePeriod]
   /// has not passed since it ended. Explicit imports ignore this.
   bool isHeldBack(DateTime now) =>
-      routeMayArrive &&
-      !hasRoute &&
-      now.isBefore(endedAt.add(healthRouteSettlePeriod));
+      routeMayArrive && !hasRoute && now.isBefore(holdEndsAt);
+
+  /// When [healthRouteSettlePeriod] since the workout ended has passed, so an
+  /// automatic import no longer holds it back ([isHeldBack]).
+  DateTime get holdEndsAt => endedAt.add(healthRouteSettlePeriod);
 
   /// The moving time in seconds: [activeDurationSeconds] when positive, else
   /// the time from [startedAt] to [endedAt].
