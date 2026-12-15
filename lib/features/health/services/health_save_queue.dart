@@ -17,7 +17,7 @@ import 'package:endurain/features/health/services/health_workout_save_builder.da
 /// A finished recording is queued in a durable store and saved by a later
 /// [drain], so a save that cannot run now (Health busy, the phone locked) is
 /// retried with a growing wait, up to `maxAttempts` attempts. While a save is
-/// pending its GPX stays on the device ([isPending]).
+/// pending its activity file stays on the device ([isPending]).
 ///
 /// Access is asked for once, after the first recording
 /// ([saveAfterRecording]). Saves wait while it was never asked for, and are
@@ -57,7 +57,7 @@ class HealthSaveQueue {
   final int _maxAttempts;
 
   /// Runs after a pass that settled saves (saved or dropped them), so the
-  /// upload queue can delete the GPX files it kept for them.
+  /// upload queue can delete the activity files it kept for them.
   final Future<void> Function()? _onSavesSettled;
   final DiagnosticsRecorder _diagnostics;
   final DateTime Function() _now;
@@ -78,8 +78,8 @@ class HealthSaveQueue {
     }
   }
 
-  /// Whether a save of the recording [activityId] is pending, so its GPX is
-  /// still needed.
+  /// Whether a save of the recording [activityId] is pending, so its activity
+  /// file is still needed.
   Future<bool> isPending(String activityId) => _store.contains(activityId);
 
   /// Saves the pending recordings without asking for access. Never throws.
@@ -184,7 +184,7 @@ class HealthSaveQueue {
     final workout = _builder.build(
       record: record,
       segments: _parser.parseTrack(
-        await _localActivities.readGpxContents(record),
+        await _localActivities.readActivityFileContents(record),
       ),
     );
     if (workout.heartRate.isEmpty || !await _healthHasHeartRate(workout)) {

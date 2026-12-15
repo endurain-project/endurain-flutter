@@ -109,7 +109,8 @@ class AppLocalizationsSl extends AppLocalizations {
   String get errorAccountDeletionStepUpFailed => 'Geslo ali koda ni pravilna';
 
   @override
-  String get errorActivityLocalGpxMissing => 'Lokalna datoteka GPX ni na voljo';
+  String get errorActivityLocalGpxMissing =>
+      'Lokalna datoteka aktivnosti ni na voljo';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -641,10 +642,10 @@ class AppLocalizationsSl extends AppLocalizations {
   String get activityDeleteLocal => 'Izbriši lokalno kopijo';
 
   @override
-  String get activityExportGpx => 'Deli datoteko GPX';
+  String get activityExportFile => 'Deli datoteko aktivnosti';
 
   @override
-  String get activityExportGpxSubject => 'GPX aktivnosti Endurain';
+  String get activityExportFileSubject => 'Aktivnost Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle =>
@@ -652,7 +653,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'S tem boste iz te naprave odstranili zapis lokalne aktivnosti in datoteko GPX.';
+      'S tem boste iz te naprave odstranili zapis lokalne aktivnosti in datoteko aktivnosti.';
 
   @override
   String get activityStart => 'Začni';
@@ -774,11 +775,12 @@ class AppLocalizationsSl extends AppLocalizations {
       'Dokončane aktivnosti, shranjene v tej napravi';
 
   @override
-  String get activityRetainUploadedGpx => 'Obdrži naložene datoteke GPX';
+  String get activityRetainUploadedFiles =>
+      'Obdrži naložene datoteke aktivnosti';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Po nalaganju shrani dokončane datoteke poti v zasebno shrambo aplikacije.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Po nalaganju shrani dokončane datoteke aktivnosti v zasebno shrambo aplikacije.';
 
   @override
   String get activityAutoPauseTitle => 'Samodejni premor';
@@ -967,16 +969,16 @@ class AppLocalizationsSl extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Nalaganje';
 
   @override
-  String get activityHistoryGpxStatus => 'Datoteka GPX';
+  String get activityHistoryFileStatus => 'Datoteka aktivnosti';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Zemljevid poti dejavnosti';
 
   @override
-  String get activityHistoryGpxAvailable => 'Shranjeno v tej napravi';
+  String get activityHistoryFileAvailable => 'Shranjeno v tej napravi';
 
   @override
-  String get activityHistoryGpxMissing => 'Ni na voljo v tej napravi';
+  String get activityHistoryFileMissing => 'Ni na voljo v tej napravi';
 
   @override
   String get mapTab => 'Zemljevid';

@@ -111,7 +111,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Paikallinen GPX-tiedosto ei ole käytettävissä';
+      'Paikallinen aktiviteettitiedosto ei ole käytettävissä';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -645,10 +645,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activityDeleteLocal => 'Poista paikallinen kopio';
 
   @override
-  String get activityExportGpx => 'Jaa GPX-tiedosto';
+  String get activityExportFile => 'Jaa aktiviteettitiedosto';
 
   @override
-  String get activityExportGpxSubject => 'Endurain-aktiviteetin GPX';
+  String get activityExportFileSubject => 'Endurain-aktiviteetti';
 
   @override
   String get activityDeleteLocalConfirmTitle =>
@@ -656,7 +656,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Tämä poistaa paikallisen aktiviteettitietueen ja GPX-tiedoston tältä laitteelta.';
+      'Tämä poistaa paikallisen aktiviteettitietueen ja aktiviteettitiedoston tältä laitteelta.';
 
   @override
   String get activityStart => 'Aloita';
@@ -778,11 +778,12 @@ class AppLocalizationsFi extends AppLocalizations {
       'Tälle laitteelle tallennetut valmiit aktiviteetit';
 
   @override
-  String get activityRetainUploadedGpx => 'Säilytä ladatut GPX-tiedostot';
+  String get activityRetainUploadedFiles =>
+      'Säilytä ladatut aktiviteettitiedostot';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Tallentaa valmiit reittitiedostot sovelluksen yksityiseen tallennustilaan latauksen jälkeen.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Tallentaa valmiit aktiviteettitiedostot sovelluksen yksityiseen tallennustilaan latauksen jälkeen.';
 
   @override
   String get activityAutoPauseTitle => 'Automaattinen tauko';
@@ -955,16 +956,16 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Lataus';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX-tiedosto';
+  String get activityHistoryFileStatus => 'Aktiviteettitiedosto';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Kartta aktiviteetin reitistä';
 
   @override
-  String get activityHistoryGpxAvailable => 'Tallennettu tälle laitteelle';
+  String get activityHistoryFileAvailable => 'Tallennettu tälle laitteelle';
 
   @override
-  String get activityHistoryGpxMissing => 'Ei käytettävissä tällä laitteella';
+  String get activityHistoryFileMissing => 'Ei käytettävissä tällä laitteella';
 
   @override
   String get mapTab => 'Kartta';

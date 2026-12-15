@@ -282,7 +282,7 @@ void main() {
         int day,
         LocalActivityUploadStatus status, {
         bool autoRetryEligible = true,
-        bool gpxCleanupPending = false,
+        bool fileCleanupPending = false,
       }) => store.upsert(
         _record(
           id: id,
@@ -290,7 +290,7 @@ void main() {
           uploadStatus: status,
         ).copyWith(
           autoRetryEligible: autoRetryEligible,
-          gpxCleanupPending: gpxCleanupPending,
+          fileCleanupPending: fileCleanupPending,
         ),
       );
 
@@ -308,7 +308,7 @@ void main() {
         4,
         LocalActivityUploadStatus.uploaded,
         autoRetryEligible: false,
-        gpxCleanupPending: true,
+        fileCleanupPending: true,
       );
 
       final result = await store.listUploadQueueCandidates();
@@ -895,7 +895,7 @@ LocalActivityRecord _record({
     elapsedDurationSeconds: 300,
     distanceMeters: 1200,
     pointCount: 8,
-    gpxFileName: '$id.gpx',
+    activityFileName: '$id.gpx',
     uploadStatus: uploadStatus,
     createdAt: ended,
     updatedAt: ended,

@@ -30,7 +30,7 @@ final _record = LocalActivityRecord(
   maxSpeedMetersPerSecond: 4,
   elevationGainMeters: 40,
   pointCount: 200,
-  gpxFileName: 'rec-1.gpx',
+  activityFileName: 'rec-1.gpx',
   uploadStatus: LocalActivityUploadStatus.pending,
   createdAt: DateTime.utc(2024, 1, 1),
   updatedAt: DateTime.utc(2024, 1, 1),
@@ -113,10 +113,10 @@ void main() {
         final controller = await pumpDetails(tester, size: size);
         final tile = find.widgetWithText(
           AdaptiveListTile,
-          _l10n.activityExportGpx,
+          _l10n.activityExportFile,
         );
         await tester.scrollUntilVisible(
-          find.text(_l10n.activityExportGpx),
+          find.text(_l10n.activityExportFile),
           200,
           scrollable: find.byType(Scrollable).last,
         );
@@ -188,13 +188,13 @@ class _RecordingController extends LocalActivityHistoryController {
       id == _record.id ? _record : null;
 
   @override
-  Future<bool> hasGpx(LocalActivityRecord record) async => true;
+  Future<bool> hasActivityFile(LocalActivityRecord record) async => true;
 
   @override
   Future<GpxRoute?> loadRoute(LocalActivityRecord record) async => route;
 
   @override
-  Future<void> exportGpx(
+  Future<void> exportActivityFile(
     String id, {
     String? subject,
     Rect? sharePositionOrigin,

@@ -24,7 +24,7 @@ abstract interface class LocalActivityStore {
   /// Returns the records the durable upload queue must act on, ordered
   /// oldest-first: every `pending` record, every `failed` one still
   /// [LocalActivityRecord.autoRetryEligible], and any record whose post-upload
-  /// GPX cleanup was deferred ([LocalActivityRecord.gpxCleanupPending]).
+  /// file cleanup was deferred ([LocalActivityRecord.fileCleanupPending]).
   ///
   /// Filters in the store so a drain never loads the uploaded history.
   Future<List<LocalActivityRecord>> listUploadQueueCandidates();

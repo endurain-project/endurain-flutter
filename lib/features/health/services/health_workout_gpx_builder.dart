@@ -1,6 +1,6 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/gpx_document_builder.dart';
-import 'package:endurain/features/activity/services/gpx_track_samples.dart';
+import 'package:endurain/features/activity/services/track_samples.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 
@@ -22,7 +22,7 @@ class HealthWorkoutGpxBuilder {
   ///
   /// Throws [AppException] with [AppErrorCode.healthGpxBuildFailed] if
   /// [HealthWorkout.hasRoute] is false.
-  String build(HealthWorkout workout, {required GpxTrackSamples samples}) {
+  String build(HealthWorkout workout, {required TrackSamples samples}) {
     if (!workout.hasRoute) {
       throw AppException(
         AppErrorCode.healthGpxBuildFailed,

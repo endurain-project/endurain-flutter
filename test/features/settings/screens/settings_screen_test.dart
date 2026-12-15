@@ -72,8 +72,8 @@ void main() {
     expect(find.text(l10n.language), findsOneWidget);
     expect(find.text(l10n.languageSystemDefault), findsOneWidget);
     expect(find.text(l10n.activityHistoryTitle), findsOneWidget);
-    // The GPX retention switch lives on the activity history screen now.
-    expect(find.text(l10n.activityRetainUploadedGpx), findsNothing);
+    // The file retention switch lives on the activity history screen now.
+    expect(find.text(l10n.activityRetainUploadedFiles), findsNothing);
     expect(find.text(l10n.deviceAccessTitle), findsOneWidget);
     expect(find.text(l10n.diagnostics), findsOneWidget);
     expect(find.text(l10n.sourceCode), findsOneWidget);

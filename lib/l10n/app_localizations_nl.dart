@@ -112,7 +112,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Het lokale GPX-bestand is niet beschikbaar';
+      'Het lokale activiteitsbestand is niet beschikbaar';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -646,10 +646,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get activityDeleteLocal => 'Lokale kopie verwijderen';
 
   @override
-  String get activityExportGpx => 'GPX-bestand delen';
+  String get activityExportFile => 'Activiteitsbestand delen';
 
   @override
-  String get activityExportGpxSubject => 'Endurain-activiteit-GPX';
+  String get activityExportFileSubject => 'Endurain-activiteit';
 
   @override
   String get activityDeleteLocalConfirmTitle =>
@@ -657,7 +657,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Hiermee worden het lokale activiteitsrecord en het GPX-bestand van dit apparaat verwijderd.';
+      'Hiermee worden het lokale activiteitsrecord en het activiteitsbestand van dit apparaat verwijderd.';
 
   @override
   String get activityStart => 'Starten';
@@ -778,11 +778,12 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voltooide activiteiten opgeslagen op dit apparaat';
 
   @override
-  String get activityRetainUploadedGpx => 'Geüploade GPX-bestanden bewaren';
+  String get activityRetainUploadedFiles =>
+      'Geüploade activiteitsbestanden bewaren';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Bewaart voltooide routebestanden na het uploaden in de privéopslag van de app.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Bewaart voltooide activiteitsbestanden na het uploaden in de privéopslag van de app.';
 
   @override
   String get activityAutoPauseTitle => 'Automatisch pauzeren';
@@ -954,17 +955,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Upload';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX-bestand';
+  String get activityHistoryFileStatus => 'Activiteitsbestand';
 
   @override
   String get activityRouteMapSemanticsLabel =>
       'Kaart van de route van de activiteit';
 
   @override
-  String get activityHistoryGpxAvailable => 'Opgeslagen op dit apparaat';
+  String get activityHistoryFileAvailable => 'Opgeslagen op dit apparaat';
 
   @override
-  String get activityHistoryGpxMissing => 'Niet beschikbaar op dit apparaat';
+  String get activityHistoryFileMissing => 'Niet beschikbaar op dit apparaat';
 
   @override
   String get mapTab => 'Kaart';

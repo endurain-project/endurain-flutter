@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/location/location_service.dart';
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/services/app_preferences_store.dart';
@@ -24,9 +25,9 @@ import 'package:endurain/features/activity/services/activity_recording_service.d
 import 'package:endurain/features/activity/services/activity_stats_formatter.dart';
 import 'package:endurain/features/activity/services/activity_storage_paths.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
-import 'package:endurain/features/activity/services/gpx_track_samples.dart';
 import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_publisher.dart';
+import 'package:endurain/features/activity/services/track_samples.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -253,7 +254,7 @@ void main() {
 
           final record = (await repository.get('session_1'))!;
           expect(record.pointCount, 2300);
-          final gpx = await repository.readGpxContents(record);
+          final gpx = await repository.readActivityFileContents(record);
           expect('<trkpt '.allMatches(gpx), hasLength(2300));
           expect(gpx, contains('<trkpt lat="41" lon="-8">'));
           expect(gpx, contains('<trkpt lat="41.11495" lon="-8">'));
@@ -271,9 +272,10 @@ void main() {
           addTearDown(() => tempDirectory.deleteSync(recursive: true));
           final repository = _repositoryFor(tempDirectory);
           final uploadedAt = DateTime.utc(2026, 6, 3, 9, 40);
-          final gpxFileName = await repository.writeGpx(
+          final activityFileName = await repository.writeActivityFile(
             id: 'session_1',
-            gpx: '<gpx>saved</gpx>',
+            format: ActivityFileFormat.gpx,
+            contents: '<gpx>saved</gpx>',
           );
           await repository.upsert(
             LocalActivityRecord(
@@ -284,7 +286,7 @@ void main() {
               elapsedDurationSeconds: 120,
               distanceMeters: 1000,
               pointCount: 2,
-              gpxFileName: gpxFileName,
+              activityFileName: activityFileName,
               uploadStatus: LocalActivityUploadStatus.uploaded,
               createdAt: DateTime.utc(2026, 6, 3, 9, 31),
               updatedAt: uploadedAt,
@@ -312,7 +314,10 @@ void main() {
           final record = (await repository.get('session_1'))!;
           expect(record.uploadStatus, LocalActivityUploadStatus.uploaded);
           expect(record.uploadedAt, uploadedAt);
-          expect(await repository.readGpxContents(record), '<gpx>saved</gpx>');
+          expect(
+            await repository.readActivityFileContents(record),
+            '<gpx>saved</gpx>',
+          );
           expect(controller.state.status, ActivityRecordingStatus.completed);
           expect(controller.state.localActivityId, 'session_1');
           expect(store.session, isNull);
@@ -533,14 +538,15 @@ void main() {
 
         final records = await repository.list();
         expect(controller.state.status, ActivityRecordingStatus.completed);
-        final gpx = await File(await repository.readGpxFilePath(records.single))
-            .readAsString();
+        final gpx = await File(
+          await repository.readActivityFilePath(records.single),
+        ).readAsString();
         expect(gpx, contains('<gpx'));
         expect(gpx, contains('<trkpt lat="41.1" lon="-8.6">'));
         expect(controller.state.localActivityId, 'local_complete');
         expect(records, hasLength(1));
         expect(records.single.id, 'local_complete');
-        expect(await repository.hasGpx(records.single), isTrue);
+        expect(await repository.hasActivityFile(records.single), isTrue);
       },
     );
 
@@ -895,39 +901,36 @@ void main() {
       },
     );
 
-    test(
-      'marks retained record uploaded and keeps GPX after successful upload',
-      () async {
-        final adapter = RecordingLocationPlatformAdapter();
-        final tempDirectory = await Directory.systemTemp.createTemp(
-          'endurain_upload_success_',
-        );
-        addTearDown(() => tempDirectory.deleteSync(recursive: true));
-        final repository = _repositoryFor(tempDirectory);
-        final service = _recordingService(adapter: adapter);
-        final controller = createTestRecordingController(
-          recordingService: service,
-          localActivityRepository: repository,
-          localActivityIdProvider: () => 'upload_success',
-          uploadService: _uploadServiceReturning(201),
-          activeConnectionProfile: () async => _profile,
-        );
-        addTearDown(controller.dispose);
+    test('marks retained record uploaded and keeps the file after successful upload', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final tempDirectory = await Directory.systemTemp.createTemp(
+        'endurain_upload_success_',
+      );
+      addTearDown(() => tempDirectory.deleteSync(recursive: true));
+      final repository = _repositoryFor(tempDirectory);
+      final service = _recordingService(adapter: adapter);
+      final controller = createTestRecordingController(
+        recordingService: service,
+        localActivityRepository: repository,
+        localActivityIdProvider: () => 'upload_success',
+        uploadService: _uploadServiceReturning(201),
+        activeConnectionProfile: () async => _profile,
+      );
+      addTearDown(controller.dispose);
 
-        await controller.start(ActivityType.run);
-        adapter.addPosition(recordingPosition());
-        await pumpEventQueue();
-        await controller.stop();
-        await controller.uploadCompletedGpx();
+      await controller.start(ActivityType.run);
+      adapter.addPosition(recordingPosition());
+      await pumpEventQueue();
+      await controller.stop();
+      await controller.uploadCompletedGpx();
 
-        final record = (await repository.list()).single;
-        expect(controller.uploadStatus, ActivityUploadStatus.uploaded);
-        expect(record.uploadStatus, LocalActivityUploadStatus.uploaded);
-        expect(record.uploadedAt, isNotNull);
-        expect(record.lastUploadErrorCode, isNull);
-        expect(await repository.hasGpx(record), isTrue);
-      },
-    );
+      final record = (await repository.list()).single;
+      expect(controller.uploadStatus, ActivityUploadStatus.uploaded);
+      expect(record.uploadStatus, LocalActivityUploadStatus.uploaded);
+      expect(record.uploadedAt, isNotNull);
+      expect(record.lastUploadErrorCode, isNull);
+      expect(await repository.hasActivityFile(record), isTrue);
+    });
 
     test(
       'guest mode saves locally as pending without attempting upload',
@@ -959,7 +962,7 @@ void main() {
         final record = (await repository.list()).single;
         expect(controller.uploadStatus, ActivityUploadStatus.awaitingSignIn);
         expect(record.uploadStatus, LocalActivityUploadStatus.pending);
-        expect(await repository.hasGpx(record), isTrue);
+        expect(await repository.hasActivityFile(record), isTrue);
       },
     );
 
@@ -1066,7 +1069,7 @@ void main() {
       expect(controller.uploadStatus, ActivityUploadStatus.failed);
       expect(record.uploadStatus, LocalActivityUploadStatus.failed);
       expect(record.lastUploadErrorCode, AppErrorCode.sessionExpired);
-      expect(await repository.hasGpx(record), isTrue);
+      expect(await repository.hasActivityFile(record), isTrue);
     });
 
     test(
@@ -1105,11 +1108,11 @@ void main() {
         final records = await repository.list();
         expect(controller.state.status, ActivityRecordingStatus.idle);
         expect(records, hasLength(1));
-        expect(await repository.hasGpx(records.single), isTrue);
+        expect(await repository.hasActivityFile(records.single), isTrue);
       },
     );
 
-    test('discard deletes retained local record and GPX', () async {
+    test('discard deletes retained local record and file', () async {
       final adapter = RecordingLocationPlatformAdapter();
       final tempDirectory = await Directory.systemTemp.createTemp(
         'endurain_discard_retained_',
@@ -1146,34 +1149,37 @@ void main() {
       expect(await repository.list(), isEmpty);
     });
 
-    test('retention setting removes uploaded GPX but keeps metadata', () async {
-      final adapter = RecordingLocationPlatformAdapter();
-      final tempDirectory = await Directory.systemTemp.createTemp(
-        'endurain_retention_disabled_',
-      );
-      addTearDown(() => tempDirectory.deleteSync(recursive: true));
-      final repository = _repositoryFor(tempDirectory);
-      final service = _recordingService(adapter: adapter);
-      final controller = createTestRecordingController(
-        recordingService: service,
-        localActivityRepository: repository,
-        localActivityIdProvider: () => 'retention_disabled',
-        uploadService: _uploadServiceReturning(201),
-        activeConnectionProfile: () async => _profile,
-        retentionSettingsRepository: _FakeRetentionSettings(enabled: false),
-      );
-      addTearDown(controller.dispose);
+    test(
+      'retention setting removes the uploaded file but keeps metadata',
+      () async {
+        final adapter = RecordingLocationPlatformAdapter();
+        final tempDirectory = await Directory.systemTemp.createTemp(
+          'endurain_retention_disabled_',
+        );
+        addTearDown(() => tempDirectory.deleteSync(recursive: true));
+        final repository = _repositoryFor(tempDirectory);
+        final service = _recordingService(adapter: adapter);
+        final controller = createTestRecordingController(
+          recordingService: service,
+          localActivityRepository: repository,
+          localActivityIdProvider: () => 'retention_disabled',
+          uploadService: _uploadServiceReturning(201),
+          activeConnectionProfile: () async => _profile,
+          retentionSettingsRepository: _FakeRetentionSettings(enabled: false),
+        );
+        addTearDown(controller.dispose);
 
-      await controller.start(ActivityType.run);
-      adapter.addPosition(recordingPosition());
-      await pumpEventQueue();
-      await controller.stop();
-      await controller.uploadCompletedGpx();
+        await controller.start(ActivityType.run);
+        adapter.addPosition(recordingPosition());
+        await pumpEventQueue();
+        await controller.stop();
+        await controller.uploadCompletedGpx();
 
-      final record = (await repository.list()).single;
-      expect(record.uploadStatus, LocalActivityUploadStatus.uploaded);
-      expect(await repository.hasGpx(record), isFalse);
-    });
+        final record = (await repository.list()).single;
+        expect(record.uploadStatus, LocalActivityUploadStatus.uploaded);
+        expect(await repository.hasActivityFile(record), isFalse);
+      },
+    );
 
     test(
       'cleanup failure keeps upload successful and shows cleanup state',
@@ -1183,7 +1189,7 @@ void main() {
           'endurain_cleanup_failed_',
         );
         addTearDown(() => tempDirectory.deleteSync(recursive: true));
-        final repository = _DeleteGpxThrowingRepository(tempDirectory);
+        final repository = _DeleteFileThrowingRepository(tempDirectory);
         final service = _recordingService(adapter: adapter);
         final controller = createTestRecordingController(
           recordingService: service,
@@ -1212,7 +1218,7 @@ void main() {
           record.lastUploadErrorCode,
           AppErrorCode.activityGpxCleanupFailed,
         );
-        expect(await repository.hasGpx(record), isTrue);
+        expect(await repository.hasActivityFile(record), isTrue);
       },
     );
 
@@ -1281,7 +1287,7 @@ class _ThrowingGpxBuilder extends ActivityGpxBuilder {
   Stream<String> chunks({
     required ActivityRecordingState state,
     required Stream<List<TrackRun>> pages,
-    required GpxTrackSamples samples,
+    required TrackSamples samples,
   }) => Stream.error(StateError('GPX generation failed'));
 }
 
@@ -1292,7 +1298,7 @@ class _RetryableGpxBuilder extends ActivityGpxBuilder {
   Stream<String> chunks({
     required ActivityRecordingState state,
     required Stream<List<TrackRun>> pages,
-    required GpxTrackSamples samples,
+    required TrackSamples samples,
   }) {
     if (fail) {
       return Stream.error(StateError('GPX generation failed'));
@@ -1330,7 +1336,11 @@ class _ThrowingLocalActivityRepository extends LocalActivityRepository {
   Future<LocalActivityRecord?> get(String id) async => null;
 
   @override
-  Future<String> writeGpx({required String id, required String gpx}) {
+  Future<String> writeActivityFile({
+    required String id,
+    required ActivityFileFormat format,
+    required String contents,
+  }) {
     throw const AppException(AppErrorCode.activityLocalSaveFailed);
   }
 
@@ -1405,15 +1415,15 @@ class _InertActivityLocationRecorder implements ActivityLocationRecorder {
   Future<void> dispose() async {}
 }
 
-class _DeleteGpxThrowingRepository extends LocalActivityRepository {
-  _DeleteGpxThrowingRepository(Directory dir)
+class _DeleteFileThrowingRepository extends LocalActivityRepository {
+  _DeleteFileThrowingRepository(Directory dir)
     : super(
         supportDirectoryProvider: () async => dir,
         store: createTestActivityStore(dir),
       );
 
   @override
-  Future<void> deleteGpx(LocalActivityRecord record) {
+  Future<void> deleteActivityFile(LocalActivityRecord record) {
     throw const AppException(AppErrorCode.activityLocalDeleteFailed);
   }
 }
@@ -1425,10 +1435,10 @@ class _FakeRetentionSettings extends ActivityRetentionSettingsRepository {
   final bool enabled;
 
   @override
-  Future<bool> isRetainUploadedGpxEnabled() async => enabled;
+  Future<bool> isRetainUploadedFilesEnabled() async => enabled;
 
   @override
-  Future<void> setRetainUploadedGpxEnabled(bool enabled) async {}
+  Future<void> setRetainUploadedFilesEnabled(bool enabled) async {}
 }
 
 ActivityRecordingService _recordingService({

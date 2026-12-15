@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:endurain/core/diagnostics/diagnostics_events.dart';
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/utils/retry_backoff.dart';
@@ -223,7 +224,7 @@ void main() {
           status: LocalActivityUploadStatus.uploaded,
           endedAt: DateTime.utc(2026, 6, 3, 10, 30),
         );
-        await repository.upsert(uploaded.copyWith(gpxCleanupPending: true));
+        await repository.upsert(uploaded.copyWith(fileCleanupPending: true));
         final attemptedKeys = <String?>[];
         final queue = ActivityUploadQueue(
           repository: repository,
@@ -240,7 +241,7 @@ void main() {
         // The cleanup needs no server, so the held upload does not block it.
         expect(attemptedKeys, isEmpty);
         expect(
-          (await repository.get('q_cleanup_after'))!.gpxCleanupPending,
+          (await repository.get('q_cleanup_after'))!.fileCleanupPending,
           isFalse,
         );
         expect(
@@ -704,7 +705,7 @@ void main() {
           status: LocalActivityUploadStatus.uploaded,
           nextUploadAttemptAt: DateTime.utc(2099),
         );
-        await repository.upsert(record.copyWith(gpxCleanupPending: true));
+        await repository.upsert(record.copyWith(fileCleanupPending: true));
         final attemptedKeys = <String?>[];
         final queue = ActivityUploadQueue(
           repository: repository,
@@ -717,7 +718,10 @@ void main() {
 
         // Cleanup involves no upload.
         expect(attemptedKeys, isEmpty);
-        expect((await repository.get('q_cleanup'))!.gpxCleanupPending, isFalse);
+        expect(
+          (await repository.get('q_cleanup'))!.fileCleanupPending,
+          isFalse,
+        );
       });
     });
 
@@ -797,7 +801,11 @@ Future<LocalActivityRecord> _createRecord(
   DateTime? nextUploadAttemptAt,
   DateTime? endedAt,
 }) async {
-  final fileName = await repository.writeGpx(id: id, gpx: '<gpx />');
+  final fileName = await repository.writeActivityFile(
+    id: id,
+    format: ActivityFileFormat.gpx,
+    contents: '<gpx />',
+  );
   final record = LocalActivityRecord(
     id: id,
     activityType: ActivityType.run,
@@ -806,7 +814,7 @@ Future<LocalActivityRecord> _createRecord(
     elapsedDurationSeconds: 1800,
     distanceMeters: 5000,
     pointCount: 40,
-    gpxFileName: fileName,
+    activityFileName: fileName,
     uploadStatus: status,
     createdAt: DateTime.utc(2026, 6, 2, 10, 31),
     updatedAt: DateTime.utc(2026, 6, 2, 10, 31),
@@ -846,7 +854,7 @@ LocalActivityRecord _backingOffRecord(String id, DateTime next) {
     elapsedDurationSeconds: 1800,
     distanceMeters: 5000,
     pointCount: 40,
-    gpxFileName: '$id.gpx',
+    activityFileName: '$id.gpx',
     uploadStatus: LocalActivityUploadStatus.failed,
     createdAt: DateTime.utc(2026, 6, 2, 10, 31),
     updatedAt: DateTime.utc(2026, 6, 2, 10, 31),

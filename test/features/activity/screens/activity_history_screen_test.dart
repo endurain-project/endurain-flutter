@@ -50,9 +50,9 @@ void main() {
     _expectBrightCupertinoText(tester, l10n.activityHistoryEmpty);
   });
 
-  group('ActivityHistoryScreen – GPX retention switch', () {
+  group('ActivityHistoryScreen – file retention switch', () {
     testWidgets('shows the switch above an empty history', (tester) async {
-      final retention = _FakeRetentionSettings()..retainUploadedGpx = false;
+      final retention = _FakeRetentionSettings()..retainUploadedFiles = false;
       final controller = _RetentionHistoryController(retention);
       addTearDown(controller.dispose);
 
@@ -67,10 +67,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text(l10n.activityRetainUploadedGpx), findsOneWidget);
+      expect(find.text(l10n.activityRetainUploadedFiles), findsOneWidget);
       expect(find.text(l10n.activityHistoryEmpty), findsOneWidget);
       expect(
-        tester.getTopLeft(find.text(l10n.activityRetainUploadedGpx)).dy,
+        tester.getTopLeft(find.text(l10n.activityRetainUploadedFiles)).dy,
         lessThan(tester.getTopLeft(find.text(l10n.activityHistoryEmpty)).dy),
       );
       expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
@@ -95,7 +95,7 @@ void main() {
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
 
-      expect(retention.retainUploadedGpx, isFalse);
+      expect(retention.retainUploadedFiles, isFalse);
       expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
     });
 
@@ -116,7 +116,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text(l10n.activityRetainUploadedGpx), findsNothing);
+      expect(find.text(l10n.activityRetainUploadedFiles), findsNothing);
     });
   });
 
@@ -540,7 +540,7 @@ final _pendingRecord = LocalActivityRecord(
   elapsedDurationSeconds: 3661,
   distanceMeters: 5000.0,
   pointCount: 200,
-  gpxFileName: 'rec-1.gpx',
+  activityFileName: 'rec-1.gpx',
   uploadStatus: LocalActivityUploadStatus.pending,
   createdAt: DateTime.utc(2024, 1, 1),
   updatedAt: DateTime.utc(2024, 1, 1),
@@ -554,7 +554,7 @@ final _uploadedRecord = LocalActivityRecord(
   elapsedDurationSeconds: 1800,
   distanceMeters: 3000.0,
   pointCount: 150,
-  gpxFileName: 'rec-2.gpx',
+  activityFileName: 'rec-2.gpx',
   uploadStatus: LocalActivityUploadStatus.uploaded,
   createdAt: DateTime.utc(2024, 1, 2),
   updatedAt: DateTime.utc(2024, 1, 2),
@@ -578,7 +578,7 @@ class _InMemoryHistoryRepository extends LocalActivityRepository {
             elapsedDurationSeconds: 1800,
             distanceMeters: 3000.0,
             pointCount: 100 + i,
-            gpxFileName: 'rec-$i.gpx',
+            activityFileName: 'rec-$i.gpx',
             uploadStatus: LocalActivityUploadStatus.uploaded,
             createdAt: DateTime.utc(2024, 1, 1).subtract(Duration(days: i)),
             updatedAt: DateTime.utc(2024, 1, 1).subtract(Duration(days: i)),
@@ -595,7 +595,7 @@ class _InMemoryHistoryRepository extends LocalActivityRepository {
   }) async => _records.skip(offset).take(limit).toList();
 
   @override
-  Future<bool> hasGpx(LocalActivityRecord record) async => false;
+  Future<bool> hasActivityFile(LocalActivityRecord record) async => false;
 }
 
 class _LoadedEmptyHistoryController extends LocalActivityHistoryController {
@@ -788,13 +788,13 @@ class _RetentionHistoryController extends LocalActivityHistoryController {
 class _FakeRetentionSettings extends ActivityRetentionSettingsRepository {
   _FakeRetentionSettings() : super(preferences: FakePreferencesStore());
 
-  bool retainUploadedGpx = true;
+  bool retainUploadedFiles = true;
 
   @override
-  Future<bool> isRetainUploadedGpxEnabled() async => retainUploadedGpx;
+  Future<bool> isRetainUploadedFilesEnabled() async => retainUploadedFiles;
 
   @override
-  Future<void> setRetainUploadedGpxEnabled(bool enabled) async {
-    retainUploadedGpx = enabled;
+  Future<void> setRetainUploadedFilesEnabled(bool enabled) async {
+    retainUploadedFiles = enabled;
   }
 }

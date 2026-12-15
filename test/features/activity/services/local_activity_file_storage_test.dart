@@ -1,19 +1,20 @@
 import 'dart:io';
 
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
-import 'package:endurain/features/activity/services/local_activity_gpx_storage.dart';
+import 'package:endurain/features/activity/services/local_activity_file_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('LocalActivityGpxStorage', () {
+  group('LocalActivityFileStorage', () {
     late Directory tempDirectory;
-    late LocalActivityGpxStorage storage;
+    late LocalActivityFileStorage storage;
 
     setUp(() async {
       tempDirectory = await Directory.systemTemp.createTemp(
-        'endurain_gpx_storage_',
+        'endurain_file_storage_',
       );
-      storage = LocalActivityGpxStorage(
+      storage = LocalActivityFileStorage(
         supportDirectoryProvider: () async => tempDirectory,
       );
     });
@@ -25,7 +26,11 @@ void main() {
     });
 
     test('writes GPX files with stable private file names', () async {
-      final fileName = await storage.write(id: 'activity_1', gpx: '<gpx />');
+      final fileName = await storage.write(
+        id: 'activity_1',
+        format: ActivityFileFormat.gpx,
+        contents: '<gpx />',
+      );
       final filePath = await storage.readFilePath(fileName);
 
       expect(fileName, 'activity_1.gpx');
@@ -35,14 +40,22 @@ void main() {
     });
 
     test('sanitizes local ids before using them as file names', () async {
-      final fileName = await storage.write(id: '../activity 1', gpx: '<gpx />');
+      final fileName = await storage.write(
+        id: '../activity 1',
+        format: ActivityFileFormat.gpx,
+        contents: '<gpx />',
+      );
 
       expect(fileName, '___activity_1.gpx');
       expect(await storage.exists(fileName), isTrue);
     });
 
     test('deletes GPX files by retained file name', () async {
-      final fileName = await storage.write(id: 'activity_1', gpx: '<gpx />');
+      final fileName = await storage.write(
+        id: 'activity_1',
+        format: ActivityFileFormat.gpx,
+        contents: '<gpx />',
+      );
 
       await storage.delete(fileName);
 
@@ -52,10 +65,15 @@ void main() {
     test(
       'leaves no staging file after a write and replaces in place',
       () async {
-        await storage.write(id: 'activity_1', gpx: '<gpx>old</gpx>');
+        await storage.write(
+          id: 'activity_1',
+          format: ActivityFileFormat.gpx,
+          contents: '<gpx>old</gpx>',
+        );
         final fileName = await storage.write(
           id: 'activity_1',
-          gpx: '<gpx>new</gpx>',
+          format: ActivityFileFormat.gpx,
+          contents: '<gpx>new</gpx>',
         );
 
         final dir = File(await storage.readFilePath(fileName)).parent;
@@ -68,15 +86,23 @@ void main() {
     );
 
     test('sweeps staging files left by an interrupted write', () async {
-      final fileName = await storage.write(id: 'activity_1', gpx: '<gpx />');
+      final fileName = await storage.write(
+        id: 'activity_1',
+        format: ActivityFileFormat.gpx,
+        contents: '<gpx />',
+      );
       final dir = File(await storage.readFilePath(fileName)).parent;
       File('${dir.path}/activity_2.gpx.tmp').writeAsStringSync('<gpx trunc');
       // A fresh instance models the app restarting after the crash.
-      final restarted = LocalActivityGpxStorage(
+      final restarted = LocalActivityFileStorage(
         supportDirectoryProvider: () async => tempDirectory,
       );
 
-      await restarted.write(id: 'activity_3', gpx: '<gpx />');
+      await restarted.write(
+        id: 'activity_3',
+        format: ActivityFileFormat.gpx,
+        contents: '<gpx />',
+      );
 
       expect(File('${dir.path}/activity_2.gpx.tmp').existsSync(), isFalse);
       expect(await restarted.exists('activity_1.gpx'), isTrue);
@@ -86,7 +112,8 @@ void main() {
     test('reads back written GPX contents', () async {
       final fileName = await storage.write(
         id: 'activity_1',
-        gpx: '<gpx>route</gpx>',
+        format: ActivityFileFormat.gpx,
+        contents: '<gpx>route</gpx>',
       );
 
       expect(await storage.read(fileName), '<gpx>route</gpx>');
@@ -105,6 +132,60 @@ void main() {
       );
     });
 
+    test('writes, reads, finds and deletes TCX files', () async {
+      final fileName = await storage.write(
+        id: 'activity_1',
+        format: ActivityFileFormat.tcx,
+        contents: '<TrainingCenterDatabase />',
+      );
+
+      expect(fileName, 'activity_1.tcx');
+      expect(await storage.exists(fileName), isTrue);
+      expect(await storage.read(fileName), '<TrainingCenterDatabase />');
+      expect(File(await storage.readFilePath(fileName)).existsSync(), isTrue);
+
+      await storage.delete(fileName);
+
+      expect(await storage.exists(fileName), isFalse);
+    });
+
+    test('keeps a GPX and a TCX file of the same id apart', () async {
+      final gpx = await storage.write(
+        id: 'activity_1',
+        format: ActivityFileFormat.gpx,
+        contents: '<gpx />',
+      );
+      final tcx = await storage.write(
+        id: 'activity_1',
+        format: ActivityFileFormat.tcx,
+        contents: '<tcx />',
+      );
+
+      expect(await storage.read(gpx), '<gpx />');
+      expect(await storage.read(tcx), '<tcx />');
+    });
+
+    test('rejects file names with any other extension', () async {
+      for (final name in [
+        'activity_1.txt',
+        'activity_1.tcx.tmp',
+        'tcx',
+        '.tcx',
+      ]) {
+        expect(
+          () => storage.readFilePath(name),
+          throwsA(
+            isA<AppException>().having(
+              (exception) => exception.code,
+              'code',
+              AppErrorCode.activityLocalGpxMissing,
+            ),
+          ),
+          reason: name,
+        );
+      }
+    });
+
     test('rejects unsafe file names without exposing paths', () async {
       expect(
         () => storage.readFilePath('../private.gpx'),
@@ -121,8 +202,16 @@ void main() {
     test(
       'deleteAll removes every GPX file and leaves the active log',
       () async {
-        final first = await storage.write(id: 'activity_1', gpx: '<gpx />');
-        final second = await storage.write(id: 'activity_2', gpx: '<gpx />');
+        final first = await storage.write(
+          id: 'activity_1',
+          format: ActivityFileFormat.gpx,
+          contents: '<gpx />',
+        );
+        final second = await storage.write(
+          id: 'activity_2',
+          format: ActivityFileFormat.gpx,
+          contents: '<gpx />',
+        );
         final active = Directory(
           '${tempDirectory.path}/activity_records/active',
         )..createSync(recursive: true);
@@ -142,10 +231,18 @@ void main() {
     });
 
     test('a write after deleteAll recreates the directory', () async {
-      await storage.write(id: 'activity_1', gpx: '<gpx />');
+      await storage.write(
+        id: 'activity_1',
+        format: ActivityFileFormat.gpx,
+        contents: '<gpx />',
+      );
       await storage.deleteAll();
 
-      final fileName = await storage.write(id: 'activity_2', gpx: '<gpx />');
+      final fileName = await storage.write(
+        id: 'activity_2',
+        format: ActivityFileFormat.gpx,
+        contents: '<gpx />',
+      );
 
       expect(await storage.read(fileName), '<gpx />');
     });

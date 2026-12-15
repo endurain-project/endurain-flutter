@@ -111,7 +111,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Vietinis GPX failas nepasiekiamas';
+      'Vietinis veiklos failas nepasiekiamas';
 
   @override
   String get errorActivityLocalLoadFailed => 'Nepavyko įkelti vietinių veiklų';
@@ -642,17 +642,17 @@ class AppLocalizationsLt extends AppLocalizations {
   String get activityDeleteLocal => 'Ištrinti vietinę kopiją';
 
   @override
-  String get activityExportGpx => 'Bendrinti GPX failą';
+  String get activityExportFile => 'Bendrinti veiklos failą';
 
   @override
-  String get activityExportGpxSubject => 'Endurain veiklos GPX';
+  String get activityExportFileSubject => 'Endurain veikla';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Ištrinti vietinę veiklą?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Iš šio įrenginio bus pašalintas vietinės veiklos įrašas ir GPX failas.';
+      'Iš šio įrenginio bus pašalintas vietinės veiklos įrašas ir veiklos failas.';
 
   @override
   String get activityStart => 'Pradėti';
@@ -773,11 +773,11 @@ class AppLocalizationsLt extends AppLocalizations {
       'Užbaigtos veiklos, įrašytos šiame įrenginyje';
 
   @override
-  String get activityRetainUploadedGpx => 'Išsaugoti įkeltus GPX failus';
+  String get activityRetainUploadedFiles => 'Išsaugoti įkeltus veiklos failus';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Po įkėlimo užbaigtus maršrutų failus saugo privačioje programos saugykloje.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Po įkėlimo užbaigtus veiklos failus saugo privačioje programos saugykloje.';
 
   @override
   String get activityAutoPauseTitle => 'Automatinė pauzė';
@@ -949,16 +949,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Įkėlimas';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX failas';
+  String get activityHistoryFileStatus => 'Veiklos failas';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Veiklos maršruto žemėlapis';
 
   @override
-  String get activityHistoryGpxAvailable => 'Įrašyta šiame įrenginyje';
+  String get activityHistoryFileAvailable => 'Įrašyta šiame įrenginyje';
 
   @override
-  String get activityHistoryGpxMissing => 'Nepasiekiama šiame įrenginyje';
+  String get activityHistoryFileMissing => 'Nepasiekiama šiame įrenginyje';
 
   @override
   String get mapTab => 'Žemėlapis';

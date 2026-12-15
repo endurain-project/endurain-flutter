@@ -6,13 +6,14 @@ import 'package:share_plus/share_plus.dart';
 
 void main() {
   group('ShareService', () {
-    test('builds GPX share params for all file paths', () async {
+    test('builds share params for all file paths', () async {
       final adapter = _FakeShareAdapter();
       final service = ShareService(adapter: adapter);
       const rect = Rect.fromLTWH(8, 16, 24, 32);
 
       await service.shareFiles(
         const ['/tmp/first.gpx', '/tmp/second.gpx'],
+        mimeType: 'application/gpx+xml',
         subject: 'Morning run',
         sharePositionOrigin: rect,
       );
@@ -33,7 +34,9 @@ void main() {
       final adapter = _FakeShareAdapter();
       final service = ShareService(adapter: adapter);
 
-      await service.shareFiles(const ['/tmp/activity.gpx']);
+      await service.shareFiles(const [
+        '/tmp/activity.gpx',
+      ], mimeType: 'application/gpx+xml');
 
       final params = adapter.calls.single;
       final files = params.files!;
@@ -47,7 +50,9 @@ void main() {
       final service = ShareService(adapter: adapter);
 
       expect(
-        () => service.shareFiles(const ['/tmp/activity.gpx']),
+        () => service.shareFiles(const [
+          '/tmp/activity.gpx',
+        ], mimeType: 'application/gpx+xml'),
         throwsA(isA<StateError>()),
       );
     });

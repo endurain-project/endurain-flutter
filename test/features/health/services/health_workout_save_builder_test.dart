@@ -16,7 +16,7 @@ void main() {
         elapsedDurationSeconds: 1500,
         distanceMeters: distanceMeters,
         pointCount: 3,
-        gpxFileName: 'local-1.gpx',
+        activityFileName: 'local-1.gpx',
         uploadStatus: LocalActivityUploadStatus.pending,
         createdAt: start,
         updatedAt: start,

@@ -1,7 +1,8 @@
 import 'package:endurain/core/config/api_endpoints.dart';
 import 'package:endurain/core/constants/api_constants.dart';
 
-/// Where a GPX is uploaded to and where the job of an upload is read.
+/// Where an activity file is uploaded to and where the job of an upload is
+/// read.
 class ActivityUploadConfig {
   const ActivityUploadConfig({
     required this.endpoint,
@@ -44,7 +45,7 @@ class ActivityUploadConfig {
   }
 }
 
-/// One GPX upload and the profile it must be sent as.
+/// One activity file upload and the profile it must be sent as.
 class ActivityUploadRequest {
   const ActivityUploadRequest({
     required this.filePath,

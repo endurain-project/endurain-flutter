@@ -111,7 +111,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Miestny súbor GPX nie je k dispozícii';
+      'Miestny súbor aktivity nie je k dispozícii';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -645,17 +645,17 @@ class AppLocalizationsSk extends AppLocalizations {
   String get activityDeleteLocal => 'Odstrániť miestnu kópiu';
 
   @override
-  String get activityExportGpx => 'Zdieľať súbor GPX';
+  String get activityExportFile => 'Zdieľať súbor aktivity';
 
   @override
-  String get activityExportGpxSubject => 'GPX aktivity Endurain';
+  String get activityExportFileSubject => 'Aktivita Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Odstrániť miestnu aktivitu?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Týmto sa z tohto zariadenia odstráni záznam miestnej aktivity a súbor GPX.';
+      'Týmto sa z tohto zariadenia odstráni záznam miestnej aktivity a súbor aktivity.';
 
   @override
   String get activityStart => 'Spustiť';
@@ -776,11 +776,11 @@ class AppLocalizationsSk extends AppLocalizations {
       'Dokončené aktivity uložené v tomto zariadení';
 
   @override
-  String get activityRetainUploadedGpx => 'Ponechať nahraté súbory GPX';
+  String get activityRetainUploadedFiles => 'Ponechať nahraté súbory aktivít';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Po nahraní ukladá dokončené súbory trás do súkromného úložiska aplikácie.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Po nahraní ukladá dokončené súbory aktivít do súkromného úložiska aplikácie.';
 
   @override
   String get activityAutoPauseTitle => 'Automatická pauza';
@@ -969,16 +969,16 @@ class AppLocalizationsSk extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Nahranie';
 
   @override
-  String get activityHistoryGpxStatus => 'Súbor GPX';
+  String get activityHistoryFileStatus => 'Súbor aktivity';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Mapa trasy aktivity';
 
   @override
-  String get activityHistoryGpxAvailable => 'Uložené v tomto zariadení';
+  String get activityHistoryFileAvailable => 'Uložené v tomto zariadení';
 
   @override
-  String get activityHistoryGpxMissing =>
+  String get activityHistoryFileMissing =>
       'Nie je k dispozícii v tomto zariadení';
 
   @override

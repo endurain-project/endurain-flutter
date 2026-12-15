@@ -2,12 +2,12 @@ import 'package:endurain/features/activity/models/activity_recording_state.dart'
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recorded_track.dart';
-import 'package:endurain/features/activity/models/stored_gpx.dart';
+import 'package:endurain/features/activity/models/stored_activity_file.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_gpx_builder.dart';
 import 'package:endurain/features/activity/services/activity_track_metrics_calculator.dart';
-import 'package:endurain/features/activity/services/gpx_track_samples.dart';
 import 'package:endurain/features/activity/services/local_activity_summary_builder.dart';
+import 'package:endurain/features/activity/services/track_samples.dart';
 
 /// Turns a completed recording into a stored, upload-pending local activity:
 /// writes the GPX, builds the summary and persists the record.
@@ -52,17 +52,17 @@ class ActivityFinalizer {
   /// cannot be stored, and any other error when the points cannot be read or
   /// the document built; callers map that to their own failure (the recorder
   /// keeps the session for a retry, the watch leaves the handoff queued).
-  Future<StoredGpx> writeGpx({
+  Future<StoredActivityFile> writeGpx({
     required ActivityRecordingState state,
     required Stream<List<TrackRun>> pages,
     required String id,
   }) async {
-    final samples = GpxTrackSamples();
+    final samples = TrackSamples();
     final fileName = await _repository.writeGpxChunks(
       id: id,
       chunks: _gpxBuilder.chunks(state: state, pages: pages, samples: samples),
     );
-    return StoredGpx(
+    return StoredActivityFile(
       fileName: fileName,
       metrics: _metricsCalculator.calculate(
         samples,
@@ -71,20 +71,20 @@ class ActivityFinalizer {
     );
   }
 
-  /// Builds the summary from [state] and persists the pending record for
-  /// [id], whose GPX is stored as [gpx], then queues it for Health unless
+  /// Builds the summary from [state] and persists the pending record for [id],
+  /// whose activity file is stored as [file], then queues it for Health unless
   /// [saveToHealth] is off (a watch that saves its workouts itself).
   Future<LocalActivityRecord> persist({
     required ActivityRecordingState state,
     required String id,
-    required StoredGpx gpx,
+    required StoredActivityFile file,
     String? connectionOrigin,
     String? connectionProfileId,
     bool saveToHealth = true,
   }) async {
     final createdAt = _now().toUtc();
     final record = _summaryBuilder
-        .build(state: state, id: id, gpx: gpx, createdAt: createdAt)
+        .build(state: state, id: id, file: file, createdAt: createdAt)
         .copyWith(
           connectionOrigin: connectionOrigin,
           connectionProfileId: connectionProfileId,
@@ -107,7 +107,7 @@ class ActivityFinalizer {
   }) async => persist(
     state: state,
     id: id,
-    gpx: await writeGpx(state: state, pages: pages, id: id),
+    file: await writeGpx(state: state, pages: pages, id: id),
     connectionOrigin: connectionOrigin,
     connectionProfileId: connectionProfileId,
     saveToHealth: saveToHealth,

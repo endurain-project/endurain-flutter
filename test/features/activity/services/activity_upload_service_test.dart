@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:endurain/core/config/api_endpoints.dart';
 import 'package:endurain/core/config/app_config.dart';
 import 'package:endurain/core/constants/api_constants.dart';
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
@@ -67,7 +68,7 @@ void main() {
             },
       );
 
-      await service.uploadGpx(
+      await service.uploadActivityFile(
         const ActivityUploadRequest(filePath: '/tmp/activity.gpx'),
       );
 
@@ -100,7 +101,7 @@ void main() {
             },
       );
 
-      await service.uploadGpx(
+      await service.uploadActivityFile(
         const ActivityUploadRequest(
           filePath: '/tmp/activity.gpx',
           idempotencyKey: 'activity-123',
@@ -114,7 +115,7 @@ void main() {
       final service = ActivityUploadService();
 
       await expectLater(
-        service.uploadGpx(
+        service.uploadActivityFile(
           const ActivityUploadRequest(filePath: '/tmp/activity.gpx'),
         ),
         throwsA(
@@ -149,7 +150,7 @@ void main() {
         }) => Future.value(http.StreamedResponse(body.stream, 200)),
       );
 
-      await service.uploadGpx(_request());
+      await service.uploadActivityFile(_request());
       expect(listened, isTrue);
     });
 
@@ -159,7 +160,7 @@ void main() {
         final service = _serviceReturningStatus(422);
 
         await expectLater(
-          service.uploadGpx(_request()),
+          service.uploadActivityFile(_request()),
           throwsA(
             isA<AppException>()
                 .having(
@@ -194,7 +195,7 @@ void main() {
       );
 
       await expectLater(
-        service.uploadGpx(_request()),
+        service.uploadActivityFile(_request()),
         throwsA(
           isA<AppException>().having(
             (exception) => exception.code,
@@ -235,9 +236,57 @@ void main() {
         expect(result.uploadStatus, LocalActivityUploadStatus.uploaded);
         expect(result.uploadedAt, now);
         expect(result.lastUploadErrorCode, isNull);
-        expect(await repository.hasGpx(result), isTrue);
+        expect(await repository.hasActivityFile(result), isTrue);
       },
     );
+
+    test('hands the TCX file of a TCX record to the uploader', () async {
+      final record = await _createRecord(
+        repository,
+        id: 'svc_tcx',
+        format: ActivityFileFormat.tcx,
+        contents: '<TrainingCenterDatabase />',
+      );
+      String? uploadedPath;
+      final service = ActivityUploadService(
+        config: const ActivityUploadConfig(
+          endpoint: '/upload',
+          fieldName: 'file',
+        ),
+        activeConnectionProfile: () async => const ConnectionProfile(
+          id: 'profile-1',
+          origin: 'https://example.test',
+          kind: ConnectionKind.selfHosted,
+        ),
+        uploadFile:
+            (
+              _,
+              path,
+              _, {
+              idempotencyKey,
+              expectedOrigin,
+              expectedProfileId,
+            }) async {
+              uploadedPath = path;
+              return http.StreamedResponse(
+                const Stream<List<int>>.empty(),
+                201,
+              );
+            },
+      );
+
+      final result = await service.performUploadAttempt(
+        record: record,
+        repository: repository,
+      );
+
+      expect(result.uploadStatus, LocalActivityUploadStatus.uploaded);
+      expect(uploadedPath, endsWith('svc_tcx.tcx'));
+      expect(
+        File(uploadedPath!).readAsStringSync(),
+        '<TrainingCenterDatabase />',
+      );
+    });
 
     test(
       'originless record is claimed for the active profile and uploaded',
@@ -534,7 +583,7 @@ void main() {
         uploadedAt: DateTime.utc(2026, 6, 8),
       );
       await repository.upsert(uploaded);
-      await repository.deleteGpx(uploaded);
+      await repository.deleteActivityFile(uploaded);
       var uploadCalls = 0;
       final service = ActivityUploadService(
         config: const ActivityUploadConfig(
@@ -646,7 +695,7 @@ void main() {
 
       expect(result.uploadStatus, LocalActivityUploadStatus.uploaded);
       expect(result.lastUploadErrorCode, AppErrorCode.activityGpxCleanupFailed);
-      expect(await cleanupThrowingRepository.hasGpx(result), isTrue);
+      expect(await cleanupThrowingRepository.hasActivityFile(result), isTrue);
 
       final persisted = await cleanupThrowingRepository.get(record.id);
       expect(persisted!.uploadStatus, LocalActivityUploadStatus.uploaded);
@@ -654,7 +703,7 @@ void main() {
         persisted.lastUploadErrorCode,
         AppErrorCode.activityGpxCleanupFailed,
       );
-      expect(persisted.gpxCleanupPending, isTrue);
+      expect(persisted.fileCleanupPending, isTrue);
     });
 
     test('retries uploaded GPX cleanup without uploading again', () async {
@@ -687,7 +736,7 @@ void main() {
         repository: repository,
         retentionRepository: retained,
       );
-      await repository.upsert(first.copyWith(gpxCleanupPending: true));
+      await repository.upsert(first.copyWith(fileCleanupPending: true));
 
       final result = await service.performUploadAttempt(
         record: first,
@@ -696,8 +745,8 @@ void main() {
       );
 
       expect(uploads, 1);
-      expect(result.gpxCleanupPending, isFalse);
-      expect(await repository.hasGpx(result), isFalse);
+      expect(result.fileCleanupPending, isFalse);
+      expect(await repository.hasActivityFile(result), isFalse);
     });
 
     test(
@@ -707,7 +756,7 @@ void main() {
         final needed = {record.id};
         final service = _serviceReturningStatus(
           201,
-          isGpxStillNeeded: (id) async => needed.contains(id),
+          isFileStillNeeded: (id) async => needed.contains(id),
         );
         const deleting = _FakeRetentionSettings(enabled: false);
 
@@ -718,9 +767,9 @@ void main() {
         );
 
         expect(uploaded.uploadStatus, LocalActivityUploadStatus.uploaded);
-        expect(uploaded.gpxCleanupPending, isTrue);
+        expect(uploaded.fileCleanupPending, isTrue);
         expect(uploaded.lastUploadErrorCode, isNull);
-        expect(await repository.hasGpx(uploaded), isTrue);
+        expect(await repository.hasActivityFile(uploaded), isTrue);
 
         needed.clear();
         final cleaned = await service.performUploadAttempt(
@@ -729,8 +778,8 @@ void main() {
           retentionRepository: deleting,
         );
 
-        expect(cleaned.gpxCleanupPending, isFalse);
-        expect(await repository.hasGpx(cleaned), isFalse);
+        expect(cleaned.fileCleanupPending, isFalse);
+        expect(await repository.hasActivityFile(cleaned), isFalse);
       },
     );
 
@@ -1088,7 +1137,7 @@ void main() {
         ]);
       });
 
-      test('uploadGpx carries Retry-After on the exception', () async {
+      test('uploadActivityFile carries Retry-After on the exception', () async {
         final service = ActivityUploadService(
           config: const ActivityUploadConfig(
             endpoint: '/upload',
@@ -1110,7 +1159,7 @@ void main() {
         );
 
         await expectLater(
-          service.uploadGpx(_request()),
+          service.uploadActivityFile(_request()),
           throwsA(
             isA<AppException>()
                 .having((e) => e.details, 'details', 'HTTP 429')
@@ -1146,7 +1195,7 @@ void main() {
         );
 
         await expectLater(
-          service.uploadGpx(_request()),
+          service.uploadActivityFile(_request()),
           throwsA(
             isA<AppException>().having(
               (e) => e.retryAfter,
@@ -1374,7 +1423,7 @@ class _ReadPathThrowingRepository extends LocalActivityRepository {
       );
 
   @override
-  Future<String> readGpxFilePath(LocalActivityRecord record) {
+  Future<String> readActivityFilePath(LocalActivityRecord record) {
     throw StateError('unexpected bug');
   }
 }
@@ -1387,7 +1436,7 @@ class _DeleteGpxThrowingRepository extends LocalActivityRepository {
       );
 
   @override
-  Future<void> deleteGpx(LocalActivityRecord record) {
+  Future<void> deleteActivityFile(LocalActivityRecord record) {
     throw const AppException(AppErrorCode.activityLocalDeleteFailed);
   }
 }
@@ -1398,19 +1447,19 @@ class _FakeRetentionSettings implements ActivityRetentionSettingsRepository {
   final bool enabled;
 
   @override
-  Future<bool> isRetainUploadedGpxEnabled() async => enabled;
+  Future<bool> isRetainUploadedFilesEnabled() async => enabled;
 
   @override
-  Future<void> setRetainUploadedGpxEnabled(bool enabled) async {}
+  Future<void> setRetainUploadedFilesEnabled(bool enabled) async {}
 }
 
 ActivityUploadService _serviceReturningStatus(
   int statusCode, {
-  Future<bool> Function(String recordId)? isGpxStillNeeded,
+  Future<bool> Function(String recordId)? isFileStillNeeded,
 }) {
   return ActivityUploadService(
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
-    isGpxStillNeeded: isGpxStillNeeded,
+    isFileStillNeeded: isFileStillNeeded,
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
           return http.StreamedResponse(
@@ -1446,8 +1495,14 @@ Future<LocalActivityRecord> _createRecord(
   required String id,
   String? connectionOrigin = 'https://example.test',
   String? connectionProfileId = 'profile-1',
+  ActivityFileFormat format = ActivityFileFormat.gpx,
+  String contents = '<gpx />',
 }) async {
-  final fileName = await repository.writeGpx(id: id, gpx: '<gpx />');
+  final fileName = await repository.writeActivityFile(
+    id: id,
+    format: format,
+    contents: contents,
+  );
   final record = LocalActivityRecord(
     id: id,
     activityType: ActivityType.run,
@@ -1456,7 +1511,7 @@ Future<LocalActivityRecord> _createRecord(
     elapsedDurationSeconds: 1800,
     distanceMeters: 5000,
     pointCount: 40,
-    gpxFileName: fileName,
+    activityFileName: fileName,
     uploadStatus: LocalActivityUploadStatus.pending,
     createdAt: DateTime.utc(2026, 6, 2, 10, 31),
     updatedAt: DateTime.utc(2026, 6, 2, 10, 31),

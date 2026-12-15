@@ -13,7 +13,7 @@ import 'package:endurain/features/activity/services/activity_upload_config.dart'
 import 'package:endurain/features/activity/services/activity_upload_retry_policy.dart';
 import 'package:endurain/features/activity/services/ingestion_job_poller.dart';
 import 'package:endurain/features/activity/services/uploaded_activity_metrics_service.dart';
-import 'package:endurain/features/activity/services/uploaded_gpx_cleanup.dart';
+import 'package:endurain/features/activity/services/uploaded_file_cleanup.dart';
 import 'package:http/http.dart' as http;
 
 export 'activity_upload_config.dart'
@@ -27,7 +27,7 @@ export 'ingestion_job_poller.dart'
         IngestionJobRead,
         IngestionPollPolicy;
 
-/// Uploads a GPX file to the activity import endpoint.
+/// Uploads an activity file (GPX or TCX) to the activity import endpoint.
 ///
 /// The single injection seam for the transport. In production this is
 /// `ApiClient.uploadFile` (token-refreshing, profile-scoped multipart); tests
@@ -53,7 +53,7 @@ class ActivityUploadService {
     IngestionPollPolicy? pollPolicy,
     UploadedActivityMetricsService? uploadedMetrics,
     Future<ConnectionProfile?> Function()? activeConnectionProfile,
-    Future<bool> Function(String recordId)? isGpxStillNeeded,
+    Future<bool> Function(String recordId)? isFileStillNeeded,
     this._ensureServerSupported,
   }) : _config = config,
        _uploadFile = uploadFile,
@@ -67,7 +67,7 @@ class ActivityUploadService {
              ),
        _uploadedMetrics = uploadedMetrics,
        _activeConnectionProfile = activeConnectionProfile,
-       _gpxCleanup = UploadedGpxCleanup(isGpxStillNeeded: isGpxStillNeeded);
+       _fileCleanup = UploadedFileCleanup(isFileStillNeeded: isFileStillNeeded);
 
   final ActivityUploadConfig? _config;
   final ActivityFileUploader? _uploadFile;
@@ -76,7 +76,7 @@ class ActivityUploadService {
   final IngestionJobPoller? _jobPoller;
   final UploadedActivityMetricsService? _uploadedMetrics;
   final Future<ConnectionProfile?> Function()? _activeConnectionProfile;
-  final UploadedGpxCleanup _gpxCleanup;
+  final UploadedFileCleanup _fileCleanup;
 
   /// Throws `serverVersionUnsupported` while the server is older than this
   /// app supports, so nothing is sent that the server would refuse.
@@ -86,9 +86,9 @@ class ActivityUploadService {
   bool get isConfigured =>
       (_config?.isConfigured ?? false) && _uploadFile != null;
 
-  /// Uploads one GPX and returns the id of the server activity it became, or
-  /// `null` when the server names none.
-  Future<String?> uploadGpx(ActivityUploadRequest request) async {
+  /// Uploads one activity file and returns the id of the server activity it
+  /// became, or `null` when the server names none.
+  Future<String?> uploadActivityFile(ActivityUploadRequest request) async {
     final config = _config;
     final uploader = _uploadFile;
     if (config == null || !config.isConfigured || uploader == null) {
@@ -228,8 +228,8 @@ class ActivityUploadService {
   }
 
   /// Performs a complete upload workflow for [record]:
-  /// pending → upsert → GPX read → upload → uploaded → retention cleanup →
-  /// the server's metrics.
+  /// pending → upsert → file read → upload → uploaded →
+  /// retention cleanup → the server's metrics.
   ///
   /// On failure the record is persisted as [LocalActivityUploadStatus.failed]
   /// and the exception is re-thrown so callers can update UI state.
@@ -238,7 +238,7 @@ class ActivityUploadService {
   /// up to [ActivityUploadRetryPolicy.maxAttempts] times before giving up.
   ///
   /// Returns the final [LocalActivityRecord] with an `uploaded` status on
-  /// success. If the server upload succeeds but post-upload GPX cleanup fails,
+  /// success. If the server upload succeeds but post-upload file cleanup fails,
   /// the record remains `uploaded` and carries
   /// [AppErrorCode.activityGpxCleanupFailed] in [LocalActivityRecord.lastUploadErrorCode].
   Future<LocalActivityRecord> performUploadAttempt({
@@ -313,8 +313,8 @@ class ActivityUploadService {
       );
     }
     if (current.uploadStatus == LocalActivityUploadStatus.uploaded) {
-      if (current.gpxCleanupPending) {
-        return _retryUploadedGpxCleanup(
+      if (current.fileCleanupPending) {
+        return _retryUploadedFileCleanup(
           record: current,
           repository: repository,
           retentionRepository: retentionRepository,
@@ -360,8 +360,8 @@ class ActivityUploadService {
           throw const AppException(AppErrorCode.activityUploadNotConfigured);
         }
         await _ensureServerSupported?.call();
-        final filePath = await repository.readGpxFilePath(updated);
-        serverActivityId = await uploadGpx(
+        final filePath = await repository.readActivityFilePath(updated);
+        serverActivityId = await uploadActivityFile(
           ActivityUploadRequest(
             filePath: filePath,
             idempotencyKey: updated.effectiveIdempotencyKey,
@@ -385,7 +385,7 @@ class ActivityUploadService {
           throw const AppException(AppErrorCode.activityLocalActivityNotFound);
         }
 
-        final cleanup = await _gpxCleanup.run(
+        final cleanup = await _fileCleanup.run(
           record: updated,
           repository: repository,
           retentionRepository: retentionRepository,
@@ -394,7 +394,7 @@ class ActivityUploadService {
           updated = updated.copyWith(
             updatedAt: clock().toUtc(),
             lastUploadErrorCode: cleanup.error?.code,
-            gpxCleanupPending: true,
+            fileCleanupPending: true,
           );
           await repository.updateIfPresent(updated);
         }
@@ -456,20 +456,20 @@ class ActivityUploadService {
         : AppErrorCode.activityUploadFailed;
   }
 
-  Future<LocalActivityRecord> _retryUploadedGpxCleanup({
+  Future<LocalActivityRecord> _retryUploadedFileCleanup({
     required LocalActivityRecord record,
     required LocalActivityRepository repository,
     required ActivityRetentionSettingsRepository? retentionRepository,
     required DateTime Function() now,
   }) async {
-    final cleanup = await _gpxCleanup.run(
+    final cleanup = await _fileCleanup.run(
       record: record,
       repository: repository,
       retentionRepository: retentionRepository,
     );
     final updated = record.copyWith(
       updatedAt: now().toUtc(),
-      gpxCleanupPending: cleanup.isPending,
+      fileCleanupPending: cleanup.isPending,
       lastUploadErrorCode: cleanup.error?.code,
     );
     await repository.updateIfPresent(updated);

@@ -28,7 +28,7 @@ import 'package:endurain/features/activity/services/activity_recording_service.d
 import 'package:endurain/features/activity/services/activity_upload_queue.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
 import 'package:endurain/features/activity/services/audio_announcement_preview_adapter.dart';
-import 'package:endurain/features/activity/services/local_activity_gpx_storage.dart';
+import 'package:endurain/features/activity/services/local_activity_file_storage.dart';
 import 'package:endurain/features/activity/services/local_activity_summary_builder.dart';
 import 'package:endurain/features/activity/services/native_activity_recorder_channel.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_adapter.dart';
@@ -53,14 +53,14 @@ class ActivityModule {
     required SensorsModule sensors,
     Future<void> Function(ConnectionProfile profile)? reconcileProfile,
     Future<void> Function(LocalActivityRecord record)? queueHealthSave,
-    Future<bool> Function(String recordId)? isGpxStillNeeded,
+    Future<bool> Function(String recordId)? isFileStillNeeded,
     Future<void> Function()? onRecordingStored,
   }) : _infra = infra,
        _auth = auth,
        _sensors = sensors,
        _reconcileProfile = reconcileProfile,
        _queueHealthSave = queueHealthSave,
-       _isGpxStillNeeded = isGpxStillNeeded,
+       _isFileStillNeeded = isFileStillNeeded,
        _onRecordingStored = onRecordingStored;
 
   final AppInfrastructure _infra;
@@ -72,11 +72,11 @@ class ActivityModule {
   /// cross-feature legacy-profile migration.
   final Future<void> Function(ConnectionProfile profile)? _reconcileProfile;
 
-  /// The save of recordings to Health, which the health feature owns: queues
-  /// a stored recording, tells whether its GPX is still needed, and saves
-  /// after a phone recording is stored.
+  /// The save of recordings to Health, which the health feature owns: queues a
+  /// stored recording, tells whether its activity file is still needed, and
+  /// saves after a phone recording is stored.
   final Future<void> Function(LocalActivityRecord record)? _queueHealthSave;
-  final Future<bool> Function(String recordId)? _isGpxStillNeeded;
+  final Future<bool> Function(String recordId)? _isFileStillNeeded;
   final Future<void> Function()? _onRecordingStored;
 
   late final ActivityUploadService upload = ActivityUploadService(
@@ -84,7 +84,7 @@ class ActivityModule {
     config: ActivityUploadConfig.fromEndpoints(_infra.endpoints),
     retryPolicy: const ActivityUploadRetryPolicy(maxAttempts: 3),
     activeConnectionProfile: _auth.session.getConnectionProfile,
-    isGpxStillNeeded: _isGpxStillNeeded,
+    isFileStillNeeded: _isFileStillNeeded,
     ensureServerSupported: _auth.serverCompatibility.ensureSupported,
     fetchIngestionJob: (endpoint, {expectedOrigin, expectedProfileId}) async {
       final read = await _auth.apiClient.getJsonObjectWithHeaders(
@@ -107,10 +107,10 @@ class ActivityModule {
     ),
   );
 
-  late final LocalActivityGpxStorage gpxStorage = LocalActivityGpxStorage();
+  late final LocalActivityFileStorage fileStorage = LocalActivityFileStorage();
 
   late final LocalActivityRepository localActivities = LocalActivityRepository(
-    gpxStorage: gpxStorage,
+    fileStorage: fileStorage,
     store: SqfliteActivityStore(),
   );
 

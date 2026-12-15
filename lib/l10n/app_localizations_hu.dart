@@ -112,7 +112,8 @@ class AppLocalizationsHu extends AppLocalizations {
       'A jelszó vagy a kód helytelen';
 
   @override
-  String get errorActivityLocalGpxMissing => 'A helyi GPX-fájl nem érhető el';
+  String get errorActivityLocalGpxMissing =>
+      'A helyi tevékenységfájl nem érhető el';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -651,17 +652,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityDeleteLocal => 'Helyi másolat törlése';
 
   @override
-  String get activityExportGpx => 'GPX-fájl megosztása';
+  String get activityExportFile => 'Tevékenységfájl megosztása';
 
   @override
-  String get activityExportGpxSubject => 'Endurain tevékenység GPX';
+  String get activityExportFileSubject => 'Endurain tevékenység';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Törli a helyi tevékenységet?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Ez eltávolítja a helyi tevékenységrekordot és a GPX-fájlt erről az eszközről.';
+      'Ez eltávolítja a helyi tevékenységrekordot és a tevékenységfájlt erről az eszközről.';
 
   @override
   String get activityStart => 'Indítás';
@@ -783,11 +784,12 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az eszközön mentett befejezett tevékenységek';
 
   @override
-  String get activityRetainUploadedGpx => 'Feltöltött GPX-fájlok megtartása';
+  String get activityRetainUploadedFiles =>
+      'Feltöltött tevékenységfájlok megtartása';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'A befejezett útvonalfájlokat a feltöltés után az alkalmazás privát tárhelyén tárolja.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'A befejezett tevékenységfájlokat a feltöltés után az alkalmazás privát tárhelyén tárolja.';
 
   @override
   String get activityAutoPauseTitle => 'Automatikus szüneteltetés';
@@ -960,17 +962,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Feltöltés';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX-fájl';
+  String get activityHistoryFileStatus => 'Tevékenységfájl';
 
   @override
   String get activityRouteMapSemanticsLabel =>
       'A tevékenység útvonalának térképe';
 
   @override
-  String get activityHistoryGpxAvailable => 'Az eszközön mentve';
+  String get activityHistoryFileAvailable => 'Az eszközön mentve';
 
   @override
-  String get activityHistoryGpxMissing => 'Az eszközön nem érhető el';
+  String get activityHistoryFileMissing => 'Az eszközön nem érhető el';
 
   @override
   String get mapTab => 'Térkép';

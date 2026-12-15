@@ -11,7 +11,7 @@ import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The summary of a recorded activity on its details screen: type, times,
-/// distance, speeds, points and upload and GPX status.
+/// distance, speeds, points and upload and activity file status.
 class ActivityDetailsSummary extends StatelessWidget {
   const ActivityDetailsSummary({
     super.key,
@@ -91,14 +91,14 @@ class ActivityDetailsSummary extends StatelessWidget {
           subtitle: _uploadStatusDetails(context, l10n, record),
         ),
         FutureBuilder<bool>(
-          future: controller.hasGpx(record),
+          future: controller.hasActivityFile(record),
           builder: (context, snapshot) {
-            final hasGpx = snapshot.data ?? false;
+            final hasActivityFile = snapshot.data ?? false;
             return AdaptiveListTile(
-              title: l10n.activityHistoryGpxStatus,
-              subtitle: hasGpx
-                  ? l10n.activityHistoryGpxAvailable
-                  : l10n.activityHistoryGpxMissing,
+              title: l10n.activityHistoryFileStatus,
+              subtitle: hasActivityFile
+                  ? l10n.activityHistoryFileAvailable
+                  : l10n.activityHistoryFileMissing,
             );
           },
         ),

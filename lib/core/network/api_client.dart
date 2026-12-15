@@ -28,7 +28,7 @@ import 'package:http/http.dart' as http;
 /// Two request families share this machinery:
 /// - authenticated JSON verbs ([getJsonObject], [getJson], [postJsonObject])
 ///   for the server-sync endpoints, and
-/// - multipart [uploadFile] for activity GPX uploads.
+/// - multipart [uploadFile] for activity file uploads.
 ///
 /// The unauthenticated auth/SSO/server-settings calls that first establish a
 /// session use [BaseHttpClient] directly instead.

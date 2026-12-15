@@ -1,26 +1,27 @@
 import 'dart:io';
 
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_store.dart';
 import 'package:endurain/features/activity/repositories/sqflite_activity_store.dart';
-import 'package:endurain/features/activity/services/local_activity_gpx_storage.dart';
+import 'package:endurain/features/activity/services/local_activity_file_storage.dart';
 import 'package:flutter/foundation.dart';
 
 /// Facade that combines metadata storage (delegated to [LocalActivityStore])
-/// with GPX file I/O owned by [LocalActivityGpxStorage].
+/// with activity file I/O owned by [LocalActivityFileStorage].
 class LocalActivityRepository {
   LocalActivityRepository({
     Future<Directory> Function()? supportDirectoryProvider,
-    LocalActivityGpxStorage? gpxStorage,
+    LocalActivityFileStorage? fileStorage,
     LocalActivityStore? store,
-  }) : _gpxStorage =
-           gpxStorage ??
-           LocalActivityGpxStorage(
+  }) : _fileStorage =
+           fileStorage ??
+           LocalActivityFileStorage(
              supportDirectoryProvider: supportDirectoryProvider,
            ),
        _store = store ?? SqfliteActivityStore();
 
-  final LocalActivityGpxStorage _gpxStorage;
+  final LocalActivityFileStorage _fileStorage;
   final LocalActivityStore _store;
 
   Future<LocalActivityRecord?> get(String id) => _store.get(id);
@@ -28,27 +29,36 @@ class LocalActivityRepository {
   Future<List<LocalActivityRecord>> getByIds(Set<String> ids) =>
       _store.getByIds(ids);
 
-  Future<String> writeGpx({required String id, required String gpx}) =>
-      _gpxStorage.write(id: id, gpx: gpx);
+  /// Writes [contents] as the [format] activity file for [id] and returns the
+  /// stored file name.
+  Future<String> writeActivityFile({
+    required String id,
+    required ActivityFileFormat format,
+    required String contents,
+  }) => _fileStorage.write(id: id, format: format, contents: contents);
 
   /// Writes the GPX document [chunks] yields; see
-  /// [LocalActivityGpxStorage.writeChunks].
+  /// [LocalActivityFileStorage.writeChunks].
   Future<String> writeGpxChunks({
     required String id,
     required Stream<String> chunks,
-  }) => _gpxStorage.writeChunks(id: id, chunks: chunks);
+  }) => _fileStorage.writeChunks(
+    id: id,
+    format: ActivityFileFormat.gpx,
+    chunks: chunks,
+  );
 
-  Future<String> readGpxFilePath(LocalActivityRecord record) =>
-      _gpxStorage.readFilePath(record.gpxFileName);
+  Future<String> readActivityFilePath(LocalActivityRecord record) =>
+      _fileStorage.readFilePath(record.activityFileName);
 
-  Future<String> readGpxContents(LocalActivityRecord record) =>
-      _gpxStorage.read(record.gpxFileName);
+  Future<String> readActivityFileContents(LocalActivityRecord record) =>
+      _fileStorage.read(record.activityFileName);
 
-  Future<bool> hasGpx(LocalActivityRecord record) =>
-      _gpxStorage.exists(record.gpxFileName);
+  Future<bool> hasActivityFile(LocalActivityRecord record) =>
+      _fileStorage.exists(record.activityFileName);
 
-  Future<void> deleteGpx(LocalActivityRecord record) =>
-      _gpxStorage.delete(record.gpxFileName);
+  Future<void> deleteActivityFile(LocalActivityRecord record) =>
+      _fileStorage.delete(record.activityFileName);
 
   Future<void> upsert(LocalActivityRecord record) => _store.upsert(record);
 
@@ -109,17 +119,17 @@ class LocalActivityRepository {
     if (record == null) {
       return;
     }
-    await _gpxStorage.delete(record.gpxFileName);
+    await _fileStorage.delete(record.activityFileName);
     await _store.delete(id);
   }
 
-  /// Deletes every record and every GPX file.
+  /// Deletes every record and every activity file.
   ///
-  /// The records go first: a GPX file left by a failed file delete is no
+  /// The records go first: an activity file left by a failed file delete is no
   /// longer listed anywhere, whereas a record left without its file would
   /// show an activity that cannot be opened.
   Future<void> deleteAll() async {
     await _store.deleteAll();
-    await _gpxStorage.deleteAll();
+    await _fileStorage.deleteAll();
   }
 }

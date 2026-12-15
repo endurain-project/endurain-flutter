@@ -110,7 +110,7 @@ class HealthModule {
       : const UnsupportedHealthWorkoutSaveAdapter();
 
   /// Saves recordings to Health. After a pass that saved or dropped saves,
-  /// the upload queue deletes the GPX files it kept for them.
+  /// the upload queue deletes the activity files it kept for them.
   late final HealthSaveQueue saveQueue = HealthSaveQueue(
     store: SqfliteHealthSaveStore(),
     settings: saveSettings,

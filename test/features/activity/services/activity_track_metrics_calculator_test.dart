@@ -2,7 +2,7 @@ import 'package:endurain/core/utils/gpx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_track_metrics.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/services/activity_track_metrics_calculator.dart';
-import 'package:endurain/features/activity/services/gpx_track_samples.dart';
+import 'package:endurain/features/activity/services/track_samples.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/server_track_metrics_vectors.dart';
@@ -14,7 +14,7 @@ void main() {
     ActivityType type,
     List<List<GpxTrackPoint>> segments,
   ) {
-    final samples = GpxTrackSamples();
+    final samples = TrackSamples();
     for (final segment in segments) {
       samples.startSegment();
       segment.forEach(samples.addPoint);

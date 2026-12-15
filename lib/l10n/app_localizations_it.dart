@@ -112,7 +112,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Il file GPX locale non è disponibile';
+      'Il file dell\'attività locale non è disponibile';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -649,17 +649,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get activityDeleteLocal => 'Elimina copia locale';
 
   @override
-  String get activityExportGpx => 'Condividi file GPX';
+  String get activityExportFile => 'Condividi file dell\'attività';
 
   @override
-  String get activityExportGpxSubject => 'GPX attività Endurain';
+  String get activityExportFileSubject => 'Attività Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Eliminare l\'attività locale?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Questo rimuove il record dell\'attività locale e il file GPX da questo dispositivo.';
+      'Questo rimuove il record dell\'attività locale e il file dell\'attività da questo dispositivo.';
 
   @override
   String get activityStart => 'Avvia';
@@ -781,11 +781,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'Attività completate salvate su questo dispositivo';
 
   @override
-  String get activityRetainUploadedGpx => 'Conserva i file GPX caricati';
+  String get activityRetainUploadedFiles =>
+      'Conserva i file delle attività caricati';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Salva i file di percorso completati nell\'archivio privato dell\'app dopo il caricamento.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Salva i file delle attività completati nell\'archivio privato dell\'app dopo il caricamento.';
 
   @override
   String get activityAutoPauseTitle => 'Pausa automatica';
@@ -959,17 +960,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Caricamento';
 
   @override
-  String get activityHistoryGpxStatus => 'File GPX';
+  String get activityHistoryFileStatus => 'File dell\'attività';
 
   @override
   String get activityRouteMapSemanticsLabel =>
       'Mappa del percorso dell\'attività';
 
   @override
-  String get activityHistoryGpxAvailable => 'Salvato su questo dispositivo';
+  String get activityHistoryFileAvailable => 'Salvato su questo dispositivo';
 
   @override
-  String get activityHistoryGpxMissing =>
+  String get activityHistoryFileMissing =>
       'Non disponibile su questo dispositivo';
 
   @override

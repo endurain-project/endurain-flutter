@@ -112,7 +112,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Den lokale GPX-filen er ikke tilgjengelig';
+      'Den lokale aktivitetsfilen er ikke tilgjengelig';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -641,17 +641,17 @@ class AppLocalizationsNb extends AppLocalizations {
   String get activityDeleteLocal => 'Slett lokal kopi';
 
   @override
-  String get activityExportGpx => 'Del GPX-fil';
+  String get activityExportFile => 'Del aktivitetsfil';
 
   @override
-  String get activityExportGpxSubject => 'Endurain-aktivitets-GPX';
+  String get activityExportFileSubject => 'Endurain-aktivitet';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Slette lokal aktivitet?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Dette fjerner den lokale aktivitetsoppføringen og GPX-filen fra denne enheten.';
+      'Dette fjerner den lokale aktivitetsoppføringen og aktivitetsfilen fra denne enheten.';
 
   @override
   String get activityStart => 'Start';
@@ -773,11 +773,11 @@ class AppLocalizationsNb extends AppLocalizations {
       'Fullførte aktiviteter lagret på denne enheten';
 
   @override
-  String get activityRetainUploadedGpx => 'Behold opplastede GPX-filer';
+  String get activityRetainUploadedFiles => 'Behold opplastede aktivitetsfiler';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Lagrer fullførte rutefiler i appens private lagring etter opplasting.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Lagrer fullførte aktivitetsfiler i appens private lagring etter opplasting.';
 
   @override
   String get activityAutoPauseTitle => 'Automatisk pause';
@@ -949,16 +949,16 @@ class AppLocalizationsNb extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Opplasting';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX-fil';
+  String get activityHistoryFileStatus => 'Aktivitetsfil';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Kart over aktivitetens rute';
 
   @override
-  String get activityHistoryGpxAvailable => 'Lagret på denne enheten';
+  String get activityHistoryFileAvailable => 'Lagret på denne enheten';
 
   @override
-  String get activityHistoryGpxMissing => 'Ikke tilgjengelig på denne enheten';
+  String get activityHistoryFileMissing => 'Ikke tilgjengelig på denne enheten';
 
   @override
   String get mapTab => 'Kart';

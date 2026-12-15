@@ -204,7 +204,7 @@ LocalActivityRecord _record(ActivityType activityType) => LocalActivityRecord(
   averagePowerWatts: 225,
   averageCadenceRpm: 172,
   pointCount: 1200,
-  gpxFileName: 'activity_1.gpx',
+  activityFileName: 'activity_1.gpx',
   uploadStatus: LocalActivityUploadStatus.uploaded,
   createdAt: DateTime.utc(2026, 6, 2, 10, 20),
   updatedAt: DateTime.utc(2026, 6, 2, 10, 21),

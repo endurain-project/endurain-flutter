@@ -112,7 +112,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Fișierul GPX local nu este disponibil';
+      'Fișierul de activitate local nu este disponibil';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -651,17 +651,17 @@ class AppLocalizationsRo extends AppLocalizations {
   String get activityDeleteLocal => 'Șterge copia locală';
 
   @override
-  String get activityExportGpx => 'Partajează fișierul GPX';
+  String get activityExportFile => 'Partajează fișierul de activitate';
 
   @override
-  String get activityExportGpxSubject => 'GPX activitate Endurain';
+  String get activityExportFileSubject => 'Activitate Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Ștergeți activitatea locală?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Aceasta elimină înregistrarea activității locale și fișierul GPX de pe acest dispozitiv.';
+      'Aceasta elimină înregistrarea activității locale și fișierul de activitate de pe acest dispozitiv.';
 
   @override
   String get activityStart => 'Începe';
@@ -783,11 +783,12 @@ class AppLocalizationsRo extends AppLocalizations {
       'Activități finalizate salvate pe acest dispozitiv';
 
   @override
-  String get activityRetainUploadedGpx => 'Păstrează fișierele GPX încărcate';
+  String get activityRetainUploadedFiles =>
+      'Păstrează fișierele de activitate încărcate';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Salvează fișierele de traseu finalizate în stocarea privată a aplicației după încărcare.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Salvează fișierele de activitate finalizate în stocarea privată a aplicației după încărcare.';
 
   @override
   String get activityAutoPauseTitle => 'Pauză automată';
@@ -975,16 +976,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Încărcare';
 
   @override
-  String get activityHistoryGpxStatus => 'Fișier GPX';
+  String get activityHistoryFileStatus => 'Fișier de activitate';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Harta traseului activității';
 
   @override
-  String get activityHistoryGpxAvailable => 'Salvat pe acest dispozitiv';
+  String get activityHistoryFileAvailable => 'Salvat pe acest dispozitiv';
 
   @override
-  String get activityHistoryGpxMissing => 'Indisponibil pe acest dispozitiv';
+  String get activityHistoryFileMissing => 'Indisponibil pe acest dispozitiv';
 
   @override
   String get mapTab => 'Hartă';

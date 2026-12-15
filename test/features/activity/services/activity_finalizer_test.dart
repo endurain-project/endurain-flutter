@@ -84,7 +84,7 @@ void main() {
     expect(record.connectionOrigin, 'https://example.test');
     expect(record.createdAt, DateTime.utc(2026, 6, 3, 10));
     expect(await repository.get('a1'), isNotNull);
-    final gpx = await repository.readGpxContents(record);
+    final gpx = await repository.readActivityFileContents(record);
     expect(RegExp('<trkpt').allMatches(gpx), hasLength(5));
     expect(gpx, endsWith('</gpx>\n'));
   });

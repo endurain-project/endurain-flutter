@@ -54,7 +54,7 @@ void main() {
     elapsedDurationSeconds: end.difference(start).inSeconds,
     distanceMeters: 5000,
     pointCount: 1,
-    gpxFileName: '$id.gpx',
+    activityFileName: '$id.gpx',
     uploadStatus: uploadStatus,
     createdAt: end,
     updatedAt: end,

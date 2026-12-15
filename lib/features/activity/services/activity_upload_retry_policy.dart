@@ -73,7 +73,7 @@ abstract final class ActivityUploadFailures {
   /// 429 response, a server upgrade, a timeout, an unreachable server, a failed
   /// TLS handshake or other network-level I/O error, secure storage
   /// temporarily unreadable, or any failure marked
-  /// [AppException.isTransient]). Auth failures, missing GPX, and
+  /// [AppException.isTransient]). Auth failures, missing file, and
   /// configuration errors are not transient.
   ///
   /// An unexpected non-[AppException] (e.g. a `TypeError`/`StateError` from a

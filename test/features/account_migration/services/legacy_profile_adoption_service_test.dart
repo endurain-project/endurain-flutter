@@ -288,7 +288,7 @@ LocalActivityRecord _record(
     elapsedDurationSeconds: 1800,
     distanceMeters: 5000,
     pointCount: 100,
-    gpxFileName: '$id.gpx',
+    activityFileName: '$id.gpx',
     uploadStatus: LocalActivityUploadStatus.pending,
     createdAt: ended,
     updatedAt: ended,

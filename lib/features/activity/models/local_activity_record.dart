@@ -1,3 +1,4 @@
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/copy_with.dart';
 import 'package:endurain/core/utils/json_parsing.dart';
@@ -30,7 +31,7 @@ class LocalActivityRecord {
     required this.elapsedDurationSeconds,
     required this.distanceMeters,
     required this.pointCount,
-    required this.gpxFileName,
+    required this.activityFileName,
     required this.uploadStatus,
     required this.createdAt,
     required this.updatedAt,
@@ -45,7 +46,7 @@ class LocalActivityRecord {
     this.lastUploadAttemptAt,
     this.lastUploadErrorCode,
     this.autoRetryEligible = true,
-    this.gpxCleanupPending = false,
+    this.fileCleanupPending = false,
     this.uploadAttemptCount = 0,
     this.nextUploadAttemptAt,
     this.idempotencyKey,
@@ -53,8 +54,8 @@ class LocalActivityRecord {
     this.connectionProfileId,
   });
 
-  /// A new record of a finished track whose GPX is stored as [gpxFileName],
-  /// waiting for its upload.
+  /// A new record of a finished track whose activity file is stored as
+  /// [activityFileName], waiting for its upload.
   LocalActivityRecord.measured({
     required this.id,
     required this.activityType,
@@ -62,7 +63,7 @@ class LocalActivityRecord {
     required this.endedAt,
     required ActivityTrackMetrics metrics,
     required this.pointCount,
-    required this.gpxFileName,
+    required this.activityFileName,
     required this.createdAt,
     this.idempotencyKey,
     this.connectionOrigin,
@@ -82,7 +83,7 @@ class LocalActivityRecord {
        lastUploadAttemptAt = null,
        lastUploadErrorCode = null,
        autoRetryEligible = true,
-       gpxCleanupPending = false,
+       fileCleanupPending = false,
        uploadAttemptCount = 0,
        nextUploadAttemptAt = null;
 
@@ -106,7 +107,13 @@ class LocalActivityRecord {
   final int? averagePowerWatts;
   final int? averageCadenceRpm;
   final int pointCount;
-  final String gpxFileName;
+  final String activityFileName;
+
+  /// The format of the stored activity file, or null when the file name has
+  /// no known extension.
+  ActivityFileFormat? get fileFormat =>
+      ActivityFileFormat.ofFileName(activityFileName);
+
   final LocalActivityUploadStatus uploadStatus;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -120,9 +127,9 @@ class LocalActivityRecord {
   /// request, authentication, configuration, and missing-file failures do not.
   final bool autoRetryEligible;
 
-  /// The server accepted this activity, but removing its local GPX file still
-  /// needs retrying because retention is disabled.
-  final bool gpxCleanupPending;
+  /// The server accepted this activity, but removing its local activity file
+  /// still needs retrying because retention is disabled.
+  final bool fileCleanupPending;
 
   /// Consecutive transient upload failures since the last success, persisted
   /// so the backoff survives app restarts. Reset when the upload succeeds.
@@ -185,7 +192,7 @@ class LocalActivityRecord {
     Object? averagePowerWatts = kUnset,
     Object? averageCadenceRpm = kUnset,
     int? pointCount,
-    String? gpxFileName,
+    String? activityFileName,
     LocalActivityUploadStatus? uploadStatus,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -193,7 +200,7 @@ class LocalActivityRecord {
     Object? lastUploadAttemptAt = kUnset,
     Object? lastUploadErrorCode = kUnset,
     bool? autoRetryEligible,
-    bool? gpxCleanupPending,
+    bool? fileCleanupPending,
     int? uploadAttemptCount,
     Object? nextUploadAttemptAt = kUnset,
     Object? idempotencyKey = kUnset,
@@ -231,7 +238,7 @@ class LocalActivityRecord {
           ? this.averageCadenceRpm
           : averageCadenceRpm as int?,
       pointCount: pointCount ?? this.pointCount,
-      gpxFileName: gpxFileName ?? this.gpxFileName,
+      activityFileName: activityFileName ?? this.activityFileName,
       uploadStatus: uploadStatus ?? this.uploadStatus,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -245,7 +252,7 @@ class LocalActivityRecord {
           ? this.lastUploadErrorCode
           : lastUploadErrorCode as AppErrorCode?,
       autoRetryEligible: autoRetryEligible ?? this.autoRetryEligible,
-      gpxCleanupPending: gpxCleanupPending ?? this.gpxCleanupPending,
+      fileCleanupPending: fileCleanupPending ?? this.fileCleanupPending,
       uploadAttemptCount: uploadAttemptCount ?? this.uploadAttemptCount,
       nextUploadAttemptAt: identical(nextUploadAttemptAt, kUnset)
           ? this.nextUploadAttemptAt
@@ -283,7 +290,7 @@ class LocalActivityRecord {
       if (averagePowerWatts != null) 'averagePowerWatts': averagePowerWatts,
       if (averageCadenceRpm != null) 'averageCadenceRpm': averageCadenceRpm,
       'pointCount': pointCount,
-      'gpxFileName': gpxFileName,
+      'gpxFileName': activityFileName,
       'uploadStatus': uploadStatus.toJson(),
       'createdAt': createdAt.toUtcIso8601(),
       'updatedAt': updatedAt.toUtcIso8601(),
@@ -293,7 +300,7 @@ class LocalActivityRecord {
       if (lastUploadErrorCode != null)
         'lastUploadErrorCode': lastUploadErrorCode!.name,
       'autoRetryEligible': autoRetryEligible,
-      'gpxCleanupPending': gpxCleanupPending,
+      'gpxCleanupPending': fileCleanupPending,
       'uploadAttemptCount': uploadAttemptCount,
       if (nextUploadAttemptAt != null)
         'nextUploadAttemptAt': nextUploadAttemptAt!.toUtcIso8601(),
@@ -328,7 +335,7 @@ class LocalActivityRecord {
       averagePowerWatts: jsonInt(json['averagePowerWatts']),
       averageCadenceRpm: jsonInt(json['averageCadenceRpm']),
       pointCount: jsonInt(json['pointCount']) ?? 0,
-      gpxFileName: jsonRequiredString(json['gpxFileName'], 'gpxFileName'),
+      activityFileName: jsonRequiredString(json['gpxFileName'], 'gpxFileName'),
       uploadStatus: LocalActivityUploadStatus.fromJson(json['uploadStatus']),
       createdAt: createdAt,
       updatedAt: updatedAt,
@@ -338,7 +345,7 @@ class LocalActivityRecord {
       autoRetryEligible: json['autoRetryEligible'] is bool
           ? json['autoRetryEligible'] as bool
           : true,
-      gpxCleanupPending: json['gpxCleanupPending'] is bool
+      fileCleanupPending: json['gpxCleanupPending'] is bool
           ? json['gpxCleanupPending'] as bool
           : false,
       uploadAttemptCount: jsonInt(json['uploadAttemptCount']) ?? 0,

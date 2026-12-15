@@ -99,7 +99,7 @@ void main() {
     expect(stored.uploadStatus, LocalActivityUploadStatus.pending);
     expect(stored.pointCount, 3);
     expect(stored.elapsedDurationSeconds, 10);
-    final gpx = await repository.readGpxContents(stored);
+    final gpx = await repository.readActivityFileContents(stored);
     // Two segments: the point in segment 1 must not be joined to segment 0.
     expect('<trkseg>'.allMatches(gpx), hasLength(2));
     expect(gpx, contains('<gpxtpx:hr>120</gpxtpx:hr>'));
@@ -143,7 +143,7 @@ void main() {
       ),
       isTrue,
     );
-    final gpx = await repository.readGpxContents(stored);
+    final gpx = await repository.readActivityFileContents(stored);
     expect('<trkseg>'.allMatches(gpx), hasLength(2));
     expect(gpx, contains('<gpxtpx:hr>151</gpxtpx:hr>'));
   });
@@ -167,7 +167,7 @@ void main() {
     expect(stored!.activityType, ActivityType.hike);
     expect(stored.elapsedDurationSeconds, 60);
     expect(stored.pointCount, 2);
-    final gpx = await repository.readGpxContents(stored);
+    final gpx = await repository.readActivityFileContents(stored);
     expect('<trkseg>'.allMatches(gpx), hasLength(2));
     expect(gpx, contains('<gpxtpx:hr>151</gpxtpx:hr>'));
   });

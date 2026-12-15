@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/gpx_document_builder.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
@@ -194,8 +195,12 @@ void main() {
           ],
         ],
       );
-      final fileName = await repository.writeGpx(id: 'route_1', gpx: gpx);
-      final record = _recordWithGpx(id: 'route_1', gpxFileName: fileName);
+      final fileName = await repository.writeActivityFile(
+        id: 'route_1',
+        format: ActivityFileFormat.gpx,
+        contents: gpx,
+      );
+      final record = _recordWithGpx(id: 'route_1', activityFileName: fileName);
       await repository.upsert(record);
       final controller = LocalActivityHistoryController(
         repository: repository,
@@ -208,6 +213,42 @@ void main() {
 
       expect(route, isNotNull);
       expect(route!.points, hasLength(2));
+    });
+
+    test('loadRoute returns null for a TCX file without reading it', () async {
+      // The contents are a routed GPX document: they would parse into a route
+      // if the controller read the file.
+      final record = await _createRecord(
+        repository,
+        id: 'tcx_route',
+        format: ActivityFileFormat.tcx,
+        contents: buildGpxDocument(
+          name: 'tcx_route',
+          type: 'run',
+          segments: [
+            [
+              GpxTrackPoint(
+                latitude: 41,
+                longitude: -8.6,
+                time: DateTime.utc(2026),
+              ),
+              GpxTrackPoint(
+                latitude: 41.1,
+                longitude: -8.5,
+                time: DateTime.utc(2026, 1, 1, 0, 1),
+              ),
+            ],
+          ],
+        ),
+      );
+      final controller = LocalActivityHistoryController(
+        repository: repository,
+        uploadService: _uploadServiceReturning(201),
+        shareService: FakeShareService(),
+      );
+      addTearDown(controller.dispose);
+
+      expect(await controller.loadRoute(record), isNull);
     });
 
     test('loadRoute returns null when the GPX has no track points', () async {
@@ -237,8 +278,12 @@ void main() {
         segments: [points],
       );
       expect(gpx.length, greaterThan(gpxIsolateParseThreshold));
-      final fileName = await repository.writeGpx(id: 'big', gpx: gpx);
-      final record = _recordWithGpx(id: 'big', gpxFileName: fileName);
+      final fileName = await repository.writeActivityFile(
+        id: 'big',
+        format: ActivityFileFormat.gpx,
+        contents: gpx,
+      );
+      final record = _recordWithGpx(id: 'big', activityFileName: fileName);
       await repository.upsert(record);
       final controller = LocalActivityHistoryController(
         repository: repository,
@@ -265,7 +310,7 @@ void main() {
         addTearDown(controller.dispose);
 
         final route = await controller.loadRoute(
-          _recordWithGpx(id: 'broken', gpxFileName: 'broken.gpx'),
+          _recordWithGpx(id: 'broken', activityFileName: 'broken.gpx'),
         );
 
         expect(route, isNull);
@@ -274,7 +319,7 @@ void main() {
     );
 
     test('loadRoute returns null when the GPX file is missing', () async {
-      final record = _recordWithGpx(id: 'ghost', gpxFileName: 'ghost.gpx');
+      final record = _recordWithGpx(id: 'ghost', activityFileName: 'ghost.gpx');
       await repository.upsert(record);
       final controller = LocalActivityHistoryController(
         repository: repository,
@@ -323,7 +368,7 @@ void main() {
       expect(updatedRecord.uploadStatus, LocalActivityUploadStatus.uploaded);
       expect(updatedRecord.uploadedAt, isNotNull);
       expect(updatedRecord.lastUploadErrorCode, isNull);
-      expect(await repository.hasGpx(updatedRecord), isTrue);
+      expect(await repository.hasActivityFile(updatedRecord), isTrue);
     });
 
     test('marks retry failure safely', () async {
@@ -353,7 +398,7 @@ void main() {
         updatedRecord.lastUploadErrorCode,
         AppErrorCode.activityUploadFailed,
       );
-      expect(await repository.hasGpx(updatedRecord), isTrue);
+      expect(await repository.hasActivityFile(updatedRecord), isTrue);
     });
 
     test(
@@ -406,8 +451,8 @@ void main() {
       expect(removedProvenanceIds, ['delete_record']);
     });
 
-    group('exportGpx', () {
-      test('shares GPX path with subject', () async {
+    group('exportActivityFile', () {
+      test('shares the file path with subject', () async {
         final record = await _createRecord(repository, id: 'export_ok');
         final shareService = FakeShareService();
         final controller = LocalActivityHistoryController(
@@ -417,12 +462,37 @@ void main() {
         );
         addTearDown(controller.dispose);
 
-        await controller.exportGpx(record.id, subject: 'My GPX');
+        await controller.exportActivityFile(record.id, subject: 'My GPX');
 
         expect(shareService.calls, hasLength(1));
         expect(shareService.calls.single.subject, 'My GPX');
         expect(shareService.calls.single.paths, hasLength(1));
         expect(shareService.calls.single.paths.single, endsWith('.gpx'));
+        expect(shareService.calls.single.mimeType, 'application/gpx+xml');
+      });
+
+      test('shares a TCX file with the TCX MIME type', () async {
+        final record = await _createRecord(
+          repository,
+          id: 'export_tcx',
+          format: ActivityFileFormat.tcx,
+          contents: '<TrainingCenterDatabase />',
+        );
+        final shareService = FakeShareService();
+        final controller = LocalActivityHistoryController(
+          repository: repository,
+          uploadService: _uploadServiceReturning(201),
+          shareService: shareService,
+        );
+        addTearDown(controller.dispose);
+
+        await controller.exportActivityFile(record.id);
+
+        expect(shareService.calls.single.paths.single, endsWith('.tcx'));
+        expect(
+          shareService.calls.single.mimeType,
+          'application/vnd.garmin.tcx+xml',
+        );
       });
 
       test('throws activityLocalActivityNotFound for unknown id', () async {
@@ -435,7 +505,7 @@ void main() {
         addTearDown(controller.dispose);
 
         await expectLater(
-          controller.exportGpx('non-existent'),
+          controller.exportActivityFile('non-existent'),
           throwsA(
             isA<AppException>().having(
               (e) => e.code,
@@ -447,8 +517,8 @@ void main() {
         expect(shareService.calls, isEmpty);
       });
 
-      test('rethrows activityLocalGpxMissing when GPX file absent', () async {
-        // Create record without a GPX file on disk (gpxFileName points to
+      test('rethrows activityLocalGpxMissing when the file is absent', () async {
+        // Create record without a GPX file on disk (activityFileName points to
         // a nonexistent file).
         final record = LocalActivityRecord(
           id: 'no_gpx',
@@ -459,7 +529,7 @@ void main() {
           distanceMeters: 5000,
           averageSpeedMetersPerSecond: 2.7,
           pointCount: 0,
-          gpxFileName: 'missing.gpx',
+          activityFileName: 'missing.gpx',
           uploadStatus: LocalActivityUploadStatus.pending,
           createdAt: DateTime.utc(2026, 6, 2, 10, 31),
           updatedAt: DateTime.utc(2026, 6, 2, 10, 31),
@@ -475,7 +545,7 @@ void main() {
         addTearDown(controller.dispose);
 
         await expectLater(
-          controller.exportGpx(record.id),
+          controller.exportActivityFile(record.id),
           throwsA(
             isA<AppException>().having(
               (e) => e.code,
@@ -489,7 +559,7 @@ void main() {
     });
   });
 
-  group('LocalActivityHistoryController GPX retention', () {
+  group('LocalActivityHistoryController file retention', () {
     late Directory tempDirectory;
     late LocalActivityRepository repository;
 
@@ -524,18 +594,18 @@ void main() {
 
       await controller.load();
 
-      expect(controller.canConfigureGpxRetention, isFalse);
-      expect(controller.retainUploadedGpx, isTrue);
+      expect(controller.canConfigureFileRetention, isFalse);
+      expect(controller.retainUploadedFiles, isTrue);
     });
 
     test('load reads the stored preference', () async {
-      final retention = _FakeRetentionSettings()..retainUploadedGpx = false;
+      final retention = _FakeRetentionSettings()..retainUploadedFiles = false;
       final controller = buildController(retention);
 
       await controller.load();
 
-      expect(controller.canConfigureGpxRetention, isTrue);
-      expect(controller.retainUploadedGpx, isFalse);
+      expect(controller.canConfigureFileRetention, isTrue);
+      expect(controller.retainUploadedFiles, isFalse);
     });
 
     test('a failing preference read keeps the default and the list', () async {
@@ -544,30 +614,30 @@ void main() {
 
       await controller.load();
 
-      expect(controller.retainUploadedGpx, isTrue);
+      expect(controller.retainUploadedFiles, isTrue);
       expect(controller.records.map((record) => record.id), ['local-1']);
       expect(controller.error, isNull);
     });
 
-    test('setRetainUploadedGpx persists the new value', () async {
+    test('setRetainUploadedFiles persists the new value', () async {
       final retention = _FakeRetentionSettings();
       final controller = buildController(retention);
       await controller.load();
 
-      await controller.setRetainUploadedGpx(false);
+      await controller.setRetainUploadedFiles(false);
 
-      expect(controller.retainUploadedGpx, isFalse);
-      expect(retention.retainUploadedGpx, isFalse);
+      expect(controller.retainUploadedFiles, isFalse);
+      expect(retention.retainUploadedFiles, isFalse);
     });
 
-    test('setRetainUploadedGpx reverts when the write fails', () async {
+    test('setRetainUploadedFiles reverts when the write fails', () async {
       final controller = buildController(_ThrowingRetentionSettings());
       await controller.load();
 
-      await controller.setRetainUploadedGpx(false);
+      await controller.setRetainUploadedFiles(false);
 
       // The switch must not keep showing a value that was never stored.
-      expect(controller.retainUploadedGpx, isTrue);
+      expect(controller.retainUploadedFiles, isTrue);
     });
 
     test('a read that finishes after a save does not undo it', () async {
@@ -576,14 +646,14 @@ void main() {
 
       final load = controller.load();
       // The read is in flight with the old value when the user toggles.
-      final save = controller.setRetainUploadedGpx(false);
+      final save = controller.setRetainUploadedFiles(false);
       await pumpEventQueue();
       retention.writes.single.complete();
       await save;
       retention.reads.single.complete();
       await load;
 
-      expect(controller.retainUploadedGpx, isFalse);
+      expect(controller.retainUploadedFiles, isFalse);
       expect(retention.stored, isFalse);
     });
 
@@ -591,7 +661,7 @@ void main() {
       final retention = _GatedRetentionSettings()..stored = true;
       final controller = buildController(retention);
 
-      final save = controller.setRetainUploadedGpx(false);
+      final save = controller.setRetainUploadedFiles(false);
       await pumpEventQueue();
       expect(retention.writes, hasLength(1));
       final load = controller.load();
@@ -604,17 +674,17 @@ void main() {
       retention.reads.single.complete();
       await load;
 
-      expect(controller.retainUploadedGpx, isFalse);
+      expect(controller.retainUploadedFiles, isFalse);
 
       // The rollback baseline matches storage too: a failed save reverts to
       // the value that was actually written.
-      final failing = controller.setRetainUploadedGpx(true);
+      final failing = controller.setRetainUploadedFiles(true);
       await pumpEventQueue();
       retention.writes.last.completeError(StateError('write failed'));
       await failing;
 
       expect(retention.stored, isFalse);
-      expect(controller.retainUploadedGpx, isFalse);
+      expect(controller.retainUploadedFiles, isFalse);
     });
 
     test('overlapping saves that both fail match what is stored', () async {
@@ -625,8 +695,8 @@ void main() {
       retention.reads.single.complete();
       await load;
 
-      final first = controller.setRetainUploadedGpx(false);
-      final second = controller.setRetainUploadedGpx(true);
+      final first = controller.setRetainUploadedFiles(false);
+      final second = controller.setRetainUploadedFiles(true);
       // Writes run one at a time, in order.
       await pumpEventQueue();
       expect(retention.writes, hasLength(1));
@@ -637,15 +707,15 @@ void main() {
       await Future.wait([first, second]);
 
       expect(retention.stored, isTrue);
-      expect(controller.retainUploadedGpx, isTrue);
+      expect(controller.retainUploadedFiles, isTrue);
     });
 
     test('a failed save after a successful one reverts to it', () async {
       final retention = _GatedRetentionSettings()..stored = true;
       final controller = buildController(retention);
 
-      final first = controller.setRetainUploadedGpx(false);
-      final second = controller.setRetainUploadedGpx(true);
+      final first = controller.setRetainUploadedFiles(false);
+      final second = controller.setRetainUploadedFiles(true);
       await pumpEventQueue();
       retention.writes[0].complete();
       await pumpEventQueue();
@@ -653,7 +723,7 @@ void main() {
       await Future.wait([first, second]);
 
       expect(retention.stored, isFalse);
-      expect(controller.retainUploadedGpx, isFalse);
+      expect(controller.retainUploadedFiles, isFalse);
     });
   });
 }
@@ -671,7 +741,7 @@ Future<void> _seedRecords(LocalActivityRepository repository, int count) async {
         elapsedDurationSeconds: 1800,
         distanceMeters: 5000,
         pointCount: 40,
-        gpxFileName: 'record_$i.gpx',
+        activityFileName: 'record_$i.gpx',
         uploadStatus: LocalActivityUploadStatus.pending,
         createdAt: at,
         updatedAt: at,
@@ -683,8 +753,14 @@ Future<void> _seedRecords(LocalActivityRepository repository, int count) async {
 Future<LocalActivityRecord> _createRecord(
   LocalActivityRepository repository, {
   required String id,
+  ActivityFileFormat format = ActivityFileFormat.gpx,
+  String contents = '<gpx />',
 }) async {
-  final fileName = await repository.writeGpx(id: id, gpx: '<gpx />');
+  final fileName = await repository.writeActivityFile(
+    id: id,
+    format: format,
+    contents: contents,
+  );
   final record = LocalActivityRecord(
     id: id,
     activityType: ActivityType.run,
@@ -694,7 +770,7 @@ Future<LocalActivityRecord> _createRecord(
     distanceMeters: 5000,
     averageSpeedMetersPerSecond: 2.7,
     pointCount: 40,
-    gpxFileName: fileName,
+    activityFileName: fileName,
     uploadStatus: LocalActivityUploadStatus.pending,
     createdAt: DateTime.utc(2026, 6, 2, 10, 31),
     updatedAt: DateTime.utc(2026, 6, 2, 10, 31),
@@ -707,7 +783,7 @@ Future<LocalActivityRecord> _createRecord(
 
 LocalActivityRecord _recordWithGpx({
   required String id,
-  required String gpxFileName,
+  required String activityFileName,
 }) {
   return LocalActivityRecord(
     id: id,
@@ -717,7 +793,7 @@ LocalActivityRecord _recordWithGpx({
     elapsedDurationSeconds: 1800,
     distanceMeters: 5000,
     pointCount: 2,
-    gpxFileName: gpxFileName,
+    activityFileName: activityFileName,
     uploadStatus: LocalActivityUploadStatus.pending,
     createdAt: DateTime.utc(2026, 6, 2, 10, 31),
     updatedAt: DateTime.utc(2026, 6, 2, 10, 31),
@@ -740,14 +816,14 @@ ActivityUploadService _uploadServiceReturning(int statusCode) {
 class _FakeRetentionSettings extends ActivityRetentionSettingsRepository {
   _FakeRetentionSettings() : super(preferences: FakePreferencesStore());
 
-  bool retainUploadedGpx = true;
+  bool retainUploadedFiles = true;
 
   @override
-  Future<bool> isRetainUploadedGpxEnabled() async => retainUploadedGpx;
+  Future<bool> isRetainUploadedFilesEnabled() async => retainUploadedFiles;
 
   @override
-  Future<void> setRetainUploadedGpxEnabled(bool enabled) async {
-    retainUploadedGpx = enabled;
+  Future<void> setRetainUploadedFilesEnabled(bool enabled) async {
+    retainUploadedFiles = enabled;
   }
 }
 
@@ -755,12 +831,12 @@ class _ThrowingRetentionSettings extends ActivityRetentionSettingsRepository {
   _ThrowingRetentionSettings() : super(preferences: FakePreferencesStore());
 
   @override
-  Future<bool> isRetainUploadedGpxEnabled() async {
+  Future<bool> isRetainUploadedFilesEnabled() async {
     throw const AppException(AppErrorCode.secureStorageReadFailed);
   }
 
   @override
-  Future<void> setRetainUploadedGpxEnabled(bool enabled) async {
+  Future<void> setRetainUploadedFilesEnabled(bool enabled) async {
     throw const AppException(AppErrorCode.secureStorageWriteFailed);
   }
 }
@@ -775,7 +851,7 @@ class _GatedRetentionSettings extends ActivityRetentionSettingsRepository {
   final List<Completer<void>> writes = [];
 
   @override
-  Future<bool> isRetainUploadedGpxEnabled() async {
+  Future<bool> isRetainUploadedFilesEnabled() async {
     final value = stored;
     final gate = Completer<void>();
     reads.add(gate);
@@ -784,7 +860,7 @@ class _GatedRetentionSettings extends ActivityRetentionSettingsRepository {
   }
 
   @override
-  Future<void> setRetainUploadedGpxEnabled(bool enabled) async {
+  Future<void> setRetainUploadedFilesEnabled(bool enabled) async {
     final gate = Completer<void>();
     writes.add(gate);
     await gate.future;
@@ -817,10 +893,10 @@ class _UnreadableGpxRepository extends LocalActivityRepository {
       );
 
   @override
-  Future<bool> hasGpx(LocalActivityRecord record) async => true;
+  Future<bool> hasActivityFile(LocalActivityRecord record) async => true;
 
   @override
-  Future<String> readGpxContents(LocalActivityRecord record) async =>
+  Future<String> readActivityFileContents(LocalActivityRecord record) async =>
       throw const FileSystemException('unreadable');
 }
 

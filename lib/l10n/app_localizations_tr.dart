@@ -106,7 +106,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorAccountDeletionStepUpFailed => 'Parola veya kod yanlış';
 
   @override
-  String get errorActivityLocalGpxMissing => 'Yerel GPX dosyası kullanılamıyor';
+  String get errorActivityLocalGpxMissing =>
+      'Yerel etkinlik dosyası kullanılamıyor';
 
   @override
   String get errorActivityLocalLoadFailed => 'Yerel etkinlikler yüklenemedi';
@@ -633,17 +634,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get activityDeleteLocal => 'Yerel kopyayı sil';
 
   @override
-  String get activityExportGpx => 'GPX dosyasını paylaş';
+  String get activityExportFile => 'Etkinlik dosyasını paylaş';
 
   @override
-  String get activityExportGpxSubject => 'Endurain etkinlik GPX\'i';
+  String get activityExportFileSubject => 'Endurain etkinliği';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Yerel etkinlik silinsin mi?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Bu, yerel etkinlik kaydını ve GPX dosyasını bu cihazdan kaldırır.';
+      'Bu, yerel etkinlik kaydını ve etkinlik dosyasını bu cihazdan kaldırır.';
 
   @override
   String get activityStart => 'Başlat';
@@ -765,11 +766,12 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu cihaza kaydedilmiş tamamlanan etkinlikler';
 
   @override
-  String get activityRetainUploadedGpx => 'Yüklenen GPX dosyalarını sakla';
+  String get activityRetainUploadedFiles =>
+      'Yüklenen etkinlik dosyalarını sakla';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Tamamlanan rota dosyalarını yükledikten sonra uygulamanın özel deposunda saklar.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Tamamlanan etkinlik dosyalarını yükledikten sonra uygulamanın özel deposunda saklar.';
 
   @override
   String get activityAutoPauseTitle => 'Otomatik duraklatma';
@@ -940,16 +942,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Yükleme';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX dosyası';
+  String get activityHistoryFileStatus => 'Etkinlik dosyası';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Etkinliğin rotasının haritası';
 
   @override
-  String get activityHistoryGpxAvailable => 'Bu cihaza kaydedildi';
+  String get activityHistoryFileAvailable => 'Bu cihaza kaydedildi';
 
   @override
-  String get activityHistoryGpxMissing => 'Bu cihazda kullanılamıyor';
+  String get activityHistoryFileMissing => 'Bu cihazda kullanılamıyor';
 
   @override
   String get mapTab => 'Harita';

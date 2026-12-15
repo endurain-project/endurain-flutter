@@ -23,16 +23,16 @@ class ShareService {
 
   final ShareAdapter _adapter;
 
+  /// Opens the share sheet for the files at [paths], all of the [mimeType].
   Future<void> shareFiles(
     List<String> paths, {
+    required String mimeType,
     String? subject,
     Rect? sharePositionOrigin,
   }) async {
     await _adapter.share(
       ShareParams(
-        files: paths
-            .map((path) => XFile(path, mimeType: 'application/gpx+xml'))
-            .toList(),
+        files: paths.map((path) => XFile(path, mimeType: mimeType)).toList(),
         subject: subject,
         sharePositionOrigin: sharePositionOrigin,
       ),

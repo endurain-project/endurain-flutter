@@ -110,7 +110,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get errorAccountDeletionStepUpFailed => 'Пароль або код неправильний';
 
   @override
-  String get errorActivityLocalGpxMissing => 'Локальний файл GPX недоступний';
+  String get errorActivityLocalGpxMissing =>
+      'Локальний файл активності недоступний';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -643,17 +644,17 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityDeleteLocal => 'Видалити локальну копію';
 
   @override
-  String get activityExportGpx => 'Поділитися файлом GPX';
+  String get activityExportFile => 'Поділитися файлом активності';
 
   @override
-  String get activityExportGpxSubject => 'GPX активності Endurain';
+  String get activityExportFileSubject => 'Активність Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Видалити локальну активність?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Це видалить запис локальної активності та файл GPX із цього пристрою.';
+      'Це видалить запис локальної активності та файл активності із цього пристрою.';
 
   @override
   String get activityStart => 'Почати';
@@ -775,11 +776,12 @@ class AppLocalizationsUk extends AppLocalizations {
       'Завершені активності, збережені на цьому пристрої';
 
   @override
-  String get activityRetainUploadedGpx => 'Зберігати завантажені файли GPX';
+  String get activityRetainUploadedFiles =>
+      'Зберігати завантажені файли активностей';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Зберігає завершені файли маршрутів у приватному сховищі застосунку після завантаження.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Зберігає завершені файли активностей у приватному сховищі застосунку після завантаження.';
 
   @override
   String get activityAutoPauseTitle => 'Автоматична пауза';
@@ -951,16 +953,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Завантаження';
 
   @override
-  String get activityHistoryGpxStatus => 'Файл GPX';
+  String get activityHistoryFileStatus => 'Файл активності';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Карта маршруту активності';
 
   @override
-  String get activityHistoryGpxAvailable => 'Збережено на цьому пристрої';
+  String get activityHistoryFileAvailable => 'Збережено на цьому пристрої';
 
   @override
-  String get activityHistoryGpxMissing => 'Недоступно на цьому пристрої';
+  String get activityHistoryFileMissing => 'Недоступно на цьому пристрої';
 
   @override
   String get mapTab => 'Мапа';

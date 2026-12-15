@@ -11,7 +11,7 @@ import 'package:endurain/features/activity/services/activity_upload_service.dart
 /// App-lifetime durable queue that re-attempts activity uploads that did not
 /// reach the server during recording.
 ///
-/// A finished activity is always persisted locally first (GPX + metadata) with
+/// A finished activity is always persisted locally first (file + metadata) with
 /// an `pending`/`failed` upload status. This queue scans for those records and
 /// drains them, so an activity recorded with no connectivity is uploaded later
 /// without the user having to open the history screen and tap retry.
@@ -61,12 +61,12 @@ class ActivityUploadQueue {
   /// this re-check keeps the rule in one readable place. The pass carries two
   /// distinct responsibilities, both resolved by
   /// [ActivityUploadService.performUploadAttempt] (which uploads a not-yet-
-  /// uploaded record and, for an already-uploaded one, only finishes its GPX
+  /// uploaded record and, for an already-uploaded one, only finishes its file
   /// cleanup):
   /// - **upload**: a fresh `pending` record, or a `failed` one whose failure
   ///   was transient and so stays auto-retryable (`autoRetryEligible`); or
-  /// - **cleanup**: an already-`uploaded` record whose post-upload GPX cleanup
-  ///   was deferred (`gpxCleanupPending`) and must be retried, with no network
+  /// - **cleanup**: an already-`uploaded` record whose post-upload file cleanup
+  ///   was deferred (`fileCleanupPending`) and must be retried, with no network
   ///   upload.
   bool _requiresDrainPass(LocalActivityRecord record) {
     if (_isBackingOff(record)) {
@@ -75,13 +75,13 @@ class ActivityUploadQueue {
     return switch (record.uploadStatus) {
       LocalActivityUploadStatus.pending => true,
       LocalActivityUploadStatus.failed =>
-        record.autoRetryEligible || record.gpxCleanupPending,
-      LocalActivityUploadStatus.uploaded => record.gpxCleanupPending,
+        record.autoRetryEligible || record.fileCleanupPending,
+      LocalActivityUploadStatus.uploaded => record.fileCleanupPending,
     };
   }
 
   /// Whether [record] failed transiently and its persisted backoff has not
-  /// elapsed. Only uploads wait: a deferred GPX cleanup involves no server.
+  /// elapsed. Only uploads wait: a deferred file cleanup involves no server.
   /// A manual retry calls the upload service directly and so ignores it.
   bool _isBackingOff(LocalActivityRecord record) {
     final next = record.nextUploadAttemptAt;
@@ -188,7 +188,7 @@ class ActivityUploadQueue {
     var failed = 0;
     var uploadsBlocked = false;
     for (final record in pending) {
-      // Once every upload fails the same way, only finish the deferred GPX
+      // Once every upload fails the same way, only finish the deferred file
       // cleanups of uploaded records, which need no server.
       if (uploadsBlocked &&
           record.uploadStatus != LocalActivityUploadStatus.uploaded) {

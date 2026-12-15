@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/services/platform/share_service.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
@@ -53,10 +54,10 @@ class LocalActivityHistoryController extends SafeNotifier {
   int _listGeneration = 0;
   AppException? _error;
   bool _hasMore = true;
-  bool _retainUploadedGpx = true;
+  bool _retainUploadedFiles = true;
 
   /// The last retention value known to be in storage (read or written).
-  bool _storedRetainUploadedGpx = true;
+  bool _storedRetainUploadedFiles = true;
 
   /// Bumped by every save, so a read or a failed write that a newer save
   /// superseded never overwrites what the switch shows.
@@ -77,12 +78,12 @@ class LocalActivityHistoryController extends SafeNotifier {
 
   bool isBusy(String id) => _busyRecordIds.contains(id);
 
-  /// Whether the GPX retention switch can be shown. It is hidden when no
+  /// Whether the file retention switch can be shown. It is hidden when no
   /// retention repository was provided, since the value could not be saved.
-  bool get canConfigureGpxRetention => _retentionSettingsRepository != null;
+  bool get canConfigureFileRetention => _retentionSettingsRepository != null;
 
-  /// Whether a GPX file is kept on device after a successful upload.
-  bool get retainUploadedGpx => _retainUploadedGpx;
+  /// Whether an activity file is kept on device after a successful upload.
+  bool get retainUploadedFiles => _retainUploadedFiles;
 
   LocalActivityRecord? recordById(String id) {
     for (final record in _records) {
@@ -93,20 +94,24 @@ class LocalActivityHistoryController extends SafeNotifier {
     return null;
   }
 
-  Future<bool> hasGpx(LocalActivityRecord record) {
-    return _repository.hasGpx(record);
+  Future<bool> hasActivityFile(LocalActivityRecord record) {
+    return _repository.hasActivityFile(record);
   }
 
   /// Loads and parses the GPS route for [record] so a map can be drawn from the
-  /// retained GPX file. Returns `null` when the file is missing (e.g. deleted
-  /// after upload) or contains no track points, so callers can hide the map
-  /// without special-casing errors.
+  /// retained GPX file. Returns `null` when the activity is not a GPX one (a
+  /// TCX file has no route), the file is missing (e.g. deleted after upload)
+  /// or contains no track points, so callers can hide the map without
+  /// special-casing errors.
   Future<GpxRoute?> loadRoute(LocalActivityRecord record) async {
+    if (record.fileFormat != ActivityFileFormat.gpx) {
+      return null;
+    }
     try {
-      if (!await hasGpx(record)) {
+      if (!await hasActivityFile(record)) {
         return null;
       }
-      final gpx = await _repository.readGpxContents(record);
+      final gpx = await _repository.readActivityFileContents(record);
       // A long activity's GPX is megabytes of text: parse it off the UI thread.
       return gpx.length > gpxIsolateParseThreshold
           ? await Isolate.run(() => _parseGpxRoute(gpx))
@@ -122,12 +127,12 @@ class LocalActivityHistoryController extends SafeNotifier {
     }
   }
 
-  /// Loads the first page of records and the GPX retention preference.
+  /// Loads the first page of records and the file retention preference.
   ///
   /// The two loads are independent, so a failing preference read never blanks
   /// the list.
   Future<void> load() async {
-    await Future.wait([_loadFirstPage(), _loadRetainUploadedGpx()]);
+    await Future.wait([_loadFirstPage(), _loadRetainUploadedFiles()]);
   }
 
   Future<void> _loadFirstPage() => _reloadFromStart(_pageSize);
@@ -137,7 +142,7 @@ class LocalActivityHistoryController extends SafeNotifier {
   Future<void> refresh() async {
     await Future.wait([
       _reloadFromStart(max(_records.length, _pageSize)),
-      _loadRetainUploadedGpx(),
+      _loadRetainUploadedFiles(),
     ]);
   }
 
@@ -216,7 +221,7 @@ class LocalActivityHistoryController extends SafeNotifier {
     notify();
   }
 
-  Future<void> _loadRetainUploadedGpx() async {
+  Future<void> _loadRetainUploadedFiles() async {
     final repository = _retentionSettingsRepository;
     if (repository == null) {
       return;
@@ -227,41 +232,41 @@ class LocalActivityHistoryController extends SafeNotifier {
       // writes never fail (they handle their own errors), so the read always
       // runs.
       final stored = await _retainWriteQueue.then(
-        (_) => repository.isRetainUploadedGpxEnabled(),
+        (_) => repository.isRetainUploadedFilesEnabled(),
       );
       if (generation != _retainSaveGeneration) {
         // A save started while this read was in flight; it owns the value.
         return;
       }
-      _retainUploadedGpx = stored;
-      _storedRetainUploadedGpx = stored;
+      _retainUploadedFiles = stored;
+      _storedRetainUploadedFiles = stored;
       notify();
     } catch (_) {
       // Keep the safe default (retain) when the preference cannot be read.
     }
   }
 
-  /// Persists the uploaded-GPX retention preference.
+  /// Persists the uploaded-files retention preference.
   ///
   /// Applied optimistically so the switch responds immediately. Writes are
   /// queued in call order; if the latest one fails, the switch reverts to the
   /// last value known to be stored. An earlier write that fails while a newer
   /// one is queued leaves the switch alone, since the newer write decides.
-  Future<void> setRetainUploadedGpx(bool value) {
+  Future<void> setRetainUploadedFiles(bool value) {
     final repository = _retentionSettingsRepository;
     if (repository == null) {
       return Future<void>.value();
     }
     final generation = ++_retainSaveGeneration;
-    _retainUploadedGpx = value;
+    _retainUploadedFiles = value;
     notify();
     final write = _retainWriteQueue.then((_) async {
       try {
-        await repository.setRetainUploadedGpxEnabled(value);
-        _storedRetainUploadedGpx = value;
+        await repository.setRetainUploadedFilesEnabled(value);
+        _storedRetainUploadedFiles = value;
       } catch (_) {
         if (generation == _retainSaveGeneration) {
-          _retainUploadedGpx = _storedRetainUploadedGpx;
+          _retainUploadedFiles = _storedRetainUploadedFiles;
           notify();
         }
       }
@@ -270,7 +275,9 @@ class LocalActivityHistoryController extends SafeNotifier {
     return write;
   }
 
-  Future<void> exportGpx(
+  /// Shares the activity file of the record with [id], with the MIME type of
+  /// its format.
+  Future<void> exportActivityFile(
     String id, {
     String? subject,
     Rect? sharePositionOrigin,
@@ -279,9 +286,12 @@ class LocalActivityHistoryController extends SafeNotifier {
     if (record == null) {
       throw const AppException(AppErrorCode.activityLocalActivityNotFound);
     }
-    final path = await _repository.readGpxFilePath(record);
+    final path = await _repository.readActivityFilePath(record);
     await _shareService.shareFiles(
       [path],
+      // Reading the path succeeded, so the storage accepted the file name and
+      // its extension names a format.
+      mimeType: record.fileFormat!.mimeType,
       subject: subject,
       sharePositionOrigin: sharePositionOrigin,
     );

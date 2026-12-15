@@ -1,3 +1,4 @@
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
@@ -38,7 +39,7 @@ void main() {
       expect(parsed.distanceMeters, 500);
       expect(parsed.averageSpeedMetersPerSecond, 4.16);
       expect(parsed.pointCount, 3);
-      expect(parsed.gpxFileName, 'activity_1.gpx');
+      expect(parsed.activityFileName, 'activity_1.gpx');
       expect(parsed.uploadStatus, LocalActivityUploadStatus.failed);
       expect(parsed.lastUploadErrorCode, AppErrorCode.activityUploadFailed);
       expect(parsed.autoRetryEligible, isTrue);
@@ -105,6 +106,18 @@ void main() {
       expect(parsed.averageCadenceRpm, 172);
     });
 
+    test('names the format of the activity file after its extension', () {
+      expect(_record().fileFormat, ActivityFileFormat.gpx);
+      expect(
+        _record().copyWith(activityFileName: 'activity_1.tcx').fileFormat,
+        ActivityFileFormat.tcx,
+      );
+      expect(
+        _record().copyWith(activityFileName: 'activity_1.fit').fileFormat,
+        isNull,
+      );
+    });
+
     test('the duration is the moving time in whole seconds', () {
       expect(_record().durationSeconds, 110);
     });
@@ -132,7 +145,7 @@ LocalActivityRecord _record({
     distanceMeters: 500,
     averageSpeedMetersPerSecond: 4.16,
     pointCount: 3,
-    gpxFileName: 'activity_1.gpx',
+    activityFileName: 'activity_1.gpx',
     uploadStatus: uploadStatus,
     createdAt: DateTime.utc(2026, 6, 2, 10, 2, 1),
     updatedAt: DateTime.utc(2026, 6, 2, 10, 2, 2),

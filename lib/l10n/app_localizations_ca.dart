@@ -112,7 +112,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'El fitxer GPX local no està disponible';
+      'El fitxer d\'activitat local no està disponible';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -656,10 +656,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get activityDeleteLocal => 'Suprimeix la còpia local';
 
   @override
-  String get activityExportGpx => 'Comparteix el fitxer GPX';
+  String get activityExportFile => 'Comparteix el fitxer d\'activitat';
 
   @override
-  String get activityExportGpxSubject => 'GPX d\'activitat d\'Endurain';
+  String get activityExportFileSubject => 'Activitat d\'Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle =>
@@ -667,7 +667,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Això elimina el registre de l\'activitat local i el fitxer GPX d\'aquest dispositiu.';
+      'Això elimina el registre de l\'activitat local i el fitxer d\'activitat d\'aquest dispositiu.';
 
   @override
   String get activityStart => 'Inicia';
@@ -788,11 +788,12 @@ class AppLocalizationsCa extends AppLocalizations {
       'Activitats completades desades en aquest dispositiu';
 
   @override
-  String get activityRetainUploadedGpx => 'Conserva els fitxers GPX penjats';
+  String get activityRetainUploadedFiles =>
+      'Conserva els fitxers d\'activitat penjats';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Desa els fitxers de ruta completats a l\'emmagatzematge privat de l\'aplicació després de penjar-los.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Desa els fitxers d\'activitat completats a l\'emmagatzematge privat de l\'aplicació després de penjar-los.';
 
   @override
   String get activityAutoPauseTitle => 'Pausa automàtica';
@@ -966,17 +967,17 @@ class AppLocalizationsCa extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Pujada';
 
   @override
-  String get activityHistoryGpxStatus => 'Fitxer GPX';
+  String get activityHistoryFileStatus => 'Fitxer d\'activitat';
 
   @override
   String get activityRouteMapSemanticsLabel =>
       'Mapa de la ruta de l\'activitat';
 
   @override
-  String get activityHistoryGpxAvailable => 'Desat en aquest dispositiu';
+  String get activityHistoryFileAvailable => 'Desat en aquest dispositiu';
 
   @override
-  String get activityHistoryGpxMissing => 'No disponible en aquest dispositiu';
+  String get activityHistoryFileMissing => 'No disponible en aquest dispositiu';
 
   @override
   String get mapTab => 'Mapa';

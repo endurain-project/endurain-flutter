@@ -249,7 +249,7 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen>
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: paddedSlivers(readableContentPadding(context), [
-          if (_controller.canConfigureGpxRetention)
+          if (_controller.canConfigureFileRetention)
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.only(
@@ -258,10 +258,10 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen>
                 child: AdaptiveListSection(
                   children: [
                     AdaptiveSwitchListTile(
-                      title: l10n.activityRetainUploadedGpx,
-                      subtitle: l10n.activityRetainUploadedGpxSubtitle,
-                      value: _controller.retainUploadedGpx,
-                      onChanged: _controller.setRetainUploadedGpx,
+                      title: l10n.activityRetainUploadedFiles,
+                      subtitle: l10n.activityRetainUploadedFilesSubtitle,
+                      value: _controller.retainUploadedFiles,
+                      onChanged: _controller.setRetainUploadedFiles,
                     ),
                   ],
                 ),

@@ -95,7 +95,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorAccountDeletionStepUpFailed => '密码或验证码不正确';
 
   @override
-  String get errorActivityLocalGpxMissing => '本地 GPX 文件不可用';
+  String get errorActivityLocalGpxMissing => '本地活动文件不可用';
 
   @override
   String get errorActivityLocalLoadFailed => '无法加载本地活动';
@@ -577,16 +577,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityDeleteLocal => '删除本地副本';
 
   @override
-  String get activityExportGpx => '分享 GPX 文件';
+  String get activityExportFile => '分享活动文件';
 
   @override
-  String get activityExportGpxSubject => 'Endurain 活动 GPX';
+  String get activityExportFileSubject => 'Endurain 活动';
 
   @override
   String get activityDeleteLocalConfirmTitle => '删除本地活动？';
 
   @override
-  String get activityDeleteLocalConfirmMessage => '这将从此设备中移除本地活动记录和 GPX 文件。';
+  String get activityDeleteLocalConfirmMessage => '这将从此设备中移除本地活动记录和活动文件。';
 
   @override
   String get activityStart => '开始';
@@ -703,10 +703,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityHistorySettingsSubtitle => '保存在此设备上的已完成活动';
 
   @override
-  String get activityRetainUploadedGpx => '保留已上传的 GPX 文件';
+  String get activityRetainUploadedFiles => '保留已上传的活动文件';
 
   @override
-  String get activityRetainUploadedGpxSubtitle => '上传后将已完成的路线文件存储在应用的私有存储中。';
+  String get activityRetainUploadedFilesSubtitle => '上传后将已完成的活动文件存储在应用的私有存储中。';
 
   @override
   String get activityAutoPauseTitle => '自动暂停';
@@ -867,16 +867,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => '上传';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX 文件';
+  String get activityHistoryFileStatus => '活动文件';
 
   @override
   String get activityRouteMapSemanticsLabel => '活动路线地图';
 
   @override
-  String get activityHistoryGpxAvailable => '已保存在此设备上';
+  String get activityHistoryFileAvailable => '已保存在此设备上';
 
   @override
-  String get activityHistoryGpxMissing => '此设备上不可用';
+  String get activityHistoryFileMissing => '此设备上不可用';
 
   @override
   String get mapTab => '地图';
@@ -1721,7 +1721,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get errorAccountDeletionStepUpFailed => '密碼或驗證碼不正確';
 
   @override
-  String get errorActivityLocalGpxMissing => '本機 GPX 檔案無法使用';
+  String get errorActivityLocalGpxMissing => '本機活動檔案無法使用';
 
   @override
   String get errorActivityLocalLoadFailed => '無法載入本機活動';
@@ -2204,16 +2204,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get activityDeleteLocal => '刪除本機副本';
 
   @override
-  String get activityExportGpx => '分享 GPX 檔案';
+  String get activityExportFile => '分享活動檔案';
 
   @override
-  String get activityExportGpxSubject => 'Endurain 活動 GPX';
+  String get activityExportFileSubject => 'Endurain 活動';
 
   @override
   String get activityDeleteLocalConfirmTitle => '刪除本機活動？';
 
   @override
-  String get activityDeleteLocalConfirmMessage => '這將從此裝置移除本機活動記錄和 GPX 檔案。';
+  String get activityDeleteLocalConfirmMessage => '這將從此裝置移除本機活動記錄和活動檔案。';
 
   @override
   String get activityStart => '開始';
@@ -2330,11 +2330,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get activityHistorySettingsSubtitle => '儲存在此裝置上的已完成活動';
 
   @override
-  String get activityRetainUploadedGpx => '保留已上傳的 GPX 檔案';
+  String get activityRetainUploadedFiles => '保留已上傳的活動檔案';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      '上傳後將已完成的路線檔案儲存在應用程式的私人儲存空間中。';
+  String get activityRetainUploadedFilesSubtitle =>
+      '上傳後將已完成的活動檔案儲存在應用程式的私人儲存空間中。';
 
   @override
   String get activityAutoPauseTitle => '自動暫停';
@@ -2495,16 +2495,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get activityHistoryUploadStatusLabel => '上傳';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX 檔案';
+  String get activityHistoryFileStatus => '活動檔案';
 
   @override
   String get activityRouteMapSemanticsLabel => '活動路線地圖';
 
   @override
-  String get activityHistoryGpxAvailable => '已儲存在此裝置上';
+  String get activityHistoryFileAvailable => '已儲存在此裝置上';
 
   @override
-  String get activityHistoryGpxMissing => '此裝置上無法使用';
+  String get activityHistoryFileMissing => '此裝置上無法使用';
 
   @override
   String get mapTab => '地圖';

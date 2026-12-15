@@ -111,7 +111,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Lokalny plik GPX jest niedostępny';
+      'Lokalny plik aktywności jest niedostępny';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -649,17 +649,17 @@ class AppLocalizationsPl extends AppLocalizations {
   String get activityDeleteLocal => 'Usuń lokalną kopię';
 
   @override
-  String get activityExportGpx => 'Udostępnij plik GPX';
+  String get activityExportFile => 'Udostępnij plik aktywności';
 
   @override
-  String get activityExportGpxSubject => 'Plik GPX aktywności Endurain';
+  String get activityExportFileSubject => 'Aktywność Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Usunąć lokalną aktywność?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Spowoduje to usunięcie lokalnego rekordu aktywności i pliku GPX z tego urządzenia.';
+      'Spowoduje to usunięcie lokalnego rekordu aktywności i pliku aktywności z tego urządzenia.';
 
   @override
   String get activityStart => 'Rozpocznij';
@@ -781,11 +781,12 @@ class AppLocalizationsPl extends AppLocalizations {
       'Ukończone aktywności zapisane na tym urządzeniu';
 
   @override
-  String get activityRetainUploadedGpx => 'Zachowaj przesłane pliki GPX';
+  String get activityRetainUploadedFiles =>
+      'Zachowaj przesłane pliki aktywności';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Zapisuje ukończone pliki tras w prywatnej pamięci aplikacji po przesłaniu.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Zapisuje ukończone pliki aktywności w prywatnej pamięci aplikacji po przesłaniu.';
 
   @override
   String get activityAutoPauseTitle => 'Automatyczna pauza';
@@ -958,16 +959,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Przesyłanie';
 
   @override
-  String get activityHistoryGpxStatus => 'Plik GPX';
+  String get activityHistoryFileStatus => 'Plik aktywności';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Mapa trasy aktywności';
 
   @override
-  String get activityHistoryGpxAvailable => 'Zapisano na tym urządzeniu';
+  String get activityHistoryFileAvailable => 'Zapisano na tym urządzeniu';
 
   @override
-  String get activityHistoryGpxMissing => 'Niedostępne na tym urządzeniu';
+  String get activityHistoryFileMissing => 'Niedostępne na tym urządzeniu';
 
   @override
   String get mapTab => 'Mapa';

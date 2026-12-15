@@ -112,7 +112,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'El archivo GPX local no está disponible';
+      'El archivo de actividad local no está disponible';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -649,17 +649,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activityDeleteLocal => 'Eliminar copia local';
 
   @override
-  String get activityExportGpx => 'Compartir archivo GPX';
+  String get activityExportFile => 'Compartir archivo de actividad';
 
   @override
-  String get activityExportGpxSubject => 'GPX de actividad de Endurain';
+  String get activityExportFileSubject => 'Actividad de Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle => '¿Eliminar la actividad local?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Esto elimina el registro de la actividad local y el archivo GPX de este dispositivo.';
+      'Esto elimina el registro de la actividad local y el archivo de actividad de este dispositivo.';
 
   @override
   String get activityStart => 'Iniciar';
@@ -781,11 +781,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Actividades completadas guardadas en este dispositivo';
 
   @override
-  String get activityRetainUploadedGpx => 'Conservar los archivos GPX subidos';
+  String get activityRetainUploadedFiles =>
+      'Conservar los archivos de actividad subidos';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Guarda los archivos de ruta completados en el almacenamiento privado de la app después de subirlos.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Guarda los archivos de actividad completados en el almacenamiento privado de la app después de subirlos.';
 
   @override
   String get activityAutoPauseTitle => 'Pausa automática';
@@ -957,17 +958,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Subida';
 
   @override
-  String get activityHistoryGpxStatus => 'Archivo GPX';
+  String get activityHistoryFileStatus => 'Archivo de actividad';
 
   @override
   String get activityRouteMapSemanticsLabel =>
       'Mapa de la ruta de la actividad';
 
   @override
-  String get activityHistoryGpxAvailable => 'Guardado en este dispositivo';
+  String get activityHistoryFileAvailable => 'Guardado en este dispositivo';
 
   @override
-  String get activityHistoryGpxMissing => 'No disponible en este dispositivo';
+  String get activityHistoryFileMissing => 'No disponible en este dispositivo';
 
   @override
   String get mapTab => 'Mapa';

@@ -21,7 +21,7 @@ void main() {
       'services/activity_track_metrics_calculator.dart',
       'services/activity_upload_queue.dart',
       'services/gpx_route_parser.dart',
-      'services/gpx_track_samples.dart',
+      'services/track_samples.dart',
       'widgets/activity_stats_formatter_scope.dart',
       'widgets/activity_type_label.dart',
     },

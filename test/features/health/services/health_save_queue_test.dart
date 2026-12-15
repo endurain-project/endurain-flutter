@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/gpx_document_builder.dart';
 import 'package:endurain/core/utils/retry_backoff.dart';
@@ -61,9 +62,10 @@ void main() {
   );
 
   Future<LocalActivityRecord> storeRecording(String id) async {
-    final fileName = await activities.writeGpx(
+    final fileName = await activities.writeActivityFile(
       id: id,
-      gpx: buildGpxDocument(
+      format: ActivityFileFormat.gpx,
+      contents: buildGpxDocument(
         name: id,
         type: 'run',
         segments: [
@@ -92,7 +94,7 @@ void main() {
       elapsedDurationSeconds: 60,
       distanceMeters: 111,
       pointCount: 2,
-      gpxFileName: fileName,
+      activityFileName: fileName,
       uploadStatus: LocalActivityUploadStatus.pending,
       createdAt: start,
       updatedAt: start,

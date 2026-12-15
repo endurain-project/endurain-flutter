@@ -113,7 +113,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Το τοπικό αρχείο GPX δεν είναι διαθέσιμο';
+      'Το τοπικό αρχείο δραστηριότητας δεν είναι διαθέσιμο';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -659,10 +659,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get activityDeleteLocal => 'Διαγραφή τοπικού αντιγράφου';
 
   @override
-  String get activityExportGpx => 'Κοινή χρήση αρχείου GPX';
+  String get activityExportFile => 'Κοινή χρήση αρχείου δραστηριότητας';
 
   @override
-  String get activityExportGpxSubject => 'GPX δραστηριότητας Endurain';
+  String get activityExportFileSubject => 'Δραστηριότητα Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle =>
@@ -670,7 +670,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Αυτό αφαιρεί την εγγραφή τοπικής δραστηριότητας και το αρχείο GPX από αυτήν τη συσκευή.';
+      'Αυτό αφαιρεί την εγγραφή τοπικής δραστηριότητας και το αρχείο δραστηριότητας από αυτήν τη συσκευή.';
 
   @override
   String get activityStart => 'Έναρξη';
@@ -792,12 +792,12 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ολοκληρωμένες δραστηριότητες αποθηκευμένες σε αυτήν τη συσκευή';
 
   @override
-  String get activityRetainUploadedGpx =>
-      'Διατήρηση μεταφορτωμένων αρχείων GPX';
+  String get activityRetainUploadedFiles =>
+      'Διατήρηση μεταφορτωμένων αρχείων δραστηριότητας';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Αποθηκεύει τα ολοκληρωμένα αρχεία διαδρομής στον ιδιωτικό χώρο αποθήκευσης της εφαρμογής μετά τη μεταφόρτωση.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Αποθηκεύει τα ολοκληρωμένα αρχεία δραστηριότητας στον ιδιωτικό χώρο αποθήκευσης της εφαρμογής μετά τη μεταφόρτωση.';
 
   @override
   String get activityAutoPauseTitle => 'Αυτόματη παύση';
@@ -970,17 +970,17 @@ class AppLocalizationsEl extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Μεταφόρτωση';
 
   @override
-  String get activityHistoryGpxStatus => 'Αρχείο GPX';
+  String get activityHistoryFileStatus => 'Αρχείο δραστηριότητας';
 
   @override
   String get activityRouteMapSemanticsLabel =>
       'Χάρτης της διαδρομής της δραστηριότητας';
 
   @override
-  String get activityHistoryGpxAvailable => 'Αποθηκευμένο σε αυτήν τη συσκευή';
+  String get activityHistoryFileAvailable => 'Αποθηκευμένο σε αυτήν τη συσκευή';
 
   @override
-  String get activityHistoryGpxMissing => 'Μη διαθέσιμο σε αυτήν τη συσκευή';
+  String get activityHistoryFileMissing => 'Μη διαθέσιμο σε αυτήν τη συσκευή';
 
   @override
   String get mapTab => 'Χάρτης';

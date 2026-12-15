@@ -111,7 +111,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Локална GPX датотека није доступна';
+      'Локална датотека активности није доступна';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -645,17 +645,17 @@ class AppLocalizationsSr extends AppLocalizations {
   String get activityDeleteLocal => 'Избриши локалну копију';
 
   @override
-  String get activityExportGpx => 'Дели GPX датотеку';
+  String get activityExportFile => 'Дели датотеку активности';
 
   @override
-  String get activityExportGpxSubject => 'GPX активности Endurain';
+  String get activityExportFileSubject => 'Активност Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Избрисати локалну активност?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Ово уклања запис локалне активности и GPX датотеку са овог уређаја.';
+      'Ово уклања запис локалне активности и датотеку активности са овог уређаја.';
 
   @override
   String get activityStart => 'Започни';
@@ -777,11 +777,12 @@ class AppLocalizationsSr extends AppLocalizations {
       'Завршене активности сачуване на овом уређају';
 
   @override
-  String get activityRetainUploadedGpx => 'Задржи отпремљене GPX датотеке';
+  String get activityRetainUploadedFiles =>
+      'Задржи отпремљене датотеке активности';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Чува завршене датотеке рута у приватном складишту апликације након отпремања.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Чува завршене датотеке активности у приватном складишту апликације након отпремања.';
 
   @override
   String get activityAutoPauseTitle => 'Аутоматска пауза';
@@ -967,16 +968,16 @@ class AppLocalizationsSr extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Отпремање';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX датотека';
+  String get activityHistoryFileStatus => 'Датотека активности';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Мапа руте активности';
 
   @override
-  String get activityHistoryGpxAvailable => 'Сачувано на овом уређају';
+  String get activityHistoryFileAvailable => 'Сачувано на овом уређају';
 
   @override
-  String get activityHistoryGpxMissing => 'Није доступно на овом уређају';
+  String get activityHistoryFileMissing => 'Није доступно на овом уређају';
 
   @override
   String get mapTab => 'Мапа';

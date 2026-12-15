@@ -109,7 +109,8 @@ class AppLocalizationsLv extends AppLocalizations {
   String get errorAccountDeletionStepUpFailed => 'Parole vai kods nav pareizs';
 
   @override
-  String get errorActivityLocalGpxMissing => 'Lokālais GPX fails nav pieejams';
+  String get errorActivityLocalGpxMissing =>
+      'Lokālais aktivitātes fails nav pieejams';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -642,17 +643,17 @@ class AppLocalizationsLv extends AppLocalizations {
   String get activityDeleteLocal => 'Dzēst lokālo kopiju';
 
   @override
-  String get activityExportGpx => 'Kopīgot GPX failu';
+  String get activityExportFile => 'Kopīgot aktivitātes failu';
 
   @override
-  String get activityExportGpxSubject => 'Endurain aktivitātes GPX';
+  String get activityExportFileSubject => 'Endurain aktivitāte';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Dzēst lokālo aktivitāti?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Tādējādi no šīs ierīces tiek noņemts lokālās aktivitātes ieraksts un GPX fails.';
+      'Tādējādi no šīs ierīces tiek noņemts lokālās aktivitātes ieraksts un aktivitātes fails.';
 
   @override
   String get activityStart => 'Sākt';
@@ -775,11 +776,12 @@ class AppLocalizationsLv extends AppLocalizations {
       'Šajā ierīcē saglabātās pabeigtās aktivitātes';
 
   @override
-  String get activityRetainUploadedGpx => 'Saglabāt augšupielādētos GPX failus';
+  String get activityRetainUploadedFiles =>
+      'Saglabāt augšupielādētos aktivitāšu failus';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Pēc augšupielādes saglabā pabeigtos maršrutu failus lietotnes privātajā krātuvē.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Pēc augšupielādes saglabā pabeigtos aktivitāšu failus lietotnes privātajā krātuvē.';
 
   @override
   String get activityAutoPauseTitle => 'Automātiska pauze';
@@ -952,16 +954,16 @@ class AppLocalizationsLv extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Augšupielāde';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX fails';
+  String get activityHistoryFileStatus => 'Aktivitātes fails';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Aktivitātes maršruta karte';
 
   @override
-  String get activityHistoryGpxAvailable => 'Saglabāts šajā ierīcē';
+  String get activityHistoryFileAvailable => 'Saglabāts šajā ierīcē';
 
   @override
-  String get activityHistoryGpxMissing => 'Nav pieejams šajā ierīcē';
+  String get activityHistoryFileMissing => 'Nav pieejams šajā ierīcē';
 
   @override
   String get mapTab => 'Karte';

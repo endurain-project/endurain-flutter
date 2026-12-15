@@ -1,10 +1,11 @@
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/utils/scoped_storage_key.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_track_metrics_calculator.dart';
-import 'package:endurain/features/activity/services/gpx_track_samples.dart';
+import 'package:endurain/features/activity/services/track_samples.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
 import 'package:endurain/features/health/services/health_workout_gpx_builder.dart';
@@ -74,7 +75,7 @@ class HealthWorkoutImporter {
       );
       return;
     }
-    final samples = GpxTrackSamples();
+    final samples = TrackSamples();
     final gpx = _gpxBuilder.build(workout, samples: samples);
     final activityType = workout.type.toActivityType();
 
@@ -85,7 +86,11 @@ class HealthWorkoutImporter {
       endedAt: workout.endedAt,
       metrics: _metricsCalculator.calculate(samples, activityType),
       pointCount: workout.route.length,
-      gpxFileName: await _localActivities.writeGpx(id: localId, gpx: gpx),
+      activityFileName: await _localActivities.writeActivityFile(
+        id: localId,
+        format: ActivityFileFormat.gpx,
+        contents: gpx,
+      ),
       createdAt: _now(),
       // Derive the upload idempotency key from the stable source workout UUID
       // so a re-import (e.g. after the local dedup table is lost) collapses to

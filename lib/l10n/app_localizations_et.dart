@@ -110,7 +110,8 @@ class AppLocalizationsEt extends AppLocalizations {
   String get errorAccountDeletionStepUpFailed => 'Parool või kood on vale';
 
   @override
-  String get errorActivityLocalGpxMissing => 'Kohalik GPX-fail pole saadaval';
+  String get errorActivityLocalGpxMissing =>
+      'Kohalik tegevuse fail pole saadaval';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -642,17 +643,17 @@ class AppLocalizationsEt extends AppLocalizations {
   String get activityDeleteLocal => 'Kustuta kohalik koopia';
 
   @override
-  String get activityExportGpx => 'Jaga GPX-faili';
+  String get activityExportFile => 'Jaga tegevuse faili';
 
   @override
-  String get activityExportGpxSubject => 'Enduraini tegevuse GPX';
+  String get activityExportFileSubject => 'Enduraini tegevus';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Kustutada kohalik tegevus?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'See eemaldab kohaliku tegevuse kirje ja GPX-faili sellest seadmest.';
+      'See eemaldab kohaliku tegevuse kirje ja tegevuse faili sellest seadmest.';
 
   @override
   String get activityStart => 'Alusta';
@@ -774,11 +775,12 @@ class AppLocalizationsEt extends AppLocalizations {
       'Sellesse seadmesse salvestatud lõpetatud tegevused';
 
   @override
-  String get activityRetainUploadedGpx => 'Säilita üleslaaditud GPX-failid';
+  String get activityRetainUploadedFiles =>
+      'Säilita üleslaaditud tegevuse failid';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Salvestab lõpetatud marsruudifailid pärast üleslaadimist rakenduse privaatsesse mällu.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Salvestab lõpetatud tegevuse failid pärast üleslaadimist rakenduse privaatsesse mällu.';
 
   @override
   String get activityAutoPauseTitle => 'Automaatne paus';
@@ -951,16 +953,16 @@ class AppLocalizationsEt extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Üleslaadimine';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX-fail';
+  String get activityHistoryFileStatus => 'Tegevuse fail';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Tegevuse teekonna kaart';
 
   @override
-  String get activityHistoryGpxAvailable => 'Salvestatud sellesse seadmesse';
+  String get activityHistoryFileAvailable => 'Salvestatud sellesse seadmesse';
 
   @override
-  String get activityHistoryGpxMissing => 'Selles seadmes pole saadaval';
+  String get activityHistoryFileMissing => 'Selles seadmes pole saadaval';
 
   @override
   String get mapTab => 'Kaart';
