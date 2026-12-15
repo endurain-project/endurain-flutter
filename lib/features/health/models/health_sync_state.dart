@@ -61,17 +61,17 @@ class HealthSyncState {
   /// `true` while a selective import is in progress.
   final bool isImporting;
 
-  /// Workouts available to import (route-bearing, not yet imported).
+  /// Workouts available to import (not yet imported).
   ///
-  /// Non-route workouts may also appear here but will have
-  /// [HealthWorkout.hasRoute] == `false`, meaning they cannot be selected.
+  /// A workout whose route Health Connect withholds also appears here but has
+  /// [HealthWorkout.isImportable] == `false`, meaning it cannot be selected.
   final List<HealthWorkout> importableWorkouts;
   final List<HealthImportedWorkout> importedWorkouts;
 
   /// Source IDs the user has selected for the next import.
   ///
-  /// Only route-bearing workout IDs should appear here; selection mutators
-  /// must guard against non-importable entries.
+  /// Only importable workout IDs should appear here; selection mutators must
+  /// guard against non-importable entries.
   final Set<String> selectedSourceIds;
   final HealthImportRange selectedRange;
   final HealthSyncView selectedView;
@@ -95,8 +95,8 @@ class HealthSyncState {
   /// import run. A non-zero value means the user must review the result.
   final int failedImportCount;
 
-  /// Number of workouts skipped because exercise-route consent was not granted
-  /// for the source app in Health Connect (Android).
+  /// Number of listed workouts that cannot be imported because exercise-route
+  /// consent was not granted for the source app in Health Connect (Android).
   ///
   /// When > 0 the UI should surface guidance: open Health Connect → Permissions
   /// → app → "Always allow" for exercise routes.

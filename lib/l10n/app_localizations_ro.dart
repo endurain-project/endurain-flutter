@@ -146,7 +146,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Nu s-a putut converti antrenamentul în GPX';
+      'Nu s-a putut converti antrenamentul într-un fișier de activitate';
 
   @override
   String get errorHealthImportFailed => 'Nu s-a putut importa antrenamentul';
@@ -1406,6 +1406,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Fără traseu GPS';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Este necesar accesul la traseu';
+
+  @override
   String get healthSyncEmptyState =>
       'Nu s-au găsit antrenamente în perioada selectată.';
 
@@ -1415,7 +1418,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Unele antrenamente au fost omise, deoarece accesul la traseele exercițiilor nu a fost acordat. Deschideți Health Connect → Permisiuni și permiteți traseele exercițiilor pentru Endurain.';
+      'Unele antrenamente nu pot fi importate până când nu este acordat accesul la traseele exercițiilor. Deschideți Health Connect → Permisiuni și permiteți traseele exercițiilor pentru Endurain.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1434,10 +1437,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Antrenamentele noi, la deschiderea aplicației și, dacă este permis, în fundal.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Aceste antrenamente nu includ un traseu GPS, așa că nu pot fi importate. Unele aplicații (cum ar fi Garmin Connect) înregistrează activități în Apple Health fără a partaja traseul. Antrenamentele înregistrate cu Apple Watch includ trasee și pot fi importate.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Neimportabil';

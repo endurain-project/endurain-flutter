@@ -1,3 +1,7 @@
+import 'dart:math' as math;
+
+import 'package:endurain/core/utils/tcx_document_builder.dart';
+
 /// How far a route point may be from the nearest heart rate reading and still
 /// take its value. Readings are usually 1-5 s apart, so this covers occasional
 /// gaps of up to 20 s without stretching a reading across a real dropout.
@@ -70,6 +74,32 @@ class HealthHeartRateIndex {
       if (distance < closest) hr = _samples[startedCount].bpm;
     }
     return hr;
+  }
+
+  /// The readings that overlap [start]..[end], in time order, each as a point
+  /// at the reading's start moved into the window.
+  List<TcxTrackPoint> readingsWithin(DateTime start, DateTime end) {
+    final startMs = start.millisecondsSinceEpoch;
+    final endMs = end.millisecondsSinceEpoch;
+    // Readings [first, startedCount) can overlap the window: the ones before
+    // `first` all end before it (the running max end never decreases) and the
+    // ones from `startedCount` start after it.
+    final startedCount = _firstIndexWhere((i) => _samples[i].startMs > endMs);
+    final first = _firstIndexWhere(
+      (i) => _maxEndMs[i] >= startMs,
+      end: startedCount,
+    );
+    return [
+      for (var i = first; i < startedCount; i++)
+        if (_samples[i].endMs >= startMs)
+          TcxTrackPoint(
+            time: DateTime.fromMillisecondsSinceEpoch(
+              math.max(_samples[i].startMs, startMs),
+              isUtc: true,
+            ),
+            heartRate: _samples[i].bpm,
+          ),
+    ];
   }
 
   /// First index in `[0, end)` for which the monotonic [test] holds, or [end].

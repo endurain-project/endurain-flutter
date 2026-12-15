@@ -145,7 +145,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Harjoitusta ei voitu muuntaa GPX:ksi';
+      'Harjoitusta ei voitu muuntaa aktiviteettitiedostoksi';
 
   @override
   String get errorHealthImportFailed => 'Harjoitusta ei voitu tuoda';
@@ -1382,6 +1382,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Ei GPS-reittiä';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Reitin käyttöoikeus tarvitaan';
+
+  @override
   String get healthSyncEmptyState =>
       'Valitulta ajanjaksolta ei löytynyt harjoituksia.';
 
@@ -1391,7 +1394,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Osa harjoituksista ohitettiin, koska harjoitusreittien käyttöoikeutta ei myönnetty. Avaa Health Connect → Käyttöoikeudet ja salli harjoitusreitit Endurainille.';
+      'Joitakin harjoituksia ei voi tuoda, ennen kuin harjoitusreittien käyttöoikeus on myönnetty. Avaa Health Connect → Käyttöoikeudet ja salli harjoitusreitit Endurainille.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1410,10 +1413,6 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Uudet harjoitukset, kun sovellus avautuu ja, jos se on sallittu, taustalla.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Näissä harjoituksissa ei ole GPS-reittiä, joten niitä ei voi tuoda. Jotkin sovellukset (kuten Garmin Connect) tallentavat aktiviteetteja Apple Healthiin jakamatta reittiä. Apple Watchilla tallennetuissa harjoituksissa on reitit, ja ne voidaan tuoda.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Ei tuotavissa';

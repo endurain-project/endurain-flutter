@@ -1,5 +1,6 @@
 import 'package:endurain/core/utils/gpx_document_builder.dart';
 import 'package:endurain/core/utils/gpx_formatting.dart';
+import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:latlong2/latlong.dart';
 
 /// One trackpoint as the server reads it from a GPX or TCX file.
@@ -64,6 +65,17 @@ class TrackSamples {
         heartRate: point.heartRate,
         powerWatts: point.powerWatts,
         cadence: point.cadence,
+      ),
+    );
+  }
+
+  /// Records [point] as the TCX file will hold it: a time and the heart rate
+  /// at it, without a position.
+  void addTimedPoint(TcxTrackPoint point) {
+    _add(
+      TrackSample(
+        microseconds: point.time.microsecondsSinceEpoch,
+        heartRate: point.heartRate,
       ),
     );
   }

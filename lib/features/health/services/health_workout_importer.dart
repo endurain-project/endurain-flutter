@@ -8,12 +8,13 @@ import 'package:endurain/features/activity/services/activity_track_metrics_calcu
 import 'package:endurain/features/activity/services/track_samples.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
-import 'package:endurain/features/health/services/health_workout_gpx_builder.dart';
+import 'package:endurain/features/health/services/health_workout_file_builder.dart';
 
 /// Turns discovered health workouts into local activities and keeps the
 /// import provenance consistent: dedupes against earlier imports and
 /// workouts another Endurain path recorded, adopts pre-migration imports, and
-/// writes the GPX, activity record and provenance row for a new import.
+/// writes the activity file (GPX with a route, TCX without), activity record
+/// and provenance row for a new import.
 ///
 /// Holds no state and does no profile checks or serialization; the caller
 /// (`HealthSyncService`) pins the profile and serializes access.
@@ -21,21 +22,21 @@ class HealthWorkoutImporter {
   HealthWorkoutImporter({
     required HealthImportRepository importRepository,
     required LocalActivityRepository localActivities,
-    required HealthWorkoutGpxBuilder gpxBuilder,
+    required HealthWorkoutFileBuilder fileBuilder,
     required Future<bool> Function(String sourceId) isRecordedElsewhere,
     required DateTime Function() now,
     ActivityTrackMetricsCalculator metricsCalculator =
         const ActivityTrackMetricsCalculator(),
   }) : _importRepo = importRepository,
        _localActivities = localActivities,
-       _gpxBuilder = gpxBuilder,
+       _fileBuilder = fileBuilder,
        _isRecordedElsewhere = isRecordedElsewhere,
        _now = now,
        _metricsCalculator = metricsCalculator;
 
   final HealthImportRepository _importRepo;
   final LocalActivityRepository _localActivities;
-  final HealthWorkoutGpxBuilder _gpxBuilder;
+  final HealthWorkoutFileBuilder _fileBuilder;
   final Future<bool> Function(String sourceId) _isRecordedElsewhere;
   final DateTime Function() _now;
   final ActivityTrackMetricsCalculator _metricsCalculator;
@@ -76,7 +77,7 @@ class HealthWorkoutImporter {
       return;
     }
     final samples = TrackSamples();
-    final gpx = _gpxBuilder.build(workout, samples: samples);
+    final file = _fileBuilder.build(workout, samples: samples);
     final activityType = workout.type.toActivityType();
 
     final record = LocalActivityRecord.measured(
@@ -84,12 +85,23 @@ class HealthWorkoutImporter {
       activityType: activityType,
       startedAt: workout.startedAt,
       endedAt: workout.endedAt,
-      metrics: _metricsCalculator.calculate(samples, activityType),
+      metrics: switch (file.format) {
+        ActivityFileFormat.gpx => _metricsCalculator.calculate(
+          samples,
+          activityType,
+        ),
+        ActivityFileFormat.tcx => _metricsCalculator.calculateWithoutRoute(
+          samples,
+          activityType,
+          movingSeconds: workout.movingSeconds,
+          distanceMeters: workout.distanceMeters,
+        ),
+      },
       pointCount: workout.route.length,
       activityFileName: await _localActivities.writeActivityFile(
         id: localId,
-        format: ActivityFileFormat.gpx,
-        contents: gpx,
+        format: file.format,
+        contents: file.contents,
       ),
       createdAt: _now(),
       // Derive the upload idempotency key from the stable source workout UUID

@@ -137,7 +137,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get errorHealthGpxBuildFailed => 'Antrenman GPX\'e dönüştürülemedi';
+  String get errorHealthGpxBuildFailed =>
+      'Antrenman bir etkinlik dosyasına dönüştürülemedi';
 
   @override
   String get errorHealthImportFailed => 'Antrenman içe aktarılamadı';
@@ -1361,6 +1362,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'GPS rotası yok';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Rota erişimi gerekli';
+
+  @override
   String get healthSyncEmptyState => 'Seçilen dönemde antrenman bulunamadı.';
 
   @override
@@ -1369,7 +1373,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Egzersiz rotasına erişim izni verilmediğinden bazı antrenmanlar atlandı. Health Connect → İzinler\'i açın ve Endurain için egzersiz rotalarına izin verin.';
+      'Egzersiz rotasına erişim izni verilene kadar bazı antrenmanlar içe aktarılamaz. Health Connect → İzinler\'i açın ve Endurain için egzersiz rotalarına izin verin.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1388,10 +1392,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Yeni antrenmanlar, uygulama açıldığında ve izin veriliyorsa arka planda.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Bu antrenmanlar GPS rotası içermediğinden içe aktarılamaz. Bazı uygulamalar (Garmin Connect gibi) etkinlikleri rotayı paylaşmadan Apple Health\'e kaydeder. Apple Watch ile kaydedilen antrenmanlar rotaları içerir ve içe aktarılabilir.';
 
   @override
   String get healthSyncBadgeNonImportable => 'İçe aktarılamaz';

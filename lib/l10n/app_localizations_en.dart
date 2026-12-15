@@ -141,7 +141,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get errorHealthGpxBuildFailed => 'Could not convert workout to GPX';
+  String get errorHealthGpxBuildFailed =>
+      'Could not convert the workout to an activity file';
 
   @override
   String get errorHealthImportFailed => 'Could not import workout';
@@ -1356,6 +1357,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'No GPS route';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Route access needed';
+
+  @override
   String get healthSyncEmptyState =>
       'No workouts found in the selected date range.';
 
@@ -1365,7 +1369,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Some workouts were skipped because exercise-route access was not granted. Open Health Connect → Permissions and allow exercise routes for Endurain.';
+      'Some workouts can\'t be imported until exercise-route access is granted. Open Health Connect → Permissions and allow exercise routes for Endurain.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1384,10 +1388,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'New workouts, when the app opens and, if allowed, in the background.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'These workouts don\'t include a GPS route, so they can\'t be imported. Some apps (like Garmin Connect) record activities to Apple Health without sharing the route. Workouts recorded with Apple Watch include routes and can be imported.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Non-importable';

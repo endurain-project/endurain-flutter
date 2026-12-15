@@ -133,7 +133,7 @@ class FakeHealthSyncService implements HealthSyncService {
     importWorkoutsCallCount++;
     final ids = sourceIds.toSet();
     final imported = workouts
-        .where((w) => ids.contains(w.sourceId) && w.hasRoute)
+        .where((w) => ids.contains(w.sourceId) && w.isImportable)
         .length;
     workouts = workouts.where((w) => !ids.contains(w.sourceId)).toList();
     return (imported: imported, failed: 0);
@@ -143,8 +143,8 @@ class FakeHealthSyncService implements HealthSyncService {
   Future<({int failed, int imported})> importAll() async {
     _maybeThrow();
     importAllCallCount++;
-    final imported = workouts.where((w) => w.hasRoute).length;
-    workouts = workouts.where((w) => !w.hasRoute).toList();
+    final imported = workouts.where((w) => w.isImportable).length;
+    workouts = workouts.where((w) => !w.isImportable).toList();
     return (imported: imported, failed: 0);
   }
 

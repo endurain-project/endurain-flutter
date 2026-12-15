@@ -146,7 +146,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Impossible de convertir l\'entraînement en GPX';
+      'Impossible de convertir l\'entraînement en fichier d\'activité';
 
   @override
   String get errorHealthImportFailed =>
@@ -1395,6 +1395,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Pas d\'itinéraire GPS';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Accès à l\'itinéraire requis';
+
+  @override
   String get healthSyncEmptyState =>
       'Aucune séance d\'entraînement trouvée pour la période sélectionnée.';
 
@@ -1404,7 +1407,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Certains entraînements ont été ignorés, car l\'accès aux itinéraires d\'exercice n\'a pas été accordé. Ouvrez Health Connect → Autorisations et autorisez les itinéraires d\'exercice pour Endurain.';
+      'Certains entraînements ne peuvent pas être importés tant que l\'accès aux itinéraires d\'exercice n\'a pas été accordé. Ouvrez Health Connect → Autorisations et autorisez les itinéraires d\'exercice pour Endurain.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1423,10 +1426,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Les nouveaux entraînements, à l\'ouverture de l\'application et, si c\'est autorisé, en arrière-plan.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Ces entraînements n\'incluent pas d\'itinéraire GPS et ne peuvent donc pas être importés. Certaines applications (comme Garmin Connect) enregistrent les activités dans Apple Health sans partager l\'itinéraire. Les entraînements enregistrés avec une Apple Watch incluent des itinéraires et peuvent être importés.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Non importable';

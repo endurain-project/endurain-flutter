@@ -145,7 +145,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Није могуће конвертовати тренинг у GPX';
+      'Није могуће конвертовати тренинг у датотеку активности';
 
   @override
   String get errorHealthImportFailed => 'Није могуће увести тренинг';
@@ -1396,6 +1396,9 @@ class AppLocalizationsSr extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Без GPS руте';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Потребан је приступ рути';
+
+  @override
   String get healthSyncEmptyState =>
       'Није пронађен ниједан тренинг у изабраном периоду.';
 
@@ -1405,7 +1408,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Неки тренинзи су прескочени јер приступ рутама вежбања није одобрен. Отворите Health Connect → Дозволе и дозволите руте вежбања за Endurain.';
+      'Неки тренинзи се не могу увести док се не одобри приступ рутама вежбања. Отворите Health Connect → Дозволе и дозволите руте вежбања за Endurain.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1424,10 +1427,6 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Нове тренинге, када се апликација отвори и, ако је дозвољено, у позадини.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Ови тренинзи не садрже GPS руту, па се не могу увести. Неке апликације (као што је Garmin Connect) бележе активности у Apple Health без дељења руте. Тренинзи снимљени помоћу Apple Watch-а садрже руте и могу се увести.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Није могуће увести';

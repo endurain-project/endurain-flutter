@@ -115,6 +115,42 @@ class ActivityTrackMetricsCalculator {
     );
   }
 
+  /// The metrics of an activity recorded without GPS, as the server computes
+  /// them from its TCX file: the elapsed time and the average heart rate come
+  /// from the timed points of [track], the distance ([distanceMeters], none
+  /// counts as 0) and the moving time ([movingSeconds], the elapsed time when
+  /// it is not positive) from the file's lap.
+  ///
+  /// There is no max speed: the points have no positions and the file carries
+  /// no speed. Without positions there is no elevation either, and no power
+  /// or cadence.
+  ActivityTrackMetrics calculateWithoutRoute(
+    TrackSamples track,
+    ActivityType type, {
+    required double movingSeconds,
+    double? distanceMeters,
+  }) {
+    final timed = calculate(track, type);
+    final distance = distanceMeters ?? 0;
+    final movingDuration = movingSeconds > 0
+        ? movingSeconds
+        : timed.elapsedSeconds;
+    return ActivityTrackMetrics(
+      distanceMeters: roundHalfToEven(distance).toDouble(),
+      elapsedSeconds: timed.elapsedSeconds,
+      movingDurationSeconds: movingDuration,
+      // Like the server, the speed divides the distance before rounding.
+      averageSpeedMetersPerSecond: distance > 0 && movingDuration > 0
+          ? distance / movingDuration
+          : null,
+      maxSpeedMetersPerSecond: null,
+      elevationGainMeters: null,
+      averageHeartRateBpm: timed.averageHeartRateBpm,
+      averagePowerWatts: timed.averagePowerWatts,
+      averageCadenceRpm: timed.averageCadenceRpm,
+    );
+  }
+
   static double _pauseThreshold(List<TrackSample> samples) {
     final gaps = [
       for (var i = 1; i < samples.length; i += 1)

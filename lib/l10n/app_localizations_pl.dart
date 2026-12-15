@@ -145,7 +145,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Nie można przekonwertować treningu na GPX';
+      'Nie można przekonwertować treningu na plik aktywności';
 
   @override
   String get errorHealthImportFailed => 'Nie można zaimportować treningu';
@@ -1391,6 +1391,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Brak trasy GPS';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Wymagany dostęp do trasy';
+
+  @override
   String get healthSyncEmptyState =>
       'Nie znaleziono treningów w wybranym okresie.';
 
@@ -1400,7 +1403,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Niektóre treningi zostały pominięte, ponieważ nie przyznano dostępu do tras ćwiczeń. Otwórz Health Connect → Uprawnienia i zezwól aplikacji Endurain na dostęp do tras ćwiczeń.';
+      'Niektórych treningów nie można zaimportować, dopóki nie zostanie przyznany dostęp do tras ćwiczeń. Otwórz Health Connect → Uprawnienia i zezwól aplikacji Endurain na dostęp do tras ćwiczeń.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1419,10 +1422,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Nowe treningi po otwarciu aplikacji i, jeśli to dozwolone, w tle.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Te treningi nie zawierają trasy GPS, więc nie można ich zaimportować. Niektóre aplikacje (np. Garmin Connect) rejestrują aktywność w Apple Health bez udostępniania trasy. Treningi zarejestrowane za pomocą Apple Watch obejmują trasy i można je importować.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Nie można zaimportować';

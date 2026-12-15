@@ -145,7 +145,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Treeningut ei saanud GPX-iks teisendada';
+      'Treeningut ei saanud tegevusfailiks teisendada';
 
   @override
   String get errorHealthImportFailed => 'Treeningut ei saanud importida';
@@ -1380,6 +1380,9 @@ class AppLocalizationsEt extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'GPS-i marsruuti pole';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Vaja on juurdepääsu marsruudile';
+
+  @override
   String get healthSyncEmptyState =>
       'Valitud ajavahemikus ei leitud ühtegi treeningut.';
 
@@ -1389,7 +1392,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Mõned treeningud jäeti vahele, kuna juurdepääsu treeningmarsruutidele ei antud. Avage Health Connect → Load ja lubage Endurainile treeningmarsruudid.';
+      'Mõnda treeningut ei saa importida enne, kui on antud juurdepääs treeningmarsruutidele. Avage Health Connect → Load ja lubage Endurainile treeningmarsruudid.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1408,10 +1411,6 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Uued treeningud rakenduse avamisel ja, kui see on lubatud, taustal.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Need treeningud ei sisalda GPS-marsruuti, seega ei saa neid importida. Mõned rakendused (nt Garmin Connect) salvestavad tegevusi Apple Healthi ilma marsruuti jagamata. Apple Watchiga salvestatud treeningud sisaldavad marsruute ja neid saab importida.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Pole imporditav';

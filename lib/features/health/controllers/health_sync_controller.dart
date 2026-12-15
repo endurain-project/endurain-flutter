@@ -329,7 +329,7 @@ class HealthSyncController extends SafeNotifier {
 
   /// Toggles [sourceId] in / out of the pending selection.
   ///
-  /// Non-importable (no-route) workouts are silently ignored.
+  /// Non-importable (route withheld) workouts are silently ignored.
   void toggleSelection(String sourceId) {
     if (!_isImportable(sourceId)) return;
     final current = Set<String>.of(_state.selectedSourceIds);
@@ -341,10 +341,10 @@ class HealthSyncController extends SafeNotifier {
     _update(_state.copyWith(selectedSourceIds: current));
   }
 
-  /// Selects all route-bearing (importable) workouts.
+  /// Selects all importable workouts.
   void selectAll() {
     final all = _state.importableWorkouts
-        .where((w) => w.hasRoute)
+        .where((w) => w.isImportable)
         .map((w) => w.sourceId)
         .toSet();
     _update(_state.copyWith(selectedSourceIds: all));
@@ -381,7 +381,7 @@ class HealthSyncController extends SafeNotifier {
 
   bool _isImportable(String sourceId) {
     return _state.importableWorkouts.any(
-      (w) => w.sourceId == sourceId && w.hasRoute,
+      (w) => w.sourceId == sourceId && w.isImportable,
     );
   }
 

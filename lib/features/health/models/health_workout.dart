@@ -1,11 +1,13 @@
+import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_workout_type.dart';
 
 /// An imported workout from the health platform.
 ///
 /// Immutable snapshot of all data read from HealthKit / Health Connect for a
-/// single workout session. [route] may be empty when the workout has no GPS
-/// data or when consent for third-party exercise routes was not granted.
+/// single workout session. A workout with a [route] is uploaded as GPX, one
+/// without as TCX with its [heartRate]; one whose route Health Connect
+/// withholds ([routeWithheld]) is not importable until the user allows it.
 class HealthWorkout {
   const HealthWorkout({
     required this.sourceId,
@@ -14,6 +16,9 @@ class HealthWorkout {
     required this.endedAt,
     required this.route,
     this.distanceMeters,
+    this.heartRate = const [],
+    this.activeDurationSeconds,
+    this.routeWithheld = false,
   });
 
   /// Stable OS-assigned UUID that uniquely identifies this workout.
@@ -36,13 +41,37 @@ class HealthWorkout {
 
   /// GPS route points for this workout, ordered by time.
   ///
-  /// Empty when:
-  /// - the workout has no GPS data (e.g. indoor treadmill run), or
-  /// - the user has not granted "Always allow" exercise-route consent to the
-  ///   source app in Health Connect (Android — `ConsentRequired` result).
+  /// Empty when the workout has no GPS data (e.g. an indoor treadmill run) or
+  /// when [routeWithheld] is true.
   final List<HealthRoutePoint> route;
 
-  /// `true` when this workout has at least one GPS route point and can be
-  /// converted to GPX for upload.
+  /// The workout's heart-rate readings in time order, kept so a workout
+  /// without a route still uploads its heart rate.
+  final List<TcxTrackPoint> heartRate;
+
+  /// Time spent moving, without pauses, in seconds, when the platform reports
+  /// it (HealthKit); otherwise null.
+  final double? activeDurationSeconds;
+
+  /// Whether Health Connect withholds the route until the user allows
+  /// exercise routes for Endurain (Android). Importing such a workout now
+  /// would lose its route for good, as a workout is imported only once.
+  final bool routeWithheld;
+
+  /// `true` when this workout has at least one GPS route point and is
+  /// uploaded as GPX.
   bool get hasRoute => route.isNotEmpty;
+
+  /// Whether the workout can be imported: every workout can, except one whose
+  /// route is [routeWithheld].
+  bool get isImportable => !routeWithheld;
+
+  /// The moving time in seconds: [activeDurationSeconds] when positive, else
+  /// the time from [startedAt] to [endedAt].
+  double get movingSeconds {
+    final active = activeDurationSeconds;
+    if (active != null && active > 0) return active;
+    return endedAt.difference(startedAt).inMicroseconds /
+        Duration.microsecondsPerSecond;
+  }
 }

@@ -1,11 +1,20 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('ActivityType', () {
+    test('writes only the sports TCX names', () {
+      expect(ActivityType.run.tcxSport, TcxSport.running);
+      expect(ActivityType.ride.tcxSport, TcxSport.biking);
+      expect(ActivityType.walk.tcxSport, TcxSport.other);
+      expect(ActivityType.hike.tcxSport, TcxSport.other);
+      expect(ActivityType.other.tcxSport, TcxSport.other);
+    });
+
     test('maps supported API values', () {
       expect(ActivityType.fromApiValue('run'), ActivityType.run);
       expect(ActivityType.fromApiValue('ride'), ActivityType.ride);

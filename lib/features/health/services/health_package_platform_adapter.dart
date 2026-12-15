@@ -286,7 +286,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
       // the single workout that owns it. Every workout in the window takes
       // part, including skipped ones, so a skipped workout's route is never
       // handed to a neighbour.
-      final routes = await _fetchRoutes(
+      final (:routes, :withheldWorkoutIds) = await _fetchRoutes(
         start: effectiveStart,
         end: end,
         workoutCount: workoutPoints.length,
@@ -307,10 +307,12 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
               point: pt,
               locations: routesByWorkout[pt.uuid] ?? const [],
               heartRate: heartRateIndex,
+              routeWithheld: withheldWorkoutIds.contains(pt.uuid),
             ),
           )
           .whereType<HealthWorkout>()
           .toList();
+      _routeConsentDeniedCount = workouts.where((w) => w.routeWithheld).length;
 
       // Sanitized observability (counts only, never coordinates/PII): lets the
       // Diagnostics screen show where route correlation may be failing.
@@ -409,10 +411,11 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   /// that is absent, by time overlap (iOS — `HKWorkoutRoute` does not expose
   /// the owning workout's UUID).
   ///
-  /// If the platform returns a consent-required error for third-party app
-  /// routes, the affected workouts will simply have no route points
-  /// (handled gracefully rather than throwing).
-  Future<List<HealthRouteData>> _fetchRoutes({
+  /// A route the platform withholds pending consent is not an error: the
+  /// owning workout's id is returned in `withheldWorkoutIds` so the workout
+  /// stays out of the import.
+  Future<({List<HealthRouteData> routes, Set<String> withheldWorkoutIds})>
+  _fetchRoutes({
     required DateTime start,
     required DateTime end,
     required int workoutCount,
@@ -423,9 +426,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
         startTime: start,
         endTime: end,
       );
-      final parsed = parseHealthRoutes(points);
-      _routeConsentDeniedCount += parsed.consentDenied;
-      return parsed.routes;
+      return parseHealthRoutes(points);
     } catch (error) {
       throw healthReadFailed(error);
     }

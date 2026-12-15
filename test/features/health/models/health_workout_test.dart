@@ -1,3 +1,4 @@
+import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_type.dart';
@@ -49,6 +50,60 @@ void main() {
         distanceMeters: 15000,
       );
       expect(workout.distanceMeters, 15000);
+    });
+
+    HealthWorkout without({
+      double? activeDurationSeconds,
+      bool routeWithheld = false,
+    }) => HealthWorkout(
+      sourceId: 'uuid-4',
+      type: HealthWorkoutType.run,
+      startedAt: start,
+      endedAt: end,
+      route: const [],
+      activeDurationSeconds: activeDurationSeconds,
+      routeWithheld: routeWithheld,
+    );
+
+    test('a workout without a route is importable', () {
+      expect(without().isImportable, isTrue);
+    });
+
+    test('a workout whose route is withheld is not importable', () {
+      expect(without(routeWithheld: true).isImportable, isFalse);
+    });
+
+    test('moving time is the active duration when it is positive', () {
+      expect(without(activeDurationSeconds: 3000).movingSeconds, 3000);
+    });
+
+    test('moving time falls back to the elapsed time', () {
+      expect(without().movingSeconds, 3600);
+      expect(without(activeDurationSeconds: 0).movingSeconds, 3600);
+    });
+
+    test('moving time keeps the fraction of the elapsed time', () {
+      final workout = HealthWorkout(
+        sourceId: 'uuid-5',
+        type: HealthWorkoutType.run,
+        startedAt: start,
+        endedAt: start.add(const Duration(milliseconds: 1500)),
+        route: const [],
+      );
+      expect(workout.movingSeconds, 1.5);
+    });
+
+    test('heart rate readings are stored', () {
+      final workout = HealthWorkout(
+        sourceId: 'uuid-6',
+        type: HealthWorkoutType.run,
+        startedAt: start,
+        endedAt: end,
+        route: const [],
+        heartRate: [TcxTrackPoint(time: start, heartRate: 120)],
+      );
+      expect(workout.heartRate.single.heartRate, 120);
+      expect(without().heartRate, isEmpty);
     });
   });
 }

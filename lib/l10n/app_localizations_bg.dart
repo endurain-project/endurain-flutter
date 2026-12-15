@@ -146,7 +146,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Тренировката не можа да се преобразува в GPX';
+      'Тренировката не можа да се преобразува във файл с активност';
 
   @override
   String get errorHealthImportFailed => 'Тренировката не можа да се импортира';
@@ -1387,6 +1387,9 @@ class AppLocalizationsBg extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Без GPS маршрут';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Нужен е достъп до маршрута';
+
+  @override
   String get healthSyncEmptyState =>
       'Няма намерени тренировки в избрания период.';
 
@@ -1396,7 +1399,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Някои тренировки бяха пропуснати, защото не е предоставен достъп до маршрутите на упражненията. Отворете Health Connect → Разрешения и разрешете на Endurain достъп до маршрутите на упражненията.';
+      'Някои тренировки не могат да се импортират, докато не бъде предоставен достъп до маршрутите на упражненията. Отворете Health Connect → Разрешения и разрешете на Endurain достъп до маршрутите на упражненията.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1415,10 +1418,6 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Нови тренировки – при отваряне на приложението и, ако е разрешено, във фонов режим.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Тези тренировки не включват GPS маршрут, така че не могат да бъдат импортирани. Някои приложения (като Garmin Connect) записват дейности в Apple Health, без да споделят маршрута. Тренировките, записани с Apple Watch, включват маршрути и могат да бъдат импортирани.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Не може да се импортира';

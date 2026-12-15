@@ -123,7 +123,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get errorHealthGpxBuildFailed => '无法将锻炼数据转换为 GPX';
+  String get errorHealthGpxBuildFailed => '无法将锻炼数据转换为活动文件';
 
   @override
   String get errorHealthImportFailed => '无法导入锻炼';
@@ -1271,6 +1271,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthSyncNoRouteLabel => '没有 GPS 路线';
 
   @override
+  String get healthSyncRouteWithheldLabel => '需要路线访问权限';
+
+  @override
   String get healthSyncEmptyState => '所选日期范围内未找到锻炼。';
 
   @override
@@ -1279,7 +1282,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      '由于未授予锻炼路线访问权限，部分锻炼已被跳过。请打开 Health Connect → 权限，并允许 Endurain 访问锻炼路线。';
+      '在授予锻炼路线访问权限之前，部分锻炼无法导入。请打开 Health Connect → 权限，并允许 Endurain 访问锻炼路线。';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1297,10 +1300,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthSyncAutoSyncSubtitle => '新的锻炼：在打开应用时导入，若获允许也会在后台导入。';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      '这些锻炼不包含 GPS 路线，因此无法导入。某些应用（例如 Garmin Connect）会将活动记录到 Apple Health，但不共享路线。使用 Apple Watch 记录的锻炼包含路线，可以导入。';
 
   @override
   String get healthSyncBadgeNonImportable => '无法导入';
@@ -1749,7 +1748,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get errorHealthGpxBuildFailed => '無法將運動轉換為 GPX';
+  String get errorHealthGpxBuildFailed => '無法將運動轉換為活動檔案';
 
   @override
   String get errorHealthImportFailed => '無法匯入運動';
@@ -2899,6 +2898,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get healthSyncNoRouteLabel => '無 GPS 路線';
 
   @override
+  String get healthSyncRouteWithheldLabel => '需要路線存取權限';
+
+  @override
   String get healthSyncEmptyState => '所選日期範圍內找不到運動。';
 
   @override
@@ -2907,7 +2909,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      '由於未授予運動路線存取權限，已略過部分運動。請開啟 Health Connect → 權限，並允許 Endurain 存取運動路線。';
+      '在授予運動路線存取權限之前，部分運動無法匯入。請開啟 Health Connect → 權限，並允許 Endurain 存取運動路線。';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -2925,10 +2927,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get healthSyncAutoSyncSubtitle => '新的運動：在開啟應用程式時匯入，若獲允許也會在背景匯入。';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      '這些運動不包含 GPS 路線，因此無法匯入。某些應用程式（例如 Garmin Connect）會將活動記錄到 Apple Health，但不分享路線。使用 Apple Watch 記錄的運動包含路線，可以匯入。';
 
   @override
   String get healthSyncBadgeNonImportable => '無法匯入';

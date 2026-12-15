@@ -144,7 +144,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Vadbe ni bilo mogoče pretvoriti v GPX';
+      'Vadbe ni bilo mogoče pretvoriti v datoteko dejavnosti';
 
   @override
   String get errorHealthImportFailed => 'Vadbe ni bilo mogoče uvoziti';
@@ -1400,6 +1400,9 @@ class AppLocalizationsSl extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Brez poti GPS';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Potreben je dostop do poti';
+
+  @override
   String get healthSyncEmptyState =>
       'V izbranem obdobju ni bilo najdenih vadb.';
 
@@ -1409,7 +1412,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Nekatere vadbe so bile preskočene, ker dostop do vadbenih poti ni bil odobren. Odprite Health Connect → Dovoljenja in za Endurain dovolite vadbene poti.';
+      'Nekaterih vadb ni mogoče uvoziti, dokler ni odobren dostop do vadbenih poti. Odprite Health Connect → Dovoljenja in za Endurain dovolite vadbene poti.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1428,10 +1431,6 @@ class AppLocalizationsSl extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Nove vadbe, ko se aplikacija odpre in, če je dovoljeno, v ozadju.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Te vadbe ne vključujejo poti GPS, zato jih ni mogoče uvoziti. Nekatere aplikacije (kot je Garmin Connect) beležijo dejavnosti v Apple Health, ne da bi delile pot. Vadbe, posnete z Apple Watch, vključujejo poti in jih je mogoče uvoziti.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Ni mogoče uvoziti';

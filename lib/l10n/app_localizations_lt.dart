@@ -142,7 +142,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Nepavyko konvertuoti treniruotės į GPX';
+      'Nepavyko konvertuoti treniruotės į veiklos failą';
 
   @override
   String get errorHealthImportFailed => 'Nepavyko importuoti treniruotės';
@@ -1368,6 +1368,9 @@ class AppLocalizationsLt extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Nėra GPS maršruto';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Reikalinga prieiga prie maršruto';
+
+  @override
   String get healthSyncEmptyState =>
       'Pasirinktu laikotarpiu treniruočių nerasta.';
 
@@ -1377,7 +1380,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Kai kurios treniruotės praleistos, nes nesuteikta prieiga prie treniruočių maršrutų. Atidarykite „Health Connect“ → „Leidimai“ ir leiskite Endurain pasiekti treniruočių maršrutus.';
+      'Kai kurių treniruočių negalima importuoti, kol nesuteikta prieiga prie treniruočių maršrutų. Atidarykite „Health Connect“ → „Leidimai“ ir leiskite Endurain pasiekti treniruočių maršrutus.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1396,10 +1399,6 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Naujas treniruotes atidarius programą ir, jei leidžiama, fone.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Šiose treniruotėse nėra GPS maršruto, todėl jų negalima importuoti. Kai kurios programos (pvz., „Garmin Connect“) įrašo veiklas į „Apple Health“, bet maršruto nebendrina. Su „Apple Watch“ įrašytose treniruotėse maršrutai yra, todėl jas galima importuoti.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Negalima importuoti';

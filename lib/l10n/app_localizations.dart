@@ -360,10 +360,10 @@ abstract class AppLocalizations {
   /// **'Could not load server settings: {details}'**
   String errorFetchServerSettingsFailedWithDetails(String details);
 
-  /// Health workout GPX conversion error - Used in: error_localizations.dart
+  /// Health workout activity file conversion error - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
-  /// **'Could not convert workout to GPX'**
+  /// **'Could not convert the workout to an activity file'**
   String get errorHealthGpxBuildFailed;
 
   /// Generic health workout import error - Used in: error_localizations.dart
@@ -2490,11 +2490,17 @@ abstract class AppLocalizations {
   /// **'Imported {count} workout(s).'**
   String healthSyncImportedCount(int count);
 
-  /// Label shown on workouts without a GPS route (non-importable) - Used in: health_sync_screen.dart
+  /// Label added to the subtitle of an importable workout without a GPS route - Used in: health_workout_row.dart
   ///
   /// In en, this message translates to:
   /// **'No GPS route'**
   String get healthSyncNoRouteLabel;
+
+  /// Subtitle of a workout whose route Health Connect withholds until the user allows exercise routes - Used in: health_workout_row.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Route access needed'**
+  String get healthSyncRouteWithheldLabel;
 
   /// Empty state message when no importable workouts are found - Used in: health_sync_screen.dart
   ///
@@ -2511,7 +2517,7 @@ abstract class AppLocalizations {
   /// Guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Some workouts were skipped because exercise-route access was not granted. Open Health Connect → Permissions and allow exercise routes for Endurain.'**
+  /// **'Some workouts can\'t be imported until exercise-route access is granted. Open Health Connect → Permissions and allow exercise routes for Endurain.'**
   String get healthSyncRouteConsentGuidance;
 
   /// iOS guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart
@@ -2544,13 +2550,7 @@ abstract class AppLocalizations {
   /// **'New workouts, when the app opens and, if allowed, in the background.'**
   String get healthSyncAutoSyncSubtitle;
 
-  /// Banner shown when workouts exist but none have GPS routes - Used in: health_sync_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'These workouts don\'t include a GPS route, so they can\'t be imported. Some apps (like Garmin Connect) record activities to Apple Health without sharing the route. Workouts recorded with Apple Watch include routes and can be imported.'**
-  String get healthSyncNoRoutesExplanation;
-
-  /// Badge on a workout row that has no GPS route and cannot be imported - Used in: health_sync_screen.dart
+  /// Badge on a workout row whose route Health Connect withholds, so it cannot be imported yet - Used in: health_workout_row.dart
   ///
   /// In en, this message translates to:
   /// **'Non-importable'**

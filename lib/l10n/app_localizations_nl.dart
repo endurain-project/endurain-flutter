@@ -145,7 +145,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Kan training niet converteren naar GPX';
+      'Kan training niet converteren naar een activiteitsbestand';
 
   @override
   String get errorHealthImportFailed => 'Kan training niet importeren';
@@ -1386,6 +1386,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Geen GPS-route';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Toegang tot route vereist';
+
+  @override
   String get healthSyncEmptyState =>
       'Geen trainingen gevonden in de geselecteerde periode.';
 
@@ -1395,7 +1398,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Sommige trainingen zijn overgeslagen omdat er geen toegang tot trainingsroutes is verleend. Open Health Connect → Rechten en sta trainingsroutes toe voor Endurain.';
+      'Sommige trainingen kunnen niet worden geïmporteerd totdat toegang tot trainingsroutes is verleend. Open Health Connect → Rechten en sta trainingsroutes toe voor Endurain.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1414,10 +1417,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Nieuwe trainingen bij het openen van de app en, indien toegestaan, op de achtergrond.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Deze trainingen bevatten geen GPS-route en kunnen dus niet worden geïmporteerd. Sommige apps (zoals Garmin Connect) registreren activiteiten in Apple Health zonder de route te delen. Trainingen opgenomen met Apple Watch bevatten routes en kunnen worden geïmporteerd.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Niet-importeerbaar';

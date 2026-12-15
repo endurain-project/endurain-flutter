@@ -145,7 +145,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Trénink se nepodařilo převést na GPX';
+      'Trénink se nepodařilo převést na soubor aktivity';
 
   @override
   String get errorHealthImportFailed => 'Trénink nelze importovat';
@@ -1386,6 +1386,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Bez trasy GPS';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Vyžaduje přístup k trase';
+
+  @override
   String get healthSyncEmptyState =>
       'Ve vybraném období nebyly nalezeny žádné tréninky.';
 
@@ -1395,7 +1398,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Některé tréninky byly přeskočeny, protože nebyl udělen přístup k trasám cvičení. Otevřete Health Connect → Oprávnění a povolte pro Endurain trasy cvičení.';
+      'Některé tréninky nelze importovat, dokud nebude udělen přístup k trasám cvičení. Otevřete Health Connect → Oprávnění a povolte pro Endurain trasy cvičení.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1414,10 +1417,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Nové tréninky, při otevření aplikace a, pokud je to povoleno, na pozadí.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Tyto tréninky neobsahují trasu GPS, takže je nelze importovat. Některé aplikace (např. Garmin Connect) zaznamenávají aktivity do Apple Health bez sdílení trasy. Tréninky zaznamenané pomocí Apple Watch trasy obsahují a lze je importovat.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Nelze importovat';

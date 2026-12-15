@@ -146,7 +146,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Não foi possível converter o treino para GPX';
+      'Não foi possível converter o treino num ficheiro de atividade';
 
   @override
   String get errorHealthImportFailed => 'Não foi possível importar o treino';
@@ -1382,6 +1382,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Sem rota GPS';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Acesso à rota necessário';
+
+  @override
   String get healthSyncEmptyState =>
       'Nenhum treino encontrado no período selecionado.';
 
@@ -1391,7 +1394,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Alguns treinos foram ignorados porque o acesso às rotas de exercício não foi concedido. Abra o Health Connect → Permissões e autorize as rotas de exercício para o Endurain.';
+      'Alguns treinos não podem ser importados até ser concedido o acesso às rotas de exercício. Abra o Health Connect → Permissões e autorize as rotas de exercício para o Endurain.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1410,10 +1413,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Novos treinos, ao abrir a aplicação e, se permitido, em segundo plano.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Estes treinos não incluem uma rota GPS, por isso não podem ser importados. Algumas aplicações (como o Garmin Connect) registam atividades no Apple Health sem partilhar a rota. Os treinos registados com o Apple Watch incluem rotas e podem ser importados.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Não importável';

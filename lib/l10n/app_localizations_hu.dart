@@ -147,7 +147,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Nem sikerült az edzést GPX-re konvertálni';
+      'Nem sikerült az edzést tevékenységfájllá konvertálni';
 
   @override
   String get errorHealthImportFailed => 'Nem sikerült importálni az edzést';
@@ -1387,6 +1387,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Nincs GPS-útvonal';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Útvonal-hozzáférés szükséges';
+
+  @override
   String get healthSyncEmptyState =>
       'Nem található edzés a kiválasztott időszakban.';
 
@@ -1396,7 +1399,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Néhány edzés kimaradt, mert nincs engedélyezve a hozzáférés az edzésútvonalakhoz. Nyissa meg a Health Connect → Engedélyek menüt, és engedélyezze az edzésútvonalakat az Endurain számára.';
+      'Néhány edzés nem importálható, amíg nincs engedélyezve a hozzáférés az edzésútvonalakhoz. Nyissa meg a Health Connect → Engedélyek menüt, és engedélyezze az edzésútvonalakat az Endurain számára.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1415,10 +1418,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Új edzések az alkalmazás megnyitásakor és, ha engedélyezett, a háttérben.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Ezek az edzések nem tartalmaznak GPS-útvonalat, így nem importálhatók. Egyes alkalmazások (például a Garmin Connect) az útvonal megosztása nélkül rögzítik a tevékenységeket az Apple Healthben. Az Apple Watch-csal rögzített edzések tartalmaznak útvonalat, és importálhatók.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Nem importálható';

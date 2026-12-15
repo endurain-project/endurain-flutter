@@ -95,6 +95,7 @@ export 'package:endurain/core/utils/server_url_resolver.dart';
 export 'package:endurain/core/utils/single_flight.dart';
 export 'package:endurain/core/utils/sqlite_database_handle.dart';
 export 'package:endurain/core/utils/sqlite_migration_runner.dart';
+export 'package:endurain/core/utils/tcx_document_builder.dart';
 export 'package:endurain/core/utils/validators.dart';
 export 'package:endurain/features/account_migration/repositories/legacy_profile_alias_repository.dart';
 export 'package:endurain/features/account_migration/services/legacy_profile_adoption_service.dart';
@@ -240,7 +241,7 @@ export 'package:endurain/features/health/services/health_route_correlation.dart'
 export 'package:endurain/features/health/services/health_save_queue.dart';
 export 'package:endurain/features/health/services/health_sync_service.dart';
 export 'package:endurain/features/health/services/health_workout_changes_reader.dart';
-export 'package:endurain/features/health/services/health_workout_gpx_builder.dart';
+export 'package:endurain/features/health/services/health_workout_file_builder.dart';
 export 'package:endurain/features/health/services/health_workout_importer.dart';
 export 'package:endurain/features/health/services/health_workout_mapper.dart';
 export 'package:endurain/features/health/services/health_workout_save_adapter.dart';

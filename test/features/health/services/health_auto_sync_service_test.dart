@@ -21,7 +21,7 @@ import 'package:endurain/features/health/repositories/health_sync_settings_repos
 import 'package:endurain/features/health/services/health_auto_sync_service.dart';
 import 'package:endurain/features/health/services/health_background_sync_adapter.dart';
 import 'package:endurain/features/health/services/health_sync_service.dart';
-import 'package:endurain/features/health/services/health_workout_gpx_builder.dart';
+import 'package:endurain/features/health/services/health_workout_file_builder.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -78,14 +78,22 @@ void main() {
   sqfliteFfiInit();
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  HealthWorkout makeWorkout(String id, {DateTime? startedAt}) {
+  HealthWorkout makeWorkout(
+    String id, {
+    DateTime? startedAt,
+    bool hasRoute = true,
+    bool routeWithheld = false,
+  }) {
     final start = startedAt ?? DateTime.utc(2025, 6, 1, 9);
     return HealthWorkout(
       sourceId: id,
       type: HealthWorkoutType.run,
       startedAt: start,
       endedAt: start.add(const Duration(hours: 1)),
-      route: [HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start)],
+      routeWithheld: routeWithheld,
+      route: hasRoute
+          ? [HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start)]
+          : const [],
     );
   }
 
@@ -143,7 +151,7 @@ void main() {
       importRepository: HealthImportRepository(store: importStore),
       localActivities: localActivities,
       uploadQueue: uploadQueue,
-      gpxBuilder: const HealthWorkoutGpxBuilder(),
+      fileBuilder: const HealthWorkoutFileBuilder(),
       syncSettings: settings,
       diagnostics: const NoopDiagnosticsRecorder(),
       healthSyncEnabled: true,
@@ -266,6 +274,33 @@ void main() {
       expect(await importStore.lastSyncAt(profile.id), now);
       expect(await settings.workoutChangesToken(profile.id), 'token-1');
       expect(background.scheduled, [true]);
+    });
+
+    test('imports a workout without a route, not one whose route is '
+        'withheld', () async {
+      await enable();
+      adapter.workouts = [
+        makeWorkout('no-route', hasRoute: false),
+        makeWorkout('withheld', hasRoute: false, routeWithheld: true),
+      ];
+
+      final result = await service.syncOnResume();
+
+      expect(result, (imported: 1, failed: 0));
+      expect(
+        await importStore.isImported(
+          profileId: profile.id,
+          sourceId: 'no-route',
+        ),
+        isTrue,
+      );
+      expect(
+        await importStore.isImported(
+          profileId: profile.id,
+          sourceId: 'withheld',
+        ),
+        isFalse,
+      );
     });
 
     test('without background access it leaves the trigger off', () async {

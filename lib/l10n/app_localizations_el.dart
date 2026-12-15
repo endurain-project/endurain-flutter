@@ -147,7 +147,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Δεν ήταν δυνατή η μετατροπή της προπόνησης σε GPX';
+      'Δεν ήταν δυνατή η μετατροπή της προπόνησης σε αρχείο δραστηριότητας';
 
   @override
   String get errorHealthImportFailed =>
@@ -1405,6 +1405,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Δεν υπάρχει διαδρομή GPS';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Απαιτείται πρόσβαση στη διαδρομή';
+
+  @override
   String get healthSyncEmptyState =>
       'Δεν βρέθηκαν προπονήσεις στο επιλεγμένο χρονικό διάστημα.';
 
@@ -1414,7 +1417,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Ορισμένες προπονήσεις παραλείφθηκαν επειδή δεν παραχωρήθηκε πρόσβαση στη διαδρομή άσκησης. Ανοίξτε το Health Connect → Άδειες και επιτρέψτε διαδρομές άσκησης για το Endurain.';
+      'Ορισμένες προπονήσεις δεν μπορούν να εισαχθούν μέχρι να παραχωρηθεί πρόσβαση στη διαδρομή άσκησης. Ανοίξτε το Health Connect → Άδειες και επιτρέψτε διαδρομές άσκησης για το Endurain.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1433,10 +1436,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Νέες προπονήσεις, όταν ανοίγει η εφαρμογή και, αν επιτρέπεται, στο παρασκήνιο.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Αυτές οι προπονήσεις δεν περιλαμβάνουν διαδρομή GPS, επομένως δεν είναι δυνατή η εισαγωγή τους. Ορισμένες εφαρμογές (όπως το Garmin Connect) καταγράφουν δραστηριότητες στο Apple Health χωρίς να μοιράζονται τη διαδρομή. Οι προπονήσεις που καταγράφονται με το Apple Watch περιλαμβάνουν διαδρομές και μπορούν να εισαχθούν.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Δεν εισάγεται';

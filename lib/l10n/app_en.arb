@@ -161,9 +161,9 @@
       }
     }
   },
-  "errorHealthGpxBuildFailed": "Could not convert workout to GPX",
+  "errorHealthGpxBuildFailed": "Could not convert the workout to an activity file",
   "@errorHealthGpxBuildFailed": {
-    "description": "Health workout GPX conversion error - Used in: error_localizations.dart"
+    "description": "Health workout activity file conversion error - Used in: error_localizations.dart"
   },
   "errorHealthImportFailed": "Could not import workout",
   "@errorHealthImportFailed": {
@@ -1776,7 +1776,11 @@
   },
   "healthSyncNoRouteLabel": "No GPS route",
   "@healthSyncNoRouteLabel": {
-    "description": "Label shown on workouts without a GPS route (non-importable) - Used in: health_sync_screen.dart"
+    "description": "Label added to the subtitle of an importable workout without a GPS route - Used in: health_workout_row.dart"
+  },
+  "healthSyncRouteWithheldLabel": "Route access needed",
+  "@healthSyncRouteWithheldLabel": {
+    "description": "Subtitle of a workout whose route Health Connect withholds until the user allows exercise routes - Used in: health_workout_row.dart"
   },
   "healthSyncEmptyState": "No workouts found in the selected date range.",
   "@healthSyncEmptyState": {
@@ -1786,7 +1790,7 @@
   "@healthSyncEmptyAccessHintIos": {
     "description": "iOS hint under the empty workout list, since HealthKit hides a missing read permission - Used in: health_sync_available_view.dart"
   },
-  "healthSyncRouteConsentGuidance": "Some workouts were skipped because exercise-route access was not granted. Open Health Connect → Permissions and allow exercise routes for Endurain.",
+  "healthSyncRouteConsentGuidance": "Some workouts can't be imported until exercise-route access is granted. Open Health Connect → Permissions and allow exercise routes for Endurain.",
   "@healthSyncRouteConsentGuidance": {
     "description": "Guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart"
   },
@@ -1810,13 +1814,9 @@
   "@healthSyncAutoSyncSubtitle": {
     "description": "Subtitle of the auto-sync toggle - Used in: health_sync_screen.dart"
   },
-  "healthSyncNoRoutesExplanation": "These workouts don't include a GPS route, so they can't be imported. Some apps (like Garmin Connect) record activities to Apple Health without sharing the route. Workouts recorded with Apple Watch include routes and can be imported.",
-  "@healthSyncNoRoutesExplanation": {
-    "description": "Banner shown when workouts exist but none have GPS routes - Used in: health_sync_screen.dart"
-  },
   "healthSyncBadgeNonImportable": "Non-importable",
   "@healthSyncBadgeNonImportable": {
-    "description": "Badge on a workout row that has no GPS route and cannot be imported - Used in: health_sync_screen.dart"
+    "description": "Badge on a workout row whose route Health Connect withholds, so it cannot be imported yet - Used in: health_workout_row.dart"
   },
   "healthSaveSettingsTitle": "Save to health",
   "@healthSaveSettingsTitle": {

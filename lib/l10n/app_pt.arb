@@ -161,9 +161,9 @@
       }
     }
   },
-  "errorHealthGpxBuildFailed": "Não foi possível converter o treino para GPX",
+  "errorHealthGpxBuildFailed": "Não foi possível converter o treino num ficheiro de atividade",
   "@errorHealthGpxBuildFailed": {
-    "description": "Erro de conversão de treino para GPX - Usado em: error_localizations.dart"
+    "description": "Erro de conversão de treino para ficheiro de atividade - Usado em: error_localizations.dart"
   },
   "errorHealthImportFailed": "Não foi possível importar o treino",
   "@errorHealthImportFailed": {
@@ -1683,7 +1683,11 @@
   },
   "healthSyncNoRouteLabel": "Sem rota GPS",
   "@healthSyncNoRouteLabel": {
-    "description": "Etiqueta para treinos sem rota GPS (não importáveis) - Usado em: health_sync_screen.dart"
+    "description": "Etiqueta acrescentada ao subtítulo de um treino importável sem rota GPS - Usado em: health_workout_row.dart"
+  },
+  "healthSyncRouteWithheldLabel": "Acesso à rota necessário",
+  "@healthSyncRouteWithheldLabel": {
+    "description": "Subtítulo de um treino cuja rota o Health Connect retém até o utilizador autorizar as rotas de exercício - Usado em: health_workout_row.dart"
   },
   "healthSyncEmptyState": "Nenhum treino encontrado no período selecionado.",
   "@healthSyncEmptyState": {
@@ -1693,7 +1697,7 @@
   "@healthSyncEmptyAccessHintIos": {
     "description": "iOS hint under the empty workout list, since HealthKit hides a missing read permission - Used in: health_sync_available_view.dart"
   },
-  "healthSyncRouteConsentGuidance": "Alguns treinos foram ignorados porque o acesso às rotas de exercício não foi concedido. Abra o Health Connect → Permissões e autorize as rotas de exercício para o Endurain.",
+  "healthSyncRouteConsentGuidance": "Alguns treinos não podem ser importados até ser concedido o acesso às rotas de exercício. Abra o Health Connect → Permissões e autorize as rotas de exercício para o Endurain.",
   "@healthSyncRouteConsentGuidance": {
     "description": "Orientação mostrada quando routeConsentDeniedCount > 0 - Usado em: health_sync_screen.dart"
   },
@@ -1717,13 +1721,9 @@
   "@healthSyncAutoSyncSubtitle": {
     "description": "Subtítulo do botão de sincronização automática - Usado em: health_sync_screen.dart"
   },
-  "healthSyncNoRoutesExplanation": "Estes treinos não incluem uma rota GPS, por isso não podem ser importados. Algumas aplicações (como o Garmin Connect) registam atividades no Apple Health sem partilhar a rota. Os treinos registados com o Apple Watch incluem rotas e podem ser importados.",
-  "@healthSyncNoRoutesExplanation": {
-    "description": "Banner shown when workouts exist but none have GPS routes - Used in: health_sync_screen.dart"
-  },
   "healthSyncBadgeNonImportable": "Não importável",
   "@healthSyncBadgeNonImportable": {
-    "description": "Badge on a workout row that has no GPS route and cannot be imported - Used in: health_sync_screen.dart"
+    "description": "Distintivo numa linha de treino cuja rota o Health Connect retém, pelo que ainda não pode ser importado - Usado em: health_workout_row.dart"
   },
   "healthSaveSettingsTitle": "Guardar na saúde",
   "@healthSaveSettingsTitle": {

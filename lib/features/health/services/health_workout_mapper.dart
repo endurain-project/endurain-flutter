@@ -100,20 +100,21 @@ Future<HealthWorkoutPartition> partitionHealthWorkoutPoints(
 /// Each route keeps its own time window so it can be correlated to a workout
 /// either by `workoutUuid` (Android / Health Connect) or, when that is absent,
 /// by time overlap (iOS: `HKWorkoutRoute` does not expose the owning workout's
-/// UUID). Routes the platform withheld pending consent are counted in
-/// `consentDenied` instead of failing, so those workouts simply import without
-/// route points.
-({List<HealthRouteData> routes, int consentDenied}) parseHealthRoutes(
-  List<HealthDataPoint> points,
-) {
+/// UUID). The ids of the workouts whose route the platform withholds pending
+/// consent are returned in `withheldWorkoutIds` instead of failing, so those
+/// workouts can stay out of the import until the route is readable.
+({List<HealthRouteData> routes, Set<String> withheldWorkoutIds})
+parseHealthRoutes(List<HealthDataPoint> points) {
   final routes = <HealthRouteData>[];
-  var consentDenied = 0;
+  final withheldWorkoutIds = <String>{};
   for (final pt in points) {
     final value = pt.value;
     if (value is! WorkoutRouteHealthValue) continue;
     final metadata = pt.metadata;
+    final workoutUuid =
+        metadata?['workout_uuid'] as String? ?? value.workoutUuid;
     if (metadata?['route_requires_consent'] == true) {
-      consentDenied++;
+      if (workoutUuid != null) withheldWorkoutIds.add(workoutUuid);
       continue;
     }
     if (value.locations.isEmpty) continue;
@@ -121,12 +122,12 @@ Future<HealthWorkoutPartition> partitionHealthWorkoutPoints(
       HealthRouteData(
         start: pt.dateFrom.toUtc(),
         end: pt.dateTo.toUtc(),
-        workoutUuid: metadata?['workout_uuid'] as String? ?? value.workoutUuid,
+        workoutUuid: workoutUuid,
         locations: value.locations,
       ),
     );
   }
-  return (routes: routes, consentDenied: consentDenied);
+  return (routes: routes, withheldWorkoutIds: withheldWorkoutIds);
 }
 
 /// Gives each route to the workout in [workoutPoints] that owns it (see
@@ -208,7 +209,8 @@ List<HealthHeartRateSample> heartRateSamplesFromReadings(
   ];
 }
 
-/// Maps a WORKOUT [HealthDataPoint] into a [HealthWorkout].
+/// Maps a WORKOUT [HealthDataPoint] into a [HealthWorkout], with its heart
+/// rate readings, so a workout without a route keeps them.
 ///
 /// Returns `null` when the data point is not a workout type (should not
 /// happen in practice but guards against API changes).
@@ -216,6 +218,7 @@ HealthWorkout? mapHealthWorkout({
   required HealthDataPoint point,
   required List<WorkoutRouteLocation> locations,
   required HealthHeartRateIndex heartRate,
+  required bool routeWithheld,
 }) {
   final value = point.value;
   if (value is! WorkoutHealthValue) return null;
@@ -243,13 +246,19 @@ HealthWorkout? mapHealthWorkout({
           .toList()
         ..sort((a, b) => a.time.compareTo(b.time));
 
+  final startedAt = point.dateFrom.toUtc();
+  final endedAt = point.dateTo.toUtc();
+  final duration = value.duration?.toDouble();
   return HealthWorkout(
     sourceId: point.uuid,
     type: type,
-    startedAt: point.dateFrom.toUtc(),
-    endedAt: point.dateTo.toUtc(),
+    startedAt: startedAt,
+    endedAt: endedAt,
     distanceMeters: distanceMeters,
     route: route,
+    heartRate: heartRate.readingsWithin(startedAt, endedAt),
+    activeDurationSeconds: duration != null && duration > 0 ? duration : null,
+    routeWithheld: routeWithheld,
   );
 }
 
@@ -292,6 +301,7 @@ Map<String, Object?> healthReadDiagnosticsDetails({
     ),
     'routes_with_uuid': routes.where((r) => r.workoutUuid != null).length,
     'workouts_with_route': workouts.where((w) => w.hasRoute).length,
+    'routes_withheld': workouts.where((w) => w.routeWithheld).length,
     'route_read_failed': routeConsentDenied > 0,
     'history_clamped': historyClamped,
     'companion_watch_skipped': partition.companionSkipped,

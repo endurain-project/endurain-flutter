@@ -1,4 +1,5 @@
 import 'package:endurain/core/utils/gpx_document_builder.dart';
+import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_track_metrics.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/services/activity_track_metrics_calculator.dart';
@@ -89,5 +90,99 @@ void main() {
     expect(metrics.averageSpeedMetersPerSecond, isNull);
     expect(metrics.maxSpeedMetersPerSecond, isNull);
     expect(metrics.elevationGainMeters, isNull);
+  });
+
+  group('calculateWithoutRoute', () {
+    ActivityTrackMetrics withoutRoute({
+      required double movingSeconds,
+      double? distanceMeters,
+      List<TcxTrackPoint>? points,
+    }) {
+      final samples = TrackSamples()..startSegment();
+      for (final point
+          in points ??
+              [
+                TcxTrackPoint(time: startedAt, heartRate: 100),
+                TcxTrackPoint(
+                  time: startedAt.add(const Duration(seconds: 10)),
+                  heartRate: 120,
+                ),
+                TcxTrackPoint(time: startedAt.add(const Duration(seconds: 20))),
+              ]) {
+        samples.addTimedPoint(point);
+      }
+      return const ActivityTrackMetricsCalculator().calculateWithoutRoute(
+        samples,
+        ActivityType.other,
+        movingSeconds: movingSeconds,
+        distanceMeters: distanceMeters,
+      );
+    }
+
+    test('takes the distance and moving time of the file', () {
+      final metrics = withoutRoute(movingSeconds: 16, distanceMeters: 40.5);
+
+      expect(metrics.distanceMeters, 40);
+      expect(metrics.elapsedSeconds, 20);
+      expect(metrics.movingDurationSeconds, 16);
+      // The server rounds the distance it shows, not the one it divides.
+      expect(metrics.averageSpeedMetersPerSecond, 40.5 / 16);
+      expect(metrics.maxSpeedMetersPerSecond, isNull);
+      expect(metrics.elevationGainMeters, isNull);
+      expect(metrics.averagePowerWatts, isNull);
+      expect(metrics.averageCadenceRpm, isNull);
+    });
+
+    test('without a distance has no speed', () {
+      final metrics = withoutRoute(movingSeconds: 16);
+
+      expect(metrics.distanceMeters, 0);
+      expect(metrics.movingDurationSeconds, 16);
+      expect(metrics.averageSpeedMetersPerSecond, isNull);
+    });
+
+    test('a distance that rounds to nothing still has a speed', () {
+      final metrics = withoutRoute(movingSeconds: 16, distanceMeters: 0.4);
+
+      expect(metrics.distanceMeters, 0);
+      expect(metrics.averageSpeedMetersPerSecond, 0.4 / 16);
+    });
+
+    test('moving time of zero falls back to the elapsed time', () {
+      final metrics = withoutRoute(movingSeconds: 0, distanceMeters: 100);
+
+      expect(metrics.movingDurationSeconds, 20);
+      expect(metrics.averageSpeedMetersPerSecond, 5);
+    });
+
+    test('averages the heart rate of the timed points', () {
+      final metrics = withoutRoute(movingSeconds: 20);
+
+      // 100 for 10 s, then 120 for 10 s.
+      expect(metrics.averageHeartRateBpm, 110);
+    });
+
+    test('a single point has no elapsed time', () {
+      final metrics = withoutRoute(
+        movingSeconds: 0,
+        points: [TcxTrackPoint(time: startedAt, heartRate: 90)],
+      );
+
+      expect(metrics.elapsedSeconds, 0);
+      expect(metrics.movingDurationSeconds, 0);
+      expect(metrics.averageHeartRateBpm, 90);
+    });
+
+    test('a distance without any time has no speed', () {
+      final metrics = withoutRoute(
+        movingSeconds: 0,
+        distanceMeters: 500,
+        points: [TcxTrackPoint(time: startedAt)],
+      );
+
+      expect(metrics.distanceMeters, 500);
+      expect(metrics.movingDurationSeconds, 0);
+      expect(metrics.averageSpeedMetersPerSecond, isNull);
+    });
   });
 }

@@ -143,7 +143,8 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get errorHealthGpxBuildFailed => 'Nevarēja konvertēt treniņu uz GPX';
+  String get errorHealthGpxBuildFailed =>
+      'Nevarēja konvertēt treniņu uz aktivitātes failu';
 
   @override
   String get errorHealthImportFailed => 'Nevarēja importēt treniņu';
@@ -1380,6 +1381,9 @@ class AppLocalizationsLv extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Nav GPS maršruta';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Nepieciešama piekļuve maršrutam';
+
+  @override
   String get healthSyncEmptyState =>
       'Atlasītajā periodā nav atrasts neviens treniņš.';
 
@@ -1389,7 +1393,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Daži treniņi tika izlaisti, jo netika piešķirta piekļuve treniņu maršrutiem. Atveriet Health Connect → Atļaujas un atļaujiet Endurain piekļūt treniņu maršrutiem.';
+      'Dažus treniņus nevar importēt, kamēr nav piešķirta piekļuve treniņu maršrutiem. Atveriet Health Connect → Atļaujas un atļaujiet Endurain piekļūt treniņu maršrutiem.';
 
   @override
   String get healthSyncRouteConsentGuidanceIos =>
@@ -1408,10 +1412,6 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Jaunus treniņus, atverot lietotni, un, ja atļauts, fonā.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Šajos treniņos nav GPS maršruta, tāpēc tos nevar importēt. Dažas lietotnes (piemēram, Garmin Connect) ieraksta aktivitātes Apple Health, nekoplietojot maršrutu. Ar Apple Watch ierakstītajos treniņos ir maršruti, un tos var importēt.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Neimportējams';

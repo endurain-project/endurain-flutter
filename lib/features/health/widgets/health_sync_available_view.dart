@@ -77,8 +77,6 @@ class HealthSyncAvailableView extends StatelessWidget {
                 ],
                 if (state.routeConsentDeniedCount > 0)
                   _buildRouteConsentNotice(context, l10n),
-                if (_showNoRoutesExplanation(state))
-                  _buildNoRoutesNotice(context, l10n),
                 if (state.olderWorkoutsUnavailable)
                   _buildHistoryAccessNotice(context, l10n),
                 if (state.error != null)
@@ -276,46 +274,6 @@ class HealthSyncAvailableView extends StatelessWidget {
     );
   }
 
-  Widget _buildNoRoutesNotice(BuildContext context, AppLocalizations l10n) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: UIConstants.paddingStandard,
-        vertical: UIConstants.paddingSmall,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const AdaptiveIcon(
-            materialIcon: Icons.info_outline,
-            cupertinoIcon: CupertinoIcons.info_circle,
-            size: 18,
-          ),
-          const SizedBox(width: UIConstants.paddingSmall),
-          Expanded(
-            child: Text(
-              l10n.healthSyncNoRoutesExplanation,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: 12,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Shows guidance when workouts were found but none carry a GPS route (e.g.
-  /// activities written to the health platform by apps like Garmin Connect
-  /// that don't share routes). Suppressed while loading and when the absence is
-  /// already explained by the route-consent guidance.
-  bool _showNoRoutesExplanation(HealthSyncState state) {
-    return !state.isLoadingWorkouts &&
-        state.routeConsentDeniedCount == 0 &&
-        state.importableWorkouts.isNotEmpty &&
-        !state.importableWorkouts.any((w) => w.hasRoute);
-  }
-
   String _routeConsentGuidance(AppLocalizations l10n) {
     return switch (defaultTargetPlatform) {
       TargetPlatform.iOS => l10n.healthSyncRouteConsentGuidanceIos,
@@ -328,7 +286,7 @@ class HealthSyncAvailableView extends StatelessWidget {
     AppLocalizations l10n,
     HealthSyncState state,
   ) {
-    final hasImportable = state.importableWorkouts.any((w) => w.hasRoute);
+    final hasImportable = state.importableWorkouts.any((w) => w.isImportable);
     if (!hasImportable) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -372,7 +330,8 @@ class HealthSyncAvailableView extends StatelessWidget {
           subtitle: _formatSubtitle(context, workout),
           isSelected: state.selectedSourceIds.contains(workout.sourceId),
           noRouteLabel: l10n.healthSyncNoRouteLabel,
-          onChanged: workout.hasRoute && !state.isImporting
+          routeWithheldLabel: l10n.healthSyncRouteWithheldLabel,
+          onChanged: workout.isImportable && !state.isImporting
               ? (_) => controller.toggleSelection(workout.sourceId)
               : null,
         );

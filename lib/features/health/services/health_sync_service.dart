@@ -17,7 +17,7 @@ import 'package:endurain/features/health/repositories/health_import_repository.d
 import 'package:endurain/features/health/repositories/health_sync_settings_repository.dart';
 import 'package:endurain/features/health/services/health_discovery_cursor.dart';
 import 'package:endurain/features/health/services/health_platform_adapter.dart';
-import 'package:endurain/features/health/services/health_workout_gpx_builder.dart';
+import 'package:endurain/features/health/services/health_workout_file_builder.dart';
 import 'package:endurain/features/health/services/health_workout_importer.dart';
 
 const Duration _discoveryPageWindow = Duration(days: 30);
@@ -25,17 +25,16 @@ const int _defaultImportedPageSize = 20;
 
 /// Orchestrates the health import pipeline.
 ///
-/// A health workout becomes a GPX file and enters the existing
-/// [LocalActivityRepository] → [ActivityUploadQueue] pipeline, identical to
-/// the GPS recording path, giving durable storage, retry, idempotency, and
-/// connectivity handling for free.
+/// A health workout becomes a GPX file (TCX without a route) and enters the
+/// existing [LocalActivityRepository] → [ActivityUploadQueue] pipeline like a
+/// GPS recording, with its durable storage, retry and idempotency.
 class HealthSyncService {
   HealthSyncService({
     required this._adapter,
     required HealthImportRepository importRepository,
     required this._localActivities,
     required this._uploadQueue,
-    required this._gpxBuilder,
+    required this._fileBuilder,
     required this._syncSettings,
     required this._diagnostics,
     required this._healthSyncEnabled,
@@ -51,7 +50,7 @@ class HealthSyncService {
   final HealthImportRepository _importRepo;
   final LocalActivityRepository _localActivities;
   final ActivityUploadQueue _uploadQueue;
-  final HealthWorkoutGpxBuilder _gpxBuilder;
+  final HealthWorkoutFileBuilder _fileBuilder;
   final HealthSyncSettingsRepository _syncSettings;
   final DiagnosticsRecorder _diagnostics;
   final bool _healthSyncEnabled;
@@ -69,7 +68,7 @@ class HealthSyncService {
   late final HealthWorkoutImporter _importer = HealthWorkoutImporter(
     importRepository: _importRepo,
     localActivities: _localActivities,
-    gpxBuilder: _gpxBuilder,
+    fileBuilder: _fileBuilder,
     isRecordedElsewhere: _isRecordedElsewhere,
     now: _now,
   );
@@ -77,7 +76,7 @@ class HealthSyncService {
   final HealthDiscoveryCursor _cursor = HealthDiscoveryCursor();
   final SerialTaskQueue _queue = SerialTaskQueue();
 
-  /// Number of workouts in the latest read whose route data could not be read.
+  /// Number of listed workouts whose route Health Connect withholds.
   int get routeConsentDeniedCount => _cursor.routeConsentDeniedCount;
 
   /// Whether the importable list stopped paging back because workouts older
@@ -303,8 +302,9 @@ class HealthSyncService {
       DiagnosticsEvents.healthListImportable,
       details: {
         'total': candidates.length,
-        'importable': candidates.where((w) => w.hasRoute).length,
+        'importable': candidates.where((w) => w.isImportable).length,
         'no_route': candidates.where((w) => !w.hasRoute).length,
+        'route_withheld': candidates.where((w) => w.routeWithheld).length,
         'has_more': cursor.hasMore,
         'history_unavailable': cursor.historyUnavailable,
       },
@@ -398,7 +398,7 @@ class HealthSyncService {
   /// Imports the workouts identified by [sourceIds].
   ///
   /// Resolves each ID against the most recent [loadAvailable] result. Skips
-  /// IDs that are non-importable (no GPS route) or already imported
+  /// IDs that are non-importable (route withheld) or already imported
   /// (idempotent / safe to call twice). An ID that is in neither the current
   /// candidate list nor the import history cannot be imported and counts as
   /// failed.
@@ -435,7 +435,7 @@ class HealthSyncService {
   }) async {
     final candidateIds = {for (final w in candidates) w.sourceId};
     final toImport = candidates
-        .where((w) => sourceIds.contains(w.sourceId) && w.hasRoute)
+        .where((w) => sourceIds.contains(w.sourceId) && w.isImportable)
         .toList();
 
     var imported = 0;
@@ -486,7 +486,7 @@ class HealthSyncService {
     return (imported: imported, failed: failed);
   }
 
-  /// Imports **all** route-bearing candidates discovered in the default
+  /// Imports **all** importable candidates discovered in the default
   /// 30-day range.
   ///
   /// Ignores any wider range from a prior [loadAvailable] preview and
@@ -506,7 +506,7 @@ class HealthSyncService {
     });
   }
 
-  /// Imports every route-bearing workout in [bounds] for [profile], as one
+  /// Imports every importable workout in [bounds] for [profile], as one
   /// automatic pass (see `HealthAutoSyncService`).
   ///
   /// The last-sync time only moves when nothing failed, so a failed workout
@@ -547,7 +547,7 @@ class HealthSyncService {
       bounds: bounds,
     );
     final ids = cursor.candidates
-        .where((workout) => workout.hasRoute)
+        .where((workout) => workout.isImportable)
         .map((workout) => workout.sourceId)
         .toSet();
     return _importSelected(

@@ -21,8 +21,13 @@ void main() {
   final start = DateTime.utc(2025, 6, 1, 9, 0);
   final end = DateTime.utc(2025, 6, 1, 10, 0);
 
-  HealthWorkout makeWorkout(String id, {bool hasRoute = true}) => HealthWorkout(
+  HealthWorkout makeWorkout(
+    String id, {
+    bool hasRoute = true,
+    bool routeWithheld = false,
+  }) => HealthWorkout(
     sourceId: id,
+    routeWithheld: routeWithheld,
     type: HealthWorkoutType.run,
     startedAt: start,
     endedAt: end,
@@ -345,8 +350,18 @@ void main() {
         expect(controller.state.selectedSourceIds, isNot(contains('w1')));
       });
 
-      test('ignores non-importable (no-route) workouts', () async {
+      test('selects a workout without a route', () async {
         service.workouts = [makeWorkout('w1', hasRoute: false)];
+        await controller.loadImportableWorkouts();
+
+        controller.toggleSelection('w1');
+        expect(controller.state.selectedSourceIds, {'w1'});
+      });
+
+      test('ignores workouts whose route is withheld', () async {
+        service.workouts = [
+          makeWorkout('w1', hasRoute: false, routeWithheld: true),
+        ];
         await controller.loadImportableWorkouts();
 
         controller.toggleSelection('w1');
@@ -355,17 +370,16 @@ void main() {
     });
 
     group('selectAll / clearSelection', () {
-      test('selectAll selects all route-bearing workouts', () async {
+      test('selectAll selects the importable workouts', () async {
         service.workouts = [
           makeWorkout('w1'),
-          makeWorkout('w2'),
-          makeWorkout('w3', hasRoute: false),
+          makeWorkout('w2', hasRoute: false),
+          makeWorkout('w3', hasRoute: false, routeWithheld: true),
         ];
         await controller.loadImportableWorkouts();
 
         controller.selectAll();
-        expect(controller.state.selectedSourceIds, containsAll(['w1', 'w2']));
-        expect(controller.state.selectedSourceIds, isNot(contains('w3')));
+        expect(controller.state.selectedSourceIds, {'w1', 'w2'});
       });
 
       test('clearSelection empties the selection', () async {
