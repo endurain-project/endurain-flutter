@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- A failed write to a recording's log on the phone or a watch is now undone, so the retry does not save the same points or heart-rate readings twice.
 - On Android, a workout whose route Health Connect withholds until exercise routes are allowed for Endurain is still not importable, because its route would be lost for good. Its row shows a "Non-importable" badge and "Route access needed", and the guidance says to open Health Connect, then Permissions, and allow exercise routes for Endurain.
 - Both watch apps keep every heart-rate reading, not only those attached to GPS fixes, in a log that survives a crash and is recovered with the workout. The Apple Watch also keeps the last distance of a workout that was cut short. GPS-free workouts already waiting from older watch versions are imported with their duration only, without heart rate and with a distance of 0.
 - "Share GPX file" is now "Share activity file", "Keep uploaded GPX files" is "Keep uploaded activity files", and the "GPX file" row on the details screen is "Activity file"; the error messages say "activity file". The shared file is a .gpx or .tcx file with the matching type.

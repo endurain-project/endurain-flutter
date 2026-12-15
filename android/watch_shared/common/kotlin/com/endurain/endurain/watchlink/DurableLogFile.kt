@@ -11,9 +11,20 @@ import java.io.RandomAccessFile
  * payload's first record would be glued onto it and lost with it on load.
  * Used by the phone's active-session points log and the Wear OS workout
  * recording.
+ *
+ * All or nothing: if writing or syncing the payload fails, the file is cut
+ * back to its length before the payload (keeping the newline that ended a
+ * cut line) and the original error is thrown, so a caller that keeps the
+ * batch and retries never writes a line twice. A failure of that cut is
+ * attached to the original error as suppressed. [writePayload] is the seam
+ * tests use to fail a write part-way.
  */
 @Throws(IOException::class)
-internal fun appendLogData(file: File, payload: ByteArray) {
+internal fun appendLogData(
+    file: File,
+    payload: ByteArray,
+    writePayload: (RandomAccessFile, ByteArray) -> Unit = { log, bytes -> log.write(bytes) },
+) {
     RandomAccessFile(file, "rw").use { log ->
         val end = log.length()
         if (end > 0) {
@@ -22,9 +33,19 @@ internal fun appendLogData(file: File, payload: ByteArray) {
                 log.write(NEWLINE)
             }
         }
-        log.seek(log.length())
-        log.write(payload)
-        log.fd.sync()
+        val payloadStart = log.length()
+        try {
+            log.seek(payloadStart)
+            writePayload(log, payload)
+            log.fd.sync()
+        } catch (error: IOException) {
+            try {
+                log.setLength(payloadStart)
+            } catch (truncateError: IOException) {
+                error.addSuppressed(truncateError)
+            }
+            throw error
+        }
     }
 }
 

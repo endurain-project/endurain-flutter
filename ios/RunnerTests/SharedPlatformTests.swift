@@ -87,4 +87,50 @@ final class SharedPlatformTests: XCTestCase {
             ["blocked.json"]
         )
     }
+
+    private struct DiskFull: Error {}
+
+    func testAppendLogDataEndsACutLineBeforeAppending() throws {
+        let file = try makeAtomicWriteDirectory().appendingPathComponent("log.jsonl")
+        try Data("{\"a\":0}\n{\"cut".utf8).write(to: file)
+
+        try appendLogData(Data("{\"a\":1}\n".utf8), to: file)
+
+        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "{\"a\":0}\n{\"cut\n{\"a\":1}\n")
+    }
+
+    func testFailedAppendLeavesTheFileUnchangedAndARetryWritesEachLineOnce() throws {
+        let file = try makeAtomicWriteDirectory().appendingPathComponent("log.jsonl")
+        try Data("{\"a\":0}\n".utf8).write(to: file)
+        let payload = Data("{\"a\":1}\n{\"a\":2}\n".utf8)
+
+        XCTAssertThrowsError(
+            try appendLogData(payload, to: file) { handle, bytes in
+                try handle.write(contentsOf: bytes.prefix(bytes.count / 2))
+                throw DiskFull()
+            }
+        ) { XCTAssertTrue($0 is DiskFull) }
+        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "{\"a\":0}\n")
+
+        try appendLogData(payload, to: file)
+
+        XCTAssertEqual(
+            try String(contentsOf: file, encoding: .utf8),
+            "{\"a\":0}\n{\"a\":1}\n{\"a\":2}\n"
+        )
+    }
+
+    func testFailedAppendKeepsTheNewlineThatEndedACutLine() throws {
+        let file = try makeAtomicWriteDirectory().appendingPathComponent("log.jsonl")
+        try Data("{\"cut".utf8).write(to: file)
+
+        XCTAssertThrowsError(
+            try appendLogData(Data("{\"a\":1}\n".utf8), to: file) { handle, bytes in
+                try handle.write(contentsOf: bytes.prefix(3))
+                throw DiskFull()
+            }
+        )
+
+        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "{\"cut\n")
+    }
 }
