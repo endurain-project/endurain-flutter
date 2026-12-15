@@ -998,6 +998,18 @@ void main() {
       );
     });
 
+    testWidgets('keeps the location button in its corner when docked', (
+      tester,
+    ) async {
+      await pumpMap(tester, const Size(1200, 800));
+
+      final button = tester.getRect(find.byType(AdaptiveFloatingActionButton));
+      expect(
+        button.bottom,
+        moreOrLessEquals(800 - LocationMarkerConstants.buttonOuterPadding),
+      );
+    });
+
     testWidgets('keeps the map and the recording UI across a resize', (
       tester,
     ) async {

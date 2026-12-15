@@ -415,15 +415,16 @@ class _MapScreenState extends State<MapScreen>
       ),
     );
 
-    return AdaptiveScaffold(
-      safeArea: false,
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          // On a wide window the recording UI is docked beside the map. The
-          // map keeps its place in the tree either way, so a resize (an
-          // unfolded or rotated device) never rebuilds it.
-          final docked = constraints.maxWidth >= UIConstants.twoPaneMinWidth;
-          return Row(
+    // On a wide window the recording UI is docked beside the map. The map
+    // keeps its place in the tree either way, so a resize (an unfolded or
+    // rotated device) never rebuilds it. The scaffold's body spans its full
+    // width, so measuring the scaffold measures the body.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final docked = constraints.maxWidth >= UIConstants.twoPaneMinWidth;
+        return AdaptiveScaffold(
+          safeArea: false,
+          body: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (docked) ...[
@@ -438,24 +439,27 @@ class _MapScreenState extends State<MapScreen>
                 child: _buildMapStack(context, docked: docked),
               ),
             ],
-          );
-        },
-      ),
-      // Lifted by the tile credit's height like the floating recording
-      // controls, so their bottom edges stay level.
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: MapAttributionConstants.height),
-        child: AdaptiveFloatingActionButton(
-          onPressed: _toggleLocationLock,
-          tooltip: l10n.myLocation,
-          materialIcon: _controller.isLocationLocked
-              ? Icons.my_location
-              : Icons.location_searching,
-          cupertinoIcon: _controller.isLocationLocked
-              ? CupertinoIcons.location_solid
-              : CupertinoIcons.location,
-        ),
-      ),
+          ),
+          // Lifted by the tile credit's height like the floating recording
+          // controls, so their bottom edges stay level. Docked, nothing floats
+          // over the credit and the button keeps its corner.
+          floatingActionButton: Padding(
+            padding: EdgeInsets.only(
+              bottom: docked ? 0 : MapAttributionConstants.height,
+            ),
+            child: AdaptiveFloatingActionButton(
+              onPressed: _toggleLocationLock,
+              tooltip: l10n.myLocation,
+              materialIcon: _controller.isLocationLocked
+                  ? Icons.my_location
+                  : Icons.location_searching,
+              cupertinoIcon: _controller.isLocationLocked
+                  ? CupertinoIcons.location_solid
+                  : CupertinoIcons.location,
+            ),
+          ),
+        );
+      },
     );
   }
 }
