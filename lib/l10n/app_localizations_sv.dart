@@ -1389,8 +1389,8 @@ class AppLocalizationsSv extends AppLocalizations {
       'Vissa träningspass kan inte importeras förrän åtkomst till träningsrutter har beviljats. Öppna Health Connect → Behörigheter och tillåt träningsrutter för Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Vissa träningspass hoppades över eftersom Endurain inte kunde läsa deras GPS-rutter. Öppna din profil i appen Hälsa, sedan Appar och tjänster, välj Endurain och tillåt Träningsrutter.';
+  String get healthSyncNoRouteHintIos =>
+      'Träningspass utomhus utan GPS-rutt laddas upp utan karta. Om appen Hälsa visar en rutt för något av dem öppnar du din profil i appen Hälsa, sedan Appar och tjänster, väljer Endurain och slår på Träningsrutter.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

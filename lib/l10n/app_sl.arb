@@ -401,7 +401,7 @@
   "healthAccessBlockedTitle": "Dovolite dostop v Health Connect",
   "healthAccessBlockedMessage": "Health Connect preneha spraševati, ko je dostop dvakrat zavrnjen. Odprite Health Connect, da Endurain dovolite branje vaših vadb, poti in srčnega utripa.",
   "healthAccessOpenHealthConnect": "Odpri Health Connect",
-  "healthSyncRouteConsentGuidanceIos": "Nekatere vadbe so bile preskočene, ker Endurain ni mogel prebrati njihovih poti GPS. V aplikaciji Zdravje odprite svoj profil, nato Aplikacije in storitve, izberite Endurain in dovolite Vadbene poti.",
+  "healthSyncNoRouteHintIos": "Vadbe na prostem brez poti GPS se naložijo brez zemljevida. Če aplikacija Zdravje za katero prikazuje pot, v aplikaciji Zdravje odprite svoj profil, nato Aplikacije in storitve, izberite Endurain in vklopite Vadbene poti.",
   "healthSyncHistoryAccessGuidance": "Starejše vadbe niso prikazane, ker v Health Connect ni bil odobren dostop do preteklih podatkov. Če jih želite uvoziti, v Health Connect za Endurain dovolite »Dostop do preteklih podatkov«.",
   "healthSyncReviewAccess": "Preglej dostop",
   "healthSyncViewAvailable": "Na voljo",

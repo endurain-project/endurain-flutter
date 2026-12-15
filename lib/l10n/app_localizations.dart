@@ -2520,11 +2520,11 @@ abstract class AppLocalizations {
   /// **'Some workouts can\'t be imported until exercise-route access is granted. Open Health Connect → Permissions and allow exercise routes for Endurain.'**
   String get healthSyncRouteConsentGuidance;
 
-  /// iOS guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_available_view.dart
+  /// Hint shown on iOS when a listed outdoor workout has no GPS route and Workout Routes read access may be off - Used in: health_sync_available_view.dart
   ///
   /// In en, this message translates to:
-  /// **'Some workouts were skipped because Endurain could not read their GPS routes. In the Health app, open your profile, then Apps and Services, select Endurain, and allow Workout Routes.'**
-  String get healthSyncRouteConsentGuidanceIos;
+  /// **'Outdoor workouts without a GPS route upload without a map. If Apple Health shows a route for one, open your profile in the Health app, then Apps and Services, select Endurain, and turn on Workout Routes.'**
+  String get healthSyncNoRouteHintIos;
 
   /// Guidance shown on Android when older workouts are hidden because Health Connect history access was declined - Used in: health_sync_available_view.dart
   ///

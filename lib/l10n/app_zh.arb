@@ -401,7 +401,7 @@
   "healthAccessBlockedTitle": "在 Health Connect 中允许访问",
   "healthAccessBlockedMessage": "在访问被拒绝两次后，Health Connect 将不再询问。请打开 Health Connect，允许 Endurain 读取您的锻炼、路线和心率。",
   "healthAccessOpenHealthConnect": "打开 Health Connect",
-  "healthSyncRouteConsentGuidanceIos": "由于 Endurain 无法读取部分锻炼的 GPS 路线，这些锻炼已被跳过。在“健康”App 中打开您的个人资料，然后打开“App 和服务”，选择 Endurain，并允许“体能训练路线”。",
+  "healthSyncNoRouteHintIos": "没有 GPS 路线的户外锻炼将不带地图上传。如果“健康”App 为其中某项显示了路线，请在“健康”App 中打开您的个人资料，然后打开“App 和服务”，选择 Endurain，并开启“体能训练路线”。",
   "healthSyncHistoryAccessGuidance": "由于未在 Health Connect 中授予访问过往数据的权限，较早的锻炼未显示。请在 Health Connect 中为 Endurain 允许“访问过往数据”以导入它们。",
   "healthSyncReviewAccess": "查看访问权限",
   "healthSyncViewAvailable": "可导入",

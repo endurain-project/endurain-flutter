@@ -401,7 +401,7 @@
   "healthAccessBlockedTitle": "Zezwól na dostęp w Health Connect",
   "healthAccessBlockedMessage": "Health Connect przestaje pytać po dwukrotnym odmówieniu dostępu. Otwórz Health Connect, aby zezwolić Endurain na odczyt treningów, tras i tętna.",
   "healthAccessOpenHealthConnect": "Otwórz Health Connect",
-  "healthSyncRouteConsentGuidanceIos": "Niektóre treningi zostały pominięte, ponieważ Endurain nie mógł odczytać ich tras GPS. W aplikacji Zdrowie otwórz swój profil, a następnie Aplikacje i usługi, wybierz Endurain i zezwól na Trasy treningów.",
+  "healthSyncNoRouteHintIos": "Treningi na zewnątrz bez trasy GPS są przesyłane bez mapy. Jeśli aplikacja Zdrowie pokazuje trasę któregoś z nich, w aplikacji Zdrowie otwórz swój profil, a następnie Aplikacje i usługi, wybierz Endurain i włącz Trasy treningów.",
   "healthSyncHistoryAccessGuidance": "Starsze treningi nie są wyświetlane, ponieważ nie przyznano dostępu do wcześniejszych danych w Health Connect. Aby je zaimportować, zezwól aplikacji Endurain na „Dostęp do wcześniejszych danych” w Health Connect.",
   "healthSyncReviewAccess": "Sprawdź dostęp",
   "healthSyncViewAvailable": "Dostępne",

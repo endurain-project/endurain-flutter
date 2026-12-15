@@ -401,7 +401,7 @@
   "healthAccessBlockedTitle": "Salli pääsy Health Connectissa",
   "healthAccessBlockedMessage": "Health Connect lopettaa kysymisen, kun pääsy on estetty kahdesti. Avaa Health Connect ja salli Endurainin lukea treenisi, reittisi ja sykkeesi.",
   "healthAccessOpenHealthConnect": "Avaa Health Connect",
-  "healthSyncRouteConsentGuidanceIos": "Osa harjoituksista ohitettiin, koska Endurain ei voinut lukea niiden GPS-reittejä. Avaa Terveys-sovelluksessa profiilisi, sitten Sovellukset ja palvelut, valitse Endurain ja salli harjoitusreitit.",
+  "healthSyncNoRouteHintIos": "Ulkona tehdyt harjoitukset ilman GPS-reittiä ladataan ilman karttaa. Jos Terveys-sovellus näyttää reitin jollekin niistä, avaa Terveys-sovelluksessa profiilisi, sitten Sovellukset ja palvelut, valitse Endurain ja ota harjoitusreitit käyttöön.",
   "healthSyncHistoryAccessGuidance": "Vanhempia harjoituksia ei näytetä, koska Health Connectin aiempien tietojen käyttöä ei ole sallittu. Tuo ne sallimalla Endurainille ”Aiempien tietojen käyttö” Health Connectissa.",
   "healthSyncReviewAccess": "Tarkista käyttöoikeudet",
   "healthSyncViewAvailable": "Saatavilla",

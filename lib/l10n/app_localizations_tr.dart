@@ -1376,8 +1376,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Egzersiz rotasına erişim izni verilene kadar bazı antrenmanlar içe aktarılamaz. Health Connect → İzinler\'i açın ve Endurain için egzersiz rotalarına izin verin.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Endurain bazı antrenmanların GPS rotalarını okuyamadığı için bu antrenmanlar atlandı. Sağlık uygulamasında profilinizi açın, ardından Uygulamalar ve Hizmetler\'e gidin, Endurain\'i seçin ve Antrenman Rotaları\'na izin verin.';
+  String get healthSyncNoRouteHintIos =>
+      'GPS rotası olmayan açık hava antrenmanları haritasız yüklenir. Sağlık uygulaması bunlardan biri için bir rota gösteriyorsa Sağlık uygulamasında profilinizi açın, ardından Uygulamalar ve Hizmetler\'e gidin, Endurain\'i seçin ve Antrenman Rotaları\'nı açın.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

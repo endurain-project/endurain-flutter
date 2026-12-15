@@ -401,7 +401,7 @@
   "healthAccessBlockedTitle": "Luba juurdepääs rakenduses Health Connect",
   "healthAccessBlockedMessage": "Health Connect lõpetab küsimise, kui juurdepääs on kaks korda keelatud. Ava Health Connect, et lubada Endurainil lugeda su treeninguid, marsruute ja pulssi.",
   "healthAccessOpenHealthConnect": "Ava Health Connect",
-  "healthSyncRouteConsentGuidanceIos": "Mõned treeningud jäeti vahele, kuna Endurain ei saanud nende GPS-marsruute lugeda. Avage rakenduses Health oma profiil, seejärel Rakendused ja teenused, valige Endurain ja lubage treeningmarsruudid.",
+  "healthSyncNoRouteHintIos": "Õues tehtud treeningud ilma GPS-marsruudita laaditakse üles ilma kaardita. Kui rakendus Health näitab mõne treeningu marsruuti, avage rakenduses Health oma profiil, seejärel Rakendused ja teenused, valige Endurain ja lülitage sisse treeningmarsruudid.",
   "healthSyncHistoryAccessGuidance": "Vanemaid treeninguid ei kuvata, sest Health Connectis pole varasematele andmetele juurdepääsu antud. Nende importimiseks lubage Health Connectis Endurainile „Juurdepääs varasematele andmetele“.",
   "healthSyncReviewAccess": "Vaata juurdepääs üle",
   "healthSyncViewAvailable": "Saadaval",

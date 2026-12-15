@@ -1285,8 +1285,8 @@ class AppLocalizationsZh extends AppLocalizations {
       '在授予锻炼路线访问权限之前，部分锻炼无法导入。请打开 Health Connect → 权限，并允许 Endurain 访问锻炼路线。';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      '由于 Endurain 无法读取部分锻炼的 GPS 路线，这些锻炼已被跳过。在“健康”App 中打开您的个人资料，然后打开“App 和服务”，选择 Endurain，并允许“体能训练路线”。';
+  String get healthSyncNoRouteHintIos =>
+      '没有 GPS 路线的户外锻炼将不带地图上传。如果“健康”App 为其中某项显示了路线，请在“健康”App 中打开您的个人资料，然后打开“App 和服务”，选择 Endurain，并开启“体能训练路线”。';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -2912,8 +2912,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '在授予運動路線存取權限之前，部分運動無法匯入。請開啟 Health Connect → 權限，並允許 Endurain 存取運動路線。';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      '由於 Endurain 無法讀取部分運動的 GPS 路線，已略過這些運動。在「健康」App 中開啟您的個人資料，然後開啟「App 和服務」，選擇 Endurain，並允許「體能訓練路線」。';
+  String get healthSyncNoRouteHintIos =>
+      '沒有 GPS 路線的戶外運動將不含地圖上傳。如果「健康」App 為其中某項顯示了路線，請在「健康」App 中開啟您的個人資料，然後開啟「App 和服務」，選擇 Endurain，並開啟「體能訓練路線」。';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

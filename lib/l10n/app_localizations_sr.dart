@@ -1411,8 +1411,8 @@ class AppLocalizationsSr extends AppLocalizations {
       'Неки тренинзи се не могу увести док се не одобри приступ рутама вежбања. Отворите Health Connect → Дозволе и дозволите руте вежбања за Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Неки тренинзи су прескочени јер Endurain није могао да прочита њихове GPS руте. У апликацији Здравље отворите свој профил, затим Апликације и услуге, изаберите Endurain и дозволите Руте тренинга.';
+  String get healthSyncNoRouteHintIos =>
+      'Тренинзи на отвореном без GPS руте шаљу се без мапе. Ако апликација Здравље приказује руту за неки од њих, у апликацији Здравље отворите свој профил, затим Апликације и услуге, изаберите Endurain и укључите Руте тренинга.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

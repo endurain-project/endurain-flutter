@@ -1701,9 +1701,9 @@
   "@healthSyncRouteConsentGuidance": {
     "description": "Orientação mostrada quando routeConsentDeniedCount > 0 - Usado em: health_sync_screen.dart"
   },
-  "healthSyncRouteConsentGuidanceIos": "Alguns treinos foram ignorados porque o Endurain não conseguiu ler as respetivas rotas GPS. Na aplicação Saúde, abra o seu perfil, depois Apps e Serviços, selecione Endurain e autorize Rotas de treino.",
-  "@healthSyncRouteConsentGuidanceIos": {
-    "description": "Orientação para iOS mostrada quando routeConsentDeniedCount > 0 - Usado em: health_sync_screen.dart"
+  "healthSyncNoRouteHintIos": "Os treinos ao ar livre sem rota GPS são enviados sem mapa. Se a aplicação Saúde mostrar uma rota para algum, abra o seu perfil na aplicação Saúde, depois Apps e Serviços, selecione Endurain e ative Rotas de treino.",
+  "@healthSyncNoRouteHintIos": {
+    "description": "Sugestão mostrada no iOS quando um treino ao ar livre listado não tem rota GPS e o acesso de leitura a Rotas de treino pode estar desativado - Usado em: health_sync_available_view.dart"
   },
   "healthSyncHistoryAccessGuidance": "Os treinos mais antigos não são apresentados porque não foi concedido acesso aos dados anteriores no Health Connect. Permita \"Acesso a dados anteriores\" para o Endurain no Health Connect para os importar.",
   "@healthSyncHistoryAccessGuidance": {

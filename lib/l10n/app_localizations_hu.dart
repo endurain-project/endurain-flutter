@@ -1402,8 +1402,8 @@ class AppLocalizationsHu extends AppLocalizations {
       'Néhány edzés nem importálható, amíg nincs engedélyezve a hozzáférés az edzésútvonalakhoz. Nyissa meg a Health Connect → Engedélyek menüt, és engedélyezze az edzésútvonalakat az Endurain számára.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Néhány edzés kimaradt, mert az Endurain nem tudta beolvasni a GPS-útvonalukat. Az Egészség alkalmazásban nyissa meg a profilját, majd az Alkalmazások és szolgáltatások elemet, válassza az Enduraint, és engedélyezze az Edzésútvonalakat.';
+  String get healthSyncNoRouteHintIos =>
+      'A GPS-útvonal nélküli szabadtéri edzések térkép nélkül kerülnek feltöltésre. Ha az Egészség alkalmazás mutat útvonalat valamelyikhez, az Egészség alkalmazásban nyissa meg a profilját, majd az Alkalmazások és szolgáltatások elemet, válassza az Enduraint, és kapcsolja be az Edzésútvonalakat.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

@@ -401,7 +401,7 @@
   "healthAccessBlockedTitle": "Engedélyezd a hozzáférést a Health Connectben",
   "healthAccessBlockedMessage": "A Health Connect nem kérdez többé, ha a hozzáférést kétszer elutasították. Nyisd meg a Health Connectet, hogy engedélyezd az Endurainnek az edzéseid, útvonalaid és pulzusod olvasását.",
   "healthAccessOpenHealthConnect": "Health Connect megnyitása",
-  "healthSyncRouteConsentGuidanceIos": "Néhány edzés kimaradt, mert az Endurain nem tudta beolvasni a GPS-útvonalukat. Az Egészség alkalmazásban nyissa meg a profilját, majd az Alkalmazások és szolgáltatások elemet, válassza az Enduraint, és engedélyezze az Edzésútvonalakat.",
+  "healthSyncNoRouteHintIos": "A GPS-útvonal nélküli szabadtéri edzések térkép nélkül kerülnek feltöltésre. Ha az Egészség alkalmazás mutat útvonalat valamelyikhez, az Egészség alkalmazásban nyissa meg a profilját, majd az Alkalmazások és szolgáltatások elemet, válassza az Enduraint, és kapcsolja be az Edzésútvonalakat.",
   "healthSyncHistoryAccessGuidance": "A régebbi edzések nem jelennek meg, mert a Health Connectben nincs engedélyezve a korábbi adatokhoz való hozzáférés. Az importálásukhoz engedélyezze a „Hozzáférés a korábbi adatokhoz” lehetőséget az Endurain számára a Health Connectben.",
   "healthSyncReviewAccess": "Hozzáférés áttekintése",
   "healthSyncViewAvailable": "Elérhető",

@@ -1401,8 +1401,8 @@ class AppLocalizationsNl extends AppLocalizations {
       'Sommige trainingen kunnen niet worden geïmporteerd totdat toegang tot trainingsroutes is verleend. Open Health Connect → Rechten en sta trainingsroutes toe voor Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Sommige trainingen zijn overgeslagen omdat Endurain hun GPS-routes niet kon lezen. Open in de Gezondheid-app je profiel en vervolgens Apps en services, selecteer Endurain en sta Trainingsroutes toe.';
+  String get healthSyncNoRouteHintIos =>
+      'Buitentrainingen zonder GPS-route worden zonder kaart geüpload. Als de Gezondheid-app voor een training wel een route toont, open je in de Gezondheid-app je profiel en vervolgens Apps en services, selecteer je Endurain en zet je Trainingsroutes aan.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

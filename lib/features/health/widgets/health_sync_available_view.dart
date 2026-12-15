@@ -77,6 +77,9 @@ class HealthSyncAvailableView extends StatelessWidget {
                 ],
                 if (state.routeConsentDeniedCount > 0)
                   _buildRouteConsentNotice(context, l10n),
+                if (defaultTargetPlatform == TargetPlatform.iOS &&
+                    state.hasOutdoorWorkoutWithoutRoute)
+                  _buildNoRouteHint(context, l10n),
                 if (state.olderWorkoutsUnavailable)
                   _buildHistoryAccessNotice(context, l10n),
                 if (state.error != null)
@@ -217,25 +220,30 @@ class HealthSyncAvailableView extends StatelessWidget {
   }
 
   Widget _buildRouteConsentNotice(BuildContext context, AppLocalizations l10n) {
+    return _buildNotice(
+      context,
+      l10n.healthSyncRouteConsentGuidance,
+      Theme.of(context).colorScheme.error,
+    );
+  }
+
+  /// Tells iOS users why outdoor workouts list without a route and where to
+  /// allow Workout Routes.
+  Widget _buildNoRouteHint(BuildContext context, AppLocalizations l10n) {
+    return _buildNotice(
+      context,
+      l10n.healthSyncNoRouteHintIos,
+      Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+  }
+
+  Widget _buildNotice(BuildContext context, String text, Color color) {
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: UIConstants.paddingStandard,
         vertical: UIConstants.paddingSmall,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            _routeConsentGuidance(l10n),
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.error,
-              fontSize: 12,
-            ),
-          ),
-          if (defaultTargetPlatform == TargetPlatform.iOS)
-            _buildReviewAccessButton(context, l10n),
-        ],
-      ),
+      child: Text(text, style: TextStyle(color: color, fontSize: 12)),
     );
   }
 
@@ -259,26 +267,11 @@ class HealthSyncAvailableView extends StatelessWidget {
     BuildContext context,
     AppLocalizations l10n,
   ) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: UIConstants.paddingStandard,
-        vertical: UIConstants.paddingSmall,
-      ),
-      child: Text(
-        l10n.healthSyncHistoryAccessGuidance,
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-          fontSize: 12,
-        ),
-      ),
+    return _buildNotice(
+      context,
+      l10n.healthSyncHistoryAccessGuidance,
+      Theme.of(context).colorScheme.onSurfaceVariant,
     );
-  }
-
-  String _routeConsentGuidance(AppLocalizations l10n) {
-    return switch (defaultTargetPlatform) {
-      TargetPlatform.iOS => l10n.healthSyncRouteConsentGuidanceIos,
-      _ => l10n.healthSyncRouteConsentGuidance,
-    };
   }
 
   Widget _buildToolbar(

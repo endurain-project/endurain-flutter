@@ -108,6 +108,13 @@ class HealthSyncState {
   /// missing instead of offering "Load more".
   final bool olderWorkoutsUnavailable;
 
+  /// Whether the list holds an outdoor workout without a route: HealthKit
+  /// marks it as one that should have a route, yet none was read. HealthKit
+  /// never reveals a denied Workout Routes permission, so on iOS this is the
+  /// only sign of it.
+  bool get hasOutdoorWorkoutWithoutRoute =>
+      importableWorkouts.any((w) => w.routeMayArrive && !w.hasRoute);
+
   /// The last error from an async operation, or `null` when idle / succeeded.
   final AppException? error;
 

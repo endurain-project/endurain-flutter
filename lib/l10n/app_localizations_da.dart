@@ -1384,8 +1384,8 @@ class AppLocalizationsDa extends AppLocalizations {
       'Nogle træningspas kan ikke importeres, før der gives adgang til træningsruter. Åbn Health Connect → Tilladelser og tillad træningsruter for Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Nogle træningspas blev sprunget over, fordi Endurain ikke kunne læse deres GPS-ruter. Åbn din profil i appen Sundhed, derefter Apps og tjenester, vælg Endurain, og tillad Træningsruter.';
+  String get healthSyncNoRouteHintIos =>
+      'Udendørs træningspas uden GPS-rute uploades uden kort. Hvis appen Sundhed viser en rute for et af dem, skal du åbne din profil i appen Sundhed, derefter Apps og tjenester, vælge Endurain og slå Træningsruter til.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

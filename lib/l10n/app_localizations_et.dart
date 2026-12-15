@@ -1395,8 +1395,8 @@ class AppLocalizationsEt extends AppLocalizations {
       'Mõnda treeningut ei saa importida enne, kui on antud juurdepääs treeningmarsruutidele. Avage Health Connect → Load ja lubage Endurainile treeningmarsruudid.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Mõned treeningud jäeti vahele, kuna Endurain ei saanud nende GPS-marsruute lugeda. Avage rakenduses Health oma profiil, seejärel Rakendused ja teenused, valige Endurain ja lubage treeningmarsruudid.';
+  String get healthSyncNoRouteHintIos =>
+      'Õues tehtud treeningud ilma GPS-marsruudita laaditakse üles ilma kaardita. Kui rakendus Health näitab mõne treeningu marsruuti, avage rakenduses Health oma profiil, seejärel Rakendused ja teenused, valige Endurain ja lülitage sisse treeningmarsruudid.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

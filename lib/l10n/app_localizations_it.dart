@@ -1409,8 +1409,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Alcuni allenamenti non possono essere importati finché non viene concesso l\'accesso al percorso di allenamento. Apri Health Connect → Autorizzazioni e consenti percorsi di allenamento per Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Alcuni allenamenti sono stati saltati perché Endurain non riusciva a leggere i percorsi GPS. Nell\'app Salute, apri il tuo profilo, quindi App e servizi, seleziona Endurain e consenti Percorsi di allenamento.';
+  String get healthSyncNoRouteHintIos =>
+      'Gli allenamenti all\'aperto senza percorso GPS vengono caricati senza mappa. Se l\'app Salute mostra un percorso per uno di essi, nell\'app Salute apri il tuo profilo, quindi App e servizi, seleziona Endurain e attiva Percorsi di allenamento.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

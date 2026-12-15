@@ -1397,8 +1397,8 @@ class AppLocalizationsFi extends AppLocalizations {
       'Joitakin harjoituksia ei voi tuoda, ennen kuin harjoitusreittien käyttöoikeus on myönnetty. Avaa Health Connect → Käyttöoikeudet ja salli harjoitusreitit Endurainille.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Osa harjoituksista ohitettiin, koska Endurain ei voinut lukea niiden GPS-reittejä. Avaa Terveys-sovelluksessa profiilisi, sitten Sovellukset ja palvelut, valitse Endurain ja salli harjoitusreitit.';
+  String get healthSyncNoRouteHintIos =>
+      'Ulkona tehdyt harjoitukset ilman GPS-reittiä ladataan ilman karttaa. Jos Terveys-sovellus näyttää reitin jollekin niistä, avaa Terveys-sovelluksessa profiilisi, sitten Sovellukset ja palvelut, valitse Endurain ja ota harjoitusreitit käyttöön.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

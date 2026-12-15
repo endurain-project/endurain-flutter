@@ -401,7 +401,7 @@
   "healthAccessBlockedTitle": "Разрешете достъп в Health Connect",
   "healthAccessBlockedMessage": "Health Connect спира да пита, след като достъпът е отказан два пъти. Отворете Health Connect, за да разрешите на Endurain да чете вашите тренировки, маршрути и пулс.",
   "healthAccessOpenHealthConnect": "Отвори Health Connect",
-  "healthSyncRouteConsentGuidanceIos": "Някои тренировки бяха пропуснати, защото Endurain не успя да прочете техните GPS маршрути. В приложението Здраве отворете профила си, след това Приложения и услуги, изберете Endurain и разрешете Тренировъчни маршрути.",
+  "healthSyncNoRouteHintIos": "Тренировките на открито без GPS маршрут се качват без карта. Ако Здраве показва маршрут за някоя от тях, отворете профила си в приложението Здраве, след това Приложения и услуги, изберете Endurain и включете Тренировъчни маршрути.",
   "healthSyncHistoryAccessGuidance": "По-старите тренировки не се показват, защото не е разрешен достъп до минали данни в Health Connect. Разрешете „Достъп до минали данни“ за Endurain в Health Connect, за да ги импортирате.",
   "healthSyncReviewAccess": "Прегледай достъпа",
   "healthSyncViewAvailable": "Налични",

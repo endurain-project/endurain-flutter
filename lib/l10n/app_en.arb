@@ -1794,9 +1794,9 @@
   "@healthSyncRouteConsentGuidance": {
     "description": "Guidance shown when a listed workout's route is withheld pending exercise-route access - Used in: health_sync_available_view.dart"
   },
-  "healthSyncRouteConsentGuidanceIos": "Some workouts were skipped because Endurain could not read their GPS routes. In the Health app, open your profile, then Apps and Services, select Endurain, and allow Workout Routes.",
-  "@healthSyncRouteConsentGuidanceIos": {
-    "description": "iOS guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_available_view.dart"
+  "healthSyncNoRouteHintIos": "Outdoor workouts without a GPS route upload without a map. If Apple Health shows a route for one, open your profile in the Health app, then Apps and Services, select Endurain, and turn on Workout Routes.",
+  "@healthSyncNoRouteHintIos": {
+    "description": "Hint shown on iOS when a listed outdoor workout has no GPS route and Workout Routes read access may be off - Used in: health_sync_available_view.dart"
   },
   "healthSyncHistoryAccessGuidance": "Older workouts aren't shown because Health Connect access to past data wasn't granted. Allow \"Access past data\" for Endurain in Health Connect to import them.",
   "@healthSyncHistoryAccessGuidance": {

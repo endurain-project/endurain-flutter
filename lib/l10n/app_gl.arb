@@ -401,7 +401,7 @@
   "healthAccessBlockedTitle": "Permite o acceso en Health Connect",
   "healthAccessBlockedMessage": "Health Connect deixa de preguntar cando se denegou o acceso dúas veces. Abre Health Connect para permitir que Endurain lea os teus adestramentos, rutas e frecuencia cardíaca.",
   "healthAccessOpenHealthConnect": "Abrir Health Connect",
-  "healthSyncRouteConsentGuidanceIos": "Omitíronse algúns adestramentos porque Endurain non puido ler as súas rutas GPS. Na aplicación Saúde, abre o teu perfil, despois Aplicacións e servizos, selecciona Endurain e permite Rutas de adestramento.",
+  "healthSyncNoRouteHintIos": "Os adestramentos ao aire libre sen ruta GPS súbense sen mapa. Se a aplicación Saúde mostra unha ruta para algún, abre o teu perfil na aplicación Saúde, despois Aplicacións e servizos, selecciona Endurain e activa Rutas de adestramento.",
   "healthSyncHistoryAccessGuidance": "Non se amosan os adestramentos máis antigos porque non se concedeu acceso aos datos anteriores en Health Connect. Permite «Acceso a datos anteriores» para Endurain en Health Connect para importalos.",
   "healthSyncReviewAccess": "Revisar o acceso",
   "healthSyncViewAvailable": "Dispoñibles",

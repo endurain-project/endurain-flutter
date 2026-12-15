@@ -1410,8 +1410,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Einige Trainings können erst importiert werden, wenn der Zugriff auf Trainingsrouten erteilt wurde. Öffne Health Connect → Berechtigungen und erlaube Trainingsrouten für Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Einige Trainings wurden übersprungen, weil Endurain ihre GPS-Routen nicht lesen konnte. Öffne in der Health-App dein Profil, dann „Apps und Dienste“, wähle Endurain aus und erlaube „Trainingsrouten“.';
+  String get healthSyncNoRouteHintIos =>
+      'Outdoor-Trainings ohne GPS-Route werden ohne Karte hochgeladen. Wenn die Health-App für eines eine Route anzeigt, öffne in der Health-App dein Profil, dann „Apps und Dienste“, wähle Endurain aus und aktiviere „Trainingsrouten“.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

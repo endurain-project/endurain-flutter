@@ -1397,8 +1397,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'Alguns treinos não podem ser importados até ser concedido o acesso às rotas de exercício. Abra o Health Connect → Permissões e autorize as rotas de exercício para o Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Alguns treinos foram ignorados porque o Endurain não conseguiu ler as respetivas rotas GPS. Na aplicação Saúde, abra o seu perfil, depois Apps e Serviços, selecione Endurain e autorize Rotas de treino.';
+  String get healthSyncNoRouteHintIos =>
+      'Os treinos ao ar livre sem rota GPS são enviados sem mapa. Se a aplicação Saúde mostrar uma rota para algum, abra o seu perfil na aplicação Saúde, depois Apps e Serviços, selecione Endurain e ative Rotas de treino.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

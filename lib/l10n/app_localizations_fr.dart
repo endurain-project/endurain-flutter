@@ -1410,8 +1410,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Certains entraînements ne peuvent pas être importés tant que l\'accès aux itinéraires d\'exercice n\'a pas été accordé. Ouvrez Health Connect → Autorisations et autorisez les itinéraires d\'exercice pour Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Certains entraînements ont été ignorés, car Endurain n\'a pas pu lire leurs itinéraires GPS. Dans l\'application Santé, ouvrez votre profil, puis Applications et services, sélectionnez Endurain et autorisez les itinéraires d\'entraînement.';
+  String get healthSyncNoRouteHintIos =>
+      'Les entraînements en extérieur sans itinéraire GPS sont envoyés sans carte. Si l\'app Santé affiche un itinéraire pour l\'un d\'eux, ouvrez votre profil dans l\'app Santé, puis Applications et services, sélectionnez Endurain et activez les itinéraires d\'entraînement.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

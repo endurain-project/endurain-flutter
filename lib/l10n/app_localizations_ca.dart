@@ -1413,8 +1413,8 @@ class AppLocalizationsCa extends AppLocalizations {
       'Alguns entrenaments no es poden importar fins que es concedeixi l\'accés a les rutes d\'exercici. Obriu Health Connect → Permisos i permeteu les rutes d\'exercici per a Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'S\'han omès alguns entrenaments perquè Endurain no n\'ha pogut llegir les rutes GPS. A l\'aplicació Salut, obriu el vostre perfil, després Aplicacions i serveis, seleccioneu Endurain i permeteu les rutes d\'entrenament.';
+  String get healthSyncNoRouteHintIos =>
+      'Els entrenaments a l\'aire lliure sense ruta GPS es pugen sense mapa. Si l\'aplicació Salut mostra una ruta per a algun, obriu el vostre perfil a l\'aplicació Salut, després Aplicacions i serveis, seleccioneu Endurain i activeu les rutes d\'entrenament.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

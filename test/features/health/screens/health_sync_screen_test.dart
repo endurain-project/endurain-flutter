@@ -36,9 +36,11 @@ void main() {
     String id, {
     bool hasRoute = true,
     bool routeWithheld = false,
+    bool routeMayArrive = false,
   }) => HealthWorkout(
     sourceId: id,
     routeWithheld: routeWithheld,
+    routeMayArrive: routeMayArrive,
     type: HealthWorkoutType.run,
     startedAt: start,
     endedAt: end,
@@ -362,27 +364,68 @@ void main() {
       addTearDown(controller.dispose);
     });
 
-    testWidgets('shows Health app route guidance on iOS', (tester) async {
+    testWidgets('shows the Workout Routes hint on iOS for an outdoor workout '
+        'without a route', (tester) async {
       service = FakeHealthSyncService(
         sdkStatus: HealthSdkStatus.available,
         authStatus: HealthAuthorizationStatus.granted,
-        workouts: [makeWorkout('w1', hasRoute: false)],
+        workouts: [makeWorkout('w1', hasRoute: false, routeMayArrive: true)],
+      );
+      await pumpScreen(tester);
+      final l10n = l10nOf(tester);
+
+      expect(find.text(l10n.healthSyncNoRouteHintIos), findsOneWidget);
+      expect(find.text(l10n.healthSyncRouteConsentGuidance), findsNothing);
+      addTearDown(controller.dispose);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('hides the Workout Routes hint on iOS without an outdoor '
+        'workout lacking a route', (tester) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+        workouts: [
+          makeWorkout('indoor', hasRoute: false),
+          makeWorkout('outdoor', routeMayArrive: true),
+        ],
+      );
+      await pumpScreen(tester);
+      final l10n = l10nOf(tester);
+
+      expect(find.text(l10n.healthSyncNoRouteHintIos), findsNothing);
+      addTearDown(controller.dispose);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('never shows the Workout Routes hint on Android', (
+      tester,
+    ) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+        workouts: [makeWorkout('w1', hasRoute: false, routeMayArrive: true)],
+      );
+      await pumpScreen(tester);
+      final l10n = l10nOf(tester);
+
+      expect(find.text(l10n.healthSyncNoRouteHintIos), findsNothing);
+      addTearDown(controller.dispose);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('shows the Health Connect route guidance on Android when a '
+        'route is withheld', (tester) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+        workouts: [makeWorkout('w1', hasRoute: false, routeWithheld: true)],
         routeConsentDeniedCountValue: 1,
       );
       await pumpScreen(tester);
       final l10n = l10nOf(tester);
 
-      expect(find.text(l10n.healthSyncRouteConsentGuidanceIos), findsOneWidget);
-      expect(find.text(l10n.healthSyncRouteConsentGuidance), findsNothing);
-      expect(find.text(l10n.healthSyncReviewAccess), findsOneWidget);
-
-      await tester.tap(find.text(l10n.healthSyncReviewAccess));
-      await tester.pumpAndSettle();
-
-      expect(find.text(l10n.healthAccessReviewIosInstructions), findsOneWidget);
-      expect(service.requestAccessCallCount, 0);
+      expect(find.text(l10n.healthSyncRouteConsentGuidance), findsOneWidget);
+      expect(find.text(l10n.healthSyncReviewAccess), findsNothing);
       addTearDown(controller.dispose);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
     testWidgets('explains hidden older workouts when history access was '
         'declined', (tester) async {

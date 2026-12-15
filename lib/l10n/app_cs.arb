@@ -401,7 +401,7 @@
   "healthAccessBlockedTitle": "Povolte přístup v Health Connect",
   "healthAccessBlockedMessage": "Health Connect se přestane ptát, jakmile byl přístup dvakrát odepřen. Otevřete Health Connect a povolte Endurain číst vaše tréninky, trasy a tepovou frekvenci.",
   "healthAccessOpenHealthConnect": "Otevřít Health Connect",
-  "healthSyncRouteConsentGuidanceIos": "Některé tréninky byly vynechány, protože Endurain nedokázal přečíst jejich GPS trasy. V aplikaci Zdraví otevřete svůj profil, poté Aplikace a služby, vyberte Endurain a povolte trasy cvičení.",
+  "healthSyncNoRouteHintIos": "Tréninky venku bez GPS trasy se nahrají bez mapy. Pokud aplikace Zdraví u některého trasu zobrazuje, otevřete v aplikaci Zdraví svůj profil, poté Aplikace a služby, vyberte Endurain a zapněte trasy cvičení.",
   "healthSyncHistoryAccessGuidance": "Starší tréninky se nezobrazují, protože nebyl udělen přístup k minulým datům v Health Connect. Chcete-li je importovat, povolte pro Endurain v Health Connect „Přístup k minulým datům“.",
   "healthSyncReviewAccess": "Zkontrolovat přístup",
   "healthSyncViewAvailable": "Dostupné",

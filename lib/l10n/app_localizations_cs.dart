@@ -1401,8 +1401,8 @@ class AppLocalizationsCs extends AppLocalizations {
       'Některé tréninky nelze importovat, dokud nebude udělen přístup k trasám cvičení. Otevřete Health Connect → Oprávnění a povolte pro Endurain trasy cvičení.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Některé tréninky byly vynechány, protože Endurain nedokázal přečíst jejich GPS trasy. V aplikaci Zdraví otevřete svůj profil, poté Aplikace a služby, vyberte Endurain a povolte trasy cvičení.';
+  String get healthSyncNoRouteHintIos =>
+      'Tréninky venku bez GPS trasy se nahrají bez mapy. Pokud aplikace Zdraví u některého trasu zobrazuje, otevřete v aplikaci Zdraví svůj profil, poté Aplikace a služby, vyberte Endurain a zapněte trasy cvičení.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

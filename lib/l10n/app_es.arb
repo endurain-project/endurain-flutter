@@ -401,7 +401,7 @@
   "healthAccessBlockedTitle": "Permitir el acceso en Health Connect",
   "healthAccessBlockedMessage": "Health Connect deja de preguntar cuando se ha denegado el acceso dos veces. Abre Health Connect para permitir que Endurain lea tus entrenamientos, rutas y frecuencia cardíaca.",
   "healthAccessOpenHealthConnect": "Abrir Health Connect",
-  "healthSyncRouteConsentGuidanceIos": "Se omitieron algunos entrenamientos porque Endurain no pudo leer sus rutas GPS. En la aplicación Salud, abre tu perfil, luego Aplicaciones y servicios, selecciona Endurain y permite Rutas de entrenamiento.",
+  "healthSyncNoRouteHintIos": "Los entrenamientos al aire libre sin ruta GPS se suben sin mapa. Si la aplicación Salud muestra una ruta para alguno, abre tu perfil en la aplicación Salud, luego Aplicaciones y servicios, selecciona Endurain y activa Rutas de entrenamiento.",
   "healthSyncHistoryAccessGuidance": "No se muestran los entrenamientos más antiguos porque no se concedió acceso a los datos anteriores en Health Connect. Permite «Acceso a datos anteriores» para Endurain en Health Connect para importarlos.",
   "healthSyncReviewAccess": "Revisar acceso",
   "healthSyncViewAvailable": "Disponibles",

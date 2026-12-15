@@ -1372,8 +1372,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some workouts can\'t be imported until exercise-route access is granted. Open Health Connect → Permissions and allow exercise routes for Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Some workouts were skipped because Endurain could not read their GPS routes. In the Health app, open your profile, then Apps and Services, select Endurain, and allow Workout Routes.';
+  String get healthSyncNoRouteHintIos =>
+      'Outdoor workouts without a GPS route upload without a map. If Apple Health shows a route for one, open your profile in the Health app, then Apps and Services, select Endurain, and turn on Workout Routes.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

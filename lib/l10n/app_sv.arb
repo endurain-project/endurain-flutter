@@ -401,7 +401,7 @@
   "healthAccessBlockedTitle": "Tillåt åtkomst i Health Connect",
   "healthAccessBlockedMessage": "Health Connect slutar fråga när åtkomst har nekats två gånger. Öppna Health Connect för att låta Endurain läsa dina träningspass, rutter och puls.",
   "healthAccessOpenHealthConnect": "Öppna Health Connect",
-  "healthSyncRouteConsentGuidanceIos": "Vissa träningspass hoppades över eftersom Endurain inte kunde läsa deras GPS-rutter. Öppna din profil i appen Hälsa, sedan Appar och tjänster, välj Endurain och tillåt Träningsrutter.",
+  "healthSyncNoRouteHintIos": "Träningspass utomhus utan GPS-rutt laddas upp utan karta. Om appen Hälsa visar en rutt för något av dem öppnar du din profil i appen Hälsa, sedan Appar och tjänster, väljer Endurain och slår på Träningsrutter.",
   "healthSyncHistoryAccessGuidance": "Äldre träningspass visas inte eftersom åtkomst till tidigare data i Health Connect inte har beviljats. Tillåt ”Åtkomst till tidigare data” för Endurain i Health Connect för att importera dem.",
   "healthSyncReviewAccess": "Granska åtkomst",
   "healthSyncViewAvailable": "Tillgängliga",

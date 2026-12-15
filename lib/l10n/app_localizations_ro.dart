@@ -1421,8 +1421,8 @@ class AppLocalizationsRo extends AppLocalizations {
       'Unele antrenamente nu pot fi importate până când nu este acordat accesul la traseele exercițiilor. Deschideți Health Connect → Permisiuni și permiteți traseele exercițiilor pentru Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Unele antrenamente au fost omise, deoarece Endurain nu a putut citi traseele GPS ale acestora. În aplicația Sănătate, deschideți profilul, apoi Aplicații și servicii, selectați Endurain și permiteți Trasee de antrenament.';
+  String get healthSyncNoRouteHintIos =>
+      'Antrenamentele în aer liber fără traseu GPS sunt încărcate fără hartă. Dacă aplicația Sănătate afișează un traseu pentru unul dintre ele, în aplicația Sănătate deschideți profilul, apoi Aplicații și servicii, selectați Endurain și activați Trasee de antrenament.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

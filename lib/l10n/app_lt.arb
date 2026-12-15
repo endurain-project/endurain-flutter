@@ -401,7 +401,7 @@
   "healthAccessBlockedTitle": "Leiskite prieigą „Health Connect“",
   "healthAccessBlockedMessage": "„Health Connect“ nustoja klausti, kai prieiga buvo du kartus atmesta. Atidarykite „Health Connect“, kad leistumėte „Endurain“ skaityti jūsų treniruotes, maršrutus ir pulsą.",
   "healthAccessOpenHealthConnect": "Atidaryti „Health Connect“",
-  "healthSyncRouteConsentGuidanceIos": "Kai kurios treniruotės praleistos, nes Endurain negalėjo nuskaityti jų GPS maršrutų. Programoje „Sveikata“ atidarykite savo profilį, tada „Programos ir paslaugos“, pasirinkite Endurain ir įjunkite „Treniruočių maršrutai“.",
+  "healthSyncNoRouteHintIos": "Lauke atliktos treniruotės be GPS maršruto įkeliamos be žemėlapio. Jei programa „Sveikata“ rodo kurios nors maršrutą, programoje „Sveikata“ atidarykite savo profilį, tada „Programos ir paslaugos“, pasirinkite Endurain ir įjunkite „Treniruočių maršrutai“.",
   "healthSyncHistoryAccessGuidance": "Senesnės treniruotės nerodomos, nes „Health Connect“ nesuteikta prieiga prie ankstesnių duomenų. Kad jas importuotumėte, „Health Connect“ įjunkite Endurain leidimą „Prieiga prie ankstesnių duomenų“.",
   "healthSyncReviewAccess": "Peržiūrėti prieigą",
   "healthSyncViewAvailable": "Galimos",

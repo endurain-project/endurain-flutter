@@ -1396,8 +1396,8 @@ class AppLocalizationsLv extends AppLocalizations {
       'Dažus treniņus nevar importēt, kamēr nav piešķirta piekļuve treniņu maršrutiem. Atveriet Health Connect → Atļaujas un atļaujiet Endurain piekļūt treniņu maršrutiem.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Daži treniņi tika izlaisti, jo Endurain nevarēja nolasīt to GPS maršrutus. Lietotnē Veselība atveriet savu profilu, pēc tam Lietotnes un pakalpojumi, atlasiet Endurain un ieslēdziet Treniņu maršrutus.';
+  String get healthSyncNoRouteHintIos =>
+      'Treniņi ārpus telpām bez GPS maršruta tiek augšupielādēti bez kartes. Ja lietotne Veselība kādam no tiem rāda maršrutu, lietotnē Veselība atveriet savu profilu, pēc tam Lietotnes un pakalpojumi, atlasiet Endurain un ieslēdziet Treniņu maršrutus.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

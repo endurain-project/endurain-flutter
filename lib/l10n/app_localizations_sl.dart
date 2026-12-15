@@ -1415,8 +1415,8 @@ class AppLocalizationsSl extends AppLocalizations {
       'Nekaterih vadb ni mogoče uvoziti, dokler ni odobren dostop do vadbenih poti. Odprite Health Connect → Dovoljenja in za Endurain dovolite vadbene poti.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Nekatere vadbe so bile preskočene, ker Endurain ni mogel prebrati njihovih poti GPS. V aplikaciji Zdravje odprite svoj profil, nato Aplikacije in storitve, izberite Endurain in dovolite Vadbene poti.';
+  String get healthSyncNoRouteHintIos =>
+      'Vadbe na prostem brez poti GPS se naložijo brez zemljevida. Če aplikacija Zdravje za katero prikazuje pot, v aplikaciji Zdravje odprite svoj profil, nato Aplikacije in storitve, izberite Endurain in vklopite Vadbene poti.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>

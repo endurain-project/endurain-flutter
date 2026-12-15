@@ -1383,8 +1383,8 @@ class AppLocalizationsLt extends AppLocalizations {
       'Kai kurių treniruočių negalima importuoti, kol nesuteikta prieiga prie treniruočių maršrutų. Atidarykite „Health Connect“ → „Leidimai“ ir leiskite Endurain pasiekti treniruočių maršrutus.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Kai kurios treniruotės praleistos, nes Endurain negalėjo nuskaityti jų GPS maršrutų. Programoje „Sveikata“ atidarykite savo profilį, tada „Programos ir paslaugos“, pasirinkite Endurain ir įjunkite „Treniruočių maršrutai“.';
+  String get healthSyncNoRouteHintIos =>
+      'Lauke atliktos treniruotės be GPS maršruto įkeliamos be žemėlapio. Jei programa „Sveikata“ rodo kurios nors maršrutą, programoje „Sveikata“ atidarykite savo profilį, tada „Programos ir paslaugos“, pasirinkite Endurain ir įjunkite „Treniruočių maršrutai“.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
