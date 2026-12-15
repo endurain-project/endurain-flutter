@@ -1,5 +1,5 @@
 /// The metrics of a finished track, equal to the ones the Endurain server
-/// computes from the GPX uploaded for it.
+/// computes from the GPX or TCX file uploaded for it.
 class ActivityTrackMetrics {
   const ActivityTrackMetrics({
     required this.distanceMeters,

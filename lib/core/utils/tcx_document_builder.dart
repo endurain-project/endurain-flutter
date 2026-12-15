@@ -22,6 +22,12 @@ class TcxTrackPoint {
   final int? heartRate;
 }
 
+/// [value] as a TCX lap holds it: the file writes a lap's time and distance
+/// with one decimal, and the server reads and rounds that, so a metric computed
+/// from the value written matches the server's.
+double tcxLapValue(double value) =>
+    double.parse(gpxFormatDecimal(value, maxFractionDigits: 1));
+
 /// The tracks a TCX file holds for an activity that was active during [spans]:
 /// one per span, so the gap between two is a pause.
 ///
@@ -87,12 +93,12 @@ String buildTcxDocument({
     ..writeln('      <Lap StartTime="$start">')
     ..writeln(
       '        <TotalTimeSeconds>'
-      '${gpxFormatDecimal(totalTimeSeconds, maxFractionDigits: 1)}'
+      '${gpxFormatDecimal(tcxLapValue(totalTimeSeconds), maxFractionDigits: 1)}'
       '</TotalTimeSeconds>',
     )
     ..writeln(
       '        <DistanceMeters>'
-      '${gpxFormatDecimal(distanceMeters, maxFractionDigits: 1)}'
+      '${gpxFormatDecimal(tcxLapValue(distanceMeters), maxFractionDigits: 1)}'
       '</DistanceMeters>',
     )
     ..writeln('        <Intensity>Active</Intensity>')

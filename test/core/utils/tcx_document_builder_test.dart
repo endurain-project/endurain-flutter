@@ -112,6 +112,31 @@ void main() {
     });
   });
 
+  group('tcxLapValue', () {
+    test('is the value as the file holds it, to one decimal', () {
+      expect(tcxLapValue(1799.96), 1800);
+      expect(tcxLapValue(5013.46), 5013.5);
+      expect(tcxLapValue(59.64), 59.6);
+      expect(tcxLapValue(0.04), 0);
+      expect(tcxLapValue(-0.01), 0);
+    });
+
+    test('is what buildTcxDocument writes', () {
+      final document = buildTcxDocument(
+        sport: TcxSport.other,
+        startedAt: start,
+        totalTimeSeconds: 1799.96,
+        distanceMeters: 5013.46,
+        tracks: [
+          [TcxTrackPoint(time: start)],
+        ],
+      );
+
+      expect(document, contains('<TotalTimeSeconds>1800</TotalTimeSeconds>'));
+      expect(document, contains('<DistanceMeters>5013.5</DistanceMeters>'));
+    });
+  });
+
   group('tcxTracksSpanning', () {
     List<List<DateTime>> times(List<List<TcxTrackPoint>> tracks) => [
       for (final track in tracks) [for (final point in track) point.time],

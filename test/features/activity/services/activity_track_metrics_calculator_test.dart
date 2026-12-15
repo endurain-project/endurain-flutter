@@ -133,6 +133,26 @@ void main() {
       expect(metrics.averageCadenceRpm, isNull);
     });
 
+    test('holds the time and distance as the file writes them', () {
+      // The file holds one decimal, and the server reads those.
+      final time = withoutRoute(movingSeconds: 1799.96, distanceMeters: 100);
+      expect(time.movingDurationSeconds, 1800);
+      expect(time.averageSpeedMetersPerSecond, 100 / 1800);
+
+      final distance = withoutRoute(
+        movingSeconds: 1000,
+        distanceMeters: 5013.46,
+      );
+      expect(distance.distanceMeters, 5014);
+      expect(distance.averageSpeedMetersPerSecond, 5013.5 / 1000);
+    });
+
+    test('a moving time the file holds as zero falls back to elapsed', () {
+      final metrics = withoutRoute(movingSeconds: 0.04, distanceMeters: 10);
+
+      expect(metrics.movingDurationSeconds, 20);
+    });
+
     test('without a distance has no speed', () {
       final metrics = withoutRoute(movingSeconds: 16);
 

@@ -165,6 +165,20 @@ void main() {
       },
     );
 
+    test('writes the lap values the metrics hold', () async {
+      final record = await finalizer().finalizeWithoutRoute(
+        state: routeless().copyWith(elapsedDurationSeconds: 1800),
+        heartRate: const [],
+        pauses: const [],
+        distanceMeters: 5013.46,
+        id: 'rounded',
+      );
+
+      final tcx = await repository.readActivityFileContents(record);
+      expect(tcx, contains('<DistanceMeters>5013.5</DistanceMeters>'));
+      expect(record.distanceMeters, 5014);
+    });
+
     test('spans the activity when there are no readings', () async {
       final record = await finalizer().finalizeWithoutRoute(
         state: routeless(),

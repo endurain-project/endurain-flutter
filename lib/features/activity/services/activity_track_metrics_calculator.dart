@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:endurain/core/utils/rounding.dart';
+import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_track_metrics.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/services/activity_track_outlier_filter.dart';
@@ -9,7 +10,8 @@ import 'package:endurain/features/activity/services/gpx_track_cleaner.dart';
 import 'package:endurain/features/activity/services/track_samples.dart';
 
 /// Computes the metrics of a finished track exactly as the Endurain server
-/// (v0.22) does from the uploaded GPX, so both show the same numbers.
+/// (v0.22) does from the uploaded GPX or TCX file, so both show the same
+/// numbers.
 ///
 /// The pause threshold and the elevation window depend on the median sampling
 /// interval of the whole track, so this runs once, on a finished track; live
@@ -119,7 +121,8 @@ class ActivityTrackMetricsCalculator {
   /// them from its TCX file: the elapsed time and the average heart rate come
   /// from the timed points of [track], the distance ([distanceMeters], none
   /// counts as 0) and the moving time ([movingSeconds], the elapsed time when
-  /// it is not positive) from the file's lap.
+  /// it is not positive) from the file's lap, both as the lap holds them (see
+  /// [tcxLapValue]) and the speed is the lap's distance over its time.
   ///
   /// There is no max speed: the points have no positions and the file carries
   /// no speed. Without positions there is no elevation either, and no power
@@ -131,10 +134,9 @@ class ActivityTrackMetricsCalculator {
     double? distanceMeters,
   }) {
     final timed = calculate(track, type);
-    final distance = distanceMeters ?? 0;
-    final movingDuration = movingSeconds > 0
-        ? movingSeconds
-        : timed.elapsedSeconds;
+    final distance = tcxLapValue(distanceMeters ?? 0);
+    final lapSeconds = tcxLapValue(movingSeconds);
+    final movingDuration = lapSeconds > 0 ? lapSeconds : timed.elapsedSeconds;
     return ActivityTrackMetrics(
       distanceMeters: roundHalfToEven(distance).toDouble(),
       elapsedSeconds: timed.elapsedSeconds,
