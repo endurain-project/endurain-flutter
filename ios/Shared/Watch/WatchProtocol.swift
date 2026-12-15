@@ -35,7 +35,7 @@ struct WatchSettings: Equatable {
 enum WatchProtocol {
     /// Mirrors `WatchSessionHandoff.currentPayloadVersion` in Dart. Bump both
     /// together when the envelope changes shape.
-    static let payloadVersion = 1
+    static let payloadVersion = 2
 
     /// Mirrors the Dart `WatchSource.appleWatch` name.
     static let source = "appleWatch"

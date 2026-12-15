@@ -14,7 +14,7 @@
     <string name="saving">Saglabā…</string>
     <string name="workout_saved">Treniņš saglabāts</string>
     <string name="summary_uploads">Endurain jūsu tālrunī to augšupielādēs nākamreiz, kad tiks atvērts.</string>
-    <string name="summary_no_route">GPS maršruts netika ierakstīts, tāpēc šo treniņu vēl nevar augšupielādēt.</string>
+    <string name="summary_no_route">GPS maršruts netika ierakstīts. Endurain jūsu tālrunī to augšupielādēs bez kartes nākamreiz, kad tiks atvērts.</string>
     <string name="waiting_for_phone">Gaida Endurain tālrunī: %1$d</string>
     <string name="permissions_needed">Endurain ir nepieciešama precīza atrašanās vieta, lai ierakstītu treniņu.</string>
     <string name="permissions_blocked">Atrašanās vieta Endurain ir izslēgta. Ieslēdziet to iestatījumos, lai ierakstītu treniņus.</string>

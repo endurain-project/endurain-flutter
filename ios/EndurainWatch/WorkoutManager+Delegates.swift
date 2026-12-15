@@ -55,10 +55,13 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
             if let heartRate {
                 self.heartRateBpm = heartRate.bpm
                 self.signals.noteHeartRate(at: heartRate.at)
-                self.route.noteHeartRate(heartRate.bpm, at: heartRate.at)
+                if let recording = self.recording {
+                    self.route.noteHeartRate(heartRate.bpm, at: heartRate.at, for: recording)
+                }
             }
             if let distance {
                 self.distanceMeters = distance
+                self.keepDistance(distance)
             }
             if let calories {
                 self.caloriesKilocalories = calories
@@ -77,5 +80,24 @@ extension WorkoutManager {
         }
         let bpm = quantity.doubleValue(for: HKUnit.count().unitDivided(by: .minute()))
         return (Int(bpm.rounded()), interval.end)
+    }
+}
+
+extension WorkoutManager {
+    /// The recording is saved each time the distance passes another multiple
+    /// of this, so a crash costs at most that much of it.
+    static let distanceSaveStepMeters: Double = 100
+
+    /// Remembers [distance] in the stored recording, which a recovery reads
+    /// when HealthKit no longer has the workout.
+    func keepDistance(_ distance: Double) {
+        guard var recording else { return }
+        let step = Self.distanceSaveStepMeters
+        let crossedStep = (distance / step).rounded(.down) > ((recording.distanceMeters ?? 0) / step).rounded(.down)
+        recording.noteDistance(distance)
+        self.recording = recording
+        if crossedStep {
+            persistRecording()
+        }
     }
 }

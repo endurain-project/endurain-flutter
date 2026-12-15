@@ -8,8 +8,10 @@ import kotlin.math.roundToLong
  * Builds the handoff envelope for a finished watch workout.
  *
  * The result is exactly what the Dart `WatchSessionHandoff.fromJson` reads:
- * the session in the shape of `ActiveActivitySession` and the points in the
- * shape of `RecordedActivityPoint`. The Wear OS app saves no workout to a
+ * the session in the shape of `ActiveActivitySession`, the points in the
+ * shape of `RecordedActivityPoint`, every heart-rate reading (also for a
+ * workout without GPS, which the phone uploads without a map) and the total
+ * distance when there is one. The Wear OS app saves no workout to a
  * health platform, so unlike the Apple Watch's envelope this one never
  * carries a `healthWorkoutId`.
  */
@@ -17,6 +19,8 @@ object WatchHandoffBuilder {
     fun envelope(
         recording: WatchRecording,
         points: List<WatchRecordedPoint>,
+        heartRate: List<WatchHeartRateReading>,
+        distanceMeters: Double?,
         endedAtMillis: Long,
         elapsedMillis: Long,
     ): JSONObject {
@@ -40,6 +44,13 @@ object WatchHandoffBuilder {
             put("version", WatchProtocol.PAYLOAD_VERSION)
             put("source", WatchProtocol.SOURCE)
             put("session", session)
+            distanceMeters?.takeIf { it > 0 }?.let { put("distanceMeters", it) }
+            put(
+                "heartRate",
+                JSONArray().apply {
+                    heartRate.sortedBy { it.timestampMillis }.forEach { put(it.toJson()) }
+                },
+            )
             put(
                 "points",
                 JSONArray().apply {
@@ -52,16 +63,24 @@ object WatchHandoffBuilder {
     fun bytes(
         recording: WatchRecording,
         points: List<WatchRecordedPoint>,
+        heartRate: List<WatchHeartRateReading>,
+        distanceMeters: Double?,
         endedAtMillis: Long,
         elapsedMillis: Long,
     ): ByteArray =
-        envelope(recording, points, endedAtMillis, elapsedMillis)
+        envelope(recording, points, heartRate, distanceMeters, endedAtMillis, elapsedMillis)
             .toString()
             .toByteArray(Charsets.UTF_8)
 
-    /** When a recording that was cut short ended: its last point, or its start. */
+    /** When a recording that was cut short ended: its last point or heart-rate reading, or its start. */
     fun endOfInterruptedRecording(
         recording: WatchRecording,
         points: List<WatchRecordedPoint>,
-    ): Long = maxOf(points.maxOfOrNull { it.timestampMillis } ?: recording.startedAtMillis, recording.startedAtMillis)
+        heartRate: List<WatchHeartRateReading>,
+    ): Long =
+        maxOf(
+            points.maxOfOrNull { it.timestampMillis } ?: recording.startedAtMillis,
+            heartRate.maxOfOrNull { it.timestampMillis } ?: recording.startedAtMillis,
+            recording.startedAtMillis,
+        )
 }

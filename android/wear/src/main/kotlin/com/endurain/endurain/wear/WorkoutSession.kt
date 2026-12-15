@@ -2,6 +2,7 @@ package com.endurain.endurain.wear
 
 import android.util.Log
 import androidx.annotation.StringRes
+import com.endurain.endurain.watchlink.WatchHeartRateReading
 import com.endurain.endurain.watchlink.WatchRecordedPoint
 import com.endurain.endurain.watchlink.WatchRecording
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,7 +11,7 @@ import kotlinx.coroutines.flow.update
 /**
  * The state of the workout being recorded, shared by the recorder's
  * collaborators ([WorkoutStarter], [WorkoutFinisher], [WorkoutRestorer]):
- * the UI state, the timing [recording] and the GPS [track].
+ * the UI state, the timing [recording] and the GPS and heart-rate [track].
  *
  * Everything here is touched from the main thread only; the disk is reached
  * through the [writer], which performs the I/O on its own dispatcher and in
@@ -33,13 +34,14 @@ internal class WorkoutSession(
     /** The metrics as the ongoing activity last showed them, so an unchanged status is not posted again. */
     private var shownMetrics: ShownMetrics? = null
 
-    /** Makes [newRecording], with its already saved [savedPoints], the workout being recorded. */
+    /** Makes [newRecording], with its already saved points and heart-rate readings, the workout being recorded. */
     fun attach(
         newRecording: WatchRecording,
         savedPoints: List<WatchRecordedPoint>,
+        savedHeartRate: List<WatchHeartRateReading>,
     ) {
         recording = newRecording
-        track.reset(savedPoints)
+        track.reset(savedPoints, savedHeartRate)
         activeDurationMillis = null
         persistedDistance = newRecording.lastDistanceMeters
         shownMetrics = null
@@ -77,12 +79,13 @@ internal class WorkoutSession(
     }
 
     /**
-     * Hands the unsaved points to the writer, with the distance when it
-     * changed so a crash keeps it as well.
+     * Hands the unsaved points and heart-rate readings to the writer, with
+     * the distance when it changed so a crash keeps it as well.
      */
     fun flushPoints() {
         val batch = track.drainUnsaved()
-        if (batch.isEmpty()) return
+        val readings = track.drainUnsavedHeartRate()
+        if (batch.isEmpty() && readings.isEmpty()) return
         val current = recording
         val distance = state.value.distanceMeters
         var updated: WatchRecording? = null
@@ -91,7 +94,7 @@ internal class WorkoutSession(
             recording = updated
             persistedDistance = distance
         }
-        writer.postPoints(batch, updated)
+        writer.postPoints(batch, readings, updated)
     }
 
     /** Shows the active time, paused state and metrics in the ongoing activity, restarting the service. */

@@ -1,34 +1,57 @@
 package com.endurain.endurain.wear
 
+import com.endurain.endurain.watchlink.WatchHeartRateReading
 import com.endurain.endurain.watchlink.WatchRecordedPoint
 import com.endurain.endurain.watchlink.WatchRecording
 
 /**
- * The GPS track of the workout being recorded: the points received so far,
- * and those not yet handed to the [RecordingWriter] for the durable store.
- * Only used from the main thread.
+ * What the workout being recorded has received so far: the GPS points and the
+ * heart-rate readings (which exist without GPS), and those not yet handed to
+ * the [RecordingWriter] for the durable store. Only used from the main thread.
  */
 internal class WorkoutTrack {
     private val points = mutableListOf<WatchRecordedPoint>()
     private val unsavedPoints = mutableListOf<WatchRecordedPoint>()
+    private val heartRate = mutableListOf<WatchHeartRateReading>()
+    private val unsavedHeartRate = mutableListOf<WatchHeartRateReading>()
     private var lastHeartRate: Pair<Int, Long>? = null
 
-    /** Starts over with the [saved] points, or an empty track. */
-    fun reset(saved: List<WatchRecordedPoint> = emptyList()) {
+    /** Starts over with the [savedPoints] and [savedHeartRate], or an empty track. */
+    fun reset(
+        savedPoints: List<WatchRecordedPoint> = emptyList(),
+        savedHeartRate: List<WatchHeartRateReading> = emptyList(),
+    ) {
         points.clear()
-        points += saved
+        points += savedPoints
         unsavedPoints.clear()
-        lastHeartRate = null
+        heartRate.clear()
+        heartRate += savedHeartRate
+        unsavedHeartRate.clear()
+        lastHeartRate = savedHeartRate.lastOrNull()?.let { it.bpm to it.timestampMillis }
     }
 
     fun points(): List<WatchRecordedPoint> = points.toList()
 
-    /** The heart rate attached to the points that follow. */
+    fun heartRate(): List<WatchHeartRateReading> = heartRate.toList()
+
+    /**
+     * Notes a reading: it is attached to the points that follow, and logged
+     * for [recording] unless it repeats the last one, has no signal, predates
+     * the recording or arrives while it is paused. True when enough are
+     * unsaved to [drainUnsavedHeartRate].
+     */
     fun noteHeartRate(
         bpm: Int,
         atMillis: Long,
-    ) {
+        recording: WatchRecording,
+    ): Boolean {
+        if (bpm <= 0 || atMillis == lastHeartRate?.second) return false
         lastHeartRate = bpm to atMillis
+        if (recording.isPaused || atMillis < recording.startedAtMillis) return false
+        val reading = WatchHeartRateReading(atMillis, bpm, recording.segmentIndex)
+        heartRate += reading
+        unsavedHeartRate += reading
+        return unsavedHeartRate.size >= POINT_FLUSH_THRESHOLD
     }
 
     /** Adds the usable [fixes] of [recording]; true when enough are unsaved to [drainUnsaved]. */
@@ -59,6 +82,13 @@ internal class WorkoutTrack {
     fun drainUnsaved(): List<WatchRecordedPoint> {
         val batch = unsavedPoints.toList()
         unsavedPoints.clear()
+        return batch
+    }
+
+    /** Takes the readings not yet handed to the writer, leaving none unsaved. */
+    fun drainUnsavedHeartRate(): List<WatchHeartRateReading> {
+        val batch = unsavedHeartRate.toList()
+        unsavedHeartRate.clear()
         return batch
     }
 

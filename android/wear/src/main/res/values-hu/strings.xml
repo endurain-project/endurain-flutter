@@ -14,7 +14,7 @@
     <string name="saving">Mentés…</string>
     <string name="workout_saved">Edzés mentve</string>
     <string name="summary_uploads">A telefonján lévő Endurain a következő megnyitáskor feltölti.</string>
-    <string name="summary_no_route">Nem rögzült GPS-útvonal, ezért ez az edzés még nem tölthető fel.</string>
+    <string name="summary_no_route">Nem rögzült GPS-útvonal. A telefonján lévő Endurain a következő megnyitáskor térkép nélkül feltölti.</string>
     <string name="waiting_for_phone">Várakozás a telefon Endurainjára: %1$d</string>
     <string name="permissions_needed">Az Endurainnak pontos helyadatra van szüksége az edzés rögzítéséhez.</string>
     <string name="permissions_blocked">A helyadatok ki vannak kapcsolva az Endurain számára. Kapcsold be a Beállításokban az edzések rögzítéséhez.</string>

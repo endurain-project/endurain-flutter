@@ -14,7 +14,7 @@
     <string name="saving">Kaydediliyor…</string>
     <string name="workout_saved">Antrenman kaydedildi</string>
     <string name="summary_uploads">Telefonunuzdaki Endurain bir sonraki açılışta yükleyecek.</string>
-    <string name="summary_no_route">GPS rotası kaydedilmedi, bu yüzden bu antrenman henüz yüklenemiyor.</string>
+    <string name="summary_no_route">GPS rotası kaydedilmedi. Telefonunuzdaki Endurain bir sonraki açılışta haritasız olarak yükleyecek.</string>
     <string name="waiting_for_phone">Telefondaki Endurain bekleniyor: %1$d</string>
     <string name="permissions_needed">Endurain\'in antrenman kaydetmek için tam konuma ihtiyacı var.</string>
     <string name="permissions_blocked">Endurain için konum kapalı. Antrenman kaydetmek için Ayarlar\'dan açın.</string>

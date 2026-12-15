@@ -167,8 +167,43 @@ data class WatchRecordedPoint(
 }
 
 /**
+ * One heart-rate reading of a recording, kept apart from the GPS points so a
+ * workout without a route still has its heart rate.
+ *
+ * Serializes with the keys of the Dart `WatchHeartRateReading`.
+ */
+data class WatchHeartRateReading(
+    val timestampMillis: Long,
+    val bpm: Int,
+    val segmentIndex: Int,
+) {
+    fun toJson(): JSONObject =
+        JSONObject().apply {
+            put("t", WatchProtocol.timestamp(timestampMillis))
+            put("bpm", bpm)
+            put("seg", segmentIndex)
+        }
+
+    companion object {
+        fun fromJson(json: JSONObject): WatchHeartRateReading? {
+            val time = WatchProtocol.parseTimestamp(json.optString("t", "")) ?: return null
+            if (!json.has("bpm")) return null
+            return WatchHeartRateReading(time, json.optInt("bpm"), json.optInt("seg", 0))
+        }
+    }
+}
+
+/** A recording read back from disk: its timing state, GPS points and heart-rate readings. */
+data class WatchSavedRecording(
+    val recording: WatchRecording,
+    val points: List<WatchRecordedPoint>,
+    val heartRate: List<WatchHeartRateReading>,
+)
+
+/**
  * Durable copy of the workout being recorded on the watch: the timing state
- * in `recording.json` and the points appended to `points.jsonl`.
+ * in `recording.json`, the points appended to `points.jsonl` and the
+ * heart-rate readings appended to `heart_rate.jsonl`.
  *
  * Lets a workout interrupted by a crash or a killed process be resumed, or
  * at least finished and sent, instead of being lost.
@@ -176,6 +211,7 @@ data class WatchRecordedPoint(
 class WatchRecordingStore(val directory: File) {
     private val recordingFile = File(directory, "recording.json")
     private val pointsFile = File(directory, "points.jsonl")
+    private val heartRateFile = File(directory, "heart_rate.jsonl")
 
     /** Starts a new recording, discarding any previous one. */
     @Throws(IOException::class)
@@ -186,6 +222,7 @@ class WatchRecordingStore(val directory: File) {
         }
         update(recording)
         pointsFile.writeBytes(ByteArray(0))
+        heartRateFile.writeBytes(ByteArray(0))
     }
 
     @Throws(IOException::class)
@@ -205,11 +242,21 @@ class WatchRecordingStore(val directory: File) {
         appendLogData(pointsFile, lines.toByteArray(Charsets.UTF_8))
     }
 
+    /** Appends [readings] to the heart-rate log the way [append] does the points. */
+    @Throws(IOException::class)
+    fun appendHeartRate(readings: List<WatchHeartRateReading>) {
+        if (readings.isEmpty()) return
+        val lines = readings.joinToString(separator = "") { it.toJson().toString() + "\n" }
+        appendLogData(heartRateFile, lines.toByteArray(Charsets.UTF_8))
+    }
+
     /** Whether an unfinished recording is on disk, without reading its points. */
     fun hasRecording(): Boolean = recordingFile.isFile
 
     /**
-     * The unfinished recording and its points, or null when there is none.
+     * The unfinished recording with its points and heart-rate readings, or
+     * null when there is none. A recording saved before the heart-rate log
+     * existed loads with no readings.
      *
      * A `recording.json` that exists but cannot be read or parsed is
      * unrecoverable (the timing state is lost), so it is cleared here: left
@@ -219,7 +266,7 @@ class WatchRecordingStore(val directory: File) {
      * true, and logs it (this shared code stays free of `android.util.Log`
      * so the phone's plain JVM tests can run it).
      */
-    fun load(): Pair<WatchRecording, List<WatchRecordedPoint>>? {
+    fun load(): WatchSavedRecording? {
         if (!recordingFile.isFile) return null
         val recording =
             try {
@@ -233,22 +280,29 @@ class WatchRecordingStore(val directory: File) {
             clear()
             return null
         }
-        val points =
-            try {
-                pointsFile.readLines()
-            } catch (_: IOException) {
-                emptyList()
-            }.mapNotNull { line ->
-                // A line cut short by a crash is skipped.
-                if (line.isBlank()) return@mapNotNull null
-                try {
-                    WatchRecordedPoint.fromJson(JSONObject(line))
-                } catch (_: JSONException) {
-                    null
-                }
-            }
-        return recording to points
+        val points = readLog(pointsFile, WatchRecordedPoint::fromJson)
+        val heartRate = readLog(heartRateFile, WatchHeartRateReading::fromJson)
+        return WatchSavedRecording(recording, points, heartRate)
     }
+
+    /** The entries of a JSON-lines [file]; a line cut short by a crash is skipped. */
+    private fun <T : Any> readLog(
+        file: File,
+        parse: (JSONObject) -> T?,
+    ): List<T> =
+        try {
+            file.readLines()
+        } catch (_: IOException) {
+            emptyList()
+        }.mapNotNull { line ->
+            if (line.isBlank()) return@mapNotNull null
+            try {
+                parse(JSONObject(line))
+            } catch (_: JSONException) {
+                null
+            }
+        }
+
 
     fun clear() {
         directory.deleteRecursively()

@@ -8,7 +8,7 @@ import WatchConnectivity
 /// `WCSession.transferFile`, which the system delivers in the background even
 /// when the phone is out of range at the time. A delivered workout stays in
 /// the outbox until the phone confirms Endurain stored it, so a session the
-/// phone cannot store yet (for example one without a GPS route) is never lost
+/// phone cannot store yet (for example one it could not read) is never lost
 /// on the watch. A delivered workout still unconfirmed after
 /// [redeliveryDelay] is sent again, because the phone may have failed to keep
 /// the file it received. A workout the phone never confirms is resent with an

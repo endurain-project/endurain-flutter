@@ -109,6 +109,11 @@ void main() {
         expect(handoff.healthWorkoutId, recording['healthWorkoutId']);
         expect(handoff.droppedPointCount, 0);
         expect(handoff.points, hasLength((expected['points'] as List).length));
+        expect(
+          handoff.heartRate,
+          hasLength((expected['heartRate'] as List).length),
+        );
+        expect(handoff.distanceMeters, expected['distanceMeters']);
         expect(handoff.toJson(), expected, reason: '${vector['name']}');
       }
     });
@@ -144,6 +149,59 @@ void main() {
 
       expect(handoff.points, hasLength(1));
       expect(handoff.droppedPointCount, 3);
+    });
+
+    test('reads a version 1 payload without heart rate or distance', () {
+      final handoff = WatchSessionHandoff.fromJson(
+        validPayload()..['version'] = 1,
+      );
+
+      expect(handoff.heartRate, isEmpty);
+      expect(handoff.distanceMeters, isNull);
+      expect(handoff.toJson()['heartRate'], isEmpty);
+      expect(handoff.toJson(), isNot(contains('distanceMeters')));
+    });
+
+    test('reads the heart-rate readings and the distance', () {
+      final handoff = WatchSessionHandoff.fromJson(
+        validPayload()
+          ..['distanceMeters'] = 52.3
+          ..['heartRate'] = [
+            {'t': '2026-06-03T09:00:05.000Z', 'bpm': 98, 'seg': 1},
+          ],
+      );
+
+      expect(handoff.distanceMeters, 52.3);
+      expect(handoff.heartRate.single.bpm, 98);
+      expect(handoff.heartRate.single.segmentIndex, 1);
+      expect(handoff.heartRate.single.time, DateTime.utc(2026, 6, 3, 9, 0, 5));
+    });
+
+    test('takes a distance that is not above zero as absent', () {
+      for (final distance in <Object?>[0, -3.5, 'far', null]) {
+        final handoff = WatchSessionHandoff.fromJson(
+          validPayload()..['distanceMeters'] = distance,
+        );
+
+        expect(handoff.distanceMeters, isNull, reason: '$distance');
+      }
+    });
+
+    test('skips malformed readings without dropping the session', () {
+      final handoff = WatchSessionHandoff.fromJson(
+        validPayload()
+          ..['heartRate'] = [
+            {'t': '2026-06-03T09:00:05.000Z', 'bpm': 98, 'seg': 0},
+            {'bpm': 99},
+            {'t': '2026-06-03T09:00:06.000Z', 'bpm': 'fast'},
+            {'t': '2026-06-03T09:00:07.000Z', 'bpm': 0},
+            'not-a-map',
+          ],
+      );
+
+      expect(handoff.heartRate, hasLength(1));
+      // A reading is optional data: only points count as dropped.
+      expect(handoff.droppedPointCount, 0);
     });
 
     test('reports no dropped points for a clean payload', () {

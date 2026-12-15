@@ -172,7 +172,7 @@ class WatchTransportChannelTest {
     @Test
     fun reportsTheLinkStatus() {
         link.status = "disconnected"
-        assertEquals("disconnected", call("linkStatus", mapOf("version" to 1)).value)
+        assertEquals("disconnected", call("linkStatus", mapOf("version" to WatchProtocol.PAYLOAD_VERSION)).value)
     }
 
     @Test
@@ -181,7 +181,7 @@ class WatchTransportChannelTest {
         inbox.save("{broken".toByteArray(), "broken")
 
         @Suppress("UNCHECKED_CAST")
-        val handoffs = call("drainHandoffs", mapOf("version" to 1)).value as List<Map<String, Any?>>
+        val handoffs = call("drainHandoffs", mapOf("version" to WatchProtocol.PAYLOAD_VERSION)).value as List<Map<String, Any?>>
 
         assertEquals(1, handoffs.size)
         @Suppress("UNCHECKED_CAST")
@@ -196,7 +196,7 @@ class WatchTransportChannelTest {
     fun acknowledgeRemovesTheSessionAndTellsTheWatch() {
         inbox.save(envelope("s"), "s")
 
-        val result = call("acknowledgeHandoff", mapOf("version" to 1, "sessionId" to "s"))
+        val result = call("acknowledgeHandoff", mapOf("version" to WatchProtocol.PAYLOAD_VERSION, "sessionId" to "s"))
 
         assertTrue(result.succeeded)
         assertTrue(inbox.entries().isEmpty())
@@ -205,7 +205,7 @@ class WatchTransportChannelTest {
 
     @Test
     fun acknowledgeRequiresASessionId() {
-        val result = call("acknowledgeHandoff", mapOf("version" to 1))
+        val result = call("acknowledgeHandoff", mapOf("version" to WatchProtocol.PAYLOAD_VERSION))
         assertEquals(WatchTransportChannel.ERROR_INVALID_ARGUMENTS, result.errorCode)
     }
 
@@ -214,7 +214,7 @@ class WatchTransportChannelTest {
         val result =
             call(
                 "publishSettings",
-                mapOf("version" to 1, "autoPauseEnabled" to true, "autoPauseDelaySeconds" to 15),
+                mapOf("version" to WatchProtocol.PAYLOAD_VERSION, "autoPauseEnabled" to true, "autoPauseDelaySeconds" to 15),
             )
 
         assertTrue(result.succeeded)
@@ -233,7 +233,7 @@ class WatchTransportChannelTest {
                 call(
                     "publishSettings",
                     mapOf(
-                        "version" to 1,
+                        "version" to WatchProtocol.PAYLOAD_VERSION,
                         "autoPauseEnabled" to false,
                         "autoPauseDelaySeconds" to 5,
                         "measurementSystem" to sent,
@@ -247,7 +247,7 @@ class WatchTransportChannelTest {
 
     @Test
     fun publishingSettingsRequiresBothValues() {
-        val result = call("publishSettings", mapOf("version" to 1, "autoPauseEnabled" to true))
+        val result = call("publishSettings", mapOf("version" to WatchProtocol.PAYLOAD_VERSION, "autoPauseEnabled" to true))
 
         assertEquals(WatchTransportChannel.ERROR_INVALID_ARGUMENTS, result.errorCode)
         assertTrue(link.published.isEmpty())
@@ -259,7 +259,7 @@ class WatchTransportChannelTest {
             val result =
                 call(
                     "publishSettings",
-                    mapOf("version" to 1, "autoPauseEnabled" to true, "autoPauseDelaySeconds" to delay),
+                    mapOf("version" to WatchProtocol.PAYLOAD_VERSION, "autoPauseEnabled" to true, "autoPauseDelaySeconds" to delay),
                 )
 
             assertEquals(WatchTransportChannel.ERROR_INVALID_ARGUMENTS, result.errorCode)

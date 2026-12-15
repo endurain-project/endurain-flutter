@@ -163,7 +163,6 @@ class WatchCompanionService {
           skipped++;
         case WatchIngestionOutcome.incomplete:
         case WatchIngestionOutcome.unreadable:
-        case WatchIngestionOutcome.noRoute:
           deferred++;
         case WatchIngestionOutcome.failed:
           failed++;

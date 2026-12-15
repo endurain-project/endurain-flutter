@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit
  * the item and syncs it whenever the phone connects, so a workout finished
  * out of range still arrives. The outbox copy and the item stay until the
  * phone confirms that Endurain stored the workout, so a session the phone
- * cannot store yet (for example one without a GPS route) is never lost on
+ * cannot store yet (for example one from a newer watch app) is never lost on
  * the watch. Workouts the phone never confirms are dropped after
  * [RETENTION_MILLIS]; by then the phone has long had its own copy.
  *

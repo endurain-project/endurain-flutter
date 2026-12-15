@@ -276,9 +276,18 @@ final class WatchHandoffVectorsTests: XCTestCase {
                 )
             }
 
+            let heartRates = try (input["heartRate"] as? [[String: Any]] ?? []).map { reading in
+                WatchHeartRateReading(
+                    timestamp: try date(reading["t"]),
+                    bpm: try XCTUnwrap(reading["bpm"] as? Int),
+                    segmentIndex: try XCTUnwrap(reading["seg"] as? Int)
+                )
+            }
             let built = try WatchHandoffBuilder.data(
                 recording: recording,
                 points: points,
+                heartRates: heartRates,
+                distanceMeters: double(input["distanceMeters"]),
                 endedAt: try date(input["endedAt"]),
                 elapsedSeconds: try XCTUnwrap(double(input["elapsedSeconds"])),
                 healthWorkoutId: input["healthWorkoutId"] as? String

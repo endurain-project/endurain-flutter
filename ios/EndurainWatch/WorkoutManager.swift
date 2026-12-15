@@ -344,7 +344,7 @@ final class WorkoutManager: NSObject {
             autoPause: phoneLink.autoPauseSettings
         )
         try await writer.begin(recording)
-        attach(session: session, builder: builder, recording: recording, points: [])
+        attach(session: session, builder: builder, recording: recording, points: [], heartRates: [])
         session.startActivity(with: start)
         try await builder.beginCollection(at: start)
         signals.expectHeartRate(from: start)
@@ -407,7 +407,8 @@ final class WorkoutManager: NSObject {
         session: HKWorkoutSession,
         builder: HKLiveWorkoutBuilder,
         recording: WatchRecording,
-        points: [WatchRecordedPoint]
+        points: [WatchRecordedPoint],
+        heartRates: [WatchHeartRateReading]
     ) {
         self.session = session
         startingSession = nil
@@ -416,7 +417,7 @@ final class WorkoutManager: NSObject {
         builder.delegate = self
         self.recording = recording
         activityType = recording.activityType
-        distanceMeters = nil
+        distanceMeters = recording.distanceMeters
         heartRateBpm = nil
         caloriesKilocalories = nil
         speed.reset()
@@ -424,7 +425,7 @@ final class WorkoutManager: NSObject {
         awaitingAutomaticTransition = false
         resumeFixes = []
         isPausedAutomatically = recording.isPaused && recording.pausedAutomatically
-        route.begin(with: points, workoutBuilder: builder)
+        route.begin(with: points, heartRates: heartRates, workoutBuilder: builder)
     }
 
     func detach() {

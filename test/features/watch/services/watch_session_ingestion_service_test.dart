@@ -25,14 +25,19 @@ void main() {
     String sessionId = 'watch_session_1',
     bool isComplete = true,
     WatchSource source = WatchSource.wearOs,
+    int version = WatchSessionHandoff.currentPayloadVersion,
     List<Object?>? points,
+    List<Object?>? heartRate,
+    double? distanceMeters,
     Map<String, Object?> sessionOverrides = const {},
     String? healthWorkoutId,
   }) {
     return WatchSessionHandoff.fromJson({
-      'version': WatchSessionHandoff.currentPayloadVersion,
+      'version': version,
       'source': source.name,
       'healthWorkoutId': ?healthWorkoutId,
+      'heartRate': ?heartRate,
+      'distanceMeters': ?distanceMeters,
       'session': {
         'localSessionId': sessionId,
         'activityType': 'run',
@@ -321,12 +326,111 @@ void main() {
     expect(await repository.count(), 0);
   });
 
-  test('keeps an indoor session without a route queued', () async {
-    final result = await service.ingest(buildHandoff(points: const []));
+  group('a session without a route', () {
+    final readings = [
+      {'t': '2026-06-03T09:00:02.000Z', 'bpm': 100, 'seg': 0},
+      {'t': '2026-06-03T09:00:06.000Z', 'bpm': 110, 'seg': 0},
+      {'t': '2026-06-03T09:00:08.000Z', 'bpm': 130, 'seg': 1},
+    ];
 
-    expect(result.outcome, WatchIngestionOutcome.noRoute);
-    expect(result.isAcknowledgeable, isFalse);
-    expect(await repository.count(), 0);
+    test('is stored as TCX with its readings and distance', () async {
+      final result = await service.ingest(
+        buildHandoff(
+          points: const [],
+          heartRate: readings.reversed.toList(),
+          distanceMeters: 42.4,
+          sessionOverrides: const {'elapsedDurationSeconds': 9},
+        ),
+      );
+
+      expect(result.outcome, WatchIngestionOutcome.ingested);
+      expect(result.isAcknowledgeable, isTrue);
+      final stored = (await repository.get(result.localActivityId!))!;
+      expect(stored.activityFileName, endsWith('.tcx'));
+      expect(stored.pointCount, 0);
+      expect(stored.distanceMeters, 42);
+      expect(stored.elapsedDurationSeconds, 10);
+      expect(stored.movingDurationSeconds, 9);
+      expect(stored.averageHeartRateBpm, isNotNull);
+      expect(stored.uploadStatus, LocalActivityUploadStatus.pending);
+      final tcx = await repository.readActivityFileContents(stored);
+      expect(tcx, contains('Sport="Running"'));
+      expect(tcx, contains('<Value>100</Value>'));
+      expect(tcx, contains('<Value>110</Value>'));
+      expect(tcx, contains('<Value>130</Value>'));
+      expect('<Track>'.allMatches(tcx), hasLength(2));
+      expect(tcx, contains('<DistanceMeters>42.4</DistanceMeters>'));
+    });
+
+    test('from a version 1 payload imports as duration only', () async {
+      final result = await service.ingest(
+        buildHandoff(version: 1, points: const []),
+      );
+
+      expect(result.outcome, WatchIngestionOutcome.ingested);
+      final stored = (await repository.get(result.localActivityId!))!;
+      expect(stored.activityFileName, endsWith('.tcx'));
+      expect(stored.distanceMeters, 0);
+      expect(stored.movingDurationSeconds, 10);
+      final tcx = await repository.readActivityFileContents(stored);
+      expect('<Trackpoint>'.allMatches(tcx), hasLength(2));
+      expect(tcx, contains('<DistanceMeters>0</DistanceMeters>'));
+    });
+
+    test('with readings but no duration is still stored', () async {
+      final result = await service.ingest(
+        buildHandoff(
+          points: const [],
+          heartRate: readings,
+          sessionOverrides: const {
+            'endedAt': null,
+            'elapsedDurationSeconds': 0,
+          },
+        ),
+      );
+
+      expect(result.outcome, WatchIngestionOutcome.ingested);
+      final stored = (await repository.get(result.localActivityId!))!;
+      expect(stored.endedAt, DateTime.utc(2026, 6, 3, 9, 0, 8));
+    });
+
+    test('with unreadable points stays queued', () async {
+      final result = await service.ingest(
+        buildHandoff(
+          points: const ['not-a-map'],
+          heartRate: readings,
+          distanceMeters: 10,
+        ),
+      );
+
+      expect(result.outcome, WatchIngestionOutcome.unreadable);
+      expect(await repository.count(), 0);
+    });
+
+    test('is saved to Health unless the watch saves it', () async {
+      final queued = <String>[];
+      WatchSessionIngestionService ingestion({
+        required bool watchSavesToHealth,
+      }) => WatchSessionIngestionService(
+        repository: repository,
+        ledger: WatchIngestionLedger(preferences: FakePreferencesStore()),
+        finalizer: createTestFinalizer(
+          repository,
+          queueHealthSave: (record) async => queued.add(record.id),
+        ),
+        watchSavesToHealth: watchSavesToHealth,
+      );
+
+      await ingestion(
+        watchSavesToHealth: true,
+      ).ingest(buildHandoff(source: WatchSource.appleWatch, points: const []));
+      expect(queued, isEmpty);
+
+      await repository.deleteAll();
+      final result = await ingestion(watchSavesToHealth: false)
+          .ingest(buildHandoff(points: const []));
+      expect(queued, [result.localActivityId]);
+    });
   });
 
   test('carries the connection binding from the watch session', () async {

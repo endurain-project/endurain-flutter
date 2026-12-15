@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
@@ -87,6 +88,90 @@ void main() {
     final gpx = await repository.readActivityFileContents(record);
     expect(RegExp('<trkpt').allMatches(gpx), hasLength(5));
     expect(gpx, endsWith('</gpx>\n'));
+  });
+
+  group('finalizeWithoutRoute', () {
+    final start = DateTime.utc(2026, 6, 3, 9);
+    ActivityRecordingState routeless({DateTime? endedAt}) =>
+        ActivityRecordingState(
+          status: ActivityRecordingStatus.completed,
+          activityType: ActivityType.run,
+          startedAt: start,
+          endedAt: endedAt ?? start.add(const Duration(seconds: 60)),
+          elapsedDurationSeconds: 50,
+          track: trackOfPoints(const [], activityType: ActivityType.run),
+        );
+
+    List<TcxTrackPoint> segment(List<(int, int)> readings) => [
+      for (final (seconds, bpm) in readings)
+        TcxTrackPoint(
+          time: start.add(Duration(seconds: seconds)),
+          heartRate: bpm,
+        ),
+    ];
+
+    test('stores a TCX file and a pending record', () async {
+      final record = await finalizer().finalizeWithoutRoute(
+        state: routeless(),
+        heartRate: [
+          segment([(10, 100), (20, 120)]),
+          segment([(40, 140)]),
+        ],
+        distanceMeters: 150.4,
+        id: 'indoor',
+        connectionOrigin: 'https://example.test',
+      );
+
+      expect(record.uploadStatus, LocalActivityUploadStatus.pending);
+      expect(record.activityFileName, endsWith('.tcx'));
+      expect(record.pointCount, 0);
+      expect(record.distanceMeters, 150);
+      expect(record.movingDurationSeconds, 50);
+      expect(record.elapsedDurationSeconds, 60);
+      expect(record.averageHeartRateBpm, 124);
+      expect(record.endedAt, start.add(const Duration(seconds: 60)));
+      expect(record.connectionOrigin, 'https://example.test');
+      expect(await repository.get('indoor'), isNotNull);
+      final tcx = await repository.readActivityFileContents(record);
+      expect('<Track>'.allMatches(tcx), hasLength(2));
+      expect(tcx, contains('<Value>140</Value>'));
+      expect(tcx, contains('<TotalTimeSeconds>50</TotalTimeSeconds>'));
+    });
+
+    test('spans the activity when there are no readings', () async {
+      final record = await finalizer().finalizeWithoutRoute(
+        state: routeless(),
+        heartRate: const [],
+        id: 'bare',
+      );
+
+      expect(record.distanceMeters, 0);
+      final tcx = await repository.readActivityFileContents(record);
+      expect('<Trackpoint>'.allMatches(tcx), hasLength(2));
+    });
+
+    test('queues the recording for Health unless it is in Health', () async {
+      final queued = <String>[];
+      final finalizer = ActivityFinalizer(
+        repository: repository,
+        summaryBuilder: const LocalActivitySummaryBuilder(),
+        queueHealthSave: (record) async => queued.add(record.id),
+      );
+
+      await finalizer.finalizeWithoutRoute(
+        state: routeless(),
+        heartRate: const [],
+        id: 'phone',
+      );
+      await finalizer.finalizeWithoutRoute(
+        state: routeless(),
+        heartRate: const [],
+        id: 'in-health',
+        saveToHealth: false,
+      );
+
+      expect(queued, ['phone']);
+    });
   });
 
   test('queues a stored recording for Health', () async {

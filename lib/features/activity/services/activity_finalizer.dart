@@ -1,3 +1,6 @@
+import 'package:endurain/core/models/activity_file_format.dart';
+import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
@@ -10,7 +13,8 @@ import 'package:endurain/features/activity/services/local_activity_summary_build
 import 'package:endurain/features/activity/services/track_samples.dart';
 
 /// Turns a completed recording into a stored, upload-pending local activity:
-/// writes the GPX, builds the summary and persists the record.
+/// writes the GPX (or, for a recording without a route, the TCX), builds the
+/// summary and persists the record.
 ///
 /// Shared by the phone recorder (`ActivityRecordingController`) and the watch
 /// ingestion so both finalise activities identically.
@@ -112,4 +116,72 @@ class ActivityFinalizer {
     connectionProfileId: connectionProfileId,
     saveToHealth: saveToHealth,
   );
+
+  /// Stores [state], a completed recording without a route, as a TCX file
+  /// holding [heartRate] (one list of readings per segment, the gap between
+  /// two being a pause) and persists it as [persist] does.
+  ///
+  /// The file spans [ActivityRecordingState.startedAt] to
+  /// [ActivityRecordingState.endedAt], and its moving time is
+  /// [ActivityRecordingState.elapsedDurationSeconds]. [distanceMeters] is the
+  /// distance the device measured, if any.
+  ///
+  /// Throws an `AppException` with `activityLocalRecordInvalid` when [state]
+  /// has no start, and with `activityLocalSaveFailed` when the file cannot be
+  /// stored.
+  Future<LocalActivityRecord> finalizeWithoutRoute({
+    required ActivityRecordingState state,
+    required List<List<TcxTrackPoint>> heartRate,
+    required String id,
+    double? distanceMeters,
+    String? connectionOrigin,
+    String? connectionProfileId,
+    bool saveToHealth = true,
+  }) async {
+    final startedAt = state.startedAt;
+    if (startedAt == null) {
+      throw const AppException(AppErrorCode.activityLocalRecordInvalid);
+    }
+    // The end the summary builder gives the record.
+    var endedAt = state.endedAt ?? startedAt;
+    if (endedAt.isBefore(startedAt)) {
+      endedAt = startedAt;
+    }
+    final type = state.activityType ?? ActivityType.other;
+    final tracks = tcxTracksSpanning(
+      startedAt: startedAt,
+      endedAt: endedAt,
+      segments: heartRate,
+    );
+    final samples = TrackSamples();
+    for (final track in tracks) {
+      samples.startSegment();
+      track.forEach(samples.addTimedPoint);
+    }
+    final metrics = _metricsCalculator.calculateWithoutRoute(
+      samples,
+      type,
+      movingSeconds: state.elapsedDurationSeconds.toDouble(),
+      distanceMeters: distanceMeters,
+    );
+    final fileName = await _repository.writeActivityFile(
+      id: id,
+      format: ActivityFileFormat.tcx,
+      contents: buildTcxDocument(
+        sport: type.tcxSport,
+        startedAt: startedAt,
+        totalTimeSeconds: metrics.movingDurationSeconds,
+        distanceMeters: distanceMeters ?? 0,
+        tracks: tracks,
+      ),
+    );
+    return persist(
+      state: state,
+      id: id,
+      file: StoredActivityFile(fileName: fileName, metrics: metrics),
+      connectionOrigin: connectionOrigin,
+      connectionProfileId: connectionProfileId,
+      saveToHealth: saveToHealth,
+    );
+  }
 }

@@ -46,7 +46,7 @@ extension WorkoutManager {
             // Idle before the handoff clears the stored recording, with no
             // suspension in between: a workout started from here on is new.
             endRestore()
-            await finishInterrupted(saved.recording, points: saved.points)
+            await finishInterrupted(saved.recording, points: saved.points, heartRates: saved.heartRates)
         }
     }
 
@@ -88,7 +88,7 @@ extension WorkoutManager {
 
     private func adopt(
         _ session: HKWorkoutSession,
-        saved: (recording: WatchRecording, points: [WatchRecordedPoint])?
+        saved: (recording: WatchRecording, points: [WatchRecordedPoint], heartRates: [WatchHeartRateReading])?
     ) {
         if session.state == .prepared || session.state == .notStarted {
             // Left over from a countdown the app never finished: nothing was
@@ -98,9 +98,11 @@ extension WorkoutManager {
         }
         var recording: WatchRecording
         let savedPoints: [WatchRecordedPoint]
+        let savedHeartRates: [WatchHeartRateReading]
         if let saved {
             recording = saved.recording
             savedPoints = saved.points
+            savedHeartRates = saved.heartRates
         } else {
             // HealthKit kept a session the store never saw (a crash right
             // after it started): record it from here on.
@@ -113,6 +115,7 @@ extension WorkoutManager {
             writer.post("save the recovered workout") { try $0.begin(started) }
             recording = started
             savedPoints = []
+            savedHeartRates = []
         }
         let builder = session.associatedWorkoutBuilder()
         if builder.dataSource == nil {
@@ -136,7 +139,13 @@ extension WorkoutManager {
             break
         }
         writer.postRecording(recording)
-        attach(session: session, builder: builder, recording: recording, points: savedPoints)
+        attach(
+            session: session,
+            builder: builder,
+            recording: recording,
+            points: savedPoints,
+            heartRates: savedHeartRates
+        )
 
         switch session.state {
         case .paused:
@@ -162,20 +171,25 @@ extension WorkoutManager {
     ///
     /// The iPhone's copy comes first: the user can start another workout while
     /// HealthKit saves this one, and by then the stored recording is done with.
-    func finishInterrupted(_ recording: WatchRecording, points: [WatchRecordedPoint]) async {
-        let end = WatchHandoffBuilder.endOfInterruptedRecording(recording, points: points)
+    func finishInterrupted(
+        _ recording: WatchRecording,
+        points: [WatchRecordedPoint],
+        heartRates: [WatchHeartRateReading]
+    ) async {
+        let end = WatchHandoffBuilder.endOfInterruptedRecording(recording, points: points, heartRates: heartRates)
         let elapsed = recording.elapsedSeconds(at: end)
-        if points.isEmpty && elapsed < 1 {
+        if points.isEmpty && heartRates.isEmpty && elapsed < 1 {
             writer.postClear()
             return
         }
         let isQueued = await enqueueHandoff(
             recording: recording,
             points: points,
+            heartRates: heartRates,
             endedAt: end,
             elapsedSeconds: elapsed,
-            // Only the live builder knew the distance.
-            distanceMeters: nil,
+            // The last distance the live builder reported before the crash.
+            distanceMeters: recording.distanceMeters,
             healthWorkoutId: nil
         )
         guard isQueued else { return }

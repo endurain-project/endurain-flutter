@@ -44,21 +44,21 @@ internal class WorkoutRestorer(
                 session.state.update { it.copy(phase = WorkoutPhase.Idle) }
                 return@launch
             }
-            val (saved, savedPoints) = loaded
+            val (saved, savedPoints, savedHeartRate) = loaded
             when (gateway.readOwnership(backoffMillis)) {
                 null -> {
                     failed = true
                     session.state.update { WorkoutUiState(errorMessage = R.string.restore_failed) }
                 }
                 false -> {
-                    finisher.finishInterrupted(saved, savedPoints)
+                    finisher.finishInterrupted(loaded)
                     session.state.update { WorkoutUiState(errorMessage = it.errorMessage) }
                 }
                 true -> {
                     // What Health Services supports is not asked again here; a
                     // metric without its permission is missing either way.
                     session.noteMissingPermissions(WorkoutMetric.entries.toSet())
-                    session.attach(saved, savedPoints)
+                    session.attach(saved, savedPoints, savedHeartRate)
                     subscription.register()
                     session.updateServiceStatus()
                     session.state.update { it.copy(phase = WorkoutPhase.Active(paused = saved.isPaused)) }

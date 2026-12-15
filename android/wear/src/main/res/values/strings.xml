@@ -15,7 +15,7 @@
     <string name="saving">Saving…</string>
     <string name="workout_saved">Workout saved</string>
     <string name="summary_uploads">Endurain on your phone uploads it the next time it opens.</string>
-    <string name="summary_no_route">No GPS route was recorded, so this workout can\'t be uploaded yet.</string>
+    <string name="summary_no_route">No GPS route was recorded. Endurain on your phone uploads it without a map the next time it opens.</string>
     <string name="waiting_for_phone">Waiting for Endurain on your phone: %1$d</string>
     <string name="permissions_needed">Endurain needs precise location to record a workout.</string>
     <string name="permissions_blocked">Location is off for Endurain. Turn it on in Settings to record a workout.</string>

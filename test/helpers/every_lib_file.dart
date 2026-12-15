@@ -298,6 +298,7 @@ export 'package:endurain/features/settings/screens/settings_destinations.dart';
 export 'package:endurain/features/settings/screens/settings_screen.dart';
 export 'package:endurain/features/settings/screens/units_settings_screen.dart';
 export 'package:endurain/features/settings/services/crash_reporting_service.dart';
+export 'package:endurain/features/watch/models/watch_heart_rate_reading.dart';
 export 'package:endurain/features/watch/models/watch_link_status.dart';
 export 'package:endurain/features/watch/models/watch_session_handoff.dart';
 export 'package:endurain/features/watch/models/watch_settings.dart';

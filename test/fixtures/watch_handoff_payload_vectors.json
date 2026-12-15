@@ -1,11 +1,12 @@
 {
-  "description": "The watch handoff envelope: what the Wear OS app (WatchHandoffBuilder.kt) and the Apple Watch app (WatchHandoffBuilder.swift) write for a recording, and what the phone (WatchSessionHandoff.fromJson, Dart) reads. A recording starts at startedAt in segment 0; each pause stops the clock pausedAtSeconds after the start and each resume, resumedAtSeconds after it, starts the next segment. elapsedSeconds is the active time handed to the builder; the envelope rounds it to whole seconds. Points are given in any order and the envelope lists them by time. Wear OS has no pause delay (Health Services pauses on its own) and writes 5, the phone's default; it never saves a health workout id. Payload versions: a missing version predates the field and is read as the first one; any version up to the current one is read; a newer one is neither read nor acknowledged, so the watch keeps it for an app update. The Wear OS Data Layer item and the Apple Watch transfer metadata carry the version too, and follow the same rule.",
-  "currentVersion": 1,
+  "description": "The watch handoff envelope: what the Wear OS app (WatchHandoffBuilder.kt) and the Apple Watch app (WatchHandoffBuilder.swift) write for a recording, and what the phone (WatchSessionHandoff.fromJson, Dart) reads. A recording starts at startedAt in segment 0; each pause stops the clock pausedAtSeconds after the start and each resume, resumedAtSeconds after it, starts the next segment. elapsedSeconds is the active time handed to the builder; the envelope rounds it to whole seconds. Points are given in any order and the envelope lists them by time. Each heart-rate reading names its segment; the envelope always lists the readings, by time, and carries distanceMeters only when it is above zero. Wear OS has no pause delay (Health Services pauses on its own) and writes 5, the phone's default; it never saves a health workout id. Payload versions: a missing version predates the field and is read as the first one; any version up to the current one is read; a newer one is neither read nor acknowledged, so the watch keeps it for an app update. Version 1 carried no heartRate or distanceMeters; a reader takes them as absent. The Wear OS Data Layer item and the Apple Watch transfer metadata carry the version too, and follow the same rule.",
+  "currentVersion": 2,
   "versions": [
     { "name": "missing", "version": null, "accepted": true },
     { "name": "older than the first", "version": 0, "accepted": true },
-    { "name": "current", "version": 1, "accepted": true },
-    { "name": "newer", "version": 2, "accepted": false }
+    { "name": "first", "version": 1, "accepted": true },
+    { "name": "current", "version": 2, "accepted": true },
+    { "name": "newer", "version": 3, "accepted": false }
   ],
   "payloads": [
     {
@@ -20,6 +21,11 @@
         "endedAt": "2027-01-15T08:01:30.000Z",
         "elapsedSeconds": 59.6,
         "healthWorkoutId": null,
+        "distanceMeters": 180.4,
+        "heartRate": [
+          { "t": "2027-01-15T08:01:10.000Z", "bpm": 155, "seg": 1 },
+          { "t": "2027-01-15T08:00:10.000Z", "bpm": 151, "seg": 0 }
+        ],
         "points": [
           { "t": "2027-01-15T08:01:10.250Z", "lat": 38.701, "lon": -9.1, "seg": 1, "hAcc": 5.0 },
           {
@@ -36,8 +42,13 @@
         ]
       },
       "expected": {
-        "version": 1,
+        "version": 2,
         "source": "wearOs",
+        "distanceMeters": 180.4,
+        "heartRate": [
+          { "t": "2027-01-15T08:00:10.000Z", "bpm": 151, "seg": 0 },
+          { "t": "2027-01-15T08:01:10.000Z", "bpm": 155, "seg": 1 }
+        ],
         "session": {
           "schemaVersion": 3,
           "localSessionId": "5d0c6b1e-8f3a-4b7c-9e2d-1a4f6c8b0e3d",
@@ -79,11 +90,21 @@
         "endedAt": "2027-01-15T08:00:42.000Z",
         "elapsedSeconds": 41.4,
         "healthWorkoutId": null,
+        "distanceMeters": 52.3,
+        "heartRate": [
+          { "t": "2027-01-15T08:00:20.000Z", "bpm": 101, "seg": 0 },
+          { "t": "2027-01-15T08:00:05.000Z", "bpm": 98, "seg": 0 }
+        ],
         "points": []
       },
       "expected": {
-        "version": 1,
+        "version": 2,
         "source": "wearOs",
+        "distanceMeters": 52.3,
+        "heartRate": [
+          { "t": "2027-01-15T08:00:05.000Z", "bpm": 98, "seg": 0 },
+          { "t": "2027-01-15T08:00:20.000Z", "bpm": 101, "seg": 0 }
+        ],
         "session": {
           "schemaVersion": 3,
           "localSessionId": "c1",
@@ -112,6 +133,8 @@
         "endedAt": "2027-01-15T08:01:30.000Z",
         "elapsedSeconds": 59.6,
         "healthWorkoutId": "6F1C2B9E-2D4A-4C3B-9E1F-0A7B5C3D2E10",
+        "distanceMeters": null,
+        "heartRate": [{ "t": "2027-01-15T08:00:10.000Z", "bpm": 151, "seg": 0 }],
         "points": [
           { "t": "2027-01-15T08:01:10.250Z", "lat": 38.701, "lon": -9.1, "seg": 1, "hAcc": 5 },
           {
@@ -130,9 +153,10 @@
         ]
       },
       "expected": {
-        "version": 1,
+        "version": 2,
         "source": "appleWatch",
         "healthWorkoutId": "6F1C2B9E-2D4A-4C3B-9E1F-0A7B5C3D2E10",
+        "heartRate": [{ "t": "2027-01-15T08:00:10.000Z", "bpm": 151, "seg": 0 }],
         "session": {
           "schemaVersion": 3,
           "localSessionId": "0B8E6C1A-5F2D-4E7B-8A9C-3D1E2F4A5B6C",
@@ -176,11 +200,14 @@
         "endedAt": "2027-01-15T08:00:00.000Z",
         "elapsedSeconds": 0.4,
         "healthWorkoutId": null,
+        "distanceMeters": 0,
+        "heartRate": [],
         "points": []
       },
       "expected": {
-        "version": 1,
+        "version": 2,
         "source": "appleWatch",
+        "heartRate": [],
         "session": {
           "schemaVersion": 3,
           "localSessionId": "c2",

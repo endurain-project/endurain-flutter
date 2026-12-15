@@ -88,7 +88,8 @@ final class WorkoutManagerFailureTests: XCTestCase {
             session: session,
             builder: session.associatedWorkoutBuilder(),
             recording: recording,
-            points: []
+            points: [],
+            heartRates: []
         )
         manager.phase = phase
     }
@@ -261,7 +262,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
     func testAnInterruptedWorkoutIsQueuedAndSavedToHealth() async throws {
         let workout = try interruptedWorkout()
 
-        await manager.finishInterrupted(workout.recording, points: workout.points)
+        await manager.finishInterrupted(workout.recording, points: workout.points, heartRates: [])
 
         XCTAssertEqual(queuedCount(), 1)
         XCTAssertEqual(savedInterrupted, ["session-1"])
@@ -269,11 +270,33 @@ final class WorkoutManagerFailureTests: XCTestCase {
         XCTAssertEqual(endedEarlyNotices, 1)
     }
 
+    func testAnInterruptedWorkoutWithoutGpsStillCarriesItsHeartRateAndDistance() async throws {
+        let start = Date().addingTimeInterval(-600)
+        var recording = WatchRecording(sessionId: "session-1", activityType: .run, startedAt: start)
+        recording.noteDistance(2500)
+        let readings = [
+            WatchHeartRateReading(timestamp: start.addingTimeInterval(30), bpm: 140, segmentIndex: 0),
+            WatchHeartRateReading(timestamp: start.addingTimeInterval(60), bpm: 150, segmentIndex: 0),
+        ]
+        try store.begin(recording)
+
+        await manager.finishInterrupted(recording, points: [], heartRates: readings)
+
+        let entry = try XCTUnwrap(try outbox.entries().first)
+        let envelope = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(contentsOf: entry.url)) as? [String: Any]
+        )
+        XCTAssertEqual(envelope["distanceMeters"] as? Double, 2500)
+        XCTAssertEqual((envelope["heartRate"] as? [[String: Any]])?.map { $0["bpm"] as? Int }, [140, 150])
+        let session = try XCTUnwrap(envelope["session"] as? [String: Any])
+        XCTAssertEqual(session["endedAt"] as? String, WatchProtocol.timestamp(start.addingTimeInterval(60)))
+    }
+
     func testAnInterruptedWorkoutHealthRefusesStillReachesTheIPhone() async throws {
         interruptedSaveError = SessionFailure()
         let workout = try interruptedWorkout()
 
-        await manager.finishInterrupted(workout.recording, points: workout.points)
+        await manager.finishInterrupted(workout.recording, points: workout.points, heartRates: [])
 
         XCTAssertEqual(queuedCount(), 1)
         XCTAssertNotNil(manager.errorMessage)
@@ -287,7 +310,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try Data().write(to: directory.appendingPathComponent("outbox"))
 
-        await manager.finishInterrupted(workout.recording, points: workout.points)
+        await manager.finishInterrupted(workout.recording, points: workout.points, heartRates: [])
 
         XCTAssertEqual(
             manager.errorMessage,
@@ -304,7 +327,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
         let workout = try interruptedWorkout()
         manager.showError("Earlier notice")
 
-        await manager.finishInterrupted(workout.recording, points: workout.points)
+        await manager.finishInterrupted(workout.recording, points: workout.points, heartRates: [])
 
         XCTAssertEqual(manager.errorMessage, "Earlier notice")
         manager.dismissError()
@@ -366,7 +389,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
     func testAnEmptyInterruptedWorkoutIsDropped() async throws {
         let recording = WatchRecording(sessionId: "session-1", activityType: .run, startedAt: Date())
 
-        await manager.finishInterrupted(recording, points: [])
+        await manager.finishInterrupted(recording, points: [], heartRates: [])
 
         XCTAssertEqual(queuedCount(), 0)
         XCTAssertEqual(savedInterrupted, [])

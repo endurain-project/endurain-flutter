@@ -2,9 +2,11 @@ package com.endurain.endurain.wear
 
 import android.util.Log
 import com.endurain.endurain.watchlink.WatchHandoffBuilder
+import com.endurain.endurain.watchlink.WatchHeartRateReading
 import com.endurain.endurain.watchlink.WatchRecordedPoint
 import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchRecordingStore
+import com.endurain.endurain.watchlink.WatchSavedRecording
 import java.io.IOException
 
 /** What became of a recording whose exercise is gone. */
@@ -34,10 +36,19 @@ internal class WorkoutHandoff(
     fun enqueue(
         recording: WatchRecording,
         points: List<WatchRecordedPoint>,
+        heartRate: List<WatchHeartRateReading>,
         summary: WorkoutSummary,
     ): Boolean =
         try {
-            val data = WatchHandoffBuilder.bytes(recording, points, summary.endedAtMillis, summary.elapsedMillis)
+            val data =
+                WatchHandoffBuilder.bytes(
+                    recording,
+                    points,
+                    heartRate,
+                    summary.distanceMeters,
+                    summary.endedAtMillis,
+                    summary.elapsedMillis,
+                )
             handoffs.enqueue(data, recording.sessionId)
             store.clear()
             lastWorkout.save(summary)
@@ -49,13 +60,11 @@ internal class WorkoutHandoff(
         }
 
     /** Queues a recording whose exercise is gone. */
-    fun enqueueInterrupted(
-        saved: WatchRecording,
-        savedPoints: List<WatchRecordedPoint>,
-    ): InterruptedHandoff {
-        val end = WatchHandoffBuilder.endOfInterruptedRecording(saved, savedPoints)
+    fun enqueueInterrupted(savedRecording: WatchSavedRecording): InterruptedHandoff {
+        val (saved, savedPoints, savedHeartRate) = savedRecording
+        val end = WatchHandoffBuilder.endOfInterruptedRecording(saved, savedPoints, savedHeartRate)
         val elapsed = saved.elapsedMillis(end)
-        if (savedPoints.isEmpty() && elapsed < 1000) {
+        if (savedPoints.isEmpty() && savedHeartRate.isEmpty() && elapsed < 1000) {
             store.clear()
             return InterruptedHandoff.DROPPED
         }
@@ -67,6 +76,6 @@ internal class WorkoutHandoff(
                 distanceMeters = saved.lastDistanceMeters,
                 hasRoute = savedPoints.isNotEmpty(),
             )
-        return if (enqueue(saved, savedPoints, summary)) InterruptedHandoff.QUEUED else InterruptedHandoff.FAILED
+        return if (enqueue(saved, savedPoints, savedHeartRate, summary)) InterruptedHandoff.QUEUED else InterruptedHandoff.FAILED
     }
 }

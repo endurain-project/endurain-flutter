@@ -1,3 +1,4 @@
+import HealthKit
 import XCTest
 
 @testable import EndurainWatch
@@ -71,6 +72,43 @@ final class WatchRecordingWriterTests: XCTestCase {
         XCTAssertEqual(saved?.points, [point(5)])
     }
 
+    private func reading(_ second: TimeInterval, segment: Int = 0) -> WatchHeartRateReading {
+        return WatchHeartRateReading(
+            timestamp: start.addingTimeInterval(second),
+            bpm: 120 + Int(second),
+            segmentIndex: segment
+        )
+    }
+
+    func testHeartRateReadingsWhoseWriteFailedAreSavedAheadOfTheNextBatch() async throws {
+        // Nothing on disk yet, so this append fails.
+        writer.postHeartRates([reading(0)])
+        _ = await writer.load()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try store.update(recording)
+
+        writer.postHeartRates([reading(1)])
+
+        let saved = await writer.load()
+        XCTAssertEqual(saved?.heartRates, [reading(0), reading(1)])
+    }
+
+    func testAHandOffAndAClearForgetTheHeartRateReadings() async throws {
+        try await writer.begin(recording)
+        writer.postHeartRates([reading(0)])
+        let handedOff = expectation(description: "handed off")
+        writer.postHandOff({}, completion: { _ in handedOff.fulfill() })
+        await fulfillment(of: [handedOff], timeout: 5)
+        let afterHandOff = await writer.load()
+        XCTAssertNil(afterHandOff)
+
+        try await writer.begin(recording)
+        writer.postHeartRates([reading(1)])
+        writer.postClear()
+        let afterClear = await writer.load()
+        XCTAssertNil(afterClear)
+    }
+
     private struct HandOffFailure: Error {}
 
     func testAHandOffRunsOffTheMainThreadAndForgetsOnlyTheWorkoutItSent() async throws {
@@ -105,5 +143,84 @@ final class WatchRecordingWriterTests: XCTestCase {
         let saved = await writer.load()
         XCTAssertEqual(saved?.recording.sessionId, "session-1")
         XCTAssertEqual(saved?.points, [point(0)])
+    }
+}
+
+/// The heart-rate log of the route recorder: independent of GPS fixes,
+/// stamped with the segment, saved in batches and restored on a relaunch.
+@MainActor
+final class WorkoutRouteRecorderHeartRateTests: XCTestCase {
+    private let start = Date(timeIntervalSince1970: 1_800_000_000)
+    private var directory: URL!
+    private var store: WatchRecordingStore!
+    private var writer: WatchRecordingWriter!
+    private var recorder: WorkoutRouteRecorder!
+    private var recording: WatchRecording!
+
+    override func setUp() async throws {
+        directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("WorkoutRouteRecorderHeartRateTests-\(UUID().uuidString)", isDirectory: true)
+        store = WatchRecordingStore(directory: directory)
+        writer = WatchRecordingWriter(store: store)
+        recorder = WorkoutRouteRecorder(healthStore: HKHealthStore(), writer: writer)
+        recording = WatchRecording(sessionId: "s", activityType: .run, startedAt: start)
+        try await writer.begin(recording)
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    private func note(_ bpm: Int, at second: TimeInterval) {
+        recorder.noteHeartRate(bpm, at: start.addingTimeInterval(second), for: recording)
+    }
+
+    func testKeepsEveryReadingWithItsSegmentWithoutAnyGpsFix() {
+        note(120, at: 1)
+        recording.pause(at: start.addingTimeInterval(2))
+        recording.resume(at: start.addingTimeInterval(3))
+        note(130, at: 4)
+
+        XCTAssertEqual(recorder.heartRates.map { $0.bpm }, [120, 130])
+        XCTAssertEqual(recorder.heartRates.map { $0.segmentIndex }, [0, 1])
+        XCTAssertTrue(recorder.points.isEmpty)
+    }
+
+    func testIgnoresNonPositiveReadingsAndARepeatedSample() {
+        note(0, at: 1)
+        note(-5, at: 2)
+        note(120, at: 3)
+        note(120, at: 3)
+
+        XCTAssertEqual(recorder.heartRates.count, 1)
+    }
+
+    func testSavesReadingsInBatchesAndOnFlush() async {
+        for second in 1..<WorkoutRouteRecorder.pointFlushThreshold {
+            note(100 + second, at: TimeInterval(second))
+        }
+        let before = await writer.load()
+        XCTAssertEqual(before?.heartRates.count, 0)
+
+        note(200, at: 50)
+        let afterBatch = await writer.load()
+        XCTAssertEqual(afterBatch?.heartRates.count, WorkoutRouteRecorder.pointFlushThreshold)
+
+        note(201, at: 51)
+        recorder.flush()
+        let afterFlush = await writer.load()
+        XCTAssertEqual(afterFlush?.heartRates.last?.bpm, 201)
+    }
+
+    func testAResumedRecorderKeepsTheEarlierReadings() {
+        let earlier = [WatchHeartRateReading(timestamp: start.addingTimeInterval(1), bpm: 110, segmentIndex: 0)]
+        recorder.begin(with: [], heartRates: earlier, workoutBuilder: HKWorkoutBuilder(
+            healthStore: HKHealthStore(),
+            configuration: HKWorkoutConfiguration(),
+            device: nil
+        ))
+        note(120, at: 2)
+
+        XCTAssertEqual(recorder.heartRates.map { $0.bpm }, [110, 120])
     }
 }

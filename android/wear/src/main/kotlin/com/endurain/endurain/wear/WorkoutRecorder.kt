@@ -220,8 +220,9 @@ class WorkoutRecorder(
     private fun handle(snapshot: ExerciseSnapshot) {
         val current = session.recording ?: return
 
+        var flushNeeded = false
         snapshot.heartRateBpm?.let { bpm ->
-            snapshot.heartRateAtMillis?.let { session.track.noteHeartRate(bpm, it) }
+            snapshot.heartRateAtMillis?.let { flushNeeded = session.track.noteHeartRate(bpm, it, current) }
             mutableState.update { it.copy(heartRateBpm = bpm) }
         }
         snapshot.distanceTotalMeters?.let { total ->
@@ -236,8 +237,9 @@ class WorkoutRecorder(
         snapshot.activeDurationMillis?.let { session.activeDurationMillis = it }
 
         if (!current.isPaused && snapshot.state == GatewayExerciseState.ACTIVE) {
-            if (session.track.add(snapshot.locations, current)) session.flushPoints()
+            if (session.track.add(snapshot.locations, current)) flushNeeded = true
         }
+        if (flushNeeded) session.flushPoints()
 
         val now = platform.nowMillis()
         val pausing = snapshot.state == GatewayExerciseState.PAUSED || snapshot.state == GatewayExerciseState.AUTO_PAUSED

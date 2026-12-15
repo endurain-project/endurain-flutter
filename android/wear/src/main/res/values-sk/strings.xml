@@ -14,7 +14,7 @@
     <string name="saving">Ukladá sa…</string>
     <string name="workout_saved">Tréning uložený</string>
     <string name="summary_uploads">Endurain v telefóne ho nahrá pri ďalšom otvorení.</string>
-    <string name="summary_no_route">Nebola zaznamenaná žiadna trasa GPS, preto tento tréning zatiaľ nemožno nahrať.</string>
+    <string name="summary_no_route">Nebola zaznamenaná žiadna trasa GPS. Endurain v telefóne ho nahrá bez mapy pri ďalšom otvorení.</string>
     <string name="waiting_for_phone">Čaká na Endurain v telefóne: %1$d</string>
     <string name="permissions_needed">Endurain potrebuje na záznam tréningu presnú polohu.</string>
     <string name="permissions_blocked">Poloha je pre Endurain vypnutá. Zapnite ju v Nastaveniach, aby ste mohli zaznamenávať tréningy.</string>

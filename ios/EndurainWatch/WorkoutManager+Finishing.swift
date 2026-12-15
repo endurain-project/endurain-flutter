@@ -53,6 +53,7 @@ extension WorkoutManager {
         await enqueueHandoff(
             recording: recording,
             points: recordedPoints,
+            heartRates: route.heartRates,
             endedAt: endDate,
             elapsedSeconds: elapsed,
             distanceMeters: distanceMeters,
@@ -103,6 +104,7 @@ extension WorkoutManager {
     func enqueueHandoff(
         recording: WatchRecording,
         points: [WatchRecordedPoint],
+        heartRates: [WatchHeartRateReading],
         endedAt: Date,
         elapsedSeconds: TimeInterval,
         distanceMeters: Double?,
@@ -116,6 +118,8 @@ extension WorkoutManager {
                     let data = try WatchHandoffBuilder.data(
                         recording: recording,
                         points: points,
+                        heartRates: heartRates,
+                        distanceMeters: distanceMeters,
                         endedAt: endedAt,
                         elapsedSeconds: elapsedSeconds,
                         healthWorkoutId: healthWorkoutId

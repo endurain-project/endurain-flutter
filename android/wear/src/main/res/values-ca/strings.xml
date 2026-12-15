@@ -14,7 +14,7 @@
     <string name="saving">Desant…</string>
     <string name="workout_saved">Entrenament desat</string>
     <string name="summary_uploads">Endurain al telèfon el pujarà la propera vegada que s\'obri.</string>
-    <string name="summary_no_route">No s\'ha enregistrat cap ruta GPS, així que encara no es pot pujar aquest entrenament.</string>
+    <string name="summary_no_route">No s\'ha enregistrat cap ruta GPS. Endurain al telèfon el pujarà sense mapa la propera vegada que s\'obri.</string>
     <string name="waiting_for_phone">Esperant Endurain al telèfon: %1$d</string>
     <string name="permissions_needed">Endurain necessita la ubicació precisa per enregistrar un entrenament.</string>
     <string name="permissions_blocked">La ubicació està desactivada per a Endurain. Activa-la a Configuració per enregistrar entrenaments.</string>

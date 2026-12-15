@@ -14,7 +14,7 @@
     <string name="saving">Įrašoma…</string>
     <string name="workout_saved">Treniruotė įrašyta</string>
     <string name="summary_uploads">Endurain telefone ją įkels kitą kartą atidarius programą.</string>
-    <string name="summary_no_route">GPS maršrutas neįrašytas, todėl šios treniruotės dar negalima įkelti.</string>
+    <string name="summary_no_route">GPS maršrutas neįrašytas. Endurain telefone ją įkels be žemėlapio kitą kartą atidarius programą.</string>
     <string name="waiting_for_phone">Laukiama Endurain telefone: %1$d</string>
     <string name="permissions_needed">Endurain reikia tikslios vietos treniruotei įrašyti.</string>
     <string name="permissions_blocked">Endurain vietos nustatymas išjungtas. Įjunkite jį nustatymuose, kad galėtumėte įrašyti treniruotes.</string>

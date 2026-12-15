@@ -14,7 +14,7 @@
     <string name="saving">Lagrer…</string>
     <string name="workout_saved">Trening lagret</string>
     <string name="summary_uploads">Endurain på telefonen laster den opp neste gang appen åpnes.</string>
-    <string name="summary_no_route">Ingen GPS-rute ble registrert, så denne treningen kan ikke lastes opp ennå.</string>
+    <string name="summary_no_route">Ingen GPS-rute ble registrert. Endurain på telefonen laster den opp uten kart neste gang appen åpnes.</string>
     <string name="waiting_for_phone">Venter på Endurain på telefonen: %1$d</string>
     <string name="permissions_needed">Endurain trenger nøyaktig posisjon for å registrere en treningsøkt.</string>
     <string name="permissions_blocked">Posisjon er slått av for Endurain. Slå den på i Innstillinger for å registrere treningsøkter.</string>

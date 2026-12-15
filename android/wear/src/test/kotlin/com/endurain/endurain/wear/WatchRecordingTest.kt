@@ -2,6 +2,7 @@ package com.endurain.endurain.wear
 
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchHandoffBuilder
+import com.endurain.endurain.watchlink.WatchHeartRateReading
 import com.endurain.endurain.watchlink.WatchProtocol
 import com.endurain.endurain.watchlink.WatchRecordedPoint
 import com.endurain.endurain.watchlink.WatchRecording
@@ -156,12 +157,67 @@ class WatchRecordingStoreTest {
     }
 
     @Test
+    fun restoresTheHeartRateReadingsAfterARestart() {
+        val recording = WatchRecording("s", WatchActivityType.RUN, START)
+        store.begin(recording)
+        store.appendHeartRate(listOf(reading(1, 120, 0), reading(2, 125, 0)))
+        store.appendHeartRate(listOf(reading(3, 130, 1)))
+
+        // A new store on the same directory is what a restarted process sees.
+        val loaded = WatchRecordingStore(directory).load()!!
+        assertEquals(listOf(reading(1, 120, 0), reading(2, 125, 0), reading(3, 130, 1)), loaded.heartRate)
+        assertTrue(loaded.points.isEmpty())
+    }
+
+    @Test
+    fun skipsAHeartRateLineCutShortAndKeepsAppending() {
+        store.begin(WatchRecording("s", WatchActivityType.RUN, START))
+        store.appendHeartRate(listOf(reading(1, 120, 0)))
+        File(directory, "heart_rate.jsonl").appendText("""{"t":"2027-01-15T08:0""")
+        store.appendHeartRate(listOf(reading(2, 121, 0)))
+
+        assertEquals(listOf(reading(1, 120, 0), reading(2, 121, 0)), store.load()!!.heartRate)
+    }
+
+    @Test
+    fun clearAndBeginDropTheHeartRateReadings() {
+        store.begin(WatchRecording("old", WatchActivityType.RUN, START))
+        store.appendHeartRate(listOf(reading(1, 120, 0)))
+        store.begin(WatchRecording("new", WatchActivityType.RUN, START))
+        assertTrue(store.load()!!.heartRate.isEmpty())
+
+        store.appendHeartRate(listOf(reading(1, 120, 0)))
+        store.clear()
+        assertFalse(File(directory, "heart_rate.jsonl").exists())
+    }
+
+    @Test
+    fun aRecordingFromBeforeTheHeartRateLogHasNoReadings() {
+        store.begin(WatchRecording("s", WatchActivityType.RUN, START))
+        File(directory, "heart_rate.jsonl").delete()
+
+        assertTrue(store.load()!!.heartRate.isEmpty())
+    }
+
+    @Test
+    fun heartRateReadingRoundTripsThroughJson() {
+        val json = JSONObject(reading(0, 151, 2).toJson().toString())
+
+        assertEquals("2027-01-15T08:00:00.000Z", json.getString("t"))
+        assertEquals(151, json.getInt("bpm"))
+        assertEquals(2, json.getInt("seg"))
+        assertEquals(reading(0, 151, 2), WatchHeartRateReading.fromJson(json))
+        assertNull(WatchHeartRateReading.fromJson(JSONObject("""{"t":"2027-01-15T08:00:00.000Z"}""")))
+        assertNull(WatchHeartRateReading.fromJson(JSONObject("""{"bpm":90}""")))
+    }
+
+    @Test
     fun skipsALineCutShortByACrash() {
         store.begin(WatchRecording("s", WatchActivityType.RUN, START))
         store.append(listOf(point(1)))
         File(directory, "points.jsonl").appendText("""{"t":"2027-01-15T08:0""")
 
-        assertEquals(1, store.load()!!.second.size)
+        assertEquals(1, store.load()!!.points.size)
     }
 
     @Test
@@ -172,7 +228,7 @@ class WatchRecordingStoreTest {
 
         store.append(listOf(point(2), point(3)))
 
-        assertEquals(listOf(1, 2, 3).map { START + it * 1000L }, store.load()!!.second.map { it.timestampMillis })
+        assertEquals(listOf(1, 2, 3).map { START + it * 1000L }, store.load()!!.points.map { it.timestampMillis })
     }
 
     @Test
@@ -208,6 +264,12 @@ class WatchRecordingStoreTest {
     }
 
     private fun point(seconds: Int) = WatchRecordedPoint(START + seconds * 1000L, 38.7, -9.1, 0)
+
+    private fun reading(
+        seconds: Int,
+        bpm: Int,
+        segment: Int,
+    ) = WatchHeartRateReading(START + seconds * 1000L, bpm, segment)
 }
 
 class WatchHandoffBuilderTest {
@@ -230,6 +292,7 @@ class WatchHandoffBuilderTest {
                     activityType = WatchActivityType.fromApiValue(input.getString("activityType"))!!,
                     startedAtMillis = startedAt,
                     autoPauseEnabled = input.getBoolean("autoPauseEnabled"),
+                    lastDistanceMeters = input.optDouble("distanceMeters").takeIf(Double::isFinite),
                 )
             for (pause in input.objects("pauses")) {
                 recording =
@@ -252,10 +315,33 @@ class WatchHandoffBuilderTest {
                     )
                 }
 
+            val readings =
+                input.objects("heartRate").map {
+                    WatchHeartRateReading(
+                        timestampMillis = WatchProtocol.parseTimestamp(it.getString("t"))!!,
+                        bpm = it.getInt("bpm"),
+                        segmentIndex = it.getInt("seg"),
+                    )
+                }
+
+            // The readings go through the store, as a recording recovered after a kill does.
+            val store = WatchRecordingStore(File(Files.createTempDirectory("vector").toFile(), "store"))
+            val recovered =
+                try {
+                    store.begin(recording)
+                    store.append(points)
+                    store.appendHeartRate(readings)
+                    store.load()!!
+                } finally {
+                    store.directory.parentFile?.deleteRecursively()
+                }
+
             val built =
                 WatchHandoffBuilder.bytes(
-                    recording,
-                    points,
+                    recovered.recording,
+                    recovered.points,
+                    recovered.heartRate,
+                    recording.lastDistanceMeters,
                     endedAtMillis = WatchProtocol.parseTimestamp(input.getString("endedAt"))!!,
                     elapsedMillis = (input.getDouble("elapsedSeconds") * 1000).toLong(),
                 )
@@ -283,11 +369,11 @@ class WatchHandoffBuilderTest {
         val envelope =
             JSONObject(
                 WatchHandoffBuilder
-                    .bytes(recording, points, endedAtMillis = START + 90_000, elapsedMillis = 59_600)
+                    .bytes(recording, points, emptyList(), null, endedAtMillis = START + 90_000, elapsedMillis = 59_600)
                     .toString(Charsets.UTF_8),
             )
 
-        assertEquals(1, envelope.getInt("version"))
+        assertEquals(2, envelope.getInt("version"))
         assertEquals("wearOs", envelope.getString("source"))
         assertFalse(envelope.has("healthWorkoutId"))
         val session = envelope.getJSONObject("session")
@@ -302,13 +388,27 @@ class WatchHandoffBuilderTest {
         assertFalse(session.getBoolean("autoPauseEnabled"))
         val encoded = envelope.getJSONArray("points")
         assertEquals(listOf(0, 1), (0 until encoded.length()).map { encoded.getJSONObject(it).getInt("seg") })
+        assertEquals(0, envelope.getJSONArray("heartRate").length())
+        assertFalse(envelope.has("distanceMeters"))
+    }
+
+    @Test
+    fun distanceIsOmittedUnlessAboveZero() {
+        val recording = WatchRecording("s", WatchActivityType.RUN, START)
+
+        for (distance in listOf(null, 0.0)) {
+            val envelope = WatchHandoffBuilder.envelope(recording, emptyList(), emptyList(), distance, START + 1_000, 1_000)
+            assertFalse(envelope.has("distanceMeters"))
+        }
+        val envelope = WatchHandoffBuilder.envelope(recording, emptyList(), emptyList(), 12.5, START + 1_000, 1_000)
+        assertEquals(12.5, envelope.getDouble("distanceMeters"), 0.0)
     }
 
     @Test
     fun theEnvelopeSaysWhetherTheWorkoutAutoPaused() {
         val recording = WatchRecording("s", WatchActivityType.RUN, START, autoPauseEnabled = true)
 
-        val session = WatchHandoffBuilder.envelope(recording, emptyList(), START + 1_000, 1_000).getJSONObject("session")
+        val session = WatchHandoffBuilder.envelope(recording, emptyList(), emptyList(), null, START + 1_000, 1_000).getJSONObject("session")
 
         assertTrue(session.getBoolean("autoPauseEnabled"))
     }
@@ -316,8 +416,18 @@ class WatchHandoffBuilderTest {
     @Test
     fun anInterruptedRecordingEndsAtItsLastPoint() {
         val recording = WatchRecording("s", WatchActivityType.RUN, START)
-        assertEquals(START, WatchHandoffBuilder.endOfInterruptedRecording(recording, emptyList()))
+        assertEquals(START, WatchHandoffBuilder.endOfInterruptedRecording(recording, emptyList(), emptyList()))
         val points = listOf(30, 90, 60).map { WatchRecordedPoint(START + it * 1000L, 0.0, 0.0, 0) }
-        assertEquals(START + 90_000, WatchHandoffBuilder.endOfInterruptedRecording(recording, points))
+        assertEquals(START + 90_000, WatchHandoffBuilder.endOfInterruptedRecording(recording, points, emptyList()))
+    }
+
+    @Test
+    fun anInterruptedRecordingWithoutAPointEndsAtItsLastHeartRate() {
+        val recording = WatchRecording("s", WatchActivityType.RUN, START)
+        val readings = listOf(20, 75, 40).map { WatchHeartRateReading(START + it * 1000L, 120, 0) }
+        assertEquals(START + 75_000, WatchHandoffBuilder.endOfInterruptedRecording(recording, emptyList(), readings))
+
+        val points = listOf(WatchRecordedPoint(START + 90_000, 0.0, 0.0, 0))
+        assertEquals(START + 90_000, WatchHandoffBuilder.endOfInterruptedRecording(recording, points, readings))
     }
 }

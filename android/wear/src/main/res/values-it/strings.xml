@@ -14,7 +14,7 @@
     <string name="saving">Salvataggio…</string>
     <string name="workout_saved">Allenamento salvato</string>
     <string name="summary_uploads">Endurain sul telefono lo caricherà alla prossima apertura.</string>
-    <string name="summary_no_route">Non è stato registrato alcun percorso GPS, quindi questo allenamento non può ancora essere caricato.</string>
+    <string name="summary_no_route">Non è stato registrato alcun percorso GPS. Endurain sul telefono lo caricherà senza mappa alla prossima apertura.</string>
     <string name="waiting_for_phone">In attesa di Endurain sul telefono: %1$d</string>
     <string name="permissions_needed">Endurain ha bisogno della posizione precisa per registrare un allenamento.</string>
     <string name="permissions_blocked">La posizione è disattivata per Endurain. Attivala nelle Impostazioni per registrare gli allenamenti.</string>
