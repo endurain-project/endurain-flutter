@@ -1,18 +1,21 @@
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/utils/scoped_storage_key.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_track_metrics_calculator.dart';
-import 'package:endurain/features/activity/services/gpx_track_samples.dart';
+import 'package:endurain/features/activity/services/track_samples.dart';
+import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
-import 'package:endurain/features/health/services/health_workout_gpx_builder.dart';
+import 'package:endurain/features/health/services/health_workout_file_builder.dart';
 
 /// Turns discovered health workouts into local activities and keeps the
 /// import provenance consistent: dedupes against earlier imports and
 /// workouts another Endurain path recorded, adopts pre-migration imports, and
-/// writes the GPX, activity record and provenance row for a new import.
+/// writes the activity file (GPX with a route, TCX without), activity record
+/// and provenance row for a new import.
 ///
 /// Holds no state and does no profile checks or serialization; the caller
 /// (`HealthSyncService`) pins the profile and serializes access.
@@ -20,21 +23,21 @@ class HealthWorkoutImporter {
   HealthWorkoutImporter({
     required HealthImportRepository importRepository,
     required LocalActivityRepository localActivities,
-    required HealthWorkoutGpxBuilder gpxBuilder,
+    required HealthWorkoutFileBuilder fileBuilder,
     required Future<bool> Function(String sourceId) isRecordedElsewhere,
     required DateTime Function() now,
     ActivityTrackMetricsCalculator metricsCalculator =
         const ActivityTrackMetricsCalculator(),
   }) : _importRepo = importRepository,
        _localActivities = localActivities,
-       _gpxBuilder = gpxBuilder,
+       _fileBuilder = fileBuilder,
        _isRecordedElsewhere = isRecordedElsewhere,
        _now = now,
        _metricsCalculator = metricsCalculator;
 
   final HealthImportRepository _importRepo;
   final LocalActivityRepository _localActivities;
-  final HealthWorkoutGpxBuilder _gpxBuilder;
+  final HealthWorkoutFileBuilder _fileBuilder;
   final Future<bool> Function(String sourceId) _isRecordedElsewhere;
   final DateTime Function() _now;
   final ActivityTrackMetricsCalculator _metricsCalculator;
@@ -52,6 +55,39 @@ class HealthWorkoutImporter {
     );
     importedLocalId ??= await _adoptStrayImport(profile, sourceId);
     return importedLocalId != null || await _isRecordedElsewhere(sourceId);
+  }
+
+  /// One page of [profile]'s imported workouts, newest first, each with its
+  /// local activity when it still exists.
+  Future<HealthImportedWorkoutPage> listImported(
+    ConnectionProfile profile, {
+    required int offset,
+    required int limit,
+  }) async {
+    final rows = await _importRepo.listImported(
+      profileId: profile.id,
+      offset: offset,
+      limit: limit + 1,
+    );
+    final pageRows = rows.take(limit).toList();
+    final localActivities = await _localActivities.getByIds(
+      pageRows.map((entry) => entry.localActivityId).toSet(),
+    );
+    final localById = {
+      for (final activity in localActivities) activity.id: activity,
+    };
+    return HealthImportedWorkoutPage(
+      items: [
+        for (final entry in pageRows)
+          HealthImportedWorkout(
+            sourceId: entry.sourceId,
+            localActivityId: entry.localActivityId,
+            importedAt: entry.importedAt,
+            localActivity: localById[entry.localActivityId],
+          ),
+      ],
+      hasMore: rows.length > limit,
+    );
   }
 
   Future<void> persist(ConnectionProfile profile, HealthWorkout workout) async {
@@ -74,8 +110,8 @@ class HealthWorkoutImporter {
       );
       return;
     }
-    final samples = GpxTrackSamples();
-    final gpx = _gpxBuilder.build(workout, samples: samples);
+    final samples = TrackSamples();
+    final file = _fileBuilder.build(workout, samples: samples);
     final activityType = workout.type.toActivityType();
 
     final record = LocalActivityRecord.measured(
@@ -83,9 +119,24 @@ class HealthWorkoutImporter {
       activityType: activityType,
       startedAt: workout.startedAt,
       endedAt: workout.endedAt,
-      metrics: _metricsCalculator.calculate(samples, activityType),
+      metrics: switch (file.format) {
+        ActivityFileFormat.gpx => _metricsCalculator.calculate(
+          samples,
+          activityType,
+        ),
+        ActivityFileFormat.tcx => _metricsCalculator.calculateWithoutRoute(
+          samples,
+          activityType,
+          movingSeconds: workout.movingSeconds,
+          distanceMeters: workout.distanceMeters,
+        ),
+      },
       pointCount: workout.route.length,
-      gpxFileName: await _localActivities.writeGpx(id: localId, gpx: gpx),
+      activityFileName: await _localActivities.writeActivityFile(
+        id: localId,
+        format: file.format,
+        contents: file.contents,
+      ),
       createdAt: _now(),
       // Derive the upload idempotency key from the stable source workout UUID
       // so a re-import (e.g. after the local dedup table is lost) collapses to

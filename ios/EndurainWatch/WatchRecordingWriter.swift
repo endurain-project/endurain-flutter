@@ -9,8 +9,8 @@ import os
 /// are not guaranteed to run in the order they were made, and a clear that
 /// overtook a write would leave a finished workout on disk.
 ///
-/// The store and [unwritten] are only touched on [queue], which is what makes
-/// the unchecked `Sendable` conformance sound.
+/// The store, [unwritten] and [unwrittenHeartRates] are only touched on
+/// [queue], which is what makes the unchecked `Sendable` conformance sound.
 final class WatchRecordingWriter: @unchecked Sendable {
     nonisolated private static let log = AppLogger.make(category: "WatchRecordingWriter")
 
@@ -19,6 +19,9 @@ final class WatchRecordingWriter: @unchecked Sendable {
 
     /// Points whose write failed, retried ahead of the next batch.
     private var unwritten: [WatchRecordedPoint] = []
+
+    /// Heart-rate readings whose write failed, retried ahead of the next batch.
+    private var unwrittenHeartRates: [WatchHeartRateReading] = []
 
     init(store: WatchRecordingStore) {
         self.store = store
@@ -30,14 +33,19 @@ final class WatchRecordingWriter: @unchecked Sendable {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             queue.async {
                 self.unwritten = []
+                self.unwrittenHeartRates = []
                 continuation.resume(with: Result { try self.store.begin(recording) })
             }
         }
     }
 
-    /// The unfinished recording and its points, read after every earlier
-    /// operation.
-    func load() async -> (recording: WatchRecording, points: [WatchRecordedPoint])? {
+    /// The unfinished recording with its points and heart-rate readings, read
+    /// after every earlier operation.
+    func load() async -> (
+        recording: WatchRecording,
+        points: [WatchRecordedPoint],
+        heartRates: [WatchHeartRateReading]
+    )? {
         return await withCheckedContinuation { continuation in
             queue.async {
                 continuation.resume(returning: self.store.load())
@@ -72,6 +80,21 @@ final class WatchRecordingWriter: @unchecked Sendable {
         }
     }
 
+    /// Appends [readings] after any whose write failed earlier, as
+    /// [postPoints] does for points.
+    func postHeartRates(_ readings: [WatchHeartRateReading]) {
+        queue.async {
+            self.unwrittenHeartRates += readings
+            guard !self.unwrittenHeartRates.isEmpty else { return }
+            do {
+                try self.store.appendHeartRates(self.unwrittenHeartRates)
+                self.unwrittenHeartRates = []
+            } catch {
+                Self.log.error("Could not save heart rate readings: \(error.localizedDescription, privacy: .private)")
+            }
+        }
+    }
+
     /// Saves the timing state.
     func postRecording(_ recording: WatchRecording) {
         post("save the workout state") { try $0.update(recording) }
@@ -94,15 +117,18 @@ final class WatchRecordingWriter: @unchecked Sendable {
                 return
             }
             self.unwritten = []
+            self.unwrittenHeartRates = []
             self.store.clear()
             completion(.success(()))
         }
     }
 
-    /// Forgets the saved workout, and any points still waiting to be saved.
+    /// Forgets the saved workout, and any points and readings still waiting
+    /// to be saved.
     func postClear() {
         queue.async {
             self.unwritten = []
+            self.unwrittenHeartRates = []
             self.store.clear()
         }
     }

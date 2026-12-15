@@ -89,15 +89,15 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
     }
   }
 
-  /// Shares the GPX. [origin] is the tapped control's rect in global
+  /// Shares the activity file. [origin] is the tapped control's rect in global
   /// coordinates, which the share popover points at on a tablet or an
   /// unfolded foldable.
   Future<void> _export(LocalActivityRecord record, Rect origin) async {
     final l10n = AppLocalizations.of(context)!;
     try {
-      await _controller.exportGpx(
+      await _controller.exportActivityFile(
         record.id,
-        subject: l10n.activityExportGpxSubject,
+        subject: l10n.activityExportFileSubject,
         sharePositionOrigin: origin,
       );
     } catch (error) {
@@ -158,7 +158,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
           ActivityDetailsSummary(record: record, controller: _controller),
           const SizedBox(height: UIConstants.paddingStandard),
           FutureBuilder<bool>(
-            future: _controller.hasGpx(record),
+            future: _controller.hasActivityFile(record),
             builder: (context, snapshot) {
               return _ActionsSection(
                 record: record,
@@ -260,8 +260,8 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
   }
 
   /// Memoizes the route-map load per record so scrolling and controller
-  /// notifications do not re-read and re-parse the GPX on every rebuild. The
-  /// key includes the upload status so the map re-evaluates if the GPX is
+  /// notifications do not re-read and re-parse the file on every rebuild. The
+  /// key includes the upload status so the map re-evaluates if the file is
   /// cleaned up after a successful upload.
   Future<_ActivityRouteMapData?> _routeMapFor(LocalActivityRecord record) {
     final key = '${record.id}:${record.uploadStatus.name}';
@@ -334,7 +334,8 @@ class _ActionsSection extends StatelessWidget {
   final bool isBusy;
   final VoidCallback? onRetry;
 
-  /// Shares the GPX, given the export control's rect in global coordinates.
+  /// Shares the activity file, given the export control's rect in global
+  /// coordinates.
   final ValueChanged<Rect>? onExport;
   final VoidCallback onDelete;
 
@@ -367,7 +368,7 @@ class _ActionsSection extends StatelessWidget {
                   materialIcon: Icons.ios_share,
                   cupertinoIcon: CupertinoIcons.share,
                 ),
-                title: l10n.activityExportGpx,
+                title: l10n.activityExportFile,
                 onTap: () => onExport(_globalRectOf(tileContext)),
               ),
             ),

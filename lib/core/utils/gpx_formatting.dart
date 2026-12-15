@@ -1,11 +1,12 @@
 import 'package:endurain/core/utils/json_parsing.dart';
 
-/// Shared GPX serialization helpers used by every GPX builder
-/// (`ActivityGpxBuilder`, `HealthWorkoutGpxBuilder`).
+/// Shared serialization helpers used by every GPX builder
+/// (`ActivityGpxBuilder`, `buildGpxDocument`) and the TCX writer
+/// (`buildTcxDocument`).
 ///
 /// Keeping these in one place guarantees that coordinates, elevations,
 /// timestamps, and XML escaping are formatted identically regardless of which
-/// source produced the track, so the server receives a consistent GPX shape.
+/// source produced the track, so the server receives a consistent file shape.
 
 /// Project URL embedded in generated GPX `<metadata><link>` elements.
 const String gpxProjectUrl = 'https://github.com/endurain-project';

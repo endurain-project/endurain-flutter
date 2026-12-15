@@ -95,7 +95,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorAccountDeletionStepUpFailed => '密码或验证码不正确';
 
   @override
-  String get errorActivityLocalGpxMissing => '本地 GPX 文件不可用';
+  String get errorActivityLocalGpxMissing => '本地活动文件不可用';
 
   @override
   String get errorActivityLocalLoadFailed => '无法加载本地活动';
@@ -123,7 +123,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get errorHealthGpxBuildFailed => '无法将锻炼数据转换为 GPX';
+  String get errorHealthGpxBuildFailed => '无法将锻炼数据转换为活动文件';
 
   @override
   String get errorHealthImportFailed => '无法导入锻炼';
@@ -577,16 +577,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityDeleteLocal => '删除本地副本';
 
   @override
-  String get activityExportGpx => '分享 GPX 文件';
+  String get activityExportFile => '分享活动文件';
 
   @override
-  String get activityExportGpxSubject => 'Endurain 活动 GPX';
+  String get activityExportFileSubject => 'Endurain 活动';
 
   @override
   String get activityDeleteLocalConfirmTitle => '删除本地活动？';
 
   @override
-  String get activityDeleteLocalConfirmMessage => '这将从此设备中移除本地活动记录和 GPX 文件。';
+  String get activityDeleteLocalConfirmMessage => '这将从此设备中移除本地活动记录和活动文件。';
 
   @override
   String get activityStart => '开始';
@@ -703,10 +703,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityHistorySettingsSubtitle => '保存在此设备上的已完成活动';
 
   @override
-  String get activityRetainUploadedGpx => '保留已上传的 GPX 文件';
+  String get activityRetainUploadedFiles => '保留已上传的活动文件';
 
   @override
-  String get activityRetainUploadedGpxSubtitle => '上传后将已完成的路线文件存储在应用的私有存储中。';
+  String get activityRetainUploadedFilesSubtitle => '上传后将已完成的活动文件存储在应用的私有存储中。';
 
   @override
   String get activityAutoPauseTitle => '自动暂停';
@@ -867,16 +867,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => '上传';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX 文件';
+  String get activityHistoryFileStatus => '活动文件';
 
   @override
   String get activityRouteMapSemanticsLabel => '活动路线地图';
 
   @override
-  String get activityHistoryGpxAvailable => '已保存在此设备上';
+  String get activityHistoryFileAvailable => '已保存在此设备上';
 
   @override
-  String get activityHistoryGpxMissing => '此设备上不可用';
+  String get activityHistoryFileMissing => '此设备上不可用';
 
   @override
   String get mapTab => '地图';
@@ -1271,6 +1271,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthSyncNoRouteLabel => '没有 GPS 路线';
 
   @override
+  String get healthSyncRouteWithheldLabel => '需要路线访问权限';
+
+  @override
   String get healthSyncEmptyState => '所选日期范围内未找到锻炼。';
 
   @override
@@ -1279,11 +1282,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      '由于未授予锻炼路线访问权限，部分锻炼已被跳过。请打开 Health Connect → 权限，并允许 Endurain 访问锻炼路线。';
+      '在授予锻炼路线访问权限之前，部分锻炼无法导入。请打开 Health Connect → 权限，并允许 Endurain 访问锻炼路线。';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      '由于 Endurain 无法读取部分锻炼的 GPS 路线，这些锻炼已被跳过。在“健康”App 中打开您的个人资料，然后打开“App 和服务”，选择 Endurain，并允许“体能训练路线”。';
+  String get healthSyncNoRouteHintIos =>
+      '没有 GPS 路线的户外锻炼将不带地图上传。如果“健康”App 为其中某项显示了路线，请在“健康”App 中打开您的个人资料，然后打开“App 和服务”，选择 Endurain，并开启“体能训练路线”。';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1297,10 +1300,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthSyncAutoSyncSubtitle => '新的锻炼：在打开应用时导入，若获允许也会在后台导入。';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      '这些锻炼不包含 GPS 路线，因此无法导入。某些应用（例如 Garmin Connect）会将活动记录到 Apple Health，但不共享路线。使用 Apple Watch 记录的锻炼包含路线，可以导入。';
 
   @override
   String get healthSyncBadgeNonImportable => '无法导入';
@@ -1721,7 +1720,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get errorAccountDeletionStepUpFailed => '密碼或驗證碼不正確';
 
   @override
-  String get errorActivityLocalGpxMissing => '本機 GPX 檔案無法使用';
+  String get errorActivityLocalGpxMissing => '本機活動檔案無法使用';
 
   @override
   String get errorActivityLocalLoadFailed => '無法載入本機活動';
@@ -1749,7 +1748,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get errorHealthGpxBuildFailed => '無法將運動轉換為 GPX';
+  String get errorHealthGpxBuildFailed => '無法將運動轉換為活動檔案';
 
   @override
   String get errorHealthImportFailed => '無法匯入運動';
@@ -2204,16 +2203,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get activityDeleteLocal => '刪除本機副本';
 
   @override
-  String get activityExportGpx => '分享 GPX 檔案';
+  String get activityExportFile => '分享活動檔案';
 
   @override
-  String get activityExportGpxSubject => 'Endurain 活動 GPX';
+  String get activityExportFileSubject => 'Endurain 活動';
 
   @override
   String get activityDeleteLocalConfirmTitle => '刪除本機活動？';
 
   @override
-  String get activityDeleteLocalConfirmMessage => '這將從此裝置移除本機活動記錄和 GPX 檔案。';
+  String get activityDeleteLocalConfirmMessage => '這將從此裝置移除本機活動記錄和活動檔案。';
 
   @override
   String get activityStart => '開始';
@@ -2330,11 +2329,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get activityHistorySettingsSubtitle => '儲存在此裝置上的已完成活動';
 
   @override
-  String get activityRetainUploadedGpx => '保留已上傳的 GPX 檔案';
+  String get activityRetainUploadedFiles => '保留已上傳的活動檔案';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      '上傳後將已完成的路線檔案儲存在應用程式的私人儲存空間中。';
+  String get activityRetainUploadedFilesSubtitle =>
+      '上傳後將已完成的活動檔案儲存在應用程式的私人儲存空間中。';
 
   @override
   String get activityAutoPauseTitle => '自動暫停';
@@ -2495,16 +2494,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get activityHistoryUploadStatusLabel => '上傳';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX 檔案';
+  String get activityHistoryFileStatus => '活動檔案';
 
   @override
   String get activityRouteMapSemanticsLabel => '活動路線地圖';
 
   @override
-  String get activityHistoryGpxAvailable => '已儲存在此裝置上';
+  String get activityHistoryFileAvailable => '已儲存在此裝置上';
 
   @override
-  String get activityHistoryGpxMissing => '此裝置上無法使用';
+  String get activityHistoryFileMissing => '此裝置上無法使用';
 
   @override
   String get mapTab => '地圖';
@@ -2899,6 +2898,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get healthSyncNoRouteLabel => '無 GPS 路線';
 
   @override
+  String get healthSyncRouteWithheldLabel => '需要路線存取權限';
+
+  @override
   String get healthSyncEmptyState => '所選日期範圍內找不到運動。';
 
   @override
@@ -2907,11 +2909,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      '由於未授予運動路線存取權限，已略過部分運動。請開啟 Health Connect → 權限，並允許 Endurain 存取運動路線。';
+      '在授予運動路線存取權限之前，部分運動無法匯入。請開啟 Health Connect → 權限，並允許 Endurain 存取運動路線。';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      '由於 Endurain 無法讀取部分運動的 GPS 路線，已略過這些運動。在「健康」App 中開啟您的個人資料，然後開啟「App 和服務」，選擇 Endurain，並允許「體能訓練路線」。';
+  String get healthSyncNoRouteHintIos =>
+      '沒有 GPS 路線的戶外運動將不含地圖上傳。如果「健康」App 為其中某項顯示了路線，請在「健康」App 中開啟您的個人資料，然後開啟「App 和服務」，選擇 Endurain，並開啟「體能訓練路線」。';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -2925,10 +2927,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get healthSyncAutoSyncSubtitle => '新的運動：在開啟應用程式時匯入，若獲允許也會在背景匯入。';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      '這些運動不包含 GPS 路線，因此無法匯入。某些應用程式（例如 Garmin Connect）會將活動記錄到 Apple Health，但不分享路線。使用 Apple Watch 記錄的運動包含路線，可以匯入。';
 
   @override
   String get healthSyncBadgeNonImportable => '無法匯入';

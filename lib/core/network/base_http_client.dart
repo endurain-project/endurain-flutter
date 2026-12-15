@@ -103,8 +103,9 @@ class BaseHttpClient {
   /// and aborts the request when it fires so the connection is not left open
   /// for an answer nobody reads.
   ///
-  /// A `POST` [body] is a [String], a `List<int>` or a `Map<String, String>`
-  /// of form fields, as [http.Client.post] takes it; a `GET` sends none.
+  /// A `POST` or `PATCH` [body] is a [String], a `List<int>` or a
+  /// `Map<String, String>` of form fields, as [http.Client.post] takes it; a
+  /// `GET` sends none.
   ///
   /// Returns the raw [http.Response]; status checking and JSON decoding are the
   /// caller's responsibility (or use the high-level helpers below).
@@ -119,7 +120,7 @@ class BaseHttpClient {
     Map<String, String>? extraHeaders,
     Object? body,
   }) {
-    if (method != 'GET' && method != 'POST') {
+    if (method != 'GET' && method != 'POST' && method != 'PATCH') {
       throw AppException(AppErrorCode.unsupportedHttpMethod, details: method);
     }
     final abort = Completer<void>();
@@ -131,7 +132,7 @@ class BaseHttpClient {
     final stopwatch = Stopwatch()..start();
     // The abort makes the abandoned exchange fail later; `timeout` keeps
     // listening to it, so that failure is consumed rather than unhandled.
-    return _sendAndRead(request, method == 'POST' ? body : null)
+    return _sendAndRead(request, method == 'GET' ? null : body)
         .timeout(
           _timeout,
           onTimeout: () {

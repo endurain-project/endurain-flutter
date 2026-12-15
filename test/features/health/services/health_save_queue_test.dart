@@ -1,8 +1,10 @@
 import 'dart:io';
 
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/gpx_document_builder.dart';
 import 'package:endurain/core/utils/retry_backoff.dart';
+import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
@@ -61,9 +63,10 @@ void main() {
   );
 
   Future<LocalActivityRecord> storeRecording(String id) async {
-    final fileName = await activities.writeGpx(
+    final fileName = await activities.writeActivityFile(
       id: id,
-      gpx: buildGpxDocument(
+      format: ActivityFileFormat.gpx,
+      contents: buildGpxDocument(
         name: id,
         type: 'run',
         segments: [
@@ -92,7 +95,50 @@ void main() {
       elapsedDurationSeconds: 60,
       distanceMeters: 111,
       pointCount: 2,
-      gpxFileName: fileName,
+      activityFileName: fileName,
+      uploadStatus: LocalActivityUploadStatus.pending,
+      createdAt: start,
+      updatedAt: start,
+    );
+    await activities.upsert(record);
+    return record;
+  }
+
+  Future<LocalActivityRecord> storeTcxRecording(String id) async {
+    final fileName = await activities.writeActivityFile(
+      id: id,
+      format: ActivityFileFormat.tcx,
+      contents: buildTcxDocument(
+        sport: TcxSport.other,
+        startedAt: start,
+        totalTimeSeconds: 60,
+        distanceMeters: 0,
+        tracks: [
+          [
+            TcxTrackPoint(time: start, heartRate: 130),
+            TcxTrackPoint(
+              time: start.add(const Duration(minutes: 1)),
+              heartRate: 132,
+            ),
+          ],
+          [
+            TcxTrackPoint(
+              time: start.add(const Duration(minutes: 3)),
+              heartRate: 140,
+            ),
+          ],
+        ],
+      ),
+    );
+    final record = LocalActivityRecord(
+      id: id,
+      activityType: ActivityType.run,
+      startedAt: start,
+      endedAt: start.add(const Duration(minutes: 3)),
+      elapsedDurationSeconds: 120,
+      distanceMeters: 0,
+      pointCount: 3,
+      activityFileName: fileName,
       uploadStatus: LocalActivityUploadStatus.pending,
       createdAt: start,
       updatedAt: start,
@@ -149,6 +195,28 @@ void main() {
       expect([for (final s in saved.heartRate) s.bpm], [130, 132]);
       expect(await pendingIds(), isEmpty);
       expect(settledCount, 1);
+    });
+
+    test('saves a TCX recording with its heart rate and pauses', () async {
+      adapter.writeAccess = true;
+      await queue().enqueue(await storeTcxRecording('a'));
+
+      await queue().drain();
+
+      final saved = adapter.saved.single;
+      expect(saved.route, isEmpty);
+      expect(saved.distanceMeters, isNull);
+      expect([for (final s in saved.heartRate) s.bpm], [130, 132, 140]);
+      expect(
+        [for (final pause in saved.pauses) (pause.start, pause.end)],
+        [
+          (
+            start.add(const Duration(minutes: 1)),
+            start.add(const Duration(minutes: 3)),
+          ),
+        ],
+      );
+      expect(await pendingIds(), isEmpty);
     });
 
     test('leaves out heart rate Health has already', () async {

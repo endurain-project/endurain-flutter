@@ -4,6 +4,12 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<!-- The recheck task of automatic health import (HealthBackgroundSync.swift),
+	     run under the fetch background mode. -->
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.endurain.endurain.health-import</string>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleLocalizations</key>
@@ -143,12 +149,16 @@
 	       (see AudioAnnouncer.swift). The audio session is activated only
 	       around an utterance and deactivated with
 	       notifyOthersOnDeactivation once the queue drains, so the app never
-	       holds the session while silent. -->
+	       holds the session while silent.
+	     - fetch: when automatic health import held back a workout whose
+	       route HealthKit may still save, a background app refresh task
+	       imports it once the hold ends (see HealthBackgroundSync.swift). -->
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
 		<string>bluetooth-central</string>
 		<string>audio</string>
+		<string>fetch</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>

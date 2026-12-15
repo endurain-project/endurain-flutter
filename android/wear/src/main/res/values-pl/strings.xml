@@ -14,7 +14,7 @@
     <string name="saving">Zapisywanie…</string>
     <string name="workout_saved">Trening zapisany</string>
     <string name="summary_uploads">Endurain na telefonie prześle go przy następnym otwarciu.</string>
-    <string name="summary_no_route">Nie nagrano trasy GPS, więc tego treningu nie można jeszcze przesłać.</string>
+    <string name="summary_no_route">Nie nagrano trasy GPS. Endurain na telefonie prześle go bez mapy przy następnym otwarciu.</string>
     <string name="waiting_for_phone">Oczekuje na Endurain w telefonie: %1$d</string>
     <string name="permissions_needed">Endurain potrzebuje dokładnej lokalizacji, aby nagrać trening.</string>
     <string name="permissions_blocked">Lokalizacja jest wyłączona dla Endurain. Włącz ją w Ustawieniach, aby nagrywać treningi.</string>

@@ -243,33 +243,37 @@ void main() {
     await service.dispose();
   });
 
-  test('does not acknowledge sessions it cannot store yet', () async {
-    final transport = FakeWatchTransport(
-      handoffs: [
-        // Points this app version cannot read.
-        buildHandoff(
-          sessionId: 'unreadable',
-          points: const [
-            {'future_schema': true},
-          ],
-        ),
-        // An indoor workout: duration but no route.
-        buildHandoff(sessionId: 'indoor', points: const []),
-      ],
-    );
-    final service = WatchCompanionService(
-      transport: transport,
-      ingestionService: ingestion,
-      readSettings: readSettings,
-    );
+  test(
+    'acknowledges a session without a route but not an unreadable one',
+    () async {
+      final transport = FakeWatchTransport(
+        handoffs: [
+          // Points this app version cannot read.
+          buildHandoff(
+            sessionId: 'unreadable',
+            points: const [
+              {'future_schema': true},
+            ],
+          ),
+          // An indoor workout: duration but no route, stored as TCX.
+          buildHandoff(sessionId: 'indoor', points: const []),
+        ],
+      );
+      final service = WatchCompanionService(
+        transport: transport,
+        ingestionService: ingestion,
+        readSettings: readSettings,
+      );
 
-    final summary = await service.syncPendingSessions();
+      final summary = await service.syncPendingSessions();
 
-    expect(summary.deferred, 2);
-    expect(summary.skipped, 0);
-    expect(transport.acknowledged, isEmpty);
-    await service.dispose();
-  });
+      expect(summary.deferred, 1);
+      expect(summary.ingested, 1);
+      expect(summary.skipped, 0);
+      expect(transport.acknowledged, ['indoor']);
+      await service.dispose();
+    },
+  );
 
   test('records no breadcrumbs when nothing is pending', () async {
     final diagnostics = RecordingDiagnostics();

@@ -110,7 +110,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get errorAccountDeletionStepUpFailed => 'Пароль або код неправильний';
 
   @override
-  String get errorActivityLocalGpxMissing => 'Локальний файл GPX недоступний';
+  String get errorActivityLocalGpxMissing =>
+      'Локальний файл активності недоступний';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -144,7 +145,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Не вдалося конвертувати тренування в GPX';
+      'Не вдалося конвертувати тренування у файл активності';
 
   @override
   String get errorHealthImportFailed => 'Не вдалося імпортувати тренування';
@@ -643,17 +644,17 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityDeleteLocal => 'Видалити локальну копію';
 
   @override
-  String get activityExportGpx => 'Поділитися файлом GPX';
+  String get activityExportFile => 'Поділитися файлом активності';
 
   @override
-  String get activityExportGpxSubject => 'GPX активності Endurain';
+  String get activityExportFileSubject => 'Активність Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Видалити локальну активність?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Це видалить запис локальної активності та файл GPX із цього пристрою.';
+      'Це видалить запис локальної активності та файл активності із цього пристрою.';
 
   @override
   String get activityStart => 'Почати';
@@ -775,11 +776,12 @@ class AppLocalizationsUk extends AppLocalizations {
       'Завершені активності, збережені на цьому пристрої';
 
   @override
-  String get activityRetainUploadedGpx => 'Зберігати завантажені файли GPX';
+  String get activityRetainUploadedFiles =>
+      'Зберігати завантажені файли активностей';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Зберігає завершені файли маршрутів у приватному сховищі застосунку після завантаження.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Зберігає завершені файли активностей у приватному сховищі застосунку після завантаження.';
 
   @override
   String get activityAutoPauseTitle => 'Автоматична пауза';
@@ -951,16 +953,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Завантаження';
 
   @override
-  String get activityHistoryGpxStatus => 'Файл GPX';
+  String get activityHistoryFileStatus => 'Файл активності';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Карта маршруту активності';
 
   @override
-  String get activityHistoryGpxAvailable => 'Збережено на цьому пристрої';
+  String get activityHistoryFileAvailable => 'Збережено на цьому пристрої';
 
   @override
-  String get activityHistoryGpxMissing => 'Недоступно на цьому пристрої';
+  String get activityHistoryFileMissing => 'Недоступно на цьому пристрої';
 
   @override
   String get mapTab => 'Мапа';
@@ -1370,6 +1372,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Немає маршруту GPS';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Потрібен доступ до маршруту';
+
+  @override
   String get healthSyncEmptyState =>
       'Не знайдено тренувань за вибраний період.';
 
@@ -1379,11 +1384,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Деякі тренування пропущено, оскільки не надано доступ до маршрутів тренувань. Відкрийте Health Connect → Дозволи та дозвольте Endurain доступ до маршрутів тренувань.';
+      'Деякі тренування не можна імпортувати, доки не надано доступ до маршрутів тренувань. Відкрийте Health Connect → Дозволи та дозвольте Endurain доступ до маршрутів тренувань.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Деякі тренування пропущено, оскільки Endurain не зміг прочитати їхні маршрути GPS. У програмі «Здоровʼя» відкрийте свій профіль, потім «Програми та служби», виберіть Endurain і дозвольте «Маршрути тренувань».';
+  String get healthSyncNoRouteHintIos =>
+      'Тренування просто неба без маршруту GPS завантажуються без карти. Якщо програма «Здоровʼя» показує маршрут для якогось із них, відкрийте в програмі «Здоровʼя» свій профіль, потім «Програми та служби», виберіть Endurain і ввімкніть «Маршрути тренувань».';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1398,10 +1403,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Нові тренування під час відкриття застосунку та, якщо дозволено, у фоновому режимі.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Ці тренування не містять GPS-маршруту, тому їх не можна імпортувати. Деякі застосунки (наприклад, Garmin Connect) записують активності в Apple Health, не передаючи маршрут. Тренування, записані за допомогою Apple Watch, містять маршрути й можуть бути імпортовані.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Не імпортується';

@@ -192,7 +192,7 @@ internal class WorkoutStarter(
                 autoPauseEnabled = autoPause,
             )
         session.writer.submit { store.begin(newRecording) }
-        session.attach(newRecording, emptyList())
+        session.attach(newRecording, emptyList(), emptyList())
         subscription.register()
         gateway.start(plan.type, plan.metrics, autoPause)
         exerciseNeedsEnding = true

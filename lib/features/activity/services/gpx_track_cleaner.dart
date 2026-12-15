@@ -1,5 +1,5 @@
 import 'package:endurain/features/activity/services/geo_distance.dart';
-import 'package:endurain/features/activity/services/gpx_track_samples.dart';
+import 'package:endurain/features/activity/services/track_samples.dart';
 import 'package:latlong2/latlong.dart';
 
 /// Drops what no athlete could have recorded from a track's samples, as the
@@ -23,12 +23,12 @@ class GpxTrackCleaner {
   static const double _minStepSeconds = 1;
 
   /// The cleaned [samples], which must be in time order.
-  List<GpxTrackSample> clean(
-    List<GpxTrackSample> samples, {
+  List<TrackSample> clean(
+    List<TrackSample> samples, {
     required double maxSpeedMetersPerSecond,
   }) {
     final cleaned = _mergeEqualTimes(samples);
-    bool tooFast(GpxTrackSample from, GpxTrackSample to) {
+    bool tooFast(TrackSample from, TrackSample to) {
       final seconds = to.secondsSince(from);
       return greatCircleMeters(from.position!, to.position!) /
               (seconds < _minStepSeconds ? _minStepSeconds : seconds) >
@@ -45,14 +45,14 @@ class GpxTrackCleaner {
 
   /// One sample per time, with the first position and the first valid value of
   /// each channel among those that share it.
-  static List<GpxTrackSample> _mergeEqualTimes(List<GpxTrackSample> samples) {
-    final merged = <GpxTrackSample>[];
+  static List<TrackSample> _mergeEqualTimes(List<TrackSample> samples) {
+    final merged = <TrackSample>[];
     for (final sample in samples) {
       final isSameTime =
           merged.isNotEmpty && merged.last.microseconds == sample.microseconds;
       final first = isSameTime ? merged.removeLast() : null;
       merged.add(
-        GpxTrackSample(
+        TrackSample(
           microseconds: sample.microseconds,
           position: first?.position ?? sample.position,
           elevationMeters:
@@ -81,19 +81,18 @@ class GpxTrackCleaner {
   static T? _within<T extends num>(T? value, num low, num high) =>
       value != null && value >= low && value <= high ? value : null;
 
-  static GpxTrackSample _withoutPosition(GpxTrackSample sample) =>
-      GpxTrackSample(
-        microseconds: sample.microseconds,
-        elevationMeters: sample.elevationMeters,
-        heartRate: sample.heartRate,
-        powerWatts: sample.powerWatts,
-        cadence: sample.cadence,
-      );
+  static TrackSample _withoutPosition(TrackSample sample) => TrackSample(
+    microseconds: sample.microseconds,
+    elevationMeters: sample.elevationMeters,
+    heartRate: sample.heartRate,
+    powerWatts: sample.powerWatts,
+    cadence: sample.cadence,
+  );
 
   /// The positioned samples split wherever a step is too fast.
   static List<_Run> _agreeingRuns(
-    List<GpxTrackSample> samples,
-    bool Function(GpxTrackSample from, GpxTrackSample to) tooFast,
+    List<TrackSample> samples,
+    bool Function(TrackSample from, TrackSample to) tooFast,
   ) {
     final runs = <_Run>[];
     for (final (index, sample) in samples.indexed) {
@@ -113,10 +112,10 @@ class GpxTrackCleaner {
   /// The runs that do not belong to the track.
   static Iterable<_Run> _glitches(
     List<_Run> runs,
-    bool Function(GpxTrackSample from, GpxTrackSample to) tooFast,
+    bool Function(TrackSample from, TrackSample to) tooFast,
   ) sync* {
     // The last sample of the latest run known to belong to the track.
-    GpxTrackSample? anchor;
+    TrackSample? anchor;
     for (final (index, run) in runs.indexed) {
       final isLong = run.indexes.length >= _minTrackFixes;
       final bool keep;
@@ -155,10 +154,10 @@ class GpxTrackCleaner {
   /// from it. Being reachable from [anchor] alone does not say so, as after a
   /// few minutes nearly any fix is.
   static bool _returnsToTrack(
-    GpxTrackSample anchor,
+    TrackSample anchor,
     _Run run,
     _Run? following,
-    bool Function(GpxTrackSample from, GpxTrackSample to) tooFast,
+    bool Function(TrackSample from, TrackSample to) tooFast,
   ) {
     if (following == null || tooFast(anchor, following.first)) {
       return false;
@@ -173,7 +172,7 @@ class GpxTrackCleaner {
 class _Run {
   _Run({required this.first}) : last = first;
 
-  final GpxTrackSample first;
-  GpxTrackSample last;
+  final TrackSample first;
+  TrackSample last;
   final List<int> indexes = [];
 }

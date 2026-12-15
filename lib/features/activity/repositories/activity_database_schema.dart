@@ -4,7 +4,7 @@ import 'package:sqflite/sqflite.dart';
 /// The schema of `activity.db`: its tables, its version and the migrations
 /// that build it.
 abstract final class ActivityDatabaseSchema {
-  static const int version = 15;
+  static const int version = 16;
 
   /// The table of local activity metadata.
   static const String activityTable = 'local_activity';
@@ -43,6 +43,7 @@ abstract final class ActivityDatabaseSchema {
       13: _migrateToV13,
       14: _migrateToV14,
       15: _migrateToV15,
+      16: _migrateToV16,
     },
   );
 
@@ -247,6 +248,15 @@ abstract final class ActivityDatabaseSchema {
     await db.execute(
       'CREATE INDEX local_activity_connection_idx '
       'ON $activityTable (connection_origin, connection_profile_id)',
+    );
+  }
+
+  /// Schema version 16: adds the id of the server activity whose type is still
+  /// to be set after a TCX upload (null: nothing pending). Existing rows have
+  /// none pending.
+  static Future<void> _migrateToV16(Database db) async {
+    await db.execute(
+      'ALTER TABLE $activityTable ADD COLUMN pending_type_activity_id TEXT',
     );
   }
 }

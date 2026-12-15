@@ -3,12 +3,15 @@ import Foundation
 import HealthKit
 import os
 
-/// The GPS track of the workout being recorded on the watch.
+/// The GPS track and the heart-rate log of the workout being recorded on the
+/// watch.
 ///
 /// Filters Core Location fixes, stamps them with the latest heart rate, adds
 /// them to the HealthKit workout route, and hands them in batches to the
 /// [WatchRecordingWriter] for the durable store, so a crash costs at most
-/// one batch.
+/// one batch. Every heart-rate reading taken while the workout runs is logged
+/// the same way, whether or not a fix came with it, so a workout without GPS
+/// keeps its heart rate.
 @MainActor
 final class WorkoutRouteRecorder {
     nonisolated private static let log = AppLogger.make(category: "WorkoutRouteRecorder")
@@ -26,7 +29,8 @@ final class WorkoutRouteRecorder {
     /// A heart rate reading older than this is not attached to a point.
     static let heartRateFreshness: TimeInterval = 10
 
-    /// Points are written to disk in batches of this size.
+    /// Points, and heart-rate readings, are written to disk in batches of this
+    /// size.
     static let pointFlushThreshold = 10
 
     private let healthStore: HKHealthStore
@@ -35,11 +39,16 @@ final class WorkoutRouteRecorder {
     /// The newest insertion into the route; it waits for the earlier ones.
     private var routeInsertion: Task<Void, Never>?
     private var unsavedPoints: [WatchRecordedPoint] = []
+    private var unsavedHeartRates: [WatchHeartRateReading] = []
     private var lastHeartRate: (bpm: Int, at: Date)?
 
     /// Every point of the workout so far, including those recorded before a
     /// relaunch.
     private(set) var points: [WatchRecordedPoint] = []
+
+    /// Every heart-rate reading of the workout so far, including those
+    /// recorded before a relaunch.
+    private(set) var heartRates: [WatchHeartRateReading] = []
 
     init(healthStore: HKHealthStore, writer: WatchRecordingWriter) {
         self.healthStore = healthStore
@@ -52,12 +61,18 @@ final class WorkoutRouteRecorder {
     ///
     /// The track recorded before a relaunch is inserted again, so the saved
     /// route is complete.
-    func begin(with points: [WatchRecordedPoint], workoutBuilder: HKWorkoutBuilder) {
+    func begin(
+        with points: [WatchRecordedPoint],
+        heartRates: [WatchHeartRateReading],
+        workoutBuilder: HKWorkoutBuilder
+    ) {
         self.points = points
+        self.heartRates = heartRates
         self.workoutBuilder = workoutBuilder
         routeInsertion = nil
         unsavedPoints = []
-        lastHeartRate = nil
+        unsavedHeartRates = []
+        lastHeartRate = heartRates.last.map { ($0.bpm, $0.timestamp) }
         insertIntoRoute(points.map(Self.location(from:)))
     }
 
@@ -65,12 +80,38 @@ final class WorkoutRouteRecorder {
         workoutBuilder = nil
         routeInsertion = nil
         points = []
+        heartRates = []
         unsavedPoints = []
+        unsavedHeartRates = []
         lastHeartRate = nil
     }
 
-    func noteHeartRate(_ bpm: Int, at date: Date) {
+    /// Remembers [bpm] for the next points when it is newer than the heart
+    /// rate they get now, without logging it.
+    func rememberHeartRate(_ bpm: Int, at date: Date) {
+        guard bpm > 0, date > (lastHeartRate?.at ?? .distantPast) else { return }
         lastHeartRate = (bpm, date)
+    }
+
+    /// Remembers a heart-rate reading for the next points, and logs it when
+    /// [recording] ran when it was taken. A reading that is not positive is
+    /// ignored; one from before the start or from a pause is not logged, as
+    /// on Wear OS, nor one not newer than the last logged (a sample a
+    /// recovered query delivers again).
+    func noteHeartRate(_ bpm: Int, at date: Date, for recording: WatchRecording) {
+        guard bpm > 0 else { return }
+        rememberHeartRate(bpm, at: date)
+        guard recording.isRunning(at: date),
+              date > (heartRates.last?.timestamp ?? .distantPast)
+        else {
+            return
+        }
+        let reading = WatchHeartRateReading(timestamp: date, bpm: bpm)
+        heartRates.append(reading)
+        unsavedHeartRates.append(reading)
+        if unsavedHeartRates.count >= Self.pointFlushThreshold {
+            flush()
+        }
     }
 
     /// Adds the usable fixes of a running [recording] to the track.
@@ -94,12 +135,17 @@ final class WorkoutRouteRecorder {
         }
     }
 
-    /// Hands the points not yet saved to the writer, which keeps any whose
-    /// write fails for the next batch.
+    /// Hands the points and readings not yet saved to the writer, which keeps
+    /// any whose write fails for the next batch.
     func flush() {
-        guard !unsavedPoints.isEmpty else { return }
-        writer.postPoints(unsavedPoints)
-        unsavedPoints = []
+        if !unsavedPoints.isEmpty {
+            writer.postPoints(unsavedPoints)
+            unsavedPoints = []
+        }
+        if !unsavedHeartRates.isEmpty {
+            writer.postHeartRates(unsavedHeartRates)
+            unsavedHeartRates = []
+        }
     }
 
     /// Returns once HealthKit has every fix, which must be before the workout

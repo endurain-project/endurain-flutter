@@ -39,7 +39,9 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
     ) {
         // The statistics keep earlier samples, and this is also called for
         // distance alone: only a new heart-rate sample counts as a reading,
-        // at the time it was taken, so a sensor that stops is noticed.
+        // at the time it was taken, so a sensor that stops is noticed. The
+        // screens and the next points get the newest; the log gets every
+        // sample from [WorkoutHeartRateSource].
         let heartRateType = HKQuantityType(.heartRate)
         let heartRate = collectedTypes.contains(heartRateType)
             ? workoutBuilder.statistics(for: heartRateType).flatMap { Self.latestHeartRate(in: $0) }
@@ -55,10 +57,11 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
             if let heartRate {
                 self.heartRateBpm = heartRate.bpm
                 self.signals.noteHeartRate(at: heartRate.at)
-                self.route.noteHeartRate(heartRate.bpm, at: heartRate.at)
+                self.route.rememberHeartRate(heartRate.bpm, at: heartRate.at)
             }
             if let distance {
                 self.distanceMeters = distance
+                self.keepDistance(distance)
             }
             if let calories {
                 self.caloriesKilocalories = calories
@@ -77,5 +80,32 @@ extension WorkoutManager {
         }
         let bpm = quantity.doubleValue(for: HKUnit.count().unitDivided(by: .minute()))
         return (Int(bpm.rounded()), interval.end)
+    }
+}
+
+extension WorkoutManager {
+    /// Logs the [readings] the heart-rate query delivered, oldest first.
+    func logHeartRates(_ readings: [WatchHeartRateReading]) {
+        guard let recording else { return }
+        for reading in readings {
+            route.noteHeartRate(reading.bpm, at: reading.timestamp, for: recording)
+        }
+    }
+
+    /// The recording is saved each time the distance passes another multiple
+    /// of this, so a crash costs at most that much of it.
+    static let distanceSaveStepMeters: Double = 100
+
+    /// Remembers [distance] in the stored recording, which a recovery reads
+    /// when HealthKit no longer has the workout.
+    func keepDistance(_ distance: Double) {
+        guard var recording else { return }
+        let step = Self.distanceSaveStepMeters
+        let crossedStep = (distance / step).rounded(.down) > ((recording.distanceMeters ?? 0) / step).rounded(.down)
+        recording.noteDistance(distance)
+        self.recording = recording
+        if crossedStep {
+            persistRecording()
+        }
     }
 }

@@ -5,8 +5,9 @@ import XCTest
 @testable import EndurainWatch
 
 /// How the watch finishes a workout when HealthKit fails the session or never
-/// reports its end, checked against a real `HKWorkoutSession` that was never
-/// started and a private outbox.
+/// reports its end, restores one, and keeps its heart-rate log and distance,
+/// checked against a real `HKWorkoutSession` that was never started, a fed
+/// heart-rate query and a private outbox.
 @MainActor
 final class WorkoutManagerFailureTests: XCTestCase {
     private struct SessionFailure: Error {}
@@ -18,6 +19,11 @@ final class WorkoutManagerFailureTests: XCTestCase {
     /// they run out.
     private var recoveryAnswers: [Result<HKWorkoutSession?, Error>] = []
     private var recoveryQueries = 0
+    /// The heart-rate queries the manager started, newest last.
+    private var heartRateFeeds: [(
+        start: Date,
+        continuation: AsyncThrowingStream<[HKQuantitySample], Error>.Continuation
+    )] = []
     /// How many times the user was told a workout ended early.
     private var endedEarlyNotices = 0
 
@@ -64,7 +70,12 @@ final class WorkoutManagerFailureTests: XCTestCase {
                 return try self.recoveryAnswers.removeFirst().get()
             },
             restoreBackoff: [.zero, .zero],
-            notifyEndedEarly: { [unowned self] in self.endedEarlyNotices += 1 }
+            notifyEndedEarly: { [unowned self] in self.endedEarlyNotices += 1 },
+            heartRateSamples: { [unowned self] start in
+                let (stream, continuation) = AsyncThrowingStream<[HKQuantitySample], Error>.makeStream()
+                self.heartRateFeeds.append((start, continuation))
+                return stream
+            }
         )
     }
 
@@ -88,7 +99,8 @@ final class WorkoutManagerFailureTests: XCTestCase {
             session: session,
             builder: session.associatedWorkoutBuilder(),
             recording: recording,
-            points: []
+            points: [],
+            heartRates: []
         )
         manager.phase = phase
     }
@@ -261,7 +273,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
     func testAnInterruptedWorkoutIsQueuedAndSavedToHealth() async throws {
         let workout = try interruptedWorkout()
 
-        await manager.finishInterrupted(workout.recording, points: workout.points)
+        await manager.finishInterrupted(workout.recording, points: workout.points, heartRates: [])
 
         XCTAssertEqual(queuedCount(), 1)
         XCTAssertEqual(savedInterrupted, ["session-1"])
@@ -269,11 +281,33 @@ final class WorkoutManagerFailureTests: XCTestCase {
         XCTAssertEqual(endedEarlyNotices, 1)
     }
 
+    func testAnInterruptedWorkoutWithoutGpsStillCarriesItsHeartRateAndDistance() async throws {
+        let start = Date().addingTimeInterval(-600)
+        var recording = WatchRecording(sessionId: "session-1", activityType: .run, startedAt: start)
+        recording.noteDistance(2500)
+        let readings = [
+            WatchHeartRateReading(timestamp: start.addingTimeInterval(30), bpm: 140),
+            WatchHeartRateReading(timestamp: start.addingTimeInterval(60), bpm: 150),
+        ]
+        try store.begin(recording)
+
+        await manager.finishInterrupted(recording, points: [], heartRates: readings)
+
+        let entry = try XCTUnwrap(try outbox.entries().first)
+        let envelope = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(contentsOf: entry.url)) as? [String: Any]
+        )
+        XCTAssertEqual(envelope["distanceMeters"] as? Double, 2500)
+        XCTAssertEqual((envelope["heartRate"] as? [[String: Any]])?.map { $0["bpm"] as? Int }, [140, 150])
+        let session = try XCTUnwrap(envelope["session"] as? [String: Any])
+        XCTAssertEqual(session["endedAt"] as? String, WatchProtocol.timestamp(start.addingTimeInterval(60)))
+    }
+
     func testAnInterruptedWorkoutHealthRefusesStillReachesTheIPhone() async throws {
         interruptedSaveError = SessionFailure()
         let workout = try interruptedWorkout()
 
-        await manager.finishInterrupted(workout.recording, points: workout.points)
+        await manager.finishInterrupted(workout.recording, points: workout.points, heartRates: [])
 
         XCTAssertEqual(queuedCount(), 1)
         XCTAssertNotNil(manager.errorMessage)
@@ -287,7 +321,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try Data().write(to: directory.appendingPathComponent("outbox"))
 
-        await manager.finishInterrupted(workout.recording, points: workout.points)
+        await manager.finishInterrupted(workout.recording, points: workout.points, heartRates: [])
 
         XCTAssertEqual(
             manager.errorMessage,
@@ -304,7 +338,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
         let workout = try interruptedWorkout()
         manager.showError("Earlier notice")
 
-        await manager.finishInterrupted(workout.recording, points: workout.points)
+        await manager.finishInterrupted(workout.recording, points: workout.points, heartRates: [])
 
         XCTAssertEqual(manager.errorMessage, "Earlier notice")
         manager.dismissError()
@@ -366,11 +400,123 @@ final class WorkoutManagerFailureTests: XCTestCase {
     func testAnEmptyInterruptedWorkoutIsDropped() async throws {
         let recording = WatchRecording(sessionId: "session-1", activityType: .run, startedAt: Date())
 
-        await manager.finishInterrupted(recording, points: [])
+        await manager.finishInterrupted(recording, points: [], heartRates: [])
 
         XCTAssertEqual(queuedCount(), 0)
         XCTAssertEqual(savedInterrupted, [])
         XCTAssertEqual(endedEarlyNotices, 0)
+    }
+
+    // MARK: - Heart-rate log
+
+    private func heartRateSample(_ bpm: Double, at date: Date) -> HKQuantitySample {
+        return HKQuantitySample(
+            type: HKQuantityType(.heartRate),
+            quantity: HKQuantity(unit: HKUnit.count().unitDivided(by: .minute()), doubleValue: bpm),
+            start: date,
+            end: date
+        )
+    }
+
+    private func loggedBpm() -> [Int] {
+        return manager.route.heartRates.map { $0.bpm }
+    }
+
+    func testEverySampleOfADeliveryIsLoggedInTimeOrder() async throws {
+        try attachSession(phase: .running)
+        let start = try XCTUnwrap(manager.recording?.startedAt)
+        let feed = try XCTUnwrap(heartRateFeeds.last)
+        XCTAssertEqual(feed.start, start, "the query starts at the workout start")
+
+        feed.continuation.yield([
+            heartRateSample(131, at: start.addingTimeInterval(20)),
+            heartRateSample(120.4, at: start.addingTimeInterval(10)),
+            heartRateSample(125, at: start.addingTimeInterval(15)),
+        ])
+        await waitUntil { self.loggedBpm().count == 3 }
+
+        XCTAssertEqual(loggedBpm(), [120, 125, 131])
+    }
+
+    func testARecoveredWorkoutKeepsItsLogAndSkipsSamplesAlreadyLogged() async throws {
+        let session = try makeSession()
+        let start = Date().addingTimeInterval(-600)
+        let recording = WatchRecording(sessionId: "session-1", activityType: .run, startedAt: start)
+        let saved = [
+            WatchHeartRateReading(timestamp: start.addingTimeInterval(30), bpm: 140),
+            WatchHeartRateReading(timestamp: start.addingTimeInterval(60), bpm: 150),
+        ]
+
+        manager.adopt(session, in: .paused, saved: (recording, [], saved))
+        XCTAssertEqual(manager.route.heartRates, saved)
+
+        // A recovered query delivers the whole workout again; the pause the
+        // workout was recovered in started after these samples.
+        let feed = try XCTUnwrap(heartRateFeeds.last)
+        XCTAssertEqual(feed.start, start)
+        feed.continuation.yield([
+            heartRateSample(140, at: start.addingTimeInterval(30)),
+            heartRateSample(145, at: start.addingTimeInterval(45)),
+            heartRateSample(150, at: start.addingTimeInterval(60)),
+            heartRateSample(160, at: start.addingTimeInterval(80)),
+        ])
+        await waitUntil { self.loggedBpm().count == 3 }
+
+        XCTAssertEqual(loggedBpm(), [140, 150, 160])
+    }
+
+    func testFinishingTheWorkoutStopsTheHeartRateQuery() async throws {
+        try attachSession(phase: .running)
+        let feed = try XCTUnwrap(heartRateFeeds.last)
+
+        await manager.finish(at: Date())
+        await waitUntil {
+            if case .terminated = feed.continuation.yield([]) { return true }
+            return false
+        }
+
+        guard case .terminated = feed.continuation.yield([]) else {
+            return XCTFail("the query still runs")
+        }
+    }
+
+    // MARK: - Distance
+
+    func testAttachRestoresTheLastDistance() throws {
+        let session = try makeSession()
+        var recording = WatchRecording(sessionId: "session-1", activityType: .run, startedAt: Date())
+        recording.noteDistance(1234.5)
+
+        manager.attach(
+            session: session,
+            builder: session.associatedWorkoutBuilder(),
+            recording: recording,
+            points: [],
+            heartRates: []
+        )
+
+        XCTAssertEqual(manager.distanceMeters, 1234.5)
+    }
+
+    func testTheDistanceIsSavedEachTimeItPassesAnotherHundredMeters() async throws {
+        try attachSession(phase: .running)
+
+        manager.keepDistance(99)
+        let below = await manager.writer.load()
+        XCTAssertNil(below?.recording.distanceMeters)
+
+        manager.keepDistance(100)
+        let crossed = await manager.writer.load()
+        XCTAssertEqual(crossed?.recording.distanceMeters, 100)
+
+        manager.keepDistance(199)
+        let within = await manager.writer.load()
+        XCTAssertEqual(within?.recording.distanceMeters, 100)
+        XCTAssertEqual(manager.recording?.distanceMeters, 199)
+
+        manager.keepDistance(250)
+        let next = await manager.writer.load()
+        XCTAssertEqual(next?.recording.distanceMeters, 250)
     }
 
     func testLocationAccessFollowsTheAuthorizationAndAccuracy() {

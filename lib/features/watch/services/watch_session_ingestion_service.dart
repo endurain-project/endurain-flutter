@@ -11,7 +11,8 @@ import 'package:flutter/foundation.dart';
 
 /// Outcome of ingesting a single [WatchSessionHandoff].
 enum WatchIngestionOutcome {
-  /// The session was converted to GPX and persisted as a local activity.
+  /// The session was stored as a local activity: converted to GPX, or to TCX
+  /// when it has no route (an indoor or treadmill workout).
   ingested,
 
   /// A local activity for this watch session already exists. The handoff is
@@ -21,21 +22,16 @@ enum WatchIngestionOutcome {
   /// The watch has not finished the session yet; leave it queued.
   incomplete,
 
-  /// The session carried nothing at all: no points and no recorded duration
-  /// (for example a workout started and immediately discarded). Nothing is
-  /// lost by dropping it, so the handoff is acknowledged.
+  /// The session carried nothing at all: no points, no heart-rate readings and
+  /// no recorded duration (for example a workout started and immediately
+  /// discarded). Nothing is lost by dropping it, so the handoff is
+  /// acknowledged.
   empty,
 
   /// The session carried points, but none this app version can read (a newer
   /// point schema, say). Left queued, NOT acknowledged, so a later app version
   /// can still ingest it instead of the watch deleting the only copy.
   unreadable,
-
-  /// The session has a recorded duration but no GPS track (an indoor or
-  /// treadmill workout). The upload pipeline is GPX-only, so it cannot be
-  /// stored yet; it is left queued, NOT acknowledged, so it survives until
-  /// route-less sessions are supported instead of being silently dropped.
-  noRoute,
 
   /// Persisting failed. The handoff must NOT be acknowledged so the watch
   /// re-delivers it later.
@@ -59,8 +55,9 @@ class WatchIngestionResult {
 }
 
 /// Converts a watch-recorded session into the phone's existing activity
-/// representation: a GPX file plus a `LocalActivityRecord` with a `pending`
-/// upload status, which the durable upload queue then drains.
+/// representation: a GPX file (a TCX file for a session without a route) plus
+/// a `LocalActivityRecord` with a `pending` upload status, which the durable
+/// upload queue then drains.
 ///
 /// Ingestion is **idempotent**: the local activity id is derived
 /// deterministically from the watch source and session id, and every ingested
@@ -91,12 +88,12 @@ class WatchSessionIngestionService {
 
   /// Deterministic local activity id for a watch session.
   ///
-  /// Restricted to the character set the GPX storage accepts so the record id
-  /// and its file name stay in a one-to-one relationship. The encoding is
-  /// injective: letters, digits, and `-` pass through, and every other UTF-16
-  /// code unit (including `_` itself) becomes `_` plus four hex digits. Two
-  /// distinct session ids therefore never share a local id, so one session
-  /// can never be mistaken for a duplicate of another and dropped.
+  /// Restricted to the character set the activity file storage accepts so the
+  /// record id and its file name stay in a one-to-one relationship. The
+  /// encoding is injective: letters, digits, and `-` pass through, and every
+  /// other UTF-16 code unit (including `_` itself) becomes `_` plus four hex
+  /// digits. Two distinct session ids therefore never share a local id, so one
+  /// session can never be mistaken for a duplicate of another and dropped.
   static String localActivityIdFor(WatchSessionHandoff handoff) {
     final encoded = StringBuffer();
     for (final unit in handoff.sessionId.codeUnits) {
@@ -150,23 +147,41 @@ class WatchSessionIngestionService {
         toTrackPoint: (point) => point.toTrackPoint(),
       );
       final state = _stateFor(handoff, localActivityId, runs);
-      if (state.track.pointCount == 0) {
+      final hasRoute = state.track.pointCount > 0;
+      if (!hasRoute) {
         final outcome = _outcomeForTracklessSession(handoff);
-        _diagnostics.recordBreadcrumbSync(
-          DiagnosticsEvents.watchSessionDeferred,
-          details: {'source': handoff.source.name, 'reason': outcome.name},
-        );
-        return WatchIngestionResult(outcome);
+        if (outcome != null) {
+          _diagnostics.recordBreadcrumbSync(
+            DiagnosticsEvents.watchSessionDeferred,
+            details: {'source': handoff.source.name, 'reason': outcome.name},
+          );
+          return WatchIngestionResult(outcome);
+        }
       }
 
-      await _finalizer.finalize(
-        state: state,
-        pages: Stream.value(runs),
-        id: localActivityId,
-        connectionOrigin: handoff.session.connectionOrigin,
-        connectionProfileId: handoff.session.connectionProfileId,
-        saveToHealth: !_watchSavesToHealth,
-      );
+      if (hasRoute) {
+        await _finalizer.finalize(
+          state: state,
+          pages: Stream.value(runs),
+          id: localActivityId,
+          connectionOrigin: handoff.session.connectionOrigin,
+          connectionProfileId: handoff.session.connectionProfileId,
+          saveToHealth: !_watchSavesToHealth,
+        );
+      } else {
+        await _finalizer.finalizeWithoutRoute(
+          state: state,
+          heartRate: [
+            for (final reading in handoff.heartRate) reading.toTrackPoint(),
+          ],
+          pauses: handoff.pauses,
+          distanceMeters: handoff.distanceMeters,
+          id: localActivityId,
+          connectionOrigin: handoff.session.connectionOrigin,
+          connectionProfileId: handoff.session.connectionProfileId,
+          saveToHealth: !_watchSavesToHealth,
+        );
+      }
       await _ledger.record(
         localActivityId,
         healthWorkoutId: handoff.healthWorkoutId,
@@ -180,6 +195,8 @@ class WatchSessionIngestionService {
           'source': handoff.source.name,
           'points': state.track.pointCount,
           'dropped_points': handoff.droppedPointCount,
+          'heart_rate_readings': handoff.heartRate.length,
+          'has_route': hasRoute,
         },
       );
       return WatchIngestionResult(
@@ -201,8 +218,10 @@ class WatchSessionIngestionService {
     }
   }
 
-  /// Classifies a session that produced no track points.
-  WatchIngestionOutcome _outcomeForTracklessSession(
+  /// Classifies a session that produced no track points, or returns `null`
+  /// when it is stored without a route: it has a duration or heart-rate
+  /// readings.
+  WatchIngestionOutcome? _outcomeForTracklessSession(
     WatchSessionHandoff handoff,
   ) {
     if (handoff.droppedPointCount > 0) {
@@ -213,12 +232,12 @@ class WatchSessionIngestionService {
     final hasDuration =
         session.elapsedDurationSeconds > 0 ||
         (endedAt != null && endedAt.isAfter(session.startedAt));
-    return hasDuration
-        ? WatchIngestionOutcome.noRoute
+    return hasDuration || handoff.heartRate.isNotEmpty
+        ? null
         : WatchIngestionOutcome.empty;
   }
 
-  /// Rebuilds the completed recording state the GPX and summary builders
+  /// Rebuilds the completed recording state the GPX, TCX and summary builders
   /// expect from [runs], split with the same segment semantics as the phone
   /// recorders: consecutive points sharing a
   /// [RecordedActivityPoint.segmentIndex] form one track segment, so pauses and
@@ -232,6 +251,8 @@ class WatchSessionIngestionService {
     var endedAt = session.endedAt;
     if (endedAt == null && handoff.points.isNotEmpty) {
       endedAt = handoff.points.last.timestamp;
+    } else if (endedAt == null && handoff.heartRate.isNotEmpty) {
+      endedAt = handoff.heartRate.last.time;
     }
 
     return ActivityRecordingState(

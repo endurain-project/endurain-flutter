@@ -109,7 +109,8 @@ class AppLocalizationsSl extends AppLocalizations {
   String get errorAccountDeletionStepUpFailed => 'Geslo ali koda ni pravilna';
 
   @override
-  String get errorActivityLocalGpxMissing => 'Lokalna datoteka GPX ni na voljo';
+  String get errorActivityLocalGpxMissing =>
+      'Lokalna datoteka aktivnosti ni na voljo';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -143,7 +144,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Vadbe ni bilo mogoče pretvoriti v GPX';
+      'Vadbe ni bilo mogoče pretvoriti v datoteko aktivnosti';
 
   @override
   String get errorHealthImportFailed => 'Vadbe ni bilo mogoče uvoziti';
@@ -641,10 +642,10 @@ class AppLocalizationsSl extends AppLocalizations {
   String get activityDeleteLocal => 'Izbriši lokalno kopijo';
 
   @override
-  String get activityExportGpx => 'Deli datoteko GPX';
+  String get activityExportFile => 'Deli datoteko aktivnosti';
 
   @override
-  String get activityExportGpxSubject => 'GPX aktivnosti Endurain';
+  String get activityExportFileSubject => 'Aktivnost Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle =>
@@ -652,7 +653,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'S tem boste iz te naprave odstranili zapis lokalne aktivnosti in datoteko GPX.';
+      'S tem boste iz te naprave odstranili zapis lokalne aktivnosti in datoteko aktivnosti.';
 
   @override
   String get activityStart => 'Začni';
@@ -774,11 +775,12 @@ class AppLocalizationsSl extends AppLocalizations {
       'Dokončane aktivnosti, shranjene v tej napravi';
 
   @override
-  String get activityRetainUploadedGpx => 'Obdrži naložene datoteke GPX';
+  String get activityRetainUploadedFiles =>
+      'Obdrži naložene datoteke aktivnosti';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Po nalaganju shrani dokončane datoteke poti v zasebno shrambo aplikacije.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Po nalaganju shrani dokončane datoteke aktivnosti v zasebno shrambo aplikacije.';
 
   @override
   String get activityAutoPauseTitle => 'Samodejni premor';
@@ -967,16 +969,16 @@ class AppLocalizationsSl extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Nalaganje';
 
   @override
-  String get activityHistoryGpxStatus => 'Datoteka GPX';
+  String get activityHistoryFileStatus => 'Datoteka aktivnosti';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Zemljevid poti dejavnosti';
 
   @override
-  String get activityHistoryGpxAvailable => 'Shranjeno v tej napravi';
+  String get activityHistoryFileAvailable => 'Shranjeno v tej napravi';
 
   @override
-  String get activityHistoryGpxMissing => 'Ni na voljo v tej napravi';
+  String get activityHistoryFileMissing => 'Ni na voljo v tej napravi';
 
   @override
   String get mapTab => 'Zemljevid';
@@ -1398,6 +1400,9 @@ class AppLocalizationsSl extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Brez poti GPS';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Potreben je dostop do poti';
+
+  @override
   String get healthSyncEmptyState =>
       'V izbranem obdobju ni bilo najdenih vadb.';
 
@@ -1407,11 +1412,11 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Nekatere vadbe so bile preskočene, ker dostop do vadbenih poti ni bil odobren. Odprite Health Connect → Dovoljenja in za Endurain dovolite vadbene poti.';
+      'Nekaterih vadb ni mogoče uvoziti, dokler ni odobren dostop do vadbenih poti. Odprite Health Connect → Dovoljenja in za Endurain dovolite vadbene poti.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Nekatere vadbe so bile preskočene, ker Endurain ni mogel prebrati njihovih poti GPS. V aplikaciji Zdravje odprite svoj profil, nato Aplikacije in storitve, izberite Endurain in dovolite Vadbene poti.';
+  String get healthSyncNoRouteHintIos =>
+      'Vadbe na prostem brez poti GPS se naložijo brez zemljevida. Če aplikacija Zdravje za katero prikazuje pot, v aplikaciji Zdravje odprite svoj profil, nato Aplikacije in storitve, izberite Endurain in vklopite Vadbene poti.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1426,10 +1431,6 @@ class AppLocalizationsSl extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Nove vadbe, ko se aplikacija odpre in, če je dovoljeno, v ozadju.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Te vadbe ne vključujejo poti GPS, zato jih ni mogoče uvoziti. Nekatere aplikacije (kot je Garmin Connect) beležijo dejavnosti v Apple Health, ne da bi delile pot. Vadbe, posnete z Apple Watch, vključujejo poti in jih je mogoče uvoziti.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Ni mogoče uvoziti';

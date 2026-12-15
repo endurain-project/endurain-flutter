@@ -30,6 +30,10 @@ struct WatchRecording: Codable, Equatable {
     /// When the current pause started; nil while running.
     private(set) var pausedAt: Date?
 
+    /// The distance HealthKit last reported, in meters; nil until it did.
+    /// Kept so a workout cut short by a crash still hands its distance over.
+    private(set) var distanceMeters: Double?
+
     init(
         sessionId: String,
         activityType: WatchActivityType,
@@ -45,7 +49,8 @@ struct WatchRecording: Codable, Equatable {
 
     /// Reads a saved recording. One saved before workouts kept the auto-pause
     /// setting ran without it, so it decodes with auto-pause off; one saved
-    /// before they kept their pause history decodes without it.
+    /// before they kept their pause history decodes without it, and one saved
+    /// before they kept their distance decodes without a distance.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         sessionId = try container.decode(String.self, forKey: .sessionId)
@@ -63,6 +68,7 @@ struct WatchRecording: Codable, Equatable {
             ?? false
         pauses = try container.decodeIfPresent([DateInterval].self, forKey: .pauses) ?? []
         pausedAt = try container.decodeIfPresent(Date.self, forKey: .pausedAt)
+        distanceMeters = try container.decodeIfPresent(Double.self, forKey: .distanceMeters)
     }
 
     var isPaused: Bool {
@@ -75,6 +81,17 @@ struct WatchRecording: Codable, Equatable {
             return activeSecondsBeforeCurrentRun
         }
         return activeSecondsBeforeCurrentRun + max(0, date.timeIntervalSince(runStart))
+    }
+
+    /// Whether the clock ran at [date]: not before the start, nor in a pause.
+    func isRunning(at date: Date) -> Bool {
+        guard date >= startedAt else { return false }
+        if let pausedAt, date >= pausedAt { return false }
+        return !pauses.contains { $0.start <= date && date < $0.end }
+    }
+
+    mutating func noteDistance(_ meters: Double) {
+        distanceMeters = meters
     }
 
     /// Stops the clock at [date]; [automatically] says auto-pause made the
@@ -96,6 +113,37 @@ struct WatchRecording: Codable, Equatable {
         currentRunStartedAt = date
         segmentIndex += 1
         pausedAutomatically = false
+    }
+}
+
+/// One heart-rate reading of the workout, whether or not a GPS fix came with
+/// it. Serializes as the `heartRate` entries of the handoff envelope.
+struct WatchHeartRateReading: Equatable {
+    let timestamp: Date
+    let bpm: Int
+
+    func jsonObject() -> [String: Any] {
+        return [
+            "t": WatchProtocol.timestamp(timestamp),
+            "bpm": bpm,
+        ]
+    }
+
+    init(timestamp: Date, bpm: Int) {
+        self.timestamp = timestamp
+        self.bpm = bpm
+    }
+
+    /// Reads a logged reading; the segment index that lines logged by
+    /// earlier builds carry is ignored.
+    init?(json: [String: Any]) {
+        guard let time = json["t"] as? String,
+              let timestamp = WatchProtocol.date(fromTimestamp: time),
+              let bpm = (json["bpm"] as? NSNumber)?.intValue
+        else {
+            return nil
+        }
+        self.init(timestamp: timestamp, bpm: bpm)
     }
 }
 
@@ -192,7 +240,8 @@ struct WatchRecordedPoint: Equatable {
 }
 
 /// Durable copy of the workout being recorded on the watch: the timing state
-/// in `recording.json` and the points appended to `points.jsonl`.
+/// in `recording.json`, the points appended to `points.jsonl` and the
+/// heart-rate readings appended to `heartrate.jsonl`.
 ///
 /// Lets a workout interrupted by a crash or a forced quit be resumed, or at
 /// least finished and sent, instead of being lost.
@@ -214,6 +263,10 @@ final class WatchRecordingStore {
         return directory.appendingPathComponent("points.jsonl")
     }
 
+    private var heartRateURL: URL {
+        return directory.appendingPathComponent("heartrate.jsonl")
+    }
+
     /// Starts a new recording, discarding any previous one.
     func begin(_ recording: WatchRecording) throws {
         clear()
@@ -221,6 +274,7 @@ final class WatchRecordingStore {
         try? WatchStorage.excludeFromBackup(directory)
         try update(recording)
         try Data().write(to: pointsURL, options: .atomic)
+        try Data().write(to: heartRateURL, options: .atomic)
     }
 
     func update(_ recording: WatchRecording) throws {
@@ -228,24 +282,44 @@ final class WatchRecordingStore {
     }
 
     func append(_ points: [WatchRecordedPoint]) throws {
-        guard !points.isEmpty else { return }
-        var lines = Data()
-        for point in points {
-            let line = try JSONSerialization.data(withJSONObject: point.jsonObject())
-            lines.append(line)
-            lines.append(0x0A)
-        }
-        try appendLogData(lines, to: pointsURL)
+        try appendLines(points.map { $0.jsonObject() }, to: pointsURL)
     }
 
-    /// The unfinished recording and its points, or nil when there is none.
-    /// A corrupt line (for example one cut short by a crash) is skipped.
+    private func appendLines(_ objects: [[String: Any]], to file: URL) throws {
+        guard !objects.isEmpty else { return }
+        var lines = Data()
+        for object in objects {
+            lines.append(try JSONSerialization.data(withJSONObject: object))
+            lines.append(0x0A)
+        }
+        try appendLogData(lines, to: file)
+    }
+
+    /// The valid lines of a line-per-record file; a corrupt one is skipped.
+    private func records(in file: URL) -> [[String: Any]] {
+        guard let contents = try? Data(contentsOf: file) else { return [] }
+        return contents.split(separator: 0x0A).compactMap { line in
+            (try? JSONSerialization.jsonObject(with: Data(line))) as? [String: Any]
+        }
+    }
+
+    func appendHeartRates(_ readings: [WatchHeartRateReading]) throws {
+        try appendLines(readings.map { $0.jsonObject() }, to: heartRateURL)
+    }
+
+    /// The unfinished recording with its points and heart-rate readings, or
+    /// nil when there is none. A corrupt line (for example one cut short by a
+    /// crash) is skipped.
     ///
     /// A `recording.json` that exists but cannot be read or decoded is
     /// unrecoverable (the timing state is lost), so it is cleared here, as
     /// the Wear OS store does: left on disk, it would be read and rejected at
     /// every launch, and its route would stay on the watch for nothing.
-    func load() -> (recording: WatchRecording, points: [WatchRecordedPoint])? {
+    func load() -> (
+        recording: WatchRecording,
+        points: [WatchRecordedPoint],
+        heartRates: [WatchHeartRateReading]
+    )? {
         guard fileManager.fileExists(atPath: recordingURL.path) else {
             return nil
         }
@@ -255,19 +329,11 @@ final class WatchRecordingStore {
             clear()
             return nil
         }
-        var points: [WatchRecordedPoint] = []
-        if let contents = try? Data(contentsOf: pointsURL) {
-            for line in contents.split(separator: 0x0A) where !line.isEmpty {
-                guard let object = try? JSONSerialization.jsonObject(with: Data(line)),
-                      let json = object as? [String: Any],
-                      let point = WatchRecordedPoint(json: json)
-                else {
-                    continue
-                }
-                points.append(point)
-            }
-        }
-        return (recording, points)
+        return (
+            recording,
+            records(in: pointsURL).compactMap { WatchRecordedPoint(json: $0) },
+            records(in: heartRateURL).compactMap { WatchHeartRateReading(json: $0) }
+        )
     }
 
     func clear() {

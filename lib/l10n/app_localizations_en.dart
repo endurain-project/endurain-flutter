@@ -112,7 +112,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'The local GPX file is not available';
+      'The local activity file is not available';
 
   @override
   String get errorActivityLocalLoadFailed => 'Could not load local activities';
@@ -141,7 +141,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get errorHealthGpxBuildFailed => 'Could not convert workout to GPX';
+  String get errorHealthGpxBuildFailed =>
+      'Could not convert the workout to an activity file';
 
   @override
   String get errorHealthImportFailed => 'Could not import workout';
@@ -636,17 +637,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityDeleteLocal => 'Delete local copy';
 
   @override
-  String get activityExportGpx => 'Share GPX file';
+  String get activityExportFile => 'Share activity file';
 
   @override
-  String get activityExportGpxSubject => 'Endurain activity GPX';
+  String get activityExportFileSubject => 'Endurain activity';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Delete local activity?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'This removes the local activity record and GPX file from this device.';
+      'This removes the local activity record and activity file from this device.';
 
   @override
   String get activityStart => 'Start';
@@ -767,11 +768,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Completed activities saved on this device';
 
   @override
-  String get activityRetainUploadedGpx => 'Keep uploaded GPX files';
+  String get activityRetainUploadedFiles => 'Keep uploaded activity files';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Stores completed route files in private app storage after upload.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Stores completed activity files in private app storage after upload.';
 
   @override
   String get activityAutoPauseTitle => 'Auto-pause';
@@ -942,16 +943,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Upload';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX file';
+  String get activityHistoryFileStatus => 'Activity file';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Map of the activity\'s route';
 
   @override
-  String get activityHistoryGpxAvailable => 'Saved on this device';
+  String get activityHistoryFileAvailable => 'Saved on this device';
 
   @override
-  String get activityHistoryGpxMissing => 'Not available on this device';
+  String get activityHistoryFileMissing => 'Not available on this device';
 
   @override
   String get mapTab => 'Map';
@@ -1356,6 +1357,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'No GPS route';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Route access needed';
+
+  @override
   String get healthSyncEmptyState =>
       'No workouts found in the selected date range.';
 
@@ -1365,11 +1369,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Some workouts were skipped because exercise-route access was not granted. Open Health Connect → Permissions and allow exercise routes for Endurain.';
+      'Some workouts can\'t be imported until exercise-route access is granted. Open Health Connect → Permissions and allow exercise routes for Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Some workouts were skipped because Endurain could not read their GPS routes. In the Health app, open your profile, then Apps and Services, select Endurain, and allow Workout Routes.';
+  String get healthSyncNoRouteHintIos =>
+      'Outdoor workouts without a GPS route upload without a map. If Apple Health shows a route for one, open your profile in the Health app, then Apps and Services, select Endurain, and turn on Workout Routes.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1384,10 +1388,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'New workouts, when the app opens and, if allowed, in the background.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'These workouts don\'t include a GPS route, so they can\'t be imported. Some apps (like Garmin Connect) record activities to Apple Health without sharing the route. Workouts recorded with Apple Watch include routes and can be imported.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Non-importable';

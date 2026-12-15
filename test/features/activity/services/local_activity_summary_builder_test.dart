@@ -4,7 +4,7 @@ import 'package:endurain/features/activity/models/activity_track_metrics.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
-import 'package:endurain/features/activity/models/stored_gpx.dart';
+import 'package:endurain/features/activity/models/stored_activity_file.dart';
 import 'package:endurain/features/activity/services/local_activity_summary_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,7 +31,7 @@ void main() {
       final record = builder.build(
         state: state,
         id: 'activity_1',
-        gpx: const StoredGpx(
+        file: const StoredActivityFile(
           fileName: 'activity_1.gpx',
           metrics: ActivityTrackMetrics(
             distanceMeters: 223,
@@ -51,7 +51,7 @@ void main() {
       expect(record.id, 'activity_1');
       expect(record.activityType, ActivityType.run);
       expect(record.elapsedDurationSeconds, 150);
-      expect(record.gpxFileName, 'activity_1.gpx');
+      expect(record.activityFileName, 'activity_1.gpx');
       expect(record.movingDurationSeconds, 110.5);
       expect(record.distanceMeters, 223);
       expect(record.averageSpeedMetersPerSecond, 2.01);
@@ -80,7 +80,7 @@ void main() {
         final record = builder.build(
           state: state,
           id: 'activity_2',
-          gpx: _gpx('activity_2.gpx'),
+          file: _gpx('activity_2.gpx'),
           createdAt: DateTime.utc(2026, 6, 2, 10),
         );
 
@@ -99,7 +99,7 @@ void main() {
         () => builder.build(
           state: state,
           id: 'activity_4',
-          gpx: _gpx('activity_4.gpx'),
+          file: _gpx('activity_4.gpx'),
           createdAt: DateTime.utc(2026, 6, 2, 10),
         ),
         throwsA(
@@ -114,7 +114,7 @@ void main() {
   });
 }
 
-StoredGpx _gpx(String fileName) => StoredGpx(
+StoredActivityFile _gpx(String fileName) => StoredActivityFile(
   fileName: fileName,
   metrics: const ActivityTrackMetrics(
     distanceMeters: 0,

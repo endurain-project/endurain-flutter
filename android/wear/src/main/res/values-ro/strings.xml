@@ -14,7 +14,7 @@
     <string name="saving">Se salvează…</string>
     <string name="workout_saved">Antrenament salvat</string>
     <string name="summary_uploads">Endurain de pe telefon îl va încărca la următoarea deschidere.</string>
-    <string name="summary_no_route">Nu s-a înregistrat niciun traseu GPS, așa că acest antrenament nu poate fi încărcat încă.</string>
+    <string name="summary_no_route">Nu s-a înregistrat niciun traseu GPS. Endurain de pe telefon îl va încărca fără hartă la următoarea deschidere.</string>
     <string name="waiting_for_phone">Se așteaptă Endurain pe telefon: %1$d</string>
     <string name="permissions_needed">Endurain are nevoie de locația exactă pentru a înregistra un antrenament.</string>
     <string name="permissions_blocked">Locația este dezactivată pentru Endurain. Activeaz-o în Setări pentru a înregistra antrenamente.</string>

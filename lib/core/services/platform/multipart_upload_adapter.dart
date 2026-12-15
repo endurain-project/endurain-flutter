@@ -59,7 +59,7 @@ class HttpMultipartUploadAdapter implements MultipartUploadAdapter {
     // a bare client that would auto-follow a redirect and re-send the bearer
     // token. A multipart body cannot be replayed, so the policy returns the
     // redirect response unfollowed and the upload fails visibly instead of
-    // shipping the token (and the GPX) to whatever the server pointed at.
+    // shipping the token (and the file) to whatever the server pointed at.
     return _client.send(request);
   }
 }

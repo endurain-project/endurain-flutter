@@ -17,8 +17,9 @@ import 'package:endurain/features/health/models/health_workout_changes.dart';
 ///   other personally-identifiable information. Diagnostic breadcrumbs should
 ///   contain only sanitised counts or error codes.
 abstract class HealthPlatformAdapter {
-  /// Number of workouts in the last read whose route data could not be read
-  /// because route access was unavailable or denied.
+  /// Number of workouts in the last read whose route Health Connect withheld
+  /// because route access was not granted; they are marked
+  /// [HealthWorkout.routeWithheld].
   int get routeConsentDeniedCount;
 
   /// Whether the last read could not reach data older than the platform's
@@ -74,8 +75,10 @@ abstract class HealthPlatformAdapter {
   /// sync is unavailable.
   ///
   /// Route data (GPS track points) is fetched and merged into each
-  /// [HealthWorkout.route] where available. Workouts for which route consent
-  /// has not been granted will have an empty [HealthWorkout.route].
+  /// [HealthWorkout.route] where available, and each workout keeps its heart
+  /// rate in [HealthWorkout.heartRate]. A workout whose route consent has not
+  /// been granted has an empty [HealthWorkout.route] and is marked
+  /// [HealthWorkout.routeWithheld].
   ///
   /// Workouts whose source id [exclude] returns `true` for (already imported,
   /// for example) are left out before their route and heart rate are merged,

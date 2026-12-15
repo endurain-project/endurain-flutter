@@ -18,7 +18,7 @@ import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
 import 'package:endurain/features/health/repositories/health_sync_settings_repository.dart';
 import 'package:endurain/features/health/services/health_sync_service.dart';
-import 'package:endurain/features/health/services/health_workout_gpx_builder.dart';
+import 'package:endurain/features/health/services/health_workout_file_builder.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -57,14 +57,31 @@ void main() {
   final start = DateTime.utc(2025, 6, 1, 9, 0);
   final end = DateTime.utc(2025, 6, 1, 10, 0);
 
-  HealthWorkout makeWorkout(String id, {bool hasRoute = true}) => HealthWorkout(
+  HealthWorkout makeWorkout(
+    String id, {
+    bool hasRoute = true,
+    bool routeWithheld = false,
+    bool routeMayArrive = false,
+    DateTime? endedAt,
+  }) => HealthWorkout(
     sourceId: id,
+    routeWithheld: routeWithheld,
+    routeMayArrive: routeMayArrive,
     type: HealthWorkoutType.run,
     startedAt: start,
-    endedAt: end,
+    endedAt: endedAt ?? end,
     route: hasRoute
         ? [HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start)]
         : const [],
+  );
+
+  /// An outdoor workout without a route that ended 10 minutes before the
+  /// service's clock, so automatic imports still hold it back.
+  HealthWorkout heldWorkout(String id) => makeWorkout(
+    id,
+    hasRoute: false,
+    routeMayArrive: true,
+    endedAt: DateTime.utc(2025, 6, 1, 10, 50),
   );
 
   late Directory tempDir;
@@ -108,7 +125,7 @@ void main() {
       importRepository: HealthImportRepository(store: importStore),
       localActivities: localActivities,
       uploadQueue: uploadQueue,
-      gpxBuilder: const HealthWorkoutGpxBuilder(),
+      fileBuilder: const HealthWorkoutFileBuilder(),
       syncSettings: makeSyncSettings(),
       diagnostics: const NoopDiagnosticsRecorder(),
       healthSyncEnabled: true,
@@ -132,7 +149,7 @@ void main() {
         importRepository: HealthImportRepository(store: importStore),
         localActivities: localActivities,
         uploadQueue: uploadQueue,
-        gpxBuilder: const HealthWorkoutGpxBuilder(),
+        fileBuilder: const HealthWorkoutFileBuilder(),
         syncSettings: makeSyncSettings(),
         diagnostics: const NoopDiagnosticsRecorder(),
         healthSyncEnabled: false,
@@ -316,15 +333,17 @@ void main() {
       },
     );
 
-    test('includes no-route workouts as non-importable candidates', () async {
+    test('lists workouts without a route as importable candidates, but '
+        'not the ones whose route is withheld', () async {
       adapter.workouts = [
         makeWorkout('w1', hasRoute: false),
         makeWorkout('w2'),
+        makeWorkout('w3', hasRoute: false, routeWithheld: true),
       ];
       final result = await _listImportable(service);
-      expect(result, hasLength(2));
-      expect(result.where((w) => w.hasRoute), hasLength(1));
-      expect(result.where((w) => !w.hasRoute), hasLength(1));
+      expect(result, hasLength(3));
+      expect(result.where((w) => w.isImportable), hasLength(2));
+      expect(result.where((w) => w.routeWithheld), hasLength(1));
     });
 
     test('exposes route consent denied count from adapter', () async {
@@ -501,8 +520,10 @@ void main() {
       expect(pending.single.id, pending.single.idempotencyKey);
     });
 
-    test('skips no-route workouts', () async {
-      adapter.workouts = [makeWorkout('w1', hasRoute: false)];
+    test('skips workouts whose route is withheld', () async {
+      adapter.workouts = [
+        makeWorkout('w1', hasRoute: false, routeWithheld: true),
+      ];
       await _listImportable(service);
 
       final result = await service.importWorkouts(['w1']);
@@ -511,6 +532,33 @@ void main() {
       expect(
         await importStore.isImported(profileId: profile.id, sourceId: 'w1'),
         isFalse,
+      );
+    });
+
+    test('imports a workout without a route as a TCX activity', () async {
+      adapter.workouts = [makeWorkout('w1', hasRoute: false)];
+      await _listImportable(service);
+
+      final result = await service.importWorkouts(['w1']);
+
+      expect(result.imported, 1);
+      final pending = await localActivities.listByUploadStatus({
+        LocalActivityUploadStatus.pending,
+      });
+      expect(pending.single.activityFileName, endsWith('.tcx'));
+      expect(pending.single.pointCount, 0);
+    });
+
+    test('imports a workout held back from automatic imports', () async {
+      adapter.workouts = [heldWorkout('held')];
+      await _listImportable(service);
+
+      final result = await service.importWorkouts(['held']);
+
+      expect(result.imported, 1);
+      expect(
+        await importStore.isImported(profileId: profile.id, sourceId: 'held'),
+        isTrue,
       );
     });
 
@@ -571,7 +619,7 @@ void main() {
         importRepository: HealthImportRepository(store: importStore),
         localActivities: localActivities,
         uploadQueue: uploadQueue,
-        gpxBuilder: const HealthWorkoutGpxBuilder(),
+        fileBuilder: const HealthWorkoutFileBuilder(),
         syncSettings: makeSyncSettings(),
         diagnostics: const NoopDiagnosticsRecorder(),
         healthSyncEnabled: true,
@@ -614,6 +662,40 @@ void main() {
     });
   });
 
+  group('importIncremental', () {
+    final bounds = HealthImportBounds(
+      startInclusive: DateTime.utc(2025, 5, 31),
+      endExclusive: DateTime.utc(2025, 6, 2),
+    );
+
+    test('reports when the first held workout stops being held', () async {
+      adapter.workouts = [
+        makeWorkout(
+          'later',
+          hasRoute: false,
+          routeMayArrive: true,
+          endedAt: DateTime.utc(2025, 6, 1, 10, 55),
+        ),
+        heldWorkout('held'),
+        makeWorkout('w1'),
+      ];
+
+      final result = await service.importIncremental(profile, bounds);
+
+      expect(result.imported, 1);
+      expect(result.heldUntil, DateTime.utc(2025, 6, 1, 11, 50));
+    });
+
+    test('reports no hold when nothing is held back', () async {
+      adapter.workouts = [makeWorkout('w1')];
+
+      final result = await service.importIncremental(profile, bounds);
+
+      expect(result.imported, 1);
+      expect(result.heldUntil, isNull);
+    });
+  });
+
   group('importAll', () {
     test('always discovers only the default range', () async {
       adapter.workoutPages = [
@@ -640,11 +722,11 @@ void main() {
       );
     });
 
-    test('imports all route-bearing candidates from listImportable', () async {
+    test('imports all importable candidates from listImportable', () async {
       adapter.workouts = [
         makeWorkout('w1'),
-        makeWorkout('w2'),
-        makeWorkout('w3', hasRoute: false),
+        makeWorkout('w2', hasRoute: false),
+        makeWorkout('w3', hasRoute: false, routeWithheld: true),
       ];
       await _listImportable(service);
 
@@ -662,6 +744,18 @@ void main() {
       expect(
         await importStore.isImported(profileId: profile.id, sourceId: 'w3'),
         isFalse,
+      );
+    });
+
+    test('imports a workout held back from automatic imports', () async {
+      adapter.workouts = [heldWorkout('held')];
+
+      final result = await service.importAll();
+
+      expect(result.imported, 1);
+      expect(
+        await importStore.isImported(profileId: profile.id, sourceId: 'held'),
+        isTrue,
       );
     });
 
@@ -696,7 +790,7 @@ void main() {
         importRepository: HealthImportRepository(store: importStore),
         localActivities: localActivities,
         uploadQueue: uploadQueue,
-        gpxBuilder: const HealthWorkoutGpxBuilder(),
+        fileBuilder: const HealthWorkoutFileBuilder(),
         syncSettings: makeSyncSettings(),
         diagnostics: const NoopDiagnosticsRecorder(),
         healthSyncEnabled: true,
@@ -730,7 +824,7 @@ void main() {
           importRepository: HealthImportRepository(store: importStore),
           localActivities: localActivities,
           uploadQueue: uploadQueue,
-          gpxBuilder: const HealthWorkoutGpxBuilder(),
+          fileBuilder: const HealthWorkoutFileBuilder(),
           syncSettings: makeSyncSettings(),
           diagnostics: const NoopDiagnosticsRecorder(),
           healthSyncEnabled: true,
@@ -848,7 +942,7 @@ void main() {
         importRepository: HealthImportRepository(store: importStore),
         localActivities: localActivities,
         uploadQueue: uploadQueue,
-        gpxBuilder: const HealthWorkoutGpxBuilder(),
+        fileBuilder: const HealthWorkoutFileBuilder(),
         syncSettings: makeSyncSettings(),
         diagnostics: const NoopDiagnosticsRecorder(),
         healthSyncEnabled: true,

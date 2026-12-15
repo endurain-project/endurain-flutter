@@ -14,7 +14,7 @@
     <string name="saving">正在保存…</string>
     <string name="workout_saved">锻炼已保存</string>
     <string name="summary_uploads">手机上的 Endurain 下次打开时会上传它。</string>
-    <string name="summary_no_route">未记录 GPS 路线，因此暂时无法上传此锻炼。</string>
+    <string name="summary_no_route">未记录 GPS 路线。手机上的 Endurain 下次打开时会不带地图上传它。</string>
     <string name="waiting_for_phone">等待手机上的 Endurain：%1$d</string>
     <string name="permissions_needed">Endurain 需要精确位置才能记录锻炼。</string>
     <string name="permissions_blocked">Endurain 的位置权限已关闭。请在设置中开启以记录锻炼。</string>

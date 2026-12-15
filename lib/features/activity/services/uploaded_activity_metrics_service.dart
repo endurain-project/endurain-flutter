@@ -14,6 +14,13 @@ typedef ServerActivityFetcher = Future<Map<String, dynamic>> Function(
   String? expectedProfileId,
 });
 
+/// What [UploadedActivityMetricsService.refresh] made of an uploaded record:
+/// the record, and the server activity it read when it could.
+typedef UploadedActivityRefresh = ({
+  LocalActivityRecord record,
+  Map<String, dynamic>? activity,
+});
+
 /// Stores the metrics the server has for an uploaded activity.
 ///
 /// They equal the ones computed on the device unless the server already had a
@@ -30,18 +37,20 @@ class UploadedActivityMetricsService {
   final DiagnosticsRecorder _diagnostics;
 
   /// Stores the metrics of the activity [serverActivityId] in the uploaded
-  /// [record] and returns it.
+  /// [record] and returns it with the activity read, so no one reads it again.
   ///
   /// Never throws: the upload succeeded, so on a failure the record keeps the
-  /// metrics computed on the device and is returned as it is.
-  Future<LocalActivityRecord> refresh({
+  /// metrics computed on the device and is returned as it is, with the activity
+  /// when it was read but had no metrics.
+  Future<UploadedActivityRefresh> refresh({
     required LocalActivityRecord record,
     required String serverActivityId,
     required LocalActivityRepository repository,
     required DateTime Function() now,
   }) async {
+    Map<String, dynamic>? activity;
     try {
-      final activity = await _fetch(
+      activity = await _fetch(
         serverActivityId,
         expectedOrigin: record.connectionOrigin,
         expectedProfileId: record.connectionProfileId,
@@ -50,13 +59,13 @@ class UploadedActivityMetricsService {
           .withMetrics(_metricsOf(activity))
           .copyWith(updatedAt: now().toUtc());
       await repository.updateIfPresent(refreshed);
-      return refreshed;
+      return (record: refreshed, activity: activity);
     } catch (error) {
       _diagnostics.recordBreadcrumbSync(
         DiagnosticsEvents.activityServerMetricsFailed,
         details: {'id': record.id, ...diagnosticErrorDetails(error)},
       );
-      return record;
+      return (record: record, activity: activity);
     }
   }
 

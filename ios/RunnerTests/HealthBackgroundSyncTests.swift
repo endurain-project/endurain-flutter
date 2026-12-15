@@ -1,10 +1,13 @@
+@preconcurrency import Flutter
 import HealthKit
 import XCTest
 
 @testable import Runner
 
-/// Unit tests for the pure parts of automatic health import on iOS: the
-/// changes token's wire form and how HealthKit deliveries group into runs.
+/// Unit tests for automatic health import on iOS: the changes token's wire
+/// form, how HealthKit deliveries and recheck tasks group into runs, and the
+/// recheck task's scheduling and completion, with `BGTaskScheduler` and the
+/// task replaced by fakes.
 @MainActor
 final class HealthBackgroundSyncTests: XCTestCase {
 
@@ -45,13 +48,13 @@ final class HealthBackgroundSyncTests: XCTestCase {
 
   func testTheFirstDeliveryStartsARun() {
     var runs = HealthBackgroundRuns()
-    var completed = 0
+    var outcomes: [Bool] = []
 
-    XCTAssertTrue(runs.request { completed += 1 })
+    XCTAssertTrue(runs.request { outcomes.append($0) })
     let (completions, startFollowUp) = runs.finish()
-    completions.forEach { $0() }
+    completions.forEach { $0(true) }
 
-    XCTAssertEqual(completed, 1)
+    XCTAssertEqual(outcomes, [true])
     XCTAssertFalse(startFollowUp)
     XCTAssertFalse(runs.isRunning)
   }
@@ -59,22 +62,209 @@ final class HealthBackgroundSyncTests: XCTestCase {
   func testDeliveriesDuringARunWaitForOneFollowUpRun() {
     var runs = HealthBackgroundRuns()
     var completed: [String] = []
-    _ = runs.request { completed.append("first") }
+    _ = runs.request { _ in completed.append("first") }
 
-    XCTAssertFalse(runs.request { completed.append("second") })
-    XCTAssertFalse(runs.request { completed.append("third") })
+    XCTAssertFalse(runs.request { _ in completed.append("second") })
+    XCTAssertFalse(runs.request { _ in completed.append("third") })
     let first = runs.finish()
-    first.completions.forEach { $0() }
+    first.completions.forEach { $0(true) }
 
     XCTAssertEqual(completed, ["first"])
     XCTAssertTrue(first.startFollowUp)
     XCTAssertTrue(runs.isRunning)
 
     let followUp = runs.finish()
-    followUp.completions.forEach { $0() }
+    followUp.completions.forEach { $0(true) }
 
     XCTAssertEqual(completed, ["first", "second", "third"])
     XCTAssertFalse(followUp.startFollowUp)
     XCTAssertFalse(runs.isRunning)
   }
+
+  // MARK: - Recheck task
+
+  private var defaults: UserDefaults!
+  private var scheduler: FakeRecheckScheduler!
+  private var sync: HealthBackgroundSync!
+
+  override func setUp() async throws {
+    try await super.setUp()
+    defaults = UserDefaults(suiteName: "HealthBackgroundSyncTests")
+    defaults.removePersistentDomain(forName: "HealthBackgroundSyncTests")
+    scheduler = FakeRecheckScheduler()
+    sync = HealthBackgroundSync(defaults: defaults, recheck: scheduler)
+  }
+
+  override func tearDown() async throws {
+    defaults.removePersistentDomain(forName: "HealthBackgroundSyncTests")
+    try await super.tearDown()
+  }
+
+  func testARecheckIsSubmittedOnlyWhileBackgroundImportIsOn() throws {
+    let first = Date(timeIntervalSince1970: 1_748_777_400)
+    let second = first.addingTimeInterval(600)
+
+    try sync.scheduleRecheck(at: first)
+    XCTAssertEqual(scheduler.submitted, [])
+
+    defaults.set(true, forKey: HealthBackgroundSync.scheduledKey)
+    try sync.scheduleRecheck(at: first)
+    try sync.scheduleRecheck(at: second)
+
+    XCTAssertEqual(scheduler.submitted, [first, second])
+  }
+
+  func testTurningBackgroundImportOffCancelsThePendingRecheck() async throws {
+    try await sync.setScheduled(false)
+
+    XCTAssertEqual(scheduler.cancelled, 1)
+  }
+
+  func testTheChannelPassesTheRecheckTimeOn() {
+    var dates: [Date] = []
+    let channel = HealthBackgroundSyncChannel(
+      setScheduled: { _ in },
+      scheduleRecheck: { dates.append($0) },
+      onListen: { _ in },
+      onFinished: { _ in }
+    )
+    var replies: [Any?] = []
+
+    channel.handle(FlutterMethodCall(
+      methodName: HealthBackgroundSyncChannel.scheduleRecheckMethod,
+      arguments: [HealthBackgroundSyncChannel.atArgument: 1_748_777_400_000]
+    )) { replies.append($0) }
+    channel.handle(FlutterMethodCall(
+      methodName: HealthBackgroundSyncChannel.scheduleRecheckMethod,
+      arguments: [HealthBackgroundSyncChannel.atArgument: "soon"]
+    )) { replies.append($0) }
+
+    XCTAssertEqual(dates, [Date(timeIntervalSince1970: 1_748_777_400)])
+    XCTAssertEqual(replies.count, 2)
+    XCTAssertNil(replies[0] ?? nil)
+    XCTAssertEqual(
+      (replies[1] as? FlutterError)?.code,
+      HealthBackgroundSyncChannel.invalidArgumentsError
+    )
+  }
+
+  func testARecheckTaskCompletesWithTheOutcomeOfItsRun() {
+    let messenger = FakeMessenger()
+    let channel = listeningChannel(on: messenger)
+    let task = FakeRecheckTask()
+
+    sync.runRecheck(task)
+
+    XCTAssertEqual(messenger.pendingReplies, 1, "the run is sent to Dart")
+    XCTAssertNotNil(task.expirationHandler)
+    XCTAssertEqual(task.completions, [])
+
+    messenger.reply(true)
+
+    XCTAssertEqual(task.completions, [true])
+    withExtendedLifetime(channel) {}
+  }
+
+  func testAnExpiredRecheckTaskEndsItsRunAndCompletesOnce() async throws {
+    let messenger = FakeMessenger()
+    let channel = listeningChannel(on: messenger)
+    let task = FakeRecheckTask()
+    let completed = expectation(description: "the task completes")
+    task.onCompleted = { completed.fulfill() }
+    sync.runRecheck(task)
+
+    try XCTUnwrap(task.expirationHandler)()
+    await fulfillment(of: [completed], timeout: 1)
+
+    XCTAssertEqual(task.completions, [false])
+
+    // The expired run is over: the next request starts a run of its own, and
+    // the late reply of the expired run is ignored.
+    let next = FakeRecheckTask()
+    sync.runRecheck(next)
+    XCTAssertEqual(messenger.pendingReplies, 2)
+    messenger.reply(true)
+    XCTAssertEqual(next.completions, [])
+    messenger.reply(true)
+    XCTAssertEqual(next.completions, [true])
+    XCTAssertEqual(task.completions, [false])
+    withExtendedLifetime(channel) {}
+  }
+
+  func testInfoPlistPermitsTheRecheckTask() {
+    let identifiers = Bundle.main.object(
+      forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers"
+    ) as? [String]
+    let modes = Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String]
+
+    XCTAssertEqual(identifiers, [BackgroundRefreshRecheckScheduler.identifier])
+    XCTAssertTrue(modes?.contains("fetch") == true)
+  }
+
+  /// A channel on `messenger` that the sync hands its runs to.
+  private func listeningChannel(on messenger: FakeMessenger) -> HealthBackgroundSyncChannel {
+    let channel = HealthBackgroundSyncChannel(
+      setScheduled: { _ in },
+      scheduleRecheck: { _ in },
+      onListen: { _ in },
+      onFinished: { _ in }
+    )
+    channel.register(with: messenger)
+    sync.listen(channel)
+    return channel
+  }
+}
+
+private final class FakeRecheckScheduler: HealthRecheckScheduling {
+  var submitted: [Date] = []
+  var cancelled = 0
+
+  func submit(at date: Date) throws {
+    submitted.append(date)
+  }
+
+  func cancel() {
+    cancelled += 1
+  }
+}
+
+private final class FakeRecheckTask: HealthRecheckTask {
+  var expirationHandler: (() -> Void)?
+  var completions: [Bool] = []
+  var onCompleted: (() -> Void)?
+
+  func setTaskCompleted(success: Bool) {
+    completions.append(success)
+    onCompleted?()
+  }
+}
+
+/// Holds the replies to what the channel sends, so a test answers a run when
+/// it chooses.
+private final class FakeMessenger: NSObject, FlutterBinaryMessenger {
+  private var replies: [FlutterBinaryReply] = []
+
+  var pendingReplies: Int { replies.count }
+
+  func reply(_ value: Any?) {
+    let reply = replies.removeFirst()
+    reply(FlutterStandardMethodCodec.sharedInstance().encodeSuccessEnvelope(value))
+  }
+
+  func send(onChannel channel: String, message: Data?) {}
+
+  func send(onChannel channel: String, message: Data?, binaryReply callback: FlutterBinaryReply?) {
+    if let callback {
+      replies.append(callback)
+    }
+  }
+
+  func setMessageHandlerOnChannel(
+    _ channel: String,
+    binaryMessageHandler handler: FlutterBinaryMessageHandler?
+  ) -> FlutterBinaryMessengerConnection {
+    0
+  }
+
+  func cleanUpConnection(_ connection: FlutterBinaryMessengerConnection) {}
 }

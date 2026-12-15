@@ -111,7 +111,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Lokalny plik GPX jest niedostępny';
+      'Lokalny plik aktywności jest niedostępny';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -145,7 +145,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Nie można przekonwertować treningu na GPX';
+      'Nie można przekonwertować treningu na plik aktywności';
 
   @override
   String get errorHealthImportFailed => 'Nie można zaimportować treningu';
@@ -649,17 +649,17 @@ class AppLocalizationsPl extends AppLocalizations {
   String get activityDeleteLocal => 'Usuń lokalną kopię';
 
   @override
-  String get activityExportGpx => 'Udostępnij plik GPX';
+  String get activityExportFile => 'Udostępnij plik aktywności';
 
   @override
-  String get activityExportGpxSubject => 'Plik GPX aktywności Endurain';
+  String get activityExportFileSubject => 'Aktywność Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Usunąć lokalną aktywność?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Spowoduje to usunięcie lokalnego rekordu aktywności i pliku GPX z tego urządzenia.';
+      'Spowoduje to usunięcie lokalnego rekordu aktywności i pliku aktywności z tego urządzenia.';
 
   @override
   String get activityStart => 'Rozpocznij';
@@ -781,11 +781,12 @@ class AppLocalizationsPl extends AppLocalizations {
       'Ukończone aktywności zapisane na tym urządzeniu';
 
   @override
-  String get activityRetainUploadedGpx => 'Zachowaj przesłane pliki GPX';
+  String get activityRetainUploadedFiles =>
+      'Zachowaj przesłane pliki aktywności';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Zapisuje ukończone pliki tras w prywatnej pamięci aplikacji po przesłaniu.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Zapisuje ukończone pliki aktywności w prywatnej pamięci aplikacji po przesłaniu.';
 
   @override
   String get activityAutoPauseTitle => 'Automatyczna pauza';
@@ -958,16 +959,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Przesyłanie';
 
   @override
-  String get activityHistoryGpxStatus => 'Plik GPX';
+  String get activityHistoryFileStatus => 'Plik aktywności';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Mapa trasy aktywności';
 
   @override
-  String get activityHistoryGpxAvailable => 'Zapisano na tym urządzeniu';
+  String get activityHistoryFileAvailable => 'Zapisano na tym urządzeniu';
 
   @override
-  String get activityHistoryGpxMissing => 'Niedostępne na tym urządzeniu';
+  String get activityHistoryFileMissing => 'Niedostępne na tym urządzeniu';
 
   @override
   String get mapTab => 'Mapa';
@@ -1390,6 +1391,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Brak trasy GPS';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Wymagany dostęp do trasy';
+
+  @override
   String get healthSyncEmptyState =>
       'Nie znaleziono treningów w wybranym okresie.';
 
@@ -1399,11 +1403,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Niektóre treningi zostały pominięte, ponieważ nie przyznano dostępu do tras ćwiczeń. Otwórz Health Connect → Uprawnienia i zezwól aplikacji Endurain na dostęp do tras ćwiczeń.';
+      'Niektórych treningów nie można zaimportować, dopóki nie zostanie przyznany dostęp do tras ćwiczeń. Otwórz Health Connect → Uprawnienia i zezwól aplikacji Endurain na dostęp do tras ćwiczeń.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Niektóre treningi zostały pominięte, ponieważ Endurain nie mógł odczytać ich tras GPS. W aplikacji Zdrowie otwórz swój profil, a następnie Aplikacje i usługi, wybierz Endurain i zezwól na Trasy treningów.';
+  String get healthSyncNoRouteHintIos =>
+      'Treningi na zewnątrz bez trasy GPS są przesyłane bez mapy. Jeśli aplikacja Zdrowie pokazuje trasę któregoś z nich, w aplikacji Zdrowie otwórz swój profil, a następnie Aplikacje i usługi, wybierz Endurain i włącz Trasy treningów.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1418,10 +1422,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Nowe treningi po otwarciu aplikacji i, jeśli to dozwolone, w tle.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Te treningi nie zawierają trasy GPS, więc nie można ich zaimportować. Niektóre aplikacje (np. Garmin Connect) rejestrują aktywność w Apple Health bez udostępniania trasy. Treningi zarejestrowane za pomocą Apple Watch obejmują trasy i można je importować.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Nie można zaimportować';

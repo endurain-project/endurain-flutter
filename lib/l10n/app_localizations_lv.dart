@@ -109,7 +109,8 @@ class AppLocalizationsLv extends AppLocalizations {
   String get errorAccountDeletionStepUpFailed => 'Parole vai kods nav pareizs';
 
   @override
-  String get errorActivityLocalGpxMissing => 'Lokālais GPX fails nav pieejams';
+  String get errorActivityLocalGpxMissing =>
+      'Lokālais aktivitātes fails nav pieejams';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -142,7 +143,8 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get errorHealthGpxBuildFailed => 'Nevarēja konvertēt treniņu uz GPX';
+  String get errorHealthGpxBuildFailed =>
+      'Nevarēja konvertēt treniņu uz aktivitātes failu';
 
   @override
   String get errorHealthImportFailed => 'Nevarēja importēt treniņu';
@@ -642,17 +644,17 @@ class AppLocalizationsLv extends AppLocalizations {
   String get activityDeleteLocal => 'Dzēst lokālo kopiju';
 
   @override
-  String get activityExportGpx => 'Kopīgot GPX failu';
+  String get activityExportFile => 'Kopīgot aktivitātes failu';
 
   @override
-  String get activityExportGpxSubject => 'Endurain aktivitātes GPX';
+  String get activityExportFileSubject => 'Endurain aktivitāte';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Dzēst lokālo aktivitāti?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Tādējādi no šīs ierīces tiek noņemts lokālās aktivitātes ieraksts un GPX fails.';
+      'Tādējādi no šīs ierīces tiek noņemts lokālās aktivitātes ieraksts un aktivitātes fails.';
 
   @override
   String get activityStart => 'Sākt';
@@ -775,11 +777,12 @@ class AppLocalizationsLv extends AppLocalizations {
       'Šajā ierīcē saglabātās pabeigtās aktivitātes';
 
   @override
-  String get activityRetainUploadedGpx => 'Saglabāt augšupielādētos GPX failus';
+  String get activityRetainUploadedFiles =>
+      'Saglabāt augšupielādētos aktivitāšu failus';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Pēc augšupielādes saglabā pabeigtos maršrutu failus lietotnes privātajā krātuvē.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Pēc augšupielādes saglabā pabeigtos aktivitāšu failus lietotnes privātajā krātuvē.';
 
   @override
   String get activityAutoPauseTitle => 'Automātiska pauze';
@@ -952,16 +955,16 @@ class AppLocalizationsLv extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Augšupielāde';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX fails';
+  String get activityHistoryFileStatus => 'Aktivitātes fails';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Aktivitātes maršruta karte';
 
   @override
-  String get activityHistoryGpxAvailable => 'Saglabāts šajā ierīcē';
+  String get activityHistoryFileAvailable => 'Saglabāts šajā ierīcē';
 
   @override
-  String get activityHistoryGpxMissing => 'Nav pieejams šajā ierīcē';
+  String get activityHistoryFileMissing => 'Nav pieejams šajā ierīcē';
 
   @override
   String get mapTab => 'Karte';
@@ -1378,6 +1381,9 @@ class AppLocalizationsLv extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Nav GPS maršruta';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Nepieciešama piekļuve maršrutam';
+
+  @override
   String get healthSyncEmptyState =>
       'Atlasītajā periodā nav atrasts neviens treniņš.';
 
@@ -1387,11 +1393,11 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Daži treniņi tika izlaisti, jo netika piešķirta piekļuve treniņu maršrutiem. Atveriet Health Connect → Atļaujas un atļaujiet Endurain piekļūt treniņu maršrutiem.';
+      'Dažus treniņus nevar importēt, kamēr nav piešķirta piekļuve treniņu maršrutiem. Atveriet Health Connect → Atļaujas un atļaujiet Endurain piekļūt treniņu maršrutiem.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Daži treniņi tika izlaisti, jo Endurain nevarēja nolasīt to GPS maršrutus. Lietotnē Veselība atveriet savu profilu, pēc tam Lietotnes un pakalpojumi, atlasiet Endurain un ieslēdziet Treniņu maršrutus.';
+  String get healthSyncNoRouteHintIos =>
+      'Treniņi ārpus telpām bez GPS maršruta tiek augšupielādēti bez kartes. Ja lietotne Veselība kādam no tiem rāda maršrutu, lietotnē Veselība atveriet savu profilu, pēc tam Lietotnes un pakalpojumi, atlasiet Endurain un ieslēdziet Treniņu maršrutus.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1406,10 +1412,6 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Jaunus treniņus, atverot lietotni, un, ja atļauts, fonā.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Šajos treniņos nav GPS maršruta, tāpēc tos nevar importēt. Dažas lietotnes (piemēram, Garmin Connect) ieraksta aktivitātes Apple Health, nekoplietojot maršrutu. Ar Apple Watch ierakstītajos treniņos ir maršruti, un tos var importēt.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Neimportējams';

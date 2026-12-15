@@ -113,7 +113,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Den lokala GPX-filen är inte tillgänglig';
+      'Den lokala aktivitetsfilen är inte tillgänglig';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -147,7 +147,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Det gick inte att konvertera träningen till GPX';
+      'Det gick inte att konvertera träningen till en aktivitetsfil';
 
   @override
   String get errorHealthImportFailed =>
@@ -646,17 +646,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String get activityDeleteLocal => 'Ta bort lokal kopia';
 
   @override
-  String get activityExportGpx => 'Dela GPX-fil';
+  String get activityExportFile => 'Dela aktivitetsfil';
 
   @override
-  String get activityExportGpxSubject => 'Endurain-aktivitets-GPX';
+  String get activityExportFileSubject => 'Endurain-aktivitet';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Ta bort lokal aktivitet?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Detta tar bort den lokala aktivitetsposten och GPX-filen från den här enheten.';
+      'Detta tar bort den lokala aktivitetsposten och aktivitetsfilen från den här enheten.';
 
   @override
   String get activityStart => 'Starta';
@@ -778,11 +778,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Slutförda aktiviteter sparade på den här enheten';
 
   @override
-  String get activityRetainUploadedGpx => 'Behåll uppladdade GPX-filer';
+  String get activityRetainUploadedFiles => 'Behåll uppladdade aktivitetsfiler';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Sparar slutförda ruttfiler i appens privata lagring efter uppladdning.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Sparar slutförda aktivitetsfiler i appens privata lagring efter uppladdning.';
 
   @override
   String get activityAutoPauseTitle => 'Automatisk paus';
@@ -955,16 +955,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Uppladdning';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX-fil';
+  String get activityHistoryFileStatus => 'Aktivitetsfil';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Karta över aktivitetens rutt';
 
   @override
-  String get activityHistoryGpxAvailable => 'Sparad på den här enheten';
+  String get activityHistoryFileAvailable => 'Sparad på den här enheten';
 
   @override
-  String get activityHistoryGpxMissing => 'Inte tillgänglig på den här enheten';
+  String get activityHistoryFileMissing =>
+      'Inte tillgänglig på den här enheten';
 
   @override
   String get mapTab => 'Karta';
@@ -1373,6 +1374,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Ingen GPS-rutt';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Åtkomst till rutten krävs';
+
+  @override
   String get healthSyncEmptyState =>
       'Inga träningspass hittades under den valda perioden.';
 
@@ -1382,11 +1386,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Vissa träningspass hoppades över eftersom åtkomst till träningsrutter inte beviljades. Öppna Health Connect → Behörigheter och tillåt träningsrutter för Endurain.';
+      'Vissa träningspass kan inte importeras förrän åtkomst till träningsrutter har beviljats. Öppna Health Connect → Behörigheter och tillåt träningsrutter för Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Vissa träningspass hoppades över eftersom Endurain inte kunde läsa deras GPS-rutter. Öppna din profil i appen Hälsa, sedan Appar och tjänster, välj Endurain och tillåt Träningsrutter.';
+  String get healthSyncNoRouteHintIos =>
+      'Träningspass utomhus utan GPS-rutt laddas upp utan karta. Om appen Hälsa visar en rutt för något av dem öppnar du din profil i appen Hälsa, sedan Appar och tjänster, väljer Endurain och slår på Träningsrutter.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1401,10 +1405,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Nya träningspass när appen öppnas och, om det är tillåtet, i bakgrunden.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Dessa träningspass innehåller ingen GPS-rutt, så de kan inte importeras. Vissa appar (som Garmin Connect) registrerar aktiviteter i Apple Health utan att dela rutten. Träningspass som spelats in med Apple Watch innehåller rutter och kan importeras.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Ej importerbar';

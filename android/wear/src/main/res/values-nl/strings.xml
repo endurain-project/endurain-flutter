@@ -14,7 +14,7 @@
     <string name="saving">Opslaan…</string>
     <string name="workout_saved">Training opgeslagen</string>
     <string name="summary_uploads">Endurain op je telefoon uploadt deze de volgende keer dat de app opent.</string>
-    <string name="summary_no_route">Er is geen GPS-route opgenomen, dus deze training kan nog niet worden geüpload.</string>
+    <string name="summary_no_route">Er is geen GPS-route opgenomen. Endurain op je telefoon uploadt deze zonder kaart de volgende keer dat de app opent.</string>
     <string name="waiting_for_phone">Wacht op Endurain op je telefoon: %1$d</string>
     <string name="permissions_needed">Endurain heeft je precieze locatie nodig om een training vast te leggen.</string>
     <string name="permissions_blocked">Locatie staat uit voor Endurain. Zet deze aan in Instellingen om trainingen vast te leggen.</string>

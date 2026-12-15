@@ -282,7 +282,7 @@ void main() {
         int day,
         LocalActivityUploadStatus status, {
         bool autoRetryEligible = true,
-        bool gpxCleanupPending = false,
+        bool fileCleanupPending = false,
       }) => store.upsert(
         _record(
           id: id,
@@ -290,7 +290,7 @@ void main() {
           uploadStatus: status,
         ).copyWith(
           autoRetryEligible: autoRetryEligible,
-          gpxCleanupPending: gpxCleanupPending,
+          fileCleanupPending: fileCleanupPending,
         ),
       );
 
@@ -308,7 +308,14 @@ void main() {
         4,
         LocalActivityUploadStatus.uploaded,
         autoRetryEligible: false,
-        gpxCleanupPending: true,
+        fileCleanupPending: true,
+      );
+      await store.upsert(
+        _record(
+          id: 'type_fix',
+          endedAt: base.add(const Duration(days: 6)),
+          uploadStatus: LocalActivityUploadStatus.uploaded,
+        ).copyWith(autoRetryEligible: false, pendingServerTypeActivityId: 's'),
       );
 
       final result = await store.listUploadQueueCandidates();
@@ -317,6 +324,7 @@ void main() {
         'retryable',
         'cleanup',
         'pending',
+        'type_fix',
       ]);
       await store.close();
     });
@@ -397,7 +405,7 @@ void main() {
         await store.list();
 
         final db = await databaseFactoryFfi.openDatabase(dbPath);
-        expect(await db.getVersion(), 15);
+        expect(await db.getVersion(), 16);
         expect(
           await db.query(
             'sqlite_master',
@@ -640,8 +648,8 @@ void main() {
         failed('no-gpx', AppErrorCode.activityLocalGpxMissing),
       );
       await seeded.close();
-      // v11 changes rows, not columns, so without the columns of v12 and v13
-      // and the indexes of v15 the file is back at v10.
+      // v11 changes rows, not columns, so without the columns of v12, v13 and
+      // v16 and the indexes of v15 the file is back at v10.
       final db = await databaseFactoryFfi.openDatabase(dbPath);
       await db.execute('DROP INDEX local_activity_ended_at_idx');
       await db.execute('DROP INDEX local_activity_connection_idx');
@@ -650,6 +658,7 @@ void main() {
         'average_heart_rate_bpm',
         'average_power_watts',
         'average_cadence_rpm',
+        'pending_type_activity_id',
       ]) {
         await db.execute('ALTER TABLE local_activity DROP COLUMN $column');
       }
@@ -663,6 +672,36 @@ void main() {
 
       final candidates = await store.listUploadQueueCandidates();
       expect(candidates.map((record) => record.id), ['refused']);
+      await store.close();
+    });
+
+    test('v16 adds the pending server type, null for existing rows', () async {
+      final dbPath = '${tempDir.path}${Platform.pathSeparator}activity.db';
+      final seeded = SqfliteActivityStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: dbPath,
+      );
+      await seeded.upsert(
+        _record(id: 'kept', uploadStatus: LocalActivityUploadStatus.uploaded),
+      );
+      await seeded.close();
+      final db = await databaseFactoryFfi.openDatabase(dbPath);
+      await db.execute(
+        'ALTER TABLE local_activity DROP COLUMN pending_type_activity_id',
+      );
+      await db.setVersion(15);
+      await db.close();
+
+      final store = SqfliteActivityStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: dbPath,
+      );
+
+      final migrated = await store.get('kept');
+      expect(migrated?.uploadStatus, LocalActivityUploadStatus.uploaded);
+      expect(migrated?.pendingServerTypeActivityId, isNull);
+      await store.upsert(migrated!.copyWith(pendingServerTypeActivityId: 's1'));
+      expect((await store.get('kept'))?.pendingServerTypeActivityId, 's1');
       await store.close();
     });
 
@@ -895,7 +934,7 @@ LocalActivityRecord _record({
     elapsedDurationSeconds: 300,
     distanceMeters: 1200,
     pointCount: 8,
-    gpxFileName: '$id.gpx',
+    activityFileName: '$id.gpx',
     uploadStatus: uploadStatus,
     createdAt: ended,
     updatedAt: ended,

@@ -14,7 +14,7 @@
     <string name="saving">Gemmer…</string>
     <string name="workout_saved">Træning gemt</string>
     <string name="summary_uploads">Endurain på din telefon uploader den, næste gang den åbnes.</string>
-    <string name="summary_no_route">Der blev ikke registreret nogen GPS-rute, så denne træning kan ikke uploades endnu.</string>
+    <string name="summary_no_route">Der blev ikke registreret nogen GPS-rute. Endurain på din telefon uploader den uden kort, næste gang den åbnes.</string>
     <string name="waiting_for_phone">Venter på Endurain på din telefon: %1$d</string>
     <string name="permissions_needed">Endurain skal bruge præcis placering for at optage en træning.</string>
     <string name="permissions_blocked">Placering er slået fra for Endurain. Slå den til i Indstillinger for at optage træninger.</string>

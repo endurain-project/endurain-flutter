@@ -112,7 +112,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Den lokale GPX-fil er ikke tilgængelig';
+      'Den lokale aktivitetsfil er ikke tilgængelig';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -145,7 +145,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Kunne ikke konvertere træning til GPX';
+      'Kunne ikke konvertere træningen til en aktivitetsfil';
 
   @override
   String get errorHealthImportFailed => 'Kunne ikke importere træning';
@@ -641,17 +641,17 @@ class AppLocalizationsDa extends AppLocalizations {
   String get activityDeleteLocal => 'Slet lokal kopi';
 
   @override
-  String get activityExportGpx => 'Del GPX-fil';
+  String get activityExportFile => 'Del aktivitetsfil';
 
   @override
-  String get activityExportGpxSubject => 'Endurain-aktivitets-GPX';
+  String get activityExportFileSubject => 'Endurain-aktivitet';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Slet lokal aktivitet?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Dette fjerner den lokale aktivitetspost og GPX-filen fra denne enhed.';
+      'Dette fjerner den lokale aktivitetspost og aktivitetsfilen fra denne enhed.';
 
   @override
   String get activityStart => 'Start';
@@ -773,11 +773,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'Gennemførte aktiviteter gemt på denne enhed';
 
   @override
-  String get activityRetainUploadedGpx => 'Behold uploadede GPX-filer';
+  String get activityRetainUploadedFiles => 'Behold uploadede aktivitetsfiler';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Gemmer gennemførte rutefiler i appens private lagring efter upload.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Gemmer gennemførte aktivitetsfiler i appens private lagring efter upload.';
 
   @override
   String get activityAutoPauseTitle => 'Automatisk pause';
@@ -950,16 +950,16 @@ class AppLocalizationsDa extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Upload';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX-fil';
+  String get activityHistoryFileStatus => 'Aktivitetsfil';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Kort over aktivitetens rute';
 
   @override
-  String get activityHistoryGpxAvailable => 'Gemt på denne enhed';
+  String get activityHistoryFileAvailable => 'Gemt på denne enhed';
 
   @override
-  String get activityHistoryGpxMissing => 'Ikke tilgængelig på denne enhed';
+  String get activityHistoryFileMissing => 'Ikke tilgængelig på denne enhed';
 
   @override
   String get mapTab => 'Kort';
@@ -1369,6 +1369,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Ingen GPS-rute';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Adgang til rute påkrævet';
+
+  @override
   String get healthSyncEmptyState =>
       'Ingen træning fundet i den valgte periode.';
 
@@ -1378,11 +1381,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Nogle træningspas blev sprunget over, fordi der ikke blev givet adgang til træningsruten. Åbn Health Connect → Tilladelser og tillad træningsruter for Endurain.';
+      'Nogle træningspas kan ikke importeres, før der gives adgang til træningsruter. Åbn Health Connect → Tilladelser og tillad træningsruter for Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Nogle træningspas blev sprunget over, fordi Endurain ikke kunne læse deres GPS-ruter. Åbn din profil i appen Sundhed, derefter Apps og tjenester, vælg Endurain, og tillad Træningsruter.';
+  String get healthSyncNoRouteHintIos =>
+      'Udendørs træningspas uden GPS-rute uploades uden kort. Hvis appen Sundhed viser en rute for et af dem, skal du åbne din profil i appen Sundhed, derefter Apps og tjenester, vælge Endurain og slå Træningsruter til.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1397,10 +1400,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Nye træningspas, når appen åbnes og, hvis det er tilladt, i baggrunden.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Disse træningspas indeholder ikke en GPS-rute, så de kan ikke importeres. Nogle apps (som Garmin Connect) registrerer aktiviteter i Apple Health uden at dele ruten. Træningspas registreret med Apple Watch indeholder ruter og kan importeres.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Kan ikke importeres';

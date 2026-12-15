@@ -67,7 +67,7 @@ class AppServices {
     reconcileProfile: (profile) => legacyProfileAdoption.reapply(profile),
     // Lazy for the same reason: the health module depends on this one.
     queueHealthSave: (record) => _health.saveQueue.enqueue(record),
-    isGpxStillNeeded: (recordId) => _health.saveQueue.isPending(recordId),
+    isFileStillNeeded: (recordId) => _health.saveQueue.isPending(recordId),
     onRecordingStored: () => _health.saveQueue.saveAfterRecording(),
   );
   late final HealthModule _health = HealthModule(

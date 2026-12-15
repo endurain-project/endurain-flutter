@@ -38,6 +38,15 @@ void main() {
     ]);
   });
 
+  test('asks the native trigger to recheck at a time', () async {
+    final at = DateTime.utc(2025, 6, 1, 11, 30);
+
+    await adapter.scheduleRecheck(at);
+
+    expect(calls.single.method, 'scheduleRecheck');
+    expect(calls.single.arguments, {'at': at.millisecondsSinceEpoch});
+  });
+
   test('reports the headless run as finished', () async {
     await adapter.reportFinished(succeeded: false);
 

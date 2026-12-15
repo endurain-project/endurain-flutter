@@ -35,20 +35,21 @@ void main() {
   Future<LocalActivityRecord> refresh(
     LocalActivityRecord record,
     Future<Map<String, dynamic>> Function() fetch,
-  ) =>
-      UploadedActivityMetricsService(
-        fetchActivity: (
-          activityId, {
-          expectedOrigin,
-          expectedProfileId,
-        }) async => fetch(),
-        diagnostics: diagnostics,
-      ).refresh(
-        record: record,
-        serverActivityId: 'server-1',
-        repository: repository,
-        now: () => DateTime.utc(2026, 6, 3),
-      );
+  ) async =>
+      (await UploadedActivityMetricsService(
+            fetchActivity: (
+              activityId, {
+              expectedOrigin,
+              expectedProfileId,
+            }) async => fetch(),
+            diagnostics: diagnostics,
+          ).refresh(
+            record: record,
+            serverActivityId: 'server-1',
+            repository: repository,
+            now: () => DateTime.utc(2026, 6, 3),
+          ))
+          .record;
 
   test('stores the values of the server activity', () async {
     final record = await store(_record(ActivityType.ride));
@@ -90,6 +91,28 @@ void main() {
     expect(reads, [
       ['server-1', 'https://example.test', 'profile-1'],
     ]);
+  });
+
+  test('hands over the activity it read, with or without metrics', () async {
+    final record = await store(_record(ActivityType.ride));
+    Future<UploadedActivityRefresh> read(Map<String, dynamic> activity) =>
+        UploadedActivityMetricsService(
+          fetchActivity: (id, {expectedOrigin, expectedProfileId}) async =>
+              activity,
+        ).refresh(
+          record: record,
+          serverActivityId: 'server-1',
+          repository: repository,
+          now: DateTime.now,
+        );
+
+    final complete = _activity();
+    final incomplete = {'id': 'server-1', 'activity_type': 'workout'};
+
+    expect((await read(complete)).activity, same(complete));
+    final unreadable = await read(incomplete);
+    expect(unreadable.record, same(record));
+    expect(unreadable.activity, same(incomplete));
   });
 
   test('clears a value the server activity does not have', () async {
@@ -204,7 +227,7 @@ LocalActivityRecord _record(ActivityType activityType) => LocalActivityRecord(
   averagePowerWatts: 225,
   averageCadenceRpm: 172,
   pointCount: 1200,
-  gpxFileName: 'activity_1.gpx',
+  activityFileName: 'activity_1.gpx',
   uploadStatus: LocalActivityUploadStatus.uploaded,
   createdAt: DateTime.utc(2026, 6, 2, 10, 20),
   updatedAt: DateTime.utc(2026, 6, 2, 10, 21),

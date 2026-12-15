@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
@@ -28,6 +30,10 @@ const Duration _incrementalOverlap = Duration(hours: 48);
 /// expired) it reads the window since the last sync, with an overlap, and
 /// takes a new token. Passes never reach further back than the default
 /// import range.
+///
+/// A pass that holds workouts back for a late route (iOS) has them read again
+/// when the first hold ends: by a timer while this engine runs, and by a
+/// background recheck the platform runs when background import is on.
 class HealthAutoSyncService {
   HealthAutoSyncService({
     required this._syncService,
@@ -53,6 +59,8 @@ class HealthAutoSyncService {
   final Future<ConnectionProfile?> Function() _activeConnectionProfile;
   final DateTime Function() _now;
   final SerialTaskQueue _queue = SerialTaskQueue();
+  Timer? _recheckTimer;
+  bool _disposed = false;
 
   /// Whether the active profile has automatic import turned on.
   Future<bool> isEnabled() async {
@@ -77,6 +85,7 @@ class HealthAutoSyncService {
           enabled && await _adapter.requestBackgroundReadAccess();
       await _settings.setAutoSyncEnabled(profile.id, enabled);
       await _schedule(inBackground);
+      if (!enabled) _cancelRecheck();
     });
   }
 
@@ -99,12 +108,14 @@ class HealthAutoSyncService {
       }
       await _importRepository.deleteAll();
       await _schedule(false);
+      _cancelRecheck();
     });
   }
 
-  /// Runs one pass when the app returns to the foreground, and brings the
-  /// background trigger in line with the setting, the health authorization
-  /// and the background permission, which may all have changed meanwhile.
+  /// Runs one pass when the app returns to the foreground (and when a held
+  /// workout's hold ends), and brings the background trigger in line with
+  /// the setting, the health authorization and the background permission,
+  /// which may all have changed meanwhile.
   ///
   /// Returns `null` when automatic import is off, nobody is signed in, or
   /// health access is not granted.
@@ -112,10 +123,13 @@ class HealthAutoSyncService {
     if (!_healthSyncEnabled) return Future.value(null);
     return _queue.run(() async {
       final result = await _pass();
-      await _schedule(
-        result != null && await _adapter.hasBackgroundReadAccess(),
-      );
-      return result;
+      final inBackground =
+          result != null && await _adapter.hasBackgroundReadAccess();
+      await _schedule(inBackground);
+      await _recheckAt(result?.heldUntil, inBackground: inBackground);
+      return result == null
+          ? null
+          : (imported: result.imported, failed: result.failed);
     });
   }
 
@@ -135,6 +149,7 @@ class HealthAutoSyncService {
             ? await _pass()
             : null;
         if (result == null) await _schedule(false);
+        await _recheckAt(result?.heldUntil, inBackground: result != null);
         return result;
       });
       if (result == null) return true;
@@ -149,7 +164,9 @@ class HealthAutoSyncService {
     }
   }
 
-  Future<({int imported, int failed})?> _pass() async {
+  Future<({int imported, int failed, DateTime? heldUntil})?> _pass() async {
+    // Re-armed by the caller from this pass's holds.
+    _cancelRecheck();
     final profile = await _activeConnectionProfile();
     if (profile == null || !await _settings.isAutoSyncEnabled(profile.id)) {
       return null;
@@ -176,8 +193,9 @@ class HealthAutoSyncService {
     }
 
     final result = await _syncService.importIncremental(profile, bounds);
-    // A failed workout must be read again by the next pass.
-    if (result.failed == 0) {
+    // A failed or held-back workout must be read again by the next pass, so
+    // the token stays where it was and the next pass starts from it again.
+    if (result.failed == 0 && result.heldUntil == null) {
       await _settings.setWorkoutChangesToken(profile.id, nextToken);
     }
     return result;
@@ -211,6 +229,55 @@ class HealthAutoSyncService {
       startInclusive: start,
       endExclusive: defaults.endExclusive,
     );
+  }
+
+  /// Arms the recheck of the workouts a pass held back, for [heldUntil], when
+  /// the first hold ends: a timer while this engine runs and, when
+  /// [inBackground] import is on, the platform's background recheck. Without
+  /// held workouts ([heldUntil] `null`) the timer stays off; a background
+  /// recheck already asked for still runs, as a pass with nothing to do.
+  Future<void> _recheckAt(
+    DateTime? heldUntil, {
+    required bool inBackground,
+  }) async {
+    _cancelRecheck();
+    if (heldUntil == null || _disposed) return;
+    _recheckTimer = Timer(heldUntil.difference(_now()), () {
+      _recheckTimer = null;
+      unawaited(_recheck());
+    });
+    if (!inBackground) return;
+    try {
+      await _background.scheduleRecheck(heldUntil);
+    } catch (error) {
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthBackgroundScheduleFailed,
+        details: {'recheck': true, ...diagnosticErrorDetails(error)},
+      );
+    }
+  }
+
+  /// The timer's pass. Failures are recorded, like those of a pass on resume.
+  Future<void> _recheck() async {
+    try {
+      await syncOnResume();
+    } catch (error) {
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthAutoSyncFailed,
+        details: diagnosticErrorDetails(error),
+      );
+    }
+  }
+
+  void _cancelRecheck() {
+    _recheckTimer?.cancel();
+    _recheckTimer = null;
+  }
+
+  /// Cancels the recheck timer; no pass is armed afterwards.
+  void dispose() {
+    _disposed = true;
+    _cancelRecheck();
   }
 
   /// Schedules or cancels the background trigger. A failure (for example a

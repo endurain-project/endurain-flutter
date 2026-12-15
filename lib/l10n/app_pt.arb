@@ -117,9 +117,9 @@
   "@errorAccountDeletionStepUpFailed": {
     "description": "Mostrado quando a palavra-passe ou o código MFA que confirma a eliminação da conta é recusado - Usado em: error_localizations.dart"
   },
-  "errorActivityLocalGpxMissing": "O ficheiro GPX local não está disponível",
+  "errorActivityLocalGpxMissing": "O ficheiro de atividade local não está disponível",
   "@errorActivityLocalGpxMissing": {
-    "description": "Erro de GPX local indisponível sem expor caminhos de ficheiros - Usado em: error_localizations.dart"
+    "description": "Erro de ficheiro de atividade local indisponível sem expor caminhos de ficheiros - Usado em: error_localizations.dart"
   },
   "errorActivityLocalLoadFailed": "Não foi possível carregar atividades locais",
   "@errorActivityLocalLoadFailed": {
@@ -161,9 +161,9 @@
       }
     }
   },
-  "errorHealthGpxBuildFailed": "Não foi possível converter o treino para GPX",
+  "errorHealthGpxBuildFailed": "Não foi possível converter o treino num ficheiro de atividade",
   "@errorHealthGpxBuildFailed": {
-    "description": "Erro de conversão de treino para GPX - Usado em: error_localizations.dart"
+    "description": "Erro de conversão de treino para ficheiro de atividade - Usado em: error_localizations.dart"
   },
   "errorHealthImportFailed": "Não foi possível importar o treino",
   "@errorHealthImportFailed": {
@@ -800,21 +800,21 @@
   },
   "activityDeleteLocal": "Apagar cópia local",
   "@activityDeleteLocal": {
-    "description": "Ação destrutiva para apagar atividade local e GPX retidos - Usado em: activity_upload_status_panel.dart, map_screen.dart, activity_history_screen.dart, activity_details_screen.dart"
+    "description": "Ação destrutiva para apagar atividade local e ficheiro de atividade retidos - Usado em: activity_upload_status_panel.dart, map_screen.dart, activity_history_screen.dart, activity_details_screen.dart"
   },
-  "activityExportGpx": "Partilhar ficheiro GPX",
-  "@activityExportGpx": {
-    "description": "Action that opens the OS share sheet with the activity GPX file. Used in: activity_details_screen.dart"
+  "activityExportFile": "Partilhar ficheiro de atividade",
+  "@activityExportFile": {
+    "description": "Action that opens the OS share sheet with the activity file. Used in: activity_details_screen.dart"
   },
-  "activityExportGpxSubject": "Atividade Endurain GPX",
-  "@activityExportGpxSubject": {
-    "description": "Subject line used when sharing a GPX file. Used in: activity_details_screen.dart"
+  "activityExportFileSubject": "Atividade Endurain",
+  "@activityExportFileSubject": {
+    "description": "Subject line used when sharing an activity file. Used in: activity_details_screen.dart"
   },
   "activityDeleteLocalConfirmTitle": "Apagar atividade local?",
   "@activityDeleteLocalConfirmTitle": {
     "description": "Título do diálogo de confirmação para apagar atividade local retida - Usado em: map_screen.dart, activity_history_screen.dart, activity_details_screen.dart"
   },
-  "activityDeleteLocalConfirmMessage": "Isto remove o registo local da atividade e o ficheiro GPX deste dispositivo.",
+  "activityDeleteLocalConfirmMessage": "Isto remove o registo local da atividade e o ficheiro de atividade deste dispositivo.",
   "@activityDeleteLocalConfirmMessage": {
     "description": "Mensagem do diálogo de confirmação para apagar atividade local retida - Usado em: map_screen.dart, activity_history_screen.dart, activity_details_screen.dart"
   },
@@ -908,7 +908,7 @@
   },
   "activityUploadCleanupFailed": "Enviado, mas a limpeza falhou",
   "@activityUploadCleanupFailed": {
-    "description": "Estado exibido quando o envio para o servidor foi concluído mas a limpeza do GPX temporário falhou - Usado em: activity_upload_status_panel.dart"
+    "description": "Estado exibido quando o envio para o servidor foi concluído mas a limpeza do ficheiro de atividade temporário falhou - Usado em: activity_upload_status_panel.dart"
   },
   "activityUploadReady": "Pronto para enviar",
   "@activityUploadReady": {
@@ -946,13 +946,13 @@
   "@activityHistorySettingsSubtitle": {
     "description": "Subtítulo nas definições para histórico local de atividades - Usado em: settings_screen.dart"
   },
-  "activityRetainUploadedGpx": "Manter ficheiros GPX enviados",
-  "@activityRetainUploadedGpx": {
-    "description": "Rótulo da opção de retenção local de GPX enviados - Usado em: activity_history_screen.dart"
+  "activityRetainUploadedFiles": "Manter ficheiros de atividade enviados",
+  "@activityRetainUploadedFiles": {
+    "description": "Rótulo da opção de retenção local de ficheiros de atividade enviados - Usado em: activity_history_screen.dart"
   },
-  "activityRetainUploadedGpxSubtitle": "Guarda ficheiros de percurso concluídos no armazenamento privado da app depois do envio.",
-  "@activityRetainUploadedGpxSubtitle": {
-    "description": "Subtítulo que explica a retenção privada local de GPX - Usado em: activity_history_screen.dart"
+  "activityRetainUploadedFilesSubtitle": "Guarda ficheiros de atividade concluídos no armazenamento privado da app depois do envio.",
+  "@activityRetainUploadedFilesSubtitle": {
+    "description": "Subtítulo que explica a retenção privada local de ficheiros de atividade - Usado em: activity_history_screen.dart"
   },
   "activityAutoPauseTitle": "Pausa automática",
   "activityAutoPauseSubtitle": "Coloca em pausa automaticamente quando pára de se mover",
@@ -1152,21 +1152,21 @@
   "@activityHistoryUploadStatusLabel": {
     "description": "Rótulo do estado de envio nos detalhes da atividade local - Usado em: activity_details_screen.dart"
   },
-  "activityHistoryGpxStatus": "Ficheiro GPX",
-  "@activityHistoryGpxStatus": {
-    "description": "Rótulo de disponibilidade do GPX nos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  "activityHistoryFileStatus": "Ficheiro de atividade",
+  "@activityHistoryFileStatus": {
+    "description": "Rótulo de disponibilidade do ficheiro de atividade nos detalhes da atividade local - Usado em: activity_details_screen.dart"
   },
   "activityRouteMapSemanticsLabel": "Mapa do percurso da atividade",
   "@activityRouteMapSemanticsLabel": {
     "description": "Rótulo do leitor de ecrã para o mapa de pré-visualização do percurso de uma atividade gravada - Usado em: activity_route_map.dart"
   },
-  "activityHistoryGpxAvailable": "Guardado neste dispositivo",
-  "@activityHistoryGpxAvailable": {
-    "description": "Estado de GPX disponível nos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  "activityHistoryFileAvailable": "Guardado neste dispositivo",
+  "@activityHistoryFileAvailable": {
+    "description": "Estado de ficheiro de atividade disponível nos detalhes da atividade local - Usado em: activity_details_screen.dart"
   },
-  "activityHistoryGpxMissing": "Não disponível neste dispositivo",
-  "@activityHistoryGpxMissing": {
-    "description": "Estado de GPX em falta nos detalhes da atividade local - Usado em: activity_details_screen.dart"
+  "activityHistoryFileMissing": "Não disponível neste dispositivo",
+  "@activityHistoryFileMissing": {
+    "description": "Estado de ficheiro de atividade em falta nos detalhes da atividade local - Usado em: activity_details_screen.dart"
   },
   "@sectionMap": "=== MAPA (features/map/screens/map_screen.dart) ===",
   "mapTab": "Mapa",
@@ -1683,7 +1683,11 @@
   },
   "healthSyncNoRouteLabel": "Sem rota GPS",
   "@healthSyncNoRouteLabel": {
-    "description": "Etiqueta para treinos sem rota GPS (não importáveis) - Usado em: health_sync_screen.dart"
+    "description": "Etiqueta acrescentada ao subtítulo de um treino importável sem rota GPS - Usado em: health_workout_row.dart"
+  },
+  "healthSyncRouteWithheldLabel": "Acesso à rota necessário",
+  "@healthSyncRouteWithheldLabel": {
+    "description": "Subtítulo de um treino cuja rota o Health Connect retém até o utilizador autorizar as rotas de exercício - Usado em: health_workout_row.dart"
   },
   "healthSyncEmptyState": "Nenhum treino encontrado no período selecionado.",
   "@healthSyncEmptyState": {
@@ -1693,13 +1697,13 @@
   "@healthSyncEmptyAccessHintIos": {
     "description": "iOS hint under the empty workout list, since HealthKit hides a missing read permission - Used in: health_sync_available_view.dart"
   },
-  "healthSyncRouteConsentGuidance": "Alguns treinos foram ignorados porque o acesso às rotas de exercício não foi concedido. Abra o Health Connect → Permissões e autorize as rotas de exercício para o Endurain.",
+  "healthSyncRouteConsentGuidance": "Alguns treinos não podem ser importados até ser concedido o acesso às rotas de exercício. Abra o Health Connect → Permissões e autorize as rotas de exercício para o Endurain.",
   "@healthSyncRouteConsentGuidance": {
     "description": "Orientação mostrada quando routeConsentDeniedCount > 0 - Usado em: health_sync_screen.dart"
   },
-  "healthSyncRouteConsentGuidanceIos": "Alguns treinos foram ignorados porque o Endurain não conseguiu ler as respetivas rotas GPS. Na aplicação Saúde, abra o seu perfil, depois Apps e Serviços, selecione Endurain e autorize Rotas de treino.",
-  "@healthSyncRouteConsentGuidanceIos": {
-    "description": "Orientação para iOS mostrada quando routeConsentDeniedCount > 0 - Usado em: health_sync_screen.dart"
+  "healthSyncNoRouteHintIos": "Os treinos ao ar livre sem rota GPS são enviados sem mapa. Se a aplicação Saúde mostrar uma rota para algum, abra o seu perfil na aplicação Saúde, depois Apps e Serviços, selecione Endurain e ative Rotas de treino.",
+  "@healthSyncNoRouteHintIos": {
+    "description": "Sugestão mostrada no iOS quando um treino ao ar livre listado não tem rota GPS e o acesso de leitura a Rotas de treino pode estar desativado - Usado em: health_sync_available_view.dart"
   },
   "healthSyncHistoryAccessGuidance": "Os treinos mais antigos não são apresentados porque não foi concedido acesso aos dados anteriores no Health Connect. Permita \"Acesso a dados anteriores\" para o Endurain no Health Connect para os importar.",
   "@healthSyncHistoryAccessGuidance": {
@@ -1717,13 +1721,9 @@
   "@healthSyncAutoSyncSubtitle": {
     "description": "Subtítulo do botão de sincronização automática - Usado em: health_sync_screen.dart"
   },
-  "healthSyncNoRoutesExplanation": "Estes treinos não incluem uma rota GPS, por isso não podem ser importados. Algumas aplicações (como o Garmin Connect) registam atividades no Apple Health sem partilhar a rota. Os treinos registados com o Apple Watch incluem rotas e podem ser importados.",
-  "@healthSyncNoRoutesExplanation": {
-    "description": "Banner shown when workouts exist but none have GPS routes - Used in: health_sync_screen.dart"
-  },
   "healthSyncBadgeNonImportable": "Não importável",
   "@healthSyncBadgeNonImportable": {
-    "description": "Badge on a workout row that has no GPS route and cannot be imported - Used in: health_sync_screen.dart"
+    "description": "Distintivo numa linha de treino cuja rota o Health Connect retém, pelo que ainda não pode ser importado - Usado em: health_workout_row.dart"
   },
   "healthSaveSettingsTitle": "Guardar na saúde",
   "@healthSaveSettingsTitle": {

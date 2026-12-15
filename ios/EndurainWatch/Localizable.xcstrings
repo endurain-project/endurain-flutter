@@ -4634,372 +4634,187 @@
         }
       }
     },
-    "No GPS route was recorded, so this workout can't be uploaded yet." : {
-      "comment" : "Workout summary, when there is no route and the workout is not in Health either.",
+    "No GPS route was recorded. Endurain on your iPhone uploads it without a map the next time it opens." : {
+      "comment" : "Workout summary note when the workout has no GPS route; the iPhone still uploads it, without a map.",
       "localizations" : {
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не е записан GPS маршрут, затова тази тренировка все още не може да бъде качена."
+            "value" : "Не е записан GPS маршрут. Endurain на iPhone ще я качи без карта при следващото отваряне."
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No s'ha enregistrat cap ruta GPS, de manera que aquest entrenament encara no es pot penjar."
+            "value" : "No s'ha enregistrat cap ruta GPS. Endurain a l'iPhone el penjarà sense mapa la propera vegada que s'obri."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nebyla zaznamenána žádná trasa GPS, takže tento trénink zatím nelze nahrát."
+            "value" : "Nebyla zaznamenána žádná trasa GPS. Endurain v iPhonu ho nahraje bez mapy při příštím otevření."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der blev ikke registreret nogen GPS-rute, så denne træning kan endnu ikke uploades."
+            "value" : "Der blev ikke registreret nogen GPS-rute. Endurain på din iPhone uploader den uden kort, næste gang appen åbnes."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es wurde keine GPS-Route aufgezeichnet, daher kann dieses Training noch nicht hochgeladen werden."
+            "value" : "Es wurde keine GPS-Route aufgezeichnet. Endurain auf Ihrem iPhone lädt es ohne Karte beim nächsten Öffnen hoch."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δεν καταγράφηκε διαδρομή GPS, οπότε αυτή η προπόνηση δεν μπορεί ακόμη να μεταφορτωθεί."
+            "value" : "Δεν καταγράφηκε διαδρομή GPS. Το Endurain στο iPhone θα τη μεταφορτώσει χωρίς χάρτη την επόμενη φορά που θα ανοίξει."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se registró ninguna ruta GPS, así que este entrenamiento aún no se puede subir."
+            "value" : "No se registró ninguna ruta GPS. Endurain en tu iPhone lo subirá sin mapa la próxima vez que se abra."
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GPS-marsruuti ei salvestatud, seega ei saa seda treeningut veel üles laadida."
+            "value" : "GPS-marsruuti ei salvestatud. Endurain laadib selle iPhone'is üles ilma kaardita järgmisel avamisel."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GPS-reittiä ei tallennettu, joten tätä harjoitusta ei voi vielä ladata."
+            "value" : "GPS-reittiä ei tallennettu. iPhonen Endurain lataa sen ilman karttaa, kun se avataan seuraavan kerran."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun itinéraire GPS n’a été enregistré, cet entraînement ne peut donc pas encore être envoyé."
+            "value" : "Aucun itinéraire GPS n’a été enregistré. Endurain sur votre iPhone l’enverra sans carte à sa prochaine ouverture."
           }
         },
         "gl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non se rexistrou ningunha ruta GPS, polo que este adestramento aínda non se pode subir."
+            "value" : "Non se rexistrou ningunha ruta GPS. Endurain no iPhone subirao sen mapa a próxima vez que se abra."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nije snimljena GPS ruta pa se ova vježba još ne može prenijeti."
+            "value" : "Nije snimljena GPS ruta. Endurain na iPhoneu prenijet će je bez karte pri sljedećem otvaranju."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nem lett rögzítve GPS-útvonal, ezért ez az edzés még nem tölthető fel."
+            "value" : "Nem lett rögzítve GPS-útvonal. Az iPhone-on lévő Endurain térkép nélkül tölti fel a következő megnyitáskor."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è stato registrato alcun percorso GPS, quindi questo allenamento non può ancora essere caricato."
+            "value" : "Non è stato registrato alcun percorso GPS. Endurain sull’iPhone lo caricherà senza mappa alla prossima apertura."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GPS maršrutas neįrašytas, todėl šios treniruotės kol kas negalima įkelti."
+            "value" : "GPS maršrutas neįrašytas. Endurain jūsų iPhone ją įkels be žemėlapio kitą kartą, kai bus atidaryta."
           }
         },
         "lv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GPS maršruts netika ierakstīts, tāpēc šo treniņu vēl nevar augšupielādēt."
+            "value" : "GPS maršruts netika ierakstīts. Endurain jūsu iPhone tālrunī to augšupielādēs bez kartes nākamreiz, kad tiks atvērts."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen GPS-rute ble registrert, så denne treningen kan ikke lastes opp ennå."
+            "value" : "Ingen GPS-rute ble registrert. Endurain på iPhone laster den opp uten kart neste gang appen åpnes."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er is geen gps-route opgenomen, dus deze training kan nog niet worden geüpload."
+            "value" : "Er is geen gps-route opgenomen. Endurain op je iPhone uploadt hem zonder kaart de volgende keer dat de app opent."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie nagrano trasy GPS, więc tego treningu nie można jeszcze przesłać."
+            "value" : "Nie nagrano trasy GPS. Endurain na iPhonie prześle go bez mapy przy następnym otwarciu."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi gravado nenhum percurso GPS, por isso este treino ainda não pode ser enviado."
+            "value" : "Não foi gravado nenhum percurso GPS. O Endurain no iPhone envia-o sem mapa na próxima vez que for aberto."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi gravado nenhum percurso GPS, por isso este treino ainda não pode ser enviado."
+            "value" : "Não foi gravado nenhum percurso GPS. O Endurain no iPhone envia-o sem mapa na próxima vez que for aberto."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nu s-a înregistrat niciun traseu GPS, așa că acest antrenament nu poate fi încă încărcat."
+            "value" : "Nu s-a înregistrat niciun traseu GPS. Endurain de pe iPhone îl va încărca fără hartă data viitoare când se deschide."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nezaznamenala sa žiadna trasa GPS, preto tento tréning zatiaľ nie je možné nahrať."
+            "value" : "Nezaznamenala sa žiadna trasa GPS. Endurain v iPhone ho nahrá bez mapy pri ďalšom otvorení."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pot GPS ni bila posneta, zato te vadbe še ni mogoče naložiti."
+            "value" : "Pot GPS ni bila posneta. Endurain v iPhonu jo bo naložil brez zemljevida ob naslednjem odprtju."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GPS рута није снимљена, па ова вежба још не може да се отпреми."
+            "value" : "GPS рута није снимљена. Endurain на iPhone уређају ће је отпремити без мапе следећи пут када се отвори."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen GPS-rutt spelades in, så det här träningspasset kan inte laddas upp än."
+            "value" : "Ingen GPS-rutt spelades in. Endurain på din iPhone laddar upp det utan karta nästa gång appen öppnas."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GPS rotası kaydedilmedi, bu yüzden bu antrenman henüz yüklenemez."
+            "value" : "GPS rotası kaydedilmedi. iPhone’daki Endurain, bir sonraki açılışında haritasız yükleyecek."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GPS-маршрут не записано, тому це тренування поки не можна завантажити."
+            "value" : "GPS-маршрут не записано. Endurain на iPhone завантажить його без карти, коли його буде відкрито наступного разу."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未记录 GPS 路线，因此暂时无法上传此锻炼。"
+            "value" : "未记录 GPS 路线。iPhone 上的 Endurain 下次打开时会在没有地图的情况下将其上传。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未記錄 GPS 路線，因此暫時無法上傳此鍛鍊。"
-          }
-        }
-      }
-    },
-    "No GPS route was recorded, so this workout can't be uploaded yet. It stays saved in Health." : {
-      "comment" : "Summary note when the workout has no route. 'Health' is Apple's Health app.",
-      "localizations" : {
-        "bg" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не е записан GPS маршрут, затова тази тренировка все още не може да бъде качена. Тя остава запазена в Health."
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No s'ha enregistrat cap ruta GPS, de manera que aquest entrenament encara no es pot penjar. Continua desat a Salut."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nebyla zaznamenána žádná trasa GPS, takže tento trénink zatím nelze nahrát. Zůstává uložený ve Zdraví."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der blev ikke registreret nogen GPS-rute, så denne træning kan endnu ikke uploades. Den forbliver gemt i Sundhed."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es wurde keine GPS-Route aufgezeichnet, daher kann dieses Training noch nicht hochgeladen werden. Es bleibt in Health gespeichert."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Δεν καταγράφηκε διαδρομή GPS, οπότε αυτή η προπόνηση δεν μπορεί ακόμη να μεταφορτωθεί. Παραμένει αποθηκευμένη στην Υγεία."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se registró ninguna ruta GPS, así que este entrenamiento aún no se puede subir. Sigue guardado en Salud."
-          }
-        },
-        "et" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GPS-marsruuti ei salvestatud, seega ei saa seda treeningut veel üles laadida. See jääb rakendusse Health salvestatuks."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GPS-reittiä ei tallennettu, joten tätä harjoitusta ei voi vielä ladata. Se pysyy tallennettuna Terveys-sovellukseen."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun itinéraire GPS n’a été enregistré, cet entraînement ne peut donc pas encore être envoyé. Il reste enregistré dans Santé."
-          }
-        },
-        "gl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non se rexistrou ningunha ruta GPS, polo que este adestramento aínda non se pode subir. Segue gardado en Saúde."
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nije snimljena GPS ruta pa se ova vježba još ne može prenijeti. Ostaje spremljena u aplikaciji Zdravlje."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nem lett rögzítve GPS-útvonal, ezért ez az edzés még nem tölthető fel. Az Egészség alkalmazásban mentve marad."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non è stato registrato alcun percorso GPS, quindi questo allenamento non può ancora essere caricato. Rimane salvato in Salute."
-          }
-        },
-        "lt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GPS maršrutas neįrašytas, todėl šios treniruotės kol kas negalima įkelti. Ji lieka išsaugota programoje Health."
-          }
-        },
-        "lv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GPS maršruts netika ierakstīts, tāpēc šo treniņu vēl nevar augšupielādēt. Tas paliek saglabāts lietotnē Health."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ingen GPS-rute ble registrert, så denne treningen kan ikke lastes opp ennå. Den forblir lagret i Helse."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Er is geen gps-route opgenomen, dus deze training kan nog niet worden geüpload. Hij blijft bewaard in Gezondheid."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie nagrano trasy GPS, więc tego treningu nie można jeszcze przesłać. Pozostaje zapisany w aplikacji Zdrowie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi gravado nenhum percurso GPS, por isso este treino ainda não pode ser enviado. Continua guardado na app Saúde."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi gravado nenhum percurso GPS, por isso este treino ainda não pode ser enviado. Continua guardado na app Saúde."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nu s-a înregistrat niciun traseu GPS, așa că acest antrenament nu poate fi încă încărcat. Rămâne salvat în Sănătate."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nezaznamenala sa žiadna trasa GPS, preto tento tréning zatiaľ nie je možné nahrať. Zostáva uložený v aplikácii Zdravie."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pot GPS ni bila posneta, zato te vadbe še ni mogoče naložiti. Ostane shranjena v aplikaciji Health."
-          }
-        },
-        "sr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GPS рута није снимљена, па ова вежба још не може да се отпреми. Остаје сачувана у апликацији Здравље."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ingen GPS-rutt spelades in, så det här träningspasset kan inte laddas upp än. Det finns kvar i Hälsa."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GPS rotası kaydedilmedi, bu yüzden bu antrenman henüz yüklenemez. Sağlık uygulamasında kayıtlı kalır."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GPS-маршрут не записано, тому це тренування поки не можна завантажити. Воно залишається збереженим у застосунку «Здоровʼя»."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未记录 GPS 路线，因此暂时无法上传此锻炼。它仍保存在“健康”中。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未記錄 GPS 路線，因此暫時無法上傳此鍛鍊。它仍儲存在「健康」中。"
+            "value" : "未記錄 GPS 路線。iPhone 上的 Endurain 下次開啟時會在沒有地圖的情況下將其上傳。"
           }
         }
       }

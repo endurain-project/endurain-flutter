@@ -69,23 +69,23 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Location permission and disabled-location error handling, including app settings shortcut
 - Stop confirmation flow with discard option
 - GPX 1.1 generation from completed tracks
-- Direct GPX upload to the Endurain activity import endpoint after a recording completes
-- Completed activity retention in private app storage (SQLite metadata store + GPX files), including local summary metadata, GPX availability, and upload state
+- Direct GPX upload to the Endurain activity import endpoint after a recording completes; a watch or Health Sync workout without a GPS route uploads as a TCX file instead
+- Completed activity retention in private app storage (SQLite metadata store + GPX or TCX files), including local summary metadata, activity file availability, and upload state
 - Non-destructive post-upload flow with `Done`, `View history`, retry, and explicit delete actions
 - Richer local post-recording summary shown on the map when a recording completes, before or after upload: activity type, start time, moving time, elapsed time when it differs, distance, average pace/speed, max speed, elevation gain, average heart rate, power and cadence when recorded, and GPS point count. The values match the ones the server computes from the uploaded GPX, are persisted, and all but the sensor averages are also shown on the saved activity details screen
 - Durable upload recovery: a finished activity is always saved locally first. Transient network, timeout, and server failures remain eligible for automatic recovery by an app-lifetime upload queue on app resume or restored connectivity. Validation, authentication, configuration, and missing-file failures stay available for explicit manual retry instead of looping on every resume. The retry state is persisted: after each transient failure the next attempt waits 1 minute, doubling up to 6 hours, and survives app restarts. While the app is open, a timer set for the earliest due retry runs it without waiting for a resume or a connectivity change. Drain requests received during an active run trigger a follow-up scan so newly imported activities are not stranded
 - Server values after an upload: the app reads the activity back (`GET /activities/{activity_id}`) and stores its metrics in the local record. A failed read keeps the values computed on the device
 - Upload de-duplication: each upload carries the local activity id as a quoted `Idempotency-Key` request header, so the server recognizes an automatically retried upload instead of importing the activity twice
 - Local activity history and details screens for completed recordings saved on the device, with incremental pagination
-- Activity route preview map on the details screen, drawn from the retained GPX file on OpenStreetMap tiles (shown while the GPX is still stored on the device)
-- Manual GPX export/share from the activity details screen via the OS share sheet
+- Activity route preview map on the details screen, drawn from the retained GPX file on OpenStreetMap tiles (shown while the GPX is still stored on the device; a workout without GPS has no route)
+- Manual activity file (GPX or TCX) export/share from the activity details screen via the OS share sheet
 - Optional spoken progress announcements at distance or elapsed-time milestones, configured per activity type in **Settings > Audio Announcements**. Speech is produced entirely on-device (Android `TextToSpeech`, iOS `AVSpeechSynthesizer`) with no network access, announces distance, elapsed time, and lap plus overall pace or speed, and can duck other audio while speaking. Announcements keep playing while the recording is backgrounded: on Android the foreground-service recorder speaks them, while on iOS they use the audio background mode and the audio session is activated only around an utterance
 
 ✅ **Settings**
 - Server configuration management
 - Map tile server customization
 - Persisted language selection with a system-default option
-- Local activity history entry point and uploaded-GPX retention preference
+- Local activity history entry point and uploaded activity file retention preference
 - Audio announcement preferences: master switch, audio ducking, and a per-activity-type distance or time interval
 - Per-activity audio announcement preview that speaks one sample milestone, so a missing or muted device speech engine is detectable before starting an activity
 - Device access overview for location and health-data permissions
@@ -98,13 +98,13 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - App version display
 
 ✅ **Health Data Sync**
-- Import route-bearing workouts from Apple HealthKit on iOS and Health Connect on Android
+- Import workouts from Apple HealthKit on iOS and Health Connect on Android
 - Review and request access to workouts, workout routes, heart rate, and, on Android, the distance of each workout
 - Browse the last 30 days by default, or choose three months, six months, one year, all history, or a custom date range; older history is read in 30-day pages so wide searches do not become a single expensive platform query
 - Select one or more eligible workouts, use `Select all` for the currently loaded page set, and commit them through one explicit import action; unavailable workouts remain informational rows without selection controls
 - Review imported workouts for the active connection, including their local upload status, and open records that are still available on the device
 - Restore an imported workout only when its local record is missing. Discovery is read-only and never clears provenance implicitly, so background sync cannot recreate an intentionally deleted activity without that explicit action
-- Convert imported routes to GPX and feed them into the same durable local upload queue used by GPS recording
+- Convert imported workouts to GPX, or to TCX with heart rate and distance when they have no route, and feed them into the same durable local upload queue used by GPS recording
 - Prevent duplicate imports locally and use stable upload idempotency keys
 - Optionally import new workouts automatically when the app resumes; each pass is incremental, starting from the last successful sync with a 48-hour overlap for late-arriving workouts, and never reaches back further than the default 30-day window
 - Health-derived activity files and databases live in dedicated storage excluded from Android cloud backup and device transfer and from iOS backups (see [SECURITY.md](SECURITY.md)); imported data can be deleted from local activity history or reset from Health access settings
@@ -216,8 +216,8 @@ Health sync is optional. Android 14 and later include Health Connect as a system
 ### Health Platform Permissions
 
 Health sync is read-only: it imports data and never writes to Health. Endurain
-requests only the health data needed to find workouts and convert route-bearing
-workouts to GPX. Users grant access through
+requests only the health data needed to find workouts and convert workouts to GPX
+(with a route) or TCX (without one). Users grant access through
 the platform authorization screen and can revoke it later in Apple Health or
 Health Connect settings. On Android, Health Connect's permission rationale screen links to the
 [mobile app privacy policy](https://docs.endurain.com/privacy/mobile-app-privacy-policy/).
@@ -229,12 +229,19 @@ provisioning profile must include), `NSHealthShareUsageDescription`, and
 `NSHealthUpdateUsageDescription` (the iPhone and the Apple Watch app both
 request share access, see below). Background delivery lets HealthKit wake the
 app when a workout or workout route is saved, so automatic import runs without
-the app being opened. For Health sync, Endurain requests read access
+the app being opened. HealthKit may save an outdoor workout's route after the
+workout itself, so automatic import leaves a workout without a route that
+HealthKit does not mark indoor for one hour after it ends; if no route arrives
+by then, a later pass imports it as TCX. To run that pass without the app being
+opened, the Runner lists the `fetch` background mode and the
+`com.endurain.endurain.health-import` task in `BGTaskSchedulerPermittedIdentifiers`:
+a background app refresh is requested for when the hold ends, and iOS decides
+when it actually runs. For Health sync, Endurain requests read access
 to:
 
 - Workouts, to discover activity sessions and their start/end times.
-- Workout routes, to build the GPX track required for import.
-- Heart rate, to attach available samples to GPX track points.
+- Workout routes, to build the GPX track of a workout that has one.
+- Heart rate, to attach available samples to GPX track points, or to the TCX of a workout without a route.
 
 Three other features request HealthKit share access, outside Health sync:
 
@@ -258,9 +265,10 @@ On Android, the manifest declares these Health Connect permissions:
 
 - `READ_EXERCISE`, to discover exercise sessions.
 - `READ_DISTANCE`, for the distance of each imported workout.
-- `READ_HEART_RATE`, to attach available samples to GPX track points.
+- `READ_HEART_RATE`, to attach available samples to GPX track points, or to the TCX of a workout without a route.
 - `READ_EXERCISE_ROUTES`, to retrieve the GPS route. Health Connect may require
-  separate user consent for routes written by another app.
+  separate user consent for routes written by another app; until it is granted,
+  such a workout is not importable, because its route would be lost for good.
 - `READ_HEALTH_DATA_HISTORY`, to read beyond Health Connect's standard 30-day
   window. Endurain requests this only when the selected range reaches older
   data and falls back to the readable recent window if the user declines.
@@ -493,8 +501,8 @@ are in `ios/Shared/Platform`.
   `EndurainWatch` scheme on a paired watch or a watchOS simulator paired with
   an iPhone simulator.
 - Workouts without a GPS route (no fix, or location turned off during the
-  workout) stay queued on both devices, because the server does not accept a
-  GPX without track points yet. The watch keeps every workout until the phone confirms it, and sends a
+  workout) are uploaded by the phone as TCX files with the watch's heart rate
+  and distance. The watch keeps every workout until the phone confirms it, and sends a
   delivered workout again if the phone has not confirmed it, the next time
   the watch syncs (the phone ignores duplicates). The first resend waits 10
   minutes and each later one twice as long, up to 24 hours. Workouts the phone
@@ -599,8 +607,8 @@ cd android
   signed with Google's app-signing key instead of the upload key, so a
   watch app from GitHub cannot connect to it. Install both apps from GitHub,
   or both from Play.
-- Workouts without a GPS route stay queued on both devices, because the
-  server does not accept a GPX without track points yet. Workouts the phone
+- Workouts without a GPS route are uploaded by the phone as TCX files with the
+  watch's heart rate and distance. Workouts the phone
   never confirms are dropped from the watch after 90 days.
 - Because it is its own Gradle root (`android/wear`), it does not read
   `android/local.properties` or Flutter's JDK setting. If Gradle cannot find
@@ -723,9 +731,9 @@ docker/
 
 ## Local Activity Storage Design
 
-Activities are recorded and saved on-device for upload to the server. Metadata is stored in SQLite (via `SqfliteActivityStore`), while GPX tracks remain as files on disk.
+Activities are recorded and saved on-device for upload to the server. Metadata is stored in SQLite (via `SqfliteActivityStore`), while GPX and TCX files remain on disk.
 
-### Current layout (SQLite metadata + GPX files)
+### Current layout (SQLite metadata + activity files)
 
 Completed recordings are stored under the app's private support directory:
 
@@ -734,7 +742,7 @@ Completed recordings are stored under the app's private support directory:
 ├── activity_records/
 │   ├── active/                    # Active-session log owned by the native recorder
 │   └── gpx/
-│       └── <activity-id>.gpx      # Raw GPX 1.1 file for each recording
+│       └── <activity-id>.gpx      # Raw GPX 1.1 file for each recording (<activity-id>.tcx for a workout without GPS)
 └── endurain_private/
     └── databases/                 # activity.db, health_import.db and health_save.db
 ```
@@ -746,7 +754,7 @@ Activity metadata lives in a SQLite database (`activity.db`, schema v13) under `
 | `schema_version`       | Single-row version counter used to gate migrations.      |
 | `local_activity`       | One row per activity, all metadata columns.              |
 
-Each `local_activity` row contains: `id`, `activity_type`, `started_at`, `ended_at`, `elapsed_duration_seconds`, `moving_duration_seconds`, `distance_meters`, `average_speed_meters_per_second`, `max_speed_meters_per_second`, `elevation_gain_meters`, `average_heart_rate_bpm`, `average_power_watts`, `average_cadence_rpm`, `point_count`, `gpx_file_name`, `upload_status`, `idempotency_key`, `connection_origin`, `connection_profile_id`, `auto_retry_eligible`, `gpx_cleanup_pending`, `created_at`, `updated_at`, `uploaded_at`, `last_upload_attempt_at`, `last_upload_error_code`, `attempt_count`, and `next_attempt_at` (the persisted retry state of the upload queue). GPX files live on disk under `gpx/` — only the metadata is stored in the database. Health-imported activities are additionally tracked for provenance and de-duplication in a separate `health_import.db` (schema v3). Recordings waiting to be saved to Apple Health or Health Connect are listed in `health_save.db` (schema v1): one `pending_saves` row (`activity_id`, `attempt_count`, `next_attempt_at`, `created_at`) per recording, deleted once it is saved or dropped.
+Each `local_activity` row contains: `id`, `activity_type`, `started_at`, `ended_at`, `elapsed_duration_seconds`, `moving_duration_seconds`, `distance_meters`, `average_speed_meters_per_second`, `max_speed_meters_per_second`, `elevation_gain_meters`, `average_heart_rate_bpm`, `average_power_watts`, `average_cadence_rpm`, `point_count`, `gpx_file_name` (a GPX or TCX file name), `upload_status`, `idempotency_key`, `connection_origin`, `connection_profile_id`, `auto_retry_eligible`, `gpx_cleanup_pending`, `created_at`, `updated_at`, `uploaded_at`, `last_upload_attempt_at`, `last_upload_error_code`, `attempt_count`, `next_attempt_at` (the persisted retry state of the upload queue), and `pending_type_activity_id` (the server activity of an uploaded TCX walk or hike whose type is still to be set). GPX and TCX files live on disk under `gpx/` — only the metadata is stored in the database. Health-imported activities are additionally tracked for provenance and de-duplication in a separate `health_import.db` (schema v3). Recordings waiting to be saved to Apple Health or Health Connect are listed in `health_save.db` (schema v1): one `pending_saves` row (`activity_id`, `attempt_count`, `next_attempt_at`, `created_at`) per recording, deleted once it is saved or dropped.
 
 ### Active Recording Recovery Contract
 

@@ -1,6 +1,7 @@
 import 'package:endurain/core/diagnostics/diagnostics_sanitizer.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_data_access_details.dart';
+import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/services/health_heart_rate_index.dart';
 import 'package:endurain/features/health/services/health_read_failure.dart';
@@ -41,13 +42,17 @@ HealthDataPoint _workout(
   String sourceId = 'source',
   int? distance,
   HealthDataUnit? unit,
+  num? duration,
+  bool? indoor,
 }) {
   return _point(
     type: HealthDataType.WORKOUT,
     value: WorkoutHealthValue(
       workoutActivityType: HealthWorkoutActivityType.RUNNING,
+      indoorWorkout: indoor,
       totalDistance: distance,
       totalDistanceUnit: unit,
+      duration: duration,
     ),
     start: start,
     end: end,
@@ -148,16 +153,40 @@ void main() {
 
       expect(parsed.routes, hasLength(1));
       expect(parsed.routes.single.workoutUuid, 'w1');
-      expect(parsed.consentDenied, 0);
+      expect(parsed.withheldWorkoutIds, isEmpty);
     });
 
-    test('counts routes withheld pending consent', () {
+    test('names the workouts whose route is withheld pending consent', () {
       final parsed = parseHealthRoutes([
-        _route(t0, t1, [_loc(t0)], metadata: {'route_requires_consent': true}),
+        _route(
+          t0,
+          t1,
+          const [],
+          metadata: {'route_requires_consent': true, 'workout_uuid': 'w1'},
+        ),
+        _route(t0, t1, [_loc(t0)], metadata: {'workout_uuid': 'w2'}),
+      ]);
+
+      expect(parsed.routes.map((r) => r.workoutUuid), ['w2']);
+      expect(parsed.withheldWorkoutIds, {'w1'});
+    });
+
+    test('names a withheld workout by the value uuid without metadata', () {
+      final parsed = parseHealthRoutes([
+        _point(
+          type: HealthDataType.WORKOUT_ROUTE,
+          value: WorkoutRouteHealthValue(
+            locations: const [],
+            workoutUuid: 'w3',
+          ),
+          start: t0,
+          end: t1,
+          metadata: {'route_requires_consent': true},
+        ),
       ]);
 
       expect(parsed.routes, isEmpty);
-      expect(parsed.consentDenied, 1);
+      expect(parsed.withheldWorkoutIds, {'w3'});
     });
   });
 
@@ -245,23 +274,31 @@ void main() {
       );
 
       expect(
-        mapHealthWorkout(point: point, locations: const [], heartRate: index),
+        mapHealthWorkout(
+          point: point,
+          locations: const [],
+          heartRate: index,
+          routeWithheld: false,
+        ),
         isNull,
       );
     });
 
     test('converts miles to meters and defaults other units to meters', () {
       final miles = mapHealthWorkout(
+        routeWithheld: false,
         point: _workout('m', t0, t1, distance: 1, unit: HealthDataUnit.MILE),
         locations: const [],
         heartRate: index,
       )!;
       final meters = mapHealthWorkout(
+        routeWithheld: false,
         point: _workout('m', t0, t1, distance: 500, unit: HealthDataUnit.METER),
         locations: const [],
         heartRate: index,
       )!;
       final unknown = mapHealthWorkout(
+        routeWithheld: false,
         point: _workout(
           'm',
           t0,
@@ -273,6 +310,7 @@ void main() {
         heartRate: index,
       )!;
       final none = mapHealthWorkout(
+        routeWithheld: false,
         point: _workout('m', t0, t1),
         locations: const [],
         heartRate: index,
@@ -285,10 +323,91 @@ void main() {
       expect(none.type, HealthWorkoutType.fromPlatformValue('RUNNING'));
     });
 
+    group('routeMayArrive', () {
+      HealthWorkout map({bool? indoor, bool lateRoute = true}) =>
+          mapHealthWorkout(
+            routeWithheld: false,
+            routeSavedLate: lateRoute,
+            point: _workout('w', t0, t1, indoor: indoor),
+            locations: const [],
+            heartRate: index,
+          )!;
+
+      test('is set when the platform saves routes late', () {
+        expect(map().routeMayArrive, isTrue);
+        expect(map(indoor: false).routeMayArrive, isTrue);
+      });
+
+      test('is not set for an indoor workout or on other platforms', () {
+        expect(map(indoor: true).routeMayArrive, isFalse);
+        expect(map(lateRoute: false).routeMayArrive, isFalse);
+      });
+    });
+
+    test('keeps the heart rate of a workout without a route', () {
+      final index = HealthHeartRateIndex([
+        HealthHeartRateSample.interval(
+          start: t0.subtract(const Duration(seconds: 30)),
+          end: t0.add(const Duration(minutes: 1)),
+          bpm: 100,
+        ),
+        HealthHeartRateSample.interval(
+          start: t0.add(const Duration(minutes: 10)),
+          end: t0.add(const Duration(minutes: 10)),
+          bpm: 150,
+        ),
+        HealthHeartRateSample.interval(
+          start: t1.add(const Duration(seconds: 30)),
+          end: t1.add(const Duration(seconds: 30)),
+          bpm: 90,
+        ),
+      ]);
+      final workout = mapHealthWorkout(
+        routeWithheld: false,
+        point: _workout('w', t0, t1),
+        locations: const [],
+        heartRate: index,
+      )!;
+
+      expect(workout.hasRoute, isFalse);
+      expect(workout.heartRate.map((p) => (p.time, p.heartRate)), [
+        (t0, 100),
+        (t0.add(const Duration(minutes: 10)), 150),
+      ]);
+    });
+
+    test('takes the active duration from the workout value', () {
+      double? activeDurationOf(num? duration) => mapHealthWorkout(
+        routeWithheld: false,
+        point: _workout('w', t0, t1, duration: duration),
+        locations: const [],
+        heartRate: HealthHeartRateIndex(const []),
+      )!.activeDurationSeconds;
+
+      expect(activeDurationOf(1500), 1500);
+      expect(activeDurationOf(1500.5), 1500.5);
+      expect(activeDurationOf(0), isNull);
+      expect(activeDurationOf(-3), isNull);
+      expect(activeDurationOf(null), isNull);
+    });
+
+    test('marks a workout whose route is withheld', () {
+      final workout = mapHealthWorkout(
+        routeWithheld: true,
+        point: _workout('w', t0, t1),
+        locations: const [],
+        heartRate: HealthHeartRateIndex(const []),
+      )!;
+
+      expect(workout.routeWithheld, isTrue);
+      expect(workout.isImportable, isFalse);
+    });
+
     test('sorts route points by time and attaches heart rate', () {
       final later = t0.add(const Duration(minutes: 10));
       final earlier = t0.add(const Duration(minutes: 5));
       final workout = mapHealthWorkout(
+        routeWithheld: false,
         point: _workout('w', t0, t1),
         locations: [_loc(later), _loc(earlier)],
         heartRate: index,
@@ -303,13 +422,20 @@ void main() {
 
   test('healthReadDiagnosticsDetails reports counts only', () {
     final workout = mapHealthWorkout(
+      routeWithheld: false,
       point: _workout('w', t0, t1),
       locations: [_loc(t0)],
       heartRate: HealthHeartRateIndex(const []),
     )!;
+    final withheld = mapHealthWorkout(
+      routeWithheld: true,
+      point: _workout('x', t0, t1),
+      locations: const [],
+      heartRate: HealthHeartRateIndex(const []),
+    )!;
 
     final details = healthReadDiagnosticsDetails(
-      workouts: [workout],
+      workouts: [workout, withheld],
       routes: [
         HealthRouteData(
           start: t0,
@@ -337,11 +463,12 @@ void main() {
     );
 
     expect(details, {
-      'workouts': 1,
+      'workouts': 2,
       'route_samples': 2,
       'route_locations': 3,
       'routes_with_uuid': 1,
       'workouts_with_route': 1,
+      'routes_withheld': 1,
       'route_read_failed': true,
       'history_clamped': true,
       'companion_watch_skipped': 3,

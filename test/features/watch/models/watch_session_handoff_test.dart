@@ -109,6 +109,12 @@ void main() {
         expect(handoff.healthWorkoutId, recording['healthWorkoutId']);
         expect(handoff.droppedPointCount, 0);
         expect(handoff.points, hasLength((expected['points'] as List).length));
+        expect(
+          handoff.heartRate,
+          hasLength((expected['heartRate'] as List).length),
+        );
+        expect(handoff.distanceMeters, expected['distanceMeters']);
+        expect(handoff.pauses, hasLength((expected['pauses'] as List).length));
         expect(handoff.toJson(), expected, reason: '${vector['name']}');
       }
     });
@@ -144,6 +150,122 @@ void main() {
 
       expect(handoff.points, hasLength(1));
       expect(handoff.droppedPointCount, 3);
+    });
+
+    test('reads a version 1 payload without heart rate or distance', () {
+      final handoff = WatchSessionHandoff.fromJson(
+        validPayload()..['version'] = 1,
+      );
+
+      expect(handoff.heartRate, isEmpty);
+      expect(handoff.pauses, isEmpty);
+      expect(handoff.distanceMeters, isNull);
+      expect(handoff.toJson()['heartRate'], isEmpty);
+      expect(handoff.toJson()['pauses'], isEmpty);
+      expect(handoff.toJson(), isNot(contains('distanceMeters')));
+    });
+
+    test('reads the heart-rate readings and the distance', () {
+      final handoff = WatchSessionHandoff.fromJson(
+        validPayload()
+          ..['distanceMeters'] = 52.3
+          ..['heartRate'] = [
+            {'t': '2026-06-03T09:00:05.000Z', 'bpm': 98},
+          ],
+      );
+
+      expect(handoff.distanceMeters, 52.3);
+      expect(handoff.heartRate.single.bpm, 98);
+      expect(handoff.heartRate.single.time, DateTime.utc(2026, 6, 3, 9, 0, 5));
+    });
+
+    test('reads the pauses in time order', () {
+      final handoff = WatchSessionHandoff.fromJson(
+        validPayload()
+          ..['pauses'] = [
+            {
+              'start': '2026-06-03T09:10:00.000Z',
+              'end': '2026-06-03T09:11:00.000Z',
+            },
+            {
+              'start': '2026-06-03T09:05:00.000Z',
+              'end': '2026-06-03T09:06:00.000Z',
+            },
+          ],
+      );
+
+      expect(handoff.pauses.map((pause) => pause.start), [
+        DateTime.utc(2026, 6, 3, 9, 5),
+        DateTime.utc(2026, 6, 3, 9, 10),
+      ]);
+      expect(handoff.pauses.first.end, DateTime.utc(2026, 6, 3, 9, 6));
+      expect(handoff.toJson()['pauses'], [
+        {
+          'start': '2026-06-03T09:05:00.000Z',
+          'end': '2026-06-03T09:06:00.000Z',
+        },
+        {
+          'start': '2026-06-03T09:10:00.000Z',
+          'end': '2026-06-03T09:11:00.000Z',
+        },
+      ]);
+    });
+
+    test('skips malformed pauses without failing the session', () {
+      final handoff = WatchSessionHandoff.fromJson(
+        validPayload()
+          ..['pauses'] = [
+            {
+              'start': '2026-06-03T09:05:00.000Z',
+              'end': '2026-06-03T09:06:00.000Z',
+            },
+            {'start': '2026-06-03T09:07:00.000Z'},
+            {'start': 'soon', 'end': '2026-06-03T09:08:00.000Z'},
+            {
+              'start': '2026-06-03T09:09:00.000Z',
+              'end': '2026-06-03T09:08:00.000Z',
+            },
+            'not-a-map',
+          ],
+      );
+
+      expect(handoff.pauses, hasLength(1));
+      expect(handoff.droppedPointCount, 0);
+    });
+
+    test('takes pauses that are not a list as absent', () {
+      final handoff = WatchSessionHandoff.fromJson(
+        validPayload()..['pauses'] = 'none',
+      );
+
+      expect(handoff.pauses, isEmpty);
+    });
+
+    test('takes a distance that is not above zero as absent', () {
+      for (final distance in <Object?>[0, -3.5, 'far', null]) {
+        final handoff = WatchSessionHandoff.fromJson(
+          validPayload()..['distanceMeters'] = distance,
+        );
+
+        expect(handoff.distanceMeters, isNull, reason: '$distance');
+      }
+    });
+
+    test('skips malformed readings without dropping the session', () {
+      final handoff = WatchSessionHandoff.fromJson(
+        validPayload()
+          ..['heartRate'] = [
+            {'t': '2026-06-03T09:00:05.000Z', 'bpm': 98},
+            {'bpm': 99},
+            {'t': '2026-06-03T09:00:06.000Z', 'bpm': 'fast'},
+            {'t': '2026-06-03T09:00:07.000Z', 'bpm': 0},
+            'not-a-map',
+          ],
+      );
+
+      expect(handoff.heartRate, hasLength(1));
+      // A reading is optional data: only points count as dropped.
+      expect(handoff.droppedPointCount, 0);
     });
 
     test('reports no dropped points for a clean payload', () {

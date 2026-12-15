@@ -111,7 +111,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Vietinis GPX failas nepasiekiamas';
+      'Vietinis veiklos failas nepasiekiamas';
 
   @override
   String get errorActivityLocalLoadFailed => 'Nepavyko įkelti vietinių veiklų';
@@ -142,7 +142,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Nepavyko konvertuoti treniruotės į GPX';
+      'Nepavyko konvertuoti treniruotės į veiklos failą';
 
   @override
   String get errorHealthImportFailed => 'Nepavyko importuoti treniruotės';
@@ -642,17 +642,17 @@ class AppLocalizationsLt extends AppLocalizations {
   String get activityDeleteLocal => 'Ištrinti vietinę kopiją';
 
   @override
-  String get activityExportGpx => 'Bendrinti GPX failą';
+  String get activityExportFile => 'Bendrinti veiklos failą';
 
   @override
-  String get activityExportGpxSubject => 'Endurain veiklos GPX';
+  String get activityExportFileSubject => 'Endurain veikla';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Ištrinti vietinę veiklą?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Iš šio įrenginio bus pašalintas vietinės veiklos įrašas ir GPX failas.';
+      'Iš šio įrenginio bus pašalintas vietinės veiklos įrašas ir veiklos failas.';
 
   @override
   String get activityStart => 'Pradėti';
@@ -773,11 +773,11 @@ class AppLocalizationsLt extends AppLocalizations {
       'Užbaigtos veiklos, įrašytos šiame įrenginyje';
 
   @override
-  String get activityRetainUploadedGpx => 'Išsaugoti įkeltus GPX failus';
+  String get activityRetainUploadedFiles => 'Išsaugoti įkeltus veiklos failus';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Po įkėlimo užbaigtus maršrutų failus saugo privačioje programos saugykloje.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Po įkėlimo užbaigtus veiklos failus saugo privačioje programos saugykloje.';
 
   @override
   String get activityAutoPauseTitle => 'Automatinė pauzė';
@@ -949,16 +949,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Įkėlimas';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX failas';
+  String get activityHistoryFileStatus => 'Veiklos failas';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Veiklos maršruto žemėlapis';
 
   @override
-  String get activityHistoryGpxAvailable => 'Įrašyta šiame įrenginyje';
+  String get activityHistoryFileAvailable => 'Įrašyta šiame įrenginyje';
 
   @override
-  String get activityHistoryGpxMissing => 'Nepasiekiama šiame įrenginyje';
+  String get activityHistoryFileMissing => 'Nepasiekiama šiame įrenginyje';
 
   @override
   String get mapTab => 'Žemėlapis';
@@ -1368,6 +1368,9 @@ class AppLocalizationsLt extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Nėra GPS maršruto';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Reikalinga prieiga prie maršruto';
+
+  @override
   String get healthSyncEmptyState =>
       'Pasirinktu laikotarpiu treniruočių nerasta.';
 
@@ -1377,11 +1380,11 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Kai kurios treniruotės praleistos, nes nesuteikta prieiga prie treniruočių maršrutų. Atidarykite „Health Connect“ → „Leidimai“ ir leiskite Endurain pasiekti treniruočių maršrutus.';
+      'Kai kurių treniruočių negalima importuoti, kol nesuteikta prieiga prie treniruočių maršrutų. Atidarykite „Health Connect“ → „Leidimai“ ir leiskite Endurain pasiekti treniruočių maršrutus.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Kai kurios treniruotės praleistos, nes Endurain negalėjo nuskaityti jų GPS maršrutų. Programoje „Sveikata“ atidarykite savo profilį, tada „Programos ir paslaugos“, pasirinkite Endurain ir įjunkite „Treniruočių maršrutai“.';
+  String get healthSyncNoRouteHintIos =>
+      'Lauke atliktos treniruotės be GPS maršruto įkeliamos be žemėlapio. Jei programa „Sveikata“ rodo kurios nors maršrutą, programoje „Sveikata“ atidarykite savo profilį, tada „Programos ir paslaugos“, pasirinkite Endurain ir įjunkite „Treniruočių maršrutai“.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1396,10 +1399,6 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Naujas treniruotes atidarius programą ir, jei leidžiama, fone.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Šiose treniruotėse nėra GPS maršruto, todėl jų negalima importuoti. Kai kurios programos (pvz., „Garmin Connect“) įrašo veiklas į „Apple Health“, bet maršruto nebendrina. Su „Apple Watch“ įrašytose treniruotėse maršrutai yra, todėl jas galima importuoti.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Negalima importuoti';

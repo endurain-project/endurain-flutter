@@ -1,8 +1,7 @@
 package com.endurain.endurain.wear
 
 import android.util.Log
-import com.endurain.endurain.watchlink.WatchRecordedPoint
-import com.endurain.endurain.watchlink.WatchRecording
+import com.endurain.endurain.watchlink.WatchSavedRecording
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -89,7 +88,7 @@ internal class WorkoutFinisher(
     }
 
     /**
-     * Saves the last points, queues the handoff and clears the saved
+     * Saves the last points and readings, queues the handoff and clears the saved
      * recording, all off the main thread; the screen shows "ending" meanwhile.
      * The recording is detached first, so a second call (or a late update)
      * finds nothing to finish.
@@ -99,12 +98,14 @@ internal class WorkoutFinisher(
         endTimeout?.cancel()
         endTimeout = null
         val unsaved = session.track.drainUnsaved()
+        val unsavedHeartRate = session.track.drainUnsavedHeartRate()
         subscription.unregister()
         platform.stopService()
 
         val end = platform.nowMillis()
         val elapsed = session.activeDurationMillis ?: current.elapsedMillis(end)
         val recorded = session.track.points()
+        val heartRate = session.track.heartRate()
         val distance = session.state.value.distanceMeters
         val calories = session.state.value.caloriesKilocalories
         session.detach()
@@ -123,7 +124,8 @@ internal class WorkoutFinisher(
             try {
                 session.writer.submit {
                     session.writer.appendInOrder(unsaved)
-                    handoff.enqueue(current, recorded, summary)
+                    session.writer.appendHeartRateInOrder(unsavedHeartRate)
+                    handoff.enqueue(current, recorded, heartRate, summary)
                 }
             } catch (error: CancellationException) {
                 throw error
@@ -143,16 +145,13 @@ internal class WorkoutFinisher(
      * Queues a saved recording whose exercise is gone, and tells the user,
      * who did not end it and may not be looking at the watch.
      */
-    suspend fun finishInterrupted(
-        saved: WatchRecording,
-        savedPoints: List<WatchRecordedPoint>,
-    ) {
+    suspend fun finishInterrupted(saved: WatchSavedRecording) {
         // A sticky restart may have put the service back in the foreground
         // for a workout that no longer runs: drop its notification.
         platform.stopService()
         val outcome =
             try {
-                session.writer.submit { handoff.enqueueInterrupted(saved, savedPoints) }
+                session.writer.submit { handoff.enqueueInterrupted(saved) }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {

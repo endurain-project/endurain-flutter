@@ -1,6 +1,6 @@
 import 'package:endurain/core/services/app_preferences_store.dart';
 
-/// Whether an activity's GPX file is kept on the device after a successful
+/// Whether an activity's file is kept on the device after a successful
 /// upload.
 ///
 /// A feature toggle rather than a credential, so it is persisted in
@@ -8,15 +8,20 @@ import 'package:endurain/core/services/app_preferences_store.dart';
 class ActivityRetentionSettingsRepository {
   const ActivityRetentionSettingsRepository({required this._preferences});
 
-  static const String retainUploadedGpxKey = 'activity_retain_uploaded_gpx';
+  /// The stored key keeps the name it had when only GPX files were kept, so
+  /// an existing choice still applies.
+  static const String retainUploadedFilesKey = 'activity_retain_uploaded_gpx';
 
   final AppPreferencesStore _preferences;
 
-  Future<bool> isRetainUploadedGpxEnabled() {
-    return _preferences.readBool(key: retainUploadedGpxKey, defaultValue: true);
+  Future<bool> isRetainUploadedFilesEnabled() {
+    return _preferences.readBool(
+      key: retainUploadedFilesKey,
+      defaultValue: true,
+    );
   }
 
-  Future<void> setRetainUploadedGpxEnabled(bool enabled) {
-    return _preferences.writeBool(key: retainUploadedGpxKey, value: enabled);
+  Future<void> setRetainUploadedFilesEnabled(bool enabled) {
+    return _preferences.writeBool(key: retainUploadedFilesKey, value: enabled);
   }
 }

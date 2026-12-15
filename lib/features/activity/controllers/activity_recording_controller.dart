@@ -15,7 +15,7 @@ import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/activity_upload_state.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
-import 'package:endurain/features/activity/models/stored_gpx.dart';
+import 'package:endurain/features/activity/models/stored_activity_file.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
@@ -331,14 +331,14 @@ class ActivityRecordingController extends SafeNotifier {
         _completedLocalActivityRecord = existing;
         return existing;
       }
-      final gpx = await _writeCompletedGpx(completedState, localActivityId);
-      if (gpx == null) {
+      final file = await _writeCompletedGpx(completedState, localActivityId);
+      if (file == null) {
         return null;
       }
       final localRecord = await _finalizer.persist(
         state: completedState,
         id: localActivityId,
-        gpx: gpx,
+        file: file,
         connectionOrigin: _recordingService.connectionOrigin,
         connectionProfileId: _recordingService.connectionProfileId,
       );
@@ -360,7 +360,7 @@ class ActivityRecordingController extends SafeNotifier {
   /// Streams the GPX from the recorder's store. A file that cannot be stored
   /// fails like any local save (rethrown); a document that cannot be built
   /// fails as a GPX generation failure and returns null.
-  Future<StoredGpx?> _writeCompletedGpx(
+  Future<StoredActivityFile?> _writeCompletedGpx(
     ActivityRecordingState completedState,
     String localActivityId,
   ) async {

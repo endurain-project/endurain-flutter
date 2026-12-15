@@ -94,5 +94,30 @@ void main() {
       final copy = state.copyWith(error: null);
       expect(copy.error, isNull);
     });
+
+    test('hasOutdoorWorkoutWithoutRoute needs a route-less workout that may '
+        'get one', () {
+      HealthWorkout bare({required bool mayArrive}) => HealthWorkout(
+        sourceId: 'b',
+        type: HealthWorkoutType.run,
+        startedAt: start,
+        endedAt: end,
+        route: const [],
+        routeMayArrive: mayArrive,
+      );
+
+      expect(const HealthSyncState().hasOutdoorWorkoutWithoutRoute, isFalse);
+      expect(
+        HealthSyncState(
+          importableWorkouts: [makeWorkout('r'), bare(mayArrive: false)],
+        ).hasOutdoorWorkoutWithoutRoute,
+        isFalse,
+      );
+      expect(
+        HealthSyncState(importableWorkouts: [bare(mayArrive: true)])
+            .hasOutdoorWorkoutWithoutRoute,
+        isTrue,
+      );
+    });
   });
 }

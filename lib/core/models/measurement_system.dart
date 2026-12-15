@@ -5,7 +5,7 @@ import 'dart:ui';
 /// Stored as a user preference and resolved once per screen, then handed to
 /// `ActivityStatsFormatter`. Recorded data itself is always persisted in SI
 /// base units (metres, metres per second); this only affects presentation, so
-/// switching systems never rewrites stored activities or GPX files.
+/// switching systems never rewrites stored activities or activity files.
 enum MeasurementSystem {
   /// Metres, kilometres, km/h, min/km.
   metric,

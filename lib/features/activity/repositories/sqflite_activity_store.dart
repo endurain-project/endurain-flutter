@@ -203,7 +203,8 @@ class SqfliteActivityStore implements LocalActivityStore {
       where:
           'upload_status = ? '
           'OR (upload_status = ? AND auto_retry_eligible = 1) '
-          'OR gpx_cleanup_pending = 1',
+          'OR gpx_cleanup_pending = 1 '
+          'OR pending_type_activity_id IS NOT NULL',
       whereArgs: [
         LocalActivityUploadStatus.pending.toJson(),
         LocalActivityUploadStatus.failed.toJson(),
@@ -234,7 +235,7 @@ class SqfliteActivityStore implements LocalActivityStore {
       'average_power_watts': r.averagePowerWatts,
       'average_cadence_rpm': r.averageCadenceRpm,
       'point_count': r.pointCount,
-      'gpx_file_name': r.gpxFileName,
+      'gpx_file_name': r.activityFileName,
       'upload_status': r.uploadStatus.toJson(),
       'created_at': r.createdAt.toUtcIso8601(),
       'updated_at': r.updatedAt.toUtcIso8601(),
@@ -242,9 +243,10 @@ class SqfliteActivityStore implements LocalActivityStore {
       'last_upload_attempt_at': r.lastUploadAttemptAt?.toUtcIso8601(),
       'last_upload_error_code': r.lastUploadErrorCode?.name,
       'auto_retry_eligible': r.autoRetryEligible ? 1 : 0,
-      'gpx_cleanup_pending': r.gpxCleanupPending ? 1 : 0,
+      'gpx_cleanup_pending': r.fileCleanupPending ? 1 : 0,
       'attempt_count': r.uploadAttemptCount,
       'next_attempt_at': r.nextUploadAttemptAt?.toUtcIso8601(),
+      'pending_type_activity_id': r.pendingServerTypeActivityId,
       'idempotency_key': r.idempotencyKey,
       'connection_origin': r.connectionOrigin,
       'connection_profile_id': r.connectionProfileId,
@@ -270,7 +272,7 @@ class SqfliteActivityStore implements LocalActivityStore {
       averagePowerWatts: row['average_power_watts'] as int?,
       averageCadenceRpm: row['average_cadence_rpm'] as int?,
       pointCount: row['point_count'] as int,
-      gpxFileName: row['gpx_file_name'] as String,
+      activityFileName: row['gpx_file_name'] as String,
       uploadStatus: LocalActivityUploadStatus.fromJson(row['upload_status']),
       createdAt: jsonDateTime(row['created_at'])!,
       updatedAt: jsonDateTime(row['updated_at'])!,
@@ -278,9 +280,10 @@ class SqfliteActivityStore implements LocalActivityStore {
       lastUploadAttemptAt: jsonDateTime(row['last_upload_attempt_at']),
       lastUploadErrorCode: _errorCode(row['last_upload_error_code']),
       autoRetryEligible: (row['auto_retry_eligible'] as int? ?? 1) == 1,
-      gpxCleanupPending: (row['gpx_cleanup_pending'] as int? ?? 0) == 1,
+      fileCleanupPending: (row['gpx_cleanup_pending'] as int? ?? 0) == 1,
       uploadAttemptCount: row['attempt_count'] as int? ?? 0,
       nextUploadAttemptAt: jsonDateTime(row['next_attempt_at']),
+      pendingServerTypeActivityId: row['pending_type_activity_id'] as String?,
       idempotencyKey: row['idempotency_key'] as String?,
       connectionOrigin: row['connection_origin'] as String?,
       connectionProfileId: row['connection_profile_id'] as String?,

@@ -226,6 +226,24 @@ final class WorkoutAutoPauseTests: XCTestCase {
         XCTAssertEqual(restored.elapsedSeconds(at: start.addingTimeInterval(100)), 30)
     }
 
+    func testTheLastKnownDistanceSurvivesAndARecordingWithoutItDecodes() throws {
+        var saved = recording(enabled)
+        saved.noteDistance(1234.5)
+        let restored = try JSONDecoder().decode(WatchRecording.self, from: JSONEncoder().encode(saved))
+        XCTAssertEqual(restored.distanceMeters, 1234.5)
+
+        var json = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(saved)) as? [String: Any]
+        )
+        json.removeValue(forKey: "distanceMeters")
+        let old = try JSONDecoder().decode(
+            WatchRecording.self,
+            from: JSONSerialization.data(withJSONObject: json)
+        )
+        XCTAssertNil(old.distanceMeters)
+        XCTAssertEqual(old.sessionId, saved.sessionId)
+    }
+
     // MARK: - Handoff
 
     func testTheHandoffCarriesTheSettingTheWorkoutRanWith() throws {
@@ -233,6 +251,8 @@ final class WorkoutAutoPauseTests: XCTestCase {
         let envelope = WatchHandoffBuilder.envelope(
             recording: recording(settings),
             points: [],
+            heartRates: [],
+            distanceMeters: nil,
             endedAt: start.addingTimeInterval(60),
             elapsedSeconds: 60,
             healthWorkoutId: nil
@@ -248,6 +268,8 @@ final class WorkoutAutoPauseTests: XCTestCase {
         let envelope = WatchHandoffBuilder.envelope(
             recording: recording(.disabled),
             points: [],
+            heartRates: [],
+            distanceMeters: nil,
             endedAt: start,
             elapsedSeconds: 0,
             healthWorkoutId: nil

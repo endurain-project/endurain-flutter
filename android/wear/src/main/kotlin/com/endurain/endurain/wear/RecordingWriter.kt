@@ -1,6 +1,7 @@
 package com.endurain.endurain.wear
 
 import android.util.Log
+import com.endurain.endurain.watchlink.WatchHeartRateReading
 import com.endurain.endurain.watchlink.WatchRecordedPoint
 import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchRecordingStore
@@ -32,6 +33,9 @@ internal class RecordingWriter(
 
     /** Points whose write failed, retried ahead of the next batch; only touched under [mutex]. */
     private val unwritten = mutableListOf<WatchRecordedPoint>()
+
+    /** Heart-rate readings whose write failed, kept like [unwritten]. */
+    private val unwrittenHeartRate = mutableListOf<WatchHeartRateReading>()
 
     /** Runs [block] after every earlier operation and returns its result; a failure is rethrown. */
     suspend fun <T> submit(block: () -> T): T = mutex.withLock { withContext(ioDispatcher) { block() } }
@@ -70,13 +74,30 @@ internal class RecordingWriter(
         }
     }
 
-    /** Saves [points], then the recording with its new [distance] when that worked. */
+    /** [appendInOrder] for heart-rate [readings]. */
+    fun appendHeartRateInOrder(readings: List<WatchHeartRateReading>): Boolean {
+        unwrittenHeartRate += readings
+        if (unwrittenHeartRate.isEmpty()) return true
+        return try {
+            store.appendHeartRate(unwrittenHeartRate.toList())
+            unwrittenHeartRate.clear()
+            true
+        } catch (error: IOException) {
+            Log.w(TAG, "Could not save workout heart rate", error)
+            false
+        }
+    }
+
+    /** Saves [points] and [readings], then the recording with its new distance when that worked. */
     fun postPoints(
         points: List<WatchRecordedPoint>,
+        readings: List<WatchHeartRateReading>,
         recording: WatchRecording?,
     ) {
         post("save the workout points") {
-            if (appendInOrder(points) && recording != null) {
+            val pointsSaved = appendInOrder(points)
+            val readingsSaved = appendHeartRateInOrder(readings)
+            if (pointsSaved && readingsSaved && recording != null) {
                 try {
                     store.update(recording)
                 } catch (error: IOException) {
@@ -91,10 +112,11 @@ internal class RecordingWriter(
         post("save the workout state") { store.update(recording) }
     }
 
-    /** Forgets the saved workout, and any points still waiting to be saved. */
+    /** Forgets the saved workout, and any points and readings still waiting to be saved. */
     fun postClear() {
         post("clear the saved workout") {
             unwritten.clear()
+            unwrittenHeartRate.clear()
             store.clear()
         }
     }

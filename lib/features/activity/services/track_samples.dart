@@ -1,10 +1,11 @@
 import 'package:endurain/core/utils/gpx_document_builder.dart';
 import 'package:endurain/core/utils/gpx_formatting.dart';
+import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:latlong2/latlong.dart';
 
-/// One trackpoint as the server reads it from a GPX file.
-class GpxTrackSample {
-  const GpxTrackSample({
+/// One trackpoint as the server reads it from a GPX or TCX file.
+class TrackSample {
+  const TrackSample({
     required this.microseconds,
     this.position,
     this.elevationMeters,
@@ -16,7 +17,8 @@ class GpxTrackSample {
   /// Time since the epoch.
   final int microseconds;
 
-  /// `null` once cleaning has dropped a position nobody could have reached.
+  /// `null` for a point of a file without positions (TCX), or once cleaning
+  /// has dropped a position nobody could have reached.
   final LatLng? position;
 
   final double? elevationMeters;
@@ -28,28 +30,30 @@ class GpxTrackSample {
   double get seconds => microseconds / Duration.microsecondsPerSecond;
 
   /// The seconds from [earlier] to this sample.
-  double secondsSince(GpxTrackSample earlier) =>
+  double secondsSince(TrackSample earlier) =>
       (microseconds - earlier.microseconds) / Duration.microsecondsPerSecond;
 }
 
-/// Collects the points written to a GPX file as the server will read them
-/// back: rounded to the digits the file holds and in time order.
+/// Collects the points written to a GPX or TCX file as the server will read
+/// them back: rounded to the digits the file holds and in time order.
 ///
-/// Feed it the same segments and points as the `GpxDocumentWriter`.
-class GpxTrackSamples {
-  final List<GpxTrackSample> _samples = [];
+/// Feed it the same segments and points as the file's writer.
+class TrackSamples {
+  final List<TrackSample> _samples = [];
 
   /// The first and last time of each segment that holds points.
   final List<({int start, int end})> _segments = [];
   bool _opensSegment = true;
 
+  /// The next point added opens a new segment, as a new `trkseg` or `Track`
+  /// does.
   void startSegment() => _opensSegment = true;
 
+  /// Records [point] as the GPX file will hold it.
   void addPoint(GpxTrackPoint point) {
-    final microseconds = point.time.microsecondsSinceEpoch;
-    _samples.add(
-      GpxTrackSample(
-        microseconds: microseconds,
+    _add(
+      TrackSample(
+        microseconds: point.time.microsecondsSinceEpoch,
         position: LatLng(
           double.parse(gpxFormatCoordinate(point.latitude)),
           double.parse(gpxFormatCoordinate(point.longitude)),
@@ -63,6 +67,22 @@ class GpxTrackSamples {
         cadence: point.cadence,
       ),
     );
+  }
+
+  /// Records [point] as the TCX file will hold it: a time and the heart rate
+  /// at it, without a position.
+  void addTimedPoint(TcxTrackPoint point) {
+    _add(
+      TrackSample(
+        microseconds: point.time.microsecondsSinceEpoch,
+        heartRate: point.heartRate,
+      ),
+    );
+  }
+
+  void _add(TrackSample sample) {
+    _samples.add(sample);
+    final microseconds = sample.microseconds;
     if (_opensSegment) {
       _segments.add((start: microseconds, end: microseconds));
       _opensSegment = false;
@@ -77,7 +97,7 @@ class GpxTrackSamples {
   }
 
   /// The samples in time order; samples of the same time keep their order.
-  List<GpxTrackSample> get inTimeOrder {
+  List<TrackSample> get inTimeOrder {
     final indexed = _samples.indexed.toList()
       ..sort((a, b) {
         final byTime = a.$2.microseconds.compareTo(b.$2.microseconds);

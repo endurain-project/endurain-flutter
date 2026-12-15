@@ -111,7 +111,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Paikallinen GPX-tiedosto ei ole käytettävissä';
+      'Paikallinen aktiviteettitiedosto ei ole käytettävissä';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -145,7 +145,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Harjoitusta ei voitu muuntaa GPX:ksi';
+      'Harjoitusta ei voitu muuntaa aktiviteettitiedostoksi';
 
   @override
   String get errorHealthImportFailed => 'Harjoitusta ei voitu tuoda';
@@ -645,10 +645,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activityDeleteLocal => 'Poista paikallinen kopio';
 
   @override
-  String get activityExportGpx => 'Jaa GPX-tiedosto';
+  String get activityExportFile => 'Jaa aktiviteettitiedosto';
 
   @override
-  String get activityExportGpxSubject => 'Endurain-aktiviteetin GPX';
+  String get activityExportFileSubject => 'Endurain-aktiviteetti';
 
   @override
   String get activityDeleteLocalConfirmTitle =>
@@ -656,7 +656,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Tämä poistaa paikallisen aktiviteettitietueen ja GPX-tiedoston tältä laitteelta.';
+      'Tämä poistaa paikallisen aktiviteettitietueen ja aktiviteettitiedoston tältä laitteelta.';
 
   @override
   String get activityStart => 'Aloita';
@@ -778,11 +778,12 @@ class AppLocalizationsFi extends AppLocalizations {
       'Tälle laitteelle tallennetut valmiit aktiviteetit';
 
   @override
-  String get activityRetainUploadedGpx => 'Säilytä ladatut GPX-tiedostot';
+  String get activityRetainUploadedFiles =>
+      'Säilytä ladatut aktiviteettitiedostot';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Tallentaa valmiit reittitiedostot sovelluksen yksityiseen tallennustilaan latauksen jälkeen.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Tallentaa valmiit aktiviteettitiedostot sovelluksen yksityiseen tallennustilaan latauksen jälkeen.';
 
   @override
   String get activityAutoPauseTitle => 'Automaattinen tauko';
@@ -955,16 +956,16 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Lataus';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX-tiedosto';
+  String get activityHistoryFileStatus => 'Aktiviteettitiedosto';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Kartta aktiviteetin reitistä';
 
   @override
-  String get activityHistoryGpxAvailable => 'Tallennettu tälle laitteelle';
+  String get activityHistoryFileAvailable => 'Tallennettu tälle laitteelle';
 
   @override
-  String get activityHistoryGpxMissing => 'Ei käytettävissä tällä laitteella';
+  String get activityHistoryFileMissing => 'Ei käytettävissä tällä laitteella';
 
   @override
   String get mapTab => 'Kartta';
@@ -1381,6 +1382,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Ei GPS-reittiä';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Reitin käyttöoikeus tarvitaan';
+
+  @override
   String get healthSyncEmptyState =>
       'Valitulta ajanjaksolta ei löytynyt harjoituksia.';
 
@@ -1390,11 +1394,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Osa harjoituksista ohitettiin, koska harjoitusreittien käyttöoikeutta ei myönnetty. Avaa Health Connect → Käyttöoikeudet ja salli harjoitusreitit Endurainille.';
+      'Joitakin harjoituksia ei voi tuoda, ennen kuin harjoitusreittien käyttöoikeus on myönnetty. Avaa Health Connect → Käyttöoikeudet ja salli harjoitusreitit Endurainille.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Osa harjoituksista ohitettiin, koska Endurain ei voinut lukea niiden GPS-reittejä. Avaa Terveys-sovelluksessa profiilisi, sitten Sovellukset ja palvelut, valitse Endurain ja salli harjoitusreitit.';
+  String get healthSyncNoRouteHintIos =>
+      'Ulkona tehdyt harjoitukset ilman GPS-reittiä ladataan ilman karttaa. Jos Terveys-sovellus näyttää reitin jollekin niistä, avaa Terveys-sovelluksessa profiilisi, sitten Sovellukset ja palvelut, valitse Endurain ja ota harjoitusreitit käyttöön.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1409,10 +1413,6 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Uudet harjoitukset, kun sovellus avautuu ja, jos se on sallittu, taustalla.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Näissä harjoituksissa ei ole GPS-reittiä, joten niitä ei voi tuoda. Jotkin sovellukset (kuten Garmin Connect) tallentavat aktiviteetteja Apple Healthiin jakamatta reittiä. Apple Watchilla tallennetuissa harjoituksissa on reitit, ja ne voidaan tuoda.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Ei tuotavissa';

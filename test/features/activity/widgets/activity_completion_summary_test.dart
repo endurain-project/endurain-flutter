@@ -158,7 +158,7 @@ LocalActivityRecord _record({
     averagePowerWatts: averagePowerWatts,
     averageCadenceRpm: averageCadenceRpm,
     pointCount: 70,
-    gpxFileName: 'activity_1.gpx',
+    activityFileName: 'activity_1.gpx',
     uploadStatus: LocalActivityUploadStatus.pending,
     createdAt: startedAt,
     updatedAt: startedAt,

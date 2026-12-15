@@ -14,7 +14,7 @@
     <string name="saving">Salvestamine…</string>
     <string name="workout_saved">Treening salvestatud</string>
     <string name="summary_uploads">Telefonis olev Endurain laadib selle üles järgmisel avamisel.</string>
-    <string name="summary_no_route">GPS-marsruuti ei salvestatud, seega ei saa seda treeningut veel üles laadida.</string>
+    <string name="summary_no_route">GPS-marsruuti ei salvestatud. Telefonis olev Endurain laadib selle üles ilma kaardita järgmisel avamisel.</string>
     <string name="waiting_for_phone">Ootab telefonis Endurain\'i: %1$d</string>
     <string name="permissions_needed">Endurain vajab treeningu salvestamiseks täpset asukohta.</string>
     <string name="permissions_blocked">Endurain\'i asukoht on välja lülitatud. Lülita see seadetes sisse, et treeninguid salvestada.</string>

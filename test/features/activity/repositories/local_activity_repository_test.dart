@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
@@ -48,39 +49,44 @@ void main() {
       expect(updatedOlder?.uploadStatus, LocalActivityUploadStatus.uploaded);
     });
 
-    test('writes reads and deletes retained GPX with metadata', () async {
-      final fileName = await repository.writeGpx(
+    test(
+      'writes reads and deletes the retained activity file with metadata',
+      () async {
+        final fileName = await repository.writeActivityFile(
+          id: 'activity_1',
+          format: ActivityFileFormat.gpx,
+          contents: '<gpx />',
+        );
+        final record = _record(id: 'activity_1', activityFileName: fileName);
+        await repository.upsert(record);
+
+        expect(await repository.hasActivityFile(record), isTrue);
+        expect(
+          File(await repository.readActivityFilePath(record)).existsSync(),
+          isTrue,
+        );
+
+        await repository.delete(record.id);
+
+        expect(await repository.list(), isEmpty);
+        expect(await repository.hasActivityFile(record), isFalse);
+      },
+    );
+
+    test('deleteAll removes every record and its activity file', () async {
+      final fileName = await repository.writeActivityFile(
         id: 'activity_1',
-        gpx: '<gpx />',
+        format: ActivityFileFormat.gpx,
+        contents: '<gpx />',
       );
-      final record = _record(id: 'activity_1', gpxFileName: fileName);
-      await repository.upsert(record);
-
-      expect(await repository.hasGpx(record), isTrue);
-      expect(
-        File(await repository.readGpxFilePath(record)).existsSync(),
-        isTrue,
-      );
-
-      await repository.delete(record.id);
-
-      expect(await repository.list(), isEmpty);
-      expect(await repository.hasGpx(record), isFalse);
-    });
-
-    test('deleteAll removes every record and its GPX', () async {
-      final fileName = await repository.writeGpx(
-        id: 'activity_1',
-        gpx: '<gpx />',
-      );
-      final record = _record(id: 'activity_1', gpxFileName: fileName);
+      final record = _record(id: 'activity_1', activityFileName: fileName);
       await repository.upsert(record);
       await repository.upsert(_record(id: 'activity_2'));
 
       await repository.deleteAll();
 
       expect(await repository.list(), isEmpty);
-      expect(await repository.hasGpx(record), isFalse);
+      expect(await repository.hasActivityFile(record), isFalse);
     });
   });
 }
@@ -88,7 +94,7 @@ void main() {
 LocalActivityRecord _record({
   required String id,
   DateTime? endedAt,
-  String? gpxFileName,
+  String? activityFileName,
 }) {
   final ended = endedAt ?? DateTime.utc(2026, 6, 2, 10);
   return LocalActivityRecord(
@@ -100,7 +106,7 @@ LocalActivityRecord _record({
     distanceMeters: 1200,
     averageSpeedMetersPerSecond: 4,
     pointCount: 8,
-    gpxFileName: gpxFileName ?? '$id.gpx',
+    activityFileName: activityFileName ?? '$id.gpx',
     uploadStatus: LocalActivityUploadStatus.pending,
     createdAt: ended,
     updatedAt: ended,

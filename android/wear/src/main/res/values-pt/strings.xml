@@ -14,7 +14,7 @@
     <string name="saving">A guardar…</string>
     <string name="workout_saved">Treino guardado</string>
     <string name="summary_uploads">O Endurain no telemóvel envia-o da próxima vez que for aberto.</string>
-    <string name="summary_no_route">Não foi gravada nenhuma rota GPS, por isso este treino ainda não pode ser enviado.</string>
+    <string name="summary_no_route">Não foi gravada nenhuma rota GPS. O Endurain no telemóvel envia-o sem mapa da próxima vez que for aberto.</string>
     <string name="waiting_for_phone">A aguardar o Endurain no telemóvel: %1$d</string>
     <string name="permissions_needed">O Endurain precisa da localização exata para gravar um treino.</string>
     <string name="permissions_blocked">A localização está desativada para o Endurain. Ative-a nas Definições para gravar treinos.</string>

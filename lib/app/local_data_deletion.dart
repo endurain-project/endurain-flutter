@@ -4,7 +4,7 @@ import 'package:endurain/core/models/auth_session.dart';
 /// Signs out and deletes what the app stored on this device for the people
 /// who used it, so whoever uses the device next does not see their tracks.
 ///
-/// Deleted: the local activities and their GPX tracks, the health-import
+/// Deleted: the local activities and their activity files, the health-import
 /// records and every profile's Health Sync settings, the sessions waiting in
 /// the companion-watch inbox and the ledger of those already received, the
 /// pre-v0.21 profile aliases, and the diagnostics report.

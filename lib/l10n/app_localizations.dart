@@ -312,10 +312,10 @@ abstract class AppLocalizations {
   /// **'The password or code is incorrect'**
   String get errorAccountDeletionStepUpFailed;
 
-  /// Local activity GPX missing error without exposing file paths - Used in: error_localizations.dart
+  /// Local activity file missing error without exposing file paths - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
-  /// **'The local GPX file is not available'**
+  /// **'The local activity file is not available'**
   String get errorActivityLocalGpxMissing;
 
   /// Local activity load error without exposing file paths - Used in: error_localizations.dart
@@ -360,10 +360,10 @@ abstract class AppLocalizations {
   /// **'Could not load server settings: {details}'**
   String errorFetchServerSettingsFailedWithDetails(String details);
 
-  /// Health workout GPX conversion error - Used in: error_localizations.dart
+  /// Health workout activity file conversion error - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
-  /// **'Could not convert workout to GPX'**
+  /// **'Could not convert the workout to an activity file'**
   String get errorHealthGpxBuildFailed;
 
   /// Generic health workout import error - Used in: error_localizations.dart
@@ -1182,23 +1182,23 @@ abstract class AppLocalizations {
   /// **'View history'**
   String get activityViewHistory;
 
-  /// Destructive action for deleting a retained local activity and GPX - Used in: activity_upload_status_panel.dart, map_screen.dart, activity_history_screen.dart, activity_details_screen.dart
+  /// Destructive action for deleting a retained local activity and its file - Used in: activity_upload_status_panel.dart, map_screen.dart, activity_history_screen.dart, activity_details_screen.dart
   ///
   /// In en, this message translates to:
   /// **'Delete local copy'**
   String get activityDeleteLocal;
 
-  /// Action that opens the OS share sheet with the activity GPX file. Used in: activity_details_screen.dart
+  /// Action that opens the OS share sheet with the activity file. Used in: activity_details_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Share GPX file'**
-  String get activityExportGpx;
+  /// **'Share activity file'**
+  String get activityExportFile;
 
-  /// Subject line used when sharing a GPX file. Used in: activity_details_screen.dart
+  /// Subject line used when sharing an activity file. Used in: activity_details_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Endurain activity GPX'**
-  String get activityExportGpxSubject;
+  /// **'Endurain activity'**
+  String get activityExportFileSubject;
 
   /// Confirmation dialog title for deleting a retained local activity - Used in: map_screen.dart, activity_history_screen.dart, activity_details_screen.dart
   ///
@@ -1206,10 +1206,10 @@ abstract class AppLocalizations {
   /// **'Delete local activity?'**
   String get activityDeleteLocalConfirmTitle;
 
-  /// Confirmation dialog message for deleting a retained local activity - Used in: map_screen.dart, activity_history_screen.dart, activity_details_screen.dart
+  /// Confirmation dialog message for deleting a retained local activity - Used in: activity_history_screen.dart, activity_details_screen.dart, activity_recording_overlay.dart
   ///
   /// In en, this message translates to:
-  /// **'This removes the local activity record and GPX file from this device.'**
+  /// **'This removes the local activity record and activity file from this device.'**
   String get activityDeleteLocalConfirmMessage;
 
   /// Start recording button label and tooltip - Used in: activity_recording_controls.dart
@@ -1380,7 +1380,7 @@ abstract class AppLocalizations {
   /// **'Upload failed'**
   String get activityUploadFailed;
 
-  /// Activity upload status shown when the server upload succeeded but temporary GPX cleanup failed - Used in: activity_upload_status_panel.dart
+  /// Activity upload status shown when the server upload succeeded but temporary activity file cleanup failed - Used in: activity_upload_status_panel.dart
   ///
   /// In en, this message translates to:
   /// **'Uploaded, but cleanup failed'**
@@ -1440,17 +1440,17 @@ abstract class AppLocalizations {
   /// **'Completed activities saved on this device'**
   String get activityHistorySettingsSubtitle;
 
-  /// Switch label for local uploaded GPX retention - Used in: activity_history_screen.dart
+  /// Switch label for local uploaded activity file retention - Used in: activity_history_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Keep uploaded GPX files'**
-  String get activityRetainUploadedGpx;
+  /// **'Keep uploaded activity files'**
+  String get activityRetainUploadedFiles;
 
-  /// Switch subtitle explaining private local GPX retention - Used in: activity_history_screen.dart
+  /// Switch subtitle explaining private local activity file retention - Used in: activity_history_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Stores completed route files in private app storage after upload.'**
-  String get activityRetainUploadedGpxSubtitle;
+  /// **'Stores completed activity files in private app storage after upload.'**
+  String get activityRetainUploadedFilesSubtitle;
 
   /// Auto-pause settings screen title and settings navigation label - Used in: auto_pause_settings_screen.dart, settings_screen.dart
   ///
@@ -1734,11 +1734,11 @@ abstract class AppLocalizations {
   /// **'Upload'**
   String get activityHistoryUploadStatusLabel;
 
-  /// Local activity details GPX availability label - Used in: activity_details_screen.dart
+  /// Local activity details activity file availability label - Used in: activity_details_summary.dart
   ///
   /// In en, this message translates to:
-  /// **'GPX file'**
-  String get activityHistoryGpxStatus;
+  /// **'Activity file'**
+  String get activityHistoryFileStatus;
 
   /// Screen reader label for the route preview map of a recorded activity - Used in: activity_route_map.dart
   ///
@@ -1746,17 +1746,17 @@ abstract class AppLocalizations {
   /// **'Map of the activity\'s route'**
   String get activityRouteMapSemanticsLabel;
 
-  /// Local activity details GPX available status - Used in: activity_details_screen.dart
+  /// Local activity details activity file available status - Used in: activity_details_summary.dart
   ///
   /// In en, this message translates to:
   /// **'Saved on this device'**
-  String get activityHistoryGpxAvailable;
+  String get activityHistoryFileAvailable;
 
-  /// Local activity details GPX missing status - Used in: activity_details_screen.dart
+  /// Local activity details activity file missing status - Used in: activity_details_summary.dart, health_sync_imported_view.dart
   ///
   /// In en, this message translates to:
   /// **'Not available on this device'**
-  String get activityHistoryGpxMissing;
+  String get activityHistoryFileMissing;
 
   /// Map tab label - Used in: app_bottom_nav.dart
   ///
@@ -2490,11 +2490,17 @@ abstract class AppLocalizations {
   /// **'Imported {count} workout(s).'**
   String healthSyncImportedCount(int count);
 
-  /// Label shown on workouts without a GPS route (non-importable) - Used in: health_sync_screen.dart
+  /// Label added to the subtitle of an importable workout without a GPS route - Used in: health_sync_available_view.dart
   ///
   /// In en, this message translates to:
   /// **'No GPS route'**
   String get healthSyncNoRouteLabel;
+
+  /// Subtitle of a workout whose route Health Connect withholds until the user allows exercise routes - Used in: health_sync_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Route access needed'**
+  String get healthSyncRouteWithheldLabel;
 
   /// Empty state message when no importable workouts are found - Used in: health_sync_screen.dart
   ///
@@ -2508,17 +2514,17 @@ abstract class AppLocalizations {
   /// **'If a workout is missing, check in the Health app that Endurain is allowed to read Workouts. iOS doesn\'t tell Endurain when this access is off.'**
   String get healthSyncEmptyAccessHintIos;
 
-  /// Guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart
+  /// Guidance shown when a listed workout's route is withheld pending exercise-route access - Used in: health_sync_available_view.dart
   ///
   /// In en, this message translates to:
-  /// **'Some workouts were skipped because exercise-route access was not granted. Open Health Connect → Permissions and allow exercise routes for Endurain.'**
+  /// **'Some workouts can\'t be imported until exercise-route access is granted. Open Health Connect → Permissions and allow exercise routes for Endurain.'**
   String get healthSyncRouteConsentGuidance;
 
-  /// iOS guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart
+  /// Hint shown on iOS when a listed outdoor workout has no GPS route and Workout Routes read access may be off - Used in: health_sync_available_view.dart
   ///
   /// In en, this message translates to:
-  /// **'Some workouts were skipped because Endurain could not read their GPS routes. In the Health app, open your profile, then Apps and Services, select Endurain, and allow Workout Routes.'**
-  String get healthSyncRouteConsentGuidanceIos;
+  /// **'Outdoor workouts without a GPS route upload without a map. If Apple Health shows a route for one, open your profile in the Health app, then Apps and Services, select Endurain, and turn on Workout Routes.'**
+  String get healthSyncNoRouteHintIos;
 
   /// Guidance shown on Android when older workouts are hidden because Health Connect history access was declined - Used in: health_sync_available_view.dart
   ///
@@ -2544,13 +2550,7 @@ abstract class AppLocalizations {
   /// **'New workouts, when the app opens and, if allowed, in the background.'**
   String get healthSyncAutoSyncSubtitle;
 
-  /// Banner shown when workouts exist but none have GPS routes - Used in: health_sync_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'These workouts don\'t include a GPS route, so they can\'t be imported. Some apps (like Garmin Connect) record activities to Apple Health without sharing the route. Workouts recorded with Apple Watch include routes and can be imported.'**
-  String get healthSyncNoRoutesExplanation;
-
-  /// Badge on a workout row that has no GPS route and cannot be imported - Used in: health_sync_screen.dart
+  /// Badge on a workout row whose route Health Connect withholds, so it cannot be imported yet - Used in: health_workout_row.dart
   ///
   /// In en, this message translates to:
   /// **'Non-importable'**

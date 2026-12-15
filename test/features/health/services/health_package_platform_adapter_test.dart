@@ -376,6 +376,29 @@ void main() {
       expect(adapter.routeConsentDeniedCount, 0);
     });
 
+    for (final (platform, mayArrive) in [
+      (TargetPlatform.iOS, true),
+      (TargetPlatform.android, false),
+    ]) {
+      test('marks a route-less workout as awaiting a route only on iOS '
+          '($platform)', () async {
+        final health = _FakeHealth(
+          hasPermissionsResult: true,
+          dataByType: {
+            HealthDataType.WORKOUT: [_workoutPoint(start: start, end: end)],
+          },
+        );
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          targetPlatform: () => platform,
+        );
+
+        final workouts = await adapter.readWorkouts(start: start, end: end);
+
+        expect(workouts.single.routeMayArrive, mayArrive);
+      });
+    }
+
     test('counts explicit consent metadata on an empty route', () async {
       final health = _FakeHealth(
         hasPermissionsResult: true,
@@ -401,7 +424,67 @@ void main() {
       final workouts = await adapter.readWorkouts(start: start, end: end);
 
       expect(workouts.single.route, isEmpty);
+      expect(workouts.single.routeWithheld, isTrue);
+      expect(workouts.single.isImportable, isFalse);
       expect(adapter.routeConsentDeniedCount, 1);
+    });
+
+    test(
+      'a withheld route of another workout does not hold this one',
+      () async {
+        final health = _FakeHealth(
+          hasPermissionsResult: true,
+          dataByType: {
+            HealthDataType.WORKOUT: [_workoutPoint(start: start, end: end)],
+            HealthDataType.WORKOUT_ROUTE: [
+              _routePoint(
+                start: start,
+                end: end,
+                metadata: const {
+                  'workout_uuid': 'other',
+                  'route_requires_consent': true,
+                },
+              ),
+            ],
+          },
+        );
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          targetPlatform: () => TargetPlatform.android,
+        );
+
+        final workouts = await adapter.readWorkouts(start: start, end: end);
+
+        expect(workouts.single.routeWithheld, isFalse);
+        expect(workouts.single.isImportable, isTrue);
+        expect(adapter.routeConsentDeniedCount, 0);
+      },
+    );
+
+    test('keeps the heart rate of a workout without a route', () async {
+      final health = _FakeHealth(
+        hasPermissionsResult: true,
+        dataByType: {
+          HealthDataType.WORKOUT: [_workoutPoint(start: start, end: end)],
+          HealthDataType.WORKOUT_ROUTE: const [],
+          HealthDataType.HEART_RATE: [
+            _hrPoint(
+              start: start.add(const Duration(minutes: 5)),
+              end: start.add(const Duration(minutes: 5)),
+              bpm: 140,
+            ),
+          ],
+        },
+      );
+      final adapter = HealthPackagePlatformAdapter(
+        health: health,
+        targetPlatform: () => TargetPlatform.android,
+      );
+
+      final workouts = await adapter.readWorkouts(start: start, end: end);
+
+      expect(workouts.single.hasRoute, isFalse);
+      expect(workouts.single.heartRate.map((p) => p.heartRate), [140]);
     });
   });
 

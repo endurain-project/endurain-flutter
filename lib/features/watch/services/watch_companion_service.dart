@@ -27,7 +27,7 @@ class WatchSyncSummary {
   final int skipped;
 
   /// Sessions left queued on the watch without being an error: still
-  /// incomplete, unreadable by this app version, or without a GPS route.
+  /// incomplete or unreadable by this app version.
   final int deferred;
 
   final int failed;
@@ -163,7 +163,6 @@ class WatchCompanionService {
           skipped++;
         case WatchIngestionOutcome.incomplete:
         case WatchIngestionOutcome.unreadable:
-        case WatchIngestionOutcome.noRoute:
           deferred++;
         case WatchIngestionOutcome.failed:
           failed++;

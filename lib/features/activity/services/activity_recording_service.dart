@@ -555,7 +555,7 @@ class ActivityRecordingService {
   }
 
   /// Clears the durable recorder session after the completed activity has
-  /// been committed to local GPX and metadata storage.
+  /// been committed to local file and metadata storage.
   Future<void> acknowledgeFinalized() => _commands.run(_acknowledgeFinalized);
 
   Future<void> _acknowledgeFinalized() async {

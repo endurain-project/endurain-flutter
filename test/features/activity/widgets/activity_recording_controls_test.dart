@@ -502,7 +502,7 @@ void main() {
           movingDurationSeconds: 1200,
           distanceMeters: 8000,
           pointCount: 1200,
-          gpxFileName: 'activity_1.gpx',
+          activityFileName: 'activity_1.gpx',
           uploadStatus: LocalActivityUploadStatus.uploaded,
           createdAt: DateTime.utc(2026, 6, 2, 10, 20),
           updatedAt: DateTime.utc(2026, 6, 2, 10, 20),

@@ -1,15 +1,17 @@
 import 'dart:math' as math;
 
 import 'package:endurain/core/utils/rounding.dart';
+import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_track_metrics.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/services/activity_track_outlier_filter.dart';
 import 'package:endurain/features/activity/services/geo_distance.dart';
 import 'package:endurain/features/activity/services/gpx_track_cleaner.dart';
-import 'package:endurain/features/activity/services/gpx_track_samples.dart';
+import 'package:endurain/features/activity/services/track_samples.dart';
 
 /// Computes the metrics of a finished track exactly as the Endurain server
-/// (v0.22) does from the uploaded GPX, so both show the same numbers.
+/// (v0.22) does from the uploaded GPX or TCX file, so both show the same
+/// numbers.
 ///
 /// The pause threshold and the elevation window depend on the median sampling
 /// interval of the whole track, so this runs once, on a finished track; live
@@ -54,7 +56,7 @@ class ActivityTrackMetricsCalculator {
   static const double _elevationHysteresisMeters = 3;
 
   /// The metrics of the track in [track], recorded as [type].
-  ActivityTrackMetrics calculate(GpxTrackSamples track, ActivityType type) {
+  ActivityTrackMetrics calculate(TrackSamples track, ActivityType type) {
     final samples = _cleaner.clean(
       track.inTimeOrder,
       maxSpeedMetersPerSecond:
@@ -115,7 +117,43 @@ class ActivityTrackMetricsCalculator {
     );
   }
 
-  static double _pauseThreshold(List<GpxTrackSample> samples) {
+  /// The metrics of an activity recorded without GPS, as the server computes
+  /// them from its TCX file: the elapsed time and the average heart rate come
+  /// from the timed points of [track], the distance ([distanceMeters], none
+  /// counts as 0) and the moving time ([movingSeconds], the elapsed time when
+  /// it is not positive) from the file's lap, both as the lap holds them (see
+  /// [tcxLapValue]) and the speed is the lap's distance over its time.
+  ///
+  /// There is no max speed: the points have no positions and the file carries
+  /// no speed. Without positions there is no elevation either, and no power
+  /// or cadence.
+  ActivityTrackMetrics calculateWithoutRoute(
+    TrackSamples track,
+    ActivityType type, {
+    required double movingSeconds,
+    double? distanceMeters,
+  }) {
+    final timed = calculate(track, type);
+    final distance = tcxLapValue(distanceMeters ?? 0);
+    final lapSeconds = tcxLapValue(movingSeconds);
+    final movingDuration = lapSeconds > 0 ? lapSeconds : timed.elapsedSeconds;
+    return ActivityTrackMetrics(
+      distanceMeters: roundHalfToEven(distance).toDouble(),
+      elapsedSeconds: timed.elapsedSeconds,
+      movingDurationSeconds: movingDuration,
+      // Like the server, the speed divides the distance before rounding.
+      averageSpeedMetersPerSecond: distance > 0 && movingDuration > 0
+          ? distance / movingDuration
+          : null,
+      maxSpeedMetersPerSecond: null,
+      elevationGainMeters: null,
+      averageHeartRateBpm: timed.averageHeartRateBpm,
+      averagePowerWatts: timed.averagePowerWatts,
+      averageCadenceRpm: timed.averageCadenceRpm,
+    );
+  }
+
+  static double _pauseThreshold(List<TrackSample> samples) {
     final gaps = [
       for (var i = 1; i < samples.length; i += 1)
         samples[i].secondsSince(samples[i - 1]),
@@ -128,7 +166,7 @@ class ActivityTrackMetricsCalculator {
   /// The step ending at each sample, measured from the previous positioned
   /// sample of its run. A run ends at a pause.
   static List<_Step> _steps(
-    List<GpxTrackSample> samples,
+    List<TrackSample> samples,
     double pauseSeconds,
     Set<int> resumeTimes,
   ) {
@@ -153,7 +191,7 @@ class ActivityTrackMetricsCalculator {
   /// Fills [steps] for the positioned samples of one run, whose indexes in
   /// [samples] are [run].
   static void _measureRun(
-    List<GpxTrackSample> samples,
+    List<TrackSample> samples,
     List<int> run,
     List<_Step> steps,
   ) {
@@ -188,7 +226,7 @@ class ActivityTrackMetricsCalculator {
   /// The straight-line speed to the [i]th sample of a run from the latest one
   /// at least [_movingStepSeconds] before it, or the run's first.
   static double _trailingSpeed(
-    List<GpxTrackSample> samples,
+    List<TrackSample> samples,
     List<int> run,
     List<double> times,
     int i,
@@ -203,7 +241,7 @@ class ActivityTrackMetricsCalculator {
   /// The straight-line speed over the [_movingWindowSeconds] around the [i]th
   /// sample of a run, shifted inward at the run's ends.
   static double _windowSpeed(
-    List<GpxTrackSample> samples,
+    List<TrackSample> samples,
     List<int> run,
     List<double> times,
     int i,
@@ -223,7 +261,7 @@ class ActivityTrackMetricsCalculator {
     return _straightSpeed(samples[run[start]], samples[run[end]]);
   }
 
-  static double _straightSpeed(GpxTrackSample from, GpxTrackSample to) =>
+  static double _straightSpeed(TrackSample from, TrackSample to) =>
       greatCircleMeters(from.position!, to.position!) /
       (to.seconds - from.seconds);
 
@@ -231,7 +269,7 @@ class ActivityTrackMetricsCalculator {
   /// pause, in which a step that is not moving counts as standing; the fastest
   /// step when the track has no such window.
   static double? _maxSpeed(
-    List<GpxTrackSample> samples,
+    List<TrackSample> samples,
     List<_Step> steps,
     double pauseSeconds,
   ) {
@@ -272,7 +310,7 @@ class ActivityTrackMetricsCalculator {
   /// The ascent of the elevation averaged over a centred window, which grows
   /// with the sampling interval so sparse tracks are smoothed alike. Only
   /// changes of at least [_elevationHysteresisMeters] count.
-  static double? _elevationGain(List<GpxTrackSample> samples) {
+  static double? _elevationGain(List<TrackSample> samples) {
     final times = <double>[];
     final sums = <double>[0];
     for (final sample in samples) {
@@ -311,8 +349,8 @@ class ActivityTrackMetricsCalculator {
   /// sample (at most [pauseSeconds]). A sample without a value is left out
   /// together with its time.
   static int? _timeWeightedMean(
-    List<GpxTrackSample> samples,
-    int? Function(GpxTrackSample sample) valueOf,
+    List<TrackSample> samples,
+    int? Function(TrackSample sample) valueOf,
     double pauseSeconds,
   ) {
     var weights = 0.0;

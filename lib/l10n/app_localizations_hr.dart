@@ -111,7 +111,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Lokalna GPX datoteka nije dostupna';
+      'Lokalna datoteka aktivnosti nije dostupna';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -145,7 +145,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Nije moguće pretvoriti trening u GPX';
+      'Nije moguće pretvoriti trening u datoteku aktivnosti';
 
   @override
   String get errorHealthImportFailed => 'Nije moguće uvesti trening';
@@ -646,17 +646,17 @@ class AppLocalizationsHr extends AppLocalizations {
   String get activityDeleteLocal => 'Izbriši lokalnu kopiju';
 
   @override
-  String get activityExportGpx => 'Podijeli GPX datoteku';
+  String get activityExportFile => 'Podijeli datoteku aktivnosti';
 
   @override
-  String get activityExportGpxSubject => 'GPX aktivnosti Endurain';
+  String get activityExportFileSubject => 'Aktivnost Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Izbrisati lokalnu aktivnost?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Time se s ovog uređaja uklanjaju zapis lokalne aktivnosti i GPX datoteka.';
+      'Time se s ovog uređaja uklanjaju zapis lokalne aktivnosti i datoteka aktivnosti.';
 
   @override
   String get activityStart => 'Započni';
@@ -778,11 +778,12 @@ class AppLocalizationsHr extends AppLocalizations {
       'Dovršene aktivnosti spremljene na ovom uređaju';
 
   @override
-  String get activityRetainUploadedGpx => 'Zadrži prenesene GPX datoteke';
+  String get activityRetainUploadedFiles =>
+      'Zadrži prenesene datoteke aktivnosti';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Sprema dovršene datoteke ruta u privatnu pohranu aplikacije nakon prijenosa.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Sprema dovršene datoteke aktivnosti u privatnu pohranu aplikacije nakon prijenosa.';
 
   @override
   String get activityAutoPauseTitle => 'Automatska pauza';
@@ -969,16 +970,16 @@ class AppLocalizationsHr extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Prijenos';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX datoteka';
+  String get activityHistoryFileStatus => 'Datoteka aktivnosti';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Karta rute aktivnosti';
 
   @override
-  String get activityHistoryGpxAvailable => 'Spremljeno na ovom uređaju';
+  String get activityHistoryFileAvailable => 'Spremljeno na ovom uređaju';
 
   @override
-  String get activityHistoryGpxMissing => 'Nije dostupno na ovom uređaju';
+  String get activityHistoryFileMissing => 'Nije dostupno na ovom uređaju';
 
   @override
   String get mapTab => 'Karta';
@@ -1396,6 +1397,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Bez GPS rute';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Potreban je pristup ruti';
+
+  @override
   String get healthSyncEmptyState =>
       'Nije pronađen nijedan trening u odabranom razdoblju.';
 
@@ -1405,11 +1409,11 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Neki su treninzi preskočeni jer nije odobren pristup rutama vježbanja. Otvorite Health Connect → Dopuštenja i dopustite rute vježbanja za Endurain.';
+      'Neki se treninzi ne mogu uvesti dok se ne odobri pristup rutama vježbanja. Otvorite Health Connect → Dopuštenja i dopustite rute vježbanja za Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Neki su treninzi preskočeni jer Endurain nije mogao pročitati njihove GPS rute. U aplikaciji Zdravlje otvorite svoj profil, zatim Aplikacije i usluge, odaberite Endurain i dopustite Rute treninga.';
+  String get healthSyncNoRouteHintIos =>
+      'Treninzi na otvorenom bez GPS rute učitavaju se bez karte. Ako aplikacija Zdravlje prikazuje rutu za neki od njih, u aplikaciji Zdravlje otvorite svoj profil, zatim Aplikacije i usluge, odaberite Endurain i uključite Rute treninga.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1424,10 +1428,6 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Nove treninge, kada se aplikacija otvori i, ako je dopušteno, u pozadini.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Ovi treninzi ne sadrže GPS rutu pa se ne mogu uvesti. Neke aplikacije (npr. Garmin Connect) bilježe aktivnosti u Apple Health bez dijeljenja rute. Treninzi snimljeni Apple Watchom sadrže rute i mogu se uvesti.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Nije moguće uvesti';

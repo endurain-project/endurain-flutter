@@ -111,7 +111,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Miestny súbor GPX nie je k dispozícii';
+      'Miestny súbor aktivity nie je k dispozícii';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -145,7 +145,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Tréning sa nepodarilo previesť na GPX';
+      'Tréning sa nepodarilo previesť na súbor aktivity';
 
   @override
   String get errorHealthImportFailed => 'Tréning sa nepodarilo importovať';
@@ -645,17 +645,17 @@ class AppLocalizationsSk extends AppLocalizations {
   String get activityDeleteLocal => 'Odstrániť miestnu kópiu';
 
   @override
-  String get activityExportGpx => 'Zdieľať súbor GPX';
+  String get activityExportFile => 'Zdieľať súbor aktivity';
 
   @override
-  String get activityExportGpxSubject => 'GPX aktivity Endurain';
+  String get activityExportFileSubject => 'Aktivita Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Odstrániť miestnu aktivitu?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Týmto sa z tohto zariadenia odstráni záznam miestnej aktivity a súbor GPX.';
+      'Týmto sa z tohto zariadenia odstráni záznam miestnej aktivity a súbor aktivity.';
 
   @override
   String get activityStart => 'Spustiť';
@@ -776,11 +776,11 @@ class AppLocalizationsSk extends AppLocalizations {
       'Dokončené aktivity uložené v tomto zariadení';
 
   @override
-  String get activityRetainUploadedGpx => 'Ponechať nahraté súbory GPX';
+  String get activityRetainUploadedFiles => 'Ponechať nahraté súbory aktivít';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Po nahraní ukladá dokončené súbory trás do súkromného úložiska aplikácie.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Po nahraní ukladá dokončené súbory aktivít do súkromného úložiska aplikácie.';
 
   @override
   String get activityAutoPauseTitle => 'Automatická pauza';
@@ -969,16 +969,16 @@ class AppLocalizationsSk extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Nahranie';
 
   @override
-  String get activityHistoryGpxStatus => 'Súbor GPX';
+  String get activityHistoryFileStatus => 'Súbor aktivity';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Mapa trasy aktivity';
 
   @override
-  String get activityHistoryGpxAvailable => 'Uložené v tomto zariadení';
+  String get activityHistoryFileAvailable => 'Uložené v tomto zariadení';
 
   @override
-  String get activityHistoryGpxMissing =>
+  String get activityHistoryFileMissing =>
       'Nie je k dispozícii v tomto zariadení';
 
   @override
@@ -1393,6 +1393,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Bez trasy GPS';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Vyžaduje sa prístup k trase';
+
+  @override
   String get healthSyncEmptyState =>
       'Vo vybranom období sa nenašli žiadne tréningy.';
 
@@ -1402,11 +1405,11 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Niektoré tréningy boli vynechané, pretože nebol udelený prístup k trasám cvičení. Otvorte Health Connect → Povolenia a povoľte pre Endurain trasy cvičení.';
+      'Niektoré tréningy nemožno importovať, kým nebude udelený prístup k trasám cvičení. Otvorte Health Connect → Povolenia a povoľte pre Endurain trasy cvičení.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Niektoré tréningy boli vynechané, pretože Endurain nedokázal prečítať ich GPS trasy. V aplikácii Zdravie otvorte svoj profil, potom Aplikácie a služby, vyberte Endurain a povoľte trasy cvičenia.';
+  String get healthSyncNoRouteHintIos =>
+      'Tréningy vonku bez GPS trasy sa nahrajú bez mapy. Ak aplikácia Zdravie zobrazuje trasu pri niektorom z nich, v aplikácii Zdravie otvorte svoj profil, potom Aplikácie a služby, vyberte Endurain a zapnite trasy cvičenia.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1421,10 +1424,6 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Nové tréningy pri otvorení aplikácie a, ak je to povolené, na pozadí.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Tieto tréningy neobsahujú trasu GPS, takže ich nemožno importovať. Niektoré aplikácie (napríklad Garmin Connect) zaznamenávajú aktivity do Apple Health bez zdieľania trasy. Tréningy zaznamenané pomocou Apple Watch zahŕňajú trasy a možno ich importovať.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Nemožno importovať';

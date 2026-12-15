@@ -14,7 +14,7 @@
     <string name="saving">Tallennetaan…</string>
     <string name="workout_saved">Harjoitus tallennettu</string>
     <string name="summary_uploads">Puhelimesi Endurain lataa sen, kun se avataan seuraavan kerran.</string>
-    <string name="summary_no_route">GPS-reittiä ei tallennettu, joten harjoitusta ei voi vielä ladata.</string>
+    <string name="summary_no_route">GPS-reittiä ei tallennettu. Puhelimesi Endurain lataa sen ilman karttaa, kun se avataan seuraavan kerran.</string>
     <string name="waiting_for_phone">Odottaa puhelimen Endurainia: %1$d</string>
     <string name="permissions_needed">Endurain tarvitsee tarkan sijainnin harjoituksen tallentamiseen.</string>
     <string name="permissions_blocked">Sijainti on pois päältä Endurainilta. Ota se käyttöön asetuksista tallentaaksesi harjoituksia.</string>

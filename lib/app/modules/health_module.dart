@@ -16,7 +16,7 @@ import 'package:endurain/features/health/services/health_platform_adapter.dart';
 import 'package:endurain/features/health/services/health_save_queue.dart';
 import 'package:endurain/features/health/services/health_sync_service.dart';
 import 'package:endurain/features/health/services/health_workout_changes_reader.dart';
-import 'package:endurain/features/health/services/health_workout_gpx_builder.dart';
+import 'package:endurain/features/health/services/health_workout_file_builder.dart';
 import 'package:endurain/features/health/services/health_workout_save_adapter.dart';
 import 'package:endurain/features/health/services/heart_rate_series_reader.dart';
 import 'package:flutter/foundation.dart';
@@ -61,7 +61,7 @@ class HealthModule {
     importRepository: importRepository,
     localActivities: _activity.localActivities,
     uploadQueue: _activity.uploadQueue,
-    gpxBuilder: const HealthWorkoutGpxBuilder(),
+    fileBuilder: const HealthWorkoutFileBuilder(),
     syncSettings: syncSettings,
     diagnostics: _infra.diagnostics,
     healthSyncEnabled: _infra.config.healthSyncEnabled,
@@ -110,7 +110,7 @@ class HealthModule {
       : const UnsupportedHealthWorkoutSaveAdapter();
 
   /// Saves recordings to Health. After a pass that saved or dropped saves,
-  /// the upload queue deletes the GPX files it kept for them.
+  /// the upload queue deletes the activity files it kept for them.
   late final HealthSaveQueue saveQueue = HealthSaveQueue(
     store: SqfliteHealthSaveStore(),
     settings: saveSettings,

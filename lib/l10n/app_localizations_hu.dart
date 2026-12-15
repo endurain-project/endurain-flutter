@@ -112,7 +112,8 @@ class AppLocalizationsHu extends AppLocalizations {
       'A jelszó vagy a kód helytelen';
 
   @override
-  String get errorActivityLocalGpxMissing => 'A helyi GPX-fájl nem érhető el';
+  String get errorActivityLocalGpxMissing =>
+      'A helyi tevékenységfájl nem érhető el';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -146,7 +147,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Nem sikerült az edzést GPX-re konvertálni';
+      'Nem sikerült az edzést tevékenységfájllá konvertálni';
 
   @override
   String get errorHealthImportFailed => 'Nem sikerült importálni az edzést';
@@ -651,17 +652,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityDeleteLocal => 'Helyi másolat törlése';
 
   @override
-  String get activityExportGpx => 'GPX-fájl megosztása';
+  String get activityExportFile => 'Tevékenységfájl megosztása';
 
   @override
-  String get activityExportGpxSubject => 'Endurain tevékenység GPX';
+  String get activityExportFileSubject => 'Endurain tevékenység';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Törli a helyi tevékenységet?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Ez eltávolítja a helyi tevékenységrekordot és a GPX-fájlt erről az eszközről.';
+      'Ez eltávolítja a helyi tevékenységrekordot és a tevékenységfájlt erről az eszközről.';
 
   @override
   String get activityStart => 'Indítás';
@@ -783,11 +784,12 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az eszközön mentett befejezett tevékenységek';
 
   @override
-  String get activityRetainUploadedGpx => 'Feltöltött GPX-fájlok megtartása';
+  String get activityRetainUploadedFiles =>
+      'Feltöltött tevékenységfájlok megtartása';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'A befejezett útvonalfájlokat a feltöltés után az alkalmazás privát tárhelyén tárolja.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'A befejezett tevékenységfájlokat a feltöltés után az alkalmazás privát tárhelyén tárolja.';
 
   @override
   String get activityAutoPauseTitle => 'Automatikus szüneteltetés';
@@ -960,17 +962,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Feltöltés';
 
   @override
-  String get activityHistoryGpxStatus => 'GPX-fájl';
+  String get activityHistoryFileStatus => 'Tevékenységfájl';
 
   @override
   String get activityRouteMapSemanticsLabel =>
       'A tevékenység útvonalának térképe';
 
   @override
-  String get activityHistoryGpxAvailable => 'Az eszközön mentve';
+  String get activityHistoryFileAvailable => 'Az eszközön mentve';
 
   @override
-  String get activityHistoryGpxMissing => 'Az eszközön nem érhető el';
+  String get activityHistoryFileMissing => 'Az eszközön nem érhető el';
 
   @override
   String get mapTab => 'Térkép';
@@ -1385,6 +1387,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Nincs GPS-útvonal';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Útvonal-hozzáférés szükséges';
+
+  @override
   String get healthSyncEmptyState =>
       'Nem található edzés a kiválasztott időszakban.';
 
@@ -1394,11 +1399,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Néhány edzés kimaradt, mert nincs engedélyezve a hozzáférés az edzésútvonalakhoz. Nyissa meg a Health Connect → Engedélyek menüt, és engedélyezze az edzésútvonalakat az Endurain számára.';
+      'Néhány edzés nem importálható, amíg nincs engedélyezve a hozzáférés az edzésútvonalakhoz. Nyissa meg a Health Connect → Engedélyek menüt, és engedélyezze az edzésútvonalakat az Endurain számára.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Néhány edzés kimaradt, mert az Endurain nem tudta beolvasni a GPS-útvonalukat. Az Egészség alkalmazásban nyissa meg a profilját, majd az Alkalmazások és szolgáltatások elemet, válassza az Enduraint, és engedélyezze az Edzésútvonalakat.';
+  String get healthSyncNoRouteHintIos =>
+      'A GPS-útvonal nélküli szabadtéri edzések térkép nélkül kerülnek feltöltésre. Ha az Egészség alkalmazás mutat útvonalat valamelyikhez, az Egészség alkalmazásban nyissa meg a profilját, majd az Alkalmazások és szolgáltatások elemet, válassza az Enduraint, és kapcsolja be az Edzésútvonalakat.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1413,10 +1418,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Új edzések az alkalmazás megnyitásakor és, ha engedélyezett, a háttérben.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Ezek az edzések nem tartalmaznak GPS-útvonalat, így nem importálhatók. Egyes alkalmazások (például a Garmin Connect) az útvonal megosztása nélkül rögzítik a tevékenységeket az Apple Healthben. Az Apple Watch-csal rögzített edzések tartalmaznak útvonalat, és importálhatók.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Nem importálható';

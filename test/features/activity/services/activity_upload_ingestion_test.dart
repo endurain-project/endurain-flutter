@@ -27,7 +27,7 @@ void main() {
         onFetch: fetched.add,
       );
 
-      await service.uploadGpx(_request());
+      await service.uploadActivityFile(_request());
 
       expect(fetched, hasLength(3));
       expect(fetched.first, '/jobs/job%201');
@@ -48,7 +48,7 @@ void main() {
           ],
         );
 
-        expect(await service.uploadGpx(_request()), expected);
+        expect(await service.uploadActivityFile(_request()), expected);
       });
     }
 
@@ -68,7 +68,7 @@ void main() {
       );
 
       await expectLater(
-        service.uploadGpx(_request()),
+        service.uploadActivityFile(_request()),
         throwsA(
           isA<AppException>().having(
             (e) => e.cause,
@@ -94,7 +94,7 @@ void main() {
       );
 
       await expectLater(
-        service.uploadGpx(_request()),
+        service.uploadActivityFile(_request()),
         throwsA(
           isA<AppException>()
               .having((e) => e.code, 'code', AppErrorCode.activityUploadFailed)
@@ -118,7 +118,7 @@ void main() {
       );
 
       await expectLater(
-        service.uploadGpx(_request()),
+        service.uploadActivityFile(_request()),
         throwsA(isA<AppException>()),
       );
     });
@@ -135,7 +135,7 @@ void main() {
       );
 
       await expectLater(
-        service.uploadGpx(_request()),
+        service.uploadActivityFile(_request()),
         throwsA(
           isA<AppException>().having(
             (e) => e.cause,
@@ -177,7 +177,7 @@ void main() {
         },
       );
 
-      await service.uploadGpx(_request());
+      await service.uploadActivityFile(_request());
 
       expect(fetches, 5);
     });
@@ -206,7 +206,7 @@ void main() {
           },
         );
 
-        await service.uploadGpx(_request());
+        await service.uploadActivityFile(_request());
 
         expect(fetches, 2);
       });
@@ -233,7 +233,7 @@ void main() {
         },
       );
 
-      await service.uploadGpx(_request());
+      await service.uploadActivityFile(_request());
 
       expect(waits, const [Duration(seconds: 2), Duration(seconds: 5)]);
     });
@@ -253,7 +253,7 @@ void main() {
       );
 
       await expectLater(
-        service.uploadGpx(_request()),
+        service.uploadActivityFile(_request()),
         throwsA(isA<AppException>().having((e) => e.statusCode, 'status', 404)),
       );
       expect(fetches, 1);
@@ -268,7 +268,7 @@ void main() {
       );
 
       await expectLater(
-        service.uploadGpx(_request()),
+        service.uploadActivityFile(_request()),
         throwsA(
           isA<AppException>().having(
             (e) => e.code,
@@ -287,7 +287,7 @@ void main() {
         onFetch: (_) => fetches++,
       );
 
-      await service.uploadGpx(_request());
+      await service.uploadActivityFile(_request());
 
       expect(fetches, 0);
     });
@@ -301,7 +301,7 @@ void main() {
         onFetch: (_) => fetches++,
       );
 
-      await service.uploadGpx(_request());
+      await service.uploadActivityFile(_request());
 
       expect(fetches, 0);
     });
@@ -318,7 +318,7 @@ void main() {
           onFetch: fetched.add,
         );
 
-        await service.uploadGpx(_request());
+        await service.uploadActivityFile(_request());
 
         expect(fetched, ['/api/v1/jobs/job-from-header']);
       },
@@ -335,7 +335,7 @@ void main() {
         onFetch: fetched.add,
       );
 
-      await service.uploadGpx(_request());
+      await service.uploadActivityFile(_request());
 
       expect(fetched, ['/jobs/job-1']);
     });
@@ -354,7 +354,7 @@ void main() {
         waits: waits,
       );
 
-      await service.uploadGpx(_request());
+      await service.uploadActivityFile(_request());
 
       expect(waits, const [
         Duration(seconds: 3),
@@ -376,7 +376,7 @@ void main() {
       );
 
       await expectLater(
-        service.uploadGpx(_request()),
+        service.uploadActivityFile(_request()),
         throwsA(
           isA<AppException>().having(
             (e) => e.details,
@@ -409,7 +409,7 @@ void main() {
         );
 
         await expectLater(
-          service.uploadGpx(_request()),
+          service.uploadActivityFile(_request()),
           throwsA(
             isA<AppException>().having((e) => e.details, 'details', expected),
           ),
@@ -425,7 +425,7 @@ void main() {
       );
 
       await expectLater(
-        service.uploadGpx(_request()),
+        service.uploadActivityFile(_request()),
         throwsA(
           isA<AppException>()
               .having((e) => e.details, 'details', 'HTTP 422')
@@ -443,7 +443,7 @@ void main() {
       );
 
       await expectLater(
-        service.uploadGpx(_request()),
+        service.uploadActivityFile(_request()),
         throwsA(
           isA<AppException>()
               .having(

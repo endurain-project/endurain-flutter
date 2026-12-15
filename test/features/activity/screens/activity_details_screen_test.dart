@@ -27,7 +27,7 @@ final _baseRecord = LocalActivityRecord(
   distanceMeters: 5000.0,
   averageSpeedMetersPerSecond: 2.5,
   pointCount: 200,
-  gpxFileName: 'rec-1.gpx',
+  activityFileName: 'rec-1.gpx',
   uploadStatus: LocalActivityUploadStatus.pending,
   createdAt: DateTime.utc(2024, 1, 1),
   updatedAt: DateTime.utc(2024, 1, 1),
@@ -172,7 +172,7 @@ void main() {
         elapsedDurationSeconds: _baseRecord.elapsedDurationSeconds,
         distanceMeters: _baseRecord.distanceMeters,
         pointCount: _baseRecord.pointCount,
-        gpxFileName: _baseRecord.gpxFileName,
+        activityFileName: _baseRecord.activityFileName,
         uploadStatus: LocalActivityUploadStatus.uploaded,
         createdAt: _baseRecord.createdAt,
         updatedAt: _baseRecord.updatedAt,
@@ -185,25 +185,29 @@ void main() {
       expect(find.text(_l10n.activityUploadStatusUploaded), findsOneWidget);
     });
 
-    testWidgets('shows GPX available when hasGpx is true', (tester) async {
+    testWidgets('shows the file available when hasActivityFile is true', (
+      tester,
+    ) async {
       final controller = _LoadedController(
         record: _baseRecord,
-        hasGpxValue: true,
+        hasActivityFileValue: true,
       );
       addTearDown(controller.dispose);
 
       await _pumpDetails(tester, controller);
 
-      expect(find.text(_l10n.activityHistoryGpxAvailable), findsOneWidget);
+      expect(find.text(_l10n.activityHistoryFileAvailable), findsOneWidget);
     });
 
-    testWidgets('shows GPX missing when hasGpx is false', (tester) async {
+    testWidgets('shows the file missing when hasActivityFile is false', (
+      tester,
+    ) async {
       final controller = _LoadedController(record: _baseRecord);
       addTearDown(controller.dispose);
 
       await _pumpDetails(tester, controller);
 
-      expect(find.text(_l10n.activityHistoryGpxMissing), findsOneWidget);
+      expect(find.text(_l10n.activityHistoryFileMissing), findsOneWidget);
     });
 
     testWidgets('shows max speed and elevation gain when present', (
@@ -275,7 +279,7 @@ void main() {
         elapsedDurationSeconds: _baseRecord.elapsedDurationSeconds,
         distanceMeters: _baseRecord.distanceMeters,
         pointCount: _baseRecord.pointCount,
-        gpxFileName: _baseRecord.gpxFileName,
+        activityFileName: _baseRecord.activityFileName,
         uploadStatus: LocalActivityUploadStatus.uploaded,
         createdAt: _baseRecord.createdAt,
         updatedAt: _baseRecord.updatedAt,
@@ -318,30 +322,34 @@ void main() {
       },
     );
 
-    testWidgets('share tile visible when hasGpx is true', (tester) async {
+    testWidgets('share tile visible when hasActivityFile is true', (
+      tester,
+    ) async {
       final controller = _LoadedController(
         record: _baseRecord,
-        hasGpxValue: true,
+        hasActivityFileValue: true,
       );
       addTearDown(controller.dispose);
 
       await _pumpDetails(tester, controller);
       await scrollToActionsSection(tester);
 
-      expect(find.text(_l10n.activityExportGpx), findsOneWidget);
+      expect(find.text(_l10n.activityExportFile), findsOneWidget);
     });
 
-    testWidgets('share tile hidden when hasGpx is false', (tester) async {
+    testWidgets('share tile hidden when hasActivityFile is false', (
+      tester,
+    ) async {
       final controller = _LoadedController(
         record: _baseRecord,
-        hasGpxValue: false,
+        hasActivityFileValue: false,
       );
       addTearDown(controller.dispose);
 
       await _pumpDetails(tester, controller);
       await scrollToActionsSection(tester);
 
-      expect(find.text(_l10n.activityExportGpx), findsNothing);
+      expect(find.text(_l10n.activityExportFile), findsNothing);
     });
   });
 
@@ -361,7 +369,7 @@ void main() {
     ) async {
       final controller = _LoadedController(
         record: _baseRecord,
-        hasGpxValue: true,
+        hasActivityFileValue: true,
         route: route(),
       );
       addTearDown(controller.dispose);
@@ -387,7 +395,7 @@ void main() {
     testWidgets('omits the route map without a tile provider', (tester) async {
       final controller = _LoadedController(
         record: _baseRecord,
-        hasGpxValue: true,
+        hasActivityFileValue: true,
         route: route(),
       );
       addTearDown(controller.dispose);
@@ -490,7 +498,7 @@ class _LoadingController extends LocalActivityHistoryController {
   LocalActivityRecord? recordById(String id) => null;
 
   @override
-  Future<bool> hasGpx(LocalActivityRecord record) async => false;
+  Future<bool> hasActivityFile(LocalActivityRecord record) async => false;
 
   @override
   Future<void> load() async {}
@@ -513,7 +521,7 @@ class _MissingController extends LocalActivityHistoryController {
   LocalActivityRecord? recordById(String id) => null;
 
   @override
-  Future<bool> hasGpx(LocalActivityRecord record) async => false;
+  Future<bool> hasActivityFile(LocalActivityRecord record) async => false;
 
   @override
   Future<void> load() async {}
@@ -522,7 +530,7 @@ class _MissingController extends LocalActivityHistoryController {
 class _LoadedController extends LocalActivityHistoryController {
   _LoadedController({
     required this.record,
-    this.hasGpxValue = false,
+    this.hasActivityFileValue = false,
     this.route,
     this._busy = false,
   }) : super(
@@ -534,7 +542,7 @@ class _LoadedController extends LocalActivityHistoryController {
        );
 
   final LocalActivityRecord record;
-  final bool hasGpxValue;
+  final bool hasActivityFileValue;
   final GpxRoute? route;
   final bool _busy;
 
@@ -548,7 +556,8 @@ class _LoadedController extends LocalActivityHistoryController {
   bool isBusy(String id) => _busy && id == record.id;
 
   @override
-  Future<bool> hasGpx(LocalActivityRecord r) async => hasGpxValue;
+  Future<bool> hasActivityFile(LocalActivityRecord r) async =>
+      hasActivityFileValue;
 
   @override
   Future<GpxRoute?> loadRoute(LocalActivityRecord r) async => route;

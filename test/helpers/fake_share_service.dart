@@ -8,17 +8,19 @@ class FakeShareService extends ShareService {
   /// If set, [shareFiles] will throw this error instead of recording the call.
   final Object? throwError;
 
-  final List<({List<String> paths, String? subject})> calls = [];
+  final List<({List<String> paths, String mimeType, String? subject})> calls =
+      [];
 
   @override
   Future<void> shareFiles(
     List<String> paths, {
+    required String mimeType,
     String? subject,
     Rect? sharePositionOrigin,
   }) async {
     if (throwError != null) {
       Error.throwWithStackTrace(throwError!, StackTrace.current);
     }
-    calls.add((paths: paths, subject: subject));
+    calls.add((paths: paths, mimeType: mimeType, subject: subject));
   }
 }

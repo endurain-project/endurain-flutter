@@ -11,8 +11,8 @@ import 'dart:io';
 ///     active/                   ← native recorders (Android/iOS)
 ///       session.json
 ///       points.jsonl
-///     gpx/                      ← LocalActivityGpxStorage
-///       <id>.gpx
+///     gpx/                      ← LocalActivityFileStorage
+///       <id>.gpx or <id>.tcx
 /// ```
 ///
 /// The names here must stay in sync with the Android `ActiveActivityStore` and

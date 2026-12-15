@@ -113,7 +113,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Το τοπικό αρχείο GPX δεν είναι διαθέσιμο';
+      'Το τοπικό αρχείο δραστηριότητας δεν είναι διαθέσιμο';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -147,7 +147,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Δεν ήταν δυνατή η μετατροπή της προπόνησης σε GPX';
+      'Δεν ήταν δυνατή η μετατροπή της προπόνησης σε αρχείο δραστηριότητας';
 
   @override
   String get errorHealthImportFailed =>
@@ -659,10 +659,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get activityDeleteLocal => 'Διαγραφή τοπικού αντιγράφου';
 
   @override
-  String get activityExportGpx => 'Κοινή χρήση αρχείου GPX';
+  String get activityExportFile => 'Κοινή χρήση αρχείου δραστηριότητας';
 
   @override
-  String get activityExportGpxSubject => 'GPX δραστηριότητας Endurain';
+  String get activityExportFileSubject => 'Δραστηριότητα Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle =>
@@ -670,7 +670,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Αυτό αφαιρεί την εγγραφή τοπικής δραστηριότητας και το αρχείο GPX από αυτήν τη συσκευή.';
+      'Αυτό αφαιρεί την εγγραφή τοπικής δραστηριότητας και το αρχείο δραστηριότητας από αυτήν τη συσκευή.';
 
   @override
   String get activityStart => 'Έναρξη';
@@ -792,12 +792,12 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ολοκληρωμένες δραστηριότητες αποθηκευμένες σε αυτήν τη συσκευή';
 
   @override
-  String get activityRetainUploadedGpx =>
-      'Διατήρηση μεταφορτωμένων αρχείων GPX';
+  String get activityRetainUploadedFiles =>
+      'Διατήρηση μεταφορτωμένων αρχείων δραστηριότητας';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Αποθηκεύει τα ολοκληρωμένα αρχεία διαδρομής στον ιδιωτικό χώρο αποθήκευσης της εφαρμογής μετά τη μεταφόρτωση.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Αποθηκεύει τα ολοκληρωμένα αρχεία δραστηριότητας στον ιδιωτικό χώρο αποθήκευσης της εφαρμογής μετά τη μεταφόρτωση.';
 
   @override
   String get activityAutoPauseTitle => 'Αυτόματη παύση';
@@ -970,17 +970,17 @@ class AppLocalizationsEl extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Μεταφόρτωση';
 
   @override
-  String get activityHistoryGpxStatus => 'Αρχείο GPX';
+  String get activityHistoryFileStatus => 'Αρχείο δραστηριότητας';
 
   @override
   String get activityRouteMapSemanticsLabel =>
       'Χάρτης της διαδρομής της δραστηριότητας';
 
   @override
-  String get activityHistoryGpxAvailable => 'Αποθηκευμένο σε αυτήν τη συσκευή';
+  String get activityHistoryFileAvailable => 'Αποθηκευμένο σε αυτήν τη συσκευή';
 
   @override
-  String get activityHistoryGpxMissing => 'Μη διαθέσιμο σε αυτήν τη συσκευή';
+  String get activityHistoryFileMissing => 'Μη διαθέσιμο σε αυτήν τη συσκευή';
 
   @override
   String get mapTab => 'Χάρτης';
@@ -1405,6 +1405,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Δεν υπάρχει διαδρομή GPS';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Απαιτείται πρόσβαση στη διαδρομή';
+
+  @override
   String get healthSyncEmptyState =>
       'Δεν βρέθηκαν προπονήσεις στο επιλεγμένο χρονικό διάστημα.';
 
@@ -1414,11 +1417,11 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Ορισμένες προπονήσεις παραλείφθηκαν επειδή δεν παραχωρήθηκε πρόσβαση στη διαδρομή άσκησης. Ανοίξτε το Health Connect → Άδειες και επιτρέψτε διαδρομές άσκησης για το Endurain.';
+      'Ορισμένες προπονήσεις δεν μπορούν να εισαχθούν μέχρι να παραχωρηθεί πρόσβαση στη διαδρομή άσκησης. Ανοίξτε το Health Connect → Άδειες και επιτρέψτε διαδρομές άσκησης για το Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Ορισμένες προπονήσεις παραλείφθηκαν επειδή το Endurain δεν μπόρεσε να διαβάσει τις διαδρομές GPS τους. Στην εφαρμογή Υγεία, ανοίξτε το προφίλ σας, έπειτα Εφαρμογές και Υπηρεσίες, επιλέξτε Endurain και επιτρέψτε τις Διαδρομές προπόνησης.';
+  String get healthSyncNoRouteHintIos =>
+      'Οι προπονήσεις σε εξωτερικό χώρο χωρίς διαδρομή GPS ανεβαίνουν χωρίς χάρτη. Αν η εφαρμογή Υγεία εμφανίζει διαδρομή για κάποια, ανοίξτε το προφίλ σας στην εφαρμογή Υγεία, έπειτα Εφαρμογές και Υπηρεσίες, επιλέξτε Endurain και ενεργοποιήστε τις Διαδρομές προπόνησης.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1433,10 +1436,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Νέες προπονήσεις, όταν ανοίγει η εφαρμογή και, αν επιτρέπεται, στο παρασκήνιο.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Αυτές οι προπονήσεις δεν περιλαμβάνουν διαδρομή GPS, επομένως δεν είναι δυνατή η εισαγωγή τους. Ορισμένες εφαρμογές (όπως το Garmin Connect) καταγράφουν δραστηριότητες στο Apple Health χωρίς να μοιράζονται τη διαδρομή. Οι προπονήσεις που καταγράφονται με το Apple Watch περιλαμβάνουν διαδρομές και μπορούν να εισαχθούν.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Δεν εισάγεται';

@@ -112,7 +112,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'El archivo GPX local no está disponible';
+      'El archivo de actividad local no está disponible';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -146,7 +146,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'No se pudo convertir el entrenamiento a GPX';
+      'No se pudo convertir el entrenamiento en un archivo de actividad';
 
   @override
   String get errorHealthImportFailed => 'No se pudo importar el entrenamiento';
@@ -649,17 +649,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activityDeleteLocal => 'Eliminar copia local';
 
   @override
-  String get activityExportGpx => 'Compartir archivo GPX';
+  String get activityExportFile => 'Compartir archivo de actividad';
 
   @override
-  String get activityExportGpxSubject => 'GPX de actividad de Endurain';
+  String get activityExportFileSubject => 'Actividad de Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle => '¿Eliminar la actividad local?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Esto elimina el registro de la actividad local y el archivo GPX de este dispositivo.';
+      'Esto elimina el registro de la actividad local y el archivo de actividad de este dispositivo.';
 
   @override
   String get activityStart => 'Iniciar';
@@ -781,11 +781,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Actividades completadas guardadas en este dispositivo';
 
   @override
-  String get activityRetainUploadedGpx => 'Conservar los archivos GPX subidos';
+  String get activityRetainUploadedFiles =>
+      'Conservar los archivos de actividad subidos';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Guarda los archivos de ruta completados en el almacenamiento privado de la app después de subirlos.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Guarda los archivos de actividad completados en el almacenamiento privado de la app después de subirlos.';
 
   @override
   String get activityAutoPauseTitle => 'Pausa automática';
@@ -957,17 +958,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Subida';
 
   @override
-  String get activityHistoryGpxStatus => 'Archivo GPX';
+  String get activityHistoryFileStatus => 'Archivo de actividad';
 
   @override
   String get activityRouteMapSemanticsLabel =>
       'Mapa de la ruta de la actividad';
 
   @override
-  String get activityHistoryGpxAvailable => 'Guardado en este dispositivo';
+  String get activityHistoryFileAvailable => 'Guardado en este dispositivo';
 
   @override
-  String get activityHistoryGpxMissing => 'No disponible en este dispositivo';
+  String get activityHistoryFileMissing => 'No disponible en este dispositivo';
 
   @override
   String get mapTab => 'Mapa';
@@ -1386,6 +1387,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Sin ruta GPS';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Se necesita acceso a la ruta';
+
+  @override
   String get healthSyncEmptyState =>
       'No se encontraron entrenamientos en el periodo seleccionado.';
 
@@ -1395,11 +1399,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Se omitieron algunos entrenamientos porque no se concedió acceso a las rutas de ejercicio. Abre Health Connect → Permisos y permite las rutas de ejercicio para Endurain.';
+      'Algunos entrenamientos no se pueden importar hasta que se conceda acceso a las rutas de ejercicio. Abre Health Connect → Permisos y permite las rutas de ejercicio para Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Se omitieron algunos entrenamientos porque Endurain no pudo leer sus rutas GPS. En la aplicación Salud, abre tu perfil, luego Aplicaciones y servicios, selecciona Endurain y permite Rutas de entrenamiento.';
+  String get healthSyncNoRouteHintIos =>
+      'Los entrenamientos al aire libre sin ruta GPS se suben sin mapa. Si la aplicación Salud muestra una ruta para alguno, abre tu perfil en la aplicación Salud, luego Aplicaciones y servicios, selecciona Endurain y activa Rutas de entrenamiento.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1414,10 +1418,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Entrenamientos nuevos, al abrir la aplicación y, si se permite, en segundo plano.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Estos entrenamientos no incluyen ruta GPS, por lo que no se pueden importar. Algunas aplicaciones (como Garmin Connect) registran actividades en Apple Health sin compartir la ruta. Los entrenamientos grabados con Apple Watch incluyen rutas y se pueden importar.';
 
   @override
   String get healthSyncBadgeNonImportable => 'No importable';

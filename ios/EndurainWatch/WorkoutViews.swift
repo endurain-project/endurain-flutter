@@ -320,12 +320,8 @@ struct SummaryView: View {
                     Text("Endurain on your iPhone uploads it the next time it opens.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                } else if summary.isSavedToHealth {
-                    Text("No GPS route was recorded, so this workout can't be uploaded yet. It stays saved in Health.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
                 } else {
-                    Text("No GPS route was recorded, so this workout can't be uploaded yet.")
+                    Text("No GPS route was recorded. Endurain on your iPhone uploads it without a map the next time it opens.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

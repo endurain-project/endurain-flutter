@@ -1,16 +1,21 @@
+import 'package:endurain/core/models/activity_file_format.dart';
+import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/models/time_span.dart';
+import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recorded_track.dart';
-import 'package:endurain/features/activity/models/stored_gpx.dart';
+import 'package:endurain/features/activity/models/stored_activity_file.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_gpx_builder.dart';
 import 'package:endurain/features/activity/services/activity_track_metrics_calculator.dart';
-import 'package:endurain/features/activity/services/gpx_track_samples.dart';
 import 'package:endurain/features/activity/services/local_activity_summary_builder.dart';
+import 'package:endurain/features/activity/services/track_samples.dart';
 
 /// Turns a completed recording into a stored, upload-pending local activity:
-/// writes the GPX, builds the summary and persists the record.
+/// writes the GPX (or, for a recording without a route, the TCX), builds the
+/// summary and persists the record.
 ///
 /// Shared by the phone recorder (`ActivityRecordingController`) and the watch
 /// ingestion so both finalise activities identically.
@@ -52,17 +57,17 @@ class ActivityFinalizer {
   /// cannot be stored, and any other error when the points cannot be read or
   /// the document built; callers map that to their own failure (the recorder
   /// keeps the session for a retry, the watch leaves the handoff queued).
-  Future<StoredGpx> writeGpx({
+  Future<StoredActivityFile> writeGpx({
     required ActivityRecordingState state,
     required Stream<List<TrackRun>> pages,
     required String id,
   }) async {
-    final samples = GpxTrackSamples();
+    final samples = TrackSamples();
     final fileName = await _repository.writeGpxChunks(
       id: id,
       chunks: _gpxBuilder.chunks(state: state, pages: pages, samples: samples),
     );
-    return StoredGpx(
+    return StoredActivityFile(
       fileName: fileName,
       metrics: _metricsCalculator.calculate(
         samples,
@@ -71,20 +76,20 @@ class ActivityFinalizer {
     );
   }
 
-  /// Builds the summary from [state] and persists the pending record for
-  /// [id], whose GPX is stored as [gpx], then queues it for Health unless
+  /// Builds the summary from [state] and persists the pending record for [id],
+  /// whose activity file is stored as [file], then queues it for Health unless
   /// [saveToHealth] is off (a watch that saves its workouts itself).
   Future<LocalActivityRecord> persist({
     required ActivityRecordingState state,
     required String id,
-    required StoredGpx gpx,
+    required StoredActivityFile file,
     String? connectionOrigin,
     String? connectionProfileId,
     bool saveToHealth = true,
   }) async {
     final createdAt = _now().toUtc();
     final record = _summaryBuilder
-        .build(state: state, id: id, gpx: gpx, createdAt: createdAt)
+        .build(state: state, id: id, file: file, createdAt: createdAt)
         .copyWith(
           connectionOrigin: connectionOrigin,
           connectionProfileId: connectionProfileId,
@@ -107,9 +112,108 @@ class ActivityFinalizer {
   }) async => persist(
     state: state,
     id: id,
-    gpx: await writeGpx(state: state, pages: pages, id: id),
+    file: await writeGpx(state: state, pages: pages, id: id),
     connectionOrigin: connectionOrigin,
     connectionProfileId: connectionProfileId,
     saveToHealth: saveToHealth,
   );
+
+  /// Stores [state], a completed recording without a route, as a TCX file
+  /// holding [heartRate] and persists it as [persist] does.
+  ///
+  /// The file spans [ActivityRecordingState.startedAt] to
+  /// [ActivityRecordingState.endedAt] with one track for each stretch between
+  /// the [pauses] (which are clamped to that span, merged where they overlap
+  /// and dropped when empty); readings taken in a pause are left out. Its
+  /// moving time is [ActivityRecordingState.elapsedDurationSeconds].
+  /// [distanceMeters] is the distance the device measured, if any.
+  ///
+  /// Throws an `AppException` with `activityLocalRecordInvalid` when [state]
+  /// has no start, and with `activityLocalSaveFailed` when the file cannot be
+  /// stored.
+  Future<LocalActivityRecord> finalizeWithoutRoute({
+    required ActivityRecordingState state,
+    required List<TcxTrackPoint> heartRate,
+    required List<TimeSpan> pauses,
+    required String id,
+    double? distanceMeters,
+    String? connectionOrigin,
+    String? connectionProfileId,
+    bool saveToHealth = true,
+  }) async {
+    final startedAt = state.startedAt;
+    if (startedAt == null) {
+      throw const AppException(AppErrorCode.activityLocalRecordInvalid);
+    }
+    // The end the summary builder gives the record.
+    var endedAt = state.endedAt ?? startedAt;
+    if (endedAt.isBefore(startedAt)) {
+      endedAt = startedAt;
+    }
+    final type = state.activityType ?? ActivityType.other;
+    final tracks = tcxTracksSpanning(
+      spans: _activeSpans((start: startedAt, end: endedAt), pauses),
+      readings: heartRate,
+    );
+    final samples = TrackSamples();
+    for (final track in tracks) {
+      samples.startSegment();
+      track.forEach(samples.addTimedPoint);
+    }
+    final metrics = _metricsCalculator.calculateWithoutRoute(
+      samples,
+      type,
+      movingSeconds: state.elapsedDurationSeconds.toDouble(),
+      distanceMeters: distanceMeters,
+    );
+    final fileName = await _repository.writeActivityFile(
+      id: id,
+      format: ActivityFileFormat.tcx,
+      contents: buildTcxDocument(
+        sport: type.tcxSport,
+        startedAt: startedAt,
+        totalTimeSeconds: metrics.movingDurationSeconds,
+        distanceMeters: distanceMeters ?? 0,
+        tracks: tracks,
+      ),
+    );
+    return persist(
+      state: state,
+      id: id,
+      file: StoredActivityFile(fileName: fileName, metrics: metrics),
+      connectionOrigin: connectionOrigin,
+      connectionProfileId: connectionProfileId,
+      saveToHealth: saveToHealth,
+    );
+  }
+
+  /// The stretches of [whole] outside [pauses], in time order: each pause is
+  /// clamped to [whole], an empty one is dropped and overlapping ones merge.
+  static List<TimeSpan> _activeSpans(TimeSpan whole, List<TimeSpan> pauses) {
+    final clamped =
+        [
+            for (final pause in pauses)
+              (
+                start: pause.start.isBefore(whole.start)
+                    ? whole.start
+                    : pause.start,
+                end: pause.end.isAfter(whole.end) ? whole.end : pause.end,
+              ),
+          ].where((pause) => pause.end.isAfter(pause.start)).toList()
+          ..sort((a, b) => a.start.compareTo(b.start));
+    final spans = <TimeSpan>[];
+    var from = whole.start;
+    for (final pause in clamped) {
+      if (pause.start.isAfter(from)) {
+        spans.add((start: from, end: pause.start));
+      }
+      if (pause.end.isAfter(from)) {
+        from = pause.end;
+      }
+    }
+    if (from.isBefore(whole.end) || spans.isEmpty) {
+      spans.add((start: from, end: whole.end));
+    }
+    return spans;
+  }
 }

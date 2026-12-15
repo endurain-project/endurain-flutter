@@ -1,6 +1,8 @@
 package com.endurain.endurain.wear
 
 import com.endurain.endurain.watchlink.WatchActivityType
+import com.endurain.endurain.watchlink.WatchHeartRateReading
+import com.endurain.endurain.watchlink.WatchProtocol
 import com.endurain.endurain.watchlink.WatchRecordedPoint
 import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchRecordingStore
@@ -19,6 +21,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.json.JSONObject
 import org.junit.Test
 import java.io.File
 import java.io.IOException
@@ -33,6 +36,7 @@ class WorkoutRecorderTest {
     private lateinit var store: WatchRecordingStore
     private val gateway = FakeGateway()
     private val handoffs = mutableListOf<String>()
+    private val sent = mutableListOf<ByteArray>()
     private val lastWorkouts = mutableListOf<WorkoutSummary>()
     private val setting = FakeCountdownSetting()
     private val phoneSettings = FakeWatchSettingsStore()
@@ -137,12 +141,12 @@ class WorkoutRecorderTest {
             gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED))
             assertEquals(WorkoutPhase.Active(paused = true), recorder.state.value.phase)
             runCurrent()
-            assertTrue(store.load()!!.first.isPaused)
+            assertTrue(store.load()!!.recording.isPaused)
 
             gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE))
             assertEquals(WorkoutPhase.Active(paused = false), recorder.state.value.phase)
             runCurrent()
-            assertEquals(1, store.load()!!.first.segmentIndex)
+            assertEquals(1, store.load()!!.recording.segmentIndex)
         }
 
     @Test
@@ -583,18 +587,18 @@ class WorkoutRecorderTest {
             runCurrent()
 
             gateway.registered!!.onUpdate(
-                ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRateBpm = 120, distanceTotalMeters = 1000.0),
+                ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRates = listOf(HeartRateSample(120, BASE_TIME)), distanceTotalMeters = 1000.0),
             )
             assertEquals(1, platform.statusUpdates)
             assertEquals(RecordingStatus(0, false, 1000.0, 120), platform.lastStatus)
 
             // 1.00 km and 120 bpm are still what is shown.
             gateway.registered!!.onUpdate(
-                ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRateBpm = 120, distanceTotalMeters = 1001.0),
+                ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRates = listOf(HeartRateSample(120, BASE_TIME)), distanceTotalMeters = 1001.0),
             )
             assertEquals(1, platform.statusUpdates)
 
-            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRateBpm = 121))
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRates = listOf(HeartRateSample(121, BASE_TIME + 1_000))))
             assertEquals(2, platform.statusUpdates)
             assertEquals(121, platform.lastStatus?.heartRateBpm)
             assertEquals(1001.0, platform.lastStatus?.distanceMeters)
@@ -608,7 +612,7 @@ class WorkoutRecorderTest {
             recorder.start(WatchActivityType.RUN)
             runCurrent()
             gateway.registered!!.onUpdate(
-                ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRateBpm = 130, distanceTotalMeters = 2500.0),
+                ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRates = listOf(HeartRateSample(130, BASE_TIME)), distanceTotalMeters = 2500.0),
             )
 
             gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED))
@@ -631,7 +635,7 @@ class WorkoutRecorderTest {
 
             assertEquals(WorkoutPhase.Active(paused = false), recorder.state.value.phase)
             assertEquals(0, gateway.started)
-            assertEquals("saved", store.load()!!.first.sessionId)
+            assertEquals("saved", store.load()!!.recording.sessionId)
         }
 
     @Test
@@ -684,13 +688,228 @@ class WorkoutRecorderTest {
                 ExerciseSnapshot(GatewayExerciseState.ACTIVE, distanceTotalMeters = 50.0, locations = first),
             )
             gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, locations = second))
-            assertTrue(store.load()!!.second.isEmpty())
+            assertTrue(store.load()!!.points.isEmpty())
 
             runCurrent()
 
             val (saved, points) = store.load()!!
             assertEquals((1..20).map { BASE_TIME + it * 1000L }, points.map { it.timestampMillis })
             assertEquals(50.0, saved.lastDistanceMeters)
+        }
+
+    private fun heartRate(
+        second: Int,
+        bpm: Int,
+    ) = ExerciseSnapshot(
+        GatewayExerciseState.ACTIVE,
+        heartRates = listOf(HeartRateSample(bpm, BASE_TIME + second * 1000L)),
+    )
+
+    @Test
+    fun heartRateReadingsAreSavedWithoutAnyGpsFix() =
+        runTest {
+            val recorder = recorder(this)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            for (second in 1..10) gateway.registered!!.onUpdate(heartRate(second, 100 + second))
+            assertTrue(store.load()!!.heartRate.isEmpty())
+
+            runCurrent()
+
+            val saved = store.load()!!
+            assertEquals((1..10).map { WatchHeartRateReading(BASE_TIME + it * 1000L, 100 + it) }, saved.heartRate)
+            assertTrue(saved.points.isEmpty())
+        }
+
+    @Test
+    fun heartRateReadingsSkipUnusableOnes() =
+        runTest {
+            val recorder = recorder(this, sink = HandoffSink { data, _ -> sent += data })
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            gateway.registered!!.onUpdate(heartRate(1, 120))
+            // The same reading reported again, and one without a signal.
+            gateway.registered!!.onUpdate(heartRate(1, 120))
+            gateway.registered!!.onUpdate(heartRate(2, 0))
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED))
+            // A reading while paused is not logged.
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(GatewayExerciseState.PAUSED, heartRates = listOf(HeartRateSample(90, BASE_TIME + 3_000))),
+            )
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE))
+            gateway.registered!!.onUpdate(heartRate(4, 125))
+
+            recorder.end()
+            runCurrent()
+
+            val readings = JSONObject(sent.single().toString(Charsets.UTF_8)).getJSONArray("heartRate")
+            assertEquals(
+                listOf(120, 125),
+                (0 until readings.length()).map { readings.getJSONObject(it).getInt("bpm") },
+            )
+        }
+
+    @Test
+    fun everyHeartRateSampleOfAnUpdateIsLoggedInOrder() =
+        runTest {
+            val recorder = recorder(this)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            val batch = (1..10).map { HeartRateSample(100 + it, BASE_TIME + it * 1000L) }
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRates = batch))
+
+            // The newest sample is the one shown.
+            assertEquals(110, recorder.state.value.heartRateBpm)
+            runCurrent()
+
+            assertEquals((1..10).map { WatchHeartRateReading(BASE_TIME + it * 1000L, 100 + it) }, store.load()!!.heartRate)
+        }
+
+    @Test
+    fun aSampleNotNewerThanTheLastIsSkipped() =
+        runTest {
+            val recorder = recorder(this, sink = HandoffSink { data, _ -> sent += data })
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            val batch =
+                listOf(
+                    HeartRateSample(100, BASE_TIME + 5_000),
+                    HeartRateSample(101, BASE_TIME + 5_000),
+                    HeartRateSample(102, BASE_TIME + 3_000),
+                    HeartRateSample(103, BASE_TIME + 6_000),
+                )
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, heartRates = batch))
+            recorder.end()
+            runCurrent()
+
+            val readings = JSONObject(sent.single().toString(Charsets.UTF_8)).getJSONArray("heartRate")
+            assertEquals(listOf(100, 103), (0 until readings.length()).map { readings.getJSONObject(it).getInt("bpm") })
+        }
+
+    @Test
+    fun theDistanceIsSavedEachTimeItPassesAnotherHundredMeters() =
+        runTest {
+            val recorder = recorder(this)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, distanceTotalMeters = 60.0))
+            runCurrent()
+            assertNull(store.load()!!.recording.lastDistanceMeters)
+
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, distanceTotalMeters = 101.0))
+            runCurrent()
+            assertEquals(101.0, store.load()!!.recording.lastDistanceMeters)
+
+            // Within the same hundred metres nothing more is written.
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, distanceTotalMeters = 150.0))
+            runCurrent()
+            assertEquals(101.0, store.load()!!.recording.lastDistanceMeters)
+
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, distanceTotalMeters = 230.0))
+            runCurrent()
+            assertEquals(230.0, store.load()!!.recording.lastDistanceMeters)
+        }
+
+    @Test
+    fun aReadingCountsByWhenItWasTakenNotWhenItArrived() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform, HandoffSink { data, _ -> sent += data })
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            advanceTimeBy(10_000)
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED))
+            // Taken before the pause, delivered in a batch while paused.
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(GatewayExerciseState.PAUSED, heartRates = listOf(HeartRateSample(110, BASE_TIME + 5_000))),
+            )
+            advanceTimeBy(10_000)
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE))
+            // Taken during the pause, delivered after the resume.
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.ACTIVE,
+                    heartRates = listOf(HeartRateSample(90, BASE_TIME + 15_000), HeartRateSample(130, BASE_TIME + 25_000)),
+                ),
+            )
+
+            recorder.end()
+            runCurrent()
+
+            val readings = JSONObject(sent.single().toString(Charsets.UTF_8)).getJSONArray("heartRate")
+            assertEquals(
+                listOf(110, 130),
+                (0 until readings.length()).map { readings.getJSONObject(it).getInt("bpm") },
+            )
+        }
+
+    @Test
+    fun theWorkoutEnvelopeListsItsPausesAndClosesAnOpenOne() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform, HandoffSink { data, _ -> sent += data })
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            advanceTimeBy(10_000)
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED))
+            advanceTimeBy(5_000)
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE))
+            advanceTimeBy(5_000)
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED))
+            runCurrent()
+            assertEquals(1, store.load()!!.recording.pauses.size)
+            advanceTimeBy(5_000)
+
+            recorder.end()
+            runCurrent()
+
+            val pauses = JSONObject(sent.single().toString(Charsets.UTF_8)).getJSONArray("pauses")
+            assertEquals(2, pauses.length())
+            assertEquals(BASE_TIME + 10_000, WatchProtocol.parseTimestamp(pauses.getJSONObject(0).getString("start")))
+            assertEquals(BASE_TIME + 15_000, WatchProtocol.parseTimestamp(pauses.getJSONObject(0).getString("end")))
+            assertEquals(BASE_TIME + 20_000, WatchProtocol.parseTimestamp(pauses.getJSONObject(1).getString("start")))
+            assertEquals(BASE_TIME + 25_000, WatchProtocol.parseTimestamp(pauses.getJSONObject(1).getString("end")))
+        }
+
+    @Test
+    fun finishHandsOverTheHeartRateAndDistanceOfAGpsFreeWorkout() =
+        runTest {
+            val recorder = recorder(this, sink = HandoffSink { data, sessionId -> handoffs += sessionId; sent += data })
+            recorder.start(WatchActivityType.WALK)
+            runCurrent()
+            gateway.registered!!.onUpdate(heartRate(1, 98).copy(distanceTotalMeters = 40.0))
+            gateway.registered!!.onUpdate(heartRate(2, 101))
+
+            recorder.end()
+            runCurrent()
+
+            val envelope = JSONObject(sent.single().toString(Charsets.UTF_8))
+            assertEquals(2, envelope.getInt("version"))
+            assertEquals(40.0, envelope.getDouble("distanceMeters"), 0.0)
+            assertEquals(listOf(98, 101), envelope.getJSONArray("heartRate").let { a -> (0 until a.length()).map { a.getJSONObject(it).getInt("bpm") } })
+            assertEquals(0, envelope.getJSONArray("points").length())
+            assertEquals(false, store.hasRecording())
+        }
+
+    @Test
+    fun anInterruptedGpsFreeWorkoutIsHandedOverWithItsRecoveredReadings() =
+        runTest {
+            val saved = saveRecording(distance = 800.0, withPoint = false)
+            store.appendHeartRate(listOf(WatchHeartRateReading(BASE_TIME - 200_000, 110)))
+            gateway.ownership += Result.success(false)
+            val recorder = recorder(this, sink = HandoffSink { data, sessionId -> handoffs += sessionId; sent += data })
+
+            recorder.restoreUnfinishedRecording()
+            runCurrent()
+
+            assertEquals(listOf(saved.sessionId), handoffs)
+            val envelope = JSONObject(sent.single().toString(Charsets.UTF_8))
+            assertEquals(800.0, envelope.getDouble("distanceMeters"), 0.0)
+            assertEquals(1, envelope.getJSONArray("heartRate").length())
+            // The recording ends at its last reading, not at its start.
+            assertEquals(BASE_TIME - 200_000, lastWorkouts.single().endedAtMillis)
+            assertEquals(false, store.hasRecording())
         }
 
     @Test
@@ -785,7 +1004,7 @@ class WorkoutRecorderTest {
             runCurrent()
 
             assertEquals(true, gateway.startedAutoPause)
-            assertTrue(store.load()!!.first.autoPauseEnabled)
+            assertTrue(store.load()!!.recording.autoPauseEnabled)
         }
 
     @Test
@@ -799,7 +1018,7 @@ class WorkoutRecorderTest {
             runCurrent()
 
             assertEquals(false, gateway.startedAutoPause)
-            assertEquals(false, store.load()!!.first.autoPauseEnabled)
+            assertEquals(false, store.load()!!.recording.autoPauseEnabled)
         }
 
     @Test
@@ -838,13 +1057,13 @@ class WorkoutRecorderTest {
 
             gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.AUTO_PAUSED))
             // Health Services repeats the state in later updates; only the change vibrates.
-            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.AUTO_PAUSED, heartRateBpm = 120))
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.AUTO_PAUSED, heartRates = listOf(HeartRateSample(120, BASE_TIME))))
 
             assertEquals(WorkoutPhase.Active(paused = true), recorder.state.value.phase)
             assertEquals(true, recorder.state.value.recording?.pausedAutomatically)
             assertEquals(1, platform.autoPauseVibrations)
             runCurrent()
-            assertTrue(store.load()!!.first.pausedAutomatically)
+            assertTrue(store.load()!!.recording.pausedAutomatically)
         }
 
     @Test

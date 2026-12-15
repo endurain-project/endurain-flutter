@@ -108,6 +108,117 @@ void main() {
       },
     );
 
+    test(
+      'patchJsonObject sends the body with its If-Match precondition',
+      () async {
+        final storage = SecureStorageService();
+        await _seedSession(storage);
+        final requests = <http.Request>[];
+        final client = ApiClient(
+          storage: storage,
+          authService: AuthService(storage: storage),
+          baseClient: BaseHttpClient(
+            httpClient: MockClient((request) async {
+              requests.add(request);
+              return http.Response('{"activity_type":"walk"}', 200);
+            }),
+          ),
+        );
+
+        final data = await client.patchJsonObject(
+          '/api/v1/activities/7',
+          body: {'activity_type': 'walk'},
+          ifMatch: '"3"',
+          failureCode: AppErrorCode.activityUploadFailed,
+          expectedOrigin: 'https://example.test',
+        );
+
+        expect(data['activity_type'], 'walk');
+        expect(requests.single.method, 'PATCH');
+        expect(requests.single.headers['If-Match'], '"3"');
+        expect(requests.single.headers['Authorization'], 'Bearer access-1');
+        expect(
+          requests.single.headers['Content-Type'],
+          startsWith('application/json'),
+        );
+        expect(jsonDecode(requests.single.body), {'activity_type': 'walk'});
+      },
+    );
+
+    test(
+      'patchJsonObject resends the body after refreshing on a 401',
+      () async {
+        final storage = SecureStorageService();
+        await _seedSession(storage);
+        final bodies = <String>[];
+        final client = ApiClient(
+          storage: storage,
+          authService: AuthService(
+            storage: storage,
+            httpClient: MockClient((request) async {
+              return http.Response(
+                jsonEncode({
+                  'access_token': 'access-2',
+                  'refresh_token': 'refresh-2',
+                  'session_id': 'session-2',
+                  'expires_in': 3600,
+                }),
+                200,
+              );
+            }),
+          ),
+          baseClient: BaseHttpClient(
+            httpClient: MockClient((request) async {
+              bodies.add(request.body);
+              return bodies.length == 1
+                  ? http.Response('{"detail":"expired"}', 401)
+                  : http.Response('{"id":7}', 200);
+            }),
+          ),
+        );
+
+        await client.patchJsonObject(
+          '/api/v1/activities/7',
+          body: {'activity_type': 'hike'},
+          ifMatch: '"3"',
+          failureCode: AppErrorCode.activityUploadFailed,
+        );
+
+        expect(bodies, [
+          '{"activity_type":"hike"}',
+          '{"activity_type":"hike"}',
+        ]);
+      },
+    );
+
+    test('patchJsonObject reports the status of a refused edit', () async {
+      final storage = SecureStorageService();
+      await _seedSession(storage);
+      final client = ApiClient(
+        storage: storage,
+        authService: AuthService(storage: storage),
+        baseClient: BaseHttpClient(
+          httpClient: MockClient((request) async {
+            return http.Response('{"detail":"stale"}', 412);
+          }),
+        ),
+      );
+
+      await expectLater(
+        client.patchJsonObject(
+          '/api/v1/activities/7',
+          body: {'activity_type': 'walk'},
+          ifMatch: '"3"',
+          failureCode: AppErrorCode.activityUploadFailed,
+        ),
+        throwsA(
+          isA<AppException>()
+              .having((e) => e.code, 'code', AppErrorCode.activityUploadFailed)
+              .having((e) => e.statusCode, 'statusCode', 412),
+        ),
+      );
+    });
+
     test('refreshes the token and retries once after a 401', () async {
       final storage = SecureStorageService();
       await _seedSession(storage);

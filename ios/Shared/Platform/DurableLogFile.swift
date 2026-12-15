@@ -5,7 +5,18 @@ import Foundation
 /// disk. A crash can cut the last line short; without the newline the first
 /// new record would be glued onto it and lost with it on load. Used by the
 /// iPhone's active-session logs and the Apple Watch's workout recording.
-func appendLogData(_ payload: Data, to file: URL) throws {
+///
+/// All or nothing: if writing or flushing the payload fails, the file is cut
+/// back to its length before the payload (keeping the newline that ended a
+/// cut line) and the original error is thrown, so a caller that keeps the
+/// batch and retries never writes a line twice. A failure of that cut is
+/// dropped in favor of the original error. `writePayload` is the seam tests
+/// use to fail a write part-way.
+func appendLogData(
+    _ payload: Data,
+    to file: URL,
+    writePayload: (FileHandle, Data) throws -> Void = { try $0.write(contentsOf: $1) }
+) throws {
     let fileManager = FileManager.default
     if !fileManager.fileExists(atPath: file.path) {
         guard fileManager.createFile(atPath: file.path, contents: nil) else {
@@ -23,8 +34,14 @@ func appendLogData(_ payload: Data, to file: URL) throws {
             try handle.write(contentsOf: Data([10]))
         }
     }
-    try handle.write(contentsOf: payload)
-    try handle.synchronize()
+    let payloadStart = try handle.seekToEnd()
+    do {
+        try writePayload(handle, payload)
+        try handle.synchronize()
+    } catch {
+        try? handle.truncate(atOffset: payloadStart)
+        throw error
+    }
 }
 
 /// Replaces `file` with `payload`: the bytes go to `<name>.tmp`, are flushed

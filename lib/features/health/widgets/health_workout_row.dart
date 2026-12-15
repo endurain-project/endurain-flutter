@@ -6,7 +6,10 @@ import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One health-platform workout in the "Available" list, with its selection
-/// checkbox (disabled when the workout has no route).
+/// checkbox (hidden when Health Connect withholds the workout's route).
+///
+/// A workout without a route is importable and says so in its subtitle, so the
+/// user knows it uploads without a map.
 class HealthWorkoutRow extends StatelessWidget {
   const HealthWorkoutRow({
     super.key,
@@ -15,6 +18,7 @@ class HealthWorkoutRow extends StatelessWidget {
     required this.subtitle,
     required this.isSelected,
     required this.noRouteLabel,
+    required this.routeWithheldLabel,
     this.onChanged,
   });
 
@@ -22,17 +26,22 @@ class HealthWorkoutRow extends StatelessWidget {
   final String title;
   final String? subtitle;
   final bool isSelected;
+
+  /// Added to the subtitle of an importable workout without a route.
   final String noRouteLabel;
+
+  /// The subtitle of a workout whose route is withheld.
+  final String routeWithheldLabel;
   final ValueChanged<bool?>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     return AdaptiveCheckboxListTile(
-      value: workout.hasRoute ? isSelected : false,
+      value: workout.isImportable ? isSelected : false,
       onChanged: onChanged,
-      showControl: workout.hasRoute,
+      showControl: workout.isImportable,
       secondary: _workoutIcon(workout.type),
-      title: workout.hasRoute
+      title: workout.isImportable
           ? Text(title)
           : Wrap(
               spacing: UIConstants.paddingCompact,
@@ -46,15 +55,20 @@ class HealthWorkoutRow extends StatelessWidget {
                 ),
               ],
             ),
-      subtitle: workout.hasRoute
-          ? (subtitle == null ? null : Text(subtitle!))
+      subtitle: workout.isImportable
+          ? _importableSubtitle()
           : Text(
-              noRouteLabel,
+              routeWithheldLabel,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
     );
+  }
+
+  Widget? _importableSubtitle() {
+    final parts = [?subtitle, if (!workout.hasRoute) noRouteLabel];
+    return parts.isEmpty ? null : Text(parts.join(' · '));
   }
 
   Widget _workoutIcon(HealthWorkoutType type) {

@@ -5,7 +5,7 @@ import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/recorded_track.dart';
 import 'package:endurain/features/activity/services/activity_track_outlier_filter.dart';
-import 'package:endurain/features/activity/services/gpx_track_samples.dart';
+import 'package:endurain/features/activity/services/track_samples.dart';
 
 /// Builds the GPX document of a recording from its points, page by page.
 class ActivityGpxBuilder {
@@ -25,7 +25,7 @@ class ActivityGpxBuilder {
   Stream<String> chunks({
     required ActivityRecordingState state,
     required Stream<List<TrackRun>> pages,
-    required GpxTrackSamples samples,
+    required TrackSamples samples,
   }) async* {
     final track = state.track;
     final activityType = state.activityType ?? ActivityType.other;
@@ -67,7 +67,7 @@ class _GpxSegments implements TrackPointSink {
   _GpxSegments(this._writer, this._samples, this._activityType);
 
   final GpxDocumentWriter _writer;
-  final GpxTrackSamples _samples;
+  final TrackSamples _samples;
   final ActivityType _activityType;
   bool _isOpen = false;
   bool _wroteSegment = false;

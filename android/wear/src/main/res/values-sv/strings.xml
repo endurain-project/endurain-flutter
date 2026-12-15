@@ -14,7 +14,7 @@
     <string name="saving">Sparar…</string>
     <string name="workout_saved">Träningspass sparat</string>
     <string name="summary_uploads">Endurain på telefonen laddar upp det nästa gång appen öppnas.</string>
-    <string name="summary_no_route">Ingen GPS-rutt spelades in, så det här passet kan inte laddas upp än.</string>
+    <string name="summary_no_route">Ingen GPS-rutt spelades in. Endurain på telefonen laddar upp det utan karta nästa gång appen öppnas.</string>
     <string name="waiting_for_phone">Väntar på Endurain i telefonen: %1$d</string>
     <string name="permissions_needed">Endurain behöver exakt plats för att spela in ett träningspass.</string>
     <string name="permissions_blocked">Plats är avstängd för Endurain. Slå på den i Inställningar för att spela in träningspass.</string>

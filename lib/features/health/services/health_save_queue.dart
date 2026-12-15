@@ -1,7 +1,9 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/retry_backoff.dart';
 import 'package:endurain/core/utils/single_flight.dart';
+import 'package:endurain/core/utils/tcx_document_parser.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/gpx_route_parser.dart';
@@ -17,7 +19,7 @@ import 'package:endurain/features/health/services/health_workout_save_builder.da
 /// A finished recording is queued in a durable store and saved by a later
 /// [drain], so a save that cannot run now (Health busy, the phone locked) is
 /// retried with a growing wait, up to `maxAttempts` attempts. While a save is
-/// pending its GPX stays on the device ([isPending]).
+/// pending its activity file stays on the device ([isPending]).
 ///
 /// Access is asked for once, after the first recording
 /// ([saveAfterRecording]). Saves wait while it was never asked for, and are
@@ -57,7 +59,7 @@ class HealthSaveQueue {
   final int _maxAttempts;
 
   /// Runs after a pass that settled saves (saved or dropped them), so the
-  /// upload queue can delete the GPX files it kept for them.
+  /// upload queue can delete the activity files it kept for them.
   final Future<void> Function()? _onSavesSettled;
   final DiagnosticsRecorder _diagnostics;
   final DateTime Function() _now;
@@ -78,8 +80,8 @@ class HealthSaveQueue {
     }
   }
 
-  /// Whether a save of the recording [activityId] is pending, so its GPX is
-  /// still needed.
+  /// Whether a save of the recording [activityId] is pending, so its activity
+  /// file is still needed.
   Future<bool> isPending(String activityId) => _store.contains(activityId);
 
   /// Saves the pending recordings without asking for access. Never throws.
@@ -181,12 +183,16 @@ class HealthSaveQueue {
       error.code == AppErrorCode.healthPermissionDenied;
 
   Future<HealthWorkoutSave> _workoutOf(LocalActivityRecord record) async {
-    final workout = _builder.build(
-      record: record,
-      segments: _parser.parseTrack(
-        await _localActivities.readGpxContents(record),
-      ),
-    );
+    final contents = await _localActivities.readActivityFileContents(record);
+    final workout = record.fileFormat == ActivityFileFormat.tcx
+        ? _builder.buildWithoutRoute(
+            record: record,
+            tracks: parseTcxTracks(contents),
+          )
+        : _builder.build(
+            record: record,
+            segments: _parser.parseTrack(contents),
+          );
     if (workout.heartRate.isEmpty || !await _healthHasHeartRate(workout)) {
       return workout;
     }

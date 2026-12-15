@@ -21,7 +21,7 @@ import WatchKit
 /// resumes the workout from the GPS fixes, through the same `HKWorkoutSession`
 /// pause and resume as the buttons (see `WorkoutManager+AutoPause.swift`).
 /// [WorkoutSignals] and [WorkoutSpeed] follow the GPS and heart-rate
-/// readings for the screens.
+/// readings for the screens; [WorkoutHeartRateSource] feeds the heart-rate log.
 ///
 /// Crash and relaunch recovery lives in `WorkoutManager+Recovery.swift`,
 /// finishing a workout in `WorkoutManager+Finishing.swift`, and the HealthKit
@@ -95,6 +95,7 @@ final class WorkoutManager: NSObject {
     @ObservationIgnored let writer: WatchRecordingWriter
     @ObservationIgnored let glance: WorkoutGlanceStore
     @ObservationIgnored let route: WorkoutRouteRecorder
+    @ObservationIgnored let heartRateSource: WorkoutHeartRateSource
     @ObservationIgnored var session: HKWorkoutSession?
     @ObservationIgnored var builder: HKLiveWorkoutBuilder?
     @ObservationIgnored var recording: WatchRecording?
@@ -139,7 +140,8 @@ final class WorkoutManager: NSObject {
         saveInterrupted: SaveInterrupted? = nil,
         recoverSession: RecoverSession? = nil,
         restoreBackoff: [Duration] = [.seconds(1), .seconds(2), .seconds(4), .seconds(8)],
-        notifyEndedEarly: @escaping NotifyEndedEarly = WorkoutNotices.postEndedEarly
+        notifyEndedEarly: @escaping NotifyEndedEarly = WorkoutNotices.postEndedEarly,
+        heartRateSamples: WorkoutHeartRateSource.Samples? = nil
     ) {
         self.writer = WatchRecordingWriter(store: store)
         self.glance = glance
@@ -154,6 +156,9 @@ final class WorkoutManager: NSObject {
         self.restoreBackoff = restoreBackoff
         self.notifyEndedEarly = notifyEndedEarly
         self.route = WorkoutRouteRecorder(healthStore: healthStore, writer: writer)
+        self.heartRateSource = WorkoutHeartRateSource(
+            samples: heartRateSamples ?? WorkoutHeartRateSource.samples(in: healthStore)
+        )
         self.locationAccess = location.access
         let savedCountdown = UserDefaults.standard.integer(forKey: Self.countdownSecondsKey)
         self.countdownSeconds = WorkoutCountdown.sanitize(savedCountdown)
@@ -344,7 +349,7 @@ final class WorkoutManager: NSObject {
             autoPause: phoneLink.autoPauseSettings
         )
         try await writer.begin(recording)
-        attach(session: session, builder: builder, recording: recording, points: [])
+        attach(session: session, builder: builder, recording: recording, points: [], heartRates: [])
         session.startActivity(with: start)
         try await builder.beginCollection(at: start)
         signals.expectHeartRate(from: start)
@@ -382,19 +387,6 @@ final class WorkoutManager: NSObject {
         scheduleEndTimeout()
     }
 
-    /// Finishes with what was recorded when the `.ended` state never arrives.
-    private func scheduleEndTimeout() {
-        endTimeoutTask?.cancel()
-        endTimeoutTask = Task { [weak self, endTimeout] in
-            try? await Task.sleep(for: endTimeout)
-            guard !Task.isCancelled, let self, self.phase == .ending else { return }
-            Self.log.warning("The workout end was never reported")
-            // finish() cancels the pending timeout; this task must not cancel itself.
-            self.endTimeoutTask = nil
-            await self.finish(at: Date())
-        }
-    }
-
     func dismissSummary() {
         if case .finished = phase {
             phase = .idle
@@ -407,7 +399,8 @@ final class WorkoutManager: NSObject {
         session: HKWorkoutSession,
         builder: HKLiveWorkoutBuilder,
         recording: WatchRecording,
-        points: [WatchRecordedPoint]
+        points: [WatchRecordedPoint],
+        heartRates: [WatchHeartRateReading]
     ) {
         self.session = session
         startingSession = nil
@@ -416,7 +409,7 @@ final class WorkoutManager: NSObject {
         builder.delegate = self
         self.recording = recording
         activityType = recording.activityType
-        distanceMeters = nil
+        distanceMeters = recording.distanceMeters
         heartRateBpm = nil
         caloriesKilocalories = nil
         speed.reset()
@@ -424,7 +417,8 @@ final class WorkoutManager: NSObject {
         awaitingAutomaticTransition = false
         resumeFixes = []
         isPausedAutomatically = recording.isPaused && recording.pausedAutomatically
-        route.begin(with: points, workoutBuilder: builder)
+        route.begin(with: points, heartRates: heartRates, workoutBuilder: builder)
+        heartRateSource.start(from: recording.startedAt) { [weak self] in self?.logHeartRates($0) }
     }
 
     func detach() {
@@ -438,6 +432,7 @@ final class WorkoutManager: NSObject {
         resumeFixes = []
         speed.reset()
         isPausedAutomatically = false
+        heartRateSource.stop()
         route.reset()
     }
 

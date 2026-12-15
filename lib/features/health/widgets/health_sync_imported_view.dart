@@ -130,7 +130,7 @@ class _ImportedWorkoutTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final activity = imported.localActivity;
     final title = activity == null
-        ? l10n.activityHistoryGpxMissing
+        ? l10n.activityHistoryFileMissing
         : l10n.activityHistoryEntryTitle(
             activity.activityType.localizedLabel(l10n),
             DateFormat.yMd(Localizations.localeOf(context).toLanguageTag())
@@ -145,7 +145,7 @@ class _ImportedWorkoutTile extends StatelessWidget {
           _uploadStatusLabel(l10n, activity.uploadStatus),
         )
       else
-        l10n.activityHistoryGpxMissing,
+        l10n.activityHistoryFileMissing,
     ].join('\n');
     return AdaptiveListTile(
       title: title,

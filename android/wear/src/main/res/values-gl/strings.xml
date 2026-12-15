@@ -14,7 +14,7 @@
     <string name="saving">Gardando…</string>
     <string name="workout_saved">Adestramento gardado</string>
     <string name="summary_uploads">Endurain no teu teléfono subirao a próxima vez que se abra.</string>
-    <string name="summary_no_route">Non se gravou ningunha ruta GPS, así que aínda non se pode subir este adestramento.</string>
+    <string name="summary_no_route">Non se gravou ningunha ruta GPS. Endurain no teu teléfono subirao sen mapa a próxima vez que se abra.</string>
     <string name="waiting_for_phone">Agardando por Endurain no teléfono: %1$d</string>
     <string name="permissions_needed">Endurain necesita a localización precisa para rexistrar un adestramento.</string>
     <string name="permissions_blocked">A localización está desactivada para Endurain. Actívaa en Configuración para rexistrar adestramentos.</string>

@@ -14,7 +14,7 @@
     <string name="saving">Shranjevanje…</string>
     <string name="workout_saved">Vadba shranjena</string>
     <string name="summary_uploads">Endurain v telefonu jo bo naložil ob naslednjem odprtju.</string>
-    <string name="summary_no_route">Pot GPS ni bila posneta, zato te vadbe še ni mogoče naložiti.</string>
+    <string name="summary_no_route">Pot GPS ni bila posneta. Endurain v telefonu jo bo naložil brez zemljevida ob naslednjem odprtju.</string>
     <string name="waiting_for_phone">Čakanje na Endurain v telefonu: %1$d</string>
     <string name="permissions_needed">Endurain za snemanje vadbe potrebuje natančno lokacijo.</string>
     <string name="permissions_blocked">Lokacija je za Endurain izklopljena. Vklopite jo v Nastavitvah, da boste lahko snemali vadbe.</string>

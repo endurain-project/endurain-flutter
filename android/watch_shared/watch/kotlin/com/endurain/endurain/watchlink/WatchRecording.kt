@@ -1,5 +1,6 @@
 package com.endurain.endurain.watchlink
 
+import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
@@ -15,6 +16,32 @@ enum class WatchActivityType(val apiValue: String) {
 
     companion object {
         fun fromApiValue(value: String?): WatchActivityType? = entries.firstOrNull { it.apiValue == value }
+    }
+}
+
+/** A pause of a recording, between the clock stopping and starting again. */
+data class WatchPause(
+    val startMillis: Long,
+    val endMillis: Long,
+) {
+    fun toJson(): JSONObject =
+        JSONObject().apply {
+            put("start", startMillis)
+            put("end", endMillis)
+        }
+
+    /** The pause as the handoff envelope lists it. */
+    fun toEnvelopeJson(): JSONObject =
+        JSONObject().apply {
+            put("start", WatchProtocol.timestamp(startMillis))
+            put("end", WatchProtocol.timestamp(endMillis))
+        }
+
+    companion object {
+        fun fromJson(json: JSONObject): WatchPause? {
+            if (!json.has("start") || !json.has("end")) return null
+            return WatchPause(json.optLong("start"), json.optLong("end"))
+        }
     }
 }
 
@@ -40,6 +67,10 @@ data class WatchRecording(
     val autoPauseEnabled: Boolean = false,
     /** Whether the current pause was made by auto-pause rather than the user. */
     val pausedAutomatically: Boolean = false,
+    /** The pauses that ended, in time order. */
+    val pauses: List<WatchPause> = emptyList(),
+    /** When the current pause began; null while the clock runs. */
+    val currentPauseStartedAtMillis: Long? = null,
 ) {
     val isPaused: Boolean
         get() = currentRunStartedAtMillis == null
@@ -48,6 +79,13 @@ data class WatchRecording(
     fun elapsedMillis(nowMillis: Long): Long {
         val runStart = currentRunStartedAtMillis ?: return activeMillisBeforeCurrentRun
         return activeMillisBeforeCurrentRun + maxOf(0L, nowMillis - runStart)
+    }
+
+    /** Whether the clock ran at [atMillis]: not before the start, nor in a pause. */
+    fun isRunningAt(atMillis: Long): Boolean {
+        if (atMillis < startedAtMillis) return false
+        if (currentPauseStartedAtMillis?.let { atMillis >= it } == true) return false
+        return pauses.none { atMillis >= it.startMillis && atMillis < it.endMillis }
     }
 
     /** Stops the clock at [atMillis]; [automatically] says auto-pause made the pause. */
@@ -61,6 +99,7 @@ data class WatchRecording(
             copy(
                 activeMillisBeforeCurrentRun = elapsedMillis(atMillis),
                 currentRunStartedAtMillis = null,
+                currentPauseStartedAtMillis = atMillis,
                 pausedAutomatically = automatically,
             )
         }
@@ -69,8 +108,18 @@ data class WatchRecording(
         if (!isPaused) {
             this
         } else {
-            copy(currentRunStartedAtMillis = atMillis, segmentIndex = segmentIndex + 1, pausedAutomatically = false)
+            copy(
+                currentRunStartedAtMillis = atMillis,
+                segmentIndex = segmentIndex + 1,
+                pausedAutomatically = false,
+                pauses = currentPauseStartedAtMillis?.let { pauses + WatchPause(it, maxOf(it, atMillis)) } ?: pauses,
+                currentPauseStartedAtMillis = null,
+            )
         }
+
+    /** Every pause as of [endedAtMillis]: the ended ones, and the one still open closed there. */
+    fun pausesEndingAt(endedAtMillis: Long): List<WatchPause> =
+        pauses + listOfNotNull(currentPauseStartedAtMillis?.let { WatchPause(it, maxOf(it, endedAtMillis)) })
 
     fun toJson(): JSONObject =
         JSONObject().apply {
@@ -83,6 +132,8 @@ data class WatchRecording(
             lastDistanceMeters?.let { put("lastDistanceMeters", it) }
             put("autoPauseEnabled", autoPauseEnabled)
             put("pausedAutomatically", pausedAutomatically)
+            put("pauses", JSONArray().apply { pauses.forEach { put(it.toJson()) } })
+            currentPauseStartedAtMillis?.let { put("currentPauseStartedAt", it) }
         }
 
     companion object {
@@ -90,21 +141,45 @@ data class WatchRecording(
             val sessionId = json.optString("sessionId", "")
             val type = WatchActivityType.fromApiValue(json.optString("activityType", ""))
             if (sessionId.isEmpty() || type == null || !json.has("startedAt")) return null
+            val startedAt = json.optLong("startedAt")
+            val segmentIndex = json.optInt("segmentIndex", 0)
+            val activeBeforeRun = json.optLong("activeMillisBeforeCurrentRun", 0)
+            val currentRunStartedAt =
+                if (json.has("currentRunStartedAt")) json.optLong("currentRunStartedAt") else null
             return WatchRecording(
                 sessionId = sessionId,
                 activityType = type,
-                startedAtMillis = json.optLong("startedAt"),
-                segmentIndex = json.optInt("segmentIndex", 0),
-                activeMillisBeforeCurrentRun = json.optLong("activeMillisBeforeCurrentRun", 0),
-                currentRunStartedAtMillis =
-                    if (json.has("currentRunStartedAt")) json.optLong("currentRunStartedAt") else null,
+                startedAtMillis = startedAt,
+                segmentIndex = segmentIndex,
+                activeMillisBeforeCurrentRun = activeBeforeRun,
+                currentRunStartedAtMillis = currentRunStartedAt,
                 lastDistanceMeters =
                     json.optDouble("lastDistanceMeters", Double.NaN).takeIf { it.isFinite() },
                 // Recordings saved before auto-pause existed ran without it.
                 autoPauseEnabled = json.optBoolean("autoPauseEnabled", false),
                 pausedAutomatically = json.optBoolean("pausedAutomatically", false),
+                // Recordings saved before the pauses were kept have no history.
+                pauses = json.optJSONArray("pauses").pauseList(),
+                currentPauseStartedAtMillis =
+                    when {
+                        json.has("currentPauseStartedAt") -> json.optLong("currentPauseStartedAt")
+                        // A recording saved paused before pause times were kept. With no
+                        // earlier pause (only resuming ends one and starts a segment), the
+                        // pause began when the active time before it ran out. After an
+                        // earlier pause the older app saved nothing to derive the start
+                        // from, so it stays unknown.
+                        currentRunStartedAt == null && segmentIndex == 0 -> startedAt + activeBeforeRun
+                        else -> null
+                    },
             )
         }
+
+        private fun JSONArray?.pauseList(): List<WatchPause> =
+            if (this == null) {
+                emptyList()
+            } else {
+                (0 until length()).mapNotNull { optJSONObject(it)?.let(WatchPause::fromJson) }
+            }
     }
 }
 
@@ -167,8 +242,42 @@ data class WatchRecordedPoint(
 }
 
 /**
+ * One heart-rate reading of a recording, kept apart from the GPS points so a
+ * workout without a route still has its heart rate.
+ *
+ * Serializes with the keys of the Dart `WatchHeartRateReading`. A line of an
+ * older log may carry a segment index; it is ignored.
+ */
+data class WatchHeartRateReading(
+    val timestampMillis: Long,
+    val bpm: Int,
+) {
+    fun toJson(): JSONObject =
+        JSONObject().apply {
+            put("t", WatchProtocol.timestamp(timestampMillis))
+            put("bpm", bpm)
+        }
+
+    companion object {
+        fun fromJson(json: JSONObject): WatchHeartRateReading? {
+            val time = WatchProtocol.parseTimestamp(json.optString("t", "")) ?: return null
+            if (!json.has("bpm")) return null
+            return WatchHeartRateReading(time, json.optInt("bpm"))
+        }
+    }
+}
+
+/** A recording read back from disk: its timing state, GPS points and heart-rate readings. */
+data class WatchSavedRecording(
+    val recording: WatchRecording,
+    val points: List<WatchRecordedPoint>,
+    val heartRate: List<WatchHeartRateReading>,
+)
+
+/**
  * Durable copy of the workout being recorded on the watch: the timing state
- * in `recording.json` and the points appended to `points.jsonl`.
+ * in `recording.json`, the points appended to `points.jsonl` and the
+ * heart-rate readings appended to `heart_rate.jsonl`.
  *
  * Lets a workout interrupted by a crash or a killed process be resumed, or
  * at least finished and sent, instead of being lost.
@@ -176,6 +285,7 @@ data class WatchRecordedPoint(
 class WatchRecordingStore(val directory: File) {
     private val recordingFile = File(directory, "recording.json")
     private val pointsFile = File(directory, "points.jsonl")
+    private val heartRateFile = File(directory, "heart_rate.jsonl")
 
     /** Starts a new recording, discarding any previous one. */
     @Throws(IOException::class)
@@ -186,6 +296,7 @@ class WatchRecordingStore(val directory: File) {
         }
         update(recording)
         pointsFile.writeBytes(ByteArray(0))
+        heartRateFile.writeBytes(ByteArray(0))
     }
 
     @Throws(IOException::class)
@@ -205,11 +316,21 @@ class WatchRecordingStore(val directory: File) {
         appendLogData(pointsFile, lines.toByteArray(Charsets.UTF_8))
     }
 
+    /** Appends [readings] to the heart-rate log the way [append] does the points. */
+    @Throws(IOException::class)
+    fun appendHeartRate(readings: List<WatchHeartRateReading>) {
+        if (readings.isEmpty()) return
+        val lines = readings.joinToString(separator = "") { it.toJson().toString() + "\n" }
+        appendLogData(heartRateFile, lines.toByteArray(Charsets.UTF_8))
+    }
+
     /** Whether an unfinished recording is on disk, without reading its points. */
     fun hasRecording(): Boolean = recordingFile.isFile
 
     /**
-     * The unfinished recording and its points, or null when there is none.
+     * The unfinished recording with its points and heart-rate readings, or
+     * null when there is none. A recording saved before the heart-rate log
+     * existed loads with no readings.
      *
      * A `recording.json` that exists but cannot be read or parsed is
      * unrecoverable (the timing state is lost), so it is cleared here: left
@@ -219,7 +340,7 @@ class WatchRecordingStore(val directory: File) {
      * true, and logs it (this shared code stays free of `android.util.Log`
      * so the phone's plain JVM tests can run it).
      */
-    fun load(): Pair<WatchRecording, List<WatchRecordedPoint>>? {
+    fun load(): WatchSavedRecording? {
         if (!recordingFile.isFile) return null
         val recording =
             try {
@@ -233,22 +354,29 @@ class WatchRecordingStore(val directory: File) {
             clear()
             return null
         }
-        val points =
-            try {
-                pointsFile.readLines()
-            } catch (_: IOException) {
-                emptyList()
-            }.mapNotNull { line ->
-                // A line cut short by a crash is skipped.
-                if (line.isBlank()) return@mapNotNull null
-                try {
-                    WatchRecordedPoint.fromJson(JSONObject(line))
-                } catch (_: JSONException) {
-                    null
-                }
-            }
-        return recording to points
+        val points = readLog(pointsFile, WatchRecordedPoint::fromJson)
+        val heartRate = readLog(heartRateFile, WatchHeartRateReading::fromJson)
+        return WatchSavedRecording(recording, points, heartRate)
     }
+
+    /** The entries of a JSON-lines [file]; a line cut short by a crash is skipped. */
+    private fun <T : Any> readLog(
+        file: File,
+        parse: (JSONObject) -> T?,
+    ): List<T> =
+        try {
+            file.readLines()
+        } catch (_: IOException) {
+            emptyList()
+        }.mapNotNull { line ->
+            if (line.isBlank()) return@mapNotNull null
+            try {
+                parse(JSONObject(line))
+            } catch (_: JSONException) {
+                null
+            }
+        }
+
 
     fun clear() {
         directory.deleteRecursively()

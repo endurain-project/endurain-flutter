@@ -14,7 +14,7 @@
     <string name="saving">Чување…</string>
     <string name="workout_saved">Вежба сачувана</string>
     <string name="summary_uploads">Endurain на телефону ће је отпремити при следећем отварању.</string>
-    <string name="summary_no_route">ГПС рута није снимљена, па ова вежба још не може да се отпреми.</string>
+    <string name="summary_no_route">ГПС рута није снимљена. Endurain на телефону ће је отпремити без мапе при следећем отварању.</string>
     <string name="waiting_for_phone">Чека се Endurain на телефону: %1$d</string>
     <string name="permissions_needed">Endurain-у је потребна прецизна локација за снимање вежбе.</string>
     <string name="permissions_blocked">Локација је искључена за Endurain. Укључите је у Подешавањима да бисте снимали вежбе.</string>

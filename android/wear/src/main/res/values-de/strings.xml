@@ -14,7 +14,7 @@
     <string name="saving">Speichern…</string>
     <string name="workout_saved">Training gespeichert</string>
     <string name="summary_uploads">Endurain auf deinem Smartphone lädt es beim nächsten Öffnen hoch.</string>
-    <string name="summary_no_route">Es wurde keine GPS-Route aufgezeichnet, daher kann dieses Training noch nicht hochgeladen werden.</string>
+    <string name="summary_no_route">Es wurde keine GPS-Route aufgezeichnet. Endurain auf deinem Smartphone lädt es beim nächsten Öffnen ohne Karte hoch.</string>
     <string name="waiting_for_phone">Wartet auf Endurain auf dem Smartphone: %1$d</string>
     <string name="permissions_needed">Endurain benötigt den genauen Standort, um ein Training aufzuzeichnen.</string>
     <string name="permissions_blocked">Der Standort ist für Endurain deaktiviert. Aktiviere ihn in den Einstellungen, um Trainings aufzuzeichnen.</string>

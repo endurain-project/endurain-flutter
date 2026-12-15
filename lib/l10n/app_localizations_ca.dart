@@ -112,7 +112,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'El fitxer GPX local no està disponible';
+      'El fitxer d\'activitat local no està disponible';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -146,7 +146,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'No s\'ha pogut convertir l\'entrenament a GPX';
+      'No s\'ha pogut convertir l\'entrenament en un fitxer d\'activitat';
 
   @override
   String get errorHealthImportFailed =>
@@ -656,10 +656,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get activityDeleteLocal => 'Suprimeix la còpia local';
 
   @override
-  String get activityExportGpx => 'Comparteix el fitxer GPX';
+  String get activityExportFile => 'Comparteix el fitxer d\'activitat';
 
   @override
-  String get activityExportGpxSubject => 'GPX d\'activitat d\'Endurain';
+  String get activityExportFileSubject => 'Activitat d\'Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle =>
@@ -667,7 +667,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Això elimina el registre de l\'activitat local i el fitxer GPX d\'aquest dispositiu.';
+      'Això elimina el registre de l\'activitat local i el fitxer d\'activitat d\'aquest dispositiu.';
 
   @override
   String get activityStart => 'Inicia';
@@ -788,11 +788,12 @@ class AppLocalizationsCa extends AppLocalizations {
       'Activitats completades desades en aquest dispositiu';
 
   @override
-  String get activityRetainUploadedGpx => 'Conserva els fitxers GPX penjats';
+  String get activityRetainUploadedFiles =>
+      'Conserva els fitxers d\'activitat penjats';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Desa els fitxers de ruta completats a l\'emmagatzematge privat de l\'aplicació després de penjar-los.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Desa els fitxers d\'activitat completats a l\'emmagatzematge privat de l\'aplicació després de penjar-los.';
 
   @override
   String get activityAutoPauseTitle => 'Pausa automàtica';
@@ -966,17 +967,17 @@ class AppLocalizationsCa extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Pujada';
 
   @override
-  String get activityHistoryGpxStatus => 'Fitxer GPX';
+  String get activityHistoryFileStatus => 'Fitxer d\'activitat';
 
   @override
   String get activityRouteMapSemanticsLabel =>
       'Mapa de la ruta de l\'activitat';
 
   @override
-  String get activityHistoryGpxAvailable => 'Desat en aquest dispositiu';
+  String get activityHistoryFileAvailable => 'Desat en aquest dispositiu';
 
   @override
-  String get activityHistoryGpxMissing => 'No disponible en aquest dispositiu';
+  String get activityHistoryFileMissing => 'No disponible en aquest dispositiu';
 
   @override
   String get mapTab => 'Mapa';
@@ -1397,6 +1398,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'No hi ha ruta GPS';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Cal accés a la ruta';
+
+  @override
   String get healthSyncEmptyState =>
       'No s\'ha trobat cap entrenament en el període seleccionat.';
 
@@ -1406,11 +1410,11 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'S\'han omès alguns entrenaments perquè no s\'ha concedit l\'accés a les rutes d\'exercici. Obriu Health Connect → Permisos i permeteu les rutes d\'exercici per a Endurain.';
+      'Alguns entrenaments no es poden importar fins que es concedeixi l\'accés a les rutes d\'exercici. Obriu Health Connect → Permisos i permeteu les rutes d\'exercici per a Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'S\'han omès alguns entrenaments perquè Endurain no n\'ha pogut llegir les rutes GPS. A l\'aplicació Salut, obriu el vostre perfil, després Aplicacions i serveis, seleccioneu Endurain i permeteu les rutes d\'entrenament.';
+  String get healthSyncNoRouteHintIos =>
+      'Els entrenaments a l\'aire lliure sense ruta GPS es pugen sense mapa. Si l\'aplicació Salut mostra una ruta per a algun, obriu el vostre perfil a l\'aplicació Salut, després Aplicacions i serveis, seleccioneu Endurain i activeu les rutes d\'entrenament.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1425,10 +1429,6 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Entrenaments nous, en obrir l\'aplicació i, si es permet, en segon pla.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Aquests entrenaments no inclouen una ruta GPS, de manera que no es poden importar. Algunes aplicacions (com Garmin Connect) registren activitats a Apple Health sense compartir la ruta. Els entrenaments enregistrats amb l\'Apple Watch inclouen rutes i es poden importar.';
 
   @override
   String get healthSyncBadgeNonImportable => 'No importable';

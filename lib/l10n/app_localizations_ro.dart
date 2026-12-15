@@ -112,7 +112,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get errorActivityLocalGpxMissing =>
-      'Fișierul GPX local nu este disponibil';
+      'Fișierul de activitate local nu este disponibil';
 
   @override
   String get errorActivityLocalLoadFailed =>
@@ -146,7 +146,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Nu s-a putut converti antrenamentul în GPX';
+      'Nu s-a putut converti antrenamentul într-un fișier de activitate';
 
   @override
   String get errorHealthImportFailed => 'Nu s-a putut importa antrenamentul';
@@ -651,17 +651,17 @@ class AppLocalizationsRo extends AppLocalizations {
   String get activityDeleteLocal => 'Șterge copia locală';
 
   @override
-  String get activityExportGpx => 'Partajează fișierul GPX';
+  String get activityExportFile => 'Partajează fișierul de activitate';
 
   @override
-  String get activityExportGpxSubject => 'GPX activitate Endurain';
+  String get activityExportFileSubject => 'Activitate Endurain';
 
   @override
   String get activityDeleteLocalConfirmTitle => 'Ștergeți activitatea locală?';
 
   @override
   String get activityDeleteLocalConfirmMessage =>
-      'Aceasta elimină înregistrarea activității locale și fișierul GPX de pe acest dispozitiv.';
+      'Aceasta elimină înregistrarea activității locale și fișierul de activitate de pe acest dispozitiv.';
 
   @override
   String get activityStart => 'Începe';
@@ -783,11 +783,12 @@ class AppLocalizationsRo extends AppLocalizations {
       'Activități finalizate salvate pe acest dispozitiv';
 
   @override
-  String get activityRetainUploadedGpx => 'Păstrează fișierele GPX încărcate';
+  String get activityRetainUploadedFiles =>
+      'Păstrează fișierele de activitate încărcate';
 
   @override
-  String get activityRetainUploadedGpxSubtitle =>
-      'Salvează fișierele de traseu finalizate în stocarea privată a aplicației după încărcare.';
+  String get activityRetainUploadedFilesSubtitle =>
+      'Salvează fișierele de activitate finalizate în stocarea privată a aplicației după încărcare.';
 
   @override
   String get activityAutoPauseTitle => 'Pauză automată';
@@ -975,16 +976,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get activityHistoryUploadStatusLabel => 'Încărcare';
 
   @override
-  String get activityHistoryGpxStatus => 'Fișier GPX';
+  String get activityHistoryFileStatus => 'Fișier de activitate';
 
   @override
   String get activityRouteMapSemanticsLabel => 'Harta traseului activității';
 
   @override
-  String get activityHistoryGpxAvailable => 'Salvat pe acest dispozitiv';
+  String get activityHistoryFileAvailable => 'Salvat pe acest dispozitiv';
 
   @override
-  String get activityHistoryGpxMissing => 'Indisponibil pe acest dispozitiv';
+  String get activityHistoryFileMissing => 'Indisponibil pe acest dispozitiv';
 
   @override
   String get mapTab => 'Hartă';
@@ -1405,6 +1406,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get healthSyncNoRouteLabel => 'Fără traseu GPS';
 
   @override
+  String get healthSyncRouteWithheldLabel => 'Este necesar accesul la traseu';
+
+  @override
   String get healthSyncEmptyState =>
       'Nu s-au găsit antrenamente în perioada selectată.';
 
@@ -1414,11 +1418,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get healthSyncRouteConsentGuidance =>
-      'Unele antrenamente au fost omise, deoarece accesul la traseele exercițiilor nu a fost acordat. Deschideți Health Connect → Permisiuni și permiteți traseele exercițiilor pentru Endurain.';
+      'Unele antrenamente nu pot fi importate până când nu este acordat accesul la traseele exercițiilor. Deschideți Health Connect → Permisiuni și permiteți traseele exercițiilor pentru Endurain.';
 
   @override
-  String get healthSyncRouteConsentGuidanceIos =>
-      'Unele antrenamente au fost omise, deoarece Endurain nu a putut citi traseele GPS ale acestora. În aplicația Sănătate, deschideți profilul, apoi Aplicații și servicii, selectați Endurain și permiteți Trasee de antrenament.';
+  String get healthSyncNoRouteHintIos =>
+      'Antrenamentele în aer liber fără traseu GPS sunt încărcate fără hartă. Dacă aplicația Sănătate afișează un traseu pentru unul dintre ele, în aplicația Sănătate deschideți profilul, apoi Aplicații și servicii, selectați Endurain și activați Trasee de antrenament.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1433,10 +1437,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get healthSyncAutoSyncSubtitle =>
       'Antrenamentele noi, la deschiderea aplicației și, dacă este permis, în fundal.';
-
-  @override
-  String get healthSyncNoRoutesExplanation =>
-      'Aceste antrenamente nu includ un traseu GPS, așa că nu pot fi importate. Unele aplicații (cum ar fi Garmin Connect) înregistrează activități în Apple Health fără a partaja traseul. Antrenamentele înregistrate cu Apple Watch includ trasee și pot fi importate.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Neimportabil';

@@ -42,11 +42,17 @@ data class GatewayLocation(
  */
 enum class GatewayExerciseState { ACTIVE, PAUSED, AUTO_PAUSED, ENDED, OTHER }
 
+/** One heart-rate reading of an update, with the time it was taken. */
+data class HeartRateSample(
+    val bpm: Int,
+    val atMillis: Long,
+)
+
 /** One Health Services update, free of Health Services types so the recorder is testable on the JVM. */
 data class ExerciseSnapshot(
     val state: GatewayExerciseState,
-    val heartRateBpm: Int? = null,
-    val heartRateAtMillis: Long? = null,
+    /** Every heart-rate reading of the update, oldest first: Health Services batches them (screen off). */
+    val heartRates: List<HeartRateSample> = emptyList(),
     val distanceTotalMeters: Double? = null,
     val speedMetersPerSecond: Double? = null,
     /** Kilocalories burned since the exercise started, resting and active. */
@@ -227,7 +233,6 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
     private fun snapshot(update: ExerciseUpdate): ExerciseSnapshot {
         val bootInstant = Instant.ofEpochMilli(System.currentTimeMillis() - SystemClock.elapsedRealtime())
         val metrics = update.latestMetrics
-        val heartRate = metrics.getData(DataType.HEART_RATE_BPM).lastOrNull()
         val state = update.exerciseStateInfo.state
         return ExerciseSnapshot(
             state =
@@ -238,8 +243,10 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
                     state == ExerciseState.ACTIVE -> GatewayExerciseState.ACTIVE
                     else -> GatewayExerciseState.OTHER
                 },
-            heartRateBpm = heartRate?.value?.roundToInt(),
-            heartRateAtMillis = heartRate?.getTimeInstant(bootInstant)?.toEpochMilli(),
+            heartRates =
+                metrics.getData(DataType.HEART_RATE_BPM).map { sample ->
+                    HeartRateSample(sample.value.roundToInt(), sample.getTimeInstant(bootInstant).toEpochMilli())
+                },
             distanceTotalMeters = metrics.getData(DataType.DISTANCE_TOTAL)?.total,
             speedMetersPerSecond = metrics.getData(DataType.SPEED).lastOrNull()?.value,
             caloriesTotal = metrics.getData(DataType.CALORIES_TOTAL)?.total,
