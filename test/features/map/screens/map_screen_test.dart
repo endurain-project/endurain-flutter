@@ -968,6 +968,20 @@ void main() {
       );
     });
 
+    testWidgets('keeps the tile credit clear of the floating controls', (
+      tester,
+    ) async {
+      await pumpMap(tester, const Size(390, 844));
+
+      final credit = tester.getRect(
+        find.byKey(const ValueKey('mapTileCredit')),
+      );
+      final controls = tester.getRect(
+        find.byKey(const ValueKey('activityRecordingControlsSurface')),
+      );
+      expect(controls.overlaps(credit), isFalse);
+    });
+
     testWidgets('docks the recording controls beside the map on a wide '
         'window', (tester) async {
       await pumpMap(tester, const Size(1200, 800));

@@ -52,7 +52,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(SimpleAttributionLayer), findsOneWidget);
+      expect(find.byKey(const ValueKey('mapTileCredit')), findsOneWidget);
       expect(find.text('Example Maps'), findsOneWidget);
     });
 

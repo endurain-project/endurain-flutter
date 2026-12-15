@@ -376,7 +376,15 @@ class _MapScreenState extends State<MapScreen>
               ),
             ),
           ),
-        if (!docked) _recordingOverlay(context, docked: false),
+        if (!docked)
+          // Floats above the tile credit, which the bottom-left controls
+          // would otherwise cover.
+          Padding(
+            padding: const EdgeInsets.only(
+              bottom: MapAttributionConstants.height,
+            ),
+            child: _recordingOverlay(context, docked: false),
+          ),
       ],
     );
   }
@@ -433,15 +441,20 @@ class _MapScreenState extends State<MapScreen>
           );
         },
       ),
-      floatingActionButton: AdaptiveFloatingActionButton(
-        onPressed: _toggleLocationLock,
-        tooltip: l10n.myLocation,
-        materialIcon: _controller.isLocationLocked
-            ? Icons.my_location
-            : Icons.location_searching,
-        cupertinoIcon: _controller.isLocationLocked
-            ? CupertinoIcons.location_solid
-            : CupertinoIcons.location,
+      // Lifted by the tile credit's height like the floating recording
+      // controls, so their bottom edges stay level.
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: MapAttributionConstants.height),
+        child: AdaptiveFloatingActionButton(
+          onPressed: _toggleLocationLock,
+          tooltip: l10n.myLocation,
+          materialIcon: _controller.isLocationLocked
+              ? Icons.my_location
+              : Icons.location_searching,
+          cupertinoIcon: _controller.isLocationLocked
+              ? CupertinoIcons.location_solid
+              : CupertinoIcons.location,
+        ),
       ),
     );
   }
