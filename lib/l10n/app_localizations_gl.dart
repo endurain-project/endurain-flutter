@@ -1151,40 +1151,6 @@ class AppLocalizationsGl extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Continuar de todos os xeitos';
 
   @override
-  String get tileServerUrl => 'URL do servidor de teselas do mapa';
-
-  @override
-  String get mapTilesSettingsTitle => 'Teselas do mapa';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Servidor de teselas para debuxar os mapas';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Aplícase mentres estás conectado a este servidor. Ao iniciar sesión de novo, substitúese pola configuración de teselas do teu servidor, se ten unha.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Non se puido cargar a configuración de teselas do mapa.';
-
-  @override
-  String get tryAgain => 'Tentar de novo';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Servidor de teselas diferente';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'O host do servidor de teselas é diferente do host do teu servidor Endurain. As teselas cargaranse desde un servidor de terceiros. Queres continuar?';
-
-  @override
-  String get savedSuccessfully => 'Configuración gardada correctamente';
-
-  @override
   String get diagnostics => 'Diagnósticos';
 
   @override

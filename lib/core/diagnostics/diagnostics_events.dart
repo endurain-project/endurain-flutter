@@ -150,6 +150,10 @@ class DiagnosticsEvents {
 
   /// The server's version could not be read; what was known is kept.
   static const String serverVersionCheckFailed = 'server.version_check_failed';
+
+  /// The server's map tile settings could not be read or stored; the stored
+  /// tile source is kept.
+  static const String mapSettingsSyncFailed = 'map.settings_sync_failed';
   static const String httpRequestFailed = 'http.request_failed';
   static const String legacyProfileAdopted = 'account.legacy_profile_adopted';
   static const String legacyProfileDeclined = 'account.legacy_profile_declined';

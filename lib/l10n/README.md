@@ -51,9 +51,8 @@ Used by: `features/map/screens/map_screen.dart`
 ### 6. **SETTINGS**
 Used by: `features/settings/`
 - Settings navigation and section headers (settingsTab, settingsSectionAccount)
-- Server configuration (serverUrl, tileServerUrl, loggedIn)
+- Server configuration (serverUrl, loggedIn)
 - Language, diagnostics, device access, and audio announcement screens
-- Save messages (savedSuccessfully)
 
 ### 7. **HEALTH SYNC**
 Used by: `features/health/`
@@ -103,7 +102,7 @@ Text(l10n.login);  // "Login" (en) or "Entrar" (pt)
 | Errors | errorServerUrlNotConfigured, errorNotAuthenticated, errorSessionExpired, errorLoginFailed, errorTokenExchangeFailed |
 | Activity | activityStart, activityPause, activityStop, activityStatDistance, activityRetryUpload, activityTypeRun, activityTypeRide, activityTypeWalk, activityTypeHike, activityTypeOther |
 | Map | mapTab, myLocation |
-| Settings | settingsTab, settingsScreen, serverSettings, serverUrl, tileServerUrl, notConfigured, notLoggedIn, savedSuccessfully |
+| Settings | settingsTab, settingsScreen, serverSettings, serverUrl, notConfigured, notLoggedIn |
 
 ## Why Not Split Files?
 

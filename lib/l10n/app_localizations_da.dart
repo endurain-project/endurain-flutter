@@ -1138,40 +1138,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Fortsæt alligevel';
 
   @override
-  String get tileServerUrl => 'URL til kortfliseserver';
-
-  @override
-  String get mapTilesSettingsTitle => 'Kortfliser';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Fliseserver, der bruges til at tegne kort';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Gælder, mens du er forbundet til denne server. Når du logger ind igen, erstattes den af din servers fliseindstilling, hvis den har en.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Indstillingen for kortfliser kunne ikke indlæses.';
-
-  @override
-  String get tryAgain => 'Prøv igen';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Anden fliseservervært';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Fliseserverens vært er forskellig fra din Endurain-servers vært. Fliser indlæses fra en tredjepartsserver. Vil du fortsætte?';
-
-  @override
-  String get savedSuccessfully => 'Indstillingerne blev gemt';
-
-  @override
   String get diagnostics => 'Diagnostik';
 
   @override

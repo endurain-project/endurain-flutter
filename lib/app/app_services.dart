@@ -9,6 +9,7 @@ import 'package:endurain/app/modules/sensors_module.dart';
 import 'package:endurain/app/modules/watch_module.dart';
 import 'package:endurain/core/config/app_config.dart';
 import 'package:endurain/core/services/map_settings_repository.dart';
+import 'package:endurain/core/services/map_settings_sync_service.dart';
 import 'package:endurain/features/account_migration/repositories/legacy_profile_alias_repository.dart';
 import 'package:endurain/features/account_migration/services/legacy_profile_adoption_service.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
@@ -187,6 +188,15 @@ class AppServices {
       changes: tileServerUrlChanges,
     );
   }
+
+  /// Stores the signed-in server's tile settings; the root runs it at launch,
+  /// on every resume and after a sign-in.
+  late final MapSettingsSyncService mapSettingsSync = MapSettingsSyncService(
+    serverSettings: _auth.serverSettings,
+    repository: createMapSettingsRepository(),
+    authenticatedOrigin: _auth.session.getAuthenticatedOrigin,
+    diagnostics: _infra.diagnostics,
+  );
 }
 
 /// A [ChangeNotifier] that only signals; it carries no value.

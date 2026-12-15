@@ -1158,39 +1158,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Ипак настави';
 
   @override
-  String get tileServerUrl => 'URL сервера плочица мапе';
-
-  @override
-  String get mapTilesSettingsTitle => 'Плочице мапе';
-
-  @override
-  String get mapTilesSettingsSubtitle => 'Сервер плочица за цртање мапа';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Важи док сте повезани са овим сервером. Поновном пријавом замењује се подешавањем плочица вашег сервера, ако га има.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Подешавање плочица мапе није могло да се учита.';
-
-  @override
-  String get tryAgain => 'Покушај поново';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Другачији хост сервера плочица';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Хост сервера плочица разликује се од хоста вашег Endurain сервера. Плочице ће се учитати са сервера треће стране. Желите ли да наставите?';
-
-  @override
-  String get savedSuccessfully => 'Подешавања су успешно сачувана';
-
-  @override
   String get diagnostics => 'Дијагностика';
 
   @override

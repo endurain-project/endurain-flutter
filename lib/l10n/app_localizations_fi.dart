@@ -1146,40 +1146,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Jatka silti';
 
   @override
-  String get tileServerUrl => 'Karttalaattapalvelimen URL-osoite';
-
-  @override
-  String get mapTilesSettingsTitle => 'Karttalaatat';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Laattapalvelin, jolla kartat piirretään';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Koskee tätä palvelinyhteyttä. Kun kirjaudut uudelleen, se korvataan palvelimesi laattasetuksella, jos palvelimella on sellainen.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Karttalaattojen asetusta ei voitu ladata.';
-
-  @override
-  String get tryAgain => 'Yritä uudelleen';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Eri laattapalvelimen isäntä';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Laattapalvelimen isäntä on eri kuin Endurain-palvelimesi isäntä. Laatat ladataan kolmannen osapuolen palvelimelta. Haluatko jatkaa?';
-
-  @override
-  String get savedSuccessfully => 'Asetukset tallennettu onnistuneesti';
-
-  @override
   String get diagnostics => 'Diagnostiikka';
 
   @override

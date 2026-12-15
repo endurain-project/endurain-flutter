@@ -1144,39 +1144,6 @@ class AppLocalizationsLv extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Tomēr turpināt';
 
   @override
-  String get tileServerUrl => 'Kartes elementu servera URL';
-
-  @override
-  String get mapTilesSettingsTitle => 'Kartes elementi';
-
-  @override
-  String get mapTilesSettingsSubtitle => 'Elementu serveris karšu zīmēšanai';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Attiecas, kamēr esat savienots ar šo serveri. Atkārtoti piesakoties, to aizstāj jūsu servera elementu iestatījums, ja tāds ir.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Neizdevās ielādēt kartes elementu iestatījumu.';
-
-  @override
-  String get tryAgain => 'Mēģināt vēlreiz';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Cits elementu servera resursdators';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Elementu servera resursdators atšķiras no jūsu Endurain servera resursdatora. Elementi tiks ielādēti no trešās puses servera. Vai vēlaties turpināt?';
-
-  @override
-  String get savedSuccessfully => 'Iestatījumi veiksmīgi saglabāti';
-
-  @override
   String get diagnostics => 'Diagnostika';
 
   @override

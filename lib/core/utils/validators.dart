@@ -85,24 +85,6 @@ class Validators {
     return null;
   }
 
-  /// Validate a map tile-server URL template.
-  ///
-  /// Applies [validateUrl] and then requires a template the map can fill (see
-  /// [isTileUrlTemplate]), so a URL without `{z}`/`{x}`/`{y}` or with an
-  /// unsupported placeholder such as `{apikey}` is rejected with
-  /// [AppLocalizations.invalidUrl] instead of failing on every tile.
-  static String? validateTileServerUrl(
-    String? value,
-    AppLocalizations l10n, {
-    required AppConfig config,
-  }) {
-    final urlError = validateUrl(value, l10n, config: config);
-    if (urlError != null) {
-      return urlError;
-    }
-    return isTileUrlTemplate(value!) ? null : l10n.invalidUrl;
-  }
-
   /// Placeholders the map's tile layer can substitute: zoom, column, row,
   /// subdomain, retina suffix and the `{d}` tile dimension.
   static const _supportedTilePlaceholders = {'z', 'x', 'y', 's', 'r', 'd'};

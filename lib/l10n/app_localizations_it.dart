@@ -1156,41 +1156,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Continua comunque';
 
   @override
-  String get tileServerUrl => 'URL del server dei tasselli della mappa';
-
-  @override
-  String get mapTilesSettingsTitle => 'Tasselli della mappa';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Server dei tasselli usato per disegnare le mappe';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Vale finché sei connesso a questo server. Accedendo di nuovo viene sostituita dall\'impostazione dei tasselli del tuo server, se presente.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Impossibile caricare l\'impostazione dei tasselli della mappa.';
-
-  @override
-  String get tryAgain => 'Riprova';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle =>
-      'Host del server dei tasselli diverso';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'L\'host del server dei tasselli è diverso dall\'host del tuo server Endurain. I tasselli saranno caricati da un server di terze parti. Vuoi continuare?';
-
-  @override
-  String get savedSuccessfully => 'Impostazioni salvate correttamente';
-
-  @override
   String get diagnostics => 'Diagnostica';
 
   @override

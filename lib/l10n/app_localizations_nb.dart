@@ -1140,40 +1140,6 @@ class AppLocalizationsNb extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Fortsett likevel';
 
   @override
-  String get tileServerUrl => 'URL for kartflisserver';
-
-  @override
-  String get mapTilesSettingsTitle => 'Kartfliser';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Flisserver som brukes til å tegne kart';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Gjelder mens du er koblet til denne serveren. Når du logger inn igjen, erstattes den av serverens flisinnstilling, hvis den har en.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Kunne ikke laste inn innstillingen for kartfliser.';
-
-  @override
-  String get tryAgain => 'Prøv igjen';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Annen flisserververt';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Verten til flisserveren er forskjellig fra verten til Endurain-serveren din. Fliser lastes fra en tredjepartsserver. Vil du fortsette?';
-
-  @override
-  String get savedSuccessfully => 'Innstillingene ble lagret';
-
-  @override
   String get diagnostics => 'Diagnostikk';
 
   @override

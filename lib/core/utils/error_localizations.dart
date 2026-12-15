@@ -84,7 +84,6 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
     AppErrorCode.insecureRedirectRejected => l10n.errorInsecureRedirectRejected,
     AppErrorCode.insecureTransportNotAllowed =>
       l10n.errorInsecureTransportNotAllowed,
-    AppErrorCode.invalidTileServerUrl => l10n.invalidUrl,
     AppErrorCode.localDataDeleteFailed => l10n.errorLocalDataDeleteFailed,
     AppErrorCode.localDataDeleteRecordingInProgress =>
       l10n.errorLocalDataDeleteRecordingInProgress,

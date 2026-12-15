@@ -1158,39 +1158,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Přesto pokračovat';
 
   @override
-  String get tileServerUrl => 'Adresa URL serveru mapových dlaždic';
-
-  @override
-  String get mapTilesSettingsTitle => 'Mapové dlaždice';
-
-  @override
-  String get mapTilesSettingsSubtitle => 'Server dlaždic pro vykreslování map';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Platí, dokud jste připojeni k tomuto serveru. Po opětovném přihlášení se nahradí nastavením dlaždic vašeho serveru, pokud ho server má.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Nastavení mapových dlaždic se nepodařilo načíst.';
-
-  @override
-  String get tryAgain => 'Zkusit znovu';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Jiný hostitel serveru dlaždic';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Hostitel serveru dlaždic se liší od hostitele vašeho serveru Endurain. Dlaždice budou načteny ze serveru třetí strany. Chcete pokračovat?';
-
-  @override
-  String get savedSuccessfully => 'Nastavení bylo úspěšně uloženo';
-
-  @override
   String get diagnostics => 'Diagnostika';
 
   @override

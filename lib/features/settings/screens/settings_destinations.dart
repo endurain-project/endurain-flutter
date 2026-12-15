@@ -11,7 +11,6 @@ class SettingsDestinations {
     required this.serverSettings,
     required this.language,
     required this.units,
-    required this.tileServer,
     required this.startCountdown,
     required this.autoPause,
     required this.audioAnnouncements,
@@ -26,7 +25,6 @@ class SettingsDestinations {
   final WidgetBuilder serverSettings;
   final WidgetBuilder language;
   final WidgetBuilder units;
-  final WidgetBuilder tileServer;
   final WidgetBuilder startCountdown;
   final WidgetBuilder autoPause;
   final WidgetBuilder audioAnnouncements;

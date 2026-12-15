@@ -165,16 +165,6 @@ class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
                       subtitle: l10n.unitsSubtitle,
                       destination: widget.destinations.units,
                     ),
-                    // The tile URL is stored per connected server, so guests
-                    // (no server) have nothing to configure.
-                    if (!widget.isGuest)
-                      _SettingsNavTile(
-                        materialIcon: Icons.map_outlined,
-                        cupertinoIcon: CupertinoIcons.map,
-                        title: l10n.mapTilesSettingsTitle,
-                        subtitle: l10n.mapTilesSettingsSubtitle,
-                        destination: widget.destinations.tileServer,
-                      ),
                   ],
                 ),
                 const SizedBox(height: UIConstants.paddingStandard),

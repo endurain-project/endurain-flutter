@@ -95,31 +95,6 @@ void main() {
       expect(find.text(l10n.errorSessionExpired), findsNothing);
     });
 
-    testWidgets('shows material success messages and dismisses', (
-      tester,
-    ) async {
-      var dismissed = false;
-
-      await tester.pumpWidget(
-        _DialogTestApp(
-          builder: (context) => ElevatedButton(
-            onPressed: () => DialogUtils.showSuccessDialog(
-              context,
-              'Saved',
-              onDismiss: () => dismissed = true,
-            ),
-            child: const Text('Show success'),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Show success'));
-      await tester.pump();
-
-      expect(find.text('Saved'), findsOneWidget);
-      expect(dismissed, isTrue);
-    });
-
     testWidgets('returns the selected material confirmation result', (
       tester,
     ) async {
@@ -181,38 +156,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(await result, isFalse);
-    });
-
-    testWidgets('shows cupertino success dialogs and dismisses', (
-      tester,
-    ) async {
-      PlatformUtils.debugIsApplePlatformOverride = true;
-      var dismissed = false;
-
-      await tester.pumpWidget(
-        _DialogTestApp(
-          builder: (context) => ElevatedButton(
-            onPressed: () => DialogUtils.showSuccessDialog(
-              context,
-              'Saved',
-              onDismiss: () => dismissed = true,
-            ),
-            child: const Text('Show success'),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Show success'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Saved'), findsOneWidget);
-      expect(dismissed, isFalse);
-
-      await tester.tap(find.text(l10n.ok));
-      await tester.pumpAndSettle();
-
-      expect(dismissed, isTrue);
-      expect(find.text('Saved'), findsNothing);
     });
 
     testWidgets('shows material snack bar messages', (tester) async {

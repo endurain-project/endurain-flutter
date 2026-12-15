@@ -1150,40 +1150,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Продължи въпреки това';
 
   @override
-  String get tileServerUrl => 'URL адрес на сървъра за картови плочки';
-
-  @override
-  String get mapTilesSettingsTitle => 'Картови плочки';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Сървър за плочки, използван за картите';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Важи, докато сте свързани с този сървър. При повторно влизане се заменя с настройката за плочки на вашия сървър, ако има такава.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Настройката за картови плочки не можа да се зареди.';
-
-  @override
-  String get tryAgain => 'Опитай отново';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Различен хост на сървъра за плочки';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Хостът на сървъра за плочки се различава от хоста на вашия сървър Endurain. Плочките ще се зареждат от сървър на трета страна. Искате ли да продължите?';
-
-  @override
-  String get savedSuccessfully => 'Настройките са записани успешно';
-
-  @override
   String get diagnostics => 'Диагностика';
 
   @override

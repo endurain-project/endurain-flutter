@@ -1049,37 +1049,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get warnHttpServerUrlConfirm => '仍然继续';
 
   @override
-  String get tileServerUrl => '地图瓦片服务器网址';
-
-  @override
-  String get mapTilesSettingsTitle => '地图瓦片';
-
-  @override
-  String get mapTilesSettingsSubtitle => '用于绘制地图的瓦片服务器';
-
-  @override
-  String get mapTilesSettingsNote => '仅在连接此服务器时生效。重新登录后，如果服务器有瓦片设置，将替换为该设置。';
-
-  @override
-  String get mapTilesSettingsLoadFailed => '无法加载地图瓦片设置。';
-
-  @override
-  String get tryAgain => '重试';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => '不同的瓦片服务器主机';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      '瓦片服务器主机与您的 Endurain 服务器主机不同。瓦片将从第三方服务器加载。是否要继续？';
-
-  @override
-  String get savedSuccessfully => '设置已成功保存';
-
-  @override
   String get diagnostics => '诊断';
 
   @override
@@ -2674,37 +2643,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get warnHttpServerUrlConfirm => '仍要繼續';
-
-  @override
-  String get tileServerUrl => '地圖圖磚伺服器網址';
-
-  @override
-  String get mapTilesSettingsTitle => '地圖圖磚';
-
-  @override
-  String get mapTilesSettingsSubtitle => '用於繪製地圖的圖磚伺服器';
-
-  @override
-  String get mapTilesSettingsNote => '僅在連線此伺服器時生效。重新登入後，如果伺服器有圖磚設定，將改用該設定。';
-
-  @override
-  String get mapTilesSettingsLoadFailed => '無法載入地圖圖磚設定。';
-
-  @override
-  String get tryAgain => '重試';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => '不同的圖磚伺服器主機';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      '圖磚伺服器主機與您的 Endurain 伺服器主機不同。圖磚將從第三方伺服器載入。是否要繼續？';
-
-  @override
-  String get savedSuccessfully => '設定已成功儲存';
 
   @override
   String get diagnostics => '診斷';

@@ -1138,41 +1138,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Vis tiek tęsti';
 
   @override
-  String get tileServerUrl => 'Žemėlapio išklotinės serverio URL';
-
-  @override
-  String get mapTilesSettingsTitle => 'Žemėlapio išklotinės';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Išklotinių serveris žemėlapiams piešti';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Galioja, kol esate prisijungę prie šio serverio. Prisijungus iš naujo, jis pakeičiamas jūsų serverio išklotinių nustatymu, jei serveris jį turi.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Nepavyko įkelti žemėlapio išklotinių nustatymo.';
-
-  @override
-  String get tryAgain => 'Bandyti dar kartą';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle =>
-      'Kitas išklotinės serverio prieglobis';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Išklotinės serverio prieglobis skiriasi nuo jūsų Endurain serverio prieglobio. Išklotinės bus įkeltos iš trečiosios šalies serverio. Ar norite tęsti?';
-
-  @override
-  String get savedSuccessfully => 'Nustatymai sėkmingai įrašyti';
-
-  @override
   String get diagnostics => 'Diagnostika';
 
   @override

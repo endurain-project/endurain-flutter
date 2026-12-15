@@ -1,5 +1,6 @@
 import 'package:endurain/core/constants/map_constants.dart';
 import 'package:endurain/core/location/location_service.dart';
+import 'package:endurain/core/models/server_settings.dart';
 import 'package:endurain/core/services/map_settings_repository.dart';
 import 'package:endurain/features/map/controllers/map_state_controller.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +12,10 @@ import '../../../helpers/fake_preferences_store.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  final tiles = ServerSettings.fromJson({
+    'tileserver_url': 'https://tiles.example.test/{z}/{x}/{y}.png',
+  });
+
   MapSettingsRepository makeSettings() {
     return MapSettingsRepository(preferences: FakePreferencesStore());
   }
@@ -18,9 +23,7 @@ void main() {
   group('MapStateController', () {
     test('loads tile settings and current location', () async {
       final settings = makeSettings();
-      await settings.saveTileServerUrl(
-        'https://tiles.example.test/{z}/{x}/{y}.png',
-      );
+      await settings.saveFromServerSettings(tiles, origin: '');
       final platform = FakeLocationPlatformAdapter(
         currentPosition: testPosition(
           latitude: 41.1,
@@ -63,10 +66,8 @@ void main() {
       await controller.initialize();
       expect(controller.tileServerUrl, MapConstants.defaultTileServerUrl);
 
-      // Saved on the Map tiles screen while the map tab stays alive.
-      await settings.saveTileServerUrl(
-        'https://tiles.example.test/{z}/{x}/{y}.png',
-      );
+      // The server's tile settings are stored while the map tab stays alive.
+      await settings.saveFromServerSettings(tiles, origin: '');
       await pumpEventQueue();
 
       expect(
@@ -86,9 +87,7 @@ void main() {
         activeConnectionOrigin: () async => activeOrigin,
         changes: changes,
       );
-      await settings.saveTileServerUrl(
-        'https://tiles.example.test/{z}/{x}/{y}.png',
-      );
+      await settings.saveFromServerSettings(tiles, origin: origin);
       final controller = MapStateController(
         locationService: LocationService(
           platformAdapter: FakeLocationPlatformAdapter(),

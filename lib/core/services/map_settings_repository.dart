@@ -1,14 +1,13 @@
 import 'package:endurain/core/config/app_config.dart';
 import 'package:endurain/core/constants/map_constants.dart';
-import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/server_settings.dart';
 import 'package:endurain/core/services/app_preferences_store.dart';
 import 'package:endurain/core/utils/scoped_storage_key.dart';
 import 'package:endurain/core/utils/validators.dart';
 import 'package:flutter/foundation.dart';
 
-/// Signals that the effective tile-server URL may have changed: a URL was
-/// saved or cleared, or the active connection (and so the origin-scoped key)
+/// Signals that the effective tile-server URL may have changed: the server's
+/// tile settings were stored, or the active connection (and so the origin-scoped key)
 /// changed. Shared by every [MapSettingsRepository] the app builds, so a
 /// long-lived map can reload without being rebuilt.
 class TileServerUrlChanges extends ChangeNotifier {
@@ -16,8 +15,8 @@ class TileServerUrlChanges extends ChangeNotifier {
   void notifyChanged() => notifyListeners();
 }
 
-/// Reads and persists the map tile source (URL and attribution) per server
-/// origin.
+/// Reads and persists the map tile source (URL and attribution) the server
+/// sets, per server origin.
 class MapSettingsRepository {
   const MapSettingsRepository({
     required this._preferences,
@@ -36,21 +35,6 @@ class MapSettingsRepository {
   /// Notified after every write, so listeners re-read [getTileServerUrl].
   final TileServerUrlChanges? changes;
 
-  /// Whether [url] is an acceptable tile-server URL to persist: a well-formed
-  /// absolute `http`/`https` URL with a host, whose template has the `{z}`,
-  /// `{x}` and `{y}` placeholders and no other placeholder the map cannot fill
-  /// (see [Validators.isTileUrlTemplate]). Language-free so it can guard the
-  /// repository boundary without depending on localization.
-  bool isValidTileServerUrl(String url) {
-    final uri = Uri.tryParse(url.trim());
-    return uri != null &&
-        (uri.isScheme('http') || uri.isScheme('https')) &&
-        uri.host.isNotEmpty &&
-        Validators.isTileUrlTemplate(url) &&
-        config.isTileServerHostAllowed(uri.host) &&
-        (!config.isManagedOrigin(url) || uri.isScheme('https'));
-  }
-
   Future<String> getTileServerUrl({String? origin}) async {
     final resolvedOrigin = origin ?? await activeConnectionOrigin?.call();
     if (activeConnectionOrigin != null &&
@@ -65,32 +49,10 @@ class MapSettingsRepository {
     // update (a tighter allowedTileServerHosts allowlist, or a managed build
     // that now requires HTTPS). Fall back to the default rather than serve a
     // host that current policy rejects.
-    if (!isValidTileServerUrl(tileUrl)) {
+    if (!_isValidTileServerUrl(tileUrl)) {
       return MapConstants.defaultTileServerUrl;
     }
     return tileUrl;
-  }
-
-  /// Persists a user-provided tile-server [url].
-  ///
-  /// Validates at the repository boundary so an invalid URL can never be
-  /// stored regardless of caller; throws [AppException] with
-  /// [AppErrorCode.invalidTileServerUrl] when [url] is not a valid http/https
-  /// URL.
-  Future<void> saveTileServerUrl(String url, {String? origin}) async {
-    if (!isValidTileServerUrl(url)) {
-      throw const AppException(AppErrorCode.invalidTileServerUrl);
-    }
-    final resolvedOrigin = origin ?? await activeConnectionOrigin?.call();
-    if (activeConnectionOrigin != null &&
-        (resolvedOrigin == null || resolvedOrigin.isEmpty)) {
-      throw const AppException(AppErrorCode.notAuthenticated);
-    }
-    await _preferences.write(key: _keyForOrigin(resolvedOrigin), value: url);
-    // A user-chosen URL has no known attribution; drop any attribution that
-    // belonged to the previous (server-provided) source.
-    await _preferences.delete(key: _attributionKeyForOrigin(resolvedOrigin));
-    changes?.notifyChanged();
   }
 
   /// The attribution text for the tile source stored for [origin], or null
@@ -112,26 +74,46 @@ class MapSettingsRepository {
     return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
-  /// Persists any map-related fields from [settings] that have valid,
-  /// non-empty values. Fields that are null, empty, or invalid are not
-  /// written, leaving previously stored values (such as a tile URL the user
-  /// chose for this server) intact.
+  /// Stores the tile source [settings] sets for the server at [origin], so
+  /// the map draws what the server's administrator chose.
+  ///
+  /// The stored values mirror the server: a server that sets no tile URL, or
+  /// one this build cannot use, leaves nothing stored and the map uses the
+  /// default OpenStreetMap source.
   Future<void> saveFromServerSettings(
     ServerSettings settings, {
     required String origin,
   }) async {
-    final url = settings.tileserverUrl;
-    if (url != null && url.isNotEmpty && isValidTileServerUrl(url)) {
-      await saveTileServerUrl(url, origin: origin);
-      final attribution = settings.tileserverAttribution?.trim();
-      if (attribution != null && attribution.isNotEmpty) {
-        await _preferences.write(
-          key: _attributionKeyForOrigin(origin),
-          value: attribution,
-        );
-        changes?.notifyChanged();
+    final url = settings.tileserverUrl?.trim();
+    final attribution = settings.tileserverAttribution?.trim();
+    final urlKey = _keyForOrigin(origin);
+    final attributionKey = _attributionKeyForOrigin(origin);
+    if (url == null || !_isValidTileServerUrl(url)) {
+      await _preferences.delete(key: urlKey);
+      await _preferences.delete(key: attributionKey);
+    } else {
+      await _preferences.write(key: urlKey, value: url);
+      if (attribution == null || attribution.isEmpty) {
+        await _preferences.delete(key: attributionKey);
+      } else {
+        await _preferences.write(key: attributionKey, value: attribution);
       }
     }
+    changes?.notifyChanged();
+  }
+
+  /// Whether [url] is a tile-server URL the map may use: a well-formed
+  /// absolute `http`/`https` URL with a host, whose template has the `{z}`,
+  /// `{x}` and `{y}` placeholders and no other placeholder the map cannot fill
+  /// (see [Validators.isTileUrlTemplate]), on a host the build allows.
+  bool _isValidTileServerUrl(String url) {
+    final uri = Uri.tryParse(url);
+    return uri != null &&
+        (uri.isScheme('http') || uri.isScheme('https')) &&
+        uri.host.isNotEmpty &&
+        Validators.isTileUrlTemplate(url) &&
+        config.isTileServerHostAllowed(uri.host) &&
+        (!config.isManagedOrigin(url) || uri.isScheme('https'));
   }
 
   String _attributionKeyForOrigin(String? origin) {

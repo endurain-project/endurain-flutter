@@ -52,7 +52,7 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Real-time location display on OpenStreetMap
 - Location lock/unlock with visual indicators (filled/outline arrow icons)
 - Auto-centering map when location is locked
-- Configurable map tile server
+- Map tiles from the tile server set on the Endurain server, refreshed at launch, on resume and at sign-in
 - Directional compass heading indicator
 - Platform-adaptive UI (Cupertino for iOS, Material for Android)
 - A lasting "Not secure (HTTP)" indicator for servers reached over plain HTTP
@@ -83,7 +83,6 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 
 ✅ **Settings**
 - Server configuration management
-- Map tile server customization
 - Persisted language selection with a system-default option
 - Local activity history entry point and uploaded activity file retention preference
 - Audio announcement preferences: master switch, audio ducking, and a per-activity-type distance or time interval
@@ -689,7 +688,7 @@ lib/
 │   ├── activity/             # Recording, local storage, upload queue, history and details
 │   ├── auth/                 # Login, MFA, SSO, and session controllers
 │   ├── health/               # HealthKit/Health Connect import, sync, and access screens
-│   ├── map/                  # Map screen, tile-server settings, and location state
+│   ├── map/                  # Map screen and location state
 │   ├── sensors/              # Bluetooth heart-rate, power, and cadence/speed sensors
 │   ├── settings/             # Settings and server configuration screens
 │   └── watch/                # Apple Watch and Wear OS handoff inbox

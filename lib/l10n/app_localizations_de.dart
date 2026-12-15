@@ -1160,39 +1160,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Trotzdem fortfahren';
 
   @override
-  String get tileServerUrl => 'URL des Karten-Kachelservers';
-
-  @override
-  String get mapTilesSettingsTitle => 'Kartenkacheln';
-
-  @override
-  String get mapTilesSettingsSubtitle => 'Kachelserver zum Zeichnen der Karten';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Gilt, solange du mit diesem Server verbunden bist. Bei erneuter Anmeldung wird sie durch die Kacheleinstellung deines Servers ersetzt, sofern er eine hat.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Die Einstellung für Kartenkacheln konnte nicht geladen werden.';
-
-  @override
-  String get tryAgain => 'Erneut versuchen';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Anderer Kachelserver-Host';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Der Host des Kachelservers unterscheidet sich von deinem Endurain-Server-Host. Die Kacheln werden von einem Drittanbieter-Server geladen. Möchtest du fortfahren?';
-
-  @override
-  String get savedSuccessfully => 'Einstellungen erfolgreich gespeichert';
-
-  @override
   String get diagnostics => 'Diagnose';
 
   @override

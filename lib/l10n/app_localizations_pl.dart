@@ -1153,40 +1153,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Kontynuuj mimo to';
 
   @override
-  String get tileServerUrl => 'Adres URL serwera kafelków mapy';
-
-  @override
-  String get mapTilesSettingsTitle => 'Kafelki mapy';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Serwer kafelków używany do rysowania map';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Obowiązuje, gdy jesteś połączony z tym serwerem. Ponowne zalogowanie zastępuje je ustawieniem kafelków Twojego serwera, jeśli je ma.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Nie udało się wczytać ustawienia kafelków mapy.';
-
-  @override
-  String get tryAgain => 'Spróbuj ponownie';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Inny host serwera kafelków';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Host serwera kafelków różni się od hosta Twojego serwera Endurain. Kafelki będą ładowane z serwera zewnętrznego. Czy chcesz kontynuować?';
-
-  @override
-  String get savedSuccessfully => 'Ustawienia zostały zapisane';
-
-  @override
   String get diagnostics => 'Diagnostyka';
 
   @override

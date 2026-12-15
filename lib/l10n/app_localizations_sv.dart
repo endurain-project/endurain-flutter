@@ -1145,40 +1145,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Fortsätt ändå';
 
   @override
-  String get tileServerUrl => 'URL till kartruteserver';
-
-  @override
-  String get mapTilesSettingsTitle => 'Kartrutor';
-
-  @override
-  String get mapTilesSettingsSubtitle =>
-      'Ruteserver som används för att rita kartor';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Gäller medan du är ansluten till den här servern. När du loggar in igen ersätts den av serverns ruteinställning, om den har någon.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Inställningen för kartrutor kunde inte läsas in.';
-
-  @override
-  String get tryAgain => 'Försök igen';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Annan värd för kartruteserver';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Värden för kartruteservern skiljer sig från din Endurain-servers värd. Rutorna läses in från en tredjepartsserver. Vill du fortsätta?';
-
-  @override
-  String get savedSuccessfully => 'Inställningarna har sparats';
-
-  @override
   String get diagnostics => 'Diagnostik';
 
   @override

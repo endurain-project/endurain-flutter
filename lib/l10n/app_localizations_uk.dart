@@ -1144,39 +1144,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Усе одно продовжити';
 
   @override
-  String get tileServerUrl => 'URL сервера картографічних плиток';
-
-  @override
-  String get mapTilesSettingsTitle => 'Картографічні плитки';
-
-  @override
-  String get mapTilesSettingsSubtitle => 'Сервер плиток для відображення карт';
-
-  @override
-  String get mapTilesSettingsNote =>
-      'Діє, поки ви підключені до цього сервера. Після повторного входу замінюється налаштуванням плиток вашого сервера, якщо воно є.';
-
-  @override
-  String get mapTilesSettingsLoadFailed =>
-      'Не вдалося завантажити налаштування картографічних плиток.';
-
-  @override
-  String get tryAgain => 'Спробувати ще раз';
-
-  @override
-  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
-
-  @override
-  String get tileServerHostWarningTitle => 'Інший хост сервера плиток';
-
-  @override
-  String get tileServerHostWarningMessage =>
-      'Хост сервера плиток відрізняється від хоста вашого сервера Endurain. Плитки завантажуватимуться зі стороннього сервера. Продовжити?';
-
-  @override
-  String get savedSuccessfully => 'Налаштування успішно збережено';
-
-  @override
   String get diagnostics => 'Діагностика';
 
   @override
