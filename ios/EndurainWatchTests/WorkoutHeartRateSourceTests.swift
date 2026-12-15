@@ -80,4 +80,19 @@ final class WorkoutHeartRateSourceTests: XCTestCase {
         }
         XCTAssertEqual(delivered.count, 1)
     }
+
+    func testQueryPredicateKeepsOnlyThisAppsSamplesFromTheStart() throws {
+        let predicate = try XCTUnwrap(WorkoutHeartRateSource.predicate(from: start) as? NSCompoundPredicate)
+
+        XCTAssertEqual(predicate.compoundPredicateType, .and)
+        let formats = predicate.subpredicates.compactMap { ($0 as? NSPredicate)?.predicateFormat }
+        XCTAssertEqual(formats.count, 2)
+        let source = HKQuery.predicateForObjects(from: HKSource.default()).predicateFormat
+        XCTAssertTrue(formats.contains(source))
+        XCTAssertTrue(
+            formats.contains(
+                HKQuery.predicateForSamples(withStart: start, end: nil, options: .strictStartDate).predicateFormat
+            )
+        )
+    }
 }

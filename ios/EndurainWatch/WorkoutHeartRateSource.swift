@@ -64,12 +64,23 @@ final class WorkoutHeartRateSource {
             .sorted { $0.timestamp < $1.timestamp }
     }
 
-    /// An anchored query on [healthStore] for the heart-rate samples that
-    /// start at or after the given date.
+    /// The predicate for the heart-rate samples this app saved that start at
+    /// or after [start].
     ///
-    /// No source or device filter: during a workout session the samples come
-    /// from the sensor the session uses, the watch's own or a paired
-    /// Bluetooth one, and an `HKDevice` predicate would drop the latter.
+    /// The source filter keeps out heart-rate samples other apps save on the
+    /// watch during the workout. The samples the workout's live data source
+    /// collects are saved by this app, whether the sensor is the watch's own
+    /// or a paired Bluetooth one, so the filter drops neither. No `HKDevice`
+    /// filter: it would drop the Bluetooth sensor's samples.
+    nonisolated static func predicate(from start: Date) -> NSPredicate {
+        NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForSamples(withStart: start, end: nil, options: .strictStartDate),
+            HKQuery.predicateForObjects(from: HKSource.default()),
+        ])
+    }
+
+    /// An anchored query on [healthStore] for this app's heart-rate samples
+    /// that start at or after the given date.
     nonisolated static func samples(in healthStore: HKHealthStore) -> Samples {
         return { start in
             AsyncThrowingStream { continuation in
@@ -83,7 +94,7 @@ final class WorkoutHeartRateSource {
                     }
                 let query = HKAnchoredObjectQuery(
                     type: HKQuantityType(.heartRate),
-                    predicate: HKQuery.predicateForSamples(withStart: start, end: nil, options: .strictStartDate),
+                    predicate: predicate(from: start),
                     anchor: nil,
                     limit: HKObjectQueryNoLimit,
                     resultsHandler: handler

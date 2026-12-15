@@ -124,10 +124,62 @@ class WatchRecordingTest {
 
     @Test
     fun aRecordingSavedWithoutPausesLoadsWithNone() {
-        val older = JSONObject().put("sessionId", "s").put("activityType", "run").put("startedAt", START)
+        val older = olderJson(0, 0, START)
         val loaded = WatchRecording.fromJson(older)!!
         assertTrue(loaded.pauses.isEmpty())
         assertNull(loaded.currentPauseStartedAtMillis)
+    }
+
+    private fun olderJson(
+        segmentIndex: Int,
+        activeBeforeRun: Long,
+        runStartedAt: Long?,
+    ): JSONObject =
+        JSONObject()
+            .put("sessionId", "s")
+            .put("activityType", "run")
+            .put("startedAt", START)
+            .put("segmentIndex", segmentIndex)
+            .put("activeMillisBeforeCurrentRun", activeBeforeRun)
+            .apply { runStartedAt?.let { put("currentRunStartedAt", it) } }
+
+    @Test
+    fun anOlderRecordingSavedPausedBeforeAnyResumeDerivesItsPauseStart() {
+        val loaded = WatchRecording.fromJson(olderJson(0, 30_000, null))!!
+
+        assertEquals(START + 30_000, loaded.currentPauseStartedAtMillis)
+        assertFalse(loaded.isRunningAt(START + 40_000))
+        assertTrue(loaded.isRunningAt(START + 10_000))
+        assertEquals(listOf(WatchPause(START + 30_000, START + 90_000)), loaded.pausesEndingAt(START + 90_000))
+    }
+
+    @Test
+    fun anOlderRecordingPausedAfterAResumeLeavesThePauseStartUnknown() {
+        val loaded = WatchRecording.fromJson(olderJson(1, 50_000, null))!!
+
+        assertNull(loaded.currentPauseStartedAtMillis)
+        assertTrue(loaded.pausesEndingAt(START + 90_000).isEmpty())
+    }
+
+    @Test
+    fun anOlderRunningRecordingGetsNoPause() {
+        val loaded = WatchRecording.fromJson(olderJson(0, 0, START))!!
+
+        assertNull(loaded.currentPauseStartedAtMillis)
+        assertTrue(loaded.isRunningAt(START + 10_000))
+    }
+
+    @Test
+    fun aCurrentFormatPausedRecordingIsReadAsSaved() {
+        val recording =
+            WatchRecording("s", WatchActivityType.RUN, START)
+                .paused(START + 10_000)
+                .resumed(START + 20_000)
+                .paused(START + 30_000)
+        assertEquals(START + 30_000, WatchRecording.fromJson(recording.toJson())?.currentPauseStartedAtMillis)
+
+        val first = WatchRecording("s", WatchActivityType.RUN, START).paused(START + 10_000)
+        assertEquals(first, WatchRecording.fromJson(first.toJson()))
     }
 
     @Test

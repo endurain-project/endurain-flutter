@@ -141,14 +141,18 @@ data class WatchRecording(
             val sessionId = json.optString("sessionId", "")
             val type = WatchActivityType.fromApiValue(json.optString("activityType", ""))
             if (sessionId.isEmpty() || type == null || !json.has("startedAt")) return null
+            val startedAt = json.optLong("startedAt")
+            val segmentIndex = json.optInt("segmentIndex", 0)
+            val activeBeforeRun = json.optLong("activeMillisBeforeCurrentRun", 0)
+            val currentRunStartedAt =
+                if (json.has("currentRunStartedAt")) json.optLong("currentRunStartedAt") else null
             return WatchRecording(
                 sessionId = sessionId,
                 activityType = type,
-                startedAtMillis = json.optLong("startedAt"),
-                segmentIndex = json.optInt("segmentIndex", 0),
-                activeMillisBeforeCurrentRun = json.optLong("activeMillisBeforeCurrentRun", 0),
-                currentRunStartedAtMillis =
-                    if (json.has("currentRunStartedAt")) json.optLong("currentRunStartedAt") else null,
+                startedAtMillis = startedAt,
+                segmentIndex = segmentIndex,
+                activeMillisBeforeCurrentRun = activeBeforeRun,
+                currentRunStartedAtMillis = currentRunStartedAt,
                 lastDistanceMeters =
                     json.optDouble("lastDistanceMeters", Double.NaN).takeIf { it.isFinite() },
                 // Recordings saved before auto-pause existed ran without it.
@@ -157,7 +161,16 @@ data class WatchRecording(
                 // Recordings saved before the pauses were kept have no history.
                 pauses = json.optJSONArray("pauses").pauseList(),
                 currentPauseStartedAtMillis =
-                    if (json.has("currentPauseStartedAt")) json.optLong("currentPauseStartedAt") else null,
+                    when {
+                        json.has("currentPauseStartedAt") -> json.optLong("currentPauseStartedAt")
+                        // A recording saved paused before pause times were kept. With no
+                        // earlier pause (only resuming ends one and starts a segment), the
+                        // pause began when the active time before it ran out. After an
+                        // earlier pause the older app saved nothing to derive the start
+                        // from, so it stays unknown.
+                        currentRunStartedAt == null && segmentIndex == 0 -> startedAt + activeBeforeRun
+                        else -> null
+                    },
             )
         }
 
