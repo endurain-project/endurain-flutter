@@ -34,6 +34,9 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
   Future<HealthAuthorizationStatus>? currentAuthorizationStatusFuture;
   HealthDataAccessDetails accessDetails;
 
+  /// Returned by [needsAccessRequest].
+  bool needsRequest = false;
+
   /// Returned by [workoutChangesToken]; each call takes the next one.
   List<String> changesTokens = const ['token-1'];
 
@@ -54,7 +57,6 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
   int currentAuthorizationStatusCallCount = 0;
   int readWorkoutsCallCount = 0;
   int installHealthConnectCallCount = 0;
-  int revokePermissionsCallCount = 0;
 
   // Last arguments passed to readWorkouts
   DateTime? lastReadStart;
@@ -107,9 +109,7 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
   }
 
   @override
-  Future<void> revokePermissions() async {
-    revokePermissionsCallCount++;
-  }
+  Future<bool> needsAccessRequest() async => needsRequest;
 
   @override
   Future<List<HealthWorkout>> readWorkouts({

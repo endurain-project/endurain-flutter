@@ -1302,7 +1302,35 @@ class AppLocalizationsCa extends AppLocalizations {
   String get healthAccessScreenTitle => 'Accés a les dades de salut';
 
   @override
-  String get healthAccessRequestedData => 'Dades sol·licitades';
+  String get healthAccessSettingsSubtitle =>
+      'Desa els enregistraments i importa entrenaments';
+
+  @override
+  String get healthAccessSaveSection => 'Desar';
+
+  @override
+  String get healthAccessSaveAllowed => 'L\'Endurain pot desar entrenaments.';
+
+  @override
+  String get healthAccessImportSection => 'Importar';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Inicieu la sessió en un servidor d\'Endurain per importar entrenaments.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'L\'iOS no indica a les aplicacions si poden llegir les dades de Salut. Si falten entrenaments en importar, comproveu l\'accés de lectura de l\'Endurain a l\'aplicació Salut.';
+
+  @override
+  String get healthAccessHowToChange => 'Com canviar l\'accés';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Obriu l\'aplicació Salut, toqueu la vostra foto de perfil, després Aplicacions i serveis, i seleccioneu Endurain. Activeu el que l\'Endurain pot compartir per desar els enregistraments i el que pot llegir per importar els entrenaments.';
+
+  @override
+  String get healthAccessAllow => 'Permet l\'accés';
 
   @override
   String get healthAccessWorkouts => 'Entrenaments';
@@ -1324,36 +1352,11 @@ class AppLocalizationsCa extends AppLocalizations {
       'Gestionat a la configuració del sistema';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit no revela quines dades pot llegir Endurain. Reviseu l\'accés a l\'aplicació Salut.';
-
-  @override
-  String get healthAccessReview => 'Revisa l\'accés a les dades de salut';
-
-  @override
-  String get healthAccessReviewIos => 'Com revisar l\'accés';
-
-  @override
-  String get healthAccessDisconnect => 'Desconnecta les dades de salut';
-
-  @override
-  String get healthAccessDisconnectTitle =>
-      'Voleu desconnectar les dades de salut?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Es restabliran la importació automàtica i l\'historial local d\'importacions d\'aquest servidor. Les activitats existents es mantindran a l\'historial.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Obriu l\'aplicació Salut, toqueu la vostra foto de perfil i, a continuació, Aplicacions i serveis. Seleccioneu Endurain i actualitzeu les categories de dades.';
-
-  @override
   String get healthAccessBlockedTitle => 'Permet l\'accés a Health Connect';
 
   @override
   String get healthAccessBlockedMessage =>
-      'Health Connect deixa de preguntar quan s\'ha denegat l\'accés dues vegades. Obre Health Connect per permetre que Endurain llegeixi els teus entrenaments, rutes i freqüència cardíaca.';
+      'Health Connect deixa de preguntar després que l\'accés s\'hagi denegat dues vegades. Obriu Health Connect per permetre que l\'Endurain desi i llegeixi entrenaments, rutes, distància i freqüència cardíaca.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Obre Health Connect';
@@ -1431,14 +1434,18 @@ class AppLocalizationsCa extends AppLocalizations {
       'Entrenaments nous, en obrir l\'aplicació i, si es permet, en segon pla.';
 
   @override
+  String get healthSyncStopImporting => 'Deixa d\'importar';
+
+  @override
+  String get healthSyncStopImportingTitle =>
+      'Voleu deixar d\'importar entrenaments?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'La importació automàtica es desactiva i aquest telèfon oblida quins entrenaments ha importat per a aquest servidor. Les activitats importades es mantenen a l\'historial i l\'Endurain conserva l\'accés a les dades de salut.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'No importable';
-
-  @override
-  String get healthSaveSettingsTitle => 'Desa a salut';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Afegeix els teus enregistraments a la plataforma de salut';
 
   @override
   String get healthSaveToggleLabel => 'Desa els enregistraments';
@@ -1454,17 +1461,6 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get healthSaveAccessMissing =>
       'Endurain no té permís per desar entrenaments.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Si no apareix cap sol·licitud, obre l\'app Salut, toca la foto de perfil i després Apps i serveis. Selecciona Endurain i permet-li compartir Entrenaments, Rutes d\'entrenament, distàncies i Freqüència cardíaca.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Si no apareix cap sol·licitud, obre Health Connect i permet que Endurain escrigui exercici, rutes d\'exercici, distància i freqüència cardíaca.';
-
-  @override
-  String get healthSaveAllowAccess => 'Permet l\'accés';
 
   @override
   String get healthSyncViewAvailable => 'Disponibles';

@@ -24,4 +24,14 @@ class HealthDataAccessDetails {
   final HealthDataAccessStatus workouts;
   final HealthDataAccessStatus workoutRoutes;
   final HealthDataAccessStatus heartRate;
+
+  /// Whether a read is known not to be allowed; never on HealthKit, which
+  /// does not tell.
+  bool get hasKnownMissing =>
+      canInspectIndividualPermissions &&
+      [
+        workouts,
+        workoutRoutes,
+        heartRate,
+      ].contains(HealthDataAccessStatus.needsAttention);
 }

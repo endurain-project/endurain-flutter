@@ -1280,7 +1280,35 @@ class AppLocalizationsDa extends AppLocalizations {
   String get healthAccessScreenTitle => 'Adgang til sundhedsdata';
 
   @override
-  String get healthAccessRequestedData => 'Anmodede data';
+  String get healthAccessSettingsSubtitle =>
+      'Gem optagelser og importer træninger';
+
+  @override
+  String get healthAccessSaveSection => 'Gemning';
+
+  @override
+  String get healthAccessSaveAllowed => 'Endurain kan gemme træninger.';
+
+  @override
+  String get healthAccessImportSection => 'Import';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Log ind på en Endurain-server for at importere træninger.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS fortæller ikke apps, om de må læse data fra Sundhed. Hvis der mangler træninger, når du importerer, så tjek Endurains læseadgang i appen Sundhed.';
+
+  @override
+  String get healthAccessHowToChange => 'Sådan ændrer du adgangen';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Åbn appen Sundhed, tryk på dit profilbillede, derefter på Apps og tjenester, og vælg Endurain. Slå til, hvad Endurain må dele for at gemme dine optagelser, og hvad den må læse for at importere dine træninger.';
+
+  @override
+  String get healthAccessAllow => 'Tillad adgang';
 
   @override
   String get healthAccessWorkouts => 'Træning';
@@ -1302,35 +1330,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'Administreret i systemindstillinger';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit oplyser ikke, hvilke data Endurain kan læse. Gennemgå adgangen i appen Sundhed.';
-
-  @override
-  String get healthAccessReview => 'Gennemgå adgang til sundhedsdata';
-
-  @override
-  String get healthAccessReviewIos => 'Sådan gennemgår du adgang';
-
-  @override
-  String get healthAccessDisconnect => 'Afbryd sundhedsdata';
-
-  @override
-  String get healthAccessDisconnectTitle => 'Afbryd sundhedsdata?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Automatisk import og lokal importhistorik for denne server nulstilles. Eksisterende aktiviteter forbliver i historikken.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Åbn appen Sundhed, tryk på dit profilbillede og derefter på Apps og tjenester. Vælg Endurain, og opdater datakategorierne.';
-
-  @override
   String get healthAccessBlockedTitle => 'Tillad adgang i Health Connect';
 
   @override
   String get healthAccessBlockedMessage =>
-      'Health Connect holder op med at spørge, når adgang er afvist to gange. Åbn Health Connect for at give Endurain lov til at læse dine træninger, ruter og puls.';
+      'Health Connect holder op med at spørge, når adgang er blevet afvist to gange. Åbn Health Connect for at give Endurain lov til at gemme og læse træninger, ruter, distance og puls.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Åbn Health Connect';
@@ -1402,14 +1406,18 @@ class AppLocalizationsDa extends AppLocalizations {
       'Nye træningspas, når appen åbnes og, hvis det er tilladt, i baggrunden.';
 
   @override
+  String get healthSyncStopImporting => 'Stop import';
+
+  @override
+  String get healthSyncStopImportingTitle =>
+      'Vil du stoppe med at importere træninger?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automatisk import slås fra, og denne telefon glemmer, hvilke træninger den har importeret for denne server. Importerede aktiviteter bliver i din historik, og Endurain beholder sin adgang til sundhedsdata.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'Kan ikke importeres';
-
-  @override
-  String get healthSaveSettingsTitle => 'Gem i sundhed';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Føj dine optagelser til din sundhedsplatform';
 
   @override
   String get healthSaveToggleLabel => 'Gem optagelser';
@@ -1425,17 +1433,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get healthSaveAccessMissing =>
       'Endurain har ikke tilladelse til at gemme træninger.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Hvis der ikke vises en forespørgsel, så åbn appen Sundhed, tryk på dit profilbillede og derefter Apps og tjenester. Vælg Endurain, og tillad deling af Træninger, Træningsruter, distancer og Puls.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Hvis der ikke vises en forespørgsel, så åbn Health Connect, og giv Endurain tilladelse til at skrive træning, træningsruter, distance og puls.';
-
-  @override
-  String get healthSaveAllowAccess => 'Tillad adgang';
 
   @override
   String get healthSyncViewAvailable => 'Tilgængelige';

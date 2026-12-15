@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/services/platform/health_connect_settings_service.dart';
 import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/core/utils/error_localizations.dart';
-import 'package:endurain/features/health/controllers/health_sync_controller.dart';
+import 'package:endurain/core/utils/platform_utils.dart';
+import 'package:endurain/features/health/controllers/health_access_controller.dart';
+import 'package:endurain/features/health/models/health_access.dart';
 import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/l10n/app_localizations.dart';
@@ -14,13 +17,13 @@ import 'package:endurain/shared/state/owned_controllers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Shows the health data Endurain requests and its platform permission state.
-///
-/// Importing workouts remains in the Health Sync screen. This screen only
-/// manages the read access needed for that workflow.
+/// The one place for the app's access to Apple Health or Health Connect:
+/// saving recordings, which works signed out, and importing workouts, which
+/// needs an account. Both share one access request.
 class HealthAccessScreen extends StatefulWidget {
   const HealthAccessScreen({
     super.key,
+    this.importScreen,
     this.controller,
     this.createController,
     this.settingsService = const PlatformHealthConnectSettingsService(),
@@ -29,13 +32,17 @@ class HealthAccessScreen extends StatefulWidget {
          'Pass a controller or a factory for one.',
        );
 
-  /// Injected controller (shared by the caller, or tests); otherwise one is
-  /// built with [createController] and owned by the screen.
-  final HealthSyncController? controller;
-  final HealthSyncController Function()? createController;
+  /// The import page; null when no account is signed in, since the import
+  /// uploads to a server.
+  final WidgetBuilder? importScreen;
 
-  /// Opens the Health Connect permission screen on Android once the system
-  /// dialog can no longer be shown. Injected in tests.
+  /// Injected controller (tests); otherwise one is built with
+  /// [createController] and owned by the screen.
+  final HealthAccessController? controller;
+  final HealthAccessController Function()? createController;
+
+  /// Opens the Health Connect permission screen on Android, where access is
+  /// changed once its dialog no longer shows. Injected in tests.
   final HealthConnectSettingsService settingsService;
 
   @override
@@ -43,17 +50,33 @@ class HealthAccessScreen extends StatefulWidget {
 }
 
 class _HealthAccessScreenState extends State<HealthAccessScreen>
-    with OwnedControllers {
-  late final HealthSyncController _controller;
+    with WidgetsBindingObserver, OwnedControllers {
+  late final HealthAccessController _controller;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller = registerController(
       widget.controller,
       () => widget.createController!(),
     );
-    unawaited(_controller.loadStatus());
+    unawaited(_controller.load());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Access is changed in the Health app or Health Connect, so it is read
+  /// again on return.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !_controller.isRequesting) {
+      unawaited(_controller.load());
+    }
   }
 
   @override
@@ -62,81 +85,100 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
-        final state = _controller.state;
+        final access = _controller.access;
         return AdaptiveScaffold(
           title: l10n.healthAccessScreenTitle,
-          body: state.isCheckingStatus
+          body: access == null
               ? const Center(child: AdaptiveLoadingIndicator())
-              : state.error != null &&
-                    state.sdkStatus == HealthSdkStatus.unsupported
-              ? _StatusErrorBody(
-                  error: state.error!,
-                  onRetry: _controller.loadStatus,
-                )
-              : switch (state.sdkStatus) {
-                  HealthSdkStatus.unsupported => Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(
-                        UIConstants.paddingStandard,
-                      ),
-                      child: Text(
-                        l10n.healthSyncUnsupported,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
+              : switch (access.sdkStatus) {
+                  HealthSdkStatus.unsupported => _CenteredMessage(
+                    message: l10n.healthSyncUnsupported,
                   ),
                   HealthSdkStatus.needsProviderInstall => _InstallProviderBody(
                     onInstall: _controller.installHealthConnect,
                   ),
-                  HealthSdkStatus.available => _buildAvailableBody(l10n),
+                  HealthSdkStatus.available => _buildAvailableBody(
+                    l10n,
+                    access,
+                  ),
                 },
         );
       },
     );
   }
 
-  Widget _buildAvailableBody(AppLocalizations l10n) {
-    final details = _controller.state.accessDetails;
+  Widget _buildAvailableBody(AppLocalizations l10n, HealthAccess access) {
+    final details = access.readDetails;
+    final textTheme = Theme.of(context).textTheme;
+    final importScreen = widget.importScreen;
     return RefreshIndicator.adaptive(
-      onRefresh: _controller.loadStatus,
+      onRefresh: _controller.load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: readableContentPadding(context),
         children: [
           AdaptiveListSection(
-            header: l10n.healthAccessRequestedData,
+            header: l10n.healthAccessSaveSection,
             children: [
-              _dataTile(l10n.healthAccessWorkouts, details.workouts, l10n),
-              _dataTile(
-                l10n.healthAccessWorkoutRoutes,
-                details.workoutRoutes,
-                l10n,
+              AdaptiveSwitchListTile(
+                title: l10n.healthSaveToggleLabel,
+                subtitle: PlatformUtils.isApplePlatform
+                    ? l10n.healthSaveToggleDescriptionIos
+                    : l10n.healthSaveToggleDescriptionAndroid,
+                value: _controller.saveEnabled,
+                onChanged: _controller.isRequesting
+                    ? null
+                    : _controller.setSaveEnabled,
               ),
-              _dataTile(l10n.healthAccessHeartRate, details.heartRate, l10n),
+              if (_controller.saveEnabled)
+                AdaptiveListTile(
+                  title: access.canSave
+                      ? l10n.healthAccessSaveAllowed
+                      : l10n.healthSaveAccessMissing,
+                ),
             ],
           ),
-          if (!details.canInspectIndividualPermissions)
+          const SizedBox(height: UIConstants.paddingStandard),
+          AdaptiveListSection(
+            header: l10n.healthAccessImportSection,
+            children: [
+              if (importScreen == null)
+                AdaptiveListTile(title: l10n.healthAccessImportSignedOut)
+              else ...[
+                _readTile(l10n.healthAccessWorkouts, details.workouts, details),
+                _readTile(
+                  l10n.healthAccessWorkoutRoutes,
+                  details.workoutRoutes,
+                  details,
+                ),
+                _readTile(
+                  l10n.healthAccessHeartRate,
+                  details.heartRate,
+                  details,
+                ),
+                AdaptiveListTile(
+                  leading: const AdaptiveIcon(
+                    materialIcon: Icons.monitor_heart,
+                    cupertinoIcon: CupertinoIcons.heart,
+                  ),
+                  title: l10n.healthSyncSettingsTitle,
+                  subtitle: l10n.healthSyncSettingsSubtitle,
+                  onTap: () => adaptivePush<void>(context, importScreen),
+                ),
+              ],
+            ],
+          ),
+          if (importScreen != null && !details.canInspectIndividualPermissions)
             Padding(
               padding: const EdgeInsets.only(top: UIConstants.paddingStandard),
               child: Text(
-                l10n.healthAccessSystemManagedNotice,
-                style: Theme.of(context).textTheme.bodyMedium,
+                l10n.healthAccessReadNoticeIos,
+                style: textTheme.bodyMedium,
               ),
             ),
           const SizedBox(height: UIConstants.paddingLarge),
-          AdaptiveButton(
-            label: details.canInspectIndividualPermissions
-                ? l10n.healthAccessReview
-                : l10n.healthAccessReviewIos,
-            onPressed: () => _reviewAccess(details, l10n),
-          ),
-          const SizedBox(height: UIConstants.paddingSmall),
-          AdaptiveButton(
-            label: l10n.healthAccessDisconnect,
-            onPressed: () => _disconnect(l10n),
-            destructive: true,
-          ),
-          if (_controller.state.error case final error?) ...[
+          _buildAction(l10n, access),
+          if (_controller.error case final error?) ...[
             const SizedBox(height: UIConstants.paddingSmall),
             Text(
               localizedErrorMessage(error, l10n),
@@ -149,31 +191,41 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
     );
   }
 
-  Future<void> _disconnect(AppLocalizations l10n) async {
-    final confirmed = await DialogUtils.showConfirmDialog(
-      context,
-      title: l10n.healthAccessDisconnectTitle,
-      message: l10n.healthAccessDisconnectMessage,
-      confirmText: l10n.healthAccessDisconnect,
-      isDestructive: true,
+  /// Asks for access while a request can still ask for something; otherwise
+  /// points to where access is changed: the Health app has no page an app
+  /// can open, so iOS gets directions.
+  Widget _buildAction(AppLocalizations l10n, HealthAccess access) {
+    if (access.needsRequest) {
+      return AdaptiveButton(
+        label: l10n.healthAccessAllow,
+        onPressed: _controller.isRequesting ? null : _allowAccess,
+      );
+    }
+    if (!access.readDetails.canInspectIndividualPermissions) {
+      return AdaptiveButton(
+        label: l10n.healthAccessHowToChange,
+        variant: AdaptiveButtonVariant.secondary,
+        onPressed: () =>
+            DialogUtils.showMessage(context, l10n.healthAccessHowToChangeIos),
+      );
+    }
+    return AdaptiveButton(
+      label: l10n.healthAccessOpenHealthConnect,
+      variant: AdaptiveButtonVariant.secondary,
+      onPressed: widget.settingsService.openPermissions,
     );
-    if (!confirmed || !mounted) return;
-    await _controller.disconnect();
   }
 
-  Future<void> _reviewAccess(
-    HealthDataAccessDetails details,
-    AppLocalizations l10n,
-  ) async {
-    if (!details.canInspectIndividualPermissions) {
-      await DialogUtils.showMessage(
-        context,
-        l10n.healthAccessReviewIosInstructions,
-      );
+  Future<void> _allowAccess() async {
+    final l10n = AppLocalizations.of(context)!;
+    await _controller.requestAccess();
+    final access = _controller.access;
+    if (!mounted ||
+        defaultTargetPlatform != TargetPlatform.android ||
+        access == null ||
+        !access.hasMissingAccess) {
       return;
     }
-    await _controller.requestAccess();
-    if (!mounted || !_needsHealthConnectGuidance()) return;
     // Health Connect stops showing its dialog after two denials, so point the
     // user at the screen where access can still be allowed.
     final open = await DialogUtils.showConfirmDialog(
@@ -187,28 +239,16 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
     }
   }
 
-  /// Whether, on Android, some requested data is still not allowed after the
-  /// permission request.
-  bool _needsHealthConnectGuidance() {
-    if (defaultTargetPlatform != TargetPlatform.android) return false;
-    final details = _controller.state.accessDetails;
-    return [
-      details.workouts,
-      details.workoutRoutes,
-      details.heartRate,
-    ].contains(HealthDataAccessStatus.needsAttention);
-  }
-
-  AdaptiveListTile _dataTile(
+  /// A read the import uses. HealthKit never tells whether it is allowed.
+  AdaptiveListTile _readTile(
     String title,
     HealthDataAccessStatus status,
-    AppLocalizations l10n,
+    HealthDataAccessDetails details,
   ) {
-    final canInspect =
-        _controller.state.accessDetails.canInspectIndividualPermissions;
+    final l10n = AppLocalizations.of(context)!;
     return AdaptiveListTile(
       title: title,
-      subtitle: canInspect
+      subtitle: details.canInspectIndividualPermissions
           ? switch (status) {
               HealthDataAccessStatus.allowed => l10n.healthAccessAllowed,
               HealthDataAccessStatus.needsAttention =>
@@ -219,32 +259,17 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
   }
 }
 
-class _StatusErrorBody extends StatelessWidget {
-  const _StatusErrorBody({required this.error, required this.onRetry});
+class _CenteredMessage extends StatelessWidget {
+  const _CenteredMessage({required this.message});
 
-  final Object error;
-  final VoidCallback onRetry;
+  final String message;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(UIConstants.paddingStandard),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              localizedErrorMessage(error, l10n),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: UIConstants.paddingStandard),
-            AdaptiveButton(
-              label: l10n.activityHistoryRefresh,
-              onPressed: onRetry,
-            ),
-          ],
-        ),
+        child: Text(message, textAlign: TextAlign.center),
       ),
     );
   }

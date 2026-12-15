@@ -37,10 +37,11 @@ abstract class HealthPlatformAdapter {
   /// [HealthSdkStatus.unsupported] without performing any native call.
   Future<HealthSdkStatus> getSdkStatus();
 
-  /// Requests (or re-requests) authorization to read health data.
+  /// Requests access to read workouts for the import and to save recordings,
+  /// in one request, so the user answers one sheet or dialog.
   ///
   /// Returns [HealthAuthorizationStatus.granted] when the user has granted
-  /// the necessary permissions. Returns [HealthAuthorizationStatus.denied]
+  /// what the import reads. Returns [HealthAuthorizationStatus.denied]
   /// when the user denies or has previously denied access.
   ///
   /// Throws [AppException] with [AppErrorCode.healthPermissionDenied] on a
@@ -64,9 +65,11 @@ abstract class HealthPlatformAdapter {
   /// (iOS, desktop, web).
   Future<void> installHealthConnect();
 
-  /// Revokes health permissions where the platform supports it.
-  /// HealthKit is system-managed, so the iOS implementation is a no-op.
-  Future<void> revokePermissions();
+  /// Whether [requestAuthorization] would ask the user for something: on
+  /// iOS, whether HealthKit would show its sheet (it shows it once per type,
+  /// and never tells whether reading was allowed); on Android, whether
+  /// anything requested is not granted yet.
+  Future<bool> needsAccessRequest();
 
   /// Reads all workouts in the given time window from the health platform.
   ///
@@ -155,7 +158,7 @@ class UnsupportedHealthPlatformAdapter implements HealthPlatformAdapter {
   Future<void> installHealthConnect() async {}
 
   @override
-  Future<void> revokePermissions() async {}
+  Future<bool> needsAccessRequest() async => false;
 
   @override
   Future<List<HealthWorkout>> readWorkouts({

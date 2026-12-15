@@ -25,6 +25,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/fake_share_service.dart';
 import '../../../helpers/widget_test_app.dart';
+import '../fakes/fake_health_access_service.dart';
 import '../fakes/fake_health_auto_sync_service.dart';
 import '../fakes/fake_health_sync_service.dart';
 
@@ -78,19 +79,25 @@ void main() {
   );
 
   late FakeHealthSyncService service;
+  late FakeHealthAccessService access;
   late FakeHealthAutoSyncService autoSync;
   late HealthSyncController controller;
 
   HealthSyncController makeController() {
     autoSync = FakeHealthAutoSyncService();
+    access = FakeHealthAccessService();
     return HealthSyncController(
       service: service,
+      access: access,
       autoSync: autoSync,
       diagnostics: const NoopDiagnosticsRecorder(),
     );
   }
 
   Future<void> pumpScreen(WidgetTester tester) async {
+    // Tall enough to show the settings rows above the workout list.
+    await tester.binding.setSurfaceSize(const Size(800, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     controller = makeController();
     PlatformUtils.debugIsApplePlatformOverride = false;
     await tester.pumpWidget(
@@ -177,7 +184,7 @@ void main() {
       await tester.tap(find.text(l10n.healthSyncInstallProvider));
       await tester.pumpAndSettle();
 
-      expect(service.installHealthConnectCallCount, 1);
+      expect(access.installCount, 1);
       addTearDown(controller.dispose);
     });
 
@@ -224,7 +231,7 @@ void main() {
       await tester.tap(find.text(l10n.healthSyncReviewAccess));
       await tester.pumpAndSettle();
 
-      expect(find.text(l10n.healthAccessReviewIosInstructions), findsOneWidget);
+      expect(find.text(l10n.healthAccessHowToChangeIos), findsOneWidget);
       addTearDown(controller.dispose);
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
@@ -624,6 +631,26 @@ void main() {
 
       expect(service.restoreMissingImportCallCount, 1);
       expect(controller.state.selectedView, HealthSyncView.available);
+      addTearDown(controller.dispose);
+    });
+
+    testWidgets('stops importing after confirmation', (tester) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+      );
+      await pumpScreen(tester);
+      final l10n = l10nOf(tester);
+
+      await tester.tap(find.text(l10n.healthSyncStopImporting));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.healthSyncStopImportingTitle), findsOneWidget);
+
+      await tester.tap(find.text(l10n.healthSyncStopImporting).last);
+      await tester.pumpAndSettle();
+
+      expect(service.disconnectCallCount, 1);
+      expect(find.text(l10n.healthSyncAuthorize), findsOneWidget);
       addTearDown(controller.dispose);
     });
 

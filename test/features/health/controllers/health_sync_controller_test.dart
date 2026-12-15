@@ -4,7 +4,6 @@ import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/controllers/health_sync_controller.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
-import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
@@ -14,6 +13,7 @@ import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../fakes/fake_health_access_service.dart';
 import '../fakes/fake_health_auto_sync_service.dart';
 import '../fakes/fake_health_sync_service.dart';
 
@@ -37,6 +37,7 @@ void main() {
   );
 
   late FakeHealthSyncService service;
+  late FakeHealthAccessService access;
   late HealthSyncController controller;
 
   setUp(() {
@@ -44,8 +45,10 @@ void main() {
       sdkStatus: HealthSdkStatus.available,
       authStatus: HealthAuthorizationStatus.notDetermined,
     );
+    access = FakeHealthAccessService();
     controller = HealthSyncController(
       service: service,
+      access: access,
       autoSync: FakeHealthAutoSyncService(),
       diagnostics: const NoopDiagnosticsRecorder(),
     );
@@ -58,6 +61,7 @@ void main() {
       final localService = FakeHealthSyncService();
       final localController = HealthSyncController(
         service: localService,
+        access: FakeHealthAccessService(),
         autoSync: FakeHealthAutoSyncService(),
         diagnostics: const NoopDiagnosticsRecorder(),
       );
@@ -72,20 +76,10 @@ void main() {
     group('loadStatus', () {
       test('updates sdkStatus and authStatus on success', () async {
         service.authStatus = HealthAuthorizationStatus.granted;
-        service.accessDetailsValue = const HealthDataAccessDetails(
-          canInspectIndividualPermissions: true,
-          workouts: HealthDataAccessStatus.allowed,
-          workoutRoutes: HealthDataAccessStatus.needsAttention,
-          heartRate: HealthDataAccessStatus.allowed,
-        );
         await controller.loadStatus();
 
         expect(controller.state.sdkStatus, HealthSdkStatus.available);
         expect(controller.state.authStatus, HealthAuthorizationStatus.granted);
-        expect(
-          controller.state.accessDetails.workoutRoutes,
-          HealthDataAccessStatus.needsAttention,
-        );
         expect(controller.state.error, isNull);
       });
 
@@ -201,6 +195,7 @@ void main() {
         controller.dispose();
         controller = HealthSyncController(
           service: service,
+          access: FakeHealthAccessService(),
           autoSync: FakeHealthAutoSyncService(),
           diagnostics: const NoopDiagnosticsRecorder(),
           uploadCompletedSignal: uploadCompleted.stream,
@@ -226,7 +221,7 @@ void main() {
 
     group('requestAccess', () {
       test('updates authStatus to granted', () async {
-        service.authStatus = HealthAuthorizationStatus.granted;
+        access.requestResult = HealthAuthorizationStatus.granted;
         await controller.requestAccess();
 
         expect(controller.state.authStatus, HealthAuthorizationStatus.granted);
@@ -234,7 +229,7 @@ void main() {
       });
 
       test('stores error when service throws', () async {
-        service.nextError = const AppException(
+        access.nextError = const AppException(
           AppErrorCode.healthPermissionDenied,
         );
         await controller.requestAccess();

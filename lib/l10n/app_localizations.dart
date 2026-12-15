@@ -2340,11 +2340,59 @@ abstract class AppLocalizations {
   /// **'Health access'**
   String get healthAccessScreenTitle;
 
-  /// Section heading for health data categories - Used in: health_access_screen.dart
+  /// Subtitle of the Health access row - Used in: settings_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Requested data'**
-  String get healthAccessRequestedData;
+  /// **'Save recordings and import workouts'**
+  String get healthAccessSettingsSubtitle;
+
+  /// Header of the section about saving recordings to Health - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Saving'**
+  String get healthAccessSaveSection;
+
+  /// Shown when the app may save workouts to Health - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Endurain can save workouts.'**
+  String get healthAccessSaveAllowed;
+
+  /// Header of the section about importing workouts from Health - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Importing'**
+  String get healthAccessImportSection;
+
+  /// Shown to a guest in place of the import section - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to an Endurain server to import workouts.'**
+  String get healthAccessImportSignedOut;
+
+  /// iOS note that read access cannot be seen by the app - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'iOS doesn\'t tell apps whether they may read Health data. If workouts are missing when you import, check Endurain\'s read access in the Health app.'**
+  String get healthAccessReadNoticeIos;
+
+  /// iOS button that explains where to change health access - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'How to change access'**
+  String get healthAccessHowToChange;
+
+  /// Where to change health access in the iOS Health app - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Health app, tap your profile picture, then Apps and Services, and select Endurain. Turn on what Endurain may share to save your recordings, and what it may read to import your workouts.'**
+  String get healthAccessHowToChangeIos;
+
+  /// Button that asks for health access, for saving and importing - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access'**
+  String get healthAccessAllow;
 
   /// Health data category - Used in: health_access_screen.dart
   ///
@@ -2382,58 +2430,16 @@ abstract class AppLocalizations {
   /// **'Managed in system settings'**
   String get healthAccessManagedBySystem;
 
-  /// Apple HealthKit read-permission limitation - Used in: health_access_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'HealthKit does not disclose which data Endurain can read. Review access in the Health app.'**
-  String get healthAccessSystemManagedNotice;
-
-  /// Action to request or re-request health data access - Used in: health_access_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Review health access'**
-  String get healthAccessReview;
-
-  /// Action that explains how to change HealthKit read access - Used in: health_access_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'How to review access'**
-  String get healthAccessReviewIos;
-
-  /// Destructive action that disconnects health sync and clears import provenance - Used in: health_access_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Disconnect health data'**
-  String get healthAccessDisconnect;
-
-  /// Health disconnect confirmation title - Used in: health_access_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Disconnect health data?'**
-  String get healthAccessDisconnectTitle;
-
-  /// Health disconnect confirmation explanation - Used in: health_access_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Automatic import and local import history for this server will be reset. Existing activities stay in your history.'**
-  String get healthAccessDisconnectMessage;
-
-  /// Instructions for changing HealthKit read access - Used in: health_access_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Open the Health app, tap your profile picture, then Apps and Services. Select Endurain and update the data categories.'**
-  String get healthAccessReviewIosInstructions;
-
   /// Title of the dialog guiding the user to Health Connect after access was denied - Used in: health_access_screen.dart
   ///
   /// In en, this message translates to:
   /// **'Allow access in Health Connect'**
   String get healthAccessBlockedTitle;
 
-  /// Explains that Health Connect no longer shows its permission prompt and asks the user to allow access there - Used in: health_access_screen.dart
+  /// Shown when Health Connect no longer shows its permission dialog - Used in: health_access_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Health Connect stops asking after access has been declined twice. Open Health Connect to allow Endurain to read your workouts, routes and heart rate.'**
+  /// **'Health Connect stops asking after access has been declined twice. Open Health Connect to allow Endurain to save and read workouts, routes, distance and heart rate.'**
   String get healthAccessBlockedMessage;
 
   /// Confirm button that opens the Health Connect permission screen - Used in: health_access_screen.dart
@@ -2550,65 +2556,53 @@ abstract class AppLocalizations {
   /// **'New workouts, when the app opens and, if allowed, in the background.'**
   String get healthSyncAutoSyncSubtitle;
 
+  /// Button that stops importing workouts - Used in: health_sync_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Stop importing'**
+  String get healthSyncStopImporting;
+
+  /// Title of the dialog confirming to stop importing - Used in: health_sync_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Stop importing workouts?'**
+  String get healthSyncStopImportingTitle;
+
+  /// Message of the dialog confirming to stop importing - Used in: health_sync_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic import turns off and this phone forgets which workouts it imported for this server. Imported activities stay in your history, and Endurain keeps its health access.'**
+  String get healthSyncStopImportingMessage;
+
   /// Badge on a workout row whose route Health Connect withholds, so it cannot be imported yet - Used in: health_workout_row.dart
   ///
   /// In en, this message translates to:
   /// **'Non-importable'**
   String get healthSyncBadgeNonImportable;
 
-  /// Settings tile label and screen title for saving recordings to Apple Health or Health Connect - Used in: settings_screen.dart, health_save_settings_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Save to health'**
-  String get healthSaveSettingsTitle;
-
-  /// Settings tile subtitle - Used in: settings_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Add your recordings to your health platform'**
-  String get healthSaveSettingsSubtitle;
-
-  /// Switch label - Used in: health_save_settings_screen.dart
+  /// Switch label - Used in: health_access_screen.dart
   ///
   /// In en, this message translates to:
   /// **'Save recordings'**
   String get healthSaveToggleLabel;
 
-  /// Switch description on iOS - Used in: health_save_settings_screen.dart
+  /// Switch description on iOS - Used in: health_access_screen.dart
   ///
   /// In en, this message translates to:
   /// **'Each workout you record on this iPhone is added to Apple Health, with its route, distance and heart rate. Apple Watch saves its own workouts.'**
   String get healthSaveToggleDescriptionIos;
 
-  /// Switch description on Android - Used in: health_save_settings_screen.dart
+  /// Switch description on Android - Used in: health_access_screen.dart
   ///
   /// In en, this message translates to:
   /// **'Each workout you record on this phone or on your Wear OS watch is added to Health Connect, with its route, distance and heart rate.'**
   String get healthSaveToggleDescriptionAndroid;
 
-  /// Shown when saving is on but access is missing - Used in: health_save_settings_screen.dart
+  /// Shown when saving is on but access is missing - Used in: health_access_screen.dart
   ///
   /// In en, this message translates to:
   /// **'Endurain is not allowed to save workouts.'**
   String get healthSaveAccessMissing;
-
-  /// How to allow saving on iOS - Used in: health_save_settings_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'If no prompt appears, open the Health app, tap your profile picture, then Apps and Services. Select Endurain and allow it to share Workouts, Workout Routes, distances and Heart Rate.'**
-  String get healthSaveAccessHintIos;
-
-  /// How to allow saving on Android - Used in: health_save_settings_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'If no prompt appears, open Health Connect and allow Endurain to write exercise, exercise routes, distance and heart rate.'**
-  String get healthSaveAccessHintAndroid;
-
-  /// Button that asks for access to save workouts - Used in: health_save_settings_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Allow access'**
-  String get healthSaveAllowAccess;
 
   /// Segment label for workouts available to import - Used in: health_sync_screen.dart
   ///

@@ -90,37 +90,32 @@ void main() {
       ]);
     });
 
-    test(
-      'requests every data type read by the Android workout reader',
-      () async {
-        final health = _FakeHealth(
-          hasPermissionsResult: true,
-          requestAuthorizationResult: true,
-        );
-        final adapter = HealthPackagePlatformAdapter(
-          health: health,
-          targetPlatform: () => TargetPlatform.android,
-        );
+    test('asks to read and save everything in one Android request', () async {
+      final health = _FakeHealth(
+        hasPermissionsResult: true,
+        requestAuthorizationResult: true,
+      );
+      final adapter = HealthPackagePlatformAdapter(
+        health: health,
+        targetPlatform: () => TargetPlatform.android,
+      );
 
-        final result = await adapter.requestAuthorization();
+      final result = await adapter.requestAuthorization();
 
-        expect(result, HealthAuthorizationStatus.granted);
-        expect(health.lastRequestAuthorizationTypes, [
-          HealthDataType.WORKOUT,
-          HealthDataType.WORKOUT_ROUTE,
-          HealthDataType.HEART_RATE,
-          HealthDataType.DISTANCE_DELTA,
-        ]);
-        expect(health.lastRequestAuthorizationAccess, [
-          HealthDataAccess.READ,
-          HealthDataAccess.READ,
-          HealthDataAccess.READ,
-          HealthDataAccess.READ,
-        ]);
-      },
-    );
+      expect(result, HealthAuthorizationStatus.granted);
+      expect(health.lastRequestAuthorizationTypes, [
+        HealthDataType.WORKOUT,
+        HealthDataType.WORKOUT_ROUTE,
+        HealthDataType.HEART_RATE,
+        HealthDataType.DISTANCE_DELTA,
+      ]);
+      expect(
+        health.lastRequestAuthorizationAccess,
+        List.filled(4, HealthDataAccess.READ_WRITE),
+      );
+    });
 
-    test('keeps the iOS request limited to imported data', () async {
+    test('asks to read and save everything in one iOS request', () async {
       final health = _FakeHealth(
         hasPermissionsResult: true,
         requestAuthorizationResult: true,
@@ -136,6 +131,15 @@ void main() {
         HealthDataType.WORKOUT,
         HealthDataType.WORKOUT_ROUTE,
         HealthDataType.HEART_RATE,
+        HealthDataType.DISTANCE_WALKING_RUNNING,
+        HealthDataType.DISTANCE_CYCLING,
+      ]);
+      expect(health.lastRequestAuthorizationAccess, [
+        HealthDataAccess.READ_WRITE,
+        HealthDataAccess.READ_WRITE,
+        HealthDataAccess.READ_WRITE,
+        HealthDataAccess.WRITE,
+        HealthDataAccess.WRITE,
       ]);
     });
 
@@ -152,6 +156,83 @@ void main() {
       expect(
         await adapter.requestAuthorization(),
         HealthAuthorizationStatus.denied,
+      );
+    });
+  });
+
+  group('HealthPackagePlatformAdapter needsAccessRequest', () {
+    test('iOS needs a request while HealthKit would show its sheet', () async {
+      final health = _FakeHealth(
+        hasPermissionsResult: null,
+        requestStatus: HealthAuthorizationRequestStatus.shouldRequest,
+      );
+      final adapter = HealthPackagePlatformAdapter(
+        health: health,
+        targetPlatform: () => TargetPlatform.iOS,
+      );
+
+      expect(await adapter.needsAccessRequest(), isTrue);
+      expect(health.lastRequestStatusTypes, [
+        HealthDataType.WORKOUT,
+        HealthDataType.WORKOUT_ROUTE,
+        HealthDataType.HEART_RATE,
+        HealthDataType.DISTANCE_WALKING_RUNNING,
+        HealthDataType.DISTANCE_CYCLING,
+      ]);
+      expect(health.lastRequestStatusAccess, [
+        HealthDataAccess.READ_WRITE,
+        HealthDataAccess.READ_WRITE,
+        HealthDataAccess.READ_WRITE,
+        HealthDataAccess.WRITE,
+        HealthDataAccess.WRITE,
+      ]);
+    });
+
+    test('iOS needs no request once every type was asked for', () async {
+      final adapter = HealthPackagePlatformAdapter(
+        health: _FakeHealth(
+          hasPermissionsResult: null,
+          requestStatus: HealthAuthorizationRequestStatus.unnecessary,
+        ),
+        targetPlatform: () => TargetPlatform.iOS,
+      );
+
+      expect(await adapter.needsAccessRequest(), isFalse);
+    });
+
+    test('iOS offers the request when the status cannot be read', () async {
+      final adapter = HealthPackagePlatformAdapter(
+        health: _FakeHealth(
+          hasPermissionsResult: null,
+          authError: PlatformException(code: 'unknown'),
+        ),
+        targetPlatform: () => TargetPlatform.iOS,
+      );
+
+      expect(await adapter.needsAccessRequest(), isTrue);
+    });
+
+    test('Android needs a request until everything is granted', () async {
+      final missing = _FakeHealth(hasPermissionsResult: false);
+      final granted = _FakeHealth(hasPermissionsResult: true);
+
+      expect(
+        await HealthPackagePlatformAdapter(
+          health: missing,
+          targetPlatform: () => TargetPlatform.android,
+        ).needsAccessRequest(),
+        isTrue,
+      );
+      expect(
+        await HealthPackagePlatformAdapter(
+          health: granted,
+          targetPlatform: () => TargetPlatform.android,
+        ).needsAccessRequest(),
+        isFalse,
+      );
+      expect(
+        granted.lastHasPermissionAccess,
+        List.filled(4, HealthDataAccess.READ_WRITE),
       );
     });
   });
@@ -1421,7 +1502,13 @@ class _FakeHealth extends Health {
     this.backgroundAuthorized = false,
     this.requestBackgroundResult = false,
     this.requestBackgroundError,
+    this.requestStatus,
   });
+
+  /// What getRequestStatusForAuthorization answers.
+  final HealthAuthorizationRequestStatus? requestStatus;
+  List<HealthDataType>? lastRequestStatusTypes;
+  List<HealthDataAccess>? lastRequestStatusAccess;
 
   final bool backgroundAvailable;
   final bool backgroundAuthorized;
@@ -1515,6 +1602,19 @@ class _FakeHealth extends Health {
       return permissionsByType[type];
     }
     return hasPermissionsResult;
+  }
+
+  @override
+  Future<HealthAuthorizationRequestStatus?> getRequestStatusForAuthorization(
+    List<HealthDataType> types, {
+    List<HealthDataAccess>? permissions,
+  }) async {
+    if (authError case final error?) {
+      Error.throwWithStackTrace(error, StackTrace.current);
+    }
+    lastRequestStatusTypes = types;
+    lastRequestStatusAccess = permissions;
+    return requestStatus;
   }
 
   @override

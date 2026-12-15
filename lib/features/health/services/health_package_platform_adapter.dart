@@ -5,6 +5,7 @@ import 'package:endurain/features/health/models/health_data_access_details.dart'
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_changes.dart';
+import 'package:endurain/features/health/services/health_data_types.dart';
 import 'package:endurain/features/health/services/health_heart_rate_index.dart';
 import 'package:endurain/features/health/services/health_platform_adapter.dart';
 import 'package:endurain/features/health/services/health_read_failure.dart';
@@ -14,15 +15,6 @@ import 'package:endurain/features/health/services/health_workout_mapper.dart';
 import 'package:endurain/features/health/services/heart_rate_series_reader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
-
-const _coreReadTypes = [
-  HealthDataType.WORKOUT,
-  HealthDataType.WORKOUT_ROUTE,
-  HealthDataType.HEART_RATE,
-];
-
-/// Only what the import uses: Play rejects unused Health Connect reads.
-const _androidWorkoutSummaryReadTypes = [HealthDataType.DISTANCE_DELTA];
 
 /// [HealthPlatformAdapter] backed by the `health` Flutter package.
 ///
@@ -64,11 +56,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   bool _historyAccessDeclined = false;
   Future<void>? _configureOnce;
 
-  List<HealthDataType> get _readTypes => [
-    ..._coreReadTypes,
-    if (_targetPlatform() == TargetPlatform.android)
-      ..._androidWorkoutSummaryReadTypes,
-  ];
+  List<HealthDataType> get _readTypes => healthReadTypes(_targetPlatform());
 
   List<HealthDataAccess> get _readAccess =>
       List.filled(_readTypes.length, HealthDataAccess.READ);
@@ -122,9 +110,10 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   Future<HealthAuthorizationStatus> requestAuthorization() async {
     try {
       await _ensureConfigured();
+      final request = healthAccessRequest(_targetPlatform());
       var granted = await _health.requestAuthorization(
-        _readTypes,
-        permissions: _readAccess,
+        request.types,
+        permissions: request.permissions,
       );
       if (granted && _targetPlatform() == TargetPlatform.android) {
         granted =
@@ -184,9 +173,6 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   Future<HealthDataAccessDetails> getAccessDetails() async {
     // HealthKit deliberately hides read grants, including when authorization
     // has succeeded. Never infer or display individual iOS read permissions.
-    if (_targetPlatform() == TargetPlatform.iOS) {
-      return const HealthDataAccessDetails.systemManaged();
-    }
     if (_targetPlatform() != TargetPlatform.android) {
       return const HealthDataAccessDetails.systemManaged();
     }
@@ -224,12 +210,25 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   }
 
   @override
-  Future<void> revokePermissions() async {
+  Future<bool> needsAccessRequest() async {
+    final request = healthAccessRequest(_targetPlatform());
     try {
       await _ensureConfigured();
-      await _health.revokePermissions();
-    } catch (error) {
-      throw AppException(AppErrorCode.healthPermissionDenied, cause: error);
+      if (_targetPlatform() == TargetPlatform.iOS) {
+        final status = await _health.getRequestStatusForAuthorization(
+          request.types,
+          permissions: request.permissions,
+        );
+        return status != HealthAuthorizationRequestStatus.unnecessary;
+      }
+      return await _health.hasPermissions(
+            request.types,
+            permissions: request.permissions,
+          ) !=
+          true;
+    } catch (_) {
+      // Unknown: offering it is harmless, it shows nothing once all is asked.
+      return true;
     }
   }
 

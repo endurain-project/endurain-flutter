@@ -1311,7 +1311,35 @@ class AppLocalizationsRo extends AppLocalizations {
   String get healthAccessScreenTitle => 'Acces la datele de sănătate';
 
   @override
-  String get healthAccessRequestedData => 'Date solicitate';
+  String get healthAccessSettingsSubtitle =>
+      'Salvează înregistrările și importă antrenamente';
+
+  @override
+  String get healthAccessSaveSection => 'Salvare';
+
+  @override
+  String get healthAccessSaveAllowed => 'Endurain poate salva antrenamente.';
+
+  @override
+  String get healthAccessImportSection => 'Import';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Conectați-vă la un server Endurain pentru a importa antrenamente.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS nu le spune aplicațiilor dacă pot citi datele din Sănătate. Dacă lipsesc antrenamente la import, verificați accesul de citire al Endurain în aplicația Sănătate.';
+
+  @override
+  String get healthAccessHowToChange => 'Cum modificați accesul';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Deschideți aplicația Sănătate, atingeți fotografia de profil, apoi Aplicații și servicii și selectați Endurain. Activați ce poate partaja Endurain pentru a vă salva înregistrările și ce poate citi pentru a vă importa antrenamentele.';
+
+  @override
+  String get healthAccessAllow => 'Permite accesul';
 
   @override
   String get healthAccessWorkouts => 'Antrenamente';
@@ -1332,35 +1360,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get healthAccessManagedBySystem => 'Gestionat în setările sistemului';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit nu indică ce date poate citi Endurain. Verificați accesul în aplicația Sănătate.';
-
-  @override
-  String get healthAccessReview => 'Verificați accesul la datele de sănătate';
-
-  @override
-  String get healthAccessReviewIos => 'Cum se verifică accesul';
-
-  @override
-  String get healthAccessDisconnect => 'Deconectează datele de sănătate';
-
-  @override
-  String get healthAccessDisconnectTitle => 'Deconectați datele de sănătate?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Importul automat și istoricul local al importurilor pentru acest server vor fi resetate. Activitățile existente rămân în istoric.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Deschideți aplicația Sănătate, atingeți fotografia de profil, apoi Aplicații și servicii. Selectați Endurain și actualizați categoriile de date.';
-
-  @override
   String get healthAccessBlockedTitle => 'Permite accesul în Health Connect';
 
   @override
   String get healthAccessBlockedMessage =>
-      'Health Connect nu mai întreabă după ce accesul a fost refuzat de două ori. Deschide Health Connect pentru a permite Endurain să citească antrenamentele, traseele și pulsul tău.';
+      'Health Connect nu mai întreabă după ce accesul a fost refuzat de două ori. Deschideți Health Connect pentru a permite Endurain să salveze și să citească antrenamente, trasee, distanță și ritm cardiac.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Deschide Health Connect';
@@ -1439,14 +1443,17 @@ class AppLocalizationsRo extends AppLocalizations {
       'Antrenamentele noi, la deschiderea aplicației și, dacă este permis, în fundal.';
 
   @override
+  String get healthSyncStopImporting => 'Oprește importul';
+
+  @override
+  String get healthSyncStopImportingTitle => 'Opriți importul antrenamentelor?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Importul automat se dezactivează, iar acest telefon uită ce antrenamente a importat pentru acest server. Activitățile importate rămân în istoric, iar Endurain își păstrează accesul la datele de sănătate.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'Neimportabil';
-
-  @override
-  String get healthSaveSettingsTitle => 'Salvează în sănătate';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Adaugă înregistrările tale în platforma de sănătate';
 
   @override
   String get healthSaveToggleLabel => 'Salvează înregistrările';
@@ -1462,17 +1469,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get healthSaveAccessMissing =>
       'Endurain nu are permisiunea de a salva antrenamente.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Dacă nu apare nicio solicitare, deschide aplicația Sănătate, atinge poza de profil, apoi Aplicații și servicii. Selectează Endurain și permite partajarea Antrenamentelor, Traseelor antrenamentelor, distanțelor și Pulsului.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Dacă nu apare nicio solicitare, deschide Health Connect și permite Endurain să scrie exerciții, trasee de exerciții, distanța și pulsul.';
-
-  @override
-  String get healthSaveAllowAccess => 'Permite accesul';
 
   @override
   String get healthSyncViewAvailable => 'Disponibile';

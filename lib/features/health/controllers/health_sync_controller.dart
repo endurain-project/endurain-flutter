@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
-import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_sync_state.dart';
+import 'package:endurain/features/health/services/health_access_service.dart';
 import 'package:endurain/features/health/services/health_auto_sync_service.dart';
 import 'package:endurain/features/health/services/health_sync_service.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
@@ -22,6 +22,7 @@ import 'package:endurain/shared/state/safe_notifier.dart';
 class HealthSyncController extends SafeNotifier {
   HealthSyncController({
     required this._service,
+    required this._access,
     required this._autoSync,
     DiagnosticsRecorder? diagnostics,
     Stream<void>? uploadCompletedSignal,
@@ -39,6 +40,7 @@ class HealthSyncController extends SafeNotifier {
   }
 
   final HealthSyncService _service;
+  final HealthAccessService _access;
   final HealthAutoSyncService _autoSync;
   final DiagnosticsRecorder _diagnostics;
   bool _refreshImportedAfterCurrentLoad = false;
@@ -64,12 +66,10 @@ class HealthSyncController extends SafeNotifier {
       final sdkStatus = await _service.status();
       HealthAuthorizationStatus authStatus =
           HealthAuthorizationStatus.notDetermined;
-      var accessDetails = const HealthDataAccessDetails.systemManaged();
       var autoSync = false;
       DateTime? lastSyncAt;
       if (sdkStatus == HealthSdkStatus.available) {
         authStatus = await _service.currentAuthorizationStatus();
-        accessDetails = await _service.accessDetails();
         autoSync = await _autoSync.isEnabled();
         lastSyncAt = await _service.lastSyncAt();
       }
@@ -77,7 +77,6 @@ class HealthSyncController extends SafeNotifier {
         _state.copyWith(
           sdkStatus: sdkStatus,
           authStatus: authStatus,
-          accessDetails: accessDetails,
           autoSync: autoSync,
           lastSyncAt: lastSyncAt,
           isCheckingStatus: false,
@@ -123,15 +122,14 @@ class HealthSyncController extends SafeNotifier {
 
   // ── Authorization ──────────────────────────────────────────────────────────
 
-  /// Requests health data access from the platform.
+  /// Asks for the app's health access (saving and importing together).
   ///
   /// On completion the state reflects the new [HealthAuthorizationStatus]. When
   /// access is granted the importable workout list is fetched automatically.
   Future<void> requestAccess() async {
     _update(_state.copyWith(isCheckingStatus: true, error: null));
     try {
-      final authStatus = await _service.requestAccess();
-      final accessDetails = await _service.accessDetails();
+      final authStatus = await _access.requestAccess();
       // When denied, surface an error so the UI shows feedback rather than
       // silently resetting to the same "Connect" button with no message.
       // This covers both an explicit user denial and the Health Connect
@@ -139,7 +137,6 @@ class HealthSyncController extends SafeNotifier {
       _update(
         _state.copyWith(
           authStatus: authStatus,
-          accessDetails: accessDetails,
           isCheckingStatus: false,
           error: authStatus == HealthAuthorizationStatus.denied
               ? const AppException(AppErrorCode.healthPermissionDenied)
@@ -167,7 +164,7 @@ class HealthSyncController extends SafeNotifier {
   Future<void> installHealthConnect() async {
     _update(_state.copyWith(isCheckingStatus: true, error: null));
     try {
-      await _service.installHealthConnect();
+      await _access.installHealthConnect();
       await loadStatus();
     } catch (error) {
       final e = _asAppException(error);
@@ -179,6 +176,8 @@ class HealthSyncController extends SafeNotifier {
     }
   }
 
+  /// Stops the import for the signed-in account; the health access stays, as
+  /// saving recordings uses it too.
   Future<void> disconnect() async {
     try {
       await _service.disconnect();

@@ -1,5 +1,6 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_workout_save.dart';
+import 'package:endurain/features/health/services/health_data_types.dart';
 import 'package:endurain/features/health/services/health_workout_save_adapter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -53,8 +54,8 @@ abstract final class HealthWorkoutSaveChannelContract {
   };
 }
 
-/// [HealthWorkoutSaveAdapter] that asks for access and reads heart rate
-/// through the `health` plugin, and saves through
+/// [HealthWorkoutSaveAdapter] that checks access and reads heart rate through
+/// the `health` plugin, and saves through
 /// [HealthWorkoutSaveChannelContract].
 ///
 /// The plugin cannot save a workout with its route, pauses and samples as one
@@ -75,33 +76,10 @@ class HealthPackageWorkoutSaveAdapter implements HealthWorkoutSaveAdapter {
   final MethodChannel _channel;
   Future<void>? _configureOnce;
 
-  /// Everything a saved workout holds. Distance has one type in Health
-  /// Connect and one per activity in HealthKit.
-  List<HealthDataType> get _writeTypes => [
-    HealthDataType.WORKOUT,
-    HealthDataType.WORKOUT_ROUTE,
-    HealthDataType.HEART_RATE,
-    if (_platform == TargetPlatform.android)
-      HealthDataType.DISTANCE_DELTA
-    else ...[
-      HealthDataType.DISTANCE_WALKING_RUNNING,
-      HealthDataType.DISTANCE_CYCLING,
-    ],
-  ];
+  List<HealthDataType> get _writeTypes => healthWriteTypes(_platform);
 
   List<HealthDataAccess> get _writeAccess =>
       List.filled(_writeTypes.length, HealthDataAccess.WRITE);
-
-  /// The request also asks to read heart rate, so a save can tell whether
-  /// Health has heart rate for the workout's time already. HealthKit never
-  /// tells whether reading was allowed, so [hasWriteAccess] checks writes
-  /// only.
-  List<HealthDataAccess> get _requestedAccess => [
-    for (final type in _writeTypes)
-      type == HealthDataType.HEART_RATE
-          ? HealthDataAccess.READ_WRITE
-          : HealthDataAccess.WRITE,
-  ];
 
   Future<void> _ensureConfigured() => _configureOnce ??= _health.configure();
 
@@ -120,20 +98,6 @@ class HealthPackageWorkoutSaveAdapter implements HealthWorkoutSaveAdapter {
     } catch (_) {
       return false;
     }
-  }
-
-  @override
-  Future<bool> requestWriteAccess() async {
-    try {
-      await _ensureConfigured();
-      await _health.requestAuthorization(
-        _writeTypes,
-        permissions: _requestedAccess,
-      );
-    } catch (_) {
-      return false;
-    }
-    return hasWriteAccess();
   }
 
   @override

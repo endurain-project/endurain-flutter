@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Health access is in one place. Settings has a single "Health access" row, shown when signed out too, replacing "Save to health" and the separate Health Sync row. Its screen has a "Saving" section, with the save toggle and whether saving is allowed, and an "Importing" section, with the read access for workouts, workout routes and heart rate and a link to Health Sync. Signed out, it says that importing needs an account. Device Access → Health opens the same screen and shows its status signed out too.
+- The app asks for Apple Health and Health Connect access once, for reading and writing together, the first time either saving or importing needs it. On iPhone, once iOS no longer shows the access sheet, the screen explains how to change access in the Health app instead of a button that does nothing.
+- "Disconnect" on the Health access screen is now "Stop importing" on the Health Sync screen. It stops the import but leaves the Health access in place, so saving keeps working.
+
+### Fixed
+
+- Allowing "Save to health" could leave the import without a way to ask for read access again. Saving and importing now share one request, and the Health access screen says where to turn on access that iOS or Health Connect no longer asks for.
+
 ## [v0.13.0+26] - 2026-12-15
 
 This release requires Endurain server v0.22 or newer, and shows the activity numbers the server computes. It saves recorded workouts to Apple Health and Health Connect, imports health workouts in the background, uploads workouts without a GPS route, and adds signing up, account deletion and a Live Activity on iPhone. The Apple Watch and Wear OS apps gain pace, auto-pause, complications and status notes, and the app adapts to tablets and foldables. The minimum iOS version is now 17.0. Older app versions cannot upload activities to a v0.22 server.

@@ -1280,7 +1280,35 @@ class AppLocalizationsLt extends AppLocalizations {
   String get healthAccessScreenTitle => 'Prieiga prie sveikatos duomenų';
 
   @override
-  String get healthAccessRequestedData => 'Prašomi duomenys';
+  String get healthAccessSettingsSubtitle =>
+      'Įrašyti treniruotes ir importuoti treniruotes';
+
+  @override
+  String get healthAccessSaveSection => 'Įrašymas';
+
+  @override
+  String get healthAccessSaveAllowed => 'Endurain gali įrašyti treniruotes.';
+
+  @override
+  String get healthAccessImportSection => 'Importavimas';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Norėdami importuoti treniruotes, prisijunkite prie Endurain serverio.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      '„iOS“ nepraneša programoms, ar jos gali skaityti „Sveikatos“ duomenis. Jei importuojant trūksta treniruočių, patikrinkite Endurain skaitymo prieigą programoje „Sveikata“.';
+
+  @override
+  String get healthAccessHowToChange => 'Kaip pakeisti prieigą';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Atidarykite programą „Sveikata“, bakstelėkite savo profilio nuotrauką, tada „Programos ir paslaugos“ ir pasirinkite Endurain. Įjunkite, ką Endurain gali bendrinti, kad įrašytų jūsų treniruotes, ir ką gali skaityti, kad importuotų jūsų treniruotes.';
+
+  @override
+  String get healthAccessAllow => 'Leisti prieigą';
 
   @override
   String get healthAccessWorkouts => 'Treniruotės';
@@ -1301,35 +1329,11 @@ class AppLocalizationsLt extends AppLocalizations {
   String get healthAccessManagedBySystem => 'Tvarkoma sistemos nustatymuose';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      '„HealthKit“ neatskleidžia, kokius duomenis Endurain gali nuskaityti. Peržiūrėkite prieigą programoje „Sveikata“.';
-
-  @override
-  String get healthAccessReview => 'Peržiūrėti prieigą prie sveikatos duomenų';
-
-  @override
-  String get healthAccessReviewIos => 'Kaip peržiūrėti prieigą';
-
-  @override
-  String get healthAccessDisconnect => 'Atjungti sveikatos duomenis';
-
-  @override
-  String get healthAccessDisconnectTitle => 'Atjungti sveikatos duomenis?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Šio serverio automatinis importas ir vietinė importavimo istorija bus nustatyti iš naujo. Esamos veiklos liks istorijoje.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Atidarykite programą „Sveikata“, bakstelėkite savo profilio nuotrauką, tada „Programos ir paslaugos“. Pasirinkite Endurain ir atnaujinkite duomenų kategorijas.';
-
-  @override
   String get healthAccessBlockedTitle => 'Leiskite prieigą „Health Connect“';
 
   @override
   String get healthAccessBlockedMessage =>
-      '„Health Connect“ nustoja klausti, kai prieiga buvo du kartus atmesta. Atidarykite „Health Connect“, kad leistumėte „Endurain“ skaityti jūsų treniruotes, maršrutus ir pulsą.';
+      '„Health Connect“ nustoja klausti, kai prieiga atmetama du kartus. Atidarykite „Health Connect“ ir leiskite Endurain įrašyti bei skaityti treniruotes, maršrutus, atstumą ir pulsą.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Atidaryti „Health Connect“';
@@ -1401,14 +1405,18 @@ class AppLocalizationsLt extends AppLocalizations {
       'Naujas treniruotes atidarius programą ir, jei leidžiama, fone.';
 
   @override
+  String get healthSyncStopImporting => 'Sustabdyti importavimą';
+
+  @override
+  String get healthSyncStopImportingTitle =>
+      'Sustabdyti treniruočių importavimą?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automatinis importavimas išjungiamas, o šis telefonas pamiršta, kurias treniruotes importavo šiam serveriui. Importuotos veiklos lieka jūsų istorijoje, o Endurain išlaiko prieigą prie sveikatos duomenų.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'Negalima importuoti';
-
-  @override
-  String get healthSaveSettingsTitle => 'Įrašyti į sveikatos duomenis';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Pridėkite savo įrašus į sveikatos platformą';
 
   @override
   String get healthSaveToggleLabel => 'Įrašyti treniruotes';
@@ -1424,17 +1432,6 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get healthSaveAccessMissing =>
       'Endurain neleidžiama įrašyti treniruočių.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Jei užklausa nepasirodo, atidarykite programą Sveikata, palieskite savo profilio nuotrauką, tada Programos ir paslaugos. Pasirinkite Endurain ir leiskite bendrinti treniruotes, treniruočių maršrutus, atstumus ir pulsą.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Jei užklausa nepasirodo, atidarykite Health Connect ir leiskite Endurain rašyti mankštą, mankštos maršrutus, atstumą ir pulsą.';
-
-  @override
-  String get healthSaveAllowAccess => 'Leisti prieigą';
 
   @override
   String get healthSyncViewAvailable => 'Galimos';

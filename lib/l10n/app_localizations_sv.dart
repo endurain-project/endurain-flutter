@@ -1286,7 +1286,35 @@ class AppLocalizationsSv extends AppLocalizations {
   String get healthAccessScreenTitle => 'Åtkomst till hälsodata';
 
   @override
-  String get healthAccessRequestedData => 'Begärda data';
+  String get healthAccessSettingsSubtitle =>
+      'Spara inspelningar och importera träningspass';
+
+  @override
+  String get healthAccessSaveSection => 'Sparande';
+
+  @override
+  String get healthAccessSaveAllowed => 'Endurain får spara träningspass.';
+
+  @override
+  String get healthAccessImportSection => 'Import';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Logga in på en Endurain-server för att importera träningspass.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS berättar inte för appar om de får läsa data från Hälsa. Om träningspass saknas när du importerar, kontrollera Endurains läsbehörighet i appen Hälsa.';
+
+  @override
+  String get healthAccessHowToChange => 'Så ändrar du åtkomsten';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Öppna appen Hälsa, tryck på din profilbild, sedan på Appar och tjänster, och välj Endurain. Slå på det Endurain får dela för att spara dina inspelningar och det den får läsa för att importera dina träningspass.';
+
+  @override
+  String get healthAccessAllow => 'Tillåt åtkomst';
 
   @override
   String get healthAccessWorkouts => 'Träningspass';
@@ -1307,35 +1335,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get healthAccessManagedBySystem => 'Hanteras i systeminställningar';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit avslöjar inte vilka data Endurain kan läsa. Granska åtkomsten i appen Hälsa.';
-
-  @override
-  String get healthAccessReview => 'Granska åtkomst till hälsodata';
-
-  @override
-  String get healthAccessReviewIos => 'Så granskar du åtkomsten';
-
-  @override
-  String get healthAccessDisconnect => 'Koppla från hälsodata';
-
-  @override
-  String get healthAccessDisconnectTitle => 'Koppla från hälsodata?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Automatisk import och lokal importhistorik för den här servern återställs. Befintliga aktiviteter finns kvar i historiken.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Öppna appen Hälsa, tryck på din profilbild och sedan på Appar och tjänster. Välj Endurain och uppdatera datakategorierna.';
-
-  @override
   String get healthAccessBlockedTitle => 'Tillåt åtkomst i Health Connect';
 
   @override
   String get healthAccessBlockedMessage =>
-      'Health Connect slutar fråga när åtkomst har nekats två gånger. Öppna Health Connect för att låta Endurain läsa dina träningspass, rutter och puls.';
+      'Health Connect slutar fråga när åtkomst har nekats två gånger. Öppna Health Connect för att låta Endurain spara och läsa träningspass, rutter, distans och puls.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Öppna Health Connect';
@@ -1407,14 +1411,18 @@ class AppLocalizationsSv extends AppLocalizations {
       'Nya träningspass när appen öppnas och, om det är tillåtet, i bakgrunden.';
 
   @override
+  String get healthSyncStopImporting => 'Sluta importera';
+
+  @override
+  String get healthSyncStopImportingTitle =>
+      'Vill du sluta importera träningspass?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automatisk import stängs av och den här telefonen glömmer vilka träningspass den har importerat för den här servern. Importerade aktiviteter finns kvar i din historik, och Endurain behåller sin åtkomst till hälsodata.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'Ej importerbar';
-
-  @override
-  String get healthSaveSettingsTitle => 'Spara i hälsa';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Lägg till dina inspelningar i din hälsoplattform';
 
   @override
   String get healthSaveToggleLabel => 'Spara inspelningar';
@@ -1430,17 +1438,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get healthSaveAccessMissing =>
       'Endurain har inte behörighet att spara träningspass.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Om ingen förfrågan visas öppnar du appen Hälsa, trycker på din profilbild och sedan på Appar och tjänster. Välj Endurain och tillåt delning av Träningspass, Träningsrutter, distanser och Puls.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Om ingen förfrågan visas öppnar du Health Connect och tillåter Endurain att skriva träning, träningsrutter, distans och puls.';
-
-  @override
-  String get healthSaveAllowAccess => 'Tillåt åtkomst';
 
   @override
   String get healthSyncViewAvailable => 'Tillgängliga';

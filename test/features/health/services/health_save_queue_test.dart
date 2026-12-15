@@ -30,6 +30,8 @@ void main() {
   late HealthSaveSettingsRepository settings;
   late FakeHealthWorkoutSaveAdapter adapter;
   late int settledCount;
+  late int requests;
+  late bool grantOnRequest;
 
   setUp(() async {
     now = DateTime.utc(2026, 6, 3, 10);
@@ -44,6 +46,8 @@ void main() {
     );
     adapter = FakeHealthWorkoutSaveAdapter();
     settledCount = 0;
+    requests = 0;
+    grantOnRequest = false;
   });
 
   tearDown(() async {
@@ -55,6 +59,10 @@ void main() {
     store: store,
     settings: settings,
     adapter: adapter,
+    requestAccess: () async {
+      requests++;
+      adapter.writeAccess = grantOnRequest;
+    },
     localActivities: activities,
     backoff: RetryBackoff(random: () => 0),
     maxAttempts: maxAttempts,
@@ -172,6 +180,7 @@ void main() {
         store: store,
         settings: settings,
         adapter: const UnsupportedHealthWorkoutSaveAdapter(),
+        requestAccess: () async {},
         localActivities: activities,
       );
 
@@ -250,7 +259,7 @@ void main() {
 
       await queue().drain();
 
-      expect(adapter.requests, 0);
+      expect(requests, 0);
       expect(adapter.saved, isEmpty);
       expect(await pendingIds(), ['a']);
     });
@@ -329,18 +338,18 @@ void main() {
 
   group('saveAfterRecording', () {
     test('asks for access once, then saves', () async {
-      adapter.grantOnRequest = true;
+      grantOnRequest = true;
       await queue().enqueue(await storeRecording('a'));
 
       await queue().saveAfterRecording();
 
-      expect(adapter.requests, 1);
+      expect(requests, 1);
       expect(await settings.isAccessRequested(), isTrue);
       expect(adapter.saved.single.id, 'a');
 
       await queue().enqueue(await storeRecording('b'));
       await queue().saveAfterRecording();
-      expect(adapter.requests, 1);
+      expect(requests, 1);
       expect(adapter.saved.last.id, 'b');
     });
 
@@ -351,14 +360,14 @@ void main() {
       await queue().enqueue(await storeRecording('b'));
       await queue().saveAfterRecording();
 
-      expect(adapter.requests, 1);
+      expect(requests, 1);
       expect(await pendingIds(), isEmpty);
     });
 
     test('does not ask while nothing is pending', () async {
       await queue().saveAfterRecording();
 
-      expect(adapter.requests, 0);
+      expect(requests, 0);
       expect(await settings.isAccessRequested(), isFalse);
     });
   });

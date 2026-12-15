@@ -1269,7 +1269,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthAccessScreenTitle => 'Health access';
 
   @override
-  String get healthAccessRequestedData => 'Requested data';
+  String get healthAccessSettingsSubtitle =>
+      'Save recordings and import workouts';
+
+  @override
+  String get healthAccessSaveSection => 'Saving';
+
+  @override
+  String get healthAccessSaveAllowed => 'Endurain can save workouts.';
+
+  @override
+  String get healthAccessImportSection => 'Importing';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Sign in to an Endurain server to import workouts.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS doesn\'t tell apps whether they may read Health data. If workouts are missing when you import, check Endurain\'s read access in the Health app.';
+
+  @override
+  String get healthAccessHowToChange => 'How to change access';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Open the Health app, tap your profile picture, then Apps and Services, and select Endurain. Turn on what Endurain may share to save your recordings, and what it may read to import your workouts.';
+
+  @override
+  String get healthAccessAllow => 'Allow access';
 
   @override
   String get healthAccessWorkouts => 'Workouts';
@@ -1290,35 +1318,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthAccessManagedBySystem => 'Managed in system settings';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit does not disclose which data Endurain can read. Review access in the Health app.';
-
-  @override
-  String get healthAccessReview => 'Review health access';
-
-  @override
-  String get healthAccessReviewIos => 'How to review access';
-
-  @override
-  String get healthAccessDisconnect => 'Disconnect health data';
-
-  @override
-  String get healthAccessDisconnectTitle => 'Disconnect health data?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Automatic import and local import history for this server will be reset. Existing activities stay in your history.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Open the Health app, tap your profile picture, then Apps and Services. Select Endurain and update the data categories.';
-
-  @override
   String get healthAccessBlockedTitle => 'Allow access in Health Connect';
 
   @override
   String get healthAccessBlockedMessage =>
-      'Health Connect stops asking after access has been declined twice. Open Health Connect to allow Endurain to read your workouts, routes and heart rate.';
+      'Health Connect stops asking after access has been declined twice. Open Health Connect to allow Endurain to save and read workouts, routes, distance and heart rate.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Open Health Connect';
@@ -1390,14 +1394,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'New workouts, when the app opens and, if allowed, in the background.';
 
   @override
+  String get healthSyncStopImporting => 'Stop importing';
+
+  @override
+  String get healthSyncStopImportingTitle => 'Stop importing workouts?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automatic import turns off and this phone forgets which workouts it imported for this server. Imported activities stay in your history, and Endurain keeps its health access.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'Non-importable';
-
-  @override
-  String get healthSaveSettingsTitle => 'Save to health';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Add your recordings to your health platform';
 
   @override
   String get healthSaveToggleLabel => 'Save recordings';
@@ -1413,17 +1420,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthSaveAccessMissing =>
       'Endurain is not allowed to save workouts.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'If no prompt appears, open the Health app, tap your profile picture, then Apps and Services. Select Endurain and allow it to share Workouts, Workout Routes, distances and Heart Rate.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'If no prompt appears, open Health Connect and allow Endurain to write exercise, exercise routes, distance and heart rate.';
-
-  @override
-  String get healthSaveAllowAccess => 'Allow access';
 
   @override
   String get healthSyncViewAvailable => 'Available';

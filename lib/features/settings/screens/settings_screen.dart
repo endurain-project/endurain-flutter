@@ -202,16 +202,6 @@ class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
                       subtitle: l10n.audioAnnouncementsSubtitle,
                       destination: widget.destinations.audioAnnouncements,
                     ),
-                    // Recordings go to this device's Health store, so
-                    // guests can save them too.
-                    if (widget.healthSyncEnabled)
-                      _SettingsNavTile(
-                        materialIcon: Icons.favorite,
-                        cupertinoIcon: CupertinoIcons.heart_fill,
-                        title: l10n.healthSaveSettingsTitle,
-                        subtitle: l10n.healthSaveSettingsSubtitle,
-                        destination: widget.destinations.healthSave,
-                      ),
                   ],
                 ),
                 const SizedBox(height: UIConstants.paddingStandard),
@@ -225,13 +215,15 @@ class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
                       subtitle: l10n.sensorsSettingsSubtitle,
                       destination: widget.destinations.sensors,
                     ),
-                    if (widget.healthSyncEnabled && !widget.isGuest)
+                    // Saving goes to this device's Health store, so guests
+                    // open it too; the screen leaves the import out for them.
+                    if (widget.healthSyncEnabled)
                       _SettingsNavTile(
                         materialIcon: Icons.monitor_heart,
                         cupertinoIcon: CupertinoIcons.heart,
-                        title: l10n.healthSyncSettingsTitle,
-                        subtitle: l10n.healthSyncSettingsSubtitle,
-                        destination: widget.destinations.healthSync,
+                        title: l10n.healthAccessScreenTitle,
+                        subtitle: l10n.healthAccessSettingsSubtitle,
+                        destination: widget.destinations.health,
                       ),
                   ],
                 ),

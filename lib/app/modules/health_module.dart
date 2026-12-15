@@ -2,12 +2,13 @@ import 'package:endurain/app/app_infrastructure.dart';
 import 'package:endurain/app/modules/activity_module.dart';
 import 'package:endurain/app/modules/auth_module.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
-import 'package:endurain/features/health/controllers/health_save_settings_controller.dart';
+import 'package:endurain/features/health/controllers/health_access_controller.dart';
 import 'package:endurain/features/health/controllers/health_sync_controller.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
 import 'package:endurain/features/health/repositories/health_save_settings_repository.dart';
 import 'package:endurain/features/health/repositories/health_sync_settings_repository.dart';
 import 'package:endurain/features/health/repositories/sqflite_health_save_store.dart';
+import 'package:endurain/features/health/services/health_access_service.dart';
 import 'package:endurain/features/health/services/health_auto_sync_service.dart';
 import 'package:endurain/features/health/services/health_background_sync_adapter.dart';
 import 'package:endurain/features/health/services/health_package_platform_adapter.dart';
@@ -115,17 +116,28 @@ class HealthModule {
     store: SqfliteHealthSaveStore(),
     settings: saveSettings,
     adapter: _workoutSaveAdapter,
+    requestAccess: accessService.requestAccess,
     localActivities: _activity.localActivities,
     onSavesSettled: _activity.uploadQueue.drain,
     diagnostics: _infra.diagnostics,
   );
 
-  /// Creates a route-owned controller of the Save to Health settings.
-  HealthSaveSettingsController createSaveSettingsController() {
-    return HealthSaveSettingsController(
-      settings: saveSettings,
-      adapter: _workoutSaveAdapter,
-      queue: saveQueue,
+  /// The access to Health, shared by saving and importing.
+  late final HealthAccessService accessService = HealthAccessService(
+    adapter: _platformAdapter,
+    saveAdapter: _workoutSaveAdapter,
+    syncSettings: syncSettings,
+    activeConnectionProfile: _auth.session.getConnectionProfile,
+    diagnostics: _infra.diagnostics,
+    healthSyncEnabled: _infra.config.healthSyncEnabled,
+  );
+
+  /// Creates a route-owned controller of the Health access screen.
+  HealthAccessController createAccessController() {
+    return HealthAccessController(
+      service: accessService,
+      saveSettings: saveSettings,
+      saveQueue: saveQueue,
     );
   }
 
@@ -136,6 +148,7 @@ class HealthModule {
   HealthSyncController createSyncController() {
     return HealthSyncController(
       service: syncService,
+      access: accessService,
       autoSync: autoSyncService,
       diagnostics: _infra.diagnostics,
       uploadCompletedSignal: _activity.uploadQueue.onDrainCompleted,

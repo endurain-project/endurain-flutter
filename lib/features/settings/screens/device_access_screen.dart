@@ -4,10 +4,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/location/location_service.dart';
 import 'package:endurain/core/location/location_types.dart';
-import 'package:endurain/features/health/controllers/health_sync_controller.dart';
-import 'package:endurain/features/health/models/health_authorization_status.dart';
+import 'package:endurain/features/health/controllers/health_access_controller.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
-import 'package:endurain/features/health/screens/health_access_screen.dart';
 import 'package:endurain/features/settings/controllers/device_access_controller.dart';
 import 'package:endurain/features/settings/models/bluetooth_access_state.dart';
 import 'package:endurain/l10n/app_localizations.dart';
@@ -23,6 +21,7 @@ class DeviceAccessScreen extends StatefulWidget {
     this.locationService,
     this.healthController,
     this.createHealthController,
+    required this.healthAccess,
     this.checkBluetoothAccess,
     this.requestBluetoothAccess,
     required this.healthSyncEnabled,
@@ -42,9 +41,12 @@ class DeviceAccessScreen extends StatefulWidget {
 
   /// Injected health controller (tests); otherwise built with
   /// [createHealthController] and owned by the screen.
-  final HealthSyncController? healthController;
-  final HealthSyncController Function()? createHealthController;
+  final HealthAccessController? healthController;
+  final HealthAccessController Function()? createHealthController;
   final bool healthSyncEnabled;
+
+  /// The Health access screen the Health row opens.
+  final WidgetBuilder healthAccess;
 
   /// Read and request Bluetooth access, supplied by the composition root when
   /// the Bluetooth row is offered. Used only when this screen builds its own
@@ -59,7 +61,7 @@ class DeviceAccessScreen extends StatefulWidget {
 class _DeviceAccessScreenState extends State<DeviceAccessScreen>
     with WidgetsBindingObserver, OwnedControllers {
   late final DeviceAccessController _controller;
-  late final HealthSyncController _healthController;
+  late final HealthAccessController _healthController;
 
   @override
   void initState() {
@@ -96,7 +98,7 @@ class _DeviceAccessScreenState extends State<DeviceAccessScreen>
   Future<void> _refresh() async {
     await _controller.load();
     if (widget.healthSyncEnabled) {
-      await _healthController.loadStatus();
+      await _healthController.load();
     }
   }
 
@@ -208,13 +210,9 @@ class _DeviceAccessScreenState extends State<DeviceAccessScreen>
       ),
       title: l10n.deviceAccessHealthTitle,
       subtitle: _healthStatus(l10n),
-      onTap: () {
-        unawaited(
-          adaptivePush<void>(
-            context,
-            (context) => HealthAccessScreen(controller: _healthController),
-          ),
-        );
+      onTap: () async {
+        await adaptivePush<void>(context, widget.healthAccess);
+        await _healthController.load();
       },
     );
   }
@@ -252,19 +250,19 @@ class _DeviceAccessScreenState extends State<DeviceAccessScreen>
   }
 
   String _healthStatus(AppLocalizations l10n) {
-    final state = _healthController.state;
-    if (state.isCheckingStatus) return l10n.deviceAccessChecking;
-    if (state.error != null) return l10n.deviceAccessHealthNeedsAttention;
-    return switch (state.sdkStatus) {
+    final access = _healthController.access;
+    if (access == null) return l10n.deviceAccessChecking;
+    if (_healthController.error != null) {
+      return l10n.deviceAccessHealthNeedsAttention;
+    }
+    return switch (access.sdkStatus) {
       HealthSdkStatus.unsupported => l10n.deviceAccessHealthUnavailable,
       HealthSdkStatus.needsProviderInstall => l10n.deviceAccessHealthRequired,
-      HealthSdkStatus.available => switch (state.authStatus) {
-        HealthAuthorizationStatus.granted => l10n.deviceAccessHealthSetUp,
-        HealthAuthorizationStatus.denied =>
-          l10n.deviceAccessHealthNeedsAttention,
-        HealthAuthorizationStatus.notDetermined =>
-          l10n.deviceAccessHealthNotConnected,
-      },
+      HealthSdkStatus.available when access.needsRequest =>
+        l10n.deviceAccessHealthNotConnected,
+      HealthSdkStatus.available when access.hasMissingAccess =>
+        l10n.deviceAccessHealthNeedsAttention,
+      HealthSdkStatus.available => l10n.deviceAccessHealthSetUp,
     };
   }
 }

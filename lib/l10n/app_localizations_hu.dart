@@ -1296,7 +1296,35 @@ class AppLocalizationsHu extends AppLocalizations {
   String get healthAccessScreenTitle => 'Egészségügyi adathozzáférés';
 
   @override
-  String get healthAccessRequestedData => 'Kért adatok';
+  String get healthAccessSettingsSubtitle =>
+      'Felvételek mentése és edzések importálása';
+
+  @override
+  String get healthAccessSaveSection => 'Mentés';
+
+  @override
+  String get healthAccessSaveAllowed => 'Az Endurain menthet edzéseket.';
+
+  @override
+  String get healthAccessImportSection => 'Importálás';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Edzések importálásához jelentkezzen be egy Endurain-kiszolgálóra.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'Az iOS nem árulja el az alkalmazásoknak, hogy olvashatják-e az Egészség adatait. Ha importáláskor edzések hiányoznak, ellenőrizze az Endurain olvasási hozzáférését az Egészség alkalmazásban.';
+
+  @override
+  String get healthAccessHowToChange => 'A hozzáférés módosítása';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Nyissa meg az Egészség alkalmazást, koppintson a profilképére, majd az Alkalmazások és szolgáltatások elemre, és válassza az Enduraint. Kapcsolja be, mit oszthat meg az Endurain a felvételei mentéséhez, és mit olvashat az edzései importálásához.';
+
+  @override
+  String get healthAccessAllow => 'Hozzáférés engedélyezése';
 
   @override
   String get healthAccessWorkouts => 'Edzések';
@@ -1318,37 +1346,12 @@ class AppLocalizationsHu extends AppLocalizations {
       'A rendszer beállításaiban kezelhető';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'A HealthKit nem árulja el, mely adatokat olvashatja az Endurain. Tekintse át a hozzáférést az Egészség alkalmazásban.';
-
-  @override
-  String get healthAccessReview => 'Egészségügyi adathozzáférés áttekintése';
-
-  @override
-  String get healthAccessReviewIos => 'Hogyan tekintheti át a hozzáférést';
-
-  @override
-  String get healthAccessDisconnect => 'Egészségügyi adatok leválasztása';
-
-  @override
-  String get healthAccessDisconnectTitle =>
-      'Leválasztja az egészségügyi adatokat?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Az automatikus importálás és a helyi importálási előzmények ennél a szervernél alaphelyzetbe állnak. A meglévő tevékenységek megmaradnak az előzményekben.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Nyissa meg az Egészség alkalmazást, koppintson a profilképére, majd az Alkalmazások és szolgáltatások elemre. Válassza az Enduraint, és frissítse az adatkategóriákat.';
-
-  @override
   String get healthAccessBlockedTitle =>
       'Engedélyezd a hozzáférést a Health Connectben';
 
   @override
   String get healthAccessBlockedMessage =>
-      'A Health Connect nem kérdez többé, ha a hozzáférést kétszer elutasították. Nyisd meg a Health Connectet, hogy engedélyezd az Endurainnek az edzéseid, útvonalaid és pulzusod olvasását.';
+      'A Health Connect nem kérdez többet, ha a hozzáférést kétszer elutasították. Nyissa meg a Health Connectet, és engedélyezze az Endurainnak az edzések, útvonalak, távolság és pulzus mentését és olvasását.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Health Connect megnyitása';
@@ -1420,14 +1423,18 @@ class AppLocalizationsHu extends AppLocalizations {
       'Új edzések az alkalmazás megnyitásakor és, ha engedélyezett, a háttérben.';
 
   @override
+  String get healthSyncStopImporting => 'Importálás leállítása';
+
+  @override
+  String get healthSyncStopImportingTitle =>
+      'Leállítja az edzések importálását?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Az automatikus importálás kikapcsol, és ez a telefon elfelejti, mely edzéseket importálta ehhez a kiszolgálóhoz. Az importált tevékenységek az előzményekben maradnak, és az Endurain megtartja egészségügyi adathozzáférését.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'Nem importálható';
-
-  @override
-  String get healthSaveSettingsTitle => 'Mentés az egészségadatokba';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Felvételeid hozzáadása az egészségügyi platformhoz';
 
   @override
   String get healthSaveToggleLabel => 'Felvételek mentése';
@@ -1442,17 +1449,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get healthSaveAccessMissing => 'Az Endurain nem menthet edzéseket.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Ha nem jelenik meg kérés, nyisd meg az Egészség appot, koppints a profilképedre, majd az Appok és szolgáltatások elemre. Válaszd az Endurain appot, és engedélyezd az Edzések, Edzésútvonalak, távolságok és a Pulzus megosztását.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Ha nem jelenik meg kérés, nyisd meg a Health Connectet, és engedélyezd az Endurain számára a mozgás, mozgásútvonalak, távolság és pulzus írását.';
-
-  @override
-  String get healthSaveAllowAccess => 'Hozzáférés engedélyezése';
 
   @override
   String get healthSyncViewAvailable => 'Elérhető';

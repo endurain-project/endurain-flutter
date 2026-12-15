@@ -1284,7 +1284,35 @@ class AppLocalizationsEt extends AppLocalizations {
   String get healthAccessScreenTitle => 'Juurdepääs terviseandmetele';
 
   @override
-  String get healthAccessRequestedData => 'Taotletud andmed';
+  String get healthAccessSettingsSubtitle =>
+      'Salvesta treeningud ja impordi treeninguid';
+
+  @override
+  String get healthAccessSaveSection => 'Salvestamine';
+
+  @override
+  String get healthAccessSaveAllowed => 'Endurain saab treeninguid salvestada.';
+
+  @override
+  String get healthAccessImportSection => 'Importimine';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Treeningute importimiseks logige sisse Endurain\'i serverisse.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS ei ütle rakendustele, kas need tohivad Health\'i andmeid lugeda. Kui importimisel puuduvad treeningud, kontrollige rakenduses Health Endurain\'i lugemisõigust.';
+
+  @override
+  String get healthAccessHowToChange => 'Kuidas juurdepääsu muuta';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Avage rakendus Health, puudutage oma profiilipilti, seejärel valikut Rakendused ja teenused ning valige Endurain. Lülitage sisse, mida Endurain tohib jagada teie treeningute salvestamiseks ja mida lugeda teie treeningute importimiseks.';
+
+  @override
+  String get healthAccessAllow => 'Luba juurdepääs';
 
   @override
   String get healthAccessWorkouts => 'Treeningud';
@@ -1305,37 +1333,12 @@ class AppLocalizationsEt extends AppLocalizations {
   String get healthAccessManagedBySystem => 'Hallatakse süsteemiseadetes';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit ei avalda, milliseid andmeid Endurain lugeda saab. Vaadake juurdepääs rakenduses Health üle.';
-
-  @override
-  String get healthAccessReview => 'Vaata üle juurdepääs terviseandmetele';
-
-  @override
-  String get healthAccessReviewIos => 'Kuidas juurdepääsu üle vaadata';
-
-  @override
-  String get healthAccessDisconnect => 'Katkesta terviseandmete ühendus';
-
-  @override
-  String get healthAccessDisconnectTitle =>
-      'Kas katkestada terviseandmete ühendus?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Selle serveri automaatne import ja kohalik impordiajalugu lähtestatakse. Olemasolevad tegevused jäävad ajalukku.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Avage rakendus Health, puudutage oma profiilipilti ja seejärel valikut Rakendused ja teenused. Valige Endurain ja värskendage andmekategooriaid.';
-
-  @override
   String get healthAccessBlockedTitle =>
       'Luba juurdepääs rakenduses Health Connect';
 
   @override
   String get healthAccessBlockedMessage =>
-      'Health Connect lõpetab küsimise, kui juurdepääs on kaks korda keelatud. Ava Health Connect, et lubada Endurainil lugeda su treeninguid, marsruute ja pulssi.';
+      'Health Connect lõpetab küsimise, kui juurdepääsust on kaks korda keeldutud. Avage Health Connect ja lubage Endurain\'il salvestada ning lugeda treeninguid, marsruute, vahemaad ja pulssi.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Ava Health Connect';
@@ -1413,14 +1416,18 @@ class AppLocalizationsEt extends AppLocalizations {
       'Uued treeningud rakenduse avamisel ja, kui see on lubatud, taustal.';
 
   @override
+  String get healthSyncStopImporting => 'Lõpeta importimine';
+
+  @override
+  String get healthSyncStopImportingTitle =>
+      'Kas lõpetada treeningute importimine?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automaatne importimine lülitatakse välja ja see telefon unustab, milliseid treeninguid see selle serveri jaoks importis. Imporditud tegevused jäävad teie ajalukku ja Endurain säilitab juurdepääsu terviseandmetele.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'Pole imporditav';
-
-  @override
-  String get healthSaveSettingsTitle => 'Salvesta terviseandmetesse';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Lisa oma salvestised terviseplatvormile';
 
   @override
   String get healthSaveToggleLabel => 'Salvesta treeningud';
@@ -1436,17 +1443,6 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get healthSaveAccessMissing =>
       'Endurainil pole luba treeninguid salvestada.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Kui päringut ei kuvata, ava rakendus Tervis, puuduta oma profiilipilti ning seejärel Rakendused ja teenused. Vali Endurain ja luba jagada treeninguid, treeningmarsruute, distantse ja pulssi.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Kui päringut ei kuvata, ava Health Connect ja luba Endurainil kirjutada treeninguid, treeningmarsruute, distantsi ja pulssi.';
-
-  @override
-  String get healthSaveAllowAccess => 'Luba juurdepääs';
 
   @override
   String get healthSyncViewAvailable => 'Saadaval';

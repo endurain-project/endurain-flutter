@@ -1284,7 +1284,35 @@ class AppLocalizationsLv extends AppLocalizations {
   String get healthAccessScreenTitle => 'Piekļuve veselības datiem';
 
   @override
-  String get healthAccessRequestedData => 'Pieprasītie dati';
+  String get healthAccessSettingsSubtitle =>
+      'Saglabāt ierakstus un importēt treniņus';
+
+  @override
+  String get healthAccessSaveSection => 'Saglabāšana';
+
+  @override
+  String get healthAccessSaveAllowed => 'Endurain var saglabāt treniņus.';
+
+  @override
+  String get healthAccessImportSection => 'Importēšana';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Lai importētu treniņus, pierakstieties Endurain serverī.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS nepasaka lietotnēm, vai tās drīkst lasīt Veselības datus. Ja importējot trūkst treniņu, pārbaudiet Endurain lasīšanas piekļuvi lietotnē Veselība.';
+
+  @override
+  String get healthAccessHowToChange => 'Kā mainīt piekļuvi';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Atveriet lietotni Veselība, pieskarieties savam profila attēlam, pēc tam vienumam Lietotnes un pakalpojumi, un atlasiet Endurain. Ieslēdziet, ko Endurain drīkst kopīgot, lai saglabātu jūsu ierakstus, un ko drīkst lasīt, lai importētu jūsu treniņus.';
+
+  @override
+  String get healthAccessAllow => 'Atļaut piekļuvi';
 
   @override
   String get healthAccessWorkouts => 'Treniņi';
@@ -1306,36 +1334,12 @@ class AppLocalizationsLv extends AppLocalizations {
       'Tiek pārvaldīts sistēmas iestatījumos';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit neatklāj, kādus datus Endurain var nolasīt. Pārskatiet piekļuvi lietotnē Veselība.';
-
-  @override
-  String get healthAccessReview => 'Pārskatīt piekļuvi veselības datiem';
-
-  @override
-  String get healthAccessReviewIos => 'Kā pārskatīt piekļuvi';
-
-  @override
-  String get healthAccessDisconnect => 'Atvienot veselības datus';
-
-  @override
-  String get healthAccessDisconnectTitle => 'Atvienot veselības datus?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Šī servera automātiskā importēšana un lokālā importēšanas vēsture tiks atiestatīta. Esošās aktivitātes paliks vēsturē.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Atveriet lietotni Veselība, pieskarieties savam profila attēlam un pēc tam vienumam Lietotnes un pakalpojumi. Atlasiet Endurain un atjauniniet datu kategorijas.';
-
-  @override
   String get healthAccessBlockedTitle =>
       'Atļaujiet piekļuvi lietotnē Health Connect';
 
   @override
   String get healthAccessBlockedMessage =>
-      'Health Connect pārstāj jautāt, kad piekļuve ir divreiz noraidīta. Atveriet Health Connect, lai atļautu Endurain lasīt jūsu treniņus, maršrutus un sirdsdarbības ātrumu.';
+      'Health Connect pārtrauc jautāt, ja piekļuve divreiz ir noraidīta. Atveriet Health Connect, lai ļautu Endurain saglabāt un lasīt treniņus, maršrutus, attālumu un sirdsdarbību.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Atvērt Health Connect';
@@ -1414,14 +1418,18 @@ class AppLocalizationsLv extends AppLocalizations {
       'Jaunus treniņus, atverot lietotni, un, ja atļauts, fonā.';
 
   @override
+  String get healthSyncStopImporting => 'Pārtraukt importēšanu';
+
+  @override
+  String get healthSyncStopImportingTitle =>
+      'Vai pārtraukt treniņu importēšanu?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automātiskā importēšana tiek izslēgta, un šis tālrunis aizmirst, kurus treniņus tas importēja šim serverim. Importētās aktivitātes paliek jūsu vēsturē, un Endurain saglabā piekļuvi veselības datiem.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'Neimportējams';
-
-  @override
-  String get healthSaveSettingsTitle => 'Saglabāt veselības datos';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Pievienojiet savus ierakstus veselības platformai';
 
   @override
   String get healthSaveToggleLabel => 'Saglabāt ierakstus';
@@ -1437,17 +1445,6 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get healthSaveAccessMissing =>
       'Endurain nav atļauts saglabāt treniņus.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Ja pieprasījums neparādās, atveriet lietotni Veselība, pieskarieties savam profila attēlam un pēc tam Lietotnes un pakalpojumi. Izvēlieties Endurain un atļaujiet kopīgot treniņus, treniņu maršrutus, attālumus un sirdsdarbību.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Ja pieprasījums neparādās, atveriet Health Connect un atļaujiet Endurain rakstīt vingrošanu, vingrošanas maršrutus, attālumu un sirdsdarbību.';
-
-  @override
-  String get healthSaveAllowAccess => 'Atļaut piekļuvi';
 
   @override
   String get healthSyncViewAvailable => 'Pieejami';

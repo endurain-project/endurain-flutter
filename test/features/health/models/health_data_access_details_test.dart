@@ -23,5 +23,24 @@ void main() {
       expect(details.workoutRoutes, HealthDataAccessStatus.needsAttention);
       expect(details.heartRate, HealthDataAccessStatus.needsAttention);
     });
+
+    test('knows a read is missing only where the platform reports reads', () {
+      const hidden = HealthDataAccessDetails.systemManaged();
+      const missing = HealthDataAccessDetails(
+        canInspectIndividualPermissions: true,
+        workouts: HealthDataAccessStatus.allowed,
+        heartRate: HealthDataAccessStatus.allowed,
+      );
+      const allowed = HealthDataAccessDetails(
+        canInspectIndividualPermissions: true,
+        workouts: HealthDataAccessStatus.allowed,
+        workoutRoutes: HealthDataAccessStatus.allowed,
+        heartRate: HealthDataAccessStatus.allowed,
+      );
+
+      expect(hidden.hasKnownMissing, isFalse);
+      expect(missing.hasKnownMissing, isTrue);
+      expect(allowed.hasKnownMissing, isFalse);
+    });
   });
 }

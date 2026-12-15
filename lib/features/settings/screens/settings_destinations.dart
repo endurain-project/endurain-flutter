@@ -15,9 +15,8 @@ class SettingsDestinations {
     required this.startCountdown,
     required this.autoPause,
     required this.audioAnnouncements,
-    required this.healthSave,
     required this.sensors,
-    required this.healthSync,
+    required this.health,
     required this.activityHistory,
     required this.deviceAccess,
     required this.diagnostics,
@@ -30,9 +29,8 @@ class SettingsDestinations {
   final WidgetBuilder startCountdown;
   final WidgetBuilder autoPause;
   final WidgetBuilder audioAnnouncements;
-  final WidgetBuilder healthSave;
   final WidgetBuilder sensors;
-  final WidgetBuilder healthSync;
+  final WidgetBuilder health;
   final WidgetBuilder activityHistory;
   final WidgetBuilder deviceAccess;
   final WidgetBuilder diagnostics;

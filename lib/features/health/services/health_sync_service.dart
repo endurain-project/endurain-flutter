@@ -7,7 +7,6 @@ import 'package:endurain/core/utils/serial_task_queue.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_upload_queue.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
-import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
@@ -125,58 +124,12 @@ class HealthSyncService {
     return raw;
   }
 
-  /// Returns a platform-aware detail of the health data Endurain requests.
-  ///
-  /// HealthKit does not disclose individual read grants; callers use
-  /// [HealthDataAccessDetails.canInspectIndividualPermissions] to render the
-  /// appropriate system-managed state.
-  Future<HealthDataAccessDetails> accessDetails() async {
-    if (!_healthSyncEnabled) {
-      return const HealthDataAccessDetails.systemManaged();
-    }
-    return _adapter.getAccessDetails();
-  }
-
-  /// Requests health data authorization from the user.
-  ///
-  /// Short-circuits and returns [HealthAuthorizationStatus.denied] when the
-  /// feature is disabled.
-  ///
-  /// Throws [AppException] with [AppErrorCode.healthPermissionDenied] on a
-  /// hard denial.
-  Future<HealthAuthorizationStatus> requestAccess() async {
-    if (!_healthSyncEnabled) return HealthAuthorizationStatus.denied;
-    final profile = await _requireActiveProfile();
-    try {
-      final result = await _adapter.requestAuthorization();
-      if (result == HealthAuthorizationStatus.granted) {
-        await _syncSettings.setConnected(profile.id, true);
-      }
-      _diagnostics.recordBreadcrumbSync(
-        DiagnosticsEvents.healthAuthRequested,
-        details: {'result': result.name},
-      );
-      return result;
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(AppErrorCode.healthPermissionDenied, cause: e);
-    }
-  }
-
-  /// Directs the user to the app store to install the health provider
-  /// (Google Health Connect on Android).
-  ///
-  /// No-op when the feature is disabled.
-  Future<void> installHealthConnect() async {
-    if (!_healthSyncEnabled) return;
-    await _adapter.installHealthConnect();
-  }
-
+  /// Stops the import for the signed-in account: turns automatic import off
+  /// and forgets which workouts were imported. The platform access stays,
+  /// since saving recordings uses it too.
   Future<void> disconnect() {
     return _serialize(() async {
       final profile = await _requireActiveProfile();
-      await _adapter.revokePermissions();
       await _syncSettings.clearForProfile(profile.id);
       await _importRepo.clearForProfile(profile.id);
       _cursor.reset();

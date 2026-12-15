@@ -1,6 +1,5 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
-import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
@@ -20,7 +19,6 @@ class HealthSyncState {
   const HealthSyncState({
     this.sdkStatus = HealthSdkStatus.unsupported,
     this.authStatus = HealthAuthorizationStatus.notDetermined,
-    this.accessDetails = const HealthDataAccessDetails.systemManaged(),
     this.isCheckingStatus = true,
     this.isLoadingWorkouts = false,
     this.isImporting = false,
@@ -48,9 +46,6 @@ class HealthSyncState {
 
   /// Current authorization status for health data access.
   final HealthAuthorizationStatus authStatus;
-
-  /// Platform-aware detail for Endurain's requested health data categories.
-  final HealthDataAccessDetails accessDetails;
 
   /// `true` while platform availability and authorization are being checked.
   final bool isCheckingStatus;
@@ -122,7 +117,6 @@ class HealthSyncState {
   HealthSyncState copyWith({
     HealthSdkStatus? sdkStatus,
     HealthAuthorizationStatus? authStatus,
-    HealthDataAccessDetails? accessDetails,
     bool? isCheckingStatus,
     bool? isLoadingWorkouts,
     bool? isImporting,
@@ -147,7 +141,6 @@ class HealthSyncState {
     return HealthSyncState(
       sdkStatus: sdkStatus ?? this.sdkStatus,
       authStatus: authStatus ?? this.authStatus,
-      accessDetails: accessDetails ?? this.accessDetails,
       isCheckingStatus: isCheckingStatus ?? this.isCheckingStatus,
       isLoadingWorkouts: isLoadingWorkouts ?? this.isLoadingWorkouts,
       isImporting: isImporting ?? this.isImporting,

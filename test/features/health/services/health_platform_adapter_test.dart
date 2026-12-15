@@ -38,9 +38,12 @@ void main() {
       expect(adapter.routeConsentDeniedCount, 0);
     });
 
-    test('install and revocation complete without platform calls', () async {
+    test('install completes without platform calls', () async {
       await adapter.installHealthConnect();
-      await adapter.revokePermissions();
+    });
+
+    test('never asks for access', () async {
+      expect(await adapter.needsAccessRequest(), isFalse);
     });
 
     test('readWorkouts returns empty list', () async {

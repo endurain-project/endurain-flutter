@@ -179,38 +179,7 @@ void main() {
     });
   });
 
-  // ── I2: requestAccess ─────────────────────────────────────────────────────
-
-  group('requestAccess', () {
-    test('returns granted when adapter grants access', () async {
-      adapter.authStatus = HealthAuthorizationStatus.granted;
-      final result = await service.requestAccess();
-      expect(result, HealthAuthorizationStatus.granted);
-      expect(adapter.requestAuthorizationCallCount, 1);
-    });
-
-    test('returns denied when adapter denies access', () async {
-      adapter.authStatus = HealthAuthorizationStatus.denied;
-      final result = await service.requestAccess();
-      expect(result, HealthAuthorizationStatus.denied);
-    });
-
-    test('persists the connected flag when access is granted', () async {
-      adapter.authStatus = HealthAuthorizationStatus.granted;
-      await service.requestAccess();
-
-      final settings = makeSyncSettings();
-      expect(await settings.isConnected(profile.id), isTrue);
-    });
-
-    test('does not persist connected when access is denied', () async {
-      adapter.authStatus = HealthAuthorizationStatus.denied;
-      await service.requestAccess();
-
-      final settings = makeSyncSettings();
-      expect(await settings.isConnected(profile.id), isFalse);
-    });
-
+  group('connection', () {
     test('keeps the connection when a read fails transiently', () async {
       final settings = makeSyncSettings();
       await settings.setConnected(profile.id, true);
@@ -873,15 +842,14 @@ void main() {
       );
     });
 
-    test('disconnect revokes access and clears active-origin state', () async {
-      await service.requestAccess();
+    test('disconnect keeps platform access and clears the import', () async {
+      await makeSyncSettings().setConnected(profile.id, true);
       await makeSyncSettings().setAutoSyncEnabled(profile.id, true);
       adapter.workouts = [makeWorkout('w1')];
       await service.importAll();
 
       await service.disconnect();
 
-      expect(adapter.revokePermissionsCallCount, 1);
       expect(await makeSyncSettings().isConnected(profile.id), isFalse);
       expect(await makeSyncSettings().isAutoSyncEnabled(profile.id), isFalse);
       expect(

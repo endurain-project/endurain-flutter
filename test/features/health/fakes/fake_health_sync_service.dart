@@ -1,6 +1,5 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
-import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
@@ -15,7 +14,6 @@ class FakeHealthSyncService implements HealthSyncService {
   List<HealthWorkout> workouts;
   int routeConsentDeniedCountValue;
   bool olderWorkoutsUnavailableValue = false;
-  HealthDataAccessDetails accessDetailsValue;
   DateTime? lastSyncAtValue;
   List<HealthImportedWorkout> importedWorkouts = const [];
   bool availableHasMore = false;
@@ -24,8 +22,6 @@ class FakeHealthSyncService implements HealthSyncService {
   int listImportableCallCount = 0;
   int importWorkoutsCallCount = 0;
   int importAllCallCount = 0;
-  int installHealthConnectCallCount = 0;
-  int requestAccessCallCount = 0;
   int disconnectCallCount = 0;
   int loadAvailableCallCount = 0;
   int loadMoreAvailableCallCount = 0;
@@ -42,7 +38,6 @@ class FakeHealthSyncService implements HealthSyncService {
     this.authStatus = HealthAuthorizationStatus.notDetermined,
     this.workouts = const [],
     this.routeConsentDeniedCountValue = 0,
-    this.accessDetailsValue = const HealthDataAccessDetails.systemManaged(),
   });
 
   @override
@@ -61,25 +56,6 @@ class FakeHealthSyncService implements HealthSyncService {
   Future<HealthAuthorizationStatus> currentAuthorizationStatus() async {
     _maybeThrow();
     return authStatus;
-  }
-
-  @override
-  Future<HealthDataAccessDetails> accessDetails() async {
-    _maybeThrow();
-    return accessDetailsValue;
-  }
-
-  @override
-  Future<HealthAuthorizationStatus> requestAccess() async {
-    _maybeThrow();
-    requestAccessCallCount++;
-    return authStatus;
-  }
-
-  @override
-  Future<void> installHealthConnect() async {
-    _maybeThrow();
-    installHealthConnectCallCount++;
   }
 
   @override

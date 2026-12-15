@@ -1309,7 +1309,36 @@ class AppLocalizationsEl extends AppLocalizations {
   String get healthAccessScreenTitle => 'Πρόσβαση σε δεδομένα υγείας';
 
   @override
-  String get healthAccessRequestedData => 'Ζητούμενα δεδομένα';
+  String get healthAccessSettingsSubtitle =>
+      'Αποθήκευση καταγραφών και εισαγωγή προπονήσεων';
+
+  @override
+  String get healthAccessSaveSection => 'Αποθήκευση';
+
+  @override
+  String get healthAccessSaveAllowed =>
+      'Το Endurain μπορεί να αποθηκεύει προπονήσεις.';
+
+  @override
+  String get healthAccessImportSection => 'Εισαγωγή';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Συνδεθείτε σε έναν διακομιστή Endurain για να εισαγάγετε προπονήσεις.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'Το iOS δεν ενημερώνει τις εφαρμογές αν μπορούν να διαβάζουν δεδομένα της Υγείας. Αν λείπουν προπονήσεις κατά την εισαγωγή, ελέγξτε την πρόσβαση ανάγνωσης του Endurain στην εφαρμογή Υγεία.';
+
+  @override
+  String get healthAccessHowToChange => 'Πώς να αλλάξετε την πρόσβαση';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Ανοίξτε την εφαρμογή Υγεία, πατήστε τη φωτογραφία του προφίλ σας, έπειτα Εφαρμογές και Υπηρεσίες και επιλέξτε Endurain. Ενεργοποιήστε ό,τι μπορεί να κοινοποιεί το Endurain για να αποθηκεύει τις καταγραφές σας και ό,τι μπορεί να διαβάζει για να εισάγει τις προπονήσεις σας.';
+
+  @override
+  String get healthAccessAllow => 'Να επιτρέπεται η πρόσβαση';
 
   @override
   String get healthAccessWorkouts => 'Προπονήσεις';
@@ -1331,36 +1360,12 @@ class AppLocalizationsEl extends AppLocalizations {
       'Διαχείριση στις ρυθμίσεις συστήματος';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'Το HealthKit δεν αποκαλύπτει ποια δεδομένα μπορεί να διαβάσει το Endurain. Ελέγξτε την πρόσβαση στην εφαρμογή Υγεία.';
-
-  @override
-  String get healthAccessReview => 'Έλεγχος πρόσβασης σε δεδομένα υγείας';
-
-  @override
-  String get healthAccessReviewIos => 'Πώς να ελέγξετε την πρόσβαση';
-
-  @override
-  String get healthAccessDisconnect => 'Αποσύνδεση δεδομένων υγείας';
-
-  @override
-  String get healthAccessDisconnectTitle => 'Αποσύνδεση δεδομένων υγείας;';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Η αυτόματη εισαγωγή και το τοπικό ιστορικό εισαγωγών για αυτόν τον διακομιστή θα επαναφερθούν. Οι υπάρχουσες δραστηριότητες παραμένουν στο ιστορικό.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Ανοίξτε την εφαρμογή Υγεία, πατήστε τη φωτογραφία του προφίλ σας και, στη συνέχεια, Εφαρμογές και Υπηρεσίες. Επιλέξτε Endurain και ενημερώστε τις κατηγορίες δεδομένων.';
-
-  @override
   String get healthAccessBlockedTitle =>
       'Επιτρέψτε την πρόσβαση στο Health Connect';
 
   @override
   String get healthAccessBlockedMessage =>
-      'Το Health Connect σταματά να ρωτά αφού η πρόσβαση απορριφθεί δύο φορές. Ανοίξτε το Health Connect για να επιτρέψετε στο Endurain να διαβάζει τις προπονήσεις, τις διαδρομές και τον καρδιακό σας ρυθμό.';
+      'Το Health Connect σταματά να ρωτά αφού η πρόσβαση απορριφθεί δύο φορές. Ανοίξτε το Health Connect για να επιτρέψετε στο Endurain να αποθηκεύει και να διαβάζει προπονήσεις, διαδρομές, απόσταση και καρδιακούς παλμούς.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Άνοιγμα του Health Connect';
@@ -1438,14 +1443,17 @@ class AppLocalizationsEl extends AppLocalizations {
       'Νέες προπονήσεις, όταν ανοίγει η εφαρμογή και, αν επιτρέπεται, στο παρασκήνιο.';
 
   @override
+  String get healthSyncStopImporting => 'Διακοπή εισαγωγής';
+
+  @override
+  String get healthSyncStopImportingTitle => 'Διακοπή εισαγωγής προπονήσεων;';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Η αυτόματη εισαγωγή απενεργοποιείται και αυτό το τηλέφωνο ξεχνά ποιες προπονήσεις εισήγαγε για αυτόν τον διακομιστή. Οι εισαγμένες δραστηριότητες παραμένουν στο ιστορικό σας και το Endurain διατηρεί την πρόσβασή του στα δεδομένα υγείας.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'Δεν εισάγεται';
-
-  @override
-  String get healthSaveSettingsTitle => 'Αποθήκευση στην υγεία';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Προσθέστε τις καταγραφές σας στην πλατφόρμα υγείας';
 
   @override
   String get healthSaveToggleLabel => 'Αποθήκευση καταγραφών';
@@ -1461,17 +1469,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get healthSaveAccessMissing =>
       'Το Endurain δεν έχει άδεια να αποθηκεύει προπονήσεις.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Αν δεν εμφανιστεί αίτημα, ανοίξτε την εφαρμογή Υγεία, αγγίξτε την εικόνα προφίλ σας και μετά Εφαρμογές και υπηρεσίες. Επιλέξτε το Endurain και επιτρέψτε την κοινοποίηση Προπονήσεων, Διαδρομών προπόνησης, αποστάσεων και Καρδιακού ρυθμού.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Αν δεν εμφανιστεί αίτημα, ανοίξτε το Health Connect και επιτρέψτε στο Endurain να γράφει άσκηση, διαδρομές άσκησης, απόσταση και καρδιακό ρυθμό.';
-
-  @override
-  String get healthSaveAllowAccess => 'Να επιτρέπεται η πρόσβαση';
 
   @override
   String get healthSyncViewAvailable => 'Διαθέσιμα';
