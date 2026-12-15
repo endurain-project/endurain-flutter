@@ -96,6 +96,7 @@ export 'package:endurain/core/utils/single_flight.dart';
 export 'package:endurain/core/utils/sqlite_database_handle.dart';
 export 'package:endurain/core/utils/sqlite_migration_runner.dart';
 export 'package:endurain/core/utils/tcx_document_builder.dart';
+export 'package:endurain/core/utils/tcx_document_parser.dart';
 export 'package:endurain/core/utils/validators.dart';
 export 'package:endurain/features/account_migration/repositories/legacy_profile_alias_repository.dart';
 export 'package:endurain/features/account_migration/services/legacy_profile_adoption_service.dart';

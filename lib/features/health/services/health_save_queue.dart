@@ -1,7 +1,9 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/retry_backoff.dart';
 import 'package:endurain/core/utils/single_flight.dart';
+import 'package:endurain/core/utils/tcx_document_parser.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/gpx_route_parser.dart';
@@ -181,12 +183,16 @@ class HealthSaveQueue {
       error.code == AppErrorCode.healthPermissionDenied;
 
   Future<HealthWorkoutSave> _workoutOf(LocalActivityRecord record) async {
-    final workout = _builder.build(
-      record: record,
-      segments: _parser.parseTrack(
-        await _localActivities.readActivityFileContents(record),
-      ),
-    );
+    final contents = await _localActivities.readActivityFileContents(record);
+    final workout = record.fileFormat == ActivityFileFormat.tcx
+        ? _builder.buildWithoutRoute(
+            record: record,
+            tracks: parseTcxTracks(contents),
+          )
+        : _builder.build(
+            record: record,
+            segments: _parser.parseTrack(contents),
+          );
     if (workout.heartRate.isEmpty || !await _healthHasHeartRate(workout)) {
       return workout;
     }
