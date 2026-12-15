@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- On iPhone in dark mode, the message on an empty Health Sync list, and the tip on allowing Endurain to read workouts in the Health app, were drawn in near-black text and were barely readable.
 - Allowing "Save to health" could leave the import without a way to ask for read access again. Saving and importing now share one request, and the Health access screen says where to turn on access that iOS or Health Connect no longer asks for.
 
 ## [v0.13.0+26] - 2026-12-15

@@ -370,17 +370,11 @@ class HealthSyncAvailableView extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: UIConstants.paddingXLarge),
       child: Column(
         children: [
-          Text(
-            state.isLoadingWorkouts ? '' : l10n.healthSyncEmptyState,
-            textAlign: TextAlign.center,
+          AdaptiveEmptyStateText(
+            message: state.isLoadingWorkouts ? '' : l10n.healthSyncEmptyState,
           ),
           if (showAccessHint) ...[
-            const SizedBox(height: UIConstants.paddingStandard),
-            Text(
-              l10n.healthSyncEmptyAccessHintIos,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: UIConstants.paddingSmall),
+            AdaptiveEmptyStateText(message: l10n.healthSyncEmptyAccessHintIos),
             _buildReviewAccessButton(context, l10n),
           ],
         ],

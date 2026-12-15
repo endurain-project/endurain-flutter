@@ -235,6 +235,31 @@ void main() {
       addTearDown(controller.dispose);
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
+    testWidgets('empty list text is readable in dark mode on iOS', (
+      tester,
+    ) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+      );
+      await pumpCupertinoScreen(tester, brightness: Brightness.dark);
+      final l10n = l10nOf(tester);
+      final label = CupertinoColors.label.resolveFrom(
+        tester.element(find.text(l10n.healthSyncEmptyState)),
+      );
+
+      for (final text in [
+        l10n.healthSyncEmptyState,
+        l10n.healthSyncEmptyAccessHintIos,
+      ]) {
+        final rendered = tester.widget<RichText>(
+          find.descendant(of: find.text(text), matching: find.byType(RichText)),
+        );
+        expect(rendered.text.style?.color, label, reason: text);
+      }
+      addTearDown(controller.dispose);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
     testWidgets('no Health access hint on iOS when workouts are listed', (
       tester,
     ) async {
