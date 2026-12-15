@@ -145,7 +145,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Treeningut ei saanud tegevusfailiks teisendada';
+      'Treeningut ei saanud tegevuse failiks teisendada';
 
   @override
   String get errorHealthImportFailed => 'Treeningut ei saanud importida';

@@ -819,7 +819,7 @@
   },
   "activityDeleteLocalConfirmMessage": "This removes the local activity record and activity file from this device.",
   "@activityDeleteLocalConfirmMessage": {
-    "description": "Confirmation dialog message for deleting a retained local activity - Used in: map_screen.dart, activity_history_screen.dart, activity_details_screen.dart"
+    "description": "Confirmation dialog message for deleting a retained local activity - Used in: activity_history_screen.dart, activity_details_screen.dart, activity_recording_overlay.dart"
   },
   "activityStart": "Start",
   "@activityStart": {
@@ -1223,7 +1223,7 @@
   },
   "activityHistoryFileStatus": "Activity file",
   "@activityHistoryFileStatus": {
-    "description": "Local activity details activity file availability label - Used in: activity_details_screen.dart"
+    "description": "Local activity details activity file availability label - Used in: activity_details_summary.dart"
   },
   "activityRouteMapSemanticsLabel": "Map of the activity's route",
   "@activityRouteMapSemanticsLabel": {
@@ -1231,11 +1231,11 @@
   },
   "activityHistoryFileAvailable": "Saved on this device",
   "@activityHistoryFileAvailable": {
-    "description": "Local activity details activity file available status - Used in: activity_details_screen.dart"
+    "description": "Local activity details activity file available status - Used in: activity_details_summary.dart"
   },
   "activityHistoryFileMissing": "Not available on this device",
   "@activityHistoryFileMissing": {
-    "description": "Local activity details activity file missing status - Used in: activity_details_screen.dart"
+    "description": "Local activity details activity file missing status - Used in: activity_details_summary.dart, health_sync_imported_view.dart"
   },
   "@sectionMap": "=== MAP (features/map/screens/map_screen.dart) ===",
   "mapTab": "Map",
@@ -1776,11 +1776,11 @@
   },
   "healthSyncNoRouteLabel": "No GPS route",
   "@healthSyncNoRouteLabel": {
-    "description": "Label added to the subtitle of an importable workout without a GPS route - Used in: health_workout_row.dart"
+    "description": "Label added to the subtitle of an importable workout without a GPS route - Used in: health_sync_available_view.dart"
   },
   "healthSyncRouteWithheldLabel": "Route access needed",
   "@healthSyncRouteWithheldLabel": {
-    "description": "Subtitle of a workout whose route Health Connect withholds until the user allows exercise routes - Used in: health_workout_row.dart"
+    "description": "Subtitle of a workout whose route Health Connect withholds until the user allows exercise routes - Used in: health_sync_available_view.dart"
   },
   "healthSyncEmptyState": "No workouts found in the selected date range.",
   "@healthSyncEmptyState": {
@@ -1792,11 +1792,11 @@
   },
   "healthSyncRouteConsentGuidance": "Some workouts can't be imported until exercise-route access is granted. Open Health Connect → Permissions and allow exercise routes for Endurain.",
   "@healthSyncRouteConsentGuidance": {
-    "description": "Guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart"
+    "description": "Guidance shown when a listed workout's route is withheld pending exercise-route access - Used in: health_sync_available_view.dart"
   },
   "healthSyncRouteConsentGuidanceIos": "Some workouts were skipped because Endurain could not read their GPS routes. In the Health app, open your profile, then Apps and Services, select Endurain, and allow Workout Routes.",
   "@healthSyncRouteConsentGuidanceIos": {
-    "description": "iOS guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart"
+    "description": "iOS guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_available_view.dart"
   },
   "healthSyncHistoryAccessGuidance": "Older workouts aren't shown because Health Connect access to past data wasn't granted. Allow \"Access past data\" for Endurain in Health Connect to import them.",
   "@healthSyncHistoryAccessGuidance": {

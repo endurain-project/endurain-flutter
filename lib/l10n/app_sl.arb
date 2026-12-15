@@ -321,7 +321,7 @@
   "diagnosticsErrorTitle": "Napaka: {type}",
   "diagnosticsActions": "Dejanja",
   "diagnosticsRawReport": "Neobdelano poročilo",
-  "errorHealthGpxBuildFailed": "Vadbe ni bilo mogoče pretvoriti v datoteko dejavnosti",
+  "errorHealthGpxBuildFailed": "Vadbe ni bilo mogoče pretvoriti v datoteko aktivnosti",
   "errorHealthImportFailed": "Vadbe ni bilo mogoče uvoziti",
   "errorHealthImportFailedWithDetails": "Ni bilo mogoče uvoziti vadbe: {details}",
   "errorHealthPermissionDenied": "Dostop do zdravstvenih podatkov je bil zavrnjen",

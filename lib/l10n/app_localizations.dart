@@ -1206,7 +1206,7 @@ abstract class AppLocalizations {
   /// **'Delete local activity?'**
   String get activityDeleteLocalConfirmTitle;
 
-  /// Confirmation dialog message for deleting a retained local activity - Used in: map_screen.dart, activity_history_screen.dart, activity_details_screen.dart
+  /// Confirmation dialog message for deleting a retained local activity - Used in: activity_history_screen.dart, activity_details_screen.dart, activity_recording_overlay.dart
   ///
   /// In en, this message translates to:
   /// **'This removes the local activity record and activity file from this device.'**
@@ -1734,7 +1734,7 @@ abstract class AppLocalizations {
   /// **'Upload'**
   String get activityHistoryUploadStatusLabel;
 
-  /// Local activity details activity file availability label - Used in: activity_details_screen.dart
+  /// Local activity details activity file availability label - Used in: activity_details_summary.dart
   ///
   /// In en, this message translates to:
   /// **'Activity file'**
@@ -1746,13 +1746,13 @@ abstract class AppLocalizations {
   /// **'Map of the activity\'s route'**
   String get activityRouteMapSemanticsLabel;
 
-  /// Local activity details activity file available status - Used in: activity_details_screen.dart
+  /// Local activity details activity file available status - Used in: activity_details_summary.dart
   ///
   /// In en, this message translates to:
   /// **'Saved on this device'**
   String get activityHistoryFileAvailable;
 
-  /// Local activity details activity file missing status - Used in: activity_details_screen.dart
+  /// Local activity details activity file missing status - Used in: activity_details_summary.dart, health_sync_imported_view.dart
   ///
   /// In en, this message translates to:
   /// **'Not available on this device'**
@@ -2490,13 +2490,13 @@ abstract class AppLocalizations {
   /// **'Imported {count} workout(s).'**
   String healthSyncImportedCount(int count);
 
-  /// Label added to the subtitle of an importable workout without a GPS route - Used in: health_workout_row.dart
+  /// Label added to the subtitle of an importable workout without a GPS route - Used in: health_sync_available_view.dart
   ///
   /// In en, this message translates to:
   /// **'No GPS route'**
   String get healthSyncNoRouteLabel;
 
-  /// Subtitle of a workout whose route Health Connect withholds until the user allows exercise routes - Used in: health_workout_row.dart
+  /// Subtitle of a workout whose route Health Connect withholds until the user allows exercise routes - Used in: health_sync_available_view.dart
   ///
   /// In en, this message translates to:
   /// **'Route access needed'**
@@ -2514,13 +2514,13 @@ abstract class AppLocalizations {
   /// **'If a workout is missing, check in the Health app that Endurain is allowed to read Workouts. iOS doesn\'t tell Endurain when this access is off.'**
   String get healthSyncEmptyAccessHintIos;
 
-  /// Guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart
+  /// Guidance shown when a listed workout's route is withheld pending exercise-route access - Used in: health_sync_available_view.dart
   ///
   /// In en, this message translates to:
   /// **'Some workouts can\'t be imported until exercise-route access is granted. Open Health Connect → Permissions and allow exercise routes for Endurain.'**
   String get healthSyncRouteConsentGuidance;
 
-  /// iOS guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_screen.dart
+  /// iOS guidance shown when routeConsentDeniedCount > 0 - Used in: health_sync_available_view.dart
   ///
   /// In en, this message translates to:
   /// **'Some workouts were skipped because Endurain could not read their GPS routes. In the Health app, open your profile, then Apps and Services, select Endurain, and allow Workout Routes.'**

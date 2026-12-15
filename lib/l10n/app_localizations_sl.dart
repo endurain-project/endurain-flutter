@@ -144,7 +144,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Vadbe ni bilo mogoče pretvoriti v datoteko dejavnosti';
+      'Vadbe ni bilo mogoče pretvoriti v datoteko aktivnosti';
 
   @override
   String get errorHealthImportFailed => 'Vadbe ni bilo mogoče uvoziti';

@@ -146,7 +146,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get errorHealthGpxBuildFailed =>
-      'Тренировката не можа да се преобразува във файл с активност';
+      'Тренировката не можа да се преобразува във файл на дейността';
 
   @override
   String get errorHealthImportFailed => 'Тренировката не можа да се импортира';

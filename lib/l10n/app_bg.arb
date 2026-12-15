@@ -321,7 +321,7 @@
   "diagnosticsErrorTitle": "Грешка: {type}",
   "diagnosticsActions": "Действия",
   "diagnosticsRawReport": "Необработен отчет",
-  "errorHealthGpxBuildFailed": "Тренировката не можа да се преобразува във файл с активност",
+  "errorHealthGpxBuildFailed": "Тренировката не можа да се преобразува във файл на дейността",
   "errorHealthImportFailed": "Тренировката не можа да се импортира",
   "errorHealthImportFailedWithDetails": "Неуспешно импортиране на тренировка: {details}",
   "errorHealthPermissionDenied": "Достъпът до здравни данни беше отказан",
