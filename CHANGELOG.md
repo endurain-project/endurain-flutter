@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The map's tile credit (for example "© OpenStreetMap contributors") is now a small translucent label in the corner instead of a solid bar across the bottom of the map.
+
 ### Fixed
 
 - Settings opens Health Sync directly again. Signed in, a "Health sync" row sits below "Health access", so importing workouts no longer goes through the Health access screen.
