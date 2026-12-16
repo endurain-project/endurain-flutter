@@ -177,25 +177,20 @@ class AppScreens {
     final sensors = _services.sensors;
     final health = _services.health;
     final healthSyncEnabled = _services.config.healthSyncEnabled;
+    Widget healthSync(BuildContext context) => HealthSyncScreen(
+      createController: health.createSyncController,
+      // Standalone (not beside a history list), so it owns its controller.
+      activityDetailsBuilder: (context, recordId) => ActivityDetailsScreen(
+        recordId: recordId,
+        urlLauncher: infra.urlLauncher,
+        createController: _services.createLocalActivityHistoryController,
+      ),
+    );
     // The import uploads to a server, so a guest's Health screen leaves it
     // out.
-    final importScreen = isGuest
-        ? null
-        : (BuildContext context) => HealthSyncScreen(
-            createController: health.createSyncController,
-            // Standalone (not beside a history list), so it owns its
-            // controller.
-            activityDetailsBuilder: (context, recordId) =>
-                ActivityDetailsScreen(
-                  recordId: recordId,
-                  urlLauncher: infra.urlLauncher,
-                  createController:
-                      _services.createLocalActivityHistoryController,
-                ),
-          );
     Widget healthAccess(BuildContext context) => HealthAccessScreen(
       createController: health.createAccessController,
-      importScreen: importScreen,
+      importScreen: isGuest ? null : healthSync,
     );
 
     return SettingsDestinations(
@@ -253,6 +248,7 @@ class AppScreens {
         openAppSettings: infra.location.openAppSettings,
       ),
       health: healthAccess,
+      healthSync: healthSync,
       activityHistory: activityHistory,
       deviceAccess: (context) => DeviceAccessScreen(
         locationService: infra.location,

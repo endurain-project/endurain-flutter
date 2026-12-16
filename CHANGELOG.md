@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Settings opens Health Sync directly again. Signed in, a "Health sync" row sits below "Health access", so importing workouts no longer goes through the Health access screen.
+
 ## [v0.13.0+27] - 2026-12-16
 
 This release includes changes on v0.13.0+26 plus the bellow.

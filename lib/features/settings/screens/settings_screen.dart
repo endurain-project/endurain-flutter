@@ -225,6 +225,15 @@ class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
                         subtitle: l10n.healthAccessSettingsSubtitle,
                         destination: widget.destinations.health,
                       ),
+                    // The import uploads to a server, so it needs an account.
+                    if (widget.healthSyncEnabled && !widget.isGuest)
+                      _SettingsNavTile(
+                        materialIcon: Icons.sync,
+                        cupertinoIcon: CupertinoIcons.arrow_2_circlepath,
+                        title: l10n.healthSyncSettingsTitle,
+                        subtitle: l10n.healthSyncSettingsSubtitle,
+                        destination: widget.destinations.healthSync,
+                      ),
                   ],
                 ),
                 const SizedBox(height: UIConstants.paddingStandard),
