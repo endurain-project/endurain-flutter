@@ -395,12 +395,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // The import uploads to a server, so guests have no direct entry for it.
+    expect(find.text(l10n.healthSyncSettingsTitle), findsNothing);
+
     await tester.tap(find.text(l10n.healthAccessScreenTitle));
     await tester.pumpAndSettle();
 
     expect(find.text('health destination'), findsOneWidget);
-    // The import uploads to a server, so guests have no direct entry for it.
-    expect(find.text(l10n.healthSyncSettingsTitle), findsNothing);
   });
 
   testWidgets('SettingsScreen opens Health sync directly when signed in', (
