@@ -124,6 +124,17 @@ class FakeHealthSyncService implements HealthSyncService {
     return (imported: imported, failed: 0);
   }
 
+  /// What [authStatus] becomes once [startImporting] runs.
+  HealthAuthorizationStatus authAfterStart = HealthAuthorizationStatus.granted;
+  int startImportingCallCount = 0;
+
+  @override
+  Future<void> startImporting() async {
+    _maybeThrow();
+    startImportingCallCount++;
+    authStatus = authAfterStart;
+  }
+
   @override
   Future<void> disconnect() async {
     _maybeThrow();

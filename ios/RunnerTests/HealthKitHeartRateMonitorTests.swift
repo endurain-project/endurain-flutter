@@ -61,6 +61,14 @@ final class HealthKitHeartRateMonitorTests: XCTestCase {
     XCTAssertEqual(samples.first?.bpm, 10)
   }
 
+  /// The monitor never asks for access itself: the app's single Health
+  /// request grants workout sharing, and without it the monitor stays idle.
+  func testOnlyGrantedWorkoutSharingStartsASession() {
+    XCTAssertTrue(HealthKitHeartRateMonitor.canStartSession(.sharingAuthorized))
+    XCTAssertFalse(HealthKitHeartRateMonitor.canStartSession(.notDetermined))
+    XCTAssertFalse(HealthKitHeartRateMonitor.canStartSession(.sharingDenied))
+  }
+
   /// Late callbacks after `stop()` must not resurrect state or start sessions.
   func testStopWithoutSessionIsSafeAndDropsSamples() {
     let monitor = HealthKitHeartRateMonitor()

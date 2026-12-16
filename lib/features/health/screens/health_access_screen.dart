@@ -9,6 +9,7 @@ import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/health/controllers/health_access_controller.dart';
 import 'package:endurain/features/health/models/health_access.dart';
 import 'package:endurain/features/health/models/health_data_access_details.dart';
+import 'package:endurain/features/health/models/health_data_kind.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
@@ -108,7 +109,6 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
   }
 
   Widget _buildAvailableBody(AppLocalizations l10n, HealthAccess access) {
-    final details = access.readDetails;
     final textTheme = Theme.of(context).textTheme;
     final importScreen = widget.importScreen;
     return RefreshIndicator.adaptive(
@@ -130,12 +130,12 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
                     ? null
                     : _controller.setSaveEnabled,
               ),
-              if (_controller.saveEnabled)
-                AdaptiveListTile(
-                  title: access.canSave
-                      ? l10n.healthAccessSaveAllowed
-                      : l10n.healthSaveAccessMissing,
-                ),
+              if (_controller.saveEnabled) ...[
+                if (!access.canSave)
+                  AdaptiveListTile(title: l10n.healthSaveAccessMissing),
+                for (final kind in access.write.kinds)
+                  _accessTile(l10n, kind, access.write),
+              ],
             ],
           ),
           const SizedBox(height: UIConstants.paddingStandard),
@@ -145,17 +145,8 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
               if (importScreen == null)
                 AdaptiveListTile(title: l10n.healthAccessImportSignedOut)
               else ...[
-                _readTile(l10n.healthAccessWorkouts, details.workouts, details),
-                _readTile(
-                  l10n.healthAccessWorkoutRoutes,
-                  details.workoutRoutes,
-                  details,
-                ),
-                _readTile(
-                  l10n.healthAccessHeartRate,
-                  details.heartRate,
-                  details,
-                ),
+                for (final kind in access.read.kinds)
+                  _accessTile(l10n, kind, access.read),
                 AdaptiveListTile(
                   leading: const AdaptiveIcon(
                     materialIcon: Icons.monitor_heart,
@@ -168,7 +159,8 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
               ],
             ],
           ),
-          if (importScreen != null && !details.canInspectIndividualPermissions)
+          if (importScreen != null &&
+              !access.read.canInspectIndividualPermissions)
             Padding(
               padding: const EdgeInsets.only(top: UIConstants.paddingStandard),
               child: Text(
@@ -201,7 +193,7 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
         onPressed: _controller.isRequesting ? null : _allowAccess,
       );
     }
-    if (!access.readDetails.canInspectIndividualPermissions) {
+    if (!access.read.canInspectIndividualPermissions) {
       return AdaptiveButton(
         label: l10n.healthAccessHowToChange,
         variant: AdaptiveButtonVariant.secondary,
@@ -218,12 +210,10 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
 
   Future<void> _allowAccess() async {
     final l10n = AppLocalizations.of(context)!;
-    await _controller.requestAccess();
-    final access = _controller.access;
+    final settingsNeeded = await _controller.requestAccess();
     if (!mounted ||
-        defaultTargetPlatform != TargetPlatform.android ||
-        access == null ||
-        !access.hasMissingAccess) {
+        !settingsNeeded ||
+        defaultTargetPlatform != TargetPlatform.android) {
       return;
     }
     // Health Connect stops showing its dialog after two denials, so point the
@@ -239,17 +229,23 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
     }
   }
 
-  /// A read the import uses. HealthKit never tells whether it is allowed.
-  AdaptiveListTile _readTile(
-    String title,
-    HealthDataAccessStatus status,
+  /// One kind of data the app reads or writes, with its status where the
+  /// platform tells it: HealthKit never tells whether reading is allowed.
+  AdaptiveListTile _accessTile(
+    AppLocalizations l10n,
+    HealthDataKind kind,
     HealthDataAccessDetails details,
   ) {
-    final l10n = AppLocalizations.of(context)!;
     return AdaptiveListTile(
-      title: title,
+      title: switch (kind) {
+        HealthDataKind.workouts => l10n.healthAccessWorkouts,
+        HealthDataKind.workoutRoutes => l10n.healthAccessWorkoutRoutes,
+        HealthDataKind.heartRate => l10n.healthAccessHeartRate,
+        HealthDataKind.distance => l10n.healthAccessDistance,
+        HealthDataKind.energy => l10n.healthAccessEnergy,
+      },
       subtitle: details.canInspectIndividualPermissions
-          ? switch (status) {
+          ? switch (details.statusOf(kind)) {
               HealthDataAccessStatus.allowed => l10n.healthAccessAllowed,
               HealthDataAccessStatus.needsAttention =>
                 l10n.healthAccessNeedsAttention,
@@ -266,12 +262,7 @@ class _CenteredMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(UIConstants.paddingStandard),
-        child: Text(message, textAlign: TextAlign.center),
-      ),
-    );
+    return Center(child: AdaptiveEmptyStateText(message: message));
   }
 }
 
@@ -291,11 +282,9 @@ class _InstallProviderBody extends StatelessWidget {
           children: [
             const Icon(Icons.monitor_heart_outlined, size: 48),
             const SizedBox(height: UIConstants.paddingStandard),
-            Text(
-              l10n.healthSyncInstallProviderDescription,
-              textAlign: TextAlign.center,
+            AdaptiveEmptyStateText(
+              message: l10n.healthSyncInstallProviderDescription,
             ),
-            const SizedBox(height: UIConstants.paddingStandard),
             AdaptiveButton(
               label: l10n.healthSyncInstallProvider,
               onPressed: onInstall,

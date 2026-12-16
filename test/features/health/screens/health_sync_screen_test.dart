@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/core/services/platform/health_connect_settings_service.dart';
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
@@ -94,7 +95,10 @@ void main() {
     );
   }
 
-  Future<void> pumpScreen(WidgetTester tester) async {
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    HealthConnectSettingsService? settingsService,
+  }) async {
     // Tall enough to show the settings rows above the workout list.
     await tester.binding.setSurfaceSize(const Size(800, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -105,6 +109,7 @@ void main() {
         child: HealthSyncScreen(
           controller: controller,
           activityDetailsBuilder: _detailsFor,
+          settingsService: settingsService ?? _FakeSettings(),
         ),
       ),
     );
@@ -188,18 +193,39 @@ void main() {
       addTearDown(controller.dispose);
     });
 
-    testWidgets('shows authorize button when available but not granted', (
+    testWidgets('starts the import from its button', (tester) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.notDetermined,
+      );
+      await pumpScreen(tester);
+      addTearDown(controller.dispose);
+
+      final l10n = l10nOf(tester);
+      await tester.tap(find.text(l10n.healthSyncAuthorize));
+      await tester.pumpAndSettle();
+
+      expect(service.startImportingCallCount, 1);
+      expect(find.text(l10n.healthSyncAuthorize), findsNothing);
+    });
+
+    testWidgets('opens Health Connect when reading workouts is refused', (
       tester,
     ) async {
       service = FakeHealthSyncService(
         sdkStatus: HealthSdkStatus.available,
         authStatus: HealthAuthorizationStatus.denied,
       );
-      await pumpScreen(tester);
+      final settings = _FakeSettings();
+      await pumpScreen(tester, settingsService: settings);
+      addTearDown(controller.dispose);
 
       final l10n = l10nOf(tester);
-      expect(find.text(l10n.healthSyncAuthorize), findsOneWidget);
-      addTearDown(controller.dispose);
+      expect(find.text(l10n.healthSyncAuthorize), findsNothing);
+      await tester.tap(find.text(l10n.healthAccessOpenHealthConnect));
+      await tester.pumpAndSettle();
+
+      expect(settings.openCalls, 1);
     });
 
     testWidgets('shows empty state when granted with no workouts', (
@@ -807,4 +833,14 @@ class _StubHistoryController extends LocalActivityHistoryController {
 
   @override
   Future<void> loadRecord(String id) async {}
+}
+
+class _FakeSettings implements HealthConnectSettingsService {
+  int openCalls = 0;
+
+  @override
+  Future<bool> openPermissions() async {
+    openCalls++;
+    return true;
+  }
 }

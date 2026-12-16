@@ -246,7 +246,7 @@ final class WorkoutManager: NSObject {
         signals = WorkoutSignals()
         var startedSession: HKWorkoutSession?
         do {
-            try await WorkoutHealthKit.requestAuthorization(healthStore)
+            try await HealthAccessTypes.requestAuthorization(healthStore)
             await WorkoutNotices.requestAuthorization()
             let configuration = WorkoutHealthKit.configuration(for: type)
             let session = try HKWorkoutSession(

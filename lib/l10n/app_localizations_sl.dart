@@ -1034,9 +1034,6 @@ class AppLocalizationsSl extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Dostop do lokacije';
 
   @override
-  String get deviceAccessHealthTitle => 'Dostop do zdravstvenih podatkov';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1097,7 +1094,7 @@ class AppLocalizationsSl extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => 'Dostop zahteva pozornost';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Ni povezano';
+  String get deviceAccessHealthNotAllowed => 'Ni dovoljeno';
 
   @override
   String get language => 'Jezik';
@@ -1308,9 +1305,6 @@ class AppLocalizationsSl extends AppLocalizations {
   String get healthAccessSaveSection => 'Shranjevanje';
 
   @override
-  String get healthAccessSaveAllowed => 'Endurain lahko shranjuje vadbe.';
-
-  @override
   String get healthAccessImportSection => 'Uvoz';
 
   @override
@@ -1341,6 +1335,12 @@ class AppLocalizationsSl extends AppLocalizations {
   String get healthAccessHeartRate => 'Srčni utrip';
 
   @override
+  String get healthAccessDistance => 'Razdalja';
+
+  @override
+  String get healthAccessEnergy => 'Porabljena energija';
+
+  @override
   String get healthAccessAllowed => 'Dovoljeno';
 
   @override
@@ -1361,7 +1361,7 @@ class AppLocalizationsSl extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Odpri Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Poveži zdravstvene podatke';
+  String get healthSyncAuthorize => 'Začni uvoz';
 
   @override
   String get healthSyncInstallProvider => 'Namesti Health Connect';

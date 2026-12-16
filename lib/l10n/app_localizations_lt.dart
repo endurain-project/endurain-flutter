@@ -1014,9 +1014,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Prieiga prie vietos';
 
   @override
-  String get deviceAccessHealthTitle => 'Prieiga prie sveikatos duomenų';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1075,7 +1072,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => 'Prieigai reikia dėmesio';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Neprijungta';
+  String get deviceAccessHealthNotAllowed => 'Neleidžiama';
 
   @override
   String get language => 'Kalba';
@@ -1287,9 +1284,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get healthAccessSaveSection => 'Įrašymas';
 
   @override
-  String get healthAccessSaveAllowed => 'Endurain gali įrašyti treniruotes.';
-
-  @override
   String get healthAccessImportSection => 'Importavimas';
 
   @override
@@ -1320,6 +1314,12 @@ class AppLocalizationsLt extends AppLocalizations {
   String get healthAccessHeartRate => 'Pulsas';
 
   @override
+  String get healthAccessDistance => 'Atstumas';
+
+  @override
+  String get healthAccessEnergy => 'Sudeginta energija';
+
+  @override
   String get healthAccessAllowed => 'Leidžiama';
 
   @override
@@ -1339,7 +1339,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Atidaryti „Health Connect“';
 
   @override
-  String get healthSyncAuthorize => 'Prisijungti prie sveikatos duomenų';
+  String get healthSyncAuthorize => 'Pradėti importuoti';
 
   @override
   String get healthSyncInstallProvider => 'Įdiegti „Health Connect“';

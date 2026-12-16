@@ -122,30 +122,17 @@ class HealthSyncController extends SafeNotifier {
 
   // ── Authorization ──────────────────────────────────────────────────────────
 
-  /// Asks for the app's health access (saving and importing together).
+  /// Starts the import: asks for the app's Health access (saving and
+  /// importing together) and turns the import on for the signed-in account.
   ///
-  /// On completion the state reflects the new [HealthAuthorizationStatus]. When
-  /// access is granted the importable workout list is fetched automatically.
-  Future<void> requestAccess() async {
+  /// When workouts may be read, the importable list is fetched. When Health
+  /// Connect refuses reading workouts, the state says so with
+  /// [AppErrorCode.healthPermissionDenied].
+  Future<void> startImporting() async {
     _update(_state.copyWith(isCheckingStatus: true, error: null));
     try {
-      final authStatus = await _access.requestAccess();
-      // When denied, surface an error so the UI shows feedback rather than
-      // silently resetting to the same "Connect" button with no message.
-      // This covers both an explicit user denial and the Health Connect
-      // sideloading restriction (dialog never shown, returns false immediately).
-      _update(
-        _state.copyWith(
-          authStatus: authStatus,
-          isCheckingStatus: false,
-          error: authStatus == HealthAuthorizationStatus.denied
-              ? const AppException(AppErrorCode.healthPermissionDenied)
-              : null,
-        ),
-      );
-      if (authStatus == HealthAuthorizationStatus.granted) {
-        await loadImportableWorkouts();
-      }
+      await _access.requestAccess();
+      await _service.startImporting();
     } catch (error) {
       final e = _asAppException(error);
       _diagnostics.recordBreadcrumbSync(
@@ -153,6 +140,16 @@ class HealthSyncController extends SafeNotifier {
         details: diagnosticErrorDetails(e),
       );
       _update(_state.copyWith(isCheckingStatus: false, error: e));
+      return;
+    }
+    await loadStatus();
+    if (_state.authStatus == HealthAuthorizationStatus.denied &&
+        _state.error == null) {
+      _update(
+        _state.copyWith(
+          error: const AppException(AppErrorCode.healthPermissionDenied),
+        ),
+      );
     }
   }
 

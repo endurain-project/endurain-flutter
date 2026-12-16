@@ -1029,9 +1029,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Helyhozzáférés';
 
   @override
-  String get deviceAccessHealthTitle => 'Hozzáférés az egészségügyi adatokhoz';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1092,7 +1089,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'A hozzáférés figyelmet igényel';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Nincs csatlakoztatva';
+  String get deviceAccessHealthNotAllowed => 'Nem engedélyezett';
 
   @override
   String get language => 'Nyelv';
@@ -1303,9 +1300,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get healthAccessSaveSection => 'Mentés';
 
   @override
-  String get healthAccessSaveAllowed => 'Az Endurain menthet edzéseket.';
-
-  @override
   String get healthAccessImportSection => 'Importálás';
 
   @override
@@ -1336,6 +1330,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get healthAccessHeartRate => 'Pulzusszám';
 
   @override
+  String get healthAccessDistance => 'Távolság';
+
+  @override
+  String get healthAccessEnergy => 'Elégetett energia';
+
+  @override
   String get healthAccessAllowed => 'Engedélyezett';
 
   @override
@@ -1357,7 +1357,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Health Connect megnyitása';
 
   @override
-  String get healthSyncAuthorize => 'Csatlakozás egészségügyi adatokhoz';
+  String get healthSyncAuthorize => 'Importálás indítása';
 
   @override
   String get healthSyncInstallProvider => 'Health Connect telepítése';

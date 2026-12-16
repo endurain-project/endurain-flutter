@@ -10,6 +10,7 @@ import 'package:endurain/features/activity/repositories/sqflite_activity_store.d
 import 'package:endurain/features/activity/services/activity_upload_queue.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
+import 'package:endurain/features/health/models/health_data_kind.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
@@ -26,6 +27,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/local_activity_listing.dart';
 import '../../../helpers/server_track_metrics_vectors.dart';
+import '../fakes/fake_health_access_adapter.dart';
 import '../fakes/fake_health_import_store.dart';
 import '../fakes/fake_health_platform_adapter.dart';
 
@@ -88,6 +90,7 @@ void main() {
   late LocalActivityRepository localActivities;
   late FakeHealthImportStore importStore;
   late FakeHealthPlatformAdapter adapter;
+  late FakeHealthAccessAdapter access;
   late _FakeUploadQueue uploadQueue;
   late HealthSyncService service;
   late FakePreferencesStore healthPrefs;
@@ -114,14 +117,13 @@ void main() {
       store: activityStore,
     );
     importStore = FakeHealthImportStore();
-    adapter = FakeHealthPlatformAdapter(
-      sdkStatus: HealthSdkStatus.available,
-      authStatus: HealthAuthorizationStatus.granted,
-    );
+    adapter = FakeHealthPlatformAdapter(sdkStatus: HealthSdkStatus.available);
+    access = FakeHealthAccessAdapter();
     uploadQueue = _FakeUploadQueue(localActivities);
 
     service = HealthSyncService(
       adapter: adapter,
+      access: access,
       importRepository: HealthImportRepository(store: importStore),
       localActivities: localActivities,
       uploadQueue: uploadQueue,
@@ -146,6 +148,7 @@ void main() {
     setUp(() {
       disabledService = HealthSyncService(
         adapter: adapter,
+        access: access,
         importRepository: HealthImportRepository(store: importStore),
         localActivities: localActivities,
         uploadQueue: uploadQueue,
@@ -194,45 +197,57 @@ void main() {
     });
   });
 
-  // ── currentAuthorizationStatus (iOS read-grant resolution) ─────────────────
+  // ── currentAuthorizationStatus: the import is opted into ─────────────────
 
   group('currentAuthorizationStatus', () {
-    test('returns granted when the platform reports granted', () async {
-      adapter.authStatus = HealthAuthorizationStatus.granted;
-      expect(
-        await service.currentAuthorizationStatus(),
-        HealthAuthorizationStatus.granted,
-      );
-    });
-
-    test(
-      'treats notDetermined as granted once the user has connected',
-      () async {
-        adapter.authStatus = HealthAuthorizationStatus.notDetermined;
-        await makeSyncSettings().setConnected(profile.id, true);
-
-        expect(
-          await service.currentAuthorizationStatus(),
-          HealthAuthorizationStatus.granted,
-        );
-      },
-    );
-
-    test('keeps notDetermined when the user has not connected', () async {
-      adapter.authStatus = HealthAuthorizationStatus.notDetermined;
+    test('is not determined until the import is started', () async {
       expect(
         await service.currentAuthorizationStatus(),
         HealthAuthorizationStatus.notDetermined,
       );
     });
 
-    test('respects a platform denial even when previously connected', () async {
-      adapter.authStatus = HealthAuthorizationStatus.denied;
-      await makeSyncSettings().setConnected(profile.id, true);
+    test('is granted once started while workouts may be read', () async {
+      await service.startImporting();
+
+      expect(await makeSyncSettings().isConnected(profile.id), isTrue);
+      expect(
+        await service.currentAuthorizationStatus(),
+        HealthAuthorizationStatus.granted,
+      );
+    });
+
+    test('is denied when Health Connect refuses reading workouts', () async {
+      access.read = reportedReads({HealthDataKind.heartRate});
+      await service.startImporting();
 
       expect(
         await service.currentAuthorizationStatus(),
         HealthAuthorizationStatus.denied,
+      );
+    });
+
+    test('cannot be started without a signed-in account', () async {
+      final guestService = HealthSyncService(
+        adapter: adapter,
+        access: access,
+        importRepository: HealthImportRepository(store: importStore),
+        localActivities: localActivities,
+        uploadQueue: uploadQueue,
+        fileBuilder: const HealthWorkoutFileBuilder(),
+        syncSettings: makeSyncSettings(),
+        diagnostics: const NoopDiagnosticsRecorder(),
+        healthSyncEnabled: true,
+        activeConnectionProfile: () async => null,
+      );
+
+      await expectLater(
+        guestService.startImporting(),
+        throwsA(isA<AppException>()),
+      );
+      expect(
+        await guestService.currentAuthorizationStatus(),
+        HealthAuthorizationStatus.notDetermined,
       );
     });
   });
@@ -343,7 +358,7 @@ void main() {
       expect(await _listImportable(service), isEmpty);
     });
 
-    test('clears a stale connection when the read lacks permission', () async {
+    test('keeps the import on when the read lacks permission', () async {
       final settings = makeSyncSettings();
       await settings.setConnected(profile.id, true);
       adapter.readWorkoutsError = const AppException(
@@ -352,7 +367,8 @@ void main() {
 
       await expectLater(_listImportable(service), throwsA(isA<AppException>()));
 
-      expect(await settings.isConnected(profile.id), isFalse);
+      // Only the user stops the import; the access shows as refused instead.
+      expect(await settings.isConnected(profile.id), isTrue);
     });
 
     test('keeps the connection when a read fails for another reason', () async {
@@ -585,6 +601,7 @@ void main() {
     setUp(() {
       watchAwareService = HealthSyncService(
         adapter: adapter,
+        access: access,
         importRepository: HealthImportRepository(store: importStore),
         localActivities: localActivities,
         uploadQueue: uploadQueue,
@@ -756,6 +773,7 @@ void main() {
     test('guest mode cannot discover or import health data', () async {
       final guestService = HealthSyncService(
         adapter: adapter,
+        access: access,
         importRepository: HealthImportRepository(store: importStore),
         localActivities: localActivities,
         uploadQueue: uploadQueue,
@@ -790,6 +808,7 @@ void main() {
         );
         final scopedService = HealthSyncService(
           adapter: adapter,
+          access: access,
           importRepository: HealthImportRepository(store: importStore),
           localActivities: localActivities,
           uploadQueue: uploadQueue,
@@ -907,6 +926,7 @@ void main() {
       );
       final scopedService = HealthSyncService(
         adapter: adapter,
+        access: access,
         importRepository: HealthImportRepository(store: importStore),
         localActivities: localActivities,
         uploadQueue: uploadQueue,

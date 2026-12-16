@@ -1021,9 +1021,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Platsåtkomst';
 
   @override
-  String get deviceAccessHealthTitle => 'Åtkomst till hälsodata';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1082,7 +1079,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Åtkomsten kräver uppmärksamhet';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Ej ansluten';
+  String get deviceAccessHealthNotAllowed => 'Inte tillåtet';
 
   @override
   String get language => 'Språk';
@@ -1293,9 +1290,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get healthAccessSaveSection => 'Sparande';
 
   @override
-  String get healthAccessSaveAllowed => 'Endurain får spara träningspass.';
-
-  @override
   String get healthAccessImportSection => 'Import';
 
   @override
@@ -1326,6 +1320,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get healthAccessHeartRate => 'Puls';
 
   @override
+  String get healthAccessDistance => 'Distans';
+
+  @override
+  String get healthAccessEnergy => 'Förbrukad energi';
+
+  @override
   String get healthAccessAllowed => 'Tillåtet';
 
   @override
@@ -1345,7 +1345,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Öppna Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Anslut till hälsodata';
+  String get healthSyncAuthorize => 'Starta import';
 
   @override
   String get healthSyncInstallProvider => 'Installera Health Connect';

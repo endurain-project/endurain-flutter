@@ -5,9 +5,11 @@ import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.health.connect.client.PermissionController
 import com.endurain.endurain.activity.ActivityRecorderChannel
 import com.endurain.endurain.activity.NotificationPermissionGate
 import com.endurain.endurain.health.HealthBackgroundSyncChannel
+import com.endurain.endurain.health.HealthConnectAccessChannel
 import com.endurain.endurain.health.HealthWorkoutSaveChannel
 import com.endurain.endurain.health.HealthBackgroundSyncRunner
 import com.endurain.endurain.health.HealthBackgroundSyncWorker
@@ -21,6 +23,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var recorderChannel: ActivityRecorderChannel? = null
     private var deviceMeasurementSystemChannel: DeviceMeasurementSystemChannel? = null
     private var healthConnectSettingsChannel: HealthConnectSettingsChannel? = null
+    private var healthConnectAccessChannel: HealthConnectAccessChannel? = null
     private var watchTransportChannel: WatchTransportChannel? = null
     private var healthBackgroundSyncChannel: HealthBackgroundSyncChannel? = null
     private var healthWorkoutSaveChannel: HealthWorkoutSaveChannel? = null
@@ -49,6 +52,13 @@ class MainActivity : FlutterFragmentActivity() {
             notificationPermissionGate.onResult(granted)
         }
 
+    // Health Connect's permission screen for the app's access request. The
+    // channel re-reads the grants itself, so the answer set is not needed.
+    private val healthConnectAccessLauncher: ActivityResultLauncher<Set<String>> =
+        registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
+            healthConnectAccessChannel?.onRequestFinished()
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Android 15+ forces edge-to-edge for apps targeting SDK 35+; opt in on
@@ -65,6 +75,12 @@ class MainActivity : FlutterFragmentActivity() {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
         }
         healthConnectSettingsChannel = HealthConnectSettingsChannel(this).also {
+            it.register(flutterEngine.dartExecutor.binaryMessenger)
+        }
+        healthConnectAccessChannel = HealthConnectAccessChannel(
+            applicationContext,
+            launchRequest = healthConnectAccessLauncher::launch,
+        ).also {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
         }
         healthWorkoutSaveChannel = HealthWorkoutSaveChannel(applicationContext).also {
@@ -98,6 +114,8 @@ class MainActivity : FlutterFragmentActivity() {
         deviceMeasurementSystemChannel = null
         healthConnectSettingsChannel?.unregister()
         healthConnectSettingsChannel = null
+        healthConnectAccessChannel?.unregister()
+        healthConnectAccessChannel = null
         healthWorkoutSaveChannel?.unregister()
         healthWorkoutSaveChannel = null
         recorderChannel?.unregister()

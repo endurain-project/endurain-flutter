@@ -1860,12 +1860,6 @@ abstract class AppLocalizations {
   /// **'Location access'**
   String get deviceAccessLocationTitle;
 
-  /// Health permission row title - Used in: device_access_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Health data access'**
-  String get deviceAccessHealthTitle;
-
   /// Device access screen section heading - Used in: device_access_screen.dart
   ///
   /// In en, this message translates to:
@@ -1974,11 +1968,11 @@ abstract class AppLocalizations {
   /// **'Access needs attention'**
   String get deviceAccessHealthNeedsAttention;
 
-  /// Health platform status - Used in: device_access_screen.dart
+  /// Health platform status when the access request was not made yet - Used in: device_access_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Not connected'**
-  String get deviceAccessHealthNotConnected;
+  /// **'Not allowed'**
+  String get deviceAccessHealthNotAllowed;
 
   /// Language settings entry and screen title - Used in: settings_screen.dart, language_settings_screen.dart
   ///
@@ -2352,12 +2346,6 @@ abstract class AppLocalizations {
   /// **'Saving'**
   String get healthAccessSaveSection;
 
-  /// Shown when the app may save workouts to Health - Used in: health_access_screen.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Endurain can save workouts.'**
-  String get healthAccessSaveAllowed;
-
   /// Header of the section about importing workouts from Health - Used in: health_access_screen.dart
   ///
   /// In en, this message translates to:
@@ -2412,6 +2400,18 @@ abstract class AppLocalizations {
   /// **'Heart rate'**
   String get healthAccessHeartRate;
 
+  /// Health data category - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get healthAccessDistance;
+
+  /// Health data category, the active energy a workout burned - Used in: health_access_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Energy burned'**
+  String get healthAccessEnergy;
+
   /// Android health data permission status - Used in: health_access_screen.dart
   ///
   /// In en, this message translates to:
@@ -2448,10 +2448,10 @@ abstract class AppLocalizations {
   /// **'Open Health Connect'**
   String get healthAccessOpenHealthConnect;
 
-  /// Button to request health authorization - Used in: health_sync_screen.dart
+  /// Button that starts the health import and asks for health access - Used in: health_sync_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Connect to health data'**
+  /// **'Start importing'**
   String get healthSyncAuthorize;
 
   /// Button shown when Health Connect is not installed - Used in: health_sync_screen.dart

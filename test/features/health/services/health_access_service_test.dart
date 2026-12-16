@@ -1,158 +1,204 @@
-import 'package:endurain/core/auth/secure_storage_service.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
-import 'package:endurain/features/health/models/health_authorization_status.dart';
 import 'package:endurain/features/health/models/health_data_access_details.dart';
+import 'package:endurain/features/health/models/health_data_kind.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
-import 'package:endurain/features/health/repositories/health_sync_settings_repository.dart';
+import 'package:endurain/features/health/repositories/health_save_settings_repository.dart';
 import 'package:endurain/features/health/services/health_access_service.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../helpers/fake_health_workout_save_adapter.dart';
 import '../../../helpers/fake_preferences_store.dart';
+import '../../../helpers/recording_diagnostics.dart';
+import '../fakes/fake_health_access_adapter.dart';
 import '../fakes/fake_health_platform_adapter.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
   const profile = ConnectionProfile(
     id: 'profile-1',
     origin: 'https://example.test',
     kind: ConnectionKind.selfHosted,
   );
 
-  late FakeHealthPlatformAdapter adapter;
-  late FakeHealthWorkoutSaveAdapter saveAdapter;
-  late HealthSyncSettingsRepository syncSettings;
+  late FakeHealthPlatformAdapter platform;
+  late FakeHealthAccessAdapter access;
+  late HealthSaveSettingsRepository saveSettings;
+  late RecordingDiagnostics diagnostics;
+  late int drained;
   ConnectionProfile? activeProfile;
 
   setUp(() {
-    FlutterSecureStorage.setMockInitialValues({});
-    adapter = FakeHealthPlatformAdapter(
-      authStatus: HealthAuthorizationStatus.granted,
-    );
-    saveAdapter = FakeHealthWorkoutSaveAdapter();
-    syncSettings = HealthSyncSettingsRepository(
+    platform = FakeHealthPlatformAdapter();
+    access = FakeHealthAccessAdapter();
+    saveSettings = HealthSaveSettingsRepository(
       preferences: FakePreferencesStore(),
-      storage: SecureStorageService(),
     );
+    diagnostics = RecordingDiagnostics();
+    drained = 0;
     activeProfile = profile;
   });
 
   HealthAccessService service({bool enabled = true}) => HealthAccessService(
-    adapter: adapter,
-    saveAdapter: saveAdapter,
-    syncSettings: syncSettings,
+    platform: platform,
+    access: access,
+    saveSettings: saveSettings,
     activeConnectionProfile: () async => activeProfile,
-    diagnostics: const NoopDiagnosticsRecorder(),
+    diagnostics: diagnostics,
     healthSyncEnabled: enabled,
+    onAccessRequested: () async => drained++,
   );
 
   group('load', () {
-    test('reports saving, reading and whether a request asks', () async {
-      saveAdapter.writeAccess = true;
-      adapter
-        ..needsRequest = true
-        ..accessDetails = const HealthDataAccessDetails(
-          canInspectIndividualPermissions: true,
-          workouts: HealthDataAccessStatus.allowed,
-        );
+    test('reports reading, writing and whether a request asks', () async {
+      access
+        ..needs = true
+        ..read = reportedReads({HealthDataKind.workouts});
 
-      final access = await service().load();
+      final result = await service().load();
 
-      expect(access.sdkStatus, HealthSdkStatus.available);
-      expect(access.canSave, isTrue);
-      expect(access.needsRequest, isTrue);
-      expect(access.readDetails.workouts, HealthDataAccessStatus.allowed);
-      expect(access.hasMissingAccess, isTrue, reason: 'routes not allowed');
-    });
-
-    test('has nothing missing when saving and every read is allowed', () async {
-      saveAdapter.writeAccess = true;
-      adapter.accessDetails = const HealthDataAccessDetails(
-        canInspectIndividualPermissions: true,
-        workouts: HealthDataAccessStatus.allowed,
-        workoutRoutes: HealthDataAccessStatus.allowed,
-        heartRate: HealthDataAccessStatus.allowed,
-      );
-
-      expect((await service().load()).hasMissingAccess, isFalse);
+      expect(result.sdkStatus, HealthSdkStatus.available);
+      expect(result.canSave, isTrue);
+      expect(result.needsRequest, isTrue);
+      expect(result.importAvailable, isTrue);
+      expect(result.read, access.read);
+      expect(result.hasMissingAccess, isTrue, reason: 'routes not allowed');
     });
 
     test('does not count reads HealthKit hides as missing', () async {
-      saveAdapter.writeAccess = true;
-
       expect((await service().load()).hasMissingAccess, isFalse);
     });
 
-    test('loads without a signed-in account', () async {
+    test('ignores missing reads without an account to import to', () async {
       activeProfile = null;
-      saveAdapter.writeAccess = true;
+      access.read = reportedReads({});
 
-      expect((await service().load()).canSave, isTrue);
+      final result = await service().load();
+
+      expect(result.importAvailable, isFalse);
+      expect(result.canSave, isTrue);
+      expect(result.hasMissingAccess, isFalse);
     });
 
     test('stops at a missing Health Connect', () async {
-      adapter.sdkStatus = HealthSdkStatus.needsProviderInstall;
-      saveAdapter.writeAccess = true;
+      platform.sdkStatus = HealthSdkStatus.needsProviderInstall;
 
-      final access = await service().load();
+      final result = await service().load();
 
-      expect(access.sdkStatus, HealthSdkStatus.needsProviderInstall);
-      expect(access.canSave, isFalse);
+      expect(result.sdkStatus, HealthSdkStatus.needsProviderInstall);
+      expect(result.canSave, isFalse);
+      expect(access.grantsCount, 0);
     });
 
     test('is unsupported when the feature is off', () async {
-      final access = await service(enabled: false).load();
+      final result = await service(enabled: false).load();
 
-      expect(access.sdkStatus, HealthSdkStatus.unsupported);
-      expect(adapter.getSdkStatusCallCount, 0);
+      expect(result.sdkStatus, HealthSdkStatus.unsupported);
+      expect(platform.getSdkStatusCallCount, 0);
+    });
+  });
+
+  group('canSave', () {
+    test('needs only workouts to be writable', () async {
+      access.write = const HealthDataAccessDetails(
+        kinds: [HealthDataKind.workouts, HealthDataKind.heartRate],
+        allowed: {HealthDataKind.workouts},
+      );
+
+      expect(await service().canSave(), isTrue);
+    });
+
+    test('is false without workout writing or with the feature off', () async {
+      expect(await service(enabled: false).canSave(), isFalse);
+
+      access.write = const HealthDataAccessDetails(
+        kinds: [HealthDataKind.workouts],
+      );
+      expect(await service().canSave(), isFalse);
     });
   });
 
   group('requestAccess', () {
-    test('marks the signed-in account connected once granted', () async {
-      expect(
-        await service().requestAccess(),
-        HealthAuthorizationStatus.granted,
-      );
+    test('asks once, remembers it and saves waiting recordings', () async {
+      access
+        ..needs = true
+        ..write = const HealthDataAccessDetails(
+          kinds: [HealthDataKind.workouts],
+        )
+        ..grantsAfterRequest = (read: undisclosedReads, write: allWrites);
 
-      expect(adapter.requestAuthorizationCallCount, 1);
-      expect(await syncSettings.isConnected(profile.id), isTrue);
+      expect(await service().requestAccess(), isFalse);
+
+      expect(access.requestCount, 1);
+      expect(await saveSettings.isAccessRequested(), isTrue);
+      expect(drained, 1);
+      expect(
+        diagnostics.events,
+        contains(DiagnosticsEvents.healthAuthRequested),
+      );
     });
 
     test('asks without a signed-in account', () async {
       activeProfile = null;
 
-      expect(
-        await service().requestAccess(),
-        HealthAuthorizationStatus.granted,
-      );
-      expect(adapter.requestAuthorizationCallCount, 1);
+      await service().requestAccess();
+
+      expect(access.requestCount, 1);
     });
 
-    test('does not mark the account connected when denied', () async {
-      adapter.authStatus = HealthAuthorizationStatus.denied;
+    test('points to settings when a refused request changed nothing', () async {
+      access.read = reportedReads({HealthDataKind.workouts});
 
-      expect(await service().requestAccess(), HealthAuthorizationStatus.denied);
-      expect(await syncSettings.isConnected(profile.id), isFalse);
+      expect(await service().requestAccess(), isTrue);
+    });
+
+    test(
+      'does not point to settings when the request granted something',
+      () async {
+        access
+          ..read = reportedReads({})
+          ..grantsAfterRequest = (
+            read: reportedReads({HealthDataKind.workouts}),
+            write: allWrites,
+          );
+
+        expect(await service().requestAccess(), isFalse);
+      },
+    );
+
+    test('does not point to settings for reads nobody can import', () async {
+      activeProfile = null;
+      access.read = reportedReads({});
+
+      expect(await service().requestAccess(), isFalse);
+    });
+
+    test('keeps the platform error of a failed request', () async {
+      access.requestError = const AppException(AppErrorCode.healthUnavailable);
+
+      await expectLater(
+        service().requestAccess(),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.code,
+            'code',
+            AppErrorCode.healthUnavailable,
+          ),
+        ),
+      );
+      expect(drained, 0);
     });
 
     test('asks for nothing when the feature is off', () async {
-      expect(
-        await service(enabled: false).requestAccess(),
-        HealthAuthorizationStatus.denied,
-      );
-      expect(adapter.requestAuthorizationCallCount, 0);
+      expect(await service(enabled: false).requestAccess(), isFalse);
+      expect(access.requestCount, 0);
     });
   });
 
   test('installs Health Connect only when the feature is on', () async {
     await service(enabled: false).installHealthConnect();
-    expect(adapter.installHealthConnectCallCount, 0);
+    expect(platform.installHealthConnectCallCount, 0);
 
     await service().installHealthConnect();
-    expect(adapter.installHealthConnectCallCount, 1);
+    expect(platform.installHealthConnectCallCount, 1);
   });
 }

@@ -930,9 +930,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceAccessLocationTitle => '位置访问权限';
 
   @override
-  String get deviceAccessHealthTitle => '健康数据访问权限';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -987,7 +984,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => '访问需要注意';
 
   @override
-  String get deviceAccessHealthNotConnected => '未连接';
+  String get deviceAccessHealthNotAllowed => '不允许';
 
   @override
   String get language => '语言';
@@ -1190,9 +1187,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthAccessSaveSection => '保存';
 
   @override
-  String get healthAccessSaveAllowed => 'Endurain 可以保存体能训练。';
-
-  @override
   String get healthAccessImportSection => '导入';
 
   @override
@@ -1222,6 +1216,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthAccessHeartRate => '心率';
 
   @override
+  String get healthAccessDistance => '距离';
+
+  @override
+  String get healthAccessEnergy => '消耗的能量';
+
+  @override
   String get healthAccessAllowed => '已允许';
 
   @override
@@ -1241,7 +1241,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthAccessOpenHealthConnect => '打开 Health Connect';
 
   @override
-  String get healthSyncAuthorize => '连接到健康数据';
+  String get healthSyncAuthorize => '开始导入';
 
   @override
   String get healthSyncInstallProvider => '安装 Health Connect';
@@ -2552,9 +2552,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get deviceAccessLocationTitle => '位置存取權限';
 
   @override
-  String get deviceAccessHealthTitle => '健康資料存取權限';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -2609,7 +2606,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get deviceAccessHealthNeedsAttention => '存取權限需要注意';
 
   @override
-  String get deviceAccessHealthNotConnected => '未連接';
+  String get deviceAccessHealthNotAllowed => '不允許';
 
   @override
   String get language => '語言';
@@ -2812,9 +2809,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get healthAccessSaveSection => '儲存';
 
   @override
-  String get healthAccessSaveAllowed => 'Endurain 可以儲存體能訓練。';
-
-  @override
   String get healthAccessImportSection => '匯入';
 
   @override
@@ -2844,6 +2838,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get healthAccessHeartRate => '心率';
 
   @override
+  String get healthAccessDistance => '距離';
+
+  @override
+  String get healthAccessEnergy => '消耗的能量';
+
+  @override
   String get healthAccessAllowed => '已允許';
 
   @override
@@ -2863,7 +2863,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get healthAccessOpenHealthConnect => '開啟 Health Connect';
 
   @override
-  String get healthSyncAuthorize => '連結健康資料';
+  String get healthSyncAuthorize => '開始匯入';
 
   @override
   String get healthSyncInstallProvider => '安裝 Health Connect';

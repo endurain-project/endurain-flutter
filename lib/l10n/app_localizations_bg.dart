@@ -1026,9 +1026,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Достъп до местоположение';
 
   @override
-  String get deviceAccessHealthTitle => 'Достъп до здравни данни';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1087,7 +1084,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => 'Достъпът изисква внимание';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Не е свързано';
+  String get deviceAccessHealthNotAllowed => 'Не е разрешено';
 
   @override
   String get language => 'Език';
@@ -1298,9 +1295,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get healthAccessSaveSection => 'Запис';
 
   @override
-  String get healthAccessSaveAllowed => 'Endurain може да записва тренировки.';
-
-  @override
   String get healthAccessImportSection => 'Импортиране';
 
   @override
@@ -1331,6 +1325,12 @@ class AppLocalizationsBg extends AppLocalizations {
   String get healthAccessHeartRate => 'Сърдечна честота';
 
   @override
+  String get healthAccessDistance => 'Разстояние';
+
+  @override
+  String get healthAccessEnergy => 'Изразходвана енергия';
+
+  @override
   String get healthAccessAllowed => 'Разрешено';
 
   @override
@@ -1351,7 +1351,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Отвори Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Свържи здравните данни';
+  String get healthSyncAuthorize => 'Започване на импортирането';
 
   @override
   String get healthSyncInstallProvider => 'Инсталирай Health Connect';

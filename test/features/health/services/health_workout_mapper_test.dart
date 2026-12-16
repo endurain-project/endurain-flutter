@@ -1,6 +1,5 @@
 import 'package:endurain/core/diagnostics/diagnostics_sanitizer.dart';
 import 'package:endurain/core/models/app_exception.dart';
-import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/services/health_heart_rate_index.dart';
@@ -585,12 +584,6 @@ void main() {
     test('detects an unavailable platform', () {
       expect(isHealthPlatformUnavailable(UnsupportedError('x')), isTrue);
       expect(isHealthPlatformUnavailable(StateError('x')), isFalse);
-    });
-
-    test('maps the tri-state permission answer', () {
-      expect(healthAccessStatus(true), HealthDataAccessStatus.allowed);
-      expect(healthAccessStatus(false), HealthDataAccessStatus.needsAttention);
-      expect(healthAccessStatus(null), HealthDataAccessStatus.needsAttention);
     });
   });
 }

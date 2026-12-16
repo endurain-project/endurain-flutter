@@ -213,6 +213,7 @@ export 'package:endurain/features/health/controllers/health_sync_controller.dart
 export 'package:endurain/features/health/models/health_access.dart';
 export 'package:endurain/features/health/models/health_authorization_status.dart';
 export 'package:endurain/features/health/models/health_data_access_details.dart';
+export 'package:endurain/features/health/models/health_data_kind.dart';
 export 'package:endurain/features/health/models/health_import_range.dart';
 export 'package:endurain/features/health/models/health_imported_workout.dart';
 export 'package:endurain/features/health/models/health_pending_save.dart';
@@ -233,12 +234,15 @@ export 'package:endurain/features/health/repositories/sqflite_health_import_stor
 export 'package:endurain/features/health/repositories/sqflite_health_save_store.dart';
 export 'package:endurain/features/health/screens/health_access_screen.dart';
 export 'package:endurain/features/health/screens/health_sync_screen.dart';
+export 'package:endurain/features/health/services/health_access_adapter.dart';
 export 'package:endurain/features/health/services/health_access_service.dart';
 export 'package:endurain/features/health/services/health_auto_sync_service.dart';
 export 'package:endurain/features/health/services/health_background_sync_adapter.dart';
+export 'package:endurain/features/health/services/health_connect_access_channel.dart';
 export 'package:endurain/features/health/services/health_data_types.dart';
 export 'package:endurain/features/health/services/health_discovery_cursor.dart';
 export 'package:endurain/features/health/services/health_heart_rate_index.dart';
+export 'package:endurain/features/health/services/health_package_access_adapter.dart';
 export 'package:endurain/features/health/services/health_package_platform_adapter.dart';
 export 'package:endurain/features/health/services/health_package_workout_save_adapter.dart';
 export 'package:endurain/features/health/services/health_platform_adapter.dart';

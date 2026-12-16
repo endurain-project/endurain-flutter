@@ -10,7 +10,6 @@ import 'package:endurain/features/activity/repositories/local_activity_repositor
 import 'package:endurain/features/activity/repositories/sqflite_activity_store.dart';
 import 'package:endurain/features/activity/services/activity_upload_queue.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
-import 'package:endurain/features/health/models/health_authorization_status.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
@@ -31,6 +30,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/local_activity_listing.dart';
 import '../../../helpers/recording_diagnostics.dart';
+import '../fakes/fake_health_access_adapter.dart';
 import '../fakes/fake_health_import_store.dart';
 import '../fakes/fake_health_platform_adapter.dart';
 
@@ -119,6 +119,7 @@ void main() {
   late Directory tempDir;
   late LocalActivityRepository localActivities;
   late FakeHealthImportStore importStore;
+  late FakeHealthAccessAdapter access;
   late FakeHealthPlatformAdapter adapter;
   late _FakeUploadQueue uploadQueue;
   late _FakeBackgroundSync background;
@@ -131,6 +132,7 @@ void main() {
   HealthSyncService makeSyncService() {
     return HealthSyncService(
       adapter: adapter,
+      access: access,
       importRepository: HealthImportRepository(store: importStore),
       localActivities: localActivities,
       uploadQueue: uploadQueue,
@@ -170,10 +172,8 @@ void main() {
       ),
     );
     importStore = FakeHealthImportStore();
-    adapter = FakeHealthPlatformAdapter(
-      sdkStatus: HealthSdkStatus.available,
-      authStatus: HealthAuthorizationStatus.granted,
-    );
+    adapter = FakeHealthPlatformAdapter(sdkStatus: HealthSdkStatus.available);
+    access = FakeHealthAccessAdapter();
     uploadQueue = _FakeUploadQueue(localActivities);
     background = _FakeBackgroundSync();
     diagnostics = RecordingDiagnostics();
@@ -191,7 +191,11 @@ void main() {
     await tempDir.delete(recursive: true);
   });
 
-  Future<void> enable() => settings.setAutoSyncEnabled(profile.id, true);
+  /// Automatic import is turned on from an import already started.
+  Future<void> enable() async {
+    await settings.setConnected(profile.id, true);
+    await settings.setAutoSyncEnabled(profile.id, true);
+  }
 
   group('setting', () {
     test('is off by default and when signed out', () async {
@@ -263,14 +267,14 @@ void main() {
       final result = await service.syncOnResume();
 
       expect(result, isNull);
-      expect(adapter.currentAuthorizationStatusCallCount, 0);
+      expect(access.grantsCount, 0);
       expect(adapter.readWorkoutsCallCount, 0);
       expect(background.scheduled, [false]);
     });
 
     test('does nothing when health authorization is unavailable', () async {
       await enable();
-      adapter.authStatus = HealthAuthorizationStatus.denied;
+      access.read = reportedReads({});
       adapter.workouts = [makeWorkout('w1')];
 
       final result = await service.syncOnResume();
@@ -572,11 +576,11 @@ void main() {
 
     test('rejects a profile switch while authorization is in flight', () async {
       await enable();
-      final authorization = Completer<HealthAuthorizationStatus>();
-      adapter.currentAuthorizationStatusFuture = authorization.future;
+      final grants = Completer<void>();
+      access.grantsGate = grants.future;
 
       final result = service.syncOnResume();
-      while (adapter.currentAuthorizationStatusCallCount == 0) {
+      while (access.grantsCount == 0) {
         await pumpEventQueue();
       }
       activeProfile = const ConnectionProfile(
@@ -584,7 +588,7 @@ void main() {
         origin: origin,
         kind: ConnectionKind.selfHosted,
       );
-      authorization.complete(HealthAuthorizationStatus.granted);
+      grants.complete();
 
       await expectLater(
         result,

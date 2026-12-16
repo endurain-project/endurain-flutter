@@ -90,10 +90,6 @@ class DiagnosticsEvents {
   static const String healthImportWorkoutFailed =
       'health.import_workout_failed';
   static const String healthConnectSdkStatus = 'health.connect_sdk_status';
-  static const String healthRequestAuthorization =
-      'health.request_authorization';
-  static const String healthRequestAuthorizationError =
-      'health.request_authorization_error';
   static const String healthInstallProviderRequested =
       'health.install_provider_requested';
   static const String healthReadWorkouts = 'health.read_workouts';

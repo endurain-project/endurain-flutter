@@ -1034,9 +1034,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Accés a la ubicació';
 
   @override
-  String get deviceAccessHealthTitle => 'Accés a les dades de salut';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1098,7 +1095,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => 'L\'accés requereix atenció';
 
   @override
-  String get deviceAccessHealthNotConnected => 'No connectat';
+  String get deviceAccessHealthNotAllowed => 'No es permet';
 
   @override
   String get language => 'Idioma';
@@ -1309,9 +1306,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get healthAccessSaveSection => 'Desar';
 
   @override
-  String get healthAccessSaveAllowed => 'L\'Endurain pot desar entrenaments.';
-
-  @override
   String get healthAccessImportSection => 'Importar';
 
   @override
@@ -1342,6 +1336,12 @@ class AppLocalizationsCa extends AppLocalizations {
   String get healthAccessHeartRate => 'Freqüència cardíaca';
 
   @override
+  String get healthAccessDistance => 'Distància';
+
+  @override
+  String get healthAccessEnergy => 'Energia cremada';
+
+  @override
   String get healthAccessAllowed => 'Permès';
 
   @override
@@ -1362,7 +1362,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Obre Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Connecta amb les dades de salut';
+  String get healthSyncAuthorize => 'Comença a importar';
 
   @override
   String get healthSyncInstallProvider => 'Instal·la Health Connect';

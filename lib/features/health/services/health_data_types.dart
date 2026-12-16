@@ -1,47 +1,89 @@
-import 'package:flutter/foundation.dart';
+import 'package:endurain/features/health/models/health_data_kind.dart';
 import 'package:health/health.dart';
 
-/// What the import reads. On Health Connect only what the import uses, since
-/// Play rejects unused reads; heart rate is also read before a save, to tell
-/// whether Health already has it for the workout's time.
-List<HealthDataType> healthReadTypes(TargetPlatform platform) => [
+// The app's one Health access request, pinned by
+// test/fixtures/health_access.json together with the Apple Watch app's
+// request (WorkoutHealthKit.swift) and the Health Connect request
+// (HealthConnectAccess.kt).
+
+/// What the iPhone and Apple Watch apps read from HealthKit: workouts and
+/// their routes for the import, heart rate to avoid saving it twice and live
+/// during a recording, and distance and energy, which the watch shows live.
+const List<HealthDataType> healthKitReadTypes = [
   HealthDataType.WORKOUT,
   HealthDataType.WORKOUT_ROUTE,
   HealthDataType.HEART_RATE,
-  if (platform == TargetPlatform.android) HealthDataType.DISTANCE_DELTA,
+  HealthDataType.DISTANCE_WALKING_RUNNING,
+  HealthDataType.DISTANCE_CYCLING,
+  HealthDataType.ACTIVE_ENERGY_BURNED,
+  HealthDataType.BASAL_ENERGY_BURNED,
 ];
 
-/// Everything a saved recording holds. Distance has one type in Health
-/// Connect and one per activity in HealthKit.
-List<HealthDataType> healthWriteTypes(TargetPlatform platform) => [
+/// What the iPhone and Apple Watch apps save to HealthKit: the workout with
+/// its route, distance, heart rate and, from the watch, energy burned.
+const List<HealthDataType> healthKitShareTypes = [
   HealthDataType.WORKOUT,
   HealthDataType.WORKOUT_ROUTE,
   HealthDataType.HEART_RATE,
-  if (platform == TargetPlatform.android)
-    HealthDataType.DISTANCE_DELTA
-  else ...[
+  HealthDataType.DISTANCE_WALKING_RUNNING,
+  HealthDataType.DISTANCE_CYCLING,
+  HealthDataType.ACTIVE_ENERGY_BURNED,
+];
+
+/// The HealthKit types behind each kind the Health access screen shows.
+const Map<HealthDataKind, List<HealthDataType>> healthKitKindTypes = {
+  HealthDataKind.workouts: [HealthDataType.WORKOUT],
+  HealthDataKind.workoutRoutes: [HealthDataType.WORKOUT_ROUTE],
+  HealthDataKind.heartRate: [HealthDataType.HEART_RATE],
+  HealthDataKind.distance: [
     HealthDataType.DISTANCE_WALKING_RUNNING,
     HealthDataType.DISTANCE_CYCLING,
   ],
+  HealthDataKind.energy: [HealthDataType.ACTIVE_ENERGY_BURNED],
+};
+
+/// The reads the import uses, which the screen lists on iOS.
+const List<HealthDataKind> healthKitImportKinds = [
+  HealthDataKind.workouts,
+  HealthDataKind.workoutRoutes,
+  HealthDataKind.heartRate,
 ];
 
-/// The single access request the app makes, for importing and saving
-/// together, so the user answers one sheet or dialog. A type both read and
-/// written is asked for once, with [HealthDataAccess.READ_WRITE].
+/// The HealthKit request: every read and shared type in one, a type both
+/// read and shared asked for once with [HealthDataAccess.READ_WRITE]. iOS
+/// shows its sheet once per type, so a request leaving a type out must never
+/// be made.
 ({List<HealthDataType> types, List<HealthDataAccess> permissions})
-healthAccessRequest(TargetPlatform platform) {
-  final read = healthReadTypes(platform);
-  final write = healthWriteTypes(platform);
-  final types = {...read, ...write}.toList();
+healthKitAccessRequest() {
+  final types = {...healthKitReadTypes, ...healthKitShareTypes}.toList();
   return (
     types: types,
     permissions: [
       for (final type in types)
-        read.contains(type) && write.contains(type)
+        healthKitReadTypes.contains(type) && healthKitShareTypes.contains(type)
             ? HealthDataAccess.READ_WRITE
-            : read.contains(type)
+            : healthKitReadTypes.contains(type)
             ? HealthDataAccess.READ
             : HealthDataAccess.WRITE,
     ],
   );
 }
+
+/// The Health Connect read permission behind each kind: only what the import
+/// uses, as Play's minimum-scope policy requires.
+const Map<HealthDataKind, String> healthConnectReadPermissions = {
+  HealthDataKind.workouts: 'android.permission.health.READ_EXERCISE',
+  HealthDataKind.workoutRoutes:
+      'android.permission.health.READ_EXERCISE_ROUTES',
+  HealthDataKind.heartRate: 'android.permission.health.READ_HEART_RATE',
+  HealthDataKind.distance: 'android.permission.health.READ_DISTANCE',
+};
+
+/// The Health Connect write permission behind each kind of a saved recording.
+const Map<HealthDataKind, String> healthConnectWritePermissions = {
+  HealthDataKind.workouts: 'android.permission.health.WRITE_EXERCISE',
+  HealthDataKind.workoutRoutes:
+      'android.permission.health.WRITE_EXERCISE_ROUTE',
+  HealthDataKind.heartRate: 'android.permission.health.WRITE_HEART_RATE',
+  HealthDataKind.distance: 'android.permission.health.WRITE_DISTANCE',
+};

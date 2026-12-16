@@ -2,7 +2,6 @@ import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/health/controllers/health_access_controller.dart';
 import 'package:endurain/features/health/models/health_access.dart';
-import 'package:endurain/features/health/models/health_authorization_status.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/repositories/health_save_settings_repository.dart';
 import 'package:endurain/features/health/services/health_access_service.dart';
@@ -16,14 +15,14 @@ import 'fake_health_save_store.dart';
 class FakeHealthAccessService implements HealthAccessService {
   FakeHealthAccessService({
     this.access = const HealthAccess(sdkStatus: HealthSdkStatus.available),
-    this.requestResult = HealthAuthorizationStatus.granted,
   });
 
   /// Returned by [load].
   HealthAccess access;
 
-  /// Returned by [requestAccess].
-  HealthAuthorizationStatus requestResult;
+  /// Returned by [requestAccess]: whether what is missing can only be
+  /// allowed in the platform's settings.
+  bool settingsNeeded = false;
 
   /// What [access] becomes once [requestAccess] runs, when set.
   HealthAccess? accessAfterRequest;
@@ -43,12 +42,15 @@ class FakeHealthAccessService implements HealthAccessService {
   }
 
   @override
-  Future<HealthAuthorizationStatus> requestAccess() async {
+  Future<bool> requestAccess() async {
     _maybeThrow();
     requestCount++;
     if (accessAfterRequest case final after?) access = after;
-    return requestResult;
+    return settingsNeeded;
   }
+
+  @override
+  Future<bool> canSave() async => access.canSave;
 
   @override
   Future<void> installHealthConnect() async {
@@ -82,6 +84,7 @@ HealthAccessController healthAccessControllerFor(
       settings: settings,
       adapter: FakeHealthWorkoutSaveAdapter(),
       requestAccess: () async {},
+      canSave: () async => false,
       localActivities: LocalActivityRepository(
         supportDirectoryProvider: () async => throw UnimplementedError(),
       ),

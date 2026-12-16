@@ -217,27 +217,41 @@ void main() {
       });
     });
 
-    // ── requestAccess ───────────────────────────────────────────────────────
+    // ── startImporting ──────────────────────────────────────────────────────
 
-    group('requestAccess', () {
-      test('updates authStatus to granted', () async {
-        access.requestResult = HealthAuthorizationStatus.granted;
-        await controller.requestAccess();
+    group('startImporting', () {
+      test('asks for access, turns the import on and lists workouts', () async {
+        service.workouts = [makeWorkout('w1')];
 
+        await controller.startImporting();
+
+        expect(access.requestCount, 1);
+        expect(service.startImportingCallCount, 1);
         expect(controller.state.authStatus, HealthAuthorizationStatus.granted);
+        expect(controller.state.importableWorkouts, hasLength(1));
         expect(controller.state.error, isNull);
       });
 
-      test('stores error when service throws', () async {
-        access.nextError = const AppException(
-          AppErrorCode.healthPermissionDenied,
-        );
-        await controller.requestAccess();
+      test('says so when Health Connect refuses reading workouts', () async {
+        service.authAfterStart = HealthAuthorizationStatus.denied;
 
+        await controller.startImporting();
+
+        expect(controller.state.authStatus, HealthAuthorizationStatus.denied);
         expect(
           controller.state.error!.code,
           AppErrorCode.healthPermissionDenied,
         );
+      });
+
+      test('does not turn the import on when the request fails', () async {
+        access.nextError = const AppException(AppErrorCode.healthUnavailable);
+
+        await controller.startImporting();
+
+        expect(service.startImportingCallCount, 0);
+        expect(controller.state.error!.code, AppErrorCode.healthUnavailable);
+        expect(controller.state.isCheckingStatus, isFalse);
       });
     });
 

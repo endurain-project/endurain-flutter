@@ -208,7 +208,7 @@ class _DeviceAccessScreenState extends State<DeviceAccessScreen>
         materialIcon: Icons.monitor_heart_outlined,
         cupertinoIcon: CupertinoIcons.heart,
       ),
-      title: l10n.deviceAccessHealthTitle,
+      title: l10n.healthAccessScreenTitle,
       subtitle: _healthStatus(l10n),
       onTap: () async {
         await adaptivePush<void>(context, widget.healthAccess);
@@ -259,7 +259,7 @@ class _DeviceAccessScreenState extends State<DeviceAccessScreen>
       HealthSdkStatus.unsupported => l10n.deviceAccessHealthUnavailable,
       HealthSdkStatus.needsProviderInstall => l10n.deviceAccessHealthRequired,
       HealthSdkStatus.available when access.needsRequest =>
-        l10n.deviceAccessHealthNotConnected,
+        l10n.deviceAccessHealthNotAllowed,
       HealthSdkStatus.available when access.hasMissingAccess =>
         l10n.deviceAccessHealthNeedsAttention,
       HealthSdkStatus.available => l10n.deviceAccessHealthSetUp,

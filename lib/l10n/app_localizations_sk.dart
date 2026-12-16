@@ -1035,9 +1035,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Prístup k polohe';
 
   @override
-  String get deviceAccessHealthTitle => 'Prístup k zdravotným údajom';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1100,7 +1097,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'Prístup si vyžaduje pozornosť';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Nepripojené';
+  String get deviceAccessHealthNotAllowed => 'Nie je povolené';
 
   @override
   String get language => 'Jazyk';
@@ -1311,9 +1308,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get healthAccessSaveSection => 'Ukladanie';
 
   @override
-  String get healthAccessSaveAllowed => 'Endurain môže ukladať tréningy.';
-
-  @override
   String get healthAccessImportSection => 'Import';
 
   @override
@@ -1344,6 +1338,12 @@ class AppLocalizationsSk extends AppLocalizations {
   String get healthAccessHeartRate => 'Srdcová frekvencia';
 
   @override
+  String get healthAccessDistance => 'Vzdialenosť';
+
+  @override
+  String get healthAccessEnergy => 'Spálená energia';
+
+  @override
   String get healthAccessAllowed => 'Povolené';
 
   @override
@@ -1364,7 +1364,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Otvoriť Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Pripojiť k zdravotným údajom';
+  String get healthSyncAuthorize => 'Spustiť import';
 
   @override
   String get healthSyncInstallProvider => 'Nainštalovať Health Connect';

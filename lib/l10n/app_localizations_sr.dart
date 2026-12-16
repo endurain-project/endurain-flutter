@@ -1033,9 +1033,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Приступ локацији';
 
   @override
-  String get deviceAccessHealthTitle => 'Приступ здравственим подацима';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1095,7 +1092,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => 'Приступ захтева пажњу';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Није повезано';
+  String get deviceAccessHealthNotAllowed => 'Није дозвољено';
 
   @override
   String get language => 'Језик';
@@ -1305,9 +1302,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get healthAccessSaveSection => 'Чување';
 
   @override
-  String get healthAccessSaveAllowed => 'Endurain може да чува тренинге.';
-
-  @override
   String get healthAccessImportSection => 'Увоз';
 
   @override
@@ -1338,6 +1332,12 @@ class AppLocalizationsSr extends AppLocalizations {
   String get healthAccessHeartRate => 'Откуцаји срца';
 
   @override
+  String get healthAccessDistance => 'Раздаљина';
+
+  @override
+  String get healthAccessEnergy => 'Потрошена енергија';
+
+  @override
   String get healthAccessAllowed => 'Дозвољено';
 
   @override
@@ -1358,7 +1358,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Отвори Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Повежи здравствене податке';
+  String get healthSyncAuthorize => 'Започни увоз';
 
   @override
   String get healthSyncInstallProvider => 'Инсталирај Health Connect';

@@ -1,6 +1,5 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_workout_save.dart';
-import 'package:endurain/features/health/services/health_data_types.dart';
 import 'package:endurain/features/health/services/health_workout_save_adapter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -54,51 +53,29 @@ abstract final class HealthWorkoutSaveChannelContract {
   };
 }
 
-/// [HealthWorkoutSaveAdapter] that checks access and reads heart rate through
-/// the `health` plugin, and saves through
+/// [HealthWorkoutSaveAdapter] that reads heart rate through the `health`
+/// plugin, and saves through
 /// [HealthWorkoutSaveChannelContract].
 ///
 /// The plugin cannot save a workout with its route, pauses and samples as one
 /// workout that a later save replaces, so the save runs natively.
 class HealthPackageWorkoutSaveAdapter implements HealthWorkoutSaveAdapter {
   HealthPackageWorkoutSaveAdapter({
-    required TargetPlatform platform,
     Health? health,
     MethodChannel channel = const MethodChannel(
       HealthWorkoutSaveChannelContract.channelName,
     ),
-  }) : _platform = platform,
-       _health = health ?? Health(),
+  }) : _health = health ?? Health(),
        _channel = channel;
 
-  final TargetPlatform _platform;
   final Health _health;
   final MethodChannel _channel;
   Future<void>? _configureOnce;
-
-  List<HealthDataType> get _writeTypes => healthWriteTypes(_platform);
-
-  List<HealthDataAccess> get _writeAccess =>
-      List.filled(_writeTypes.length, HealthDataAccess.WRITE);
 
   Future<void> _ensureConfigured() => _configureOnce ??= _health.configure();
 
   @override
   bool get isSupported => true;
-
-  @override
-  Future<bool> hasWriteAccess() async {
-    try {
-      await _ensureConfigured();
-      return await _health.hasPermissions(
-            _writeTypes,
-            permissions: _writeAccess,
-          ) ??
-          false;
-    } catch (_) {
-      return false;
-    }
-  }
 
   @override
   Future<bool> hasHeartRate({

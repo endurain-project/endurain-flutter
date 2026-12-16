@@ -3,6 +3,8 @@ import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/core/services/platform/location_platform_adapter.dart';
 import 'package:endurain/features/health/controllers/health_access_controller.dart';
 import 'package:endurain/features/health/models/health_access.dart';
+import 'package:endurain/features/health/models/health_data_access_details.dart';
+import 'package:endurain/features/health/models/health_data_kind.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/settings/controllers/device_access_controller.dart';
 import 'package:endurain/features/settings/models/bluetooth_access_state.dart';
@@ -12,6 +14,7 @@ import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../health/fakes/fake_health_access_adapter.dart';
 import '../../health/fakes/fake_health_access_service.dart';
 
 void main() {
@@ -202,7 +205,7 @@ void main() {
         ),
       );
 
-      expect(find.text(l10n.deviceAccessHealthNotConnected), findsOneWidget);
+      expect(find.text(l10n.deviceAccessHealthNotAllowed), findsOneWidget);
     });
 
     testWidgets('flags missing access a request can no longer ask for', (
@@ -211,7 +214,10 @@ void main() {
       await pumpHealth(
         tester,
         FakeHealthAccessService(
-          access: const HealthAccess(sdkStatus: HealthSdkStatus.available),
+          access: const HealthAccess(
+            sdkStatus: HealthSdkStatus.available,
+            write: HealthDataAccessDetails(kinds: [HealthDataKind.workouts]),
+          ),
         ),
       );
 
@@ -224,14 +230,14 @@ void main() {
       final service = FakeHealthAccessService(
         access: const HealthAccess(
           sdkStatus: HealthSdkStatus.available,
-          canSave: true,
+          write: allWrites,
         ),
       );
       await pumpHealth(tester, service);
       expect(find.text(l10n.deviceAccessHealthSetUp), findsOneWidget);
       final loadsBefore = service.loadCount;
 
-      await tester.tap(find.text(l10n.deviceAccessHealthTitle));
+      await tester.tap(find.text(l10n.healthAccessScreenTitle));
       await tester.pumpAndSettle();
       expect(find.byKey(_healthScreenKey), findsOneWidget);
 

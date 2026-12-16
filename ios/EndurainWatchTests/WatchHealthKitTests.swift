@@ -56,8 +56,19 @@ final class WatchHealthKitTests: XCTestCase {
     }
 
     func testTheWorkoutReadsTheEnergyItShowsAsCalories() {
-        XCTAssertTrue(WorkoutHealthKit.readTypes.contains(HKQuantityType(.activeEnergyBurned)))
-        XCTAssertTrue(WorkoutHealthKit.readTypes.contains(HKQuantityType(.basalEnergyBurned)))
+        XCTAssertTrue(HealthAccessTypes.read.contains(HKQuantityType(.activeEnergyBurned)))
+        XCTAssertTrue(HealthAccessTypes.read.contains(HKQuantityType(.basalEnergyBurned)))
+    }
+
+    /// test/fixtures/health_access.json: Flutter and the iPhone monitor ask for the
+    /// same sets, so neither app's request narrows the access they share.
+    func testTheRequestAsksForTheAppsWholeHealthAccess() throws {
+        let healthKit = try XCTUnwrap(try sharedFixture("health_access.json")["healthKit"] as? [String: Any])
+        let read = try XCTUnwrap(healthKit["read"] as? [String])
+        let share = try XCTUnwrap(healthKit["share"] as? [String])
+
+        XCTAssertEqual(Set(HealthAccessTypes.read.map(\.identifier)), Set(read))
+        XCTAssertEqual(Set(HealthAccessTypes.share.map(\.identifier)), Set(share))
     }
 
     func testTheWorkoutConfigurationIsOutdoorOfTheRightType() {

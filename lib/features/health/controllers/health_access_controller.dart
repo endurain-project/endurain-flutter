@@ -72,27 +72,24 @@ class HealthAccessController extends SafeNotifier {
     }
   }
 
-  /// Asks for everything the app uses, then saves the recordings waiting for
-  /// access.
-  Future<void> requestAccess() async {
-    if (_isRequesting) return;
+  /// Asks for everything the app reads and writes. Returns whether what is
+  /// still missing can only be allowed in the platform's settings
+  /// ([HealthAccessService.requestAccess]).
+  Future<bool> requestAccess() async {
+    if (_isRequesting) return false;
     _isRequesting = true;
     _error = null;
     notify();
+    var settingsNeeded = false;
     try {
-      await _saveSettings.setAccessRequested();
-    } catch (_) {
-      // Asking still goes ahead; the flag only stops the automatic prompt.
-    }
-    try {
-      await _service.requestAccess();
+      settingsNeeded = await _service.requestAccess();
     } catch (error) {
       _error = _asAppException(error);
     }
     await _reloadAccess();
     _isRequesting = false;
     notify();
-    await _saveQueue.drain();
+    return settingsNeeded;
   }
 
   /// Opens the store page of Health Connect, then loads the access again.

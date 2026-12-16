@@ -1008,9 +1008,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Konum erişimi';
 
   @override
-  String get deviceAccessHealthTitle => 'Sağlık verilerine erişim';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1068,7 +1065,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Erişime dikkat edilmesi gerekiyor';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Bağlı değil';
+  String get deviceAccessHealthNotAllowed => 'İzin verilmiyor';
 
   @override
   String get language => 'Dil';
@@ -1279,9 +1276,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthAccessSaveSection => 'Kaydetme';
 
   @override
-  String get healthAccessSaveAllowed => 'Endurain antrenmanları kaydedebilir.';
-
-  @override
   String get healthAccessImportSection => 'İçe aktarma';
 
   @override
@@ -1312,6 +1306,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthAccessHeartRate => 'Kalp atış hızı';
 
   @override
+  String get healthAccessDistance => 'Mesafe';
+
+  @override
+  String get healthAccessEnergy => 'Yakılan enerji';
+
+  @override
   String get healthAccessAllowed => 'İzin verildi';
 
   @override
@@ -1332,7 +1332,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Health Connect\'i aç';
 
   @override
-  String get healthSyncAuthorize => 'Sağlık verilerine bağlan';
+  String get healthSyncAuthorize => 'İçe aktarmayı başlat';
 
   @override
   String get healthSyncInstallProvider => 'Health Connect\'i yükle';

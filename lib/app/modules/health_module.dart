@@ -8,9 +8,11 @@ import 'package:endurain/features/health/repositories/health_import_repository.d
 import 'package:endurain/features/health/repositories/health_save_settings_repository.dart';
 import 'package:endurain/features/health/repositories/health_sync_settings_repository.dart';
 import 'package:endurain/features/health/repositories/sqflite_health_save_store.dart';
+import 'package:endurain/features/health/services/health_access_adapter.dart';
 import 'package:endurain/features/health/services/health_access_service.dart';
 import 'package:endurain/features/health/services/health_auto_sync_service.dart';
 import 'package:endurain/features/health/services/health_background_sync_adapter.dart';
+import 'package:endurain/features/health/services/health_package_access_adapter.dart';
 import 'package:endurain/features/health/services/health_package_platform_adapter.dart';
 import 'package:endurain/features/health/services/health_package_workout_save_adapter.dart';
 import 'package:endurain/features/health/services/health_platform_adapter.dart';
@@ -59,6 +61,7 @@ class HealthModule {
 
   late final HealthSyncService syncService = HealthSyncService(
     adapter: _platformAdapter,
+    access: _accessAdapter,
     importRepository: importRepository,
     localActivities: _activity.localActivities,
     uploadQueue: _activity.uploadQueue,
@@ -107,7 +110,7 @@ class HealthModule {
 
   late final HealthWorkoutSaveAdapter _workoutSaveAdapter =
       isMobilePlatform && _infra.config.healthSyncEnabled
-      ? HealthPackageWorkoutSaveAdapter(platform: defaultTargetPlatform)
+      ? HealthPackageWorkoutSaveAdapter()
       : const UnsupportedHealthWorkoutSaveAdapter();
 
   /// Saves recordings to Health. After a pass that saved or dropped saves,
@@ -117,6 +120,7 @@ class HealthModule {
     settings: saveSettings,
     adapter: _workoutSaveAdapter,
     requestAccess: accessService.requestAccess,
+    canSave: accessService.canSave,
     localActivities: _activity.localActivities,
     onSavesSettled: _activity.uploadQueue.drain,
     diagnostics: _infra.diagnostics,
@@ -124,13 +128,19 @@ class HealthModule {
 
   /// The access to Health, shared by saving and importing.
   late final HealthAccessService accessService = HealthAccessService(
-    adapter: _platformAdapter,
-    saveAdapter: _workoutSaveAdapter,
-    syncSettings: syncSettings,
+    platform: _platformAdapter,
+    access: _accessAdapter,
+    saveSettings: saveSettings,
     activeConnectionProfile: _auth.session.getConnectionProfile,
     diagnostics: _infra.diagnostics,
     healthSyncEnabled: _infra.config.healthSyncEnabled,
+    // Recordings waiting for access are saved after any request.
+    onAccessRequested: () => saveQueue.drain(),
   );
+
+  late final HealthAccessAdapter _accessAdapter = isMobilePlatform
+      ? HealthPackageAccessAdapter()
+      : const UnsupportedHealthAccessAdapter();
 
   /// Creates a route-owned controller of the Health access screen.
   HealthAccessController createAccessController() {

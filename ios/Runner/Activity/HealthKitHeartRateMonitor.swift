@@ -10,10 +10,15 @@ import os
 /// receive those samples: the workout is always discarded, never saved, so it
 /// does not come back through Health sync as a duplicate of the recording.
 ///
-/// Best effort by design: on iOS < 26, without HealthKit, or when the user
-/// declines workout access, the monitor stays idle and points keep a nil heart
-/// rate, as before. A connected BLE sensor still wins, because the Dart layer
-/// overlays its readings onto drained points.
+/// Its access request is the app's whole one ([HealthAccessTypes]), never a
+/// smaller set: the iPhone and Apple Watch apps share one HealthKit
+/// authorization, and a narrower request can cost access to workouts and
+/// routes. HealthKit shows nothing once the set was asked for.
+///
+/// Best effort by design: on iOS < 26, without HealthKit, or without workout
+/// sharing access, the monitor stays idle and points keep a nil heart rate. A
+/// connected BLE sensor still wins, because the Dart layer overlays its
+/// readings onto drained points.
 @MainActor
 final class HealthKitHeartRateMonitor: NSObject {
     /// Maximum distance between a point and the nearest sample, matching the
@@ -41,7 +46,7 @@ final class HealthKitHeartRateMonitor: NSObject {
     private var samples: [Sample] = []
     private var activityType = "other"
     private var restartCount = 0
-    /// Bumped on every start/stop so a late authorization or recovery callback
+    /// Bumped on every start/stop so a late authorization, recovery or restart callback
     /// cannot start a session after collection already stopped.
     private var generation = 0
 
@@ -55,22 +60,18 @@ final class HealthKitHeartRateMonitor: NSObject {
         restartCount = 0
         generation += 1
         let startGeneration = generation
-        healthStore.requestAuthorization(
-            toShare: [HKObjectType.workoutType()],
-            read: [HKQuantityType(.heartRate)]
-        ) { [weak self] success, error in
-            Task { @MainActor in
-                guard let self, self.generation == startGeneration else {
-                    return
-                }
-                guard success else {
-                    if let error {
-                        Self.log.error("authorization failed: \(error.localizedDescription, privacy: .private)")
-                    }
-                    return
-                }
-                self.recoverThenBegin(generation: startGeneration)
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            do {
+                try await HealthAccessTypes.requestAuthorization(self.healthStore)
+            } catch {
+                Self.log.error("authorization failed: \(error.localizedDescription, privacy: .private)")
+                return
             }
+            guard self.generation == startGeneration, self.isWorkoutSharingAuthorized else {
+                return
+            }
+            self.recoverThenBegin(generation: startGeneration)
         }
     }
 
@@ -119,6 +120,16 @@ final class HealthKitHeartRateMonitor: NSObject {
         return sample.bpm
     }
 
+    /// Whether a workout session may start: only with workout sharing access,
+    /// which HealthKit needs to run one.
+    static func canStartSession(_ workoutSharing: HKAuthorizationStatus) -> Bool {
+        return workoutSharing == .sharingAuthorized
+    }
+
+    private var isWorkoutSharingAuthorized: Bool {
+        Self.canStartSession(healthStore.authorizationStatus(for: HKObjectType.workoutType()))
+    }
+
     static func workoutActivityType(for activityType: String) -> HKWorkoutActivityType {
         return WatchActivityType.healthKitActivityType(forApiValue: activityType) ?? .other
     }
@@ -148,9 +159,7 @@ final class HealthKitHeartRateMonitor: NSObject {
 
     @available(iOS 26.0, *)
     private func beginSession() {
-        guard liveWorkout == nil,
-              healthStore.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized
-        else {
+        guard liveWorkout == nil, isWorkoutSharingAuthorized else {
             return
         }
         let configuration = HKWorkoutConfiguration()

@@ -1019,9 +1019,6 @@ class AppLocalizationsEt extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Juurdepääs asukohale';
 
   @override
-  String get deviceAccessHealthTitle => 'Juurdepääs terviseandmetele';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1080,7 +1077,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => 'Juurdepääs vajab tähelepanu';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Pole ühendatud';
+  String get deviceAccessHealthNotAllowed => 'Pole lubatud';
 
   @override
   String get language => 'Keel';
@@ -1291,9 +1288,6 @@ class AppLocalizationsEt extends AppLocalizations {
   String get healthAccessSaveSection => 'Salvestamine';
 
   @override
-  String get healthAccessSaveAllowed => 'Endurain saab treeninguid salvestada.';
-
-  @override
   String get healthAccessImportSection => 'Importimine';
 
   @override
@@ -1324,6 +1318,12 @@ class AppLocalizationsEt extends AppLocalizations {
   String get healthAccessHeartRate => 'Pulss';
 
   @override
+  String get healthAccessDistance => 'Vahemaa';
+
+  @override
+  String get healthAccessEnergy => 'Kulutatud energia';
+
+  @override
   String get healthAccessAllowed => 'Lubatud';
 
   @override
@@ -1344,7 +1344,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Ava Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Ühenda terviseandmetega';
+  String get healthSyncAuthorize => 'Alusta importimist';
 
   @override
   String get healthSyncInstallProvider => 'Installi Health Connect';

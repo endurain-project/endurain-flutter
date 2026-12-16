@@ -1307,10 +1307,6 @@
   "@deviceAccessLocationTitle": {
     "description": "Location permission row title - Used in: device_access_screen.dart"
   },
-  "deviceAccessHealthTitle": "Health data access",
-  "@deviceAccessHealthTitle": {
-    "description": "Health permission row title - Used in: device_access_screen.dart"
-  },
   "deviceAccessBluetoothSection": "Bluetooth",
   "@deviceAccessBluetoothSection": {
     "description": "Device access screen section heading - Used in: device_access_screen.dart"
@@ -1383,9 +1379,9 @@
   "@deviceAccessHealthNeedsAttention": {
     "description": "Health platform status - Used in: device_access_screen.dart"
   },
-  "deviceAccessHealthNotConnected": "Not connected",
-  "@deviceAccessHealthNotConnected": {
-    "description": "Health platform status - Used in: device_access_screen.dart"
+  "deviceAccessHealthNotAllowed": "Not allowed",
+  "@deviceAccessHealthNotAllowed": {
+    "description": "Health platform status when the access request was not made yet - Used in: device_access_screen.dart"
   },
   "language": "Language",
   "@language": {
@@ -1672,10 +1668,6 @@
   "@healthAccessSaveSection": {
     "description": "Header of the section about saving recordings to Health - Used in: health_access_screen.dart"
   },
-  "healthAccessSaveAllowed": "Endurain can save workouts.",
-  "@healthAccessSaveAllowed": {
-    "description": "Shown when the app may save workouts to Health - Used in: health_access_screen.dart"
-  },
   "healthAccessImportSection": "Importing",
   "@healthAccessImportSection": {
     "description": "Header of the section about importing workouts from Health - Used in: health_access_screen.dart"
@@ -1712,6 +1704,14 @@
   "@healthAccessHeartRate": {
     "description": "Health data category - Used in: health_access_screen.dart"
   },
+  "healthAccessDistance": "Distance",
+  "@healthAccessDistance": {
+    "description": "Health data category - Used in: health_access_screen.dart"
+  },
+  "healthAccessEnergy": "Energy burned",
+  "@healthAccessEnergy": {
+    "description": "Health data category, the active energy a workout burned - Used in: health_access_screen.dart"
+  },
   "healthAccessAllowed": "Allowed",
   "@healthAccessAllowed": {
     "description": "Android health data permission status - Used in: health_access_screen.dart"
@@ -1736,9 +1736,9 @@
   "@healthAccessOpenHealthConnect": {
     "description": "Confirm button that opens the Health Connect permission screen - Used in: health_access_screen.dart"
   },
-  "healthSyncAuthorize": "Connect to health data",
+  "healthSyncAuthorize": "Start importing",
   "@healthSyncAuthorize": {
-    "description": "Button to request health authorization - Used in: health_sync_screen.dart"
+    "description": "Button that starts the health import and asks for health access - Used in: health_sync_screen.dart"
   },
   "healthSyncInstallProvider": "Install Health Connect",
   "@healthSyncInstallProvider": {

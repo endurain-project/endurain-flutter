@@ -1042,9 +1042,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Acces la locație';
 
   @override
-  String get deviceAccessHealthTitle => 'Acces la datele de sănătate';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1105,7 +1102,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => 'Accesul necesită atenție';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Nu este conectat';
+  String get deviceAccessHealthNotAllowed => 'Nu este permis';
 
   @override
   String get language => 'Limbă';
@@ -1318,9 +1315,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get healthAccessSaveSection => 'Salvare';
 
   @override
-  String get healthAccessSaveAllowed => 'Endurain poate salva antrenamente.';
-
-  @override
   String get healthAccessImportSection => 'Import';
 
   @override
@@ -1351,6 +1345,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get healthAccessHeartRate => 'Ritm cardiac';
 
   @override
+  String get healthAccessDistance => 'Distanță';
+
+  @override
+  String get healthAccessEnergy => 'Energie consumată';
+
+  @override
   String get healthAccessAllowed => 'Permis';
 
   @override
@@ -1370,7 +1370,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Deschide Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Conectați-vă la datele de sănătate';
+  String get healthSyncAuthorize => 'Începe importul';
 
   @override
   String get healthSyncInstallProvider => 'Instalați Health Connect';

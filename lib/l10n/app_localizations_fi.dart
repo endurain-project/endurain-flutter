@@ -1022,9 +1022,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Sijainnin käyttöoikeus';
 
   @override
-  String get deviceAccessHealthTitle => 'Terveystietojen käyttöoikeus';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1083,7 +1080,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => 'Käyttöoikeus vaatii huomiota';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Ei yhdistetty';
+  String get deviceAccessHealthNotAllowed => 'Ei sallittu';
 
   @override
   String get language => 'Kieli';
@@ -1294,9 +1291,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get healthAccessSaveSection => 'Tallennus';
 
   @override
-  String get healthAccessSaveAllowed => 'Endurain voi tallentaa harjoituksia.';
-
-  @override
   String get healthAccessImportSection => 'Tuonti';
 
   @override
@@ -1327,6 +1321,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get healthAccessHeartRate => 'Syke';
 
   @override
+  String get healthAccessDistance => 'Matka';
+
+  @override
+  String get healthAccessEnergy => 'Kulutettu energia';
+
+  @override
   String get healthAccessAllowed => 'Sallittu';
 
   @override
@@ -1346,7 +1346,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Avaa Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Yhdistä terveystietoihin';
+  String get healthSyncAuthorize => 'Aloita tuonti';
 
   @override
   String get healthSyncInstallProvider => 'Asenna Health Connect';

@@ -11,6 +11,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../../helpers/fake_health_workout_save_adapter.dart';
 import '../../../helpers/fake_preferences_store.dart';
+import '../fakes/fake_health_access_adapter.dart';
 import '../fakes/fake_health_access_service.dart';
 
 void main() {
@@ -22,7 +23,7 @@ void main() {
   );
   const allowed = HealthAccess(
     sdkStatus: HealthSdkStatus.available,
-    canSave: true,
+    write: allWrites,
   );
 
   late SqfliteHealthSaveStore store;
@@ -47,6 +48,7 @@ void main() {
         settings: settings,
         adapter: FakeHealthWorkoutSaveAdapter(),
         requestAccess: () async {},
+        canSave: () async => false,
         localActivities: LocalActivityRepository(
           supportDirectoryProvider: () async => throw UnimplementedError(),
         ),
@@ -89,7 +91,6 @@ void main() {
 
     expect(service.requestCount, 1);
     expect(controller.access, same(allowed));
-    expect(await settings.isAccessRequested(), isTrue);
   });
 
   test('turning saving on does not ask when no request would show', () async {
@@ -113,6 +114,13 @@ void main() {
     expect(controller.access, same(allowed));
     expect(controller.isRequesting, isFalse);
     expect(controller.error, isNull);
+  });
+
+  test('says when only the platform settings can allow access', () async {
+    await controller.load();
+    service.settingsNeeded = true;
+
+    expect(await controller.requestAccess(), isTrue);
   });
 
   test('a failed request shows its error and the current access', () async {

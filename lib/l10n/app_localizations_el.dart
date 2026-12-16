@@ -1037,9 +1037,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Πρόσβαση στην τοποθεσία';
 
   @override
-  String get deviceAccessHealthTitle => 'Πρόσβαση σε δεδομένα υγείας';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1103,7 +1100,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'Η πρόσβαση χρειάζεται προσοχή';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Δεν είναι συνδεδεμένο';
+  String get deviceAccessHealthNotAllowed => 'Δεν επιτρέπεται';
 
   @override
   String get language => 'Γλώσσα';
@@ -1316,10 +1313,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get healthAccessSaveSection => 'Αποθήκευση';
 
   @override
-  String get healthAccessSaveAllowed =>
-      'Το Endurain μπορεί να αποθηκεύει προπονήσεις.';
-
-  @override
   String get healthAccessImportSection => 'Εισαγωγή';
 
   @override
@@ -1350,6 +1343,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get healthAccessHeartRate => 'Καρδιακός ρυθμός';
 
   @override
+  String get healthAccessDistance => 'Απόσταση';
+
+  @override
+  String get healthAccessEnergy => 'Ενέργεια που καταναλώθηκε';
+
+  @override
   String get healthAccessAllowed => 'Επιτρέπεται';
 
   @override
@@ -1371,7 +1370,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Άνοιγμα του Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Σύνδεση σε δεδομένα υγείας';
+  String get healthSyncAuthorize => 'Έναρξη εισαγωγής';
 
   @override
   String get healthSyncInstallProvider => 'Εγκατάσταση του Health Connect';

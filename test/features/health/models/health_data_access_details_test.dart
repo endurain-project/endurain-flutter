@@ -1,46 +1,104 @@
+import 'package:endurain/features/health/models/health_access.dart';
 import 'package:endurain/features/health/models/health_data_access_details.dart';
+import 'package:endurain/features/health/models/health_data_kind.dart';
+import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  const kinds = [
+    HealthDataKind.workouts,
+    HealthDataKind.workoutRoutes,
+    HealthDataKind.heartRate,
+  ];
+
   group('HealthDataAccessDetails', () {
-    test('system-managed access does not claim individual grants', () {
-      const details = HealthDataAccessDetails.systemManaged();
-
-      expect(details.canInspectIndividualPermissions, isFalse);
-      expect(details.workouts, HealthDataAccessStatus.needsAttention);
-      expect(details.workoutRoutes, HealthDataAccessStatus.needsAttention);
-      expect(details.heartRate, HealthDataAccessStatus.needsAttention);
-    });
-
-    test('system-managed access built at run time matches the constant', () {
-      // A const expression is built by the compiler, so only a call at run
-      // time runs the constructor.
+    test('undisclosed access claims no grant and may be allowed', () {
+      // Built at run time: a const expression never runs the constructor.
       const create = HealthDataAccessDetails.systemManaged;
-      final details = create();
+      final details = create(kinds);
 
       expect(details.canInspectIndividualPermissions, isFalse);
-      expect(details.workouts, HealthDataAccessStatus.needsAttention);
-      expect(details.workoutRoutes, HealthDataAccessStatus.needsAttention);
-      expect(details.heartRate, HealthDataAccessStatus.needsAttention);
+      expect(details.hasKnownMissing, isFalse);
+      expect(details.mayBeAllowed(HealthDataKind.workouts), isTrue);
     });
 
-    test('knows a read is missing only where the platform reports reads', () {
-      const hidden = HealthDataAccessDetails.systemManaged();
+    test('reports each kind and what is known missing', () {
       const missing = HealthDataAccessDetails(
-        canInspectIndividualPermissions: true,
-        workouts: HealthDataAccessStatus.allowed,
-        heartRate: HealthDataAccessStatus.allowed,
+        kinds: kinds,
+        allowed: {HealthDataKind.workouts, HealthDataKind.heartRate},
       );
-      const allowed = HealthDataAccessDetails(
-        canInspectIndividualPermissions: true,
-        workouts: HealthDataAccessStatus.allowed,
-        workoutRoutes: HealthDataAccessStatus.allowed,
-        heartRate: HealthDataAccessStatus.allowed,
+      final allowed = HealthDataAccessDetails(
+        kinds: kinds,
+        allowed: kinds.toSet(),
       );
 
-      expect(hidden.hasKnownMissing, isFalse);
+      expect(
+        missing.statusOf(HealthDataKind.workouts),
+        HealthDataAccessStatus.allowed,
+      );
+      expect(
+        missing.statusOf(HealthDataKind.workoutRoutes),
+        HealthDataAccessStatus.needsAttention,
+      );
+      expect(missing.mayBeAllowed(HealthDataKind.workoutRoutes), isFalse);
       expect(missing.hasKnownMissing, isTrue);
       expect(allowed.hasKnownMissing, isFalse);
+    });
+  });
+
+  group('HealthAccess', () {
+    const someReads = HealthDataAccessDetails(
+      kinds: kinds,
+      allowed: {HealthDataKind.workouts},
+    );
+
+    test('saves once workouts may be written, whatever else is missing', () {
+      const access = HealthAccess(
+        sdkStatus: HealthSdkStatus.available,
+        write: HealthDataAccessDetails(
+          kinds: kinds,
+          allowed: {HealthDataKind.workouts},
+        ),
+      );
+
+      expect(access.canSave, isTrue);
+      expect(access.hasMissingAccess, isTrue);
+    });
+
+    test('counts missing reads only when the import can be used', () {
+      const writes = HealthDataAccessDetails(
+        kinds: kinds,
+        allowed: {
+          HealthDataKind.workouts,
+          HealthDataKind.workoutRoutes,
+          HealthDataKind.heartRate,
+        },
+      );
+
+      expect(
+        const HealthAccess(
+          sdkStatus: HealthSdkStatus.available,
+          read: someReads,
+          write: writes,
+        ).hasMissingAccess,
+        isFalse,
+      );
+      expect(
+        const HealthAccess(
+          sdkStatus: HealthSdkStatus.available,
+          read: someReads,
+          write: writes,
+          importAvailable: true,
+        ).hasMissingAccess,
+        isTrue,
+      );
+    });
+
+    test('cannot save before anything is reported', () {
+      expect(
+        const HealthAccess(sdkStatus: HealthSdkStatus.available).canSave,
+        isFalse,
+      );
     });
   });
 }

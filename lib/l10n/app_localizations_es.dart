@@ -1024,9 +1024,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Acceso a la ubicación';
 
   @override
-  String get deviceAccessHealthTitle => 'Acceso a datos de salud';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1088,7 +1085,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => 'El acceso necesita atención';
 
   @override
-  String get deviceAccessHealthNotConnected => 'No conectado';
+  String get deviceAccessHealthNotAllowed => 'No permitido';
 
   @override
   String get language => 'Idioma';
@@ -1299,10 +1296,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get healthAccessSaveSection => 'Guardar';
 
   @override
-  String get healthAccessSaveAllowed =>
-      'Endurain puede guardar entrenamientos.';
-
-  @override
   String get healthAccessImportSection => 'Importar';
 
   @override
@@ -1333,6 +1326,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get healthAccessHeartRate => 'Frecuencia cardíaca';
 
   @override
+  String get healthAccessDistance => 'Distancia';
+
+  @override
+  String get healthAccessEnergy => 'Energía quemada';
+
+  @override
   String get healthAccessAllowed => 'Permitido';
 
   @override
@@ -1353,7 +1352,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Abrir Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Conectar con los datos de salud';
+  String get healthSyncAuthorize => 'Empezar a importar';
 
   @override
   String get healthSyncInstallProvider => 'Instalar Health Connect';

@@ -1021,9 +1021,6 @@ class AppLocalizationsLv extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Piekļuve atrašanās vietai';
 
   @override
-  String get deviceAccessHealthTitle => 'Piekļuve veselības datiem';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1081,7 +1078,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => 'Piekļuvei jāpievērš uzmanība';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Nav savienots';
+  String get deviceAccessHealthNotAllowed => 'Nav atļauts';
 
   @override
   String get language => 'Valoda';
@@ -1291,9 +1288,6 @@ class AppLocalizationsLv extends AppLocalizations {
   String get healthAccessSaveSection => 'Saglabāšana';
 
   @override
-  String get healthAccessSaveAllowed => 'Endurain var saglabāt treniņus.';
-
-  @override
   String get healthAccessImportSection => 'Importēšana';
 
   @override
@@ -1324,6 +1318,12 @@ class AppLocalizationsLv extends AppLocalizations {
   String get healthAccessHeartRate => 'Pulss';
 
   @override
+  String get healthAccessDistance => 'Attālums';
+
+  @override
+  String get healthAccessEnergy => 'Sadedzinātā enerģija';
+
+  @override
   String get healthAccessAllowed => 'Atļauts';
 
   @override
@@ -1345,7 +1345,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get healthAccessOpenHealthConnect => 'Atvērt Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Savienot ar veselības datiem';
+  String get healthSyncAuthorize => 'Sākt importēšanu';
 
   @override
   String get healthSyncInstallProvider => 'Instalēt Health Connect';

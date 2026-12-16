@@ -198,187 +198,187 @@
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain чете пулса, разстоянието и изгорената енергия по време на тренировка, за да ги показва в реално време и да добавя пулса към маршрута ви."
+            "value" : "Endurain чете тренировките ви и техните маршрути, за да ги импортира, пулса ви по време на запис, без да го запазва два пъти, и разстоянието и изгорената енергия, за да ги показва в реално време на Apple Watch."
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain llegeix la vostra freqüència cardíaca, distància i energia cremada durant un entrenament per mostrar-les en directe i afegir la freqüència cardíaca a la vostra ruta."
+            "value" : "Endurain llegeix els vostres entrenaments i les seves rutes per importar-los, la vostra freqüència cardíaca durant els enregistraments sense desar-la dues vegades, i la distància i l'energia cremada per mostrar-les en directe a l'Apple Watch."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain během tréninku čte váš tep, vzdálenost a spálenou energii, aby je zobrazoval živě a přidal tep k vaší trase."
+            "value" : "Endurain čte vaše tréninky a jejich trasy, aby je mohl importovat, váš tep během záznamu, aby ho neukládal dvakrát, a vzdálenost a spálenou energii, aby je živě zobrazoval na Apple Watch."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain læser din puls, distance og forbrændte energi under en træning for at vise dem live og tilføje pulsen til din rute."
+            "value" : "Endurain læser dine træninger og deres ruter for at importere dem, din puls under optagelser uden at gemme den to gange, og distance og forbrændt energi for at vise dem live på Apple Watch."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain liest während eines Trainings Ihre Herzfrequenz, Distanz und verbrannte Energie, um sie live anzuzeigen und die Herzfrequenz zu Ihrer Route hinzuzufügen."
+            "value" : "Endurain liest Ihre Trainings und deren Routen, um sie zu importieren, Ihre Herzfrequenz während einer Aufzeichnung, ohne sie doppelt zu speichern, sowie Distanz und verbrannte Energie, um sie live auf der Apple Watch anzuzeigen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Endurain διαβάζει τον καρδιακό ρυθμό, την απόσταση και την ενέργεια που καίτε κατά τη διάρκεια μιας προπόνησης για να τα εμφανίζει σε πραγματικό χρόνο και να προσθέτει τον καρδιακό ρυθμό στη διαδρομή σας."
+            "value" : "Το Endurain διαβάζει τις προπονήσεις σας και τις διαδρομές τους για να τις εισάγει, τον καρδιακό σας ρυθμό κατά την καταγραφή χωρίς να τον αποθηκεύει δύο φορές, και την απόσταση και την ενέργεια που καίτε για να τις εμφανίζει ζωντανά στο Apple Watch."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain reads your heart rate, distance and energy burned during a workout to show them live and add heart rate to your route."
+            "value" : "Endurain reads your workouts and their routes to import them, your heart rate during recordings without saving it twice, and distance and energy burned to show them live on Apple Watch."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain lee tu frecuencia cardíaca, distancia y energía quemada durante un entrenamiento para mostrarlas en directo y añadir la frecuencia cardíaca a tu ruta."
+            "value" : "Endurain lee tus entrenamientos y sus rutas para importarlos, tu frecuencia cardíaca durante las grabaciones sin guardarla dos veces, y la distancia y la energía quemada para mostrarlas en directo en el Apple Watch."
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain loeb treeningu ajal teie pulssi, vahemaad ja kulutatud energiat, et neid reaalajas näidata ja lisada pulss teie marsruudile."
+            "value" : "Endurain loeb teie treeninguid ja nende marsruute, et neid importida, teie pulssi salvestamise ajal, et seda topelt mitte salvestada, ning vahemaad ja kulutatud energiat, et neid Apple Watchis reaalajas näidata."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain lukee sykkeesi, matkan ja kulutetun energian harjoituksen aikana näyttääkseen ne reaaliajassa ja lisätäkseen sykkeen reittiisi."
+            "value" : "Endurain lukee harjoituksesi ja niiden reitit tuodakseen ne, sykkeesi tallennuksen aikana tallentamatta sitä kahdesti sekä matkan ja kulutetun energian näyttääkseen ne reaaliajassa Apple Watchissa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain lit votre fréquence cardiaque, votre distance et l'énergie dépensée pendant un entraînement pour les afficher en direct et ajouter la fréquence cardiaque à votre itinéraire."
+            "value" : "Endurain lit vos entraînements et leurs itinéraires pour les importer, votre fréquence cardiaque pendant un enregistrement sans la sauvegarder deux fois, ainsi que la distance et l’énergie dépensée pour les afficher en direct sur l’Apple Watch."
           }
         },
         "gl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain le a túa frecuencia cardíaca, distancia e enerxía queimada durante un adestramento para amosalas en directo e engadir a frecuencia cardíaca á túa ruta."
+            "value" : "Endurain le os teus adestramentos e as súas rutas para importalos, a túa frecuencia cardíaca durante as gravacións sen gardala dúas veces, e a distancia e a enerxía queimada para amosalas en directo no Apple Watch."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain tijekom vježbe čita vaš puls, udaljenost i potrošenu energiju kako bi ih prikazivao uživo i dodao puls vašoj ruti."
+            "value" : "Endurain čita vaše treninge i njihove rute kako bi ih uvezao, vaš puls tijekom snimanja kako ga ne bi spremio dvaput te udaljenost i potrošenu energiju kako bi ih prikazivao uživo na Apple Watchu."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az Endurain edzés közben beolvassa a pulzusát, a távolságot és az elégetett energiát, hogy élőben megjelenítse őket, és hozzáadja a pulzust az útvonalához."
+            "value" : "Az Endurain beolvassa az edzéseit és azok útvonalait az importáláshoz, a pulzusát rögzítés közben, hogy ne mentse kétszer, valamint a távolságot és az elégetett energiát, hogy élőben megjelenítse őket az Apple Watchon."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain legge la frequenza cardiaca, la distanza e l'energia bruciata durante un allenamento per mostrarle in tempo reale e aggiungere la frequenza cardiaca al tuo percorso."
+            "value" : "Endurain legge i tuoi allenamenti e i relativi percorsi per importarli, la tua frequenza cardiaca durante le registrazioni senza salvarla due volte, e la distanza e l'energia bruciata per mostrarle in tempo reale su Apple Watch."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain treniruotės metu nuskaito jūsų pulsą, atstumą ir sudegintą energiją, kad rodytų juos tiesiogiai ir pridėtų pulsą prie jūsų maršruto."
+            "value" : "Endurain nuskaito jūsų treniruotes ir jų maršrutus, kad juos importuotų, jūsų pulsą įrašymo metu, kad neišsaugotų jo du kartus, ir atstumą bei sudegintą energiją, kad rodytų juos tiesiogiai Apple Watch."
           }
         },
         "lv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain treniņa laikā nolasa jūsu pulsu, attālumu un patērēto enerģiju, lai tos rādītu reāllaikā un pievienotu pulsu jūsu maršrutam."
+            "value" : "Endurain nolasa jūsu treniņus un to maršrutus, lai tos importētu, jūsu pulsu ierakstīšanas laikā, lai to nesaglabātu divreiz, kā arī attālumu un patērēto enerģiju, lai tos rādītu reāllaikā Apple Watch."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain leser pulsen, distansen og den forbrente energien din under en trening for å vise dem live og legge til pulsen i ruten din."
+            "value" : "Endurain leser treningene dine og rutene deres for å importere dem, pulsen din under opptak uten å lagre den to ganger, og distanse og forbrent energi for å vise dem live på Apple Watch."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain leest tijdens een training je hartslag, afstand en verbrande energie om ze live te tonen en je hartslag aan je route toe te voegen."
+            "value" : "Endurain leest je trainingen en hun routes om ze te importeren, je hartslag tijdens een opname zonder die dubbel op te slaan, en afstand en verbrande energie om ze live op je Apple Watch te tonen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain odczytuje Twoje tętno, dystans i spaloną energię podczas treningu, aby pokazywać je na żywo i dodawać tętno do Twojej trasy."
+            "value" : "Endurain odczytuje Twoje treningi i ich trasy, aby je importować, Twoje tętno podczas nagrywania, aby nie zapisywać go dwukrotnie, oraz dystans i spaloną energię, aby pokazywać je na żywo na Apple Watch."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Endurain lê a sua frequência cardíaca, distância e energia gasta durante um treino para as mostrar em tempo real e adicionar a frequência cardíaca ao seu percurso."
+            "value" : "O Endurain lê os seus treinos e os respetivos percursos para os importar, a sua frequência cardíaca durante as gravações sem a guardar duas vezes, e a distância e a energia gasta para as mostrar em tempo real no Apple Watch."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Endurain lê a sua frequência cardíaca, distância e energia gasta durante um treino para as mostrar em tempo real e adicionar a frequência cardíaca ao seu percurso."
+            "value" : "O Endurain lê os seus treinos e os respetivos percursos para os importar, a sua frequência cardíaca durante as gravações sem a guardar duas vezes, e a distância e a energia gasta para as mostrar em tempo real no Apple Watch."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain citește ritmul cardiac, distanța și energia consumată în timpul unui antrenament pentru a le afișa în timp real și a adăuga ritmul cardiac la traseul dvs."
+            "value" : "Endurain citește antrenamentele și traseele lor pentru a le importa, ritmul cardiac în timpul înregistrărilor fără a-l salva de două ori, precum și distanța și energia consumată pentru a le afișa în timp real pe Apple Watch."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain počas tréningu číta váš tep, vzdialenosť a spálenú energiu, aby ich zobrazoval naživo a pridal tep k vašej trase."
+            "value" : "Endurain číta vaše tréningy a ich trasy, aby ich mohol importovať, váš tep počas záznamu, aby ho neukladal dvakrát, a vzdialenosť a spálenú energiu, aby ich naživo zobrazoval na Apple Watch."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain med vadbo bere vaš srčni utrip, razdaljo in porabljeno energijo, da jih prikaže v živo in doda srčni utrip vaši poti."
+            "value" : "Endurain bere vaše vadbe in njihove poti, da jih uvozi, vaš srčni utrip med snemanjem, da ga ne shrani dvakrat, ter razdaljo in porabljeno energijo, da ju prikaže v živo na uri Apple Watch."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain током вежбе чита ваш пулс, раздаљину и потрошену енергију да би их приказивао уживо и додао пулс вашој рути."
+            "value" : "Endurain чита ваше вежбе и њихове руте да би их увезао, ваш пулс током снимања да га не би сачувао двапут, као и раздаљину и потрошену енергију да би их приказивао уживо на Apple Watch уређају."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain läser din puls, sträcka och förbrända energi under ett träningspass för att visa dem i realtid och lägga till pulsen i din rutt."
+            "value" : "Endurain läser dina träningspass och deras rutter för att importera dem, din puls under inspelningar utan att spara den två gånger, och sträcka och förbränd energi för att visa dem i realtid på Apple Watch."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain, antrenman sırasında nabzınızı, mesafenizi ve yaktığınız enerjiyi canlı göstermek ve nabzı rotanıza eklemek için okur."
+            "value" : "Endurain; antrenmanlarınızı ve rotalarını içe aktarmak için, nabzınızı kayıt sırasında iki kez kaydetmeden kullanmak için, mesafeyi ve yakılan enerjiyi de Apple Watch’ta canlı göstermek için okur."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain під час тренування зчитує ваш пульс, відстань і спалену енергію, щоб показувати їх у реальному часі та додавати пульс до вашого маршруту."
+            "value" : "Endurain зчитує ваші тренування та їхні маршрути, щоб імпортувати їх, ваш пульс під час запису, щоб не зберігати його двічі, а також відстань і спалену енергію, щоб показувати їх наживо на Apple Watch."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain 会在锻炼期间读取你的心率、距离和消耗的能量，以便实时显示并将心率添加到你的路线中。"
+            "value" : "Endurain 会读取你的体能训练及其路线以便导入，在记录期间读取你的心率且不会重复保存，并读取距离和消耗的能量以在 Apple Watch 上实时显示。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain 會在鍛鍊期間讀取你的心率、距離和消耗的能量，以便即時顯示並將心率加入你的路線。"
+            "value" : "Endurain 會讀取你的體能訓練及其路線以便匯入，在記錄期間讀取你的心率且不會重複儲存，並讀取距離和消耗的能量以在 Apple Watch 上即時顯示。"
           }
         }
       }
@@ -389,187 +389,187 @@
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain запазва тренировките от часовника и техните маршрути в Health, както всяка тренировка, записана с Apple Watch."
+            "value" : "Endurain запазва тренировките, които записвате, в Здраве заедно с маршрута, разстоянието, пулса и изгорената енергия."
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain desa els entrenaments del rellotge i les seves rutes a Salut, com qualsevol entrenament enregistrat a l'Apple Watch."
+            "value" : "Endurain desa a Salut els entrenaments que enregistreu, amb la ruta, la distància, la freqüència cardíaca i l'energia cremada."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain ukládá tréninky z hodinek a jejich trasy do Zdraví, stejně jako jakýkoli trénink zaznamenaný na Apple Watch."
+            "value" : "Endurain ukládá zaznamenané tréninky do aplikace Zdraví i s trasou, vzdáleností, tepovou frekvencí a spálenou energií."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain gemmer dine træninger fra uret og deres ruter i Sundhed, ligesom enhver træning registreret på Apple Watch."
+            "value" : "Endurain gemmer de træninger, du optager, i Sundhed med rute, distance, puls og forbrændt energi."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain speichert Ihre Watch-Trainings und deren Routen in Health, wie jedes auf der Apple Watch aufgezeichnete Training."
+            "value" : "Endurain speichert Ihre aufgezeichneten Trainings mit Route, Distanz, Herzfrequenz und verbrannter Energie in Health."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Endurain αποθηκεύει τις προπονήσεις του ρολογιού και τις διαδρομές τους στην Υγεία, όπως κάθε προπόνηση που καταγράφεται στο Apple Watch."
+            "value" : "Το Endurain αποθηκεύει στην Υγεία τις προπονήσεις που καταγράφετε, με τη διαδρομή, την απόσταση, τον καρδιακό ρυθμό και την ενέργεια που καίτε."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain saves your watch workouts and their routes to Health, like any workout recorded on Apple Watch."
+            "value" : "Endurain saves the workouts you record to Health, with their route, distance, heart rate and energy burned."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain guarda los entrenamientos del reloj y sus rutas en Salud, como cualquier entrenamiento registrado en el Apple Watch."
+            "value" : "Endurain guarda en Salud los entrenamientos que grabas, con su ruta, distancia, frecuencia cardíaca y energía quemada."
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain salvestab teie kella treeningud ja nende marsruudid rakendusse Health nagu iga Apple Watchiga salvestatud treeningu."
+            "value" : "Endurain salvestab teie salvestatud treeningud rakendusse Tervis koos marsruudi, vahemaa, pulsi ja kulutatud energiaga."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain tallentaa kellon harjoitukset ja niiden reitit Terveys-sovellukseen kuten minkä tahansa Apple Watchilla tallennetun harjoituksen."
+            "value" : "Endurain tallentaa tallentamasi harjoitukset Terveys-sovellukseen reitin, matkan, sykkeen ja kulutetun energian kanssa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain enregistre les entraînements de votre montre et leurs itinéraires dans Santé, comme tout entraînement enregistré sur Apple Watch."
+            "value" : "Endurain enregistre dans Santé les entraînements que vous enregistrez, avec leur itinéraire, leur distance, leur fréquence cardiaque et l’énergie dépensée."
           }
         },
         "gl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain garda os adestramentos do reloxo e as súas rutas en Saúde, como calquera adestramento rexistrado no Apple Watch."
+            "value" : "Endurain garda en Saúde os adestramentos que gravas, coa súa ruta, distancia, frecuencia cardíaca e enerxía queimada."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain sprema vježbe sa sata i njihove rute u aplikaciju Zdravlje, kao i svaku vježbu snimljenu na Apple Watchu."
+            "value" : "Endurain sprema treninge koje snimite u aplikaciju Zdravlje, s rutom, udaljenošću, pulsom i potrošenom energijom."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az Endurain az órán rögzített edzéseket és útvonalaikat az Egészség alkalmazásba menti, mint bármely Apple Watchon rögzített edzést."
+            "value" : "Az Endurain az Egészség appba menti a rögzített edzéseket az útvonallal, távolsággal, pulzussal és elégetett energiával együtt."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain salva gli allenamenti dell’orologio e i relativi percorsi in Salute, come qualsiasi allenamento registrato su Apple Watch."
+            "value" : "Endurain salva in Salute gli allenamenti che registri, con percorso, distanza, frequenza cardiaca ed energia bruciata."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain išsaugo jūsų laikrodžio treniruotes ir jų maršrutus programoje Health, kaip ir bet kurią Apple Watch įrašytą treniruotę."
+            "value" : "Endurain išsaugo jūsų įrašytas treniruotes programoje Sveikata su maršrutu, atstumu, pulsu ir sudeginta energija."
           }
         },
         "lv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain saglabā jūsu pulksteņa treniņus un to maršrutus lietotnē Health tāpat kā jebkuru Apple Watch ierakstītu treniņu."
+            "value" : "Endurain saglabā jūsu ierakstītos treniņus lietotnē Veselība ar maršrutu, attālumu, pulsu un patērēto enerģiju."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain lagrer klokketreningene dine og rutene deres i Helse, som enhver trening registrert på Apple Watch."
+            "value" : "Endurain lagrer øktene du tar opp, i Helse med rute, distanse, puls og forbrent energi."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain bewaart je trainingen op je horloge en hun routes in Gezondheid, net als elke training die op de Apple Watch is opgenomen."
+            "value" : "Endurain slaat de trainingen die je opneemt op in Gezondheid, met route, afstand, hartslag en verbrande energie."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain zapisuje treningi z zegarka i ich trasy w aplikacji Zdrowie, jak każdy trening zarejestrowany na Apple Watch."
+            "value" : "Endurain zapisuje nagrane treningi w aplikacji Zdrowie wraz z trasą, dystansem, tętnem i spaloną energią."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Endurain guarda os treinos do relógio e os respetivos percursos na app Saúde, como qualquer treino gravado no Apple Watch."
+            "value" : "O Endurain guarda na app Saúde os treinos que grava, com o percurso, a distância, a frequência cardíaca e a energia gasta."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Endurain guarda os treinos do relógio e os respetivos percursos na app Saúde, como qualquer treino gravado no Apple Watch."
+            "value" : "O Endurain guarda na app Saúde os treinos que grava, com o percurso, a distância, a frequência cardíaca e a energia gasta."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain salvează antrenamentele de pe ceas și traseele lor în Sănătate, ca orice antrenament înregistrat pe Apple Watch."
+            "value" : "Endurain salvează în Sănătate antrenamentele pe care le înregistrezi, cu traseul, distanța, pulsul și energia consumată."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain ukladá tréningy z hodiniek a ich trasy do aplikácie Zdravie, rovnako ako akýkoľvek tréning zaznamenaný na Apple Watch."
+            "value" : "Endurain ukladá zaznamenané tréningy do aplikácie Zdravie aj s trasou, vzdialenosťou, tepovou frekvenciou a spálenou energiou."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain shrani vadbe z ure in njihove poti v aplikacijo Health, tako kot vsako vadbo, posneto z uro Apple Watch."
+            "value" : "Endurain shrani posnete vadbe v aplikacijo Zdravje s potjo, razdaljo, srčnim utripom in porabljeno energijo."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain чува вежбе са сата и њихове руте у апликацији Здравље, као и сваку вежбу снимљену на Apple Watch уређају."
+            "value" : "Endurain чува вежбе које снимите у апликацији Здравље, са рутом, раздаљином, пулсом и потрошеном енергијом."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain sparar dina träningspass från klockan och deras rutter i Hälsa, precis som alla träningspass som registreras på Apple Watch."
+            "value" : "Endurain sparar träningspassen du spelar in i Hälsa med rutt, sträcka, puls och förbränd energi."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain, saat antrenmanlarınızı ve rotalarını Apple Watch’ta kaydedilen her antrenman gibi Sağlık uygulamasına kaydeder."
+            "value" : "Endurain, kaydettiğiniz antrenmanları rotası, mesafesi, nabzı ve yakılan enerjiyle birlikte Sağlık uygulamasına kaydeder."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain зберігає тренування з годинника та їхні маршрути в застосунку «Здоровʼя», як і будь-яке тренування, записане на Apple Watch."
+            "value" : "Endurain зберігає записані тренування в застосунку «Здоровʼя» з маршрутом, відстанню, пульсом і спаленою енергією."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain 会将你的手表锻炼及其路线保存到“健康”，就像在 Apple Watch 上记录的任何锻炼一样。"
+            "value" : "Endurain 会将你记录的体能训练连同路线、距离、心率和消耗的能量保存到“健康”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain 會將你的手錶鍛鍊及其路線儲存到「健康」，就像在 Apple Watch 上記錄的任何鍛鍊一樣。"
+            "value" : "Endurain 會將你記錄的體能訓練連同路線、距離、心率和消耗的能量儲存到「健康」。"
           }
         }
       }
