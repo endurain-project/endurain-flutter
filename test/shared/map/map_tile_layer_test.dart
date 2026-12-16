@@ -76,7 +76,7 @@ void main() {
     );
 
     expect(find.byType(TileLayer), findsOneWidget);
-    expect(find.byType(SimpleAttributionLayer), findsOneWidget);
+    expect(find.byKey(const ValueKey('mapTileCredit')), findsOneWidget);
     // The link keeps the 48 dp tap target, not the map's height.
     expect(
       tester.getSize(find.byType(InkWell)).height,

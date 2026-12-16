@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Recordings waiting for Health access are saved as soon as access is allowed from any screen.
 - On iOS 27, when Endurain may read only recent Apple Health history, Health Sync stops at the oldest workout it can read and says how to allow the rest in the Health app. Before, older workouts were missing without explanation.
 - Allowing "Save to health" could leave the import without a way to ask for read access again. Saving and importing now share one request, and the Health access screen says where to turn on access that iOS or Health Connect no longer asks for.
+- On phones, the map tile credit (for example "© OpenStreetMap contributors") was hidden behind the activity type selection. The recording controls and the location button now sit just above it.
 
 ## [v0.13.0+26] - 2026-12-15
 
