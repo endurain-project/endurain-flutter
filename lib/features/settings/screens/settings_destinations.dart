@@ -17,6 +17,7 @@ class SettingsDestinations {
     required this.audioAnnouncements,
     required this.sensors,
     required this.health,
+    required this.healthSync,
     required this.activityHistory,
     required this.deviceAccess,
     required this.diagnostics,
@@ -31,6 +32,9 @@ class SettingsDestinations {
   final WidgetBuilder audioAnnouncements;
   final WidgetBuilder sensors;
   final WidgetBuilder health;
+
+  /// The Health workout import, listed for signed-in users only.
+  final WidgetBuilder healthSync;
   final WidgetBuilder activityHistory;
   final WidgetBuilder deviceAccess;
   final WidgetBuilder diagnostics;

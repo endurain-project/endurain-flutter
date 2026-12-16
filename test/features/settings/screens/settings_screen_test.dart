@@ -395,10 +395,44 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // The import uploads to a server, so guests have no direct entry for it.
+    expect(find.text(l10n.healthSyncSettingsTitle), findsNothing);
+
     await tester.tap(find.text(l10n.healthAccessScreenTitle));
     await tester.pumpAndSettle();
 
     expect(find.text('health destination'), findsOneWidget);
+  });
+
+  testWidgets('SettingsScreen opens Health sync directly when signed in', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final localeController = buildLocaleController();
+    addTearDown(localeController.dispose);
+
+    await tester.pumpWidget(
+      AdaptiveApp(
+        title: 'Test',
+        home: SettingsScreen(
+          destinations: placeholderSettingsDestinations(
+            healthSync: (_) => const Text('health sync destination'),
+          ),
+          healthSyncEnabled: true,
+          controller: buildSettingsController(),
+          localeController: localeController,
+          urlLauncherService: FakeUrlLauncherService(launched: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.healthAccessScreenTitle), findsOneWidget);
+    await tester.tap(find.text(l10n.healthSyncSettingsTitle));
+    await tester.pumpAndSettle();
+
+    expect(find.text('health sync destination'), findsOneWidget);
   });
 }
 
