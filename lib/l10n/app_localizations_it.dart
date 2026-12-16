@@ -1421,6 +1421,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Gli allenamenti meno recenti non vengono mostrati perché non è stato concesso l\'accesso ai dati passati in Health Connect. Consenti «Accesso ai dati passati» per Endurain in Health Connect per importarli.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Gli allenamenti meno recenti non vengono mostrati perché Endurain può leggere solo la tua cronologia recente di Salute. Per importarli, apri l\'app Salute, tocca la tua immagine del profilo, poi App e servizi, seleziona Endurain e consentigli di leggere tutta la cronologia.';
+
+  @override
   String get healthSyncReviewAccess => 'Controlla l\'accesso';
 
   @override

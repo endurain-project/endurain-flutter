@@ -402,6 +402,7 @@
   "healthAccessOpenHealthConnect": "Health Connect öffnen",
   "healthSyncNoRouteHintIos": "Outdoor-Trainings ohne GPS-Route werden ohne Karte hochgeladen. Wenn die Health-App für eines eine Route anzeigt, öffne in der Health-App dein Profil, dann „Apps und Dienste“, wähle Endurain aus und aktiviere „Trainingsrouten“.",
   "healthSyncHistoryAccessGuidance": "Ältere Trainings werden nicht angezeigt, weil der Zugriff auf frühere Daten in Health Connect nicht erlaubt wurde. Erlaube „Zugriff auf frühere Daten“ für Endurain in Health Connect, um sie zu importieren.",
+  "healthSyncHistoryAccessGuidanceIos": "Ältere Trainings werden nicht angezeigt, weil Endurain nur deinen jüngsten Health-Verlauf lesen darf. Um sie zu importieren, öffne die Health-App, tippe auf dein Profilbild, dann auf „Apps und Dienste“, wähle Endurain aus und erlaube ihm, deinen gesamten Verlauf zu lesen.",
   "healthSyncReviewAccess": "Zugriff prüfen",
   "healthSyncViewAvailable": "Verfügbar",
   "healthSyncViewImported": "Importiert",

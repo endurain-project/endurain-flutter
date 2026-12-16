@@ -1806,6 +1806,10 @@
   "@healthSyncHistoryAccessGuidance": {
     "description": "Guidance shown on Android when older workouts are hidden because Health Connect history access was declined - Used in: health_sync_available_view.dart"
   },
+  "healthSyncHistoryAccessGuidanceIos": "Older workouts aren't shown because Endurain may read only your recent Health history. To import them, open the Health app, tap your profile picture, then Apps and Services, select Endurain and let it read all your history.",
+  "@healthSyncHistoryAccessGuidanceIos": {
+    "description": "Guidance shown on iOS when older workouts are hidden because the user lets Endurain read only recent Health history (iOS 27) - Used in: health_sync_available_view.dart"
+  },
   "healthSyncReviewAccess": "Review access",
   "@healthSyncReviewAccess": {
     "description": "Button to request HealthKit permissions again - Used in: health_sync_screen.dart"

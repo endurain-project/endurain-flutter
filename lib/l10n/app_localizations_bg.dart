@@ -1413,6 +1413,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'По-старите тренировки не се показват, защото не е разрешен достъп до минали данни в Health Connect. Разрешете „Достъп до минали данни“ за Endurain в Health Connect, за да ги импортирате.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'По-старите тренировки не се показват, защото Endurain може да чете само скорошната ви история в Здраве. За да ги импортирате, отворете приложението Здраве, докоснете профилната си снимка, след това Приложения и услуги, изберете Endurain и му позволете да чете цялата ви история.';
+
+  @override
   String get healthSyncReviewAccess => 'Прегледай достъпа';
 
   @override

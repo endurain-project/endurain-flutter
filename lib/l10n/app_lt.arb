@@ -402,6 +402,7 @@
   "healthAccessOpenHealthConnect": "Atidaryti „Health Connect“",
   "healthSyncNoRouteHintIos": "Lauke atliktos treniruotės be GPS maršruto įkeliamos be žemėlapio. Jei programa „Sveikata“ rodo kurios nors maršrutą, programoje „Sveikata“ atidarykite savo profilį, tada „Programos ir paslaugos“, pasirinkite Endurain ir įjunkite „Treniruočių maršrutai“.",
   "healthSyncHistoryAccessGuidance": "Senesnės treniruotės nerodomos, nes „Health Connect“ nesuteikta prieiga prie ankstesnių duomenų. Kad jas importuotumėte, „Health Connect“ įjunkite Endurain leidimą „Prieiga prie ankstesnių duomenų“.",
+  "healthSyncHistoryAccessGuidanceIos": "Senesnės treniruotės nerodomos, nes Endurain gali skaityti tik naujausią jūsų „Sveikatos“ istoriją. Norėdami jas importuoti, atidarykite programą „Sveikata“, bakstelėkite savo profilio nuotrauką, tada „Programos ir paslaugos“, pasirinkite Endurain ir leiskite jam skaityti visą jūsų istoriją.",
   "healthSyncReviewAccess": "Peržiūrėti prieigą",
   "healthSyncViewAvailable": "Galimos",
   "healthSyncViewImported": "Importuotos",

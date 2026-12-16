@@ -402,6 +402,7 @@
   "healthAccessOpenHealthConnect": "Åpne Health Connect",
   "healthSyncNoRouteHintIos": "Utendørs treningsøkter uten GPS-rute lastes opp uten kart. Hvis Helse-appen viser en rute for en av dem, åpner du profilen din i Helse-appen, deretter Apper og tjenester, velger Endurain og slår på Treningsruter.",
   "healthSyncHistoryAccessGuidance": "Eldre økter vises ikke fordi tilgang til tidligere data i Health Connect ikke er gitt. Tillat «Tilgang til tidligere data» for Endurain i Health Connect for å importere dem.",
+  "healthSyncHistoryAccessGuidanceIos": "Eldre treningsøkter vises ikke fordi Endurain bare får lese den nyeste historikken din i Helse. For å importere dem åpner du Helse-appen, trykker på profilbildet ditt, deretter Apper og tjenester, velger Endurain og lar den lese hele historikken din.",
   "healthSyncReviewAccess": "Gjennomgå tilgang",
   "healthSyncViewAvailable": "Tilgjengelige",
   "healthSyncViewImported": "Importerte",

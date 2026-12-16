@@ -1408,6 +1408,10 @@ class AppLocalizationsLv extends AppLocalizations {
       'Vecāki treniņi netiek rādīti, jo Health Connect nav piešķirta piekļuve iepriekšējiem datiem. Lai tos importētu, Health Connect atļaujiet Endurain “Piekļuve iepriekšējiem datiem”.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Vecāki treniņi netiek rādīti, jo Endurain drīkst lasīt tikai jūsu neseno Veselības vēsturi. Lai tos importētu, atveriet lietotni Veselība, pieskarieties savam profila attēlam, pēc tam vienumam Lietotnes un pakalpojumi, atlasiet Endurain un ļaujiet tai lasīt visu jūsu vēsturi.';
+
+  @override
   String get healthSyncReviewAccess => 'Pārskatīt piekļuvi';
 
   @override

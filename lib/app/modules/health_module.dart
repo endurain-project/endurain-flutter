@@ -172,18 +172,22 @@ class HealthModule {
   /// Linux, Windows, or the host test runner).
   HealthPlatformAdapter createPlatformAdapter() {
     if (isMobilePlatform) {
+      final isIos = defaultTargetPlatform == TargetPlatform.iOS;
+      const healthKitWorkouts = MethodChannelHealthWorkoutChangesReader();
       return HealthPackagePlatformAdapter(
         health: Health(),
         diagnostics: _infra.diagnostics,
         // The plugin reduces condensed HealthKit heart rate series to one
         // value each, so iOS reads heart rate through its own channel.
-        heartRateSeriesReader: defaultTargetPlatform == TargetPlatform.iOS
+        heartRateSeriesReader: isIos
             ? const MethodChannelHeartRateSeriesReader()
             : null,
         // The plugin tracks changes only in Health Connect; on iOS they come
         // from HealthKit anchored queries over a channel of the app's own.
-        workoutChangesReader: defaultTargetPlatform == TargetPlatform.iOS
-            ? const MethodChannelHealthWorkoutChangesReader()
+        workoutChangesReader: isIos ? healthKitWorkouts : null,
+        // Nor does it tell where iOS 27 limited history access begins.
+        readableHistoryStart: isIos
+            ? healthKitWorkouts.readableHistoryStart
             : null,
       );
     }

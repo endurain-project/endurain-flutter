@@ -402,6 +402,7 @@
   "healthAccessOpenHealthConnect": "Health Connect megnyitása",
   "healthSyncNoRouteHintIos": "A GPS-útvonal nélküli szabadtéri edzések térkép nélkül kerülnek feltöltésre. Ha az Egészség alkalmazás mutat útvonalat valamelyikhez, az Egészség alkalmazásban nyissa meg a profilját, majd az Alkalmazások és szolgáltatások elemet, válassza az Enduraint, és kapcsolja be az Edzésútvonalakat.",
   "healthSyncHistoryAccessGuidance": "A régebbi edzések nem jelennek meg, mert a Health Connectben nincs engedélyezve a korábbi adatokhoz való hozzáférés. Az importálásukhoz engedélyezze a „Hozzáférés a korábbi adatokhoz” lehetőséget az Endurain számára a Health Connectben.",
+  "healthSyncHistoryAccessGuidanceIos": "A régebbi edzések nem jelennek meg, mert az Endurain csak a legutóbbi Egészség-előzményeit olvashatja. Az importálásukhoz nyissa meg az Egészség alkalmazást, koppintson a profilképére, majd az Alkalmazások és szolgáltatások elemre, válassza az Enduraint, és engedélyezze számára a teljes előzmények olvasását.",
   "healthSyncReviewAccess": "Hozzáférés áttekintése",
   "healthSyncViewAvailable": "Elérhető",
   "healthSyncViewImported": "Importált",

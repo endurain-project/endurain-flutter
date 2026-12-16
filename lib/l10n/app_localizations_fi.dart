@@ -1408,6 +1408,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Vanhempia harjoituksia ei näytetä, koska Health Connectin aiempien tietojen käyttöä ei ole sallittu. Tuo ne sallimalla Endurainille ”Aiempien tietojen käyttö” Health Connectissa.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Vanhempia harjoituksia ei näytetä, koska Endurain saa lukea vain viimeaikaista Terveys-historiaasi. Tuodaksesi ne avaa Terveys-sovellus, napauta profiilikuvaasi, sitten Sovellukset ja palvelut, valitse Endurain ja salli sen lukea koko historiasi.';
+
+  @override
   String get healthSyncReviewAccess => 'Tarkista käyttöoikeudet';
 
   @override

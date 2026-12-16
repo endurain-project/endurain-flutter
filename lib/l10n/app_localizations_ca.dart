@@ -1424,6 +1424,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'No es mostren els entrenaments més antics perquè no s\'ha concedit l\'accés a les dades anteriors a Health Connect. Permeteu «Accés a dades anteriors» per a Endurain a Health Connect per importar-los.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Els entrenaments més antics no es mostren perquè l\'Endurain només pot llegir el vostre historial recent de Salut. Per importar-los, obriu l\'aplicació Salut, toqueu la vostra foto de perfil, després Aplicacions i serveis, seleccioneu Endurain i permeteu-li llegir tot l\'historial.';
+
+  @override
   String get healthSyncReviewAccess => 'Revisa l\'accés';
 
   @override

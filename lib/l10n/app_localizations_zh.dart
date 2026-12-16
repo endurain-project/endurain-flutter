@@ -1295,6 +1295,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '由于未在 Health Connect 中授予访问过往数据的权限，较早的锻炼未显示。请在 Health Connect 中为 Endurain 允许“访问过往数据”以导入它们。';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      '未显示较早的体能训练，因为 Endurain 只能读取您在“健康”中的近期历史记录。要导入它们，请打开“健康”App，轻点您的个人资料图片，然后轻点“App 和服务”，选择 Endurain 并允许它读取您的全部历史记录。';
+
+  @override
   String get healthSyncReviewAccess => '查看访问权限';
 
   @override
@@ -2915,6 +2919,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get healthSyncHistoryAccessGuidance =>
       '由於未在 Health Connect 中授予存取過往資料的權限，因此未顯示較早的運動。若要匯入這些運動，請在 Health Connect 中允許 Endurain「存取過往資料」。';
+
+  @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      '未顯示較早的體能訓練，因為 Endurain 只能讀取您在「健康」中的近期歷史記錄。若要匯入，請開啟「健康」App，點一下您的個人資料照片，然後點一下「App 和服務」，選擇 Endurain 並允許它讀取您的全部歷史記錄。';
 
   @override
   String get healthSyncReviewAccess => '檢查存取權限';

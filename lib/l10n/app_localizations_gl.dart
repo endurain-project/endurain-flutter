@@ -1414,6 +1414,10 @@ class AppLocalizationsGl extends AppLocalizations {
       'Non se amosan os adestramentos máis antigos porque non se concedeu acceso aos datos anteriores en Health Connect. Permite «Acceso a datos anteriores» para Endurain en Health Connect para importalos.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Os adestramentos máis antigos non se amosan porque Endurain só pode ler o teu historial recente de Saúde. Para importalos, abre a aplicación Saúde, toca a túa imaxe de perfil, despois Aplicacións e servizos, selecciona Endurain e permítelle ler todo o teu historial.';
+
+  @override
   String get healthSyncReviewAccess => 'Revisar o acceso';
 
   @override

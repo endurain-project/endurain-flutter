@@ -402,6 +402,7 @@
   "healthAccessOpenHealthConnect": "Atvērt Health Connect",
   "healthSyncNoRouteHintIos": "Treniņi ārpus telpām bez GPS maršruta tiek augšupielādēti bez kartes. Ja lietotne Veselība kādam no tiem rāda maršrutu, lietotnē Veselība atveriet savu profilu, pēc tam Lietotnes un pakalpojumi, atlasiet Endurain un ieslēdziet Treniņu maršrutus.",
   "healthSyncHistoryAccessGuidance": "Vecāki treniņi netiek rādīti, jo Health Connect nav piešķirta piekļuve iepriekšējiem datiem. Lai tos importētu, Health Connect atļaujiet Endurain “Piekļuve iepriekšējiem datiem”.",
+  "healthSyncHistoryAccessGuidanceIos": "Vecāki treniņi netiek rādīti, jo Endurain drīkst lasīt tikai jūsu neseno Veselības vēsturi. Lai tos importētu, atveriet lietotni Veselība, pieskarieties savam profila attēlam, pēc tam vienumam Lietotnes un pakalpojumi, atlasiet Endurain un ļaujiet tai lasīt visu jūsu vēsturi.",
   "healthSyncReviewAccess": "Pārskatīt piekļuvi",
   "healthSyncViewAvailable": "Pieejami",
   "healthSyncViewImported": "Importēti",

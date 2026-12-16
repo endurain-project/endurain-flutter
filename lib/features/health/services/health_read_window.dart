@@ -22,14 +22,23 @@ typedef HealthReadWindow = ({DateTime start, bool historyClamped});
 /// vanish too. [hasHistoryAccess] is asked (and may prompt) only when a window
 /// genuinely reaches older data; the result clamps to the safe recent start
 /// when that access is unavailable or declined, never throwing, so the
-/// readable window always loads. Outside Android there is no such window.
+/// readable window always loads.
+///
+/// On iOS 27 the user can let the app read only recent history: HealthKit
+/// then returns nothing older than [readableHistoryStart], so the read starts
+/// there and reports the older part as unreadable.
 Future<HealthReadWindow> resolveHealthReadWindow({
   required DateTime requestedStart,
   required DateTime now,
   required bool isAndroid,
   required Future<bool> Function() hasHistoryAccess,
+  Future<DateTime?> Function()? readableHistoryStart,
 }) async {
   if (!isAndroid) {
+    final readableStart = await readableHistoryStart?.call();
+    if (readableStart != null && requestedStart.isBefore(readableStart)) {
+      return (start: readableStart, historyClamped: true);
+    }
     return (start: requestedStart, historyClamped: false);
   }
   final cutoff = now.toUtc().subtract(healthConnectHistoryWindow);

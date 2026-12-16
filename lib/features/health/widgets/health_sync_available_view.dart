@@ -289,7 +289,9 @@ class HealthSyncAvailableView extends StatelessWidget {
   ) {
     return _buildNotice(
       context,
-      l10n.healthSyncHistoryAccessGuidance,
+      defaultTargetPlatform == TargetPlatform.iOS
+          ? l10n.healthSyncHistoryAccessGuidanceIos
+          : l10n.healthSyncHistoryAccessGuidance,
       Theme.of(context).colorScheme.onSurfaceVariant,
     );
   }

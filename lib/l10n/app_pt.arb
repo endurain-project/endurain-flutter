@@ -1713,6 +1713,10 @@
   "@healthSyncHistoryAccessGuidance": {
     "description": "Orientação mostrada no Android quando os treinos mais antigos ficam ocultos porque o acesso ao histórico do Health Connect foi recusado - Usado em: health_sync_available_view.dart"
   },
+  "healthSyncHistoryAccessGuidanceIos": "Os treinos mais antigos não são apresentados porque o Endurain só pode ler o seu histórico recente da app Saúde. Para os importar, abra a app Saúde, toque na sua fotografia de perfil, depois em Apps e Serviços, selecione Endurain e permita que leia todo o seu histórico.",
+  "@healthSyncHistoryAccessGuidanceIos": {
+    "description": "Orientação apresentada no iOS quando os treinos mais antigos estão ocultos porque o utilizador só permite ao Endurain ler o histórico recente da Saúde (iOS 27) - Usado em: health_sync_available_view.dart"
+  },
   "healthSyncReviewAccess": "Rever acessos",
   "@healthSyncReviewAccess": {
     "description": "Botão para pedir novamente permissões do HealthKit - Usado em: health_sync_screen.dart"

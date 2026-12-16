@@ -1421,6 +1421,10 @@ class AppLocalizationsSr extends AppLocalizations {
       'Старији тренинзи се не приказују јер у Health Connect-у није одобрен приступ претходним подацима. Да бисте их увезли, дозволите „Приступ претходним подацима” за Endurain у Health Connect-у.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Старији тренинзи се не приказују јер Endurain сме да чита само вашу недавну историју у апликацији Здравље. Да бисте их увезли, отворите апликацију Здравље, додирните своју слику профила, затим Апликације и услуге, изаберите Endurain и дозволите му да чита целу историју.';
+
+  @override
   String get healthSyncReviewAccess => 'Прегледај приступ';
 
   @override

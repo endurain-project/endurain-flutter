@@ -517,6 +517,40 @@ void main() {
       expect(health.historyAvailableCallCount, 0);
       expect(health.requestHistoryCallCount, 0);
     });
+
+    test('iOS reads only from where limited history access begins', () async {
+      final requestedStart = now.subtract(const Duration(days: 365));
+      final readableStart = now.subtract(const Duration(days: 90));
+      final health = fakeWith(workoutStart: readableStart);
+      final adapter = HealthPackagePlatformAdapter(
+        health: health,
+        targetPlatform: () => TargetPlatform.iOS,
+        now: () => now,
+        readableHistoryStart: () async => readableStart,
+      );
+
+      await adapter.readWorkouts(start: requestedStart, end: now);
+
+      expect(health.lastWorkoutReadStart, readableStart);
+      expect(adapter.historyAccessDeclined, isTrue);
+    });
+
+    test('iOS reads the whole window inside the readable history', () async {
+      final requestedStart = now.subtract(const Duration(days: 30));
+      final health = fakeWith(workoutStart: requestedStart);
+      final adapter = HealthPackagePlatformAdapter(
+        health: health,
+        targetPlatform: () => TargetPlatform.iOS,
+        now: () => now,
+        readableHistoryStart: () async =>
+            now.subtract(const Duration(days: 90)),
+      );
+
+      await adapter.readWorkouts(start: requestedStart, end: now);
+
+      expect(health.lastWorkoutReadStart, requestedStart);
+      expect(adapter.historyAccessDeclined, isFalse);
+    });
   });
 
   group('HealthPackagePlatformAdapter iOS route assignment', () {

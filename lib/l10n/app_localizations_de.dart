@@ -1422,6 +1422,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ältere Trainings werden nicht angezeigt, weil der Zugriff auf frühere Daten in Health Connect nicht erlaubt wurde. Erlaube „Zugriff auf frühere Daten“ für Endurain in Health Connect, um sie zu importieren.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Ältere Trainings werden nicht angezeigt, weil Endurain nur deinen jüngsten Health-Verlauf lesen darf. Um sie zu importieren, öffne die Health-App, tippe auf dein Profilbild, dann auf „Apps und Dienste“, wähle Endurain aus und erlaube ihm, deinen gesamten Verlauf zu lesen.';
+
+  @override
   String get healthSyncReviewAccess => 'Zugriff prüfen';
 
   @override

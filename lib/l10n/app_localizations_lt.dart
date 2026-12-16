@@ -1395,6 +1395,10 @@ class AppLocalizationsLt extends AppLocalizations {
       'Senesnės treniruotės nerodomos, nes „Health Connect“ nesuteikta prieiga prie ankstesnių duomenų. Kad jas importuotumėte, „Health Connect“ įjunkite Endurain leidimą „Prieiga prie ankstesnių duomenų“.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Senesnės treniruotės nerodomos, nes Endurain gali skaityti tik naujausią jūsų „Sveikatos“ istoriją. Norėdami jas importuoti, atidarykite programą „Sveikata“, bakstelėkite savo profilio nuotrauką, tada „Programos ir paslaugos“, pasirinkite Endurain ir leiskite jam skaityti visą jūsų istoriją.';
+
+  @override
   String get healthSyncReviewAccess => 'Peržiūrėti prieigą';
 
   @override

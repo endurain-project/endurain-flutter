@@ -489,6 +489,7 @@ void main() {
       bool android = true,
       bool history = false,
       List<int>? asked,
+      DateTime? readableStart,
     }) {
       return resolveHealthReadWindow(
         requestedStart: start,
@@ -498,8 +499,29 @@ void main() {
           asked?.add(1);
           return history;
         },
+        readableHistoryStart: () async => readableStart,
       );
     }
+
+    test('starts iOS reads where limited history access begins', () async {
+      final readable = now.subtract(const Duration(days: 90));
+
+      final older = await resolve(
+        now.subtract(const Duration(days: 400)),
+        android: false,
+        readableStart: readable,
+      );
+      final inside = await resolve(
+        now.subtract(const Duration(days: 30)),
+        android: false,
+        readableStart: readable,
+      );
+
+      expect(older.start, readable);
+      expect(older.historyClamped, isTrue);
+      expect(inside.start, now.subtract(const Duration(days: 30)));
+      expect(inside.historyClamped, isFalse);
+    });
 
     test('does not clamp or ask off Android', () async {
       final asked = <int>[];

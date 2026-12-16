@@ -402,6 +402,7 @@
   "healthAccessOpenHealthConnect": "Deschide Health Connect",
   "healthSyncNoRouteHintIos": "Antrenamentele în aer liber fără traseu GPS sunt încărcate fără hartă. Dacă aplicația Sănătate afișează un traseu pentru unul dintre ele, în aplicația Sănătate deschideți profilul, apoi Aplicații și servicii, selectați Endurain și activați Trasee de antrenament.",
   "healthSyncHistoryAccessGuidance": "Antrenamentele mai vechi nu sunt afișate deoarece nu a fost acordat accesul la datele anterioare în Health Connect. Permiteți „Acces la datele anterioare” pentru Endurain în Health Connect pentru a le importa.",
+  "healthSyncHistoryAccessGuidanceIos": "Antrenamentele mai vechi nu sunt afișate deoarece Endurain poate citi doar istoricul recent din Sănătate. Pentru a le importa, deschideți aplicația Sănătate, atingeți fotografia de profil, apoi Aplicații și servicii, selectați Endurain și permiteți-i să citească tot istoricul.",
   "healthSyncReviewAccess": "Verificați accesul",
   "healthSyncViewAvailable": "Disponibile",
   "healthSyncViewImported": "Importate",

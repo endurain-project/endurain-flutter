@@ -67,6 +67,9 @@ struct HealthWorkoutChangesToken: Codable, Equatable, Sendable {
 /// - `changesSince` replies `{nextToken, earliestStartMs}`, the start of the
 ///   earliest sample saved since `token` (absent when none was), or
 ///   `{nextToken: null}` when `token` is not readable.
+/// - `readableHistoryStart` replies the epoch milliseconds before which the
+///   user lets Endurain read no workouts or routes (iOS 27 limited history
+///   access), or `null` when nothing limits it.
 ///
 /// It reads under the workout and route read permissions Health Sync already
 /// requests.
@@ -75,6 +78,7 @@ final class HealthWorkoutChangesChannel {
     static let channelName = "endurain/health_workout_changes"
     static let currentTokenMethod = "currentToken"
     static let changesSinceMethod = "changesSince"
+    static let readableHistoryStartMethod = "readableHistoryStart"
 
     private let healthStore: HKHealthStore
     private var channel: FlutterMethodChannel?
@@ -123,8 +127,44 @@ final class HealthWorkoutChangesChannel {
                 }
                 return reply
             }
+        case Self.readableHistoryStartMethod:
+            replyReadableHistoryStart(result)
         default:
             result(FlutterMethodNotImplemented)
+        }
+    }
+
+    /// The import reads workouts and their routes, so the later of the two
+    /// limits bounds what it can read.
+    nonisolated static func readableHistoryStart(_ limits: [HKObjectType: Date]) -> Date? {
+        [HKObjectType.workoutType(), HKSeriesType.workoutRoute()]
+            .compactMap { limits[$0] }
+            .max()
+    }
+
+    private func replyReadableHistoryStart(_ result: @escaping FlutterResult) {
+        guard #available(iOS 27.0, *), HKHealthStore.isHealthDataAvailable() else {
+            result(NSNull())
+            return
+        }
+        let healthStore = healthStore
+        Task {
+            do {
+                let limits = try await healthStore.earliestAuthorizedSampleDate(
+                    for: [HKObjectType.workoutType(), HKSeriesType.workoutRoute()]
+                )
+                if let start = Self.readableHistoryStart(limits) {
+                    result((start.timeIntervalSince1970 * 1000).rounded())
+                } else {
+                    result(NSNull())
+                }
+            } catch {
+                result(FlutterError(
+                    code: HealthKitErrorCode.code(for: error),
+                    message: error.localizedDescription,
+                    details: nil
+                ))
+            }
         }
     }
 

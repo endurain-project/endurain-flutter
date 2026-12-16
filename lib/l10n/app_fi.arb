@@ -402,6 +402,7 @@
   "healthAccessOpenHealthConnect": "Avaa Health Connect",
   "healthSyncNoRouteHintIos": "Ulkona tehdyt harjoitukset ilman GPS-reittiä ladataan ilman karttaa. Jos Terveys-sovellus näyttää reitin jollekin niistä, avaa Terveys-sovelluksessa profiilisi, sitten Sovellukset ja palvelut, valitse Endurain ja ota harjoitusreitit käyttöön.",
   "healthSyncHistoryAccessGuidance": "Vanhempia harjoituksia ei näytetä, koska Health Connectin aiempien tietojen käyttöä ei ole sallittu. Tuo ne sallimalla Endurainille ”Aiempien tietojen käyttö” Health Connectissa.",
+  "healthSyncHistoryAccessGuidanceIos": "Vanhempia harjoituksia ei näytetä, koska Endurain saa lukea vain viimeaikaista Terveys-historiaasi. Tuodaksesi ne avaa Terveys-sovellus, napauta profiilikuvaasi, sitten Sovellukset ja palvelut, valitse Endurain ja salli sen lukea koko historiasi.",
   "healthSyncReviewAccess": "Tarkista käyttöoikeudet",
   "healthSyncViewAvailable": "Saatavilla",
   "healthSyncViewImported": "Tuodut",

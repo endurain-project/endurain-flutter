@@ -82,9 +82,9 @@ class HealthSyncService {
   /// Number of listed workouts whose route Health Connect withholds.
   int get routeConsentDeniedCount => _cursor.routeConsentDeniedCount;
 
-  /// Whether the importable list stopped paging back because workouts older
-  /// than the platform's readable history window need a history access the
-  /// user has not granted (Health Connect without `READ_HEALTH_DATA_HISTORY`).
+  /// Whether the importable list stopped paging back because older workouts
+  /// need history access the user has not granted (Health Connect without
+  /// `READ_HEALTH_DATA_HISTORY`, or iOS 27 access limited to recent history).
   bool get olderWorkoutsUnavailable => _cursor.historyUnavailable;
 
   // ── Status ──────────────────────────────────────────────────────────────

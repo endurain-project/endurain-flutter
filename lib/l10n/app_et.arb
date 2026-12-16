@@ -402,6 +402,7 @@
   "healthAccessOpenHealthConnect": "Ava Health Connect",
   "healthSyncNoRouteHintIos": "Õues tehtud treeningud ilma GPS-marsruudita laaditakse üles ilma kaardita. Kui rakendus Health näitab mõne treeningu marsruuti, avage rakenduses Health oma profiil, seejärel Rakendused ja teenused, valige Endurain ja lülitage sisse treeningmarsruudid.",
   "healthSyncHistoryAccessGuidance": "Vanemaid treeninguid ei kuvata, sest Health Connectis pole varasematele andmetele juurdepääsu antud. Nende importimiseks lubage Health Connectis Endurainile „Juurdepääs varasematele andmetele“.",
+  "healthSyncHistoryAccessGuidanceIos": "Vanemaid treeninguid ei kuvata, sest Endurain tohib lugeda ainult teie hiljutist Health-i ajalugu. Nende importimiseks avage rakendus Health, puudutage oma profiilipilti, seejärel valikut Rakendused ja teenused, valige Endurain ja lubage tal lugeda kogu teie ajalugu.",
   "healthSyncReviewAccess": "Vaata juurdepääs üle",
   "healthSyncViewAvailable": "Saadaval",
   "healthSyncViewImported": "Imporditud",

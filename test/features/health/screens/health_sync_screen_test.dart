@@ -497,7 +497,26 @@ void main() {
 
       expect(find.text(l10n.healthSyncHistoryAccessGuidance), findsOneWidget);
       addTearDown(controller.dispose);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('points to the Health app for history iOS limits', (
+      tester,
+    ) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+        workouts: [makeWorkout('w1')],
+      )..olderWorkoutsUnavailableValue = true;
+      await pumpScreen(tester);
+      final l10n = l10nOf(tester);
+
+      expect(
+        find.text(l10n.healthSyncHistoryAccessGuidanceIos),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.healthSyncHistoryAccessGuidance), findsNothing);
+      addTearDown(controller.dispose);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('does not show the history notice by default', (tester) async {
       service = FakeHealthSyncService(

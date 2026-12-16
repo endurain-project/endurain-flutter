@@ -2538,6 +2538,12 @@ abstract class AppLocalizations {
   /// **'Older workouts aren\'t shown because Health Connect access to past data wasn\'t granted. Allow \"Access past data\" for Endurain in Health Connect to import them.'**
   String get healthSyncHistoryAccessGuidance;
 
+  /// Guidance shown on iOS when older workouts are hidden because the user lets Endurain read only recent Health history (iOS 27) - Used in: health_sync_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Older workouts aren\'t shown because Endurain may read only your recent Health history. To import them, open the Health app, tap your profile picture, then Apps and Services, select Endurain and let it read all your history.'**
+  String get healthSyncHistoryAccessGuidanceIos;
+
   /// Button to request HealthKit permissions again - Used in: health_sync_screen.dart
   ///
   /// In en, this message translates to:

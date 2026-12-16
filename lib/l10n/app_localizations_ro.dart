@@ -1433,6 +1433,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Antrenamentele mai vechi nu sunt afișate deoarece nu a fost acordat accesul la datele anterioare în Health Connect. Permiteți „Acces la datele anterioare” pentru Endurain în Health Connect pentru a le importa.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Antrenamentele mai vechi nu sunt afișate deoarece Endurain poate citi doar istoricul recent din Sănătate. Pentru a le importa, deschideți aplicația Sănătate, atingeți fotografia de profil, apoi Aplicații și servicii, selectați Endurain și permiteți-i să citească tot istoricul.';
+
+  @override
   String get healthSyncReviewAccess => 'Verificați accesul';
 
   @override

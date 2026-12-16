@@ -26,6 +26,9 @@ import 'package:health/health.dart';
 /// Workout changes are read through `workoutChangesReader` when given (iOS,
 /// where the plugin has no change tracking), and otherwise through the
 /// plugin's Health Connect changes token.
+///
+/// `readableHistoryStart` (iOS) tells where the history the user lets the app
+/// read begins, which the plugin does not expose.
 class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   HealthPackagePlatformAdapter({
     Health? health,
@@ -34,16 +37,19 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     DateTime Function()? now,
     HeartRateSeriesReader? heartRateSeriesReader,
     HealthWorkoutChangesReader? workoutChangesReader,
+    Future<DateTime?> Function()? readableHistoryStart,
   }) : _health = health ?? Health(),
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
        _targetPlatform = targetPlatform ?? (() => defaultTargetPlatform),
        _now = now ?? DateTime.now,
        _heartRateSeriesReader = heartRateSeriesReader,
-       _injectedChangesReader = workoutChangesReader;
+       _injectedChangesReader = workoutChangesReader,
+       _readableHistoryStart = readableHistoryStart;
 
   final Health _health;
   final HeartRateSeriesReader? _heartRateSeriesReader;
   final HealthWorkoutChangesReader? _injectedChangesReader;
+  final Future<DateTime?> Function()? _readableHistoryStart;
   late final HealthWorkoutChangesReader _changesReader =
       _injectedChangesReader ?? HealthConnectWorkoutChangesReader(_health);
   final DiagnosticsRecorder _diagnostics;
@@ -126,6 +132,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
         now: _now(),
         isAndroid: _targetPlatform() == TargetPlatform.android,
         hasHistoryAccess: _hasHistoryAccess,
+        readableHistoryStart: _readableHistoryStart,
       );
       _historyAccessDeclined = window.historyClamped;
       final effectiveStart = window.start;
