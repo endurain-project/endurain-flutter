@@ -52,6 +52,10 @@ class MapAttributionConstants {
   /// localized.
   static const String openStreetMapText = '© OpenStreetMap contributors';
 
+  /// Height of the credit box at the map's bottom-left: the tap target its
+  /// link needs. Controls floating over the map keep this strip free.
+  static const double height = kMinInteractiveDimension;
+
   /// Where the OpenStreetMap attribution links to.
   static final Uri openStreetMapCopyright = Uri.parse(
     'https://www.openstreetmap.org/copyright',
