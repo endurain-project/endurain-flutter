@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The map's tile credit (for example "© OpenStreetMap contributors") is now a small translucent label in the corner instead of a solid bar across the bottom of the map.
+
 ## [v0.13.0+27] - 2026-12-16
 
 This release includes changes on v0.13.0+26 plus the bellow.

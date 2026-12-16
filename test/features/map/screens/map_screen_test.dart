@@ -1,4 +1,5 @@
 import 'package:endurain/core/constants/map_constants.dart';
+import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/location/location_service.dart';
 import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/core/services/map_settings_repository.dart';
@@ -968,18 +969,23 @@ void main() {
       );
     });
 
-    testWidgets('keeps the tile credit clear of the floating controls', (
+    testWidgets('floats the controls just above the tile credit', (
       tester,
     ) async {
       await pumpMap(tester, const Size(390, 844));
 
-      final credit = tester.getRect(
-        find.byKey(const ValueKey('mapTileCredit')),
+      final chip = tester.getRect(
+        find.byKey(const ValueKey('mapTileCreditChip')),
       );
       final controls = tester.getRect(
         find.byKey(const ValueKey('activityRecordingControlsSurface')),
       );
-      expect(controls.overlaps(credit), isFalse);
+      final button = tester.getRect(find.byType(AdaptiveFloatingActionButton));
+      expect(
+        controls.bottom,
+        moreOrLessEquals(chip.top - UIConstants.paddingCompact),
+      );
+      expect(button.bottom, moreOrLessEquals(controls.bottom));
     });
 
     testWidgets('docks the recording controls beside the map on a wide '
