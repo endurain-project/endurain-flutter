@@ -1,8 +1,6 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
-import 'package:endurain/features/health/models/health_authorization_status.dart';
-import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_changes.dart';
@@ -23,270 +21,6 @@ import '../../../helpers/recording_diagnostics.dart';
 // integration tests with a real native platform.
 
 void main() {
-  group('HealthPackagePlatformAdapter authorization status', () {
-    test('maps hasPermissions=true to granted', () async {
-      final adapter = HealthPackagePlatformAdapter(
-        health: _FakeHealth(hasPermissionsResult: true),
-      );
-
-      expect(
-        await adapter.currentAuthorizationStatus(),
-        HealthAuthorizationStatus.granted,
-      );
-    });
-
-    test('maps hasPermissions=false to denied', () async {
-      final adapter = HealthPackagePlatformAdapter(
-        health: _FakeHealth(hasPermissionsResult: false),
-      );
-
-      expect(
-        await adapter.currentAuthorizationStatus(),
-        HealthAuthorizationStatus.denied,
-      );
-    });
-
-    test('maps hasPermissions=null to notDetermined', () async {
-      final adapter = HealthPackagePlatformAdapter(
-        health: _FakeHealth(hasPermissionsResult: null),
-      );
-
-      expect(
-        await adapter.currentAuthorizationStatus(),
-        HealthAuthorizationStatus.notDetermined,
-      );
-    });
-
-    test('configures the plugin once before reading permissions', () async {
-      final health = _FakeHealth(hasPermissionsResult: true);
-      final adapter = HealthPackagePlatformAdapter(health: health);
-
-      await adapter.currentAuthorizationStatus();
-      await adapter.currentAuthorizationStatus();
-
-      expect(health.configureCallCount, 1);
-    });
-
-    test('checks every data type read by the Android workout reader', () async {
-      final health = _FakeHealth(hasPermissionsResult: true);
-      final adapter = HealthPackagePlatformAdapter(
-        health: health,
-        targetPlatform: () => TargetPlatform.android,
-      );
-
-      await adapter.currentAuthorizationStatus();
-
-      expect(health.lastHasPermissionTypes, [
-        HealthDataType.WORKOUT,
-        HealthDataType.WORKOUT_ROUTE,
-        HealthDataType.HEART_RATE,
-        HealthDataType.DISTANCE_DELTA,
-      ]);
-      expect(health.lastHasPermissionAccess, [
-        HealthDataAccess.READ,
-        HealthDataAccess.READ,
-        HealthDataAccess.READ,
-        HealthDataAccess.READ,
-      ]);
-    });
-
-    test(
-      'requests every data type read by the Android workout reader',
-      () async {
-        final health = _FakeHealth(
-          hasPermissionsResult: true,
-          requestAuthorizationResult: true,
-        );
-        final adapter = HealthPackagePlatformAdapter(
-          health: health,
-          targetPlatform: () => TargetPlatform.android,
-        );
-
-        final result = await adapter.requestAuthorization();
-
-        expect(result, HealthAuthorizationStatus.granted);
-        expect(health.lastRequestAuthorizationTypes, [
-          HealthDataType.WORKOUT,
-          HealthDataType.WORKOUT_ROUTE,
-          HealthDataType.HEART_RATE,
-          HealthDataType.DISTANCE_DELTA,
-        ]);
-        expect(health.lastRequestAuthorizationAccess, [
-          HealthDataAccess.READ,
-          HealthDataAccess.READ,
-          HealthDataAccess.READ,
-          HealthDataAccess.READ,
-        ]);
-      },
-    );
-
-    test('keeps the iOS request limited to imported data', () async {
-      final health = _FakeHealth(
-        hasPermissionsResult: true,
-        requestAuthorizationResult: true,
-      );
-      final adapter = HealthPackagePlatformAdapter(
-        health: health,
-        targetPlatform: () => TargetPlatform.iOS,
-      );
-
-      await adapter.requestAuthorization();
-
-      expect(health.lastRequestAuthorizationTypes, [
-        HealthDataType.WORKOUT,
-        HealthDataType.WORKOUT_ROUTE,
-        HealthDataType.HEART_RATE,
-      ]);
-    });
-
-    test('does not accept a partial Android grant callback', () async {
-      final health = _FakeHealth(
-        hasPermissionsResult: false,
-        requestAuthorizationResult: true,
-      );
-      final adapter = HealthPackagePlatformAdapter(
-        health: health,
-        targetPlatform: () => TargetPlatform.android,
-      );
-
-      expect(
-        await adapter.requestAuthorization(),
-        HealthAuthorizationStatus.denied,
-      );
-    });
-  });
-
-  group('HealthPackagePlatformAdapter access details', () {
-    test('Android reports the status of each requested type', () async {
-      final adapter = HealthPackagePlatformAdapter(
-        health: _FakeHealth(
-          hasPermissionsResult: true,
-          permissionsByType: const {
-            HealthDataType.WORKOUT: true,
-            HealthDataType.WORKOUT_ROUTE: false,
-            HealthDataType.HEART_RATE: null,
-          },
-        ),
-        targetPlatform: () => TargetPlatform.android,
-      );
-
-      final details = await adapter.getAccessDetails();
-
-      expect(details.canInspectIndividualPermissions, isTrue);
-      expect(details.workouts, HealthDataAccessStatus.allowed);
-      expect(details.workoutRoutes, HealthDataAccessStatus.needsAttention);
-      expect(details.heartRate, HealthDataAccessStatus.needsAttention);
-    });
-
-    test(
-      'Android marks every type for attention when the read fails',
-      () async {
-        final adapter = HealthPackagePlatformAdapter(
-          health: _FakeHealth(
-            hasPermissionsResult: true,
-            authError: PlatformException(code: 'unknown'),
-          ),
-          targetPlatform: () => TargetPlatform.android,
-        );
-
-        final details = await adapter.getAccessDetails();
-
-        expect(details.canInspectIndividualPermissions, isTrue);
-        expect(details.workouts, HealthDataAccessStatus.needsAttention);
-        expect(details.workoutRoutes, HealthDataAccessStatus.needsAttention);
-        expect(details.heartRate, HealthDataAccessStatus.needsAttention);
-      },
-    );
-
-    test('iOS never claims individual read grants', () async {
-      final health = _FakeHealth(hasPermissionsResult: true);
-      final adapter = HealthPackagePlatformAdapter(
-        health: health,
-        targetPlatform: () => TargetPlatform.iOS,
-      );
-
-      final details = await adapter.getAccessDetails();
-
-      expect(details.canInspectIndividualPermissions, isFalse);
-      expect(health.lastHasPermissionTypes, isNull);
-    });
-  });
-
-  group('HealthPackagePlatformAdapter authorization failures', () {
-    HealthPackagePlatformAdapter adapterFailingWith(Object error) {
-      return HealthPackagePlatformAdapter(
-        health: _FakeHealth(hasPermissionsResult: true, authError: error),
-        targetPlatform: () => TargetPlatform.android,
-      );
-    }
-
-    Matcher throwsCode(AppErrorCode code) =>
-        throwsA(isA<AppException>().having((e) => e.code, 'code', code));
-
-    test('Health Connect missing is unavailable, not denied', () async {
-      await expectLater(
-        adapterFailingWith(UnsupportedError('no Health Connect'))
-            .requestAuthorization(),
-        throwsCode(AppErrorCode.healthUnavailable),
-      );
-    });
-
-    test('a not-supported platform error is unavailable', () async {
-      await expectLater(
-        adapterFailingWith(
-          HealthException(
-            null,
-            'nope',
-            errorCode: HealthErrorCode.notSupported,
-          ),
-        ).requestAuthorization(),
-        throwsCode(AppErrorCode.healthUnavailable),
-      );
-    });
-
-    test('a permission error stays denied', () async {
-      await expectLater(
-        adapterFailingWith(
-          HealthException(
-            null,
-            'no',
-            errorCode: HealthErrorCode.permissionDenied,
-          ),
-        ).requestAuthorization(),
-        throwsCode(AppErrorCode.healthPermissionDenied),
-      );
-    });
-
-    test('a transient platform error is a read failure, not denied', () async {
-      await expectLater(
-        adapterFailingWith(
-          HealthException(null, 'busy', errorCode: HealthErrorCode.unavailable),
-        ).requestAuthorization(),
-        throwsA(
-          isA<AppException>()
-              .having((e) => e.code, 'code', AppErrorCode.healthReadFailed)
-              .having((e) => e.isTransient, 'isTransient', isTrue),
-        ),
-      );
-    });
-
-    test('status check reports a missing platform instead of denied', () async {
-      await expectLater(
-        adapterFailingWith(UnsupportedError('no Health Connect'))
-            .currentAuthorizationStatus(),
-        throwsCode(AppErrorCode.healthUnavailable),
-      );
-    });
-
-    test('status check still maps other failures to denied', () async {
-      expect(
-        await adapterFailingWith(StateError('boom'))
-            .currentAuthorizationStatus(),
-        HealthAuthorizationStatus.denied,
-      );
-    });
-  });
-
   group('HealthPackagePlatformAdapter — via UnsupportedAdapter contract', () {
     // Verify the adapter interface contract is satisfied
     const adapter = UnsupportedHealthPlatformAdapter();
@@ -294,11 +28,6 @@ void main() {
     test('getSdkStatus completes without throwing', () async {
       final status = await adapter.getSdkStatus();
       expect(status, isA<HealthSdkStatus>());
-    });
-
-    test('requestAuthorization completes without throwing', () async {
-      final result = await adapter.requestAuthorization();
-      expect(result, isA<HealthAuthorizationStatus>());
     });
 
     test('readWorkouts returns a list', () async {
@@ -344,7 +73,6 @@ void main() {
 
     test('uses metadata workout UUID to attach the route', () async {
       final health = _FakeHealth(
-        hasPermissionsResult: true,
         dataByType: {
           HealthDataType.WORKOUT: [_workoutPoint(start: start, end: end)],
           HealthDataType.WORKOUT_ROUTE: [
@@ -383,7 +111,6 @@ void main() {
       test('marks a route-less workout as awaiting a route only on iOS '
           '($platform)', () async {
         final health = _FakeHealth(
-          hasPermissionsResult: true,
           dataByType: {
             HealthDataType.WORKOUT: [_workoutPoint(start: start, end: end)],
           },
@@ -401,7 +128,6 @@ void main() {
 
     test('counts explicit consent metadata on an empty route', () async {
       final health = _FakeHealth(
-        hasPermissionsResult: true,
         dataByType: {
           HealthDataType.WORKOUT: [_workoutPoint(start: start, end: end)],
           HealthDataType.WORKOUT_ROUTE: [
@@ -433,7 +159,6 @@ void main() {
       'a withheld route of another workout does not hold this one',
       () async {
         final health = _FakeHealth(
-          hasPermissionsResult: true,
           dataByType: {
             HealthDataType.WORKOUT: [_workoutPoint(start: start, end: end)],
             HealthDataType.WORKOUT_ROUTE: [
@@ -463,7 +188,6 @@ void main() {
 
     test('keeps the heart rate of a workout without a route', () async {
       final health = _FakeHealth(
-        hasPermissionsResult: true,
         dataByType: {
           HealthDataType.WORKOUT: [_workoutPoint(start: start, end: end)],
           HealthDataType.WORKOUT_ROUTE: const [],
@@ -495,7 +219,6 @@ void main() {
     test('skips workouts saved by the Endurain watch app', () async {
       final diagnostics = RecordingDiagnostics();
       final health = _FakeHealth(
-        hasPermissionsResult: true,
         dataByType: {
           HealthDataType.WORKOUT: [
             _workoutPoint(
@@ -526,7 +249,6 @@ void main() {
     test('returns nothing when every workout came from the watch', () async {
       final diagnostics = RecordingDiagnostics();
       final health = _FakeHealth(
-        hasPermissionsResult: true,
         dataByType: {
           HealthDataType.WORKOUT: [
             _workoutPoint(
@@ -572,7 +294,6 @@ void main() {
       bool requestHistoryResult = false,
     }) {
       return _FakeHealth(
-        hasPermissionsResult: true,
         historyAvailable: historyAvailable,
         historyAuthorized: historyAuthorized,
         requestHistoryResult: requestHistoryResult,
@@ -730,7 +451,6 @@ void main() {
 
     test('reports declined history so callers stop paging back', () async {
       final health = _FakeHealth(
-        hasPermissionsResult: true,
         historyAvailable: true,
         requestHistoryResult: false,
         dataByType: {
@@ -797,6 +517,40 @@ void main() {
       expect(health.historyAvailableCallCount, 0);
       expect(health.requestHistoryCallCount, 0);
     });
+
+    test('iOS reads only from where limited history access begins', () async {
+      final requestedStart = now.subtract(const Duration(days: 365));
+      final readableStart = now.subtract(const Duration(days: 90));
+      final health = fakeWith(workoutStart: readableStart);
+      final adapter = HealthPackagePlatformAdapter(
+        health: health,
+        targetPlatform: () => TargetPlatform.iOS,
+        now: () => now,
+        readableHistoryStart: () async => readableStart,
+      );
+
+      await adapter.readWorkouts(start: requestedStart, end: now);
+
+      expect(health.lastWorkoutReadStart, readableStart);
+      expect(adapter.historyAccessDeclined, isTrue);
+    });
+
+    test('iOS reads the whole window inside the readable history', () async {
+      final requestedStart = now.subtract(const Duration(days: 30));
+      final health = fakeWith(workoutStart: requestedStart);
+      final adapter = HealthPackagePlatformAdapter(
+        health: health,
+        targetPlatform: () => TargetPlatform.iOS,
+        now: () => now,
+        readableHistoryStart: () async =>
+            now.subtract(const Duration(days: 90)),
+      );
+
+      await adapter.readWorkouts(start: requestedStart, end: now);
+
+      expect(health.lastWorkoutReadStart, requestedStart);
+      expect(adapter.historyAccessDeclined, isFalse);
+    });
   });
 
   group('HealthPackagePlatformAdapter iOS route assignment', () {
@@ -813,7 +567,6 @@ void main() {
         );
 
     _FakeHealth backToBack() => _FakeHealth(
-      hasPermissionsResult: true,
       dataByType: {
         HealthDataType.WORKOUT: [
           _workoutPoint(start: firstStart, end: firstEnd, uuid: 'first'),
@@ -901,7 +654,6 @@ void main() {
       List<HealthDataPoint> heartRate = const [],
     }) {
       return _FakeHealth(
-        hasPermissionsResult: true,
         dataByType: {
           HealthDataType.WORKOUT: [_workoutPoint(start: start, end: end)],
           HealthDataType.WORKOUT_ROUTE: [
@@ -1067,7 +819,6 @@ void main() {
       final secondStart = start.add(const Duration(hours: 5));
       final secondEnd = secondStart.add(const Duration(hours: 1));
       final health = _FakeHealth(
-        hasPermissionsResult: true,
         dataByType: {
           HealthDataType.WORKOUT: [
             _workoutPoint(start: start, end: end, uuid: 'first'),
@@ -1125,7 +876,6 @@ void main() {
 
     test('a failed heart rate read fails the read instead of dropping it', () {
       final health = _FakeHealth(
-        hasPermissionsResult: true,
         dataByType: {
           HealthDataType.WORKOUT: [_workoutPoint(start: start, end: end)],
         },
@@ -1153,7 +903,6 @@ void main() {
 
     test('fails the read when the series and plugin reads both fail', () {
       final health = _FakeHealth(
-        hasPermissionsResult: true,
         dataByType: {
           HealthDataType.WORKOUT: [_workoutPoint(start: start, end: end)],
         },
@@ -1211,7 +960,7 @@ void main() {
 
     Future<AppException> readFailure(Object error) async {
       final adapter = HealthPackagePlatformAdapter(
-        health: _FakeHealth(hasPermissionsResult: true, readError: error),
+        health: _FakeHealth(readError: error),
         targetPlatform: () => TargetPlatform.android,
       );
       try {
@@ -1275,7 +1024,7 @@ void main() {
 
     test('needs no extra permission on iOS', () async {
       final adapter = HealthPackagePlatformAdapter(
-        health: _FakeHealth(hasPermissionsResult: null),
+        health: _FakeHealth(),
         targetPlatform: () => TargetPlatform.iOS,
       );
 
@@ -1284,10 +1033,7 @@ void main() {
     });
 
     test('needs the Health Connect permission on Android', () async {
-      final health = _FakeHealth(
-        hasPermissionsResult: true,
-        backgroundAvailable: true,
-      );
+      final health = _FakeHealth(backgroundAvailable: true);
 
       expect(await androidAdapter(health).hasBackgroundReadAccess(), isFalse);
       expect(health.requestBackgroundCallCount, 0);
@@ -1295,12 +1041,10 @@ void main() {
 
     test('asks for the permission only when it is missing', () async {
       final missing = _FakeHealth(
-        hasPermissionsResult: true,
         backgroundAvailable: true,
         requestBackgroundResult: true,
       );
       final held = _FakeHealth(
-        hasPermissionsResult: true,
         backgroundAvailable: true,
         backgroundAuthorized: true,
       );
@@ -1315,10 +1059,7 @@ void main() {
     });
 
     test('is unavailable without the Health Connect feature', () async {
-      final health = _FakeHealth(
-        hasPermissionsResult: true,
-        backgroundAuthorized: true,
-      );
+      final health = _FakeHealth(backgroundAuthorized: true);
 
       expect(await androidAdapter(health).hasBackgroundReadAccess(), isFalse);
       expect(
@@ -1330,7 +1071,6 @@ void main() {
 
     test('maps a missing Health Connect to healthUnavailable', () async {
       final health = _FakeHealth(
-        hasPermissionsResult: true,
         backgroundAvailable: true,
         requestBackgroundError: UnsupportedError('Health Connect missing'),
       );
@@ -1350,7 +1090,7 @@ void main() {
 
   group('HealthPackagePlatformAdapter workout changes', () {
     test('reads changes through the injected reader', () async {
-      final health = _FakeHealth(hasPermissionsResult: true);
+      final health = _FakeHealth();
       final adapter = HealthPackagePlatformAdapter(
         health: health,
         workoutChangesReader: _FakeChangesReader(),
@@ -1365,7 +1105,7 @@ void main() {
 
     test('maps a failed read to healthReadFailed', () async {
       final adapter = HealthPackagePlatformAdapter(
-        health: _FakeHealth(hasPermissionsResult: true),
+        health: _FakeHealth(),
         workoutChangesReader: _FakeChangesReader(error: StateError('locked')),
       );
 
@@ -1407,16 +1147,12 @@ class _FakeChangesReader implements HealthWorkoutChangesReader {
 
 class _FakeHealth extends Health {
   _FakeHealth({
-    required this.hasPermissionsResult,
-    this.requestAuthorizationResult = false,
     this.dataByType = const {},
     this.historyAvailable = false,
     this.historyAuthorized = false,
     this.requestHistoryResult = false,
     this.readError,
     this.errorByType = const {},
-    this.permissionsByType = const {},
-    this.authError,
     this.backgroundAvailable = false,
     this.backgroundAuthorized = false,
     this.requestBackgroundResult = false,
@@ -1431,22 +1167,12 @@ class _FakeHealth extends Health {
   final Object? requestBackgroundError;
   int requestBackgroundCallCount = 0;
 
-  final bool? hasPermissionsResult;
-
-  /// Answers a single-type permission check in place of
-  /// [hasPermissionsResult] when the type is listed.
-  final Map<HealthDataType, bool?> permissionsByType;
-
-  /// Thrown by requestAuthorization and hasPermissions when set.
-  final Object? authError;
-
   /// Thrown by every data read when set.
   final Object? readError;
 
   /// Thrown by reads of the given type.
   final Map<HealthDataType, Object> errorByType;
   final List<({DateTime start, DateTime end})> heartRateReadWindows = [];
-  final bool requestAuthorizationResult;
   final Map<HealthDataType, List<HealthDataPoint>> dataByType;
   final bool historyAvailable;
   final bool historyAuthorized;
@@ -1457,10 +1183,6 @@ class _FakeHealth extends Health {
   int historyAuthorizedCallCount = 0;
   int requestHistoryCallCount = 0;
   DateTime? lastWorkoutReadStart;
-  List<HealthDataType>? lastHasPermissionTypes;
-  List<HealthDataAccess>? lastHasPermissionAccess;
-  List<HealthDataType>? lastRequestAuthorizationTypes;
-  List<HealthDataAccess>? lastRequestAuthorizationAccess;
 
   @override
   Future<void> configure() async {
@@ -1499,35 +1221,6 @@ class _FakeHealth extends Health {
   Future<bool> requestHealthDataHistoryAuthorization() async {
     requestHistoryCallCount++;
     return requestHistoryResult;
-  }
-
-  @override
-  Future<bool?> hasPermissions(
-    List<HealthDataType> types, {
-    List<HealthDataAccess>? permissions,
-  }) async {
-    if (authError case final error?) {
-      Error.throwWithStackTrace(error, StackTrace.current);
-    }
-    lastHasPermissionTypes = types;
-    lastHasPermissionAccess = permissions;
-    if (types case [final type] when permissionsByType.containsKey(type)) {
-      return permissionsByType[type];
-    }
-    return hasPermissionsResult;
-  }
-
-  @override
-  Future<bool> requestAuthorization(
-    List<HealthDataType> types, {
-    List<HealthDataAccess>? permissions,
-  }) async {
-    if (authError case final error?) {
-      Error.throwWithStackTrace(error, StackTrace.current);
-    }
-    lastRequestAuthorizationTypes = types;
-    lastRequestAuthorizationAccess = permissions;
-    return requestAuthorizationResult;
   }
 
   @override

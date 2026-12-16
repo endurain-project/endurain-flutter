@@ -1022,9 +1022,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Sijainnin käyttöoikeus';
 
   @override
-  String get deviceAccessHealthTitle => 'Terveystietojen käyttöoikeus';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1083,7 +1080,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => 'Käyttöoikeus vaatii huomiota';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Ei yhdistetty';
+  String get deviceAccessHealthNotAllowed => 'Ei sallittu';
 
   @override
   String get language => 'Kieli';
@@ -1287,7 +1284,32 @@ class AppLocalizationsFi extends AppLocalizations {
   String get healthAccessScreenTitle => 'Terveystietojen käyttö';
 
   @override
-  String get healthAccessRequestedData => 'Pyydetyt tiedot';
+  String get healthAccessSettingsSubtitle =>
+      'Tallenna treenit ja tuo harjoituksia';
+
+  @override
+  String get healthAccessSaveSection => 'Tallennus';
+
+  @override
+  String get healthAccessImportSection => 'Tuonti';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Kirjaudu Endurain-palvelimelle tuodaksesi harjoituksia.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS ei kerro sovelluksille, saavatko ne lukea Terveys-tietoja. Jos harjoituksia puuttuu tuonnissa, tarkista Endurainin lukuoikeus Terveys-sovelluksessa.';
+
+  @override
+  String get healthAccessHowToChange => 'Käyttöoikeuden muuttaminen';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Avaa Terveys-sovellus, napauta profiilikuvaasi, sitten Sovellukset ja palvelut, ja valitse Endurain. Laita päälle, mitä Endurain saa jakaa tallentaakseen treenisi ja mitä se saa lukea tuodakseen harjoituksesi.';
+
+  @override
+  String get healthAccessAllow => 'Salli pääsy';
 
   @override
   String get healthAccessWorkouts => 'Harjoitukset';
@@ -1299,6 +1321,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get healthAccessHeartRate => 'Syke';
 
   @override
+  String get healthAccessDistance => 'Matka';
+
+  @override
+  String get healthAccessEnergy => 'Kulutettu energia';
+
+  @override
   String get healthAccessAllowed => 'Sallittu';
 
   @override
@@ -1308,42 +1336,17 @@ class AppLocalizationsFi extends AppLocalizations {
   String get healthAccessManagedBySystem => 'Hallitaan järjestelmäasetuksissa';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit ei kerro, mitä tietoja Endurain voi lukea. Tarkista käyttöoikeudet Terveys-sovelluksessa.';
-
-  @override
-  String get healthAccessReview => 'Tarkista terveystietojen käyttöoikeudet';
-
-  @override
-  String get healthAccessReviewIos => 'Näin tarkistat käyttöoikeudet';
-
-  @override
-  String get healthAccessDisconnect => 'Katkaise terveystietojen yhteys';
-
-  @override
-  String get healthAccessDisconnectTitle =>
-      'Katkaistaanko terveystietojen yhteys?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Tämän palvelimen automaattinen tuonti ja paikallinen tuontihistoria nollataan. Olemassa olevat aktiviteetit säilyvät historiassa.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Avaa Terveys-sovellus, napauta profiilikuvaasi ja sitten Sovellukset ja palvelut. Valitse Endurain ja päivitä tietoluokat.';
-
-  @override
   String get healthAccessBlockedTitle => 'Salli pääsy Health Connectissa';
 
   @override
   String get healthAccessBlockedMessage =>
-      'Health Connect lopettaa kysymisen, kun pääsy on estetty kahdesti. Avaa Health Connect ja salli Endurainin lukea treenisi, reittisi ja sykkeesi.';
+      'Health Connect lakkaa kysymästä, kun käyttö on evätty kahdesti. Avaa Health Connect ja salli Endurainin tallentaa ja lukea harjoituksia, reittejä, matkaa ja sykettä.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Avaa Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Yhdistä terveystietoihin';
+  String get healthSyncAuthorize => 'Aloita tuonti';
 
   @override
   String get healthSyncInstallProvider => 'Asenna Health Connect';
@@ -1405,6 +1408,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Vanhempia harjoituksia ei näytetä, koska Health Connectin aiempien tietojen käyttöä ei ole sallittu. Tuo ne sallimalla Endurainille ”Aiempien tietojen käyttö” Health Connectissa.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Vanhempia harjoituksia ei näytetä, koska Endurain saa lukea vain viimeaikaista Terveys-historiaasi. Tuodaksesi ne avaa Terveys-sovellus, napauta profiilikuvaasi, sitten Sovellukset ja palvelut, valitse Endurain ja salli sen lukea koko historiasi.';
+
+  @override
   String get healthSyncReviewAccess => 'Tarkista käyttöoikeudet';
 
   @override
@@ -1415,14 +1422,18 @@ class AppLocalizationsFi extends AppLocalizations {
       'Uudet harjoitukset, kun sovellus avautuu ja, jos se on sallittu, taustalla.';
 
   @override
+  String get healthSyncStopImporting => 'Lopeta tuonti';
+
+  @override
+  String get healthSyncStopImportingTitle =>
+      'Lopetetaanko harjoitusten tuonti?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automaattinen tuonti poistetaan käytöstä, ja tämä puhelin unohtaa, mitkä harjoitukset se toi tälle palvelimelle. Tuodut suoritukset säilyvät historiassasi, ja Endurain säilyttää terveystietojen käyttöoikeutensa.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'Ei tuotavissa';
-
-  @override
-  String get healthSaveSettingsTitle => 'Tallenna terveystietoihin';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Lisää tallenteesi terveysalustallesi';
 
   @override
   String get healthSaveToggleLabel => 'Tallenna treenit';
@@ -1438,17 +1449,6 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get healthSaveAccessMissing =>
       'Endurainilla ei ole lupaa tallentaa treenejä.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Jos pyyntöä ei näy, avaa Terveys-app, napauta profiilikuvaasi ja sitten Apit ja palvelut. Valitse Endurain ja salli treenien, treenireittien, matkojen ja sykkeen jakaminen.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Jos pyyntöä ei näy, avaa Health Connect ja salli Endurainin kirjoittaa liikuntaa, liikuntareittejä, matkaa ja sykettä.';
-
-  @override
-  String get healthSaveAllowAccess => 'Salli pääsy';
 
   @override
   String get healthSyncViewAvailable => 'Saatavilla';

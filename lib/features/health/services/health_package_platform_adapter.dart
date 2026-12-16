@@ -1,7 +1,5 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
-import 'package:endurain/features/health/models/health_authorization_status.dart';
-import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_changes.dart';
@@ -14,15 +12,6 @@ import 'package:endurain/features/health/services/health_workout_mapper.dart';
 import 'package:endurain/features/health/services/heart_rate_series_reader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
-
-const _coreReadTypes = [
-  HealthDataType.WORKOUT,
-  HealthDataType.WORKOUT_ROUTE,
-  HealthDataType.HEART_RATE,
-];
-
-/// Only what the import uses: Play rejects unused Health Connect reads.
-const _androidWorkoutSummaryReadTypes = [HealthDataType.DISTANCE_DELTA];
 
 /// [HealthPlatformAdapter] backed by the `health` Flutter package.
 ///
@@ -37,6 +26,9 @@ const _androidWorkoutSummaryReadTypes = [HealthDataType.DISTANCE_DELTA];
 /// Workout changes are read through `workoutChangesReader` when given (iOS,
 /// where the plugin has no change tracking), and otherwise through the
 /// plugin's Health Connect changes token.
+///
+/// `readableHistoryStart` (iOS) tells where the history the user lets the app
+/// read begins, which the plugin does not expose.
 class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   HealthPackagePlatformAdapter({
     Health? health,
@@ -45,16 +37,19 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     DateTime Function()? now,
     HeartRateSeriesReader? heartRateSeriesReader,
     HealthWorkoutChangesReader? workoutChangesReader,
+    Future<DateTime?> Function()? readableHistoryStart,
   }) : _health = health ?? Health(),
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
        _targetPlatform = targetPlatform ?? (() => defaultTargetPlatform),
        _now = now ?? DateTime.now,
        _heartRateSeriesReader = heartRateSeriesReader,
-       _injectedChangesReader = workoutChangesReader;
+       _injectedChangesReader = workoutChangesReader,
+       _readableHistoryStart = readableHistoryStart;
 
   final Health _health;
   final HeartRateSeriesReader? _heartRateSeriesReader;
   final HealthWorkoutChangesReader? _injectedChangesReader;
+  final Future<DateTime?> Function()? _readableHistoryStart;
   late final HealthWorkoutChangesReader _changesReader =
       _injectedChangesReader ?? HealthConnectWorkoutChangesReader(_health);
   final DiagnosticsRecorder _diagnostics;
@@ -63,15 +58,6 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   int _routeConsentDeniedCount = 0;
   bool _historyAccessDeclined = false;
   Future<void>? _configureOnce;
-
-  List<HealthDataType> get _readTypes => [
-    ..._coreReadTypes,
-    if (_targetPlatform() == TargetPlatform.android)
-      ..._androidWorkoutSummaryReadTypes,
-  ];
-
-  List<HealthDataAccess> get _readAccess =>
-      List.filled(_readTypes.length, HealthDataAccess.READ);
 
   @override
   int get routeConsentDeniedCount => _routeConsentDeniedCount;
@@ -87,7 +73,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     return _configureOnce ??= _health.configure();
   }
 
-  // ── Status & authorization ──────────────────────────────────────────────
+  // ── Status ──────────────────────────────────────────────
 
   @override
   Future<HealthSdkStatus> getSdkStatus() async {
@@ -119,118 +105,12 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   }
 
   @override
-  Future<HealthAuthorizationStatus> requestAuthorization() async {
-    try {
-      await _ensureConfigured();
-      var granted = await _health.requestAuthorization(
-        _readTypes,
-        permissions: _readAccess,
-      );
-      if (granted && _targetPlatform() == TargetPlatform.android) {
-        granted =
-            await _health.hasPermissions(
-              _readTypes,
-              permissions: _readAccess,
-            ) ==
-            true;
-      }
-      _diagnostics.recordBreadcrumbSync(
-        DiagnosticsEvents.healthRequestAuthorization,
-        details: {'granted': granted},
-      );
-      return granted
-          ? HealthAuthorizationStatus.granted
-          : HealthAuthorizationStatus.denied;
-    } catch (e) {
-      _diagnostics.recordBreadcrumbSync(
-        DiagnosticsEvents.healthRequestAuthorizationError,
-        details: diagnosticErrorDetails(e),
-      );
-      if (isHealthPlatformUnavailable(e)) {
-        throw AppException(AppErrorCode.healthUnavailable, cause: e);
-      }
-      if (e is HealthException &&
-          e.errorCode != HealthErrorCode.permissionDenied) {
-        throw healthReadFailed(e);
-      }
-      throw AppException(AppErrorCode.healthPermissionDenied, cause: e);
-    }
-  }
-
-  @override
-  Future<HealthAuthorizationStatus> currentAuthorizationStatus() async {
-    try {
-      await _ensureConfigured();
-      final hasPermissions = await _health.hasPermissions(
-        _readTypes,
-        permissions: _readAccess,
-      );
-      return switch (hasPermissions) {
-        true => HealthAuthorizationStatus.granted,
-        false => HealthAuthorizationStatus.denied,
-        null => HealthAuthorizationStatus.notDetermined,
-      };
-    } catch (error) {
-      // A missing platform is not a denial: surfacing it lets the caller offer
-      // an install or an explanation instead of a permission prompt.
-      if (isHealthPlatformUnavailable(error)) {
-        throw AppException(AppErrorCode.healthUnavailable, cause: error);
-      }
-      return HealthAuthorizationStatus.denied;
-    }
-  }
-
-  @override
-  Future<HealthDataAccessDetails> getAccessDetails() async {
-    // HealthKit deliberately hides read grants, including when authorization
-    // has succeeded. Never infer or display individual iOS read permissions.
-    if (_targetPlatform() == TargetPlatform.iOS) {
-      return const HealthDataAccessDetails.systemManaged();
-    }
-    if (_targetPlatform() != TargetPlatform.android) {
-      return const HealthDataAccessDetails.systemManaged();
-    }
-
-    try {
-      await _ensureConfigured();
-      final results = await Future.wait(
-        _readTypes.map(
-          (type) => _health.hasPermissions(
-            [type],
-            permissions: const [HealthDataAccess.READ],
-          ),
-        ),
-      );
-      return HealthDataAccessDetails(
-        canInspectIndividualPermissions: true,
-        workouts: healthAccessStatus(results[0]),
-        workoutRoutes: healthAccessStatus(results[1]),
-        heartRate: healthAccessStatus(results[2]),
-      );
-    } catch (_) {
-      return const HealthDataAccessDetails(
-        canInspectIndividualPermissions: true,
-      );
-    }
-  }
-
-  @override
   Future<void> installHealthConnect() async {
     if (_targetPlatform() != TargetPlatform.android) return;
     _diagnostics.recordBreadcrumbSync(
       DiagnosticsEvents.healthInstallProviderRequested,
     );
     await _health.installHealthConnect();
-  }
-
-  @override
-  Future<void> revokePermissions() async {
-    try {
-      await _ensureConfigured();
-      await _health.revokePermissions();
-    } catch (error) {
-      throw AppException(AppErrorCode.healthPermissionDenied, cause: error);
-    }
   }
 
   // ── Workout reading ─────────────────────────────────────────────────────
@@ -252,6 +132,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
         now: _now(),
         isAndroid: _targetPlatform() == TargetPlatform.android,
         hasHistoryAccess: _hasHistoryAccess,
+        readableHistoryStart: _readableHistoryStart,
       );
       _historyAccessDeclined = window.historyClamped;
       final effectiveStart = window.start;

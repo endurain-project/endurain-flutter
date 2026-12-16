@@ -1021,9 +1021,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Toegang tot locatie';
 
   @override
-  String get deviceAccessHealthTitle => 'Toegang tot gezondheidsgegevens';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1086,7 +1083,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => 'Toegang heeft aandacht nodig';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Niet verbonden';
+  String get deviceAccessHealthNotAllowed => 'Niet toegestaan';
 
   @override
   String get language => 'Taal';
@@ -1291,7 +1288,32 @@ class AppLocalizationsNl extends AppLocalizations {
   String get healthAccessScreenTitle => 'Toegang tot gezondheidsgegevens';
 
   @override
-  String get healthAccessRequestedData => 'Gevraagde gegevens';
+  String get healthAccessSettingsSubtitle =>
+      'Opnames opslaan en trainingen importeren';
+
+  @override
+  String get healthAccessSaveSection => 'Opslaan';
+
+  @override
+  String get healthAccessImportSection => 'Importeren';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Log in op een Endurain-server om trainingen te importeren.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS vertelt apps niet of ze Gezondheid-gegevens mogen lezen. Ontbreken er trainingen bij het importeren, controleer dan de leestoegang van Endurain in de Gezondheid-app.';
+
+  @override
+  String get healthAccessHowToChange => 'Toegang wijzigen';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Open de Gezondheid-app, tik op je profielfoto, dan op Apps en services, en selecteer Endurain. Zet aan wat Endurain mag delen om je opnames op te slaan en wat het mag lezen om je trainingen te importeren.';
+
+  @override
+  String get healthAccessAllow => 'Toegang toestaan';
 
   @override
   String get healthAccessWorkouts => 'Trainingen';
@@ -1303,6 +1325,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get healthAccessHeartRate => 'Hartslag';
 
   @override
+  String get healthAccessDistance => 'Afstand';
+
+  @override
+  String get healthAccessEnergy => 'Verbrande energie';
+
+  @override
   String get healthAccessAllowed => 'Toegestaan';
 
   @override
@@ -1312,42 +1340,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get healthAccessManagedBySystem => 'Beheerd in systeeminstellingen';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit geeft niet prijs welke gegevens Endurain kan lezen. Controleer de toegang in de Gezondheid-app.';
-
-  @override
-  String get healthAccessReview =>
-      'Toegang tot gezondheidsgegevens controleren';
-
-  @override
-  String get healthAccessReviewIos => 'Zo controleer je de toegang';
-
-  @override
-  String get healthAccessDisconnect => 'Gezondheidsgegevens loskoppelen';
-
-  @override
-  String get healthAccessDisconnectTitle => 'Gezondheidsgegevens loskoppelen?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Automatische import en de lokale importgeschiedenis voor deze server worden opnieuw ingesteld. Bestaande activiteiten blijven in de geschiedenis.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Open de Gezondheid-app, tik op je profielfoto en vervolgens op Apps en services. Selecteer Endurain en werk de gegevenscategorieën bij.';
-
-  @override
   String get healthAccessBlockedTitle => 'Sta toegang toe in Health Connect';
 
   @override
   String get healthAccessBlockedMessage =>
-      'Health Connect vraagt niet meer om toestemming nadat de toegang twee keer is geweigerd. Open Health Connect om Endurain toestemming te geven je trainingen, routes en hartslag te lezen.';
+      'Health Connect vraagt niet meer nadat toegang twee keer is geweigerd. Open Health Connect om Endurain toe te staan trainingen, routes, afstand en hartslag op te slaan en te lezen.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Health Connect openen';
 
   @override
-  String get healthSyncAuthorize => 'Verbinden met gezondheidsgegevens';
+  String get healthSyncAuthorize => 'Importeren starten';
 
   @override
   String get healthSyncInstallProvider => 'Health Connect installeren';
@@ -1409,6 +1412,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Oudere trainingen worden niet getoond omdat geen toegang tot eerdere gegevens in Health Connect is verleend. Sta \'Toegang tot eerdere gegevens\' toe voor Endurain in Health Connect om ze te importeren.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Oudere trainingen worden niet getoond omdat Endurain alleen je recente Gezondheid-geschiedenis mag lezen. Om ze te importeren, open je de Gezondheid-app, tik je op je profielfoto, dan op Apps en services, selecteer je Endurain en laat je het je hele geschiedenis lezen.';
+
+  @override
   String get healthSyncReviewAccess => 'Toegang controleren';
 
   @override
@@ -1419,14 +1426,18 @@ class AppLocalizationsNl extends AppLocalizations {
       'Nieuwe trainingen bij het openen van de app en, indien toegestaan, op de achtergrond.';
 
   @override
+  String get healthSyncStopImporting => 'Stoppen met importeren';
+
+  @override
+  String get healthSyncStopImportingTitle =>
+      'Stoppen met het importeren van trainingen?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automatisch importeren wordt uitgeschakeld en deze telefoon vergeet welke trainingen hij voor deze server heeft geïmporteerd. Geïmporteerde activiteiten blijven in je geschiedenis en Endurain behoudt zijn toegang tot gezondheidsgegevens.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'Niet-importeerbaar';
-
-  @override
-  String get healthSaveSettingsTitle => 'Opslaan in gezondheid';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Voeg je opnames toe aan je gezondheidsplatform';
 
   @override
   String get healthSaveToggleLabel => 'Opnames opslaan';
@@ -1441,17 +1452,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get healthSaveAccessMissing => 'Endurain mag geen trainingen opslaan.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Verschijnt er geen verzoek, open dan de Gezondheid-app, tik op je profielfoto en daarna op Apps en diensten. Kies Endurain en sta het delen van Trainingen, Trainingsroutes, afstanden en Hartslag toe.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Verschijnt er geen verzoek, open dan Health Connect en sta Endurain toe om training, trainingsroutes, afstand en hartslag te schrijven.';
-
-  @override
-  String get healthSaveAllowAccess => 'Toegang toestaan';
 
   @override
   String get healthSyncViewAvailable => 'Beschikbaar';

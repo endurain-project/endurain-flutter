@@ -1,17 +1,21 @@
 import 'package:endurain/core/location/location_service.dart';
 import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/core/services/platform/location_platform_adapter.dart';
-import 'package:endurain/features/health/controllers/health_sync_controller.dart';
+import 'package:endurain/features/health/controllers/health_access_controller.dart';
+import 'package:endurain/features/health/models/health_access.dart';
+import 'package:endurain/features/health/models/health_data_access_details.dart';
+import 'package:endurain/features/health/models/health_data_kind.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/settings/controllers/device_access_controller.dart';
 import 'package:endurain/features/settings/models/bluetooth_access_state.dart';
 import 'package:endurain/features/settings/screens/device_access_screen.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../health/fakes/fake_health_auto_sync_service.dart';
-import '../../health/fakes/fake_health_sync_service.dart';
+import '../../health/fakes/fake_health_access_adapter.dart';
+import '../../health/fakes/fake_health_access_service.dart';
 
 void main() {
   final l10n = AppLocalizationsEn();
@@ -34,6 +38,7 @@ void main() {
         home: DeviceAccessScreen(
           controller: controller,
           healthController: _idleHealthController(),
+          healthAccess: _healthScreen,
           healthSyncEnabled: false,
         ),
       ),
@@ -68,6 +73,7 @@ void main() {
         home: DeviceAccessScreen(
           controller: controller,
           healthController: _idleHealthController(),
+          healthAccess: _healthScreen,
           healthSyncEnabled: false,
         ),
       ),
@@ -98,6 +104,7 @@ void main() {
         home: DeviceAccessScreen(
           controller: controller,
           healthController: _idleHealthController(),
+          healthAccess: _healthScreen,
           healthSyncEnabled: false,
         ),
       ),
@@ -129,6 +136,7 @@ void main() {
         home: DeviceAccessScreen(
           controller: controller,
           healthController: _idleHealthController(),
+          healthAccess: _healthScreen,
           healthSyncEnabled: false,
         ),
       ),
@@ -141,37 +149,103 @@ void main() {
     expect(adapter.openAppSettingsCalled, isTrue);
   });
 
-  testWidgets('shows unavailable health access through the health section', (
-    tester,
-  ) async {
-    final adapter = _FakeLocationPlatformAdapter(
-      permission: LocationAccess.always,
-      requestedPermission: LocationAccess.always,
-    );
-    final controller = DeviceAccessController(
-      locationService: LocationService(platformAdapter: adapter),
-    );
-    final healthController = HealthSyncController(
-      service: FakeHealthSyncService(sdkStatus: HealthSdkStatus.unsupported),
-      autoSync: FakeHealthAutoSyncService(),
-    );
-    addTearDown(controller.dispose);
-    addTearDown(healthController.dispose);
-
-    await tester.pumpWidget(
-      AdaptiveApp(
-        title: 'Test',
-        home: DeviceAccessScreen(
-          controller: controller,
-          healthController: healthController,
-          healthSyncEnabled: true,
+  group('health row', () {
+    Future<HealthAccessController> pumpHealth(
+      WidgetTester tester,
+      FakeHealthAccessService service,
+    ) async {
+      final controller = DeviceAccessController(
+        locationService: LocationService(
+          platformAdapter: _FakeLocationPlatformAdapter(
+            permission: LocationAccess.always,
+            requestedPermission: LocationAccess.always,
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      final healthController = healthAccessControllerFor(service);
+      addTearDown(controller.dispose);
+      addTearDown(healthController.dispose);
+      await tester.pumpWidget(
+        AdaptiveApp(
+          title: 'Test',
+          home: DeviceAccessScreen(
+            controller: controller,
+            healthController: healthController,
+            healthAccess: _healthScreen,
+            healthSyncEnabled: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return healthController;
+    }
 
-    expect(find.text(l10n.deviceAccessLocationAlways), findsOneWidget);
-    expect(find.text(l10n.deviceAccessHealthUnavailable), findsOneWidget);
+    testWidgets('shows unavailable health access', (tester) async {
+      await pumpHealth(
+        tester,
+        FakeHealthAccessService(
+          access: const HealthAccess(sdkStatus: HealthSdkStatus.unsupported),
+        ),
+      );
+
+      expect(find.text(l10n.deviceAccessLocationAlways), findsOneWidget);
+      expect(find.text(l10n.deviceAccessHealthUnavailable), findsOneWidget);
+    });
+
+    testWidgets('works without an account and shows what is not set up', (
+      tester,
+    ) async {
+      await pumpHealth(
+        tester,
+        FakeHealthAccessService(
+          access: const HealthAccess(
+            sdkStatus: HealthSdkStatus.available,
+            needsRequest: true,
+          ),
+        ),
+      );
+
+      expect(find.text(l10n.deviceAccessHealthNotAllowed), findsOneWidget);
+    });
+
+    testWidgets('flags missing access a request can no longer ask for', (
+      tester,
+    ) async {
+      await pumpHealth(
+        tester,
+        FakeHealthAccessService(
+          access: const HealthAccess(
+            sdkStatus: HealthSdkStatus.available,
+            write: HealthDataAccessDetails(kinds: [HealthDataKind.workouts]),
+          ),
+        ),
+      );
+
+      expect(find.text(l10n.deviceAccessHealthNeedsAttention), findsOneWidget);
+    });
+
+    testWidgets('opens the health access screen and reloads on return', (
+      tester,
+    ) async {
+      final service = FakeHealthAccessService(
+        access: const HealthAccess(
+          sdkStatus: HealthSdkStatus.available,
+          write: allWrites,
+        ),
+      );
+      await pumpHealth(tester, service);
+      expect(find.text(l10n.deviceAccessHealthSetUp), findsOneWidget);
+      final loadsBefore = service.loadCount;
+
+      await tester.tap(find.text(l10n.healthAccessScreenTitle));
+      await tester.pumpAndSettle();
+      expect(find.byKey(_healthScreenKey), findsOneWidget);
+
+      Navigator.of(tester.element(find.byKey(_healthScreenKey))).pop();
+      await tester.pumpAndSettle();
+
+      expect(service.loadCount, loadsBefore + 1);
+    });
   });
 
   testWidgets('shows the Bluetooth row and requests access when undecided', (
@@ -195,6 +269,7 @@ void main() {
         home: DeviceAccessScreen(
           controller: controller,
           healthController: _idleHealthController(),
+          healthAccess: _healthScreen,
           healthSyncEnabled: false,
         ),
       ),
@@ -228,6 +303,7 @@ void main() {
         home: DeviceAccessScreen(
           controller: controller,
           healthController: _idleHealthController(),
+          healthAccess: _healthScreen,
           healthSyncEnabled: false,
         ),
       ),
@@ -303,7 +379,10 @@ class _FakeLocationPlatformAdapter implements LocationPlatformAdapter {
 
 /// A health controller for screens that take one but do not show it (Health
 /// Sync is off). Never loaded, so it needs no teardown.
-HealthSyncController _idleHealthController() => HealthSyncController(
-  service: FakeHealthSyncService(sdkStatus: HealthSdkStatus.unsupported),
-  autoSync: FakeHealthAutoSyncService(),
-);
+HealthAccessController _idleHealthController() =>
+    healthAccessControllerFor(FakeHealthAccessService());
+
+const _healthScreenKey = Key('health-access');
+
+Widget _healthScreen(BuildContext context) =>
+    const SizedBox(key: _healthScreenKey);

@@ -1,6 +1,4 @@
 import 'package:endurain/core/models/app_exception.dart';
-import 'package:endurain/features/health/models/health_authorization_status.dart';
-import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_changes.dart';
@@ -37,36 +35,12 @@ abstract class HealthPlatformAdapter {
   /// [HealthSdkStatus.unsupported] without performing any native call.
   Future<HealthSdkStatus> getSdkStatus();
 
-  /// Requests (or re-requests) authorization to read health data.
-  ///
-  /// Returns [HealthAuthorizationStatus.granted] when the user has granted
-  /// the necessary permissions. Returns [HealthAuthorizationStatus.denied]
-  /// when the user denies or has previously denied access.
-  ///
-  /// Throws [AppException] with [AppErrorCode.healthPermissionDenied] on a
-  /// hard denial that the app cannot recover from.
-  Future<HealthAuthorizationStatus> requestAuthorization();
-
-  /// Returns the current authorization status without triggering a prompt.
-  ///
-  /// Use this to decide whether to show a "Connect" button or the import UI.
-  Future<HealthAuthorizationStatus> currentAuthorizationStatus();
-
-  /// Returns the per-category health-data access status when the platform
-  /// allows it. HealthKit does not reveal read grants, so implementations must
-  /// return a non-inspectable [HealthDataAccessDetails] on Apple platforms.
-  Future<HealthDataAccessDetails> getAccessDetails();
-
   /// Directs the user to the platform app store to install the health
   /// provider (Google Health Connect on Android).
   ///
   /// No-op on platforms where the provider is built in or unavailable
   /// (iOS, desktop, web).
   Future<void> installHealthConnect();
-
-  /// Revokes health permissions where the platform supports it.
-  /// HealthKit is system-managed, so the iOS implementation is a no-op.
-  Future<void> revokePermissions();
 
   /// Reads all workouts in the given time window from the health platform.
   ///
@@ -140,22 +114,7 @@ class UnsupportedHealthPlatformAdapter implements HealthPlatformAdapter {
   Future<HealthSdkStatus> getSdkStatus() async => HealthSdkStatus.unsupported;
 
   @override
-  Future<HealthAuthorizationStatus> requestAuthorization() async =>
-      HealthAuthorizationStatus.denied;
-
-  @override
-  Future<HealthAuthorizationStatus> currentAuthorizationStatus() async =>
-      HealthAuthorizationStatus.denied;
-
-  @override
-  Future<HealthDataAccessDetails> getAccessDetails() async =>
-      const HealthDataAccessDetails.systemManaged();
-
-  @override
   Future<void> installHealthConnect() async {}
-
-  @override
-  Future<void> revokePermissions() async {}
 
   @override
   Future<List<HealthWorkout>> readWorkouts({

@@ -930,9 +930,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceAccessLocationTitle => '位置访问权限';
 
   @override
-  String get deviceAccessHealthTitle => '健康数据访问权限';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -987,7 +984,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => '访问需要注意';
 
   @override
-  String get deviceAccessHealthNotConnected => '未连接';
+  String get deviceAccessHealthNotAllowed => '不允许';
 
   @override
   String get language => '语言';
@@ -1184,7 +1181,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthAccessScreenTitle => '健康数据访问权限';
 
   @override
-  String get healthAccessRequestedData => '请求的数据';
+  String get healthAccessSettingsSubtitle => '保存记录并导入体能训练';
+
+  @override
+  String get healthAccessSaveSection => '保存';
+
+  @override
+  String get healthAccessImportSection => '导入';
+
+  @override
+  String get healthAccessImportSignedOut => '登录 Endurain 服务器以导入体能训练。';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS 不会告诉 App 是否可以读取“健康”数据。如果导入时缺少体能训练，请在“健康”App 中检查 Endurain 的读取权限。';
+
+  @override
+  String get healthAccessHowToChange => '如何更改访问权限';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      '打开“健康”App，轻点您的个人资料图片，然后轻点“App 和服务”，并选择 Endurain。打开 Endurain 可以共享的项目以保存您的记录，以及可以读取的项目以导入您的体能训练。';
+
+  @override
+  String get healthAccessAllow => '允许访问';
 
   @override
   String get healthAccessWorkouts => '锻炼';
@@ -1196,6 +1216,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthAccessHeartRate => '心率';
 
   @override
+  String get healthAccessDistance => '距离';
+
+  @override
+  String get healthAccessEnergy => '消耗的能量';
+
+  @override
   String get healthAccessAllowed => '已允许';
 
   @override
@@ -1205,41 +1231,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthAccessManagedBySystem => '由系统设置管理';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit 不会透露 Endurain 可以读取哪些数据。请在“健康”App 中查看访问权限。';
-
-  @override
-  String get healthAccessReview => '查看健康数据访问权限';
-
-  @override
-  String get healthAccessReviewIos => '如何查看访问权限';
-
-  @override
-  String get healthAccessDisconnect => '断开健康数据连接';
-
-  @override
-  String get healthAccessDisconnectTitle => '要断开健康数据连接吗？';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      '将重置此服务器的自动导入和本地导入历史。现有活动会保留在历史记录中。';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      '打开“健康”App，轻点您的个人资料图片，然后轻点“App 和服务”。选择 Endurain 并更新数据类别。';
-
-  @override
   String get healthAccessBlockedTitle => '在 Health Connect 中允许访问';
 
   @override
   String get healthAccessBlockedMessage =>
-      '在访问被拒绝两次后，Health Connect 将不再询问。请打开 Health Connect，允许 Endurain 读取您的锻炼、路线和心率。';
+      '访问权限被拒绝两次后，Health Connect 将不再询问。请打开 Health Connect，允许 Endurain 保存和读取体能训练、路线、距离和心率。';
 
   @override
   String get healthAccessOpenHealthConnect => '打开 Health Connect';
 
   @override
-  String get healthSyncAuthorize => '连接到健康数据';
+  String get healthSyncAuthorize => '开始导入';
 
   @override
   String get healthSyncInstallProvider => '安装 Health Connect';
@@ -1293,6 +1295,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '由于未在 Health Connect 中授予访问过往数据的权限，较早的锻炼未显示。请在 Health Connect 中为 Endurain 允许“访问过往数据”以导入它们。';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      '未显示较早的体能训练，因为 Endurain 只能读取您在“健康”中的近期历史记录。要导入它们，请打开“健康”App，轻点您的个人资料图片，然后轻点“App 和服务”，选择 Endurain 并允许它读取您的全部历史记录。';
+
+  @override
   String get healthSyncReviewAccess => '查看访问权限';
 
   @override
@@ -1302,13 +1308,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthSyncAutoSyncSubtitle => '新的锻炼：在打开应用时导入，若获允许也会在后台导入。';
 
   @override
+  String get healthSyncStopImporting => '停止导入';
+
+  @override
+  String get healthSyncStopImportingTitle => '要停止导入体能训练吗？';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      '自动导入将关闭，此手机将忘记它为此服务器导入过哪些体能训练。已导入的活动仍保留在您的历史记录中，Endurain 也会保留其健康数据访问权限。';
+
+  @override
   String get healthSyncBadgeNonImportable => '无法导入';
-
-  @override
-  String get healthSaveSettingsTitle => '保存到健康';
-
-  @override
-  String get healthSaveSettingsSubtitle => '将你的记录添加到健康平台';
 
   @override
   String get healthSaveToggleLabel => '保存记录';
@@ -1323,17 +1333,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthSaveAccessMissing => 'Endurain 没有保存体能训练的权限。';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      '如果没有出现请求，请打开“健康”App，轻点你的个人资料图片，然后轻点“App 和服务”。选择 Endurain 并允许其共享体能训练、体能训练路线、距离和心率。';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      '如果没有出现请求，请打开 Health Connect 并允许 Endurain 写入锻炼、锻炼路线、距离和心率。';
-
-  @override
-  String get healthSaveAllowAccess => '允许访问';
 
   @override
   String get healthSyncViewAvailable => '可导入';
@@ -2557,9 +2556,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get deviceAccessLocationTitle => '位置存取權限';
 
   @override
-  String get deviceAccessHealthTitle => '健康資料存取權限';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -2614,7 +2610,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get deviceAccessHealthNeedsAttention => '存取權限需要注意';
 
   @override
-  String get deviceAccessHealthNotConnected => '未連接';
+  String get deviceAccessHealthNotAllowed => '不允許';
 
   @override
   String get language => '語言';
@@ -2811,7 +2807,30 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get healthAccessScreenTitle => '健康資料存取權限';
 
   @override
-  String get healthAccessRequestedData => '要求的資料';
+  String get healthAccessSettingsSubtitle => '儲存記錄並匯入體能訓練';
+
+  @override
+  String get healthAccessSaveSection => '儲存';
+
+  @override
+  String get healthAccessImportSection => '匯入';
+
+  @override
+  String get healthAccessImportSignedOut => '登入 Endurain 伺服器以匯入體能訓練。';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS 不會告訴 App 是否可以讀取「健康」資料。如果匯入時缺少體能訓練，請在「健康」App 中檢查 Endurain 的讀取權限。';
+
+  @override
+  String get healthAccessHowToChange => '如何變更存取權限';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      '開啟「健康」App，點一下您的個人資料照片，然後點一下「App 和服務」，並選擇 Endurain。開啟 Endurain 可以分享的項目以儲存您的記錄，以及可以讀取的項目以匯入您的體能訓練。';
+
+  @override
+  String get healthAccessAllow => '允許存取';
 
   @override
   String get healthAccessWorkouts => '運動';
@@ -2823,6 +2842,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get healthAccessHeartRate => '心率';
 
   @override
+  String get healthAccessDistance => '距離';
+
+  @override
+  String get healthAccessEnergy => '消耗的能量';
+
+  @override
   String get healthAccessAllowed => '已允許';
 
   @override
@@ -2832,41 +2857,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get healthAccessManagedBySystem => '由系統設定管理';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit 不會透露 Endurain 可以讀取哪些資料。請在「健康」App 中檢查存取權限。';
-
-  @override
-  String get healthAccessReview => '檢查健康資料存取權限';
-
-  @override
-  String get healthAccessReviewIos => '如何檢查存取權限';
-
-  @override
-  String get healthAccessDisconnect => '中斷健康資料連線';
-
-  @override
-  String get healthAccessDisconnectTitle => '要中斷健康資料連線嗎？';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      '將重設此伺服器的自動匯入與本機匯入記錄。現有活動會保留在歷史記錄中。';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      '開啟「健康」App，點一下您的個人資料照片，然後點一下「App 和服務」。選擇 Endurain 並更新資料類別。';
-
-  @override
   String get healthAccessBlockedTitle => '在 Health Connect 中允許存取';
 
   @override
   String get healthAccessBlockedMessage =>
-      '在存取權限被拒絕兩次後，Health Connect 將不再詢問。請開啟 Health Connect，允許 Endurain 讀取您的運動、路線和心率。';
+      '存取權限被拒絕兩次後，Health Connect 將不再詢問。請開啟 Health Connect，允許 Endurain 儲存和讀取體能訓練、路線、距離和心率。';
 
   @override
   String get healthAccessOpenHealthConnect => '開啟 Health Connect';
 
   @override
-  String get healthSyncAuthorize => '連結健康資料';
+  String get healthSyncAuthorize => '開始匯入';
 
   @override
   String get healthSyncInstallProvider => '安裝 Health Connect';
@@ -2920,6 +2921,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '由於未在 Health Connect 中授予存取過往資料的權限，因此未顯示較早的運動。若要匯入這些運動，請在 Health Connect 中允許 Endurain「存取過往資料」。';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      '未顯示較早的體能訓練，因為 Endurain 只能讀取您在「健康」中的近期歷史記錄。若要匯入，請開啟「健康」App，點一下您的個人資料照片，然後點一下「App 和服務」，選擇 Endurain 並允許它讀取您的全部歷史記錄。';
+
+  @override
   String get healthSyncReviewAccess => '檢查存取權限';
 
   @override
@@ -2929,13 +2934,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get healthSyncAutoSyncSubtitle => '新的運動：在開啟應用程式時匯入，若獲允許也會在背景匯入。';
 
   @override
+  String get healthSyncStopImporting => '停止匯入';
+
+  @override
+  String get healthSyncStopImportingTitle => '要停止匯入體能訓練嗎？';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      '自動匯入將關閉，此手機將忘記它為此伺服器匯入過哪些體能訓練。已匯入的活動仍保留在您的歷史記錄中，Endurain 也會保留其健康資料存取權限。';
+
+  @override
   String get healthSyncBadgeNonImportable => '無法匯入';
-
-  @override
-  String get healthSaveSettingsTitle => '儲存到健康';
-
-  @override
-  String get healthSaveSettingsSubtitle => '將你的記錄加入健康平台';
 
   @override
   String get healthSaveToggleLabel => '儲存記錄';
@@ -2950,17 +2959,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get healthSaveAccessMissing => 'Endurain 沒有儲存體能訓練的權限。';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      '如果沒有出現請求，請開啟「健康」App，點一下你的個人資料照片，然後點一下「App 和服務」。選擇 Endurain 並允許其分享體能訓練、體能訓練路線、距離和心率。';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      '如果沒有出現請求，請開啟 Health Connect 並允許 Endurain 寫入運動、運動路線、距離和心率。';
-
-  @override
-  String get healthSaveAllowAccess => '允許存取';
 
   @override
   String get healthSyncViewAvailable => '可匯入';

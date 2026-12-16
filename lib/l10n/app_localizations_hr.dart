@@ -1035,9 +1035,6 @@ class AppLocalizationsHr extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Pristup lokaciji';
 
   @override
-  String get deviceAccessHealthTitle => 'Pristup zdravstvenim podacima';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1096,7 +1093,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => 'Pristup zahtijeva pažnju';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Nije povezano';
+  String get deviceAccessHealthNotAllowed => 'Nije dopušteno';
 
   @override
   String get language => 'Jezik';
@@ -1301,7 +1298,31 @@ class AppLocalizationsHr extends AppLocalizations {
   String get healthAccessScreenTitle => 'Pristup zdravstvenim podacima';
 
   @override
-  String get healthAccessRequestedData => 'Traženi podaci';
+  String get healthAccessSettingsSubtitle => 'Spremi snimke i uvezi treninge';
+
+  @override
+  String get healthAccessSaveSection => 'Spremanje';
+
+  @override
+  String get healthAccessImportSection => 'Uvoz';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Prijavite se na Endurain poslužitelj za uvoz treninga.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS ne govori aplikacijama smiju li čitati podatke iz Zdravlja. Ako pri uvozu nedostaju treninzi, provjerite Endurainov pristup čitanju u aplikaciji Zdravlje.';
+
+  @override
+  String get healthAccessHowToChange => 'Kako promijeniti pristup';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Otvorite aplikaciju Zdravlje, dodirnite svoju profilnu sliku, zatim Aplikacije i usluge te odaberite Endurain. Uključite što Endurain smije dijeliti za spremanje vaših snimki i što smije čitati za uvoz vaših treninga.';
+
+  @override
+  String get healthAccessAllow => 'Dopusti pristup';
 
   @override
   String get healthAccessWorkouts => 'Treninzi';
@@ -1313,6 +1334,12 @@ class AppLocalizationsHr extends AppLocalizations {
   String get healthAccessHeartRate => 'Otkucaji srca';
 
   @override
+  String get healthAccessDistance => 'Udaljenost';
+
+  @override
+  String get healthAccessEnergy => 'Potrošena energija';
+
+  @override
   String get healthAccessAllowed => 'Dopušteno';
 
   @override
@@ -1322,42 +1349,17 @@ class AppLocalizationsHr extends AppLocalizations {
   String get healthAccessManagedBySystem => 'Upravlja se u postavkama sustava';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit ne otkriva koje podatke Endurain može čitati. Pregledajte pristup u aplikaciji Zdravlje.';
-
-  @override
-  String get healthAccessReview => 'Pregledaj pristup zdravstvenim podacima';
-
-  @override
-  String get healthAccessReviewIos => 'Kako pregledati pristup';
-
-  @override
-  String get healthAccessDisconnect => 'Prekini vezu sa zdravstvenim podacima';
-
-  @override
-  String get healthAccessDisconnectTitle =>
-      'Prekinuti vezu sa zdravstvenim podacima?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Automatski uvoz i lokalna povijest uvoza za ovaj poslužitelj bit će poništeni. Postojeće aktivnosti ostaju u povijesti.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Otvorite aplikaciju Zdravlje, dodirnite svoju profilnu sliku, zatim Aplikacije i usluge. Odaberite Endurain i ažurirajte kategorije podataka.';
-
-  @override
   String get healthAccessBlockedTitle => 'Dopustite pristup u Health Connectu';
 
   @override
   String get healthAccessBlockedMessage =>
-      'Health Connect prestaje pitati nakon što je pristup dvaput odbijen. Otvorite Health Connect kako biste dopustili Endurainu čitanje vaših treninga, ruta i srčane frekvencije.';
+      'Health Connect prestaje pitati nakon što je pristup dvaput odbijen. Otvorite Health Connect kako biste Endurainu dopustili spremanje i čitanje treninga, ruta, udaljenosti i otkucaja srca.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Otvori Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Poveži zdravstvene podatke';
+  String get healthSyncAuthorize => 'Pokreni uvoz';
 
   @override
   String get healthSyncInstallProvider => 'Instaliraj Health Connect';
@@ -1420,6 +1422,10 @@ class AppLocalizationsHr extends AppLocalizations {
       'Stariji treninzi nisu prikazani jer u Health Connectu nije odobren pristup prošlim podacima. Dopustite „Pristup prošlim podacima” za Endurain u Health Connectu da biste ih uvezli.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Stariji treninzi nisu prikazani jer Endurain smije čitati samo vašu nedavnu povijest u aplikaciji Zdravlje. Da biste ih uvezli, otvorite aplikaciju Zdravlje, dodirnite svoju profilnu sliku, zatim Aplikacije i usluge, odaberite Endurain i dopustite mu čitanje cijele povijesti.';
+
+  @override
   String get healthSyncReviewAccess => 'Pregledaj pristup';
 
   @override
@@ -1430,14 +1436,17 @@ class AppLocalizationsHr extends AppLocalizations {
       'Nove treninge, kada se aplikacija otvori i, ako je dopušteno, u pozadini.';
 
   @override
+  String get healthSyncStopImporting => 'Prekini uvoz';
+
+  @override
+  String get healthSyncStopImportingTitle => 'Prekinuti uvoz treninga?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automatski uvoz se isključuje i ovaj telefon zaboravlja koje je treninge uvezao za ovaj poslužitelj. Uvezene aktivnosti ostaju u vašoj povijesti, a Endurain zadržava pristup zdravstvenim podacima.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'Nije moguće uvesti';
-
-  @override
-  String get healthSaveSettingsTitle => 'Spremi u zdravlje';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Dodajte svoje snimke na zdravstvenu platformu';
 
   @override
   String get healthSaveToggleLabel => 'Spremi snimke';
@@ -1453,17 +1462,6 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get healthSaveAccessMissing =>
       'Endurain nema dopuštenje za spremanje treninga.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Ako se zahtjev ne prikaže, otvorite aplikaciju Zdravlje, dodirnite svoju profilnu sliku, zatim Aplikacije i usluge. Odaberite Endurain i dopustite dijeljenje Treninga, Ruta treninga, udaljenosti i Otkucaja srca.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Ako se zahtjev ne prikaže, otvorite Health Connect i dopustite Endurainu zapisivanje vježbanja, ruta vježbanja, udaljenosti i otkucaja srca.';
-
-  @override
-  String get healthSaveAllowAccess => 'Dopusti pristup';
 
   @override
   String get healthSyncViewAvailable => 'Dostupno';

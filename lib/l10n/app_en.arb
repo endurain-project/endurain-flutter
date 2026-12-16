@@ -1307,10 +1307,6 @@
   "@deviceAccessLocationTitle": {
     "description": "Location permission row title - Used in: device_access_screen.dart"
   },
-  "deviceAccessHealthTitle": "Health data access",
-  "@deviceAccessHealthTitle": {
-    "description": "Health permission row title - Used in: device_access_screen.dart"
-  },
   "deviceAccessBluetoothSection": "Bluetooth",
   "@deviceAccessBluetoothSection": {
     "description": "Device access screen section heading - Used in: device_access_screen.dart"
@@ -1383,9 +1379,9 @@
   "@deviceAccessHealthNeedsAttention": {
     "description": "Health platform status - Used in: device_access_screen.dart"
   },
-  "deviceAccessHealthNotConnected": "Not connected",
-  "@deviceAccessHealthNotConnected": {
-    "description": "Health platform status - Used in: device_access_screen.dart"
+  "deviceAccessHealthNotAllowed": "Not allowed",
+  "@deviceAccessHealthNotAllowed": {
+    "description": "Health platform status when the access request was not made yet - Used in: device_access_screen.dart"
   },
   "language": "Language",
   "@language": {
@@ -1664,9 +1660,37 @@
   "@healthAccessScreenTitle": {
     "description": "Title for health permission details - Used in: health_access_screen.dart"
   },
-  "healthAccessRequestedData": "Requested data",
-  "@healthAccessRequestedData": {
-    "description": "Section heading for health data categories - Used in: health_access_screen.dart"
+  "healthAccessSettingsSubtitle": "Save recordings and import workouts",
+  "@healthAccessSettingsSubtitle": {
+    "description": "Subtitle of the Health access row - Used in: settings_screen.dart"
+  },
+  "healthAccessSaveSection": "Saving",
+  "@healthAccessSaveSection": {
+    "description": "Header of the section about saving recordings to Health - Used in: health_access_screen.dart"
+  },
+  "healthAccessImportSection": "Importing",
+  "@healthAccessImportSection": {
+    "description": "Header of the section about importing workouts from Health - Used in: health_access_screen.dart"
+  },
+  "healthAccessImportSignedOut": "Sign in to an Endurain server to import workouts.",
+  "@healthAccessImportSignedOut": {
+    "description": "Shown to a guest in place of the import section - Used in: health_access_screen.dart"
+  },
+  "healthAccessReadNoticeIos": "iOS doesn't tell apps whether they may read Health data. If workouts are missing when you import, check Endurain's read access in the Health app.",
+  "@healthAccessReadNoticeIos": {
+    "description": "iOS note that read access cannot be seen by the app - Used in: health_access_screen.dart"
+  },
+  "healthAccessHowToChange": "How to change access",
+  "@healthAccessHowToChange": {
+    "description": "iOS button that explains where to change health access - Used in: health_access_screen.dart"
+  },
+  "healthAccessHowToChangeIos": "Open the Health app, tap your profile picture, then Apps and Services, and select Endurain. Turn on what Endurain may share to save your recordings, and what it may read to import your workouts.",
+  "@healthAccessHowToChangeIos": {
+    "description": "Where to change health access in the iOS Health app - Used in: health_access_screen.dart"
+  },
+  "healthAccessAllow": "Allow access",
+  "@healthAccessAllow": {
+    "description": "Button that asks for health access, for saving and importing - Used in: health_access_screen.dart"
   },
   "healthAccessWorkouts": "Workouts",
   "@healthAccessWorkouts": {
@@ -1680,6 +1704,14 @@
   "@healthAccessHeartRate": {
     "description": "Health data category - Used in: health_access_screen.dart"
   },
+  "healthAccessDistance": "Distance",
+  "@healthAccessDistance": {
+    "description": "Health data category - Used in: health_access_screen.dart"
+  },
+  "healthAccessEnergy": "Energy burned",
+  "@healthAccessEnergy": {
+    "description": "Health data category, the active energy a workout burned - Used in: health_access_screen.dart"
+  },
   "healthAccessAllowed": "Allowed",
   "@healthAccessAllowed": {
     "description": "Android health data permission status - Used in: health_access_screen.dart"
@@ -1692,49 +1724,21 @@
   "@healthAccessManagedBySystem": {
     "description": "HealthKit data permission status - Used in: health_access_screen.dart"
   },
-  "healthAccessSystemManagedNotice": "HealthKit does not disclose which data Endurain can read. Review access in the Health app.",
-  "@healthAccessSystemManagedNotice": {
-    "description": "Apple HealthKit read-permission limitation - Used in: health_access_screen.dart"
-  },
-  "healthAccessReview": "Review health access",
-  "@healthAccessReview": {
-    "description": "Action to request or re-request health data access - Used in: health_access_screen.dart"
-  },
-  "healthAccessReviewIos": "How to review access",
-  "@healthAccessReviewIos": {
-    "description": "Action that explains how to change HealthKit read access - Used in: health_access_screen.dart"
-  },
-  "healthAccessDisconnect": "Disconnect health data",
-  "@healthAccessDisconnect": {
-    "description": "Destructive action that disconnects health sync and clears import provenance - Used in: health_access_screen.dart"
-  },
-  "healthAccessDisconnectTitle": "Disconnect health data?",
-  "@healthAccessDisconnectTitle": {
-    "description": "Health disconnect confirmation title - Used in: health_access_screen.dart"
-  },
-  "healthAccessDisconnectMessage": "Automatic import and local import history for this server will be reset. Existing activities stay in your history.",
-  "@healthAccessDisconnectMessage": {
-    "description": "Health disconnect confirmation explanation - Used in: health_access_screen.dart"
-  },
-  "healthAccessReviewIosInstructions": "Open the Health app, tap your profile picture, then Apps and Services. Select Endurain and update the data categories.",
-  "@healthAccessReviewIosInstructions": {
-    "description": "Instructions for changing HealthKit read access - Used in: health_access_screen.dart"
-  },
   "healthAccessBlockedTitle": "Allow access in Health Connect",
   "@healthAccessBlockedTitle": {
     "description": "Title of the dialog guiding the user to Health Connect after access was denied - Used in: health_access_screen.dart"
   },
-  "healthAccessBlockedMessage": "Health Connect stops asking after access has been declined twice. Open Health Connect to allow Endurain to read your workouts, routes and heart rate.",
+  "healthAccessBlockedMessage": "Health Connect stops asking after access has been declined twice. Open Health Connect to allow Endurain to save and read workouts, routes, distance and heart rate.",
   "@healthAccessBlockedMessage": {
-    "description": "Explains that Health Connect no longer shows its permission prompt and asks the user to allow access there - Used in: health_access_screen.dart"
+    "description": "Shown when Health Connect no longer shows its permission dialog - Used in: health_access_screen.dart"
   },
   "healthAccessOpenHealthConnect": "Open Health Connect",
   "@healthAccessOpenHealthConnect": {
     "description": "Confirm button that opens the Health Connect permission screen - Used in: health_access_screen.dart"
   },
-  "healthSyncAuthorize": "Connect to health data",
+  "healthSyncAuthorize": "Start importing",
   "@healthSyncAuthorize": {
-    "description": "Button to request health authorization - Used in: health_sync_screen.dart"
+    "description": "Button that starts the health import and asks for health access - Used in: health_sync_screen.dart"
   },
   "healthSyncInstallProvider": "Install Health Connect",
   "@healthSyncInstallProvider": {
@@ -1802,6 +1806,10 @@
   "@healthSyncHistoryAccessGuidance": {
     "description": "Guidance shown on Android when older workouts are hidden because Health Connect history access was declined - Used in: health_sync_available_view.dart"
   },
+  "healthSyncHistoryAccessGuidanceIos": "Older workouts aren't shown because Endurain may read only your recent Health history. To import them, open the Health app, tap your profile picture, then Apps and Services, select Endurain and let it read all your history.",
+  "@healthSyncHistoryAccessGuidanceIos": {
+    "description": "Guidance shown on iOS when older workouts are hidden because the user lets Endurain read only recent Health history (iOS 27) - Used in: health_sync_available_view.dart"
+  },
   "healthSyncReviewAccess": "Review access",
   "@healthSyncReviewAccess": {
     "description": "Button to request HealthKit permissions again - Used in: health_sync_screen.dart"
@@ -1814,45 +1822,37 @@
   "@healthSyncAutoSyncSubtitle": {
     "description": "Subtitle of the auto-sync toggle - Used in: health_sync_screen.dart"
   },
+  "healthSyncStopImporting": "Stop importing",
+  "@healthSyncStopImporting": {
+    "description": "Button that stops importing workouts - Used in: health_sync_available_view.dart"
+  },
+  "healthSyncStopImportingTitle": "Stop importing workouts?",
+  "@healthSyncStopImportingTitle": {
+    "description": "Title of the dialog confirming to stop importing - Used in: health_sync_available_view.dart"
+  },
+  "healthSyncStopImportingMessage": "Automatic import turns off and this phone forgets which workouts it imported for this server. Imported activities stay in your history, and Endurain keeps its health access.",
+  "@healthSyncStopImportingMessage": {
+    "description": "Message of the dialog confirming to stop importing - Used in: health_sync_available_view.dart"
+  },
   "healthSyncBadgeNonImportable": "Non-importable",
   "@healthSyncBadgeNonImportable": {
     "description": "Badge on a workout row whose route Health Connect withholds, so it cannot be imported yet - Used in: health_workout_row.dart"
   },
-  "healthSaveSettingsTitle": "Save to health",
-  "@healthSaveSettingsTitle": {
-    "description": "Settings tile label and screen title for saving recordings to Apple Health or Health Connect - Used in: settings_screen.dart, health_save_settings_screen.dart"
-  },
-  "healthSaveSettingsSubtitle": "Add your recordings to your health platform",
-  "@healthSaveSettingsSubtitle": {
-    "description": "Settings tile subtitle - Used in: settings_screen.dart"
-  },
   "healthSaveToggleLabel": "Save recordings",
   "@healthSaveToggleLabel": {
-    "description": "Switch label - Used in: health_save_settings_screen.dart"
+    "description": "Switch label - Used in: health_access_screen.dart"
   },
   "healthSaveToggleDescriptionIos": "Each workout you record on this iPhone is added to Apple Health, with its route, distance and heart rate. Apple Watch saves its own workouts.",
   "@healthSaveToggleDescriptionIos": {
-    "description": "Switch description on iOS - Used in: health_save_settings_screen.dart"
+    "description": "Switch description on iOS - Used in: health_access_screen.dart"
   },
   "healthSaveToggleDescriptionAndroid": "Each workout you record on this phone or on your Wear OS watch is added to Health Connect, with its route, distance and heart rate.",
   "@healthSaveToggleDescriptionAndroid": {
-    "description": "Switch description on Android - Used in: health_save_settings_screen.dart"
+    "description": "Switch description on Android - Used in: health_access_screen.dart"
   },
   "healthSaveAccessMissing": "Endurain is not allowed to save workouts.",
   "@healthSaveAccessMissing": {
-    "description": "Shown when saving is on but access is missing - Used in: health_save_settings_screen.dart"
-  },
-  "healthSaveAccessHintIos": "If no prompt appears, open the Health app, tap your profile picture, then Apps and Services. Select Endurain and allow it to share Workouts, Workout Routes, distances and Heart Rate.",
-  "@healthSaveAccessHintIos": {
-    "description": "How to allow saving on iOS - Used in: health_save_settings_screen.dart"
-  },
-  "healthSaveAccessHintAndroid": "If no prompt appears, open Health Connect and allow Endurain to write exercise, exercise routes, distance and heart rate.",
-  "@healthSaveAccessHintAndroid": {
-    "description": "How to allow saving on Android - Used in: health_save_settings_screen.dart"
-  },
-  "healthSaveAllowAccess": "Allow access",
-  "@healthSaveAllowAccess": {
-    "description": "Button that asks for access to save workouts - Used in: health_save_settings_screen.dart"
+    "description": "Shown when saving is on but access is missing - Used in: health_access_screen.dart"
   },
   "healthSyncViewAvailable": "Available",
   "@healthSyncViewAvailable": {

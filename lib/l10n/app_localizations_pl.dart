@@ -1025,9 +1025,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Dostęp do lokalizacji';
 
   @override
-  String get deviceAccessHealthTitle => 'Dostęp do danych zdrowotnych';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1090,7 +1087,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => 'Dostęp wymaga uwagi';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Nie połączono';
+  String get deviceAccessHealthNotAllowed => 'Niedozwolone';
 
   @override
   String get language => 'Język';
@@ -1295,7 +1292,32 @@ class AppLocalizationsPl extends AppLocalizations {
   String get healthAccessScreenTitle => 'Dostęp do danych zdrowotnych';
 
   @override
-  String get healthAccessRequestedData => 'Żądane dane';
+  String get healthAccessSettingsSubtitle =>
+      'Zapisuj nagrania i importuj treningi';
+
+  @override
+  String get healthAccessSaveSection => 'Zapisywanie';
+
+  @override
+  String get healthAccessImportSection => 'Importowanie';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Zaloguj się na serwerze Endurain, aby importować treningi.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS nie informuje aplikacji, czy mogą odczytywać dane ze Zdrowia. Jeśli podczas importu brakuje treningów, sprawdź dostęp Endurain do odczytu w aplikacji Zdrowie.';
+
+  @override
+  String get healthAccessHowToChange => 'Jak zmienić dostęp';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Otwórz aplikację Zdrowie, dotknij swojego zdjęcia profilowego, a następnie Aplikacje i usługi, i wybierz Endurain. Włącz to, co Endurain może udostępniać, aby zapisywać Twoje nagrania, oraz to, co może odczytywać, aby importować Twoje treningi.';
+
+  @override
+  String get healthAccessAllow => 'Zezwól na dostęp';
 
   @override
   String get healthAccessWorkouts => 'Treningi';
@@ -1307,6 +1329,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get healthAccessHeartRate => 'Tętno';
 
   @override
+  String get healthAccessDistance => 'Dystans';
+
+  @override
+  String get healthAccessEnergy => 'Spalona energia';
+
+  @override
   String get healthAccessAllowed => 'Dozwolone';
 
   @override
@@ -1316,41 +1344,17 @@ class AppLocalizationsPl extends AppLocalizations {
   String get healthAccessManagedBySystem => 'Zarządzane w ustawieniach systemu';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit nie ujawnia, jakie dane Endurain może odczytać. Sprawdź dostęp w aplikacji Zdrowie.';
-
-  @override
-  String get healthAccessReview => 'Sprawdź dostęp do danych zdrowotnych';
-
-  @override
-  String get healthAccessReviewIos => 'Jak sprawdzić dostęp';
-
-  @override
-  String get healthAccessDisconnect => 'Odłącz dane zdrowotne';
-
-  @override
-  String get healthAccessDisconnectTitle => 'Odłączyć dane zdrowotne?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Automatyczny import i lokalna historia importów dla tego serwera zostaną zresetowane. Istniejące aktywności pozostaną w historii.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Otwórz aplikację Zdrowie, dotknij swojego zdjęcia profilowego, a następnie Aplikacje i usługi. Wybierz Endurain i zaktualizuj kategorie danych.';
-
-  @override
   String get healthAccessBlockedTitle => 'Zezwól na dostęp w Health Connect';
 
   @override
   String get healthAccessBlockedMessage =>
-      'Health Connect przestaje pytać po dwukrotnym odmówieniu dostępu. Otwórz Health Connect, aby zezwolić Endurain na odczyt treningów, tras i tętna.';
+      'Health Connect przestaje pytać po dwukrotnej odmowie dostępu. Otwórz Health Connect, aby pozwolić Endurain zapisywać i odczytywać treningi, trasy, dystans i tętno.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Otwórz Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Połącz z danymi zdrowotnymi';
+  String get healthSyncAuthorize => 'Rozpocznij importowanie';
 
   @override
   String get healthSyncInstallProvider => 'Zainstaluj Health Connect';
@@ -1414,6 +1418,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Starsze treningi nie są wyświetlane, ponieważ nie przyznano dostępu do wcześniejszych danych w Health Connect. Aby je zaimportować, zezwól aplikacji Endurain na „Dostęp do wcześniejszych danych” w Health Connect.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Starsze treningi nie są wyświetlane, ponieważ Endurain może odczytywać tylko Twoją najnowszą historię w aplikacji Zdrowie. Aby je zaimportować, otwórz aplikację Zdrowie, dotknij swojego zdjęcia profilowego, a następnie Aplikacje i usługi, wybierz Endurain i pozwól mu odczytywać całą historię.';
+
+  @override
   String get healthSyncReviewAccess => 'Sprawdź dostęp';
 
   @override
@@ -1424,14 +1432,17 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nowe treningi po otwarciu aplikacji i, jeśli to dozwolone, w tle.';
 
   @override
+  String get healthSyncStopImporting => 'Zatrzymaj import';
+
+  @override
+  String get healthSyncStopImportingTitle => 'Zatrzymać import treningów?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automatyczny import zostanie wyłączony, a ten telefon zapomni, które treningi zaimportował dla tego serwera. Zaimportowane aktywności pozostaną w Twojej historii, a Endurain zachowa dostęp do danych zdrowotnych.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'Nie można zaimportować';
-
-  @override
-  String get healthSaveSettingsTitle => 'Zapisuj w zdrowiu';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Dodawaj swoje nagrania do platformy zdrowotnej';
 
   @override
   String get healthSaveToggleLabel => 'Zapisuj nagrania';
@@ -1447,17 +1458,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get healthSaveAccessMissing =>
       'Endurain nie ma uprawnień do zapisywania treningów.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Jeśli prośba się nie pojawi, otwórz aplikację Zdrowie, stuknij swoje zdjęcie profilowe, a następnie Aplikacje i usługi. Wybierz Endurain i zezwól na udostępnianie Treningów, Tras treningów, dystansów i Tętna.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Jeśli prośba się nie pojawi, otwórz Health Connect i zezwól Endurain na zapisywanie ćwiczeń, tras ćwiczeń, dystansu i tętna.';
-
-  @override
-  String get healthSaveAllowAccess => 'Zezwól na dostęp';
 
   @override
   String get healthSyncViewAvailable => 'Dostępne';

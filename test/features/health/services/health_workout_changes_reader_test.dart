@@ -113,9 +113,11 @@ void main() {
   group('MethodChannelHealthWorkoutChangesReader', () {
     const channel = MethodChannel('test/health_workout_changes');
     final calls = <MethodCall>[];
+    Object? readableStartReply;
 
     setUp(() {
       calls.clear();
+      readableStartReply = null;
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (call) async {
             calls.add(call);
@@ -125,6 +127,7 @@ void main() {
                 'nextToken': 'anchors-2',
                 'earliestStartMs': 1748736000000,
               },
+              'readableHistoryStart' => readableStartReply,
               _ => null,
             };
           });
@@ -133,6 +136,19 @@ void main() {
     tearDown(() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, null);
+    });
+
+    test('reads where iOS limited history access begins', () async {
+      const reader = MethodChannelHealthWorkoutChangesReader(channel: channel);
+
+      expect(await reader.readableHistoryStart(), isNull);
+
+      readableStartReply = 1748736000000;
+      expect(await reader.readableHistoryStart(), DateTime.utc(2025, 6, 1));
+
+      readableStartReply = 'soon';
+      await expectLater(reader.readableHistoryStart(), throwsFormatException);
+      expect(calls.last.method, 'readableHistoryStart');
     });
 
     test('reads the token and the changes over the channel', () async {

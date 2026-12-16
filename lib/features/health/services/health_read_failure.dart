@@ -1,5 +1,4 @@
 import 'package:endurain/core/models/app_exception.dart';
-import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:health/health.dart';
 
 /// Maps a read failure to an [AppException].
@@ -31,11 +30,4 @@ bool isHealthPlatformUnavailable(Object error) {
   return error is UnsupportedError ||
       (error is HealthException &&
           error.errorCode == HealthErrorCode.notSupported);
-}
-
-/// Maps the plugin's tri-state permission answer for one data type.
-HealthDataAccessStatus healthAccessStatus(bool? granted) {
-  return granted == true
-      ? HealthDataAccessStatus.allowed
-      : HealthDataAccessStatus.needsAttention;
 }

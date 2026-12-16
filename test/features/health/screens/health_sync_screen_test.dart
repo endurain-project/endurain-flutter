@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/core/services/platform/health_connect_settings_service.dart';
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
@@ -25,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/fake_share_service.dart';
 import '../../../helpers/widget_test_app.dart';
+import '../fakes/fake_health_access_service.dart';
 import '../fakes/fake_health_auto_sync_service.dart';
 import '../fakes/fake_health_sync_service.dart';
 
@@ -78,19 +80,28 @@ void main() {
   );
 
   late FakeHealthSyncService service;
+  late FakeHealthAccessService access;
   late FakeHealthAutoSyncService autoSync;
   late HealthSyncController controller;
 
   HealthSyncController makeController() {
     autoSync = FakeHealthAutoSyncService();
+    access = FakeHealthAccessService();
     return HealthSyncController(
       service: service,
+      access: access,
       autoSync: autoSync,
       diagnostics: const NoopDiagnosticsRecorder(),
     );
   }
 
-  Future<void> pumpScreen(WidgetTester tester) async {
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    HealthConnectSettingsService? settingsService,
+  }) async {
+    // Tall enough to show the settings rows above the workout list.
+    await tester.binding.setSurfaceSize(const Size(800, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     controller = makeController();
     PlatformUtils.debugIsApplePlatformOverride = false;
     await tester.pumpWidget(
@@ -98,6 +109,7 @@ void main() {
         child: HealthSyncScreen(
           controller: controller,
           activityDetailsBuilder: _detailsFor,
+          settingsService: settingsService ?? _FakeSettings(),
         ),
       ),
     );
@@ -177,22 +189,43 @@ void main() {
       await tester.tap(find.text(l10n.healthSyncInstallProvider));
       await tester.pumpAndSettle();
 
-      expect(service.installHealthConnectCallCount, 1);
+      expect(access.installCount, 1);
       addTearDown(controller.dispose);
     });
 
-    testWidgets('shows authorize button when available but not granted', (
+    testWidgets('starts the import from its button', (tester) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.notDetermined,
+      );
+      await pumpScreen(tester);
+      addTearDown(controller.dispose);
+
+      final l10n = l10nOf(tester);
+      await tester.tap(find.text(l10n.healthSyncAuthorize));
+      await tester.pumpAndSettle();
+
+      expect(service.startImportingCallCount, 1);
+      expect(find.text(l10n.healthSyncAuthorize), findsNothing);
+    });
+
+    testWidgets('opens Health Connect when reading workouts is refused', (
       tester,
     ) async {
       service = FakeHealthSyncService(
         sdkStatus: HealthSdkStatus.available,
         authStatus: HealthAuthorizationStatus.denied,
       );
-      await pumpScreen(tester);
+      final settings = _FakeSettings();
+      await pumpScreen(tester, settingsService: settings);
+      addTearDown(controller.dispose);
 
       final l10n = l10nOf(tester);
-      expect(find.text(l10n.healthSyncAuthorize), findsOneWidget);
-      addTearDown(controller.dispose);
+      expect(find.text(l10n.healthSyncAuthorize), findsNothing);
+      await tester.tap(find.text(l10n.healthAccessOpenHealthConnect));
+      await tester.pumpAndSettle();
+
+      expect(settings.openCalls, 1);
     });
 
     testWidgets('shows empty state when granted with no workouts', (
@@ -224,7 +257,32 @@ void main() {
       await tester.tap(find.text(l10n.healthSyncReviewAccess));
       await tester.pumpAndSettle();
 
-      expect(find.text(l10n.healthAccessReviewIosInstructions), findsOneWidget);
+      expect(find.text(l10n.healthAccessHowToChangeIos), findsOneWidget);
+      addTearDown(controller.dispose);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('empty list text is readable in dark mode on iOS', (
+      tester,
+    ) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+      );
+      await pumpCupertinoScreen(tester, brightness: Brightness.dark);
+      final l10n = l10nOf(tester);
+      final label = CupertinoColors.label.resolveFrom(
+        tester.element(find.text(l10n.healthSyncEmptyState)),
+      );
+
+      for (final text in [
+        l10n.healthSyncEmptyState,
+        l10n.healthSyncEmptyAccessHintIos,
+      ]) {
+        final rendered = tester.widget<RichText>(
+          find.descendant(of: find.text(text), matching: find.byType(RichText)),
+        );
+        expect(rendered.text.style?.color, label, reason: text);
+      }
       addTearDown(controller.dispose);
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
@@ -439,7 +497,26 @@ void main() {
 
       expect(find.text(l10n.healthSyncHistoryAccessGuidance), findsOneWidget);
       addTearDown(controller.dispose);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('points to the Health app for history iOS limits', (
+      tester,
+    ) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+        workouts: [makeWorkout('w1')],
+      )..olderWorkoutsUnavailableValue = true;
+      await pumpScreen(tester);
+      final l10n = l10nOf(tester);
+
+      expect(
+        find.text(l10n.healthSyncHistoryAccessGuidanceIos),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.healthSyncHistoryAccessGuidance), findsNothing);
+      addTearDown(controller.dispose);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('does not show the history notice by default', (tester) async {
       service = FakeHealthSyncService(
@@ -627,6 +704,26 @@ void main() {
       addTearDown(controller.dispose);
     });
 
+    testWidgets('stops importing after confirmation', (tester) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+      );
+      await pumpScreen(tester);
+      final l10n = l10nOf(tester);
+
+      await tester.tap(find.text(l10n.healthSyncStopImporting));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.healthSyncStopImportingTitle), findsOneWidget);
+
+      await tester.tap(find.text(l10n.healthSyncStopImporting).last);
+      await tester.pumpAndSettle();
+
+      expect(service.disconnectCallCount, 1);
+      expect(find.text(l10n.healthSyncAuthorize), findsOneWidget);
+      addTearDown(controller.dispose);
+    });
+
     testWidgets('toggling auto-sync persists via the auto-sync service', (
       tester,
     ) async {
@@ -755,4 +852,14 @@ class _StubHistoryController extends LocalActivityHistoryController {
 
   @override
   Future<void> loadRecord(String id) async {}
+}
+
+class _FakeSettings implements HealthConnectSettingsService {
+  int openCalls = 0;
+
+  @override
+  Future<bool> openPermissions() async {
+    openCalls++;
+    return true;
+  }
 }

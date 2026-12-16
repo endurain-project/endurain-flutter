@@ -1026,9 +1026,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Достъп до местоположение';
 
   @override
-  String get deviceAccessHealthTitle => 'Достъп до здравни данни';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1087,7 +1084,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get deviceAccessHealthNeedsAttention => 'Достъпът изисква внимание';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Не е свързано';
+  String get deviceAccessHealthNotAllowed => 'Не е разрешено';
 
   @override
   String get language => 'Език';
@@ -1291,7 +1288,32 @@ class AppLocalizationsBg extends AppLocalizations {
   String get healthAccessScreenTitle => 'Достъп до здравни данни';
 
   @override
-  String get healthAccessRequestedData => 'Изисквани данни';
+  String get healthAccessSettingsSubtitle =>
+      'Запис на тренировки и импортиране на тренировки';
+
+  @override
+  String get healthAccessSaveSection => 'Запис';
+
+  @override
+  String get healthAccessImportSection => 'Импортиране';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Влезте в сървър на Endurain, за да импортирате тренировки.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS не съобщава на приложенията дали могат да четат данни от Здраве. Ако при импортиране липсват тренировки, проверете достъпа за четене на Endurain в приложението Здраве.';
+
+  @override
+  String get healthAccessHowToChange => 'Как да промените достъпа';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Отворете приложението Здраве, докоснете профилната си снимка, след това Приложения и услуги и изберете Endurain. Включете какво може да споделя Endurain, за да записва тренировките ви, и какво може да чете, за да импортира тренировките ви.';
+
+  @override
+  String get healthAccessAllow => 'Разрешаване на достъп';
 
   @override
   String get healthAccessWorkouts => 'Тренировки';
@@ -1301,6 +1323,12 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get healthAccessHeartRate => 'Сърдечна честота';
+
+  @override
+  String get healthAccessDistance => 'Разстояние';
+
+  @override
+  String get healthAccessEnergy => 'Изразходвана енергия';
 
   @override
   String get healthAccessAllowed => 'Разрешено';
@@ -1313,42 +1341,17 @@ class AppLocalizationsBg extends AppLocalizations {
       'Управлява се в системните настройки';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit не разкрива кои данни може да чете Endurain. Прегледайте достъпа в приложението Здраве.';
-
-  @override
-  String get healthAccessReview => 'Прегледай достъпа до здравни данни';
-
-  @override
-  String get healthAccessReviewIos => 'Как да прегледате достъпа';
-
-  @override
-  String get healthAccessDisconnect => 'Прекъсни връзката със здравните данни';
-
-  @override
-  String get healthAccessDisconnectTitle =>
-      'Да се прекъсне ли връзката със здравните данни?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Автоматичното импортиране и локалната история на импортиранията за този сървър ще бъдат нулирани. Съществуващите дейности остават в историята.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Отворете приложението Здраве, докоснете профилната си снимка, след това Приложения и услуги. Изберете Endurain и актуализирайте категориите данни.';
-
-  @override
   String get healthAccessBlockedTitle => 'Разрешете достъп в Health Connect';
 
   @override
   String get healthAccessBlockedMessage =>
-      'Health Connect спира да пита, след като достъпът е отказан два пъти. Отворете Health Connect, за да разрешите на Endurain да чете вашите тренировки, маршрути и пулс.';
+      'Health Connect спира да пита, след като достъпът е отказан два пъти. Отворете Health Connect, за да разрешите на Endurain да записва и чете тренировки, маршрути, разстояние и пулс.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Отвори Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Свържи здравните данни';
+  String get healthSyncAuthorize => 'Започване на импортирането';
 
   @override
   String get healthSyncInstallProvider => 'Инсталирай Health Connect';
@@ -1410,6 +1413,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'По-старите тренировки не се показват, защото не е разрешен достъп до минали данни в Health Connect. Разрешете „Достъп до минали данни“ за Endurain в Health Connect, за да ги импортирате.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'По-старите тренировки не се показват, защото Endurain може да чете само скорошната ви история в Здраве. За да ги импортирате, отворете приложението Здраве, докоснете профилната си снимка, след това Приложения и услуги, изберете Endurain и му позволете да чете цялата ви история.';
+
+  @override
   String get healthSyncReviewAccess => 'Прегледай достъпа';
 
   @override
@@ -1420,14 +1427,18 @@ class AppLocalizationsBg extends AppLocalizations {
       'Нови тренировки – при отваряне на приложението и, ако е разрешено, във фонов режим.';
 
   @override
+  String get healthSyncStopImporting => 'Спиране на импортирането';
+
+  @override
+  String get healthSyncStopImportingTitle =>
+      'Да се спре ли импортирането на тренировки?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Автоматичното импортиране се изключва и този телефон забравя кои тренировки е импортирал за този сървър. Импортираните активности остават в историята ви, а Endurain запазва достъпа си до здравни данни.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'Не може да се импортира';
-
-  @override
-  String get healthSaveSettingsTitle => 'Запис в здравни данни';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Добавяйте записите си в здравната платформа';
 
   @override
   String get healthSaveToggleLabel => 'Запис на тренировките';
@@ -1443,17 +1454,6 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get healthSaveAccessMissing =>
       'Endurain няма разрешение да записва тренировки.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Ако не се появи запитване, отворете приложението Здраве, докоснете профилната си снимка, след това Приложения и услуги. Изберете Endurain и разрешете споделяне на Тренировки, Маршрути на тренировки, разстояния и Пулс.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Ако не се появи запитване, отворете Health Connect и разрешете на Endurain да записва упражнения, маршрути на упражнения, разстояние и пулс.';
-
-  @override
-  String get healthSaveAllowAccess => 'Разрешаване на достъп';
 
   @override
   String get healthSyncViewAvailable => 'Налични';

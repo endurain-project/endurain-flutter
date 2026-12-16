@@ -8,14 +8,6 @@ abstract class HealthWorkoutSaveAdapter {
   /// Whether this platform has a Health store to save to.
   bool get isSupported;
 
-  /// Whether the app may save workouts, routes, distance and heart rate.
-  /// False when it cannot tell (Health Connect missing).
-  Future<bool> hasWriteAccess();
-
-  /// Asks the user for access to save workouts and returns whether it was
-  /// granted. False when the request cannot be shown.
-  Future<bool> requestWriteAccess();
-
   /// Whether Health has heart rate readings between [start] and [end], from
   /// any source.
   ///
@@ -36,12 +28,6 @@ class UnsupportedHealthWorkoutSaveAdapter implements HealthWorkoutSaveAdapter {
 
   @override
   bool get isSupported => false;
-
-  @override
-  Future<bool> hasWriteAccess() async => false;
-
-  @override
-  Future<bool> requestWriteAccess() async => false;
 
   @override
   Future<bool> hasHeartRate({

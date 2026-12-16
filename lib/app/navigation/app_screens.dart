@@ -15,7 +15,7 @@ import 'package:endurain/features/auth/screens/login_screen.dart';
 import 'package:endurain/features/auth/services/auth_coordinator.dart';
 import 'package:endurain/features/auth/services/sign_up_service.dart';
 import 'package:endurain/features/auth/widgets/server_version_banner.dart';
-import 'package:endurain/features/health/screens/health_save_settings_screen.dart';
+import 'package:endurain/features/health/screens/health_access_screen.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
 import 'package:endurain/features/map/controllers/tile_server_settings_controller.dart';
 import 'package:endurain/features/map/screens/map_screen.dart';
@@ -95,7 +95,7 @@ class AppScreens {
   }) {
     final infra = _services.infra;
     return SettingsScreen(
-      destinations: _settingsDestinations(onLogout),
+      destinations: _settingsDestinations(onLogout, isGuest: isGuest),
       localeController: infra.localeController,
       urlLauncherService: infra.urlLauncher,
       healthSyncEnabled: _services.config.healthSyncEnabled,
@@ -168,12 +168,35 @@ class AppScreens {
     };
   }
 
-  SettingsDestinations _settingsDestinations(VoidCallback? onLogout) {
+  SettingsDestinations _settingsDestinations(
+    VoidCallback? onLogout, {
+    required bool isGuest,
+  }) {
     final infra = _services.infra;
     final activity = _services.activity;
     final sensors = _services.sensors;
     final health = _services.health;
     final healthSyncEnabled = _services.config.healthSyncEnabled;
+    // The import uploads to a server, so a guest's Health screen leaves it
+    // out.
+    final importScreen = isGuest
+        ? null
+        : (BuildContext context) => HealthSyncScreen(
+            createController: health.createSyncController,
+            // Standalone (not beside a history list), so it owns its
+            // controller.
+            activityDetailsBuilder: (context, recordId) =>
+                ActivityDetailsScreen(
+                  recordId: recordId,
+                  urlLauncher: infra.urlLauncher,
+                  createController:
+                      _services.createLocalActivityHistoryController,
+                ),
+          );
+    Widget healthAccess(BuildContext context) => HealthAccessScreen(
+      createController: health.createAccessController,
+      importScreen: importScreen,
+    );
 
     return SettingsDestinations(
       serverSettings: (context) => ServerSettingsScreen(
@@ -229,22 +252,12 @@ class AppScreens {
         cadenceService: sensors.cadence,
         openAppSettings: infra.location.openAppSettings,
       ),
-      healthSave: (context) => HealthSaveSettingsScreen(
-        createController: health.createSaveSettingsController,
-      ),
-      healthSync: (context) => HealthSyncScreen(
-        createController: health.createSyncController,
-        // Standalone (not beside a history list), so it owns its controller.
-        activityDetailsBuilder: (context, recordId) => ActivityDetailsScreen(
-          recordId: recordId,
-          urlLauncher: infra.urlLauncher,
-          createController: _services.createLocalActivityHistoryController,
-        ),
-      ),
+      health: healthAccess,
       activityHistory: activityHistory,
       deviceAccess: (context) => DeviceAccessScreen(
         locationService: infra.location,
-        createHealthController: health.createSyncController,
+        createHealthController: health.createAccessController,
+        healthAccess: healthAccess,
         healthSyncEnabled: healthSyncEnabled,
         checkBluetoothAccess: () =>
             _bluetoothAccess(sensors.heartRate.currentBluetoothState),

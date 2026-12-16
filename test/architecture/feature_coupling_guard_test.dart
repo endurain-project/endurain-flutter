@@ -68,10 +68,8 @@ void main() {
 
   test('settings imports no activity code and only allowed health entries', () {
     const allowedHealthImports = <String>{
-      'health/controllers/health_sync_controller.dart',
-      'health/models/health_authorization_status.dart',
+      'health/controllers/health_access_controller.dart',
       'health/models/health_sdk_status.dart',
-      'health/screens/health_access_screen.dart',
     };
 
     final offenders = importsFrom('settings')

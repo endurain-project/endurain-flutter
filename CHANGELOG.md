@@ -6,8 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Health access is in one place. Settings has a single "Health access" row, shown when signed out too, replacing "Save to health" and the separate Health Sync row. Its screen has a "Saving" section, with the save toggle and what Endurain may save (workouts, routes, heart rate, distance and, on iPhone, energy burned), and an "Importing" section, with what Endurain may read and a link to Health Sync. Signed out, it says that importing needs an account. Device Access → Health opens the same screen and shows its status signed out too.
+- The app asks for Apple Health and Health Connect access once, for reading and writing together, the first time either saving or importing needs it. The iPhone's live heart rate during a recording and the Apple Watch app ask for that same access, so no request can narrow what another one allowed. On iPhone, once iOS no longer shows the access sheet, the screen explains how to change access in the Health app instead of a button that does nothing.
+- "Disconnect" on the Health access screen is now "Stop importing" on the Health Sync screen. It stops the import but leaves the Health access in place, so saving keeps working.
+- Importing starts only from "Start importing" on the Health Sync screen. Allowing Health access elsewhere no longer turns a stopped import back on.
+- The Apple Health permission texts say what Endurain reads and saves, and why.
+
 ### Fixed
 
+- On iPhone in dark mode, the message on an empty Health Sync list, and the tip on allowing Endurain to read workouts in the Health app, were drawn in near-black text and were barely readable.
+- Saving a recording to Health no longer needs every optional kind of data allowed. Only saving workouts is required, so a refused heart rate or distance no longer drops the recordings waiting to be saved.
+- On Android, the Health access screen shows the real status of reading workout routes. Health Connect allows it only in its own settings, and the screen points there.
+- Recordings waiting for Health access are saved as soon as access is allowed from any screen.
+- On iOS 27, when Endurain may read only recent Apple Health history, Health Sync stops at the oldest workout it can read and says how to allow the rest in the Health app. Before, older workouts were missing without explanation.
+- Allowing "Save to health" could leave the import without a way to ask for read access again. Saving and importing now share one request, and the Health access screen says where to turn on access that iOS or Health Connect no longer asks for.
 - On phones, the map tile credit (for example "© OpenStreetMap contributors") was hidden behind the activity type selection. The recording controls and the location button now sit just above it.
 
 ## [v0.13.0+26] - 2026-12-15

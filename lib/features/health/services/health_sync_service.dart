@@ -7,7 +7,7 @@ import 'package:endurain/core/utils/serial_task_queue.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_upload_queue.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
-import 'package:endurain/features/health/models/health_data_access_details.dart';
+import 'package:endurain/features/health/models/health_data_kind.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
@@ -15,6 +15,7 @@ import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_page.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
 import 'package:endurain/features/health/repositories/health_sync_settings_repository.dart';
+import 'package:endurain/features/health/services/health_access_adapter.dart';
 import 'package:endurain/features/health/services/health_discovery_cursor.dart';
 import 'package:endurain/features/health/services/health_platform_adapter.dart';
 import 'package:endurain/features/health/services/health_workout_file_builder.dart';
@@ -31,6 +32,7 @@ const int _defaultImportedPageSize = 20;
 class HealthSyncService {
   HealthSyncService({
     required this._adapter,
+    required this._access,
     required HealthImportRepository importRepository,
     required this._localActivities,
     required this._uploadQueue,
@@ -47,6 +49,7 @@ class HealthSyncService {
        _now = now ?? DateTime.now;
 
   final HealthPlatformAdapter _adapter;
+  final HealthAccessAdapter _access;
   final HealthImportRepository _importRepo;
   final LocalActivityRepository _localActivities;
   final ActivityUploadQueue _uploadQueue;
@@ -79,9 +82,9 @@ class HealthSyncService {
   /// Number of listed workouts whose route Health Connect withholds.
   int get routeConsentDeniedCount => _cursor.routeConsentDeniedCount;
 
-  /// Whether the importable list stopped paging back because workouts older
-  /// than the platform's readable history window need a history access the
-  /// user has not granted (Health Connect without `READ_HEALTH_DATA_HISTORY`).
+  /// Whether the importable list stopped paging back because older workouts
+  /// need history access the user has not granted (Health Connect without
+  /// `READ_HEALTH_DATA_HISTORY`, or iOS 27 access limited to recent history).
   bool get olderWorkoutsUnavailable => _cursor.historyUnavailable;
 
   // ── Status ──────────────────────────────────────────────────────────────
@@ -95,88 +98,41 @@ class HealthSyncService {
 
   // ── Authorization ───────────────────────────────────────────────────────
 
-  /// Returns the current authorization status without prompting the user.
+  /// Returns whether the import is on for the signed-in account, without
+  /// asking the user anything.
   ///
-  /// Resolves the platform status against the persisted "connected" flag:
-  /// iOS HealthKit never reports read-permission grants (`hasPermissions`
-  /// returns `notDetermined` even after a grant), so once the user has
-  /// connected we treat `notDetermined` as `granted`. A platform `denied`
-  /// (e.g. Health Connect permission revoked on Android) always wins.
+  /// The import is on once the user started it ([startImporting]), whatever
+  /// else asked for the platform access. Health Connect then reports a
+  /// refused read of workouts as [HealthAuthorizationStatus.denied];
+  /// HealthKit never tells, so the import is [HealthAuthorizationStatus.granted].
   Future<HealthAuthorizationStatus> currentAuthorizationStatus() async {
     if (!_healthSyncEnabled) return HealthAuthorizationStatus.denied;
     final profile = await _activeConnectionProfile();
-    if (profile == null) return HealthAuthorizationStatus.notDetermined;
-    return _currentAuthorizationStatusFor(profile);
-  }
-
-  Future<HealthAuthorizationStatus> _currentAuthorizationStatusFor(
-    ConnectionProfile profile,
-  ) async {
-    final raw = await _adapter.currentAuthorizationStatus();
+    if (profile == null || !await _syncSettings.isConnected(profile.id)) {
+      return HealthAuthorizationStatus.notDetermined;
+    }
+    final grants = await _access.grants();
     await _ensureProfileUnchanged(profile);
-    if (raw == HealthAuthorizationStatus.granted) {
-      return HealthAuthorizationStatus.granted;
-    }
-    if (raw == HealthAuthorizationStatus.notDetermined &&
-        await _syncSettings.isConnected(profile.id)) {
-      await _ensureProfileUnchanged(profile);
-      return HealthAuthorizationStatus.granted;
-    }
-    return raw;
+    return grants.read.mayBeAllowed(HealthDataKind.workouts)
+        ? HealthAuthorizationStatus.granted
+        : HealthAuthorizationStatus.denied;
   }
 
-  /// Returns a platform-aware detail of the health data Endurain requests.
-  ///
-  /// HealthKit does not disclose individual read grants; callers use
-  /// [HealthDataAccessDetails.canInspectIndividualPermissions] to render the
-  /// appropriate system-managed state.
-  Future<HealthDataAccessDetails> accessDetails() async {
-    if (!_healthSyncEnabled) {
-      return const HealthDataAccessDetails.systemManaged();
-    }
-    return _adapter.getAccessDetails();
+  /// Starts the import for the signed-in account. The platform access is
+  /// asked for separately, through the app's one request.
+  Future<void> startImporting() {
+    return _serialize(() async {
+      final profile = await _requireActiveProfile();
+      await _syncSettings.setConnected(profile.id, true);
+    });
   }
 
-  /// Requests health data authorization from the user.
-  ///
-  /// Short-circuits and returns [HealthAuthorizationStatus.denied] when the
-  /// feature is disabled.
-  ///
-  /// Throws [AppException] with [AppErrorCode.healthPermissionDenied] on a
-  /// hard denial.
-  Future<HealthAuthorizationStatus> requestAccess() async {
-    if (!_healthSyncEnabled) return HealthAuthorizationStatus.denied;
-    final profile = await _requireActiveProfile();
-    try {
-      final result = await _adapter.requestAuthorization();
-      if (result == HealthAuthorizationStatus.granted) {
-        await _syncSettings.setConnected(profile.id, true);
-      }
-      _diagnostics.recordBreadcrumbSync(
-        DiagnosticsEvents.healthAuthRequested,
-        details: {'result': result.name},
-      );
-      return result;
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(AppErrorCode.healthPermissionDenied, cause: e);
-    }
-  }
-
-  /// Directs the user to the app store to install the health provider
-  /// (Google Health Connect on Android).
-  ///
-  /// No-op when the feature is disabled.
-  Future<void> installHealthConnect() async {
-    if (!_healthSyncEnabled) return;
-    await _adapter.installHealthConnect();
-  }
-
+  /// Stops the import for the signed-in account: turns automatic import off
+  /// and forgets which workouts were imported. The platform access stays,
+  /// since saving recordings uses it too.
   Future<void> disconnect() {
     return _serialize(() async {
       final profile = await _requireActiveProfile();
-      await _adapter.revokePermissions();
       await _syncSettings.clearForProfile(profile.id);
       await _importRepo.clearForProfile(profile.id);
       _cursor.reset();
@@ -275,8 +231,7 @@ class HealthSyncService {
     // is read-only: a missing local record stays in Imported history until
     // the user explicitly restores it (or deletes it through local history,
     // which removes provenance as part of that workflow).
-    final candidates = await _readWorkouts(
-      profile: profile,
+    final candidates = await _adapter.readWorkouts(
       start: pageStart,
       end: pageEndInclusive,
       exclude: (sourceId) => _importer.isAlreadyHandled(profile, sourceId),
@@ -314,31 +269,6 @@ class HealthSyncService {
       items: List.unmodifiable(cursor.candidates),
       hasMore: cursor.hasMore,
     );
-  }
-
-  Future<List<HealthWorkout>> _readWorkouts({
-    required ConnectionProfile profile,
-    required DateTime start,
-    required DateTime end,
-    required Future<bool> Function(String sourceId) exclude,
-  }) async {
-    try {
-      return await _adapter.readWorkouts(
-        start: start,
-        end: end,
-        exclude: exclude,
-      );
-    } on AppException catch (error) {
-      // HealthKit does not reveal read authorization status. If the platform
-      // refuses a read for lack of permission, require the user to reconnect
-      // so the next explicit action can request authorization again. Any
-      // other read failure (transient or not) says nothing about access, so
-      // the connection is kept.
-      if (error.code == AppErrorCode.healthPermissionDenied) {
-        await _syncSettings.setConnected(profile.id, false);
-      }
-      rethrow;
-    }
   }
 
   Future<HealthImportedWorkoutPage> listImported({

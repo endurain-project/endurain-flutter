@@ -1,7 +1,6 @@
 import 'package:endurain/core/models/app_exception.dart';
-import 'package:endurain/features/health/models/health_authorization_status.dart';
-import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
+import 'package:endurain/features/health/services/health_access_adapter.dart';
 import 'package:endurain/features/health/services/health_platform_adapter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,34 +12,12 @@ void main() {
       expect(await adapter.getSdkStatus(), HealthSdkStatus.unsupported);
     });
 
-    test('requestAuthorization returns denied', () async {
-      expect(
-        await adapter.requestAuthorization(),
-        HealthAuthorizationStatus.denied,
-      );
-    });
-
-    test('currentAuthorizationStatus returns denied', () async {
-      expect(
-        await adapter.currentAuthorizationStatus(),
-        HealthAuthorizationStatus.denied,
-      );
-    });
-
-    test('getAccessDetails returns system-managed access details', () async {
-      expect(
-        await adapter.getAccessDetails(),
-        const HealthDataAccessDetails.systemManaged(),
-      );
-    });
-
     test('reports no route consent denials', () {
       expect(adapter.routeConsentDeniedCount, 0);
     });
 
-    test('install and revocation complete without platform calls', () async {
+    test('install completes without platform calls', () async {
       await adapter.installHealthConnect();
-      await adapter.revokePermissions();
     });
 
     test('readWorkouts returns empty list', () async {
@@ -81,6 +58,19 @@ void main() {
     test('has no background read access and cannot ask for it', () async {
       expect(await adapter.hasBackgroundReadAccess(), isFalse);
       expect(await adapter.requestBackgroundReadAccess(), isFalse);
+    });
+  });
+
+  group('UnsupportedHealthAccessAdapter', () {
+    const adapter = UnsupportedHealthAccessAdapter();
+
+    test('allows nothing and never asks', () async {
+      final grants = await adapter.grants();
+
+      expect(grants.read.kinds, isEmpty);
+      expect(grants.write.kinds, isEmpty);
+      expect(await adapter.needsRequest(), isFalse);
+      await adapter.request();
     });
   });
 }

@@ -1,0 +1,63 @@
+{
+  "description": "The one Health access request Endurain makes, and the data each status the app shows stands for. HealthKit access is shared by the iPhone and Apple Watch apps, so both ask for exactly the healthKit read and share sets: a request that leaves a type out must never be made. Health Connect is asked for every permission under healthConnect read and write in one request, except read.workoutRoutes: Health Connect grants READ_EXERCISE_ROUTES only in its own settings or per route, and ignores an app's request for it, so it is reported but never asked for. READ_HEALTH_DATA_HISTORY and READ_HEALTH_DATA_IN_BACKGROUND are separate opt-ins and not part of it. kinds maps what the Health access screen shows to the types or permissions behind it. Read by: Dart test/features/health/services/health_data_types_test.dart and test/features/health/services/health_connect_access_channel_test.dart; Kotlin HealthConnectAccessTest (android/app); Swift WatchHealthKitTests (EndurainWatchTests).",
+  "healthKit": {
+    "read": [
+      "HKWorkoutTypeIdentifier",
+      "HKWorkoutRouteTypeIdentifier",
+      "HKQuantityTypeIdentifierHeartRate",
+      "HKQuantityTypeIdentifierDistanceWalkingRunning",
+      "HKQuantityTypeIdentifierDistanceCycling",
+      "HKQuantityTypeIdentifierActiveEnergyBurned",
+      "HKQuantityTypeIdentifierBasalEnergyBurned"
+    ],
+    "share": [
+      "HKWorkoutTypeIdentifier",
+      "HKWorkoutRouteTypeIdentifier",
+      "HKQuantityTypeIdentifierHeartRate",
+      "HKQuantityTypeIdentifierDistanceWalkingRunning",
+      "HKQuantityTypeIdentifierDistanceCycling",
+      "HKQuantityTypeIdentifierActiveEnergyBurned"
+    ],
+    "kinds": {
+      "workouts": [
+        "HKWorkoutTypeIdentifier"
+      ],
+      "workoutRoutes": [
+        "HKWorkoutRouteTypeIdentifier"
+      ],
+      "heartRate": [
+        "HKQuantityTypeIdentifierHeartRate"
+      ],
+      "distance": [
+        "HKQuantityTypeIdentifierDistanceWalkingRunning",
+        "HKQuantityTypeIdentifierDistanceCycling"
+      ],
+      "energy": [
+        "HKQuantityTypeIdentifierActiveEnergyBurned"
+      ]
+    }
+  },
+  "healthConnect": {
+    "channel": {
+      "name": "endurain/health_connect_access",
+      "methodRequest": "requestPermissions",
+      "methodStatus": "permissionStatus",
+      "keyRequested": "requested",
+      "keyGranted": "granted",
+      "errorUnavailable": "UNAVAILABLE",
+      "errorRequestInProgress": "REQUEST_IN_PROGRESS"
+    },
+    "read": {
+      "workouts": "android.permission.health.READ_EXERCISE",
+      "workoutRoutes": "android.permission.health.READ_EXERCISE_ROUTES",
+      "heartRate": "android.permission.health.READ_HEART_RATE",
+      "distance": "android.permission.health.READ_DISTANCE"
+    },
+    "write": {
+      "workouts": "android.permission.health.WRITE_EXERCISE",
+      "workoutRoutes": "android.permission.health.WRITE_EXERCISE_ROUTE",
+      "heartRate": "android.permission.health.WRITE_HEART_RATE",
+      "distance": "android.permission.health.WRITE_DISTANCE"
+    }
+  }
+}

@@ -1008,9 +1008,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Konum erişimi';
 
   @override
-  String get deviceAccessHealthTitle => 'Sağlık verilerine erişim';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1068,7 +1065,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Erişime dikkat edilmesi gerekiyor';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Bağlı değil';
+  String get deviceAccessHealthNotAllowed => 'İzin verilmiyor';
 
   @override
   String get language => 'Dil';
@@ -1272,7 +1269,32 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthAccessScreenTitle => 'Sağlık verilerine erişim';
 
   @override
-  String get healthAccessRequestedData => 'İstenen veriler';
+  String get healthAccessSettingsSubtitle =>
+      'Kayıtları kaydedin ve antrenmanları içe aktarın';
+
+  @override
+  String get healthAccessSaveSection => 'Kaydetme';
+
+  @override
+  String get healthAccessImportSection => 'İçe aktarma';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Antrenmanları içe aktarmak için bir Endurain sunucusunda oturum açın.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS, uygulamalara Sağlık verilerini okuyup okuyamayacaklarını söylemez. İçe aktarırken antrenmanlar eksikse Sağlık uygulamasında Endurain\'in okuma erişimini kontrol edin.';
+
+  @override
+  String get healthAccessHowToChange => 'Erişim nasıl değiştirilir';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Sağlık uygulamasını açın, profil resminize, ardından Uygulamalar ve Hizmetler\'e dokunun ve Endurain\'i seçin. Kayıtlarınızı kaydetmek için Endurain\'in neleri paylaşabileceğini ve antrenmanlarınızı içe aktarmak için neleri okuyabileceğini açın.';
+
+  @override
+  String get healthAccessAllow => 'Erişime izin ver';
 
   @override
   String get healthAccessWorkouts => 'Antrenmanlar';
@@ -1284,6 +1306,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthAccessHeartRate => 'Kalp atış hızı';
 
   @override
+  String get healthAccessDistance => 'Mesafe';
+
+  @override
+  String get healthAccessEnergy => 'Yakılan enerji';
+
+  @override
   String get healthAccessAllowed => 'İzin verildi';
 
   @override
@@ -1293,43 +1321,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthAccessManagedBySystem => 'Sistem ayarlarında yönetilir';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit, Endurain\'in hangi verileri okuyabildiğini açıklamaz. Sağlık uygulamasında erişimi inceleyin.';
-
-  @override
-  String get healthAccessReview => 'Sağlık verisi erişimini incele';
-
-  @override
-  String get healthAccessReviewIos => 'Erişim nasıl incelenir?';
-
-  @override
-  String get healthAccessDisconnect => 'Sağlık verilerinin bağlantısını kes';
-
-  @override
-  String get healthAccessDisconnectTitle =>
-      'Sağlık verilerinin bağlantısı kesilsin mi?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Bu sunucu için otomatik içe aktarma ve yerel içe aktarma geçmişi sıfırlanır. Mevcut etkinlikler geçmişte kalır.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Sağlık uygulamasını açın, profil resminize, ardından Uygulamalar ve Hizmetler\'e dokunun. Endurain\'i seçin ve veri kategorilerini güncelleyin.';
-
-  @override
   String get healthAccessBlockedTitle =>
       'Health Connect\'te erişime izin verin';
 
   @override
   String get healthAccessBlockedMessage =>
-      'Health Connect, erişim iki kez reddedildikten sonra sormayı bırakır. Endurain\'in antrenmanlarınızı, rotalarınızı ve kalp atış hızınızı okumasına izin vermek için Health Connect\'i açın.';
+      'Erişim iki kez reddedildikten sonra Health Connect sormayı bırakır. Endurain\'in antrenmanları, rotaları, mesafeyi ve nabzı kaydetmesine ve okumasına izin vermek için Health Connect\'i açın.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Health Connect\'i aç';
 
   @override
-  String get healthSyncAuthorize => 'Sağlık verilerine bağlan';
+  String get healthSyncAuthorize => 'İçe aktarmayı başlat';
 
   @override
   String get healthSyncInstallProvider => 'Health Connect\'i yükle';
@@ -1384,6 +1387,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Health Connect\'te geçmiş verilere erişim izni verilmediği için eski antrenmanlar gösterilmiyor. İçe aktarmak için Health Connect\'te Endurain\'e \"Geçmiş verilere erişim\" izni verin.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Endurain yalnızca Sağlık\'taki yakın geçmişinizi okuyabildiği için eski antrenmanlar gösterilmiyor. Bunları içe aktarmak için Sağlık uygulamasını açın, profil resminize, ardından Uygulamalar ve Hizmetler\'e dokunun, Endurain\'i seçin ve tüm geçmişinizi okumasına izin verin.';
+
+  @override
   String get healthSyncReviewAccess => 'Erişimi incele';
 
   @override
@@ -1394,14 +1401,18 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yeni antrenmanlar, uygulama açıldığında ve izin veriliyorsa arka planda.';
 
   @override
+  String get healthSyncStopImporting => 'İçe aktarmayı durdur';
+
+  @override
+  String get healthSyncStopImportingTitle =>
+      'Antrenmanları içe aktarma durdurulsun mu?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Otomatik içe aktarma kapanır ve bu telefon bu sunucu için hangi antrenmanları içe aktardığını unutur. İçe aktarılan etkinlikler geçmişinizde kalır ve Endurain sağlık verilerine erişimini korur.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'İçe aktarılamaz';
-
-  @override
-  String get healthSaveSettingsTitle => 'Sağlığa kaydet';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Kayıtlarını sağlık platformuna ekle';
 
   @override
   String get healthSaveToggleLabel => 'Kayıtları kaydet';
@@ -1417,17 +1428,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get healthSaveAccessMissing =>
       'Endurain\'in antrenman kaydetme izni yok.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Bir istek görünmezse Sağlık uygulamasını aç, profil resmine dokun, ardından Uygulamalar ve Hizmetler\'e dokun. Endurain\'i seç ve Antrenmanlar, Antrenman Rotaları, mesafeler ve Nabız paylaşımına izin ver.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Bir istek görünmezse Health Connect\'i aç ve Endurain\'in egzersiz, egzersiz rotaları, mesafe ve nabız yazmasına izin ver.';
-
-  @override
-  String get healthSaveAllowAccess => 'Erişime izin ver';
 
   @override
   String get healthSyncViewAvailable => 'Mevcut';

@@ -66,6 +66,7 @@ class MethodChannelHealthWorkoutChangesReader
   static const String _channelName = 'endurain/health_workout_changes';
   static const String _currentTokenMethod = 'currentToken';
   static const String _changesSinceMethod = 'changesSince';
+  static const String _readableHistoryStartMethod = 'readableHistoryStart';
 
   final MethodChannel _channel;
 
@@ -84,6 +85,20 @@ class MethodChannelHealthWorkoutChangesReader
       'token': token,
     });
     return decodeHealthWorkoutChanges(raw);
+  }
+
+  /// The start of the history the user lets Endurain read workouts and
+  /// routes from (iOS 27 limited history access), or null when nothing
+  /// limits it.
+  Future<DateTime?> readableHistoryStart() async {
+    final raw = await _channel.invokeMethod<Object?>(
+      _readableHistoryStartMethod,
+    );
+    if (raw == null) return null;
+    if (raw is! num) {
+      throw const FormatException('Expected epoch milliseconds or null');
+    }
+    return DateTime.fromMillisecondsSinceEpoch(raw.round(), isUtc: true);
   }
 }
 

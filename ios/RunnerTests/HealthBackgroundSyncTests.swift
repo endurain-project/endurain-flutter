@@ -46,6 +46,28 @@ final class HealthBackgroundSyncTests: XCTestCase {
 
   // MARK: - HealthBackgroundRuns
 
+  /// iOS 27 limited history: the later limit of workouts and routes bounds
+  /// the import, and no limit leaves it unbounded.
+  @MainActor
+  func testTheReadableHistoryStartIsTheLaterOfWorkoutsAndRoutes() {
+    let workouts = Date(timeIntervalSince1970: 1_000)
+    let routes = Date(timeIntervalSince1970: 2_000)
+
+    XCTAssertEqual(
+      HealthWorkoutChangesChannel.readableHistoryStart([
+        HKObjectType.workoutType(): workouts,
+        HKSeriesType.workoutRoute(): routes,
+        HKQuantityType(.heartRate): Date(timeIntervalSince1970: 3_000),
+      ]),
+      routes
+    )
+    XCTAssertEqual(
+      HealthWorkoutChangesChannel.readableHistoryStart([HKObjectType.workoutType(): workouts]),
+      workouts
+    )
+    XCTAssertNil(HealthWorkoutChangesChannel.readableHistoryStart([:]))
+  }
+
   func testTheFirstDeliveryStartsARun() {
     var runs = HealthBackgroundRuns()
     var outcomes: [Bool] = []

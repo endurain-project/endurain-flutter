@@ -30,6 +30,9 @@ void main() {
   late HealthSaveSettingsRepository settings;
   late FakeHealthWorkoutSaveAdapter adapter;
   late int settledCount;
+  late int requests;
+  late bool grantOnRequest;
+  late bool writable;
 
   setUp(() async {
     now = DateTime.utc(2026, 6, 3, 10);
@@ -44,6 +47,9 @@ void main() {
     );
     adapter = FakeHealthWorkoutSaveAdapter();
     settledCount = 0;
+    requests = 0;
+    grantOnRequest = false;
+    writable = false;
   });
 
   tearDown(() async {
@@ -55,6 +61,13 @@ void main() {
     store: store,
     settings: settings,
     adapter: adapter,
+    // Like HealthAccessService.requestAccess, which remembers the request.
+    requestAccess: () async {
+      requests++;
+      await settings.setAccessRequested();
+      writable = grantOnRequest;
+    },
+    canSave: () async => writable,
     localActivities: activities,
     backoff: RetryBackoff(random: () => 0),
     maxAttempts: maxAttempts,
@@ -172,6 +185,8 @@ void main() {
         store: store,
         settings: settings,
         adapter: const UnsupportedHealthWorkoutSaveAdapter(),
+        requestAccess: () async {},
+        canSave: () async => false,
         localActivities: activities,
       );
 
@@ -183,7 +198,7 @@ void main() {
 
   group('drain', () {
     test('saves pending recordings with their heart rate', () async {
-      adapter.writeAccess = true;
+      writable = true;
       await queue().enqueue(await storeRecording('a'));
 
       await queue().drain();
@@ -198,7 +213,7 @@ void main() {
     });
 
     test('saves a TCX recording with its heart rate and pauses', () async {
-      adapter.writeAccess = true;
+      writable = true;
       await queue().enqueue(await storeTcxRecording('a'));
 
       await queue().drain();
@@ -220,9 +235,8 @@ void main() {
     });
 
     test('leaves out heart rate Health has already', () async {
-      adapter
-        ..writeAccess = true
-        ..healthHasHeartRate = true;
+      writable = true;
+      adapter.healthHasHeartRate = true;
       await queue().enqueue(await storeRecording('a'));
 
       await queue().drain();
@@ -235,9 +249,8 @@ void main() {
     });
 
     test('leaves out heart rate when Health cannot be read', () async {
-      adapter
-        ..writeAccess = true
-        ..heartRateReadFails = true;
+      writable = true;
+      adapter.heartRateReadFails = true;
       await queue().enqueue(await storeRecording('a'));
 
       await queue().drain();
@@ -250,7 +263,7 @@ void main() {
 
       await queue().drain();
 
-      expect(adapter.requests, 0);
+      expect(requests, 0);
       expect(adapter.saved, isEmpty);
       expect(await pendingIds(), ['a']);
     });
@@ -267,7 +280,7 @@ void main() {
     });
 
     test('drops saves when saving was turned off', () async {
-      adapter.writeAccess = true;
+      writable = true;
       await queue().enqueue(await storeRecording('a'));
       await settings.setEnabled(false);
 
@@ -278,7 +291,7 @@ void main() {
     });
 
     test('drops a save whose recording was deleted', () async {
-      adapter.writeAccess = true;
+      writable = true;
       await queue().enqueue(await storeRecording('a'));
       await activities.deleteAll();
 
@@ -289,9 +302,8 @@ void main() {
     });
 
     test('retries a failed save later, then gives up', () async {
-      adapter
-        ..writeAccess = true
-        ..saveError = const AppException(AppErrorCode.healthSaveFailed);
+      writable = true;
+      adapter.saveError = const AppException(AppErrorCode.healthSaveFailed);
       await queue().enqueue(await storeRecording('a'));
 
       await queue().drain();
@@ -316,9 +328,10 @@ void main() {
     });
 
     test('drops a save Health refuses', () async {
-      adapter
-        ..writeAccess = true
-        ..saveError = const AppException(AppErrorCode.healthPermissionDenied);
+      writable = true;
+      adapter.saveError = const AppException(
+        AppErrorCode.healthPermissionDenied,
+      );
       await queue().enqueue(await storeRecording('a'));
 
       await queue().drain();
@@ -329,18 +342,18 @@ void main() {
 
   group('saveAfterRecording', () {
     test('asks for access once, then saves', () async {
-      adapter.grantOnRequest = true;
+      grantOnRequest = true;
       await queue().enqueue(await storeRecording('a'));
 
       await queue().saveAfterRecording();
 
-      expect(adapter.requests, 1);
+      expect(requests, 1);
       expect(await settings.isAccessRequested(), isTrue);
       expect(adapter.saved.single.id, 'a');
 
       await queue().enqueue(await storeRecording('b'));
       await queue().saveAfterRecording();
-      expect(adapter.requests, 1);
+      expect(requests, 1);
       expect(adapter.saved.last.id, 'b');
     });
 
@@ -351,14 +364,14 @@ void main() {
       await queue().enqueue(await storeRecording('b'));
       await queue().saveAfterRecording();
 
-      expect(adapter.requests, 1);
+      expect(requests, 1);
       expect(await pendingIds(), isEmpty);
     });
 
     test('does not ask while nothing is pending', () async {
       await queue().saveAfterRecording();
 
-      expect(adapter.requests, 0);
+      expect(requests, 0);
       expect(await settings.isAccessRequested(), isFalse);
     });
   });

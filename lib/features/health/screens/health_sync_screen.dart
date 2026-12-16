@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
+import 'package:endurain/core/services/platform/health_connect_settings_service.dart';
 import 'package:endurain/core/utils/error_localizations.dart';
 import 'package:endurain/features/health/controllers/health_sync_controller.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
@@ -20,6 +21,7 @@ class HealthSyncScreen extends StatefulWidget {
     required this.activityDetailsBuilder,
     this.controller,
     this.createController,
+    this.settingsService = const PlatformHealthConnectSettingsService(),
   }) : assert(
          controller != null || createController != null,
          'Pass a controller or a factory for one.',
@@ -34,22 +36,43 @@ class HealthSyncScreen extends StatefulWidget {
   final HealthSyncController? controller;
   final HealthSyncController Function()? createController;
 
+  /// Opens the Health Connect permission screen, where reading workouts is
+  /// allowed once Health Connect no longer asks. Injected in tests.
+  final HealthConnectSettingsService settingsService;
+
   @override
   State<HealthSyncScreen> createState() => _HealthSyncScreenState();
 }
 
 class _HealthSyncScreenState extends State<HealthSyncScreen>
-    with OwnedControllers {
+    with WidgetsBindingObserver, OwnedControllers {
   late final HealthSyncController _controller;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller = registerController(
       widget.controller,
       () => widget.createController!(),
     );
     unawaited(_controller.loadStatus());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Reading workouts is allowed in Health Connect, so a refused import is
+  /// checked again on return.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        _controller.state.authStatus == HealthAuthorizationStatus.denied) {
+      unawaited(_controller.loadStatus());
+    }
   }
 
   @override
@@ -184,10 +207,18 @@ class _HealthSyncScreenState extends State<HealthSyncScreen>
               size: 48,
             ),
             const SizedBox(height: UIConstants.paddingStandard),
-            AdaptiveButton(
-              label: l10n.healthSyncAuthorize,
-              onPressed: () => _controller.requestAccess(),
-            ),
+            // On, but Health Connect refuses reading workouts: access is
+            // allowed there, the import itself needs no new start.
+            if (state.authStatus == HealthAuthorizationStatus.denied)
+              AdaptiveButton(
+                label: l10n.healthAccessOpenHealthConnect,
+                onPressed: widget.settingsService.openPermissions,
+              )
+            else
+              AdaptiveButton(
+                label: l10n.healthSyncAuthorize,
+                onPressed: () => _controller.startImporting(),
+              ),
             if (state.error != null) ...[
               const SizedBox(height: UIConstants.paddingSmall),
               Text(

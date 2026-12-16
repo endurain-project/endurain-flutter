@@ -61,85 +61,10 @@ void main() {
     });
   });
 
-  group('HealthPackageWorkoutSaveAdapter access', () {
-    test(
-      'checks write access to everything a workout holds on Android',
-      () async {
-        final health = _FakeHealth(hasPermissionsResult: true);
-        final adapter = HealthPackageWorkoutSaveAdapter(
-          platform: TargetPlatform.android,
-          health: health,
-        );
-
-        expect(adapter.isSupported, isTrue);
-        expect(await adapter.hasWriteAccess(), isTrue);
-        expect(health.lastHasPermissionTypes, [
-          HealthDataType.WORKOUT,
-          HealthDataType.WORKOUT_ROUTE,
-          HealthDataType.HEART_RATE,
-          HealthDataType.DISTANCE_DELTA,
-        ]);
-        expect(
-          health.lastHasPermissionAccess,
-          everyElement(HealthDataAccess.WRITE),
-        );
-      },
-    );
-
-    test(
-      'asks to write each distance type and read heart rate on iOS',
-      () async {
-        final health = _FakeHealth(hasPermissionsResult: true);
-        final adapter = HealthPackageWorkoutSaveAdapter(
-          platform: TargetPlatform.iOS,
-          health: health,
-        );
-
-        expect(await adapter.requestWriteAccess(), isTrue);
-        expect(health.lastRequestTypes, [
-          HealthDataType.WORKOUT,
-          HealthDataType.WORKOUT_ROUTE,
-          HealthDataType.HEART_RATE,
-          HealthDataType.DISTANCE_WALKING_RUNNING,
-          HealthDataType.DISTANCE_CYCLING,
-        ]);
-        expect(health.lastRequestAccess, [
-          HealthDataAccess.WRITE,
-          HealthDataAccess.WRITE,
-          HealthDataAccess.READ_WRITE,
-          HealthDataAccess.WRITE,
-          HealthDataAccess.WRITE,
-        ]);
-        expect(health.configureCallCount, 1);
-      },
-    );
-
-    test('reports no access when it cannot tell or cannot ask', () async {
-      final unknown = HealthPackageWorkoutSaveAdapter(
-        platform: TargetPlatform.iOS,
-        health: _FakeHealth(hasPermissionsResult: null),
-      );
-      final failing = HealthPackageWorkoutSaveAdapter(
-        platform: TargetPlatform.android,
-        health: _FakeHealth(
-          hasPermissionsResult: true,
-          authError: PlatformException(code: 'UNAVAILABLE'),
-        ),
-      );
-
-      expect(await unknown.hasWriteAccess(), isFalse);
-      expect(await failing.hasWriteAccess(), isFalse);
-      expect(await failing.requestWriteAccess(), isFalse);
-    });
-  });
-
   group('HealthPackageWorkoutSaveAdapter heart rate', () {
     test('reads at most one reading in the workout time', () async {
-      final health = _FakeHealth(hasPermissionsResult: true, heartRate: true);
-      final adapter = HealthPackageWorkoutSaveAdapter(
-        platform: TargetPlatform.iOS,
-        health: health,
-      );
+      final health = _FakeHealth(heartRate: true);
+      final adapter = HealthPackageWorkoutSaveAdapter(health: health);
 
       expect(
         await adapter.hasHeartRate(start: workout.start, end: workout.end),
@@ -150,10 +75,7 @@ void main() {
     });
 
     test('reports none when Health has none', () async {
-      final adapter = HealthPackageWorkoutSaveAdapter(
-        platform: TargetPlatform.android,
-        health: _FakeHealth(hasPermissionsResult: true),
-      );
+      final adapter = HealthPackageWorkoutSaveAdapter(health: _FakeHealth());
 
       expect(
         await adapter.hasHeartRate(start: workout.start, end: workout.end),
@@ -171,8 +93,7 @@ void main() {
 
     HealthPackageWorkoutSaveAdapter adapter() =>
         HealthPackageWorkoutSaveAdapter(
-          platform: TargetPlatform.iOS,
-          health: _FakeHealth(hasPermissionsResult: true),
+          health: _FakeHealth(),
           channel: channel,
         );
 
@@ -222,12 +143,10 @@ void main() {
   });
 
   group('UnsupportedHealthWorkoutSaveAdapter', () {
-    test('has no access, no heart rate and cannot save', () async {
+    test('has no heart rate and cannot save', () async {
       const adapter = UnsupportedHealthWorkoutSaveAdapter();
 
       expect(adapter.isSupported, isFalse);
-      expect(await adapter.hasWriteAccess(), isFalse);
-      expect(await adapter.requestWriteAccess(), isFalse);
       expect(
         await adapter.hasHeartRate(start: workout.start, end: workout.end),
         isFalse,
@@ -247,56 +166,17 @@ void main() {
 }
 
 class _FakeHealth extends Health {
-  _FakeHealth({
-    required this.hasPermissionsResult,
-    this.authError,
-    this.heartRate = false,
-  });
-
-  final bool? hasPermissionsResult;
-
-  /// Thrown by hasPermissions and requestAuthorization when set.
-  final Object? authError;
+  _FakeHealth({this.heartRate = false});
 
   /// Whether a heart rate read finds a reading.
   final bool heartRate;
 
   int configureCallCount = 0;
-  List<HealthDataType>? lastHasPermissionTypes;
-  List<HealthDataAccess>? lastHasPermissionAccess;
-  List<HealthDataType>? lastRequestTypes;
-  List<HealthDataAccess>? lastRequestAccess;
   int? lastReadLimit;
   ({DateTime start, DateTime end})? lastReadWindow;
 
   @override
   Future<void> configure() async => configureCallCount++;
-
-  @override
-  Future<bool?> hasPermissions(
-    List<HealthDataType> types, {
-    List<HealthDataAccess>? permissions,
-  }) async {
-    if (authError case final error?) {
-      Error.throwWithStackTrace(error, StackTrace.current);
-    }
-    lastHasPermissionTypes = types;
-    lastHasPermissionAccess = permissions;
-    return hasPermissionsResult;
-  }
-
-  @override
-  Future<bool> requestAuthorization(
-    List<HealthDataType> types, {
-    List<HealthDataAccess>? permissions,
-  }) async {
-    if (authError case final error?) {
-      Error.throwWithStackTrace(error, StackTrace.current);
-    }
-    lastRequestTypes = types;
-    lastRequestAccess = permissions;
-    return true;
-  }
 
   @override
   Future<List<HealthDataPoint>> getHealthDataFromTypes({

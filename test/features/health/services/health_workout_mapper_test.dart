@@ -1,6 +1,5 @@
 import 'package:endurain/core/diagnostics/diagnostics_sanitizer.dart';
 import 'package:endurain/core/models/app_exception.dart';
-import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/services/health_heart_rate_index.dart';
@@ -490,6 +489,7 @@ void main() {
       bool android = true,
       bool history = false,
       List<int>? asked,
+      DateTime? readableStart,
     }) {
       return resolveHealthReadWindow(
         requestedStart: start,
@@ -499,8 +499,29 @@ void main() {
           asked?.add(1);
           return history;
         },
+        readableHistoryStart: () async => readableStart,
       );
     }
+
+    test('starts iOS reads where limited history access begins', () async {
+      final readable = now.subtract(const Duration(days: 90));
+
+      final older = await resolve(
+        now.subtract(const Duration(days: 400)),
+        android: false,
+        readableStart: readable,
+      );
+      final inside = await resolve(
+        now.subtract(const Duration(days: 30)),
+        android: false,
+        readableStart: readable,
+      );
+
+      expect(older.start, readable);
+      expect(older.historyClamped, isTrue);
+      expect(inside.start, now.subtract(const Duration(days: 30)));
+      expect(inside.historyClamped, isFalse);
+    });
 
     test('does not clamp or ask off Android', () async {
       final asked = <int>[];
@@ -585,12 +606,6 @@ void main() {
     test('detects an unavailable platform', () {
       expect(isHealthPlatformUnavailable(UnsupportedError('x')), isTrue);
       expect(isHealthPlatformUnavailable(StateError('x')), isFalse);
-    });
-
-    test('maps the tri-state permission answer', () {
-      expect(healthAccessStatus(true), HealthDataAccessStatus.allowed);
-      expect(healthAccessStatus(false), HealthDataAccessStatus.needsAttention);
-      expect(healthAccessStatus(null), HealthDataAccessStatus.needsAttention);
     });
   });
 }

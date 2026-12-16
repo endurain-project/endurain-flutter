@@ -7,6 +7,7 @@ import 'package:endurain/features/activity/screens/auto_pause_settings_screen.da
 import 'package:endurain/features/activity/screens/start_countdown_settings_screen.dart';
 import 'package:endurain/features/activity/widgets/activity_recording_overlay.dart';
 import 'package:endurain/features/auth/screens/login_screen.dart';
+import 'package:endurain/features/health/screens/health_access_screen.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
 import 'package:endurain/features/map/screens/map_screen.dart';
 import 'package:endurain/features/map/screens/tile_server_settings_screen.dart';
@@ -139,7 +140,10 @@ void main() {
     final autoPauseController = autoPause.createController!();
     addTearDown(autoPauseController.dispose);
 
-    final healthSync = destinations.healthSync(context) as HealthSyncScreen;
+    final health = destinations.health(context) as HealthAccessScreen;
+    final accessController = health.createController!();
+    addTearDown(accessController.dispose);
+    final healthSync = health.importScreen!(context) as HealthSyncScreen;
     final healthController = healthSync.createController!();
     addTearDown(healthController.dispose);
     final details = healthSync.activityDetailsBuilder(
@@ -152,5 +156,15 @@ void main() {
         destinations.deviceAccess(context) as DeviceAccessScreen;
     final deviceHealthController = deviceAccess.createHealthController!();
     addTearDown(deviceHealthController.dispose);
+    expect(deviceAccess.healthAccess(context), isA<HealthAccessScreen>());
+  });
+
+  testWidgets('a guest has a Health screen without the import', (tester) async {
+    final context = await contextOf(tester);
+
+    final settings = screens.settings(context, isGuest: true) as SettingsScreen;
+    final health = settings.destinations.health(context) as HealthAccessScreen;
+
+    expect(health.importScreen, isNull);
   });
 }

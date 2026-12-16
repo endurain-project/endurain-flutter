@@ -18,8 +18,9 @@ import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The "Available" tab: import range, auto-sync toggle, notices, and the list
-/// of health-platform workouts eligible for import.
+/// The "Available" tab: import range, auto-sync toggle and stopping the
+/// import, notices, and the list of health-platform workouts eligible for
+/// import.
 class HealthSyncAvailableView extends StatelessWidget {
   const HealthSyncAvailableView({
     super.key,
@@ -62,6 +63,13 @@ class HealthSyncAvailableView extends StatelessWidget {
                       onChanged: state.isImporting || state.isUpdatingAutoSync
                           ? null
                           : controller.setAutoSync,
+                    ),
+                    AdaptiveListTile(
+                      title: l10n.healthSyncStopImporting,
+                      destructive: true,
+                      onTap: state.isImporting
+                          ? null
+                          : () => _confirmStopImporting(context, l10n),
                     ),
                   ],
                 ),
@@ -115,6 +123,20 @@ class HealthSyncAvailableView extends StatelessWidget {
         ]),
       ),
     );
+  }
+
+  Future<void> _confirmStopImporting(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
+    final confirmed = await DialogUtils.showConfirmDialog(
+      context,
+      title: l10n.healthSyncStopImportingTitle,
+      message: l10n.healthSyncStopImportingMessage,
+      confirmText: l10n.healthSyncStopImporting,
+      isDestructive: true,
+    );
+    if (confirmed) await controller.disconnect();
   }
 
   Widget _buildRangeSelector(
@@ -253,10 +275,8 @@ class HealthSyncAvailableView extends StatelessWidget {
     return AdaptiveButton(
       label: l10n.healthSyncReviewAccess,
       variant: AdaptiveButtonVariant.secondary,
-      onPressed: () => DialogUtils.showMessage(
-        context,
-        l10n.healthAccessReviewIosInstructions,
-      ),
+      onPressed: () =>
+          DialogUtils.showMessage(context, l10n.healthAccessHowToChangeIos),
     );
   }
 
@@ -269,7 +289,9 @@ class HealthSyncAvailableView extends StatelessWidget {
   ) {
     return _buildNotice(
       context,
-      l10n.healthSyncHistoryAccessGuidance,
+      defaultTargetPlatform == TargetPlatform.iOS
+          ? l10n.healthSyncHistoryAccessGuidanceIos
+          : l10n.healthSyncHistoryAccessGuidance,
       Theme.of(context).colorScheme.onSurfaceVariant,
     );
   }
@@ -350,17 +372,11 @@ class HealthSyncAvailableView extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: UIConstants.paddingXLarge),
       child: Column(
         children: [
-          Text(
-            state.isLoadingWorkouts ? '' : l10n.healthSyncEmptyState,
-            textAlign: TextAlign.center,
+          AdaptiveEmptyStateText(
+            message: state.isLoadingWorkouts ? '' : l10n.healthSyncEmptyState,
           ),
           if (showAccessHint) ...[
-            const SizedBox(height: UIConstants.paddingStandard),
-            Text(
-              l10n.healthSyncEmptyAccessHintIos,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: UIConstants.paddingSmall),
+            AdaptiveEmptyStateText(message: l10n.healthSyncEmptyAccessHintIos),
             _buildReviewAccessButton(context, l10n),
           ],
         ],

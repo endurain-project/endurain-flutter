@@ -2,30 +2,17 @@ import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_workout_save.dart';
 import 'package:endurain/features/health/services/health_workout_save_adapter.dart';
 
-/// Records what is asked of it; access and failures are set by the test.
+/// Records what is asked of it; failures are set by the test.
 class FakeHealthWorkoutSaveAdapter implements HealthWorkoutSaveAdapter {
-  bool writeAccess = false;
-  bool grantOnRequest = false;
   bool healthHasHeartRate = false;
   bool heartRateReadFails = false;
   AppException? saveError;
-  int requests = 0;
   int attempts = 0;
   (DateTime, DateTime)? heartRateRange;
   final List<HealthWorkoutSave> saved = [];
 
   @override
   bool get isSupported => true;
-
-  @override
-  Future<bool> hasWriteAccess() async => writeAccess;
-
-  @override
-  Future<bool> requestWriteAccess() async {
-    requests++;
-    writeAccess = grantOnRequest;
-    return writeAccess;
-  }
 
   @override
   Future<bool> hasHeartRate({

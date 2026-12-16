@@ -1,87 +1,217 @@
 import 'package:endurain/core/services/platform/health_connect_settings_service.dart';
-import 'package:endurain/features/health/controllers/health_sync_controller.dart';
-import 'package:endurain/features/health/models/health_authorization_status.dart';
+import 'package:endurain/features/health/models/health_access.dart';
 import 'package:endurain/features/health/models/health_data_access_details.dart';
+import 'package:endurain/features/health/models/health_data_kind.dart';
+import 'package:endurain/features/health/models/health_sdk_status.dart';
+import 'package:endurain/features/health/repositories/health_save_settings_repository.dart';
 import 'package:endurain/features/health/screens/health_access_screen.dart';
+import 'package:endurain/features/health/services/health_data_types.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../fakes/fake_health_auto_sync_service.dart';
-import '../fakes/fake_health_sync_service.dart';
+import '../../../helpers/fake_preferences_store.dart';
+import '../fakes/fake_health_access_adapter.dart';
+import '../fakes/fake_health_access_service.dart';
 
 void main() {
   final l10n = AppLocalizationsEn();
 
-  testWidgets(
-    'shows individual Health Connect access states and reviews them',
-    (tester) async {
-      final service = FakeHealthSyncService(
-        authStatus: HealthAuthorizationStatus.granted,
-        accessDetailsValue: const HealthDataAccessDetails(
-          canInspectIndividualPermissions: true,
-          workouts: HealthDataAccessStatus.allowed,
-          workoutRoutes: HealthDataAccessStatus.needsAttention,
-          heartRate: HealthDataAccessStatus.allowed,
+  final someReads = reportedReads({
+    HealthDataKind.workouts,
+    HealthDataKind.heartRate,
+  });
+  final allReads = reportedReads(healthConnectReadPermissions.keys.toSet());
+  const importKey = Key('import');
+
+  Future<void> pumpScreen(
+    WidgetTester tester,
+    FakeHealthAccessService service, {
+    bool signedIn = true,
+    HealthConnectSettingsService? settingsService,
+    HealthSaveSettingsRepository? saveSettings,
+  }) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final controller = healthAccessControllerFor(
+      service,
+      saveSettings: saveSettings,
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      AdaptiveApp(
+        title: 'Test',
+        home: HealthAccessScreen(
+          controller: controller,
+          importScreen: signedIn ? (_) => const SizedBox(key: importKey) : null,
+          settingsService: settingsService ?? _FakeSettings(),
         ),
-      );
-      final controller = HealthSyncController(
-        service: service,
-        autoSync: FakeHealthAutoSyncService(),
-      );
-      addTearDown(controller.dispose);
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
 
-      await tester.pumpWidget(
-        AdaptiveApp(
-          title: 'Test',
-          home: HealthAccessScreen(controller: controller),
+  testWidgets('shows each Health Connect write and read, then asks once', (
+    tester,
+  ) async {
+    final service =
+        FakeHealthAccessService(
+            access: HealthAccess(
+              sdkStatus: HealthSdkStatus.available,
+              write: allWrites,
+              read: someReads,
+              needsRequest: true,
+            ),
+          )
+          ..accessAfterRequest = HealthAccess(
+            sdkStatus: HealthSdkStatus.available,
+            write: allWrites,
+            read: allReads,
+          );
+    await pumpScreen(tester, service);
+
+    expect(find.text(l10n.healthAccessDistance), findsNWidgets(2));
+    expect(find.text(l10n.healthAccessAllowed), findsNWidgets(6));
+    expect(find.text(l10n.healthAccessNeedsAttention), findsNWidgets(2));
+    expect(find.text(l10n.healthSaveAccessMissing), findsNothing);
+    expect(find.text(l10n.healthAccessReadNoticeIos), findsNothing);
+
+    await tester.tap(find.text(l10n.healthAccessAllow));
+    await tester.pumpAndSettle();
+
+    expect(service.requestCount, 1);
+    expect(find.text(l10n.healthAccessAllowed), findsNWidgets(8));
+    expect(find.text(l10n.healthAccessAllow), findsNothing);
+  });
+
+  testWidgets('leaves the import out for a guest', (tester) async {
+    await pumpScreen(
+      tester,
+      FakeHealthAccessService(
+        access: HealthAccess(
+          sdkStatus: HealthSdkStatus.available,
+          write: allWrites,
+          read: allReads,
         ),
-      );
-      await _pumpHealthAccess(tester);
+      ),
+      signedIn: false,
+    );
 
-      expect(find.text(l10n.healthAccessWorkouts), findsOneWidget);
-      expect(find.text(l10n.healthAccessWorkoutRoutes), findsOneWidget);
-      expect(find.text(l10n.healthAccessHeartRate), findsOneWidget);
-      expect(find.text(l10n.healthAccessAllowed), findsNWidgets(2));
-      expect(find.text(l10n.healthAccessNeedsAttention), findsOneWidget);
-      expect(find.text(l10n.healthAccessSystemManagedNotice), findsNothing);
+    expect(find.text(l10n.healthAccessImportSignedOut), findsOneWidget);
+    expect(find.text(l10n.healthSyncSettingsTitle), findsNothing);
+    expect(
+      find.text(l10n.healthAccessWorkouts),
+      findsOneWidget,
+      reason: 'save',
+    );
+    expect(find.text(l10n.healthAccessAllowed), findsNWidgets(4));
+  });
 
-      await tester.tap(find.text(l10n.healthAccessReview));
-      await _pumpHealthAccess(tester);
+  testWidgets('opens the import from its section', (tester) async {
+    await pumpScreen(
+      tester,
+      FakeHealthAccessService(
+        access: HealthAccess(
+          sdkStatus: HealthSdkStatus.available,
+          write: allWrites,
+          read: allReads,
+        ),
+      ),
+    );
 
-      expect(service.requestAccessCallCount, 1);
-    },
-  );
+    await tester.tap(find.text(l10n.healthSyncSettingsTitle));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(importKey), findsOneWidget);
+  });
+
+  testWidgets('says when saving is not allowed and hides it when off', (
+    tester,
+  ) async {
+    final saveSettings = HealthSaveSettingsRepository(
+      preferences: FakePreferencesStore(),
+    );
+    await pumpScreen(
+      tester,
+      FakeHealthAccessService(
+        access: const HealthAccess(sdkStatus: HealthSdkStatus.available),
+      ),
+      saveSettings: saveSettings,
+    );
+
+    expect(find.text(l10n.healthSaveAccessMissing), findsOneWidget);
+
+    await tester.tap(find.text(l10n.healthSaveToggleLabel));
+    await tester.pumpAndSettle();
+
+    expect(await saveSettings.isEnabled(), isFalse);
+    expect(find.text(l10n.healthSaveAccessMissing), findsNothing);
+  });
+
+  testWidgets('gives directions on iOS once no request would ask', (
+    tester,
+  ) async {
+    final service = FakeHealthAccessService(
+      access: const HealthAccess(
+        sdkStatus: HealthSdkStatus.available,
+        write: HealthDataAccessDetails(
+          kinds: [HealthDataKind.workouts, HealthDataKind.energy],
+          allowed: {HealthDataKind.workouts, HealthDataKind.energy},
+        ),
+        read: undisclosedReads,
+      ),
+    );
+    await pumpScreen(tester, service);
+
+    expect(find.text(l10n.healthAccessManagedBySystem), findsNWidgets(3));
+    expect(find.text(l10n.healthAccessEnergy), findsOneWidget);
+    expect(find.text(l10n.healthAccessReadNoticeIos), findsOneWidget);
+    expect(find.text(l10n.healthAccessAllow), findsNothing);
+
+    await tester.tap(find.text(l10n.healthAccessHowToChange));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.healthAccessHowToChangeIos), findsOneWidget);
+    expect(service.requestCount, 0);
+  });
+
+  testWidgets('opens Health Connect once no request would ask', (tester) async {
+    final settings = _FakeSettings();
+    await pumpScreen(
+      tester,
+      FakeHealthAccessService(
+        access: HealthAccess(
+          sdkStatus: HealthSdkStatus.available,
+          write: allWrites,
+          read: allReads,
+        ),
+      ),
+      settingsService: settings,
+    );
+
+    await tester.tap(find.text(l10n.healthAccessOpenHealthConnect));
+    await tester.pumpAndSettle();
+
+    expect(settings.openCalls, 1);
+  });
 
   group('Health Connect denial guidance', () {
     Future<_FakeSettings> pumpDenied(
       WidgetTester tester, {
-      HealthDataAccessDetails details = const HealthDataAccessDetails(
-        canInspectIndividualPermissions: true,
-      ),
+      bool settingsNeeded = true,
     }) async {
-      final service = FakeHealthSyncService(
-        authStatus: HealthAuthorizationStatus.denied,
-        accessDetailsValue: details,
-      );
-      final controller = HealthSyncController(
-        service: service,
-        autoSync: FakeHealthAutoSyncService(),
-      );
-      addTearDown(controller.dispose);
       final settings = _FakeSettings();
-      await tester.pumpWidget(
-        AdaptiveApp(
-          title: 'Test',
-          home: HealthAccessScreen(
-            controller: controller,
-            settingsService: settings,
-          ),
+      final service = FakeHealthAccessService(
+        access: HealthAccess(
+          sdkStatus: HealthSdkStatus.available,
+          read: reportedReads({}),
+          needsRequest: true,
         ),
-      );
-      await _pumpHealthAccess(tester);
-      await tester.tap(find.text(l10n.healthAccessReview));
+      )..settingsNeeded = settingsNeeded;
+      await pumpScreen(tester, service, settingsService: settings);
+      await tester.tap(find.text(l10n.healthAccessAllow));
       await tester.pumpAndSettle();
       return settings;
     }
@@ -92,7 +222,7 @@ void main() {
       final settings = await pumpDenied(tester);
 
       expect(find.text(l10n.healthAccessBlockedMessage), findsOneWidget);
-      await tester.tap(find.text(l10n.healthAccessOpenHealthConnect));
+      await tester.tap(find.text(l10n.healthAccessOpenHealthConnect).last);
       await tester.pumpAndSettle();
 
       expect(settings.openCalls, 1);
@@ -107,18 +237,8 @@ void main() {
       expect(settings.openCalls, 0);
     });
 
-    testWidgets('shows no guidance when every category is allowed', (
-      tester,
-    ) async {
-      await pumpDenied(
-        tester,
-        details: const HealthDataAccessDetails(
-          canInspectIndividualPermissions: true,
-          workouts: HealthDataAccessStatus.allowed,
-          workoutRoutes: HealthDataAccessStatus.allowed,
-          heartRate: HealthDataAccessStatus.allowed,
-        ),
-      );
+    testWidgets('shows no guidance when the request could ask', (tester) async {
+      await pumpDenied(tester, settingsNeeded: false);
 
       expect(find.text(l10n.healthAccessBlockedMessage), findsNothing);
     });
@@ -134,72 +254,32 @@ void main() {
     });
   });
 
-  testWidgets('does not claim individual HealthKit read grants', (
+  testWidgets('offers to install Health Connect when it is missing', (
     tester,
   ) async {
-    final service = FakeHealthSyncService(
-      authStatus: HealthAuthorizationStatus.granted,
-    );
-    final controller = HealthSyncController(
-      service: service,
-      autoSync: FakeHealthAutoSyncService(),
-    );
-    addTearDown(controller.dispose);
-
-    await tester.pumpWidget(
-      AdaptiveApp(
-        title: 'Test',
-        home: HealthAccessScreen(controller: controller),
+    final service = FakeHealthAccessService(
+      access: const HealthAccess(
+        sdkStatus: HealthSdkStatus.needsProviderInstall,
       ),
     );
-    await _pumpHealthAccess(tester);
+    await pumpScreen(tester, service);
 
-    expect(find.text(l10n.healthAccessManagedBySystem), findsNWidgets(3));
-    expect(find.text(l10n.healthAccessSystemManagedNotice), findsOneWidget);
-    expect(find.text(l10n.healthAccessAllowed), findsNothing);
-
-    await tester.tap(find.text(l10n.healthAccessReviewIos));
-    await tester.pump();
-
-    expect(find.text(l10n.healthAccessReviewIosInstructions), findsOneWidget);
-    expect(service.requestAccessCallCount, 0);
-  });
-
-  testWidgets('disconnects health data after confirmation', (tester) async {
-    final service = FakeHealthSyncService(
-      authStatus: HealthAuthorizationStatus.granted,
-      accessDetailsValue: const HealthDataAccessDetails(
-        canInspectIndividualPermissions: true,
-      ),
-    );
-    final controller = HealthSyncController(
-      service: service,
-      autoSync: FakeHealthAutoSyncService(),
-    );
-    addTearDown(controller.dispose);
-
-    await tester.pumpWidget(
-      AdaptiveApp(
-        title: 'Test',
-        home: HealthAccessScreen(controller: controller),
-      ),
-    );
-    await _pumpHealthAccess(tester);
-
-    await tester.tap(find.text(l10n.healthAccessDisconnect));
-    await tester.pumpAndSettle();
-    expect(find.text(l10n.healthAccessDisconnectTitle), findsOneWidget);
-
-    await tester.tap(find.text(l10n.healthAccessDisconnect).last);
+    await tester.tap(find.text(l10n.healthSyncInstallProvider));
     await tester.pumpAndSettle();
 
-    expect(service.disconnectCallCount, 1);
+    expect(service.installCount, 1);
   });
-}
 
-Future<void> _pumpHealthAccess(WidgetTester tester) async {
-  await tester.pump();
-  await tester.pump();
+  testWidgets('says when Health is not available', (tester) async {
+    await pumpScreen(
+      tester,
+      FakeHealthAccessService(
+        access: const HealthAccess(sdkStatus: HealthSdkStatus.unsupported),
+      ),
+    );
+
+    expect(find.text(l10n.healthSyncUnsupported), findsOneWidget);
+  });
 }
 
 class _FakeSettings implements HealthConnectSettingsService {

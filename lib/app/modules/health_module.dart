@@ -2,14 +2,17 @@ import 'package:endurain/app/app_infrastructure.dart';
 import 'package:endurain/app/modules/activity_module.dart';
 import 'package:endurain/app/modules/auth_module.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
-import 'package:endurain/features/health/controllers/health_save_settings_controller.dart';
+import 'package:endurain/features/health/controllers/health_access_controller.dart';
 import 'package:endurain/features/health/controllers/health_sync_controller.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
 import 'package:endurain/features/health/repositories/health_save_settings_repository.dart';
 import 'package:endurain/features/health/repositories/health_sync_settings_repository.dart';
 import 'package:endurain/features/health/repositories/sqflite_health_save_store.dart';
+import 'package:endurain/features/health/services/health_access_adapter.dart';
+import 'package:endurain/features/health/services/health_access_service.dart';
 import 'package:endurain/features/health/services/health_auto_sync_service.dart';
 import 'package:endurain/features/health/services/health_background_sync_adapter.dart';
+import 'package:endurain/features/health/services/health_package_access_adapter.dart';
 import 'package:endurain/features/health/services/health_package_platform_adapter.dart';
 import 'package:endurain/features/health/services/health_package_workout_save_adapter.dart';
 import 'package:endurain/features/health/services/health_platform_adapter.dart';
@@ -58,6 +61,7 @@ class HealthModule {
 
   late final HealthSyncService syncService = HealthSyncService(
     adapter: _platformAdapter,
+    access: _accessAdapter,
     importRepository: importRepository,
     localActivities: _activity.localActivities,
     uploadQueue: _activity.uploadQueue,
@@ -106,7 +110,7 @@ class HealthModule {
 
   late final HealthWorkoutSaveAdapter _workoutSaveAdapter =
       isMobilePlatform && _infra.config.healthSyncEnabled
-      ? HealthPackageWorkoutSaveAdapter(platform: defaultTargetPlatform)
+      ? HealthPackageWorkoutSaveAdapter()
       : const UnsupportedHealthWorkoutSaveAdapter();
 
   /// Saves recordings to Health. After a pass that saved or dropped saves,
@@ -115,17 +119,35 @@ class HealthModule {
     store: SqfliteHealthSaveStore(),
     settings: saveSettings,
     adapter: _workoutSaveAdapter,
+    requestAccess: accessService.requestAccess,
+    canSave: accessService.canSave,
     localActivities: _activity.localActivities,
     onSavesSettled: _activity.uploadQueue.drain,
     diagnostics: _infra.diagnostics,
   );
 
-  /// Creates a route-owned controller of the Save to Health settings.
-  HealthSaveSettingsController createSaveSettingsController() {
-    return HealthSaveSettingsController(
-      settings: saveSettings,
-      adapter: _workoutSaveAdapter,
-      queue: saveQueue,
+  /// The access to Health, shared by saving and importing.
+  late final HealthAccessService accessService = HealthAccessService(
+    platform: _platformAdapter,
+    access: _accessAdapter,
+    saveSettings: saveSettings,
+    activeConnectionProfile: _auth.session.getConnectionProfile,
+    diagnostics: _infra.diagnostics,
+    healthSyncEnabled: _infra.config.healthSyncEnabled,
+    // Recordings waiting for access are saved after any request.
+    onAccessRequested: () => saveQueue.drain(),
+  );
+
+  late final HealthAccessAdapter _accessAdapter = isMobilePlatform
+      ? HealthPackageAccessAdapter()
+      : const UnsupportedHealthAccessAdapter();
+
+  /// Creates a route-owned controller of the Health access screen.
+  HealthAccessController createAccessController() {
+    return HealthAccessController(
+      service: accessService,
+      saveSettings: saveSettings,
+      saveQueue: saveQueue,
     );
   }
 
@@ -136,6 +158,7 @@ class HealthModule {
   HealthSyncController createSyncController() {
     return HealthSyncController(
       service: syncService,
+      access: accessService,
       autoSync: autoSyncService,
       diagnostics: _infra.diagnostics,
       uploadCompletedSignal: _activity.uploadQueue.onDrainCompleted,
@@ -149,18 +172,22 @@ class HealthModule {
   /// Linux, Windows, or the host test runner).
   HealthPlatformAdapter createPlatformAdapter() {
     if (isMobilePlatform) {
+      final isIos = defaultTargetPlatform == TargetPlatform.iOS;
+      const healthKitWorkouts = MethodChannelHealthWorkoutChangesReader();
       return HealthPackagePlatformAdapter(
         health: Health(),
         diagnostics: _infra.diagnostics,
         // The plugin reduces condensed HealthKit heart rate series to one
         // value each, so iOS reads heart rate through its own channel.
-        heartRateSeriesReader: defaultTargetPlatform == TargetPlatform.iOS
+        heartRateSeriesReader: isIos
             ? const MethodChannelHeartRateSeriesReader()
             : null,
         // The plugin tracks changes only in Health Connect; on iOS they come
         // from HealthKit anchored queries over a channel of the app's own.
-        workoutChangesReader: defaultTargetPlatform == TargetPlatform.iOS
-            ? const MethodChannelHealthWorkoutChangesReader()
+        workoutChangesReader: isIos ? healthKitWorkouts : null,
+        // Nor does it tell where iOS 27 limited history access begins.
+        readableHistoryStart: isIos
+            ? healthKitWorkouts.readableHistoryStart
             : null,
       );
     }

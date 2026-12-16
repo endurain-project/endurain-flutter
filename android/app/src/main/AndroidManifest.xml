@@ -16,26 +16,30 @@
     <!-- Shows the ongoing recording notification on Android 13+ -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Health Connect permissions (health sync feature). Request only the
-         data types the import uses (Play's Health Connect minimum-scope policy):
-         - READ_EXERCISE: workout sessions.
-         - READ_DISTANCE: the imported workout's distance.
-         - READ_HEART_RATE: HR samples merged into the GPX route.
-         - READ_EXERCISE_ROUTES: route access surfaced by Health Connect. -->
+    <!-- Health Connect permissions. Only the data types Health sync imports
+         and recordings save (Play's Health Connect minimum-scope policy).
+         The app's one access request (HealthConnectAccess) asks for the read
+         and write permissions below except READ_EXERCISE_ROUTES, which Health
+         Connect grants only in its own settings or route-request screen.
+         - READ_EXERCISE: imported workout sessions.
+         - READ_EXERCISE_ROUTES: the GPS route of an imported workout.
+         - READ_HEART_RATE: heart-rate samples merged into the imported route.
+         - READ_DISTANCE: the imported workout's distance. -->
     <uses-permission android:name="android.permission.health.READ_EXERCISE" />
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
-    <!-- Required to read GPS exercise routes from Health Connect. -->
     <uses-permission android:name="android.permission.health.READ_EXERCISE_ROUTES" />
-    <!-- Required for Health Connect reads older than its standard 30-day window. -->
+    <!-- Reads older than Health Connect's standard 30-day window; a separate
+         opt-in, asked for through the `health` plugin, not in the access
+         request. -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
-    <!-- Required for the automatic import's periodic background reads
-         (HealthBackgroundSyncWorker), requested only when the user turns
-         automatic import on. -->
+    <!-- The automatic import's periodic background reads
+         (HealthBackgroundSyncWorker); a separate opt-in, asked for through the
+         `health` plugin only when the user turns automatic import on. -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
     <!-- Saving recordings to Health Connect (HealthWorkoutSaveChannel): each
          recording is written as an exercise session with its route, distance
-         and heart rate. -->
+         and heart rate. Part of the access request. -->
     <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
     <uses-permission android:name="android.permission.health.WRITE_EXERCISE_ROUTE" />
     <uses-permission android:name="android.permission.health.WRITE_DISTANCE" />

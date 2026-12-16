@@ -29,6 +29,8 @@ class HealthSaveQueue {
     required HealthSaveStore store,
     required HealthSaveSettingsRepository settings,
     required HealthWorkoutSaveAdapter adapter,
+    required Future<void> Function() requestAccess,
+    required Future<bool> Function() canSave,
     required LocalActivityRepository localActivities,
     GpxRouteParser parser = const GpxRouteParser(),
     HealthWorkoutSaveBuilder builder = const HealthWorkoutSaveBuilder(),
@@ -40,6 +42,8 @@ class HealthSaveQueue {
   }) : _store = store,
        _settings = settings,
        _adapter = adapter,
+       _requestAccess = requestAccess,
+       _canSave = canSave,
        _localActivities = localActivities,
        _parser = parser,
        _builder = builder,
@@ -52,6 +56,12 @@ class HealthSaveQueue {
   final HealthSaveStore _store;
   final HealthSaveSettingsRepository _settings;
   final HealthWorkoutSaveAdapter _adapter;
+
+  /// The app's one Health access request, which also covers saving.
+  final Future<void> Function() _requestAccess;
+
+  /// Whether the app may save workouts, which is all a save needs.
+  final Future<bool> Function() _canSave;
   final LocalActivityRepository _localActivities;
   final GpxRouteParser _parser;
   final HealthWorkoutSaveBuilder _builder;
@@ -95,8 +105,7 @@ class HealthSaveQueue {
           await _settings.isEnabled() &&
           !await _settings.isAccessRequested() &&
           (await _store.list()).isNotEmpty) {
-        await _settings.setAccessRequested();
-        await _adapter.requestWriteAccess();
+        await _requestAccess();
       }
     } catch (error) {
       _diagnostics.recordBreadcrumbSync(
@@ -119,7 +128,7 @@ class HealthSaveQueue {
         await _dropAll();
         return;
       }
-      if (!await _adapter.hasWriteAccess()) {
+      if (!await _canSave()) {
         if (await _settings.isAccessRequested()) {
           await _dropAll();
         }

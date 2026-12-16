@@ -1035,9 +1035,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get deviceAccessLocationTitle => 'Prístup k polohe';
 
   @override
-  String get deviceAccessHealthTitle => 'Prístup k zdravotným údajom';
-
-  @override
   String get deviceAccessBluetoothSection => 'Bluetooth';
 
   @override
@@ -1100,7 +1097,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'Prístup si vyžaduje pozornosť';
 
   @override
-  String get deviceAccessHealthNotConnected => 'Nepripojené';
+  String get deviceAccessHealthNotAllowed => 'Nie je povolené';
 
   @override
   String get language => 'Jazyk';
@@ -1304,7 +1301,32 @@ class AppLocalizationsSk extends AppLocalizations {
   String get healthAccessScreenTitle => 'Prístup k zdravotným údajom';
 
   @override
-  String get healthAccessRequestedData => 'Požadované údaje';
+  String get healthAccessSettingsSubtitle =>
+      'Ukladať záznamy a importovať tréningy';
+
+  @override
+  String get healthAccessSaveSection => 'Ukladanie';
+
+  @override
+  String get healthAccessImportSection => 'Import';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Ak chcete importovať tréningy, prihláste sa na server Endurain.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS aplikáciám neoznamuje, či môžu čítať údaje zo Zdravia. Ak pri importe chýbajú tréningy, skontrolujte prístup Endurain na čítanie v aplikácii Zdravie.';
+
+  @override
+  String get healthAccessHowToChange => 'Ako zmeniť prístup';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Otvorte aplikáciu Zdravie, klepnite na svoj profilový obrázok, potom na položku Aplikácie a služby a vyberte Endurain. Zapnite, čo môže Endurain zdieľať na ukladanie vašich záznamov a čo môže čítať na import vašich tréningov.';
+
+  @override
+  String get healthAccessAllow => 'Povoliť prístup';
 
   @override
   String get healthAccessWorkouts => 'Tréningy';
@@ -1314,6 +1336,12 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get healthAccessHeartRate => 'Srdcová frekvencia';
+
+  @override
+  String get healthAccessDistance => 'Vzdialenosť';
+
+  @override
+  String get healthAccessEnergy => 'Spálená energia';
 
   @override
   String get healthAccessAllowed => 'Povolené';
@@ -1326,41 +1354,17 @@ class AppLocalizationsSk extends AppLocalizations {
       'Spravované v systémových nastaveniach';
 
   @override
-  String get healthAccessSystemManagedNotice =>
-      'HealthKit nezverejňuje, ktoré údaje dokáže Endurain čítať. Skontrolujte prístup v aplikácii Zdravie.';
-
-  @override
-  String get healthAccessReview => 'Skontrolovať prístup k zdravotným údajom';
-
-  @override
-  String get healthAccessReviewIos => 'Ako skontrolovať prístup';
-
-  @override
-  String get healthAccessDisconnect => 'Odpojiť zdravotné údaje';
-
-  @override
-  String get healthAccessDisconnectTitle => 'Odpojiť zdravotné údaje?';
-
-  @override
-  String get healthAccessDisconnectMessage =>
-      'Automatický import a miestna história importov pre tento server sa vynulujú. Existujúce aktivity zostanú vo vašej histórii.';
-
-  @override
-  String get healthAccessReviewIosInstructions =>
-      'Otvorte aplikáciu Zdravie, klepnite na svoj profilový obrázok a potom na položku Aplikácie a služby. Vyberte Endurain a aktualizujte kategórie údajov.';
-
-  @override
   String get healthAccessBlockedTitle => 'Povoľte prístup v Health Connect';
 
   @override
   String get healthAccessBlockedMessage =>
-      'Health Connect sa prestane pýtať, keď bol prístup dvakrát odmietnutý. Otvorte Health Connect a povoľte Endurain čítať vaše tréningy, trasy a tepovú frekvenciu.';
+      'Health Connect sa prestane pýtať po dvojnásobnom odmietnutí prístupu. Otvorte Health Connect a povoľte aplikácii Endurain ukladať a čítať tréningy, trasy, vzdialenosť a tepovú frekvenciu.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Otvoriť Health Connect';
 
   @override
-  String get healthSyncAuthorize => 'Pripojiť k zdravotným údajom';
+  String get healthSyncAuthorize => 'Spustiť import';
 
   @override
   String get healthSyncInstallProvider => 'Nainštalovať Health Connect';
@@ -1416,6 +1420,10 @@ class AppLocalizationsSk extends AppLocalizations {
       'Staršie tréningy sa nezobrazujú, pretože nebol udelený prístup k minulým údajom v Health Connect. Ak ich chcete importovať, povoľte pre Endurain v Health Connect „Prístup k minulým údajom“.';
 
   @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Staršie tréningy sa nezobrazujú, pretože Endurain smie čítať len vašu nedávnu históriu v aplikácii Zdravie. Ak ich chcete importovať, otvorte aplikáciu Zdravie, klepnite na svoj profilový obrázok, potom na položku Aplikácie a služby, vyberte Endurain a povoľte mu čítať celú históriu.';
+
+  @override
   String get healthSyncReviewAccess => 'Skontrolovať prístup';
 
   @override
@@ -1426,14 +1434,17 @@ class AppLocalizationsSk extends AppLocalizations {
       'Nové tréningy pri otvorení aplikácie a, ak je to povolené, na pozadí.';
 
   @override
+  String get healthSyncStopImporting => 'Zastaviť import';
+
+  @override
+  String get healthSyncStopImportingTitle => 'Zastaviť import tréningov?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automatický import sa vypne a tento telefón zabudne, ktoré tréningy pre tento server importoval. Importované aktivity zostanú vo vašej histórii a Endurain si ponechá prístup k zdravotným údajom.';
+
+  @override
   String get healthSyncBadgeNonImportable => 'Nemožno importovať';
-
-  @override
-  String get healthSaveSettingsTitle => 'Ukladať do zdravia';
-
-  @override
-  String get healthSaveSettingsSubtitle =>
-      'Pridávajte svoje záznamy do zdravotnej platformy';
 
   @override
   String get healthSaveToggleLabel => 'Ukladať záznamy';
@@ -1449,17 +1460,6 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get healthSaveAccessMissing =>
       'Endurain nemá povolenie ukladať tréningy.';
-
-  @override
-  String get healthSaveAccessHintIos =>
-      'Ak sa žiadosť nezobrazí, otvorte aplikáciu Zdravie, ťuknite na svoju profilovú fotku a potom na Aplikácie a služby. Vyberte Endurain a povoľte zdieľanie Tréningov, Trás tréningov, vzdialeností a Tepovej frekvencie.';
-
-  @override
-  String get healthSaveAccessHintAndroid =>
-      'Ak sa žiadosť nezobrazí, otvorte Health Connect a povoľte aplikácii Endurain zapisovať cvičenie, trasy cvičenia, vzdialenosť a tepovú frekvenciu.';
-
-  @override
-  String get healthSaveAllowAccess => 'Povoliť prístup';
 
   @override
   String get healthSyncViewAvailable => 'Dostupné';

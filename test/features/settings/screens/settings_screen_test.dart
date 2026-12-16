@@ -366,12 +366,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.healthSyncSettingsTitle), findsNothing);
-    expect(find.text(l10n.healthSaveSettingsTitle), findsNothing);
+    expect(find.text(l10n.healthAccessScreenTitle), findsNothing);
     expect(find.text(l10n.sensorsTitle), findsOneWidget);
   });
 
-  testWidgets('SettingsScreen opens Save to Health, guests included', (
+  testWidgets('SettingsScreen opens Health access, guests included', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(800, 2400));
@@ -384,7 +383,7 @@ void main() {
         title: 'Test',
         home: SettingsScreen(
           destinations: placeholderSettingsDestinations(
-            healthSave: (_) => const Text('health save destination'),
+            health: (_) => const Text('health destination'),
           ),
           healthSyncEnabled: true,
           isGuest: true,
@@ -396,10 +395,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(l10n.healthSaveSettingsTitle));
+    await tester.tap(find.text(l10n.healthAccessScreenTitle));
     await tester.pumpAndSettle();
 
-    expect(find.text('health save destination'), findsOneWidget);
+    expect(find.text('health destination'), findsOneWidget);
   });
 }
 
