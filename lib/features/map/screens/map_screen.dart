@@ -377,11 +377,11 @@ class _MapScreenState extends State<MapScreen>
             ),
           ),
         if (!docked)
-          // Floats above the tile credit, which the bottom-left controls
+          // Floats just above the tile credit, which the bottom-left controls
           // would otherwise cover.
           Padding(
             padding: const EdgeInsets.only(
-              bottom: MapAttributionConstants.height,
+              bottom: MapAttributionConstants.controlsLift,
             ),
             child: _recordingOverlay(context, docked: false),
           ),
@@ -440,12 +440,12 @@ class _MapScreenState extends State<MapScreen>
               ),
             ],
           ),
-          // Lifted by the tile credit's height like the floating recording
+          // Lifted over the tile credit like the floating recording
           // controls, so their bottom edges stay level. Docked, nothing floats
           // over the credit and the button keeps its corner.
           floatingActionButton: Padding(
             padding: EdgeInsets.only(
-              bottom: docked ? 0 : MapAttributionConstants.height,
+              bottom: docked ? 0 : MapAttributionConstants.controlsLift,
             ),
             child: AdaptiveFloatingActionButton(
               onPressed: _toggleLocationLock,

@@ -79,7 +79,7 @@ void main() {
     expect(find.byKey(const ValueKey('mapTileCredit')), findsOneWidget);
     // The link keeps the 48 dp tap target, not the map's height.
     expect(
-      tester.getSize(find.byType(InkWell)).height,
+      tester.getSize(find.byType(TextButton)).height,
       kMinInteractiveDimension,
     );
 
@@ -89,6 +89,49 @@ void main() {
     expect(launcher.launchedUris, [
       MapAttributionConstants.openStreetMapCopyright,
     ]);
+  });
+
+  testWidgets('credit is a compact chip flush in the bottom-left corner', (
+    tester,
+  ) async {
+    for (final attribution in [null, 'Example Maps']) {
+      await pumpMap(
+        tester,
+        url: attribution == null
+            ? MapConstants.defaultTileServerUrl
+            : 'https://tiles.example/{z}/{x}/{y}.png',
+        attribution: attribution,
+        launcher: FakeUrlLauncherService(launched: true),
+      );
+
+      final map = tester.getRect(find.byType(FlutterMap));
+      final strip = find.byKey(const ValueKey('mapTileCredit'));
+      expect(
+        find.descendant(of: strip, matching: find.byType(ColoredBox)),
+        findsNothing,
+      );
+      final chip = tester.getRect(
+        find.byKey(const ValueKey('mapTileCreditChip')),
+      );
+      expect(chip.bottomLeft, map.bottomLeft);
+      expect(chip.height, MapAttributionConstants.chipHeight);
+    }
+  });
+
+  testWidgets('chip keeps its height with large text', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpMap(
+      tester,
+      url: 'https://tiles.example/{z}/{x}/{y}.png',
+      attribution: 'Example Maps',
+      launcher: FakeUrlLauncherService(launched: true),
+    );
+
+    expect(
+      tester.getSize(find.byKey(const ValueKey('mapTileCreditChip'))).height,
+      MapAttributionConstants.chipHeight,
+    );
   });
 
   testWidgets('OSM credit link opens from the keyboard', (tester) async {

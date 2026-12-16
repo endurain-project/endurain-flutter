@@ -1,3 +1,4 @@
+import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/theme/app_theme_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,9 +53,22 @@ class MapAttributionConstants {
   /// localized.
   static const String openStreetMapText = '© OpenStreetMap contributors';
 
-  /// Height of the credit box at the map's bottom-left: the tap target its
-  /// link needs. Controls floating over the map keep this strip free.
+  /// Height of the credit's tap target, reaching up from the map's
+  /// bottom-left corner.
   static const double height = kMinInteractiveDimension;
+
+  /// Height of the credit's visible chip, flush with the map's bottom edge;
+  /// its text scales down to fit.
+  static const double chipHeight = 20;
+
+  /// How far controls floating over the map rise above their usual
+  /// [LocationMarkerConstants.buttonOuterPadding] margin, so they end
+  /// [UIConstants.paddingCompact] above the chip. They cover the upper part
+  /// of the credit's tap target, never the chip.
+  static const double controlsLift =
+      chipHeight +
+      UIConstants.paddingCompact -
+      LocationMarkerConstants.buttonOuterPadding;
 
   /// Where the OpenStreetMap attribution links to.
   static final Uri openStreetMapCopyright = Uri.parse(
