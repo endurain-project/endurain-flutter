@@ -15,6 +15,16 @@ const _healthKitIdentifiers = {
   HealthDataType.DISTANCE_WALKING_RUNNING:
       'HKQuantityTypeIdentifierDistanceWalkingRunning',
   HealthDataType.DISTANCE_CYCLING: 'HKQuantityTypeIdentifierDistanceCycling',
+  HealthDataType.DISTANCE_SWIMMING: 'HKQuantityTypeIdentifierDistanceSwimming',
+  HealthDataType.DISTANCE_DOWNHILL_SNOW_SPORTS:
+      'HKQuantityTypeIdentifierDistanceDownhillSnowSports',
+  HealthDataType.DISTANCE_ROWING: 'HKQuantityTypeIdentifierDistanceRowing',
+  HealthDataType.DISTANCE_PADDLE_SPORTS:
+      'HKQuantityTypeIdentifierDistancePaddleSports',
+  HealthDataType.DISTANCE_CROSS_COUNTRY_SKIING:
+      'HKQuantityTypeIdentifierDistanceCrossCountrySkiing',
+  HealthDataType.DISTANCE_SKATING_SPORTS:
+      'HKQuantityTypeIdentifierDistanceSkatingSports',
   HealthDataType.ACTIVE_ENERGY_BURNED:
       'HKQuantityTypeIdentifierActiveEnergyBurned',
   HealthDataType.BASAL_ENERGY_BURNED:

@@ -50,8 +50,34 @@ final class WatchHealthKitTests: XCTestCase {
             if let name = vector["healthKit"] as? String {
                 expectedHealthKit = try XCTUnwrap(healthKitTypes[name], name)
             }
+            if let expectedHealthKit {
+                // The distance saved with the workout is a type the app may write.
+                let distance = HealthWorkoutWriter.distanceType(for: expectedHealthKit)
+                XCTAssertTrue(HealthAccessTypes.share.contains(distance), apiValue)
+            }
             XCTAssertEqual(WatchActivityType(rawValue: apiValue)?.rawValue, vector["watch"] as? String, apiValue)
             XCTAssertEqual(WatchActivityType.healthKitActivityType(forApiValue: apiValue), expectedHealthKit, apiValue)
+        }
+    }
+
+    func testEachSportSavesItsOwnDistanceType() {
+        var expected: [HKWorkoutActivityType: HKQuantityTypeIdentifier] = [
+            .running: .distanceWalkingRunning, .walking: .distanceWalkingRunning,
+            .hiking: .distanceWalkingRunning, .sailing: .distanceWalkingRunning,
+            .surfingSports: .distanceWalkingRunning, .other: .distanceWalkingRunning,
+            .cycling: .distanceCycling, .swimming: .distanceSwimming,
+            .downhillSkiing: .distanceDownhillSnowSports,
+            .snowboarding: .distanceDownhillSnowSports,
+        ]
+        if #available(iOS 18.0, watchOS 11.0, *) {
+            expected[.rowing] = .distanceRowing
+            expected[.paddleSports] = .distancePaddleSports
+            expected[.crossCountrySkiing] = .distanceCrossCountrySkiing
+            expected[.skatingSports] = .distanceSkatingSports
+        }
+        for (workout, identifier) in expected {
+            XCTAssertEqual(
+                HealthWorkoutWriter.distanceType(for: workout), HKQuantityType(identifier), "\(workout.rawValue)")
         }
     }
 
