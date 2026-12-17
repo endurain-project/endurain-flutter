@@ -1040,7 +1040,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get activityHistoryFileMissing => 'Selles seadmes pole saadaval';
 
   @override
-  String get mapTab => 'Kaart';
+  String get recordTab => 'Salvesta';
 
   @override
   String get myLocation => 'Minu asukoht';
@@ -1783,8 +1783,7 @@ class AppLocalizationsEt extends AppLocalizations {
       'Vähendab ajutiselt muu heli valjust iga teate ajal';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Teate intervall tegevuse kaupa';
+  String get audioAnnouncementsActivitiesHeader => 'Teata nende tegevuste ajal';
 
   @override
   String get audioAnnouncementsByDistance => 'Vahemaa';
@@ -1818,6 +1817,43 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Muudatused rakenduvad järgmisel salvestusel.';
+
+  @override
+  String get recordingViewStats => 'Statistika';
+
+  @override
+  String get activitySplitCurrent => 'Praegune lõik';
+
+  @override
+  String get activitySplitLast => 'Eelmine lõik';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Salvestuse ekraan';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Mida salvestus alustades näitab';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Vali vaade, millega uus salvestus algab. Statistika ja kaardi vahel saad igal ajal vahetada; vahetamine ei muuda seda seadet.';
+
+  @override
+  String get splitSettingsTitle => 'Lõigud';
+
+  @override
+  String get splitSettingsSubtitle => 'Lõigu pikkus iga tegevuse jaoks';
+
+  @override
+  String get splitSettingsDescription =>
+      'Lõike kuvatakse salvestamise ajal ja teated öeldakse iga lõigu lõpus.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Teated öeldakse iga lõigu lõpus. Lõigu pikkuse saad määrata jaotises Lõigud.';
+
+  @override
+  String get recordingViewMap => 'Kaart';
 
   @override
   String audioAnnouncementsSpokenMessage(

@@ -5,6 +5,7 @@ import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
+import 'package:endurain/features/activity/repositories/recording_screen_settings_repository.dart';
 import 'package:endurain/features/activity/services/activity_finalizer.dart';
 import 'package:endurain/features/activity/services/activity_gpx_builder.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
@@ -24,6 +25,7 @@ ActivityRecordingController createTestRecordingController({
   ActivityGpxBuilder gpxBuilder = const ActivityGpxBuilder(),
   ActivityRetentionSettingsRepository? retentionSettingsRepository,
   AutoPauseSettingsRepository? autoPauseSettingsRepository,
+  RecordingScreenSettingsRepository? recordingScreenSettings,
   Future<bool> Function()? isUploadAuthorized,
   Future<ConnectionProfile?> Function()? activeConnectionProfile,
   DiagnosticsRecorder? diagnostics,
@@ -46,6 +48,7 @@ ActivityRecordingController createTestRecordingController({
     ),
     retentionSettingsRepository: retentionSettingsRepository,
     autoPauseSettingsRepository: autoPauseSettingsRepository,
+    recordingScreenSettings: recordingScreenSettings,
     isUploadAuthorized: isUploadAuthorized,
     activeConnectionProfile: activeConnectionProfile,
     diagnostics: diagnostics,

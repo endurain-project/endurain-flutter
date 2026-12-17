@@ -16,9 +16,11 @@ import 'package:endurain/features/activity/models/activity_upload_state.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
 import 'package:endurain/features/activity/models/recorded_track.dart';
+import 'package:endurain/features/activity/models/recording_screen_view.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
+import 'package:endurain/features/activity/repositories/recording_screen_settings_repository.dart';
 import 'package:endurain/features/activity/services/activity_gpx_builder.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
@@ -58,6 +60,74 @@ class _ThrowingPreferencesBackend implements AppPreferencesBackend {
 
 void main() {
   group('ActivityRecordingController', () {
+    group('recording screen view', () {
+      Future<ActivityRecordingController> started(
+        RecordingScreenSettingsRepository settings,
+      ) async {
+        final controller = createTestRecordingController(
+          recordingService: _recordingService(
+            adapter: RecordingLocationPlatformAdapter(),
+          ),
+          recordingScreenSettings: settings,
+        );
+        addTearDown(controller.dispose);
+        await controller.start(ActivityType.run);
+        await pumpEventQueue();
+        return controller;
+      }
+
+      test('starts on the stats view by default', () async {
+        final controller = await started(
+          RecordingScreenSettingsRepository(
+            preferences: FakePreferencesStore(),
+          ),
+        );
+
+        expect(controller.showsStats, isTrue);
+      });
+
+      test('starts on the view the setting picks', () async {
+        final preferences = FakePreferencesStore();
+        final settings = RecordingScreenSettingsRepository(
+          preferences: preferences,
+        );
+        await settings.setView(RecordingScreenView.map);
+
+        final controller = await started(settings);
+
+        expect(controller.showsStats, isFalse);
+      });
+
+      test('idle shows the map until toggled to the stats', () {
+        final controller = createTestRecordingController(
+          recordingService: _recordingService(
+            adapter: RecordingLocationPlatformAdapter(),
+          ),
+        );
+        addTearDown(controller.dispose);
+
+        expect(controller.showsStats, isFalse);
+        controller.toggleScreenView();
+        expect(controller.showsStats, isTrue);
+      });
+
+      test('toggling applies to this recording only', () async {
+        final preferences = FakePreferencesStore();
+        final settings = RecordingScreenSettingsRepository(
+          preferences: preferences,
+        );
+        final controller = await started(settings);
+        var notifications = 0;
+        controller.addListener(() => notifications++);
+
+        controller.toggleScreenView();
+
+        expect(controller.showsStats, isFalse);
+        expect(notifications, 1);
+        expect(await settings.getView(), RecordingScreenView.stats);
+      });
+    });
+
     test('starts recording with selected type', () async {
       final adapter = RecordingLocationPlatformAdapter();
       final service = _recordingService(adapter: adapter);

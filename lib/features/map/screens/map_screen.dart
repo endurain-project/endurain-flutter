@@ -102,6 +102,7 @@ class _MapScreenState extends State<MapScreen>
   // shows, so the map rebuilds only when one of these changes.
   Object? _builtTrack;
   bool _builtIsActive = false;
+  bool _builtShowsStats = true;
 
   List<Polyline> _routePolylines = const [];
   Object? _polylinesSource;
@@ -198,7 +199,8 @@ class _MapScreenState extends State<MapScreen>
     final state = _activityController.state;
     final mapChanged =
         !identical(state.track, _builtTrack) ||
-        state.isActive != _builtIsActive;
+        state.isActive != _builtIsActive ||
+        _activityController.showsStats != _builtShowsStats;
     if (mapChanged) {
       _handleControllerChanged();
     }
@@ -208,7 +210,12 @@ class _MapScreenState extends State<MapScreen>
     final state = _activityController.state;
     _builtTrack = state.track;
     _builtIsActive = state.isActive;
+    _builtShowsStats = _activityController.showsStats;
   }
+
+  /// Whether the large recording stats cover the map, in a window too narrow
+  /// to dock them beside it.
+  bool get _statsCoverMap => _activityController.showsStats;
 
   void _syncMapToLocationState() {
     if (!_shouldShowLocationMarker) {
@@ -339,6 +346,7 @@ class _MapScreenState extends State<MapScreen>
   /// The map with its layers, status and, unless [docked] beside it, the
   /// floating recording controls.
   Widget _buildMapStack(BuildContext context, {required bool docked}) {
+    final statsCoverMap = !docked && _statsCoverMap;
     return Stack(
       children: [
         Semantics(
@@ -378,10 +386,10 @@ class _MapScreenState extends State<MapScreen>
           ),
         if (!docked)
           // Floats just above the tile credit, which the bottom-left controls
-          // would otherwise cover.
+          // would otherwise cover; the stats view covers the credit too.
           Padding(
-            padding: const EdgeInsets.only(
-              bottom: MapAttributionConstants.controlsLift,
+            padding: EdgeInsets.only(
+              bottom: statsCoverMap ? 0 : MapAttributionConstants.controlsLift,
             ),
             child: _recordingOverlay(context, docked: false),
           ),
@@ -422,6 +430,7 @@ class _MapScreenState extends State<MapScreen>
     return LayoutBuilder(
       builder: (context, constraints) {
         final docked = constraints.maxWidth >= UIConstants.twoPaneMinWidth;
+        final statsCoverMap = !docked && _statsCoverMap;
         return AdaptiveScaffold(
           safeArea: false,
           body: Row(
@@ -443,21 +452,23 @@ class _MapScreenState extends State<MapScreen>
           // Lifted over the tile credit like the floating recording
           // controls, so their bottom edges stay level. Docked, nothing floats
           // over the credit and the button keeps its corner.
-          floatingActionButton: Padding(
-            padding: EdgeInsets.only(
-              bottom: docked ? 0 : MapAttributionConstants.controlsLift,
-            ),
-            child: AdaptiveFloatingActionButton(
-              onPressed: _toggleLocationLock,
-              tooltip: l10n.myLocation,
-              materialIcon: _controller.isLocationLocked
-                  ? Icons.my_location
-                  : Icons.location_searching,
-              cupertinoIcon: _controller.isLocationLocked
-                  ? CupertinoIcons.location_solid
-                  : CupertinoIcons.location,
-            ),
-          ),
+          floatingActionButton: statsCoverMap
+              ? null
+              : Padding(
+                  padding: EdgeInsets.only(
+                    bottom: docked ? 0 : MapAttributionConstants.controlsLift,
+                  ),
+                  child: AdaptiveFloatingActionButton(
+                    onPressed: _toggleLocationLock,
+                    tooltip: l10n.myLocation,
+                    materialIcon: _controller.isLocationLocked
+                        ? Icons.my_location
+                        : Icons.location_searching,
+                    cupertinoIcon: _controller.isLocationLocked
+                        ? CupertinoIcons.location_solid
+                        : CupertinoIcons.location,
+                  ),
+                ),
         );
       },
     );

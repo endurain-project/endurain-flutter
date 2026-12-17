@@ -8,7 +8,7 @@ import 'package:endurain/shared/state/safe_notifier.dart';
 /// App-lifetime controller for the audio-announcement preferences.
 ///
 /// Mirrors `MeasurementSystemController`: owned by the composition root so the
-/// settings screen and the active-recording wiring (which reads the interval
+/// settings screen and the active-recording wiring (which reads the settings
 /// for the selected activity type at recording start) always observe the same
 /// value.
 class AudioAnnouncementSettingsController extends SafeNotifier {
@@ -55,17 +55,11 @@ class AudioAnnouncementSettingsController extends SafeNotifier {
     await _repository.setSettings(_settings);
   }
 
-  Future<void> setInterval(
-    ActivityType type,
-    AudioAnnouncementInterval interval,
-  ) async {
-    // Compared against the stored value, not `intervalFor`: that would
-    // substitute the metric default and skip persisting an imperial user's
-    // first change when it happened to equal it.
-    if (_settings.storedIntervalFor(type) == interval) {
+  Future<void> setEnabledFor(ActivityType type, bool enabled) async {
+    if (_settings.enabledFor(type) == enabled) {
       return;
     }
-    _settings = _settings.withInterval(type, interval);
+    _settings = _settings.withEnabled(type, enabled);
     notify();
     await _repository.setSettings(_settings);
   }

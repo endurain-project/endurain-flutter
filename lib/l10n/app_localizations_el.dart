@@ -1058,7 +1058,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get activityHistoryFileMissing => 'Μη διαθέσιμο σε αυτήν τη συσκευή';
 
   @override
-  String get mapTab => 'Χάρτης';
+  String get recordTab => 'Καταγραφή';
 
   @override
   String get myLocation => 'Η τοποθεσία μου';
@@ -1812,8 +1812,8 @@ class AppLocalizationsEl extends AppLocalizations {
       'Μειώνει προσωρινά την ένταση άλλου ήχου κατά τη διάρκεια κάθε ανακοίνωσης';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Διάστημα ανακοίνωσης ανά δραστηριότητα';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Ανακοινώσεις σε αυτές τις δραστηριότητες';
 
   @override
   String get audioAnnouncementsByDistance => 'Απόσταση';
@@ -1847,6 +1847,44 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Οι αλλαγές ισχύουν από την επόμενη καταγραφή σας.';
+
+  @override
+  String get recordingViewStats => 'Στατιστικά';
+
+  @override
+  String get activitySplitCurrent => 'Τρέχον τμήμα';
+
+  @override
+  String get activitySplitLast => 'Τελευταίο τμήμα';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Οθόνη καταγραφής';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Τι εμφανίζει μια καταγραφή όταν ξεκινά';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Επιλέξτε την προβολή με την οποία ξεκινά μια νέα καταγραφή. Μπορείτε να εναλλάσσεστε ανά πάσα στιγμή μεταξύ στατιστικών και χάρτη· η εναλλαγή δεν αλλάζει αυτή τη ρύθμιση.';
+
+  @override
+  String get splitSettingsTitle => 'Τμήματα';
+
+  @override
+  String get splitSettingsSubtitle =>
+      'Διάρκεια τμήματος για κάθε δραστηριότητα';
+
+  @override
+  String get splitSettingsDescription =>
+      'Τα τμήματα εμφανίζονται κατά την καταγραφή και οι ανακοινώσεις εκφωνούνται στο τέλος κάθε τμήματος.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Οι ανακοινώσεις εκφωνούνται στο τέλος κάθε τμήματος. Ορίστε τη διάρκειά του στα Τμήματα.';
+
+  @override
+  String get recordingViewMap => 'Χάρτης';
 
   @override
   String audioAnnouncementsSpokenMessage(

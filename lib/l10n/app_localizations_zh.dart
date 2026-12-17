@@ -954,7 +954,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityHistoryFileMissing => '此设备上不可用';
 
   @override
-  String get mapTab => '地图';
+  String get recordTab => '记录';
 
   @override
   String get myLocation => '我的位置';
@@ -1657,7 +1657,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get audioAnnouncementsDuckSwitchSubtitle => '在每次播报期间暂时降低其他音频的音量';
 
   @override
-  String get audioAnnouncementsIntervalsHeader => '按活动类型设置的播报间隔';
+  String get audioAnnouncementsActivitiesHeader => '在这些活动中播报';
 
   @override
   String get audioAnnouncementsByDistance => '距离';
@@ -1689,6 +1689,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get audioAnnouncementsAppliesNextRecording => '更改将在下次记录时生效。';
+
+  @override
+  String get recordingViewStats => '统计';
+
+  @override
+  String get activitySplitCurrent => '当前分段';
+
+  @override
+  String get activitySplitLast => '上一分段';
+
+  @override
+  String get recordingScreenSettingsTitle => '记录界面';
+
+  @override
+  String get recordingScreenSettingsSubtitle => '记录开始时显示的内容';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      '选择新记录开始时显示的视图。你可以随时在统计和地图之间切换；切换不会更改此设置。';
+
+  @override
+  String get splitSettingsTitle => '分段';
+
+  @override
+  String get splitSettingsSubtitle => '每种活动的分段长度';
+
+  @override
+  String get splitSettingsDescription => '记录时会显示分段，并在每个分段结束时播报语音提示。';
+
+  @override
+  String get audioAnnouncementsSplitNote => '语音播报会在每个分段结束时进行。请在“分段”中设置分段长度。';
+
+  @override
+  String get recordingViewMap => '地图';
 
   @override
   String audioAnnouncementsSpokenMessage(
@@ -2655,7 +2689,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get activityHistoryFileMissing => '此裝置上無法使用';
 
   @override
-  String get mapTab => '地圖';
+  String get recordTab => '記錄';
 
   @override
   String get myLocation => '我的位置';
@@ -3358,7 +3392,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get audioAnnouncementsDuckSwitchSubtitle => '在每次播報期間暫時降低其他音訊的音量';
 
   @override
-  String get audioAnnouncementsIntervalsHeader => '按活動類型設定的播報間隔';
+  String get audioAnnouncementsActivitiesHeader => '在這些活動中播報';
 
   @override
   String get audioAnnouncementsByDistance => '距離';
@@ -3390,6 +3424,40 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get audioAnnouncementsAppliesNextRecording => '變更將於下次記錄時生效。';
+
+  @override
+  String get recordingViewStats => '統計';
+
+  @override
+  String get activitySplitCurrent => '目前分段';
+
+  @override
+  String get activitySplitLast => '上一分段';
+
+  @override
+  String get recordingScreenSettingsTitle => '記錄畫面';
+
+  @override
+  String get recordingScreenSettingsSubtitle => '記錄開始時顯示的內容';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      '選擇新記錄開始時顯示的檢視。你可以隨時在統計和地圖之間切換；切換不會變更此設定。';
+
+  @override
+  String get splitSettingsTitle => '分段';
+
+  @override
+  String get splitSettingsSubtitle => '每種活動的分段長度';
+
+  @override
+  String get splitSettingsDescription => '記錄時會顯示分段，並在每個分段結束時播報語音提示。';
+
+  @override
+  String get audioAnnouncementsSplitNote => '語音播報會在每個分段結束時進行。請在「分段」中設定分段長度。';
+
+  @override
+  String get recordingViewMap => '地圖';
 
   @override
   String audioAnnouncementsSpokenMessage(

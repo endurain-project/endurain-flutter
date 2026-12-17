@@ -11,9 +11,9 @@ import 'package:endurain/features/activity/models/activity_recording_state.dart'
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
-import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
 import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
+import 'package:endurain/features/activity/models/split_interval.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
 import 'package:endurain/features/activity/services/native_activity_recorder_channel.dart';
@@ -437,7 +437,7 @@ void main() {
       const config = AudioAnnouncementConfig(
         enabled: true,
         duckOtherAudio: true,
-        intervalUnit: AudioAnnouncementIntervalUnit.distance,
+        intervalUnit: SplitIntervalUnit.distance,
         distanceIntervalMeters: 1000,
         timeIntervalSeconds: 300,
         useImperialUnits: false,
@@ -466,7 +466,7 @@ void main() {
       const config = AudioAnnouncementConfig(
         enabled: true,
         duckOtherAudio: false,
-        intervalUnit: AudioAnnouncementIntervalUnit.time,
+        intervalUnit: SplitIntervalUnit.time,
         distanceIntervalMeters: 1000,
         timeIntervalSeconds: 300,
         useImperialUnits: true,

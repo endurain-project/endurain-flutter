@@ -1055,7 +1055,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get activityHistoryFileMissing => 'Není k dispozici v tomto zařízení';
 
   @override
-  String get mapTab => 'Mapa';
+  String get recordTab => 'Záznam';
 
   @override
   String get myLocation => 'Moje poloha';
@@ -1793,8 +1793,8 @@ class AppLocalizationsCs extends AppLocalizations {
       'Dočasně sníží hlasitost ostatního zvuku během každého oznámení';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Interval oznámení podle typu aktivity';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Oznamovat při těchto aktivitách';
 
   @override
   String get audioAnnouncementsByDistance => 'Vzdálenost';
@@ -1828,6 +1828,42 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Změny se projeví při příštím záznamu.';
+
+  @override
+  String get recordingViewStats => 'Statistiky';
+
+  @override
+  String get activitySplitCurrent => 'Aktuální úsek';
+
+  @override
+  String get activitySplitLast => 'Poslední úsek';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Obrazovka záznamu';
+
+  @override
+  String get recordingScreenSettingsSubtitle => 'Co záznam zobrazí po spuštění';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Vyberte pohled, ve kterém začíná nový záznam. Mezi statistikami a mapou můžete kdykoli přepínat; přepnutí toto nastavení nemění.';
+
+  @override
+  String get splitSettingsTitle => 'Úseky';
+
+  @override
+  String get splitSettingsSubtitle => 'Délka úseku pro každou aktivitu';
+
+  @override
+  String get splitSettingsDescription =>
+      'Úseky se zobrazují během záznamu a hlasová oznámení zazní na konci každého úseku.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Oznámení zazní na konci každého úseku. Délku úseku nastavíte v části Úseky.';
+
+  @override
+  String get recordingViewMap => 'Mapa';
 
   @override
   String audioAnnouncementsSpokenMessage(

@@ -1057,7 +1057,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get activityHistoryFileMissing => 'Nije dostupno na ovom uređaju';
 
   @override
-  String get mapTab => 'Karta';
+  String get recordTab => 'Snimaj';
 
   @override
   String get myLocation => 'Moja lokacija';
@@ -1797,8 +1797,8 @@ class AppLocalizationsHr extends AppLocalizations {
       'Privremeno smanjuje glasnoću drugog zvuka tijekom svake najave';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Interval najave prema aktivnosti';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Obavijesti tijekom ovih aktivnosti';
 
   @override
   String get audioAnnouncementsByDistance => 'Udaljenost';
@@ -1832,6 +1832,43 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Promjene se primjenjuju na sljedeće snimanje.';
+
+  @override
+  String get recordingViewStats => 'Statistika';
+
+  @override
+  String get activitySplitCurrent => 'Trenutačni split';
+
+  @override
+  String get activitySplitLast => 'Zadnji split';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Zaslon snimanja';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Što snimanje prikazuje pri pokretanju';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Odaberite prikaz kojim počinje novo snimanje. U svakom trenutku možete prebacivati između statistike i karte; prebacivanje ne mijenja ovu postavku.';
+
+  @override
+  String get splitSettingsTitle => 'Splitovi';
+
+  @override
+  String get splitSettingsSubtitle => 'Duljina splita za svaku aktivnost';
+
+  @override
+  String get splitSettingsDescription =>
+      'Splitovi se prikazuju tijekom snimanja, a obavijesti se izgovaraju na kraju svakog splita.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Obavijesti se izgovaraju na kraju svakog splita. Duljinu splita postavite u Splitovi.';
+
+  @override
+  String get recordingViewMap => 'Karta';
 
   @override
   String audioAnnouncementsSpokenMessage(

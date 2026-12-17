@@ -1046,7 +1046,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get activityHistoryFileMissing => 'Niedostępne na tym urządzeniu';
 
   @override
-  String get mapTab => 'Mapa';
+  String get recordTab => 'Nagrywaj';
 
   @override
   String get myLocation => 'Moja lokalizacja';
@@ -1799,8 +1799,8 @@ class AppLocalizationsPl extends AppLocalizations {
       'Tymczasowo zmniejsza głośność innych dźwięków podczas każdego komunikatu';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Interwał komunikatów według aktywności';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Ogłaszaj podczas tych aktywności';
 
   @override
   String get audioAnnouncementsByDistance => 'Dystans';
@@ -1834,6 +1834,43 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Zmiany zostaną zastosowane przy następnym nagraniu.';
+
+  @override
+  String get recordingViewStats => 'Statystyki';
+
+  @override
+  String get activitySplitCurrent => 'Bieżący odcinek';
+
+  @override
+  String get activitySplitLast => 'Ostatni odcinek';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Ekran nagrywania';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Co pokazuje nagranie po uruchomieniu';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Wybierz widok, od którego zaczyna się nowe nagranie. W każdej chwili możesz przełączać się między statystykami a mapą; przełączenie nie zmienia tego ustawienia.';
+
+  @override
+  String get splitSettingsTitle => 'Odcinki';
+
+  @override
+  String get splitSettingsSubtitle => 'Długość odcinka dla każdej aktywności';
+
+  @override
+  String get splitSettingsDescription =>
+      'Odcinki są pokazywane podczas nagrywania, a komunikaty głosowe odczytywane na końcu każdego odcinka.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Komunikaty są odczytywane na końcu każdego odcinka. Ustaw jego długość w sekcji Odcinki.';
+
+  @override
+  String get recordingViewMap => 'Mapa';
 
   @override
   String audioAnnouncementsSpokenMessage(

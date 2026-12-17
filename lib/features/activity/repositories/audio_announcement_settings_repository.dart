@@ -11,19 +11,18 @@ class AudioAnnouncementSettingsRepository {
     required AppPreferencesStore preferences,
   }) : _preferences = preferences;
 
-  static const String _settingsKey = 'audio_announcement_settings_v1';
+  /// The preference key; also read by `SplitSettingsRepository` to carry the
+  /// intervals stored here before they became split settings.
+  static const String settingsKey = 'audio_announcement_settings_v1';
 
   final AppPreferencesStore _preferences;
 
   Future<AudioAnnouncementSettings> getSettings() async {
-    final stored = await _preferences.read(key: _settingsKey);
+    final stored = await _preferences.read(key: settingsKey);
     return AudioAnnouncementSettings.fromJsonString(stored);
   }
 
   Future<void> setSettings(AudioAnnouncementSettings settings) {
-    return _preferences.write(
-      key: _settingsKey,
-      value: settings.toJsonString(),
-    );
+    return _preferences.write(key: settingsKey, value: settings.toJsonString());
   }
 }

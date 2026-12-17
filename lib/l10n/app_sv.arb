@@ -280,7 +280,7 @@
   "activityRouteMapSemanticsLabel": "Karta över aktivitetens rutt",
   "activityHistoryFileAvailable": "Sparad på den här enheten",
   "activityHistoryFileMissing": "Inte tillgänglig på den här enheten",
-  "mapTab": "Karta",
+  "recordTab": "Spela in",
   "myLocation": "Min plats",
   "mapSemanticsLabel": "Karta över din position och den inspelade rutten",
   "settingsTab": "Inställningar",
@@ -634,9 +634,9 @@
   "@audioAnnouncementsDuckSwitchSubtitle": {
     "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalsHeader": "Meddelandeintervall per aktivitet",
-  "@audioAnnouncementsIntervalsHeader": {
-    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  "audioAnnouncementsActivitiesHeader": "Meddela under dessa aktiviteter",
+  "@audioAnnouncementsActivitiesHeader": {
+    "description": "Section header above the list of activity types that announce - Used in: audio_announcement_settings_screen.dart"
   },
   "audioAnnouncementsByDistance": "Distans",
   "@audioAnnouncementsByDistance": {
@@ -690,6 +690,17 @@
   "@audioAnnouncementsAppliesNextRecording": {
     "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
   },
+  "recordingViewStats": "Statistik",
+  "activitySplitCurrent": "Aktuell delsträcka",
+  "activitySplitLast": "Senaste delsträcka",
+  "recordingScreenSettingsTitle": "Inspelningsvy",
+  "recordingScreenSettingsSubtitle": "Vad en inspelning visar när den startar",
+  "recordingScreenSettingsDescription": "Välj vyn som en ny inspelning startar med. Du kan växla mellan statistik och karta när som helst; det ändrar inte den här inställningen.",
+  "splitSettingsTitle": "Delsträckor",
+  "splitSettingsSubtitle": "Längden på en delsträcka för varje aktivitet",
+  "splitSettingsDescription": "Delsträckor visas under inspelningen och meddelanden läses upp i slutet av varje delsträcka.",
+  "audioAnnouncementsSplitNote": "Meddelanden läses upp i slutet av varje delsträcka. Ange längden under Delsträckor.",
+  "recordingViewMap": "Karta",
   "audioAnnouncementsSpokenMessage": "Distans {distance}. Tid {duration}. Varv: {lapMetric}. Totalt: {overallMetric}.",
   "@audioAnnouncementsSpokenMessage": {
     "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",

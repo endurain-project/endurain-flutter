@@ -280,7 +280,7 @@
   "activityRouteMapSemanticsLabel": "Kaart van de route van de activiteit",
   "activityHistoryFileAvailable": "Opgeslagen op dit apparaat",
   "activityHistoryFileMissing": "Niet beschikbaar op dit apparaat",
-  "mapTab": "Kaart",
+  "recordTab": "Opnemen",
   "myLocation": "Mijn locatie",
   "mapSemanticsLabel": "Kaart van je locatie en de opgenomen route",
   "settingsTab": "Instellingen",
@@ -634,9 +634,9 @@
   "@audioAnnouncementsDuckSwitchSubtitle": {
     "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalsHeader": "Meldingsinterval per activiteit",
-  "@audioAnnouncementsIntervalsHeader": {
-    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  "audioAnnouncementsActivitiesHeader": "Aankondigen tijdens deze activiteiten",
+  "@audioAnnouncementsActivitiesHeader": {
+    "description": "Section header above the list of activity types that announce - Used in: audio_announcement_settings_screen.dart"
   },
   "audioAnnouncementsByDistance": "Afstand",
   "@audioAnnouncementsByDistance": {
@@ -690,6 +690,17 @@
   "@audioAnnouncementsAppliesNextRecording": {
     "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
   },
+  "recordingViewStats": "Statistieken",
+  "activitySplitCurrent": "Huidige split",
+  "activitySplitLast": "Laatste split",
+  "recordingScreenSettingsTitle": "Opnamescherm",
+  "recordingScreenSettingsSubtitle": "Wat een opname toont bij het starten",
+  "recordingScreenSettingsDescription": "Kies de weergave waarmee een nieuwe opname begint. Je kunt op elk moment wisselen tussen statistieken en kaart; wisselen verandert deze instelling niet.",
+  "splitSettingsTitle": "Splits",
+  "splitSettingsSubtitle": "Lengte van een split per activiteit",
+  "splitSettingsDescription": "Splits worden getoond tijdens de opname en meldingen worden uitgesproken aan het einde van elke split.",
+  "audioAnnouncementsSplitNote": "Meldingen worden uitgesproken aan het einde van elke split. Stel de lengte in bij Splits.",
+  "recordingViewMap": "Kaart",
   "audioAnnouncementsSpokenMessage": "Afstand {distance}. Tijd {duration}. Ronde: {lapMetric}. Totaal: {overallMetric}.",
   "@audioAnnouncementsSpokenMessage": {
     "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",

@@ -62,4 +62,17 @@ class AutoPauseSettingsRepository {
       pauseDelay: Duration(seconds: delaySeconds),
     );
   }
+
+  /// [getConfig], or the defaults when a preference cannot be read, so a
+  /// storage problem never blocks starting a recording.
+  Future<MovementAutoPauseConfig> getConfigOrDefault() async {
+    try {
+      return await getConfig();
+    } catch (_) {
+      return const MovementAutoPauseConfig(
+        enabled: defaultEnabled,
+        pauseDelay: Duration(seconds: defaultDelaySeconds),
+      );
+    }
+  }
 }

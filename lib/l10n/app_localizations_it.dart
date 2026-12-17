@@ -1049,7 +1049,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non disponibile su questo dispositivo';
 
   @override
-  String get mapTab => 'Mappa';
+  String get recordTab => 'Registra';
 
   @override
   String get myLocation => 'La mia posizione';
@@ -1802,8 +1802,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Riduce temporaneamente il volume di altri audio durante ogni annuncio';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Intervallo di annuncio per attività';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Annuncia durante queste attività';
 
   @override
   String get audioAnnouncementsByDistance => 'Distanza';
@@ -1837,6 +1837,44 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Le modifiche si applicano alla prossima registrazione.';
+
+  @override
+  String get recordingViewStats => 'Statistiche';
+
+  @override
+  String get activitySplitCurrent => 'Parziale attuale';
+
+  @override
+  String get activitySplitLast => 'Ultimo parziale';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Schermata di registrazione';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Cosa mostra una registrazione all\'avvio';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Scegli la vista con cui inizia una nuova registrazione. Puoi passare dalle statistiche alla mappa in qualsiasi momento; il cambio non modifica questa impostazione.';
+
+  @override
+  String get splitSettingsTitle => 'Parziali';
+
+  @override
+  String get splitSettingsSubtitle =>
+      'Lunghezza del parziale per ogni attività';
+
+  @override
+  String get splitSettingsDescription =>
+      'I parziali vengono mostrati durante la registrazione e gli annunci vengono pronunciati alla fine di ciascuno.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Gli annunci vengono pronunciati alla fine di ogni parziale. Imposta la lunghezza in Parziali.';
+
+  @override
+  String get recordingViewMap => 'Mappa';
 
   @override
   String audioAnnouncementsSpokenMessage(

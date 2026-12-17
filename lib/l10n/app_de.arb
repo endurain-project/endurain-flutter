@@ -280,7 +280,7 @@
   "activityRouteMapSemanticsLabel": "Karte der Route der Aktivität",
   "activityHistoryFileAvailable": "Auf diesem Gerät gespeichert",
   "activityHistoryFileMissing": "Auf diesem Gerät nicht verfügbar",
-  "mapTab": "Karte",
+  "recordTab": "Aufzeichnen",
   "myLocation": "Mein Standort",
   "mapSemanticsLabel": "Karte mit deinem Standort und der aufgezeichneten Route",
   "settingsTab": "Einstellungen",
@@ -634,9 +634,9 @@
   "@audioAnnouncementsDuckSwitchSubtitle": {
     "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalsHeader": "Ansageintervall nach Aktivität",
-  "@audioAnnouncementsIntervalsHeader": {
-    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  "audioAnnouncementsActivitiesHeader": "Bei diesen Aktivitäten ansagen",
+  "@audioAnnouncementsActivitiesHeader": {
+    "description": "Section header above the list of activity types that announce - Used in: audio_announcement_settings_screen.dart"
   },
   "audioAnnouncementsByDistance": "Distanz",
   "@audioAnnouncementsByDistance": {
@@ -690,6 +690,17 @@
   "@audioAnnouncementsAppliesNextRecording": {
     "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
   },
+  "recordingViewStats": "Statistik",
+  "activitySplitCurrent": "Aktueller Abschnitt",
+  "activitySplitLast": "Letzter Abschnitt",
+  "recordingScreenSettingsTitle": "Aufzeichnungsansicht",
+  "recordingScreenSettingsSubtitle": "Was eine Aufzeichnung beim Start zeigt",
+  "recordingScreenSettingsDescription": "Wähle die Ansicht, mit der eine neue Aufzeichnung startet. Du kannst jederzeit zwischen Statistik und Karte wechseln; das ändert diese Einstellung nicht.",
+  "splitSettingsTitle": "Abschnitte",
+  "splitSettingsSubtitle": "Länge eines Abschnitts je Aktivität",
+  "splitSettingsDescription": "Abschnitte werden während der Aufzeichnung angezeigt, und Ansagen erfolgen am Ende jedes Abschnitts.",
+  "audioAnnouncementsSplitNote": "Ansagen erfolgen am Ende jedes Abschnitts. Lege die Länge unter Abschnitte fest.",
+  "recordingViewMap": "Karte",
   "audioAnnouncementsSpokenMessage": "Distanz {distance}. Zeit {duration}. Runde: {lapMetric}. Gesamt: {overallMetric}.",
   "@audioAnnouncementsSpokenMessage": {
     "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",

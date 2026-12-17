@@ -280,7 +280,7 @@
   "activityRouteMapSemanticsLabel": "Veiklos maršruto žemėlapis",
   "activityHistoryFileAvailable": "Įrašyta šiame įrenginyje",
   "activityHistoryFileMissing": "Nepasiekiama šiame įrenginyje",
-  "mapTab": "Žemėlapis",
+  "recordTab": "Įrašyti",
   "myLocation": "Mano vieta",
   "mapSemanticsLabel": "Jūsų vietos ir įrašyto maršruto žemėlapis",
   "settingsTab": "Nustatymai",
@@ -634,9 +634,9 @@
   "@audioAnnouncementsDuckSwitchSubtitle": {
     "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalsHeader": "Pranešimo intervalas pagal veiklą",
-  "@audioAnnouncementsIntervalsHeader": {
-    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  "audioAnnouncementsActivitiesHeader": "Pranešti per šias veiklas",
+  "@audioAnnouncementsActivitiesHeader": {
+    "description": "Section header above the list of activity types that announce - Used in: audio_announcement_settings_screen.dart"
   },
   "audioAnnouncementsByDistance": "Atstumas",
   "@audioAnnouncementsByDistance": {
@@ -690,6 +690,17 @@
   "@audioAnnouncementsAppliesNextRecording": {
     "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
   },
+  "recordingViewStats": "Statistika",
+  "activitySplitCurrent": "Dabartinis tarpas",
+  "activitySplitLast": "Paskutinis tarpas",
+  "recordingScreenSettingsTitle": "Įrašymo ekranas",
+  "recordingScreenSettingsSubtitle": "Ką rodo įrašymas pradėjus",
+  "recordingScreenSettingsDescription": "Pasirinkite rodinį, kuriuo prasideda naujas įrašas. Bet kada galite perjungti statistiką ir žemėlapį; perjungimas šio nustatymo nekeičia.",
+  "splitSettingsTitle": "Tarpai",
+  "splitSettingsSubtitle": "Tarpo ilgis kiekvienai veiklai",
+  "splitSettingsDescription": "Tarpai rodomi įrašymo metu, o pranešimai ištariami kiekvieno tarpo pabaigoje.",
+  "audioAnnouncementsSplitNote": "Pranešimai ištariami kiekvieno tarpo pabaigoje. Tarpo ilgį nustatykite skiltyje Tarpai.",
+  "recordingViewMap": "Žemėlapis",
   "audioAnnouncementsSpokenMessage": "Atstumas {distance}. Laikas {duration}. Ratas: {lapMetric}. Iš viso: {overallMetric}.",
   "@audioAnnouncementsSpokenMessage": {
     "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",

@@ -31,6 +31,8 @@ class AdaptiveFloatingActionButton extends StatelessWidget {
     }
 
     return FloatingActionButton(
+      // Several of these share a screen, so none takes part in a hero flight.
+      heroTag: null,
       onPressed: onPressed,
       tooltip: tooltip,
       child: Icon(materialIcon),

@@ -1908,11 +1908,11 @@ abstract class AppLocalizations {
   /// **'Not available on this device'**
   String get activityHistoryFileMissing;
 
-  /// Map tab label - Used in: app_bottom_nav.dart
+  /// Record tab label - Used in: app_bottom_nav.dart
   ///
   /// In en, this message translates to:
-  /// **'Map'**
-  String get mapTab;
+  /// **'Record'**
+  String get recordTab;
 
   /// Tooltip for the map button that centers on the user's location - Used in: map_screen.dart
   ///
@@ -3186,11 +3186,11 @@ abstract class AppLocalizations {
   /// **'Temporarily reduces other audio volume during each announcement'**
   String get audioAnnouncementsDuckSwitchSubtitle;
 
-  /// Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart
+  /// Section header above the list of activity types that announce - Used in: audio_announcement_settings_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Announcement interval by activity'**
-  String get audioAnnouncementsIntervalsHeader;
+  /// **'Announce during these activities'**
+  String get audioAnnouncementsActivitiesHeader;
 
   /// Segmented control option to announce by distance interval - Used in: audio_announcement_settings_screen.dart
   ///
@@ -3245,6 +3245,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Changes apply to your next recording.'**
   String get audioAnnouncementsAppliesNextRecording;
+
+  /// Label of the button and option that show the large stats while recording - Used in: activity_recording_controls.dart, recording_screen_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Stats'**
+  String get recordingViewStats;
+
+  /// Label of the split in progress on the recording screen - Used in: recording_stats_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Current split'**
+  String get activitySplitCurrent;
+
+  /// Label of the last completed split on the recording screen - Used in: recording_stats_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Last split'**
+  String get activitySplitLast;
+
+  /// Title of the setting that picks what a recording shows when it starts - Used in: settings_screen.dart, recording_screen_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Recording screen'**
+  String get recordingScreenSettingsTitle;
+
+  /// Subtitle of the recording screen settings entry - Used in: settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'What a recording shows when it starts'**
+  String get recordingScreenSettingsSubtitle;
+
+  /// Note under the recording screen options - Used in: recording_screen_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the view a new recording starts on. You can switch between the stats and the map at any time; switching does not change this setting.'**
+  String get recordingScreenSettingsDescription;
+
+  /// Title of the splits settings page - Used in: settings_screen.dart, split_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Splits'**
+  String get splitSettingsTitle;
+
+  /// Subtitle of the splits settings entry - Used in: settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'How long a split is for each activity'**
+  String get splitSettingsSubtitle;
+
+  /// Text at the top of the splits settings page - Used in: split_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Splits are shown while you record, and announcements are spoken at the end of each one.'**
+  String get splitSettingsDescription;
+
+  /// Note explaining that announcements are spoken at the end of each split - Used in: audio_announcement_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements are spoken at the end of each split. Set the split length in Splits.'**
+  String get audioAnnouncementsSplitNote;
+
+  /// Label of the button and option that show the map while recording - Used in: activity_recording_controls.dart, recording_screen_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get recordingViewMap;
 
   /// Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart
   ///

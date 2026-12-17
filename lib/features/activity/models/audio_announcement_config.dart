@@ -1,6 +1,7 @@
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
+import 'package:endurain/features/activity/models/split_interval.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 
 enum AudioAnnouncementMetric {
@@ -55,7 +56,7 @@ class AudioAnnouncementConfig {
 
   final bool enabled;
   final bool duckOtherAudio;
-  final AudioAnnouncementIntervalUnit intervalUnit;
+  final SplitIntervalUnit intervalUnit;
   final double distanceIntervalMeters;
   final int timeIntervalSeconds;
   final bool useImperialUnits;
@@ -73,25 +74,23 @@ class AudioAnnouncementConfig {
   /// native speech builders apply the same cutoff.
   final String noPaceMessage;
 
-  /// Builds the config for [activityType] from the current [settings],
-  /// [measurementSystem], and localized strings in [l10n].
+  /// Builds the config for [activityType] from the current [settings], the
+  /// type's split [interval], [measurementSystem], and localized strings in
+  /// [l10n].
   factory AudioAnnouncementConfig.build({
     required AppLocalizations l10n,
     required AudioAnnouncementSettings settings,
+    required SplitInterval interval,
     required ActivityType activityType,
     required MeasurementSystem measurementSystem,
     required String languageTag,
   }) {
     final isImperial = measurementSystem == MeasurementSystem.imperial;
-    final interval = settings.intervalFor(
-      activityType,
-      measurementSystem: measurementSystem,
-    );
     final metric = activityType.isOnFoot
         ? AudioAnnouncementMetric.pace
         : AudioAnnouncementMetric.speed;
     return AudioAnnouncementConfig(
-      enabled: settings.masterEnabled && interval.enabled,
+      enabled: settings.masterEnabled && settings.enabledFor(activityType),
       duckOtherAudio: settings.duckOtherAudio,
       intervalUnit: interval.unit,
       distanceIntervalMeters: interval.distanceMeters,

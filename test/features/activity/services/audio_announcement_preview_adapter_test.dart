@@ -1,5 +1,5 @@
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
-import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
+import 'package:endurain/features/activity/models/split_interval.dart';
 import 'package:endurain/features/activity/services/audio_announcement_preview_adapter.dart';
 import 'package:endurain/features/activity/services/native_activity_recorder_channel.dart';
 import 'package:flutter/services.dart';
@@ -11,7 +11,7 @@ void main() {
   const config = AudioAnnouncementConfig(
     enabled: true,
     duckOtherAudio: false,
-    intervalUnit: AudioAnnouncementIntervalUnit.time,
+    intervalUnit: SplitIntervalUnit.time,
     distanceIntervalMeters: 1000,
     timeIntervalSeconds: 600,
     useImperialUnits: true,

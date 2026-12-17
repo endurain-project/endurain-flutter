@@ -13,6 +13,7 @@ import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/activity_recording_controller.dart';
 import 'package:endurain/features/activity/controllers/audio_announcement_settings_controller.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
+import 'package:endurain/features/activity/controllers/split_settings_controller.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
@@ -20,6 +21,8 @@ import 'package:endurain/features/activity/repositories/activity_retention_setti
 import 'package:endurain/features/activity/repositories/audio_announcement_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
+import 'package:endurain/features/activity/repositories/recording_screen_settings_repository.dart';
+import 'package:endurain/features/activity/repositories/split_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/sqflite_activity_store.dart';
 import 'package:endurain/features/activity/repositories/start_countdown_settings_repository.dart';
 import 'package:endurain/features/activity/services/activity_finalizer.dart';
@@ -172,6 +175,18 @@ class ActivityModule {
     return const UnsupportedAudioAnnouncementPreviewAdapter();
   }
 
+  late final SplitSettingsRepository splitSettings = SplitSettingsRepository(
+    preferences: _infra.preferences,
+  );
+
+  /// App-lifetime controller for the split preferences, shared by the on-screen
+  /// splits, the announcements and the settings page.
+  late final SplitSettingsController splitSettingsController =
+      SplitSettingsController(repository: splitSettings);
+
+  late final RecordingScreenSettingsRepository recordingScreenSettings =
+      RecordingScreenSettingsRepository(preferences: _infra.preferences);
+
   late final AutoPauseSettingsRepository autoPauseSettings =
       AutoPauseSettingsRepository(preferences: _infra.preferences);
 
@@ -213,6 +228,7 @@ class ActivityModule {
       finalizer: finalizer,
       retentionSettingsRepository: retentionSettings,
       autoPauseSettingsRepository: autoPauseSettings,
+      recordingScreenSettings: recordingScreenSettings,
       isUploadAuthorized: _auth.service.isAuthenticated,
       activeConnectionProfile: _auth.session.getConnectionProfile,
       diagnostics: _infra.diagnostics,

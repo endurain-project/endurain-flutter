@@ -280,7 +280,7 @@
   "activityRouteMapSemanticsLabel": "Mapa de la ruta de la actividad",
   "activityHistoryFileAvailable": "Guardado en este dispositivo",
   "activityHistoryFileMissing": "No disponible en este dispositivo",
-  "mapTab": "Mapa",
+  "recordTab": "Grabar",
   "myLocation": "Mi ubicación",
   "mapSemanticsLabel": "Mapa de tu ubicación y de la ruta grabada",
   "settingsTab": "Configuración",
@@ -634,9 +634,9 @@
   "@audioAnnouncementsDuckSwitchSubtitle": {
     "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalsHeader": "Intervalo de anuncio por actividad",
-  "@audioAnnouncementsIntervalsHeader": {
-    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  "audioAnnouncementsActivitiesHeader": "Avisar durante estas actividades",
+  "@audioAnnouncementsActivitiesHeader": {
+    "description": "Section header above the list of activity types that announce - Used in: audio_announcement_settings_screen.dart"
   },
   "audioAnnouncementsByDistance": "Distancia",
   "@audioAnnouncementsByDistance": {
@@ -690,6 +690,17 @@
   "@audioAnnouncementsAppliesNextRecording": {
     "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
   },
+  "recordingViewStats": "Estadísticas",
+  "activitySplitCurrent": "Parcial actual",
+  "activitySplitLast": "Último parcial",
+  "recordingScreenSettingsTitle": "Pantalla de grabación",
+  "recordingScreenSettingsSubtitle": "Lo que muestra una grabación al empezar",
+  "recordingScreenSettingsDescription": "Elige la vista con la que empieza una grabación nueva. Puedes cambiar entre las estadísticas y el mapa en cualquier momento; cambiar no modifica este ajuste.",
+  "splitSettingsTitle": "Parciales",
+  "splitSettingsSubtitle": "Duración del parcial para cada actividad",
+  "splitSettingsDescription": "Los parciales se muestran mientras grabas y los avisos se dicen al final de cada uno.",
+  "audioAnnouncementsSplitNote": "Los avisos se dicen al final de cada parcial. Define su duración en Parciales.",
+  "recordingViewMap": "Mapa",
   "audioAnnouncementsSpokenMessage": "Distancia {distance}. Tiempo {duration}. Vuelta: {lapMetric}. Total: {overallMetric}.",
   "@audioAnnouncementsSpokenMessage": {
     "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",

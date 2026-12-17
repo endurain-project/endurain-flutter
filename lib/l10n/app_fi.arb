@@ -280,7 +280,7 @@
   "activityRouteMapSemanticsLabel": "Kartta aktiviteetin reitistä",
   "activityHistoryFileAvailable": "Tallennettu tälle laitteelle",
   "activityHistoryFileMissing": "Ei käytettävissä tällä laitteella",
-  "mapTab": "Kartta",
+  "recordTab": "Tallenna",
   "myLocation": "Oma sijainti",
   "mapSemanticsLabel": "Kartta sijainnistasi ja tallennetusta reitistä",
   "settingsTab": "Asetukset",
@@ -634,9 +634,9 @@
   "@audioAnnouncementsDuckSwitchSubtitle": {
     "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalsHeader": "Ilmoitusväli lajin mukaan",
-  "@audioAnnouncementsIntervalsHeader": {
-    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  "audioAnnouncementsActivitiesHeader": "Ilmoita näiden aktiviteettien aikana",
+  "@audioAnnouncementsActivitiesHeader": {
+    "description": "Section header above the list of activity types that announce - Used in: audio_announcement_settings_screen.dart"
   },
   "audioAnnouncementsByDistance": "Matka",
   "@audioAnnouncementsByDistance": {
@@ -690,6 +690,17 @@
   "@audioAnnouncementsAppliesNextRecording": {
     "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
   },
+  "recordingViewStats": "Tilastot",
+  "activitySplitCurrent": "Nykyinen jakso",
+  "activitySplitLast": "Edellinen jakso",
+  "recordingScreenSettingsTitle": "Tallennusnäkymä",
+  "recordingScreenSettingsSubtitle": "Mitä tallennus näyttää alkaessaan",
+  "recordingScreenSettingsDescription": "Valitse näkymä, jolla uusi tallennus alkaa. Voit vaihtaa tilastojen ja kartan välillä milloin tahansa; vaihtaminen ei muuta tätä asetusta.",
+  "splitSettingsTitle": "Jaksot",
+  "splitSettingsSubtitle": "Jakson pituus kullekin aktiviteetille",
+  "splitSettingsDescription": "Jaksot näytetään tallennuksen aikana ja ilmoitukset puhutaan jokaisen jakson lopussa.",
+  "audioAnnouncementsSplitNote": "Ilmoitukset puhutaan jokaisen jakson lopussa. Aseta jakson pituus kohdassa Jaksot.",
+  "recordingViewMap": "Kartta",
   "audioAnnouncementsSpokenMessage": "Matka {distance}. Aika {duration}. Kierros: {lapMetric}. Yhteensä: {overallMetric}.",
   "@audioAnnouncementsSpokenMessage": {
     "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",

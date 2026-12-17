@@ -1052,7 +1052,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get activityHistoryFileMissing => 'Non disponible sur cet appareil';
 
   @override
-  String get mapTab => 'Carte';
+  String get recordTab => 'Enregistrer';
 
   @override
   String get myLocation => 'Ma position';
@@ -1803,8 +1803,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Réduit temporairement le volume des autres sons pendant chaque annonce';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Intervalle d\'annonce par activité';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Annoncer pendant ces activités';
 
   @override
   String get audioAnnouncementsByDistance => 'Distance';
@@ -1838,6 +1838,44 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Les modifications s\'appliquent à votre prochain enregistrement.';
+
+  @override
+  String get recordingViewStats => 'Statistiques';
+
+  @override
+  String get activitySplitCurrent => 'Tronçon en cours';
+
+  @override
+  String get activitySplitLast => 'Dernier tronçon';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Écran d\'enregistrement';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Ce qu\'un enregistrement affiche au démarrage';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Choisissez la vue avec laquelle un nouvel enregistrement démarre. Vous pouvez passer des statistiques à la carte à tout moment ; cela ne modifie pas ce réglage.';
+
+  @override
+  String get splitSettingsTitle => 'Tronçons';
+
+  @override
+  String get splitSettingsSubtitle =>
+      'Longueur d\'un tronçon pour chaque activité';
+
+  @override
+  String get splitSettingsDescription =>
+      'Les tronçons s\'affichent pendant l\'enregistrement et les annonces sont prononcées à la fin de chacun.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Les annonces sont prononcées à la fin de chaque tronçon. Définissez sa longueur dans Tronçons.';
+
+  @override
+  String get recordingViewMap => 'Carte';
 
   @override
   String audioAnnouncementsSpokenMessage(

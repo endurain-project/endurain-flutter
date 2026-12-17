@@ -280,7 +280,7 @@
   "activityRouteMapSemanticsLabel": "Mapa trasy aktivity",
   "activityHistoryFileAvailable": "Uloženo v tomto zařízení",
   "activityHistoryFileMissing": "Není k dispozici v tomto zařízení",
-  "mapTab": "Mapa",
+  "recordTab": "Záznam",
   "myLocation": "Moje poloha",
   "mapSemanticsLabel": "Mapa vaší polohy a zaznamenané trasy",
   "settingsTab": "Nastavení",
@@ -634,9 +634,9 @@
   "@audioAnnouncementsDuckSwitchSubtitle": {
     "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalsHeader": "Interval oznámení podle typu aktivity",
-  "@audioAnnouncementsIntervalsHeader": {
-    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  "audioAnnouncementsActivitiesHeader": "Oznamovat při těchto aktivitách",
+  "@audioAnnouncementsActivitiesHeader": {
+    "description": "Section header above the list of activity types that announce - Used in: audio_announcement_settings_screen.dart"
   },
   "audioAnnouncementsByDistance": "Vzdálenost",
   "@audioAnnouncementsByDistance": {
@@ -690,6 +690,17 @@
   "@audioAnnouncementsAppliesNextRecording": {
     "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
   },
+  "recordingViewStats": "Statistiky",
+  "activitySplitCurrent": "Aktuální úsek",
+  "activitySplitLast": "Poslední úsek",
+  "recordingScreenSettingsTitle": "Obrazovka záznamu",
+  "recordingScreenSettingsSubtitle": "Co záznam zobrazí po spuštění",
+  "recordingScreenSettingsDescription": "Vyberte pohled, ve kterém začíná nový záznam. Mezi statistikami a mapou můžete kdykoli přepínat; přepnutí toto nastavení nemění.",
+  "splitSettingsTitle": "Úseky",
+  "splitSettingsSubtitle": "Délka úseku pro každou aktivitu",
+  "splitSettingsDescription": "Úseky se zobrazují během záznamu a hlasová oznámení zazní na konci každého úseku.",
+  "audioAnnouncementsSplitNote": "Oznámení zazní na konci každého úseku. Délku úseku nastavíte v části Úseky.",
+  "recordingViewMap": "Mapa",
   "audioAnnouncementsSpokenMessage": "Vzdálenost {distance}. Čas {duration}. Okruh: {lapMetric}. Celkem: {overallMetric}.",
   "@audioAnnouncementsSpokenMessage": {
     "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",
