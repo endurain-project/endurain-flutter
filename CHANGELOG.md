@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [v0.13.1+29] - 2026-12-17
+
 ### Added
 
 - More activity types to record: sailing, trail run, track run, gravel ride, mountain bike ride, commuting ride, e-bike ride, e-mountain bike ride, snowshoeing, rowing, kayaking, stand-up paddling, surfing, windsurfing, open water swim, alpine skiing, cross-country skiing, snowboarding, ice skating and inline skating. They are saved to Health Connect and Apple Health as the matching workout type, and an imported sailing workout keeps its type.
