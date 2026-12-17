@@ -109,11 +109,13 @@ extension WorkoutManager {
         } else {
             // HealthKit kept a session the store never saw (a crash right
             // after it started): record it from here on.
+            let type = WorkoutHealthKit.activityType(for: session.workoutConfiguration)
             let started = WatchRecording(
                 sessionId: UUID().uuidString,
-                activityType: WorkoutHealthKit.activityType(for: session.workoutConfiguration),
+                activityType: type,
                 startedAt: session.startDate ?? Date(),
-                autoPause: phoneLink.autoPauseSettings
+                autoPause: phoneLink.autoPauseSettings,
+                splitInterval: splitInterval(for: type)
             )
             writer.post("save the recovered workout") { try $0.begin(started) }
             recording = started

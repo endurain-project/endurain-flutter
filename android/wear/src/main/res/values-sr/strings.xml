@@ -61,4 +61,5 @@
     <string name="workout_interrupted_text">Додирните да бисте се вратили на њу</string>
     <string name="workout_ended_early_title">Вежба је раније завршена</string>
     <string name="workout_ended_early_text">Сачувана је и биће послата на телефон.</string>
+    <string name="split_title">Деоница %1$d</string>
 </resources>

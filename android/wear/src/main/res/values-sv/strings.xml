@@ -61,4 +61,5 @@
     <string name="workout_interrupted_text">Tryck för att återgå till det</string>
     <string name="workout_ended_early_title">Träningspasset avslutades i förtid</string>
     <string name="workout_ended_early_text">Det har sparats och skickas till telefonen.</string>
+    <string name="split_title">Delsträcka %1$d</string>
 </resources>

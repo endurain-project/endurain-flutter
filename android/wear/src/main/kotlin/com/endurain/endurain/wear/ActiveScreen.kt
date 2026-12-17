@@ -30,7 +30,9 @@ import androidx.wear.compose.material3.HorizontalPagerScaffold
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
+import com.endurain.endurain.watchlink.WatchSplitAlert
 import kotlinx.coroutines.delay
+import kotlin.math.roundToLong
 
 @Composable
 internal fun ActiveScreen(
@@ -60,6 +62,10 @@ internal fun ActiveScreen(
             },
             onCancel = { confirmingEnd = false },
         )
+        return
+    }
+    state.splitAlert?.let { alert ->
+        ScreenScaffold { contentPadding -> SplitCard(alert, contentPadding) }
         return
     }
     val pagerState = rememberPagerState(initialPage = 1, pageCount = { 2 })
@@ -164,6 +170,30 @@ private fun MetricsPage(
         if (WorkoutMetric.DISTANCE !in missing) MetricLine(resources.distanceMetric(state.distanceMeters, imperial))
         if (WorkoutMetric.CALORIES !in missing) MetricLine(resources.caloriesMetric(state.caloriesKilocalories))
         workoutNote(state, ending)?.let { FootnoteText(stringResource(it), maxLines = 1) }
+    }
+}
+
+/**
+ * The split just closed: its number, and the moving time a distance split
+ * took or the distance a time split covered.
+ */
+@Composable
+private fun SplitCard(
+    alert: WatchSplitAlert,
+    contentPadding: PaddingValues,
+) {
+    val value =
+        when (alert) {
+            is WatchSplitAlert.Distance -> WorkoutFormat.duration(alert.splitSeconds.roundToLong() * 1000)
+            is WatchSplitAlert.Time -> distanceText(alert.splitMeters)
+        }
+    CenteredColumn(contentPadding, Arrangement.Center) {
+        Text(
+            stringResource(R.string.split_title, alert.splitIndex),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(value, style = MaterialTheme.typography.numeralSmall, maxLines = 1)
     }
 }
 

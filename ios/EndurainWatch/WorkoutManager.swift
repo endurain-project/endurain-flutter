@@ -22,6 +22,7 @@ import WatchKit
 /// pause and resume as the buttons (see `WorkoutManager+AutoPause.swift`).
 /// [WorkoutSignals] and [WorkoutSpeed] follow the GPS and heart-rate
 /// readings for the screens; [WorkoutHeartRateSource] feeds the heart-rate log.
+/// Split alerts live in `WorkoutManager+Splits.swift`.
 ///
 /// Crash and relaunch recovery lives in `WorkoutManager+Recovery.swift`,
 /// finishing a workout in `WorkoutManager+Finishing.swift`, and the HealthKit
@@ -96,6 +97,7 @@ final class WorkoutManager: NSObject {
     @ObservationIgnored let glance: WorkoutGlanceStore
     @ObservationIgnored let route: WorkoutRouteRecorder
     @ObservationIgnored let heartRateSource: WorkoutHeartRateSource
+    @ObservationIgnored let splitAlerts = WorkoutSplitAlerts()
     @ObservationIgnored var session: HKWorkoutSession?
     @ObservationIgnored var builder: HKLiveWorkoutBuilder?
     @ObservationIgnored var recording: WatchRecording?
@@ -346,7 +348,8 @@ final class WorkoutManager: NSObject {
             sessionId: UUID().uuidString,
             activityType: type,
             startedAt: start,
-            autoPause: phoneLink.autoPauseSettings
+            autoPause: phoneLink.autoPauseSettings,
+            splitInterval: splitInterval(for: type)
         )
         try await writer.begin(recording)
         attach(session: session, builder: builder, recording: recording, points: [], heartRates: [])
@@ -419,6 +422,7 @@ final class WorkoutManager: NSObject {
         isPausedAutomatically = recording.isPaused && recording.pausedAutomatically
         route.begin(with: points, heartRates: heartRates, workoutBuilder: builder)
         heartRateSource.start(from: recording.startedAt) { [weak self] in self?.logHeartRates($0) }
+        splitAlerts.startFeeding { [weak self] in self?.updateSplits(at: Date()) }
     }
 
     func detach() {
@@ -434,6 +438,7 @@ final class WorkoutManager: NSObject {
         isPausedAutomatically = false
         heartRateSource.stop()
         route.reset()
+        splitAlerts.stop()
     }
 
     /// Whether [sessionId] is the session this workout is recording or

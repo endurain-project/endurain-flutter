@@ -48,6 +48,9 @@ interface WorkoutPlatform {
     /** Auto-pause paused the workout. */
     fun vibrateAutoPause()
 
+    /** A split closed ([WorkoutRecorder]'s split card). */
+    fun vibrateSplit()
+
     /** A workout whose exercise was gone was sent to the phone ([WorkoutNotices.postEndedEarly]). */
     fun notifyWorkoutEndedEarly()
 
@@ -93,6 +96,8 @@ class AndroidWorkoutPlatform(context: Context) : WorkoutPlatform {
 
     override fun vibrateAutoPause() = vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_DOUBLE_CLICK))
 
+    override fun vibrateSplit() = vibrate(VibrationEffect.createWaveform(SPLIT_VIBRATION_TIMINGS, NO_REPEAT))
+
     override fun notifyWorkoutEndedEarly() = WorkoutNotices(appContext).postEndedEarly()
 
     override fun clearWorkoutInterrupted() = WorkoutNotices(appContext).cancelInterrupted()
@@ -107,5 +112,9 @@ class AndroidWorkoutPlatform(context: Context) : WorkoutPlatform {
 
     private companion object {
         const val START_VIBRATION_MILLIS = 400L
+
+        /** Three short pulses, unlike the start's long one and auto-pause's double click. */
+        val SPLIT_VIBRATION_TIMINGS = longArrayOf(0, 150, 100, 150, 100, 150)
+        const val NO_REPEAT = -1
     }
 }

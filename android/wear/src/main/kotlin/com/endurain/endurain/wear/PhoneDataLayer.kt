@@ -39,6 +39,8 @@ data class PhoneSettings(
     val autoPauseEnabled: Boolean?,
     /** Whether the phone app shows miles. */
     val imperialUnits: Boolean?,
+    /** The phone's split of each activity type, the JSON [com.endurain.endurain.watchlink.WatchSplitInterval.resolve] reads. */
+    val splitIntervals: String? = null,
 )
 
 /**
@@ -55,6 +57,7 @@ fun DataMap.phoneSettings(): PhoneSettings? {
         imperialUnits =
             WatchProtocol.knownMeasurementSystem(getString(WatchProtocol.KEY_MEASUREMENT_SYSTEM))
                 ?.let { it == WatchProtocol.MEASUREMENT_SYSTEM_IMPERIAL },
+        splitIntervals = getString(WatchProtocol.KEY_SPLIT_INTERVALS),
     )
 }
 

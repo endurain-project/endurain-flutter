@@ -61,4 +61,5 @@
     <string name="workout_interrupted_text">Klepnutím se k němu vrátíte</string>
     <string name="workout_ended_early_title">Trénink skončil předčasně</string>
     <string name="workout_ended_early_text">Byl uložen a bude odeslán do telefonu.</string>
+    <string name="split_title">Úsek %1$d</string>
 </resources>

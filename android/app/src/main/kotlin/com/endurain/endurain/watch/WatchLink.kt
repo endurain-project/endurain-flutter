@@ -48,6 +48,8 @@ data class WatchSettings(
     val autoPauseDelaySeconds: Int,
     /** The units the phone app shows, `metric` or `imperial`; null when unknown. */
     val measurementSystem: String?,
+    /** [WatchProtocol.KEY_SPLIT_INTERVALS] as Dart sent it; null when it sent none. */
+    val splitIntervals: String? = null,
 )
 
 /** Maps the link state to a Dart `WatchLinkStatus` name. */

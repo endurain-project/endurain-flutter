@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/watch/models/watch_settings.dart';
 import 'package:endurain/features/watch/models/watch_transport_event.dart';
@@ -55,43 +57,62 @@ void main() {
       expect(handoffs.single.sessionId, 'session_1');
     });
 
-    test('sends the auto-pause settings and units to the watch', () async {
-      final calls = <MethodCall>[];
-      messenger.setMockMethodCallHandler(methodChannel, (call) async {
-        calls.add(call);
-        return null;
-      });
+    test(
+      'sends the auto-pause settings, units and splits to the watch',
+      () async {
+        final calls = <MethodCall>[];
+        messenger.setMockMethodCallHandler(methodChannel, (call) async {
+          calls.add(call);
+          return null;
+        });
 
-      await MethodChannelWatchTransport().publishSettings(
-        const WatchSettings(
-          autoPauseEnabled: true,
-          autoPauseDelaySeconds: 15,
-          measurementSystem: MeasurementSystem.imperial,
-        ),
-      );
+        await MethodChannelWatchTransport().publishSettings(
+          const WatchSettings(
+            autoPauseEnabled: true,
+            autoPauseDelaySeconds: 15,
+            measurementSystem: MeasurementSystem.imperial,
+            splitIntervals: {
+              'run': {
+                'unit': 'time',
+                'distanceMeters': 1000,
+                'timeSeconds': 600,
+              },
+            },
+          ),
+        );
 
-      expect(
-        calls.single.method,
-        WatchTransportChannelContract.publishSettings,
-      );
-      final arguments = calls.single.arguments as Map<Object?, Object?>;
-      expect(
-        arguments[WatchTransportChannelContract.argAutoPauseEnabled],
-        true,
-      );
-      expect(
-        arguments[WatchTransportChannelContract.argAutoPauseDelaySeconds],
-        15,
-      );
-      expect(
-        arguments[WatchTransportChannelContract.argMeasurementSystem],
-        'imperial',
-      );
-      expect(
-        arguments[WatchTransportChannelContract.argVersion],
-        WatchTransportChannelContract.payloadVersion,
-      );
-    });
+        expect(
+          calls.single.method,
+          WatchTransportChannelContract.publishSettings,
+        );
+        final arguments = calls.single.arguments as Map<Object?, Object?>;
+        expect(
+          arguments[WatchTransportChannelContract.argAutoPauseEnabled],
+          true,
+        );
+        expect(
+          arguments[WatchTransportChannelContract.argAutoPauseDelaySeconds],
+          15,
+        );
+        expect(
+          arguments[WatchTransportChannelContract.argMeasurementSystem],
+          'imperial',
+        );
+        expect(
+          jsonDecode(
+            arguments[WatchTransportChannelContract.argSplitIntervals]!
+                as String,
+          ),
+          {
+            'run': {'unit': 'time', 'distanceMeters': 1000, 'timeSeconds': 600},
+          },
+        );
+        expect(
+          arguments[WatchTransportChannelContract.argVersion],
+          WatchTransportChannelContract.payloadVersion,
+        );
+      },
+    );
 
     test(
       'publishing settings is a no-op without the native transport',
@@ -101,6 +122,7 @@ void main() {
             autoPauseEnabled: false,
             autoPauseDelaySeconds: 5,
             measurementSystem: MeasurementSystem.metric,
+            splitIntervals: {},
           ),
         );
       },

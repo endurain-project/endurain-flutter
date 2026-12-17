@@ -22,6 +22,9 @@ import kotlin.math.floor
  *
  * When a gap skips several thresholds, only the latest is returned. Older
  * milestones are stale and must not form a speech backlog.
+ *
+ * Compiled into the phone app, for its spoken announcements, and the Wear OS
+ * app, for its split alerts.
  */
 object AnnouncementThresholdCalculator {
 

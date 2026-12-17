@@ -82,6 +82,7 @@ internal class FakePlatform(private val clock: () -> Long) : WorkoutPlatform {
     var ticks = 0
     var startVibrations = 0
     var autoPauseVibrations = 0
+    var splitVibrations = 0
     var endedEarlyNotices = 0
     var interruptedNoticesCleared = 0
     var statusUpdates = 0
@@ -120,6 +121,10 @@ internal class FakePlatform(private val clock: () -> Long) : WorkoutPlatform {
         autoPauseVibrations++
     }
 
+    override fun vibrateSplit() {
+        splitVibrations++
+    }
+
     override fun notifyWorkoutEndedEarly() {
         endedEarlyNotices++
     }
@@ -138,13 +143,17 @@ internal class FakeCountdownSetting(override var seconds: Int = 0) : CountdownSe
 internal class FakeWatchSettingsStore(
     var autoPauseEnabled: Boolean? = null,
     var imperialUnits: Boolean? = null,
+    var splitIntervals: String? = null,
 ) : WatchSettingsStore {
     override fun autoPauseEnabled(): Boolean? = autoPauseEnabled
 
     override fun imperialUnits(): Boolean? = imperialUnits
 
+    override fun splitIntervals(): String? = splitIntervals
+
     override fun save(settings: PhoneSettings) {
         settings.autoPauseEnabled?.let { autoPauseEnabled = it }
         settings.imperialUnits?.let { imperialUnits = it }
+        splitIntervals = settings.splitIntervals
     }
 }

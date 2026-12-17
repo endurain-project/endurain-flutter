@@ -61,4 +61,5 @@
     <string name="workout_interrupted_text">Palaa siihen napauttamalla</string>
     <string name="workout_ended_early_title">Harjoitus päättyi ennenaikaisesti</string>
     <string name="workout_ended_early_text">Se tallennettiin ja lähetetään puhelimeesi.</string>
+    <string name="split_title">Jakso %1$d</string>
 </resources>

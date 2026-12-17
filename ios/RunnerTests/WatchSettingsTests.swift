@@ -186,6 +186,15 @@ final class WatchSettingsTests: XCTestCase {
         XCTAssertEqual(WatchProtocol.settings(in: context), settings)
     }
 
+    func testTheSettingsContextCarriesTheSplits() {
+        let splits = #"{"run":{"unit":"time","distanceMeters":1000.0,"timeSeconds":600}}"#
+        let settings = WatchSettings(autoPause: .disabled, measurementSystem: "metric", splitIntervals: splits)
+        let context = WatchProtocol.settingsContext(settings)
+
+        XCTAssertEqual(context["splitIntervals"] as? String, splits)
+        XCTAssertEqual(WatchProtocol.settings(in: context), settings)
+    }
+
     func testASettingsContextFromANewerPhoneAppIsNotRead() {
         var context = WatchProtocol.settingsContext(WatchSettings(autoPause: .disabled, measurementSystem: "metric"))
         context["version"] = WatchProtocol.payloadVersion + 1

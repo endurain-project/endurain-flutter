@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import com.endurain.endurain.watchlink.WatchHeartRateReading
 import com.endurain.endurain.watchlink.WatchRecordedPoint
 import com.endurain.endurain.watchlink.WatchRecording
+import com.endurain.endurain.watchlink.WatchSplitAlert
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.math.floor
@@ -94,6 +95,25 @@ internal class WorkoutSession(
             persistedDistance = total
             writer.postRecording(updated)
         }
+    }
+
+    /**
+     * Feeds the shown distance and moving time as of [nowMillis] to the
+     * recording's split tracker, and returns the alert of a split it closed.
+     * A closed split is saved at once, so a restore does not alert it again;
+     * the tracker's other changes are saved with the recording's next write.
+     */
+    fun trackSplits(nowMillis: Long): WatchSplitAlert? {
+        val current = recording ?: return null
+        val tracker = current.splits ?: return null
+        val (next, alert) = tracker.update(state.value.distanceMeters ?: 0.0, current.elapsedMillis(nowMillis) / 1000.0)
+        val updated = current.copy(splits = next)
+        recording = updated
+        if (alert != null) {
+            persistedDistance = updated.lastDistanceMeters
+            writer.postRecording(updated)
+        }
+        return alert
     }
 
     /**

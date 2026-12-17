@@ -6,12 +6,21 @@ import Foundation
 /// can still be finished with the right duration. Each resume starts a new
 /// segment, matching the phone recorders, so a pause shows as a track break.
 /// It also keeps the auto-pause setting the workout started with, so a
-/// recovered workout behaves as it did and the handoff reports it.
+/// recovered workout behaves as it did and the handoff reports it, and the
+/// split it alerts at with how far its alerts got, so a recovered workout
+/// keeps its interval and never alerts a split twice.
 struct WatchRecording: Codable, Equatable {
     let sessionId: String
     let activityType: WatchActivityType
     let startedAt: Date
     let autoPause: WatchAutoPauseSettings
+
+    /// The split the workout alerts at, chosen when it started; nil for a
+    /// recording saved before workouts alerted splits, which alerts none.
+    let splitInterval: WatchSplitInterval?
+
+    /// How far the split alerts got.
+    private(set) var splitState = WatchSplitState()
     private(set) var segmentIndex: Int = 0
 
     /// Active time accumulated before the current run of the clock.
@@ -38,19 +47,22 @@ struct WatchRecording: Codable, Equatable {
         sessionId: String,
         activityType: WatchActivityType,
         startedAt: Date,
-        autoPause: WatchAutoPauseSettings = .disabled
+        autoPause: WatchAutoPauseSettings = .disabled,
+        splitInterval: WatchSplitInterval? = nil
     ) {
         self.sessionId = sessionId
         self.activityType = activityType
         self.startedAt = startedAt
         self.autoPause = autoPause
+        self.splitInterval = splitInterval
         self.currentRunStartedAt = startedAt
     }
 
     /// Reads a saved recording. One saved before workouts kept the auto-pause
     /// setting ran without it, so it decodes with auto-pause off; one saved
-    /// before they kept their pause history decodes without it, and one saved
-    /// before they kept their distance decodes without a distance.
+    /// before they kept their pause history decodes without it, one saved
+    /// before they kept their distance decodes without a distance, and one
+    /// saved before they alerted splits decodes without a split interval.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         sessionId = try container.decode(String.self, forKey: .sessionId)
@@ -69,6 +81,9 @@ struct WatchRecording: Codable, Equatable {
         pauses = try container.decodeIfPresent([DateInterval].self, forKey: .pauses) ?? []
         pausedAt = try container.decodeIfPresent(Date.self, forKey: .pausedAt)
         distanceMeters = try container.decodeIfPresent(Double.self, forKey: .distanceMeters)
+        splitInterval = try container.decodeIfPresent(WatchSplitInterval.self, forKey: .splitInterval)
+        splitState = try container.decodeIfPresent(WatchSplitState.self, forKey: .splitState)
+            ?? WatchSplitState()
     }
 
     var isPaused: Bool {
@@ -94,6 +109,10 @@ struct WatchRecording: Codable, Equatable {
         distanceMeters = meters
     }
 
+    mutating func noteSplitState(_ state: WatchSplitState) {
+        splitState = state
+    }
+
     /// Stops the clock at [date]; [automatically] says auto-pause made the
     /// pause.
     mutating func pause(at date: Date, automatically: Bool = false) {
@@ -114,6 +133,30 @@ struct WatchRecording: Codable, Equatable {
         segmentIndex += 1
         pausedAutomatically = false
     }
+}
+
+/// The split a watch workout alerts at, a distance or a time (the Dart
+/// `SplitInterval`). The watch app chooses it (`WorkoutSplits.swift`).
+struct WatchSplitInterval: Codable, Equatable {
+    enum Unit: String, Codable {
+        case distance
+        case time
+    }
+
+    var unit: Unit
+    var distanceMeters: Double
+    var timeSeconds: Int
+}
+
+/// How far the split alerts of a watch workout got: the last split alerted,
+/// the distance and moving time where it ended, and the last distance and
+/// moving time seen. The watch app advances it (`WorkoutSplits.swift`).
+struct WatchSplitState: Codable, Equatable {
+    var splitIndex = 0
+    var boundaryDistanceMeters = 0.0
+    var boundarySeconds = 0.0
+    var lastDistanceMeters = 0.0
+    var lastSeconds = 0.0
 }
 
 /// One heart-rate reading of the workout, whether or not a GPS fix came with

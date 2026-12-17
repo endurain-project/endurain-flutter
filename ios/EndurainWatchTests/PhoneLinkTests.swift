@@ -214,6 +214,23 @@ final class PhoneLinkTests: XCTestCase {
         XCTAssertEqual(link.autoPauseSettings, settings)
     }
 
+    func testTheReceivedSplitsAreKeptAcrossLaunchesUntilAReadableContextReplacesThem() {
+        XCTAssertNil(makeLink().splitIntervals)
+        let splits = #"{"run":{"unit":"time","distanceMeters":1000.0,"timeSeconds":600}}"#
+        var settings = WatchSettings(autoPause: .disabled, measurementSystem: nil)
+        settings.splitIntervals = splits
+        makeLink().receive(applicationContext: WatchProtocol.settingsContext(settings))
+
+        var newer = WatchProtocol.settingsContext(WatchSettings(autoPause: .disabled, measurementSystem: nil))
+        newer[WatchProtocol.keyVersion] = WatchProtocol.payloadVersion + 1
+        makeLink().receive(applicationContext: newer)
+        XCTAssertEqual(makeLink().splitIntervals, splits)
+
+        settings.splitIntervals = #"{"ride":{"unit":"distance","distanceMeters":10000.0,"timeSeconds":300}}"#
+        makeLink().receive(applicationContext: WatchProtocol.settingsContext(settings))
+        XCTAssertEqual(makeLink().splitIntervals, settings.splitIntervals)
+    }
+
     func testTheDefaultStorageDirectoriesAreNamedAsTheyAlwaysWere() {
         XCTAssertEqual(PhoneLink.defaultOutboxDirectory().lastPathComponent, "watch_outbox")
         XCTAssertEqual(

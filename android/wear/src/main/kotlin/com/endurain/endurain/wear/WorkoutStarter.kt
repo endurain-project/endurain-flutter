@@ -4,6 +4,8 @@ import android.util.Log
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchRecordingStore
+import com.endurain.endurain.watchlink.WatchSplitInterval
+import com.endurain.endurain.watchlink.WatchSplitTracker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
@@ -184,12 +186,17 @@ internal class WorkoutStarter(
         // The phone's choice is read now, so one that arrived during the
         // countdown applies; until the phone shares one, auto-pause stays off.
         val autoPause = plan.autoPauseSupported && phoneSettings.autoPauseEnabled() == true
+        // The split stays the one resolved here for the whole workout, in
+        // the units the watch shows.
+        val splitInterval =
+            WatchSplitInterval.resolve(phoneSettings.splitIntervals(), plan.type, platform.imperialUnits())
         val newRecording =
             WatchRecording(
                 UUID.randomUUID().toString(),
                 plan.type,
                 platform.nowMillis(),
                 autoPauseEnabled = autoPause,
+                splits = WatchSplitTracker(splitInterval),
             )
         session.writer.submit { store.begin(newRecording) }
         session.attach(newRecording, emptyList(), emptyList())

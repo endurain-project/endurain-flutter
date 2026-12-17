@@ -21,6 +21,10 @@ struct WatchSettings: Equatable {
     /// The units the phone app shows, `metric` or `imperial`; nil when not
     /// known, as from a phone app released before it shared them.
     var measurementSystem: String?
+
+    /// `WatchProtocol.keySplitIntervals` as the phone sent it; nil when it
+    /// sent none.
+    var splitIntervals: String? = nil
 }
 
 /// Wire contract between the Endurain iPhone app and its Apple Watch app.
@@ -62,6 +66,10 @@ enum WatchProtocol {
     static let keyMeasurementSystem = "measurementSystem"
     static let measurementSystemMetric = "metric"
     static let measurementSystemImperial = "imperial"
+    /// Optional: the phone's split of each activity type, a JSON object from
+    /// activity type API value to the Dart `SplitInterval.toJson`, as a string
+    /// the phone passes on unread.
+    static let keySplitIntervals = "splitIntervals"
 
     /// The shortest auto-pause delay a settings payload may carry
     /// (`MIN_AUTO_PAUSE_DELAY_SECONDS` in `WatchProtocol.kt`).
@@ -96,6 +104,7 @@ enum WatchProtocol {
             keyAutoPauseDelaySeconds: settings.autoPause.delaySeconds,
         ]
         context[keyMeasurementSystem] = settings.measurementSystem
+        context[keySplitIntervals] = settings.splitIntervals
         return context
     }
 
@@ -109,7 +118,8 @@ enum WatchProtocol {
         let units = payload[keyMeasurementSystem] as? String
         return WatchSettings(
             autoPause: autoPause,
-            measurementSystem: [measurementSystemMetric, measurementSystemImperial].contains(units) ? units : nil
+            measurementSystem: [measurementSystemMetric, measurementSystemImperial].contains(units) ? units : nil,
+            splitIntervals: payload[keySplitIntervals] as? String
         )
     }
 

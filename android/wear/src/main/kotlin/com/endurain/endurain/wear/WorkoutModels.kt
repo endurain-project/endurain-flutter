@@ -3,6 +3,7 @@ package com.endurain.endurain.wear
 import androidx.annotation.StringRes
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecording
+import com.endurain.endurain.watchlink.WatchSplitAlert
 import java.io.IOException
 
 sealed interface WorkoutPhase {
@@ -53,6 +54,8 @@ data class WorkoutUiState(
     val locationStatus: SensorStatus = SensorStatus.UNKNOWN,
     val heartRateStatus: SensorStatus = SensorStatus.UNKNOWN,
     @StringRes val errorMessage: Int? = null,
+    /** The split just closed, shown on the active screen for [WorkoutRecorder.SPLIT_CARD_MILLIS]. */
+    val splitAlert: WatchSplitAlert? = null,
 )
 
 /** Receives the finished workout's handoff envelope. */

@@ -98,6 +98,7 @@ class WatchTransportChannel(
                                 WatchProtocol.knownMeasurementSystem(
                                     call.argument<Any>(WatchProtocol.KEY_MEASUREMENT_SYSTEM),
                                 ),
+                            splitIntervals = call.argument<Any>(WatchProtocol.KEY_SPLIT_INTERVALS) as? String,
                         ),
                     )
                     null

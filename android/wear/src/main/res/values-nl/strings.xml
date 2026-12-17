@@ -61,4 +61,5 @@
     <string name="workout_interrupted_text">Tik om ernaar terug te gaan</string>
     <string name="workout_ended_early_title">Training vroegtijdig beëindigd</string>
     <string name="workout_ended_early_text">Hij is opgeslagen en wordt naar je telefoon gestuurd.</string>
+    <string name="split_title">Split %1$d</string>
 </resources>
