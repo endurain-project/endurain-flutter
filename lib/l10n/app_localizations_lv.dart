@@ -1191,6 +1191,13 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Aktivitātes tiek saglabātas šajā tālrunī. Piesakieties savā Endurain serverī, lai tās augšupielādētu.';
+
+  @override
+  String get serverSignInHintDismiss => 'Paslēpt';
+
+  @override
   String get notConfigured => 'Nav konfigurēts';
 
   @override

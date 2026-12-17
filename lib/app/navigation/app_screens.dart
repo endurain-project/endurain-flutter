@@ -11,13 +11,14 @@ import 'package:endurain/features/activity/screens/split_settings_screen.dart';
 import 'package:endurain/features/activity/screens/start_countdown_settings_screen.dart';
 import 'package:endurain/features/activity/widgets/activity_recording_overlay.dart';
 import 'package:endurain/features/auth/controllers/account_deletion_controller.dart';
+import 'package:endurain/features/auth/controllers/auth_session_controller.dart';
 import 'package:endurain/features/auth/controllers/login_controller.dart';
 import 'package:endurain/features/auth/controllers/sign_up_controller.dart';
 import 'package:endurain/features/auth/screens/delete_account_screen.dart';
 import 'package:endurain/features/auth/screens/login_screen.dart';
 import 'package:endurain/features/auth/services/auth_coordinator.dart';
 import 'package:endurain/features/auth/services/sign_up_service.dart';
-import 'package:endurain/features/auth/widgets/server_version_banner.dart';
+import 'package:endurain/features/auth/widgets/server_banner.dart';
 import 'package:endurain/features/health/screens/health_access_screen.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
 import 'package:endurain/features/map/controllers/tile_server_settings_controller.dart';
@@ -80,11 +81,18 @@ class AppScreens {
     );
   }
 
-  /// [child] with the warning shown while the signed-in server is older than
-  /// this app supports.
-  Widget serverVersionWarning({required Widget child}) {
-    return ServerVersionBanner(
-      controller: _services.auth.serverCompatibility,
+  /// [child] with the strip about the server: the warning while the
+  /// signed-in server is older than this app supports, the hint to sign in
+  /// (which runs [onSignIn]) while [session] has no server.
+  Widget serverBanner({
+    required AuthSessionController session,
+    required VoidCallback onSignIn,
+    required Widget child,
+  }) {
+    return ServerBanner(
+      session: session,
+      compatibility: _services.auth.serverCompatibility,
+      onSignIn: onSignIn,
       child: child,
     );
   }

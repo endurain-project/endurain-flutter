@@ -301,6 +301,8 @@
   "loggedIn": "Prisijungta",
   "serverNotSecure": "Nesaugu (HTTP)",
   "serverVersionUnsupportedBanner": "Jūsų Endurain serverį reikia atnaujinti į {minimumVersion} arba naujesnę versiją. Iki tol veiklos lieka šiame telefone ir bus įkeltos po atnaujinimo.",
+  "serverSignInHintBanner": "Veiklos išsaugomos šiame telefone. Prisijunkite prie savo Endurain serverio, kad jas įkeltumėte.",
+  "serverSignInHintDismiss": "Slėpti",
   "notConfigured": "Nesukonfigūruota",
   "notLoggedIn": "Neprisijungta",
   "serverUrl": "Serverio URL",

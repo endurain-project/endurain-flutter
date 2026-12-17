@@ -301,6 +301,8 @@
   "loggedIn": "Inloggad",
   "serverNotSecure": "Inte säker (HTTP)",
   "serverVersionUnsupportedBanner": "Din Endurain-server behöver uppdateras till {minimumVersion} eller senare. Till dess stannar aktiviteter på den här telefonen och laddas upp efter uppdateringen.",
+  "serverSignInHintBanner": "Aktiviteter sparas på den här telefonen. Logga in på din Endurain-server för att ladda upp dem.",
+  "serverSignInHintDismiss": "Dölj",
   "notConfigured": "Inte konfigurerad",
   "notLoggedIn": "Inte inloggad",
   "serverUrl": "Server-URL",

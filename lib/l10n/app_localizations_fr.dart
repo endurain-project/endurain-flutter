@@ -1204,6 +1204,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Les activités sont enregistrées sur ce téléphone. Connectez-vous à votre serveur Endurain pour les envoyer.';
+
+  @override
+  String get serverSignInHintDismiss => 'Masquer';
+
+  @override
   String get notConfigured => 'Non configuré';
 
   @override

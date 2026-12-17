@@ -1191,6 +1191,13 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Активності зберігаються на цьому телефоні. Увійдіть на свій сервер Endurain, щоб вивантажити їх.';
+
+  @override
+  String get serverSignInHintDismiss => 'Сховати';
+
+  @override
   String get notConfigured => 'Не налаштовано';
 
   @override

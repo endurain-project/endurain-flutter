@@ -1207,6 +1207,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Aktivitäten werden auf diesem Telefon gespeichert. Melde dich bei deinem Endurain-Server an, um sie hochzuladen.';
+
+  @override
+  String get serverSignInHintDismiss => 'Ausblenden';
+
+  @override
   String get notConfigured => 'Nicht konfiguriert';
 
   @override

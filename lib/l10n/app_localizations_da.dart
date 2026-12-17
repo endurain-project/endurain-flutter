@@ -1185,6 +1185,13 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Aktiviteter gemmes på denne telefon. Log ind på din Endurain-server for at uploade dem.';
+
+  @override
+  String get serverSignInHintDismiss => 'Skjul';
+
+  @override
   String get notConfigured => 'Ikke konfigureret';
 
   @override

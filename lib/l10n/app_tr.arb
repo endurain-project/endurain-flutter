@@ -301,6 +301,8 @@
   "loggedIn": "Oturum açıldı",
   "serverNotSecure": "Güvenli değil (HTTP)",
   "serverVersionUnsupportedBanner": "Endurain sunucunuzun {minimumVersion} veya daha yeni bir sürüme güncellenmesi gerekiyor. O zamana kadar etkinlikler bu telefonda kalır ve güncellemeden sonra yüklenir.",
+  "serverSignInHintBanner": "Etkinlikler bu telefona kaydedilir. Yüklemek için Endurain sunucunuzda oturum açın.",
+  "serverSignInHintDismiss": "Gizle",
   "notConfigured": "Yapılandırılmadı",
   "notLoggedIn": "Oturum açılmadı",
   "serverUrl": "Sunucu URL'si",

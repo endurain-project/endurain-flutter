@@ -1455,13 +1455,21 @@
   "serverNotSecure": "Não seguro (HTTP)",
   "serverVersionUnsupportedBanner": "O seu servidor Endurain tem de ser atualizado para a versão {minimumVersion} ou mais recente. Até lá, as atividades ficam neste telemóvel e são enviadas após a atualização.",
   "@serverVersionUnsupportedBanner": {
-    "description": "Banner above the app while the signed-in server runs an Endurain release older than the app supports; minimumVersion is the oldest supported release - Used in: server_version_banner.dart",
+    "description": "Banner above the app while the signed-in server runs an Endurain release older than the app supports; minimumVersion is the oldest supported release - Used in: server_banner.dart",
     "placeholders": {
       "minimumVersion": {
         "type": "String",
         "example": "0.22.0"
       }
     }
+  },
+  "serverSignInHintBanner": "As atividades ficam guardadas neste telemóvel. Inicie sessão no seu servidor Endurain para as enviar.",
+  "@serverSignInHintBanner": {
+    "description": "Hint above the app while no server is signed in (offline guest mode); tapping it opens sign-in - Used in: server_banner.dart"
+  },
+  "serverSignInHintDismiss": "Ocultar",
+  "@serverSignInHintDismiss": {
+    "description": "Tooltip of the button that hides the sign-in hint until the app next starts - Used in: server_banner.dart"
   },
   "notConfigured": "Não configurado",
   "@notConfigured": {

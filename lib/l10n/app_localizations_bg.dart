@@ -1198,6 +1198,13 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Активностите се запазват на този телефон. Влезте в своя сървър Endurain, за да ги качите.';
+
+  @override
+  String get serverSignInHintDismiss => 'Скрий';
+
+  @override
   String get notConfigured => 'Не е конфигурирано';
 
   @override

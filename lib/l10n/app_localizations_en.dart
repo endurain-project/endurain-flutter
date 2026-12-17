@@ -1176,6 +1176,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Activities are saved on this phone. Sign in to your Endurain server to upload them.';
+
+  @override
+  String get serverSignInHintDismiss => 'Hide';
+
+  @override
   String get notConfigured => 'Not configured';
 
   @override

@@ -1213,6 +1213,13 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Οι δραστηριότητες αποθηκεύονται σε αυτό το τηλέφωνο. Συνδεθείτε στον διακομιστή Endurain σας για να τις μεταφορτώσετε.';
+
+  @override
+  String get serverSignInHintDismiss => 'Απόκρυψη';
+
+  @override
   String get notConfigured => 'Δεν έχει ρυθμιστεί';
 
   @override

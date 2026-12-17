@@ -301,6 +301,8 @@
   "loggedIn": "Logget ind",
   "serverNotSecure": "Ikke sikker (HTTP)",
   "serverVersionUnsupportedBanner": "Din Endurain-server skal opdateres til {minimumVersion} eller nyere. Indtil da bliver aktiviteter på denne telefon og uploades efter opdateringen.",
+  "serverSignInHintBanner": "Aktiviteter gemmes på denne telefon. Log ind på din Endurain-server for at uploade dem.",
+  "serverSignInHintDismiss": "Skjul",
   "notConfigured": "Ikke konfigureret",
   "notLoggedIn": "Ikke logget ind",
   "serverUrl": "Server-URL",

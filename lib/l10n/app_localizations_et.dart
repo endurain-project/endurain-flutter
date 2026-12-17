@@ -1190,6 +1190,13 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Tegevused salvestatakse sellesse telefoni. Logige oma Endurain\'i serverisse sisse, et need üles laadida.';
+
+  @override
+  String get serverSignInHintDismiss => 'Peida';
+
+  @override
   String get notConfigured => 'Pole seadistatud';
 
   @override

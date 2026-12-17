@@ -1187,6 +1187,13 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Aktiviteter lagres på denne telefonen. Logg inn på Endurain-serveren din for å laste dem opp.';
+
+  @override
+  String get serverSignInHintDismiss => 'Skjul';
+
+  @override
   String get notConfigured => 'Ikke konfigurert';
 
   @override

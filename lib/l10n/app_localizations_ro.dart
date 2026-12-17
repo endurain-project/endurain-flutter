@@ -1215,6 +1215,13 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Activitățile sunt salvate pe acest telefon. Autentificați-vă pe serverul dvs. Endurain pentru a le încărca.';
+
+  @override
+  String get serverSignInHintDismiss => 'Ascunde';
+
+  @override
   String get notConfigured => 'Neconfigurat';
 
   @override

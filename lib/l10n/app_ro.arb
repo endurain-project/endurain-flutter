@@ -301,6 +301,8 @@
   "loggedIn": "Autentificat",
   "serverNotSecure": "Nesecurizat (HTTP)",
   "serverVersionUnsupportedBanner": "Serverul dvs. Endurain trebuie actualizat la versiunea {minimumVersion} sau mai nouă. Până atunci, activitățile rămân pe acest telefon și vor fi încărcate după actualizare.",
+  "serverSignInHintBanner": "Activitățile sunt salvate pe acest telefon. Autentificați-vă pe serverul dvs. Endurain pentru a le încărca.",
+  "serverSignInHintDismiss": "Ascunde",
   "notConfigured": "Neconfigurat",
   "notLoggedIn": "Neautentificat",
   "serverUrl": "URL server",

@@ -301,6 +301,8 @@
   "loggedIn": "Пријављени",
   "serverNotSecure": "Није безбедно (HTTP)",
   "serverVersionUnsupportedBanner": "Ваш Endurain сервер треба ажурирати на верзију {minimumVersion} или новију. До тада активности остају на овом телефону и биће отпремљене након ажурирања.",
+  "serverSignInHintBanner": "Активности се чувају на овом телефону. Пријавите се на свој Endurain сервер да бисте их отпремили.",
+  "serverSignInHintDismiss": "Сакриј",
   "notConfigured": "Није подешено",
   "notLoggedIn": "Нисте пријављени",
   "serverUrl": "URL сервера",

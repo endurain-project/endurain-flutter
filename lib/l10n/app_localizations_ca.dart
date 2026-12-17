@@ -1208,6 +1208,13 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Les activitats es desen en aquest telèfon. Inicieu la sessió al vostre servidor d\'Endurain per pujar-les.';
+
+  @override
+  String get serverSignInHintDismiss => 'Amaga';
+
+  @override
   String get notConfigured => 'No configurat';
 
   @override

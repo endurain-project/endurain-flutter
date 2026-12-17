@@ -1199,6 +1199,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'As atividades ficam guardadas neste telemóvel. Inicie sessão no seu servidor Endurain para as enviar.';
+
+  @override
+  String get serverSignInHintDismiss => 'Ocultar';
+
+  @override
   String get notConfigured => 'Não configurado';
 
   @override

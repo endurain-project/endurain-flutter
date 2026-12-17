@@ -301,6 +301,8 @@
   "loggedIn": "Влезли сте",
   "serverNotSecure": "Не е защитено (HTTP)",
   "serverVersionUnsupportedBanner": "Сървърът ви Endurain трябва да бъде обновен до {minimumVersion} или по-нова версия. Дотогава активностите остават на този телефон и се качват след обновяването.",
+  "serverSignInHintBanner": "Активностите се запазват на този телефон. Влезте в своя сървър Endurain, за да ги качите.",
+  "serverSignInHintDismiss": "Скрий",
   "notConfigured": "Не е конфигурирано",
   "notLoggedIn": "Не сте влезли",
   "serverUrl": "URL адрес на сървъра",

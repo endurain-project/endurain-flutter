@@ -1202,6 +1202,13 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'A tevékenységek ezen a telefonon tárolódnak. Jelentkezzen be az Endurain-kiszolgálójára a feltöltésükhöz.';
+
+  @override
+  String get serverSignInHintDismiss => 'Elrejtés';
+
+  @override
   String get notConfigured => 'Nincs beállítva';
 
   @override

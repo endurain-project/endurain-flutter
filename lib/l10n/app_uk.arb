@@ -301,6 +301,8 @@
   "loggedIn": "Ви ввійшли",
   "serverNotSecure": "Незахищено (HTTP)",
   "serverVersionUnsupportedBanner": "Ваш сервер Endurain потрібно оновити до версії {minimumVersion} або новішої. Доти активності залишаються на цьому телефоні й будуть вивантажені після оновлення.",
+  "serverSignInHintBanner": "Активності зберігаються на цьому телефоні. Увійдіть на свій сервер Endurain, щоб вивантажити їх.",
+  "serverSignInHintDismiss": "Сховати",
   "notConfigured": "Не налаштовано",
   "notLoggedIn": "Ви не ввійшли",
   "serverUrl": "URL сервера",

@@ -301,6 +301,8 @@
   "loggedIn": "Sisse logitud",
   "serverNotSecure": "Pole turvaline (HTTP)",
   "serverVersionUnsupportedBanner": "Teie Endurain'i server tuleb uuendada versioonile {minimumVersion} või uuemale. Seni jäävad tegevused sellesse telefoni ja laaditakse üles pärast uuendamist.",
+  "serverSignInHintBanner": "Tegevused salvestatakse sellesse telefoni. Logige oma Endurain'i serverisse sisse, et need üles laadida.",
+  "serverSignInHintDismiss": "Peida",
   "notConfigured": "Pole seadistatud",
   "notLoggedIn": "Pole sisse logitud",
   "serverUrl": "Serveri URL",

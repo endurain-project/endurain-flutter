@@ -301,6 +301,8 @@
   "loggedIn": "Bejelentkezve",
   "serverNotSecure": "Nem biztonságos (HTTP)",
   "serverVersionUnsupportedBanner": "Az Endurain-kiszolgálót frissíteni kell a(z) {minimumVersion} vagy újabb verzióra. Addig a tevékenységek ezen a telefonon maradnak, és a frissítés után töltődnek fel.",
+  "serverSignInHintBanner": "A tevékenységek ezen a telefonon tárolódnak. Jelentkezzen be az Endurain-kiszolgálójára a feltöltésükhöz.",
+  "serverSignInHintDismiss": "Elrejtés",
   "notConfigured": "Nincs beállítva",
   "notLoggedIn": "Nincs bejelentkezve",
   "serverUrl": "Kiszolgáló URL-címe",

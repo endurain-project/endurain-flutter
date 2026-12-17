@@ -1210,6 +1210,13 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Aktivity sa ukladajú v tomto telefóne. Prihláste sa na svoj server Endurain a nahrajte ich.';
+
+  @override
+  String get serverSignInHintDismiss => 'Skryť';
+
+  @override
   String get notConfigured => 'Nenastavené';
 
   @override

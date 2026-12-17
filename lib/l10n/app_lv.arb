@@ -301,6 +301,8 @@
   "loggedIn": "Pieteicies",
   "serverNotSecure": "Nav drošs (HTTP)",
   "serverVersionUnsupportedBanner": "Jūsu Endurain serveris ir jāatjaunina uz versiju {minimumVersion} vai jaunāku. Līdz tam aktivitātes paliek šajā tālrunī un tiks augšupielādētas pēc atjaunināšanas.",
+  "serverSignInHintBanner": "Aktivitātes tiek saglabātas šajā tālrunī. Piesakieties savā Endurain serverī, lai tās augšupielādētu.",
+  "serverSignInHintDismiss": "Paslēpt",
   "notConfigured": "Nav konfigurēts",
   "notLoggedIn": "Neesat pieteicies",
   "serverUrl": "Servera URL",

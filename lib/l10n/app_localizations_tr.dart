@@ -1178,6 +1178,13 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Etkinlikler bu telefona kaydedilir. Yüklemek için Endurain sunucunuzda oturum açın.';
+
+  @override
+  String get serverSignInHintDismiss => 'Gizle';
+
+  @override
   String get notConfigured => 'Yapılandırılmadı';
 
   @override

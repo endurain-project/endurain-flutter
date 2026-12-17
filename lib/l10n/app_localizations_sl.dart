@@ -1207,6 +1207,13 @@ class AppLocalizationsSl extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Dejavnosti se shranjujejo v ta telefon. Prijavite se v svoj strežnik Endurain, da jih naložite.';
+
+  @override
+  String get serverSignInHintDismiss => 'Skrij';
+
+  @override
   String get notConfigured => 'Ni nastavljeno';
 
   @override

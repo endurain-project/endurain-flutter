@@ -1096,6 +1096,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner => '活动会保存在这部手机上。登录您的 Endurain 服务器即可上传。';
+
+  @override
+  String get serverSignInHintDismiss => '隐藏';
+
+  @override
   String get notConfigured => '未配置';
 
   @override
@@ -2829,6 +2835,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String serverVersionUnsupportedBanner(String minimumVersion) {
     return '您的 Endurain 伺服器需要更新至 $minimumVersion 或更新版本。在此之前，活動會保留在這支手機上，並在更新後上傳。';
   }
+
+  @override
+  String get serverSignInHintBanner => '活動會儲存在這支手機上。登入您的 Endurain 伺服器即可上傳。';
+
+  @override
+  String get serverSignInHintDismiss => '隱藏';
 
   @override
   String get notConfigured => '未設定';

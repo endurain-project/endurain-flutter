@@ -1205,6 +1205,13 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Aktivity se ukládají v tomto telefonu. Přihlaste se ke svému serveru Endurain a nahrajte je.';
+
+  @override
+  String get serverSignInHintDismiss => 'Skrýt';
+
+  @override
   String get notConfigured => 'Nenastaveno';
 
   @override

@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Splits on the recording screen: the time of the split in progress and of the last one for a distance split, or the distance for a time split.
 - A "Recording screen" setting to choose whether a recording opens on the stats or the map.
 - Split alerts on Wear OS and Apple Watch: at the end of each split the watch vibrates and briefly shows the split's time, or its distance for a time split. The splits follow the phone's Splits settings.
+- A hint at the top of the app while no server is signed in: activities are saved on the phone, and tapping the hint opens sign-in. It can be hidden until the app next starts.
 
 ### Changed
 

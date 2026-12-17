@@ -1192,6 +1192,13 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Aktiviteter sparas på den här telefonen. Logga in på din Endurain-server för att ladda upp dem.';
+
+  @override
+  String get serverSignInHintDismiss => 'Dölj';
+
+  @override
   String get notConfigured => 'Inte konfigurerad';
 
   @override

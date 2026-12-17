@@ -1193,6 +1193,13 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Suoritukset tallennetaan tähän puhelimeen. Kirjaudu Endurain-palvelimellesi lähettääksesi ne.';
+
+  @override
+  String get serverSignInHintDismiss => 'Piilota';
+
+  @override
   String get notConfigured => 'Ei määritetty';
 
   @override

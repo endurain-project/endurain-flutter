@@ -301,6 +301,8 @@
   "loggedIn": "Kirjautunut sisään",
   "serverNotSecure": "Ei suojattu (HTTP)",
   "serverVersionUnsupportedBanner": "Endurain-palvelimesi on päivitettävä versioon {minimumVersion} tai uudempaan. Siihen asti suoritukset pysyvät tässä puhelimessa ja lähetetään päivityksen jälkeen.",
+  "serverSignInHintBanner": "Suoritukset tallennetaan tähän puhelimeen. Kirjaudu Endurain-palvelimellesi lähettääksesi ne.",
+  "serverSignInHintDismiss": "Piilota",
   "notConfigured": "Ei määritetty",
   "notLoggedIn": "Ei kirjautunut sisään",
   "serverUrl": "Palvelimen URL-osoite",

@@ -301,6 +301,8 @@
   "loggedIn": "已登录",
   "serverNotSecure": "不安全 (HTTP)",
   "serverVersionUnsupportedBanner": "您的 Endurain 服务器需要更新到 {minimumVersion} 或更高版本。在此之前，活动会保留在这部手机上，并在更新后上传。",
+  "serverSignInHintBanner": "活动会保存在这部手机上。登录您的 Endurain 服务器即可上传。",
+  "serverSignInHintDismiss": "隐藏",
   "notConfigured": "未配置",
   "notLoggedIn": "未登录",
   "serverUrl": "服务器网址",

@@ -1527,13 +1527,21 @@
   },
   "serverVersionUnsupportedBanner": "Your Endurain server needs to be updated to {minimumVersion} or newer. Until then, activities stay on this phone and upload after the update.",
   "@serverVersionUnsupportedBanner": {
-    "description": "Banner above the app while the signed-in server runs an Endurain release older than the app supports; minimumVersion is the oldest supported release - Used in: server_version_banner.dart",
+    "description": "Banner above the app while the signed-in server runs an Endurain release older than the app supports; minimumVersion is the oldest supported release - Used in: server_banner.dart",
     "placeholders": {
       "minimumVersion": {
         "type": "String",
         "example": "0.22.0"
       }
     }
+  },
+  "serverSignInHintBanner": "Activities are saved on this phone. Sign in to your Endurain server to upload them.",
+  "@serverSignInHintBanner": {
+    "description": "Hint above the app while no server is signed in (offline guest mode); tapping it opens sign-in - Used in: server_banner.dart"
+  },
+  "serverSignInHintDismiss": "Hide",
+  "@serverSignInHintDismiss": {
+    "description": "Tooltip of the button that hides the sign-in hint until the app next starts - Used in: server_banner.dart"
   },
   "notConfigured": "Not configured",
   "@notConfigured": {

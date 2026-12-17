@@ -301,6 +301,8 @@
   "loggedIn": "Sessió iniciada",
   "serverNotSecure": "No segur (HTTP)",
   "serverVersionUnsupportedBanner": "Cal actualitzar el vostre servidor d'Endurain a la versió {minimumVersion} o posterior. Fins aleshores, les activitats es queden en aquest telèfon i es pujaran després de l'actualització.",
+  "serverSignInHintBanner": "Les activitats es desen en aquest telèfon. Inicieu la sessió al vostre servidor d'Endurain per pujar-les.",
+  "serverSignInHintDismiss": "Amaga",
   "notConfigured": "No configurat",
   "notLoggedIn": "Sessió no iniciada",
   "serverUrl": "URL del servidor",

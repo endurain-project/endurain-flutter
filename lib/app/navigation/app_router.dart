@@ -78,7 +78,10 @@ GoRouter buildAppRouter({
       ),
       GoRoute(
         path: AppRoutes.home,
-        builder: (context, state) => screens.serverVersionWarning(
+        builder: (context, state) => screens.serverBanner(
+          session: session,
+          // Push so the back button returns to where the hint was tapped.
+          onSignIn: () => context.push(AppRoutes.login),
           child: ListenableBuilder(
             listenable: session,
             builder: (context, _) => AppBottomNav(

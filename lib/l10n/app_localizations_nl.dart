@@ -1196,6 +1196,13 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Activiteiten worden op deze telefoon opgeslagen. Meld je aan bij je Endurain-server om ze te uploaden.';
+
+  @override
+  String get serverSignInHintDismiss => 'Verbergen';
+
+  @override
   String get notConfigured => 'Niet geconfigureerd';
 
   @override

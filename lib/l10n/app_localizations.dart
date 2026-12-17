@@ -2178,11 +2178,23 @@ abstract class AppLocalizations {
   /// **'Not secure (HTTP)'**
   String get serverNotSecure;
 
-  /// Banner above the app while the signed-in server runs an Endurain release older than the app supports; minimumVersion is the oldest supported release - Used in: server_version_banner.dart
+  /// Banner above the app while the signed-in server runs an Endurain release older than the app supports; minimumVersion is the oldest supported release - Used in: server_banner.dart
   ///
   /// In en, this message translates to:
   /// **'Your Endurain server needs to be updated to {minimumVersion} or newer. Until then, activities stay on this phone and upload after the update.'**
   String serverVersionUnsupportedBanner(String minimumVersion);
+
+  /// Hint above the app while no server is signed in (offline guest mode); tapping it opens sign-in - Used in: server_banner.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Activities are saved on this phone. Sign in to your Endurain server to upload them.'**
+  String get serverSignInHintBanner;
+
+  /// Tooltip of the button that hides the sign-in hint until the app next starts - Used in: server_banner.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get serverSignInHintDismiss;
 
   /// Fallback shown when server settings have no configured value - Used in: server_settings_screen.dart
   ///

@@ -1198,6 +1198,13 @@ class AppLocalizationsGl extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'As actividades gárdanse neste teléfono. Inicia sesión no teu servidor de Endurain para subilas.';
+
+  @override
+  String get serverSignInHintDismiss => 'Ocultar';
+
+  @override
   String get notConfigured => 'Non configurado';
 
   @override

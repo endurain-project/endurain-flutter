@@ -301,6 +301,8 @@
   "loggedIn": "Connecté",
   "serverNotSecure": "Non sécurisé (HTTP)",
   "serverVersionUnsupportedBanner": "Votre serveur Endurain doit être mis à jour vers la version {minimumVersion} ou ultérieure. D'ici là, les activités restent sur ce téléphone et seront envoyées après la mise à jour.",
+  "serverSignInHintBanner": "Les activités sont enregistrées sur ce téléphone. Connectez-vous à votre serveur Endurain pour les envoyer.",
+  "serverSignInHintDismiss": "Masquer",
   "notConfigured": "Non configuré",
   "notLoggedIn": "Non connecté",
   "serverUrl": "URL du serveur",

@@ -301,6 +301,8 @@
   "loggedIn": "Prihlásené",
   "serverNotSecure": "Nezabezpečené (HTTP)",
   "serverVersionUnsupportedBanner": "Váš server Endurain je potrebné aktualizovať na verziu {minimumVersion} alebo novšiu. Dovtedy zostanú aktivity v tomto telefóne a nahrajú sa po aktualizácii.",
+  "serverSignInHintBanner": "Aktivity sa ukladajú v tomto telefóne. Prihláste sa na svoj server Endurain a nahrajte ich.",
+  "serverSignInHintDismiss": "Skryť",
   "notConfigured": "Nenastavené",
   "notLoggedIn": "Neprihlásené",
   "serverUrl": "Adresa URL servera",

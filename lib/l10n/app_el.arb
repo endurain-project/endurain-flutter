@@ -301,6 +301,8 @@
   "loggedIn": "Συνδεδεμένος",
   "serverNotSecure": "Μη ασφαλές (HTTP)",
   "serverVersionUnsupportedBanner": "Ο διακομιστής Endurain σας πρέπει να ενημερωθεί στην έκδοση {minimumVersion} ή νεότερη. Μέχρι τότε, οι δραστηριότητες παραμένουν σε αυτό το τηλέφωνο και θα μεταφορτωθούν μετά την ενημέρωση.",
+  "serverSignInHintBanner": "Οι δραστηριότητες αποθηκεύονται σε αυτό το τηλέφωνο. Συνδεθείτε στον διακομιστή Endurain σας για να τις μεταφορτώσετε.",
+  "serverSignInHintDismiss": "Απόκρυψη",
   "notConfigured": "Δεν έχει ρυθμιστεί",
   "notLoggedIn": "Μη συνδεδεμένος",
   "serverUrl": "URL διακομιστή",

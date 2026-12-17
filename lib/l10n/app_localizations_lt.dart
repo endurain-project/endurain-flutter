@@ -1185,6 +1185,13 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
+  String get serverSignInHintBanner =>
+      'Veiklos išsaugomos šiame telefone. Prisijunkite prie savo Endurain serverio, kad jas įkeltumėte.';
+
+  @override
+  String get serverSignInHintDismiss => 'Slėpti';
+
+  @override
   String get notConfigured => 'Nesukonfigūruota';
 
   @override
