@@ -1,0 +1,635 @@
+{
+  "description": "Shared track outlier filter vectors (ActivityTrackOutlierFilter: speed cap per activity type, 1 s floor on a step's time, a segment head judged against the two fixes after it, a relocation accepted as a new segment after 3 drops in a row). Loaded by the Dart activity_track_outlier_filter_test and the Kotlin and Swift announcement filter tests. 'segments' are the input segments in order (an empty one is a pause with no fix); 'kept' are the output segments before the track ends, as [input segment, fix] pairs, which is all the native announcer ever sees; 'keptAfterFinish' adds the fixes the end of the track settles (Dart only). 'keptDistanceMeters' sums the geodesic distance (geodesic_distance_vectors.json) between consecutive kept fixes of each output segment; compare with toleranceMeters. 'maxSpeedMetersPerSecond' is the cap Dart gives the activity type and sends to the native recorders. Expected values come from the Dart ActivityTrackOutlierFilter. Fixes are metres north of 38.7, -9.1 at 111034 m per degree; timeMillis is Unix time in milliseconds.",
+  "toleranceMeters": 1e-06,
+  "cases": [
+    {
+      "name": "keeps a steady run",
+      "activityType": "run",
+      "maxSpeedMetersPerSecond": 12.0,
+      "segments": [
+        [
+          {
+            "latitude": 38.7,
+            "longitude": -9.1,
+            "timeMillis": 1767225600000
+          },
+          {
+            "latitude": 38.700027018751015,
+            "longitude": -9.1,
+            "timeMillis": 1767225601000
+          },
+          {
+            "latitude": 38.70005403750203,
+            "longitude": -9.1,
+            "timeMillis": 1767225602000
+          },
+          {
+            "latitude": 38.70008105625304,
+            "longitude": -9.1,
+            "timeMillis": 1767225603000
+          },
+          {
+            "latitude": 38.70010807500405,
+            "longitude": -9.1,
+            "timeMillis": 1767225604000
+          },
+          {
+            "latitude": 38.700135093755065,
+            "longitude": -9.1,
+            "timeMillis": 1767225605000
+          }
+        ]
+      ],
+      "kept": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      ],
+      "keptDistanceMeters": 14.996725940926911,
+      "keptAfterFinish": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "drops a fix that jumps ahead and comes back",
+      "activityType": "run",
+      "maxSpeedMetersPerSecond": 12.0,
+      "segments": [
+        [
+          {
+            "latitude": 38.7,
+            "longitude": -9.1,
+            "timeMillis": 1767225600000
+          },
+          {
+            "latitude": 38.700027018751015,
+            "longitude": -9.1,
+            "timeMillis": 1767225601000
+          },
+          {
+            "latitude": 38.70036025001351,
+            "longitude": -9.1,
+            "timeMillis": 1767225602000
+          },
+          {
+            "latitude": 38.70008105625304,
+            "longitude": -9.1,
+            "timeMillis": 1767225603000
+          },
+          {
+            "latitude": 38.70010807500405,
+            "longitude": -9.1,
+            "timeMillis": 1767225604000
+          }
+        ]
+      ],
+      "kept": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      ],
+      "keptDistanceMeters": 11.997380726234848,
+      "keptAfterFinish": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "treats fixes less than a second apart as a second apart",
+      "activityType": "run",
+      "maxSpeedMetersPerSecond": 12.0,
+      "segments": [
+        [
+          {
+            "latitude": 38.7,
+            "longitude": -9.1,
+            "timeMillis": 1767225600000
+          },
+          {
+            "latitude": 38.700027018751015,
+            "longitude": -9.1,
+            "timeMillis": 1767225601000
+          },
+          {
+            "latitude": 38.700162112506085,
+            "longitude": -9.1,
+            "timeMillis": 1767225601300
+          },
+          {
+            "latitude": 38.70005403750203,
+            "longitude": -9.1,
+            "timeMillis": 1767225602000
+          },
+          {
+            "latitude": 38.70008105625304,
+            "longitude": -9.1,
+            "timeMillis": 1767225603000
+          }
+        ]
+      ],
+      "kept": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      ],
+      "keptDistanceMeters": 8.99803552324046,
+      "keptAfterFinish": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "drops a bad first fix of a segment",
+      "activityType": "run",
+      "maxSpeedMetersPerSecond": 12.0,
+      "segments": [
+        [
+          {
+            "latitude": 38.70054037502027,
+            "longitude": -9.1,
+            "timeMillis": 1767225600000
+          },
+          {
+            "latitude": 38.7,
+            "longitude": -9.1,
+            "timeMillis": 1767225601000
+          },
+          {
+            "latitude": 38.700027018751015,
+            "longitude": -9.1,
+            "timeMillis": 1767225602000
+          },
+          {
+            "latitude": 38.70005403750203,
+            "longitude": -9.1,
+            "timeMillis": 1767225603000
+          }
+        ]
+      ],
+      "kept": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      ],
+      "keptDistanceMeters": 5.998690334419079,
+      "keptAfterFinish": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "splits the track where a relocation persists",
+      "activityType": "run",
+      "maxSpeedMetersPerSecond": 12.0,
+      "segments": [
+        [
+          {
+            "latitude": 38.7,
+            "longitude": -9.1,
+            "timeMillis": 1767225600000
+          },
+          {
+            "latitude": 38.700027018751015,
+            "longitude": -9.1,
+            "timeMillis": 1767225601000
+          },
+          {
+            "latitude": 38.70450312516887,
+            "longitude": -9.1,
+            "timeMillis": 1767225602000
+          },
+          {
+            "latitude": 38.70453014391988,
+            "longitude": -9.1,
+            "timeMillis": 1767225603000
+          },
+          {
+            "latitude": 38.704557162670895,
+            "longitude": -9.1,
+            "timeMillis": 1767225604000
+          },
+          {
+            "latitude": 38.70458418142191,
+            "longitude": -9.1,
+            "timeMillis": 1767225605000
+          },
+          {
+            "latitude": 38.70461120017292,
+            "longitude": -9.1,
+            "timeMillis": 1767225606000
+          }
+        ]
+      ],
+      "kept": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ]
+        ]
+      ],
+      "keptDistanceMeters": 5.99869267784145,
+      "keptAfterFinish": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "allows cycling speeds a run cannot reach",
+      "activityType": "ride",
+      "maxSpeedMetersPerSecond": 35.0,
+      "segments": [
+        [
+          {
+            "latitude": 38.7,
+            "longitude": -9.1,
+            "timeMillis": 1767225600000
+          },
+          {
+            "latitude": 38.70018012500676,
+            "longitude": -9.1,
+            "timeMillis": 1767225601000
+          },
+          {
+            "latitude": 38.70036025001351,
+            "longitude": -9.1,
+            "timeMillis": 1767225602000
+          },
+          {
+            "latitude": 38.70054037502027,
+            "longitude": -9.1,
+            "timeMillis": 1767225603000
+          }
+        ]
+      ],
+      "kept": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      ],
+      "keptDistanceMeters": 59.98690585361593,
+      "keptAfterFinish": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "filters each segment on its own",
+      "activityType": "run",
+      "maxSpeedMetersPerSecond": 12.0,
+      "segments": [
+        [
+          {
+            "latitude": 38.7,
+            "longitude": -9.1,
+            "timeMillis": 1767225600000
+          },
+          {
+            "latitude": 38.700027018751015,
+            "longitude": -9.1,
+            "timeMillis": 1767225601000
+          },
+          {
+            "latitude": 38.70005403750203,
+            "longitude": -9.1,
+            "timeMillis": 1767225602000
+          }
+        ],
+        [],
+        [
+          {
+            "latitude": 38.70180125006755,
+            "longitude": -9.1,
+            "timeMillis": 1767225700000
+          },
+          {
+            "latitude": 38.701828268818566,
+            "longitude": -9.1,
+            "timeMillis": 1767225701000
+          },
+          {
+            "latitude": 38.70185528756958,
+            "longitude": -9.1,
+            "timeMillis": 1767225702000
+          }
+        ]
+      ],
+      "kept": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        [],
+        [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      ],
+      "keptDistanceMeters": 11.997382523861127,
+      "keptAfterFinish": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        [],
+        [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "holds back a segment head until later fixes settle it",
+      "activityType": "run",
+      "maxSpeedMetersPerSecond": 12.0,
+      "segments": [
+        [
+          {
+            "latitude": 38.7,
+            "longitude": -9.1,
+            "timeMillis": 1767225600000
+          },
+          {
+            "latitude": 38.70045031251689,
+            "longitude": -9.1,
+            "timeMillis": 1767225601000
+          }
+        ]
+      ],
+      "kept": [
+        []
+      ],
+      "keptDistanceMeters": 0.0,
+      "keptAfterFinish": [
+        [
+          [
+            0,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "keeps a single fix held until the next one",
+      "activityType": "walk",
+      "maxSpeedMetersPerSecond": 12.0,
+      "segments": [
+        [
+          {
+            "latitude": 38.7,
+            "longitude": -9.1,
+            "timeMillis": 1767225600000
+          }
+        ]
+      ],
+      "kept": [
+        []
+      ],
+      "keptDistanceMeters": 0.0,
+      "keptAfterFinish": [
+        [
+          [
+            0,
+            0
+          ]
+        ]
+      ]
+    }
+  ]
+}

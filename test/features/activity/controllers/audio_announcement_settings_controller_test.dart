@@ -138,6 +138,7 @@ void main() {
 }
 
 AudioAnnouncementConfig _config() => const AudioAnnouncementConfig(
+  maxSpeedMetersPerSecond: 12,
   enabled: true,
   duckOtherAudio: true,
   intervalUnit: SplitIntervalUnit.distance,

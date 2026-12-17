@@ -56,7 +56,9 @@ final class NativeSharedVectorsTests: XCTestCase {
       metricUnitTemplate: config["metricUnitTemplate"] as? String ?? "",
       metricLabel: config["metricLabel"] as? String ?? "",
       messageTemplate: config["messageTemplate"] as? String ?? "",
-      noPaceMessage: config["noPaceMessage"] as? String ?? "")
+      noPaceMessage: config["noPaceMessage"] as? String ?? "",
+      maxSpeedMetersPerSecond: optionalDouble(config["maxSpeedMetersPerSecond"])
+        ?? AnnouncementStateData.noSpeedCap)
     guard let initial else {
       return base
     }
@@ -73,6 +75,7 @@ final class NativeSharedVectorsTests: XCTestCase {
       metricUnitTemplate: base.metricUnitTemplate,
       metricLabel: base.metricLabel,
       messageTemplate: base.messageTemplate,
+      maxSpeedMetersPerSecond: base.maxSpeedMetersPerSecond,
       cumulativeDistanceMeters: optionalDouble(initial["cumulativeDistanceMeters"]) ?? 0,
       lastAnnouncedDistanceIndex: optionalDouble(initial["lastAnnouncedDistanceIndex"]).map(Int.init) ?? 0,
       lastAnnouncedTimeIndex: optionalDouble(initial["lastAnnouncedTimeIndex"]).map(Int.init) ?? 0,
@@ -81,16 +84,16 @@ final class NativeSharedVectorsTests: XCTestCase {
       lastElapsedSeconds: optionalDouble(initial["lastElapsedSeconds"]).map(Int.init) ?? 0,
       lastAnnouncementDistanceMeters: optionalDouble(initial["lastAnnouncementDistanceMeters"]) ?? 0,
       lastAnnouncementElapsedSeconds:
-        optionalDouble(initial["lastAnnouncementElapsedSeconds"]).map(Int.init) ?? 0)
+        optionalDouble(initial["lastAnnouncementElapsedSeconds"]).map(Int.init) ?? 0,
+      filter: AnnouncementFilterState.fromMap(initial["filter"] as? [String: Any]))
   }
 
   func testGeoDistanceVectors() throws {
     let json = try load("geo_distance_vectors.json")
     let tolerance = double(json["toleranceMeters"])
     for spec in try array(json, "cases") {
-      let actual = GeoDistance.haversineMeters(
-        lat1: double(spec["lat1"]), lon1: double(spec["lon1"]),
-        lat2: double(spec["lat2"]), lon2: double(spec["lon2"]))
+      let actual = MovementAutoPauseDetector.haversineMeters(
+        double(spec["lat1"]), double(spec["lon1"]), double(spec["lat2"]), double(spec["lon2"]))
       XCTAssertEqual(
         actual, double(spec["meters"]), accuracy: tolerance, spec["name"] as? String ?? "?")
     }
@@ -155,6 +158,7 @@ final class NativeSharedVectorsTests: XCTestCase {
             state: current,
             latitude: double(step["latitude"]),
             longitude: double(step["longitude"]),
+            timeMillis: try XCTUnwrap((step["timeMillis"] as? NSNumber)?.int64Value, label),
             elapsedSeconds: int(step["elapsedSeconds"]),
             isNewSegment: step["isNewSegment"] as? Bool ?? false)
         } else {

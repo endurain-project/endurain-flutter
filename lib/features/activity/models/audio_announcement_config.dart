@@ -2,6 +2,7 @@ import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
 import 'package:endurain/features/activity/models/split_interval.dart';
+import 'package:endurain/features/activity/services/activity_track_outlier_filter.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 
 enum AudioAnnouncementMetric {
@@ -42,6 +43,7 @@ class AudioAnnouncementConfig {
     this.autoPausedMessage = '',
     this.autoResumedMessage = '',
     this.noPaceMessage = '',
+    required this.maxSpeedMetersPerSecond,
   });
 
   /// Sentinel substituted into the unit templates in place of a real value.
@@ -73,6 +75,11 @@ class AudioAnnouncementConfig {
   /// the app shows (`ActivityStatsFormatter.minPaceMetersPerSecond`); the
   /// native speech builders apply the same cutoff.
   final String noPaceMessage;
+
+  /// The fastest step the native announcer counts as distance
+  /// ([ActivityTrackOutlierFilter.maxSpeedMetersPerSecond]), so a spoken split
+  /// covers the same distance as the one on screen.
+  final double maxSpeedMetersPerSecond;
 
   /// Builds the config for [activityType] from the current [settings], the
   /// type's split [interval], [measurementSystem], and localized strings in
@@ -127,6 +134,8 @@ class AudioAnnouncementConfig {
       autoPausedMessage: l10n.audioAnnouncementsAutoPaused,
       autoResumedMessage: l10n.audioAnnouncementsAutoResumed,
       noPaceMessage: l10n.audioAnnouncementsNoPace,
+      maxSpeedMetersPerSecond:
+          ActivityTrackOutlierFilter.maxSpeedMetersPerSecond(activityType),
     );
   }
 
@@ -148,6 +157,7 @@ class AudioAnnouncementConfig {
       'autoPausedMessage': autoPausedMessage,
       'autoResumedMessage': autoResumedMessage,
       'noPaceMessage': noPaceMessage,
+      'maxSpeedMetersPerSecond': maxSpeedMetersPerSecond,
     };
   }
 }

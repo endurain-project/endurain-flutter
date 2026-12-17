@@ -435,6 +435,7 @@ void main() {
       addTearDown(service.dispose);
 
       const config = AudioAnnouncementConfig(
+        maxSpeedMetersPerSecond: 12,
         enabled: true,
         duckOtherAudio: true,
         intervalUnit: SplitIntervalUnit.distance,
@@ -464,6 +465,7 @@ void main() {
       addTearDown(service.dispose);
 
       const config = AudioAnnouncementConfig(
+        maxSpeedMetersPerSecond: 12,
         enabled: true,
         duckOtherAudio: false,
         intervalUnit: SplitIntervalUnit.time,

@@ -466,7 +466,7 @@ class ActivityRecorderChannel(
     }
 
     companion object {
-        const val PAYLOAD_VERSION = 6
+        const val PAYLOAD_VERSION = 7
 
         const val METHOD_CHANNEL = "endurain/activity_recorder/methods"
         const val EVENT_CHANNEL = "endurain/activity_recorder/events"

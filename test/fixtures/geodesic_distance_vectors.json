@@ -1,0 +1,114 @@
+{
+  "description": "Shared geodesic distance vectors: Vincenty's inverse formula on the WGS-84 ellipsoid (a = 6378137 m, b = 6356752.314245 m, f = 1/298.257223563, iterated until lambda changes by at most 1e-12), the distance the server measures an uploaded track with. Loaded by the Dart geo_distance_test (geoDistanceMeters), the Kotlin GeodesicDistanceTest and the Swift NativeSharedVectorsTests. Expected values come from the Dart geoDistanceMeters (latlong2's Vincenty); the Flinders Peak to Buninyong case matches Vincenty's own 1975 reference, 54972.271 m. Compare with toleranceMeters.",
+  "toleranceMeters": 1e-06,
+  "cases": [
+    {
+      "name": "coincident points",
+      "from": {
+        "latitude": 38.7223,
+        "longitude": -9.1393
+      },
+      "to": {
+        "latitude": 38.7223,
+        "longitude": -9.1393
+      },
+      "meters": 0.0
+    },
+    {
+      "name": "a three metre step north",
+      "from": {
+        "latitude": 38.7223,
+        "longitude": -9.1393
+      },
+      "to": {
+        "latitude": 38.72232702,
+        "longitude": -9.1393
+      },
+      "meters": 2.999495281608851
+    },
+    {
+      "name": "a 300 m step north",
+      "from": {
+        "latitude": 38.7,
+        "longitude": -9.1
+      },
+      "to": {
+        "latitude": 38.7027,
+        "longitude": -9.1
+      },
+      "meters": 299.7264302061284
+    },
+    {
+      "name": "a diagonal step in Lisbon",
+      "from": {
+        "latitude": 38.7223,
+        "longitude": -9.1393
+      },
+      "to": {
+        "latitude": 38.7231,
+        "longitude": -9.1384
+      },
+      "meters": 118.37498539374131
+    },
+    {
+      "name": "along the equator",
+      "from": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "to": {
+        "latitude": 0.0,
+        "longitude": 0.01
+      },
+      "meters": 1113.1949077920324
+    },
+    {
+      "name": "across the antimeridian",
+      "from": {
+        "latitude": -16.5,
+        "longitude": 179.9995
+      },
+      "to": {
+        "latitude": -16.5004,
+        "longitude": -179.9998
+      },
+      "meters": 86.8604320735959
+    },
+    {
+      "name": "near the pole",
+      "from": {
+        "latitude": 89.5,
+        "longitude": 10.0
+      },
+      "to": {
+        "latitude": 89.501,
+        "longitude": 40.0
+      },
+      "meters": 28879.473420571914
+    },
+    {
+      "name": "southern hemisphere",
+      "from": {
+        "latitude": -33.8688,
+        "longitude": 151.2093
+      },
+      "to": {
+        "latitude": -33.8721,
+        "longitude": 151.2155
+      },
+      "meters": 680.4859184411193
+    },
+    {
+      "name": "Flinders Peak to Buninyong (Vincenty 1975 reference 54972.271 m)",
+      "from": {
+        "latitude": -37.95103341666667,
+        "longitude": 144.42486788888888
+      },
+      "to": {
+        "latitude": -37.65282113888889,
+        "longitude": 143.92649552777777
+      },
+      "meters": 54972.271138658616
+    }
+  ]
+}

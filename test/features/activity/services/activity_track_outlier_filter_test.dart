@@ -1,9 +1,15 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/services/activity_track_outlier_filter.dart';
+import 'package:endurain/features/activity/services/geo_distance.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('shared vectors', _sharedVectors);
+
   group('ActivityTrackOutlierFilter', () {
     const filter = ActivityTrackOutlierFilter();
 
@@ -165,3 +171,95 @@ class _CollectingSink implements TrackPointSink {
   @override
   void addPoint(ActivityTrackPoint point) => segments.last.add(point);
 }
+
+/// Runs test/fixtures/track_outlier_filter_vectors.json, which the Kotlin and
+/// Swift announcers' filters also run.
+void _sharedVectors() {
+  final fixture = jsonDecode(
+    File('test/fixtures/track_outlier_filter_vectors.json').readAsStringSync(),
+  ) as Map<String, Object?>;
+  final tolerance = (fixture['toleranceMeters']! as num).toDouble();
+
+  for (final raw in fixture['cases']! as List<Object?>) {
+    final vector = raw! as Map<String, Object?>;
+    test(vector['name']! as String, () {
+      final type = ActivityType.values.firstWhere(
+        (candidate) => candidate.apiValue == vector['activityType'],
+      );
+      expect(
+        ActivityTrackOutlierFilter.maxSpeedMetersPerSecond(type),
+        (vector['maxSpeedMetersPerSecond']! as num).toDouble(),
+      );
+      final input = [
+        for (final segment in vector['segments']! as List<Object?>)
+          [
+            for (final fix in segment! as List<Object?>)
+              _vectorPoint(fix! as Map<String, Object?>),
+          ],
+      ];
+      final stream = const ActivityTrackOutlierFilter().start(type);
+      final sink = _CollectingSink();
+      for (final segment in input) {
+        stream.startSegment(sink);
+        for (final point in segment) {
+          stream.addPoint(point, sink);
+        }
+      }
+      List<List<List<int>>> refs() => [
+        for (final segment in sink.segments)
+          [for (final point in segment) _refOf(input, point)],
+      ];
+
+      final kept = refs();
+      expect(kept, _expectedRefs(vector['kept']));
+      var distance = 0.0;
+      for (final segment in sink.segments) {
+        for (var i = 1; i < segment.length; i++) {
+          distance += geoDistanceMeters(
+            segment[i - 1].latitude,
+            segment[i - 1].longitude,
+            segment[i].latitude,
+            segment[i].longitude,
+          );
+        }
+      }
+      expect(
+        distance,
+        closeTo((vector['keptDistanceMeters']! as num).toDouble(), tolerance),
+      );
+
+      stream.finish(sink);
+      expect(refs(), _expectedRefs(vector['keptAfterFinish']));
+    });
+  }
+}
+
+ActivityTrackPoint _vectorPoint(Map<String, Object?> fix) => ActivityTrackPoint(
+  latitude: (fix['latitude']! as num).toDouble(),
+  longitude: (fix['longitude']! as num).toDouble(),
+  timestamp: DateTime.fromMillisecondsSinceEpoch(
+    fix['timeMillis']! as int,
+    isUtc: true,
+  ),
+);
+
+List<int> _refOf(
+  List<List<ActivityTrackPoint>> input,
+  ActivityTrackPoint point,
+) {
+  for (var s = 0; s < input.length; s++) {
+    final i = input[s].indexWhere((candidate) => identical(candidate, point));
+    if (i >= 0) {
+      return [s, i];
+    }
+  }
+  throw StateError('kept a fix that was never added');
+}
+
+List<List<List<int>>> _expectedRefs(Object? raw) => [
+  for (final segment in raw! as List<Object?>)
+    [
+      for (final ref in segment! as List<Object?>)
+        [for (final value in ref! as List<Object?>) value! as int],
+    ],
+];

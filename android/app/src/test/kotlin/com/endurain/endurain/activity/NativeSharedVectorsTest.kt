@@ -42,6 +42,10 @@ class NativeSharedVectorsTest {
             metricLabel = config.getString("metricLabel"),
             messageTemplate = config.getString("messageTemplate"),
             noPaceMessage = config.optString("noPaceMessage", ""),
+            maxSpeedMetersPerSecond = config.optDouble(
+                "maxSpeedMetersPerSecond",
+                AnnouncementStateData.NO_SPEED_CAP,
+            ),
         )
         if (initial == null) {
             return base
@@ -64,6 +68,7 @@ class NativeSharedVectorsTest {
                 "lastAnnouncementElapsedSeconds",
                 base.lastAnnouncementElapsedSeconds,
             ),
+            filter = AnnouncementFilterState.fromJson(initial.optJSONObject("filter")),
         )
     }
 
@@ -155,6 +160,7 @@ class NativeSharedVectorsTest {
                         state = state,
                         latitude = step.getDouble("latitude"),
                         longitude = step.getDouble("longitude"),
+                        timeMillis = step.getLong("timeMillis"),
                         elapsedSeconds = step.getInt("elapsedSeconds"),
                         isNewSegment = step.getBoolean("isNewSegment"),
                     )

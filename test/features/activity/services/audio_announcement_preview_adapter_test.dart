@@ -9,6 +9,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   const config = AudioAnnouncementConfig(
+    maxSpeedMetersPerSecond: 12,
     enabled: true,
     duckOtherAudio: false,
     intervalUnit: SplitIntervalUnit.time,

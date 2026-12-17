@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The first tab is now called Record and has a record icon.
 - The split length for each activity type is set on a new Splits page in Settings and is shared by the on-screen splits and the spoken announcements, which are spoken at the end of each split. The Audio Announcements page keeps the master switch, ducking and a per-activity on/off. Your existing announcement intervals are kept.
+- Spoken announcements now measure distance the way the recording screen does, so a spoken split falls where the on-screen split ends.
 
 ## [v0.13.1+29] - 2026-12-17
 

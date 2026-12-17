@@ -1,5 +1,5 @@
 {
-  "description": "Shared GeoDistance.haversineMeters vectors (sphere radius 6371000 m). Loaded by the Kotlin and Swift tests; Dart is not a consumer: lib/features/activity/services/geo_distance.dart uses Vincenty on the WGS-84 ellipsoid (to match the server), not this haversine. Expected values come from an independent Python haversine and are hand-checked: one degree of arc on that sphere is 6371000*pi/180 = 111194.93 m, so one arc-minute is 1853.25 m and an antipodal pair is pi*6371000 = 20015086.80 m. Compare with toleranceMeters.",
+  "description": "Shared haversine vectors (sphere radius 6371000 m) for the distance the auto-pause detectors judge movement by: the Kotlin GeoDistance.haversineMeters and the Swift MovementAutoPauseDetector.haversineMeters. Dart and the announcers measure the track with geodesic_distance_vectors.json instead. Expected values come from an independent Python haversine and are hand-checked: one degree of arc on that sphere is 6371000*pi/180 = 111194.93 m, so one arc-minute is 1853.25 m and an antipodal pair is pi*6371000 = 20015086.80 m. Compare with toleranceMeters.",
   "toleranceMeters": 0.01,
   "cases": [
     {

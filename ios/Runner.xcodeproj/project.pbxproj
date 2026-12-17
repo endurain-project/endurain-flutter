@@ -23,7 +23,8 @@
 		AA00000000000000000000B5 /* ActivityRecorderChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A5 /* ActivityRecorderChannel.swift */; };
 		AA00000000000000000000C9 /* MovementAutoPauseDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C8 /* MovementAutoPauseDetector.swift */; };
 		BB00000000000000000000B1 /* MovementAutoPauseDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000000000000A1 /* MovementAutoPauseDetectorTests.swift */; };
-		AA00000000000000000000B6 /* GeoDistance.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A6 /* GeoDistance.swift */; };
+		AA00000000000000000000B6 /* GeodesicDistance.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A6 /* GeodesicDistance.swift */; };
+		AA000000000000000000010B /* AnnouncementDistanceFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000010A /* AnnouncementDistanceFilter.swift */; };
 		AA00000000000000000000B7 /* AnnouncementThresholdCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */; };
 		AA00000000000000000000B8 /* AnnouncementModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A8 /* AnnouncementModels.swift */; };
 		AA00000000000000000000B9 /* AnnouncementSpeechBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A9 /* AnnouncementSpeechBuilder.swift */; };
@@ -32,7 +33,7 @@
 		AA00000000000000000000BC /* SessionTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AC /* SessionTiming.swift */; };
 		AA00000000000000000000E2 /* LiveLocationSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000E1 /* LiveLocationSource.swift */; };
 		AA00000000000000000000F6 /* CoreLocationActivityRecorder+AutoPause.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000F5 /* CoreLocationActivityRecorder+AutoPause.swift */; };
-		AA00000000000000000000BD /* GeoDistanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AD /* GeoDistanceTests.swift */; };
+		AA00000000000000000000BD /* AnnouncementDistanceFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AD /* AnnouncementDistanceFilterTests.swift */; };
 		AA00000000000000000000BE /* AnnouncementThresholdCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AE /* AnnouncementThresholdCalculatorTests.swift */; };
 		AA00000000000000000000BF /* AnnouncementSpeechBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AF /* AnnouncementSpeechBuilderTests.swift */; };
 		AA00000000000000000000C0 /* AnnouncementModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C1 /* AnnouncementModelsTests.swift */; };
@@ -275,7 +276,8 @@
 		AA00000000000000000000A4 /* CoreLocationActivityRecorder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/CoreLocationActivityRecorder.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A5 /* ActivityRecorderChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/ActivityRecorderChannel.swift; sourceTree = "<group>"; };
 		AA00000000000000000000C8 /* MovementAutoPauseDetector.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/MovementAutoPauseDetector.swift; sourceTree = "<group>"; };
-		AA00000000000000000000A6 /* GeoDistance.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/GeoDistance.swift; sourceTree = "<group>"; };
+		AA00000000000000000000A6 /* GeodesicDistance.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/GeodesicDistance.swift; sourceTree = "<group>"; };
+		AA000000000000000000010A /* AnnouncementDistanceFilter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementDistanceFilter.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementThresholdCalculator.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A8 /* AnnouncementModels.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementModels.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A9 /* AnnouncementSpeechBuilder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementSpeechBuilder.swift; sourceTree = "<group>"; };
@@ -284,7 +286,7 @@
 		AA00000000000000000000AC /* SessionTiming.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/SessionTiming.swift; sourceTree = "<group>"; };
 		AA00000000000000000000E1 /* LiveLocationSource.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/LiveLocationSource.swift; sourceTree = "<group>"; };
 		AA00000000000000000000F5 /* CoreLocationActivityRecorder+AutoPause.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Activity/CoreLocationActivityRecorder+AutoPause.swift"; sourceTree = "<group>"; };
-		AA00000000000000000000AD /* GeoDistanceTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GeoDistanceTests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000AD /* AnnouncementDistanceFilterTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementDistanceFilterTests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000AE /* AnnouncementThresholdCalculatorTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementThresholdCalculatorTests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000AF /* AnnouncementSpeechBuilderTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementSpeechBuilderTests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000C1 /* AnnouncementModelsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementModelsTests.swift; sourceTree = "<group>"; };
@@ -439,7 +441,7 @@
 			children = (
 				331C807B294A618700263BE5 /* RunnerTests.swift */,
 				BB00000000000000000000A1 /* MovementAutoPauseDetectorTests.swift */,
-				AA00000000000000000000AD /* GeoDistanceTests.swift */,
+				AA00000000000000000000AD /* AnnouncementDistanceFilterTests.swift */,
 				EE0000000000000000000A01 /* NativeSharedVectorsTests.swift */,
 				AA00000000000000000000AE /* AnnouncementThresholdCalculatorTests.swift */,
 				AA00000000000000000000AF /* AnnouncementSpeechBuilderTests.swift */,
@@ -516,7 +518,8 @@
 				AA00000000000000000000A3 /* ActivityRecorderCoordinator.swift */,
 				AA00000000000000000000A4 /* CoreLocationActivityRecorder.swift */,
 				AA00000000000000000000A5 /* ActivityRecorderChannel.swift */,
-				AA00000000000000000000A6 /* GeoDistance.swift */,
+				AA00000000000000000000A6 /* GeodesicDistance.swift */,
+				AA000000000000000000010A /* AnnouncementDistanceFilter.swift */,
 				AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */,
 				AA00000000000000000000A8 /* AnnouncementModels.swift */,
 				AA00000000000000000000A9 /* AnnouncementSpeechBuilder.swift */,
@@ -952,7 +955,7 @@
 			files = (
 				331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */,
 				BB00000000000000000000B1 /* MovementAutoPauseDetectorTests.swift in Sources */,
-				AA00000000000000000000BD /* GeoDistanceTests.swift in Sources */,
+				AA00000000000000000000BD /* AnnouncementDistanceFilterTests.swift in Sources */,
 				EE0000000000000000000A02 /* NativeSharedVectorsTests.swift in Sources */,
 				AA00000000000000000000BE /* AnnouncementThresholdCalculatorTests.swift in Sources */,
 				AA00000000000000000000BF /* AnnouncementSpeechBuilderTests.swift in Sources */,
@@ -984,7 +987,8 @@
 				AA00000000000000000000B5 /* ActivityRecorderChannel.swift in Sources */,
 				AA00000000000000000000C9 /* MovementAutoPauseDetector.swift in Sources */,
 				5A0000000000000000000003 /* MovementSample+Location.swift in Sources */,
-				AA00000000000000000000B6 /* GeoDistance.swift in Sources */,
+				AA00000000000000000000B6 /* GeodesicDistance.swift in Sources */,
+				AA000000000000000000010B /* AnnouncementDistanceFilter.swift in Sources */,
 				AA00000000000000000000B7 /* AnnouncementThresholdCalculator.swift in Sources */,
 				AA00000000000000000000B8 /* AnnouncementModels.swift in Sources */,
 				AA00000000000000000000B9 /* AnnouncementSpeechBuilder.swift in Sources */,

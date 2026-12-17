@@ -166,6 +166,7 @@ void main() {
 
     test('includes the audio announcement config when provided', () async {
       const config = AudioAnnouncementConfig(
+        maxSpeedMetersPerSecond: 12,
         enabled: true,
         duckOtherAudio: true,
         intervalUnit: SplitIntervalUnit.distance,
@@ -204,6 +205,7 @@ void main() {
       expect(sent['autoPausedMessage'], 'Recording paused');
       expect(sent['autoResumedMessage'], 'Recording resumed');
       expect(sent['noPaceMessage'], 'No pace');
+      expect(sent['maxSpeedMetersPerSecond'], 12);
     });
 
     test('omits the audio announcement config when absent', () async {

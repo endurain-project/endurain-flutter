@@ -32,6 +32,7 @@ class AnnouncementModelsTest {
         autoPausedMessage = "Enregistrement en pause",
         autoResumedMessage = "Enregistrement repris",
         noPaceMessage = "Pas d'allure",
+        maxSpeedMetersPerSecond = 35.0,
         cumulativeDistanceMeters = 4321.5,
         lastAnnouncedDistanceIndex = 4,
         lastAnnouncedTimeIndex = 2,
@@ -40,6 +41,16 @@ class AnnouncementModelsTest {
         lastElapsedSeconds = 1234,
         lastAnnouncementDistanceMeters = 2500.0,
         lastAnnouncementElapsedSeconds = 600,
+        filter = AnnouncementFilterState(
+            inSegment = true,
+            head = listOf(
+                AnnouncementFix(38.7169, -9.1399, 1_767_225_601_000L, 1233),
+                AnnouncementFix(38.7170, -9.1399, 1_767_225_602_000L, 1234),
+            ),
+            headSettled = false,
+            lastKept = AnnouncementFix(38.7168, -9.1399, 1_767_225_600_000L, 1232),
+            drops = 2,
+        ),
     )
 
     @Test
@@ -97,6 +108,7 @@ class AnnouncementModelsTest {
             "autoPausedMessage" to "Recording paused",
             "autoResumedMessage" to "Recording resumed",
             "noPaceMessage" to "No pace",
+            "maxSpeedMetersPerSecond" to 12,
         )
 
         val state = AnnouncementStateData.fromStartArguments(args)
@@ -108,6 +120,7 @@ class AnnouncementModelsTest {
         assertEquals("Recording paused", state?.transitionMessage(autoPaused = true))
         assertEquals("Recording resumed", state?.transitionMessage(autoPaused = false))
         assertEquals("No pace", state?.noPaceMessage)
+        assertEquals(12.0, state?.maxSpeedMetersPerSecond ?: -1.0, 0.0)
         // Progress fields always start clean for a brand-new recording.
         assertEquals(0.0, state?.cumulativeDistanceMeters ?: -1.0, 0.0)
         assertEquals(0, state?.lastAnnouncedDistanceIndex)
@@ -148,6 +161,22 @@ class AnnouncementModelsTest {
         json.remove("noPaceMessage")
 
         assertEquals("", AnnouncementStateData.fromJson(json)?.noPaceMessage)
+    }
+
+    @Test
+    fun stateSavedBeforeTheFilterCapsNothingAndStartsTheFilterAfresh() {
+        val json = sampleState().toJson()
+        json.remove("maxSpeedMetersPerSecond")
+        json.remove("filter")
+
+        val state = AnnouncementStateData.fromJson(json)
+
+        assertEquals(
+            AnnouncementStateData.NO_SPEED_CAP,
+            state?.maxSpeedMetersPerSecond ?: -1.0,
+            0.0,
+        )
+        assertEquals(AnnouncementFilterState(), state?.filter)
     }
 
     @Test

@@ -3,6 +3,7 @@ import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
 import 'package:endurain/features/activity/models/split_interval.dart';
+import 'package:endurain/features/activity/services/activity_track_outlier_filter.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -189,6 +190,10 @@ void main() {
       expect(map['autoPausedMessage'], 'Recording paused');
       expect(map['autoResumedMessage'], 'Recording resumed');
       expect(map['noPaceMessage'], l10n.audioAnnouncementsNoPace);
+      expect(
+        map['maxSpeedMetersPerSecond'],
+        ActivityTrackOutlierFilter.maxSpeedMetersPerSecond(ActivityType.run),
+      );
     });
   });
 }
