@@ -929,6 +929,106 @@
   "@activityTypeWalk": {
     "description": "Activity type label for walking - Used in: activity_type_picker.dart"
   },
+  "activityTypeTrailRun": "Trail run",
+  "@activityTypeTrailRun": {
+    "description": "Activity type label for trail running - Used in: activity_type_picker.dart"
+  },
+  "activityTypeTrackRun": "Track run",
+  "@activityTypeTrackRun": {
+    "description": "Activity type label for running on a track - Used in: activity_type_picker.dart"
+  },
+  "activityTypeGravelRide": "Gravel ride",
+  "@activityTypeGravelRide": {
+    "description": "Activity type label for gravel cycling - Used in: activity_type_picker.dart"
+  },
+  "activityTypeMtbRide": "Mountain bike ride",
+  "@activityTypeMtbRide": {
+    "description": "Activity type label for mountain biking - Used in: activity_type_picker.dart"
+  },
+  "activityTypeCommutingRide": "Commuting ride",
+  "@activityTypeCommutingRide": {
+    "description": "Activity type label for commuting by bike - Used in: activity_type_picker.dart"
+  },
+  "activityTypeEbikeRide": "E-bike ride",
+  "@activityTypeEbikeRide": {
+    "description": "Activity type label for electric bike rides - Used in: activity_type_picker.dart"
+  },
+  "activityTypeEbikeMountainRide": "E-mountain bike ride",
+  "@activityTypeEbikeMountainRide": {
+    "description": "Activity type label for electric mountain bike rides - Used in: activity_type_picker.dart"
+  },
+  "activityTypeSnowShoeing": "Snowshoeing",
+  "@activityTypeSnowShoeing": {
+    "description": "Activity type label for snowshoeing - Used in: activity_type_picker.dart"
+  },
+  "activityTypeSailing": "Sailing",
+  "@activityTypeSailing": {
+    "description": "Activity type label for sailing - Used in: activity_type_picker.dart"
+  },
+  "activityTypeRowing": "Rowing",
+  "@activityTypeRowing": {
+    "description": "Activity type label for rowing - Used in: activity_type_picker.dart"
+  },
+  "activityTypeKayaking": "Kayaking",
+  "@activityTypeKayaking": {
+    "description": "Activity type label for kayaking - Used in: activity_type_picker.dart"
+  },
+  "activityTypeStandUpPaddling": "Stand-up paddling",
+  "@activityTypeStandUpPaddling": {
+    "description": "Activity type label for stand-up paddling - Used in: activity_type_picker.dart"
+  },
+  "activityTypeSurf": "Surfing",
+  "@activityTypeSurf": {
+    "description": "Activity type label for surfing - Used in: activity_type_picker.dart"
+  },
+  "activityTypeWindsurf": "Windsurfing",
+  "@activityTypeWindsurf": {
+    "description": "Activity type label for windsurfing - Used in: activity_type_picker.dart"
+  },
+  "activityTypeOpenWaterSwimming": "Open water swim",
+  "@activityTypeOpenWaterSwimming": {
+    "description": "Activity type label for open water swimming - Used in: activity_type_picker.dart"
+  },
+  "activityTypeAlpineSki": "Alpine skiing",
+  "@activityTypeAlpineSki": {
+    "description": "Activity type label for alpine skiing - Used in: activity_type_picker.dart"
+  },
+  "activityTypeNordicSki": "Cross-country skiing",
+  "@activityTypeNordicSki": {
+    "description": "Activity type label for cross-country skiing - Used in: activity_type_picker.dart"
+  },
+  "activityTypeSnowboard": "Snowboarding",
+  "@activityTypeSnowboard": {
+    "description": "Activity type label for snowboarding - Used in: activity_type_picker.dart"
+  },
+  "activityTypeIceSkate": "Ice skating",
+  "@activityTypeIceSkate": {
+    "description": "Activity type label for ice skating - Used in: activity_type_picker.dart"
+  },
+  "activityTypeInlineSkating": "Inline skating",
+  "@activityTypeInlineSkating": {
+    "description": "Activity type label for inline skating - Used in: activity_type_picker.dart"
+  },
+  "activityTypeGroupRunning": "Running",
+  "@activityTypeGroupRunning": {
+    "description": "Activity type picker section title for running types - Used in: activity_type_picker.dart"
+  },
+  "activityTypeGroupCycling": "Cycling",
+  "@activityTypeGroupCycling": {
+    "description": "Activity type picker section title for cycling types - Used in: activity_type_picker.dart"
+  },
+  "activityTypeGroupWalking": "Walking & hiking",
+  "@activityTypeGroupWalking": {
+    "description": "Activity type picker section title for walking and hiking types - Used in: activity_type_picker.dart"
+  },
+  "activityTypeGroupWater": "Water sports",
+  "@activityTypeGroupWater": {
+    "description": "Activity type picker section title for water sport types - Used in: activity_type_picker.dart"
+  },
+  "activityTypeGroupWinter": "Winter sports",
+  "@activityTypeGroupWinter": {
+    "description": "Activity type picker section title for winter sport types - Used in: activity_type_picker.dart"
+  },
   "activityUploadFailed": "Upload failed",
   "@activityUploadFailed": {
     "description": "Activity upload failed status label - Used in: activity_upload_status_panel.dart"

@@ -731,6 +731,81 @@ class AppLocalizationsTr extends AppLocalizations {
   String get activityTypeWalk => 'Yürüyüş';
 
   @override
+  String get activityTypeTrailRun => 'Patika koşusu';
+
+  @override
+  String get activityTypeTrackRun => 'Pist koşusu';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel bisiklet';
+
+  @override
+  String get activityTypeMtbRide => 'Dağ bisikleti';
+
+  @override
+  String get activityTypeCommutingRide => 'İşe bisikletle gidiş';
+
+  @override
+  String get activityTypeEbikeRide => 'Elektrikli bisiklet';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Elektrikli dağ bisikleti';
+
+  @override
+  String get activityTypeSnowShoeing => 'Kar ayakkabısı yürüyüşü';
+
+  @override
+  String get activityTypeSailing => 'Yelken';
+
+  @override
+  String get activityTypeRowing => 'Kürek';
+
+  @override
+  String get activityTypeKayaking => 'Kano';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Ayakta kürek (SUP)';
+
+  @override
+  String get activityTypeSurf => 'Sörf';
+
+  @override
+  String get activityTypeWindsurf => 'Rüzgâr sörfü';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Açık su yüzme';
+
+  @override
+  String get activityTypeAlpineSki => 'Alp kayağı';
+
+  @override
+  String get activityTypeNordicSki => 'Kayakla kros';
+
+  @override
+  String get activityTypeSnowboard => 'Snowboard';
+
+  @override
+  String get activityTypeIceSkate => 'Buz pateni';
+
+  @override
+  String get activityTypeInlineSkating => 'Paten';
+
+  @override
+  String get activityTypeGroupRunning => 'Koşu';
+
+  @override
+  String get activityTypeGroupCycling => 'Bisiklet';
+
+  @override
+  String get activityTypeGroupWalking => 'Yürüyüş ve doğa yürüyüşü';
+
+  @override
+  String get activityTypeGroupWater => 'Su sporları';
+
+  @override
+  String get activityTypeGroupWinter => 'Kış sporları';
+
+  @override
   String get activityUploadFailed => 'Yükleme başarısız oldu';
 
   @override

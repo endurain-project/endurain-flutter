@@ -102,6 +102,32 @@ void main() {
     expect(edits.single[1], ActivityType.hike);
   });
 
+  test('sets a trail run the server typed as a plain run', () async {
+    final record = await store(_record(ActivityType.trailRun));
+
+    final result = await apply(record, activity: _activity('run'));
+
+    expect(edits.single[1], ActivityType.trailRun);
+    expect(result.pendingServerTypeActivityId, isNull);
+  });
+
+  test('sets a gravel ride the server typed as a plain ride', () async {
+    final record = await store(_record(ActivityType.gravelRide));
+
+    await apply(record, activity: _activity('ride'));
+
+    expect(edits.single[1], ActivityType.gravelRide);
+  });
+
+  test('leaves a trail run the server did not type as a run alone', () async {
+    final record = await store(_record(ActivityType.trailRun));
+
+    await apply(record, activity: _activity('workout'));
+
+    expect(edits, isEmpty);
+    expect(await pendingOf(record), isNull);
+  });
+
   test('reads the activity itself when it is not handed one', () async {
     final record = await store(_record(ActivityType.walk));
 

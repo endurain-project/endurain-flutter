@@ -94,4 +94,104 @@ void main() {
       expect(await result, isNull);
     });
   });
+
+  group('sections', () {
+    Future<void> openSectioned(WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () {
+                result = showAdaptiveChoicePicker<String>(
+                  context: context,
+                  title: 'Pick one',
+                  cancelLabel: 'Dismiss',
+                  selected: 'b',
+                  choices: const [
+                    AdaptiveChoice(
+                      value: 'a',
+                      label: 'Alpha',
+                      sectionTitle: 'First',
+                    ),
+                    AdaptiveChoice(
+                      value: 'b',
+                      label: 'Beta',
+                      sectionTitle: 'First',
+                    ),
+                    AdaptiveChoice(
+                      value: 'c',
+                      label: 'Gamma',
+                      sectionTitle: 'Second',
+                    ),
+                  ],
+                );
+              },
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+    }
+
+    for (final apple in [false, true]) {
+      testWidgets('lists one titled section per group (apple: $apple)', (
+        tester,
+      ) async {
+        PlatformUtils.debugIsApplePlatformOverride = apple;
+        await openSectioned(tester);
+
+        expect(find.text('First'), findsOneWidget);
+        expect(find.text('Second'), findsOneWidget);
+        expect(find.byType(SimpleDialog), findsNothing);
+        expect(find.byType(CupertinoActionSheet), findsNothing);
+        expect(
+          find.byIcon(apple ? CupertinoIcons.check_mark : Icons.check),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('Gamma'));
+        await tester.pumpAndSettle();
+
+        expect(await result, 'c');
+      });
+    }
+
+    testWidgets('keeps the Apple sheet clear of a landscape side inset', (
+      tester,
+    ) async {
+      PlatformUtils.debugIsApplePlatformOverride = true;
+      const inset = 40.0;
+      tester.view.padding = FakeViewPadding(
+        left: inset * tester.view.devicePixelRatio,
+        right: inset * tester.view.devicePixelRatio,
+      );
+      addTearDown(tester.view.reset);
+      await openSectioned(tester);
+
+      final width =
+          tester.view.physicalSize.width / tester.view.devicePixelRatio;
+      expect(
+        tester.getRect(find.text('Pick one')).left,
+        greaterThanOrEqualTo(inset),
+      );
+      expect(
+        tester.getRect(find.text('Dismiss')).right,
+        lessThanOrEqualTo(width - inset),
+      );
+    });
+
+    testWidgets('the cancel button of the Apple sheet resolves to null', (
+      tester,
+    ) async {
+      PlatformUtils.debugIsApplePlatformOverride = true;
+      await openSectioned(tester);
+
+      await tester.tap(find.text('Dismiss'));
+      await tester.pumpAndSettle();
+
+      expect(await result, isNull);
+    });
+  });
 }

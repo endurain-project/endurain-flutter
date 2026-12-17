@@ -7,6 +7,16 @@ import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord.Companion.EXERCISE_TYPE_BIKING
 import androidx.health.connect.client.records.ExerciseSessionRecord.Companion.EXERCISE_TYPE_HIKING
+import androidx.health.connect.client.records.ExerciseSessionRecord.Companion.EXERCISE_TYPE_PADDLING
+import androidx.health.connect.client.records.ExerciseSessionRecord.Companion.EXERCISE_TYPE_ROWING
+import androidx.health.connect.client.records.ExerciseSessionRecord.Companion.EXERCISE_TYPE_SAILING
+import androidx.health.connect.client.records.ExerciseSessionRecord.Companion.EXERCISE_TYPE_SKATING
+import androidx.health.connect.client.records.ExerciseSessionRecord.Companion.EXERCISE_TYPE_SKIING
+import androidx.health.connect.client.records.ExerciseSessionRecord.Companion.EXERCISE_TYPE_SNOWBOARDING
+import androidx.health.connect.client.records.ExerciseSessionRecord.Companion.EXERCISE_TYPE_SNOWSHOEING
+import androidx.health.connect.client.records.ExerciseSessionRecord.Companion.EXERCISE_TYPE_SURFING
+import androidx.health.connect.client.records.ExerciseSessionRecord.Companion.EXERCISE_TYPE_SWIMMING_OPEN_WATER
+import androidx.health.connect.client.records.ExerciseSessionRecord.Companion.EXERCISE_TYPE_ICE_SKATING
 import androidx.health.connect.client.records.ExerciseSessionRecord.Companion.EXERCISE_TYPE_OTHER_WORKOUT
 import androidx.health.connect.client.records.ExerciseSessionRecord.Companion.EXERCISE_TYPE_RUNNING
 import androidx.health.connect.client.records.ExerciseSessionRecord.Companion.EXERCISE_TYPE_WALKING
@@ -55,6 +65,16 @@ class HealthWorkoutSaveTest {
             "BIKING" to EXERCISE_TYPE_BIKING,
             "WALKING" to EXERCISE_TYPE_WALKING,
             "HIKING" to EXERCISE_TYPE_HIKING,
+            "PADDLING" to EXERCISE_TYPE_PADDLING,
+            "ROWING" to EXERCISE_TYPE_ROWING,
+            "SAILING" to EXERCISE_TYPE_SAILING,
+            "SKATING" to EXERCISE_TYPE_SKATING,
+            "SKIING" to EXERCISE_TYPE_SKIING,
+            "SNOWBOARDING" to EXERCISE_TYPE_SNOWBOARDING,
+            "SNOWSHOEING" to EXERCISE_TYPE_SNOWSHOEING,
+            "SURFING" to EXERCISE_TYPE_SURFING,
+            "SWIMMING_OPEN_WATER" to EXERCISE_TYPE_SWIMMING_OPEN_WATER,
+            "ICE_SKATING" to EXERCISE_TYPE_ICE_SKATING,
             "OTHER_WORKOUT" to EXERCISE_TYPE_OTHER_WORKOUT,
         )
         val types = SharedFixtures.load("activity_type_vectors.json").getJSONArray("types")

@@ -745,6 +745,81 @@ class AppLocalizationsPl extends AppLocalizations {
   String get activityTypeWalk => 'Spacer';
 
   @override
+  String get activityTypeTrailRun => 'Bieg w terenie';
+
+  @override
+  String get activityTypeTrackRun => 'Bieg na bieżni';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel';
+
+  @override
+  String get activityTypeMtbRide => 'Rower górski';
+
+  @override
+  String get activityTypeCommutingRide => 'Dojazd rowerem';
+
+  @override
+  String get activityTypeEbikeRide => 'Rower elektryczny';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Elektryczny rower górski';
+
+  @override
+  String get activityTypeSnowShoeing => 'Wędrówka w rakietach śnieżnych';
+
+  @override
+  String get activityTypeSailing => 'Żeglarstwo';
+
+  @override
+  String get activityTypeRowing => 'Wioślarstwo';
+
+  @override
+  String get activityTypeKayaking => 'Kajakarstwo';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Stand up paddle';
+
+  @override
+  String get activityTypeSurf => 'Surfing';
+
+  @override
+  String get activityTypeWindsurf => 'Windsurfing';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Pływanie na wodach otwartych';
+
+  @override
+  String get activityTypeAlpineSki => 'Narciarstwo alpejskie';
+
+  @override
+  String get activityTypeNordicSki => 'Narciarstwo biegowe';
+
+  @override
+  String get activityTypeSnowboard => 'Snowboard';
+
+  @override
+  String get activityTypeIceSkate => 'Łyżwiarstwo';
+
+  @override
+  String get activityTypeInlineSkating => 'Rolki';
+
+  @override
+  String get activityTypeGroupRunning => 'Bieganie';
+
+  @override
+  String get activityTypeGroupCycling => 'Jazda na rowerze';
+
+  @override
+  String get activityTypeGroupWalking => 'Spacery i wędrówki';
+
+  @override
+  String get activityTypeGroupWater => 'Sporty wodne';
+
+  @override
+  String get activityTypeGroupWinter => 'Sporty zimowe';
+
+  @override
   String get activityUploadFailed => 'Przesyłanie nie powiodło się';
 
   @override

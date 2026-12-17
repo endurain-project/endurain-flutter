@@ -753,6 +753,81 @@ class AppLocalizationsCa extends AppLocalizations {
   String get activityTypeWalk => 'Caminada';
 
   @override
+  String get activityTypeTrailRun => 'Cursa de muntanya';
+
+  @override
+  String get activityTypeTrackRun => 'Cursa en pista';
+
+  @override
+  String get activityTypeGravelRide => 'Ciclisme de gravel';
+
+  @override
+  String get activityTypeMtbRide => 'Ciclisme de muntanya';
+
+  @override
+  String get activityTypeCommutingRide => 'Ciclisme urbà';
+
+  @override
+  String get activityTypeEbikeRide => 'Bicicleta elèctrica';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Bicicleta de muntanya elèctrica';
+
+  @override
+  String get activityTypeSnowShoeing => 'Raquetes de neu';
+
+  @override
+  String get activityTypeSailing => 'Vela';
+
+  @override
+  String get activityTypeRowing => 'Rem';
+
+  @override
+  String get activityTypeKayaking => 'Caiac';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Paddle surf';
+
+  @override
+  String get activityTypeSurf => 'Surf';
+
+  @override
+  String get activityTypeWindsurf => 'Windsurf';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Natació en aigües obertes';
+
+  @override
+  String get activityTypeAlpineSki => 'Esquí alpí';
+
+  @override
+  String get activityTypeNordicSki => 'Esquí nòrdic';
+
+  @override
+  String get activityTypeSnowboard => 'Snowboard';
+
+  @override
+  String get activityTypeIceSkate => 'Patinatge sobre gel';
+
+  @override
+  String get activityTypeInlineSkating => 'Patinatge en línia';
+
+  @override
+  String get activityTypeGroupRunning => 'Córrer';
+
+  @override
+  String get activityTypeGroupCycling => 'Ciclisme';
+
+  @override
+  String get activityTypeGroupWalking => 'Caminada i excursions';
+
+  @override
+  String get activityTypeGroupWater => 'Esports aquàtics';
+
+  @override
+  String get activityTypeGroupWinter => 'Esports d\'hivern';
+
+  @override
   String get activityUploadFailed => 'Ha fallat la pujada';
 
   @override

@@ -27,6 +27,12 @@ const List<HealthDataType> healthKitShareTypes = [
   HealthDataType.HEART_RATE,
   HealthDataType.DISTANCE_WALKING_RUNNING,
   HealthDataType.DISTANCE_CYCLING,
+  HealthDataType.DISTANCE_SWIMMING,
+  HealthDataType.DISTANCE_DOWNHILL_SNOW_SPORTS,
+  HealthDataType.DISTANCE_ROWING,
+  HealthDataType.DISTANCE_PADDLE_SPORTS,
+  HealthDataType.DISTANCE_CROSS_COUNTRY_SKIING,
+  HealthDataType.DISTANCE_SKATING_SPORTS,
   HealthDataType.ACTIVE_ENERGY_BURNED,
 ];
 

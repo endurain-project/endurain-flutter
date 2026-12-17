@@ -748,6 +748,81 @@ class AppLocalizationsRo extends AppLocalizations {
   String get activityTypeWalk => 'Mers pe jos';
 
   @override
+  String get activityTypeTrailRun => 'Alergare pe trasee';
+
+  @override
+  String get activityTypeTrackRun => 'Alergare pe pistă';
+
+  @override
+  String get activityTypeGravelRide => 'Ciclism gravel';
+
+  @override
+  String get activityTypeMtbRide => 'Ciclism montan';
+
+  @override
+  String get activityTypeCommutingRide => 'Ciclism de navetă';
+
+  @override
+  String get activityTypeEbikeRide => 'Bicicletă electrică';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Bicicletă montană electrică';
+
+  @override
+  String get activityTypeSnowShoeing => 'Drumeție cu rachete de zăpadă';
+
+  @override
+  String get activityTypeSailing => 'Navigație';
+
+  @override
+  String get activityTypeRowing => 'Canotaj';
+
+  @override
+  String get activityTypeKayaking => 'Caiac';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Stand-up paddle';
+
+  @override
+  String get activityTypeSurf => 'Surf';
+
+  @override
+  String get activityTypeWindsurf => 'Windsurf';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Înot în ape deschise';
+
+  @override
+  String get activityTypeAlpineSki => 'Schi alpin';
+
+  @override
+  String get activityTypeNordicSki => 'Schi fond';
+
+  @override
+  String get activityTypeSnowboard => 'Snowboard';
+
+  @override
+  String get activityTypeIceSkate => 'Patinaj pe gheață';
+
+  @override
+  String get activityTypeInlineSkating => 'Patinaj cu rolele';
+
+  @override
+  String get activityTypeGroupRunning => 'Alergare';
+
+  @override
+  String get activityTypeGroupCycling => 'Ciclism';
+
+  @override
+  String get activityTypeGroupWalking => 'Mers și drumeții';
+
+  @override
+  String get activityTypeGroupWater => 'Sporturi nautice';
+
+  @override
+  String get activityTypeGroupWinter => 'Sporturi de iarnă';
+
+  @override
   String get activityUploadFailed => 'Încărcarea a eșuat';
 
   @override

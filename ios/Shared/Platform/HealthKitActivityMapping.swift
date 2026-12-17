@@ -32,8 +32,36 @@ extension WatchActivityType {
     }
 
     /// The HealthKit activity type of an Endurain activity type string
-    /// (`ActivityType.apiValue`), or nil when it is not one of the four.
+    /// (`ActivityType.apiValue`): one of the four the watch records or one of
+    /// the phone-only types, or nil for any other.
     static func healthKitActivityType(forApiValue value: String) -> HKWorkoutActivityType? {
-        return WatchActivityType(rawValue: value)?.healthKitActivityType
+        if let watchType = WatchActivityType(rawValue: value) {
+            return watchType.healthKitActivityType
+        }
+        return phoneOnlyHealthKitActivityTypes[value]
     }
+
+    /// The types only the phone records, by `ActivityType.apiValue`.
+    private static let phoneOnlyHealthKitActivityTypes: [String: HKWorkoutActivityType] = [
+        "trail_run": .running,
+        "track_run": .running,
+        "gravel_ride": .cycling,
+        "mtb_ride": .cycling,
+        "commuting_ride": .cycling,
+        "ebike_ride": .cycling,
+        "ebike_mountain_ride": .cycling,
+        "snow_shoeing": .snowSports,
+        "sailing": .sailing,
+        "rowing": .rowing,
+        "kayaking": .paddleSports,
+        "stand_up_paddling": .paddleSports,
+        "surf": .surfingSports,
+        "windsurf": .surfingSports,
+        "open_water_swimming": .swimming,
+        "alpine_ski": .downhillSkiing,
+        "nordic_ski": .crossCountrySkiing,
+        "snowboard": .snowboarding,
+        "ice_skate": .skatingSports,
+        "inline_skating": .skatingSports,
+    ]
 }

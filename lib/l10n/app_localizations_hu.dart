@@ -748,6 +748,81 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityTypeWalk => 'Séta';
 
   @override
+  String get activityTypeTrailRun => 'Terepfutás';
+
+  @override
+  String get activityTypeTrackRun => 'Futás atlétikai pályán';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel kerékpározás';
+
+  @override
+  String get activityTypeMtbRide => 'Hegyi kerékpározás';
+
+  @override
+  String get activityTypeCommutingRide => 'Ingázás kerékpárral';
+
+  @override
+  String get activityTypeEbikeRide => 'Elektromos kerékpározás';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Elektromos hegyi kerékpározás';
+
+  @override
+  String get activityTypeSnowShoeing => 'Hótalpas túra';
+
+  @override
+  String get activityTypeSailing => 'Vitorlázás';
+
+  @override
+  String get activityTypeRowing => 'Evezés';
+
+  @override
+  String get activityTypeKayaking => 'Kajakozás';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Állóevezés';
+
+  @override
+  String get activityTypeSurf => 'Szörfözés';
+
+  @override
+  String get activityTypeWindsurf => 'Vitorlázó szörfözés';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Nyíltvízi úszás';
+
+  @override
+  String get activityTypeAlpineSki => 'Alpesi síelés';
+
+  @override
+  String get activityTypeNordicSki => 'Sífutás';
+
+  @override
+  String get activityTypeSnowboard => 'Snowboard';
+
+  @override
+  String get activityTypeIceSkate => 'Korcsolyázás';
+
+  @override
+  String get activityTypeInlineSkating => 'Görkorcsolyázás';
+
+  @override
+  String get activityTypeGroupRunning => 'Futás';
+
+  @override
+  String get activityTypeGroupCycling => 'Kerékpározás';
+
+  @override
+  String get activityTypeGroupWalking => 'Séta és túrázás';
+
+  @override
+  String get activityTypeGroupWater => 'Vízi sportok';
+
+  @override
+  String get activityTypeGroupWinter => 'Téli sportok';
+
+  @override
   String get activityUploadFailed => 'A feltöltés sikertelen';
 
   @override

@@ -739,6 +739,81 @@ class AppLocalizationsEt extends AppLocalizations {
   String get activityTypeWalk => 'Kõnd';
 
   @override
+  String get activityTypeTrailRun => 'Rajajooks';
+
+  @override
+  String get activityTypeTrackRun => 'Staadionijooks';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel-rattasõit';
+
+  @override
+  String get activityTypeMtbRide => 'Maastikurattasõit';
+
+  @override
+  String get activityTypeCommutingRide => 'Pendeldamine rattaga';
+
+  @override
+  String get activityTypeEbikeRide => 'Elektrijalgratas';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Elektriline maastikuratas';
+
+  @override
+  String get activityTypeSnowShoeing => 'Lumekingadega matk';
+
+  @override
+  String get activityTypeSailing => 'Purjetamine';
+
+  @override
+  String get activityTypeRowing => 'Sõudmine';
+
+  @override
+  String get activityTypeKayaking => 'Süstasõit';
+
+  @override
+  String get activityTypeStandUpPaddling => 'SUP-laud';
+
+  @override
+  String get activityTypeSurf => 'Surfamine';
+
+  @override
+  String get activityTypeWindsurf => 'Purjelauasõit';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Avaveeujumine';
+
+  @override
+  String get activityTypeAlpineSki => 'Mäesuusatamine';
+
+  @override
+  String get activityTypeNordicSki => 'Murdmaasuusatamine';
+
+  @override
+  String get activityTypeSnowboard => 'Lumelauasõit';
+
+  @override
+  String get activityTypeIceSkate => 'Uisutamine';
+
+  @override
+  String get activityTypeInlineSkating => 'Rulluisutamine';
+
+  @override
+  String get activityTypeGroupRunning => 'Jooks';
+
+  @override
+  String get activityTypeGroupCycling => 'Rattasõit';
+
+  @override
+  String get activityTypeGroupWalking => 'Kõnd ja matkamine';
+
+  @override
+  String get activityTypeGroupWater => 'Veespordid';
+
+  @override
+  String get activityTypeGroupWinter => 'Talispordid';
+
+  @override
   String get activityUploadFailed => 'Üleslaadimine ebaõnnestus';
 
   @override

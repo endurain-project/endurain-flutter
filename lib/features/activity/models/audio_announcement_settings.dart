@@ -41,7 +41,7 @@ class AudioAnnouncementInterval {
     ActivityType type, {
     MeasurementSystem measurementSystem = MeasurementSystem.metric,
   }) {
-    final distanceUnits = type == ActivityType.ride ? 5 : 1;
+    final distanceUnits = type.group == ActivityTypeGroup.cycling ? 5 : 1;
     final metersPerUnit = measurementSystem == MeasurementSystem.imperial
         ? UnitConversions.metersPerMile
         : UnitConversions.metersPerKilometer;

@@ -902,6 +902,106 @@
   "@activityTypeWalk": {
     "description": "Rótulo do tipo de atividade para caminhada urbana - Usado em: activity_type_picker.dart"
   },
+  "activityTypeTrailRun": "Corrida de trail",
+  "@activityTypeTrailRun": {
+    "description": "Rótulo do tipo de atividade para corrida de trail - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeTrackRun": "Corrida em pista",
+  "@activityTypeTrackRun": {
+    "description": "Rótulo do tipo de atividade para corrida em pista - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeGravelRide": "Ciclismo gravel",
+  "@activityTypeGravelRide": {
+    "description": "Rótulo do tipo de atividade para ciclismo gravel - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeMtbRide": "Ciclismo de montanha",
+  "@activityTypeMtbRide": {
+    "description": "Rótulo do tipo de atividade para ciclismo de montanha - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeCommutingRide": "Ciclismo urbano",
+  "@activityTypeCommutingRide": {
+    "description": "Rótulo do tipo de atividade para deslocação de bicicleta - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeEbikeRide": "Bicicleta elétrica",
+  "@activityTypeEbikeRide": {
+    "description": "Rótulo do tipo de atividade para bicicleta elétrica - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeEbikeMountainRide": "Bicicleta de montanha elétrica",
+  "@activityTypeEbikeMountainRide": {
+    "description": "Rótulo do tipo de atividade para bicicleta de montanha elétrica - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeSnowShoeing": "Raquetes de neve",
+  "@activityTypeSnowShoeing": {
+    "description": "Rótulo do tipo de atividade para raquetes de neve - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeSailing": "Vela",
+  "@activityTypeSailing": {
+    "description": "Rótulo do tipo de atividade para vela - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeRowing": "Remo",
+  "@activityTypeRowing": {
+    "description": "Rótulo do tipo de atividade para remo - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeKayaking": "Caiaque",
+  "@activityTypeKayaking": {
+    "description": "Rótulo do tipo de atividade para caiaque - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeStandUpPaddling": "Stand-up paddle",
+  "@activityTypeStandUpPaddling": {
+    "description": "Rótulo do tipo de atividade para stand-up paddle - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeSurf": "Surf",
+  "@activityTypeSurf": {
+    "description": "Rótulo do tipo de atividade para surf - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeWindsurf": "Windsurf",
+  "@activityTypeWindsurf": {
+    "description": "Rótulo do tipo de atividade para windsurf - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeOpenWaterSwimming": "Natação em águas abertas",
+  "@activityTypeOpenWaterSwimming": {
+    "description": "Rótulo do tipo de atividade para natação em águas abertas - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeAlpineSki": "Esqui alpino",
+  "@activityTypeAlpineSki": {
+    "description": "Rótulo do tipo de atividade para esqui alpino - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeNordicSki": "Esqui nórdico",
+  "@activityTypeNordicSki": {
+    "description": "Rótulo do tipo de atividade para esqui nórdico - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeSnowboard": "Snowboard",
+  "@activityTypeSnowboard": {
+    "description": "Rótulo do tipo de atividade para snowboard - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeIceSkate": "Patinagem no gelo",
+  "@activityTypeIceSkate": {
+    "description": "Rótulo do tipo de atividade para patinagem no gelo - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeInlineSkating": "Patinagem em linha",
+  "@activityTypeInlineSkating": {
+    "description": "Rótulo do tipo de atividade para patinagem em linha - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeGroupRunning": "Corrida",
+  "@activityTypeGroupRunning": {
+    "description": "Título da secção do seletor para tipos de corrida - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeGroupCycling": "Ciclismo",
+  "@activityTypeGroupCycling": {
+    "description": "Título da secção do seletor para tipos de ciclismo - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeGroupWalking": "Passeio e caminhada",
+  "@activityTypeGroupWalking": {
+    "description": "Título da secção do seletor para caminhada e passeio - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeGroupWater": "Desportos aquáticos",
+  "@activityTypeGroupWater": {
+    "description": "Título da secção do seletor para desportos aquáticos - Usado em: activity_type_picker.dart"
+  },
+  "activityTypeGroupWinter": "Desportos de inverno",
+  "@activityTypeGroupWinter": {
+    "description": "Título da secção do seletor para desportos de inverno - Usado em: activity_type_picker.dart"
+  },
   "activityUploadFailed": "Falha no envio",
   "@activityUploadFailed": {
     "description": "Estado de falha no envio de atividade - Usado em: activity_upload_status_panel.dart"

@@ -22,7 +22,7 @@ class GpxTrackPoint {
   final double? elevationMeters;
   final int? heartRate;
 
-  /// Cadence as the file holds it: for a run, the rate of one leg.
+  /// Cadence as the file holds it: on foot, the rate of one leg.
   final int? cadence;
   final int? powerWatts;
 }

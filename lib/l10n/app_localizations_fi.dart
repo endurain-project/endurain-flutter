@@ -742,6 +742,81 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activityTypeWalk => 'Kävely';
 
   @override
+  String get activityTypeTrailRun => 'Polkujuoksu';
+
+  @override
+  String get activityTypeTrackRun => 'Ratajuoksu';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel-pyöräily';
+
+  @override
+  String get activityTypeMtbRide => 'Maastopyöräily';
+
+  @override
+  String get activityTypeCommutingRide => 'Työmatkapyöräily';
+
+  @override
+  String get activityTypeEbikeRide => 'Sähköpyöräily';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Sähkömaastopyöräily';
+
+  @override
+  String get activityTypeSnowShoeing => 'Lumikenkäily';
+
+  @override
+  String get activityTypeSailing => 'Purjehdus';
+
+  @override
+  String get activityTypeRowing => 'Soutu';
+
+  @override
+  String get activityTypeKayaking => 'Melonta';
+
+  @override
+  String get activityTypeStandUpPaddling => 'SUP-lautailu';
+
+  @override
+  String get activityTypeSurf => 'Surffaus';
+
+  @override
+  String get activityTypeWindsurf => 'Purjelautailu';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Avovesiuinti';
+
+  @override
+  String get activityTypeAlpineSki => 'Alamäkihiihto';
+
+  @override
+  String get activityTypeNordicSki => 'Hiihto';
+
+  @override
+  String get activityTypeSnowboard => 'Lumilautailu';
+
+  @override
+  String get activityTypeIceSkate => 'Luistelu';
+
+  @override
+  String get activityTypeInlineSkating => 'Rullaluistelu';
+
+  @override
+  String get activityTypeGroupRunning => 'Juoksu';
+
+  @override
+  String get activityTypeGroupCycling => 'Pyöräily';
+
+  @override
+  String get activityTypeGroupWalking => 'Kävely ja vaellus';
+
+  @override
+  String get activityTypeGroupWater => 'Vesiurheilu';
+
+  @override
+  String get activityTypeGroupWinter => 'Talviurheilu';
+
+  @override
   String get activityUploadFailed => 'Lataus epäonnistui';
 
   @override

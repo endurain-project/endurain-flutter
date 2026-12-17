@@ -162,12 +162,10 @@ class ActivityStatsFormatter {
     return labels.minutesPerKilometer(formatDuration(secondsPerKilometer));
   }
 
-  /// Whether a recording of [activityType] shows pace rather than speed: a
-  /// run, walk or hike shows pace, a ride or other activity speed.
-  static bool showsPace(ActivityType? activityType) => switch (activityType) {
-    ActivityType.run || ActivityType.walk || ActivityType.hike => true,
-    ActivityType.ride || ActivityType.other || null => false,
-  };
+  /// Whether a recording of [activityType] shows pace rather than speed
+  /// ([ActivityType.isOnFoot]); an unset type shows speed.
+  static bool showsPace(ActivityType? activityType) =>
+      activityType?.isOnFoot ?? false;
 
   /// The live pace (a run) or speed (any other activity) of [stats]: the
   /// current speed, or the average one before there is a current speed.

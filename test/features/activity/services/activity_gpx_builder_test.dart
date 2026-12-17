@@ -208,9 +208,30 @@ void main() {
     });
 
     for (final type in [
-      ActivityType.ride,
+      ActivityType.trailRun,
       ActivityType.walk,
       ActivityType.hike,
+      ActivityType.snowShoeing,
+    ]) {
+      test('writes the cadence of a ${type.name} as one leg', () async {
+        final gpx = await buildGpx(
+          ActivityRecordingState(
+            status: ActivityRecordingStatus.completed,
+            activityType: type,
+          ),
+          [
+            [_point(cadenceRpm: 110)],
+          ],
+        );
+
+        expect(gpx, contains('<gpxtpx:cad>55</gpxtpx:cad>'));
+      });
+    }
+
+    for (final type in [
+      ActivityType.ride,
+      ActivityType.gravelRide,
+      ActivityType.sailing,
       ActivityType.other,
     ]) {
       test('writes the cadence of a ${type.name} as recorded', () async {

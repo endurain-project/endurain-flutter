@@ -6,6 +6,8 @@ import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// A field that shows the selected [ActivityType] and opens the list of types,
+/// grouped by sport, to change it.
 class ActivityTypePicker extends StatelessWidget {
   const ActivityTypePicker({
     super.key,
@@ -21,62 +23,78 @@ class ActivityTypePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final onSelected = enabled ? onChanged : null;
+    final open = onSelected == null
+        ? null
+        : () async {
+            final selected = await showAdaptiveChoicePicker<ActivityType>(
+              context: context,
+              title: l10n.activityTypeLabel,
+              cancelLabel: l10n.cancel,
+              selected: selectedType,
+              choices: [
+                for (final type in ActivityType.values)
+                  AdaptiveChoice(
+                    value: type,
+                    label: type.localizedLabel(l10n),
+                    sectionTitle: type.group.localizedLabel(l10n),
+                  ),
+              ],
+            );
+            if (selected != null) {
+              onSelected(selected);
+            }
+          };
 
     if (PlatformUtils.isApplePlatform) {
-      return _CupertinoActivityTypePicker(
+      return _CupertinoActivityTypeField(
         selectedType: selectedType,
-        onChanged: onChanged,
-        enabled: enabled,
+        onPressed: open,
         l10n: l10n,
       );
     }
 
-    final disabled = !enabled || onChanged == null;
-
-    // A form field, so the whole outlined box (not just the value row) opens
-    // the menu: the tap target is the field's full height.
-    return DropdownButtonFormField<ActivityType>(
-      key: const ValueKey('activityTypePickerMaterialField'),
-      initialValue: selectedType,
-      isExpanded: true,
-      borderRadius: BorderRadius.circular(8),
-      decoration: InputDecoration(
-        labelText: l10n.activityTypeLabel,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 16,
+    // The whole outlined box (not just the value row) opens the list: the tap
+    // target is the field's full height.
+    return Semantics(
+      button: true,
+      enabled: open != null,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: open,
+        child: InputDecorator(
+          key: const ValueKey('activityTypePickerMaterialField'),
+          isEmpty: false,
+          decoration: InputDecoration(
+            labelText: l10n.activityTypeLabel,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 16,
+            ),
+            enabled: open != null,
+            suffixIcon: const Icon(Icons.arrow_drop_down),
+          ),
+          child: Text(
+            selectedType.localizedLabel(l10n),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ),
-      onChanged: disabled
-          ? null
-          : (value) {
-              if (value != null) {
-                onChanged!(value);
-              }
-            },
-      items: [
-        for (final type in ActivityType.values)
-          DropdownMenuItem<ActivityType>(
-            value: type,
-            child: Text(type.localizedLabel(l10n)),
-          ),
-      ],
     );
   }
 }
 
-class _CupertinoActivityTypePicker extends StatelessWidget {
-  const _CupertinoActivityTypePicker({
+class _CupertinoActivityTypeField extends StatelessWidget {
+  const _CupertinoActivityTypeField({
     required this.selectedType,
-    required this.onChanged,
-    required this.enabled,
+    required this.onPressed,
     required this.l10n,
   });
 
   final ActivityType selectedType;
-  final ValueChanged<ActivityType>? onChanged;
-  final bool enabled;
+  final VoidCallback? onPressed;
   final AppLocalizations l10n;
 
   @override
@@ -86,7 +104,7 @@ class _CupertinoActivityTypePicker extends StatelessWidget {
       context,
     );
     final textColor = CupertinoDynamicColor.resolve(
-      enabled ? CupertinoColors.label : CupertinoColors.inactiveGray,
+      onPressed != null ? CupertinoColors.label : CupertinoColors.inactiveGray,
       context,
     );
 
@@ -101,9 +119,7 @@ class _CupertinoActivityTypePicker extends StatelessWidget {
         ),
         child: CupertinoButton(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          onPressed: enabled && onChanged != null
-              ? () => _showTypeActions(context)
-              : null,
+          onPressed: onPressed,
           child: Row(
             children: [
               Expanded(
@@ -133,22 +149,5 @@ class _CupertinoActivityTypePicker extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _showTypeActions(BuildContext context) async {
-    final selected = await showAdaptiveChoicePicker<ActivityType>(
-      context: context,
-      title: l10n.activityTypeLabel,
-      cancelLabel: l10n.cancel,
-      selected: selectedType,
-      choices: [
-        for (final type in ActivityType.values)
-          AdaptiveChoice(value: type, label: type.localizedLabel(l10n)),
-      ],
-    );
-
-    if (selected != null) {
-      onChanged!(selected);
-    }
   }
 }

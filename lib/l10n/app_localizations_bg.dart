@@ -745,6 +745,82 @@ class AppLocalizationsBg extends AppLocalizations {
   String get activityTypeWalk => 'Ходене';
 
   @override
+  String get activityTypeTrailRun => 'Бягане по пътеки';
+
+  @override
+  String get activityTypeTrackRun => 'Бягане на писта';
+
+  @override
+  String get activityTypeGravelRide => 'Гравел колоездене';
+
+  @override
+  String get activityTypeMtbRide => 'Планинско колоездене';
+
+  @override
+  String get activityTypeCommutingRide => 'Колоездене до работа';
+
+  @override
+  String get activityTypeEbikeRide => 'Електрическо колоездене';
+
+  @override
+  String get activityTypeEbikeMountainRide =>
+      'Планинско електрическо колоездене';
+
+  @override
+  String get activityTypeSnowShoeing => 'Ходене със снегоходки';
+
+  @override
+  String get activityTypeSailing => 'Ветроходство';
+
+  @override
+  String get activityTypeRowing => 'Гребане';
+
+  @override
+  String get activityTypeKayaking => 'Каякинг';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Гребане правостоящ (SUP)';
+
+  @override
+  String get activityTypeSurf => 'Сърф';
+
+  @override
+  String get activityTypeWindsurf => 'Уиндсърф';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Плуване на открито';
+
+  @override
+  String get activityTypeAlpineSki => 'Алпийски ски';
+
+  @override
+  String get activityTypeNordicSki => 'Ски бягане';
+
+  @override
+  String get activityTypeSnowboard => 'Сноуборд';
+
+  @override
+  String get activityTypeIceSkate => 'Пързаляне с кънки';
+
+  @override
+  String get activityTypeInlineSkating => 'Ролкови кънки';
+
+  @override
+  String get activityTypeGroupRunning => 'Бягане';
+
+  @override
+  String get activityTypeGroupCycling => 'Колоездене';
+
+  @override
+  String get activityTypeGroupWalking => 'Ходене и преходи';
+
+  @override
+  String get activityTypeGroupWater => 'Водни спортове';
+
+  @override
+  String get activityTypeGroupWinter => 'Зимни спортове';
+
+  @override
   String get activityUploadFailed => 'Качването не бе успешно';
 
   @override

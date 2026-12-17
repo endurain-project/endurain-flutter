@@ -42,9 +42,23 @@ class ActivityTrackOutlierFilter {
   /// server cleans an uploaded file with.
   static double maxSpeedMetersPerSecond(ActivityType? type) {
     return switch (type) {
-      ActivityType.run || ActivityType.walk || ActivityType.hike => 12,
-      ActivityType.ride => 35,
-      ActivityType.other || null => 50,
+      ActivityType.run ||
+      ActivityType.trailRun ||
+      ActivityType.trackRun ||
+      ActivityType.walk ||
+      ActivityType.hike ||
+      ActivityType.snowShoeing => 12,
+      ActivityType.ride ||
+      ActivityType.gravelRide ||
+      ActivityType.mtbRide ||
+      ActivityType.commutingRide ||
+      ActivityType.ebikeRide ||
+      ActivityType.ebikeMountainRide => 35,
+      ActivityType.openWaterSwimming => 6,
+      ActivityType.rowing ||
+      ActivityType.kayaking ||
+      ActivityType.standUpPaddling => 10,
+      _ => 50,
     };
   }
 

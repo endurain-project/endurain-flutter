@@ -738,6 +738,81 @@ class AppLocalizationsLt extends AppLocalizations {
   String get activityTypeWalk => 'Ėjimas';
 
   @override
+  String get activityTypeTrailRun => 'Bėgimas takais';
+
+  @override
+  String get activityTypeTrackRun => 'Bėgimas stadione';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel dviratis';
+
+  @override
+  String get activityTypeMtbRide => 'Kalnų dviratis';
+
+  @override
+  String get activityTypeCommutingRide => 'Važiavimas į darbą dviračiu';
+
+  @override
+  String get activityTypeEbikeRide => 'Elektrinis dviratis';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Elektrinis kalnų dviratis';
+
+  @override
+  String get activityTypeSnowShoeing => 'Žygis sniegbačiais';
+
+  @override
+  String get activityTypeSailing => 'Buriavimas';
+
+  @override
+  String get activityTypeRowing => 'Irklavimas';
+
+  @override
+  String get activityTypeKayaking => 'Baidarių plaukimas';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Irklavimas stovint (SUP)';
+
+  @override
+  String get activityTypeSurf => 'Banglenčių sportas';
+
+  @override
+  String get activityTypeWindsurf => 'Burlenčių sportas';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Plaukimas atvirame vandenyje';
+
+  @override
+  String get activityTypeAlpineSki => 'Kalnų slidinėjimas';
+
+  @override
+  String get activityTypeNordicSki => 'Distancinis slidinėjimas';
+
+  @override
+  String get activityTypeSnowboard => 'Snieglenčių sportas';
+
+  @override
+  String get activityTypeIceSkate => 'Čiuožimas ledu';
+
+  @override
+  String get activityTypeInlineSkating => 'Riedučių čiuožimas';
+
+  @override
+  String get activityTypeGroupRunning => 'Bėgimas';
+
+  @override
+  String get activityTypeGroupCycling => 'Dviračių sportas';
+
+  @override
+  String get activityTypeGroupWalking => 'Ėjimas ir žygiai';
+
+  @override
+  String get activityTypeGroupWater => 'Vandens sportas';
+
+  @override
+  String get activityTypeGroupWinter => 'Žiemos sportas';
+
+  @override
   String get activityUploadFailed => 'Įkelti nepavyko';
 
   @override
