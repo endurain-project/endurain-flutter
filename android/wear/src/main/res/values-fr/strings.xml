@@ -61,4 +61,5 @@
     <string name="workout_interrupted_text">Touchez pour y revenir</string>
     <string name="workout_ended_early_title">Entraînement terminé prématurément</string>
     <string name="workout_ended_early_text">Il a été enregistré et sera envoyé à votre téléphone.</string>
+    <string name="split_title">Tronçon %1$d</string>
 </resources>

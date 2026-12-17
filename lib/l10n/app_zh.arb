@@ -280,7 +280,7 @@
   "activityRouteMapSemanticsLabel": "活动路线地图",
   "activityHistoryFileAvailable": "已保存在此设备上",
   "activityHistoryFileMissing": "此设备上不可用",
-  "mapTab": "地图",
+  "recordTab": "记录",
   "myLocation": "我的位置",
   "mapSemanticsLabel": "显示您的位置和已记录路线的地图",
   "settingsTab": "设置",
@@ -634,9 +634,9 @@
   "@audioAnnouncementsDuckSwitchSubtitle": {
     "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalsHeader": "按活动类型设置的播报间隔",
-  "@audioAnnouncementsIntervalsHeader": {
-    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  "audioAnnouncementsActivitiesHeader": "在这些活动中播报",
+  "@audioAnnouncementsActivitiesHeader": {
+    "description": "Section header above the list of activity types that announce - Used in: audio_announcement_settings_screen.dart"
   },
   "audioAnnouncementsByDistance": "距离",
   "@audioAnnouncementsByDistance": {
@@ -690,6 +690,17 @@
   "@audioAnnouncementsAppliesNextRecording": {
     "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
   },
+  "recordingViewStats": "统计",
+  "activitySplitCurrent": "当前分段",
+  "activitySplitLast": "上一分段",
+  "recordingScreenSettingsTitle": "记录界面",
+  "recordingScreenSettingsSubtitle": "记录开始时显示的内容",
+  "recordingScreenSettingsDescription": "选择新记录开始时显示的视图。你可以随时在统计和地图之间切换；切换不会更改此设置。",
+  "splitSettingsTitle": "分段",
+  "splitSettingsSubtitle": "每种活动的分段长度",
+  "splitSettingsDescription": "记录时会显示分段，并在每个分段结束时播报语音提示。",
+  "audioAnnouncementsSplitNote": "语音播报会在每个分段结束时进行。请在“分段”中设置分段长度。",
+  "recordingViewMap": "地图",
   "audioAnnouncementsSpokenMessage": "距离{distance}。时间{duration}。本圈：{lapMetric}。全程：{overallMetric}。",
   "@audioAnnouncementsSpokenMessage": {
     "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",

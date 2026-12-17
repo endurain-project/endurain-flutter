@@ -25,17 +25,14 @@ void main() {
     test('round-trips a customized settings value', () async {
       final settings = AudioAnnouncementSettings.defaults()
           .copyWith(masterEnabled: true, duckOtherAudio: false)
-          .withInterval(
-            ActivityType.run,
-            const AudioAnnouncementInterval(distanceMeters: 5000),
-          );
+          .withEnabled(ActivityType.run, false);
 
       await repository.setSettings(settings);
       final loaded = await repository.getSettings();
 
       expect(loaded.masterEnabled, isTrue);
       expect(loaded.duckOtherAudio, isFalse);
-      expect(loaded.intervalFor(ActivityType.run).distanceMeters, 5000);
+      expect(loaded.enabledFor(ActivityType.run), isFalse);
     });
   });
 }

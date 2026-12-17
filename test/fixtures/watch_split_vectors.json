@@ -1,0 +1,346 @@
+{
+  "description": "Split alerts on the watches. 'intervalCases': the split interval a watch uses for 'activityType' given the phone's settings key 'splitIntervals' ('payload', the JSON string the Dart WatchTransportChannel sends: activity type API value to the Dart SplitInterval.toJson; null when the watch has none) and the units 'measurementSystem' (null is metric). A missing or non-JSON payload, or a type the payload leaves out, takes SplitInterval.defaultsFor (5 km or 5 mi for a ride, 1 km or 1 mi otherwise, 5 min for time); an entry takes SplitInterval.fromJson (any unit but 'time' is distance, an entry that is not an object is 1 km and 5 min, distance clamped to 100..50000 m, time to 60..3600 s, defaults 1000 m and 300 s). 'trackerCases': the split crossings a watch alerts from its displayed distance and moving time (paused time excluded), fed in order with AnnouncementThresholdCalculator.latestCrossing (announcement_threshold_vectors.json); both values only move forward. A distance split alerts the time it took (time interpolated at the threshold, minus the time at the previous alerted split); a time split alerts the distance covered, interpolated the same way. A gap over several splits alerts the latest once, with the value per split. 'initial' and 'expectState' are the state a watch saves with a recording. Read by the Dart watch_split_vectors_test (intervalCases), the Wear OS WatchSplitsTest and the Apple Watch WatchSplitsTests. Expected values come from an independent Python port; compare doubles with toleranceMeters and toleranceSeconds.",
+  "toleranceMeters": 1e-06,
+  "toleranceSeconds": 1e-06,
+  "intervalCases": [
+    {
+      "name": "no settings yet: 1 km for a run",
+      "payload": null,
+      "activityType": "run",
+      "measurementSystem": "metric",
+      "expect": {
+        "unit": "distance",
+        "distanceMeters": 1000.0,
+        "timeSeconds": 300
+      }
+    },
+    {
+      "name": "no settings yet: 5 mi for a ride in imperial units",
+      "payload": null,
+      "activityType": "ride",
+      "measurementSystem": "imperial",
+      "expect": {
+        "unit": "distance",
+        "distanceMeters": 8046.72,
+        "timeSeconds": 300
+      }
+    },
+    {
+      "name": "no settings yet and no units: metric",
+      "payload": null,
+      "activityType": "hike",
+      "measurementSystem": null,
+      "expect": {
+        "unit": "distance",
+        "distanceMeters": 1000.0,
+        "timeSeconds": 300
+      }
+    },
+    {
+      "name": "the phone's time split",
+      "payload": "{\"run\":{\"unit\":\"time\",\"distanceMeters\":1000.0,\"timeSeconds\":600},\"ride\":{\"unit\":\"distance\",\"distanceMeters\":20.0,\"timeSeconds\":99999},\"hike\":\"fast\",\"walk\":{\"unit\":\"laps\",\"distanceMeters\":2000.0}}",
+      "activityType": "run",
+      "measurementSystem": "metric",
+      "expect": {
+        "unit": "time",
+        "distanceMeters": 1000.0,
+        "timeSeconds": 600
+      }
+    },
+    {
+      "name": "out-of-range values are clamped",
+      "payload": "{\"run\":{\"unit\":\"time\",\"distanceMeters\":1000.0,\"timeSeconds\":600},\"ride\":{\"unit\":\"distance\",\"distanceMeters\":20.0,\"timeSeconds\":99999},\"hike\":\"fast\",\"walk\":{\"unit\":\"laps\",\"distanceMeters\":2000.0}}",
+      "activityType": "ride",
+      "measurementSystem": "metric",
+      "expect": {
+        "unit": "distance",
+        "distanceMeters": 100.0,
+        "timeSeconds": 3600
+      }
+    },
+    {
+      "name": "an entry that is not an object is the plain default",
+      "payload": "{\"run\":{\"unit\":\"time\",\"distanceMeters\":1000.0,\"timeSeconds\":600},\"ride\":{\"unit\":\"distance\",\"distanceMeters\":20.0,\"timeSeconds\":99999},\"hike\":\"fast\",\"walk\":{\"unit\":\"laps\",\"distanceMeters\":2000.0}}",
+      "activityType": "hike",
+      "measurementSystem": "imperial",
+      "expect": {
+        "unit": "distance",
+        "distanceMeters": 1000.0,
+        "timeSeconds": 300
+      }
+    },
+    {
+      "name": "an unknown unit is distance and a missing time is 5 min",
+      "payload": "{\"run\":{\"unit\":\"time\",\"distanceMeters\":1000.0,\"timeSeconds\":600},\"ride\":{\"unit\":\"distance\",\"distanceMeters\":20.0,\"timeSeconds\":99999},\"hike\":\"fast\",\"walk\":{\"unit\":\"laps\",\"distanceMeters\":2000.0}}",
+      "activityType": "walk",
+      "measurementSystem": "metric",
+      "expect": {
+        "unit": "distance",
+        "distanceMeters": 2000.0,
+        "timeSeconds": 300
+      }
+    },
+    {
+      "name": "a type the payload leaves out takes its default",
+      "payload": "{\"run\":{\"unit\":\"distance\",\"distanceMeters\":400.0,\"timeSeconds\":300}}",
+      "activityType": "ride",
+      "measurementSystem": "metric",
+      "expect": {
+        "unit": "distance",
+        "distanceMeters": 5000.0,
+        "timeSeconds": 300
+      }
+    },
+    {
+      "name": "a payload that is not JSON takes the defaults",
+      "payload": "not json",
+      "activityType": "walk",
+      "measurementSystem": "imperial",
+      "expect": {
+        "unit": "distance",
+        "distanceMeters": 1609.344,
+        "timeSeconds": 300
+      }
+    }
+  ],
+  "trackerCases": [
+    {
+      "name": "a distance split alerts with the time it took",
+      "interval": {
+        "unit": "distance",
+        "distanceMeters": 1000.0,
+        "timeSeconds": 300
+      },
+      "updates": [
+        {
+          "distanceMeters": 0.0,
+          "movingSeconds": 0.0,
+          "expectAlert": null
+        },
+        {
+          "distanceMeters": 400.0,
+          "movingSeconds": 120.0,
+          "expectAlert": null
+        },
+        {
+          "distanceMeters": 800.0,
+          "movingSeconds": 240.0,
+          "expectAlert": null
+        },
+        {
+          "distanceMeters": 1100.0,
+          "movingSeconds": 330.0,
+          "expectAlert": {
+            "splitIndex": 1,
+            "splitSeconds": 300.0
+          }
+        },
+        {
+          "distanceMeters": 1500.0,
+          "movingSeconds": 450.0,
+          "expectAlert": null
+        },
+        {
+          "distanceMeters": 2050.0,
+          "movingSeconds": 615.0,
+          "expectAlert": {
+            "splitIndex": 2,
+            "splitSeconds": 300.0
+          }
+        }
+      ],
+      "expectState": {
+        "splitIndex": 2,
+        "boundaryDistanceMeters": 2000.0,
+        "boundarySeconds": 600.0,
+        "lastDistanceMeters": 2050.0,
+        "lastSeconds": 615.0
+      }
+    },
+    {
+      "name": "a time split alerts with the distance covered",
+      "interval": {
+        "unit": "time",
+        "distanceMeters": 1000.0,
+        "timeSeconds": 300
+      },
+      "updates": [
+        {
+          "distanceMeters": 500.0,
+          "movingSeconds": 150.0,
+          "expectAlert": null
+        },
+        {
+          "distanceMeters": 1000.0,
+          "movingSeconds": 300.0,
+          "expectAlert": {
+            "splitIndex": 1,
+            "splitMeters": 1000.0
+          }
+        },
+        {
+          "distanceMeters": 1700.0,
+          "movingSeconds": 610.0,
+          "expectAlert": {
+            "splitIndex": 2,
+            "splitMeters": 677.419354839
+          }
+        },
+        {
+          "distanceMeters": 1700.0,
+          "movingSeconds": 700.0,
+          "expectAlert": null
+        }
+      ],
+      "expectState": {
+        "splitIndex": 2,
+        "boundaryDistanceMeters": 1677.419354839,
+        "boundarySeconds": 600.0,
+        "lastDistanceMeters": 1700.0,
+        "lastSeconds": 700.0
+      }
+    },
+    {
+      "name": "a gap over several splits alerts once with the time per split",
+      "interval": {
+        "unit": "distance",
+        "distanceMeters": 1000.0,
+        "timeSeconds": 300
+      },
+      "updates": [
+        {
+          "distanceMeters": 100.0,
+          "movingSeconds": 30.0,
+          "expectAlert": null
+        },
+        {
+          "distanceMeters": 3200.0,
+          "movingSeconds": 900.0,
+          "expectAlert": {
+            "splitIndex": 3,
+            "splitSeconds": 281.290322581
+          }
+        }
+      ],
+      "expectState": {
+        "splitIndex": 3,
+        "boundaryDistanceMeters": 3000.0,
+        "boundarySeconds": 843.870967742,
+        "lastDistanceMeters": 3200.0,
+        "lastSeconds": 900.0
+      }
+    },
+    {
+      "name": "standing still and a distance that drops back never alert",
+      "interval": {
+        "unit": "distance",
+        "distanceMeters": 1000.0,
+        "timeSeconds": 300
+      },
+      "updates": [
+        {
+          "distanceMeters": 1000.0,
+          "movingSeconds": 300.0,
+          "expectAlert": {
+            "splitIndex": 1,
+            "splitSeconds": 300.0
+          }
+        },
+        {
+          "distanceMeters": 1000.0,
+          "movingSeconds": 400.0,
+          "expectAlert": null
+        },
+        {
+          "distanceMeters": 900.0,
+          "movingSeconds": 410.0,
+          "expectAlert": null
+        },
+        {
+          "distanceMeters": 1000.0,
+          "movingSeconds": 420.0,
+          "expectAlert": null
+        },
+        {
+          "distanceMeters": 1999.9,
+          "movingSeconds": 700.0,
+          "expectAlert": null
+        }
+      ],
+      "expectState": {
+        "splitIndex": 1,
+        "boundaryDistanceMeters": 1000.0,
+        "boundarySeconds": 300.0,
+        "lastDistanceMeters": 1999.9,
+        "lastSeconds": 700.0
+      }
+    },
+    {
+      "name": "a restored workout continues from its saved state",
+      "interval": {
+        "unit": "distance",
+        "distanceMeters": 1000.0,
+        "timeSeconds": 300
+      },
+      "initial": {
+        "splitIndex": 2,
+        "boundaryDistanceMeters": 2000.0,
+        "boundarySeconds": 600.0,
+        "lastDistanceMeters": 2500.0,
+        "lastSeconds": 750.0
+      },
+      "updates": [
+        {
+          "distanceMeters": 2400.0,
+          "movingSeconds": 760.0,
+          "expectAlert": null
+        },
+        {
+          "distanceMeters": 3100.0,
+          "movingSeconds": 900.0,
+          "expectAlert": {
+            "splitIndex": 3,
+            "splitSeconds": 276.666666667
+          }
+        }
+      ],
+      "expectState": {
+        "splitIndex": 3,
+        "boundaryDistanceMeters": 3000.0,
+        "boundarySeconds": 876.666666667,
+        "lastDistanceMeters": 3100.0,
+        "lastSeconds": 900.0
+      }
+    },
+    {
+      "name": "an imperial mile split",
+      "interval": {
+        "unit": "distance",
+        "distanceMeters": 1609.344,
+        "timeSeconds": 300
+      },
+      "updates": [
+        {
+          "distanceMeters": 1600.0,
+          "movingSeconds": 480.0,
+          "expectAlert": null
+        },
+        {
+          "distanceMeters": 1700.0,
+          "movingSeconds": 510.0,
+          "expectAlert": {
+            "splitIndex": 1,
+            "splitSeconds": 482.8032
+          }
+        }
+      ],
+      "expectState": {
+        "splitIndex": 1,
+        "boundaryDistanceMeters": 1609.344,
+        "boundarySeconds": 482.8032,
+        "lastDistanceMeters": 1700.0,
+        "lastSeconds": 510.0
+      }
+    }
+  ]
+}

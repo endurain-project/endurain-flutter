@@ -20,6 +20,7 @@ import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.MaterialTheme
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecording
+import com.endurain.endurain.watchlink.WatchSplitAlert
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -231,6 +232,30 @@ class WorkoutScreensTest {
 
         compose.onNode(hasText(compose.activity.resources.distanceText(2_400.0, imperial()))).assertDoesNotExist()
         compose.onNode(hasText(string(R.string.pause))).assertDoesNotExist()
+    }
+
+    @Test
+    fun aDistanceSplitShowsItsNumberAndTime() {
+        showActive(activeState().copy(splitAlert = WatchSplitAlert.Distance(3, 276.6)))
+
+        compose.onNode(hasText(string(R.string.split_title, 3))).assertIsDisplayed()
+        compose.onNode(hasText("04:37")).assertIsDisplayed()
+        compose.onNode(hasText(string(R.string.pause))).assertDoesNotExist()
+    }
+
+    @Test
+    fun aTimeSplitShowsItsDistance() {
+        showActive(activeState().copy(splitAlert = WatchSplitAlert.Time(2, 677.4)))
+
+        compose.onNode(hasText(string(R.string.split_title, 2))).assertIsDisplayed()
+        compose.onNode(hasText(compose.activity.resources.distanceText(677.4, imperial()))).assertIsDisplayed()
+    }
+
+    @Test
+    fun ambientModeShowsNoSplit() {
+        showActive(activeState().copy(splitAlert = WatchSplitAlert.Distance(1, 300.0)), ambient = AmbientState(isAmbient = true))
+
+        compose.onNode(hasText(string(R.string.split_title, 1))).assertDoesNotExist()
     }
 
     @Test

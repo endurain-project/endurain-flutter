@@ -76,6 +76,10 @@ void main() {
       overlay.readAudioAnnouncementSettings(),
       services.activity.audioAnnouncementSettingsController.settings,
     );
+    expect(
+      overlay.readSplitSettings(),
+      services.activity.splitSettingsController.settings,
+    );
     expect(overlay.historyBuilder(context), isA<ActivityHistoryScreen>());
   });
 

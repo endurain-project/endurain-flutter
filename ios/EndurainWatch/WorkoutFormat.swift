@@ -35,7 +35,7 @@ enum WorkoutFormat {
     /// slower than that is standing still.
     static let minPaceMetersPerSecond = 0.25
 
-    private static let metersPerMile = 1609.344
+    static let metersPerMile = 1609.344
 
     /// Whether the watch shows miles: as the iPhone app does once it sent its
     /// [phoneChoice] (`WorkoutGlance.usesMiles`), and before that as the

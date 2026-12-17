@@ -1057,7 +1057,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'Nie je k dispozícii v tomto zariadení';
 
   @override
-  String get mapTab => 'Mapa';
+  String get recordTab => 'Záznam';
 
   @override
   String get myLocation => 'Moja poloha';
@@ -1799,8 +1799,8 @@ class AppLocalizationsSk extends AppLocalizations {
       'Dočasne zníži hlasitosť iného zvuku počas každého oznámenia';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Interval oznámení podľa aktivity';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Oznamovať pri týchto aktivitách';
 
   @override
   String get audioAnnouncementsByDistance => 'Vzdialenosť';
@@ -1834,6 +1834,42 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Zmeny sa prejavia pri ďalšom zázname.';
+
+  @override
+  String get recordingViewStats => 'Štatistiky';
+
+  @override
+  String get activitySplitCurrent => 'Aktuálny úsek';
+
+  @override
+  String get activitySplitLast => 'Posledný úsek';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Obrazovka záznamu';
+
+  @override
+  String get recordingScreenSettingsSubtitle => 'Čo záznam zobrazí po spustení';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Vyberte zobrazenie, v ktorom sa začína nový záznam. Medzi štatistikami a mapou môžete kedykoľvek prepínať; prepnutie toto nastavenie nemení.';
+
+  @override
+  String get splitSettingsTitle => 'Úseky';
+
+  @override
+  String get splitSettingsSubtitle => 'Dĺžka úseku pre každú aktivitu';
+
+  @override
+  String get splitSettingsDescription =>
+      'Úseky sa zobrazujú počas záznamu a hlasové oznamy zaznejú na konci každého úseku.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Oznamy zaznejú na konci každého úseku. Dĺžku úseku nastavíte v časti Úseky.';
+
+  @override
+  String get recordingViewMap => 'Mapa';
 
   @override
   String audioAnnouncementsSpokenMessage(

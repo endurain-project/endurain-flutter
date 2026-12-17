@@ -1063,7 +1063,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get activityHistoryFileMissing => 'Indisponibil pe acest dispozitiv';
 
   @override
-  String get mapTab => 'Hartă';
+  String get recordTab => 'Înregistrează';
 
   @override
   String get myLocation => 'Locația mea';
@@ -1812,8 +1812,8 @@ class AppLocalizationsRo extends AppLocalizations {
       'Reduce temporar volumul altor sunete în timpul fiecărui anunț';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Interval de anunț în funcție de activitate';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Anunță în timpul acestor activități';
 
   @override
   String get audioAnnouncementsByDistance => 'Distanță';
@@ -1847,6 +1847,44 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Modificările se aplică la următoarea înregistrare.';
+
+  @override
+  String get recordingViewStats => 'Statistici';
+
+  @override
+  String get activitySplitCurrent => 'Segmentul curent';
+
+  @override
+  String get activitySplitLast => 'Ultimul segment';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Ecranul de înregistrare';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Ce afișează o înregistrare la pornire';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Alege vizualizarea cu care începe o înregistrare nouă. Poți comuta oricând între statistici și hartă; comutarea nu modifică această setare.';
+
+  @override
+  String get splitSettingsTitle => 'Segmente';
+
+  @override
+  String get splitSettingsSubtitle =>
+      'Lungimea unui segment pentru fiecare activitate';
+
+  @override
+  String get splitSettingsDescription =>
+      'Segmentele sunt afișate în timpul înregistrării, iar anunțurile sunt rostite la finalul fiecărui segment.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Anunțurile sunt rostite la finalul fiecărui segment. Setează lungimea în Segmente.';
+
+  @override
+  String get recordingViewMap => 'Hartă';
 
   @override
   String audioAnnouncementsSpokenMessage(

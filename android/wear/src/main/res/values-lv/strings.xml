@@ -61,4 +61,5 @@
     <string name="workout_interrupted_text">Pieskarieties, lai atgrieztos pie tā</string>
     <string name="workout_ended_early_title">Treniņš beidzās priekšlaicīgi</string>
     <string name="workout_ended_early_text">Tas ir saglabāts un tiks nosūtīts uz jūsu tālruni.</string>
+    <string name="split_title">%1$d. posms</string>
 </resources>

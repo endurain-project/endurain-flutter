@@ -71,6 +71,12 @@ data class WatchRecording(
     val pauses: List<WatchPause> = emptyList(),
     /** When the current pause began; null while the clock runs. */
     val currentPauseStartedAtMillis: Long? = null,
+    /**
+     * The split alerts of this workout, with the interval fixed at its
+     * start; null for a recording saved before splits were tracked, which
+     * goes on without them.
+     */
+    val splits: WatchSplitTracker? = null,
 ) {
     val isPaused: Boolean
         get() = currentRunStartedAtMillis == null
@@ -134,6 +140,7 @@ data class WatchRecording(
             put("pausedAutomatically", pausedAutomatically)
             put("pauses", JSONArray().apply { pauses.forEach { put(it.toJson()) } })
             currentPauseStartedAtMillis?.let { put("currentPauseStartedAt", it) }
+            splits?.let { put("splits", it.toJson()) }
         }
 
     companion object {
@@ -171,6 +178,7 @@ data class WatchRecording(
                         currentRunStartedAt == null && segmentIndex == 0 -> startedAt + activeBeforeRun
                         else -> null
                     },
+                splits = json.optJSONObject("splits")?.let(WatchSplitTracker::fromJson),
             )
         }
 

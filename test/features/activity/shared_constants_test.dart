@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:endurain/core/services/platform/location_platform_adapter.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
-import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
+import 'package:endurain/features/activity/models/split_interval.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,11 +30,11 @@ void main() {
 
   test('the time announcement limits match the native recorders', () {
     expect(
-      AudioAnnouncementInterval.minTimeSeconds,
+      SplitInterval.minTimeSeconds,
       constants['announcementMinTimeIntervalSeconds'],
     );
     expect(
-      AudioAnnouncementInterval.maxTimeSeconds,
+      SplitInterval.maxTimeSeconds,
       constants['announcementMaxTimeIntervalSeconds'],
     );
   });

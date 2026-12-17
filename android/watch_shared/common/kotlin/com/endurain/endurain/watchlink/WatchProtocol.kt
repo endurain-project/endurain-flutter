@@ -18,9 +18,9 @@ import java.time.format.DateTimeParseException
  * the acknowledgement when it sees the handoff item deleted.
  *
  * The phone also keeps one item at [SETTINGS_PATH] with its auto-pause
- * settings ([KEY_AUTO_PAUSE_ENABLED], [KEY_AUTO_PAUSE_DELAY_SECONDS]) and
- * the units its app shows ([KEY_MEASUREMENT_SYSTEM]); the watch reads the
- * latest one.
+ * settings ([KEY_AUTO_PAUSE_ENABLED], [KEY_AUTO_PAUSE_DELAY_SECONDS]), the
+ * units its app shows ([KEY_MEASUREMENT_SYSTEM]) and its splits
+ * ([KEY_SPLIT_INTERVALS]); the watch reads the latest one.
  */
 object WatchProtocol {
     /** Mirrors `WatchSessionHandoff.currentPayloadVersion` in Dart. */
@@ -51,6 +51,13 @@ object WatchProtocol {
     const val KEY_MEASUREMENT_SYSTEM = "measurementSystem"
     const val MEASUREMENT_SYSTEM_METRIC = "metric"
     const val MEASUREMENT_SYSTEM_IMPERIAL = "imperial"
+
+    /**
+     * The phone's split of each activity type: a JSON object from activity
+     * type API value to the Dart `SplitInterval.toJson`, as a string the phone
+     * passes on unread. Optional, like [KEY_MEASUREMENT_SYSTEM].
+     */
+    const val KEY_SPLIT_INTERVALS = "splitIntervals"
 
     /** The shortest auto-pause delay a settings payload may carry, as `WatchProtocol.swift` checks. */
     const val MIN_AUTO_PAUSE_DELAY_SECONDS = 1

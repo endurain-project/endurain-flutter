@@ -2,6 +2,7 @@ import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/features/activity/controllers/audio_announcement_settings_controller.dart';
+import 'package:endurain/features/activity/controllers/split_settings_controller.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
@@ -10,12 +11,11 @@ import 'package:endurain/features/activity/widgets/activity_type_label.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:endurain/shared/layout/readable_content.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Lets the user turn spoken progress announcements on/off, choose whether
-/// other audio should duck while an announcement plays, and configure how
-/// often a recording announces distance, time, pace, or speed for each type.
+/// other audio should duck while an announcement plays, and pick the activity
+/// types that announce distance, time, pace, or speed at each split.
 ///
 /// Mirrors `UnitsSettingsScreen`: the app-lifetime
 /// [AudioAnnouncementSettingsController] is written to immediately (so a
@@ -23,9 +23,16 @@ import 'package:material_ui/material_ui.dart';
 /// reopening this screen), and the controller drives the whole subtree via
 /// [ListenableBuilder].
 class AudioAnnouncementSettingsScreen extends StatelessWidget {
-  const AudioAnnouncementSettingsScreen({super.key, required this.controller});
+  const AudioAnnouncementSettingsScreen({
+    super.key,
+    required this.controller,
+    required this.splitSettings,
+  });
 
   final AudioAnnouncementSettingsController controller;
+
+  /// The split length an announcement is spoken at, used by the sample.
+  final SplitSettingsController splitSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +74,8 @@ class AudioAnnouncementSettingsScreen extends StatelessWidget {
                   right: UIConstants.paddingStandard,
                 ),
                 child: Text(
-                  l10n.audioAnnouncementsAppliesNextRecording,
+                  '${l10n.audioAnnouncementsSplitNote} '
+                  '${l10n.audioAnnouncementsAppliesNextRecording}',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -77,22 +85,18 @@ class AudioAnnouncementSettingsScreen extends StatelessWidget {
                   bottom: UIConstants.paddingCompact,
                 ),
                 child: Text(
-                  l10n.audioAnnouncementsIntervalsHeader,
+                  l10n.audioAnnouncementsActivitiesHeader,
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
               for (final type in ActivityType.values) ...[
-                _IntervalCard(
+                _ActivityCard(
                   activityType: type,
-                  interval: settings.intervalFor(
-                    type,
-                    measurementSystem: measurementSystem,
-                  ),
-                  measurementSystem: measurementSystem,
+                  enabled: settings.enabledFor(type),
                   masterEnabled: settings.masterEnabled,
-                  onChanged: (interval) =>
-                      settingsController.setInterval(type, interval),
+                  onChanged: (enabled) =>
+                      settingsController.setEnabledFor(type, enabled),
                   onPreview: () => _preview(
                     context,
                     controller: settingsController,
@@ -122,6 +126,10 @@ class AudioAnnouncementSettingsScreen extends StatelessWidget {
       AudioAnnouncementConfig.build(
         l10n: l10n,
         settings: settings,
+        interval: splitSettings.settings.intervalFor(
+          activityType,
+          measurementSystem: measurementSystem,
+        ),
         activityType: activityType,
         measurementSystem: measurementSystem,
         languageTag: Localizations.localeOf(context).toLanguageTag(),
@@ -137,32 +145,20 @@ class AudioAnnouncementSettingsScreen extends StatelessWidget {
   }
 }
 
-class _IntervalCard extends StatelessWidget {
-  const _IntervalCard({
+class _ActivityCard extends StatelessWidget {
+  const _ActivityCard({
     required this.activityType,
-    required this.interval,
-    required this.measurementSystem,
+    required this.enabled,
     required this.masterEnabled,
     required this.onChanged,
     required this.onPreview,
   });
 
   final ActivityType activityType;
-  final AudioAnnouncementInterval interval;
-  final MeasurementSystem measurementSystem;
+  final bool enabled;
   final bool masterEnabled;
-  final ValueChanged<AudioAnnouncementInterval> onChanged;
+  final ValueChanged<bool> onChanged;
   final VoidCallback onPreview;
-
-  double get _distanceUnitMeters =>
-      measurementSystem == MeasurementSystem.imperial
-      ? UnitConversions.metersPerMile
-      : UnitConversions.metersPerKilometer;
-
-  static const double _minDistanceUnits = 0.1;
-  static const double _distanceStepUnits = 0.5;
-  static const double _distanceStepEpsilon = 1e-9;
-  static const int _timeStepSeconds = 60;
 
   @override
   Widget build(BuildContext context) {
@@ -174,125 +170,19 @@ class _IntervalCard extends StatelessWidget {
         children: [
           AdaptiveSwitchListTile(
             title: activityType.localizedLabel(l10n),
-            value: interval.enabled,
-            onChanged: masterEnabled
-                ? (enabled) => onChanged(interval.copyWith(enabled: enabled))
-                : null,
+            value: enabled,
+            onChanged: masterEnabled ? onChanged : null,
           ),
-          Opacity(
-            opacity: interval.enabled ? 1 : 0.5,
-            child: IgnorePointer(
-              ignoring: !masterEnabled || !interval.enabled,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: UIConstants.paddingStandard,
-                  vertical: UIConstants.paddingCompact,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AdaptiveSegmentedControl<AudioAnnouncementIntervalUnit>(
-                      labels: {
-                        AudioAnnouncementIntervalUnit.distance:
-                            l10n.audioAnnouncementsByDistance,
-                        AudioAnnouncementIntervalUnit.time:
-                            l10n.audioAnnouncementsByTime,
-                      },
-                      selected: interval.unit,
-                      onChanged: (unit) =>
-                          onChanged(interval.copyWith(unit: unit)),
-                    ),
-                    const SizedBox(height: UIConstants.paddingMedium),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        IconButton(
-                          tooltip: l10n.audioAnnouncementsDecreaseInterval,
-                          icon: const Icon(Icons.remove_circle_outline),
-                          onPressed: () => _step(-1),
-                        ),
-                        Expanded(
-                          child: Text(
-                            _describe(context, l10n),
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: l10n.audioAnnouncementsIncreaseInterval,
-                          icon: const Icon(Icons.add_circle_outline),
-                          onPressed: () => _step(1),
-                        ),
-                      ],
-                    ),
-                    Align(
-                      alignment: Alignment.center,
-                      child: TextButton.icon(
-                        onPressed: onPreview,
-                        icon: const Icon(Icons.volume_up),
-                        label: Text(l10n.audioAnnouncementsPreview),
-                      ),
-                    ),
-                  ],
-                ),
+          if (enabled)
+            Align(
+              child: TextButton.icon(
+                onPressed: masterEnabled ? onPreview : null,
+                icon: const Icon(Icons.volume_up),
+                label: Text(l10n.audioAnnouncementsPreview),
               ),
             ),
-          ),
         ],
       ),
     );
-  }
-
-  void _step(int direction) {
-    if (interval.unit == AudioAnnouncementIntervalUnit.distance) {
-      onChanged(
-        interval.copyWith(distanceMeters: _steppedDistanceMeters(direction)),
-      );
-    } else {
-      onChanged(
-        interval.copyWith(
-          timeSeconds: interval.timeSeconds + direction * _timeStepSeconds,
-        ),
-      );
-    }
-  }
-
-  double _steppedDistanceMeters(int direction) {
-    final currentUnits = interval.distanceMeters / _distanceUnitMeters;
-    final maxUnits =
-        (AudioAnnouncementInterval.maxDistanceMeters /
-                _distanceUnitMeters /
-                _distanceStepUnits)
-            .floor() *
-        _distanceStepUnits;
-
-    if (direction > 0 && currentUnits > maxUnits) {
-      return interval.distanceMeters;
-    }
-
-    final stepIndex = direction > 0
-        ? ((currentUnits + _distanceStepEpsilon) / _distanceStepUnits).floor() +
-              1
-        : ((currentUnits - _distanceStepEpsilon) / _distanceStepUnits).ceil() -
-              1;
-    final nextUnits =
-        (stepIndex < 1 ? _minDistanceUnits : stepIndex * _distanceStepUnits)
-            .clamp(_minDistanceUnits, maxUnits);
-    return nextUnits * _distanceUnitMeters;
-  }
-
-  String _describe(BuildContext context, AppLocalizations l10n) {
-    if (interval.unit == AudioAnnouncementIntervalUnit.time) {
-      final minutes = (interval.timeSeconds / 60).round();
-      return l10n.audioAnnouncementsIntervalTime('$minutes');
-    }
-    final isImperial = measurementSystem == MeasurementSystem.imperial;
-    final displayValue = isImperial
-        ? UnitConversions.metersToMiles(interval.distanceMeters)
-        : UnitConversions.metersToKilometers(interval.distanceMeters);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final formatted = NumberFormat('0.0', locale).format(displayValue);
-    final unit = isImperial ? l10n.unitMile('') : l10n.unitKilometer('');
-    return l10n.audioAnnouncementsIntervalDistance(formatted, unit.trim());
   }
 }

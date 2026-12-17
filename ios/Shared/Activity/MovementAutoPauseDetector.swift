@@ -194,8 +194,8 @@ final class MovementAutoPauseDetector {
 
     /// Great-circle distance in meters between two coordinates.
     ///
-    /// The same haversine as the iPhone's `GeoDistance`, which the Apple Watch
-    /// target does not compile; dependency-free (no
+    /// The same haversine as the Android `GeoDistance`, pinned with it by
+    /// test/fixtures/geo_distance_vectors.json; dependency-free (no
     /// `CLLocation.distance(from:)`) so this class stays a plain Swift type.
     static func haversineMeters(_ lat1: Double, _ lon1: Double, _ lat2: Double, _ lon2: Double) -> Double {
         let dLat = (lat2 - lat1) * .pi / 180

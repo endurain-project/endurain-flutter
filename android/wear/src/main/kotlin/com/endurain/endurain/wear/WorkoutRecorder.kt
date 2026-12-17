@@ -4,10 +4,13 @@ import android.content.Context
 import android.util.Log
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecordingStore
+import com.endurain.endurain.watchlink.WatchSplitAlert
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -239,12 +242,13 @@ class WorkoutRecorder(
         }
         snapshot.activeDurationMillis?.let { session.activeDurationMillis = it }
 
+        val now = platform.nowMillis()
         if (!current.isPaused && snapshot.state == GatewayExerciseState.ACTIVE) {
             if (session.track.add(snapshot.locations, current)) flushNeeded = true
+            session.trackSplits(now)?.let(::showSplit)
         }
         if (flushNeeded) session.flushPoints()
 
-        val now = platform.nowMillis()
         val pausing = snapshot.state == GatewayExerciseState.PAUSED || snapshot.state == GatewayExerciseState.AUTO_PAUSED
         when {
             snapshot.state == GatewayExerciseState.ENDED -> scope.launch { finisher.finish() }
@@ -270,7 +274,24 @@ class WorkoutRecorder(
         }
     }
 
+    private var splitCard: Job? = null
+
+    /** Vibrates and shows the card of the split just closed for [SPLIT_CARD_MILLIS]. */
+    private fun showSplit(alert: WatchSplitAlert) {
+        platform.vibrateSplit()
+        mutableState.update { it.copy(splitAlert = alert) }
+        splitCard?.cancel()
+        splitCard =
+            scope.launch {
+                delay(SPLIT_CARD_MILLIS)
+                mutableState.update { if (it.splitAlert == alert) it.copy(splitAlert = null) else it }
+            }
+    }
+
     companion object {
+        /** How long the active screen shows a split's card before its metrics again. */
+        const val SPLIT_CARD_MILLIS = 5_000L
+
         /** How long to wait for Health Services to report the end before finishing anyway. */
         const val END_TIMEOUT_MILLIS = 20_000L
 

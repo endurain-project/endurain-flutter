@@ -1037,7 +1037,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get activityHistoryFileMissing => 'Ikke tilgængelig på denne enhed';
 
   @override
-  String get mapTab => 'Kort';
+  String get recordTab => 'Optag';
 
   @override
   String get myLocation => 'Min placering';
@@ -1772,8 +1772,8 @@ class AppLocalizationsDa extends AppLocalizations {
       'Sænker midlertidigt lydstyrken for anden lyd under hver meddelelse';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Meddelelsesinterval efter aktivitet';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Annoncér under disse aktiviteter';
 
   @override
   String get audioAnnouncementsByDistance => 'Distance';
@@ -1807,6 +1807,43 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Ændringer træder i kraft ved din næste optagelse.';
+
+  @override
+  String get recordingViewStats => 'Statistik';
+
+  @override
+  String get activitySplitCurrent => 'Nuværende split';
+
+  @override
+  String get activitySplitLast => 'Seneste split';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Optagelsesskærm';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Hvad en optagelse viser, når den starter';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Vælg den visning, en ny optagelse starter med. Du kan til enhver tid skifte mellem statistik og kort; det ændrer ikke denne indstilling.';
+
+  @override
+  String get splitSettingsTitle => 'Splits';
+
+  @override
+  String get splitSettingsSubtitle => 'Længden af et split for hver aktivitet';
+
+  @override
+  String get splitSettingsDescription =>
+      'Splits vises under optagelsen, og lydmeldinger tales i slutningen af hvert split.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Lydmeldinger tales i slutningen af hvert split. Indstil splitlængden under Splits.';
+
+  @override
+  String get recordingViewMap => 'Kort';
 
   @override
   String audioAnnouncementsSpokenMessage(

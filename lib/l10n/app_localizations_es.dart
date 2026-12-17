@@ -1046,7 +1046,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activityHistoryFileMissing => 'No disponible en este dispositivo';
 
   @override
-  String get mapTab => 'Mapa';
+  String get recordTab => 'Grabar';
 
   @override
   String get myLocation => 'Mi ubicación';
@@ -1797,8 +1797,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Reduce temporalmente el volumen de otro audio durante cada anuncio';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Intervalo de anuncio por actividad';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Avisar durante estas actividades';
 
   @override
   String get audioAnnouncementsByDistance => 'Distancia';
@@ -1832,6 +1832,44 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Los cambios se aplican a tu próxima grabación.';
+
+  @override
+  String get recordingViewStats => 'Estadísticas';
+
+  @override
+  String get activitySplitCurrent => 'Parcial actual';
+
+  @override
+  String get activitySplitLast => 'Último parcial';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Pantalla de grabación';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Lo que muestra una grabación al empezar';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Elige la vista con la que empieza una grabación nueva. Puedes cambiar entre las estadísticas y el mapa en cualquier momento; cambiar no modifica este ajuste.';
+
+  @override
+  String get splitSettingsTitle => 'Parciales';
+
+  @override
+  String get splitSettingsSubtitle =>
+      'Duración del parcial para cada actividad';
+
+  @override
+  String get splitSettingsDescription =>
+      'Los parciales se muestran mientras grabas y los avisos se dicen al final de cada uno.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Los avisos se dicen al final de cada parcial. Define su duración en Parciales.';
+
+  @override
+  String get recordingViewMap => 'Mapa';
 
   @override
   String audioAnnouncementsSpokenMessage(

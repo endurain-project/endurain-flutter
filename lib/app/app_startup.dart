@@ -106,6 +106,9 @@ class AppStartup {
       // The audio-announcement preference, so a recording started before the
       // settings screen is ever opened still uses the user's saved choice.
       _services.activity.audioAnnouncementSettingsController.load(),
+      // The split length, read from the announcement settings the first time
+      // after an update, and used by the on-screen splits and announcements.
+      _services.activity.splitSettingsController.load(),
       // Remote crash reporting, only if the user previously opted in. No-op
       // (and no network) otherwise; it reads preferences and may start a
       // network transport.

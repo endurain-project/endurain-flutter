@@ -1043,7 +1043,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activityHistoryFileMissing => 'Ei käytettävissä tällä laitteella';
 
   @override
-  String get mapTab => 'Kartta';
+  String get recordTab => 'Tallenna';
 
   @override
   String get myLocation => 'Oma sijainti';
@@ -1787,7 +1787,8 @@ class AppLocalizationsFi extends AppLocalizations {
       'Vähentää tilapäisesti muun äänen voimakkuutta jokaisen ilmoituksen aikana';
 
   @override
-  String get audioAnnouncementsIntervalsHeader => 'Ilmoitusväli lajin mukaan';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Ilmoita näiden aktiviteettien aikana';
 
   @override
   String get audioAnnouncementsByDistance => 'Matka';
@@ -1821,6 +1822,43 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Muutokset tulevat voimaan seuraavassa tallennuksessa.';
+
+  @override
+  String get recordingViewStats => 'Tilastot';
+
+  @override
+  String get activitySplitCurrent => 'Nykyinen jakso';
+
+  @override
+  String get activitySplitLast => 'Edellinen jakso';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Tallennusnäkymä';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Mitä tallennus näyttää alkaessaan';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Valitse näkymä, jolla uusi tallennus alkaa. Voit vaihtaa tilastojen ja kartan välillä milloin tahansa; vaihtaminen ei muuta tätä asetusta.';
+
+  @override
+  String get splitSettingsTitle => 'Jaksot';
+
+  @override
+  String get splitSettingsSubtitle => 'Jakson pituus kullekin aktiviteetille';
+
+  @override
+  String get splitSettingsDescription =>
+      'Jaksot näytetään tallennuksen aikana ja ilmoitukset puhutaan jokaisen jakson lopussa.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Ilmoitukset puhutaan jokaisen jakson lopussa. Aseta jakson pituus kohdassa Jaksot.';
+
+  @override
+  String get recordingViewMap => 'Kartta';
 
   @override
   String audioAnnouncementsSpokenMessage(

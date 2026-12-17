@@ -2,12 +2,14 @@ import 'package:endurain/core/models/measurement_system.dart';
 
 /// Recording settings the phone shares with its watch apps, so a workout
 /// recorded on the watch follows the same auto-pause choice as one recorded
-/// on the phone, and shows the same units as the phone app.
+/// on the phone, shows the same units as the phone app and alerts the same
+/// splits.
 class WatchSettings {
   const WatchSettings({
     required this.autoPauseEnabled,
     required this.autoPauseDelaySeconds,
     required this.measurementSystem,
+    required this.splitIntervals,
   });
 
   final bool autoPauseEnabled;
@@ -19,4 +21,10 @@ class WatchSettings {
   /// The units the phone app shows: the user's choice, or the device's
   /// measurement system when there is none.
   final MeasurementSystem measurementSystem;
+
+  /// The split each activity type closes, defaults resolved in
+  /// [measurementSystem], so a watch workout alerts the splits the phone's
+  /// recording screen shows: activity type API value to the JSON form of its
+  /// split (`SplitInterval.toJson`).
+  final Map<String, Map<String, Object?>> splitIntervals;
 }

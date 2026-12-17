@@ -1050,7 +1050,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityHistoryFileMissing => 'Az eszközön nem érhető el';
 
   @override
-  String get mapTab => 'Térkép';
+  String get recordTab => 'Rögzítés';
 
   @override
   String get myLocation => 'Saját hely';
@@ -1791,8 +1791,8 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ideiglenesen halkítja a többi hangot minden bejelentés alatt';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Bejelentési időköz tevékenységenként';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Bemondás ezeknél a tevékenységeknél';
 
   @override
   String get audioAnnouncementsByDistance => 'Távolság';
@@ -1826,6 +1826,43 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'A módosítások a következő rögzítéstől lépnek életbe.';
+
+  @override
+  String get recordingViewStats => 'Statisztika';
+
+  @override
+  String get activitySplitCurrent => 'Aktuális szakasz';
+
+  @override
+  String get activitySplitLast => 'Utolsó szakasz';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Rögzítési képernyő';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Mit mutat a rögzítés indításkor';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Válassza ki a nézetet, amellyel egy új rögzítés indul. Bármikor válthat a statisztika és a térkép között; a váltás nem módosítja ezt a beállítást.';
+
+  @override
+  String get splitSettingsTitle => 'Szakaszok';
+
+  @override
+  String get splitSettingsSubtitle => 'A szakasz hossza tevékenységenként';
+
+  @override
+  String get splitSettingsDescription =>
+      'A szakaszok rögzítés közben jelennek meg, a bemondások pedig minden szakasz végén hangzanak el.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'A bemondások minden szakasz végén hangzanak el. A szakasz hosszát a Szakaszok oldalon állíthatja be.';
+
+  @override
+  String get recordingViewMap => 'Térkép';
 
   @override
   String audioAnnouncementsSpokenMessage(

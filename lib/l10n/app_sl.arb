@@ -280,7 +280,7 @@
   "activityRouteMapSemanticsLabel": "Zemljevid poti dejavnosti",
   "activityHistoryFileAvailable": "Shranjeno v tej napravi",
   "activityHistoryFileMissing": "Ni na voljo v tej napravi",
-  "mapTab": "Zemljevid",
+  "recordTab": "Snemaj",
   "myLocation": "Moja lokacija",
   "mapSemanticsLabel": "Zemljevid vaše lokacije in posnete poti",
   "settingsTab": "Nastavitve",
@@ -634,9 +634,9 @@
   "@audioAnnouncementsDuckSwitchSubtitle": {
     "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalsHeader": "Interval obvestil glede na dejavnost",
-  "@audioAnnouncementsIntervalsHeader": {
-    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  "audioAnnouncementsActivitiesHeader": "Obveščaj med temi dejavnostmi",
+  "@audioAnnouncementsActivitiesHeader": {
+    "description": "Section header above the list of activity types that announce - Used in: audio_announcement_settings_screen.dart"
   },
   "audioAnnouncementsByDistance": "Razdalja",
   "@audioAnnouncementsByDistance": {
@@ -690,6 +690,17 @@
   "@audioAnnouncementsAppliesNextRecording": {
     "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
   },
+  "recordingViewStats": "Statistika",
+  "activitySplitCurrent": "Trenutni odsek",
+  "activitySplitLast": "Zadnji odsek",
+  "recordingScreenSettingsTitle": "Zaslon snemanja",
+  "recordingScreenSettingsSubtitle": "Kaj snemanje prikaže ob zagonu",
+  "recordingScreenSettingsDescription": "Izberite pogled, s katerim se začne novo snemanje. Kadar koli lahko preklopite med statistiko in zemljevidom; preklop te nastavitve ne spremeni.",
+  "splitSettingsTitle": "Odseki",
+  "splitSettingsSubtitle": "Dolžina odseka za vsako dejavnost",
+  "splitSettingsDescription": "Odseki so prikazani med snemanjem, obvestila pa se izgovorijo ob koncu vsakega odseka.",
+  "audioAnnouncementsSplitNote": "Obvestila se izgovorijo ob koncu vsakega odseka. Dolžino odseka nastavite v razdelku Odseki.",
+  "recordingViewMap": "Zemljevid",
   "audioAnnouncementsSpokenMessage": "Razdalja {distance}. Čas {duration}. Krog: {lapMetric}. Skupaj: {overallMetric}.",
   "@audioAnnouncementsSpokenMessage": {
     "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",

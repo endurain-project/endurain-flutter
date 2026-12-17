@@ -1,8 +1,8 @@
-import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/activity/controllers/audio_announcement_settings_controller.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
+import 'package:endurain/features/activity/models/split_interval.dart';
 import 'package:endurain/features/activity/repositories/audio_announcement_settings_repository.dart';
 import 'package:endurain/features/activity/services/audio_announcement_preview_adapter.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,25 +75,22 @@ void main() {
       expect(notifications, 1);
     });
 
-    test('setInterval only updates the targeted activity type', () async {
+    test('setEnabledFor only updates the targeted activity type', () async {
       final controller = buildController();
       addTearDown(controller.dispose);
+      var notifications = 0;
+      controller.addListener(() => notifications++);
 
-      await controller.setInterval(
-        ActivityType.ride,
-        const AudioAnnouncementInterval(distanceMeters: 8000),
-      );
+      await controller.setEnabledFor(ActivityType.ride, false);
 
-      expect(
-        controller.settings.intervalFor(ActivityType.ride).distanceMeters,
-        8000,
-      );
-      expect(
-        controller.settings.intervalFor(ActivityType.run).distanceMeters,
-        1000,
-      );
+      expect(controller.settings.enabledFor(ActivityType.ride), isFalse);
+      expect(controller.settings.enabledFor(ActivityType.run), isTrue);
+      expect(notifications, 1);
       final persisted = await repository.getSettings();
-      expect(persisted.intervalFor(ActivityType.ride).distanceMeters, 8000);
+      expect(persisted.enabledFor(ActivityType.ride), isFalse);
+
+      await controller.setEnabledFor(ActivityType.ride, false);
+      expect(notifications, 1);
     });
 
     test('load falls back to defaults when the read throws', () async {
@@ -137,37 +134,14 @@ void main() {
 
       expect(await controller.speakPreview(_config()), isTrue);
     });
-
-    test('setInterval persists a value equal to the metric default', () async {
-      final controller = buildController();
-      addTearDown(controller.dispose);
-
-      // 1 km is exactly the metric default for a run, so comparing against
-      // the resolved default would skip the write and leave an imperial user
-      // on the 1 mile default they just changed away from.
-      await controller.setInterval(
-        ActivityType.run,
-        const AudioAnnouncementInterval(distanceMeters: 1000),
-      );
-
-      final persisted = await repository.getSettings();
-      expect(
-        persisted
-            .intervalFor(
-              ActivityType.run,
-              measurementSystem: MeasurementSystem.imperial,
-            )
-            .distanceMeters,
-        1000,
-      );
-    });
   });
 }
 
 AudioAnnouncementConfig _config() => const AudioAnnouncementConfig(
+  maxSpeedMetersPerSecond: 12,
   enabled: true,
   duckOtherAudio: true,
-  intervalUnit: AudioAnnouncementIntervalUnit.distance,
+  intervalUnit: SplitIntervalUnit.distance,
   distanceIntervalMeters: 1000,
   timeIntervalSeconds: 300,
   useImperialUnits: false,

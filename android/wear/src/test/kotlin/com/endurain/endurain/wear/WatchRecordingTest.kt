@@ -8,6 +8,9 @@ import com.endurain.endurain.watchlink.WatchProtocol
 import com.endurain.endurain.watchlink.WatchRecordedPoint
 import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchRecordingStore
+import com.endurain.endurain.watchlink.WatchSplitInterval
+import com.endurain.endurain.watchlink.WatchSplitTracker
+import com.endurain.endurain.watchlink.WatchSplitUnit
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -187,6 +190,30 @@ class WatchRecordingTest {
         val recording = WatchRecording("s", WatchActivityType.RUN, 1_000, lastDistanceMeters = 12.5)
         assertEquals(12.5, WatchRecording.fromJson(recording.toJson())?.lastDistanceMeters)
         assertNull(WatchRecording.fromJson(recording.copy(lastDistanceMeters = null).toJson())?.lastDistanceMeters)
+    }
+
+    @Test
+    fun recordingKeepsItsSplitTrackerThroughJson() {
+        val splits =
+            WatchSplitTracker(
+                WatchSplitInterval(WatchSplitUnit.TIME, 1000.0, 600),
+                splitIndex = 1,
+                boundaryDistanceMeters = 1500.0,
+                boundarySeconds = 600.0,
+                lastDistanceMeters = 1600.0,
+                lastSeconds = 640.0,
+            )
+        val recording = WatchRecording("s", WatchActivityType.RUN, START, splits = splits)
+
+        assertEquals(splits, WatchRecording.fromJson(JSONObject(recording.toJson().toString()))?.splits)
+    }
+
+    // A recording saved before splits were tracked has no interval to keep,
+    // so it goes on without split alerts.
+    @Test
+    fun olderRecordingsHaveNoSplitTracker() {
+        val older = JSONObject().put("sessionId", "s").put("activityType", "run").put("startedAt", START)
+        assertNull(WatchRecording.fromJson(older)?.splits)
     }
 }
 

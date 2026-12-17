@@ -1043,7 +1043,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Inte tillgänglig på den här enheten';
 
   @override
-  String get mapTab => 'Karta';
+  String get recordTab => 'Spela in';
 
   @override
   String get myLocation => 'Min plats';
@@ -1777,8 +1777,8 @@ class AppLocalizationsSv extends AppLocalizations {
       'Sänker tillfälligt volymen på annat ljud under varje meddelande';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Meddelandeintervall per aktivitet';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Meddela under dessa aktiviteter';
 
   @override
   String get audioAnnouncementsByDistance => 'Distans';
@@ -1812,6 +1812,44 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Ändringarna gäller från nästa inspelning.';
+
+  @override
+  String get recordingViewStats => 'Statistik';
+
+  @override
+  String get activitySplitCurrent => 'Aktuell delsträcka';
+
+  @override
+  String get activitySplitLast => 'Senaste delsträcka';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Inspelningsvy';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Vad en inspelning visar när den startar';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Välj vyn som en ny inspelning startar med. Du kan växla mellan statistik och karta när som helst; det ändrar inte den här inställningen.';
+
+  @override
+  String get splitSettingsTitle => 'Delsträckor';
+
+  @override
+  String get splitSettingsSubtitle =>
+      'Längden på en delsträcka för varje aktivitet';
+
+  @override
+  String get splitSettingsDescription =>
+      'Delsträckor visas under inspelningen och meddelanden läses upp i slutet av varje delsträcka.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Meddelanden läses upp i slutet av varje delsträcka. Ange längden under Delsträckor.';
+
+  @override
+  String get recordingViewMap => 'Karta';
 
   @override
   String audioAnnouncementsSpokenMessage(

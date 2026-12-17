@@ -1269,9 +1269,9 @@
     "description": "Estado de ficheiro de atividade em falta nos detalhes da atividade local - Usado em: activity_details_screen.dart"
   },
   "@sectionMap": "=== MAPA (features/map/screens/map_screen.dart) ===",
-  "mapTab": "Mapa",
-  "@mapTab": {
-    "description": "Rótulo da aba do mapa - Usado em: app_bottom_nav.dart"
+  "recordTab": "Gravar",
+  "@recordTab": {
+    "description": "Rótulo da aba de gravação - Usado em: app_bottom_nav.dart"
   },
   "myLocation": "A minha localização",
   "@myLocation": {
@@ -2107,9 +2107,9 @@
   "@audioAnnouncementsDuckSwitchSubtitle": {
     "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalsHeader": "Intervalo de anúncio por atividade",
-  "@audioAnnouncementsIntervalsHeader": {
-    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  "audioAnnouncementsActivitiesHeader": "Anunciar durante estas atividades",
+  "@audioAnnouncementsActivitiesHeader": {
+    "description": "Cabeçalho da secção acima da lista de tipos de atividade que anunciam - Usado em: audio_announcement_settings_screen.dart"
   },
   "audioAnnouncementsByDistance": "Distância",
   "@audioAnnouncementsByDistance": {
@@ -2162,6 +2162,50 @@
   "audioAnnouncementsAppliesNextRecording": "As alterações aplicam-se à sua próxima gravação.",
   "@audioAnnouncementsAppliesNextRecording": {
     "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
+  },
+  "recordingViewStats": "Estatísticas",
+  "@recordingViewStats": {
+    "description": "Rótulo do botão e da opção que mostram as estatísticas grandes durante a gravação - Usado em: activity_recording_controls.dart, recording_screen_settings_screen.dart"
+  },
+  "activitySplitCurrent": "Parcial atual",
+  "@activitySplitCurrent": {
+    "description": "Rótulo da parcial em curso no ecrã de gravação - Usado em: recording_stats_view.dart"
+  },
+  "activitySplitLast": "Última parcial",
+  "@activitySplitLast": {
+    "description": "Rótulo da última parcial concluída no ecrã de gravação - Usado em: recording_stats_view.dart"
+  },
+  "recordingScreenSettingsTitle": "Ecrã de gravação",
+  "@recordingScreenSettingsTitle": {
+    "description": "Título da definição que escolhe o que uma gravação mostra ao iniciar - Usado em: settings_screen.dart, recording_screen_settings_screen.dart"
+  },
+  "recordingScreenSettingsSubtitle": "O que uma gravação mostra ao iniciar",
+  "@recordingScreenSettingsSubtitle": {
+    "description": "Subtítulo da entrada de definições do ecrã de gravação - Usado em: settings_screen.dart"
+  },
+  "recordingScreenSettingsDescription": "Escolha a vista com que uma nova gravação começa. Pode alternar entre as estatísticas e o mapa a qualquer momento; alternar não altera esta definição.",
+  "@recordingScreenSettingsDescription": {
+    "description": "Nota por baixo das opções do ecrã de gravação - Usado em: recording_screen_settings_screen.dart"
+  },
+  "splitSettingsTitle": "Parciais",
+  "@splitSettingsTitle": {
+    "description": "Título da página de definições das parciais - Usado em: settings_screen.dart, split_settings_screen.dart"
+  },
+  "splitSettingsSubtitle": "Duração da parcial para cada atividade",
+  "@splitSettingsSubtitle": {
+    "description": "Subtítulo da entrada de definições das parciais - Usado em: settings_screen.dart"
+  },
+  "splitSettingsDescription": "As parciais são mostradas durante a gravação e os anúncios são falados no fim de cada uma.",
+  "@splitSettingsDescription": {
+    "description": "Texto no topo da página de definições das parciais - Usado em: split_settings_screen.dart"
+  },
+  "audioAnnouncementsSplitNote": "Os anúncios são falados no fim de cada parcial. Defina a duração em Parciais.",
+  "@audioAnnouncementsSplitNote": {
+    "description": "Nota que explica que os anúncios são falados no fim de cada parcial - Usado em: audio_announcement_settings_screen.dart"
+  },
+  "recordingViewMap": "Mapa",
+  "@recordingViewMap": {
+    "description": "Rótulo do botão e da opção que mostram o mapa durante a gravação - Usado em: activity_recording_controls.dart, recording_screen_settings_screen.dart"
   },
   "audioAnnouncementsSpokenMessage": "Distância {distance}. Tempo {duration}. Volta: {lapMetric}. Total: {overallMetric}.",
   "@audioAnnouncementsSpokenMessage": {

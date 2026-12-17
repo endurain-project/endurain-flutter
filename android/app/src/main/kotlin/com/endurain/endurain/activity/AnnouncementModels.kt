@@ -39,6 +39,11 @@ data class AnnouncementStateData(
     val autoResumedMessage: String = "",
     /** Spoken in place of a pace below the cutoff (see [AnnouncementSpeechBuilder]). */
     val noPaceMessage: String = "",
+    /**
+     * The fastest step counted as distance (see [AnnouncementDistanceFilter]).
+     * State saved before the cap existed caps nothing.
+     */
+    val maxSpeedMetersPerSecond: Double = NO_SPEED_CAP,
     // Scheduler progress, checkpointed from GPS fixes and the elapsed-time timer.
     val cumulativeDistanceMeters: Double = 0.0,
     val lastAnnouncedDistanceIndex: Int = 0,
@@ -48,6 +53,7 @@ data class AnnouncementStateData(
     val lastElapsedSeconds: Int = 0,
     val lastAnnouncementDistanceMeters: Double = 0.0,
     val lastAnnouncementElapsedSeconds: Int = 0,
+    val filter: AnnouncementFilterState = AnnouncementFilterState(),
 ) {
     val isTimeBased: Boolean
         get() = intervalUnit == UNIT_TIME
@@ -77,6 +83,7 @@ data class AnnouncementStateData(
             put("autoPausedMessage", autoPausedMessage)
             put("autoResumedMessage", autoResumedMessage)
             put("noPaceMessage", noPaceMessage)
+            put("maxSpeedMetersPerSecond", maxSpeedMetersPerSecond)
             put("cumulativeDistanceMeters", cumulativeDistanceMeters)
             put("lastAnnouncedDistanceIndex", lastAnnouncedDistanceIndex)
             put("lastAnnouncedTimeIndex", lastAnnouncedTimeIndex)
@@ -85,6 +92,7 @@ data class AnnouncementStateData(
             put("lastElapsedSeconds", lastElapsedSeconds)
             put("lastAnnouncementDistanceMeters", lastAnnouncementDistanceMeters)
             put("lastAnnouncementElapsedSeconds", lastAnnouncementElapsedSeconds)
+            put("filter", filter.toJson())
         }
     }
 
@@ -93,6 +101,7 @@ data class AnnouncementStateData(
         const val UNIT_TIME = "time"
         const val METRIC_PACE = "pace"
         const val METRIC_SPEED = "speed"
+        const val NO_SPEED_CAP = Double.MAX_VALUE
 
         fun fromJson(json: JSONObject): AnnouncementStateData? {
             val languageTag = json.optStringOrNull("languageTag") ?: return null
@@ -116,6 +125,7 @@ data class AnnouncementStateData(
                 autoResumedMessage = json.optString("autoResumedMessage", ""),
                 // Absent from state saved before the phrase existed.
                 noPaceMessage = json.optString("noPaceMessage", ""),
+                maxSpeedMetersPerSecond = json.optDouble("maxSpeedMetersPerSecond", NO_SPEED_CAP),
                 cumulativeDistanceMeters = json.optDouble("cumulativeDistanceMeters", 0.0),
                 lastAnnouncedDistanceIndex = json.optInt("lastAnnouncedDistanceIndex", 0),
                 lastAnnouncedTimeIndex = json.optInt("lastAnnouncedTimeIndex", 0),
@@ -126,6 +136,7 @@ data class AnnouncementStateData(
                     json.optDouble("lastAnnouncementDistanceMeters", 0.0),
                 lastAnnouncementElapsedSeconds =
                     json.optInt("lastAnnouncementElapsedSeconds", 0),
+                filter = AnnouncementFilterState.fromJson(json.optJSONObject("filter")),
             )
         }
 
@@ -159,6 +170,8 @@ data class AnnouncementStateData(
                 autoPausedMessage = map["autoPausedMessage"] as? String ?: "",
                 autoResumedMessage = map["autoResumedMessage"] as? String ?: "",
                 noPaceMessage = map["noPaceMessage"] as? String ?: "",
+                maxSpeedMetersPerSecond = (map["maxSpeedMetersPerSecond"] as? Number)?.toDouble()
+                    ?: NO_SPEED_CAP,
             )
         }
     }

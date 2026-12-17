@@ -6,8 +6,10 @@ import 'package:endurain/features/activity/models/activity_recording_state.dart'
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
+import 'package:endurain/features/activity/models/split_settings.dart';
 import 'package:endurain/features/activity/repositories/start_countdown_settings_repository.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_publisher.dart';
+import 'package:endurain/features/activity/services/split_tracker.dart';
 import 'package:endurain/features/activity/services/start_countdown.dart';
 import 'package:endurain/features/activity/services/start_countdown_platform_adapter.dart';
 import 'package:endurain/features/activity/widgets/activity_recording_controls.dart';
@@ -34,6 +36,7 @@ class ActivityRecordingOverlay extends StatefulWidget {
     required this.startCountdownSettings,
     required this.startCountdownPlatform,
     required this.readAudioAnnouncementSettings,
+    required this.readSplitSettings,
     required this.historyBuilder,
     this.trailingReservedWidth = 0,
     this.docked = false,
@@ -56,6 +59,10 @@ class ActivityRecordingOverlay extends StatefulWidget {
   /// starts so a change made in Settings applies to the next one.
   final AudioAnnouncementSettings Function() readAudioAnnouncementSettings;
 
+  /// The current split preferences, read when a recording starts and as it
+  /// goes, so a change made in Settings applies to the next split.
+  final SplitSettings Function() readSplitSettings;
+
   /// The activity history page opened from the finished-recording summary.
   final WidgetBuilder historyBuilder;
 
@@ -74,7 +81,39 @@ class _ActivityRecordingOverlayState extends State<ActivityRecordingOverlay> {
   /// before its first await, so a second tap cannot start a second flow.
   bool _isStartFlowRunning = false;
 
+  /// Follows the recording's splits. Lives as long as this overlay, which the
+  /// map keeps for the whole session, so no split is missed while the stats
+  /// are not on screen.
+  final RecordingSplitsTracker _splitsTracker = RecordingSplitsTracker();
+  SplitProgress? _splits;
+
   ActivityRecordingController get _activityController => widget.controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _activityController.addListener(_updateSplits);
+  }
+
+  @override
+  void dispose() {
+    _activityController.removeListener(_updateSplits);
+    super.dispose();
+  }
+
+  void _updateSplits() {
+    if (!mounted) {
+      return;
+    }
+    final state = _activityController.state;
+    _splits = _splitsTracker.update(
+      state,
+      widget.readSplitSettings().intervalFor(
+        state.activityType ?? _activityController.selectedActivityType,
+        measurementSystem: context.currentMeasurementSystem,
+      ),
+    );
+  }
 
   @override
   void didChangeDependencies() {
@@ -141,6 +180,10 @@ class _ActivityRecordingOverlayState extends State<ActivityRecordingOverlay> {
     final announcements = AudioAnnouncementConfig.build(
       l10n: l10n,
       settings: widget.readAudioAnnouncementSettings(),
+      interval: widget.readSplitSettings().intervalFor(
+        type,
+        measurementSystem: context.currentMeasurementSystem,
+      ),
       activityType: type,
       measurementSystem: context.currentMeasurementSystem,
       languageTag: context.numberFormatLocale,
@@ -278,6 +321,9 @@ class _ActivityRecordingOverlayState extends State<ActivityRecordingOverlay> {
         selectedActivityType: _activityController.selectedActivityType,
         trailingReservedWidth: widget.trailingReservedWidth,
         docked: widget.docked,
+        splits: _splits,
+        showsStats: _activityController.showsStats,
+        onToggleView: _activityController.toggleScreenView,
         onActivityTypeChanged: _activityController.selectActivityType,
         onStart: _startActivity,
         onPause: _activityController.pause,

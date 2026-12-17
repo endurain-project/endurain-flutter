@@ -2,6 +2,8 @@ import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
+import 'package:endurain/features/activity/models/split_interval.dart';
+import 'package:endurain/features/activity/services/activity_track_outlier_filter.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,6 +20,7 @@ void main() {
       final config = AudioAnnouncementConfig.build(
         l10n: l10n,
         settings: settings,
+        interval: const SplitInterval(),
         activityType: ActivityType.run,
         measurementSystem: MeasurementSystem.metric,
         languageTag: 'en-US',
@@ -27,7 +30,7 @@ void main() {
       expect(config.duckOtherAudio, isFalse);
       expect(config.useImperialUnits, isFalse);
       expect(config.languageTag, 'en-US');
-      expect(config.intervalUnit, AudioAnnouncementIntervalUnit.distance);
+      expect(config.intervalUnit, SplitIntervalUnit.distance);
       expect(config.distanceIntervalMeters, 1000);
       expect(config.metric, AudioAnnouncementMetric.pace);
       expect(config.distanceUnitTemplate, contains('km'));
@@ -45,6 +48,10 @@ void main() {
         settings: AudioAnnouncementSettings.defaults().copyWith(
           masterEnabled: true,
         ),
+        interval: SplitInterval.defaultsFor(
+          ActivityType.ride,
+          measurementSystem: MeasurementSystem.imperial,
+        ),
         activityType: ActivityType.ride,
         measurementSystem: MeasurementSystem.imperial,
         languageTag: 'en-US',
@@ -60,53 +67,54 @@ void main() {
     });
 
     test('other activities are disabled until explicitly enabled', () {
-      final disabled = AudioAnnouncementConfig.build(
-        l10n: l10n,
-        settings: AudioAnnouncementSettings.defaults().copyWith(
-          masterEnabled: true,
-        ),
-        activityType: ActivityType.other,
-        measurementSystem: MeasurementSystem.metric,
-        languageTag: 'en-US',
-      );
-      final enabledSettings = AudioAnnouncementSettings.defaults()
-          .copyWith(masterEnabled: true)
-          .withInterval(
-            ActivityType.other,
-            AudioAnnouncementSettings.defaults()
-                .intervalFor(ActivityType.other)
-                .copyWith(enabled: true),
-          );
-      final enabled = AudioAnnouncementConfig.build(
-        l10n: l10n,
-        settings: enabledSettings,
-        activityType: ActivityType.other,
-        measurementSystem: MeasurementSystem.metric,
-        languageTag: 'en-US',
+      AudioAnnouncementConfig build(AudioAnnouncementSettings settings) {
+        return AudioAnnouncementConfig.build(
+          l10n: l10n,
+          settings: settings,
+          interval: const SplitInterval(),
+          activityType: ActivityType.other,
+          measurementSystem: MeasurementSystem.metric,
+          languageTag: 'en-US',
+        );
+      }
+
+      final base = AudioAnnouncementSettings.defaults().copyWith(
+        masterEnabled: true,
       );
 
-      expect(disabled.enabled, isFalse);
-      expect(enabled.enabled, isTrue);
+      expect(build(base).enabled, isFalse);
+      expect(build(base.withEnabled(ActivityType.other, true)).enabled, isTrue);
     });
 
-    test('uses the interval configured for the given activity type', () {
-      final settings = AudioAnnouncementSettings.defaults().withInterval(
-        ActivityType.hike,
-        const AudioAnnouncementInterval(
-          unit: AudioAnnouncementIntervalUnit.time,
-          timeSeconds: 600,
-        ),
-      );
-
+    test('a type switched off announces nothing', () {
       final config = AudioAnnouncementConfig.build(
         l10n: l10n,
-        settings: settings,
+        settings: AudioAnnouncementSettings.defaults()
+            .copyWith(masterEnabled: true)
+            .withEnabled(ActivityType.run, false),
+        interval: const SplitInterval(),
+        activityType: ActivityType.run,
+        measurementSystem: MeasurementSystem.metric,
+        languageTag: 'en-US',
+      );
+
+      expect(config.enabled, isFalse);
+    });
+
+    test('uses the split interval it is given', () {
+      final config = AudioAnnouncementConfig.build(
+        l10n: l10n,
+        settings: AudioAnnouncementSettings.defaults(),
+        interval: const SplitInterval(
+          unit: SplitIntervalUnit.time,
+          timeSeconds: 600,
+        ),
         activityType: ActivityType.hike,
         measurementSystem: MeasurementSystem.metric,
         languageTag: 'en-US',
       );
 
-      expect(config.intervalUnit, AudioAnnouncementIntervalUnit.time);
+      expect(config.intervalUnit, SplitIntervalUnit.time);
       expect(config.timeIntervalSeconds, 600);
     });
 
@@ -114,6 +122,7 @@ void main() {
       final config = AudioAnnouncementConfig.build(
         l10n: l10n,
         settings: AudioAnnouncementSettings.defaults(),
+        interval: const SplitInterval(),
         activityType: ActivityType.run,
         measurementSystem: MeasurementSystem.metric,
         languageTag: 'en-US',
@@ -141,6 +150,7 @@ void main() {
       final config = AudioAnnouncementConfig.build(
         l10n: l10n,
         settings: AudioAnnouncementSettings.defaults(),
+        interval: const SplitInterval(),
         activityType: ActivityType.run,
         measurementSystem: MeasurementSystem.metric,
         languageTag: 'en-US',
@@ -157,6 +167,7 @@ void main() {
         settings: AudioAnnouncementSettings.defaults().copyWith(
           masterEnabled: true,
         ),
+        interval: const SplitInterval(),
         activityType: ActivityType.run,
         measurementSystem: MeasurementSystem.metric,
         languageTag: 'en-US',
@@ -179,6 +190,10 @@ void main() {
       expect(map['autoPausedMessage'], 'Recording paused');
       expect(map['autoResumedMessage'], 'Recording resumed');
       expect(map['noPaceMessage'], l10n.audioAnnouncementsNoPace);
+      expect(
+        map['maxSpeedMetersPerSecond'],
+        ActivityTrackOutlierFilter.maxSpeedMetersPerSecond(ActivityType.run),
+      );
     });
   });
 }

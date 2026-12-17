@@ -14,6 +14,8 @@ class SettingsDestinations {
     required this.tileServer,
     required this.startCountdown,
     required this.autoPause,
+    required this.recordingScreen,
+    required this.splits,
     required this.audioAnnouncements,
     required this.sensors,
     required this.health,
@@ -29,6 +31,8 @@ class SettingsDestinations {
   final WidgetBuilder tileServer;
   final WidgetBuilder startCountdown;
   final WidgetBuilder autoPause;
+  final WidgetBuilder recordingScreen;
+  final WidgetBuilder splits;
   final WidgetBuilder audioAnnouncements;
   final WidgetBuilder sensors;
   final WidgetBuilder health;

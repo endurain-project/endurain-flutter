@@ -13,7 +13,7 @@ class AppBottomNav extends StatelessWidget {
     required this.settingsTab,
   });
 
-  /// Builds the map tab's screen.
+  /// Builds the record tab's screen: the map with the recording UI.
   final WidgetBuilder mapTab;
 
   /// Builds the settings tab's screen.
@@ -31,9 +31,9 @@ class AppBottomNav extends StatelessWidget {
       tabs: [
         AdaptiveTab(
           routeName: AppRoutes.map,
-          label: l10n.mapTab,
-          materialIcon: Icons.map,
-          cupertinoIcon: CupertinoIcons.map,
+          label: l10n.recordTab,
+          materialIcon: Icons.radio_button_checked,
+          cupertinoIcon: CupertinoIcons.largecircle_fill_circle,
           builder: mapTab,
         ),
         AdaptiveTab(

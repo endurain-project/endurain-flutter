@@ -61,4 +61,5 @@
     <string name="workout_interrupted_text">Tocca per tornarci</string>
     <string name="workout_ended_early_title">Allenamento terminato in anticipo</string>
     <string name="workout_ended_early_text">È stato salvato e verrà inviato al telefono.</string>
+    <string name="split_title">Parziale %1$d</string>
 </resources>

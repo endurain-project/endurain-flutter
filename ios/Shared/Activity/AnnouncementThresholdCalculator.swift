@@ -13,6 +13,9 @@ import Foundation
 /// for a distance-based interval, or distance for a time-based one) instead of
 /// reporting the value at the next arbitrary GPS fix. When a gap skips several
 /// thresholds, only the latest is returned so stale milestones never queue.
+///
+/// Compiled into the iPhone app, for its spoken announcements, and the Apple
+/// Watch app, for its split alerts.
 enum AnnouncementThresholdCalculator {
     struct Crossing: Equatable {
         let thresholdIndex: Int

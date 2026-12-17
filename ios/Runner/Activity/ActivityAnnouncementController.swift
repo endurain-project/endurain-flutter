@@ -106,6 +106,7 @@ final class ActivityAnnouncementController {
             state: announcementState,
             latitude: point.latitude,
             longitude: point.longitude,
+            timeMillis: millis,
             elapsedSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: millis),
             isNewSegment: isNewSegment
         )

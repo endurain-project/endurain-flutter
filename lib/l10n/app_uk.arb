@@ -280,7 +280,7 @@
   "activityRouteMapSemanticsLabel": "Карта маршруту активності",
   "activityHistoryFileAvailable": "Збережено на цьому пристрої",
   "activityHistoryFileMissing": "Недоступно на цьому пристрої",
-  "mapTab": "Мапа",
+  "recordTab": "Запис",
   "myLocation": "Моє місцеположення",
   "mapSemanticsLabel": "Карта вашого місцезнаходження та записаного маршруту",
   "settingsTab": "Налаштування",
@@ -634,9 +634,9 @@
   "@audioAnnouncementsDuckSwitchSubtitle": {
     "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalsHeader": "Інтервал оголошень за видом активності",
-  "@audioAnnouncementsIntervalsHeader": {
-    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  "audioAnnouncementsActivitiesHeader": "Оголошувати під час цих активностей",
+  "@audioAnnouncementsActivitiesHeader": {
+    "description": "Section header above the list of activity types that announce - Used in: audio_announcement_settings_screen.dart"
   },
   "audioAnnouncementsByDistance": "Відстань",
   "@audioAnnouncementsByDistance": {
@@ -690,6 +690,17 @@
   "@audioAnnouncementsAppliesNextRecording": {
     "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
   },
+  "recordingViewStats": "Статистика",
+  "activitySplitCurrent": "Поточний відрізок",
+  "activitySplitLast": "Останній відрізок",
+  "recordingScreenSettingsTitle": "Екран запису",
+  "recordingScreenSettingsSubtitle": "Що показує запис під час старту",
+  "recordingScreenSettingsDescription": "Виберіть вигляд, з яким починається новий запис. Можна будь-коли перемикатися між статистикою та картою; перемикання не змінює це налаштування.",
+  "splitSettingsTitle": "Відрізки",
+  "splitSettingsSubtitle": "Довжина відрізка для кожної активності",
+  "splitSettingsDescription": "Відрізки показуються під час запису, а оголошення озвучуються наприкінці кожного відрізка.",
+  "audioAnnouncementsSplitNote": "Оголошення озвучуються наприкінці кожного відрізка. Задайте довжину в розділі Відрізки.",
+  "recordingViewMap": "Мапа",
   "audioAnnouncementsSpokenMessage": "Відстань {distance}. Час {duration}. Коло: {lapMetric}. Загалом: {overallMetric}.",
   "@audioAnnouncementsSpokenMessage": {
     "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:endurain/features/watch/models/watch_link_status.dart';
 import 'package:endurain/features/watch/models/watch_session_handoff.dart';
@@ -41,6 +42,11 @@ class WatchTransportChannelContract {
   /// optional key: a watch app that does not know it reads the rest of the
   /// settings, so it needs no new [payloadVersion].
   static const String argMeasurementSystem = 'measurementSystem';
+
+  /// A JSON object from activity type API value to `SplitInterval.toJson`,
+  /// sent as a string so both watch links carry it as is. Optional, like
+  /// [argMeasurementSystem].
+  static const String argSplitIntervals = 'splitIntervals';
 
   // Event payload keys.
   static const String eventType = 'type';
@@ -228,6 +234,9 @@ class MethodChannelWatchTransport implements WatchTransportAdapter {
           WatchTransportChannelContract.argMeasurementSystem: settings
               .measurementSystem
               .toJson(),
+          WatchTransportChannelContract.argSplitIntervals: jsonEncode(
+            settings.splitIntervals,
+          ),
         },
       );
     } on MissingPluginException {

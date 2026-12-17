@@ -1048,7 +1048,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get activityHistoryFileMissing => 'Не е налично на това устройство';
 
   @override
-  String get mapTab => 'Карта';
+  String get recordTab => 'Запис';
 
   @override
   String get myLocation => 'Моето местоположение';
@@ -1796,8 +1796,8 @@ class AppLocalizationsBg extends AppLocalizations {
       'Временно намалява силата на друг звук по време на всяко известие';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Интервал на известяване по вид дейност';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Съобщения при тези активности';
 
   @override
   String get audioAnnouncementsByDistance => 'Разстояние';
@@ -1831,6 +1831,43 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Промените важат за следващия ви запис.';
+
+  @override
+  String get recordingViewStats => 'Статистика';
+
+  @override
+  String get activitySplitCurrent => 'Текущ интервал';
+
+  @override
+  String get activitySplitLast => 'Последен интервал';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Екран за запис';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Какво показва записът при стартиране';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Изберете изгледа, с който започва нов запис. Можете да превключвате между статистиката и картата по всяко време; превключването не променя тази настройка.';
+
+  @override
+  String get splitSettingsTitle => 'Интервали';
+
+  @override
+  String get splitSettingsSubtitle => 'Дължина на интервала за всяка активност';
+
+  @override
+  String get splitSettingsDescription =>
+      'Интервалите се показват по време на запис, а съобщенията се изговарят в края на всеки интервал.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Съобщенията се изговарят в края на всеки интервал. Задайте дължината му в Интервали.';
+
+  @override
+  String get recordingViewMap => 'Карта';
 
   @override
   String audioAnnouncementsSpokenMessage(

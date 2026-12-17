@@ -18,8 +18,8 @@ import WatchConnectivity
 ///
 /// The phone's auto-pause setting arrives as the application context, also
 /// while the app is not running, and is kept in `UserDefaults` for the next
-/// workout to start with. The units the phone app shows arrive with it and go
-/// to the `WorkoutGlance`.
+/// workout to start with, with the phone's split of each activity type. The
+/// units the phone app shows arrive with it and go to the `WorkoutGlance`.
 ///
 /// Main-actor isolated for SwiftUI. WatchConnectivity calls the delegate on a
 /// background queue, so the delegate methods and the transfer logic are
@@ -74,6 +74,15 @@ final class PhoneLink: NSObject, WCSessionDelegate {
         return defaults.dictionary(forKey: Self.autoPauseSettingsKey)
             .flatMap(WatchProtocol.autoPauseSettings(in:))
             ?? .disabled
+    }
+
+    /// The phone's split of each activity type as last received
+    /// (`WatchProtocol.keySplitIntervals`), or nil before the phone has sent
+    /// them.
+    nonisolated var splitIntervals: String? {
+        return defaults.dictionary(forKey: Self.autoPauseSettingsKey)
+            .flatMap(WatchProtocol.settings(in:))?
+            .splitIntervals
     }
 
     /// Keeps the settings in a received application context. One that cannot

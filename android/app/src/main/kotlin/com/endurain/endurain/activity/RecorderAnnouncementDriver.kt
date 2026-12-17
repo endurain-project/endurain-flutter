@@ -32,7 +32,11 @@ internal class RecorderAnnouncementDriver(
         handler.removeCallbacks(timeRunnable)
     }
 
-    /** Advances announcement progress and speaks threshold crossings. */
+    /**
+     * Advances announcement progress and speaks threshold crossings.
+     *
+     * @param nowMillis the fix's time.
+     */
     fun onFix(nowMillis: Long, latitude: Double, longitude: Double, isNewSegment: Boolean) {
         val announcementState = currentState() ?: return
         if (!announcementState.enabled) {
@@ -44,6 +48,7 @@ internal class RecorderAnnouncementDriver(
             state = announcementState,
             latitude = latitude,
             longitude = longitude,
+            timeMillis = nowMillis,
             elapsedSeconds = elapsedSeconds,
             isNewSegment = isNewSegment,
         )

@@ -1030,7 +1030,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityHistoryFileMissing => 'Not available on this device';
 
   @override
-  String get mapTab => 'Map';
+  String get recordTab => 'Record';
 
   @override
   String get myLocation => 'My Location';
@@ -1760,8 +1760,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Temporarily reduces other audio volume during each announcement';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Announcement interval by activity';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Announce during these activities';
 
   @override
   String get audioAnnouncementsByDistance => 'Distance';
@@ -1795,6 +1795,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Changes apply to your next recording.';
+
+  @override
+  String get recordingViewStats => 'Stats';
+
+  @override
+  String get activitySplitCurrent => 'Current split';
+
+  @override
+  String get activitySplitLast => 'Last split';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Recording screen';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'What a recording shows when it starts';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Choose the view a new recording starts on. You can switch between the stats and the map at any time; switching does not change this setting.';
+
+  @override
+  String get splitSettingsTitle => 'Splits';
+
+  @override
+  String get splitSettingsSubtitle => 'How long a split is for each activity';
+
+  @override
+  String get splitSettingsDescription =>
+      'Splits are shown while you record, and announcements are spoken at the end of each one.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Announcements are spoken at the end of each split. Set the split length in Splits.';
+
+  @override
+  String get recordingViewMap => 'Map';
 
   @override
   String audioAnnouncementsSpokenMessage(

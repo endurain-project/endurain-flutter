@@ -1036,7 +1036,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get activityHistoryFileMissing => 'Ikke tilgjengelig på denne enheten';
 
   @override
-  String get mapTab => 'Kart';
+  String get recordTab => 'Ta opp';
 
   @override
   String get myLocation => 'Min posisjon';
@@ -1779,8 +1779,8 @@ class AppLocalizationsNb extends AppLocalizations {
       'Reduserer midlertidig volumet på annen lyd under hver melding';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Meldingsintervall per aktivitet';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Meld under disse aktivitetene';
 
   @override
   String get audioAnnouncementsByDistance => 'Distanse';
@@ -1814,6 +1814,44 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Endringene gjelder fra neste opptak.';
+
+  @override
+  String get recordingViewStats => 'Statistikk';
+
+  @override
+  String get activitySplitCurrent => 'Gjeldende delstrekning';
+
+  @override
+  String get activitySplitLast => 'Forrige delstrekning';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Opptaksskjerm';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Hva et opptak viser når det starter';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Velg visningen et nytt opptak starter med. Du kan bytte mellom statistikk og kart når som helst; det endrer ikke denne innstillingen.';
+
+  @override
+  String get splitSettingsTitle => 'Delstrekninger';
+
+  @override
+  String get splitSettingsSubtitle =>
+      'Lengden på en delstrekning for hver aktivitet';
+
+  @override
+  String get splitSettingsDescription =>
+      'Delstrekninger vises under opptaket, og lydmeldinger leses opp ved slutten av hver delstrekning.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Lydmeldinger leses opp ved slutten av hver delstrekning. Angi lengden under Delstrekninger.';
+
+  @override
+  String get recordingViewMap => 'Kart';
 
   @override
   String audioAnnouncementsSpokenMessage(

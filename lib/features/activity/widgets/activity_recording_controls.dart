@@ -9,17 +9,17 @@ import 'package:endurain/features/activity/models/activity_recording_state.dart'
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/activity_upload_state.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/services/split_tracker.dart';
 import 'package:endurain/features/activity/widgets/activity_completion_summary.dart';
+import 'package:endurain/features/activity/widgets/activity_idle_start_controls.dart';
 import 'package:endurain/features/activity/widgets/activity_stats_display.dart';
-import 'package:endurain/features/activity/widgets/activity_type_picker.dart';
 import 'package:endurain/features/activity/widgets/activity_upload_status_panel.dart';
+import 'package:endurain/features/activity/widgets/recording_stats_view.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ActivityRecordingControls extends StatelessWidget {
-  static const double _idleControlHeight = 56;
-
   const ActivityRecordingControls({
     super.key,
     required this.state,
@@ -39,6 +39,9 @@ class ActivityRecordingControls extends StatelessWidget {
     this.onOpenLocationSettings,
     this.trailingReservedWidth = 0,
     this.docked = false,
+    this.splits,
+    this.showsStats = false,
+    this.onToggleView,
   });
 
   final ActivityRecordingState state;
@@ -65,6 +68,21 @@ class ActivityRecordingControls extends StatelessWidget {
   /// instead of floating over its bottom edge.
   final bool docked;
 
+  /// The splits of the active recording, shown with the large stats.
+  final SplitProgress? splits;
+
+  /// Whether the large stats cover the whole map area instead of the map,
+  /// while the recording is idle or active. A docked panel shows them for an
+  /// active recording whatever this says.
+  final bool showsStats;
+
+  /// Switches between the large stats and the map; the button is left out
+  /// when this is `null`, in a docked panel and once the recording is over.
+  final VoidCallback? onToggleView;
+
+  bool get _largeStats =>
+      docked ? state.isActive : showsStats && state.canShowStatsView;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -79,54 +97,87 @@ class ActivityRecordingControls extends StatelessWidget {
           )
         : Theme.of(context).colorScheme.surface;
 
+    final errorWidgets = <Widget>[
+      if (errorMessage != null) ...[
+        Text(
+          errorMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+          textAlign: TextAlign.center,
+        ),
+        // Only the system settings can grant these.
+        if (state.lastError ==
+                ActivityRecordingError.locationPermissionDeniedForever ||
+            state.lastError ==
+                ActivityRecordingError.locationPrecisionRequired) ...[
+          const SizedBox(height: 8),
+          AdaptiveButton(
+            label: l10n.activityOpenSettings,
+            onPressed: onOpenLocationSettings,
+            variant: AdaptiveButtonVariant.secondary,
+            icon: const AdaptiveIcon(
+              materialIcon: Icons.settings,
+              cupertinoIcon: CupertinoIcons.settings,
+              size: 20,
+            ),
+          ),
+        ],
+        const SizedBox(height: 8),
+      ],
+    ];
+    final autoPausedIndicator =
+        state.status == ActivityRecordingStatus.paused && state.isAutoPaused
+        ? Padding(
+            padding: const EdgeInsets.only(top: 4),
+            // Announced when it appears: the recorder paused on its own, so
+            // nothing the user did would otherwise tell a screen reader.
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                l10n.activityAutoPausedIndicator,
+                style: Theme.of(context).textTheme.labelMedium
+                    ?.copyWith(color: Theme.of(context).colorScheme.primary),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          )
+        : null;
+    final toggle = onToggleView;
+    final showsToggle = state.canShowStatsView && !docked && toggle != null;
+    // In the top corner of both views, clear of the controls at the bottom.
+    final toggleButton = showsToggle
+        ? Align(
+            alignment: AlignmentDirectional.topEnd,
+            child: _viewToggleButton(l10n, toggle, showsStats: _largeStats),
+          )
+        : null;
+    final controlWrap = Wrap(
+      alignment: WrapAlignment.center,
+      runAlignment: WrapAlignment.center,
+      spacing: 8,
+      runSpacing: 8,
+      children: [...controls],
+    );
+
+    if (_largeStats) {
+      return _buildLargeStats(
+        context,
+        overlayColor: overlayColor,
+        topWidgets: [?toggleButton, ...errorWidgets],
+        autoPausedIndicator: autoPausedIndicator,
+        controlWrap: controlWrap,
+      );
+    }
+
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (errorMessage != null) ...[
-          Text(
-            errorMessage,
-            style: Theme.of(context).textTheme.bodySmall,
-            textAlign: TextAlign.center,
-          ),
-          // Only the system settings can grant these.
-          if (state.lastError ==
-                  ActivityRecordingError.locationPermissionDeniedForever ||
-              state.lastError ==
-                  ActivityRecordingError.locationPrecisionRequired) ...[
-            const SizedBox(height: 8),
-            AdaptiveButton(
-              label: l10n.activityOpenSettings,
-              onPressed: onOpenLocationSettings,
-              variant: AdaptiveButtonVariant.secondary,
-              icon: const AdaptiveIcon(
-                materialIcon: Icons.settings,
-                cupertinoIcon: CupertinoIcons.settings,
-                size: 20,
-              ),
-            ),
-          ],
-          const SizedBox(height: 8),
-        ],
+        ...errorWidgets,
         if (state.status == ActivityRecordingStatus.completed &&
             completedRecord != null)
           ActivityCompletionSummary(record: completedRecord)
         else
           ActivityStatsDisplay(state: state),
-        if (state.status == ActivityRecordingStatus.paused &&
-            state.isAutoPaused) ...[
-          const SizedBox(height: 4),
-          // Announced when it appears: the recorder paused on its own, so
-          // nothing the user did would otherwise tell a screen reader.
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              l10n.activityAutoPausedIndicator,
-              style: Theme.of(context).textTheme.labelMedium
-                  ?.copyWith(color: Theme.of(context).colorScheme.primary),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ],
+        ?autoPausedIndicator,
         if (state.isActive ||
             state.status == ActivityRecordingStatus.stopping ||
             state.status == ActivityRecordingStatus.completed)
@@ -142,13 +193,7 @@ class ActivityRecordingControls extends StatelessWidget {
           ),
           const SizedBox(height: 8),
         ],
-        Wrap(
-          alignment: WrapAlignment.center,
-          runAlignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: controls,
-        ),
+        controlWrap,
       ],
     );
 
@@ -231,7 +276,83 @@ class ActivityRecordingControls extends StatelessWidget {
         padding: const EdgeInsets.all(
           LocationMarkerConstants.buttonOuterPadding,
         ),
-        child: overlay,
+        child: Stack(children: [overlay, ?toggleButton]),
+      ),
+    );
+  }
+
+  /// The large stats filling the panel, with the controls at its bottom: a
+  /// docked panel beside the map, or the whole map area when the stats view is
+  /// chosen.
+  Widget _buildLargeStats(
+    BuildContext context, {
+    required Color overlayColor,
+    required List<Widget> topWidgets,
+    required Widget? autoPausedIndicator,
+    required Widget controlWrap,
+  }) {
+    final isLtr = Directionality.of(context) == TextDirection.ltr;
+    return ColoredBox(
+      key: ValueKey(
+        docked
+            ? 'activityRecordingControlsPanel'
+            : 'activityRecordingStatsView',
+      ),
+      color: overlayColor,
+      child: SafeArea(
+        // A docked panel sits at the leading edge, so only that side applies.
+        left: !docked || isLtr,
+        right: !docked || !isLtr,
+        child: Padding(
+          padding: const EdgeInsets.all(
+            LocationMarkerConstants.buttonOuterPadding,
+          ),
+          child: CustomScrollView(
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ...topWidgets,
+                    Expanded(
+                      child: Center(
+                        child: RecordingStatsView(state: state, splits: splits),
+                      ),
+                    ),
+                    ?autoPausedIndicator,
+                    const SizedBox(height: 8),
+                    controlWrap,
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The corner button that switches to the other view, styled like the
+  /// location button: to the map from the stats view, to the stats from the
+  /// map.
+  Widget _viewToggleButton(
+    AppLocalizations l10n,
+    VoidCallback onPressed, {
+    required bool showsStats,
+  }) {
+    final label = showsStats ? l10n.recordingViewMap : l10n.recordingViewStats;
+    return Semantics(
+      label: label,
+      button: true,
+      excludeSemantics: true,
+      child: AdaptiveFloatingActionButton(
+        onPressed: onPressed,
+        tooltip: label,
+        materialIcon: showsStats ? Icons.map : Icons.insights,
+        cupertinoIcon: showsStats
+            ? CupertinoIcons.map
+            : CupertinoIcons.chart_bar,
       ),
     );
   }
@@ -285,13 +406,12 @@ class ActivityRecordingControls extends StatelessWidget {
       case ActivityRecordingStatus.idle:
       case ActivityRecordingStatus.failed:
         return [
-          _IdleStartControls(
+          ActivityIdleStartControls(
             selectedActivityType: selectedActivityType,
             onActivityTypeChanged: onActivityTypeChanged,
             onStart: onStart == null
                 ? null
                 : () => onStart!(selectedActivityType),
-            l10n: l10n,
           ),
         ];
       case ActivityRecordingStatus.completed:
@@ -332,123 +452,6 @@ class ActivityRecordingControls extends StatelessWidget {
           cupertinoIcon: cupertinoIcon,
           size: 20,
         ),
-      ),
-    );
-  }
-}
-
-class _IdleStartControls extends StatelessWidget {
-  const _IdleStartControls({
-    required this.selectedActivityType,
-    required this.onActivityTypeChanged,
-    required this.onStart,
-    required this.l10n,
-  });
-
-  final ActivityType selectedActivityType;
-  final ValueChanged<ActivityType>? onActivityTypeChanged;
-  final VoidCallback? onStart;
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // At least the standard control height, and taller when large text
-          // needs it, with the start button matching the picker's height.
-          ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: ActivityRecordingControls._idleControlHeight,
-            ),
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: ActivityTypePicker(
-                      selectedType: selectedActivityType,
-                      onChanged: onActivityTypeChanged,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  _StartActivityIconButton(
-                    onPressed: onStart,
-                    label: l10n.activityStart,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StartActivityIconButton extends StatelessWidget {
-  const _StartActivityIconButton({
-    required this.onPressed,
-    required this.label,
-  });
-
-  final VoidCallback? onPressed;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final button = PlatformUtils.isApplePlatform
-        ? CupertinoButton(
-            key: const ValueKey('activityStartButton'),
-            padding: EdgeInsets.zero,
-            borderRadius: BorderRadius.circular(8),
-            color: CupertinoTheme.of(context).primaryColor,
-            disabledColor: CupertinoColors.quaternarySystemFill,
-            onPressed: onPressed,
-            child: Icon(
-              CupertinoIcons.play_arrow,
-              color: onPressed == null
-                  ? CupertinoColors.inactiveGray
-                  : CupertinoColors.white,
-              size: 26,
-              semanticLabel: label,
-            ),
-          )
-        : FilledButton(
-            key: const ValueKey('activityStartButton'),
-            onPressed: onPressed,
-            style: FilledButton.styleFrom(
-              fixedSize: const Size.square(
-                ActivityRecordingControls._idleControlHeight,
-              ),
-              minimumSize: const Size.square(
-                ActivityRecordingControls._idleControlHeight,
-              ),
-              padding: EdgeInsets.zero,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: Icon(
-              Icons.play_arrow,
-              color: Theme.of(context).colorScheme.onPrimary,
-              size: 28,
-              semanticLabel: label,
-            ),
-          );
-
-    return Tooltip(
-      message: label,
-      // The icon's semanticLabel names the button itself; wrapping it in a
-      // separate Semantics node would leave the real button unlabeled, and
-      // the tooltip would repeat the label.
-      excludeFromSemantics: true,
-      child: SizedBox.square(
-        dimension: ActivityRecordingControls._idleControlHeight,
-        child: button,
       ),
     );
   }

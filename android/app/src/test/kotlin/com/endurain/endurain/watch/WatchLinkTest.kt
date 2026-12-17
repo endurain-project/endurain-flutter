@@ -246,6 +246,25 @@ class WatchTransportChannelTest {
     }
 
     @Test
+    fun publishingSettingsPassesTheSplitsOn() {
+        val splits = "{\"run\":{\"unit\":\"time\",\"distanceMeters\":1000.0,\"timeSeconds\":600}}"
+
+        val result =
+            call(
+                "publishSettings",
+                mapOf(
+                    "version" to WatchProtocol.PAYLOAD_VERSION,
+                    "autoPauseEnabled" to false,
+                    "autoPauseDelaySeconds" to 5,
+                    "splitIntervals" to splits,
+                ),
+            )
+
+        assertTrue(result.succeeded)
+        assertEquals(splits, link.published.single().splitIntervals)
+    }
+
+    @Test
     fun publishingSettingsRequiresBothValues() {
         val result = call("publishSettings", mapOf("version" to WatchProtocol.PAYLOAD_VERSION, "autoPauseEnabled" to true))
 

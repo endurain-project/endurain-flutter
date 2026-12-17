@@ -15,14 +15,15 @@ import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/activity_upload_state.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/recording_screen_view.dart';
 import 'package:endurain/features/activity/models/stored_activity_file.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
+import 'package:endurain/features/activity/repositories/recording_screen_settings_repository.dart';
 import 'package:endurain/features/activity/services/activity_finalizer.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
-import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_adapter.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_publisher.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
@@ -35,6 +36,7 @@ class ActivityRecordingController extends SafeNotifier {
     required this._finalizer,
     this._retentionSettingsRepository,
     this._autoPauseSettingsRepository,
+    this._recordingScreenSettings,
     Future<bool> Function()? isUploadAuthorized,
     Future<ConnectionProfile?> Function()? activeConnectionProfile,
     DiagnosticsRecorder? diagnostics,
@@ -65,6 +67,7 @@ class ActivityRecordingController extends SafeNotifier {
   final ActivityFinalizer _finalizer;
   final ActivityRetentionSettingsRepository? _retentionSettingsRepository;
   final AutoPauseSettingsRepository? _autoPauseSettingsRepository;
+  final RecordingScreenSettingsRepository? _recordingScreenSettings;
   final Future<bool> Function() _isUploadAuthorized;
   final Future<ConnectionProfile?> Function() _activeConnectionProfile;
   final DiagnosticsRecorder _diagnostics;
@@ -87,10 +90,20 @@ class ActivityRecordingController extends SafeNotifier {
   Future<bool>? _activeRecovery;
   Future<void>? _activeFinalize;
   BackgroundLocationConfig? _backgroundConfig;
+  RecordingScreenView _screenView = RecordingScreenView.map;
 
   ActivityRecordingState get state => _state;
 
   ActivityType get selectedActivityType => _selectedActivityType;
+
+  /// Whether the large stats replace the map; idle starts on the map.
+  bool get showsStats =>
+      _screenView == RecordingScreenView.stats && _state.canShowStatsView;
+
+  void toggleScreenView() {
+    _screenView = _screenView.other;
+    notify();
+  }
 
   /// The saved record of the finished recording on screen, or `null` until it
   /// is stored.
@@ -155,21 +168,11 @@ class ActivityRecordingController extends SafeNotifier {
     final profile = await _activeConnectionProfile();
     final autoPauseRepository = _autoPauseSettingsRepository;
     if (autoPauseRepository != null) {
-      try {
-        _recordingService.configureAutoPause(
-          await autoPauseRepository.getConfig(),
-        );
-      } catch (_) {
-        _recordingService.configureAutoPause(
-          const MovementAutoPauseConfig(
-            enabled: AutoPauseSettingsRepository.defaultEnabled,
-            pauseDelay: Duration(
-              seconds: AutoPauseSettingsRepository.defaultDelaySeconds,
-            ),
-          ),
-        );
-      }
+      _recordingService.configureAutoPause(
+        await autoPauseRepository.getConfigOrDefault(),
+      );
     }
+    _screenView = await _preferredScreenView();
     await _recordingService.start(
       activityType: _selectedActivityType,
       backgroundConfig: _backgroundConfig,
@@ -198,6 +201,7 @@ class ActivityRecordingController extends SafeNotifier {
   Future<bool> _recoverActiveRecording() async {
     final recovered = await _recordingService.recoverActiveSession();
     if (recovered) {
+      _screenView = await _preferredScreenView();
       _selectedActivityType =
           _recordingService.state.activityType ?? _selectedActivityType;
       _setState(_recordingService.state);
@@ -275,20 +279,15 @@ class ActivityRecordingController extends SafeNotifier {
       _setUploadState(ActivityUploadStatus.cleanupFailed, error: error);
       return;
     }
-    _setUploadState(ActivityUploadStatus.idle);
-    await _recordingService.discard();
-    // Kept until here, so the summary stays up until the recording is gone.
-    _completedLocalActivityId = null;
-    _completedLocalActivityRecord = null;
-    _setState(_recordingService.state);
+    await clearCompleted();
   }
 
   Future<void> clearCompleted() async {
     _setUploadState(ActivityUploadStatus.idle);
     await _recordingService.discard();
-    // Kept until here, so the summary stays up until the recording is gone.
     _completedLocalActivityId = null;
     _completedLocalActivityRecord = null;
+    _screenView = RecordingScreenView.map;
     _setState(_recordingService.state);
   }
 
@@ -314,6 +313,9 @@ class ActivityRecordingController extends SafeNotifier {
   Future<bool> isLocationReady() {
     return _recordingService.isLocationReady();
   }
+
+  Future<RecordingScreenView> _preferredScreenView() async =>
+      await _recordingScreenSettings?.getView() ?? RecordingScreenView.stats;
 
   Future<LocalActivityRecord?> _saveCompletedActivity(
     ActivityRecordingState completedState,

@@ -61,4 +61,5 @@
     <string name="workout_interrupted_text">Kliknij, aby do niego wrócić</string>
     <string name="workout_ended_early_title">Trening zakończył się przedwcześnie</string>
     <string name="workout_ended_early_text">Został zapisany i zostanie wysłany na telefon.</string>
+    <string name="split_title">Odcinek %1$d</string>
 </resources>

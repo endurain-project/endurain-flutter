@@ -204,7 +204,8 @@ struct ActiveWorkoutView: View {
 
 /// The five metrics of a running workout, large enough to read at a glance,
 /// and one note below them. The lines share the page's height and shrink
-/// to fit it on the smaller watches.
+/// to fit it on the smaller watches. A split card takes their place for a
+/// few seconds after a split, except on the always-on display.
 struct MetricsView: View {
     @Environment(WorkoutManager.self) private var workout
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
@@ -212,6 +213,14 @@ struct MetricsView: View {
     var body: some View {
         // Read with the view, not on every tick of the timeline below.
         let usesMiles = WorkoutFormat.usesMiles(phoneChoice: WorkoutGlanceStore.shared.load().usesMiles)
+        if !isLuminanceReduced, let split = workout.splitAlerts.shown {
+            SplitCardView(card: WorkoutSplitCard(split, imperial: usesMiles))
+        } else {
+            metrics(usesMiles: usesMiles)
+        }
+    }
+
+    private func metrics(usesMiles: Bool) -> some View {
         // The always-on display refreshes once a minute, so it shows whole
         // minutes and the timeline does not wake the app every second.
         TimelineView(.periodic(from: .now, by: isLuminanceReduced ? 60 : 1)) { context in
@@ -248,6 +257,28 @@ struct MetricsView: View {
 
     private var timeColor: Color {
         return workout.phase == .paused ? .secondary : .yellow
+    }
+}
+
+/// The split just completed, "Split N" over its time or distance.
+struct SplitCardView: View {
+    let card: WorkoutSplitCard
+    @ScaledMetric(relativeTo: .title) private var valueSize: CGFloat = 40
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text(card.title)
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(.yellow)
+            Text(card.value)
+                .font(.system(size: valueSize, weight: .semibold, design: .rounded).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(card.title))
+        .accessibilityValue(Text(card.spokenValue))
     }
 }
 

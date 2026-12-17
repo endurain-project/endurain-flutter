@@ -61,4 +61,5 @@
     <string name="workout_interrupted_text">Toca para volver a el</string>
     <string name="workout_ended_early_title">O adestramento rematou antes de tempo</string>
     <string name="workout_ended_early_text">Gardouse e enviarase ao teu teléfono.</string>
+    <string name="split_title">Parcial %1$d</string>
 </resources>

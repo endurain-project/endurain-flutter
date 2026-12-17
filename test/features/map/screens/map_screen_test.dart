@@ -9,6 +9,7 @@ import 'package:endurain/features/activity/controllers/activity_recording_contro
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
+import 'package:endurain/features/activity/models/split_settings.dart';
 import 'package:endurain/features/activity/repositories/start_countdown_settings_repository.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
@@ -43,6 +44,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final l10n = AppLocalizationsEn();
+  // The recording's view toggle is a floating button too.
+  final locationButton = find.byWidgetPredicate(
+    (widget) =>
+        widget is AdaptiveFloatingActionButton &&
+        widget.tooltip == l10n.myLocation,
+  );
 
   setUp(() {
     debugDefaultTargetPlatformOverride = null;
@@ -209,6 +216,69 @@ void main() {
       mapStateController.dispose();
       await platform.close();
     });
+
+    testWidgets(
+      'an active recording shows the stats over the map until toggled',
+      (tester) async {
+        final platform = FakeLocationPlatformAdapter(
+          currentPosition: testPosition(latitude: 41.1579, longitude: -8.6291),
+        );
+        final mapController = await _mapController(platform);
+        final activityController = _activityController(platform);
+
+        await tester.pumpWidget(
+          _MapTestApp(
+            child: MapScreen(
+              urlLauncher: const UrlLauncherService(),
+              recordingOverlayBuilder: _defaultOverlay,
+              controller: mapController,
+              activityController: activityController,
+            ),
+          ),
+        );
+        await _pumpMapFrame(tester);
+        // Idle: the map with the floating controls, which can show the stats.
+        expect(locationButton, findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('activityRecordingStatsView')),
+          findsNothing,
+        );
+        activityController.toggleScreenView();
+        await tester.pump();
+        expect(
+          find.byKey(const ValueKey('activityRecordingStatsView')),
+          findsOneWidget,
+        );
+        activityController.toggleScreenView();
+        await tester.pump();
+
+        await activityController.start(ActivityType.run);
+        await tester.pump();
+
+        expect(
+          find.byKey(const ValueKey('activityRecordingStatsView')),
+          findsOneWidget,
+        );
+        expect(locationButton, findsNothing);
+
+        activityController.toggleScreenView();
+        await tester.pump();
+
+        expect(
+          find.byKey(const ValueKey('activityRecordingStatsView')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('activityRecordingControlsSurface')),
+          findsOneWidget,
+        );
+        expect(locationButton, findsOneWidget);
+
+        activityController.dispose();
+        mapController.dispose();
+        await platform.close();
+      },
+    );
 
     testWidgets('renders recorded route after two points', (tester) async {
       final platform = FakeLocationPlatformAdapter(
@@ -572,6 +642,7 @@ void main() {
                   startCountdownPlatform: countdownPlatform,
                   readAudioAnnouncementSettings:
                       AudioAnnouncementSettings.defaults,
+                  readSplitSettings: _defaultSplitSettings,
                   historyBuilder: _noHistory,
                   countdownClock: tester.binding.clock.now,
                 ),
@@ -656,6 +727,7 @@ void main() {
                     startCountdownPlatform: countdownPlatform,
                     readAudioAnnouncementSettings:
                         AudioAnnouncementSettings.defaults,
+                    readSplitSettings: _defaultSplitSettings,
                     historyBuilder: _noHistory,
                     countdownClock: tester.binding.clock.now,
                   ),
@@ -718,6 +790,7 @@ void main() {
                   startCountdownPlatform: countdownPlatform,
                   readAudioAnnouncementSettings:
                       AudioAnnouncementSettings.defaults,
+                  readSplitSettings: _defaultSplitSettings,
                   historyBuilder: _noHistory,
                   countdownClock: tester.binding.clock.now,
                 ),
@@ -783,6 +856,7 @@ void main() {
                   startCountdownPlatform: countdownPlatform,
                   readAudioAnnouncementSettings:
                       AudioAnnouncementSettings.defaults,
+                  readSplitSettings: _defaultSplitSettings,
                   historyBuilder: _noHistory,
                   countdownClock: tester.binding.clock.now,
                 ),
@@ -847,9 +921,7 @@ void main() {
         final surfaceRect = tester.getRect(
           find.byKey(const ValueKey('activityRecordingControlsSurface')),
         );
-        final buttonRect = tester.getRect(
-          find.byType(AdaptiveFloatingActionButton),
-        );
+        final buttonRect = tester.getRect(locationButton);
 
         // With a home-indicator inset the overlay and the floating control must
         // share the same bottom edge instead of only matching when the inset is
@@ -900,9 +972,7 @@ void main() {
         final surfaceRect = tester.getRect(
           find.byKey(const ValueKey('activityRecordingControlsSurface')),
         );
-        final buttonRect = tester.getRect(
-          find.byType(AdaptiveFloatingActionButton),
-        );
+        final buttonRect = tester.getRect(locationButton);
 
         // The overlay and the floating location button must share the same
         // bottom edge so the controls line up as a single row, matching iOS.
@@ -980,7 +1050,7 @@ void main() {
       final controls = tester.getRect(
         find.byKey(const ValueKey('activityRecordingControlsSurface')),
       );
-      final button = tester.getRect(find.byType(AdaptiveFloatingActionButton));
+      final button = tester.getRect(locationButton);
       expect(
         controls.bottom,
         moreOrLessEquals(chip.top - UIConstants.paddingCompact),
@@ -1009,7 +1079,7 @@ void main() {
     ) async {
       await pumpMap(tester, const Size(1200, 800));
 
-      final button = tester.getRect(find.byType(AdaptiveFloatingActionButton));
+      final button = tester.getRect(locationButton);
       expect(
         button.bottom,
         moreOrLessEquals(800 - LocationMarkerConstants.buttonOuterPadding),
@@ -1165,9 +1235,12 @@ Widget _defaultOverlay(
     ),
     startCountdownPlatform: _RecordingCountdownPlatform(),
     readAudioAnnouncementSettings: AudioAnnouncementSettings.defaults,
+    readSplitSettings: _defaultSplitSettings,
     historyBuilder: _noHistory,
   );
 }
+
+SplitSettings _defaultSplitSettings() => const SplitSettings();
 
 Widget _noHistory(BuildContext context) => const SizedBox();
 

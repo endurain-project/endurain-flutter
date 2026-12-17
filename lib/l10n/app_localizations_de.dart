@@ -1052,7 +1052,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get activityHistoryFileMissing => 'Auf diesem Gerät nicht verfügbar';
 
   @override
-  String get mapTab => 'Karte';
+  String get recordTab => 'Aufzeichnen';
 
   @override
   String get myLocation => 'Mein Standort';
@@ -1801,8 +1801,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Senkt vorübergehend die Lautstärke anderer Audiowiedergabe während jeder Ansage';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Ansageintervall nach Aktivität';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Bei diesen Aktivitäten ansagen';
 
   @override
   String get audioAnnouncementsByDistance => 'Distanz';
@@ -1836,6 +1836,43 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Änderungen gelten ab deiner nächsten Aufzeichnung.';
+
+  @override
+  String get recordingViewStats => 'Statistik';
+
+  @override
+  String get activitySplitCurrent => 'Aktueller Abschnitt';
+
+  @override
+  String get activitySplitLast => 'Letzter Abschnitt';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Aufzeichnungsansicht';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Was eine Aufzeichnung beim Start zeigt';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Wähle die Ansicht, mit der eine neue Aufzeichnung startet. Du kannst jederzeit zwischen Statistik und Karte wechseln; das ändert diese Einstellung nicht.';
+
+  @override
+  String get splitSettingsTitle => 'Abschnitte';
+
+  @override
+  String get splitSettingsSubtitle => 'Länge eines Abschnitts je Aktivität';
+
+  @override
+  String get splitSettingsDescription =>
+      'Abschnitte werden während der Aufzeichnung angezeigt, und Ansagen erfolgen am Ende jedes Abschnitts.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Ansagen erfolgen am Ende jedes Abschnitts. Lege die Länge unter Abschnitte fest.';
+
+  @override
+  String get recordingViewMap => 'Karte';
 
   @override
   String audioAnnouncementsSpokenMessage(

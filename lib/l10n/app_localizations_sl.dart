@@ -1056,7 +1056,7 @@ class AppLocalizationsSl extends AppLocalizations {
   String get activityHistoryFileMissing => 'Ni na voljo v tej napravi';
 
   @override
-  String get mapTab => 'Zemljevid';
+  String get recordTab => 'Snemaj';
 
   @override
   String get myLocation => 'Moja lokacija';
@@ -1802,8 +1802,8 @@ class AppLocalizationsSl extends AppLocalizations {
       'Začasno zniža glasnost drugega zvoka med vsakim obvestilom';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Interval obvestil glede na dejavnost';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Obveščaj med temi dejavnostmi';
 
   @override
   String get audioAnnouncementsByDistance => 'Razdalja';
@@ -1837,6 +1837,43 @@ class AppLocalizationsSl extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Spremembe bodo veljale pri naslednjem snemanju.';
+
+  @override
+  String get recordingViewStats => 'Statistika';
+
+  @override
+  String get activitySplitCurrent => 'Trenutni odsek';
+
+  @override
+  String get activitySplitLast => 'Zadnji odsek';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Zaslon snemanja';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Kaj snemanje prikaže ob zagonu';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Izberite pogled, s katerim se začne novo snemanje. Kadar koli lahko preklopite med statistiko in zemljevidom; preklop te nastavitve ne spremeni.';
+
+  @override
+  String get splitSettingsTitle => 'Odseki';
+
+  @override
+  String get splitSettingsSubtitle => 'Dolžina odseka za vsako dejavnost';
+
+  @override
+  String get splitSettingsDescription =>
+      'Odseki so prikazani med snemanjem, obvestila pa se izgovorijo ob koncu vsakega odseka.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Obvestila se izgovorijo ob koncu vsakega odseka. Dolžino odseka nastavite v razdelku Odseki.';
+
+  @override
+  String get recordingViewMap => 'Zemljevid';
 
   @override
   String audioAnnouncementsSpokenMessage(

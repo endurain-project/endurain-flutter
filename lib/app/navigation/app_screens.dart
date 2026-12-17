@@ -1,10 +1,13 @@
 import 'package:endurain/app/app_services.dart';
 import 'package:endurain/features/activity/controllers/auto_pause_settings_controller.dart';
+import 'package:endurain/features/activity/controllers/recording_screen_settings_controller.dart';
 import 'package:endurain/features/activity/controllers/start_countdown_settings_controller.dart';
 import 'package:endurain/features/activity/screens/activity_details_screen.dart';
 import 'package:endurain/features/activity/screens/activity_history_screen.dart';
 import 'package:endurain/features/activity/screens/audio_announcement_settings_screen.dart';
 import 'package:endurain/features/activity/screens/auto_pause_settings_screen.dart';
+import 'package:endurain/features/activity/screens/recording_screen_settings_screen.dart';
+import 'package:endurain/features/activity/screens/split_settings_screen.dart';
 import 'package:endurain/features/activity/screens/start_countdown_settings_screen.dart';
 import 'package:endurain/features/activity/widgets/activity_recording_overlay.dart';
 import 'package:endurain/features/auth/controllers/account_deletion_controller.dart';
@@ -71,6 +74,7 @@ class AppScreens {
             startCountdownPlatform: activity.startCountdownPlatform,
             readAudioAnnouncementSettings: () =>
                 activity.audioAnnouncementSettingsController.settings,
+            readSplitSettings: () => activity.splitSettingsController.settings,
             historyBuilder: activityHistory,
           ),
     );
@@ -238,8 +242,16 @@ class AppScreens {
           onSaved: _services.watch.companion.publishSettings,
         ),
       ),
+      recordingScreen: (context) => RecordingScreenSettingsScreen(
+        createController: () => RecordingScreenSettingsController(
+          repository: activity.recordingScreenSettings,
+        ),
+      ),
+      splits: (context) =>
+          SplitSettingsScreen(controller: activity.splitSettingsController),
       audioAnnouncements: (context) => AudioAnnouncementSettingsScreen(
         controller: activity.audioAnnouncementSettingsController,
+        splitSettings: activity.splitSettingsController,
       ),
       sensors: (context) => SensorSettingsScreen(
         heartRateService: sensors.heartRate,

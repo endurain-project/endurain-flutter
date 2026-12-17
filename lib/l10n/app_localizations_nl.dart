@@ -1043,7 +1043,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get activityHistoryFileMissing => 'Niet beschikbaar op dit apparaat';
 
   @override
-  String get mapTab => 'Kaart';
+  String get recordTab => 'Opnemen';
 
   @override
   String get myLocation => 'Mijn locatie';
@@ -1791,8 +1791,8 @@ class AppLocalizationsNl extends AppLocalizations {
       'Verlaagt tijdelijk het volume van ander geluid tijdens elke melding';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Meldingsinterval per activiteit';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Aankondigen tijdens deze activiteiten';
 
   @override
   String get audioAnnouncementsByDistance => 'Afstand';
@@ -1826,6 +1826,43 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Wijzigingen gelden vanaf je volgende opname.';
+
+  @override
+  String get recordingViewStats => 'Statistieken';
+
+  @override
+  String get activitySplitCurrent => 'Huidige split';
+
+  @override
+  String get activitySplitLast => 'Laatste split';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Opnamescherm';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Wat een opname toont bij het starten';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Kies de weergave waarmee een nieuwe opname begint. Je kunt op elk moment wisselen tussen statistieken en kaart; wisselen verandert deze instelling niet.';
+
+  @override
+  String get splitSettingsTitle => 'Splits';
+
+  @override
+  String get splitSettingsSubtitle => 'Lengte van een split per activiteit';
+
+  @override
+  String get splitSettingsDescription =>
+      'Splits worden getoond tijdens de opname en meldingen worden uitgesproken aan het einde van elke split.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Meldingen worden uitgesproken aan het einde van elke split. Stel de lengte in bij Splits.';
+
+  @override
+  String get recordingViewMap => 'Kaart';
 
   @override
   String audioAnnouncementsSpokenMessage(

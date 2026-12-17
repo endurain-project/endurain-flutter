@@ -280,7 +280,7 @@
   "activityRouteMapSemanticsLabel": "Tegevuse teekonna kaart",
   "activityHistoryFileAvailable": "Salvestatud sellesse seadmesse",
   "activityHistoryFileMissing": "Selles seadmes pole saadaval",
-  "mapTab": "Kaart",
+  "recordTab": "Salvesta",
   "myLocation": "Minu asukoht",
   "mapSemanticsLabel": "Kaart sinu asukoha ja salvestatud teekonnaga",
   "settingsTab": "Sätted",
@@ -634,9 +634,9 @@
   "@audioAnnouncementsDuckSwitchSubtitle": {
     "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalsHeader": "Teate intervall tegevuse kaupa",
-  "@audioAnnouncementsIntervalsHeader": {
-    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  "audioAnnouncementsActivitiesHeader": "Teata nende tegevuste ajal",
+  "@audioAnnouncementsActivitiesHeader": {
+    "description": "Section header above the list of activity types that announce - Used in: audio_announcement_settings_screen.dart"
   },
   "audioAnnouncementsByDistance": "Vahemaa",
   "@audioAnnouncementsByDistance": {
@@ -690,6 +690,17 @@
   "@audioAnnouncementsAppliesNextRecording": {
     "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
   },
+  "recordingViewStats": "Statistika",
+  "activitySplitCurrent": "Praegune lõik",
+  "activitySplitLast": "Eelmine lõik",
+  "recordingScreenSettingsTitle": "Salvestuse ekraan",
+  "recordingScreenSettingsSubtitle": "Mida salvestus alustades näitab",
+  "recordingScreenSettingsDescription": "Vali vaade, millega uus salvestus algab. Statistika ja kaardi vahel saad igal ajal vahetada; vahetamine ei muuda seda seadet.",
+  "splitSettingsTitle": "Lõigud",
+  "splitSettingsSubtitle": "Lõigu pikkus iga tegevuse jaoks",
+  "splitSettingsDescription": "Lõike kuvatakse salvestamise ajal ja teated öeldakse iga lõigu lõpus.",
+  "audioAnnouncementsSplitNote": "Teated öeldakse iga lõigu lõpus. Lõigu pikkuse saad määrata jaotises Lõigud.",
+  "recordingViewMap": "Kaart",
   "audioAnnouncementsSpokenMessage": "Vahemaa {distance}. Aeg {duration}. Ring: {lapMetric}. Kokku: {overallMetric}.",
   "@audioAnnouncementsSpokenMessage": {
     "description": "Spoken sentence template read aloud by the native recorder at each announcement threshold; {distance}/{duration}/{lapMetric}/{overallMetric} are replaced with already-formatted, localized fragments before speech - Used in: audio_announcement_config.dart",

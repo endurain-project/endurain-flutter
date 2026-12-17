@@ -2,6 +2,8 @@ import 'package:endurain/app/app_infrastructure.dart';
 import 'package:endurain/app/modules/activity_module.dart';
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
+import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/split_settings.dart';
 import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:endurain/features/watch/models/watch_settings.dart';
 import 'package:endurain/features/watch/repositories/watch_ingestion_ledger.dart';
@@ -57,7 +59,10 @@ class WatchModule {
     transport: createTransportAdapter(),
     ingestionService: ingestion,
     readSettings: _readSettings,
-    settingsChanges: _infra.measurementSystemController,
+    settingsChanges: Listenable.merge([
+      _infra.measurementSystemController,
+      _activity.splitSettingsController,
+    ]),
     onActivitiesIngested: () async {
       await Future.wait([
         _activity.uploadQueue.drain(),
@@ -67,24 +72,33 @@ class WatchModule {
     diagnostics: _infra.diagnostics,
   );
 
-  /// The phone's auto-pause choice and units, which the watch apps follow.
-  /// The units resolve against the device locale, as the app's screens do.
+  /// The phone's auto-pause choice, units and splits, which the watch apps
+  /// follow. The units resolve against the device locale, as the app's
+  /// screens do.
   Future<WatchSettings> _readSettings() async => watchSettingsFor(
     await _activity.autoPauseSettings.getConfig(),
     _infra.measurementSystemController.resolve(
       PlatformDispatcher.instance.locale,
     ),
+    _activity.splitSettingsController.settings,
   );
 
-  /// The [WatchSettings] that carry the phone's [autoPause] configuration
-  /// and [measurementSystem].
+  /// The [WatchSettings] that carry the phone's [autoPause] configuration,
+  /// [measurementSystem] and the split of every activity type in [splits].
   static WatchSettings watchSettingsFor(
     MovementAutoPauseConfig autoPause,
     MeasurementSystem measurementSystem,
+    SplitSettings splits,
   ) => WatchSettings(
     autoPauseEnabled: autoPause.enabled,
     autoPauseDelaySeconds: autoPause.pauseDelay.inSeconds,
     measurementSystem: measurementSystem,
+    splitIntervals: {
+      for (final type in ActivityType.values)
+        type.apiValue: splits
+            .intervalFor(type, measurementSystem: measurementSystem)
+            .toJson(),
+    },
   );
 
   /// Builds the watch transport for the current platform.

@@ -75,10 +75,24 @@ class ActivityRecordingState {
   /// callers can cache work derived from it by identity.
   final RecordedTrack track;
 
+  /// The recording's moving time in seconds: the track's, or the recorder's
+  /// clock while that is ahead of the last point.
+  int get displayDurationSeconds {
+    final trackSeconds = track.stats.durationSeconds;
+    return trackSeconds > elapsedDurationSeconds
+        ? trackSeconds
+        : elapsedDurationSeconds;
+  }
+
   bool get isActive {
     return status == ActivityRecordingStatus.recording ||
         status == ActivityRecordingStatus.paused;
   }
+
+  /// Whether the large stats can replace the map: before a recording starts
+  /// and while it runs, not once it is stopping or over.
+  bool get canShowStatsView =>
+      isActive || status == ActivityRecordingStatus.idle;
 
   /// Whether the in-memory state already holds the recorder's session, from
   /// start until it is acknowledged, so recovery has nothing to adopt.

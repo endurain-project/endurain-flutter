@@ -1338,9 +1338,9 @@
     "description": "Local activity details activity file missing status - Used in: activity_details_summary.dart, health_sync_imported_view.dart"
   },
   "@sectionMap": "=== MAP (features/map/screens/map_screen.dart) ===",
-  "mapTab": "Map",
-  "@mapTab": {
-    "description": "Map tab label - Used in: app_bottom_nav.dart"
+  "recordTab": "Record",
+  "@recordTab": {
+    "description": "Record tab label - Used in: app_bottom_nav.dart"
   },
   "myLocation": "My Location",
   "@myLocation": {
@@ -2315,9 +2315,9 @@
   "@audioAnnouncementsDuckSwitchSubtitle": {
     "description": "Switch subtitle explaining audio ducking - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalsHeader": "Announcement interval by activity",
-  "@audioAnnouncementsIntervalsHeader": {
-    "description": "Section header above the per-activity-type interval list - Used in: audio_announcement_settings_screen.dart"
+  "audioAnnouncementsActivitiesHeader": "Announce during these activities",
+  "@audioAnnouncementsActivitiesHeader": {
+    "description": "Section header above the list of activity types that announce - Used in: audio_announcement_settings_screen.dart"
   },
   "audioAnnouncementsByDistance": "Distance",
   "@audioAnnouncementsByDistance": {
@@ -2370,6 +2370,50 @@
   "audioAnnouncementsAppliesNextRecording": "Changes apply to your next recording.",
   "@audioAnnouncementsAppliesNextRecording": {
     "description": "Footer clarifying that announcement settings take effect at the next recording start, not during an active recording - Used in: audio_announcement_settings_screen.dart"
+  },
+  "recordingViewStats": "Stats",
+  "@recordingViewStats": {
+    "description": "Label of the button and option that show the large stats while recording - Used in: activity_recording_controls.dart, recording_screen_settings_screen.dart"
+  },
+  "activitySplitCurrent": "Current split",
+  "@activitySplitCurrent": {
+    "description": "Label of the split in progress on the recording screen - Used in: recording_stats_view.dart"
+  },
+  "activitySplitLast": "Last split",
+  "@activitySplitLast": {
+    "description": "Label of the last completed split on the recording screen - Used in: recording_stats_view.dart"
+  },
+  "recordingScreenSettingsTitle": "Recording screen",
+  "@recordingScreenSettingsTitle": {
+    "description": "Title of the setting that picks what a recording shows when it starts - Used in: settings_screen.dart, recording_screen_settings_screen.dart"
+  },
+  "recordingScreenSettingsSubtitle": "What a recording shows when it starts",
+  "@recordingScreenSettingsSubtitle": {
+    "description": "Subtitle of the recording screen settings entry - Used in: settings_screen.dart"
+  },
+  "recordingScreenSettingsDescription": "Choose the view a new recording starts on. You can switch between the stats and the map at any time; switching does not change this setting.",
+  "@recordingScreenSettingsDescription": {
+    "description": "Note under the recording screen options - Used in: recording_screen_settings_screen.dart"
+  },
+  "splitSettingsTitle": "Splits",
+  "@splitSettingsTitle": {
+    "description": "Title of the splits settings page - Used in: settings_screen.dart, split_settings_screen.dart"
+  },
+  "splitSettingsSubtitle": "How long a split is for each activity",
+  "@splitSettingsSubtitle": {
+    "description": "Subtitle of the splits settings entry - Used in: settings_screen.dart"
+  },
+  "splitSettingsDescription": "Splits are shown while you record, and announcements are spoken at the end of each one.",
+  "@splitSettingsDescription": {
+    "description": "Text at the top of the splits settings page - Used in: split_settings_screen.dart"
+  },
+  "audioAnnouncementsSplitNote": "Announcements are spoken at the end of each split. Set the split length in Splits.",
+  "@audioAnnouncementsSplitNote": {
+    "description": "Note explaining that announcements are spoken at the end of each split - Used in: audio_announcement_settings_screen.dart"
+  },
+  "recordingViewMap": "Map",
+  "@recordingViewMap": {
+    "description": "Label of the button and option that show the map while recording - Used in: activity_recording_controls.dart, recording_screen_settings_screen.dart"
   },
   "audioAnnouncementsSpokenMessage": "Distance {distance}. Time {duration}. Lap: {lapMetric}. Overall: {overallMetric}.",
   "@audioAnnouncementsSpokenMessage": {

@@ -6,15 +6,12 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * Great-circle distance helper used by the on-device announcement scheduler
- * and the movement auto-pause detector.
+ * Great-circle distance the movement auto-pause detector judges movement by.
  *
  * Pure math, no Android dependencies, so it is covered by plain JVM unit
- * tests. Same haversine as the iOS `GeoDistance` (shared vectors in
- * test/fixtures/geo_distance_vectors.json). The Dart `geo_distance.dart`
- * helper deliberately differs: it uses Vincenty on the WGS-84 ellipsoid to
- * match the server, so live native distances can differ from the final
- * stats by a fraction of a percent.
+ * tests. Same haversine as the iOS `MovementAutoPauseDetector` (shared vectors
+ * in test/fixtures/geo_distance_vectors.json). The announcer measures the
+ * track with [GeodesicDistance], as the app and the server do.
  */
 object GeoDistance {
     private const val EARTH_RADIUS_METERS = 6371000.0

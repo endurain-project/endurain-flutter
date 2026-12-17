@@ -196,6 +196,20 @@ class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
                       destination: widget.destinations.autoPause,
                     ),
                     _SettingsNavTile(
+                      materialIcon: Icons.dashboard_outlined,
+                      cupertinoIcon: CupertinoIcons.square_grid_2x2,
+                      title: l10n.recordingScreenSettingsTitle,
+                      subtitle: l10n.recordingScreenSettingsSubtitle,
+                      destination: widget.destinations.recordingScreen,
+                    ),
+                    _SettingsNavTile(
+                      materialIcon: Icons.flag_outlined,
+                      cupertinoIcon: CupertinoIcons.flag,
+                      title: l10n.splitSettingsTitle,
+                      subtitle: l10n.splitSettingsSubtitle,
+                      destination: widget.destinations.splits,
+                    ),
+                    _SettingsNavTile(
                       materialIcon: Icons.record_voice_over,
                       cupertinoIcon: CupertinoIcons.speaker_2,
                       title: l10n.audioAnnouncementsTitle,

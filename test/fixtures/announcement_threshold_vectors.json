@@ -1,5 +1,5 @@
 {
-  "description": "Shared AnnouncementThresholdCalculator.latestCrossing vectors. Loaded by the Kotlin and Swift tests (Dart has no equivalent). 'expect' is null when no crossing is reported; fractions and values are compared with a 1e-9 tolerance.",
+  "description": "Shared AnnouncementThresholdCalculator.latestCrossing vectors. Loaded by the Dart, Kotlin and Swift tests. 'expect' is null when no crossing is reported; fractions and values are compared with a 1e-9 tolerance.",
   "cases": [
     {
       "name": "crosses the first threshold mid-sample",

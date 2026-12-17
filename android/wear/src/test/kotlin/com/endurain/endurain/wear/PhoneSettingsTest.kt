@@ -20,11 +20,13 @@ class PhoneSettingsTest {
     private fun item(
         version: Int? = WatchProtocol.PAYLOAD_VERSION,
         measurementSystem: String? = null,
+        splitIntervals: String? = null,
     ) = DataMap().apply {
         version?.let { putInt(WatchProtocol.KEY_VERSION, it) }
         putBoolean(WatchProtocol.KEY_AUTO_PAUSE_ENABLED, true)
         putInt(WatchProtocol.KEY_AUTO_PAUSE_DELAY_SECONDS, 5)
         measurementSystem?.let { putString(WatchProtocol.KEY_MEASUREMENT_SYSTEM, it) }
+        splitIntervals?.let { putString(WatchProtocol.KEY_SPLIT_INTERVALS, it) }
     }
 
     @Test
@@ -39,6 +41,28 @@ class PhoneSettingsTest {
     fun anItemWithoutKnownUnitsLeavesThemOut() {
         assertNull(item().phoneSettings()?.imperialUnits)
         assertNull(item(measurementSystem = "nautical").phoneSettings()?.imperialUnits)
+    }
+
+    @Test
+    fun theSettingsItemCarriesTheSplitsAsSent() {
+        val splits = """{"run":{"unit":"time","distanceMeters":1000.0,"timeSeconds":600}}"""
+
+        assertEquals(splits, item(splitIntervals = splits).phoneSettings()?.splitIntervals)
+        // Phone apps released before the splits were shared send none.
+        assertNull(item().phoneSettings()?.splitIntervals)
+    }
+
+    @Test
+    fun savingFollowsTheSplitsOfTheLatestItem() {
+        val store = WatchSettingsPreferences(RuntimeEnvironment.getApplication())
+        assertNull(store.splitIntervals())
+
+        store.save(PhoneSettings(autoPauseEnabled = true, imperialUnits = true, splitIntervals = "{}"))
+        assertEquals("{}", store.splitIntervals())
+
+        // A phone app released before the splits were shared sends none: back to the defaults.
+        store.save(PhoneSettings(autoPauseEnabled = true, imperialUnits = true, splitIntervals = null))
+        assertNull(store.splitIntervals())
     }
 
     @Test

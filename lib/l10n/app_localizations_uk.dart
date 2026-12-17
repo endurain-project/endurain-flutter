@@ -1040,7 +1040,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityHistoryFileMissing => 'Недоступно на цьому пристрої';
 
   @override
-  String get mapTab => 'Мапа';
+  String get recordTab => 'Запис';
 
   @override
   String get myLocation => 'Моє місцеположення';
@@ -1777,8 +1777,8 @@ class AppLocalizationsUk extends AppLocalizations {
       'Тимчасово знижує гучність іншого звуку під час кожного оголошення';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Інтервал оголошень за видом активності';
+  String get audioAnnouncementsActivitiesHeader =>
+      'Оголошувати під час цих активностей';
 
   @override
   String get audioAnnouncementsByDistance => 'Відстань';
@@ -1812,6 +1812,43 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Зміни застосуються до наступного запису.';
+
+  @override
+  String get recordingViewStats => 'Статистика';
+
+  @override
+  String get activitySplitCurrent => 'Поточний відрізок';
+
+  @override
+  String get activitySplitLast => 'Останній відрізок';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Екран запису';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Що показує запис під час старту';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Виберіть вигляд, з яким починається новий запис. Можна будь-коли перемикатися між статистикою та картою; перемикання не змінює це налаштування.';
+
+  @override
+  String get splitSettingsTitle => 'Відрізки';
+
+  @override
+  String get splitSettingsSubtitle => 'Довжина відрізка для кожної активності';
+
+  @override
+  String get splitSettingsDescription =>
+      'Відрізки показуються під час запису, а оголошення озвучуються наприкінці кожного відрізка.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Оголошення озвучуються наприкінці кожного відрізка. Задайте довжину в розділі Відрізки.';
+
+  @override
+  String get recordingViewMap => 'Мапа';
 
   @override
   String audioAnnouncementsSpokenMessage(

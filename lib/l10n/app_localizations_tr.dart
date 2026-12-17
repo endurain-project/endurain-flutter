@@ -1030,7 +1030,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get activityHistoryFileMissing => 'Bu cihazda kullanılamıyor';
 
   @override
-  String get mapTab => 'Harita';
+  String get recordTab => 'Kayıt';
 
   @override
   String get myLocation => 'Konumum';
@@ -1764,8 +1764,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Her duyuru sırasında diğer ses seviyesini geçici olarak azaltır';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Aktiviteye göre duyuru aralığı';
+  String get audioAnnouncementsActivitiesHeader => 'Bu etkinliklerde duyur';
 
   @override
   String get audioAnnouncementsByDistance => 'Mesafe';
@@ -1799,6 +1798,43 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Değişiklikler bir sonraki kaydınızda geçerli olur.';
+
+  @override
+  String get recordingViewStats => 'İstatistikler';
+
+  @override
+  String get activitySplitCurrent => 'Mevcut bölüm';
+
+  @override
+  String get activitySplitLast => 'Son bölüm';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Kayıt ekranı';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Kayıt başladığında neyin gösterileceği';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Yeni bir kaydın hangi görünümle başlayacağını seçin. İstediğiniz zaman istatistikler ile harita arasında geçiş yapabilirsiniz; geçiş yapmak bu ayarı değiştirmez.';
+
+  @override
+  String get splitSettingsTitle => 'Bölümler';
+
+  @override
+  String get splitSettingsSubtitle => 'Her etkinlik için bölüm uzunluğu';
+
+  @override
+  String get splitSettingsDescription =>
+      'Bölümler kayıt sırasında gösterilir, duyurular ise her bölümün sonunda sesli okunur.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Duyurular her bölümün sonunda okunur. Bölüm uzunluğunu Bölümler\'den ayarlayın.';
+
+  @override
+  String get recordingViewMap => 'Harita';
 
   @override
   String audioAnnouncementsSpokenMessage(

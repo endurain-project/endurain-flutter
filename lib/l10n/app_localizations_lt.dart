@@ -1036,7 +1036,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get activityHistoryFileMissing => 'Nepasiekiama šiame įrenginyje';
 
   @override
-  String get mapTab => 'Žemėlapis';
+  String get recordTab => 'Įrašyti';
 
   @override
   String get myLocation => 'Mano vieta';
@@ -1774,8 +1774,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Laikinai sumažina kito garso garsumą kiekvieno pranešimo metu';
 
   @override
-  String get audioAnnouncementsIntervalsHeader =>
-      'Pranešimo intervalas pagal veiklą';
+  String get audioAnnouncementsActivitiesHeader => 'Pranešti per šias veiklas';
 
   @override
   String get audioAnnouncementsByDistance => 'Atstumas';
@@ -1809,6 +1808,42 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get audioAnnouncementsAppliesNextRecording =>
       'Pakeitimai bus taikomi kitam įrašui.';
+
+  @override
+  String get recordingViewStats => 'Statistika';
+
+  @override
+  String get activitySplitCurrent => 'Dabartinis tarpas';
+
+  @override
+  String get activitySplitLast => 'Paskutinis tarpas';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Įrašymo ekranas';
+
+  @override
+  String get recordingScreenSettingsSubtitle => 'Ką rodo įrašymas pradėjus';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Pasirinkite rodinį, kuriuo prasideda naujas įrašas. Bet kada galite perjungti statistiką ir žemėlapį; perjungimas šio nustatymo nekeičia.';
+
+  @override
+  String get splitSettingsTitle => 'Tarpai';
+
+  @override
+  String get splitSettingsSubtitle => 'Tarpo ilgis kiekvienai veiklai';
+
+  @override
+  String get splitSettingsDescription =>
+      'Tarpai rodomi įrašymo metu, o pranešimai ištariami kiekvieno tarpo pabaigoje.';
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Pranešimai ištariami kiekvieno tarpo pabaigoje. Tarpo ilgį nustatykite skiltyje Tarpai.';
+
+  @override
+  String get recordingViewMap => 'Žemėlapis';
 
   @override
   String audioAnnouncementsSpokenMessage(
