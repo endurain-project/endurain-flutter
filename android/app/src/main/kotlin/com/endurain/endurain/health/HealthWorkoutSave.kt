@@ -20,10 +20,21 @@ object HealthConnectExerciseType {
      * saved as; anything else is saved as other.
      */
     fun forApiValue(apiValue: String?): Int = when (apiValue) {
-        "run" -> ExerciseSessionRecord.EXERCISE_TYPE_RUNNING
-        "ride" -> ExerciseSessionRecord.EXERCISE_TYPE_BIKING
+        "run", "trail_run", "track_run" -> ExerciseSessionRecord.EXERCISE_TYPE_RUNNING
+        "ride", "gravel_ride", "mtb_ride", "commuting_ride", "ebike_ride", "ebike_mountain_ride" ->
+            ExerciseSessionRecord.EXERCISE_TYPE_BIKING
         "walk" -> ExerciseSessionRecord.EXERCISE_TYPE_WALKING
         "hike" -> ExerciseSessionRecord.EXERCISE_TYPE_HIKING
+        "snow_shoeing" -> ExerciseSessionRecord.EXERCISE_TYPE_SNOWSHOEING
+        "sailing" -> ExerciseSessionRecord.EXERCISE_TYPE_SAILING
+        "rowing" -> ExerciseSessionRecord.EXERCISE_TYPE_ROWING
+        "kayaking", "stand_up_paddling" -> ExerciseSessionRecord.EXERCISE_TYPE_PADDLING
+        "surf", "windsurf" -> ExerciseSessionRecord.EXERCISE_TYPE_SURFING
+        "open_water_swimming" -> ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER
+        "alpine_ski", "nordic_ski" -> ExerciseSessionRecord.EXERCISE_TYPE_SKIING
+        "snowboard" -> ExerciseSessionRecord.EXERCISE_TYPE_SNOWBOARDING
+        "ice_skate" -> ExerciseSessionRecord.EXERCISE_TYPE_ICE_SKATING
+        "inline_skating" -> ExerciseSessionRecord.EXERCISE_TYPE_SKATING
         else -> ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT
     }
 }

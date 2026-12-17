@@ -10,6 +10,7 @@ enum HealthWorkoutType {
   ride('ride'),
   walk('walk'),
   hike('hike'),
+  sailing('sailing'),
   other('other');
 
   const HealthWorkoutType(this._apiValue);
@@ -36,6 +37,7 @@ enum HealthWorkoutType {
     }
     if (lower.contains('walk')) return HealthWorkoutType.walk;
     if (lower.contains('hik')) return HealthWorkoutType.hike;
+    if (lower.contains('sail')) return HealthWorkoutType.sailing;
     return HealthWorkoutType.other;
   }
 }

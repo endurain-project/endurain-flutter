@@ -20,6 +20,10 @@ void main() {
       expect(HealthWorkoutType.hike.toActivityType(), ActivityType.hike);
     });
 
+    test('sailing maps to ActivityType.sailing', () {
+      expect(HealthWorkoutType.sailing.toActivityType(), ActivityType.sailing);
+    });
+
     test('other maps to ActivityType.other', () {
       expect(HealthWorkoutType.other.toActivityType(), ActivityType.other);
     });
@@ -66,6 +70,13 @@ void main() {
       expect(
         HealthWorkoutType.fromPlatformValue('HIKING'),
         HealthWorkoutType.hike,
+      );
+    });
+
+    test('sailing maps to sailing', () {
+      expect(
+        HealthWorkoutType.fromPlatformValue('SAILING'),
+        HealthWorkoutType.sailing,
       );
     });
 

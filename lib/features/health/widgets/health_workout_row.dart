@@ -77,6 +77,7 @@ class HealthWorkoutRow extends StatelessWidget {
       HealthWorkoutType.ride => Icons.directions_bike,
       HealthWorkoutType.walk => Icons.directions_walk,
       HealthWorkoutType.hike => Icons.hiking,
+      HealthWorkoutType.sailing => Icons.sailing,
       HealthWorkoutType.other => Icons.fitness_center,
     };
     return Icon(icon);

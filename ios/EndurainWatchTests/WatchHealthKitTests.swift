@@ -24,6 +24,7 @@ final class WatchHealthKitTests: XCTestCase {
 
     func testApiValuesMapAndUnknownOnesDoNot() {
         XCTAssertEqual(WatchActivityType.healthKitActivityType(forApiValue: "ride"), .cycling)
+        XCTAssertEqual(WatchActivityType.healthKitActivityType(forApiValue: "sailing"), .sailing)
         XCTAssertNil(WatchActivityType.healthKitActivityType(forApiValue: "swim"))
         XCTAssertNil(WatchActivityType.healthKitActivityType(forApiValue: ""))
     }
@@ -33,6 +34,11 @@ final class WatchHealthKitTests: XCTestCase {
     func testEveryWireValueMapsAsTheOtherSidesDo() throws {
         let healthKitTypes: [String: HKWorkoutActivityType] = [
             "running": .running, "cycling": .cycling, "walking": .walking, "hiking": .hiking,
+            "snowSports": .snowSports, "sailing": .sailing, "rowing": .rowing,
+            "paddleSports": .paddleSports, "surfingSports": .surfingSports,
+            "swimming": .swimming, "downhillSkiing": .downhillSkiing,
+            "crossCountrySkiing": .crossCountrySkiing, "snowboarding": .snowboarding,
+            "skatingSports": .skatingSports,
         ]
         for vector in try sharedCases(try sharedFixture("activity_type_vectors.json"), "types") {
             // A missing value (JSON null) names no type.
