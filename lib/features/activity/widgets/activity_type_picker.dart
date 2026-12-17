@@ -56,26 +56,30 @@ class ActivityTypePicker extends StatelessWidget {
 
     // The whole outlined box (not just the value row) opens the list: the tap
     // target is the field's full height.
-    return InkWell(
-      borderRadius: BorderRadius.circular(8),
-      onTap: open,
-      child: InputDecorator(
-        key: const ValueKey('activityTypePickerMaterialField'),
-        isEmpty: false,
-        decoration: InputDecoration(
-          labelText: l10n.activityTypeLabel,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 16,
+    return Semantics(
+      button: true,
+      enabled: open != null,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: open,
+        child: InputDecorator(
+          key: const ValueKey('activityTypePickerMaterialField'),
+          isEmpty: false,
+          decoration: InputDecoration(
+            labelText: l10n.activityTypeLabel,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 16,
+            ),
+            enabled: open != null,
+            suffixIcon: const Icon(Icons.arrow_drop_down),
           ),
-          enabled: open != null,
-          suffixIcon: const Icon(Icons.arrow_drop_down),
-        ),
-        child: Text(
-          selectedType.localizedLabel(l10n),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          child: Text(
+            selectedType.localizedLabel(l10n),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ),
     );

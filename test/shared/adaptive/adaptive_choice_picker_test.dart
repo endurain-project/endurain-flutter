@@ -158,6 +158,30 @@ void main() {
       });
     }
 
+    testWidgets('keeps the Apple sheet clear of a landscape side inset', (
+      tester,
+    ) async {
+      PlatformUtils.debugIsApplePlatformOverride = true;
+      const inset = 40.0;
+      tester.view.padding = FakeViewPadding(
+        left: inset * tester.view.devicePixelRatio,
+        right: inset * tester.view.devicePixelRatio,
+      );
+      addTearDown(tester.view.reset);
+      await openSectioned(tester);
+
+      final width =
+          tester.view.physicalSize.width / tester.view.devicePixelRatio;
+      expect(
+        tester.getRect(find.text('Pick one')).left,
+        greaterThanOrEqualTo(inset),
+      );
+      expect(
+        tester.getRect(find.text('Dismiss')).right,
+        lessThanOrEqualTo(width - inset),
+      );
+    });
+
     testWidgets('the cancel button of the Apple sheet resolves to null', (
       tester,
     ) async {

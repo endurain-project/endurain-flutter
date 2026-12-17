@@ -57,6 +57,20 @@ void main() {
     expect(picked, ActivityType.sailing);
   });
 
+  testWidgets('exposes the field as a button to assistive technology', (
+    tester,
+  ) async {
+    PlatformUtils.debugIsApplePlatformOverride = false;
+    final handle = tester.ensureSemantics();
+    await pump(tester, onChanged: (_) {});
+
+    expect(
+      tester.getSemantics(find.byType(ActivityTypePicker)),
+      isSemantics(isButton: true, hasEnabledState: true, isEnabled: true),
+    );
+    handle.dispose();
+  });
+
   testWidgets('does not open when disabled', (tester) async {
     PlatformUtils.debugIsApplePlatformOverride = false;
     await pump(tester, onChanged: (_) {}, enabled: false);

@@ -33,7 +33,9 @@ extension ActivityTypeLabel on ActivityType {
   }
 }
 
+/// The localized heading of an [ActivityTypeGroup] section in the type picker.
 extension ActivityTypeGroupLabel on ActivityTypeGroup {
+  /// The heading of this group in the language of [l10n].
   String localizedLabel(AppLocalizations l10n) {
     return switch (this) {
       ActivityTypeGroup.running => l10n.activityTypeGroupRunning,

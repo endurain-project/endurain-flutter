@@ -760,7 +760,7 @@ class AppLocalizationsSl extends AppLocalizations {
   String get activityTypeEbikeMountainRide => 'Električno gorsko kolesarjenje';
 
   @override
-  String get activityTypeSnowShoeing => 'Hoja z krpljami';
+  String get activityTypeSnowShoeing => 'Hoja s krpljami';
 
   @override
   String get activityTypeSailing => 'Jadranje';

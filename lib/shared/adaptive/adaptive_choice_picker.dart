@@ -177,37 +177,40 @@ class _SectionedChoiceSheet<T> extends StatelessWidget {
     return Container(
       height: MediaQuery.sizeOf(context).height * _heightFactor,
       color: CupertinoColors.systemGroupedBackground.resolveFrom(context),
-      child: DefaultTextStyle(
-        style: textStyle,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: UIConstants.paddingStandard,
-                vertical: UIConstants.paddingCompact,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: textStyle.copyWith(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
+      child: SafeArea(
+        top: false,
+        child: DefaultTextStyle(
+          style: textStyle,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: UIConstants.paddingStandard,
+                  vertical: UIConstants.paddingCompact,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: textStyle.copyWith(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                  ),
-                  CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(cancelLabel),
-                  ),
-                ],
+                    CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(cancelLabel),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Expanded(child: list),
-          ],
+              Expanded(child: list),
+            ],
+          ),
         ),
       ),
     );

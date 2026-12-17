@@ -751,7 +751,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get activityTypeMtbRide => 'Maastikurattasõit';
 
   @override
-  String get activityTypeCommutingRide => 'Tööltulek rattaga';
+  String get activityTypeCommutingRide => 'Pendeldamine rattaga';
 
   @override
   String get activityTypeEbikeRide => 'Elektrijalgratas';

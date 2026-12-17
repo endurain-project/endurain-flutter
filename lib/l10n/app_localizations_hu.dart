@@ -751,7 +751,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityTypeTrailRun => 'Terepfutás';
 
   @override
-  String get activityTypeTrackRun => 'Pályafutás';
+  String get activityTypeTrackRun => 'Futás atlétikai pályán';
 
   @override
   String get activityTypeGravelRide => 'Gravel kerékpározás';
