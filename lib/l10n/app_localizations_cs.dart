@@ -739,6 +739,81 @@ class AppLocalizationsCs extends AppLocalizations {
   String get activityTypeWalk => 'Chůze';
 
   @override
+  String get activityTypeTrailRun => 'Trailový běh';
+
+  @override
+  String get activityTypeTrackRun => 'Běh na dráze';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel';
+
+  @override
+  String get activityTypeMtbRide => 'Horské kolo';
+
+  @override
+  String get activityTypeCommutingRide => 'Dojíždění na kole';
+
+  @override
+  String get activityTypeEbikeRide => 'Elektrokolo';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Elektrické horské kolo';
+
+  @override
+  String get activityTypeSnowShoeing => 'Sněžnice';
+
+  @override
+  String get activityTypeSailing => 'Plachtění';
+
+  @override
+  String get activityTypeRowing => 'Veslování';
+
+  @override
+  String get activityTypeKayaking => 'Kajak';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Stand-up paddleboarding';
+
+  @override
+  String get activityTypeSurf => 'Surfing';
+
+  @override
+  String get activityTypeWindsurf => 'Windsurfing';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Plavání ve volné vodě';
+
+  @override
+  String get activityTypeAlpineSki => 'Alpské lyžování';
+
+  @override
+  String get activityTypeNordicSki => 'Běžecké lyžování';
+
+  @override
+  String get activityTypeSnowboard => 'Snowboarding';
+
+  @override
+  String get activityTypeIceSkate => 'Bruslení';
+
+  @override
+  String get activityTypeInlineSkating => 'Inline bruslení';
+
+  @override
+  String get activityTypeGroupRunning => 'Běh';
+
+  @override
+  String get activityTypeGroupCycling => 'Cyklistika';
+
+  @override
+  String get activityTypeGroupWalking => 'Chůze a turistika';
+
+  @override
+  String get activityTypeGroupWater => 'Vodní sporty';
+
+  @override
+  String get activityTypeGroupWinter => 'Zimní sporty';
+
+  @override
   String get activityUploadFailed => 'Nahrání se nezdařilo';
 
   @override

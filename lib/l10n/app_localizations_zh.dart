@@ -670,6 +670,81 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityTypeWalk => '步行';
 
   @override
+  String get activityTypeTrailRun => '越野跑';
+
+  @override
+  String get activityTypeTrackRun => '田径场跑步';
+
+  @override
+  String get activityTypeGravelRide => '砾石骑行';
+
+  @override
+  String get activityTypeMtbRide => '山地骑行';
+
+  @override
+  String get activityTypeCommutingRide => '通勤骑行';
+
+  @override
+  String get activityTypeEbikeRide => '电助力自行车骑行';
+
+  @override
+  String get activityTypeEbikeMountainRide => '电助力山地骑行';
+
+  @override
+  String get activityTypeSnowShoeing => '雪鞋徒步';
+
+  @override
+  String get activityTypeSailing => '帆船';
+
+  @override
+  String get activityTypeRowing => '赛艇';
+
+  @override
+  String get activityTypeKayaking => '皮划艇';
+
+  @override
+  String get activityTypeStandUpPaddling => '站立式桨板';
+
+  @override
+  String get activityTypeSurf => '冲浪';
+
+  @override
+  String get activityTypeWindsurf => '帆板';
+
+  @override
+  String get activityTypeOpenWaterSwimming => '公开水域游泳';
+
+  @override
+  String get activityTypeAlpineSki => '高山滑雪';
+
+  @override
+  String get activityTypeNordicSki => '越野滑雪';
+
+  @override
+  String get activityTypeSnowboard => '单板滑雪';
+
+  @override
+  String get activityTypeIceSkate => '滑冰';
+
+  @override
+  String get activityTypeInlineSkating => '轮滑';
+
+  @override
+  String get activityTypeGroupRunning => '跑步';
+
+  @override
+  String get activityTypeGroupCycling => '骑行';
+
+  @override
+  String get activityTypeGroupWalking => '步行与徒步';
+
+  @override
+  String get activityTypeGroupWater => '水上运动';
+
+  @override
+  String get activityTypeGroupWinter => '冬季运动';
+
+  @override
   String get activityUploadFailed => '上传失败';
 
   @override
@@ -2293,6 +2368,81 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get activityTypeWalk => '步行';
+
+  @override
+  String get activityTypeTrailRun => '越野跑';
+
+  @override
+  String get activityTypeTrackRun => '田徑場跑步';
+
+  @override
+  String get activityTypeGravelRide => '礫石騎行';
+
+  @override
+  String get activityTypeMtbRide => '山地騎行';
+
+  @override
+  String get activityTypeCommutingRide => '通勤騎行';
+
+  @override
+  String get activityTypeEbikeRide => '電動輔助自行車騎行';
+
+  @override
+  String get activityTypeEbikeMountainRide => '電動輔助山地騎行';
+
+  @override
+  String get activityTypeSnowShoeing => '雪鞋健行';
+
+  @override
+  String get activityTypeSailing => '帆船';
+
+  @override
+  String get activityTypeRowing => '賽艇';
+
+  @override
+  String get activityTypeKayaking => '獨木舟';
+
+  @override
+  String get activityTypeStandUpPaddling => '立式槳板';
+
+  @override
+  String get activityTypeSurf => '衝浪';
+
+  @override
+  String get activityTypeWindsurf => '風帆衝浪';
+
+  @override
+  String get activityTypeOpenWaterSwimming => '開放水域游泳';
+
+  @override
+  String get activityTypeAlpineSki => '高山滑雪';
+
+  @override
+  String get activityTypeNordicSki => '越野滑雪';
+
+  @override
+  String get activityTypeSnowboard => '單板滑雪';
+
+  @override
+  String get activityTypeIceSkate => '滑冰';
+
+  @override
+  String get activityTypeInlineSkating => '直排輪';
+
+  @override
+  String get activityTypeGroupRunning => '跑步';
+
+  @override
+  String get activityTypeGroupCycling => '騎行';
+
+  @override
+  String get activityTypeGroupWalking => '步行與健行';
+
+  @override
+  String get activityTypeGroupWater => '水上運動';
+
+  @override
+  String get activityTypeGroupWinter => '冬季運動';
 
   @override
   String get activityUploadFailed => '上傳失敗';

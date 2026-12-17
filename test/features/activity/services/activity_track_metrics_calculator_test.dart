@@ -47,21 +47,28 @@ void main() {
     }
   });
 
-  test('averages the cadence of a run in steps per minute', () {
-    final metrics = metricsOf(ActivityType.run, [
-      [
-        for (var i = 0; i < 5; i++)
-          GpxTrackPoint(
-            latitude: 41 + i * 0.00003,
-            longitude: -8,
-            cadence: 85,
-            time: startedAt.add(Duration(seconds: i)),
-          ),
-      ],
-    ]);
+  for (final (type, expected) in [
+    (ActivityType.run, 170),
+    (ActivityType.walk, 170),
+    (ActivityType.hike, 170),
+    (ActivityType.ride, 85),
+  ]) {
+    test('averages the cadence of a ${type.name} as the server stores it', () {
+      final metrics = metricsOf(type, [
+        [
+          for (var i = 0; i < 5; i++)
+            GpxTrackPoint(
+              latitude: 41 + i * 0.00003,
+              longitude: -8,
+              cadence: 85,
+              time: startedAt.add(Duration(seconds: i)),
+            ),
+        ],
+      ]);
 
-    expect(metrics.averageCadenceRpm, 170);
-  });
+      expect(metrics.averageCadenceRpm, expected);
+    });
+  }
 
   test('a single fix has no distance, time or speed', () {
     final metrics = metricsOf(ActivityType.run, [

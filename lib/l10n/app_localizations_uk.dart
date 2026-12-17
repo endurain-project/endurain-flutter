@@ -740,6 +740,81 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityTypeWalk => 'Ходьба';
 
   @override
+  String get activityTypeTrailRun => 'Трейловий біг';
+
+  @override
+  String get activityTypeTrackRun => 'Біг на доріжці';
+
+  @override
+  String get activityTypeGravelRide => 'Гравійний велосипед';
+
+  @override
+  String get activityTypeMtbRide => 'Гірський велосипед';
+
+  @override
+  String get activityTypeCommutingRide => 'Велопоїздка на роботу';
+
+  @override
+  String get activityTypeEbikeRide => 'Електровелосипед';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Електричний гірський велосипед';
+
+  @override
+  String get activityTypeSnowShoeing => 'Ходьба на снігоступах';
+
+  @override
+  String get activityTypeSailing => 'Вітрильний спорт';
+
+  @override
+  String get activityTypeRowing => 'Веслування';
+
+  @override
+  String get activityTypeKayaking => 'Каякінг';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Веслування стоячи (SUP)';
+
+  @override
+  String get activityTypeSurf => 'Серфінг';
+
+  @override
+  String get activityTypeWindsurf => 'Віндсерфінг';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Плавання у відкритій воді';
+
+  @override
+  String get activityTypeAlpineSki => 'Гірськолижний спорт';
+
+  @override
+  String get activityTypeNordicSki => 'Бігові лижі';
+
+  @override
+  String get activityTypeSnowboard => 'Сноубординг';
+
+  @override
+  String get activityTypeIceSkate => 'Катання на ковзанах';
+
+  @override
+  String get activityTypeInlineSkating => 'Катання на роликах';
+
+  @override
+  String get activityTypeGroupRunning => 'Біг';
+
+  @override
+  String get activityTypeGroupCycling => 'Велосипед';
+
+  @override
+  String get activityTypeGroupWalking => 'Ходьба та походи';
+
+  @override
+  String get activityTypeGroupWater => 'Водні види спорту';
+
+  @override
+  String get activityTypeGroupWinter => 'Зимові види спорту';
+
+  @override
   String get activityUploadFailed => 'Помилка завантаження';
 
   @override

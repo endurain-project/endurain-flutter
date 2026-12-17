@@ -21,10 +21,11 @@ typedef ServerActivityTypeSetter = Future<void> Function(
   String? expectedProfileId,
 });
 
-/// Sets the type of the server activity a TCX walk or hike became.
+/// Sets the type of the server activity a TCX upload became.
 ///
-/// TCX names no walk or hike, so the file says "other" and the server types
-/// the activity as a workout. Until the type is set, the record names the
+/// TCX names only running and biking, so the server types an activity of any
+/// other kind as a workout, and a trail run or a gravel ride as a plain run or
+/// ride ([ActivityType.serverTypeFromTcx]). Until the type is set, the record names the
 /// server activity in [LocalActivityRecord.pendingServerTypeActivityId].
 class UploadedActivityTypeService {
   const UploadedActivityTypeService({
@@ -39,11 +40,8 @@ class UploadedActivityTypeService {
   final ServerActivityTypeSetter _setType;
   final DiagnosticsRecorder _diagnostics;
 
-  /// The type the server gives an activity whose TCX file names "other".
-  static const String _serverWorkoutType = 'workout';
-
   /// Sets the type of the server activity [record] names, when the server
-  /// still types it as a workout, and returns the record without it pending.
+  /// still types it as its TCX file implies, and returns the record without it pending.
   ///
   /// An activity the server typed otherwise keeps that type: it merged the
   /// upload into an activity of its own, or the user edited it meanwhile.
@@ -68,7 +66,7 @@ class UploadedActivityTypeService {
             expectedOrigin: record.connectionOrigin,
             expectedProfileId: record.connectionProfileId,
           );
-      if (current['activity_type'] == _serverWorkoutType) {
+      if (current['activity_type'] == record.activityType.serverTypeFromTcx) {
         final version = jsonInt(current['version']);
         if (version == null) {
           throw const AppException(AppErrorCode.unexpectedResponseFormat);

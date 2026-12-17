@@ -739,6 +739,81 @@ class AppLocalizationsSl extends AppLocalizations {
   String get activityTypeWalk => 'Hoja';
 
   @override
+  String get activityTypeTrailRun => 'Gorski tek';
+
+  @override
+  String get activityTypeTrackRun => 'Tek na stezi';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel kolesarjenje';
+
+  @override
+  String get activityTypeMtbRide => 'Gorsko kolesarjenje';
+
+  @override
+  String get activityTypeCommutingRide => 'Kolesarjenje v službo';
+
+  @override
+  String get activityTypeEbikeRide => 'Električno kolesarjenje';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Električno gorsko kolesarjenje';
+
+  @override
+  String get activityTypeSnowShoeing => 'Hoja z krpljami';
+
+  @override
+  String get activityTypeSailing => 'Jadranje';
+
+  @override
+  String get activityTypeRowing => 'Veslanje';
+
+  @override
+  String get activityTypeKayaking => 'Kajak';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Veslanje na deski (SUP)';
+
+  @override
+  String get activityTypeSurf => 'Deskanje na valovih';
+
+  @override
+  String get activityTypeWindsurf => 'Jadralno deskanje';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Plavanje v odprti vodi';
+
+  @override
+  String get activityTypeAlpineSki => 'Alpsko smučanje';
+
+  @override
+  String get activityTypeNordicSki => 'Tek na smučeh';
+
+  @override
+  String get activityTypeSnowboard => 'Deskanje na snegu';
+
+  @override
+  String get activityTypeIceSkate => 'Drsanje';
+
+  @override
+  String get activityTypeInlineSkating => 'Rolanje';
+
+  @override
+  String get activityTypeGroupRunning => 'Tek';
+
+  @override
+  String get activityTypeGroupCycling => 'Kolesarjenje';
+
+  @override
+  String get activityTypeGroupWalking => 'Hoja in pohodništvo';
+
+  @override
+  String get activityTypeGroupWater => 'Vodni športi';
+
+  @override
+  String get activityTypeGroupWinter => 'Zimski športi';
+
+  @override
   String get activityUploadFailed => 'Nalaganje ni uspelo';
 
   @override

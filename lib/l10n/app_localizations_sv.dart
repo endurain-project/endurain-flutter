@@ -742,6 +742,81 @@ class AppLocalizationsSv extends AppLocalizations {
   String get activityTypeWalk => 'Promenad';
 
   @override
+  String get activityTypeTrailRun => 'Terränglöpning';
+
+  @override
+  String get activityTypeTrackRun => 'Banlöpning';
+
+  @override
+  String get activityTypeGravelRide => 'Gravelcykling';
+
+  @override
+  String get activityTypeMtbRide => 'Mountainbike';
+
+  @override
+  String get activityTypeCommutingRide => 'Cykelpendling';
+
+  @override
+  String get activityTypeEbikeRide => 'Elcykling';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Elmountainbike';
+
+  @override
+  String get activityTypeSnowShoeing => 'Snöskovandring';
+
+  @override
+  String get activityTypeSailing => 'Segling';
+
+  @override
+  String get activityTypeRowing => 'Rodd';
+
+  @override
+  String get activityTypeKayaking => 'Kajakpaddling';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Stand up-paddling';
+
+  @override
+  String get activityTypeSurf => 'Surfing';
+
+  @override
+  String get activityTypeWindsurf => 'Vindsurfing';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Öppet vatten-simning';
+
+  @override
+  String get activityTypeAlpineSki => 'Alpin skidåkning';
+
+  @override
+  String get activityTypeNordicSki => 'Längdskidåkning';
+
+  @override
+  String get activityTypeSnowboard => 'Snowboard';
+
+  @override
+  String get activityTypeIceSkate => 'Skridskoåkning';
+
+  @override
+  String get activityTypeInlineSkating => 'Inlines';
+
+  @override
+  String get activityTypeGroupRunning => 'Löpning';
+
+  @override
+  String get activityTypeGroupCycling => 'Cykling';
+
+  @override
+  String get activityTypeGroupWalking => 'Promenad och vandring';
+
+  @override
+  String get activityTypeGroupWater => 'Vattensport';
+
+  @override
+  String get activityTypeGroupWinter => 'Vintersport';
+
+  @override
   String get activityUploadFailed => 'Uppladdningen misslyckades';
 
   @override

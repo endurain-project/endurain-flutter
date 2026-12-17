@@ -733,6 +733,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityTypeWalk => 'Walk';
 
   @override
+  String get activityTypeTrailRun => 'Trail run';
+
+  @override
+  String get activityTypeTrackRun => 'Track run';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel ride';
+
+  @override
+  String get activityTypeMtbRide => 'Mountain bike ride';
+
+  @override
+  String get activityTypeCommutingRide => 'Commuting ride';
+
+  @override
+  String get activityTypeEbikeRide => 'E-bike ride';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'E-mountain bike ride';
+
+  @override
+  String get activityTypeSnowShoeing => 'Snowshoeing';
+
+  @override
+  String get activityTypeSailing => 'Sailing';
+
+  @override
+  String get activityTypeRowing => 'Rowing';
+
+  @override
+  String get activityTypeKayaking => 'Kayaking';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Stand-up paddling';
+
+  @override
+  String get activityTypeSurf => 'Surfing';
+
+  @override
+  String get activityTypeWindsurf => 'Windsurfing';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Open water swim';
+
+  @override
+  String get activityTypeAlpineSki => 'Alpine skiing';
+
+  @override
+  String get activityTypeNordicSki => 'Cross-country skiing';
+
+  @override
+  String get activityTypeSnowboard => 'Snowboarding';
+
+  @override
+  String get activityTypeIceSkate => 'Ice skating';
+
+  @override
+  String get activityTypeInlineSkating => 'Inline skating';
+
+  @override
+  String get activityTypeGroupRunning => 'Running';
+
+  @override
+  String get activityTypeGroupCycling => 'Cycling';
+
+  @override
+  String get activityTypeGroupWalking => 'Walking & hiking';
+
+  @override
+  String get activityTypeGroupWater => 'Water sports';
+
+  @override
+  String get activityTypeGroupWinter => 'Winter sports';
+
+  @override
   String get activityUploadFailed => 'Upload failed';
 
   @override

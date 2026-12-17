@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- More activity types to record: sailing, trail run, track run, gravel ride, mountain bike ride, commuting ride, e-bike ride, e-mountain bike ride, snowshoeing, rowing, kayaking, stand-up paddling, surfing, windsurfing, open water swim, alpine skiing, cross-country skiing, snowboarding, ice skating and inline skating. They are saved to Health Connect and Apple Health as the matching workout type, and an imported sailing workout keeps its type.
+
+### Changed
+
+- The activity type picker lists the types in sections by sport (running, cycling, walking and hiking, water sports, winter sports and other).
+
+### Fixed
+
+- The cadence of a walk, hike or snowshoe recording is stored in steps per minute, like a run's, as Endurain server v0.22 does. It was half the value before.
+- A TCX upload of a trail run, track run or any cycling variant now gets its type set on the server instead of staying a plain run or ride.
+
 ## [v0.13.0+28] - 2026-12-16
 
 ### Changed

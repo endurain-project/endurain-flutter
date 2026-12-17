@@ -1374,6 +1374,156 @@ abstract class AppLocalizations {
   /// **'Walk'**
   String get activityTypeWalk;
 
+  /// Activity type label for trail running - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Trail run'**
+  String get activityTypeTrailRun;
+
+  /// Activity type label for running on a track - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Track run'**
+  String get activityTypeTrackRun;
+
+  /// Activity type label for gravel cycling - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Gravel ride'**
+  String get activityTypeGravelRide;
+
+  /// Activity type label for mountain biking - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Mountain bike ride'**
+  String get activityTypeMtbRide;
+
+  /// Activity type label for commuting by bike - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Commuting ride'**
+  String get activityTypeCommutingRide;
+
+  /// Activity type label for electric bike rides - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'E-bike ride'**
+  String get activityTypeEbikeRide;
+
+  /// Activity type label for electric mountain bike rides - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'E-mountain bike ride'**
+  String get activityTypeEbikeMountainRide;
+
+  /// Activity type label for snowshoeing - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Snowshoeing'**
+  String get activityTypeSnowShoeing;
+
+  /// Activity type label for sailing - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Sailing'**
+  String get activityTypeSailing;
+
+  /// Activity type label for rowing - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Rowing'**
+  String get activityTypeRowing;
+
+  /// Activity type label for kayaking - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Kayaking'**
+  String get activityTypeKayaking;
+
+  /// Activity type label for stand-up paddling - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Stand-up paddling'**
+  String get activityTypeStandUpPaddling;
+
+  /// Activity type label for surfing - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Surfing'**
+  String get activityTypeSurf;
+
+  /// Activity type label for windsurfing - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Windsurfing'**
+  String get activityTypeWindsurf;
+
+  /// Activity type label for open water swimming - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Open water swim'**
+  String get activityTypeOpenWaterSwimming;
+
+  /// Activity type label for alpine skiing - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Alpine skiing'**
+  String get activityTypeAlpineSki;
+
+  /// Activity type label for cross-country skiing - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-country skiing'**
+  String get activityTypeNordicSki;
+
+  /// Activity type label for snowboarding - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Snowboarding'**
+  String get activityTypeSnowboard;
+
+  /// Activity type label for ice skating - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Ice skating'**
+  String get activityTypeIceSkate;
+
+  /// Activity type label for inline skating - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Inline skating'**
+  String get activityTypeInlineSkating;
+
+  /// Activity type picker section title for running types - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get activityTypeGroupRunning;
+
+  /// Activity type picker section title for cycling types - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Cycling'**
+  String get activityTypeGroupCycling;
+
+  /// Activity type picker section title for walking and hiking types - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Walking & hiking'**
+  String get activityTypeGroupWalking;
+
+  /// Activity type picker section title for water sport types - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Water sports'**
+  String get activityTypeGroupWater;
+
+  /// Activity type picker section title for winter sport types - Used in: activity_type_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Winter sports'**
+  String get activityTypeGroupWinter;
+
   /// Activity upload failed status label - Used in: activity_upload_status_panel.dart
   ///
   /// In en, this message translates to:

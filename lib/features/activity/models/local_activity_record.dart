@@ -144,12 +144,12 @@ class LocalActivityRecord {
   /// The id of the server activity whose type is still to be set to
   /// [activityType], or `null` when nothing is pending.
   ///
-  /// Set when a TCX walk or hike uploads ([needsServerTypeAfterUpload]), since
-  /// the server types any TCX activity but a run or ride as a workout.
+  /// Set when a TCX activity the server would type otherwise uploads
+  /// ([needsServerTypeAfterUpload]), since TCX names only running and biking.
   final String? pendingServerTypeActivityId;
 
   /// Whether the server types this record's activity wrongly after the upload
-  /// and it must set the type: a walk or hike sent as TCX.
+  /// and it must set the type: any type but a plain run or ride sent as TCX.
   bool get needsServerTypeAfterUpload =>
       fileFormat == ActivityFileFormat.tcx &&
       activityType.needsServerTypeAfterTcxUpload;

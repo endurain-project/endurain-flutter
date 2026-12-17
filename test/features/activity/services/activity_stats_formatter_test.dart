@@ -49,14 +49,17 @@ void main() {
   });
 
   group('ActivityStatsFormatter (live pace or speed)', () {
-    test('shows pace for a run, walk or hike and speed otherwise', () {
+    test('shows pace on foot and speed otherwise', () {
+      const onFoot = {
+        ActivityType.run,
+        ActivityType.trailRun,
+        ActivityType.trackRun,
+        ActivityType.walk,
+        ActivityType.hike,
+        ActivityType.snowShoeing,
+      };
       for (final type in [...ActivityType.values, null]) {
-        expect(
-          ActivityStatsFormatter.showsPace(type),
-          type == ActivityType.run ||
-              type == ActivityType.walk ||
-              type == ActivityType.hike,
-        );
+        expect(ActivityStatsFormatter.showsPace(type), onFoot.contains(type));
       }
     });
 

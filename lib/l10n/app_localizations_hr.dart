@@ -742,6 +742,81 @@ class AppLocalizationsHr extends AppLocalizations {
   String get activityTypeWalk => 'Hodanje';
 
   @override
+  String get activityTypeTrailRun => 'Trail trčanje';
+
+  @override
+  String get activityTypeTrackRun => 'Trčanje na stazi';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel biciklizam';
+
+  @override
+  String get activityTypeMtbRide => 'Brdski biciklizam';
+
+  @override
+  String get activityTypeCommutingRide => 'Biciklizam do posla';
+
+  @override
+  String get activityTypeEbikeRide => 'Električni bicikl';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Električni brdski bicikl';
+
+  @override
+  String get activityTypeSnowShoeing => 'Hodanje na krpljama';
+
+  @override
+  String get activityTypeSailing => 'Jedrenje';
+
+  @override
+  String get activityTypeRowing => 'Veslanje';
+
+  @override
+  String get activityTypeKayaking => 'Kajak';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Stand-up paddling';
+
+  @override
+  String get activityTypeSurf => 'Surfanje';
+
+  @override
+  String get activityTypeWindsurf => 'Jedrenje na dasci';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Plivanje na otvorenom';
+
+  @override
+  String get activityTypeAlpineSki => 'Alpsko skijanje';
+
+  @override
+  String get activityTypeNordicSki => 'Nordijsko skijanje';
+
+  @override
+  String get activityTypeSnowboard => 'Snowboard';
+
+  @override
+  String get activityTypeIceSkate => 'Klizanje';
+
+  @override
+  String get activityTypeInlineSkating => 'Rolanje';
+
+  @override
+  String get activityTypeGroupRunning => 'Trčanje';
+
+  @override
+  String get activityTypeGroupCycling => 'Biciklizam';
+
+  @override
+  String get activityTypeGroupWalking => 'Hodanje i planinarenje';
+
+  @override
+  String get activityTypeGroupWater => 'Vodeni sportovi';
+
+  @override
+  String get activityTypeGroupWinter => 'Zimski sportovi';
+
+  @override
   String get activityUploadFailed => 'Prijenos nije uspio';
 
   @override

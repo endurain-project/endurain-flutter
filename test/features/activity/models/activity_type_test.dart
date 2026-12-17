@@ -9,22 +9,66 @@ void main() {
   group('ActivityType', () {
     test('writes only the sports TCX names', () {
       expect(ActivityType.run.tcxSport, TcxSport.running);
+      expect(ActivityType.trailRun.tcxSport, TcxSport.running);
       expect(ActivityType.ride.tcxSport, TcxSport.biking);
+      expect(ActivityType.gravelRide.tcxSport, TcxSport.biking);
+      expect(ActivityType.ebikeMountainRide.tcxSport, TcxSport.biking);
       expect(ActivityType.walk.tcxSport, TcxSport.other);
       expect(ActivityType.hike.tcxSport, TcxSport.other);
+      expect(ActivityType.sailing.tcxSport, TcxSport.other);
       expect(ActivityType.other.tcxSport, TcxSport.other);
     });
 
     test(
-      'needs the server type set after a TCX upload only for walk and hike',
+      'needs the server type set after a TCX upload unless TCX implies it',
       () {
-        expect(ActivityType.walk.needsServerTypeAfterTcxUpload, isTrue);
-        expect(ActivityType.hike.needsServerTypeAfterTcxUpload, isTrue);
         expect(ActivityType.run.needsServerTypeAfterTcxUpload, isFalse);
         expect(ActivityType.ride.needsServerTypeAfterTcxUpload, isFalse);
         expect(ActivityType.other.needsServerTypeAfterTcxUpload, isFalse);
+        expect(ActivityType.walk.needsServerTypeAfterTcxUpload, isTrue);
+        expect(ActivityType.hike.needsServerTypeAfterTcxUpload, isTrue);
+        expect(ActivityType.sailing.needsServerTypeAfterTcxUpload, isTrue);
+        // A TCX run or ride is typed as a plain run or ride by the server.
+        expect(ActivityType.trailRun.needsServerTypeAfterTcxUpload, isTrue);
+        expect(ActivityType.gravelRide.needsServerTypeAfterTcxUpload, isTrue);
       },
     );
+
+    test('names the type the server gives a TCX upload', () {
+      expect(ActivityType.trackRun.serverTypeFromTcx, 'run');
+      expect(ActivityType.mtbRide.serverTypeFromTcx, 'ride');
+      expect(ActivityType.sailing.serverTypeFromTcx, 'workout');
+    });
+
+    test('is on foot for the running, walking and hiking types', () {
+      for (final type in ActivityType.values) {
+        expect(
+          type.isOnFoot,
+          const {
+            ActivityType.run,
+            ActivityType.trailRun,
+            ActivityType.trackRun,
+            ActivityType.walk,
+            ActivityType.hike,
+            ActivityType.snowShoeing,
+          }.contains(type),
+          reason: type.name,
+        );
+      }
+    });
+
+    test('lists every type under one group, other last', () {
+      expect(ActivityType.values.last, ActivityType.other);
+      expect(ActivityType.sailing.group, ActivityTypeGroup.water);
+      expect(ActivityType.ebikeRide.group, ActivityTypeGroup.cycling);
+      // The picker shows a section per run of equal groups, so a group must
+      // not be split across the declaration order.
+      final order = <ActivityTypeGroup>[];
+      for (final type in ActivityType.values) {
+        if (order.isEmpty || order.last != type.group) order.add(type.group);
+      }
+      expect(order.toSet().length, order.length);
+    });
 
     test('maps supported API values', () {
       expect(ActivityType.fromApiValue('run'), ActivityType.run);
@@ -32,6 +76,13 @@ void main() {
       expect(ActivityType.fromApiValue('walk'), ActivityType.walk);
       expect(ActivityType.fromApiValue('hike'), ActivityType.hike);
       expect(ActivityType.fromApiValue('other'), ActivityType.other);
+      expect(ActivityType.fromApiValue('sailing'), ActivityType.sailing);
+      expect(ActivityType.fromApiValue('trail_run'), ActivityType.trailRun);
+    });
+
+    test('has a distinct API value per type', () {
+      final values = ActivityType.values.map((type) => type.apiValue);
+      expect(values.toSet().length, values.length);
     });
 
     test('maps unknown and missing API values to other', () {

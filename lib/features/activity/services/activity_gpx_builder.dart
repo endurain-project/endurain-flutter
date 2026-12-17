@@ -97,8 +97,7 @@ class _GpxSegments implements TrackPointSink {
   }
 
   /// [cadence] in the unit of the file, whose schema allows whole numbers only.
-  int? _gpxCadence(int? cadence) =>
-      cadence == null || !_activityType.hasOneLegGpxCadence
+  int? _gpxCadence(int? cadence) => cadence == null || !_activityType.isOnFoot
       ? cadence
       : roundHalfToEven(cadence / 2);
 

@@ -741,6 +741,81 @@ class AppLocalizationsLv extends AppLocalizations {
   String get activityTypeWalk => 'Pastaiga';
 
   @override
+  String get activityTypeTrailRun => 'Skriešana pa takām';
+
+  @override
+  String get activityTypeTrackRun => 'Skriešana stadionā';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel riteņbraukšana';
+
+  @override
+  String get activityTypeMtbRide => 'Kalnu riteņbraukšana';
+
+  @override
+  String get activityTypeCommutingRide => 'Braukšana uz darbu';
+
+  @override
+  String get activityTypeEbikeRide => 'Elektrovelosipēds';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Elektriskais kalnu velosipēds';
+
+  @override
+  String get activityTypeSnowShoeing => 'Pārgājiens ar sniega kurpēm';
+
+  @override
+  String get activityTypeSailing => 'Burāšana';
+
+  @override
+  String get activityTypeRowing => 'Airēšana';
+
+  @override
+  String get activityTypeKayaking => 'Kajakošana';
+
+  @override
+  String get activityTypeStandUpPaddling => 'SUP dēļa airēšana';
+
+  @override
+  String get activityTypeSurf => 'Sērfošana';
+
+  @override
+  String get activityTypeWindsurf => 'Vindsērfings';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Peldēšana atklātā ūdenī';
+
+  @override
+  String get activityTypeAlpineSki => 'Kalnu slēpošana';
+
+  @override
+  String get activityTypeNordicSki => 'Distanču slēpošana';
+
+  @override
+  String get activityTypeSnowboard => 'Snovbords';
+
+  @override
+  String get activityTypeIceSkate => 'Slidošana';
+
+  @override
+  String get activityTypeInlineSkating => 'Skrituļslidošana';
+
+  @override
+  String get activityTypeGroupRunning => 'Skriešana';
+
+  @override
+  String get activityTypeGroupCycling => 'Riteņbraukšana';
+
+  @override
+  String get activityTypeGroupWalking => 'Pastaigas un pārgājieni';
+
+  @override
+  String get activityTypeGroupWater => 'Ūdens sports';
+
+  @override
+  String get activityTypeGroupWinter => 'Ziemas sports';
+
+  @override
   String get activityUploadFailed => 'Augšupielāde neizdevās';
 
   @override

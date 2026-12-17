@@ -1,42 +1,93 @@
 import 'package:endurain/core/utils/tcx_document_builder.dart';
 
-enum ActivityType {
-  run('run'),
-  ride('ride'),
-  walk('walk'),
-  hike('hike'),
-  other('other');
+/// The sport family an [ActivityType] is listed under in the type picker.
+enum ActivityTypeGroup { running, cycling, walking, water, winter, other }
 
-  const ActivityType(this.apiValue);
+/// An activity type the app records, by the key the Endurain server uses.
+///
+/// The types are the ones the server supports that a phone can record with a
+/// GPS track. Declaration order is the order the picker lists them in, grouped
+/// as [group] says.
+enum ActivityType {
+  run('run', ActivityTypeGroup.running),
+  trailRun('trail_run', ActivityTypeGroup.running),
+  trackRun('track_run', ActivityTypeGroup.running),
+  ride('ride', ActivityTypeGroup.cycling),
+  gravelRide('gravel_ride', ActivityTypeGroup.cycling),
+  mtbRide('mtb_ride', ActivityTypeGroup.cycling),
+  commutingRide('commuting_ride', ActivityTypeGroup.cycling),
+  ebikeRide('ebike_ride', ActivityTypeGroup.cycling),
+  ebikeMountainRide('ebike_mountain_ride', ActivityTypeGroup.cycling),
+  walk('walk', ActivityTypeGroup.walking),
+  hike('hike', ActivityTypeGroup.walking),
+  snowShoeing('snow_shoeing', ActivityTypeGroup.walking),
+  sailing('sailing', ActivityTypeGroup.water),
+  rowing('rowing', ActivityTypeGroup.water),
+  kayaking('kayaking', ActivityTypeGroup.water),
+  standUpPaddling('stand_up_paddling', ActivityTypeGroup.water),
+  surf('surf', ActivityTypeGroup.water),
+  windsurf('windsurf', ActivityTypeGroup.water),
+  openWaterSwimming('open_water_swimming', ActivityTypeGroup.water),
+  alpineSki('alpine_ski', ActivityTypeGroup.winter),
+  nordicSki('nordic_ski', ActivityTypeGroup.winter),
+  snowboard('snowboard', ActivityTypeGroup.winter),
+  iceSkate('ice_skate', ActivityTypeGroup.winter),
+  inlineSkating('inline_skating', ActivityTypeGroup.other),
+  other('other', ActivityTypeGroup.other);
+
+  const ActivityType(this.apiValue, this.group);
 
   final String apiValue;
 
-  /// Whether a GPX holds the cadence of this activity as the rate of one leg,
-  /// half the steps per minute the app records and shows.
+  /// The picker section this type is listed under.
+  final ActivityTypeGroup group;
+
+  /// Whether this is an activity on foot: the running, walking and hiking
+  /// types and snowshoeing, as the server groups them.
   ///
-  /// The server doubles it for these activities only: it stores the cadence of
-  /// a walk or hike as the file holds it.
-  bool get hasOneLegGpxCadence => this == ActivityType.run;
+  /// A recording on foot shows pace rather than speed, and a GPX holds its
+  /// cadence as the rate of one leg, half the steps per minute the app records
+  /// and shows. The server doubles that cadence for these activities only.
+  bool get isOnFoot => switch (this) {
+    ActivityType.run ||
+    ActivityType.trailRun ||
+    ActivityType.trackRun ||
+    ActivityType.walk ||
+    ActivityType.hike ||
+    ActivityType.snowShoeing => true,
+    _ => false,
+  };
 
   /// The sport a TCX file names for this activity.
   ///
-  /// TCX names only running, biking and other, so walks and hikes are written
-  /// as other; the server types them as a workout until their type is set
+  /// TCX names only running, biking and other, so every other activity is
+  /// written as other; the server types it as a workout until its type is set
   /// ([needsServerTypeAfterTcxUpload]).
   TcxSport get tcxSport => switch (this) {
-    ActivityType.run => TcxSport.running,
-    ActivityType.ride => TcxSport.biking,
-    ActivityType.walk ||
-    ActivityType.hike ||
-    ActivityType.other => TcxSport.other,
+    ActivityType.run ||
+    ActivityType.trailRun ||
+    ActivityType.trackRun => TcxSport.running,
+    ActivityType.ride ||
+    ActivityType.gravelRide ||
+    ActivityType.mtbRide ||
+    ActivityType.commutingRide ||
+    ActivityType.ebikeRide ||
+    ActivityType.ebikeMountainRide => TcxSport.biking,
+    _ => TcxSport.other,
   };
 
-  /// Whether the server types this activity as a workout from a TCX file and
-  /// its type must be set after the upload: TCX names no walk or hike.
-  bool get needsServerTypeAfterTcxUpload => switch (this) {
-    ActivityType.walk || ActivityType.hike => true,
-    ActivityType.run || ActivityType.ride || ActivityType.other => false,
+  /// The type the server gives an activity whose TCX file names
+  /// [tcxSport]: a run, a ride or, for other, a workout.
+  String get serverTypeFromTcx => switch (tcxSport) {
+    TcxSport.running => ActivityType.run.apiValue,
+    TcxSport.biking => ActivityType.ride.apiValue,
+    TcxSport.other => 'workout',
   };
+
+  /// Whether the type the server gives this activity from a TCX file is not
+  /// this one, so its type must be set after the upload.
+  bool get needsServerTypeAfterTcxUpload =>
+      this != ActivityType.other && apiValue != serverTypeFromTcx;
 
   static ActivityType fromApiValue(String? value) {
     for (final type in values) {

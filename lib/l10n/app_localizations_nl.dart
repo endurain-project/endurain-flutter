@@ -743,6 +743,81 @@ class AppLocalizationsNl extends AppLocalizations {
   String get activityTypeWalk => 'Wandelen';
 
   @override
+  String get activityTypeTrailRun => 'Traillopen';
+
+  @override
+  String get activityTypeTrackRun => 'Baanlopen';
+
+  @override
+  String get activityTypeGravelRide => 'Gravelfietsen';
+
+  @override
+  String get activityTypeMtbRide => 'Mountainbiken';
+
+  @override
+  String get activityTypeCommutingRide => 'Woon-werkfietsen';
+
+  @override
+  String get activityTypeEbikeRide => 'E-biken';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'E-mountainbiken';
+
+  @override
+  String get activityTypeSnowShoeing => 'Sneeuwschoenwandelen';
+
+  @override
+  String get activityTypeSailing => 'Zeilen';
+
+  @override
+  String get activityTypeRowing => 'Roeien';
+
+  @override
+  String get activityTypeKayaking => 'Kajakken';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Suppen';
+
+  @override
+  String get activityTypeSurf => 'Surfen';
+
+  @override
+  String get activityTypeWindsurf => 'Windsurfen';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Openwaterzwemmen';
+
+  @override
+  String get activityTypeAlpineSki => 'Alpineskiën';
+
+  @override
+  String get activityTypeNordicSki => 'Langlaufen';
+
+  @override
+  String get activityTypeSnowboard => 'Snowboarden';
+
+  @override
+  String get activityTypeIceSkate => 'Schaatsen';
+
+  @override
+  String get activityTypeInlineSkating => 'Skeeleren';
+
+  @override
+  String get activityTypeGroupRunning => 'Hardlopen';
+
+  @override
+  String get activityTypeGroupCycling => 'Fietsen';
+
+  @override
+  String get activityTypeGroupWalking => 'Wandelen';
+
+  @override
+  String get activityTypeGroupWater => 'Watersport';
+
+  @override
+  String get activityTypeGroupWinter => 'Wintersport';
+
+  @override
   String get activityUploadFailed => 'Uploaden mislukt';
 
   @override

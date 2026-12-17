@@ -87,12 +87,9 @@ class AudioAnnouncementConfig {
       activityType,
       measurementSystem: measurementSystem,
     );
-    final metric = switch (activityType) {
-      ActivityType.run ||
-      ActivityType.walk ||
-      ActivityType.hike => AudioAnnouncementMetric.pace,
-      ActivityType.ride || ActivityType.other => AudioAnnouncementMetric.speed,
-    };
+    final metric = activityType.isOnFoot
+        ? AudioAnnouncementMetric.pace
+        : AudioAnnouncementMetric.speed;
     return AudioAnnouncementConfig(
       enabled: settings.masterEnabled && interval.enabled,
       duckOtherAudio: settings.duckOtherAudio,

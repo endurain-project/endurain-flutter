@@ -747,6 +747,81 @@ class AppLocalizationsGl extends AppLocalizations {
   String get activityTypeWalk => 'Camiñada';
 
   @override
+  String get activityTypeTrailRun => 'Carreira de trail';
+
+  @override
+  String get activityTypeTrackRun => 'Carreira en pista';
+
+  @override
+  String get activityTypeGravelRide => 'Ciclismo gravel';
+
+  @override
+  String get activityTypeMtbRide => 'Ciclismo de montaña';
+
+  @override
+  String get activityTypeCommutingRide => 'Ciclismo urbano';
+
+  @override
+  String get activityTypeEbikeRide => 'Bicicleta eléctrica';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Bicicleta de montaña eléctrica';
+
+  @override
+  String get activityTypeSnowShoeing => 'Raquetas de neve';
+
+  @override
+  String get activityTypeSailing => 'Vela';
+
+  @override
+  String get activityTypeRowing => 'Remo';
+
+  @override
+  String get activityTypeKayaking => 'Kayak';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Paddle surf';
+
+  @override
+  String get activityTypeSurf => 'Surf';
+
+  @override
+  String get activityTypeWindsurf => 'Windsurf';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Natación en augas abertas';
+
+  @override
+  String get activityTypeAlpineSki => 'Esquí alpino';
+
+  @override
+  String get activityTypeNordicSki => 'Esquí nórdico';
+
+  @override
+  String get activityTypeSnowboard => 'Snowboard';
+
+  @override
+  String get activityTypeIceSkate => 'Patinaxe sobre xeo';
+
+  @override
+  String get activityTypeInlineSkating => 'Patinaxe en liña';
+
+  @override
+  String get activityTypeGroupRunning => 'Carreira';
+
+  @override
+  String get activityTypeGroupCycling => 'Ciclismo';
+
+  @override
+  String get activityTypeGroupWalking => 'Camiñada e sendeirismo';
+
+  @override
+  String get activityTypeGroupWater => 'Deportes acuáticos';
+
+  @override
+  String get activityTypeGroupWinter => 'Deportes de inverno';
+
+  @override
   String get activityUploadFailed => 'Produciuse un erro na subida';
 
   @override
