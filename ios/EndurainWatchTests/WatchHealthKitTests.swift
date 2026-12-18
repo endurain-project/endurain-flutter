@@ -102,6 +102,15 @@ final class WatchHealthKitTests: XCTestCase {
         XCTAssertTrue(HealthAccessTypes.read.contains(HKQuantityType(.basalEnergyBurned)))
     }
 
+    /// The workout screens show the distance of the sport's own type, so the
+    /// app must be able to read it for every activity the watch records.
+    func testTheWorkoutReadsTheDistanceOfEveryActivity() {
+        for type in WatchActivityType.allCases {
+            let distance = HealthWorkoutWriter.distanceType(for: type.healthKitActivityType)
+            XCTAssertTrue(HealthAccessTypes.read.contains(distance), type.rawValue)
+        }
+    }
+
     /// test/fixtures/health_access.json: Flutter and the iPhone monitor ask for the
     /// same sets, so neither app's request narrows the access they share.
     func testTheRequestAsksForTheAppsWholeHealthAccess() throws {
