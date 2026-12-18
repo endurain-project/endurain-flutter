@@ -1,0 +1,41 @@
+{
+  "description": "When a watch recording that was cut short (the app was killed, the exercise was lost) ended: Wear OS WatchHandoffBuilder.endOfInterruptedRecording (Kotlin, WatchRecordingTest) and Apple Watch WatchHandoffBuilder.endOfInterruptedRecording (Swift, WatchInterruptedEndVectorsTests). The recording starts at startedAt; every time is in seconds after it. The end is the latest of the start, the last point, the last heart-rate reading and the start of a pause still open (pausedAtSeconds, null when the recording was not paused), so a recording cut short while paused never ends before its pause began.",
+  "startedAt": "2027-01-15T08:00:00.000Z",
+  "cases": [
+    {
+      "name": "nothing recorded ends at the start",
+      "pausedAtSeconds": null,
+      "points": [],
+      "heartRate": [],
+      "expectedEndSeconds": 0
+    },
+    {
+      "name": "ends at its last point, in any order",
+      "pausedAtSeconds": null,
+      "points": [30, 90, 60],
+      "heartRate": [],
+      "expectedEndSeconds": 90
+    },
+    {
+      "name": "ends at a heart-rate reading later than every point",
+      "pausedAtSeconds": null,
+      "points": [90],
+      "heartRate": [40, 120],
+      "expectedEndSeconds": 120
+    },
+    {
+      "name": "a paused recording ends no earlier than its pause",
+      "pausedAtSeconds": 40,
+      "points": [10, 20],
+      "heartRate": [15],
+      "expectedEndSeconds": 40
+    },
+    {
+      "name": "a paused recording with nothing recorded ends at its pause",
+      "pausedAtSeconds": 40,
+      "points": [],
+      "heartRate": [],
+      "expectedEndSeconds": 40
+    }
+  ]
+}

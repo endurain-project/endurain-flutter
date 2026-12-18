@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - An upload the server accepted without naming a job to follow is no longer marked as uploaded, and its file is no longer deleted when you do not keep uploaded files. It shows as failed and can be retried.
 - An upload whose server answer stalls partway no longer holds up the uploads queued after it.
+- An Apple Watch workout recovered after the app stopped while it was paused no longer ends before its pause started.
 
 ### Security
 

@@ -87,13 +87,15 @@ enum WatchHandoffBuilder {
     }
 
     /// When a recording that was cut short ended: its last point or heart-rate
-    /// reading, or the start when it has neither.
+    /// reading, or the start when it has neither, and never before a pause
+    /// still open began (test/fixtures/watch_interrupted_end_vectors.json).
     static func endOfInterruptedRecording(
         _ recording: WatchRecording,
         points: [WatchRecordedPoint],
         heartRates: [WatchHeartRateReading]
     ) -> Date {
-        let last = (points.map { $0.timestamp } + heartRates.map { $0.timestamp }).max()
-        return max(last ?? recording.startedAt, recording.startedAt)
+        let times = points.map { $0.timestamp } + heartRates.map { $0.timestamp }
+            + [recording.pausedAt, recording.startedAt].compactMap { $0 }
+        return times.max() ?? recording.startedAt
     }
 }

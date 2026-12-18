@@ -554,12 +554,6 @@ class WatchHandoffBuilderTest {
     }
 
     @Test
-    fun aPausedInterruptedRecordingEndsNoEarlierThanItsPause() {
-        val recording = WatchRecording("s", WatchActivityType.RUN, START).paused(START + 40_000)
-        assertEquals(START + 40_000, WatchHandoffBuilder.endOfInterruptedRecording(recording, emptyList(), emptyList()))
-    }
-
-    @Test
     fun distanceIsOmittedUnlessAboveZero() {
         val recording = WatchRecording("s", WatchActivityType.RUN, START)
 
@@ -580,21 +574,30 @@ class WatchHandoffBuilderTest {
         assertTrue(session.getBoolean("autoPauseEnabled"))
     }
 
+    /**
+     * test/fixtures/watch_interrupted_end_vectors.json: the Apple Watch tests
+     * read the same cases, so both watches date a recording cut short alike.
+     */
     @Test
-    fun anInterruptedRecordingEndsAtItsLastPoint() {
-        val recording = WatchRecording("s", WatchActivityType.RUN, START)
-        assertEquals(START, WatchHandoffBuilder.endOfInterruptedRecording(recording, emptyList(), emptyList()))
-        val points = listOf(30, 90, 60).map { WatchRecordedPoint(START + it * 1000L, 0.0, 0.0, 0) }
-        assertEquals(START + 90_000, WatchHandoffBuilder.endOfInterruptedRecording(recording, points, emptyList()))
-    }
+    fun endsAnInterruptedRecordingAsTheSharedVectors() {
+        val vectors = SharedFixtures.load("watch_interrupted_end_vectors.json")
+        val startedAt = WatchProtocol.parseTimestamp(vectors.getString("startedAt"))!!
+        fun at(seconds: Int) = startedAt + seconds * 1000L
+        for (vector in vectors.objects("cases")) {
+            var recording = WatchRecording("s", WatchActivityType.RUN, startedAt)
+            if (!vector.isNull("pausedAtSeconds")) {
+                recording = recording.paused(at(vector.getInt("pausedAtSeconds")))
+            }
+            val pointTimes = vector.getJSONArray("points")
+            val points = (0 until pointTimes.length()).map { WatchRecordedPoint(at(pointTimes.getInt(it)), 0.0, 0.0, 0) }
+            val readingTimes = vector.getJSONArray("heartRate")
+            val readings = (0 until readingTimes.length()).map { WatchHeartRateReading(at(readingTimes.getInt(it)), 120) }
 
-    @Test
-    fun anInterruptedRecordingWithoutAPointEndsAtItsLastHeartRate() {
-        val recording = WatchRecording("s", WatchActivityType.RUN, START)
-        val readings = listOf(20, 75, 40).map { WatchHeartRateReading(START + it * 1000L, 120) }
-        assertEquals(START + 75_000, WatchHandoffBuilder.endOfInterruptedRecording(recording, emptyList(), readings))
-
-        val points = listOf(WatchRecordedPoint(START + 90_000, 0.0, 0.0, 0))
-        assertEquals(START + 90_000, WatchHandoffBuilder.endOfInterruptedRecording(recording, points, readings))
+            assertEquals(
+                vector.getString("name"),
+                at(vector.getInt("expectedEndSeconds")),
+                WatchHandoffBuilder.endOfInterruptedRecording(recording, points, readings),
+            )
+        }
     }
 }

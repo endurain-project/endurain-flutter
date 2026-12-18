@@ -332,3 +332,32 @@ final class WatchHandoffVectorsTests: XCTestCase {
         }
     }
 }
+
+/// test/fixtures/watch_interrupted_end_vectors.json: the Wear OS tests read the
+/// same cases, so both watches date a recording cut short alike.
+final class WatchInterruptedEndVectorsTests: XCTestCase {
+    func testEndsAnInterruptedRecordingAsTheSharedVectors() throws {
+        let vectors = try sharedFixture("watch_interrupted_end_vectors.json")
+        let startedAt = try XCTUnwrap(
+            WatchProtocol.date(fromTimestamp: try XCTUnwrap(vectors["startedAt"] as? String)))
+        func at(_ seconds: Int) -> Date { startedAt.addingTimeInterval(TimeInterval(seconds)) }
+        for vector in try sharedCases(vectors, "cases") {
+            var recording = WatchRecording(sessionId: "s", activityType: .run, startedAt: startedAt)
+            if let pausedAt = vector["pausedAtSeconds"] as? Int {
+                recording.pause(at: at(pausedAt))
+            }
+            let points = try XCTUnwrap(vector["points"] as? [Int]).map {
+                WatchRecordedPoint(timestamp: at($0), latitude: 0, longitude: 0, segmentIndex: 0)
+            }
+            let readings = try XCTUnwrap(vector["heartRate"] as? [Int]).map {
+                WatchHeartRateReading(timestamp: at($0), bpm: 120)
+            }
+
+            XCTAssertEqual(
+                WatchHandoffBuilder.endOfInterruptedRecording(recording, points: points, heartRates: readings),
+                at(try XCTUnwrap(vector["expectedEndSeconds"] as? Int)),
+                vector["name"] as? String ?? ""
+            )
+        }
+    }
+}

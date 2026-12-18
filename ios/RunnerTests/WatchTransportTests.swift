@@ -557,41 +557,6 @@ final class WatchHandoffBuilderTests: XCTestCase {
         XCTAssertNil(build(nil, [])["distanceMeters"])
         XCTAssertEqual((build(nil, [])["heartRate"] as? [Any])?.count, 0)
     }
-
-    func testAnInterruptedRecordingEndsAtItsLastHeartRateWhenThatIsLater() {
-        let recording = WatchRecording(sessionId: "s", activityType: .run, startedAt: start)
-        let readings = [
-            WatchHeartRateReading(timestamp: start.addingTimeInterval(120), bpm: 130),
-            WatchHeartRateReading(timestamp: start.addingTimeInterval(40), bpm: 120),
-        ]
-        let points = [
-            WatchRecordedPoint(timestamp: start.addingTimeInterval(90), latitude: 0, longitude: 0, segmentIndex: 0),
-        ]
-        XCTAssertEqual(
-            WatchHandoffBuilder.endOfInterruptedRecording(recording, points: [], heartRates: readings),
-            start.addingTimeInterval(120)
-        )
-        XCTAssertEqual(
-            WatchHandoffBuilder.endOfInterruptedRecording(recording, points: points, heartRates: readings),
-            start.addingTimeInterval(120)
-        )
-        XCTAssertEqual(
-            WatchHandoffBuilder.endOfInterruptedRecording(recording, points: points, heartRates: []),
-            start.addingTimeInterval(90)
-        )
-    }
-
-    func testAnInterruptedRecordingEndsAtItsLastPoint() {
-        let recording = WatchRecording(sessionId: "s", activityType: .run, startedAt: start)
-        XCTAssertEqual(WatchHandoffBuilder.endOfInterruptedRecording(recording, points: [], heartRates: []), start)
-        let points = [30, 90, 60].map {
-            WatchRecordedPoint(timestamp: start.addingTimeInterval($0), latitude: 0, longitude: 0, segmentIndex: 0)
-        }
-        XCTAssertEqual(
-            WatchHandoffBuilder.endOfInterruptedRecording(recording, points: points, heartRates: []),
-            start.addingTimeInterval(90)
-        )
-    }
 }
 
 final class WatchProtocolTests: XCTestCase {
