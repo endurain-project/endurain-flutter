@@ -307,6 +307,7 @@
   "notLoggedIn": "Nincs bejelentkezve",
   "serverUrl": "Kiszolgáló URL-címe",
   "serverUrlHint": "https://pelda.com",
+  "loginDiscoveredServer": "Bejelentkezés ide: {url}",
   "warnHttpServerUrlTitle": "Nem biztonságos kapcsolat",
   "warnHttpServerUrlMessage": "Ez a kiszolgáló URL-címe egyszerű HTTP-t használ. A bejelentkezési adatait és adatait titkosítás nélkül továbbítja. Csak akkor folytassa, ha megérti és elfogadja a kockázatot.",
   "warnHttpServerUrlConfirm": "Folytatás mindenképp",

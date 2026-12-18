@@ -1214,6 +1214,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get serverUrlHint => 'https://exempel.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Loggar in på $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Osäker anslutning';
 
   @override

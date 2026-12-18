@@ -1209,6 +1209,11 @@ class AppLocalizationsNb extends AppLocalizations {
   String get serverUrlHint => 'https://eksempel.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Logger på $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Usikker tilkobling';
 
   @override

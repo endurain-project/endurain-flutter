@@ -2226,6 +2226,12 @@ abstract class AppLocalizations {
   /// **'example.com'**
   String get serverUrlHint;
 
+  /// Shown above the sign-in fields when the entered domain points to a server at another address - Used in: login_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in to {url}'**
+  String loginDiscoveredServer(String url);
+
   /// Warning dialog title shown when user enters an http:// server URL - Used in: login_screen.dart
   ///
   /// In en, this message translates to:

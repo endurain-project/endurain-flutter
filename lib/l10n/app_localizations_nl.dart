@@ -1218,6 +1218,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get serverUrlHint => 'https://voorbeeld.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Inloggen bij $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Onveilige verbinding';
 
   @override

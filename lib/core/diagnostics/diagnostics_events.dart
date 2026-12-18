@@ -116,6 +116,7 @@ class DiagnosticsEvents {
   static const String watchSessionIngested = 'watch.session_ingested';
   static const String watchSessionIngestFailed = 'watch.session_ingest_failed';
   static const String watchSessionDeferred = 'watch.session_deferred';
+  static const String serverDiscoveryRejected = 'server.discovery_rejected';
   static const String ssoRedirectNotAllowed = 'sso.redirect_not_allowed';
   static const String ssoLoginStarted = 'sso.login_started';
   static const String ssoBrowserLaunchFailed = 'sso.browser_launch_failed';

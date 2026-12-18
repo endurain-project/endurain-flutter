@@ -55,6 +55,15 @@ class LoginController extends SafeNotifier {
   List<IdentityProvider> _availableIdPs = const [];
   ServerSettings? _serverSettings;
   String _serverUrl = '';
+  String? _discoveredServerUrl;
+
+  /// The base URL of the server being signed in to, which can differ from the
+  /// address the user entered (see [discoveredServerUrl]).
+  String get serverUrl => _serverUrl;
+
+  /// The server the entered domain pointed to, or `null` when the entered
+  /// address is the server's own. The user is shown it before signing in.
+  String? get discoveredServerUrl => _discoveredServerUrl;
 
   bool get isLoading => _isLoading;
   bool get obscurePassword => _obscurePassword;
@@ -106,7 +115,8 @@ class LoginController extends SafeNotifier {
 
   Future<IdentityProvider?> submitServerUrl(String serverUrl) {
     return _guarded<IdentityProvider?>(() async {
-      final url = serverUrl.trim();
+      final entered = serverUrl.trim();
+      final url = await _authCoordinator.discoverServerUrl(entered);
       _serverUrl = url;
       // An older server is refused before anything else is asked of it.
       await _authCoordinator.ensureServerSupported(url);
@@ -130,6 +140,10 @@ class LoginController extends SafeNotifier {
 
       _serverSettings = settings;
       _availableIdPs = providers;
+      _discoveredServerUrl =
+          url == ServerUrlResolver.normalize(entered, config: _config)
+          ? null
+          : url;
       _isStep2 = true;
       _setLoading(false);
 
@@ -203,6 +217,7 @@ class LoginController extends SafeNotifier {
     _isStep2 = false;
     _availableIdPs = const [];
     _serverSettings = null;
+    _discoveredServerUrl = null;
     notify();
   }
 

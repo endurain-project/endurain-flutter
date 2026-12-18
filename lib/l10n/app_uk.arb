@@ -307,6 +307,7 @@
   "notLoggedIn": "Ви не ввійшли",
   "serverUrl": "URL сервера",
   "serverUrlHint": "https://example.com",
+  "loginDiscoveredServer": "Вхід на {url}",
   "warnHttpServerUrlTitle": "Незахищене з'єднання",
   "warnHttpServerUrlMessage": "Цей URL сервера використовує звичайний HTTP. Ваші облікові дані та дані передаватимуться без шифрування. Продовжуйте, лише якщо ви розумієте й приймаєте ризик.",
   "warnHttpServerUrlConfirm": "Усе одно продовжити",

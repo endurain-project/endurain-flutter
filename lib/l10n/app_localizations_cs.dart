@@ -1227,6 +1227,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get serverUrlHint => 'https://priklad.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Přihlášení k $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Nezabezpečené připojení';
 
   @override

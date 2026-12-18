@@ -1220,6 +1220,11 @@ class AppLocalizationsGl extends AppLocalizations {
   String get serverUrlHint => 'https://exemplo.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Iniciando sesión en $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Conexión insegura';
 
   @override

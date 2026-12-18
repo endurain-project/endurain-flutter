@@ -307,6 +307,7 @@
   "notLoggedIn": "Neautentificat",
   "serverUrl": "URL server",
   "serverUrlHint": "https://exemplu.com",
+  "loginDiscoveredServer": "Conectare la {url}",
   "warnHttpServerUrlTitle": "Conexiune nesecurizată",
   "warnHttpServerUrlMessage": "Acest URL de server folosește HTTP necriptat. Datele dvs. de autentificare și datele vor fi transmise fără criptare. Continuați doar dacă înțelegeți și acceptați riscul.",
   "warnHttpServerUrlConfirm": "Continuă oricum",

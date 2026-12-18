@@ -307,6 +307,7 @@
   "notLoggedIn": "Inte inloggad",
   "serverUrl": "Server-URL",
   "serverUrlHint": "https://exempel.com",
+  "loginDiscoveredServer": "Loggar in på {url}",
   "warnHttpServerUrlTitle": "Osäker anslutning",
   "warnHttpServerUrlMessage": "Den här server-URL:en använder vanlig HTTP. Dina inloggningsuppgifter och data överförs utan kryptering. Fortsätt bara om du förstår och accepterar risken.",
   "warnHttpServerUrlConfirm": "Fortsätt ändå",

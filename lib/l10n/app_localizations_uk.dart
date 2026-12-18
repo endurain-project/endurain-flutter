@@ -1213,6 +1213,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get serverUrlHint => 'https://example.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Вхід на $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Незахищене з\'єднання';
 
   @override

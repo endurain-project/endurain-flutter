@@ -1198,6 +1198,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverUrlHint => 'example.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Signing in to $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Insecure connection';
 
   @override

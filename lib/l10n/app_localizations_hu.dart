@@ -1224,6 +1224,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get serverUrlHint => 'https://pelda.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Bejelentkezés ide: $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Nem biztonságos kapcsolat';
 
   @override

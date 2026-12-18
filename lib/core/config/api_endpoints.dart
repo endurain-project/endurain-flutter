@@ -51,6 +51,10 @@ class ApiEndpoints {
   String get signUpRequestEndpoint => '$_base/public/sign-up/request';
   String get signUpResendEndpoint => '$_base/public/sign-up/resend';
 
+  /// Where a domain names the server that answers for it. At the host's root,
+  /// outside [AppConfig.apiBasePath].
+  String get serverDiscoveryPath => '/.well-known/endurain';
+
   // Server settings public endpoint
   String get serverSettingsEndpoint => '$_base/public/server-settings';
 

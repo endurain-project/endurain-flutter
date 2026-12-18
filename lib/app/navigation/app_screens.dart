@@ -142,6 +142,7 @@ class AppScreens {
         authCoordinator: AuthCoordinator(
           authService: auth.service,
           ssoService: auth.sso,
+          serverDiscoveryService: auth.serverDiscovery,
           serverSettingsService: auth.serverSettings,
           serverVersionService: auth.serverVersion,
         ),

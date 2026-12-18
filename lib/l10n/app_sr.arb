@@ -307,6 +307,7 @@
   "notLoggedIn": "Нисте пријављени",
   "serverUrl": "URL сервера",
   "serverUrlHint": "https://primer.com",
+  "loginDiscoveredServer": "Пријављивање на {url}",
   "warnHttpServerUrlTitle": "Небезбедна веза",
   "warnHttpServerUrlMessage": "Овај URL сервера користи обичан HTTP. Ваши подаци за пријаву и подаци биће пренети без шифровања. Наставите само ако разумете и прихватате ризик.",
   "warnHttpServerUrlConfirm": "Ипак настави",

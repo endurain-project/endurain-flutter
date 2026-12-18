@@ -1235,6 +1235,11 @@ class AppLocalizationsEl extends AppLocalizations {
   String get serverUrlHint => 'https://example.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Σύνδεση στο $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Μη ασφαλής σύνδεση';
 
   @override

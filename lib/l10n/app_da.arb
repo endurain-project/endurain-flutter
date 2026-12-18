@@ -307,6 +307,7 @@
   "notLoggedIn": "Ikke logget ind",
   "serverUrl": "Server-URL",
   "serverUrlHint": "https://eksempel.com",
+  "loginDiscoveredServer": "Logger ind på {url}",
   "warnHttpServerUrlTitle": "Usikker forbindelse",
   "warnHttpServerUrlMessage": "Denne server-URL bruger almindelig HTTP. Dine loginoplysninger og data overføres uden kryptering. Fortsæt kun, hvis du forstår og accepterer risikoen.",
   "warnHttpServerUrlConfirm": "Fortsæt alligevel",

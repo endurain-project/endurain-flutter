@@ -307,6 +307,7 @@
   "notLoggedIn": "未登入",
   "serverUrl": "伺服器網址",
   "serverUrlHint": "https://example.com",
+  "loginDiscoveredServer": "正在登入 {url}",
   "warnHttpServerUrlTitle": "不安全的連線",
   "warnHttpServerUrlMessage": "此伺服器網址使用一般 HTTP。您的登入憑證和資料將在未加密的情況下傳輸。僅在您了解並接受風險時才繼續。",
   "warnHttpServerUrlConfirm": "仍要繼續",

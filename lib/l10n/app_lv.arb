@@ -307,6 +307,7 @@
   "notLoggedIn": "Neesat pieteicies",
   "serverUrl": "Servera URL",
   "serverUrlHint": "https://piemers.com",
+  "loginDiscoveredServer": "Pierakstīšanās: {url}",
   "warnHttpServerUrlTitle": "Nedrošs savienojums",
   "warnHttpServerUrlMessage": "Šis servera URL izmanto vienkāršu HTTP. Jūsu pieteikšanās akreditācijas dati un dati tiks pārsūtīti bez šifrēšanas. Turpiniet tikai tad, ja saprotat un pieņemat risku.",
   "warnHttpServerUrlConfirm": "Tomēr turpināt",

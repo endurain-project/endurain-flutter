@@ -1212,6 +1212,11 @@ class AppLocalizationsEt extends AppLocalizations {
   String get serverUrlHint => 'https://naide.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Sisselogimine serverisse $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Ebaturvaline ühendus';
 
   @override

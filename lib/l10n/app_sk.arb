@@ -307,6 +307,7 @@
   "notLoggedIn": "Neprihlásené",
   "serverUrl": "Adresa URL servera",
   "serverUrlHint": "https://priklad.com",
+  "loginDiscoveredServer": "Prihlásenie k {url}",
   "warnHttpServerUrlTitle": "Nezabezpečené pripojenie",
   "warnHttpServerUrlMessage": "Táto adresa URL servera používa nešifrované HTTP. Vaše prihlasovacie údaje a údaje budú prenášané bez šifrovania. Pokračujte iba vtedy, ak rozumiete riziku a prijímate ho.",
   "warnHttpServerUrlConfirm": "Napriek tomu pokračovať",

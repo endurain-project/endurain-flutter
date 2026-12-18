@@ -46,6 +46,7 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Two-factor authentication (MFA) support
 - Auto-redirect for single SSO provider configurations
 - Server URL configuration with automatic settings detection
+- Server discovery: a domain that serves `{"url": "https://endurain.example.com"}` at `/.well-known/endurain` can be entered in place of the server's own address. An `https` domain must name an `https` server
 - Access-token refresh and local session restoration
 
 ✅ **Map Integration**

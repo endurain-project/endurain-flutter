@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:endurain/core/auth/auth_service.dart';
 import 'package:endurain/core/auth/auth_session_store.dart';
 import 'package:endurain/core/auth/secure_storage_service.dart';
+import 'package:endurain/core/auth/server_discovery_service.dart';
 import 'package:endurain/core/auth/server_settings_service.dart';
 import 'package:endurain/core/auth/server_version_service.dart';
 import 'package:endurain/core/auth/sign_in_flow.dart';
@@ -1304,6 +1305,11 @@ AuthCoordinator _repository({
       sessionStore: sessionStore,
       baseClient: baseClient,
       signInFlow: flow,
+    ),
+    serverDiscoveryService: ServerDiscoveryService(
+      http: BaseHttpClient(
+        httpClient: MockClient((_) async => http.Response('', 404)),
+      ),
     ),
     serverSettingsService: ServerSettingsService(
       storage: storage,

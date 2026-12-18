@@ -307,6 +307,7 @@
   "notLoggedIn": "Niet aangemeld",
   "serverUrl": "Server-URL",
   "serverUrlHint": "https://voorbeeld.com",
+  "loginDiscoveredServer": "Inloggen bij {url}",
   "warnHttpServerUrlTitle": "Onveilige verbinding",
   "warnHttpServerUrlMessage": "Deze server-URL gebruikt gewone HTTP. Je aanmeldgegevens en gegevens worden zonder versleuteling verzonden. Ga alleen door als je het risico begrijpt en accepteert.",
   "warnHttpServerUrlConfirm": "Toch doorgaan",

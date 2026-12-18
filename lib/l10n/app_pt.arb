@@ -1491,6 +1491,16 @@
   "@serverUrlHint": {
     "description": "Texto de dica do campo de endereço do servidor sem protocolo - Usado em: login_screen.dart"
   },
+  "loginDiscoveredServer": "A iniciar sessão em {url}",
+  "@loginDiscoveredServer": {
+    "description": "Apresentado acima dos campos de início de sessão quando o domínio introduzido aponta para um servidor noutro endereço - Usado em: login_screen.dart",
+    "placeholders": {
+      "url": {
+        "type": "String",
+        "example": "https://endurain.example.com"
+      }
+    }
+  },
   "warnHttpServerUrlTitle": "Ligação não segura",
   "@warnHttpServerUrlTitle": {
     "description": "Warning dialog title shown when user enters an http:// server URL - Used in: login_screen.dart"

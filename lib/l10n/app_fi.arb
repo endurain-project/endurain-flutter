@@ -307,6 +307,7 @@
   "notLoggedIn": "Ei kirjautunut sisään",
   "serverUrl": "Palvelimen URL-osoite",
   "serverUrlHint": "https://esimerkki.com",
+  "loginDiscoveredServer": "Kirjaudutaan palvelimelle {url}",
   "warnHttpServerUrlTitle": "Suojaamaton yhteys",
   "warnHttpServerUrlMessage": "Tämä palvelimen URL-osoite käyttää salaamatonta HTTP:tä. Kirjautumistietosi ja tietosi lähetetään salaamattomina. Jatka vain, jos ymmärrät ja hyväksyt riskin.",
   "warnHttpServerUrlConfirm": "Jatka silti",
