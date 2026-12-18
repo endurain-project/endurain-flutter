@@ -1856,6 +1856,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get activitySplitLast => 'Dernier tronçon';
 
   @override
+  String get activityLap => 'Tour';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Tour $number';
+  }
+
+  @override
+  String get activityLapLast => 'Dernier tour';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Tours';
+
+  @override
   String get recordingScreenSettingsTitle => 'Écran d\'enregistrement';
 
   @override
@@ -1896,4 +1924,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Pas d\'allure';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Tour $lap. Temps $duration. Distance $distance. $lapMetric.';
+  }
 }

@@ -33,6 +33,7 @@ class AnnouncementModelsTest {
         autoResumedMessage = "Enregistrement repris",
         noPaceMessage = "Pas d'allure",
         maxSpeedMetersPerSecond = 35.0,
+        lapMessageTemplate = "Tour {lap}. {distance} en {duration}. {lapMetric}.",
         cumulativeDistanceMeters = 4321.5,
         lastAnnouncedDistanceIndex = 4,
         lastAnnouncedTimeIndex = 2,
@@ -51,6 +52,8 @@ class AnnouncementModelsTest {
             lastKept = AnnouncementFix(38.7168, -9.1399, 1_767_225_600_000L, 1232),
             drops = 2,
         ),
+        lapStartDistanceMeters = 3200.25,
+        lapStartElapsedSeconds = 960,
     )
 
     @Test
@@ -109,6 +112,7 @@ class AnnouncementModelsTest {
             "autoResumedMessage" to "Recording resumed",
             "noPaceMessage" to "No pace",
             "maxSpeedMetersPerSecond" to 12,
+            "lapMessageTemplate" to "Lap {lap}. {distance} in {duration}. {lapMetric}.",
         )
 
         val state = AnnouncementStateData.fromStartArguments(args)
@@ -121,9 +125,12 @@ class AnnouncementModelsTest {
         assertEquals("Recording resumed", state?.transitionMessage(autoPaused = false))
         assertEquals("No pace", state?.noPaceMessage)
         assertEquals(12.0, state?.maxSpeedMetersPerSecond ?: -1.0, 0.0)
+        assertEquals("Lap {lap}. {distance} in {duration}. {lapMetric}.", state?.lapMessageTemplate)
         // Progress fields always start clean for a brand-new recording.
         assertEquals(0.0, state?.cumulativeDistanceMeters ?: -1.0, 0.0)
         assertEquals(0, state?.lastAnnouncedDistanceIndex)
+        assertEquals(0.0, state?.lapStartDistanceMeters ?: -1.0, 0.0)
+        assertEquals(0, state?.lapStartElapsedSeconds)
     }
 
     @Test
@@ -177,6 +184,27 @@ class AnnouncementModelsTest {
             0.0,
         )
         assertEquals(AnnouncementFilterState(), state?.filter)
+    }
+
+    @Test
+    fun stateSavedBeforeLapsSpeaksNoLapAndStartsTheLapAtTheStart() {
+        val json = sampleState().toJson()
+        json.remove("lapMessageTemplate")
+        json.remove("lapStartDistanceMeters")
+        json.remove("lapStartElapsedSeconds")
+
+        val state = AnnouncementStateData.fromJson(json)
+
+        assertEquals("", state?.lapMessageTemplate)
+        assertEquals(0.0, state?.lapStartDistanceMeters ?: -1.0, 0.0)
+        assertEquals(0, state?.lapStartElapsedSeconds)
+    }
+
+    @Test
+    fun startArgumentsWithoutALapTemplateSpeakNoLap() {
+        val state = AnnouncementStateData.fromStartArguments(mapOf("languageTag" to "en-US"))
+
+        assertEquals("", state?.lapMessageTemplate)
     }
 
     @Test

@@ -49,6 +49,7 @@ void main() {
       _Contract.endStartWarmUp,
       _Contract.requestNotificationPermission,
       _Contract.updateLiveActivity,
+      _Contract.markLap,
     }, _allPlatforms(contract, 'methods'));
   });
 

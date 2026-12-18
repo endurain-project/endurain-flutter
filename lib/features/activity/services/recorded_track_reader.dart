@@ -123,11 +123,15 @@ class RecordedTrackReader {
     }
   }
 
-  /// The whole stored track of [activityType], rebuilt page by page. A store
-  /// without points gives a track with one empty segment.
-  Future<StoredTrack> read(ActivityType? activityType) async {
+  /// The whole stored track of [activityType], rebuilt page by page, with its
+  /// distance captured at each of [lapTimes]. A store without points gives a
+  /// track with one empty segment.
+  Future<StoredTrack> read(
+    ActivityType? activityType, {
+    Iterable<DateTime> lapTimes = const [],
+  }) async {
     final splitter = TrackRunSplitter();
-    var track = RecordedTrack(activityType: activityType);
+    var track = RecordedTrack(activityType: activityType, lapTimes: lapTimes);
     var storedCount = 0;
     await for (final page in pages()) {
       track = track.append(

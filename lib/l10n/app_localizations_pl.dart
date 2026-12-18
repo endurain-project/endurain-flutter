@@ -1852,6 +1852,34 @@ class AppLocalizationsPl extends AppLocalizations {
   String get activitySplitLast => 'Ostatni odcinek';
 
   @override
+  String get activityLap => 'Okrążenie';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Okrążenie $number';
+  }
+
+  @override
+  String get activityLapLast => 'Ostatnie okrążenie';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Okrążenia';
+
+  @override
   String get recordingScreenSettingsTitle => 'Ekran nagrywania';
 
   @override
@@ -1891,4 +1919,14 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Brak tempa';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Okrążenie $lap. Czas $duration. Dystans $distance. $lapMetric.';
+  }
 }

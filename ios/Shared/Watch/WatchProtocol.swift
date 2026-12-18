@@ -45,7 +45,7 @@ enum WatchProtocol {
     static let source = "appleWatch"
 
     /// Mirrors `ActiveActivitySession.currentSchemaVersion` in Dart.
-    static let sessionSchemaVersion = 3
+    static let sessionSchemaVersion = 4
 
     // Metadata of a file transfer and keys of a user-info transfer.
     static let keyKind = "kind"

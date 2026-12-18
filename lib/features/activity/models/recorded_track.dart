@@ -51,18 +51,20 @@ bool applyTrackRuns(
 /// A track is immutable: [append] and [startSegment] return a new one.
 class RecordedTrack {
   /// An empty track of [activityType], whose speed limit the outlier filter
-  /// applies.
+  /// applies, that captures its distance at each of [lapTimes] (see
+  /// [markLap]).
   RecordedTrack({
     ActivityType? activityType,
     ActivityTrackOutlierFilter outlierFilter =
         const ActivityTrackOutlierFilter(),
+    Iterable<DateTime> lapTimes = const [],
   }) : this._(
          filter: outlierFilter.start(activityType),
          filtered: _FilteredTrack(
            ActivityStatsAccumulator(
              minimumIntervalSeconds: outlierFilter.minimumIntervalSeconds,
            ),
-         ),
+         )..addLaps(lapTimes),
          pointCount: 0,
          segmentCount: 0,
          firstPoint: null,
@@ -133,6 +135,11 @@ class RecordedTrack {
   /// Whether any filtered point carries a power reading.
   bool get hasPower => _settled.hasPower;
 
+  /// The filtered distance at each lap time, in the order marked: the
+  /// distance before the first filtered point at or after that time. A time
+  /// no filtered point has reached yet reports the distance so far.
+  late final List<double> lapDistancesMeters = _settled.lapDistances;
+
   /// This track followed by [runs].
   RecordedTrack append(Iterable<TrackRun> runs) {
     final next = _Builder(this);
@@ -149,6 +156,17 @@ class RecordedTrack {
 
   /// This track with a new, empty segment opened.
   RecordedTrack startSegment() => (_Builder(this)..startSegment()).build();
+
+  /// This track capturing its distance at [at], a lap time later than any
+  /// marked before.
+  ///
+  /// The distance is taken when the first filtered point at or after [at]
+  /// arrives, so points recorded before the press but delivered after it
+  /// still count towards the lap it closes, and a track rebuilt from the
+  /// store with the same lap times gives the same distances. A track whose
+  /// filtered points already passed [at] captures its distance now.
+  RecordedTrack markLap(DateTime at) =>
+      (_Builder(this).._filtered.addLaps([at])).build();
 }
 
 /// A mutable copy of a [RecordedTrack] that [RecordedTrack.append] fills.
@@ -212,6 +230,13 @@ class _FilteredTrack implements TrackPointSink {
   _FilteredTrack(this.stats);
 
   final ActivityStatsAccumulator stats;
+
+  /// Lap times no filtered point has reached yet, oldest first.
+  List<DateTime> _pendingLaps = const [];
+
+  /// The distance captured at each lap time reached, in order.
+  List<double> _capturedLaps = const [];
+  DateTime? _lastTimestamp;
   double? _minLatitude;
   double? _minLongitude;
   double? _maxLatitude;
@@ -221,6 +246,9 @@ class _FilteredTrack implements TrackPointSink {
   bool hasPower = false;
 
   _FilteredTrack copy() => _FilteredTrack(stats.copy())
+    .._pendingLaps = _pendingLaps
+    .._capturedLaps = _capturedLaps
+    .._lastTimestamp = _lastTimestamp
     .._minLatitude = _minLatitude
     .._minLongitude = _minLongitude
     .._maxLatitude = _maxLatitude
@@ -228,6 +256,26 @@ class _FilteredTrack implements TrackPointSink {
     ..hasHeartRate = hasHeartRate
     ..hasCadence = hasCadence
     ..hasPower = hasPower;
+
+  /// The captured lap distances, then the current distance for each lap time
+  /// not reached yet.
+  List<double> get lapDistances => List.unmodifiable([
+    ..._capturedLaps,
+    for (final _ in _pendingLaps) stats.distanceMeters,
+  ]);
+
+  /// Captures the distance at [times], or holds them until a filtered point
+  /// reaches them.
+  void addLaps(Iterable<DateTime> times) {
+    for (final time in times) {
+      final last = _lastTimestamp;
+      if (_pendingLaps.isEmpty && last != null && !last.isBefore(time)) {
+        _capturedLaps = [..._capturedLaps, stats.distanceMeters];
+      } else {
+        _pendingLaps = [..._pendingLaps, time];
+      }
+    }
+  }
 
   GpxBounds? get bounds {
     if (_minLatitude == null) {
@@ -246,6 +294,14 @@ class _FilteredTrack implements TrackPointSink {
 
   @override
   void addPoint(ActivityTrackPoint point) {
+    // A point at or after a lap time belongs to the lap that time opens, so
+    // the step reaching it does too: capture the distance before it.
+    while (_pendingLaps.isNotEmpty &&
+        !point.timestamp.isBefore(_pendingLaps.first)) {
+      _capturedLaps = [..._capturedLaps, stats.distanceMeters];
+      _pendingLaps = _pendingLaps.sublist(1);
+    }
+    _lastTimestamp = point.timestamp;
     stats.addPoint(point);
     // Same comparisons as [GpxBounds.fromPoints].
     final latitude = point.latitude;

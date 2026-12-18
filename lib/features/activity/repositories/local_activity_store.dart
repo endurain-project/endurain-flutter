@@ -1,4 +1,5 @@
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 
 /// Abstraction over the activity-metadata backing store.
 abstract interface class LocalActivityStore {
@@ -6,12 +7,24 @@ abstract interface class LocalActivityStore {
   Future<List<LocalActivityRecord>> getByIds(Set<String> ids);
   Future<void> upsert(LocalActivityRecord record);
 
+  /// Stores [record] and replaces its laps with [laps] in one transaction, so
+  /// a recording is never stored without the laps it was recorded with.
+  Future<void> upsertWithLaps(
+    LocalActivityRecord record,
+    List<RecordingLap> laps,
+  );
+
+  /// The laps of the record [id] in order, or none.
+  Future<List<RecordingLap>> getLaps(String id);
+
   /// Updates [record] only when it still exists. This prevents an asynchronous
   /// upload completion from recreating metadata removed by the user.
   Future<bool> updateIfPresent(LocalActivityRecord record);
+
+  /// Removes the record [id] and its laps.
   Future<void> delete(String id);
 
-  /// Removes every record.
+  /// Removes every record and every lap.
   Future<void> deleteAll();
 
   /// Returns at most [limit] records ordered newest-first, skipping the

@@ -32,6 +32,7 @@ class ActivityStatsDisplay extends StatelessWidget {
     final heartRateBpm = state.currentHeartRateBpm ?? stats.currentHeartRateBpm;
     final powerWatts = state.currentPowerWatts ?? stats.currentPowerWatts;
     final cadenceRpm = state.currentCadenceRpm ?? stats.currentCadenceRpm;
+    final laps = state.recordingLaps;
 
     return Wrap(
       alignment: WrapAlignment.center,
@@ -72,6 +73,12 @@ class ActivityStatsDisplay extends StatelessWidget {
           _StatItem(
             label: l10n.activityStatCadence,
             value: formatter.formatCadence(cadenceRpm),
+          ),
+        // The running lap's time, once a lap is marked.
+        if (laps.isNotEmpty)
+          _StatItem(
+            label: l10n.activityLapNumber(laps.last.number),
+            value: formatter.formatDuration(laps.last.durationSeconds),
           ),
       ],
     );

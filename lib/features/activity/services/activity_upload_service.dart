@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:endurain/core/constants/api_constants.dart';
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/network/api_response.dart';
@@ -10,6 +11,7 @@ import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_upload_config.dart';
+import 'package:endurain/features/activity/services/activity_upload_file.dart';
 import 'package:endurain/features/activity/services/activity_upload_retry_policy.dart';
 import 'package:endurain/features/activity/services/ingestion_job_poller.dart';
 import 'package:endurain/features/activity/services/uploaded_activity_finisher.dart';
@@ -57,8 +59,10 @@ class ActivityUploadService {
     UploadedActivityTypeService? uploadedType,
     Future<ConnectionProfile?> Function()? activeConnectionProfile,
     Future<bool> Function(String recordId)? isFileStillNeeded,
+    ActivityUploadFiles? uploadFiles,
     this._ensureServerSupported,
   }) : _config = config,
+       _uploadFiles = uploadFiles ?? ActivityUploadFiles(),
        _uploadFile = uploadFile,
        _retryPolicy = retryPolicy ?? const ActivityUploadRetryPolicy(),
        _backoff = backoff,
@@ -86,6 +90,7 @@ class ActivityUploadService {
   final IngestionJobPoller? _jobPoller;
   final Future<ConnectionProfile?> Function()? _activeConnectionProfile;
   final UploadedFileCleanup _fileCleanup;
+  final ActivityUploadFiles _uploadFiles;
   late final UploadedActivityFinisher _finisher;
 
   /// Throws `serverVersionUnsupported` while the server is older than this
@@ -367,15 +372,24 @@ class ActivityUploadService {
           throw const AppException(AppErrorCode.activityUploadNotConfigured);
         }
         await _ensureServerSupported?.call();
-        final filePath = await repository.readActivityFilePath(updated);
-        serverActivityId = await uploadActivityFile(
-          ActivityUploadRequest(
-            filePath: filePath,
-            idempotencyKey: updated.effectiveIdempotencyKey,
-            expectedOrigin: updated.connectionOrigin,
-            expectedProfileId: updated.connectionProfileId,
-          ),
-        );
+        final file = await _uploadFiles.prepare(updated, repository);
+        try {
+          serverActivityId = await uploadActivityFile(
+            ActivityUploadRequest(
+              filePath: file.path,
+              idempotencyKey: updated.effectiveIdempotencyKey,
+              expectedOrigin: updated.connectionOrigin,
+              expectedProfileId: updated.connectionProfileId,
+            ),
+          );
+        } finally {
+          await file.release();
+        }
+        // TCX names only running and biking, so the server types any other
+        // activity sent as TCX wrongly and its type is set after the upload.
+        final needsServerType =
+            file.format == ActivityFileFormat.tcx &&
+            updated.activityType.needsServerTypeAfterTcxUpload;
 
         final uploadedAt = clock().toUtc();
         updated = updated.copyWith(
@@ -387,7 +401,7 @@ class ActivityUploadService {
           autoRetryEligible: false,
           uploadAttemptCount: 0,
           nextUploadAttemptAt: null,
-          pendingServerTypeActivityId: updated.needsServerTypeAfterUpload
+          pendingServerTypeActivityId: needsServerType
               ? serverActivityId
               : null,
         );

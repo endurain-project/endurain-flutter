@@ -1,17 +1,27 @@
 import 'package:endurain/core/utils/date_time_formatting.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/widgets/activity_average_pace_or_speed.dart';
+import 'package:endurain/features/activity/widgets/activity_lap_summary.dart';
 import 'package:endurain/features/activity/widgets/activity_stats_formatter_scope.dart';
 import 'package:endurain/features/activity/widgets/activity_type_label.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Summary shown once a recording completes, before or after the activity is
-/// uploaded. It shows the stored [record], as the history does.
+/// uploaded. It shows the stored [record], as the history does, and its
+/// [laps] when a lap was marked.
 class ActivityCompletionSummary extends StatelessWidget {
-  const ActivityCompletionSummary({super.key, required this.record});
+  const ActivityCompletionSummary({
+    super.key,
+    required this.record,
+    this.laps = const [],
+  });
 
   final LocalActivityRecord record;
+
+  /// The laps stored with [record]; none for a recording without a Lap press.
+  final List<RecordingLap> laps;
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +114,48 @@ class ActivityCompletionSummary extends StatelessWidget {
           runSpacing: 8,
           children: tiles,
         ),
+        if (laps.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            l10n.activityLapsHeading,
+            style: theme.textTheme.labelSmall,
+            textAlign: TextAlign.center,
+          ),
+          for (final lap in laps)
+            _LapRow(
+              summary: lapSummary(
+                lap,
+                activityType: record.activityType,
+                l10n: l10n,
+                formatter: formatter,
+                locale: locale,
+              ),
+            ),
+        ],
       ],
+    );
+  }
+}
+
+/// One lap: its label and its time, distance and pace or speed, read as one
+/// node by a screen reader.
+class _LapRow extends StatelessWidget {
+  const _LapRow({required this.summary});
+
+  final ({String label, String value}) summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return MergeSemantics(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        children: [
+          Text(summary.label, style: theme.textTheme.labelSmall),
+          Text(summary.value, style: theme.textTheme.bodySmall),
+        ],
+      ),
     );
   }
 }

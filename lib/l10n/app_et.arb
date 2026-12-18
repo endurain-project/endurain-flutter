@@ -695,6 +695,12 @@
   "recordingViewStats": "Statistika",
   "activitySplitCurrent": "Praegune lõik",
   "activitySplitLast": "Eelmine lõik",
+  "activityLap": "Ring",
+  "activityLapNumber": "Ring {number}",
+  "activityLapLast": "Eelmine ring",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Ringid",
   "recordingScreenSettingsTitle": "Salvestuse ekraan",
   "recordingScreenSettingsSubtitle": "Mida salvestus alustades näitab",
   "recordingScreenSettingsDescription": "Vali vaade, millega uus salvestus algab. Statistika ja kaardi vahel saad igal ajal vahetada; vahetamine ei muuda seda seadet.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Tempo puudub"
+  "audioAnnouncementsNoPace": "Tempo puudub",
+  "audioAnnouncementsSpokenLap": "Ring {lap}. Aeg {duration}. Vahemaa {distance}. {lapMetric}."
 }

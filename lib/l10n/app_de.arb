@@ -695,6 +695,12 @@
   "recordingViewStats": "Statistik",
   "activitySplitCurrent": "Aktueller Abschnitt",
   "activitySplitLast": "Letzter Abschnitt",
+  "activityLap": "Runde",
+  "activityLapNumber": "Runde {number}",
+  "activityLapLast": "Letzte Runde",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Runden",
   "recordingScreenSettingsTitle": "Aufzeichnungsansicht",
   "recordingScreenSettingsSubtitle": "Was eine Aufzeichnung beim Start zeigt",
   "recordingScreenSettingsDescription": "Wähle die Ansicht, mit der eine neue Aufzeichnung startet. Du kannst jederzeit zwischen Statistik und Karte wechseln; das ändert diese Einstellung nicht.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Kein Tempo"
+  "audioAnnouncementsNoPace": "Kein Tempo",
+  "audioAnnouncementsSpokenLap": "Runde {lap}. Zeit {duration}. Distanz {distance}. {lapMetric}."
 }

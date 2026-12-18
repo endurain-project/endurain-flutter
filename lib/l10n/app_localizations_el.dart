@@ -1865,6 +1865,34 @@ class AppLocalizationsEl extends AppLocalizations {
   String get activitySplitLast => 'Τελευταίο τμήμα';
 
   @override
+  String get activityLap => 'Γύρος';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Γύρος $number';
+  }
+
+  @override
+  String get activityLapLast => 'Τελευταίος γύρος';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Γύροι';
+
+  @override
   String get recordingScreenSettingsTitle => 'Οθόνη καταγραφής';
 
   @override
@@ -1905,4 +1933,14 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Χωρίς ρυθμό';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Γύρος $lap. Χρόνος $duration. Απόσταση $distance. $lapMetric.';
+  }
 }

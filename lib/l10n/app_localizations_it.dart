@@ -1855,6 +1855,34 @@ class AppLocalizationsIt extends AppLocalizations {
   String get activitySplitLast => 'Ultimo parziale';
 
   @override
+  String get activityLap => 'Giro';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Giro $number';
+  }
+
+  @override
+  String get activityLapLast => 'Ultimo giro';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Giri';
+
+  @override
   String get recordingScreenSettingsTitle => 'Schermata di registrazione';
 
   @override
@@ -1895,4 +1923,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Nessun ritmo';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Giro $lap. Tempo $duration. Distanza $distance. $lapMetric.';
+  }
 }

@@ -25,7 +25,8 @@ import java.util.concurrent.RejectedExecutionException
  * run in call order on a single I/O thread and reply on the main thread, so
  * disk latency never blocks the UI. Any failure they raise is replied as
  * `store_read_failed` rather than thrown. Handlers that only start speech or
- * ask for a permission stay on the main thread.
+ * ask for a permission stay on the main thread; the speech methods are
+ * [RecorderSpeechCommands].
  */
 class ActivityRecorderChannel(
     context: Context,
@@ -34,6 +35,7 @@ class ActivityRecorderChannel(
 
     private val appContext = context.applicationContext
     private val store = ActiveActivityStore.of(appContext)
+    private val speech = RecorderSpeechCommands(appContext)
 
     private var methodChannel: MethodChannel? = null
     private var eventChannel: EventChannel? = null
@@ -81,8 +83,9 @@ class ActivityRecorderChannel(
             METHOD_DISCARD -> offMain(result, ::handleDiscard)
             METHOD_DRAIN -> offMain(result) { handleDrain(call, it) }
             METHOD_RECOVER -> offMain(result, ::handleRecover)
-            METHOD_SPEAK_PREVIEW -> handleSpeakPreview(call, result)
-            METHOD_SPEAK_CUE -> handleSpeakCue(call, result)
+            METHOD_MARK_LAP -> offMain(result) { handleMarkLap(call, it) }
+            METHOD_SPEAK_PREVIEW -> speech.speakPreview(call, result)
+            METHOD_SPEAK_CUE -> speech.speakCue(call, result)
             METHOD_BEGIN_START_WARM_UP -> offMain(result) { handleBeginStartWarmUp(call, it) }
             METHOD_REQUEST_NOTIFICATION_PERMISSION -> handleRequestNotificationPermission(result)
             METHOD_UPDATE_LIVE_ACTIVITY -> handleUpdateLiveActivity(call, result)
@@ -307,6 +310,41 @@ class ActivityRecorderChannel(
         result.success(null)
     }
 
+    /**
+     * Marks a lap in the active session ([LapMarks.mark]) and replies with the
+     * session map, unchanged when the press is ignored. The mark is written
+     * under the store's lock, like a pause, so a fix, auto-pause or pause
+     * rewriting the session at the same time cannot drop it. The running
+     * service then speaks the lap that closed.
+     */
+    private fun handleMarkLap(call: MethodCall, result: MethodChannel.Result) {
+        if (!isSupportedVersion(call)) {
+            result.error(ERROR_VERSION, "Unsupported payload version", null)
+            return
+        }
+        var stored: ActiveActivitySessionData? = null
+        val marked = try {
+            store.updateSession { session ->
+                stored = session
+                if (session.isActive) LapMarks.mark(session, System.currentTimeMillis()) else null
+            }
+        } catch (_: Exception) {
+            result.error(ERROR_STORE_WRITE, "Unable to persist the lap", null)
+            return
+        }
+        val session = stored
+        if (session == null || !session.isActive) {
+            result.error(ERROR_STATE, "No active session", null)
+            return
+        }
+        if (marked == null) {
+            result.success(session.toMap())
+            return
+        }
+        result.success(marked.toMap())
+        ActivityRecorderService.announceLap(marked.laps.size, marked.laps.last().elapsedSeconds)
+    }
+
     private fun handleDiscard(result: MethodChannel.Result) {
         ActivityRecorderService.stop(appContext)
         store.clear()
@@ -334,11 +372,11 @@ class ActivityRecorderChannel(
 
     /**
      * Why the recorder may not be started with `startForegroundService`, or
-     * null when it may (see [ActivityRecorderService.locationAccessFailure]).
+     * null when it may (see [RecorderLocationAccess.failure]).
      * The service keeps its own check for a permission revoked after this one.
      */
     private fun locationAccessFailure(): String? =
-        ActivityRecorderService.locationAccessFailure(appContext)
+        RecorderLocationAccess.failure(appContext)
 
     /**
      * Rejects a recorder start for location access that does not allow
@@ -349,38 +387,6 @@ class ActivityRecorderChannel(
     private fun replyLocationAccessFailure(result: MethodChannel.Result, reason: String) {
         ActivityRecorderCoordinator.emitFailed(reason)
         result.error(ERROR_SERVICE, "Precise location permission is not granted", null)
-    }
-
-    private fun isSupportedVersion(call: MethodCall): Boolean {
-        val version = call.argument<Int>("version") ?: return true
-        return version == PAYLOAD_VERSION
-    }
-
-    /**
-     * Speaks one sample announcement so the user can verify the device has a
-     * working speech engine, at an audible volume, in the expected language.
-     * Deliberately independent of the recorder lifecycle: it never touches the
-     * durable store, so a preview cannot disturb an in-progress recording.
-     */
-    private fun handleSpeakPreview(call: MethodCall, result: MethodChannel.Result) {
-        if (!isSupportedVersion(call)) {
-            result.error(ERROR_VERSION, "Unsupported payload version", null)
-            return
-        }
-        @Suppress("UNCHECKED_CAST")
-        val arguments = call.argument<Map<String, Any?>>("audioAnnouncements")
-        val state = AnnouncementStateData.fromStartArguments(arguments)
-        if (state == null) {
-            result.error(ERROR_ARGS, "Missing audioAnnouncements", null)
-            return
-        }
-        AudioAnnouncer.speak(
-            appContext,
-            AnnouncementSpeechBuilder.buildPreview(state),
-            state.duckOtherAudio,
-            state.languageTag,
-        )
-        result.success(null)
     }
 
     /**
@@ -445,28 +451,8 @@ class ActivityRecorderChannel(
         result.success(null)
     }
 
-    /**
-     * Speaks one short start-countdown cue. Like the preview, it never
-     * touches the durable session store.
-     */
-    private fun handleSpeakCue(call: MethodCall, result: MethodChannel.Result) {
-        if (!isSupportedVersion(call)) {
-            result.error(ERROR_VERSION, "Unsupported payload version", null)
-            return
-        }
-        val text = call.argument<String>("text")
-        val languageTag = call.argument<String>("languageTag")
-        if (text.isNullOrBlank() || languageTag.isNullOrBlank()) {
-            result.error(ERROR_ARGS, "Missing text or languageTag", null)
-            return
-        }
-        val duck = call.argument<Boolean>("duckOtherAudio") ?: true
-        AudioAnnouncer.speak(appContext, text, duck, languageTag)
-        result.success(null)
-    }
-
     companion object {
-        const val PAYLOAD_VERSION = 7
+        const val PAYLOAD_VERSION = 8
 
         const val METHOD_CHANNEL = "endurain/activity_recorder/methods"
         const val EVENT_CHANNEL = "endurain/activity_recorder/events"
@@ -484,14 +470,21 @@ class ActivityRecorderChannel(
         const val METHOD_END_START_WARM_UP = "endStartWarmUp"
         const val METHOD_REQUEST_NOTIFICATION_PERMISSION = "requestNotificationPermission"
         const val METHOD_UPDATE_LIVE_ACTIVITY = "updateLiveActivity"
+        const val METHOD_MARK_LAP = "markLap"
 
         private const val ARG_COUNTDOWN_SECONDS = "countdownSeconds"
 
-        private const val ERROR_ARGS = "invalid_arguments"
+        internal const val ERROR_ARGS = "invalid_arguments"
         private const val ERROR_STATE = "invalid_state"
         private const val ERROR_SERVICE = "service_start_failed"
         private const val ERROR_STORE = "store_read_failed"
         private const val ERROR_STORE_WRITE = "store_write_failed"
-        private const val ERROR_VERSION = "unsupported_version"
+        internal const val ERROR_VERSION = "unsupported_version"
+
+        /** Whether [call] carries this payload version, or none. */
+        internal fun isSupportedVersion(call: MethodCall): Boolean {
+            val version = call.argument<Int>("version") ?: return true
+            return version == PAYLOAD_VERSION
+        }
     }
 }

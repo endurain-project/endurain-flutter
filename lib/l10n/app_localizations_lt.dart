@@ -1826,6 +1826,34 @@ class AppLocalizationsLt extends AppLocalizations {
   String get activitySplitLast => 'Paskutinis tarpas';
 
   @override
+  String get activityLap => 'Ratas';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Ratas $number';
+  }
+
+  @override
+  String get activityLapLast => 'Paskutinis ratas';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Ratai';
+
+  @override
   String get recordingScreenSettingsTitle => 'Įrašymo ekranas';
 
   @override
@@ -1864,4 +1892,14 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Nėra tempo';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Ratas $lap. Laikas $duration. Atstumas $distance. $lapMetric.';
+  }
 }

@@ -40,6 +40,7 @@ class AudioAnnouncementConfig {
     required this.metricUnitTemplate,
     required this.metricLabel,
     required this.messageTemplate,
+    this.lapMessageTemplate = '',
     this.autoPausedMessage = '',
     this.autoResumedMessage = '',
     this.noPaceMessage = '',
@@ -56,6 +57,10 @@ class AudioAnnouncementConfig {
   static const String lapMetricPlaceholder = '{lapMetric}';
   static const String overallMetricPlaceholder = '{overallMetric}';
 
+  /// Sentinel substituted into [lapMessageTemplate] in place of the number of
+  /// the lap a Lap press closed.
+  static const String lapPlaceholder = '{lap}';
+
   final bool enabled;
   final bool duckOtherAudio;
   final SplitIntervalUnit intervalUnit;
@@ -68,6 +73,11 @@ class AudioAnnouncementConfig {
   final String metricUnitTemplate;
   final String metricLabel;
   final String messageTemplate;
+
+  /// Spoken when a Lap press closes a lap, with [lapPlaceholder] and the
+  /// lap's [durationPlaceholder], [distancePlaceholder] and
+  /// [lapMetricPlaceholder] fragments.
+  final String lapMessageTemplate;
   final String autoPausedMessage;
   final String autoResumedMessage;
 
@@ -131,6 +141,12 @@ class AudioAnnouncementConfig {
         lapMetricPlaceholder,
         overallMetricPlaceholder,
       ),
+      lapMessageTemplate: l10n.audioAnnouncementsSpokenLap(
+        lapPlaceholder,
+        durationPlaceholder,
+        distancePlaceholder,
+        lapMetricPlaceholder,
+      ),
       autoPausedMessage: l10n.audioAnnouncementsAutoPaused,
       autoResumedMessage: l10n.audioAnnouncementsAutoResumed,
       noPaceMessage: l10n.audioAnnouncementsNoPace,
@@ -154,6 +170,7 @@ class AudioAnnouncementConfig {
       'metricUnitTemplate': metricUnitTemplate,
       'metricLabel': metricLabel,
       'messageTemplate': messageTemplate,
+      'lapMessageTemplate': lapMessageTemplate,
       'autoPausedMessage': autoPausedMessage,
       'autoResumedMessage': autoResumedMessage,
       'noPaceMessage': noPaceMessage,

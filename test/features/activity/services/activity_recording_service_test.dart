@@ -13,6 +13,7 @@ import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
 import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/models/split_interval.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
@@ -22,6 +23,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../helpers/active_activity_session_x.dart';
 import '../../../helpers/recorded_track_builders.dart';
 import '../../../helpers/recording_location_platform_adapter.dart';
 
@@ -868,6 +870,111 @@ void main() {
       final route = service.state.track.route;
       expect(route.first.single.latitude, 41.1);
       expect(route.last.single.latitude, 41.2);
+    });
+
+    group('manual laps', () {
+      final startedAt = DateTime.utc(2026, 5, 30, 10);
+      final firstMark = RecordingLapMark(
+        at: startedAt.add(const Duration(milliseconds: 10500)),
+        elapsedSeconds: 10,
+      );
+
+      test('a press records the mark and the distance up to it', () async {
+        final recorder = _ControllableRecorder();
+        final service = _buildService(recorder: recorder, now: () => startedAt);
+        addTearDown(service.dispose);
+        await service.start(activityType: ActivityType.run);
+        recorder.emitPoints(_walk(11));
+        await pumpEventQueue();
+        final distanceAtPress = service.state.track.stats.distanceMeters;
+
+        recorder.lapMarks.add(firstMark);
+        await service.markLap();
+        recorder.emitPoints(_walk(10, startIndex: 11));
+        await pumpEventQueue();
+
+        expect(service.state.laps, [firstMark]);
+        final laps = service.state.recordingLaps;
+        expect(laps, hasLength(2));
+        expect(laps.first.durationSeconds, 10);
+        expect(laps.first.distanceMeters, distanceAtPress);
+        expect(
+          laps.last.distanceMeters,
+          closeTo(
+            service.state.track.stats.distanceMeters - distanceAtPress,
+            1e-9,
+          ),
+        );
+      });
+
+      test('a recovered recording rebuilds the same lap distances', () async {
+        final points = _walk(21);
+        final recorder = _ControllableRecorder()
+          ..recoveredSession = ActiveActivitySession(
+            localSessionId: 'existing_session',
+            activityType: ActivityType.run,
+            status: ActiveActivityStatus.recording,
+            startedAt: startedAt,
+            laps: [firstMark],
+          )
+          ..drainOverride = (offset) async =>
+              offset == 0 ? points : const <RecordedActivityPoint>[];
+        final service = _buildService(recorder: recorder);
+        addTearDown(service.dispose);
+
+        expect(await service.recoverActiveSession(), isTrue);
+
+        final upToPress = trackOfPoints([
+          for (final point in points.take(11)) point.toTrackPoint(),
+        ], activityType: ActivityType.run);
+        expect(service.state.laps, [firstMark]);
+        expect(
+          service.state.recordingLaps.first.distanceMeters,
+          upToPress.stats.distanceMeters,
+        );
+      });
+
+      test('a press while paused does not reach the recorder', () async {
+        final recorder = _ControllableRecorder();
+        final service = _buildService(recorder: recorder);
+        addTearDown(service.dispose);
+        await service.start(activityType: ActivityType.run);
+        await service.pause();
+
+        await service.markLap();
+
+        expect(recorder.markLapCount, 0);
+        expect(service.state.laps, isEmpty);
+      });
+
+      test('a press the recorder ignores adds no lap', () async {
+        final recorder = _ControllableRecorder();
+        final service = _buildService(recorder: recorder);
+        addTearDown(service.dispose);
+        await service.start(activityType: ActivityType.run);
+
+        await service.markLap();
+
+        expect(recorder.markLapCount, 1);
+        expect(service.state.laps, isEmpty);
+        expect(service.state.recordingLaps, isEmpty);
+        expect(service.state.status, ActivityRecordingStatus.recording);
+      });
+
+      test('a press the recorder cannot save fails the recording', () async {
+        final recorder = _ControllableRecorder()
+          ..markLapError = PlatformException(
+            code: NativeActivityRecorderChannelContract.errorStoreWriteFailed,
+          );
+        final service = _buildService(recorder: recorder);
+        addTearDown(service.dispose);
+        await service.start(activityType: ActivityType.run);
+
+        await service.markLap();
+
+        expect(service.state.status, ActivityRecordingStatus.failed);
+        expect(service.state.lastError, ActivityRecordingError.localSaveFailed);
+      });
     });
 
     group('auto-pause bridging', () {
@@ -2243,6 +2350,13 @@ class _ControllableRecorder implements ActivityLocationRecorder {
   int stopCount = 0;
   int discardCount = 0;
 
+  /// The marks `markLap` replies with, as the native recorder holds them.
+  final List<RecordingLapMark> lapMarks = [];
+
+  /// Thrown by `markLap` when set.
+  Object? markLapError;
+  int markLapCount = 0;
+
   @override
   Stream<ActivityRecorderEvent> get events => _controller.stream;
 
@@ -2273,6 +2387,24 @@ class _ControllableRecorder implements ActivityLocationRecorder {
     stopCount += 1;
     await stopGate;
     _drained.addAll(_pointsPersistedOnStop);
+  }
+
+  @override
+  Future<ActiveActivitySession> markLap() async {
+    markLapCount += 1;
+    if (markLapError case final error?) {
+      Error.throwWithStackTrace(error, StackTrace.current);
+    }
+    final request = lastStartRequest;
+    final session =
+        recoveredSession ??
+        ActiveActivitySession(
+          localSessionId: request!.localSessionId,
+          activityType: request.activityType,
+          status: ActiveActivityStatus.recording,
+          startedAt: request.startedAt,
+        );
+    return session.copyWith(laps: List.of(lapMarks));
   }
 
   @override

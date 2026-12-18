@@ -1830,6 +1830,34 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activitySplitLast => 'Останній відрізок';
 
   @override
+  String get activityLap => 'Коло';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Коло $number';
+  }
+
+  @override
+  String get activityLapLast => 'Останнє коло';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Кола';
+
+  @override
   String get recordingScreenSettingsTitle => 'Екран запису';
 
   @override
@@ -1869,4 +1897,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Немає темпу';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Коло $lap. Час $duration. Відстань $distance. $lapMetric.';
+  }
 }

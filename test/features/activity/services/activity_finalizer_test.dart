@@ -7,6 +7,7 @@ import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recorded_track.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_finalizer.dart';
 import 'package:endurain/features/activity/services/local_activity_summary_builder.dart';
@@ -88,6 +89,46 @@ void main() {
     final gpx = await repository.readActivityFileContents(record);
     expect(RegExp('<trkpt').allMatches(gpx), hasLength(5));
     expect(gpx, endsWith('</gpx>\n'));
+  });
+
+  test('finalize stores the laps of the recording with it', () async {
+    final track = points(10);
+    final mark = RecordingLapMark(
+      at: DateTime.utc(2026, 6, 3, 9, 0, 4),
+      elapsedSeconds: 4,
+    );
+    // As the recorder rebuilds it on Stop: the stored points read with the
+    // lap times known.
+    final state = completedState(track).copyWith(
+      laps: [mark],
+      track: RecordedTrack(
+        activityType: ActivityType.run,
+        lapTimes: [mark.at],
+      ).append([TrackRun(track)]),
+    );
+    final distanceAtMark = trackOfPoints(
+      track.sublist(0, 4),
+      activityType: ActivityType.run,
+    ).stats.distanceMeters;
+
+    await finalizer().finalize(state: state, pages: pagesOf(track), id: 'a1');
+
+    final laps = await repository.getLaps('a1');
+    expect([for (final lap in laps) lap.durationSeconds], [4, 6]);
+    expect(laps.first.distanceMeters, closeTo(distanceAtMark, 1e-9));
+    expect(laps.last.startedAt, mark.at);
+  });
+
+  test('finalize stores no laps for a recording without a press', () async {
+    final track = points(5);
+
+    await finalizer().finalize(
+      state: completedState(track),
+      pages: pagesOf(track),
+      id: 'a1',
+    );
+
+    expect(await repository.getLaps('a1'), isEmpty);
   });
 
   group('finalizeWithoutRoute', () {

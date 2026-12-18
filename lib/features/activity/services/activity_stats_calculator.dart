@@ -112,6 +112,9 @@ class ActivityStatsAccumulator implements TrackPointSink {
     _currentSpeedMetersPerSecond = pairSpeed;
   }
 
+  /// The distance between the points added so far, in metres.
+  double get distanceMeters => _distanceMeters;
+
   /// The stats of every point added so far.
   ActivityRecordingStats get stats {
     if (_segmentCount == 0) {

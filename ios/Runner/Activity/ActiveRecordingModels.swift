@@ -24,6 +24,9 @@ struct ActiveActivitySessionData {
     let autoPauseEnabled: Bool
     let autoPauseDelaySeconds: Int
     let pausedAutomatically: Bool
+    /// The Lap presses so far, oldest first. Sessions persisted before
+    /// schema version 4 have none.
+    let laps: [LapMarkData]
     let schemaVersion: Int
 
     init(
@@ -44,6 +47,7 @@ struct ActiveActivitySessionData {
         autoPauseEnabled: Bool = false,
         autoPauseDelaySeconds: Int = ActiveActivitySessionData.defaultAutoPauseDelaySeconds,
         pausedAutomatically: Bool = false,
+        laps: [LapMarkData] = [],
         schemaVersion: Int = ActiveActivitySessionData.schemaVersionValue
     ) {
         self.localSessionId = localSessionId
@@ -63,6 +67,7 @@ struct ActiveActivitySessionData {
         self.autoPauseEnabled = autoPauseEnabled
         self.autoPauseDelaySeconds = autoPauseDelaySeconds
         self.pausedAutomatically = pausedAutomatically
+        self.laps = laps
         self.schemaVersion = schemaVersion
     }
 
@@ -98,6 +103,7 @@ struct ActiveActivitySessionData {
         map["autoPauseEnabled"] = autoPauseEnabled
         map["autoPauseDelaySeconds"] = autoPauseDelaySeconds
         map["pausedAutomatically"] = pausedAutomatically
+        map["laps"] = laps.map { $0.toMap() }
         return map
     }
 
@@ -118,7 +124,8 @@ struct ActiveActivitySessionData {
         endedAt: String?? = nil,
         elapsedDurationSeconds: Int? = nil,
         currentSegmentIndex: Int? = nil,
-        pausedAutomatically: Bool? = nil
+        pausedAutomatically: Bool? = nil,
+        laps: [LapMarkData]? = nil
     ) -> ActiveActivitySessionData {
         return ActiveActivitySessionData(
             localSessionId: localSessionId,
@@ -138,6 +145,7 @@ struct ActiveActivitySessionData {
             autoPauseEnabled: autoPauseEnabled,
             autoPauseDelaySeconds: autoPauseDelaySeconds,
             pausedAutomatically: pausedAutomatically ?? self.pausedAutomatically,
+            laps: laps ?? self.laps,
             schemaVersion: schemaVersion
         )
     }
@@ -173,11 +181,12 @@ struct ActiveActivitySessionData {
             autoPauseEnabled: (json["autoPauseEnabled"] as? Bool) ?? false,
             autoPauseDelaySeconds: JsonScalar.int(json["autoPauseDelaySeconds"]) ?? defaultAutoPauseDelaySeconds,
             pausedAutomatically: (json["pausedAutomatically"] as? Bool) ?? false,
+            laps: LapMarkData.list(from: json["laps"]),
             schemaVersion: JsonScalar.int(json["schemaVersion"]) ?? schemaVersionValue
         )
     }
 
-    static let schemaVersionValue = 3
+    static let schemaVersionValue = 4
 
     /// The Dart `AutoPauseSettingsRepository.defaultDelaySeconds`.
     static let defaultAutoPauseDelaySeconds = 5
@@ -354,6 +363,20 @@ enum IsoTime {
 
     static func format(_ date: Date) -> String {
         return formatter.string(from: date)
+    }
+
+    /// Parses an ISO-8601 UTC timestamp to epoch millis, keeping the first
+    /// three digits of its fractional seconds. Returns nil on malformed input.
+    static func toEpochMillisExact(_ iso: String?) -> Int64? {
+        guard let iso, let secondMillis = toEpochMillis(iso) else {
+            return nil
+        }
+        guard let dotIndex = iso.firstIndex(of: ".") else {
+            return secondMillis
+        }
+        let digits = iso[iso.index(after: dotIndex)...].prefix { $0.isASCII && $0.isNumber }
+        let millisText = String(digits.prefix(3)).padding(toLength: 3, withPad: "0", startingAt: 0)
+        return secondMillis + (Int64(millisText) ?? 0)
     }
 
     /// Parses an ISO-8601 UTC timestamp to epoch millis at second precision.

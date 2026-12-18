@@ -695,6 +695,12 @@
   "recordingViewStats": "İstatistikler",
   "activitySplitCurrent": "Mevcut bölüm",
   "activitySplitLast": "Son bölüm",
+  "activityLap": "Tur",
+  "activityLapNumber": "Tur {number}",
+  "activityLapLast": "Son tur",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Turlar",
   "recordingScreenSettingsTitle": "Kayıt ekranı",
   "recordingScreenSettingsSubtitle": "Kayıt başladığında neyin gösterileceği",
   "recordingScreenSettingsDescription": "Yeni bir kaydın hangi görünümle başlayacağını seçin. İstediğiniz zaman istatistikler ile harita arasında geçiş yapabilirsiniz; geçiş yapmak bu ayarı değiştirmez.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Tempo yok"
+  "audioAnnouncementsNoPace": "Tempo yok",
+  "audioAnnouncementsSpokenLap": "Tur {lap}. Süre {duration}. Mesafe {distance}. {lapMetric}."
 }

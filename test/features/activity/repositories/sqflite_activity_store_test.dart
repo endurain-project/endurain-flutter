@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/repositories/sqflite_activity_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -405,7 +406,7 @@ void main() {
         await store.list();
 
         final db = await databaseFactoryFfi.openDatabase(dbPath);
-        expect(await db.getVersion(), 16);
+        expect(await db.getVersion(), 17);
         expect(
           await db.query(
             'sqlite_master',
@@ -649,8 +650,10 @@ void main() {
       );
       await seeded.close();
       // v11 changes rows, not columns, so without the columns of v12, v13 and
-      // v16 and the indexes of v15 the file is back at v10.
+      // v16, the indexes of v15 and the lap table of v17 the file is back at
+      // v10.
       final db = await databaseFactoryFfi.openDatabase(dbPath);
+      await db.execute('DROP TABLE activity_laps');
       await db.execute('DROP INDEX local_activity_ended_at_idx');
       await db.execute('DROP INDEX local_activity_connection_idx');
       for (final column in const [
@@ -686,6 +689,7 @@ void main() {
       );
       await seeded.close();
       final db = await databaseFactoryFfi.openDatabase(dbPath);
+      await db.execute('DROP TABLE activity_laps');
       await db.execute(
         'ALTER TABLE local_activity DROP COLUMN pending_type_activity_id',
       );
@@ -702,6 +706,31 @@ void main() {
       expect(migrated?.pendingServerTypeActivityId, isNull);
       await store.upsert(migrated!.copyWith(pendingServerTypeActivityId: 's1'));
       expect((await store.get('kept'))?.pendingServerTypeActivityId, 's1');
+      await store.close();
+    });
+
+    test('v17 adds laps, none for existing rows', () async {
+      final dbPath = '${tempDir.path}${Platform.pathSeparator}activity.db';
+      final seeded = SqfliteActivityStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: dbPath,
+      );
+      await seeded.upsert(_record(id: 'kept'));
+      await seeded.close();
+      final db = await databaseFactoryFfi.openDatabase(dbPath);
+      await db.execute('DROP TABLE activity_laps');
+      await db.setVersion(16);
+      await db.close();
+
+      final store = SqfliteActivityStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: dbPath,
+      );
+
+      expect(await store.get('kept'), isNotNull);
+      expect(await store.getLaps('kept'), isEmpty);
+      await store.upsertWithLaps((await store.get('kept'))!, [_laps.first]);
+      expect(await store.getLaps('kept'), hasLength(1));
       await store.close();
     });
 
@@ -907,14 +936,60 @@ void main() {
       },
     );
 
-    test('deleteAll removes every record', () async {
+    test('deleteAll removes every record and lap', () async {
       final store = makeStore();
-      await store.upsert(_record(id: 'a'));
+      await store.upsertWithLaps(_record(id: 'a'), _laps);
       await store.upsert(_record(id: 'b'));
 
       await store.deleteAll();
 
       expect(await store.count(), 0);
+      expect(await store.getLaps('a'), isEmpty);
+      await store.close();
+    });
+  });
+
+  group('laps', () {
+    test('upsertWithLaps stores the record and its laps in order', () async {
+      final store = makeStore();
+
+      await store.upsertWithLaps(_record(id: 'a'), _laps);
+
+      expect(await store.get('a'), isNotNull);
+      final laps = await store.getLaps('a');
+      expect([for (final lap in laps) lap.number], [1, 2]);
+      expect(
+        [for (final lap in laps) lap.startedAt],
+        [for (final lap in _laps) lap.startedAt],
+      );
+      expect([for (final lap in laps) lap.durationSeconds], [120, 180]);
+      expect([for (final lap in laps) lap.distanceMeters], [600, 1000.5]);
+      await store.close();
+    });
+
+    test('upsertWithLaps replaces the laps; upsert keeps them', () async {
+      final store = makeStore();
+      await store.upsertWithLaps(_record(id: 'a'), _laps);
+
+      await store.upsert(
+        _record(id: 'a', uploadStatus: LocalActivityUploadStatus.uploaded),
+      );
+      expect(await store.getLaps('a'), hasLength(2));
+
+      await store.upsertWithLaps(_record(id: 'a'), const []);
+      expect(await store.getLaps('a'), isEmpty);
+      await store.close();
+    });
+
+    test('delete removes the record laps only', () async {
+      final store = makeStore();
+      await store.upsertWithLaps(_record(id: 'a'), _laps);
+      await store.upsertWithLaps(_record(id: 'b'), _laps);
+
+      await store.delete('a');
+
+      expect(await store.getLaps('a'), isEmpty);
+      expect(await store.getLaps('b'), hasLength(2));
       await store.close();
     });
   });
@@ -940,3 +1015,18 @@ LocalActivityRecord _record({
     updatedAt: ended,
   );
 }
+
+final _laps = [
+  RecordingLap(
+    number: 1,
+    startedAt: DateTime.utc(2026, 6, 2, 9, 55),
+    durationSeconds: 120,
+    distanceMeters: 600,
+  ),
+  RecordingLap(
+    number: 2,
+    startedAt: DateTime.utc(2026, 6, 2, 9, 57),
+    durationSeconds: 180,
+    distanceMeters: 1000.5,
+  ),
+];

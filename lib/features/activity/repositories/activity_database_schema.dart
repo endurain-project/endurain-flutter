@@ -4,10 +4,13 @@ import 'package:sqflite/sqflite.dart';
 /// The schema of `activity.db`: its tables, its version and the migrations
 /// that build it.
 abstract final class ActivityDatabaseSchema {
-  static const int version = 16;
+  static const int version = 17;
 
   /// The table of local activity metadata.
   static const String activityTable = 'local_activity';
+
+  /// The manual laps of a local activity, one row per lap.
+  static const String lapTable = 'activity_laps';
 
   /// Created by the first migration and dropped by version 14: sqflite's
   /// own version is the one the migrations follow.
@@ -44,6 +47,7 @@ abstract final class ActivityDatabaseSchema {
       14: _migrateToV14,
       15: _migrateToV15,
       16: _migrateToV16,
+      17: _migrateToV17,
     },
   );
 
@@ -258,5 +262,20 @@ abstract final class ActivityDatabaseSchema {
     await db.execute(
       'ALTER TABLE $activityTable ADD COLUMN pending_type_activity_id TEXT',
     );
+  }
+
+  /// Schema version 17: the manual laps of a recording, by record id and lap
+  /// index. Activities recorded before this migration have none.
+  static Future<void> _migrateToV17(Database db) async {
+    await db.execute('''
+      CREATE TABLE $lapTable (
+        record_id        TEXT    NOT NULL,
+        lap_index        INTEGER NOT NULL,
+        started_at       TEXT    NOT NULL,
+        duration_seconds INTEGER NOT NULL,
+        distance_meters  REAL    NOT NULL,
+        PRIMARY KEY (record_id, lap_index)
+      )
+    ''');
   }
 }

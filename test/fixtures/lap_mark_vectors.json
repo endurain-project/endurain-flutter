@@ -1,0 +1,139 @@
+{
+  "description": "Manual lap marks in the active session. 'markCases' check the native lap press on an active (recording or paused) session, LapMarks.mark(session, nowMillis) in Kotlin and Swift: the new mark's 'at' is nowMillis as an ISO-8601 UTC string with milliseconds and its 'elapsedSeconds' is SessionTiming.elapsedSeconds(session, nowMillis); the press is ignored ('expect' null) when it comes less than 1 s after the previous mark's 'at' (the session's startedAt before the first mark) or adds no moving second to the previous mark's elapsedSeconds (0 before the first mark). Otherwise 'expect' is the session's whole 'laps' list afterwards. 'parseCases' check reading a session's 'laps' key (Dart ActiveActivitySession.fromJson, Kotlin and Swift ActiveActivitySessionData): an absent key or a value that is not a list is no laps, and an entry that is not an object, has no non-empty 'at' string or has no non-negative integer 'elapsedSeconds' is skipped. Read by lap_mark_vectors_test.dart, LapMarksTest.kt and NativeSharedVectorsTests.swift.",
+  "markCases": [
+    {
+      "name": "the first press records the moving seconds",
+      "session": {
+        "status": "recording",
+        "startedAt": "2026-03-01T10:00:00.000Z",
+        "resumedAt": null,
+        "elapsedDurationSeconds": 0,
+        "laps": []
+      },
+      "nowMillis": 1772359325000,
+      "expect": [{ "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125 }]
+    },
+    {
+      "name": "a later press appends a mark",
+      "session": {
+        "status": "recording",
+        "startedAt": "2026-03-01T10:00:00.000Z",
+        "resumedAt": null,
+        "elapsedDurationSeconds": 0,
+        "laps": [{ "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125 }]
+      },
+      "nowMillis": 1772359500000,
+      "expect": [
+        { "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125 },
+        { "at": "2026-03-01T10:05:00.000Z", "elapsedSeconds": 300 }
+      ]
+    },
+    {
+      "name": "a resumed segment adds to the stored seconds",
+      "session": {
+        "status": "recording",
+        "startedAt": "2026-03-01T10:00:00.000Z",
+        "resumedAt": "2026-03-01T10:10:00.000Z",
+        "elapsedDurationSeconds": 300,
+        "laps": [{ "at": "2026-03-01T10:05:00.000Z", "elapsedSeconds": 300 }]
+      },
+      "nowMillis": 1772360000000,
+      "expect": [
+        { "at": "2026-03-01T10:05:00.000Z", "elapsedSeconds": 300 },
+        { "at": "2026-03-01T10:13:20.000Z", "elapsedSeconds": 500 }
+      ]
+    },
+    {
+      "name": "a press within a second of the previous mark is ignored",
+      "session": {
+        "status": "recording",
+        "startedAt": "2026-03-01T10:00:00.000Z",
+        "resumedAt": null,
+        "elapsedDurationSeconds": 0,
+        "laps": [{ "at": "2026-03-01T10:02:04.900Z", "elapsedSeconds": 124 }]
+      },
+      "nowMillis": 1772359325300,
+      "expect": null
+    },
+    {
+      "name": "a press within a second of the start is ignored",
+      "session": {
+        "status": "recording",
+        "startedAt": "2026-03-01T10:00:00.000Z",
+        "resumedAt": null,
+        "elapsedDurationSeconds": 0,
+        "laps": []
+      },
+      "nowMillis": 1772359200500,
+      "expect": null
+    },
+    {
+      "name": "a press that adds no moving second is ignored",
+      "session": {
+        "status": "paused",
+        "startedAt": "2026-03-01T10:00:00.000Z",
+        "resumedAt": null,
+        "elapsedDurationSeconds": 300,
+        "laps": [{ "at": "2026-03-01T10:05:00.000Z", "elapsedSeconds": 300 }]
+      },
+      "nowMillis": 1772359800000,
+      "expect": null
+    },
+    {
+      "name": "a paused session closes the lap at its stopped clock",
+      "session": {
+        "status": "paused",
+        "startedAt": "2026-03-01T10:00:00.000Z",
+        "resumedAt": null,
+        "elapsedDurationSeconds": 300,
+        "laps": [{ "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125 }]
+      },
+      "nowMillis": 1772359800000,
+      "expect": [
+        { "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125 },
+        { "at": "2026-03-01T10:10:00.000Z", "elapsedSeconds": 300 }
+      ]
+    }
+  ],
+  "parseCases": [
+    {
+      "name": "an absent key is no laps",
+      "session": {},
+      "expect": []
+    },
+    {
+      "name": "a value that is not a list is no laps",
+      "session": { "laps": { "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125 } },
+      "expect": []
+    },
+    {
+      "name": "valid marks are read in order",
+      "session": {
+        "laps": [
+          { "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125 },
+          { "at": "2026-03-01T10:05:00.000Z", "elapsedSeconds": 300 }
+        ]
+      },
+      "expect": [
+        { "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125 },
+        { "at": "2026-03-01T10:05:00.000Z", "elapsedSeconds": 300 }
+      ]
+    },
+    {
+      "name": "malformed marks are skipped",
+      "session": {
+        "laps": [
+          "2026-03-01T10:01:00.000Z",
+          { "elapsedSeconds": 60 },
+          { "at": "", "elapsedSeconds": 60 },
+          { "at": "not-a-time", "elapsedSeconds": 70 },
+          { "at": "2026-03-01T10:01:30.000Z" },
+          { "at": "2026-03-01T10:01:40.000Z", "elapsedSeconds": -1 },
+          { "at": "2026-03-01T10:01:50.000Z", "elapsedSeconds": "110" },
+          { "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125 }
+        ]
+      },
+      "expect": [{ "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125 }]
+    }
+  ]
+}

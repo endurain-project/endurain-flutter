@@ -287,7 +287,7 @@ class ActivityRecordingService {
       }
     }
     try {
-      await _startRecorder(
+      await _recovery.startRecorder(
         ActivityRecorderStartRequest(
           localSessionId: resolvedSessionId,
           activityType: activityType,
@@ -445,6 +445,31 @@ class ActivityRecordingService {
         !_isDisposed &&
         _state.status == ActivityRecordingStatus.recording) {
       _sensors.startCapture(_localSessionId);
+    }
+  }
+
+  /// Closes the running lap and opens the next one. Only a running recording
+  /// takes a lap; the recorder ignores a press within a second of the last.
+  Future<void> markLap() => _commands.run(_markLap);
+
+  Future<void> _markLap() async {
+    await _recovery.pending;
+    _ensureNotDisposed();
+    if (_state.status != ActivityRecordingStatus.recording) {
+      return;
+    }
+    final sessionId = _localSessionId;
+    try {
+      final session = await _recorder.markLap();
+      if (_isDisposed || sessionId != _localSessionId || !_state.isActive) {
+        return;
+      }
+      for (final mark in session.laps.skip(_state.laps.length)) {
+        _emit(_state.withLap(mark));
+      }
+    } catch (error, stackTrace) {
+      _recordRecorderError(error, stackTrace);
+      _fail(ActivityRecordingError.localSaveFailed);
     }
   }
 
@@ -658,31 +683,6 @@ class ActivityRecordingService {
       _recordRecorderError(error, stackTrace);
       _fail(errorKey);
       return false;
-    }
-  }
-
-  /// Recovers an existing session when native start rejects replacement.
-  /// Only clears stale artifacts after confirming no session or points remain.
-  Future<void> _startRecorder(ActivityRecorderStartRequest request) async {
-    try {
-      await _recorder.start(request);
-    } on PlatformException catch (error) {
-      if (error.code !=
-          NativeActivityRecorderChannelContract.errorInvalidState) {
-        rethrow;
-      }
-      if (await _recovery.recoverNow()) {
-        return;
-      }
-      if (await _reader.hasPoints()) {
-        rethrow;
-      }
-      _recordBreadcrumb(
-        DiagnosticsEvents.activityStaleSessionCleared,
-        details: {'activityType': request.activityType.name},
-      );
-      await _recorder.discard();
-      await _recorder.start(request);
     }
   }
 

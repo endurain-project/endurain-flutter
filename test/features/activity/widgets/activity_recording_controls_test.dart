@@ -53,6 +53,55 @@ void main() {
       expect(stopped, isTrue);
     });
 
+    testWidgets('offers Lap while recording', (tester) async {
+      var lapped = 0;
+      final l10n = AppLocalizationsEn();
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.recording,
+              startedAt: DateTime.utc(2026, 9, 11),
+            ),
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: null,
+            onStart: null,
+            onPause: () {},
+            onResume: null,
+            onStop: () {},
+            onLap: () => lapped++,
+          ),
+        ),
+      );
+
+      await tester.tap(find.text(l10n.activityLap));
+      expect(lapped, 1);
+    });
+
+    testWidgets('keeps Lap disabled while paused', (tester) async {
+      final l10n = AppLocalizationsEn();
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityRecordingControls(
+            state: ActivityRecordingState(
+              status: ActivityRecordingStatus.paused,
+              startedAt: DateTime.utc(2026, 9, 11),
+            ),
+            selectedActivityType: ActivityType.run,
+            onActivityTypeChanged: null,
+            onStart: null,
+            onPause: null,
+            onResume: () {},
+            onStop: () {},
+            onLap: () => fail('Lap must be disabled while paused'),
+          ),
+        ),
+      );
+
+      expect(find.text(l10n.activityLap), findsOneWidget);
+      await tester.tap(find.text(l10n.activityLap), warnIfMissed: false);
+    });
+
     testWidgets('shows start action when idle', (tester) async {
       ActivityType? startedType;
 

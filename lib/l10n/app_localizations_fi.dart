@@ -1840,6 +1840,34 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activitySplitLast => 'Edellinen jakso';
 
   @override
+  String get activityLap => 'Kierros';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Kierros $number';
+  }
+
+  @override
+  String get activityLapLast => 'Edellinen kierros';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Kierrokset';
+
+  @override
   String get recordingScreenSettingsTitle => 'Tallennusnäkymä';
 
   @override
@@ -1879,4 +1907,14 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Ei vauhtia';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Kierros $lap. Aika $duration. Matka $distance. $lapMetric.';
+  }
 }

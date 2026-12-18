@@ -1,5 +1,5 @@
 {
-  "description": "Shared AnnouncementSpeechBuilder vectors. Loaded by the Kotlin and Swift tests. 'config' uses the field names of AnnouncementStateData; templates are literal here so only the structured parts are checked (rounding, units, clock format, decimal separator, label fallbacks), not translated wording. A case with 'preview': true runs buildPreview(config); otherwise build(config, distanceMeters, elapsedSeconds) with the lastAnnouncement* fields applied to the config. Below 0.25 m/s (minPaceMetersPerSecond in pace_speed_vectors.json) a pace fragment is the config's 'noPaceMessage' instead, or the metric label when that is empty; speed is unaffected. Decimals round the value's shortest decimal form with ties to even (Foundation's %.1f behaviour), so 1.25 is '1.2', 0.15 is '0.2' and 1.75 is '1.8'; Java's String.format rounds half up instead and was replaced in the Kotlin builder.",
+  "description": "Shared AnnouncementSpeechBuilder vectors. Loaded by the Kotlin and Swift tests. 'config' uses the field names of AnnouncementStateData; templates are literal here so only the structured parts are checked (rounding, units, clock format, decimal separator, label fallbacks), not translated wording. A case with 'preview': true runs buildPreview(config); otherwise build(config, distanceMeters, elapsedSeconds) with the lastAnnouncement* fields applied to the config. Below 0.25 m/s (minPaceMetersPerSecond in pace_speed_vectors.json) a pace fragment is the config's 'noPaceMessage' instead, or the metric label when that is empty; speed is unaffected. Decimals round the value's shortest decimal form with ties to even (Foundation's %.1f behaviour), so 1.25 is '1.2', 0.15 is '0.2' and 1.75 is '1.8'; Java's String.format rounds half up instead and was replaced in the Kotlin builder. 'lapCases' run buildLap(config, lap, distanceMeters, elapsedSeconds) for a manual lap press: 'lapMessageTemplate' gets the lap number for {lap}, the lap's distance for {distance}, its moving time for {duration} and its pace or speed for {lapMetric}, with the same units, rounding and pace cutoff as above.",
   "cases": [
     {
       "name": "one kilometre in five minutes",
@@ -766,6 +766,114 @@
       },
       "preview": true,
       "expect": "D[0.1 km] T[0:45] L[Pace 5:33 min/km] O[Pace 5:33 min/km]"
+    }
+  ],
+  "lapCases": [
+    {
+      "name": "one kilometre lap in five minutes",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "lapMessageTemplate": "N[{lap}] D[{distance}] T[{duration}] L[{lapMetric}]"
+      },
+      "lap": 1,
+      "distanceMeters": 1000.0,
+      "elapsedSeconds": 300,
+      "expect": "N[1] D[1.0 km] T[5:00] L[Pace 5:00 min/km]"
+    },
+    {
+      "name": "a short lap rounds its distance and pace",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "lapMessageTemplate": "N[{lap}] D[{distance}] T[{duration}] L[{lapMetric}]"
+      },
+      "lap": 3,
+      "distanceMeters": 640.0,
+      "elapsedSeconds": 161,
+      "expect": "N[3] D[0.6 km] T[2:41] L[Pace 4:12 min/km]"
+    },
+    {
+      "name": "imperial speed lap",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": true,
+        "metric": "speed",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} mi",
+        "metricUnitTemplate": "{value} mph",
+        "metricLabel": "Speed",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "lapMessageTemplate": "N[{lap}] D[{distance}] T[{duration}] L[{lapMetric}]"
+      },
+      "lap": 2,
+      "distanceMeters": 8046.72,
+      "elapsedSeconds": 1200,
+      "expect": "N[2] D[5.0 mi] T[20:00] L[Speed 15.0 mph]"
+    },
+    {
+      "name": "a lap standing still says there is no pace",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "lapMessageTemplate": "N[{lap}] D[{distance}] T[{duration}] L[{lapMetric}]",
+        "noPaceMessage": "no pace"
+      },
+      "lap": 4,
+      "distanceMeters": 2.0,
+      "elapsedSeconds": 60,
+      "expect": "N[4] D[0.0 km] T[1:00] L[no pace]"
+    },
+    {
+      "name": "lap distance uses the locale decimal separator",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "de-DE",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "lapMessageTemplate": "N[{lap}] D[{distance}] T[{duration}] L[{lapMetric}]"
+      },
+      "lap": 1,
+      "distanceMeters": 1250.0,
+      "elapsedSeconds": 375,
+      "expect": "N[1] D[1,2 km] T[6:15] L[Pace 5:00 min/km]"
     }
   ]
 }

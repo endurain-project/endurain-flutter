@@ -473,7 +473,7 @@ final class WatchHandoffBuilderTests: XCTestCase {
         XCTAssertEqual(envelope["source"] as? String, "appleWatch")
         XCTAssertEqual(envelope["healthWorkoutId"] as? String, "HK-UUID")
         let session = try XCTUnwrap(envelope["session"] as? [String: Any])
-        XCTAssertEqual(session["schemaVersion"] as? Int, 3)
+        XCTAssertEqual(session["schemaVersion"] as? Int, 4)
         XCTAssertEqual(session["localSessionId"] as? String, "B7E2")
         XCTAssertEqual(session["activityType"] as? String, "ride")
         XCTAssertEqual(session["status"] as? String, "completed")

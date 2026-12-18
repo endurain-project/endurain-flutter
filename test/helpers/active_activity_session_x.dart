@@ -1,6 +1,7 @@
 import 'package:endurain/core/utils/copy_with.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 
 /// Test-only conveniences for [ActiveActivitySession], which production code
 /// never copies or inspects (recording state is owned by the native recorder).
@@ -27,6 +28,7 @@ extension ActiveActivitySessionTestX on ActiveActivitySession {
     bool? autoPauseEnabled,
     int? autoPauseDelaySeconds,
     bool? pausedAutomatically,
+    List<RecordingLapMark>? laps,
     int? schemaVersion,
   }) {
     return ActiveActivitySession(
@@ -63,6 +65,7 @@ extension ActiveActivitySessionTestX on ActiveActivitySession {
       autoPauseDelaySeconds:
           autoPauseDelaySeconds ?? this.autoPauseDelaySeconds,
       pausedAutomatically: pausedAutomatically ?? this.pausedAutomatically,
+      laps: laps ?? this.laps,
       schemaVersion: schemaVersion ?? this.schemaVersion,
     );
   }

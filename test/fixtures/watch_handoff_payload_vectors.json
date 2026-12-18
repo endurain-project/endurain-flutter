@@ -51,7 +51,7 @@
           { "t": "2027-01-15T08:01:10.000Z", "bpm": 155 }
         ],
         "session": {
-          "schemaVersion": 3,
+          "schemaVersion": 4,
           "localSessionId": "5d0c6b1e-8f3a-4b7c-9e2d-1a4f6c8b0e3d",
           "activityType": "hike",
           "status": "completed",
@@ -108,7 +108,7 @@
           { "t": "2027-01-15T08:00:20.000Z", "bpm": 101 }
         ],
         "session": {
-          "schemaVersion": 3,
+          "schemaVersion": 4,
           "localSessionId": "c1",
           "activityType": "walk",
           "status": "completed",
@@ -161,7 +161,7 @@
         "heartRate": [{ "t": "2027-01-15T08:00:10.000Z", "bpm": 151 }],
         "pauses": [{ "start": "2027-01-15T08:00:30.000Z", "end": "2027-01-15T08:01:00.000Z" }],
         "session": {
-          "schemaVersion": 3,
+          "schemaVersion": 4,
           "localSessionId": "0B8E6C1A-5F2D-4E7B-8A9C-3D1E2F4A5B6C",
           "activityType": "ride",
           "status": "completed",
@@ -213,7 +213,7 @@
         "heartRate": [],
         "pauses": [],
         "session": {
-          "schemaVersion": 3,
+          "schemaVersion": 4,
           "localSessionId": "c2",
           "activityType": "run",
           "status": "completed",
@@ -290,7 +290,7 @@
           }
         ],
         "session": {
-          "schemaVersion": 3,
+          "schemaVersion": 4,
           "localSessionId": "c3",
           "activityType": "walk",
           "status": "completed",

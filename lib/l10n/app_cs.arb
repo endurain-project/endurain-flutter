@@ -695,6 +695,12 @@
   "recordingViewStats": "Statistiky",
   "activitySplitCurrent": "Aktuální úsek",
   "activitySplitLast": "Poslední úsek",
+  "activityLap": "Okruh",
+  "activityLapNumber": "Okruh {number}",
+  "activityLapLast": "Poslední okruh",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Okruhy",
   "recordingScreenSettingsTitle": "Obrazovka záznamu",
   "recordingScreenSettingsSubtitle": "Co záznam zobrazí po spuštění",
   "recordingScreenSettingsDescription": "Vyberte pohled, ve kterém začíná nový záznam. Mezi statistikami a mapou můžete kdykoli přepínat; přepnutí toto nastavení nemění.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Bez tempa"
+  "audioAnnouncementsNoPace": "Bez tempa",
+  "audioAnnouncementsSpokenLap": "Okruh {lap}. Čas {duration}. Vzdálenost {distance}. {lapMetric}."
 }

@@ -7,6 +7,7 @@ import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/services/platform/share_service.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
@@ -124,6 +125,21 @@ class LocalActivityHistoryController extends SafeNotifier {
         details: {'id': record.id, ...diagnosticErrorDetails(error)},
       );
       return null;
+    }
+  }
+
+  /// The laps stored with [record], or none for a recording without a Lap
+  /// press. A failed read also gives none, so the details screen leaves the
+  /// laps out, and is recorded in the diagnostics.
+  Future<List<RecordingLap>> loadLaps(LocalActivityRecord record) async {
+    try {
+      return await _repository.getLaps(record.id);
+    } catch (error) {
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.activityLapsLoadFailed,
+        details: {'id': record.id, ...diagnosticErrorDetails(error)},
+      );
+      return const [];
     }
   }
 

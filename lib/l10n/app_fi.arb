@@ -695,6 +695,12 @@
   "recordingViewStats": "Tilastot",
   "activitySplitCurrent": "Nykyinen jakso",
   "activitySplitLast": "Edellinen jakso",
+  "activityLap": "Kierros",
+  "activityLapNumber": "Kierros {number}",
+  "activityLapLast": "Edellinen kierros",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Kierrokset",
   "recordingScreenSettingsTitle": "Tallennusnäkymä",
   "recordingScreenSettingsSubtitle": "Mitä tallennus näyttää alkaessaan",
   "recordingScreenSettingsDescription": "Valitse näkymä, jolla uusi tallennus alkaa. Voit vaihtaa tilastojen ja kartan välillä milloin tahansa; vaihtaminen ei muuta tätä asetusta.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Ei vauhtia"
+  "audioAnnouncementsNoPace": "Ei vauhtia",
+  "audioAnnouncementsSpokenLap": "Kierros {lap}. Aika {duration}. Matka {distance}. {lapMetric}."
 }

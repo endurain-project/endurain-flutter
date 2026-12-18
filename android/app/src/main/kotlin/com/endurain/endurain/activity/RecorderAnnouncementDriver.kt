@@ -7,8 +7,8 @@ import android.os.SystemClock
 
 /**
  * Drives spoken announcements for an active recording: distance progress on
- * every fix, time-based thresholds on a one-shot timer on [handler]'s thread (the recorder thread), and the
- * auto-pause/resume cues. Progress is cached in memory and persisted through
+ * every fix, time-based thresholds on a one-shot timer on [handler]'s thread (the recorder thread), the
+ * auto-pause/resume cues and the lap a Lap press closed. Progress is cached in memory and persisted through
  * [ActiveActivityStore] (see [AnnouncementStateCache]).
  */
 internal class RecorderAnnouncementDriver(
@@ -100,6 +100,36 @@ internal class RecorderAnnouncementDriver(
         val announcementState = currentState() ?: return
         val message = announcementState.transitionMessage(autoPaused) ?: return
         speakAll(listOf(message), announcementState)
+    }
+
+    /**
+     * Speaks the lap a Lap press closed, when enabled and the lap template is
+     * not blank, and starts the next lap at the current distance.
+     *
+     * @param lap the number of the lap that closed, from 1.
+     * @param elapsedSeconds the moving seconds at the press (the new mark's).
+     */
+    fun onLap(lap: Int, elapsedSeconds: Int) {
+        val announcementState = currentState() ?: return
+        val distanceMeters = announcementState.cumulativeDistanceMeters
+        val text = if (announcementState.enabled && announcementState.lapMessageTemplate.isNotBlank()) {
+            AnnouncementSpeechBuilder.buildLap(
+                announcementState,
+                lap,
+                maxOf(0.0, distanceMeters - announcementState.lapStartDistanceMeters),
+                maxOf(0, elapsedSeconds - announcementState.lapStartElapsedSeconds),
+            )
+        } else {
+            null
+        }
+        val nextLap = announcementState.copy(
+            lapStartDistanceMeters = distanceMeters,
+            lapStartElapsedSeconds = elapsedSeconds,
+        )
+        if (!cacheState(nextLap, persistBeforeSpeech = text != null) || text == null) {
+            return
+        }
+        speakAll(listOf(text), announcementState)
     }
 
     /** Advances a time-based schedule without waiting for another GPS fix. */

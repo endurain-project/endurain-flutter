@@ -21,6 +21,7 @@ enum AnnouncementSpeechBuilder {
     private static let minPaceMetersPerSecond = 0.25
 
     private static let placeholderValue = "{value}"
+    private static let placeholderLap = "{lap}"
     private static let placeholderDistance = "{distance}"
     private static let placeholderDuration = "{duration}"
     private static let placeholderLapMetric = "{lapMetric}"
@@ -37,13 +38,7 @@ enum AnnouncementSpeechBuilder {
         distanceMeters: Double,
         elapsedSeconds: Int
     ) -> String {
-        let displayDistance = state.useImperialUnits
-            ? distanceMeters / metersPerMile
-            : distanceMeters / metersPerKilometer
-        let distanceText = state.distanceUnitTemplate.replacingOccurrences(
-            of: placeholderValue,
-            with: formatDecimal(displayDistance, languageTag: state.languageTag)
-        )
+        let distanceText = formatDistance(state, distanceMeters: distanceMeters)
         let durationText = formatClock(elapsedSeconds)
         let lapMetricText = buildMetricText(
             state,
@@ -63,6 +58,32 @@ enum AnnouncementSpeechBuilder {
             .replacingOccurrences(of: placeholderOverallMetric, with: overallMetricText)
     }
 
+    /// Builds the sentence spoken on a manual Lap press from
+    /// `lapMessageTemplate`.
+    ///
+    /// - Parameters:
+    ///   - lap: the number of the lap the press closed, from 1.
+    ///   - distanceMeters: the distance covered in that lap.
+    ///   - elapsedSeconds: the lap's moving time.
+    static func buildLap(
+        state: AnnouncementStateData,
+        lap: Int,
+        distanceMeters: Double,
+        elapsedSeconds: Int
+    ) -> String {
+        return state.lapMessageTemplate
+            .replacingOccurrences(of: placeholderLap, with: String(lap))
+            .replacingOccurrences(
+                of: placeholderDistance,
+                with: formatDistance(state, distanceMeters: distanceMeters)
+            )
+            .replacingOccurrences(of: placeholderDuration, with: formatClock(elapsedSeconds))
+            .replacingOccurrences(
+                of: placeholderLapMetric,
+                with: buildMetricText(state, distanceMeters: distanceMeters, elapsedSeconds: elapsedSeconds)
+            )
+    }
+
     /// Builds the sample sentence spoken by the settings preview action.
     ///
     /// The milestone is the user's own configured interval, so the preview
@@ -80,6 +101,17 @@ enum AnnouncementSpeechBuilder {
             elapsedSeconds = Int((distanceMeters / sampleSpeedMetersPerSecond).rounded())
         }
         return build(state: state, distanceMeters: distanceMeters, elapsedSeconds: elapsedSeconds)
+    }
+
+    /// [distanceMeters] in kilometres or miles, in `distanceUnitTemplate`.
+    private static func formatDistance(_ state: AnnouncementStateData, distanceMeters: Double) -> String {
+        let displayDistance = state.useImperialUnits
+            ? distanceMeters / metersPerMile
+            : distanceMeters / metersPerKilometer
+        return state.distanceUnitTemplate.replacingOccurrences(
+            of: placeholderValue,
+            with: formatDecimal(displayDistance, languageTag: state.languageTag)
+        )
     }
 
     private static func buildMetricText(

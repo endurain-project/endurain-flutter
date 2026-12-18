@@ -1838,6 +1838,34 @@ class AppLocalizationsLv extends AppLocalizations {
   String get activitySplitLast => 'Pēdējais posms';
 
   @override
+  String get activityLap => 'Aplis';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Aplis $number';
+  }
+
+  @override
+  String get activityLapLast => 'Pēdējais aplis';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Apļi';
+
+  @override
   String get recordingScreenSettingsTitle => 'Ieraksta ekrāns';
 
   @override
@@ -1876,4 +1904,14 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Nav tempa';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Aplis $lap. Laiks $duration. Attālums $distance. $lapMetric.';
+  }
 }

@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -32,6 +33,8 @@ data class ActiveActivitySessionData(
     val autoPauseEnabled: Boolean = false,
     val autoPauseDelaySeconds: Int = DEFAULT_AUTO_PAUSE_DELAY_SECONDS,
     val pausedAutomatically: Boolean = false,
+    /** The Lap presses of this recording, oldest first (see [LapMarks]). */
+    val laps: List<LapMarkData> = emptyList(),
     val schemaVersion: Int = SCHEMA_VERSION,
 ) {
     val isActive: Boolean
@@ -74,6 +77,7 @@ data class ActiveActivitySessionData(
             put("autoPauseEnabled", autoPauseEnabled)
             put("autoPauseDelaySeconds", autoPauseDelaySeconds)
             put("pausedAutomatically", pausedAutomatically)
+            put("laps", JSONArray(laps.map { it.toJson() }))
         }
     }
 
@@ -98,11 +102,12 @@ data class ActiveActivitySessionData(
         map["autoPauseEnabled"] = autoPauseEnabled
         map["autoPauseDelaySeconds"] = autoPauseDelaySeconds
         map["pausedAutomatically"] = pausedAutomatically
+        map["laps"] = laps.map { it.toMap() }
         return map
     }
 
     companion object {
-        const val SCHEMA_VERSION = 3
+        const val SCHEMA_VERSION = 4
 
         /** The Dart `AutoPauseSettingsRepository.defaultDelaySeconds`. */
         const val DEFAULT_AUTO_PAUSE_DELAY_SECONDS = 5
@@ -140,8 +145,45 @@ data class ActiveActivitySessionData(
                 autoPauseEnabled = json.optBoolean("autoPauseEnabled", false),
                 autoPauseDelaySeconds = json.optInt("autoPauseDelaySeconds", DEFAULT_AUTO_PAUSE_DELAY_SECONDS),
                 pausedAutomatically = json.optBoolean("pausedAutomatically", false),
+                // Absent on sessions persisted before schema version 4.
+                laps = LapMarkData.listFromJson(json.opt("laps")),
                 schemaVersion = json.optInt("schemaVersion", SCHEMA_VERSION),
             )
+        }
+    }
+}
+
+/**
+ * One Lap press: when it happened and the recording's moving seconds then
+ * (`SessionTiming.elapsedSeconds`). Lap N runs from mark N-1 (or the start)
+ * to mark N (or the stop).
+ */
+data class LapMarkData(
+    val at: String,
+    val elapsedSeconds: Int,
+) {
+    fun toJson(): JSONObject = JSONObject().put("at", at).put("elapsedSeconds", elapsedSeconds)
+
+    fun toMap(): Map<String, Any?> = mapOf("at" to at, "elapsedSeconds" to elapsedSeconds)
+
+    companion object {
+        /**
+         * Reads a session's `laps` value: anything but an array is no laps,
+         * and an entry without an `at` timestamp and a non-negative integer
+         * `elapsedSeconds` is skipped (a numeric string is not one).
+         */
+        fun listFromJson(value: Any?): List<LapMarkData> {
+            val array = value as? JSONArray ?: return emptyList()
+            return (0 until array.length()).mapNotNull { index ->
+                val entry = array.opt(index) as? JSONObject ?: return@mapNotNull null
+                val at = entry.opt("at") as? String
+                val elapsedSeconds = entry.opt("elapsedSeconds") as? Int
+                if (at == null || IsoTime.toEpochMillisExact(at) == null || elapsedSeconds == null || elapsedSeconds < 0) {
+                    null
+                } else {
+                    LapMarkData(at, elapsedSeconds)
+                }
+            }
         }
     }
 }
@@ -291,6 +333,17 @@ object IsoTime {
         } catch (_: Exception) {
             null
         }
+    }
+
+    /**
+     * Like [toEpochMillis], keeping the milliseconds of the fraction, so two
+     * instants less than a second apart can be told apart.
+     */
+    fun toEpochMillisExact(iso: String?): Long? {
+        val seconds = toEpochMillis(iso) ?: return null
+        val fraction = iso.orEmpty().substringAfter('.', "").removeSuffix("Z")
+        val millis = fraction.take(3).padEnd(3, '0').toLongOrNull() ?: return null
+        return seconds + millis
     }
 }
 

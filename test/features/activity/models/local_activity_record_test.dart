@@ -100,27 +100,6 @@ void main() {
       );
     });
 
-    test('needs the server type only for a TCX walk or hike', () {
-      LocalActivityRecord of(ActivityType type, String file) =>
-          _record().copyWith(activityType: type, activityFileName: file);
-
-      expect(of(ActivityType.walk, 'a.tcx').needsServerTypeAfterUpload, isTrue);
-      expect(of(ActivityType.hike, 'a.tcx').needsServerTypeAfterUpload, isTrue);
-      expect(
-        of(ActivityType.walk, 'a.gpx').needsServerTypeAfterUpload,
-        isFalse,
-      );
-      expect(of(ActivityType.run, 'a.tcx').needsServerTypeAfterUpload, isFalse);
-      expect(
-        of(ActivityType.ride, 'a.tcx').needsServerTypeAfterUpload,
-        isFalse,
-      );
-      expect(
-        of(ActivityType.other, 'a.tcx').needsServerTypeAfterUpload,
-        isFalse,
-      );
-    });
-
     test('round trips max speed and elevation gain', () {
       final parsed = LocalActivityRecord.fromJson(
         _record()

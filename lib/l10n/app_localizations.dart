@@ -3276,6 +3276,46 @@ abstract class AppLocalizations {
   /// **'Last split'**
   String get activitySplitLast;
 
+  /// Button that closes the running lap and starts the next one while recording - Used in: activity_recording_controls.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Lap'**
+  String get activityLap;
+
+  /// Label of a lap by its number, from 1 - Used in: recording_stats_view.dart, activity_stats_display.dart, activity_lap_summary.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Lap {number}'**
+  String activityLapNumber(int number);
+
+  /// Label of the last completed lap on the recording screen - Used in: recording_stats_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Last lap'**
+  String get activityLapLast;
+
+  /// A lap's moving time and distance on the recording screen - Used in: recording_stats_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} · {distance}'**
+  String activityLapProgress(String duration, String distance);
+
+  /// A lap's moving time, distance and pace or speed in a list of laps - Used in: activity_lap_summary.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} · {distance} · {paceOrSpeed}'**
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  );
+
+  /// Heading of the list of laps of a recorded activity - Used in: activity_completion_summary.dart, activity_details_laps.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Laps'**
+  String get activityLapsHeading;
+
   /// Title of the setting that picks what a recording shows when it starts - Used in: settings_screen.dart, recording_screen_settings_screen.dart
   ///
   /// In en, this message translates to:
@@ -3340,6 +3380,17 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No pace'**
   String get audioAnnouncementsNoPace;
+
+  /// Spoken sentence template read aloud by the native recorder when the Lap button closes a lap; {lap} is the lap number and {duration}/{distance}/{lapMetric} are replaced with the lap's already-formatted, localized time, distance and pace or speed before speech - Used in: audio_announcement_config.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Lap {lap}. Time {duration}. Distance {distance}. {lapMetric}.'**
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  );
 }
 
 class _AppLocalizationsDelegate

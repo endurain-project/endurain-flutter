@@ -30,7 +30,7 @@ object WatchProtocol {
     const val SOURCE = "wearOs"
 
     /** Mirrors `ActiveActivitySession.currentSchemaVersion` in Dart. */
-    const val SESSION_SCHEMA_VERSION = 3
+    const val SESSION_SCHEMA_VERSION = 4
 
     const val HANDOFF_PATH_PREFIX = "/endurain/handoff/"
     const val ACK_PATH_PREFIX = "/endurain/ack/"

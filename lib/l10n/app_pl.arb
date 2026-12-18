@@ -695,6 +695,12 @@
   "recordingViewStats": "Statystyki",
   "activitySplitCurrent": "Bieżący odcinek",
   "activitySplitLast": "Ostatni odcinek",
+  "activityLap": "Okrążenie",
+  "activityLapNumber": "Okrążenie {number}",
+  "activityLapLast": "Ostatnie okrążenie",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Okrążenia",
   "recordingScreenSettingsTitle": "Ekran nagrywania",
   "recordingScreenSettingsSubtitle": "Co pokazuje nagranie po uruchomieniu",
   "recordingScreenSettingsDescription": "Wybierz widok, od którego zaczyna się nowe nagranie. W każdej chwili możesz przełączać się między statystykami a mapą; przełączenie nie zmienia tego ustawienia.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Brak tempa"
+  "audioAnnouncementsNoPace": "Brak tempa",
+  "audioAnnouncementsSpokenLap": "Okrążenie {lap}. Czas {duration}. Dystans {distance}. {lapMetric}."
 }

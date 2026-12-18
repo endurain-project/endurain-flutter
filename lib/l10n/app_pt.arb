@@ -2183,6 +2183,60 @@
   "@activitySplitLast": {
     "description": "Rótulo da última parcial concluída no ecrã de gravação - Usado em: recording_stats_view.dart"
   },
+  "activityLap": "Volta",
+  "@activityLap": {
+    "description": "Button that closes the running lap and starts the next one while recording - Used in: activity_recording_controls.dart"
+  },
+  "activityLapNumber": "Volta {number}",
+  "@activityLapNumber": {
+    "description": "Label of a lap by its number, from 1 - Used in: recording_stats_view.dart, activity_stats_display.dart, activity_lap_summary.dart",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "activityLapLast": "Última volta",
+  "@activityLapLast": {
+    "description": "Label of the last completed lap on the recording screen - Used in: recording_stats_view.dart"
+  },
+  "activityLapProgress": "{duration} · {distance}",
+  "@activityLapProgress": {
+    "description": "A lap's moving time and distance on the recording screen - Used in: recording_stats_view.dart",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "2:41"
+      },
+      "distance": {
+        "type": "String",
+        "example": "0.64 km"
+      }
+    }
+  },
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "@activityLapSummary": {
+    "description": "A lap's moving time, distance and pace or speed in a list of laps - Used in: activity_lap_summary.dart",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "2:41"
+      },
+      "distance": {
+        "type": "String",
+        "example": "0.64 km"
+      },
+      "paceOrSpeed": {
+        "type": "String",
+        "example": "4:12 min/km"
+      }
+    }
+  },
+  "activityLapsHeading": "Voltas",
+  "@activityLapsHeading": {
+    "description": "Heading of the list of laps of a recorded activity - Used in: activity_completion_summary.dart, activity_details_laps.dart"
+  },
   "recordingScreenSettingsTitle": "Ecrã de gravação",
   "@recordingScreenSettingsTitle": {
     "description": "Título da definição que escolhe o que uma gravação mostra ao iniciar - Usado em: settings_screen.dart, recording_screen_settings_screen.dart"
@@ -2240,5 +2294,27 @@
   "audioAnnouncementsNoPace": "Sem ritmo",
   "@audioAnnouncementsNoPace": {
     "description": "Spoken in place of the lap or overall pace in audioAnnouncementsSpokenMessage when it is slower than the slowest pace the app shows (standing still) - Used in: audio_announcement_config.dart"
+  },
+  "audioAnnouncementsSpokenLap": "Volta {lap}. Tempo {duration}. Distância {distance}. {lapMetric}.",
+  "@audioAnnouncementsSpokenLap": {
+    "description": "Spoken sentence template read aloud by the native recorder when the Lap button closes a lap; {lap} is the lap number and {duration}/{distance}/{lapMetric} are replaced with the lap's already-formatted, localized time, distance and pace or speed before speech - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "lap": {
+        "type": "String",
+        "example": "3"
+      },
+      "duration": {
+        "type": "String",
+        "example": "2:41"
+      },
+      "distance": {
+        "type": "String",
+        "example": "0.6 km"
+      },
+      "lapMetric": {
+        "type": "String",
+        "example": "Pace 4:12 min/km"
+      }
+    }
   }
 }

@@ -1844,6 +1844,34 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activitySplitLast => 'Utolsó szakasz';
 
   @override
+  String get activityLap => 'Kör';
+
+  @override
+  String activityLapNumber(int number) {
+    return '$number. kör';
+  }
+
+  @override
+  String get activityLapLast => 'Utolsó kör';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Körök';
+
+  @override
   String get recordingScreenSettingsTitle => 'Rögzítési képernyő';
 
   @override
@@ -1883,4 +1911,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Nincs tempó';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return '$lap. kör. Idő $duration. Távolság $distance. $lapMetric.';
+  }
 }

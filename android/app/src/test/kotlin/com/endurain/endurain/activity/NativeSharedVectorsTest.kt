@@ -41,6 +41,7 @@ class NativeSharedVectorsTest {
             metricUnitTemplate = config.getString("metricUnitTemplate"),
             metricLabel = config.getString("metricLabel"),
             messageTemplate = config.getString("messageTemplate"),
+            lapMessageTemplate = config.optString("lapMessageTemplate", ""),
             noPaceMessage = config.optString("noPaceMessage", ""),
             maxSpeedMetersPerSecond = config.optDouble(
                 "maxSpeedMetersPerSecond",
@@ -142,6 +143,22 @@ class NativeSharedVectorsTest {
                 )
             }
             assertEquals(name, spec.getString("expect"), actual)
+        }
+    }
+
+    @Test
+    fun speechBuilderLapVectors() {
+        val cases = SharedFixtures.load("announcement_speech_vectors.json")
+            .getJSONArray("lapCases").objects()
+        assertTrue(cases.isNotEmpty())
+        for (spec in cases) {
+            val actual = AnnouncementSpeechBuilder.buildLap(
+                stateFrom(spec.getJSONObject("config"), null),
+                spec.getInt("lap"),
+                spec.getDouble("distanceMeters"),
+                spec.getInt("elapsedSeconds"),
+            )
+            assertEquals(spec.getString("name"), spec.getString("expect"), actual)
         }
     }
 

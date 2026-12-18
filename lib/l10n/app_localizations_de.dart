@@ -1854,6 +1854,34 @@ class AppLocalizationsDe extends AppLocalizations {
   String get activitySplitLast => 'Letzter Abschnitt';
 
   @override
+  String get activityLap => 'Runde';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Runde $number';
+  }
+
+  @override
+  String get activityLapLast => 'Letzte Runde';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Runden';
+
+  @override
   String get recordingScreenSettingsTitle => 'Aufzeichnungsansicht';
 
   @override
@@ -1893,4 +1921,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Kein Tempo';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Runde $lap. Zeit $duration. Distanz $distance. $lapMetric.';
+  }
 }

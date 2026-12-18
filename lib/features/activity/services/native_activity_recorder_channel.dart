@@ -14,7 +14,7 @@ class NativeActivityRecorderChannelContract {
 
   /// Schema version for method arguments and event payloads. Native code
   /// rejects a call carrying another version (`unsupported_version`).
-  static const int payloadVersion = 7;
+  static const int payloadVersion = 8;
 
   static const String methodChannelName = 'endurain/activity_recorder/methods';
   static const String eventChannelName = 'endurain/activity_recorder/events';
@@ -29,6 +29,9 @@ class NativeActivityRecorderChannelContract {
   static const String appendSensorSample = 'appendSensorSample';
   static const String drainSensorSamples = 'drainSensorSamples';
   static const String recover = 'recover';
+
+  /// Records a Lap press in the durable session; replies with the session.
+  static const String markLap = 'markLap';
 
   /// Speaks one sample announcement. Independent of the recorder lifecycle:
   /// the native handler never touches the durable session store.
@@ -181,6 +184,18 @@ class NativeActivityRecorderChannel
     return _methodChannel.invokeMethod<void>(
       NativeActivityRecorderChannelContract.stop,
     );
+  }
+
+  @override
+  Future<ActiveActivitySession> markLap() async {
+    final result = await _methodChannel.invokeMethod<Map<Object?, Object?>>(
+      NativeActivityRecorderChannelContract.markLap,
+      {'version': NativeActivityRecorderChannelContract.payloadVersion},
+    );
+    if (result == null) {
+      throw const FormatException('Missing session after a lap mark.');
+    }
+    return ActiveActivitySession.fromJson(result);
   }
 
   @override

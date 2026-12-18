@@ -695,6 +695,12 @@
   "recordingViewStats": "Statistiques",
   "activitySplitCurrent": "Tronçon en cours",
   "activitySplitLast": "Dernier tronçon",
+  "activityLap": "Tour",
+  "activityLapNumber": "Tour {number}",
+  "activityLapLast": "Dernier tour",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Tours",
   "recordingScreenSettingsTitle": "Écran d'enregistrement",
   "recordingScreenSettingsSubtitle": "Ce qu'un enregistrement affiche au démarrage",
   "recordingScreenSettingsDescription": "Choisissez la vue avec laquelle un nouvel enregistrement démarre. Vous pouvez passer des statistiques à la carte à tout moment ; cela ne modifie pas ce réglage.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Pas d'allure"
+  "audioAnnouncementsNoPace": "Pas d'allure",
+  "audioAnnouncementsSpokenLap": "Tour {lap}. Temps {duration}. Distance {distance}. {lapMetric}."
 }

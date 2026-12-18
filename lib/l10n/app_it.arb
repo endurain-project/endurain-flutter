@@ -695,6 +695,12 @@
   "recordingViewStats": "Statistiche",
   "activitySplitCurrent": "Parziale attuale",
   "activitySplitLast": "Ultimo parziale",
+  "activityLap": "Giro",
+  "activityLapNumber": "Giro {number}",
+  "activityLapLast": "Ultimo giro",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Giri",
   "recordingScreenSettingsTitle": "Schermata di registrazione",
   "recordingScreenSettingsSubtitle": "Cosa mostra una registrazione all'avvio",
   "recordingScreenSettingsDescription": "Scegli la vista con cui inizia una nuova registrazione. Puoi passare dalle statistiche alla mappa in qualsiasi momento; il cambio non modifica questa impostazione.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Nessun ritmo"
+  "audioAnnouncementsNoPace": "Nessun ritmo",
+  "audioAnnouncementsSpokenLap": "Giro {lap}. Tempo {duration}. Distanza {distance}. {lapMetric}."
 }

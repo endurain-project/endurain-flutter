@@ -695,6 +695,12 @@
   "recordingViewStats": "Estadísticas",
   "activitySplitCurrent": "Parcial actual",
   "activitySplitLast": "Último parcial",
+  "activityLap": "Vuelta",
+  "activityLapNumber": "Vuelta {number}",
+  "activityLapLast": "Última vuelta",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Vueltas",
   "recordingScreenSettingsTitle": "Pantalla de grabación",
   "recordingScreenSettingsSubtitle": "Lo que muestra una grabación al empezar",
   "recordingScreenSettingsDescription": "Elige la vista con la que empieza una grabación nueva. Puedes cambiar entre las estadísticas y el mapa en cualquier momento; cambiar no modifica este ajuste.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Sin ritmo"
+  "audioAnnouncementsNoPace": "Sin ritmo",
+  "audioAnnouncementsSpokenLap": "Vuelta {lap}. Tiempo {duration}. Distancia {distance}. {lapMetric}."
 }

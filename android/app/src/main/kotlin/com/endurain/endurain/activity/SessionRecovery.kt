@@ -41,7 +41,7 @@ internal object SessionRecovery {
         // service could not enter the foreground on Android 14+, and the
         // app would crash for not calling `startForeground` in time; with
         // approximate location only it would record no point.
-        val failureReason = ActivityRecorderService.locationAccessFailure(context) ?: try {
+        val failureReason = RecorderLocationAccess.failure(context) ?: try {
             ActivityRecorderService.reconnect(context)
             null
         } catch (_: RuntimeException) {

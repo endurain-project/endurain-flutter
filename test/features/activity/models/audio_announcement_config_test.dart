@@ -146,6 +146,35 @@ void main() {
       );
     });
 
+    test('lap template preserves the lap number and lap tokens', () {
+      final config = AudioAnnouncementConfig.build(
+        l10n: l10n,
+        settings: AudioAnnouncementSettings.defaults(),
+        interval: const SplitInterval(),
+        activityType: ActivityType.run,
+        measurementSystem: MeasurementSystem.metric,
+        languageTag: 'en-US',
+      );
+
+      expect(
+        config.lapMessageTemplate,
+        l10n.audioAnnouncementsSpokenLap(
+          AudioAnnouncementConfig.lapPlaceholder,
+          AudioAnnouncementConfig.durationPlaceholder,
+          AudioAnnouncementConfig.distancePlaceholder,
+          AudioAnnouncementConfig.lapMetricPlaceholder,
+        ),
+      );
+      for (final placeholder in [
+        AudioAnnouncementConfig.lapPlaceholder,
+        AudioAnnouncementConfig.durationPlaceholder,
+        AudioAnnouncementConfig.distancePlaceholder,
+        AudioAnnouncementConfig.lapMetricPlaceholder,
+      ]) {
+        expect(config.lapMessageTemplate, contains(placeholder));
+      }
+    });
+
     test('master opt-out keeps transition cues disabled', () {
       final config = AudioAnnouncementConfig.build(
         l10n: l10n,
@@ -187,6 +216,7 @@ void main() {
       expect(map['metricUnitTemplate'], isA<String>());
       expect(map['metricLabel'], l10n.activityStatPace);
       expect(map['messageTemplate'], isA<String>());
+      expect(map['lapMessageTemplate'], config.lapMessageTemplate);
       expect(map['autoPausedMessage'], 'Recording paused');
       expect(map['autoResumedMessage'], 'Recording resumed');
       expect(map['noPaceMessage'], l10n.audioAnnouncementsNoPace);

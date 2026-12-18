@@ -695,6 +695,12 @@
   "recordingViewStats": "Estatísticas",
   "activitySplitCurrent": "Parcial actual",
   "activitySplitLast": "Último parcial",
+  "activityLap": "Volta",
+  "activityLapNumber": "Volta {number}",
+  "activityLapLast": "Última volta",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Voltas",
   "recordingScreenSettingsTitle": "Pantalla de gravación",
   "recordingScreenSettingsSubtitle": "O que amosa unha gravación ao comezar",
   "recordingScreenSettingsDescription": "Escolle a vista coa que comeza unha gravación nova. Podes cambiar entre as estatísticas e o mapa en calquera momento; cambiar non modifica este axuste.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Sen ritmo"
+  "audioAnnouncementsNoPace": "Sen ritmo",
+  "audioAnnouncementsSpokenLap": "Volta {lap}. Tempo {duration}. Distancia {distance}. {lapMetric}."
 }

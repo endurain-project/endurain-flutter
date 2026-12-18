@@ -2,6 +2,7 @@ import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/screens/activity_details_screen.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
@@ -49,10 +50,11 @@ void main() {
     WidgetTester tester, {
     required Size size,
     GpxRoute? route = _route,
+    List<RecordingLap> laps = const [],
   }) async {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final controller = _RecordingController(route: route);
+    final controller = _RecordingController(route: route, laps: laps);
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       AdaptiveApp(
@@ -72,6 +74,47 @@ void main() {
   }
 
   group('ActivityDetailsScreen layout', () {
+    testWidgets('leaves laps out for a recording without laps', (tester) async {
+      await pumpDetails(tester, size: const Size(390, 2000));
+
+      expect(find.text(_l10n.activityLapsHeading), findsNothing);
+    });
+
+    testWidgets('lists the stored laps of a recording with laps', (
+      tester,
+    ) async {
+      await pumpDetails(
+        tester,
+        size: const Size(390, 2000),
+        laps: [
+          RecordingLap(
+            number: 1,
+            startedAt: _record.startedAt,
+            durationSeconds: 300,
+            distanceMeters: 1000,
+          ),
+          RecordingLap(
+            number: 2,
+            startedAt: _record.startedAt.add(const Duration(minutes: 5)),
+            durationSeconds: 240,
+            distanceMeters: 800,
+          ),
+        ],
+      );
+
+      expect(find.text(_l10n.activityLapsHeading), findsOneWidget);
+      expect(find.text(_l10n.activityLapNumber(1)), findsOneWidget);
+      expect(
+        find.text(_l10n.activityLapSummary('5:00', '1.00 km', '5:00 min/km')),
+        findsOneWidget,
+      );
+      expect(find.text(_l10n.activityLapNumber(2)), findsOneWidget);
+      expect(
+        find.text(_l10n.activityLapSummary('4:00', '800 m', '5:00 min/km')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('puts the route map above the details on a phone', (
       tester,
     ) async {
@@ -168,7 +211,7 @@ void main() {
 
 /// A loaded record whose exports are recorded instead of shared.
 class _RecordingController extends LocalActivityHistoryController {
-  _RecordingController({required this.route})
+  _RecordingController({required this.route, this.laps = const []})
     : super(
         repository: LocalActivityRepository(
           supportDirectoryProvider: () async => throw StateError('unused'),
@@ -178,6 +221,7 @@ class _RecordingController extends LocalActivityHistoryController {
       );
 
   final GpxRoute? route;
+  final List<RecordingLap> laps;
   final List<Rect?> exportOrigins = [];
 
   @override
@@ -192,6 +236,9 @@ class _RecordingController extends LocalActivityHistoryController {
 
   @override
   Future<GpxRoute?> loadRoute(LocalActivityRecord record) async => route;
+
+  @override
+  Future<List<RecordingLap>> loadLaps(LocalActivityRecord record) async => laps;
 
   @override
   Future<void> exportActivityFile(

@@ -1816,6 +1816,34 @@ class AppLocalizationsTr extends AppLocalizations {
   String get activitySplitLast => 'Son bölüm';
 
   @override
+  String get activityLap => 'Tur';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Tur $number';
+  }
+
+  @override
+  String get activityLapLast => 'Son tur';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Turlar';
+
+  @override
   String get recordingScreenSettingsTitle => 'Kayıt ekranı';
 
   @override
@@ -1855,4 +1883,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Tempo yok';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Tur $lap. Süre $duration. Mesafe $distance. $lapMetric.';
+  }
 }

@@ -1825,6 +1825,34 @@ class AppLocalizationsDa extends AppLocalizations {
   String get activitySplitLast => 'Seneste split';
 
   @override
+  String get activityLap => 'Omgang';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Omgang $number';
+  }
+
+  @override
+  String get activityLapLast => 'Seneste omgang';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Omgange';
+
+  @override
   String get recordingScreenSettingsTitle => 'Optagelsesskærm';
 
   @override
@@ -1864,4 +1892,14 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Intet tempo';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Omgang $lap. Tid $duration. Distance $distance. $lapMetric.';
+  }
 }
