@@ -1002,6 +1002,10 @@
   "@activityTypeGroupWinter": {
     "description": "Título da secção do seletor para desportos de inverno - Usado em: activity_type_picker.dart"
   },
+  "activityTypeMore": "Mais atividades",
+  "@activityTypeMore": {
+    "description": "Entrada do seletor de tipo de atividade que abre a lista de todos os tipos de atividade - Usado em: activity_type_picker.dart, favorite_activity_types_settings_screen.dart"
+  },
   "activityUploadFailed": "Falha no envio",
   "@activityUploadFailed": {
     "description": "Estado de falha no envio de atividade - Usado em: activity_upload_status_panel.dart"
@@ -2270,6 +2274,27 @@
   "splitSettingsDescription": "As parciais são mostradas durante a gravação e os anúncios são falados no fim de cada uma.",
   "@splitSettingsDescription": {
     "description": "Texto no topo da página de definições das parciais - Usado em: split_settings_screen.dart"
+  },
+  "favoriteActivitiesSettingsTitle": "Atividades favoritas",
+  "@favoriteActivitiesSettingsTitle": {
+    "description": "Título da página de definições das atividades favoritas - Usado em: settings_screen.dart, favorite_activity_types_settings_screen.dart"
+  },
+  "favoriteActivitiesSettingsSubtitle": "As atividades mostradas primeiro",
+  "@favoriteActivitiesSettingsSubtitle": {
+    "description": "Subtítulo da entrada de definições das atividades favoritas - Usado em: settings_screen.dart"
+  },
+  "favoriteActivitiesSettingsDescription": "Estas quatro atividades são mostradas primeiro quando escolhe uma atividade, na aplicação e no relógio. As restantes estão em Mais atividades.",
+  "@favoriteActivitiesSettingsDescription": {
+    "description": "Texto no topo da página de definições das atividades favoritas - Usado em: favorite_activity_types_settings_screen.dart"
+  },
+  "favoriteActivitiesSlot": "Favorita {position}",
+  "@favoriteActivitiesSlot": {
+    "description": "Rótulo de uma das quatro posições de atividade favorita, pela sua posição (1 a 4) - Usado em: favorite_activity_types_settings_screen.dart",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
   },
   "audioAnnouncementsSplitNote": "Os anúncios são falados no fim de cada parcial. Defina a duração em Parciais.",
   "@audioAnnouncementsSplitNote": {

@@ -828,6 +828,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get activityTypeGroupWinter => 'Esports d\'hivern';
 
   @override
+  String get activityTypeMore => 'Més activitats';
+
+  @override
   String get activityUploadFailed => 'Ha fallat la pujada';
 
   @override
@@ -1912,6 +1915,22 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Els parcials es mostren mentre graves i els anuncis es diuen al final de cadascun.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Activitats preferides';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Les activitats que es mostren primer';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Aquestes quatre activitats es mostren primer quan tries una activitat, a l\'aplicació i al rellotge. Les altres són a Més activitats.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Preferida $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

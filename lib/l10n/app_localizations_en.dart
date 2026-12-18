@@ -808,6 +808,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityTypeGroupWinter => 'Winter sports';
 
   @override
+  String get activityTypeMore => 'More activities';
+
+  @override
   String get activityUploadFailed => 'Upload failed';
 
   @override
@@ -1865,6 +1868,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Splits are shown while you record, and announcements are spoken at the end of each one.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Favorite activities';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'The activities listed first';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'These four activities are listed first when you choose an activity, in the app and on your watch. The others are under More activities.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Favorite $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

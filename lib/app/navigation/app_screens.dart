@@ -6,6 +6,7 @@ import 'package:endurain/features/activity/screens/activity_details_screen.dart'
 import 'package:endurain/features/activity/screens/activity_history_screen.dart';
 import 'package:endurain/features/activity/screens/audio_announcement_settings_screen.dart';
 import 'package:endurain/features/activity/screens/auto_pause_settings_screen.dart';
+import 'package:endurain/features/activity/screens/favorite_activity_types_settings_screen.dart';
 import 'package:endurain/features/activity/screens/recording_screen_settings_screen.dart';
 import 'package:endurain/features/activity/screens/split_settings_screen.dart';
 import 'package:endurain/features/activity/screens/start_countdown_settings_screen.dart';
@@ -76,6 +77,8 @@ class AppScreens {
             readAudioAnnouncementSettings: () =>
                 activity.audioAnnouncementSettingsController.settings,
             readSplitSettings: () => activity.splitSettingsController.settings,
+            readFavoriteActivityTypes: () =>
+                activity.favoriteActivityTypesController.favorites.types,
             historyBuilder: activityHistory,
           ),
     );
@@ -258,6 +261,9 @@ class AppScreens {
       ),
       splits: (context) =>
           SplitSettingsScreen(controller: activity.splitSettingsController),
+      favoriteActivities: (context) => FavoriteActivityTypesSettingsScreen(
+        controller: activity.favoriteActivityTypesController,
+      ),
       audioAnnouncements: (context) => AudioAnnouncementSettingsScreen(
         controller: activity.audioAnnouncementSettingsController,
         splitSettings: activity.splitSettingsController,

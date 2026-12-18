@@ -817,6 +817,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activityTypeGroupWinter => 'Talviurheilu';
 
   @override
+  String get activityTypeMore => 'Lisää aktiviteetteja';
+
+  @override
   String get activityUploadFailed => 'Lataus epäonnistui';
 
   @override
@@ -1892,6 +1895,22 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Jaksot näytetään tallennuksen aikana ja ilmoitukset puhutaan jokaisen jakson lopussa.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Suosikkiaktiviteetit';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Ensimmäisenä näytettävät aktiviteetit';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Nämä neljä aktiviteettia näytetään ensimmäisenä, kun valitset aktiviteetin, sovelluksessa ja kellossasi. Muut löytyvät kohdasta Lisää aktiviteetteja.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Suosikki $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

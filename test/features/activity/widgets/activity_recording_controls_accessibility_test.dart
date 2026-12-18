@@ -2,6 +2,7 @@ import 'package:endurain/core/localization/app_locales.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/favorite_activity_types.dart';
 import 'package:endurain/features/activity/widgets/activity_recording_controls.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:flutter/rendering.dart';
@@ -33,6 +34,8 @@ void main() {
           child: ActivityRecordingControls(
             state: state,
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: (_) {},
             onStart: (_) {},
             onPause: () {},
@@ -75,6 +78,8 @@ void main() {
             body: ActivityRecordingControls(
               state: entry.value,
               selectedActivityType: ActivityType.run,
+              readFavoriteActivityTypes: () =>
+                  FavoriteActivityTypes.defaults.types,
               onActivityTypeChanged: (_) {},
               onStart: (_) {},
               onPause: () {},

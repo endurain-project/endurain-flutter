@@ -831,6 +831,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get activityTypeGroupWinter => 'Χειμερινά σπορ';
 
   @override
+  String get activityTypeMore => 'Περισσότερες δραστηριότητες';
+
+  @override
   String get activityUploadFailed => 'Η μεταφόρτωση απέτυχε';
 
   @override
@@ -1918,6 +1921,22 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Τα τμήματα εμφανίζονται κατά την καταγραφή και οι ανακοινώσεις εκφωνούνται στο τέλος κάθε τμήματος.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Αγαπημένες δραστηριότητες';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Οι δραστηριότητες που εμφανίζονται πρώτες';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Αυτές οι τέσσερις δραστηριότητες εμφανίζονται πρώτες όταν επιλέγετε δραστηριότητα, στην εφαρμογή και στο ρολόι σας. Οι υπόλοιπες βρίσκονται στο Περισσότερες δραστηριότητες.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Αγαπημένη $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

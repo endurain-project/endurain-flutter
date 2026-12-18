@@ -16,6 +16,7 @@ class SettingsDestinations {
     required this.autoPause,
     required this.recordingScreen,
     required this.splits,
+    required this.favoriteActivities,
     required this.audioAnnouncements,
     required this.sensors,
     required this.health,
@@ -33,6 +34,7 @@ class SettingsDestinations {
   final WidgetBuilder autoPause;
   final WidgetBuilder recordingScreen;
   final WidgetBuilder splits;
+  final WidgetBuilder favoriteActivities;
   final WidgetBuilder audioAnnouncements;
   final WidgetBuilder sensors;
   final WidgetBuilder health;

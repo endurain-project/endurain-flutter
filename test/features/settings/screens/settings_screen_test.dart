@@ -147,6 +147,7 @@ void main() {
         l10n.mapTilesSettingsTitle,
       ],
       l10n.settingsSectionRecording: [
+        l10n.favoriteActivitiesSettingsTitle,
         l10n.startCountdownSettingsTitle,
         l10n.activityAutoPauseTitle,
         l10n.audioAnnouncementsTitle,
@@ -342,6 +343,36 @@ void main() {
 
     expect(find.text('units destination'), findsOneWidget);
     expect(find.text('language destination'), findsNothing);
+  });
+
+  testWidgets('SettingsScreen opens the favorite activities', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final localeController = buildLocaleController();
+    addTearDown(localeController.dispose);
+
+    await tester.pumpWidget(
+      AdaptiveApp(
+        title: 'Test',
+        home: SettingsScreen(
+          destinations: placeholderSettingsDestinations(
+            favoriteActivities: (_) =>
+                const Text('favorite activities destination'),
+          ),
+          healthSyncEnabled: true,
+          controller: buildSettingsController(),
+          localeController: localeController,
+          urlLauncherService: FakeUrlLauncherService(launched: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.favoriteActivitiesSettingsSubtitle), findsOneWidget);
+    await tester.tap(find.text(l10n.favoriteActivitiesSettingsTitle));
+    await tester.pumpAndSettle();
+
+    expect(find.text('favorite activities destination'), findsOneWidget);
   });
 
   testWidgets('SettingsScreen hides Health Sync when the build omits it', (

@@ -14,11 +14,17 @@ class ActivityIdleStartControls extends StatelessWidget {
   const ActivityIdleStartControls({
     super.key,
     required this.selectedActivityType,
+    required this.readFavoriteActivityTypes,
     required this.onActivityTypeChanged,
     required this.onStart,
   });
 
   final ActivityType selectedActivityType;
+
+  /// The favorite activity types the picker lists first
+  /// ([ActivityTypePicker.readFavoriteTypes]).
+  final List<ActivityType> Function() readFavoriteActivityTypes;
+
   final ValueChanged<ActivityType>? onActivityTypeChanged;
   final VoidCallback? onStart;
 
@@ -44,6 +50,7 @@ class ActivityIdleStartControls extends StatelessWidget {
                   Expanded(
                     child: ActivityTypePicker(
                       selectedType: selectedActivityType,
+                      readFavoriteTypes: readFavoriteActivityTypes,
                       onChanged: onActivityTypeChanged,
                     ),
                   ),

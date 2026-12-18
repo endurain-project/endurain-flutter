@@ -806,6 +806,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get activityTypeGroupWinter => 'Kış sporları';
 
   @override
+  String get activityTypeMore => 'Diğer etkinlikler';
+
+  @override
   String get activityUploadFailed => 'Yükleme başarısız oldu';
 
   @override
@@ -1868,6 +1871,21 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Bölümler kayıt sırasında gösterilir, duyurular ise her bölümün sonunda sesli okunur.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Favori etkinlikler';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle => 'İlk gösterilen etkinlikler';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Bu dört etkinlik, bir etkinlik seçerken uygulamada ve saatinizde ilk gösterilir. Diğerleri Diğer etkinlikler altındadır.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Favori $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

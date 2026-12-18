@@ -12,6 +12,7 @@ import 'package:endurain/core/services/platform/share_service.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/activity_recording_controller.dart';
 import 'package:endurain/features/activity/controllers/audio_announcement_settings_controller.dart';
+import 'package:endurain/features/activity/controllers/favorite_activity_types_controller.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:endurain/features/activity/controllers/split_settings_controller.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
@@ -20,6 +21,7 @@ import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/audio_announcement_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
+import 'package:endurain/features/activity/repositories/favorite_activity_types_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/repositories/recording_screen_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/split_settings_repository.dart';
@@ -183,6 +185,15 @@ class ActivityModule {
   /// splits, the announcements and the settings page.
   late final SplitSettingsController splitSettingsController =
       SplitSettingsController(repository: splitSettings);
+
+  /// App-lifetime controller for the favorite activity types, shared by the
+  /// activity picker, the settings page and the settings sent to the watches.
+  late final FavoriteActivityTypesController favoriteActivityTypesController =
+      FavoriteActivityTypesController(
+        repository: FavoriteActivityTypesRepository(
+          preferences: _infra.preferences,
+        ),
+      );
 
   late final RecordingScreenSettingsRepository recordingScreenSettings =
       RecordingScreenSettingsRepository(preferences: _infra.preferences);

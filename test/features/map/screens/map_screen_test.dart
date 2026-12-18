@@ -9,6 +9,7 @@ import 'package:endurain/features/activity/controllers/activity_recording_contro
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
+import 'package:endurain/features/activity/models/favorite_activity_types.dart';
 import 'package:endurain/features/activity/models/split_settings.dart';
 import 'package:endurain/features/activity/repositories/start_countdown_settings_repository.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
@@ -643,6 +644,8 @@ void main() {
                   readAudioAnnouncementSettings:
                       AudioAnnouncementSettings.defaults,
                   readSplitSettings: _defaultSplitSettings,
+                  readFavoriteActivityTypes: () =>
+                      FavoriteActivityTypes.defaults.types,
                   historyBuilder: _noHistory,
                   countdownClock: tester.binding.clock.now,
                 ),
@@ -728,6 +731,8 @@ void main() {
                     readAudioAnnouncementSettings:
                         AudioAnnouncementSettings.defaults,
                     readSplitSettings: _defaultSplitSettings,
+                    readFavoriteActivityTypes: () =>
+                        FavoriteActivityTypes.defaults.types,
                     historyBuilder: _noHistory,
                     countdownClock: tester.binding.clock.now,
                   ),
@@ -791,6 +796,8 @@ void main() {
                   readAudioAnnouncementSettings:
                       AudioAnnouncementSettings.defaults,
                   readSplitSettings: _defaultSplitSettings,
+                  readFavoriteActivityTypes: () =>
+                      FavoriteActivityTypes.defaults.types,
                   historyBuilder: _noHistory,
                   countdownClock: tester.binding.clock.now,
                 ),
@@ -857,6 +864,8 @@ void main() {
                   readAudioAnnouncementSettings:
                       AudioAnnouncementSettings.defaults,
                   readSplitSettings: _defaultSplitSettings,
+                  readFavoriteActivityTypes: () =>
+                      FavoriteActivityTypes.defaults.types,
                   historyBuilder: _noHistory,
                   countdownClock: tester.binding.clock.now,
                 ),
@@ -1236,6 +1245,7 @@ Widget _defaultOverlay(
     startCountdownPlatform: _RecordingCountdownPlatform(),
     readAudioAnnouncementSettings: AudioAnnouncementSettings.defaults,
     readSplitSettings: _defaultSplitSettings,
+    readFavoriteActivityTypes: () => FavoriteActivityTypes.defaults.types,
     historyBuilder: _noHistory,
   );
 }

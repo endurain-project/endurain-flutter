@@ -17,6 +17,12 @@ void main() {
     WidgetTester tester, {
     required ValueChanged<ActivityType>? onChanged,
     bool enabled = true,
+    List<ActivityType> favorites = const [
+      ActivityType.run,
+      ActivityType.ride,
+      ActivityType.walk,
+      ActivityType.hike,
+    ],
   }) {
     return tester.pumpWidget(
       MaterialApp(
@@ -25,6 +31,7 @@ void main() {
         home: Scaffold(
           body: ActivityTypePicker(
             selectedType: ActivityType.run,
+            readFavoriteTypes: () => favorites,
             onChanged: onChanged,
             enabled: enabled,
           ),
@@ -33,7 +40,73 @@ void main() {
     );
   }
 
-  testWidgets('opens the types grouped by sport and picks sailing', (
+  testWidgets('lists the favorites first and picks one', (tester) async {
+    PlatformUtils.debugIsApplePlatformOverride = false;
+    ActivityType? picked;
+    await pump(
+      tester,
+      onChanged: (type) => picked = type,
+      favorites: const [
+        ActivityType.trailRun,
+        ActivityType.mtbRide,
+        ActivityType.kayaking,
+        ActivityType.alpineSki,
+      ],
+    );
+
+    await tester.tap(find.text(l10n.activityTypeRun));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.activityTypeTrailRun), findsOneWidget);
+    expect(find.text(l10n.activityTypeMtbRide), findsOneWidget);
+    expect(find.text(l10n.activityTypeKayaking), findsOneWidget);
+    expect(find.text(l10n.activityTypeAlpineSki), findsOneWidget);
+    expect(find.text(l10n.activityTypeMore), findsOneWidget);
+    // Only the favorites: the grouped list waits behind More activities.
+    expect(find.text(l10n.activityTypeGroupCycling), findsNothing);
+
+    await tester.tap(find.text(l10n.activityTypeKayaking));
+    await tester.pumpAndSettle();
+
+    expect(picked, ActivityType.kayaking);
+  });
+
+  testWidgets('reads the favorites each time it opens', (tester) async {
+    PlatformUtils.debugIsApplePlatformOverride = false;
+    var favorites = const [
+      ActivityType.run,
+      ActivityType.ride,
+      ActivityType.walk,
+      ActivityType.hike,
+    ];
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ActivityTypePicker(
+            selectedType: ActivityType.run,
+            readFavoriteTypes: () => favorites,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    favorites = const [
+      ActivityType.run,
+      ActivityType.ride,
+      ActivityType.walk,
+      ActivityType.snowboard,
+    ];
+
+    await tester.tap(find.text(l10n.activityTypeRun));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.activityTypeSnowboard), findsOneWidget);
+    expect(find.text(l10n.activityTypeHike), findsNothing);
+  });
+
+  testWidgets('opens every type grouped by sport from More activities', (
     tester,
   ) async {
     PlatformUtils.debugIsApplePlatformOverride = false;
@@ -41,6 +114,8 @@ void main() {
     await pump(tester, onChanged: (type) => picked = type);
 
     await tester.tap(find.text(l10n.activityTypeRun));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.activityTypeMore));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.activityTypeGroupRunning), findsOneWidget);
@@ -78,7 +153,24 @@ void main() {
     await tester.tap(find.text(l10n.activityTypeRun));
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.activityTypeGroupCycling), findsNothing);
+    expect(find.text(l10n.activityTypeMore), findsNothing);
+  });
+
+  testWidgets('lists the favorites in an action sheet on Apple platforms', (
+    tester,
+  ) async {
+    PlatformUtils.debugIsApplePlatformOverride = true;
+    ActivityType? picked;
+    await pump(tester, onChanged: (type) => picked = type);
+
+    await tester.tap(find.text(l10n.activityTypeRun));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.activityTypeMore));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.activityTypeTrackRun));
+    await tester.pumpAndSettle();
+
+    expect(picked, ActivityType.trackRun);
   });
 
   testWidgets('keeps the selection when the sheet is dismissed', (
@@ -93,6 +185,24 @@ void main() {
     await tester.tapAt(const Offset(2, 2));
     await tester.pumpAndSettle();
 
+    expect(picked, isNull);
+  });
+
+  testWidgets('keeps the selection when the grouped sheet is dismissed', (
+    tester,
+  ) async {
+    PlatformUtils.debugIsApplePlatformOverride = false;
+    ActivityType? picked;
+    await pump(tester, onChanged: (type) => picked = type);
+
+    await tester.tap(find.text(l10n.activityTypeRun));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.activityTypeMore));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(2, 2));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.activityTypeGroupCycling), findsNothing);
     expect(picked, isNull);
   });
 }

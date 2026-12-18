@@ -812,6 +812,9 @@ class AppLocalizationsNb extends AppLocalizations {
   String get activityTypeGroupWinter => 'Vintersport';
 
   @override
+  String get activityTypeMore => 'Flere aktiviteter';
+
+  @override
   String get activityUploadFailed => 'Opplasting mislyktes';
 
   @override
@@ -1885,6 +1888,22 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Delstrekninger vises under opptaket, og lydmeldinger leses opp ved slutten av hver delstrekning.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Favorittaktiviteter';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Aktivitetene som vises først';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Disse fire aktivitetene vises først når du velger en aktivitet, i appen og på klokken. De andre finner du under Flere aktiviteter.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Favoritt $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

@@ -6,17 +6,47 @@ import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A field that shows the selected [ActivityType] and opens the list of types,
-/// grouped by sport, to change it.
+/// Asks the user to pick one of every [ActivityType], grouped by sport, with
+/// [selected] marked. Resolves to `null` when dismissed.
+Future<ActivityType?> showAllActivityTypesPicker(
+  BuildContext context, {
+  required ActivityType selected,
+}) {
+  final l10n = AppLocalizations.of(context)!;
+  return showAdaptiveChoicePicker<ActivityType>(
+    context: context,
+    title: l10n.activityTypeLabel,
+    cancelLabel: l10n.cancel,
+    selected: selected,
+    choices: [
+      for (final type in ActivityType.values)
+        AdaptiveChoice(
+          value: type,
+          label: type.localizedLabel(l10n),
+          sectionTitle: type.group.localizedLabel(l10n),
+        ),
+    ],
+  );
+}
+
+/// A field that shows the selected [ActivityType] and opens the favorite
+/// types, with "More activities" leading to every type grouped by sport, to
+/// change it.
 class ActivityTypePicker extends StatelessWidget {
   const ActivityTypePicker({
     super.key,
     required this.selectedType,
+    required this.readFavoriteTypes,
     required this.onChanged,
     this.enabled = true,
   });
 
   final ActivityType selectedType;
+
+  /// The favorite types, read each time the picker opens so a change made in
+  /// Settings shows the next time.
+  final List<ActivityType> Function() readFavoriteTypes;
+
   final ValueChanged<ActivityType>? onChanged;
   final bool enabled;
 
@@ -27,20 +57,32 @@ class ActivityTypePicker extends StatelessWidget {
     final open = onSelected == null
         ? null
         : () async {
-            final selected = await showAdaptiveChoicePicker<ActivityType>(
+            final choice = await showAdaptiveChoicePicker<_PickerChoice>(
               context: context,
               title: l10n.activityTypeLabel,
               cancelLabel: l10n.cancel,
-              selected: selectedType,
+              selected: _PickerChoice(selectedType),
               choices: [
-                for (final type in ActivityType.values)
+                for (final type in readFavoriteTypes())
                   AdaptiveChoice(
-                    value: type,
+                    value: _PickerChoice(type),
                     label: type.localizedLabel(l10n),
-                    sectionTitle: type.group.localizedLabel(l10n),
                   ),
+                AdaptiveChoice(
+                  value: const _PickerChoice(null),
+                  label: l10n.activityTypeMore,
+                ),
               ],
             );
+            if (choice == null || !context.mounted) {
+              return;
+            }
+            final selected =
+                choice.type ??
+                await showAllActivityTypesPicker(
+                  context,
+                  selected: selectedType,
+                );
             if (selected != null) {
               onSelected(selected);
             }
@@ -150,4 +192,19 @@ class _CupertinoActivityTypeField extends StatelessWidget {
       ),
     );
   }
+}
+
+/// An entry of the favorites list: a favorite type, or "More activities"
+/// when [type] is `null`.
+class _PickerChoice {
+  const _PickerChoice(this.type);
+
+  final ActivityType? type;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _PickerChoice && other.type == type;
+
+  @override
+  int get hashCode => type.hashCode;
 }

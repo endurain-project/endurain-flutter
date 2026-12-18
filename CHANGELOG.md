@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - On a Wear OS watch with a spare button free for apps, pressing it marks a lap.
 - On an Apple Watch Ultra with Endurain chosen for the Action button's Workout action, the Action button starts a workout and then marks laps; pressing it with the side button pauses and resumes.
 - Wear OS and Apple Watch record every activity type the phone does, not only run, ride, walk and hike. A pace shows for the activities on foot and a speed for the others, and the default split of every cycling type is 5 km or 5 mi, as on the phone.
+- A "Favorite activities" setting to choose the four activities listed first when you pick one. The phone's activity picker shows them with a "More activities" entry that opens every type grouped by sport, and the Wear OS and Apple Watch start screens show them with a "More activities" screen. The watches follow the phone's choice and list run, ride, walk and hike until the phone has sent it.
 
 ### Changed
 

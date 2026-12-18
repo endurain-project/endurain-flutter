@@ -815,6 +815,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityTypeGroupWinter => 'Зимові види спорту';
 
   @override
+  String get activityTypeMore => 'Більше активностей';
+
+  @override
   String get activityUploadFailed => 'Помилка завантаження';
 
   @override
@@ -1882,6 +1885,22 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Відрізки показуються під час запису, а оголошення озвучуються наприкінці кожного відрізка.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Улюблені активності';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Активності, що показуються першими';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Ці чотири активності показуються першими, коли ви вибираєте активність, у застосунку та на годиннику. Решта — у розділі «Більше активностей».';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Улюблена $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

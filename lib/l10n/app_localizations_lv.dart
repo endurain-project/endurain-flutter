@@ -816,6 +816,9 @@ class AppLocalizationsLv extends AppLocalizations {
   String get activityTypeGroupWinter => 'Ziemas sports';
 
   @override
+  String get activityTypeMore => 'Vairāk aktivitāšu';
+
+  @override
   String get activityUploadFailed => 'Augšupielāde neizdevās';
 
   @override
@@ -1889,6 +1892,22 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Posmi tiek rādīti ieraksta laikā, un paziņojumi tiek izrunāti katra posma beigās.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Iecienītās aktivitātes';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Aktivitātes, kas parādītas vispirms';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Šīs četras aktivitātes tiek parādītas vispirms, kad izvēlaties aktivitāti, lietotnē un pulkstenī. Pārējās ir sadaļā Vairāk aktivitāšu.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Iecienītā $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

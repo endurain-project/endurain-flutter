@@ -823,6 +823,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityTypeGroupWinter => 'Téli sportok';
 
   @override
+  String get activityTypeMore => 'További tevékenységek';
+
+  @override
   String get activityUploadFailed => 'A feltöltés sikertelen';
 
   @override
@@ -1896,6 +1899,22 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'A szakaszok rögzítés közben jelennek meg, a bemondások pedig minden szakasz végén hangzanak el.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Kedvenc tevékenységek';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Az elsőként megjelenő tevékenységek';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Ez a négy tevékenység jelenik meg elsőként, amikor tevékenységet választ, az alkalmazásban és az óráján. A többi a További tevékenységek alatt található.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return '$position. kedvenc';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

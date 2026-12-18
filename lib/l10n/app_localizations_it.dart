@@ -821,6 +821,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get activityTypeGroupWinter => 'Sport invernali';
 
   @override
+  String get activityTypeMore => 'Altre attività';
+
+  @override
   String get activityUploadFailed => 'Caricamento non riuscito';
 
   @override
@@ -1908,6 +1911,22 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'I parziali vengono mostrati durante la registrazione e gli annunci vengono pronunciati alla fine di ciascuno.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Attività preferite';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Le attività mostrate per prime';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Queste quattro attività sono mostrate per prime quando scegli un\'attività, nell\'app e sull\'orologio. Le altre si trovano in Altre attività.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Preferita $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

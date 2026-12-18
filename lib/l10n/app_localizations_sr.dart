@@ -816,6 +816,9 @@ class AppLocalizationsSr extends AppLocalizations {
   String get activityTypeGroupWinter => 'Зимски спортови';
 
   @override
+  String get activityTypeMore => 'Више активности';
+
+  @override
   String get activityUploadFailed => 'Отпремање није успело';
 
   @override
@@ -1902,6 +1905,21 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Деонице се приказују током снимања, а обавештења се изговарају на крају сваке деонице.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Омиљене активности';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle => 'Активности приказане прве';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Ове четири активности приказују се прве када бирате активност, у апликацији и на сату. Остале су под Више активности.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Омиљена $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>
