@@ -4,9 +4,12 @@ import 'dart:io';
 import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
+import 'package:endurain/core/utils/gpx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
+import 'package:endurain/features/activity/services/activity_upload_file.dart';
 import 'package:endurain/features/activity/services/activity_upload_queue.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
 import 'package:endurain/features/activity/services/uploaded_activity_metrics_service.dart';
@@ -36,6 +39,8 @@ void main() {
     ActivityFileFormat format = ActivityFileFormat.tcx,
     String id = 'activity_1',
     String? profileId = 'profile-1',
+    String contents = '<file />',
+    List<RecordingLap> laps = const [],
   }) async {
     final record = LocalActivityRecord(
       id: id,
@@ -48,7 +53,7 @@ void main() {
       activityFileName: await repository.writeActivityFile(
         id: id,
         format: format,
-        contents: '<file />',
+        contents: contents,
       ),
       uploadStatus: LocalActivityUploadStatus.pending,
       createdAt: DateTime.utc(2026, 6, 2, 10, 31),
@@ -56,7 +61,7 @@ void main() {
       connectionOrigin: 'https://example.test',
       connectionProfileId: profileId,
     );
-    await repository.upsert(record);
+    await repository.upsertWithLaps(record, laps);
     return record;
   }
 
@@ -65,6 +70,94 @@ void main() {
       .performUploadAttempt(record: record, repository: repository);
 
   group('after an upload', () {
+    group('of a GPX recording with laps', () {
+      late Directory temporary;
+
+      setUp(() async {
+        temporary = await Directory.systemTemp.createTemp('upload_laps_');
+        server.uploadFiles = ActivityUploadFiles(
+          temporaryDirectoryProvider: () async => temporary,
+        );
+      });
+
+      tearDown(() => temporary.delete(recursive: true));
+
+      final start = DateTime.utc(2026, 6, 2, 10);
+      final gpx = buildGpxDocument(
+        name: 'walk',
+        type: 'walk',
+        segments: [
+          [
+            GpxTrackPoint(latitude: 41, longitude: -8.6, time: start),
+            GpxTrackPoint(
+              latitude: 41.01,
+              longitude: -8.6,
+              time: start.add(const Duration(minutes: 20)),
+            ),
+          ],
+        ],
+      );
+      final laps = [
+        RecordingLap(
+          number: 1,
+          startedAt: start,
+          durationSeconds: 600,
+          distanceMeters: 500,
+        ),
+        RecordingLap(
+          number: 2,
+          startedAt: start.add(const Duration(minutes: 10)),
+          durationSeconds: 1200,
+          distanceMeters: 612,
+        ),
+      ];
+
+      test('sends a TCX with the laps and sets the type of a walk', () async {
+        final record = await pendingRecord(
+          ActivityType.walk,
+          format: ActivityFileFormat.gpx,
+          contents: gpx,
+          laps: laps,
+        );
+
+        final result = await upload(record);
+
+        expect(server.uploadedPaths, [endsWith('activity_1.tcx')]);
+        expect(
+          '<Lap '.allMatches(server.uploadedDocuments.single),
+          hasLength(2),
+        );
+        expect(File(server.uploadedPaths.single).existsSync(), isFalse);
+        expect(server.edits, [
+          [
+            'server-1',
+            ActivityType.walk,
+            '"4"',
+            'https://example.test',
+            'profile-1',
+          ],
+        ]);
+        expect(result.uploadStatus, LocalActivityUploadStatus.uploaded);
+        expect(await repository.hasActivityFile(result), isTrue);
+      });
+
+      test('sends a TCX with the laps of a run without editing it', () async {
+        server.type = 'run';
+        final record = await pendingRecord(
+          ActivityType.run,
+          format: ActivityFileFormat.gpx,
+          contents: gpx,
+          laps: laps,
+        );
+
+        final result = await upload(record);
+
+        expect(server.uploadedPaths, [endsWith('activity_1.tcx')]);
+        expect(server.edits, isEmpty);
+        expect(result.pendingServerTypeActivityId, isNull);
+      });
+    });
+
     for (final type in [ActivityType.walk, ActivityType.hike]) {
       test('sets the type of a TCX ${type.name} the server calls a workout, '
           'with the one read of it', () async {
@@ -288,14 +381,27 @@ class _FakeServer {
   AppException? editError;
   int uploads = 0;
   int reads = 0;
+  ActivityUploadFiles? uploadFiles;
+  final List<String> uploadedPaths = [];
+  final List<String> uploadedDocuments = [];
   final List<List<Object?>> edits = [];
 
   ActivityUploadService service() => ActivityUploadService(
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
     pollPolicy: IngestionPollPolicy(delay: (_, _) async {}),
+    uploadFiles: uploadFiles,
     uploadFile:
-        (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
+        (
+          _,
+          path,
+          _, {
+          idempotencyKey,
+          expectedOrigin,
+          expectedProfileId,
+        }) async {
           uploads++;
+          uploadedPaths.add(path);
+          uploadedDocuments.add(await File(path).readAsString());
           return http.StreamedResponse(
             Stream.value(utf8.encode('{"id": "job-1"}')),
             202,

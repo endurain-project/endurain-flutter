@@ -13,13 +13,30 @@ enum TcxSport {
   final String value;
 }
 
-/// A trackpoint of an activity recorded without GPS: a time, and the heart
-/// rate at it when known.
+/// A TCX trackpoint: a time, and what is known at it. An activity recorded
+/// without GPS has no position.
 class TcxTrackPoint {
-  const TcxTrackPoint({required this.time, this.heartRate});
+  const TcxTrackPoint({
+    required this.time,
+    this.latitude,
+    this.longitude,
+    this.altitudeMeters,
+    this.heartRate,
+    this.cadence,
+    this.powerWatts,
+  });
 
   final DateTime time;
+
+  /// The position, written only when both are known.
+  final double? latitude;
+  final double? longitude;
+  final double? altitudeMeters;
   final int? heartRate;
+
+  /// Cadence as a GPX holds it: on foot, the rate of one leg.
+  final int? cadence;
+  final int? powerWatts;
 }
 
 /// [value] as a TCX lap holds it: the file writes a lap's time and distance
@@ -60,10 +77,6 @@ List<List<TcxTrackPoint>> tcxTracksSpanning({
 /// [distanceMeters] as the distance of the activity, and [startedAt] as its
 /// start. The gap between two tracks is a pause.
 ///
-/// No `Calories` element is written: the server keeps calories a file holds as
-/// recorded and never estimates them, so a 0 would pin the activity at 0 kcal,
-/// whereas without it the server estimates them as it does for a GPX file.
-///
 /// Throws [ArgumentError] when [tracks] is empty or holds an empty track, as
 /// the TCX schema needs a trackpoint in each track.
 String buildTcxDocument({
@@ -80,49 +93,152 @@ String buildTcxDocument({
       'must hold at least one track, each with a trackpoint',
     );
   }
-  final start = gpxFormatTimestamp(startedAt);
-  final buffer = StringBuffer()
-    ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
-    ..writeln(
-      '<TrainingCenterDatabase '
-      'xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">',
-    )
-    ..writeln('  <Activities>')
-    ..writeln('    <Activity Sport="${sport.value}">')
-    ..writeln('      <Id>$start</Id>')
-    ..writeln('      <Lap StartTime="$start">')
-    ..writeln(
-      '        <TotalTimeSeconds>'
-      '${gpxFormatDecimal(tcxLapValue(totalTimeSeconds), maxFractionDigits: 1)}'
-      '</TotalTimeSeconds>',
-    )
-    ..writeln(
-      '        <DistanceMeters>'
-      '${gpxFormatDecimal(tcxLapValue(distanceMeters), maxFractionDigits: 1)}'
-      '</DistanceMeters>',
-    )
-    ..writeln('        <Intensity>Active</Intensity>')
-    ..writeln('        <TriggerMethod>Manual</TriggerMethod>');
+  final buffer = StringBuffer();
+  final writer = TcxDocumentWriter(buffer)
+    ..writeHeader(sport: sport, startedAt: startedAt)
+    ..beginLap(
+      startedAt: startedAt,
+      totalTimeSeconds: totalTimeSeconds,
+      distanceMeters: distanceMeters,
+    );
   for (final track in tracks) {
-    buffer.writeln('        <Track>');
-    for (final point in track) {
-      buffer
-        ..writeln('          <Trackpoint>')
-        ..writeln('            <Time>${gpxFormatTimestamp(point.time)}</Time>');
-      if (point.heartRate case final heartRate?) {
-        buffer
-          ..writeln('            <HeartRateBpm>')
-          ..writeln('              <Value>$heartRate</Value>')
-          ..writeln('            </HeartRateBpm>');
-      }
-      buffer.writeln('          </Trackpoint>');
-    }
-    buffer.writeln('        </Track>');
+    writer.beginTrack();
+    track.forEach(writer.writePoint);
+    writer.endTrack();
   }
-  buffer
-    ..writeln('      </Lap>')
-    ..writeln('    </Activity>')
-    ..writeln('  </Activities>')
-    ..writeln('</TrainingCenterDatabase>');
+  writer
+    ..endLap()
+    ..writeFooter();
   return buffer.toString();
+}
+
+/// Writes a TCX document piece by piece to a [StringSink], so a long track can
+/// be streamed to a file instead of being held in memory as one string.
+///
+/// Call [writeHeader]; then for each lap [beginLap], [beginTrack],
+/// [writePoint] and [endTrack] for each of its tracks, and [endLap]; then
+/// [writeFooter].
+///
+/// A lap is written with `Intensity` Active and `TriggerMethod` Manual. No
+/// `Calories` element is written: the server keeps calories a file holds as
+/// recorded and never estimates them, so a 0 would pin the activity at 0 kcal,
+/// whereas without it the server estimates them as it does for a GPX file.
+class TcxDocumentWriter {
+  /// [cadenceOnFoot] writes a point's cadence as the run cadence of the
+  /// activity extension rather than as a pedalling cadence.
+  TcxDocumentWriter(this._sink, {bool cadenceOnFoot = false})
+    : _cadenceOnFoot = cadenceOnFoot;
+
+  final StringSink _sink;
+  final bool _cadenceOnFoot;
+
+  /// The activity extension holding a point's run cadence and power.
+  static const String _activityExtensionNamespace =
+      'http://www.garmin.com/xmlschemas/ActivityExtension/v2';
+
+  /// [startedAt] is the activity's `Id`.
+  void writeHeader({required TcxSport sport, required DateTime startedAt}) {
+    _sink
+      ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
+      ..writeln(
+        '<TrainingCenterDatabase '
+        'xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">',
+      )
+      ..writeln('  <Activities>')
+      ..writeln('    <Activity Sport="${sport.value}">')
+      ..writeln('      <Id>${gpxFormatTimestamp(startedAt)}</Id>');
+  }
+
+  /// Opens a lap; the server reads [totalTimeSeconds] as its moving time and
+  /// [distanceMeters] as its distance, both as [tcxLapValue] rounds them.
+  void beginLap({
+    required DateTime startedAt,
+    required double totalTimeSeconds,
+    required double distanceMeters,
+  }) {
+    _sink
+      ..writeln('      <Lap StartTime="${gpxFormatTimestamp(startedAt)}">')
+      ..writeln(
+        '        <TotalTimeSeconds>'
+        '${gpxFormatDecimal(tcxLapValue(totalTimeSeconds), maxFractionDigits: 1)}'
+        '</TotalTimeSeconds>',
+      )
+      ..writeln(
+        '        <DistanceMeters>'
+        '${gpxFormatDecimal(tcxLapValue(distanceMeters), maxFractionDigits: 1)}'
+        '</DistanceMeters>',
+      )
+      ..writeln('        <Intensity>Active</Intensity>')
+      ..writeln('        <TriggerMethod>Manual</TriggerMethod>');
+  }
+
+  void beginTrack() => _sink.writeln('        <Track>');
+
+  void endTrack() => _sink.writeln('        </Track>');
+
+  void endLap() => _sink.writeln('      </Lap>');
+
+  void writeFooter() {
+    _sink
+      ..writeln('    </Activity>')
+      ..writeln('  </Activities>')
+      ..writeln('</TrainingCenterDatabase>');
+  }
+
+  /// Writes [point] in the order the TCX schema sets: time, position,
+  /// altitude, heart rate, cadence, then the activity extension.
+  void writePoint(TcxTrackPoint point) {
+    _sink
+      ..writeln('          <Trackpoint>')
+      ..writeln('            <Time>${gpxFormatTimestamp(point.time)}</Time>');
+    if ((point.latitude, point.longitude) case (
+      final latitude?,
+      final longitude?,
+    )) {
+      _sink
+        ..writeln('            <Position>')
+        ..writeln(
+          '              <LatitudeDegrees>'
+          '${gpxFormatCoordinate(latitude)}</LatitudeDegrees>',
+        )
+        ..writeln(
+          '              <LongitudeDegrees>'
+          '${gpxFormatCoordinate(longitude)}</LongitudeDegrees>',
+        )
+        ..writeln('            </Position>');
+    }
+    if (point.altitudeMeters case final altitude?) {
+      _sink.writeln(
+        '            <AltitudeMeters>'
+        '${gpxFormatElevation(altitude)}</AltitudeMeters>',
+      );
+    }
+    if (point.heartRate case final heartRate?) {
+      _sink
+        ..writeln('            <HeartRateBpm>')
+        ..writeln('              <Value>$heartRate</Value>')
+        ..writeln('            </HeartRateBpm>');
+    }
+    final cadence = point.cadence;
+    if (cadence != null && !_cadenceOnFoot) {
+      _sink.writeln('            <Cadence>$cadence</Cadence>');
+    }
+    final runCadence = _cadenceOnFoot ? cadence : null;
+    final power = point.powerWatts;
+    if (runCadence != null || power != null) {
+      _sink
+        ..writeln('            <Extensions>')
+        ..writeln('              <TPX xmlns="$_activityExtensionNamespace">');
+      if (runCadence != null) {
+        _sink.writeln('                <RunCadence>$runCadence</RunCadence>');
+      }
+      if (power != null) {
+        _sink.writeln('                <Watts>$power</Watts>');
+      }
+      _sink
+        ..writeln('              </TPX>')
+        ..writeln('            </Extensions>');
+    }
+    _sink.writeln('          </Trackpoint>');
+  }
 }
