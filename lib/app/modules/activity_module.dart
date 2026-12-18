@@ -255,11 +255,13 @@ class ActivityModule {
   ///
   /// [removeImportProvenance] clears any health-import provenance when a local
   /// activity is deleted; the composition root supplies the health default.
-  /// Other overrides (typically injected in tests) take precedence over the
-  /// app-lifetime services wired here.
+  /// [accountChanges] fires on sign-in and sign-out, so the history reloads
+  /// for the account then signed in. Other overrides (typically injected in
+  /// tests) take precedence over the app-lifetime services wired here.
   LocalActivityHistoryController createHistoryController({
     required Future<void> Function(String localActivityId)
     removeImportProvenance,
+    required Listenable accountChanges,
     LocalActivityRepository? repository,
     ActivityUploadService? uploadService,
     ShareService? shareService,
@@ -267,6 +269,7 @@ class ActivityModule {
   }) {
     return LocalActivityHistoryController(
       activeConnectionProfile: _auth.session.getConnectionProfile,
+      accountChanges: accountChanges,
       repository: repository ?? localActivities,
       uploadService: uploadService ?? upload,
       shareService: shareService ?? _infra.share,

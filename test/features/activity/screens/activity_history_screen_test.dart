@@ -383,6 +383,7 @@ void main() {
       final repository = _InMemoryHistoryRepository(45);
       final controller = LocalActivityHistoryController(
         activeConnectionProfile: () async => null,
+        accountChanges: ChangeNotifier(),
         repository: repository,
         uploadService: ActivityUploadService(),
         shareService: FakeShareService(),
@@ -605,6 +606,7 @@ class _LoadedEmptyHistoryController extends LocalActivityHistoryController {
   _LoadedEmptyHistoryController()
     : super(
         activeConnectionProfile: () async => null,
+        accountChanges: ChangeNotifier(),
         repository: LocalActivityRepository(
           supportDirectoryProvider: () async => throw StateError('unused'),
         ),
@@ -635,6 +637,7 @@ class _LoadedHistoryController extends LocalActivityHistoryController {
     this.loadMoreCallback,
   }) : super(
          activeConnectionProfile: () async => null,
+         accountChanges: ChangeNotifier(),
          repository: LocalActivityRepository(
            supportDirectoryProvider: () async => throw StateError('unused'),
          ),
@@ -673,6 +676,7 @@ class _ErrorHistoryController extends LocalActivityHistoryController {
   _ErrorHistoryController()
     : super(
         activeConnectionProfile: () async => null,
+        accountChanges: ChangeNotifier(),
         repository: LocalActivityRepository(
           supportDirectoryProvider: () async => throw StateError('unused'),
         ),
@@ -701,6 +705,7 @@ class _LoadingHistoryController extends LocalActivityHistoryController {
   _LoadingHistoryController()
     : super(
         activeConnectionProfile: () async => null,
+        accountChanges: ChangeNotifier(),
         repository: LocalActivityRepository(
           supportDirectoryProvider: () async => throw StateError('unused'),
         ),
@@ -772,6 +777,7 @@ class _RetentionHistoryController extends LocalActivityHistoryController {
   _RetentionHistoryController(ActivityRetentionSettingsRepository retention)
     : super(
         activeConnectionProfile: () async => null,
+        accountChanges: ChangeNotifier(),
         repository: LocalActivityRepository(
           supportDirectoryProvider: () async => throw StateError('unused'),
         ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:isolate';
 import 'dart:math';
 import 'dart:ui';
@@ -14,6 +15,7 @@ import 'package:endurain/features/activity/repositories/local_activity_repositor
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
 import 'package:endurain/features/activity/services/gpx_route_parser.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
+import 'package:flutter/foundation.dart';
 
 /// GPX documents larger than this (in UTF-16 code units) are parsed on a
 /// background isolate; smaller ones parse faster inline than an isolate spawn.
@@ -24,6 +26,7 @@ GpxRoute? _parseGpxRoute(String gpx) => const GpxRouteParser().parse(gpx);
 class LocalActivityHistoryController extends SafeNotifier {
   LocalActivityHistoryController({
     required this._activeConnectionProfile,
+    required this._accountChanges,
     required this._repository,
     required ActivityUploadService uploadService,
     required this._shareService,
@@ -34,13 +37,21 @@ class LocalActivityHistoryController extends SafeNotifier {
   }) : _uploadService = uploadService,
        _now = now ?? DateTime.now,
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
-       _removeImportProvenance = removeImportProvenance;
+       _removeImportProvenance = removeImportProvenance {
+    // A sign-out can leave the history open: both session modes stay on
+    // home, which this screen is pushed over.
+    _accountChanges.addListener(_reloadForAccount);
+  }
 
   static const int _pageSize = 20;
 
   /// The signed-in account, `null` when none is: the history lists only the
   /// records it may see ([LocalActivityRecord.isVisibleTo]).
   final Future<ConnectionProfile?> Function() _activeConnectionProfile;
+
+  /// Fires when the signed-in account may have changed; the history then
+  /// reloads what it shows for the account signed in.
+  final Listenable _accountChanges;
   final LocalActivityRepository _repository;
   final ActivityUploadService _uploadService;
   final ShareService _shareService;
@@ -50,6 +61,9 @@ class LocalActivityHistoryController extends SafeNotifier {
   final Future<void> Function(String localActivityId)? _removeImportProvenance;
 
   List<LocalActivityRecord> _records = const [];
+
+  /// The record [loadRecord] shows, or `null` while the paged list is shown.
+  String? _recordId;
   Set<String> _busyRecordIds = const {};
 
   /// Loaders in flight; [isLoading] holds until the last one ends.
@@ -168,6 +182,7 @@ class LocalActivityHistoryController extends SafeNotifier {
   }
 
   Future<void> _reloadFromStart(int limit) async {
+    _recordId = null;
     final generation = ++_listGeneration;
     _beginLoad();
     try {
@@ -192,6 +207,7 @@ class LocalActivityHistoryController extends SafeNotifier {
 
   /// Loads one record for a details route without depending on list paging.
   Future<void> loadRecord(String id) async {
+    _recordId = id;
     final generation = ++_listGeneration;
     _beginLoad();
     try {
@@ -235,6 +251,18 @@ class LocalActivityHistoryController extends SafeNotifier {
     } finally {
       _endLoad();
     }
+  }
+
+  /// Re-reads what is shown, from the start, so no row or page read for the
+  /// earlier account stays.
+  void _reloadForAccount() {
+    if (isDisposed) {
+      return;
+    }
+    unawaited(switch (_recordId) {
+      final id? => loadRecord(id),
+      null => _reloadFromStart(max(_records.length, _pageSize)),
+    });
   }
 
   void _beginLoad({bool clearError = true}) {
@@ -374,8 +402,10 @@ class LocalActivityHistoryController extends SafeNotifier {
 
   Future<void> _refreshRecord(String id) async {
     final updated = await _repository.get(id);
+    final profile = await _activeConnectionProfile();
     final index = _records.indexWhere((record) => record.id == id);
-    if (updated == null) {
+    // The attempt may have signed the account out (a rejected token refresh).
+    if (updated == null || !updated.isVisibleTo(profile)) {
       if (index >= 0) {
         _records = [..._records]..removeAt(index);
       }
@@ -388,6 +418,12 @@ class LocalActivityHistoryController extends SafeNotifier {
       _records = [..._records]..[index] = updated;
     }
     notify();
+  }
+
+  @override
+  void dispose() {
+    _accountChanges.removeListener(_reloadForAccount);
+    super.dispose();
   }
 
   void _setBusy(String id, {required bool busy}) {

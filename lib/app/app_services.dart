@@ -126,6 +126,7 @@ class AppServices {
   LocalActivityHistoryController createLocalActivityHistoryController() {
     return _activity.createHistoryController(
       removeImportProvenance: _health.importRepository.removeByLocalActivityId,
+      accountChanges: _connectionChanges,
       repository: _activity.localActivities,
       uploadService: _activity.upload,
       shareService: _infra.share,

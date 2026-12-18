@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- The local activity history shows only the activities of the account signed in and those recorded while no account was. Another account's activities stay on the phone and show again when that account signs back in.
+- The local activity history shows only the activities of the account signed in and those recorded while no account was. Another account's activities stay on the phone and show again when that account signs back in. A history left open when the account signs out, or when its session ends, drops that account's activities at once.
 
 ### Fixed
 

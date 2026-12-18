@@ -485,6 +485,7 @@ class _LoadingController extends LocalActivityHistoryController {
   _LoadingController()
     : super(
         activeConnectionProfile: () async => null,
+        accountChanges: ChangeNotifier(),
         repository: LocalActivityRepository(
           supportDirectoryProvider: () async => throw StateError('unused'),
         ),
@@ -509,6 +510,7 @@ class _MissingController extends LocalActivityHistoryController {
   _MissingController()
     : super(
         activeConnectionProfile: () async => null,
+        accountChanges: ChangeNotifier(),
         repository: LocalActivityRepository(
           supportDirectoryProvider: () async => throw StateError('unused'),
         ),
@@ -537,6 +539,7 @@ class _LoadedController extends LocalActivityHistoryController {
     this._busy = false,
   }) : super(
          activeConnectionProfile: () async => null,
+         accountChanges: ChangeNotifier(),
          repository: LocalActivityRepository(
            supportDirectoryProvider: () async => throw StateError('unused'),
          ),
