@@ -11,7 +11,8 @@ enum IsoTime {
     }
 
     /// Parses an ISO-8601 UTC timestamp to epoch millis, keeping the first
-    /// three digits of its fractional seconds. Returns nil on malformed input.
+    /// three characters of its fractional seconds, which must be digits.
+    /// Returns nil on malformed input, as the Kotlin `IsoTime` does.
     static func toEpochMillisExact(_ iso: String?) -> Int64? {
         guard let iso, let secondMillis = toEpochMillis(iso) else {
             return nil
@@ -19,8 +20,15 @@ enum IsoTime {
         guard let dotIndex = iso.firstIndex(of: ".") else {
             return secondMillis
         }
-        let digits = iso[iso.index(after: dotIndex)...].prefix { $0.isASCII && $0.isNumber }
-        let millisText = String(digits.prefix(3)).padding(toLength: 3, withPad: "0", startingAt: 0)
+        var fraction = iso[iso.index(after: dotIndex)...]
+        if fraction.hasSuffix("Z") {
+            fraction = fraction.dropLast()
+        }
+        let head = fraction.prefix(3)
+        guard head.allSatisfy({ $0.isASCII && $0.isNumber }) else {
+            return nil
+        }
+        let millisText = String(head).padding(toLength: 3, withPad: "0", startingAt: 0)
         return secondMillis + (Int64(millisText) ?? 0)
     }
 

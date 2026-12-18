@@ -49,7 +49,7 @@ struct LapMarkData: Codable, Equatable {
     private static func fromJson(_ json: [String: Any]) -> LapMarkData? {
         guard
             let at = json["at"] as? String,
-            IsoTime.toEpochMillis(at) != nil,
+            IsoTime.toEpochMillisExact(at) != nil,
             let number = json["elapsedSeconds"] as? NSNumber,
             // JSON booleans and fractions decode as NSNumber too.
             CFGetTypeID(number) != CFBooleanGetTypeID(),

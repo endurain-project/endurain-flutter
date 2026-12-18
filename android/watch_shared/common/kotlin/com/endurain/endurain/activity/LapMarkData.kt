@@ -62,9 +62,9 @@ data class LapMarkData(
 
 /**
  * The Lap press rule shared by the phone recorders and the watch recording:
- * a press is ignored when it comes less than a second after the previous
- * mark (the start before the first one) or adds no moving second to it, so a
- * lap is never empty.
+ * a press is ignored when the time of the previous mark (the start before the
+ * first one) cannot be read, when it comes less than a second after it, or
+ * when it adds no moving second to it, so a lap is never empty.
  */
 object LapMarkRule {
     /** A press sooner than this after the previous mark is a double tap. */
@@ -73,8 +73,7 @@ object LapMarkRule {
     /**
      * The mark for a press at [nowMillis] with [elapsedSeconds] moving
      * seconds, or `null` when the press is ignored. [startMillis] is the
-     * reference before the first mark; a reference that cannot be parsed
-     * skips the interval check.
+     * reference before the first mark.
      */
     fun next(
         previous: LapMarkData?,
@@ -84,7 +83,7 @@ object LapMarkRule {
         distanceMeters: Double? = null,
     ): LapMarkData? {
         val referenceMillis = if (previous != null) IsoTime.toEpochMillisExact(previous.at) else startMillis
-        if (referenceMillis != null && nowMillis - referenceMillis < MIN_INTERVAL_MILLIS) {
+        if (referenceMillis == null || nowMillis - referenceMillis < MIN_INTERVAL_MILLIS) {
             return null
         }
         if (elapsedSeconds <= (previous?.elapsedSeconds ?: 0)) {

@@ -114,8 +114,9 @@ class LapMarksTest {
         assertNull(LapMarkRule.next(first, 0L, 125_900L, 126))
         assertNull(LapMarkRule.next(first, 0L, 130_000L, 125))
         assertNull(LapMarkRule.next(null, 0L, 900L, 5))
-        // A start that cannot be told skips the interval check, as the phone always did.
-        assertNotNull(LapMarkRule.next(null, null, 100L, 5))
+        // Without a time to measure the interval from, the press is ignored.
+        assertNull(LapMarkRule.next(null, null, 100L, 5))
+        assertNull(LapMarkRule.next(LapMarkData("broken", 10), 0L, 125_000L, 60))
     }
 
     @Test
