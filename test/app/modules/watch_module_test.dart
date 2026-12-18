@@ -1,4 +1,5 @@
 import 'package:endurain/app/modules/watch_module.dart';
+import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/split_interval.dart';
@@ -15,6 +16,7 @@ void main() {
       ),
       MeasurementSystem.metric,
       const SplitSettings(),
+      null,
     );
 
     expect(settings.autoPauseEnabled, isTrue);
@@ -26,6 +28,7 @@ void main() {
       const MovementAutoPauseConfig(),
       MeasurementSystem.imperial,
       const SplitSettings(),
+      null,
     );
 
     expect(settings.measurementSystem, MeasurementSystem.imperial);
@@ -40,6 +43,7 @@ void main() {
       const MovementAutoPauseConfig(),
       MeasurementSystem.imperial,
       const SplitSettings().withInterval(ActivityType.run, timeSplit),
+      null,
     );
 
     expect(
@@ -55,5 +59,22 @@ void main() {
         measurementSystem: MeasurementSystem.imperial,
       ).toJson(),
     );
+  });
+
+  test('the watch apps get the signed-in account', () {
+    const account = ConnectionProfile(
+      id: 'https://a.test#me',
+      origin: 'https://a.test',
+      kind: ConnectionKind.selfHosted,
+    );
+
+    final settings = WatchModule.watchSettingsFor(
+      const MovementAutoPauseConfig(),
+      MeasurementSystem.metric,
+      const SplitSettings(),
+      account,
+    );
+
+    expect(settings.account, same(account));
   });
 }

@@ -2,6 +2,7 @@ package com.endurain.endurain.wear
 
 import android.app.Application
 import android.icu.util.ULocale
+import com.endurain.endurain.watchlink.WatchAccount
 import com.endurain.endurain.watchlink.WatchProtocol
 import com.google.android.gms.wearable.DataMap
 import org.junit.Assert.assertEquals
@@ -14,6 +15,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
+private const val ORIGIN = "https://endurain.example.test"
+private const val PROFILE_ID = "https://endurain.example.test#0b7f1c2e-4d5a-4e6b-8c9d-1f2a3b4c5d6e"
+
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class PhoneSettingsTest {
@@ -21,13 +25,19 @@ class PhoneSettingsTest {
         version: Int? = WatchProtocol.PAYLOAD_VERSION,
         measurementSystem: String? = null,
         splitIntervals: String? = null,
+        connectionOrigin: String? = null,
+        connectionProfileId: String? = null,
     ) = DataMap().apply {
         version?.let { putInt(WatchProtocol.KEY_VERSION, it) }
         putBoolean(WatchProtocol.KEY_AUTO_PAUSE_ENABLED, true)
         putInt(WatchProtocol.KEY_AUTO_PAUSE_DELAY_SECONDS, 5)
         measurementSystem?.let { putString(WatchProtocol.KEY_MEASUREMENT_SYSTEM, it) }
         splitIntervals?.let { putString(WatchProtocol.KEY_SPLIT_INTERVALS, it) }
+        connectionOrigin?.let { putString(WatchProtocol.KEY_CONNECTION_ORIGIN, it) }
+        connectionProfileId?.let { putString(WatchProtocol.KEY_CONNECTION_PROFILE_ID, it) }
     }
+
+    private val account = WatchAccount(ORIGIN, PROFILE_ID)
 
     @Test
     fun theSettingsItemCarriesTheAutoPauseChoiceAndTheUnits() {
@@ -63,6 +73,31 @@ class PhoneSettingsTest {
         // A phone app released before the splits were shared sends none: back to the defaults.
         store.save(PhoneSettings(autoPauseEnabled = true, imperialUnits = true, splitIntervals = null))
         assertNull(store.splitIntervals())
+    }
+
+    @Test
+    fun theSettingsItemNamesAnAccountOnlyWithBothItsKeys() {
+        assertEquals(account, item(connectionOrigin = ORIGIN, connectionProfileId = PROFILE_ID).phoneSettings()?.account)
+
+        assertNull(item(connectionOrigin = ORIGIN).phoneSettings()?.account)
+        assertNull(item(connectionProfileId = PROFILE_ID).phoneSettings()?.account)
+        assertNull(item(connectionOrigin = "", connectionProfileId = PROFILE_ID).phoneSettings()?.account)
+        assertNull(item(connectionOrigin = ORIGIN, connectionProfileId = "").phoneSettings()?.account)
+        // Signed out on the phone, or a phone app released before the account was shared.
+        assertNull(item().phoneSettings()?.account)
+    }
+
+    @Test
+    fun savingFollowsTheAccountOfTheLatestItem() {
+        val store = WatchSettingsPreferences(RuntimeEnvironment.getApplication())
+        assertNull(store.account())
+
+        store.save(PhoneSettings(autoPauseEnabled = true, imperialUnits = true, account = account))
+        assertEquals(account, store.account())
+
+        // Signed out on the phone: a workout started now belongs to no account.
+        store.save(PhoneSettings(autoPauseEnabled = true, imperialUnits = true, account = null))
+        assertNull(store.account())
     }
 
     @Test

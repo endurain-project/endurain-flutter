@@ -3,6 +3,7 @@ package com.endurain.endurain.watch
 import android.app.Application
 import android.os.Looper
 import com.endurain.endurain.watchlink.HandoffFileStore
+import com.endurain.endurain.watchlink.WatchAccount
 import com.endurain.endurain.watchlink.WatchProtocol
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
@@ -262,6 +263,36 @@ class WatchTransportChannelTest {
 
         assertTrue(result.succeeded)
         assertEquals(splits, link.published.single().splitIntervals)
+    }
+
+    @Test
+    fun publishingSettingsPassesTheAccountOnOnlyWithBothItsKeys() {
+        val origin = "https://endurain.example.test"
+        val profileId = "https://endurain.example.test#0b7f1c2e-4d5a-4e6b-8c9d-1f2a3b4c5d6e"
+        val cases =
+            listOf(
+                mapOf("connectionOrigin" to origin, "connectionProfileId" to profileId) to WatchAccount(origin, profileId),
+                mapOf("connectionOrigin" to origin) to null,
+                mapOf("connectionProfileId" to profileId) to null,
+                // Signed out on the phone.
+                emptyMap<String, Any>() to null,
+            )
+        for ((account, published) in cases) {
+            link.published.clear()
+
+            val result =
+                call(
+                    "publishSettings",
+                    mapOf(
+                        "version" to WatchProtocol.PAYLOAD_VERSION,
+                        "autoPauseEnabled" to false,
+                        "autoPauseDelaySeconds" to 5,
+                    ) + account,
+                )
+
+            assertTrue(result.succeeded)
+            assertEquals(published, link.published.single().account)
+        }
     }
 
     @Test

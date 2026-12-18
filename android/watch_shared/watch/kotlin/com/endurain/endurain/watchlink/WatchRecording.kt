@@ -77,6 +77,12 @@ data class WatchRecording(
      * goes on without them.
      */
     val splits: WatchSplitTracker? = null,
+    /**
+     * The phone account signed in when the workout started, kept for its
+     * whole run so a switch on the phone never moves it; null when none was,
+     * or for a recording saved before the account was kept.
+     */
+    val account: WatchAccount? = null,
 ) {
     val isPaused: Boolean
         get() = currentRunStartedAtMillis == null
@@ -141,6 +147,7 @@ data class WatchRecording(
             put("pauses", JSONArray().apply { pauses.forEach { put(it.toJson()) } })
             currentPauseStartedAtMillis?.let { put("currentPauseStartedAt", it) }
             splits?.let { put("splits", it.toJson()) }
+            putAccount(account)
         }
 
     companion object {
@@ -179,6 +186,11 @@ data class WatchRecording(
                         else -> null
                     },
                 splits = json.optJSONObject("splits")?.let(WatchSplitTracker::fromJson),
+                account =
+                    WatchAccount.of(
+                        json.opt(WatchProtocol.KEY_CONNECTION_ORIGIN),
+                        json.opt(WatchProtocol.KEY_CONNECTION_PROFILE_ID),
+                    ),
             )
         }
 
@@ -189,6 +201,13 @@ data class WatchRecording(
                 (0 until length()).mapNotNull { optJSONObject(it)?.let(WatchPause::fromJson) }
             }
     }
+}
+
+/** Puts the keys of [account] into this object, or neither when there is none. */
+internal fun JSONObject.putAccount(account: WatchAccount?) {
+    if (account == null) return
+    put(WatchProtocol.KEY_CONNECTION_ORIGIN, account.connectionOrigin)
+    put(WatchProtocol.KEY_CONNECTION_PROFILE_ID, account.connectionProfileId)
 }
 
 /**

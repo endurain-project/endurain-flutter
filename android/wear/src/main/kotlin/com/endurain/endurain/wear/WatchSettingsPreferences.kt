@@ -2,11 +2,12 @@ package com.endurain.endurain.wear
 
 import android.content.Context
 import androidx.core.content.edit
+import com.endurain.endurain.watchlink.WatchAccount
 
 /**
  * Where the watch keeps the phone's settings it follows: the auto-pause
- * choice, the units and the splits. Health Services pauses on its own, with
- * no delay to set, so the item's delay is not kept.
+ * choice, the units, the splits and the account signed in. Health Services
+ * pauses on its own, with no delay to set, so the item's delay is not kept.
  */
 interface WatchSettingsStore {
     /** Whether the phone has auto-pause on, or null while it never published its settings. */
@@ -18,10 +19,14 @@ interface WatchSettingsStore {
     /** The phone's splits as it last published them ([PhoneSettings.splitIntervals]), or null while it never did. */
     fun splitIntervals(): String?
 
+    /** The account signed in on the phone as it last published it ([PhoneSettings.account]), or null while none is. */
+    fun account(): WatchAccount?
+
     /**
      * Keeps the settings [settings] carries; an auto-pause choice or units it
      * lacks keep their last value, while splits it lacks are dropped, so the
-     * watch uses the default splits, as the Apple Watch app does.
+     * watch uses the default splits, as the Apple Watch app does. An account
+     * it lacks is dropped too: the phone signed out.
      */
     fun save(settings: PhoneSettings)
 }
@@ -37,11 +42,19 @@ class WatchSettingsPreferences(context: Context) : WatchSettingsStore {
 
     override fun splitIntervals(): String? = preferences.getString(KEY_SPLIT_INTERVALS, null)
 
+    override fun account(): WatchAccount? =
+        WatchAccount.of(
+            preferences.getString(KEY_CONNECTION_ORIGIN, null),
+            preferences.getString(KEY_CONNECTION_PROFILE_ID, null),
+        )
+
     override fun save(settings: PhoneSettings) {
         preferences.edit {
             settings.autoPauseEnabled?.let { putBoolean(KEY_AUTO_PAUSE_ENABLED, it) }
             settings.imperialUnits?.let { putBoolean(KEY_IMPERIAL_UNITS, it) }
             putString(KEY_SPLIT_INTERVALS, settings.splitIntervals)
+            putString(KEY_CONNECTION_ORIGIN, settings.account?.connectionOrigin)
+            putString(KEY_CONNECTION_PROFILE_ID, settings.account?.connectionProfileId)
         }
     }
 
@@ -52,5 +65,7 @@ class WatchSettingsPreferences(context: Context) : WatchSettingsStore {
         const val KEY_AUTO_PAUSE_ENABLED = "auto_pause_enabled"
         const val KEY_IMPERIAL_UNITS = "imperial_units"
         const val KEY_SPLIT_INTERVALS = "split_intervals"
+        const val KEY_CONNECTION_ORIGIN = "connection_origin"
+        const val KEY_CONNECTION_PROFILE_ID = "connection_profile_id"
     }
 }

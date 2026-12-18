@@ -93,6 +93,11 @@ class DataLayerWatchLink(private val context: Context) : WatchLink {
                 dataMap.putInt(WatchProtocol.KEY_AUTO_PAUSE_DELAY_SECONDS, settings.autoPauseDelaySeconds)
                 settings.measurementSystem?.let { dataMap.putString(WatchProtocol.KEY_MEASUREMENT_SYSTEM, it) }
                 settings.splitIntervals?.let { dataMap.putString(WatchProtocol.KEY_SPLIT_INTERVALS, it) }
+                // Left out while signed out, so the latest item names no account.
+                settings.account?.let {
+                    dataMap.putString(WatchProtocol.KEY_CONNECTION_ORIGIN, it.connectionOrigin)
+                    dataMap.putString(WatchProtocol.KEY_CONNECTION_PROFILE_ID, it.connectionProfileId)
+                }
             }
         // An unchanged item is not synced again, so publishing at every launch is cheap.
         await(dataClient.putDataItem(request.asPutDataRequest().setUrgent()))

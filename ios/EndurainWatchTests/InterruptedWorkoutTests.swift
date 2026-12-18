@@ -74,6 +74,37 @@ final class InterruptedWorkoutTests: XCTestCase {
         XCTAssertNil(decoded.pausedAt)
     }
 
+    // MARK: - Account
+
+    func testTheAccountTheWorkoutStartedWithSurvivesSaving() throws {
+        let account = WatchAccount(
+            origin: "https://endurain.example.test",
+            profileId: "https://endurain.example.test#profile-1"
+        )
+        let recording = WatchRecording(sessionId: "session-1", activityType: .run, startedAt: start, account: account)
+
+        let decoded = try JSONDecoder().decode(
+            WatchRecording.self,
+            from: JSONEncoder().encode(recording)
+        )
+
+        XCTAssertEqual(decoded.account, account)
+        XCTAssertEqual(decoded, recording)
+    }
+
+    func testARecordingSavedBeforeWorkoutsKeptAnAccountLoadsWithoutOne() throws {
+        let encoded = try JSONEncoder().encode(makeRecording())
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        XCTAssertNil(json["account"])
+
+        let decoded = try JSONDecoder().decode(
+            WatchRecording.self,
+            from: JSONSerialization.data(withJSONObject: json)
+        )
+
+        XCTAssertNil(decoded.account)
+    }
+
     // MARK: - Events
 
     func testEveryPauseIsAPauseAndAResumeEvent() {

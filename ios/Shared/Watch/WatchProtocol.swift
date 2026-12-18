@@ -25,6 +25,19 @@ struct WatchSettings: Equatable {
     /// `WatchProtocol.keySplitIntervals` as the phone sent it; nil when it
     /// sent none.
     var splitIntervals: String? = nil
+
+    /// The account signed in on the phone; nil while none is.
+    var account: WatchAccount? = nil
+}
+
+/// The account signed in on the phone (the Dart `ConnectionProfile`), sent
+/// with the settings. A watch workout belongs to the one signed in when it
+/// started, so the phone uploads it there even after a switch.
+struct WatchAccount: Codable, Equatable {
+    /// The server origin (`connectionOrigin`).
+    var origin: String
+    /// The profile id (`connectionProfileId`).
+    var profileId: String
 }
 
 /// Wire contract between the Endurain iPhone app and its Apple Watch app.
@@ -70,6 +83,11 @@ enum WatchProtocol {
     /// activity type API value to the Dart `SplitInterval.toJson`, as a string
     /// the phone passes on unread.
     static let keySplitIntervals = "splitIntervals"
+    /// Optional: the origin and profile id of the account signed in on the
+    /// phone, both left out while none is. A watch app that does not know
+    /// them reads the rest.
+    static let keyConnectionOrigin = "connectionOrigin"
+    static let keyConnectionProfileId = "connectionProfileId"
 
     /// The shortest auto-pause delay a settings payload may carry
     /// (`MIN_AUTO_PAUSE_DELAY_SECONDS` in `WatchProtocol.kt`).
@@ -105,12 +123,15 @@ enum WatchProtocol {
         ]
         context[keyMeasurementSystem] = settings.measurementSystem
         context[keySplitIntervals] = settings.splitIntervals
+        context[keyConnectionOrigin] = settings.account?.origin
+        context[keyConnectionProfileId] = settings.account?.profileId
         return context
     }
 
     /// The settings in a settings context or `publishSettings` arguments, or
     /// nil when the auto-pause setting is missing, malformed or of a newer
-    /// version. Units this build does not know are left out.
+    /// version. Units this build does not know are left out, and so is an
+    /// account without both a non-empty origin and profile id.
     static func settings(in payload: [String: Any]) -> WatchSettings? {
         guard let autoPause = autoPauseSettings(in: payload) else {
             return nil
@@ -119,8 +140,18 @@ enum WatchProtocol {
         return WatchSettings(
             autoPause: autoPause,
             measurementSystem: [measurementSystemMetric, measurementSystemImperial].contains(units) ? units : nil,
-            splitIntervals: payload[keySplitIntervals] as? String
+            splitIntervals: payload[keySplitIntervals] as? String,
+            account: account(in: payload)
         )
+    }
+
+    private static func account(in payload: [String: Any]) -> WatchAccount? {
+        guard let origin = payload[keyConnectionOrigin] as? String, !origin.isEmpty,
+              let profileId = payload[keyConnectionProfileId] as? String, !profileId.isEmpty
+        else {
+            return nil
+        }
+        return WatchAccount(origin: origin, profileId: profileId)
     }
 
     /// The auto-pause setting in a settings context or `publishSettings`

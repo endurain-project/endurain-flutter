@@ -1,5 +1,6 @@
 package com.endurain.endurain.wear
 
+import com.endurain.endurain.watchlink.WatchAccount
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchHeartRateReading
 import com.endurain.endurain.watchlink.WatchProtocol
@@ -1136,5 +1137,46 @@ class WorkoutRecorderTest {
 
             assertEquals(WorkoutPhase.Active(paused = true), recorder.state.value.phase)
             assertEquals(true, recorder.state.value.recording?.pausedAutomatically)
+        }
+
+    private fun account(profile: String) = WatchAccount("https://endurain.example.test", "https://endurain.example.test#$profile")
+
+    private fun handedOverSession() = JSONObject(sent.single().toString(Charsets.UTF_8)).getJSONObject("session")
+
+    @Test
+    fun aWorkoutKeepsTheAccountItStartedWithWhenThePhoneSwitchesAccounts() =
+        runTest {
+            phoneSettings.account = account("first")
+            val recorder = recorder(this, sink = HandoffSink { data, _ -> sent += data })
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+
+            phoneSettings.save(PhoneSettings(autoPauseEnabled = null, imperialUnits = null, account = account("second")))
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED))
+            runCurrent()
+            assertEquals(account("first"), store.load()!!.recording.account)
+
+            recorder.end()
+            runCurrent()
+
+            val session = handedOverSession()
+            assertEquals(account("first").connectionOrigin, session.getString(WatchProtocol.KEY_CONNECTION_ORIGIN))
+            assertEquals(account("first").connectionProfileId, session.getString(WatchProtocol.KEY_CONNECTION_PROFILE_ID))
+        }
+
+    @Test
+    fun aWorkoutStartedSignedOutNamesNoAccountEvenAfterASignIn() =
+        runTest {
+            val recorder = recorder(this, sink = HandoffSink { data, _ -> sent += data })
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+
+            phoneSettings.save(PhoneSettings(autoPauseEnabled = null, imperialUnits = null, account = account("first")))
+            recorder.end()
+            runCurrent()
+
+            val session = handedOverSession()
+            assertFalse(session.has(WatchProtocol.KEY_CONNECTION_ORIGIN))
+            assertFalse(session.has(WatchProtocol.KEY_CONNECTION_PROFILE_ID))
         }
 }

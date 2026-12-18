@@ -81,6 +81,8 @@ class AppServices {
   late final WatchModule _watch = WatchModule(
     infra: _infra,
     activity: _activity,
+    readAccount: _auth.session.getConnectionProfile,
+    accountChanges: _connectionChanges,
     saveToHealth: () => _health.saveQueue.drain(),
   );
 

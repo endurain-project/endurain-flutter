@@ -127,6 +127,21 @@ void main() {
     return payload['expected'] as Map<String, dynamic>;
   }
 
+  test(
+    'leaves a watch workout without an account to the next sign-in',
+    () async {
+      final handoff = WatchSessionHandoff.fromJson(
+        watchPayload('Wear OS hike with a pause'),
+      );
+
+      final result = await service.ingest(handoff);
+
+      final stored = await repository.get(result.localActivityId!);
+      expect(stored!.connectionOrigin, isNull);
+      expect(stored.connectionProfileId, isNull);
+    },
+  );
+
   test('ingests the envelope the Apple Watch app sends', () async {
     final handoff = WatchSessionHandoff.fromJson(
       watchPayload('Apple Watch ride with a pause'),
@@ -144,6 +159,12 @@ void main() {
     expect(stored!.activityType, ActivityType.ride);
     expect(stored.elapsedDurationSeconds, 60);
     expect(stored.pointCount, 2);
+    // The account the phone had signed in when the workout started.
+    expect(stored.connectionOrigin, 'https://endurain.example.test');
+    expect(
+      stored.connectionProfileId,
+      'https://endurain.example.test#0b7f1c2e-4d5a-4e6b-8c9d-1f2a3b4c5d6e',
+    );
     expect(
       await ledger.containsHealthWorkout(
         '6F1C2B9E-2D4A-4C3B-9E1F-0A7B5C3D2E10',

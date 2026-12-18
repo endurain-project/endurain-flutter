@@ -1,5 +1,6 @@
 import 'package:endurain/app/app_infrastructure.dart';
 import 'package:endurain/app/modules/activity_module.dart';
+import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
@@ -24,13 +25,24 @@ class WatchModule {
   WatchModule({
     required AppInfrastructure infra,
     required ActivityModule activity,
+    required Future<ConnectionProfile?> Function() readAccount,
+    required Listenable accountChanges,
     Future<void> Function()? saveToHealth,
   }) : _infra = infra,
        _activity = activity,
+       _readAccount = readAccount,
+       _accountChanges = accountChanges,
        _saveToHealth = saveToHealth;
 
   final AppInfrastructure _infra;
   final ActivityModule _activity;
+
+  /// The account signed in on the phone, which a watch workout started now
+  /// belongs to.
+  final Future<ConnectionProfile?> Function() _readAccount;
+
+  /// Fires on sign-in, sign-out and session expiry.
+  final Listenable _accountChanges;
 
   /// Saves the pending recordings to Health, those of the Wear OS app among
   /// them.
@@ -62,6 +74,7 @@ class WatchModule {
     settingsChanges: Listenable.merge([
       _infra.measurementSystemController,
       _activity.splitSettingsController,
+      _accountChanges,
     ]),
     onActivitiesIngested: () async {
       await Future.wait([
@@ -72,23 +85,26 @@ class WatchModule {
     diagnostics: _infra.diagnostics,
   );
 
-  /// The phone's auto-pause choice, units and splits, which the watch apps
-  /// follow. The units resolve against the device locale, as the app's
-  /// screens do.
+  /// The phone's auto-pause choice, units, splits and signed-in account,
+  /// which the watch apps follow. The units resolve against the device
+  /// locale, as the app's screens do.
   Future<WatchSettings> _readSettings() async => watchSettingsFor(
     await _activity.autoPauseSettings.getConfig(),
     _infra.measurementSystemController.resolve(
       PlatformDispatcher.instance.locale,
     ),
     _activity.splitSettingsController.settings,
+    await _readAccount(),
   );
 
   /// The [WatchSettings] that carry the phone's [autoPause] configuration,
-  /// [measurementSystem] and the split of every activity type in [splits].
+  /// [measurementSystem], the split of every activity type in [splits] and
+  /// the signed-in [account].
   static WatchSettings watchSettingsFor(
     MovementAutoPauseConfig autoPause,
     MeasurementSystem measurementSystem,
     SplitSettings splits,
+    ConnectionProfile? account,
   ) => WatchSettings(
     autoPauseEnabled: autoPause.enabled,
     autoPauseDelaySeconds: autoPause.pauseDelay.inSeconds,
@@ -99,6 +115,7 @@ class WatchModule {
             .intervalFor(type, measurementSystem: measurementSystem)
             .toJson(),
     },
+    account: account,
   );
 
   /// Builds the watch transport for the current platform.

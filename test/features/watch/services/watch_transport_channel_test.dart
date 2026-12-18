@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/watch/models/watch_settings.dart';
 import 'package:endurain/features/watch/models/watch_transport_event.dart';
@@ -78,6 +79,7 @@ void main() {
                 'timeSeconds': 600,
               },
             },
+            account: null,
           ),
         );
 
@@ -114,6 +116,48 @@ void main() {
       },
     );
 
+    for (final (name, account, origin, profileId) in [
+      (
+        'signed in',
+        const ConnectionProfile(
+          id: 'https://a.test#me',
+          origin: 'https://a.test',
+          kind: ConnectionKind.selfHosted,
+        ),
+        'https://a.test',
+        'https://a.test#me',
+      ),
+      ('signed out', null, null, null),
+    ]) {
+      test('sends the account a watch workout belongs to: $name', () async {
+        final calls = <MethodCall>[];
+        messenger.setMockMethodCallHandler(methodChannel, (call) async {
+          calls.add(call);
+          return null;
+        });
+
+        await MethodChannelWatchTransport().publishSettings(
+          WatchSettings(
+            autoPauseEnabled: false,
+            autoPauseDelaySeconds: 5,
+            measurementSystem: MeasurementSystem.metric,
+            splitIntervals: const {},
+            account: account,
+          ),
+        );
+
+        final arguments = calls.single.arguments as Map<Object?, Object?>;
+        expect(
+          arguments[WatchTransportChannelContract.argConnectionOrigin],
+          origin,
+        );
+        expect(
+          arguments[WatchTransportChannelContract.argConnectionProfileId],
+          profileId,
+        );
+      });
+    }
+
     test(
       'publishing settings is a no-op without the native transport',
       () async {
@@ -123,6 +167,7 @@ void main() {
             autoPauseDelaySeconds: 5,
             measurementSystem: MeasurementSystem.metric,
             splitIntervals: {},
+            account: null,
           ),
         );
       },

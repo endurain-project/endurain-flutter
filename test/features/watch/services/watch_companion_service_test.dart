@@ -134,6 +134,7 @@ void main() {
     autoPauseDelaySeconds: 10,
     measurementSystem: MeasurementSystem.metric,
     splitIntervals: {},
+    account: null,
   );
   Future<WatchSettings> readSettings() async => settings;
 

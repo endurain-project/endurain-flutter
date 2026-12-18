@@ -48,6 +48,14 @@ class WatchTransportChannelContract {
   /// [argMeasurementSystem].
   static const String argSplitIntervals = 'splitIntervals';
 
+  /// The origin and profile id of the account signed in on the phone, which
+  /// a watch workout started now belongs to (the session's
+  /// `connectionOrigin` and `connectionProfileId` in the handoff). Both are
+  /// left out while no account is signed in. Optional, like
+  /// [argMeasurementSystem].
+  static const String argConnectionOrigin = 'connectionOrigin';
+  static const String argConnectionProfileId = 'connectionProfileId';
+
   // Event payload keys.
   static const String eventType = 'type';
   static const String eventLinkStatus = 'linkStatus';
@@ -237,6 +245,10 @@ class MethodChannelWatchTransport implements WatchTransportAdapter {
           WatchTransportChannelContract.argSplitIntervals: jsonEncode(
             settings.splitIntervals,
           ),
+          if (settings.account case final account?) ...{
+            WatchTransportChannelContract.argConnectionOrigin: account.origin,
+            WatchTransportChannelContract.argConnectionProfileId: account.id,
+          },
         },
       );
     } on MissingPluginException {

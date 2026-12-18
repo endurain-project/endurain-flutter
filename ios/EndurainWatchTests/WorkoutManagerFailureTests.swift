@@ -135,6 +135,64 @@ final class WorkoutManagerFailureTests: XCTestCase {
         XCTAssertNotNil(manager.errorMessage)
     }
 
+    private func signIn(_ account: WatchAccount?) {
+        var settings = WatchSettings(autoPause: .disabled, measurementSystem: nil)
+        settings.account = account
+        manager.phoneLink.receive(applicationContext: WatchProtocol.settingsContext(settings))
+    }
+
+    private func queuedSession() throws -> [String: Any] {
+        let entry = try XCTUnwrap(try outbox.entries().first)
+        let envelope = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(contentsOf: entry.url)) as? [String: Any]
+        )
+        return try XCTUnwrap(envelope["session"] as? [String: Any])
+    }
+
+    func testAWorkoutBelongsToTheAccountSignedInWhenItStartedRecording() async throws {
+        let first = WatchAccount(origin: "https://a.example.test", profileId: "https://a.example.test#1")
+        signIn(first)
+        let session = try makeSession()
+        manager.adopt(session, in: .running, saved: nil)
+        // The phone switches account before the workout ends.
+        signIn(WatchAccount(origin: "https://b.example.test", profileId: "https://b.example.test#2"))
+
+        await manager.handleSessionFailure(SessionFailure(), from: ObjectIdentifier(session))
+
+        let queued = try queuedSession()
+        XCTAssertEqual(queued["connectionOrigin"] as? String, first.origin)
+        XCTAssertEqual(queued["connectionProfileId"] as? String, first.profileId)
+    }
+
+    func testARecoveredWorkoutKeepsItsAccountAfterThePhoneSignsOut() async throws {
+        let account = WatchAccount(origin: "https://a.example.test", profileId: "https://a.example.test#1")
+        let recording = WatchRecording(
+            sessionId: "session-1",
+            activityType: .run,
+            startedAt: Date().addingTimeInterval(-60),
+            account: account
+        )
+        signIn(nil)
+        let session = try makeSession()
+        manager.adopt(session, in: .running, saved: (recording, [], []))
+
+        await manager.handleSessionFailure(SessionFailure(), from: ObjectIdentifier(session))
+
+        XCTAssertEqual(try queuedSession()["connectionProfileId"] as? String, account.profileId)
+    }
+
+    func testAWorkoutStartedWithoutAnAccountNamesNone() async throws {
+        signIn(nil)
+        let session = try makeSession()
+        manager.adopt(session, in: .running, saved: nil)
+
+        await manager.handleSessionFailure(SessionFailure(), from: ObjectIdentifier(session))
+
+        let queued = try queuedSession()
+        XCTAssertNil(queued["connectionOrigin"])
+        XCTAssertNil(queued["connectionProfileId"])
+    }
+
     func testAPausedWorkoutIsFinishedToo() async throws {
         try attachSession(phase: .paused)
 

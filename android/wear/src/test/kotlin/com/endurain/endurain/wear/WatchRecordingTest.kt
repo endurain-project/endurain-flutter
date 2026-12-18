@@ -1,5 +1,6 @@
 package com.endurain.endurain.wear
 
+import com.endurain.endurain.watchlink.WatchAccount
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchHandoffBuilder
 import com.endurain.endurain.watchlink.WatchHeartRateReading
@@ -215,6 +216,23 @@ class WatchRecordingTest {
         val older = JSONObject().put("sessionId", "s").put("activityType", "run").put("startedAt", START)
         assertNull(WatchRecording.fromJson(older)?.splits)
     }
+
+    @Test
+    fun recordingKeepsItsAccountThroughJson() {
+        val account = WatchAccount("https://endurain.example.test", "https://endurain.example.test#profile")
+        val recording = WatchRecording("s", WatchActivityType.RUN, START, account = account)
+
+        assertEquals(account, WatchRecording.fromJson(JSONObject(recording.toJson().toString()))?.account)
+        assertNull(WatchRecording.fromJson(JSONObject(recording.copy(account = null).toJson().toString()))?.account)
+    }
+
+    // A recording saved before the account was kept belongs to none, so the
+    // phone gives it to the next account that signs in.
+    @Test
+    fun olderRecordingsHaveNoAccount() {
+        val older = JSONObject().put("sessionId", "s").put("activityType", "run").put("startedAt", START)
+        assertNull(WatchRecording.fromJson(older)?.account)
+    }
 }
 
 class WatchRecordingStoreTest {
@@ -421,6 +439,10 @@ class WatchHandoffBuilderTest {
                     startedAtMillis = startedAt,
                     autoPauseEnabled = input.getBoolean("autoPauseEnabled"),
                     lastDistanceMeters = input.optDouble("distanceMeters").takeIf(Double::isFinite),
+                    account =
+                        input.optJSONObject("account")?.let {
+                            WatchAccount(it.getString("connectionOrigin"), it.getString("connectionProfileId"))
+                        },
                 )
             for (pause in input.objects("pauses")) {
                 recording = recording.paused(startedAt + pause.getLong("pausedAtSeconds") * 1000)
