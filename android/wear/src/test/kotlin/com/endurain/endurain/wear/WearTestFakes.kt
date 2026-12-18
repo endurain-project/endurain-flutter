@@ -2,6 +2,8 @@ package com.endurain.endurain.wear
 
 import com.endurain.endurain.watchlink.WatchAccount
 import com.endurain.endurain.watchlink.WatchActivityType
+import com.endurain.endurain.watchlink.WatchFavoriteActivityTypes
+import kotlinx.coroutines.flow.MutableStateFlow
 
 // Fakes of the recorder's collaborators, shared by the JVM tests.
 
@@ -147,6 +149,8 @@ internal class FakeWatchSettingsStore(
     var splitIntervals: String? = null,
     var account: WatchAccount? = null,
 ) : WatchSettingsStore {
+    override val favoriteActivityTypes = MutableStateFlow(WatchFavoriteActivityTypes.DEFAULTS)
+
     override fun autoPauseEnabled(): Boolean? = autoPauseEnabled
 
     override fun imperialUnits(): Boolean? = imperialUnits
@@ -159,6 +163,7 @@ internal class FakeWatchSettingsStore(
         settings.autoPauseEnabled?.let { autoPauseEnabled = it }
         settings.imperialUnits?.let { imperialUnits = it }
         splitIntervals = settings.splitIntervals
+        favoriteActivityTypes.value = WatchFavoriteActivityTypes.resolve(settings.favoriteActivityTypes)
         account = settings.account
     }
 }

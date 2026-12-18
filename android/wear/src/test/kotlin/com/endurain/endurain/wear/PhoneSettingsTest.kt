@@ -3,6 +3,8 @@ package com.endurain.endurain.wear
 import android.app.Application
 import android.icu.util.ULocale
 import com.endurain.endurain.watchlink.WatchAccount
+import com.endurain.endurain.watchlink.WatchActivityType
+import com.endurain.endurain.watchlink.WatchFavoriteActivityTypes
 import com.endurain.endurain.watchlink.WatchProtocol
 import com.google.android.gms.wearable.DataMap
 import org.junit.Assert.assertEquals
@@ -25,6 +27,7 @@ class PhoneSettingsTest {
         version: Int? = WatchProtocol.SETTINGS_VERSION,
         measurementSystem: String? = null,
         splitIntervals: String? = null,
+        favoriteActivityTypes: String? = null,
         connectionOrigin: String? = null,
         connectionProfileId: String? = null,
     ) = DataMap().apply {
@@ -33,6 +36,7 @@ class PhoneSettingsTest {
         putInt(WatchProtocol.KEY_AUTO_PAUSE_DELAY_SECONDS, 5)
         measurementSystem?.let { putString(WatchProtocol.KEY_MEASUREMENT_SYSTEM, it) }
         splitIntervals?.let { putString(WatchProtocol.KEY_SPLIT_INTERVALS, it) }
+        favoriteActivityTypes?.let { putString(WatchProtocol.KEY_FAVORITE_ACTIVITY_TYPES, it) }
         connectionOrigin?.let { putString(WatchProtocol.KEY_CONNECTION_ORIGIN, it) }
         connectionProfileId?.let { putString(WatchProtocol.KEY_CONNECTION_PROFILE_ID, it) }
     }
@@ -73,6 +77,34 @@ class PhoneSettingsTest {
         // A phone app released before the splits were shared sends none: back to the defaults.
         store.save(PhoneSettings(autoPauseEnabled = true, imperialUnits = true, splitIntervals = null))
         assertNull(store.splitIntervals())
+    }
+
+    @Test
+    fun theSettingsItemCarriesTheFavoriteActivityTypesAsSent() {
+        val favorites = """["hike","mtb_ride","sailing","run"]"""
+
+        assertEquals(favorites, item(favoriteActivityTypes = favorites).phoneSettings()?.favoriteActivityTypes)
+        // Phone apps released before the favorites were shared send none.
+        assertNull(item().phoneSettings()?.favoriteActivityTypes)
+    }
+
+    @Test
+    fun savingFollowsTheFavoriteActivityTypesOfTheLatestItem() {
+        val application = RuntimeEnvironment.getApplication()
+        val store = WatchSettingsPreferences(application)
+        assertEquals(WatchFavoriteActivityTypes.DEFAULTS, store.favoriteActivityTypes.value)
+        val favorites =
+            listOf(WatchActivityType.HIKE, WatchActivityType.MTB_RIDE, WatchActivityType.SAILING, WatchActivityType.RUN)
+
+        store.save(PhoneSettings(autoPauseEnabled = true, imperialUnits = true, favoriteActivityTypes = """["hike","mtb_ride","sailing","run"]"""))
+        assertEquals(favorites, store.favoriteActivityTypes.value)
+        // Kept for the next launch.
+        assertEquals(favorites, WatchSettingsPreferences(application).favoriteActivityTypes.value)
+
+        // A phone app released before the favorites were shared sends none: back to the defaults.
+        store.save(PhoneSettings(autoPauseEnabled = true, imperialUnits = true, favoriteActivityTypes = null))
+        assertEquals(WatchFavoriteActivityTypes.DEFAULTS, store.favoriteActivityTypes.value)
+        assertEquals(WatchFavoriteActivityTypes.DEFAULTS, WatchSettingsPreferences(application).favoriteActivityTypes.value)
     }
 
     @Test

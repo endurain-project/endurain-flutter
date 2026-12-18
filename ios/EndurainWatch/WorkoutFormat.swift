@@ -4,27 +4,73 @@ import SwiftUI
 // Workout values as text, for the workout screens and the complications.
 
 extension WatchActivityType {
+    /// The type's name, as the phone's picker shows it. The Action button's
+    /// workout list (`caseDisplayRepresentations`) shows the same names and
+    /// symbols.
     var title: LocalizedStringKey {
         switch self {
         case .run: return "Run"
+        case .trailRun: return "Trail run"
+        case .trackRun: return "Track run"
         case .ride: return "Ride"
+        case .gravelRide: return "Gravel ride"
+        case .mtbRide: return "Mountain bike ride"
+        case .commutingRide: return "Commuting ride"
+        case .ebikeRide: return "E-bike ride"
+        case .ebikeMountainRide: return "E-mountain bike ride"
         case .walk: return "Walk"
         case .hike: return "Hike"
+        case .snowShoeing: return "Snowshoeing"
+        case .sailing: return "Sailing"
+        case .rowing: return "Rowing"
+        case .kayaking: return "Kayaking"
+        case .standUpPaddling: return "Stand-up paddling"
+        case .surf: return "Surfing"
+        case .windsurf: return "Windsurfing"
+        case .openWaterSwimming: return "Open water swim"
+        case .alpineSki: return "Alpine skiing"
+        case .nordicSki: return "Cross-country skiing"
+        case .snowboard: return "Snowboarding"
+        case .iceSkate: return "Ice skating"
+        case .inlineSkating: return "Inline skating"
+        case .other: return "Other"
         }
     }
 
+    /// An SF Symbol available since watchOS 10.
     var symbolName: String {
         switch self {
         case .run: return "figure.run"
+        case .trailRun: return "mountain.2"
+        case .trackRun: return "figure.track.and.field"
         case .ride: return "figure.outdoor.cycle"
+        case .gravelRide: return "bicycle"
+        case .mtbRide: return "bicycle.circle"
+        case .commutingRide: return "briefcase"
+        case .ebikeRide: return "bolt"
+        case .ebikeMountainRide: return "bolt.circle"
         case .walk: return "figure.walk"
         case .hike: return "figure.hiking"
+        case .snowShoeing: return "snowflake"
+        case .sailing: return "figure.sailing"
+        case .rowing: return "figure.rower"
+        case .kayaking: return "oar.2.crossed"
+        case .standUpPaddling: return "water.waves"
+        case .surf: return "figure.surfing"
+        case .windsurf: return "wind"
+        case .openWaterSwimming: return "figure.open.water.swim"
+        case .alpineSki: return "figure.skiing.downhill"
+        case .nordicSki: return "figure.skiing.crosscountry"
+        case .snowboard: return "figure.snowboarding"
+        case .iceSkate, .inlineSkating: return "figure.skating"
+        case .other: return "figure.mixed.cardio"
         }
     }
 
-    /// Whether the workout shows pace rather than speed: a ride shows speed.
+    /// Whether the workout shows pace rather than speed: an activity on foot
+    /// shows pace, any other speed.
     var showsPace: Bool {
-        return self != .ride
+        return isOnFoot
     }
 }
 

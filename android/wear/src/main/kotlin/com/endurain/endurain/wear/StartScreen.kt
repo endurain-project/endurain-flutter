@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,22 +25,32 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
+import androidx.wear.compose.material3.SwipeToDismissBox
 import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import com.endurain.endurain.watchlink.WatchActivityType
 
+/**
+ * The start of a workout: the user's [favorites] and the countdown, with a
+ * "More activities" button that opens the list of every type. Swiping that
+ * list away, or going back, returns here; a type picked from it starts the
+ * same way a favorite does.
+ */
 @Composable
 internal fun StartScreen(
     enabled: Boolean,
     waitingCount: Int,
     countdownSeconds: Int,
+    favorites: List<WatchActivityType>,
     onStart: (WatchActivityType) -> Unit,
     onCycleCountdown: () -> Unit,
 ) {
@@ -47,6 +58,7 @@ internal fun StartScreen(
     val activity = LocalActivity.current
     var pendingType by remember { mutableStateOf<WatchActivityType?>(null) }
     var locationDenial by remember { mutableStateOf<LocationDenial?>(null) }
+    var showingAll by remember { mutableStateOf(false) }
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
             val type = pendingType
@@ -74,6 +86,43 @@ internal fun StartScreen(
         if (granted) locationDenial = null
         onPauseOrDispose {}
     }
+    // Back on the start list first, where a declined location shows its message.
+    val start: (WatchActivityType) -> Unit = { type ->
+        showingAll = false
+        pendingType = type
+        launcher.launch(ExercisePermissions.requestedAtStart(Build.VERSION.SDK_INT))
+    }
+    BackHandler(enabled = showingAll) { showingAll = false }
+    SwipeToDismissBox(onDismissed = { showingAll = false }, userSwipeEnabled = showingAll) { isBackground ->
+        if (showingAll && !isBackground) {
+            AllActivitiesList(enabled = enabled, onPick = start)
+        } else {
+            StartList(
+                enabled = enabled,
+                waitingCount = waitingCount,
+                countdownSeconds = countdownSeconds,
+                favorites = favorites,
+                locationDenial = locationDenial,
+                onPick = start,
+                onShowAll = { showingAll = true },
+                onCycleCountdown = onCycleCountdown,
+            )
+        }
+    }
+}
+
+@Composable
+private fun StartList(
+    enabled: Boolean,
+    waitingCount: Int,
+    countdownSeconds: Int,
+    favorites: List<WatchActivityType>,
+    locationDenial: LocationDenial?,
+    onPick: (WatchActivityType) -> Unit,
+    onShowAll: () -> Unit,
+    onCycleCountdown: () -> Unit,
+) {
+    val context = LocalContext.current
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
     ScreenScaffold(scrollState = listState) { contentPadding ->
@@ -88,19 +137,18 @@ internal fun StartScreen(
                     transformation = SurfaceTransformation(transformationSpec),
                 ) { Text(stringResource(R.string.app_name)) }
             }
-            WatchActivityType.entries.forEach { type ->
-                item {
-                    Button(
-                        onClick = {
-                            pendingType = type
-                            launcher.launch(ExercisePermissions.requestedAtStart(Build.VERSION.SDK_INT))
-                        },
-                        enabled = enabled,
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
-                        transformation = SurfaceTransformation(transformationSpec),
-                        label = { Text(stringResource(type.label)) },
-                    )
-                }
+            favorites.forEach { type ->
+                item { ActivityTypeButton(type, enabled, transformationSpec, onPick) }
+            }
+            item {
+                Button(
+                    onClick = onShowAll,
+                    enabled = enabled,
+                    colors = ButtonDefaults.filledTonalButtonColors(),
+                    modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                    transformation = SurfaceTransformation(transformationSpec),
+                    label = { Text(stringResource(R.string.more_activities)) },
+                )
             }
             item {
                 val value =
@@ -155,6 +203,52 @@ internal fun StartScreen(
             }
         }
     }
+}
+
+/** Every activity type, under the header of its group, in the phone's order. */
+@Composable
+private fun AllActivitiesList(
+    enabled: Boolean,
+    onPick: (WatchActivityType) -> Unit,
+) {
+    val listState = rememberTransformingLazyColumnState()
+    val transformationSpec = rememberTransformationSpec()
+    ScreenScaffold(scrollState = listState) { contentPadding ->
+        TransformingLazyColumn(
+            state = listState,
+            contentPadding = contentPadding,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            WatchActivityType.entries.groupBy { it.group }.forEach { (group, types) ->
+                item {
+                    ListHeader(
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        transformation = SurfaceTransformation(transformationSpec),
+                    ) { Text(stringResource(group.label)) }
+                }
+                types.forEach { type ->
+                    item { ActivityTypeButton(type, enabled, transformationSpec, onPick) }
+                }
+            }
+        }
+    }
+}
+
+/** The button that starts a workout of [type]. */
+@Composable
+private fun TransformingLazyColumnItemScope.ActivityTypeButton(
+    type: WatchActivityType,
+    enabled: Boolean,
+    transformationSpec: TransformationSpec,
+    onPick: (WatchActivityType) -> Unit,
+) {
+    Button(
+        onClick = { onPick(type) },
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+        transformation = SurfaceTransformation(transformationSpec),
+        label = { Text(stringResource(type.label)) },
+    )
 }
 
 /** The app's page in the system settings, where a permission Android no longer asks for can be allowed. */

@@ -1,5 +1,5 @@
 {
-  "description": "Split alerts on the watches. 'intervalCases': the split interval a watch uses for 'activityType' given the phone's settings key 'splitIntervals' ('payload', the JSON string the Dart WatchTransportChannel sends: activity type API value to the Dart SplitInterval.toJson; null when the watch has none) and the units 'measurementSystem' (null is metric). A missing or non-JSON payload, or a type the payload leaves out, takes SplitInterval.defaultsFor (5 km or 5 mi for a ride, 1 km or 1 mi otherwise, 5 min for time); an entry takes SplitInterval.fromJson (any unit but 'time' is distance, an entry that is not an object is 1 km and 5 min, distance clamped to 100..50000 m, time to 60..3600 s, defaults 1000 m and 300 s). 'trackerCases': the split crossings a watch alerts from its displayed distance and moving time (paused time excluded), fed in order with AnnouncementThresholdCalculator.latestCrossing (announcement_threshold_vectors.json); both values only move forward. A distance split alerts the time it took (time interpolated at the threshold, minus the time at the previous alerted split); a time split alerts the distance covered, interpolated the same way. A gap over several splits alerts the latest once, with the value per split. 'initial' and 'expectState' are the state a watch saves with a recording. Read by the Dart watch_split_vectors_test (intervalCases), the Wear OS WatchSplitsTest and the Apple Watch WatchSplitsTests. Expected values come from an independent Python port; compare doubles with toleranceMeters and toleranceSeconds.",
+  "description": "Split alerts on the watches. 'intervalCases': the split interval a watch uses for 'activityType' given the phone's settings key 'splitIntervals' ('payload', the JSON string the Dart WatchTransportChannel sends: activity type API value to the Dart SplitInterval.toJson; null when the watch has none) and the units 'measurementSystem' (null is metric). A missing or non-JSON payload, or a type the payload leaves out, takes SplitInterval.defaultsFor (5 km or 5 mi for a type of the cycling group, 1 km or 1 mi otherwise, 5 min for time); an entry takes SplitInterval.fromJson (any unit but 'time' is distance, an entry that is not an object is 1 km and 5 min, distance clamped to 100..50000 m, time to 60..3600 s, defaults 1000 m and 300 s). 'trackerCases': the split crossings a watch alerts from its displayed distance and moving time (paused time excluded), fed in order with AnnouncementThresholdCalculator.latestCrossing (announcement_threshold_vectors.json); both values only move forward. A distance split alerts the time it took (time interpolated at the threshold, minus the time at the previous alerted split); a time split alerts the distance covered, interpolated the same way. A gap over several splits alerts the latest once, with the value per split. 'initial' and 'expectState' are the state a watch saves with a recording. Read by the Dart watch_split_vectors_test (intervalCases), the Wear OS WatchSplitsTest and the Apple Watch WatchSplitsTests. Expected values come from an independent Python port; compare doubles with toleranceMeters and toleranceSeconds.",
   "toleranceMeters": 1e-06,
   "toleranceSeconds": 1e-06,
   "intervalCases": [
@@ -30,6 +30,50 @@
       "payload": null,
       "activityType": "hike",
       "measurementSystem": null,
+      "expect": {
+        "unit": "distance",
+        "distanceMeters": 1000.0,
+        "timeSeconds": 300
+      }
+    },
+    {
+      "name": "no settings yet: 5 km for a mountain bike ride",
+      "payload": null,
+      "activityType": "mtb_ride",
+      "measurementSystem": "metric",
+      "expect": {
+        "unit": "distance",
+        "distanceMeters": 5000.0,
+        "timeSeconds": 300
+      }
+    },
+    {
+      "name": "no settings yet: 5 mi for a gravel ride in imperial units",
+      "payload": null,
+      "activityType": "gravel_ride",
+      "measurementSystem": "imperial",
+      "expect": {
+        "unit": "distance",
+        "distanceMeters": 8046.72,
+        "timeSeconds": 300
+      }
+    },
+    {
+      "name": "no settings yet: 1 km for a trail run",
+      "payload": null,
+      "activityType": "trail_run",
+      "measurementSystem": "metric",
+      "expect": {
+        "unit": "distance",
+        "distanceMeters": 1000.0,
+        "timeSeconds": 300
+      }
+    },
+    {
+      "name": "no settings yet: 1 km for an open water swim",
+      "payload": null,
+      "activityType": "open_water_swimming",
+      "measurementSystem": "metric",
       "expect": {
         "unit": "distance",
         "distanceMeters": 1000.0,

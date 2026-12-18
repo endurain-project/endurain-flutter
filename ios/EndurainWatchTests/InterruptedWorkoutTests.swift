@@ -207,9 +207,13 @@ final class InterruptedWorkoutTests: XCTestCase {
         let points = [point(at: 0, latitude: 41), point(at: 30, latitude: 41.001)]
 
         let ride = InterruptedWorkout.distanceSamples(of: makeRecording(.ride), points: points)
+        let mountainBike = InterruptedWorkout.distanceSamples(of: makeRecording(.mtbRide), points: points)
         let walk = InterruptedWorkout.distanceSamples(of: makeRecording(.walk), points: points)
+        let swim = InterruptedWorkout.distanceSamples(of: makeRecording(.openWaterSwimming), points: points)
 
         XCTAssertEqual(ride.map(\.quantityType), [HKQuantityType(.distanceCycling)])
+        XCTAssertEqual(mountainBike.map(\.quantityType), [HKQuantityType(.distanceCycling)])
         XCTAssertEqual(walk.map(\.quantityType), [HKQuantityType(.distanceWalkingRunning)])
+        XCTAssertEqual(swim.map(\.quantityType), [HKQuantityType(.distanceSwimming)])
     }
 }

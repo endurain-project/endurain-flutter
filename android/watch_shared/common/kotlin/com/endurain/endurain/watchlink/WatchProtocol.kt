@@ -20,7 +20,8 @@ import java.time.format.DateTimeParseException
  * The phone also keeps one item at [SETTINGS_PATH] with its auto-pause
  * settings ([KEY_AUTO_PAUSE_ENABLED], [KEY_AUTO_PAUSE_DELAY_SECONDS]), the
  * units its app shows ([KEY_MEASUREMENT_SYSTEM]), its splits
- * ([KEY_SPLIT_INTERVALS]) and the account signed in on it
+ * ([KEY_SPLIT_INTERVALS]), the user's favorite activity types
+ * ([KEY_FAVORITE_ACTIVITY_TYPES]) and the account signed in on it
  * ([KEY_CONNECTION_ORIGIN], [KEY_CONNECTION_PROFILE_ID]); the watch reads
  * the latest one.
  */
@@ -68,6 +69,13 @@ object WatchProtocol {
      * passes on unread. Optional, like [KEY_MEASUREMENT_SYSTEM].
      */
     const val KEY_SPLIT_INTERVALS = "splitIntervals"
+
+    /**
+     * The four activity types the user lists first: a JSON array of activity
+     * type API values, as a string the phone passes on unread. Optional, like
+     * [KEY_MEASUREMENT_SYSTEM].
+     */
+    const val KEY_FAVORITE_ACTIVITY_TYPES = "favoriteActivityTypes"
 
     /**
      * The origin and profile id of the account signed in on the phone (the

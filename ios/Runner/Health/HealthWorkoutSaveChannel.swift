@@ -28,12 +28,9 @@ struct HealthWorkoutSavePayload: Equatable {
     /// as `.other`.
     func content() -> HealthWorkoutContent {
         let activity = WatchActivityType.healthKitActivityType(forApiValue: activityType) ?? .other
-        let configuration = HKWorkoutConfiguration()
-        configuration.activityType = activity
-        configuration.locationType = .outdoor
         return HealthWorkoutContent(
             syncIdentifier: id,
-            configuration: configuration,
+            configuration: .outdoor(activity),
             start: start,
             end: end,
             events: HealthWorkoutWriter.events(pauses: pauseIntervals()),

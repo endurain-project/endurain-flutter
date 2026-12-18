@@ -22,6 +22,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import com.endurain.endurain.watchlink.WatchActivityType
+import com.endurain.endurain.watchlink.WatchActivityTypeGroup
 
 // Pieces shared by the workout screens.
 
@@ -112,7 +113,43 @@ internal val WatchActivityType.label: Int
     get() =
         when (this) {
             WatchActivityType.RUN -> R.string.activity_run
+            WatchActivityType.TRAIL_RUN -> R.string.activity_trail_run
+            WatchActivityType.TRACK_RUN -> R.string.activity_track_run
             WatchActivityType.RIDE -> R.string.activity_ride
+            WatchActivityType.GRAVEL_RIDE -> R.string.activity_gravel_ride
+            WatchActivityType.MTB_RIDE -> R.string.activity_mtb_ride
+            WatchActivityType.COMMUTING_RIDE -> R.string.activity_commuting_ride
+            WatchActivityType.EBIKE_RIDE -> R.string.activity_ebike_ride
+            WatchActivityType.EBIKE_MOUNTAIN_RIDE -> R.string.activity_ebike_mountain_ride
             WatchActivityType.WALK -> R.string.activity_walk
             WatchActivityType.HIKE -> R.string.activity_hike
+            WatchActivityType.SNOW_SHOEING -> R.string.activity_snow_shoeing
+            WatchActivityType.SAILING -> R.string.activity_sailing
+            WatchActivityType.ROWING -> R.string.activity_rowing
+            WatchActivityType.KAYAKING -> R.string.activity_kayaking
+            WatchActivityType.STAND_UP_PADDLING -> R.string.activity_stand_up_paddling
+            WatchActivityType.SURF -> R.string.activity_surf
+            WatchActivityType.WINDSURF -> R.string.activity_windsurf
+            WatchActivityType.OPEN_WATER_SWIMMING -> R.string.activity_open_water_swimming
+            WatchActivityType.ALPINE_SKI -> R.string.activity_alpine_ski
+            WatchActivityType.NORDIC_SKI -> R.string.activity_nordic_ski
+            WatchActivityType.SNOWBOARD -> R.string.activity_snowboard
+            WatchActivityType.ICE_SKATE -> R.string.activity_ice_skate
+            WatchActivityType.INLINE_SKATING -> R.string.activity_inline_skating
+            WatchActivityType.OTHER -> R.string.activity_other
+        }
+
+/**
+ * The header of [WatchActivityTypeGroup] in the list of every activity; the
+ * other types are headed with the Other activity's name, as on the phone.
+ */
+internal val WatchActivityTypeGroup.label: Int
+    get() =
+        when (this) {
+            WatchActivityTypeGroup.RUNNING -> R.string.activity_group_running
+            WatchActivityTypeGroup.CYCLING -> R.string.activity_group_cycling
+            WatchActivityTypeGroup.WALKING -> R.string.activity_group_walking
+            WatchActivityTypeGroup.WATER -> R.string.activity_group_water
+            WatchActivityTypeGroup.WINTER -> R.string.activity_group_winter
+            WatchActivityTypeGroup.OTHER -> R.string.activity_other
         }

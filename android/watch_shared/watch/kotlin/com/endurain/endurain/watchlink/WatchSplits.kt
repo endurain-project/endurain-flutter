@@ -60,12 +60,12 @@ data class WatchSplitInterval(
             return fromJson(entries.get(type.apiValue))
         }
 
-        /** The Dart `SplitInterval.defaultsFor`: 5 km or 5 mi for a ride, 1 km or 1 mi otherwise. */
+        /** The Dart `SplitInterval.defaultsFor`: 5 km or 5 mi for a cycling type, 1 km or 1 mi otherwise. */
         private fun defaultsFor(
             type: WatchActivityType,
             imperial: Boolean,
         ): WatchSplitInterval {
-            val units = if (type == WatchActivityType.RIDE) 5 else 1
+            val units = if (type.group == WatchActivityTypeGroup.CYCLING) 5 else 1
             return WatchSplitInterval(distanceMeters = units * if (imperial) METERS_PER_MILE else 1000.0)
         }
 

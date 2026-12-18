@@ -307,12 +307,34 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
                 WorkoutMetric.CALORIES -> DataType.CALORIES_TOTAL
             }
 
+        /**
+         * The exercise Health Services records [type] as: the closest one it
+         * has, so several types share one. A watch that lacks it reports it
+         * unsupported ([support]).
+         */
         fun exerciseType(type: WatchActivityType): ExerciseType =
             when (type) {
-                WatchActivityType.RUN -> ExerciseType.RUNNING
-                WatchActivityType.RIDE -> ExerciseType.BIKING
+                WatchActivityType.RUN, WatchActivityType.TRAIL_RUN, WatchActivityType.TRACK_RUN -> ExerciseType.RUNNING
+                WatchActivityType.RIDE,
+                WatchActivityType.GRAVEL_RIDE,
+                WatchActivityType.COMMUTING_RIDE,
+                WatchActivityType.EBIKE_RIDE,
+                -> ExerciseType.BIKING
+                WatchActivityType.MTB_RIDE, WatchActivityType.EBIKE_MOUNTAIN_RIDE -> ExerciseType.MOUNTAIN_BIKING
                 WatchActivityType.WALK -> ExerciseType.WALKING
                 WatchActivityType.HIKE -> ExerciseType.HIKING
+                WatchActivityType.SNOW_SHOEING -> ExerciseType.SNOWSHOEING
+                WatchActivityType.SAILING -> ExerciseType.SAILING
+                WatchActivityType.ROWING -> ExerciseType.ROWING
+                WatchActivityType.KAYAKING, WatchActivityType.STAND_UP_PADDLING -> ExerciseType.PADDLING
+                WatchActivityType.SURF, WatchActivityType.WINDSURF -> ExerciseType.SURFING
+                WatchActivityType.OPEN_WATER_SWIMMING -> ExerciseType.SWIMMING_OPEN_WATER
+                WatchActivityType.ALPINE_SKI -> ExerciseType.ALPINE_SKIING
+                WatchActivityType.NORDIC_SKI -> ExerciseType.CROSS_COUNTRY_SKIING
+                WatchActivityType.SNOWBOARD -> ExerciseType.SNOWBOARDING
+                WatchActivityType.ICE_SKATE -> ExerciseType.ICE_SKATING
+                WatchActivityType.INLINE_SKATING -> ExerciseType.INLINE_SKATING
+                WatchActivityType.OTHER -> ExerciseType.WORKOUT
             }
     }
 }

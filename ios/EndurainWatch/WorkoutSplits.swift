@@ -35,10 +35,10 @@ extension WatchSplitInterval {
         return WatchSplitInterval(entry: entry)
     }
 
-    /// The Dart `SplitInterval.defaultsFor`: 5 km or 5 mi for a ride, 1 km
-    /// or 1 mi otherwise.
+    /// The Dart `SplitInterval.defaultsFor`: 5 km or 5 mi for a type of the
+    /// cycling group, 1 km or 1 mi otherwise.
     static func defaults(for type: WatchActivityType, imperial: Bool) -> WatchSplitInterval {
-        let units = type == .ride ? 5.0 : 1.0
+        let units = type.group == .cycling ? 5.0 : 1.0
         return WatchSplitInterval(
             unit: .distance,
             distanceMeters: units * (imperial ? WorkoutFormat.metersPerMile : 1000),

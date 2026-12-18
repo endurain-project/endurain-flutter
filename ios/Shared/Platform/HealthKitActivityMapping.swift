@@ -1,27 +1,51 @@
 import HealthKit
 
-/// How Endurain activity types map onto HealthKit workout activity types.
+/// How Endurain activity types map onto HealthKit workout activity types,
+/// pinned by test/fixtures/activity_type_vectors.json.
 ///
-/// Compiled into both targets so the phone and the watch agree. Unknown types
-/// have no mapping here: each caller applies its own fallback, because the
-/// phone records any activity type (falling back to `.other`) while the watch
-/// only records the four `WatchActivityType` cases (falling back to `.run`).
+/// Compiled into both targets so the phone and the watch agree. An API value
+/// that is not a `WatchActivityType` has no mapping here: the phone saves it
+/// as `.other`.
 extension WatchActivityType {
     /// The HealthKit activity type a workout of this type is recorded as.
     var healthKitActivityType: HKWorkoutActivityType {
         switch self {
-        case .run:
+        case .run, .trailRun, .trackRun:
             return .running
-        case .ride:
+        case .ride, .gravelRide, .mtbRide, .commutingRide, .ebikeRide, .ebikeMountainRide:
             return .cycling
         case .walk:
             return .walking
         case .hike:
             return .hiking
+        case .snowShoeing:
+            return .snowSports
+        case .sailing:
+            return .sailing
+        case .rowing:
+            return .rowing
+        case .kayaking, .standUpPaddling:
+            return .paddleSports
+        case .surf, .windsurf:
+            return .surfingSports
+        case .openWaterSwimming:
+            return .swimming
+        case .alpineSki:
+            return .downhillSkiing
+        case .nordicSki:
+            return .crossCountrySkiing
+        case .snowboard:
+            return .snowboarding
+        case .iceSkate, .inlineSkating:
+            return .skatingSports
+        case .other:
+            return .other
         }
     }
 
-    /// The type a HealthKit activity type maps back to, or nil if none does.
+    /// The first type, in declaration order, that is recorded as
+    /// [activityType], or nil if none is. Several types share one HealthKit
+    /// type, so a subtype comes back as its base type (a trail run as a run).
     init?(healthKit activityType: HKWorkoutActivityType) {
         guard let match = Self.allCases.first(where: {
             $0.healthKitActivityType == activityType
@@ -32,36 +56,23 @@ extension WatchActivityType {
     }
 
     /// The HealthKit activity type of an Endurain activity type string
-    /// (`ActivityType.apiValue`): one of the four the watch records or one of
-    /// the phone-only types, or nil for any other.
+    /// (`ActivityType.apiValue`), or nil for a value that is not a type.
     static func healthKitActivityType(forApiValue value: String) -> HKWorkoutActivityType? {
-        if let watchType = WatchActivityType(rawValue: value) {
-            return watchType.healthKitActivityType
-        }
-        return phoneOnlyHealthKitActivityTypes[value]
+        return WatchActivityType(rawValue: value)?.healthKitActivityType
     }
+}
 
-    /// The types only the phone records, by `ActivityType.apiValue`.
-    private static let phoneOnlyHealthKitActivityTypes: [String: HKWorkoutActivityType] = [
-        "trail_run": .running,
-        "track_run": .running,
-        "gravel_ride": .cycling,
-        "mtb_ride": .cycling,
-        "commuting_ride": .cycling,
-        "ebike_ride": .cycling,
-        "ebike_mountain_ride": .cycling,
-        "snow_shoeing": .snowSports,
-        "sailing": .sailing,
-        "rowing": .rowing,
-        "kayaking": .paddleSports,
-        "stand_up_paddling": .paddleSports,
-        "surf": .surfingSports,
-        "windsurf": .surfingSports,
-        "open_water_swimming": .swimming,
-        "alpine_ski": .downhillSkiing,
-        "nordic_ski": .crossCountrySkiing,
-        "snowboard": .snowboarding,
-        "ice_skate": .skatingSports,
-        "inline_skating": .skatingSports,
-    ]
+extension HKWorkoutConfiguration {
+    /// An outdoor workout of [activityType], as the phone and the watch save
+    /// and record every workout. A swim is in open water: HealthKit needs a
+    /// swimming location for a swimming workout.
+    static func outdoor(_ activityType: HKWorkoutActivityType) -> HKWorkoutConfiguration {
+        let configuration = HKWorkoutConfiguration()
+        configuration.activityType = activityType
+        configuration.locationType = .outdoor
+        if activityType == .swimming {
+            configuration.swimmingLocationType = .openWater
+        }
+        return configuration
+    }
 }

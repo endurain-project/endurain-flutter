@@ -9,17 +9,23 @@ final class WatchHealthKitTests: XCTestCase {
         XCTAssertEqual(WatchActivityType.ride.healthKitActivityType, .cycling)
         XCTAssertEqual(WatchActivityType.walk.healthKitActivityType, .walking)
         XCTAssertEqual(WatchActivityType.hike.healthKitActivityType, .hiking)
+        XCTAssertEqual(WatchActivityType.openWaterSwimming.healthKitActivityType, .swimming)
+        XCTAssertEqual(WatchActivityType.other.healthKitActivityType, .other)
     }
 
-    func testTheMappingRoundTrips() {
+    func testAHealthKitTypeMapsBackToTheFirstTypeRecordedAsIt() {
         for type in WatchActivityType.allCases {
-            XCTAssertEqual(WatchActivityType(healthKit: type.healthKitActivityType), type)
+            let base = WatchActivityType.allCases.first { $0.healthKitActivityType == type.healthKitActivityType }
+            XCTAssertEqual(WatchActivityType(healthKit: type.healthKitActivityType), base, type.rawValue)
         }
+        XCTAssertEqual(WatchActivityType(healthKit: .running), .run)
+        XCTAssertEqual(WatchActivityType(healthKit: .cycling), .ride)
+        XCTAssertEqual(WatchActivityType(healthKit: .paddleSports), .kayaking)
     }
 
     func testAnUnmappedHealthKitTypeHasNoWatchType() {
-        XCTAssertNil(WatchActivityType(healthKit: .swimming))
-        XCTAssertNil(WatchActivityType(healthKit: .other))
+        XCTAssertNil(WatchActivityType(healthKit: .yoga))
+        XCTAssertNil(WatchActivityType(healthKit: .tennis))
     }
 
     func testApiValuesMapAndUnknownOnesDoNot() {
@@ -38,7 +44,7 @@ final class WatchHealthKitTests: XCTestCase {
             "paddleSports": .paddleSports, "surfingSports": .surfingSports,
             "swimming": .swimming, "downhillSkiing": .downhillSkiing,
             "crossCountrySkiing": .crossCountrySkiing, "snowboarding": .snowboarding,
-            "skatingSports": .skatingSports,
+            "skatingSports": .skatingSports, "other": .other,
         ]
         for vector in try sharedCases(try sharedFixture("activity_type_vectors.json"), "types") {
             // A missing value (JSON null) names no type.
@@ -55,8 +61,12 @@ final class WatchHealthKitTests: XCTestCase {
                 let distance = HealthWorkoutWriter.distanceType(for: expectedHealthKit)
                 XCTAssertTrue(HealthAccessTypes.share.contains(distance), apiValue)
             }
-            XCTAssertEqual(WatchActivityType(rawValue: apiValue)?.rawValue, vector["watch"] as? String, apiValue)
+            let watchType = WatchActivityType(rawValue: apiValue)
+            XCTAssertEqual(watchType?.rawValue, vector["watch"] as? String, apiValue)
             XCTAssertEqual(WatchActivityType.healthKitActivityType(forApiValue: apiValue), expectedHealthKit, apiValue)
+            if let watchType {
+                XCTAssertEqual(watchType.group.rawValue, vector["group"] as? String, apiValue)
+            }
         }
     }
 
@@ -108,20 +118,33 @@ final class WatchHealthKitTests: XCTestCase {
             let configuration = WorkoutHealthKit.configuration(for: type)
             XCTAssertEqual(configuration.activityType, type.healthKitActivityType)
             XCTAssertEqual(configuration.locationType, .outdoor)
+            XCTAssertEqual(
+                configuration.swimmingLocationType, type == .openWaterSwimming ? .openWater : .unknown, type.rawValue)
         }
     }
 
-    func testARecoveredWorkoutOfAnotherTypeIsRecordedAsARun() {
+    func testARecoveredWorkoutOfAnotherTypeIsRecordedAsOther() {
         let configuration = HKWorkoutConfiguration()
-        configuration.activityType = .swimming
-        XCTAssertEqual(WorkoutHealthKit.activityType(for: configuration), .run)
+        configuration.activityType = .yoga
+        XCTAssertEqual(WorkoutHealthKit.activityType(for: configuration), .other)
     }
 
-    func testARecoveredWorkoutKeepsItsType() {
-        for type in WatchActivityType.allCases {
-            let configuration = WorkoutHealthKit.configuration(for: type)
-            XCTAssertEqual(WorkoutHealthKit.activityType(for: configuration), type)
+    func testARecoveredWorkoutKeepsItsTypeOrItsBaseType() {
+        XCTAssertEqual(WorkoutHealthKit.activityType(for: WorkoutHealthKit.configuration(for: .hike)), .hike)
+        XCTAssertEqual(WorkoutHealthKit.activityType(for: WorkoutHealthKit.configuration(for: .sailing)), .sailing)
+        XCTAssertEqual(WorkoutHealthKit.activityType(for: WorkoutHealthKit.configuration(for: .trailRun)), .run)
+        XCTAssertEqual(WorkoutHealthKit.activityType(for: WorkoutHealthKit.configuration(for: .mtbRide)), .ride)
+        XCTAssertEqual(WorkoutHealthKit.activityType(for: WorkoutHealthKit.configuration(for: .other)), .other)
+    }
+
+    /// The list of every activity shows the families in [Group] order, each
+    /// with its types in declaration order: each family's types come together.
+    func testEachFamilysTypesAreListedTogetherInTheFamiliesOrder() {
+        var listed: [WatchActivityType.Group] = []
+        for family in WatchActivityType.allCases.map(\.group) where listed.last != family {
+            listed.append(family)
         }
+        XCTAssertEqual(listed, WatchActivityType.Group.allCases)
     }
 
     // MARK: - Recovered pause history

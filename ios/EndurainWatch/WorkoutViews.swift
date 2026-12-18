@@ -33,6 +33,8 @@ struct RootView: View {
     }
 }
 
+/// The phone's favorite activity types, a link to the list of every type,
+/// and the countdown setting.
 struct StartView: View {
     @Environment(WorkoutManager.self) private var workout
     @Environment(PhoneLink.self) private var phoneLink
@@ -42,13 +44,13 @@ struct StartView: View {
         return NavigationStack {
             List {
                 Section {
-                    ForEach(WatchActivityType.allCases, id: \.self) { type in
-                        Button {
-                            Task { await workout.start(type) }
-                        } label: {
-                            Label(type.title, systemImage: type.symbolName)
-                        }
-                        .disabled(workout.phase != .idle || workout.locationAccess == .denied)
+                    ForEach(phoneLink.favoriteActivityTypes, id: \.self) { type in
+                        StartActivityButton(type: type)
+                    }
+                    NavigationLink {
+                        MoreActivitiesView()
+                    } label: {
+                        Label("More activities", systemImage: "ellipsis.circle")
                     }
                 }
                 Section {

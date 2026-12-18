@@ -159,6 +159,9 @@
 		7C00000000000000000000B2 /* WatchRecordingWriterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C00000000000000000000B1 /* WatchRecordingWriterTests.swift */; };
 		7C00000000000000000000D2 /* WorkoutHeartRateSourceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C00000000000000000000D1 /* WorkoutHeartRateSourceTests.swift */; };
 		7B0000000000000000000020 /* WorkoutMetricsDisplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000D /* WorkoutMetricsDisplayTests.swift */; };
+		FA0000000000000000000011 /* FavoriteActivityTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000001 /* FavoriteActivityTypes.swift */; };
+		FA0000000000000000000012 /* ActivityPickerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000002 /* ActivityPickerViews.swift */; };
+		FA0000000000000000000013 /* FavoriteActivityTypesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000003 /* FavoriteActivityTypesTests.swift */; };
 		5C0000000000000000000011 /* WorkoutSplits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0000000000000000000001 /* WorkoutSplits.swift */; };
 		5C0000000000000000000012 /* WorkoutManager+Splits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0000000000000000000002 /* WorkoutManager+Splits.swift */; };
 		5C0000000000000000000013 /* WatchSplitsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0000000000000000000003 /* WatchSplitsTests.swift */; };
@@ -390,6 +393,9 @@
 		7C00000000000000000000B1 /* WatchRecordingWriterTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WatchRecordingWriterTests.swift; sourceTree = "<group>"; };
 		7C00000000000000000000D1 /* WorkoutHeartRateSourceTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutHeartRateSourceTests.swift; sourceTree = "<group>"; };
 		7B000000000000000000000D /* WorkoutMetricsDisplayTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutMetricsDisplayTests.swift; sourceTree = "<group>"; };
+		FA0000000000000000000001 /* FavoriteActivityTypes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FavoriteActivityTypes.swift; sourceTree = "<group>"; };
+		FA0000000000000000000002 /* ActivityPickerViews.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ActivityPickerViews.swift; sourceTree = "<group>"; };
+		FA0000000000000000000003 /* FavoriteActivityTypesTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FavoriteActivityTypesTests.swift; sourceTree = "<group>"; };
 		5C0000000000000000000001 /* WorkoutSplits.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutSplits.swift; sourceTree = "<group>"; };
 		5C0000000000000000000002 /* WorkoutManager+Splits.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "WorkoutManager+Splits.swift"; sourceTree = "<group>"; };
 		5C0000000000000000000003 /* WatchSplitsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WatchSplitsTests.swift; sourceTree = "<group>"; };
@@ -463,6 +469,7 @@
 				7C00000000000000000000D1 /* WorkoutHeartRateSourceTests.swift */,
 				7B000000000000000000000D /* WorkoutMetricsDisplayTests.swift */,
 				5C0000000000000000000003 /* WatchSplitsTests.swift */,
+				FA0000000000000000000003 /* FavoriteActivityTypesTests.swift */,
 				5C0000000000000000000004 /* WorkoutManagerSplitsTests.swift */,
 				1E0000000000000000000004 /* WatchLapsTests.swift */,
 				1E0000000000000000000005 /* WorkoutManagerLapsTests.swift */,
@@ -613,6 +620,8 @@
 				7B0000000000000000000002 /* WorkoutSignals.swift */,
 				7B0000000000000000000003 /* WorkoutMetricsDisplay.swift */,
 				5C0000000000000000000001 /* WorkoutSplits.swift */,
+				FA0000000000000000000001 /* FavoriteActivityTypes.swift */,
+				FA0000000000000000000002 /* ActivityPickerViews.swift */,
 				5C0000000000000000000002 /* WorkoutManager+Splits.swift */,
 				1E0000000000000000000003 /* WorkoutManager+Laps.swift */,
 				1E0000000000000000000006 /* WorkoutLapViews.swift */,
@@ -991,6 +1000,7 @@
 				7C00000000000000000000D2 /* WorkoutHeartRateSourceTests.swift in Sources */,
 				7B0000000000000000000020 /* WorkoutMetricsDisplayTests.swift in Sources */,
 				5C0000000000000000000013 /* WatchSplitsTests.swift in Sources */,
+				FA0000000000000000000013 /* FavoriteActivityTypesTests.swift in Sources */,
 				5C0000000000000000000014 /* WorkoutManagerSplitsTests.swift in Sources */,
 				1E0000000000000000000024 /* WatchLapsTests.swift in Sources */,
 				1E0000000000000000000025 /* WorkoutManagerLapsTests.swift in Sources */,
@@ -1127,6 +1137,8 @@
 				7B0000000000000000000013 /* WorkoutMetricsDisplay.swift in Sources */,
 				7B0000000000000000000014 /* WorkoutManager+AutoPause.swift in Sources */,
 				5C0000000000000000000011 /* WorkoutSplits.swift in Sources */,
+				FA0000000000000000000011 /* FavoriteActivityTypes.swift in Sources */,
+				FA0000000000000000000012 /* ActivityPickerViews.swift in Sources */,
 				5C0000000000000000000012 /* WorkoutManager+Splits.swift in Sources */,
 				1E0000000000000000000023 /* WorkoutManager+Laps.swift in Sources */,
 				1E0000000000000000000026 /* WorkoutLapViews.swift in Sources */,

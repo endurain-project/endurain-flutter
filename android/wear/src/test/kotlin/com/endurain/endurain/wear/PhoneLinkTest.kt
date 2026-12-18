@@ -175,7 +175,8 @@ class PhoneLinkTest {
     @Test
     fun theLaunchPicksUpTheSettingsThePhoneLastPublished() =
         runTest {
-            dataLayer.settings = PhoneSettings(autoPauseEnabled = true, imperialUnits = true)
+            dataLayer.settings =
+                PhoneSettings(autoPauseEnabled = true, imperialUnits = true, favoriteActivityTypes = "[\"sailing\"]")
             val link = phoneLink()
 
             link.republishPending()
@@ -183,6 +184,7 @@ class PhoneLinkTest {
 
             assertEquals(true, phoneSettings.autoPauseEnabled)
             assertEquals(true, phoneSettings.imperialUnits)
+            assertEquals(WatchActivityType.SAILING, phoneSettings.favoriteActivityTypes.value.first())
         }
 
     @Test
