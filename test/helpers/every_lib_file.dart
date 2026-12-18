@@ -228,6 +228,7 @@ export 'package:endurain/features/auth/widgets/mfa_code_field.dart';
 export 'package:endurain/features/auth/widgets/mfa_step.dart';
 export 'package:endurain/features/auth/widgets/server_banner.dart';
 export 'package:endurain/features/auth/widgets/server_protocol_selector.dart';
+export 'package:endurain/features/auth/widgets/sso_provider_buttons.dart';
 export 'package:endurain/features/auth/widgets/sso_provider_icon.dart';
 export 'package:endurain/features/health/controllers/health_access_controller.dart';
 export 'package:endurain/features/health/controllers/health_sync_controller.dart';
