@@ -466,17 +466,18 @@ void main() {
         );
       });
 
-      test('refuses a declared Content-Length over the cap unread', () async {
-        var bodyRead = false;
+      test('refuses a declared Content-Length over the cap unread and cancels '
+          'the body', () async {
+        // Never sends a byte: waiting for the body would time the test out.
+        var cancelled = false;
+        final body = StreamController<List<int>>(
+          onCancel: () => cancelled = true,
+        );
+        addTearDown(body.close);
         final client = BaseHttpClient(
           httpClient: MockClient.streaming((request, _) async {
-            Stream<List<int>> body() async* {
-              bodyRead = true;
-              yield const [0x7b, 0x7d];
-            }
-
             return http.StreamedResponse(
-              body(),
+              body.stream,
               200,
               contentLength: ApiConstants.maxResponseBytes + 1,
             );
@@ -487,7 +488,8 @@ void main() {
           client.get(Uri.parse('https://example.test/endpoint')),
           throwsA(isA<AppException>()),
         );
-        expect(bodyRead, isFalse);
+        // Cancelled, so the connection is let go rather than held unread.
+        expect(cancelled, isTrue);
       });
 
       test('reads a body at the cap', () async {

@@ -197,6 +197,8 @@ class BaseHttpClient {
     const limit = ApiConstants.maxResponseBytes;
     final declared = response.contentLength;
     if (declared != null && declared > limit) {
+      // Cancelled unread: a body never listened to would keep its connection.
+      await response.stream.listen(null).cancel();
       throw const AppException(
         AppErrorCode.unexpectedResponseFormat,
         details: 'response too large',
