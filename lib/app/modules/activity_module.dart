@@ -266,6 +266,7 @@ class ActivityModule {
     ActivityRetentionSettingsRepository? retentionSettingsRepository,
   }) {
     return LocalActivityHistoryController(
+      activeConnectionProfile: _auth.session.getConnectionProfile,
       repository: repository ?? localActivities,
       uploadService: uploadService ?? upload,
       shareService: shareService ?? _infra.share,

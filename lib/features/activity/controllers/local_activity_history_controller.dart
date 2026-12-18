@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/services/platform/share_service.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recording_lap.dart';
@@ -22,6 +23,7 @@ GpxRoute? _parseGpxRoute(String gpx) => const GpxRouteParser().parse(gpx);
 
 class LocalActivityHistoryController extends SafeNotifier {
   LocalActivityHistoryController({
+    required this._activeConnectionProfile,
     required this._repository,
     required ActivityUploadService uploadService,
     required this._shareService,
@@ -36,6 +38,9 @@ class LocalActivityHistoryController extends SafeNotifier {
 
   static const int _pageSize = 20;
 
+  /// The signed-in account, `null` when none is: the history lists only the
+  /// records it may see ([LocalActivityRecord.isVisibleTo]).
+  final Future<ConnectionProfile?> Function() _activeConnectionProfile;
   final LocalActivityRepository _repository;
   final ActivityUploadService _uploadService;
   final ShareService _shareService;
@@ -167,7 +172,11 @@ class LocalActivityHistoryController extends SafeNotifier {
     _beginLoad();
     try {
       // One extra row tells whether anything follows what was asked for.
-      final rows = await _repository.listPage(offset: 0, limit: limit + 1);
+      final rows = await _repository.listPage(
+        offset: 0,
+        limit: limit + 1,
+        profile: await _activeConnectionProfile(),
+      );
       if (generation == _listGeneration) {
         _records = rows.take(limit).toList();
         _hasMore = rows.length > limit;
@@ -187,8 +196,11 @@ class LocalActivityHistoryController extends SafeNotifier {
     _beginLoad();
     try {
       final record = await _repository.get(id);
+      final profile = await _activeConnectionProfile();
       if (generation == _listGeneration) {
-        _records = record == null ? const [] : [record];
+        _records = record != null && record.isVisibleTo(profile)
+            ? [record]
+            : const [];
         _hasMore = false;
       }
     } catch (error) {
@@ -210,6 +222,7 @@ class LocalActivityHistoryController extends SafeNotifier {
       final page = await _repository.listPage(
         offset: _records.length,
         limit: _pageSize,
+        profile: await _activeConnectionProfile(),
       );
       if (generation == _listGeneration) {
         _records = [..._records, ...page];

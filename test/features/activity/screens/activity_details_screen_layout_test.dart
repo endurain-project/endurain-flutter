@@ -213,6 +213,7 @@ void main() {
 class _RecordingController extends LocalActivityHistoryController {
   _RecordingController({required this.route, this.laps = const []})
     : super(
+        activeConnectionProfile: () async => null,
         repository: LocalActivityRepository(
           supportDirectoryProvider: () async => throw StateError('unused'),
         ),

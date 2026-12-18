@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
@@ -381,6 +382,7 @@ void main() {
     ) async {
       final repository = _InMemoryHistoryRepository(45);
       final controller = LocalActivityHistoryController(
+        activeConnectionProfile: () async => null,
         repository: repository,
         uploadService: ActivityUploadService(),
         shareService: FakeShareService(),
@@ -592,6 +594,7 @@ class _InMemoryHistoryRepository extends LocalActivityRepository {
   Future<List<LocalActivityRecord>> listPage({
     required int offset,
     required int limit,
+    required ConnectionProfile? profile,
   }) async => _records.skip(offset).take(limit).toList();
 
   @override
@@ -601,6 +604,7 @@ class _InMemoryHistoryRepository extends LocalActivityRepository {
 class _LoadedEmptyHistoryController extends LocalActivityHistoryController {
   _LoadedEmptyHistoryController()
     : super(
+        activeConnectionProfile: () async => null,
         repository: LocalActivityRepository(
           supportDirectoryProvider: () async => throw StateError('unused'),
         ),
@@ -630,6 +634,7 @@ class _LoadedHistoryController extends LocalActivityHistoryController {
     this.hasMorePages = false,
     this.loadMoreCallback,
   }) : super(
+         activeConnectionProfile: () async => null,
          repository: LocalActivityRepository(
            supportDirectoryProvider: () async => throw StateError('unused'),
          ),
@@ -667,6 +672,7 @@ class _LoadedHistoryController extends LocalActivityHistoryController {
 class _ErrorHistoryController extends LocalActivityHistoryController {
   _ErrorHistoryController()
     : super(
+        activeConnectionProfile: () async => null,
         repository: LocalActivityRepository(
           supportDirectoryProvider: () async => throw StateError('unused'),
         ),
@@ -694,6 +700,7 @@ class _ErrorHistoryController extends LocalActivityHistoryController {
 class _LoadingHistoryController extends LocalActivityHistoryController {
   _LoadingHistoryController()
     : super(
+        activeConnectionProfile: () async => null,
         repository: LocalActivityRepository(
           supportDirectoryProvider: () async => throw StateError('unused'),
         ),
@@ -764,6 +771,7 @@ void _expectBrightCupertinoText(WidgetTester tester, String text) {
 class _RetentionHistoryController extends LocalActivityHistoryController {
   _RetentionHistoryController(ActivityRetentionSettingsRepository retention)
     : super(
+        activeConnectionProfile: () async => null,
         repository: LocalActivityRepository(
           supportDirectoryProvider: () async => throw StateError('unused'),
         ),

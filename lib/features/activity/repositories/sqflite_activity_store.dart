@@ -1,4 +1,5 @@
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/utils/json_parsing.dart';
 import 'package:endurain/core/utils/sqlite_database_handle.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
@@ -159,14 +160,30 @@ class SqfliteActivityStore implements LocalActivityStore {
   Future<List<LocalActivityRecord>> listPage({
     required int offset,
     required int limit,
+    required ConnectionProfile? profile,
   }) async {
     final db = await _open();
+    // Mirrors [LocalActivityRecord.isVisibleTo].
+    const unassigned =
+        'connection_origin IS NULL AND connection_profile_id IS NULL';
     final rows = await db.query(
       _tableActivity,
+      where: profile == null
+          ? unassigned
+          : '($unassigned) OR '
+                '(connection_origin = ? AND connection_profile_id = ?)',
+      whereArgs: profile == null ? null : [profile.origin, profile.id],
       orderBy: 'ended_at DESC',
       limit: limit,
       offset: offset,
     );
+    return rows.map(_fromRow).toList();
+  }
+
+  @override
+  Future<List<LocalActivityRecord>> listAll() async {
+    final db = await _open();
+    final rows = await db.query(_tableActivity, orderBy: 'ended_at DESC');
     return rows.map(_fromRow).toList();
   }
 

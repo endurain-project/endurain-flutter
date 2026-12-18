@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:endurain/core/models/activity_file_format.dart';
+import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/repositories/local_activity_store.dart';
@@ -75,10 +76,12 @@ class LocalActivityRepository {
   Future<bool> updateIfPresent(LocalActivityRecord record) =>
       _store.updateIfPresent(record);
 
+  /// See [LocalActivityStore.listPage].
   Future<List<LocalActivityRecord>> listPage({
     required int offset,
     required int limit,
-  }) => _store.listPage(offset: offset, limit: limit);
+    required ConnectionProfile? profile,
+  }) => _store.listPage(offset: offset, limit: limit, profile: profile);
 
   /// See [LocalActivityStore.listUploadQueueCandidates].
   Future<List<LocalActivityRecord>> listUploadQueueCandidates() =>
@@ -86,6 +89,10 @@ class LocalActivityRepository {
 
   @visibleForTesting
   Future<int> count() => _store.count();
+
+  /// See [LocalActivityStore.listAll].
+  @visibleForTesting
+  Future<List<LocalActivityRecord>> listAll() => _store.listAll();
 
   Future<int> bindUnassignedToProfile({
     required String origin,

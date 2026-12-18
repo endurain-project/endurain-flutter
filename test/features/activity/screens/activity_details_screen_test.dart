@@ -484,6 +484,7 @@ Future<void> _pumpDetails(
 class _LoadingController extends LocalActivityHistoryController {
   _LoadingController()
     : super(
+        activeConnectionProfile: () async => null,
         repository: LocalActivityRepository(
           supportDirectoryProvider: () async => throw StateError('unused'),
         ),
@@ -507,6 +508,7 @@ class _LoadingController extends LocalActivityHistoryController {
 class _MissingController extends LocalActivityHistoryController {
   _MissingController()
     : super(
+        activeConnectionProfile: () async => null,
         repository: LocalActivityRepository(
           supportDirectoryProvider: () async => throw StateError('unused'),
         ),
@@ -534,6 +536,7 @@ class _LoadedController extends LocalActivityHistoryController {
     this.route,
     this._busy = false,
   }) : super(
+         activeConnectionProfile: () async => null,
          repository: LocalActivityRepository(
            supportDirectoryProvider: () async => throw StateError('unused'),
          ),

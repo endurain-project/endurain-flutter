@@ -1,5 +1,6 @@
 import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/utils/copy_with.dart';
 import 'package:endurain/core/utils/json_parsing.dart';
 import 'package:endurain/features/activity/models/activity_track_metrics.dart';
@@ -164,6 +165,19 @@ class LocalActivityRecord {
   /// local until a future explicit assignment action chooses its destination.
   final String? connectionOrigin;
   final String? connectionProfileId;
+
+  /// Whether the account [profile] (`null` when none is signed in) may see
+  /// this record in the local history: one it owns, or one no account owns
+  /// yet, which the next sign-in claims. Another account's records stay on
+  /// the device, out of view, until that account signs in again.
+  bool isVisibleTo(ConnectionProfile? profile) {
+    if (connectionOrigin == null && connectionProfileId == null) {
+      return true;
+    }
+    return profile != null &&
+        connectionOrigin == profile.origin &&
+        connectionProfileId == profile.id;
+  }
 
   /// The key to send as the upload `Idempotency-Key`: the explicit
   /// [idempotencyKey] when set, otherwise the stable record [id].

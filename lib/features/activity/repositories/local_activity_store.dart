@@ -1,3 +1,4 @@
+import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recording_lap.dart';
 
@@ -27,11 +28,13 @@ abstract interface class LocalActivityStore {
   /// Removes every record and every lap.
   Future<void> deleteAll();
 
-  /// Returns at most [limit] records ordered newest-first, skipping the
-  /// first [offset] records. Used for incremental history loading.
+  /// Returns at most [limit] of the records [profile] may see
+  /// ([LocalActivityRecord.isVisibleTo]) ordered newest-first, skipping the
+  /// first [offset] of them. Used for incremental history loading.
   Future<List<LocalActivityRecord>> listPage({
     required int offset,
     required int limit,
+    required ConnectionProfile? profile,
   });
 
   /// Returns the records the durable upload queue must act on, ordered
@@ -46,6 +49,11 @@ abstract interface class LocalActivityStore {
 
   /// Returns the total number of stored records.
   Future<int> count();
+
+  /// Every record of every account, newest-first. The app reads history
+  /// through [listPage] only, so one account never lists another's; this is
+  /// for tests, through `LocalActivityRepository.listAll`.
+  Future<List<LocalActivityRecord>> listAll();
 
   /// Assigns [origin]/[profileId] to every record that has no connection yet
   /// (recorded in guest mode, before a server was connected), stamping

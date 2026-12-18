@@ -2,14 +2,11 @@ import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_store.dart';
 
-const int _everything = 1 << 30;
-
 /// Test-only listing helpers; production code pages through `listPage` or uses
-/// the upload-queue query, so the store interfaces expose no unbounded list.
+/// the upload-queue query.
 extension LocalActivityStoreListing on LocalActivityStore {
-  /// Every record, newest-first.
-  Future<List<LocalActivityRecord>> list() =>
-      listPage(offset: 0, limit: _everything);
+  /// Every record of every account, newest-first.
+  Future<List<LocalActivityRecord>> list() => listAll();
 
   /// Every record whose upload status is in [statuses], oldest-first.
   Future<List<LocalActivityRecord>> listByUploadStatus(
@@ -22,9 +19,8 @@ extension LocalActivityStoreListing on LocalActivityStore {
 }
 
 extension LocalActivityRepositoryListing on LocalActivityRepository {
-  /// Every record, newest-first.
-  Future<List<LocalActivityRecord>> list() =>
-      listPage(offset: 0, limit: _everything);
+  /// Every record of every account, newest-first.
+  Future<List<LocalActivityRecord>> list() => listAll();
 
   /// Every record whose upload status is in [statuses], oldest-first.
   Future<List<LocalActivityRecord>> listByUploadStatus(

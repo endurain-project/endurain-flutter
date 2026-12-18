@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The local activity history shows only the activities of the account signed in and those recorded while no account was. Another account's activities stay on the phone and show again when that account signs back in.
+
 ### Fixed
 
 - An upload the server accepted without naming a job to follow is no longer marked as uploaded, and its file is no longer deleted when you do not keep uploaded files. It shows as failed and can be retried.
