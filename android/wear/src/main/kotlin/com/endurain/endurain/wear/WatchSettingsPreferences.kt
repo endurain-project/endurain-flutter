@@ -42,11 +42,12 @@ class WatchSettingsPreferences(context: Context) : WatchSettingsStore {
 
     override fun splitIntervals(): String? = preferences.getString(KEY_SPLIT_INTERVALS, null)
 
-    override fun account(): WatchAccount? =
-        WatchAccount.of(
-            preferences.getString(KEY_CONNECTION_ORIGIN, null),
-            preferences.getString(KEY_CONNECTION_PROFILE_ID, null),
-        )
+    override fun account(): WatchAccount? {
+        // Both keys from one snapshot: two reads could fall either side of a
+        // save and pair one account's origin with another's profile id.
+        val values = preferences.all
+        return WatchAccount.of(values[KEY_CONNECTION_ORIGIN], values[KEY_CONNECTION_PROFILE_ID])
+    }
 
     override fun save(settings: PhoneSettings) {
         preferences.edit {
