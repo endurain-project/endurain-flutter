@@ -53,6 +53,7 @@ class SharedConstantsTest {
             WatchProtocol.MIN_AUTO_PAUSE_DELAY_SECONDS,
         )
         assertEquals(constants.getInt("sessionSchemaVersion"), WatchProtocol.SESSION_SCHEMA_VERSION)
+        assertEquals(constants.getInt("watchSettingsVersion"), WatchProtocol.SETTINGS_VERSION)
         assertEquals(constants.getInt("watchHandoffMaxPayloadBytes"), WatchProtocol.MAX_PAYLOAD_BYTES)
         assertEquals(constants.getInt("watchHandoffMaxSessionIdBytes"), HandoffFileStore.MAX_SESSION_ID_BYTES)
     }

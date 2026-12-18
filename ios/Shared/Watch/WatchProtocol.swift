@@ -52,7 +52,14 @@ struct WatchAccount: Codable, Equatable {
 enum WatchProtocol {
     /// Mirrors `WatchSessionHandoff.currentPayloadVersion` in Dart. Bump both
     /// together when the envelope changes shape.
-    static let payloadVersion = 2
+    static let payloadVersion = 3
+
+    /// The version of the settings application context, apart from
+    /// [payloadVersion] so a handoff change leaves an older watch app reading
+    /// the phone's settings. Bump it only when the context changes in a way
+    /// an older watch cannot read; `SETTINGS_VERSION` in `WatchProtocol.kt`
+    /// mirrors it.
+    static let settingsVersion = 2
 
     /// Mirrors the Dart `WatchSource.appleWatch` name.
     static let source = "appleWatch"
@@ -117,7 +124,7 @@ enum WatchProtocol {
 
     static func settingsContext(_ settings: WatchSettings) -> [String: Any] {
         var context: [String: Any] = [
-            keyVersion: payloadVersion,
+            keyVersion: settingsVersion,
             keyAutoPauseEnabled: settings.autoPause.enabled,
             keyAutoPauseDelaySeconds: settings.autoPause.delaySeconds,
         ]
@@ -128,12 +135,22 @@ enum WatchProtocol {
         return context
     }
 
-    /// The settings in a settings context or `publishSettings` arguments, or
-    /// nil when the auto-pause setting is missing, malformed or of a newer
-    /// version. Units this build does not know are left out, and so is an
+    /// The settings in a settings context, or nil when it is of a newer
+    /// [settingsVersion] or its auto-pause setting is missing or malformed.
+    static func settings(in context: [String: Any]) -> WatchSettings? {
+        guard isSupported(version: context[keyVersion], current: settingsVersion) else {
+            return nil
+        }
+        return settings(fields: context)
+    }
+
+    /// The settings in the fields of a settings context or of the Dart
+    /// `publishSettings` arguments, whose `version` is the channel's and is
+    /// checked by the channel; nil when the auto-pause setting is missing or
+    /// malformed. Units this build does not know are left out, and so is an
     /// account without both a non-empty origin and profile id.
-    static func settings(in payload: [String: Any]) -> WatchSettings? {
-        guard let autoPause = autoPauseSettings(in: payload) else {
+    static func settings(fields payload: [String: Any]) -> WatchSettings? {
+        guard let autoPause = autoPauseSettings(fields: payload) else {
             return nil
         }
         let units = payload[keyMeasurementSystem] as? String
@@ -154,12 +171,19 @@ enum WatchProtocol {
         return WatchAccount(origin: origin, profileId: profileId)
     }
 
-    /// The auto-pause setting in a settings context or `publishSettings`
-    /// arguments, or nil when one is missing, malformed (a delay below
-    /// [minAutoPauseDelaySeconds]) or of a newer version.
-    static func autoPauseSettings(in payload: [String: Any]) -> WatchAutoPauseSettings? {
-        guard isSupported(version: payload[keyVersion]),
-              let enabled = payload[keyAutoPauseEnabled] as? Bool,
+    /// The auto-pause setting in a settings context, or nil when the context
+    /// is of a newer [settingsVersion] or the setting is missing or malformed.
+    static func autoPauseSettings(in context: [String: Any]) -> WatchAutoPauseSettings? {
+        guard isSupported(version: context[keyVersion], current: settingsVersion) else {
+            return nil
+        }
+        return autoPauseSettings(fields: context)
+    }
+
+    /// The auto-pause setting in [payload], or nil when it is missing or
+    /// malformed (a delay below [minAutoPauseDelaySeconds]).
+    private static func autoPauseSettings(fields payload: [String: Any]) -> WatchAutoPauseSettings? {
+        guard let enabled = payload[keyAutoPauseEnabled] as? Bool,
               let delay = payload[keyAutoPauseDelaySeconds] as? NSNumber,
               delay.intValue >= minAutoPauseDelaySeconds
         else {
@@ -175,13 +199,19 @@ enum WatchProtocol {
     /// acknowledged: the sender keeps it, so an updated app can still read
     /// it. Kotlin and Dart apply the same rule.
     static func isSupported(version: Any?) -> Bool {
+        return isSupported(version: version, current: payloadVersion)
+    }
+
+    /// [isSupported(version:)] against [current], the version this build
+    /// writes.
+    private static func isSupported(version: Any?, current: Int) -> Bool {
         guard let version else {
             return true
         }
         guard let number = version as? NSNumber else {
             return false
         }
-        return number.intValue <= payloadVersion
+        return number.intValue <= current
     }
 
     /// The session id an acknowledgement confirms, or nil for any other

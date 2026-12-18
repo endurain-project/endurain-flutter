@@ -62,4 +62,9 @@
     <string name="workout_ended_early_title">Treening lõppes enneaegselt</string>
     <string name="workout_ended_early_text">See salvestati ja saadetakse teie telefoni.</string>
     <string name="split_title">Lõik %1$d</string>
+    <string name="lap">Ring</string>
+    <string name="lap_title">Ring %1$d</string>
+    <string name="mark_lap">Märgi ring</string>
+    <string name="last_lap">Eelmine ring %1$s</string>
+    <string name="laps">Ringid</string>
 </resources>

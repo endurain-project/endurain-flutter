@@ -4,6 +4,18 @@ import HealthKit
 // MARK: - Finishing
 
 extension WorkoutManager {
+    struct Summary: Equatable {
+        let activityType: WatchActivityType
+        let elapsedSeconds: TimeInterval
+        let distanceMeters: Double?
+        let hasRoute: Bool
+        let isSavedToHealth: Bool
+        let caloriesKilocalories: Double?
+        /// Every lap, the last one ending with the workout; none without a
+        /// Lap press.
+        let laps: [WorkoutLap]
+    }
+
     /// Ends the session and finishes with what was recorded after HealthKit
     /// reports that the session failed. Before the workout runs it only
     /// cleans up. Late state changes of the failed session find nothing left
@@ -78,7 +90,11 @@ extension WorkoutManager {
             distanceMeters: distanceMeters,
             hasRoute: !recordedPoints.isEmpty,
             isSavedToHealth: health.isSaved,
-            caloriesKilocalories: caloriesKilocalories
+            caloriesKilocalories: caloriesKilocalories,
+            laps: recording.laps.isEmpty ? [] : WorkoutLap.laps(
+                recording.laps,
+                end: WorkoutLap.End(elapsedSeconds: Int(elapsed), distanceMeters: distanceMeters)
+            )
         )
         detach()
         phase = .finished(summary)

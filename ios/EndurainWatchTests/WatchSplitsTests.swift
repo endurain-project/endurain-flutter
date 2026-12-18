@@ -100,7 +100,7 @@ final class WatchSplitsTests: XCTestCase {
     private let posix = Locale(identifier: "en_US_POSIX")
 
     func testADistanceSplitCardShowsTheTimeItTook() {
-        let card = WorkoutSplitCard(
+        let card = WorkoutAlertCard(
             WorkoutSplitAlert(splitIndex: 3, unit: .distance, value: 281.29),
             imperial: false,
             locale: posix
@@ -114,8 +114,8 @@ final class WatchSplitsTests: XCTestCase {
     func testATimeSplitCardShowsTheDistanceInTheUnitsOfTheScreens() {
         let alert = WorkoutSplitAlert(splitIndex: 2, unit: .time, value: 1609.344)
 
-        let miles = WorkoutSplitCard(alert, imperial: true, locale: posix)
-        let kilometers = WorkoutSplitCard(alert, imperial: false, locale: posix)
+        let miles = WorkoutAlertCard(alert, imperial: true, locale: posix)
+        let kilometers = WorkoutAlertCard(alert, imperial: false, locale: posix)
 
         XCTAssertEqual(miles.title, "Split 2")
         XCTAssertEqual(miles.value, WorkoutFormat.distance(1609.344, usesMiles: true, locale: posix))
@@ -123,6 +123,32 @@ final class WatchSplitsTests: XCTestCase {
         XCTAssertTrue(miles.value.hasPrefix("1.00"))
         XCTAssertTrue(kilometers.value.hasPrefix("1.61"))
         XCTAssertEqual(miles.spokenValue, WorkoutFormat.spokenDistance(1609.344, usesMiles: true))
+    }
+
+    func testALapCardShowsTheLapTimeAndDistance() {
+        let lap = WorkoutLap(number: 2, seconds: 175, distanceMeters: 591.75)
+
+        let card = WorkoutAlertCard(.lap(lap), imperial: false, locale: posix)
+
+        XCTAssertEqual(card.title, "Lap 2")
+        XCTAssertEqual(card.value, "02:55")
+        XCTAssertEqual(card.detail, WorkoutFormat.distance(591.75, usesMiles: false, locale: posix))
+        XCTAssertEqual(
+            card.spokenValue,
+            "\(WorkoutFormat.spokenDuration(175)), \(WorkoutFormat.spokenDistance(591.75, usesMiles: false))"
+        )
+        XCTAssertEqual(
+            WorkoutAlertCard(.lap(lap), imperial: true, locale: posix).detail,
+            WorkoutFormat.distance(591.75, usesMiles: true, locale: posix)
+        )
+    }
+
+    func testALapCardWithoutADistanceShowsTheTimeOnly() {
+        let card = WorkoutAlertCard(
+            .lap(WorkoutLap(number: 2, seconds: 175, distanceMeters: nil)), imperial: false, locale: posix)
+
+        XCTAssertNil(card.detail)
+        XCTAssertEqual(card.spokenValue, WorkoutFormat.spokenDuration(175))
     }
 
     // MARK: - Saved with the recording

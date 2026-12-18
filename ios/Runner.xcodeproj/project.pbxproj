@@ -26,6 +26,15 @@
 		AA00000000000000000000B6 /* GeodesicDistance.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A6 /* GeodesicDistance.swift */; };
 		AA000000000000000000010B /* AnnouncementDistanceFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000010A /* AnnouncementDistanceFilter.swift */; };
 		AA00000000000000000000B7 /* AnnouncementThresholdCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */; };
+		1E0000000000000000000011 /* IsoTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000001 /* IsoTime.swift */; };
+		1E0000000000000000000012 /* LapMarkData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000002 /* LapMarkData.swift */; };
+		1E0000000000000000000021 /* IsoTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000001 /* IsoTime.swift */; };
+		1E0000000000000000000022 /* LapMarkData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000002 /* LapMarkData.swift */; };
+		1E0000000000000000000023 /* WorkoutManager+Laps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000003 /* WorkoutManager+Laps.swift */; };
+		1E0000000000000000000024 /* WatchLapsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000004 /* WatchLapsTests.swift */; };
+		1E0000000000000000000025 /* WorkoutManagerLapsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000005 /* WorkoutManagerLapsTests.swift */; };
+		1E0000000000000000000026 /* WorkoutLapViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000006 /* WorkoutLapViews.swift */; };
+		1E0000000000000000000027 /* WorkoutIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000007 /* WorkoutIntents.swift */; };
 		AA00000000000000000000B8 /* AnnouncementModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A8 /* AnnouncementModels.swift */; };
 		AA00000000000000000000B9 /* AnnouncementSpeechBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A9 /* AnnouncementSpeechBuilder.swift */; };
 		AA00000000000000000000BA /* AnnouncementScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AA /* AnnouncementScheduler.swift */; };
@@ -287,6 +296,13 @@
 		AA00000000000000000000A6 /* GeodesicDistance.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/GeodesicDistance.swift; sourceTree = "<group>"; };
 		AA000000000000000000010A /* AnnouncementDistanceFilter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementDistanceFilter.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementThresholdCalculator.swift; sourceTree = "<group>"; };
+		1E0000000000000000000001 /* IsoTime.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/IsoTime.swift; sourceTree = "<group>"; };
+		1E0000000000000000000002 /* LapMarkData.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/LapMarkData.swift; sourceTree = "<group>"; };
+		1E0000000000000000000003 /* WorkoutManager+Laps.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "WorkoutManager+Laps.swift"; sourceTree = "<group>"; };
+		1E0000000000000000000006 /* WorkoutLapViews.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutLapViews.swift; sourceTree = "<group>"; };
+		1E0000000000000000000007 /* WorkoutIntents.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutIntents.swift; sourceTree = "<group>"; };
+		1E0000000000000000000004 /* WatchLapsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WatchLapsTests.swift; sourceTree = "<group>"; };
+		1E0000000000000000000005 /* WorkoutManagerLapsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutManagerLapsTests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A8 /* AnnouncementModels.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementModels.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A9 /* AnnouncementSpeechBuilder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementSpeechBuilder.swift; sourceTree = "<group>"; };
 		AA00000000000000000000AA /* AnnouncementScheduler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementScheduler.swift; sourceTree = "<group>"; };
@@ -448,6 +464,8 @@
 				7B000000000000000000000D /* WorkoutMetricsDisplayTests.swift */,
 				5C0000000000000000000003 /* WatchSplitsTests.swift */,
 				5C0000000000000000000004 /* WorkoutManagerSplitsTests.swift */,
+				1E0000000000000000000004 /* WatchLapsTests.swift */,
+				1E0000000000000000000005 /* WorkoutManagerLapsTests.swift */,
 				7B000000000000000000000E /* WorkoutGlanceTests.swift */,
 			);
 			path = EndurainWatchTests;
@@ -596,6 +614,9 @@
 				7B0000000000000000000003 /* WorkoutMetricsDisplay.swift */,
 				5C0000000000000000000001 /* WorkoutSplits.swift */,
 				5C0000000000000000000002 /* WorkoutManager+Splits.swift */,
+				1E0000000000000000000003 /* WorkoutManager+Laps.swift */,
+				1E0000000000000000000006 /* WorkoutLapViews.swift */,
+				1E0000000000000000000007 /* WorkoutIntents.swift */,
 				7B0000000000000000000005 /* WorkoutGlance.swift */,
 				CC000000000000000000000C /* Assets.xcassets */,
 				CC000000000000000000000D /* Info.plist */,
@@ -624,6 +645,8 @@
 				1A0000000000000000000002 /* WorkoutActivityAttributes.swift */,
 				AA00000000000000000000C8 /* MovementAutoPauseDetector.swift */,
 				AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */,
+				1E0000000000000000000001 /* IsoTime.swift */,
+				1E0000000000000000000002 /* LapMarkData.swift */,
 				5A0000000000000000000001 /* MovementSample+Location.swift */,
 			);
 			path = Shared;
@@ -969,6 +992,8 @@
 				7B0000000000000000000020 /* WorkoutMetricsDisplayTests.swift in Sources */,
 				5C0000000000000000000013 /* WatchSplitsTests.swift in Sources */,
 				5C0000000000000000000014 /* WorkoutManagerSplitsTests.swift in Sources */,
+				1E0000000000000000000024 /* WatchLapsTests.swift in Sources */,
+				1E0000000000000000000025 /* WorkoutManagerLapsTests.swift in Sources */,
 				7B0000000000000000000021 /* WorkoutGlanceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1015,6 +1040,8 @@
 				AA00000000000000000000B6 /* GeodesicDistance.swift in Sources */,
 				AA000000000000000000010B /* AnnouncementDistanceFilter.swift in Sources */,
 				AA00000000000000000000B7 /* AnnouncementThresholdCalculator.swift in Sources */,
+				1E0000000000000000000011 /* IsoTime.swift in Sources */,
+				1E0000000000000000000012 /* LapMarkData.swift in Sources */,
 				AA00000000000000000000B8 /* AnnouncementModels.swift in Sources */,
 				AA00000000000000000000B9 /* AnnouncementSpeechBuilder.swift in Sources */,
 				AA00000000000000000000BA /* AnnouncementScheduler.swift in Sources */,
@@ -1092,6 +1119,8 @@
 				5A0000000000000000000006 /* WorkoutAutoPause.swift in Sources */,
 				5A0000000000000000000002 /* MovementAutoPauseDetector.swift in Sources */,
 				5A0000000000000000000010 /* AnnouncementThresholdCalculator.swift in Sources */,
+				1E0000000000000000000021 /* IsoTime.swift in Sources */,
+				1E0000000000000000000022 /* LapMarkData.swift in Sources */,
 				5A0000000000000000000004 /* MovementSample+Location.swift in Sources */,
 				7B0000000000000000000011 /* WorkoutFormat.swift in Sources */,
 				7B0000000000000000000012 /* WorkoutSignals.swift in Sources */,
@@ -1099,6 +1128,9 @@
 				7B0000000000000000000014 /* WorkoutManager+AutoPause.swift in Sources */,
 				5C0000000000000000000011 /* WorkoutSplits.swift in Sources */,
 				5C0000000000000000000012 /* WorkoutManager+Splits.swift in Sources */,
+				1E0000000000000000000023 /* WorkoutManager+Laps.swift in Sources */,
+				1E0000000000000000000026 /* WorkoutLapViews.swift in Sources */,
+				1E0000000000000000000027 /* WorkoutIntents.swift in Sources */,
 				7B0000000000000000000015 /* WorkoutGlance.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

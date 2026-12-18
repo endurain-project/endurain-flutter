@@ -3,7 +3,9 @@ import 'dart:io';
 
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/recorded_track.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
+import 'package:endurain/features/activity/services/recorded_track_reader.dart';
 import 'package:endurain/features/watch/models/watch_session_handoff.dart';
 import 'package:endurain/features/watch/repositories/watch_ingestion_ledger.dart';
 import 'package:endurain/features/watch/services/watch_session_ingestion_service.dart';
@@ -198,6 +200,60 @@ void main() {
     final gpx = await repository.readActivityFileContents(stored);
     expect('<trkseg>'.allMatches(gpx), hasLength(2));
     expect(gpx, contains('<gpxtpx:hr>151</gpxtpx:hr>'));
+  });
+
+  test('stores the laps of a session with a route', () async {
+    final handoff = WatchSessionHandoff.fromJson(
+      watchPayload('Wear OS run with laps and a pause'),
+    );
+
+    final result = await service.ingest(handoff);
+
+    expect(result.outcome, WatchIngestionOutcome.ingested);
+    final laps = await repository.getLaps(result.localActivityId!);
+    expect([for (final lap in laps) lap.durationSeconds], [25, 30, 15]);
+    // Filtered-track distances, not the watch's 80.5 and 150.25.
+    final track =
+        RecordedTrack(
+          activityType: ActivityType.run,
+          lapTimes: [for (final mark in handoff.session.laps) mark.at],
+        ).append(
+          TrackRunSplitter().split(
+            handoff.points,
+            segmentHasPoints: false,
+            toTrackPoint: (point) => point.toTrackPoint(),
+          ),
+        );
+    final atMarks = track.lapDistancesMeters;
+    expect(laps.first.distanceMeters, closeTo(atMarks[0], 1e-9));
+    expect(laps[1].distanceMeters, closeTo(atMarks[1] - atMarks[0], 1e-9));
+    expect(
+      laps.last.distanceMeters,
+      closeTo(track.stats.distanceMeters - atMarks[1], 1e-9),
+    );
+    expect(laps.last.distanceMeters, greaterThan(0));
+    expect(laps.last.startedAt, handoff.session.laps.last.at);
+  });
+
+  test('stores the laps of a session without a route with the watch '
+      'distances', () async {
+    final handoff = WatchSessionHandoff.fromJson(
+      watchPayload('Apple Watch walk with laps, without a route'),
+    );
+
+    final result = await service.ingest(handoff);
+
+    expect(result.outcome, WatchIngestionOutcome.ingested);
+    final stored = (await repository.get(result.localActivityId!))!;
+    final laps = await repository.getLaps(stored.id);
+    expect([for (final lap in laps) lap.durationSeconds], [30, 40, 20]);
+    expect(
+      [for (final lap in laps) lap.distanceMeters],
+      [41.5, 0, closeTo(79.1, 1e-9)],
+    );
+    final tcx = await repository.readActivityFileContents(stored);
+    expect('<Lap '.allMatches(tcx), hasLength(3));
+    expect(tcx, contains('<DistanceMeters>79.1</DistanceMeters>'));
   });
 
   test('queues a session for Health unless the watch saves it', () async {

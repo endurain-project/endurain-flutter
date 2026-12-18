@@ -143,6 +143,7 @@ final class SharedConstantsTests: XCTestCase {
         XCTAssertEqual(
             Double(WatchAutoPauseSettings.defaultDelaySeconds), try number("autoPauseDefaultDelaySeconds"))
         XCTAssertEqual(Double(WatchProtocol.sessionSchemaVersion), try number("sessionSchemaVersion"))
+        XCTAssertEqual(Double(WatchProtocol.settingsVersion), try number("watchSettingsVersion"))
         XCTAssertEqual(Double(HandoffFileStore.maxSessionIdBytes), try number("watchHandoffMaxSessionIdBytes"))
     }
 }

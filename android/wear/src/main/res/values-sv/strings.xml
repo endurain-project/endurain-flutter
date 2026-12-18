@@ -62,4 +62,9 @@
     <string name="workout_ended_early_title">Träningspasset avslutades i förtid</string>
     <string name="workout_ended_early_text">Det har sparats och skickas till telefonen.</string>
     <string name="split_title">Delsträcka %1$d</string>
+    <string name="lap">Varv</string>
+    <string name="lap_title">Varv %1$d</string>
+    <string name="mark_lap">Markera varv</string>
+    <string name="last_lap">Senaste varv %1$s</string>
+    <string name="laps">Varv</string>
 </resources>

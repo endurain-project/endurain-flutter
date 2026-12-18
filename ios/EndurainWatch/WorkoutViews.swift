@@ -155,7 +155,8 @@ struct ActiveWorkoutView: View {
             // Vertical pages, so the Digital Crown moves between them.
             TabView(selection: $page) {
                 controls.tag(0)
-                MetricsView().tag(1)
+                MetricsView().lapOnDoubleTap().tag(1)
+                LapsView().lapOnDoubleTap().tag(2)
             }
             .tabViewStyle(.verticalPage)
             .navigationTitle(workout.activityType.map { Text($0.title) } ?? Text(verbatim: ""))
@@ -166,32 +167,50 @@ struct ActiveWorkoutView: View {
                 page = 1
             }
         }
+        .onChange(of: workout.splitAlerts.shown) { _, alert in
+            // A lap marked on the controls page shows its card on the metrics.
+            if case .lap = alert, page == 0 {
+                page = 1
+            }
+        }
     }
 
+    /// Lap on a row of its own above Pause and End, so a press meant for one
+    /// does not land on another; End asks first.
     private var controls: some View {
         VStack(spacing: 8) {
-            if workout.phase == .paused {
-                Button {
-                    workout.resume()
-                } label: {
-                    Label("Resume", systemImage: "play.fill")
-                }
-                .tint(.green)
-            } else {
-                Button {
-                    workout.pause()
-                } label: {
-                    Label("Pause", systemImage: "pause.fill")
-                }
-                .tint(.yellow)
-                .disabled(workout.phase != .running)
-            }
-            Button(role: .destructive) {
-                confirmingEnd = true
+            Button {
+                workout.lap()
             } label: {
-                Label("End", systemImage: "xmark")
+                Label("Lap", systemImage: "flag.fill")
             }
-            .disabled(workout.phase == .ending)
+            .disabled(workout.phase != .running)
+            HStack(spacing: 8) {
+                if workout.phase == .paused {
+                    Button {
+                        workout.resume()
+                    } label: {
+                        Label("Resume", systemImage: "play.fill")
+                    }
+                    .tint(.green)
+                } else {
+                    Button {
+                        workout.pause()
+                    } label: {
+                        Label("Pause", systemImage: "pause.fill")
+                    }
+                    .tint(.yellow)
+                    .disabled(workout.phase != .running)
+                }
+                Button(role: .destructive) {
+                    confirmingEnd = true
+                } label: {
+                    Label("End", systemImage: "xmark")
+                }
+                .disabled(workout.phase == .ending)
+            }
+            // The row has room for the symbols; VoiceOver still reads the titles.
+            .labelStyle(.iconOnly)
         }
         .confirmationDialog("End this workout?", isPresented: $confirmingEnd) {
             Button("End Workout", role: .destructive) {
@@ -204,8 +223,8 @@ struct ActiveWorkoutView: View {
 
 /// The five metrics of a running workout, large enough to read at a glance,
 /// and one note below them. The lines share the page's height and shrink
-/// to fit it on the smaller watches. A split card takes their place for a
-/// few seconds after a split, except on the always-on display.
+/// to fit it on the smaller watches. A split or lap card takes their place
+/// for a few seconds after a split or a lap, except on the always-on display.
 struct MetricsView: View {
     @Environment(WorkoutManager.self) private var workout
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
@@ -213,8 +232,8 @@ struct MetricsView: View {
     var body: some View {
         // Read with the view, not on every tick of the timeline below.
         let usesMiles = WorkoutFormat.usesMiles(phoneChoice: WorkoutGlanceStore.shared.load().usesMiles)
-        if !isLuminanceReduced, let split = workout.splitAlerts.shown {
-            SplitCardView(card: WorkoutSplitCard(split, imperial: usesMiles))
+        if !isLuminanceReduced, let alert = workout.splitAlerts.shown {
+            AlertCardView(card: WorkoutAlertCard(alert, imperial: usesMiles))
         } else {
             metrics(usesMiles: usesMiles)
         }
@@ -260,9 +279,10 @@ struct MetricsView: View {
     }
 }
 
-/// The split just completed, "Split N" over its time or distance.
-struct SplitCardView: View {
-    let card: WorkoutSplitCard
+/// The split or lap just completed: "Split N" over its time or distance, or
+/// "Lap N" over its time and distance.
+struct AlertCardView: View {
+    let card: WorkoutAlertCard
     @ScaledMetric(relativeTo: .title) private var valueSize: CGFloat = 40
 
     var body: some View {
@@ -274,6 +294,13 @@ struct SplitCardView: View {
                 .font(.system(size: valueSize, weight: .semibold, design: .rounded).monospacedDigit())
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
+            if let detail = card.detail {
+                Text(detail)
+                    .font(.system(.title3, design: .rounded).monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .ignore)
@@ -346,6 +373,9 @@ struct SummaryView: View {
                 if let calories = WorkoutFormat.calories(summary.caloriesKilocalories) {
                     Text("\(calories) kcal")
                         .font(.system(.title3, design: .rounded).monospacedDigit())
+                }
+                if !summary.laps.isEmpty {
+                    SummaryLapsView(laps: summary.laps)
                 }
                 if summary.hasRoute {
                     Text("Endurain on your iPhone uploads it the next time it opens.")

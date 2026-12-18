@@ -1,12 +1,13 @@
 {
-  "description": "The watch handoff envelope: what the Wear OS app (WatchHandoffBuilder.kt) and the Apple Watch app (WatchHandoffBuilder.swift) write for a recording, and what the phone (WatchSessionHandoff.fromJson, Dart) reads. A recording starts at startedAt in segment 0; each pause stops the clock pausedAtSeconds after the start and each resume, resumedAtSeconds after it, starts the next segment. elapsedSeconds is the active time handed to the builder; the envelope rounds it to whole seconds. Points are given in any order and the envelope lists them by time. The envelope always lists every heart-rate reading, by time, and every pause, by time, as start and end instants; a recording that ends while paused closes its last pause at endedAt (an open pause in the input has no resumedAtSeconds). It carries distanceMeters only when it is above zero. Wear OS has no pause delay (Health Services pauses on its own) and writes 5, the phone's default; it never saves a health workout id. Payload versions: a missing version predates the field and is read as the first one; any version up to the current one is read; a newer one is neither read nor acknowledged, so the watch keeps it for an app update. Version 1 carried no heartRate or distanceMeters; a reader takes them as absent. The Wear OS Data Layer item and the Apple Watch transfer metadata carry the version too, and follow the same rule. A recording made while the phone had an account signed in names it: the input account (the connectionOrigin and connectionProfileId of the watch settings when the recording started) becomes the session's connectionOrigin and connectionProfileId, optional fields every version reads; a recording without one carries neither, and the phone gives it to the next account that signs in.",
-  "currentVersion": 2,
+  "description": "The watch handoff envelope: what the Wear OS app (WatchHandoffBuilder.kt) and the Apple Watch app (WatchHandoffBuilder.swift) write for a recording, and what the phone (WatchSessionHandoff.fromJson, Dart) reads. A recording starts at startedAt in segment 0; each pause stops the clock pausedAtSeconds after the start and each resume, resumedAtSeconds after it, starts the next segment. elapsedSeconds is the active time handed to the builder; the envelope rounds it to whole seconds. Points are given in any order and the envelope lists them by time. The envelope always lists every heart-rate reading, by time, and every pause, by time, as start and end instants; a recording that ends while paused closes its last pause at endedAt (an open pause in the input has no resumedAtSeconds). It carries distanceMeters only when it is above zero. Wear OS has no pause delay (Health Services pauses on its own) and writes 5, the phone's default; it never saves a health workout id. Payload versions: a missing version predates the field and is read as the first one; any version up to the current one is read; a newer one is neither read nor acknowledged, so the watch keeps it for an app update. Version 1 carried no heartRate or distanceMeters; a reader takes them as absent. The Wear OS Data Layer item and the Apple Watch transfer metadata carry the version too, and follow the same rule. A recording made while the phone had an account signed in names it: the input account (the connectionOrigin and connectionProfileId of the watch settings when the recording started) becomes the session's connectionOrigin and connectionProfileId, optional fields every version reads; a recording without one carries neither, and the phone gives it to the next account that signs in. A recording's laps are its Lap presses, given as atSeconds after the start with the watch's distanceMeters then (absent when the watch had none), applied in time order together with the pauses: each becomes a mark in the session's laps list, its at the press instant, its elapsedSeconds the whole moving seconds then (fraction dropped) and its distanceMeters the watch's distance when it had one. The session carries laps only when there is a mark, as the Dart ActiveActivitySession.toJson writes it. Version 2 carried no laps; a reader takes them as absent.",
+  "currentVersion": 3,
   "versions": [
     { "name": "missing", "version": null, "accepted": true },
     { "name": "older than the first", "version": 0, "accepted": true },
     { "name": "first", "version": 1, "accepted": true },
-    { "name": "current", "version": 2, "accepted": true },
-    { "name": "newer", "version": 3, "accepted": false }
+    { "name": "second", "version": 2, "accepted": true },
+    { "name": "current", "version": 3, "accepted": true },
+    { "name": "newer", "version": 4, "accepted": false }
   ],
   "payloads": [
     {
@@ -42,7 +43,7 @@
         ]
       },
       "expected": {
-        "version": 2,
+        "version": 3,
         "source": "wearOs",
         "distanceMeters": 180.4,
         "pauses": [{ "start": "2027-01-15T08:00:30.000Z", "end": "2027-01-15T08:01:00.000Z" }],
@@ -103,7 +104,7 @@
         "points": []
       },
       "expected": {
-        "version": 2,
+        "version": 3,
         "source": "wearOs",
         "distanceMeters": 52.3,
         "pauses": [],
@@ -165,7 +166,7 @@
         ]
       },
       "expected": {
-        "version": 2,
+        "version": 3,
         "source": "appleWatch",
         "healthWorkoutId": "6F1C2B9E-2D4A-4C3B-9E1F-0A7B5C3D2E10",
         "heartRate": [{ "t": "2027-01-15T08:00:10.000Z", "bpm": 151 }],
@@ -220,7 +221,7 @@
         "points": []
       },
       "expected": {
-        "version": 2,
+        "version": 3,
         "source": "appleWatch",
         "heartRate": [],
         "pauses": [],
@@ -277,7 +278,7 @@
         "points": []
       },
       "expected": {
-        "version": 2,
+        "version": 3,
         "source": "appleWatch",
         "healthWorkoutId": "9A2B3C4D-5E6F-4A1B-8C2D-3E4F5A6B7C8D",
         "distanceMeters": 75.2,
@@ -313,6 +314,118 @@
           "autoPauseEnabled": false,
           "autoPauseDelaySeconds": 5,
           "pausedAutomatically": false
+        },
+        "points": []
+      }
+    },
+    {
+      "name": "Wear OS run with laps and a pause",
+      "platform": "wear",
+      "recording": {
+        "sessionId": "e7",
+        "activityType": "run",
+        "startedAt": "2027-01-15T09:00:00.000Z",
+        "autoPauseEnabled": false,
+        "pauses": [{ "pausedAtSeconds": 40, "resumedAtSeconds": 70 }],
+        "laps": [
+          { "atSeconds": 25, "distanceMeters": 80.5 },
+          { "atSeconds": 85, "distanceMeters": 150.25 }
+        ],
+        "endedAt": "2027-01-15T09:01:40.000Z",
+        "elapsedSeconds": 69.7,
+        "healthWorkoutId": null,
+        "distanceMeters": 210.75,
+        "heartRate": [
+          { "t": "2027-01-15T09:01:30.000Z", "bpm": 150 },
+          { "t": "2027-01-15T09:00:20.000Z", "bpm": 140 }
+        ],
+        "points": [
+          { "t": "2027-01-15T09:01:20.000Z", "lat": 38.7007, "lon": -9.1, "seg": 1, "hAcc": 5.0 },
+          { "t": "2027-01-15T09:00:10.000Z", "lat": 38.7, "lon": -9.1, "seg": 0, "hAcc": 4.0 },
+          { "t": "2027-01-15T09:01:38.000Z", "lat": 38.7012, "lon": -9.1, "seg": 1, "hAcc": 5.0 },
+          { "t": "2027-01-15T09:00:35.000Z", "lat": 38.7006, "lon": -9.1, "seg": 0, "hAcc": 4.0 }
+        ]
+      },
+      "expected": {
+        "version": 3,
+        "source": "wearOs",
+        "distanceMeters": 210.75,
+        "pauses": [{ "start": "2027-01-15T09:00:40.000Z", "end": "2027-01-15T09:01:10.000Z" }],
+        "heartRate": [
+          { "t": "2027-01-15T09:00:20.000Z", "bpm": 140 },
+          { "t": "2027-01-15T09:01:30.000Z", "bpm": 150 }
+        ],
+        "session": {
+          "schemaVersion": 4,
+          "localSessionId": "e7",
+          "activityType": "run",
+          "status": "completed",
+          "startedAt": "2027-01-15T09:00:00.000Z",
+          "endedAt": "2027-01-15T09:01:40.000Z",
+          "elapsedDurationSeconds": 70,
+          "currentSegmentIndex": 1,
+          "autoPauseEnabled": false,
+          "autoPauseDelaySeconds": 5,
+          "pausedAutomatically": false,
+          "laps": [
+            { "at": "2027-01-15T09:00:25.000Z", "elapsedSeconds": 25, "distanceMeters": 80.5 },
+            { "at": "2027-01-15T09:01:25.000Z", "elapsedSeconds": 55, "distanceMeters": 150.25 }
+          ]
+        },
+        "points": [
+          { "t": "2027-01-15T09:00:10.000Z", "lat": 38.7, "lon": -9.1, "seg": 0, "hAcc": 4.0 },
+          { "t": "2027-01-15T09:00:35.000Z", "lat": 38.7006, "lon": -9.1, "seg": 0, "hAcc": 4.0 },
+          { "t": "2027-01-15T09:01:20.000Z", "lat": 38.7007, "lon": -9.1, "seg": 1, "hAcc": 5.0 },
+          { "t": "2027-01-15T09:01:38.000Z", "lat": 38.7012, "lon": -9.1, "seg": 1, "hAcc": 5.0 }
+        ]
+      }
+    },
+    {
+      "name": "Apple Watch walk with laps, without a route",
+      "platform": "apple_watch",
+      "recording": {
+        "sessionId": "c4",
+        "activityType": "walk",
+        "startedAt": "2027-01-15T10:00:00.000Z",
+        "autoPause": { "enabled": false, "delaySeconds": 5 },
+        "pauses": [{ "pausedAtSeconds": 50, "resumedAtSeconds": 80 }],
+        "laps": [{ "atSeconds": 30, "distanceMeters": 41.5 }, { "atSeconds": 100 }],
+        "endedAt": "2027-01-15T10:02:00.000Z",
+        "elapsedSeconds": 90.4,
+        "healthWorkoutId": "1F2E3D4C-5B6A-4978-8695-A4B3C2D1E0F9",
+        "distanceMeters": 120.6,
+        "heartRate": [
+          { "t": "2027-01-15T10:00:40.000Z", "bpm": 105 },
+          { "t": "2027-01-15T10:00:10.000Z", "bpm": 98 }
+        ],
+        "points": []
+      },
+      "expected": {
+        "version": 3,
+        "source": "appleWatch",
+        "healthWorkoutId": "1F2E3D4C-5B6A-4978-8695-A4B3C2D1E0F9",
+        "distanceMeters": 120.6,
+        "heartRate": [
+          { "t": "2027-01-15T10:00:10.000Z", "bpm": 98 },
+          { "t": "2027-01-15T10:00:40.000Z", "bpm": 105 }
+        ],
+        "pauses": [{ "start": "2027-01-15T10:00:50.000Z", "end": "2027-01-15T10:01:20.000Z" }],
+        "session": {
+          "schemaVersion": 4,
+          "localSessionId": "c4",
+          "activityType": "walk",
+          "status": "completed",
+          "startedAt": "2027-01-15T10:00:00.000Z",
+          "endedAt": "2027-01-15T10:02:00.000Z",
+          "elapsedDurationSeconds": 90,
+          "currentSegmentIndex": 1,
+          "autoPauseEnabled": false,
+          "autoPauseDelaySeconds": 5,
+          "pausedAutomatically": false,
+          "laps": [
+            { "at": "2027-01-15T10:00:30.000Z", "elapsedSeconds": 30, "distanceMeters": 41.5 },
+            { "at": "2027-01-15T10:01:40.000Z", "elapsedSeconds": 70 }
+          ]
         },
         "points": []
       }

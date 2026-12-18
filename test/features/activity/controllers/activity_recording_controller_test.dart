@@ -537,7 +537,7 @@ void main() {
         final repository = fixture.repository;
 
         final stopping = controller.stop();
-        await pumpEventQueue();
+        await repository.writeStarted.future;
         expect(repository.writeCount, 1);
         final recovery = controller.recoverActiveRecording();
         await pumpEventQueue();
@@ -556,7 +556,7 @@ void main() {
         final repository = fixture.repository;
 
         final first = controller.stop();
-        await pumpEventQueue();
+        await repository.writeStarted.future;
         final second = controller.stop();
         await pumpEventQueue();
         repository.gate.complete();
@@ -1337,6 +1337,11 @@ class _GatedGpxRepository extends LocalActivityRepository {
       );
 
   final Completer<void> gate = Completer<void>();
+
+  /// Completes when the first GPX write starts. The controller reads the
+  /// record from the database first, which takes real time, so a test
+  /// awaits this rather than a number of event-loop turns.
+  final Completer<void> writeStarted = Completer<void>();
   int writeCount = 0;
 
   @override
@@ -1345,6 +1350,9 @@ class _GatedGpxRepository extends LocalActivityRepository {
     required Stream<String> chunks,
   }) async {
     writeCount += 1;
+    if (!writeStarted.isCompleted) {
+      writeStarted.complete();
+    }
     await gate.future;
     return super.writeGpxChunks(id: id, chunks: chunks);
   }

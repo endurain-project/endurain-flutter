@@ -62,4 +62,9 @@
     <string name="workout_ended_early_title">Vježba je prerano završila</string>
     <string name="workout_ended_early_text">Spremljena je i bit će poslana na vaš telefon.</string>
     <string name="split_title">Split %1$d</string>
+    <string name="lap">Krug</string>
+    <string name="lap_title">Krug %1$d</string>
+    <string name="mark_lap">Označi krug</string>
+    <string name="last_lap">Zadnji krug %1$s</string>
+    <string name="laps">Krugovi</string>
 </resources>

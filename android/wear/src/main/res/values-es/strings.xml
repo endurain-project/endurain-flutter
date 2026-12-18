@@ -62,4 +62,9 @@
     <string name="workout_ended_early_title">El entrenamiento terminó antes de tiempo</string>
     <string name="workout_ended_early_text">Se guardó y se enviará a tu teléfono.</string>
     <string name="split_title">Parcial %1$d</string>
+    <string name="lap">Vuelta</string>
+    <string name="lap_title">Vuelta %1$d</string>
+    <string name="mark_lap">Marcar vuelta</string>
+    <string name="last_lap">Última vuelta %1$s</string>
+    <string name="laps">Vueltas</string>
 </resources>

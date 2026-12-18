@@ -3,6 +3,7 @@
   "autoPauseDefaultDelaySeconds": 5,
   "watchSettingsMinAutoPauseDelaySeconds": 1,
   "sessionSchemaVersion": 4,
+  "watchSettingsVersion": 2,
   "announcementMinTimeIntervalSeconds": 60,
   "announcementMaxTimeIntervalSeconds": 3600,
   "announcementCheckpointIntervalSeconds": 60,

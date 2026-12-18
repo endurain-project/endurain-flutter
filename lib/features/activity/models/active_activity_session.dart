@@ -139,7 +139,7 @@ class ActiveActivitySession {
       'autoPauseEnabled': autoPauseEnabled,
       'autoPauseDelaySeconds': autoPauseDelaySeconds,
       'pausedAutomatically': pausedAutomatically,
-      // Absent means no laps, as in a watch handoff, which has none.
+      // Absent means no laps, as in a session without a Lap press.
       if (laps.isNotEmpty) 'laps': [for (final lap in laps) lap.toJson()],
     };
   }

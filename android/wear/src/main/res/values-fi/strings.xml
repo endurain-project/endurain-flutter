@@ -62,4 +62,9 @@
     <string name="workout_ended_early_title">Harjoitus päättyi ennenaikaisesti</string>
     <string name="workout_ended_early_text">Se tallennettiin ja lähetetään puhelimeesi.</string>
     <string name="split_title">Jakso %1$d</string>
+    <string name="lap">Kierros</string>
+    <string name="lap_title">Kierros %1$d</string>
+    <string name="mark_lap">Merkitse kierros</string>
+    <string name="last_lap">Edellinen kierros %1$s</string>
+    <string name="laps">Kierrokset</string>
 </resources>

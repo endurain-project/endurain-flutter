@@ -38,6 +38,8 @@ data class WorkoutSummary(
     val hasRoute: Boolean,
     /** Total kilocalories burned, when Health Services reported them; none for a workout finished after its exercise was lost. */
     val caloriesKilocalories: Double? = null,
+    /** Every lap, the last one ending with the workout; none without a Lap press. */
+    val laps: List<WatchLap> = emptyList(),
 )
 
 data class WorkoutUiState(
@@ -54,9 +56,18 @@ data class WorkoutUiState(
     val locationStatus: SensorStatus = SensorStatus.UNKNOWN,
     val heartRateStatus: SensorStatus = SensorStatus.UNKNOWN,
     @StringRes val errorMessage: Int? = null,
-    /** The split just closed, shown on the active screen for [WorkoutRecorder.SPLIT_CARD_MILLIS]. */
-    val splitAlert: WatchSplitAlert? = null,
+    /** The split just closed or lap just marked, shown on the active screen for [WorkoutRecorder.CARD_MILLIS]. */
+    val card: WorkoutCard? = null,
 )
+
+/** A card the active screen shows in place of the metrics for a few seconds. */
+sealed interface WorkoutCard {
+    /** The split just closed. */
+    data class Split(val alert: WatchSplitAlert) : WorkoutCard
+
+    /** The lap just marked. */
+    data class Lap(val lap: WatchLap) : WorkoutCard
+}
 
 /** Receives the finished workout's handoff envelope. */
 fun interface HandoffSink {

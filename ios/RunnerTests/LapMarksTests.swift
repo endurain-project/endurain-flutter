@@ -32,7 +32,8 @@ final class LapMarksTests: XCTestCase {
     return try XCTUnwrap(value as? [[String: Any]]).map {
       LapMarkData(
         at: try XCTUnwrap($0["at"] as? String),
-        elapsedSeconds: try XCTUnwrap(($0["elapsedSeconds"] as? NSNumber)?.intValue))
+        elapsedSeconds: try XCTUnwrap(($0["elapsedSeconds"] as? NSNumber)?.intValue),
+        distanceMeters: ($0["distanceMeters"] as? NSNumber)?.doubleValue)
     }
   }
 
@@ -65,6 +66,31 @@ final class LapMarksTests: XCTestCase {
 
       XCTAssertEqual(session.laps, try marks(spec["expect"]), name)
     }
+  }
+
+  func testRuleIgnoresAPressWithoutAReferenceTime() {
+    let now: Int64 = 1_800_000_000_000
+
+    XCTAssertNil(LapMarkRule.next(previous: nil, startMillis: nil, nowMillis: now, elapsedSeconds: 60))
+    // The previous mark's own time is the reference: a broken one does not
+    // fall back to the start.
+    XCTAssertNil(LapMarkRule.next(
+      previous: LapMarkData(at: "broken", elapsedSeconds: 10), startMillis: 0, nowMillis: now,
+      elapsedSeconds: 60))
+  }
+
+  func testRuleCarriesTheDistanceOfAnAcceptedPress() throws {
+    let mark = try XCTUnwrap(LapMarkRule.next(
+      previous: nil, startMillis: 0, nowMillis: 125_000, elapsedSeconds: 125, distanceMeters: 410.5))
+
+    XCTAssertEqual(mark, LapMarkData(at: "1970-01-01T00:02:05.000Z", elapsedSeconds: 125, distanceMeters: 410.5))
+  }
+
+  func testAMarkWritesItsDistanceOnlyWhenSet() {
+    XCTAssertEqual(
+      LapMarkData(at: "a", elapsedSeconds: 1).toMap().keys.sorted(), ["at", "elapsedSeconds"])
+    XCTAssertEqual(
+      LapMarkData(at: "a", elapsedSeconds: 1, distanceMeters: 0).toMap()["distanceMeters"] as? Double, 0)
   }
 
   func testLapSpeechVectors() throws {

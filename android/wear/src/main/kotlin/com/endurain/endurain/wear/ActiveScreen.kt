@@ -1,8 +1,11 @@
 package com.endurain.endurain.wear
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -11,16 +14,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
@@ -40,11 +48,17 @@ internal fun ActiveScreen(
     ambient: AmbientState,
     onPause: () -> Unit,
     onResume: () -> Unit,
+    onLap: () -> Unit,
     onEnd: () -> Unit,
 ) {
     val paused = (state.phase as? WorkoutPhase.Active)?.paused == true
     val ending = state.phase == WorkoutPhase.Ending
     var confirmingEnd by remember { mutableStateOf(false) }
+    // Kept across the end confirmation, so cancelling returns to the controls.
+    val pagerState = rememberPagerState(initialPage = METRICS_PAGE, pageCount = { PAGE_COUNT })
+    // Whether the pager last showed the workout paused, so it turns to the
+    // metrics on a resume only, not each time it shows again.
+    var pagerPaused by remember { mutableStateOf(paused) }
     if (ambient.isAmbient) {
         // Only the elapsed time, dimmed: Health Services batches the other
         // metrics in ambient mode, so they could be stale, and there are no
@@ -64,15 +78,12 @@ internal fun ActiveScreen(
         )
         return
     }
-    state.splitAlert?.let { alert ->
-        ScreenScaffold { contentPadding -> SplitCard(alert, contentPadding) }
-        return
-    }
-    val pagerState = rememberPagerState(initialPage = 1, pageCount = { 2 })
     LaunchedEffect(paused) {
-        if (!paused) pagerState.animateScrollToPage(1)
+        val resumed = pagerPaused && !paused
+        pagerPaused = paused
+        if (resumed && pagerState.currentPage == CONTROLS_PAGE) pagerState.animateScrollToPage(METRICS_PAGE)
     }
-    // The scaffold adds the page indicator that shows there is a second page.
+    // The scaffold adds the page indicator that shows there are other pages.
     HorizontalPagerScaffold(pagerState = pagerState) {
         HorizontalPager(
             state = pagerState,
@@ -82,28 +93,123 @@ internal fun ActiveScreen(
             rotaryScrollableBehavior = RotaryScrollableDefaults.snapBehavior(pagerState),
         ) { page ->
             ScreenScaffold { contentPadding ->
-                if (page == 0) {
-                    CenteredColumn(contentPadding) {
-                        Button(
-                            onClick = if (paused) onResume else onPause,
-                            enabled = !ending,
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text(stringResource(if (paused) R.string.resume else R.string.pause)) },
+                when (page) {
+                    CONTROLS_PAGE ->
+                        ControlsPage(
+                            state = state,
+                            paused = paused,
+                            ending = ending,
+                            onPause = onPause,
+                            onResume = onResume,
+                            onLap = onLap,
+                            onEnd = { confirmingEnd = true },
+                            contentPadding = contentPadding,
                         )
-                        Button(
-                            onClick = { confirmingEnd = true },
-                            enabled = !ending,
-                            colors = ButtonDefaults.filledTonalButtonColors(),
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text(stringResource(R.string.end)) },
-                        )
-                    }
-                } else {
-                    MetricsPage(state, ambient, paused, ending, contentPadding)
+                    METRICS_PAGE ->
+                        LapOnDoubleTap(state.isRunning, onLap) {
+                            val card = state.card
+                            if (card != null) {
+                                CardPage(card, contentPadding)
+                            } else {
+                                MetricsPage(state, ambient, paused, ending, contentPadding)
+                            }
+                        }
+                    else -> LapOnDoubleTap(state.isRunning, onLap) { LapsPage(state, ambient, contentPadding) }
                 }
             }
         }
     }
+}
+
+private const val CONTROLS_PAGE = 0
+private const val METRICS_PAGE = 1
+private const val PAGE_COUNT = 3
+
+/**
+ * Lap on a row of its own above Pause and End, so a press meant for one
+ * does not land on another; End asks first.
+ */
+@Composable
+private fun ControlsPage(
+    state: WorkoutUiState,
+    paused: Boolean,
+    ending: Boolean,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onLap: () -> Unit,
+    onEnd: () -> Unit,
+    contentPadding: PaddingValues,
+) {
+    CenteredColumn(contentPadding) {
+        Button(
+            onClick = onLap,
+            enabled = state.isRunning,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.lap)) },
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = if (paused) onResume else onPause,
+                enabled = !ending,
+                colors = ButtonDefaults.filledTonalButtonColors(),
+                modifier = Modifier.weight(1f),
+                label = { Text(stringResource(if (paused) R.string.resume else R.string.pause)) },
+            )
+            Button(
+                onClick = onEnd,
+                enabled = !ending,
+                colors = ButtonDefaults.filledTonalButtonColors(),
+                modifier = Modifier.weight(1f),
+                label = { Text(stringResource(R.string.end)) },
+            )
+        }
+    }
+}
+
+/**
+ * [content] that marks a lap on a double tap while [enabled], the workout
+ * running, as the Apple Watch's Workout app marks a segment; TalkBack offers
+ * it as an action instead.
+ */
+@Composable
+private fun LapOnDoubleTap(
+    enabled: Boolean,
+    onLap: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val label = stringResource(R.string.mark_lap)
+    val lap by rememberUpdatedState(onLap)
+    val modifier =
+        if (enabled) {
+            Modifier
+                .pointerInput(Unit) { detectTapGestures(onDoubleTap = { lap() }) }
+                .semantics {
+                    customActions =
+                        listOf(
+                            CustomAccessibilityAction(label) {
+                                lap()
+                                true
+                            },
+                        )
+                }
+        } else {
+            Modifier
+        }
+    Box(Modifier.fillMaxSize().then(modifier)) { content() }
+}
+
+/** The wall clock, ticking every second, or once per update in ambient mode. */
+@Composable
+private fun rememberNow(ambient: AmbientState): Long {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(ambient) {
+        now = System.currentTimeMillis()
+        while (!ambient.isAmbient) {
+            delay(1_000)
+            now = System.currentTimeMillis()
+        }
+    }
+    return now
 }
 
 /**
@@ -118,15 +224,7 @@ private fun MetricsPage(
     ending: Boolean,
     contentPadding: PaddingValues,
 ) {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    // Ambient mode refreshes once per system update instead of every second.
-    LaunchedEffect(ambient) {
-        now = System.currentTimeMillis()
-        while (!ambient.isAmbient) {
-            delay(1_000)
-            now = System.currentTimeMillis()
-        }
-    }
+    val now = rememberNow(ambient)
     val elapsed = WorkoutFormat.duration(state.recording?.elapsedMillis(now) ?: 0)
     val resources = LocalResources.current
     val imperial = imperialUnits()
@@ -174,6 +272,57 @@ private fun MetricsPage(
 }
 
 /**
+ * The running lap, as on the Apple Watch's Laps page: its number, moving
+ * time and, when the watch measured its distance, the distance and average
+ * pace or speed; then the time of the lap before it.
+ */
+@Composable
+private fun LapsPage(
+    state: WorkoutUiState,
+    ambient: AmbientState,
+    contentPadding: PaddingValues,
+) {
+    val now = rememberNow(ambient)
+    val recording = state.recording ?: return
+    val end = LapEnd((recording.elapsedMillis(now) / 1000).toInt(), state.distanceMeters)
+    val laps = watchLaps(recording.laps, end)
+    val lap = laps.last()
+    val resources = LocalResources.current
+    val imperial = imperialUnits()
+    CenteredColumn(contentPadding, Arrangement.Center) {
+        Text(
+            stringResource(R.string.lap_title, lap.number),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        val time = WorkoutFormat.duration(lap.seconds * 1000L)
+        MetricLine(MetricText(time, time), style = MaterialTheme.typography.numeralSmall)
+        lap.meters?.let { meters ->
+            state.activityType?.let {
+                val speed = if (lap.seconds > 0) meters / lap.seconds else null
+                MetricLine(resources.paceOrSpeedMetric(it, speed, imperial))
+            }
+            MetricLine(resources.distanceMetric(meters, imperial))
+        }
+        laps.getOrNull(laps.size - 2)?.let {
+            FootnoteText(stringResource(R.string.last_lap, WorkoutFormat.duration(it.seconds * 1000L)), maxLines = 1)
+        }
+    }
+}
+
+/** The card [card] shows: a split just closed or a lap just marked. */
+@Composable
+private fun CardPage(
+    card: WorkoutCard,
+    contentPadding: PaddingValues,
+) {
+    when (card) {
+        is WorkoutCard.Split -> SplitCard(card.alert, contentPadding)
+        is WorkoutCard.Lap -> LapCard(card, contentPadding)
+    }
+}
+
+/**
  * The split just closed: its number, and the moving time a distance split
  * took or the distance a time split covered.
  */
@@ -187,13 +336,30 @@ private fun SplitCard(
             is WatchSplitAlert.Distance -> WorkoutFormat.duration(alert.splitSeconds.roundToLong() * 1000)
             is WatchSplitAlert.Time -> distanceText(alert.splitMeters)
         }
+    CardLayout(stringResource(R.string.split_title, alert.splitIndex), listOf(value), contentPadding)
+}
+
+/** The lap just marked: its number, its moving time and, when the watch measured one, its distance. */
+@Composable
+private fun LapCard(
+    card: WorkoutCard.Lap,
+    contentPadding: PaddingValues,
+) {
+    val lap = card.lap
+    val values = listOfNotNull(WorkoutFormat.duration(lap.seconds * 1000L), lap.meters?.let { distanceText(it) })
+    CardLayout(stringResource(R.string.lap_title, lap.number), values, contentPadding)
+}
+
+/** The layout of the cards: a [title] over its [values], one line each. */
+@Composable
+private fun CardLayout(
+    title: String,
+    values: List<String>,
+    contentPadding: PaddingValues,
+) {
     CenteredColumn(contentPadding, Arrangement.Center) {
-        Text(
-            stringResource(R.string.split_title, alert.splitIndex),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Text(value, style = MaterialTheme.typography.numeralSmall, maxLines = 1)
+        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        values.forEach { Text(it, style = MaterialTheme.typography.numeralSmall, maxLines = 1) }
     }
 }
 

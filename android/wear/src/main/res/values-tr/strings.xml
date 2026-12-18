@@ -62,4 +62,9 @@
     <string name="workout_ended_early_title">Antrenman erken sona erdi</string>
     <string name="workout_ended_early_text">Kaydedildi ve telefonunuza gönderilecek.</string>
     <string name="split_title">%1$d. bölüm</string>
+    <string name="lap">Tur</string>
+    <string name="lap_title">Tur %1$d</string>
+    <string name="mark_lap">Tur işaretle</string>
+    <string name="last_lap">Son tur %1$s</string>
+    <string name="laps">Turlar</string>
 </resources>

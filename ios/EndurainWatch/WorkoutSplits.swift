@@ -123,16 +123,79 @@ extension WatchSplitState {
     }
 }
 
-/// What the split card shows: "Split N" and the split's time, or its
-/// distance for a time split, as the metrics page writes them.
-struct WorkoutSplitCard: Equatable {
+/// A lap the watch shows: its number from 1, the moving seconds it took and
+/// the distance the watch measured in it, when it had one at both ends.
+struct WorkoutLap: Equatable {
+    let number: Int
+    let seconds: Int
+    let distanceMeters: Double?
+
+    /// Where the running lap ends: the workout's moving seconds and distance
+    /// now, or at its end.
+    struct End: Equatable {
+        let elapsedSeconds: Int
+        let distanceMeters: Double?
+    }
+
+    /// The laps of [marks]: lap N runs from mark N-1 (the start, at 0 s and
+    /// 0 m, before the first) to mark N, and with an [end] the running lap
+    /// follows, from the last mark to it. A lap's seconds and metres are the
+    /// differences of its ends, never below 0, and it has metres only when
+    /// both ends have a distance. The Wear OS app's `watchLaps` is the same
+    /// (`lapCases` in test/fixtures/lap_mark_vectors.json).
+    static func laps(_ marks: [LapMarkData], end: End? = nil) -> [WorkoutLap] {
+        var ends = marks.map { End(elapsedSeconds: $0.elapsedSeconds, distanceMeters: $0.distanceMeters) }
+        if let end {
+            ends.append(end)
+        }
+        var start = End(elapsedSeconds: 0, distanceMeters: 0)
+        var laps: [WorkoutLap] = []
+        for lapEnd in ends {
+            var meters: Double?
+            if let from = start.distanceMeters, let to = lapEnd.distanceMeters {
+                meters = max(0, to - from)
+            }
+            laps.append(WorkoutLap(
+                number: laps.count + 1,
+                seconds: max(0, lapEnd.elapsedSeconds - start.elapsedSeconds),
+                distanceMeters: meters
+            ))
+            start = lapEnd
+        }
+        return laps
+    }
+}
+
+/// What the card over the metrics reports: a completed split or a lap just
+/// marked.
+enum WorkoutCardAlert: Equatable {
+    case split(WorkoutSplitAlert)
+    case lap(WorkoutLap)
+}
+
+/// What the card over the metrics shows: "Split N" and the split's time, or
+/// its distance for a time split; or "Lap N", the lap's time and, when known,
+/// its distance. Written as the metrics page writes them.
+struct WorkoutAlertCard: Equatable {
     let title: String
     let value: String
     /// What VoiceOver reads after the title.
     let spokenValue: String
+    /// A second line under [value]; nil when the card has none.
+    let detail: String?
+
+    init(_ alert: WorkoutCardAlert, imperial: Bool, locale: Locale = .current) {
+        switch alert {
+        case .split(let split):
+            self.init(split, imperial: imperial, locale: locale)
+        case .lap(let lap):
+            self.init(lap, imperial: imperial, locale: locale)
+        }
+    }
 
     init(_ alert: WorkoutSplitAlert, imperial: Bool, locale: Locale = .current) {
         title = String(localized: "Split \(alert.splitIndex)")
+        detail = nil
         switch alert.unit {
         case .distance:
             value = WorkoutFormat.duration(alert.value)
@@ -140,6 +203,20 @@ struct WorkoutSplitCard: Equatable {
         case .time:
             value = WorkoutFormat.distance(alert.value, usesMiles: imperial, locale: locale)
             spokenValue = WorkoutFormat.spokenDistance(alert.value, usesMiles: imperial)
+        }
+    }
+
+    init(_ alert: WorkoutLap, imperial: Bool, locale: Locale = .current) {
+        title = String(localized: "Lap \(alert.number)")
+        let seconds = TimeInterval(alert.seconds)
+        value = WorkoutFormat.duration(seconds)
+        if let meters = alert.distanceMeters {
+            detail = WorkoutFormat.distance(meters, usesMiles: imperial, locale: locale)
+            spokenValue = "\(WorkoutFormat.spokenDuration(seconds)), "
+                + WorkoutFormat.spokenDistance(meters, usesMiles: imperial)
+        } else {
+            detail = nil
+            spokenValue = WorkoutFormat.spokenDuration(seconds)
         }
     }
 }

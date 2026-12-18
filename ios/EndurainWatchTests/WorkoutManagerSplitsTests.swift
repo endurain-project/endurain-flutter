@@ -100,7 +100,7 @@ final class WorkoutManagerSplitsTests: XCTestCase {
         manager.distanceMeters = 1100
         manager.updateSplits(at: start.addingTimeInterval(330))
 
-        XCTAssertEqual(manager.splitAlerts.shown, WorkoutSplitAlert(splitIndex: 1, unit: .distance, value: 300))
+        XCTAssertEqual(manager.splitAlerts.shown, .split(WorkoutSplitAlert(splitIndex: 1, unit: .distance, value: 300)))
         XCTAssertEqual(manager.recording?.splitState.splitIndex, 1)
         // Saved at once, so a relaunch does not alert it again.
         let saved = await manager.writer.load()
@@ -154,7 +154,10 @@ final class WorkoutManagerSplitsTests: XCTestCase {
         manager.distanceMeters = 3100
         manager.updateSplits(at: Date())
 
-        XCTAssertEqual(manager.splitAlerts.shown?.splitIndex, 3)
+        guard case .split(let alert)? = manager.splitAlerts.shown else {
+            return XCTFail("no split card shown")
+        }
+        XCTAssertEqual(alert.splitIndex, 3)
     }
 
     func testARecoveredWorkoutSavedBeforeSplitAlertsAlertsNone() throws {
@@ -173,7 +176,7 @@ final class WorkoutManagerSplitsTests: XCTestCase {
         XCTAssertEqual(WorkoutSplitAlerts.cardDuration, .seconds(5))
         let alerts = WorkoutSplitAlerts()
 
-        alerts.present(WorkoutSplitAlert(splitIndex: 1, unit: .distance, value: 300))
+        alerts.present(.split(WorkoutSplitAlert(splitIndex: 1, unit: .distance, value: 300)))
         XCTAssertNotNil(alerts.shown)
 
         alerts.stop()

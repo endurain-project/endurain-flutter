@@ -62,4 +62,9 @@
     <string name="workout_ended_early_title">Тренування завершилося достроково</string>
     <string name="workout_ended_early_text">Його збережено, і його буде надіслано на телефон.</string>
     <string name="split_title">Відрізок %1$d</string>
+    <string name="lap">Коло</string>
+    <string name="lap_title">Коло %1$d</string>
+    <string name="mark_lap">Позначити коло</string>
+    <string name="last_lap">Останнє коло %1$s</string>
+    <string name="laps">Кола</string>
 </resources>

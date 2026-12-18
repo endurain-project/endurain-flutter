@@ -62,4 +62,9 @@
     <string name="workout_ended_early_title">Az edzés idő előtt véget ért</string>
     <string name="workout_ended_early_text">Mentve, és el lesz küldve a telefonjára.</string>
     <string name="split_title">%1$d. szakasz</string>
+    <string name="lap">Kör</string>
+    <string name="lap_title">%1$d. kör</string>
+    <string name="mark_lap">Kör jelölése</string>
+    <string name="last_lap">Előző kör %1$s</string>
+    <string name="laps">Körök</string>
 </resources>

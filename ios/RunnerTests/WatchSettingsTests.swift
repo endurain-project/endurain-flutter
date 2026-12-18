@@ -190,7 +190,7 @@ final class WatchSettingsTests: XCTestCase {
         )
         let context = WatchProtocol.settingsContext(settings)
 
-        XCTAssertEqual(context["version"] as? Int, WatchProtocol.payloadVersion)
+        XCTAssertEqual(context["version"] as? Int, WatchProtocol.settingsVersion)
         XCTAssertEqual(context["autoPauseEnabled"] as? Bool, true)
         XCTAssertEqual(context["autoPauseDelaySeconds"] as? Int, 45)
         XCTAssertEqual(context["measurementSystem"] as? String, "metric")
@@ -220,8 +220,17 @@ final class WatchSettingsTests: XCTestCase {
 
     func testASettingsContextFromANewerPhoneAppIsNotRead() {
         var context = WatchProtocol.settingsContext(WatchSettings(autoPause: .disabled, measurementSystem: "metric"))
-        context["version"] = WatchProtocol.payloadVersion + 1
+        context["version"] = WatchProtocol.settingsVersion + 1
         XCTAssertNil(WatchProtocol.settings(in: context))
         XCTAssertNil(WatchProtocol.settings(in: [:]))
+    }
+
+    func testTheSettingsContextKeepsItsOwnVersionSoAnOlderWatchReadsIt() {
+        // A phone with newer handoffs still writes settings an older watch reads.
+        XCTAssertLessThan(WatchProtocol.settingsVersion, WatchProtocol.payloadVersion)
+        var context = WatchProtocol.settingsContext(WatchSettings(autoPause: .disabled, measurementSystem: nil))
+        XCTAssertNotNil(WatchProtocol.settings(in: context))
+        context[WatchProtocol.keyVersion] = WatchProtocol.payloadVersion
+        XCTAssertNil(WatchProtocol.settings(in: context))
     }
 }

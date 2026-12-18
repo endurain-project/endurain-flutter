@@ -62,4 +62,9 @@
     <string name="workout_ended_early_title">L\'entrenament ha acabat abans d\'hora</string>
     <string name="workout_ended_early_text">S\'ha desat i s\'enviarà al telèfon.</string>
     <string name="split_title">Parcial %1$d</string>
+    <string name="lap">Volta</string>
+    <string name="lap_title">Volta %1$d</string>
+    <string name="mark_lap">Marca una volta</string>
+    <string name="last_lap">Última volta %1$s</string>
+    <string name="laps">Voltes</string>
 </resources>

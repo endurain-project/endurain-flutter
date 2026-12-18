@@ -241,7 +241,9 @@ class WatchSessionIngestionService {
   /// expect from [runs], split with the same segment semantics as the phone
   /// recorders: consecutive points sharing a
   /// [RecordedActivityPoint.segmentIndex] form one track segment, so pauses and
-  /// gaps stay visible as track breaks.
+  /// gaps stay visible as track breaks. The track captures its distance at each
+  /// of the session's lap marks, so the stored laps get filtered-track
+  /// distances.
   ActivityRecordingState _stateFor(
     WatchSessionHandoff handoff,
     String localActivityId,
@@ -262,7 +264,11 @@ class WatchSessionIngestionService {
       endedAt: endedAt,
       localActivityId: localActivityId,
       elapsedDurationSeconds: session.elapsedDurationSeconds,
-      track: RecordedTrack(activityType: session.activityType).append(runs),
+      laps: session.laps,
+      track: RecordedTrack(
+        activityType: session.activityType,
+        lapTimes: [for (final mark in session.laps) mark.at],
+      ).append(runs),
     );
   }
 }

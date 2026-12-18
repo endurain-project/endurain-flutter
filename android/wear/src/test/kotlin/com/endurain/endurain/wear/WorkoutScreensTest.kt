@@ -3,10 +3,17 @@ package com.endurain.endurain.wear
 import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -15,9 +22,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performRotaryScrollInput
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.MaterialTheme
+import com.endurain.endurain.activity.LapMarkData
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchSplitAlert
@@ -70,8 +79,9 @@ class WorkoutScreensTest {
         state: WorkoutUiState,
         ambient: AmbientState = AmbientState(),
         onPause: () -> Unit = {},
+        onLap: () -> Unit = {},
         onEnd: () -> Unit = {},
-    ) = show { ActiveScreen(state, ambient, onPause = onPause, onResume = {}, onEnd = onEnd) }
+    ) = show { ActiveScreen(state, ambient, onPause = onPause, onResume = {}, onLap = onLap, onEnd = onEnd) }
 
     @Test
     fun theStartScreenOffersEveryActivityAndTheWaitingWorkouts() {
@@ -113,9 +123,24 @@ class WorkoutScreensTest {
         compose.onNode(hasText(string(R.string.calories_kcal, "99"))).assertExists()
         scrollTo(string(R.string.done))
         compose.onNode(hasText(string(R.string.summary_no_route))).assertExists()
+        compose.onNode(hasText(string(R.string.laps))).assertDoesNotExist()
         compose.onNode(hasText(string(R.string.done))).performClick()
 
         assertEquals(1, done)
+    }
+
+    @Test
+    fun theSummaryListsTheLaps() {
+        val laps = listOf(WatchLap(1, 125, 410.5), WatchLap(2, 60, null))
+        val summary = WorkoutSummary(WatchActivityType.RUN, 0, 185_000, 600.0, hasRoute = true, laps = laps)
+        show { SummaryScreen(summary) {} }
+        val separator = string(R.string.metric_separator)
+        val distance = compose.activity.resources.distanceText(410.5, imperial())
+
+        scrollTo(string(R.string.done))
+        compose.onNode(hasText(string(R.string.laps))).assertExists()
+        compose.onNode(hasText(listOf(string(R.string.lap_title, 1), "02:05", distance).joinToString(separator))).assertExists()
+        compose.onNode(hasText(listOf(string(R.string.lap_title, 2), "01:00").joinToString(separator))).assertExists()
     }
 
     private fun top(text: String) = compose.onNode(hasText(text)).fetchSemanticsNode().boundsInRoot.top
@@ -236,16 +261,26 @@ class WorkoutScreensTest {
 
     @Test
     fun aDistanceSplitShowsItsNumberAndTime() {
-        showActive(activeState().copy(splitAlert = WatchSplitAlert.Distance(3, 276.6)))
+        showActive(activeState().copy(card = WorkoutCard.Split(WatchSplitAlert.Distance(3, 276.6))))
 
         compose.onNode(hasText(string(R.string.split_title, 3))).assertIsDisplayed()
         compose.onNode(hasText("04:37")).assertIsDisplayed()
-        compose.onNode(hasText(string(R.string.pause))).assertDoesNotExist()
+    }
+
+    @Test
+    fun theControlsStayAPageAwayWhileACardShows() {
+        var pauses = 0
+        showActive(activeState().copy(card = WorkoutCard.Lap(WatchLap(1, 60, null))), onPause = { pauses++ })
+
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNode(hasText(string(R.string.pause))).performClick()
+
+        assertEquals(1, pauses)
     }
 
     @Test
     fun aTimeSplitShowsItsDistance() {
-        showActive(activeState().copy(splitAlert = WatchSplitAlert.Time(2, 677.4)))
+        showActive(activeState().copy(card = WorkoutCard.Split(WatchSplitAlert.Time(2, 677.4))))
 
         compose.onNode(hasText(string(R.string.split_title, 2))).assertIsDisplayed()
         compose.onNode(hasText(compose.activity.resources.distanceText(677.4, imperial()))).assertIsDisplayed()
@@ -253,9 +288,117 @@ class WorkoutScreensTest {
 
     @Test
     fun ambientModeShowsNoSplit() {
-        showActive(activeState().copy(splitAlert = WatchSplitAlert.Distance(1, 300.0)), ambient = AmbientState(isAmbient = true))
+        showActive(activeState().copy(card = WorkoutCard.Split(WatchSplitAlert.Distance(1, 300.0))), ambient = AmbientState(isAmbient = true))
 
         compose.onNode(hasText(string(R.string.split_title, 1))).assertDoesNotExist()
+    }
+
+    @Test
+    fun aLapCardShowsItsNumberTimeAndDistance() {
+        showActive(activeState().copy(card = WorkoutCard.Lap(WatchLap(4, 125, 410.5))))
+
+        compose.onNode(hasText(string(R.string.lap_title, 4))).assertIsDisplayed()
+        compose.onNode(hasText("02:05")).assertIsDisplayed()
+        compose.onNode(hasText(compose.activity.resources.distanceText(410.5, imperial()))).assertIsDisplayed()
+    }
+
+    @Test
+    fun aLapCardWithoutADistanceShowsNone() {
+        showActive(activeState().copy(card = WorkoutCard.Lap(WatchLap(1, 60, null))))
+
+        compose.onNode(hasText(string(R.string.lap_title, 1))).assertIsDisplayed()
+        compose.onNode(hasText(compose.activity.resources.distanceText(410.5, imperial()))).assertDoesNotExist()
+    }
+
+    @Test
+    fun theLapButtonMarksALapOnlyWhileTheWorkoutRuns() {
+        var laps = 0
+        showActive(activeState(), onLap = { laps++ })
+
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNode(hasText(string(R.string.lap))).assertIsEnabled().performClick()
+
+        assertEquals(1, laps)
+    }
+
+    private fun assertLapDisabled(state: WorkoutUiState) {
+        showActive(state)
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNode(hasText(string(R.string.lap))).assertIsNotEnabled()
+    }
+
+    @Test
+    fun theLapButtonIsDisabledWhilePaused() = assertLapDisabled(activeState(paused = true))
+
+    @Test
+    fun theLapButtonIsDisabledWhileAutoPaused() = assertLapDisabled(activeState(paused = true, pausedAutomatically = true))
+
+    @Test
+    fun theLapButtonIsDisabledWhileEnding() = assertLapDisabled(activeState().copy(phase = WorkoutPhase.Ending))
+
+    @Test
+    fun aDoubleTapOnTheMetricsMarksALapWhileTheWorkoutRuns() {
+        var laps = 0
+        showActive(activeState(), onLap = { laps++ })
+
+        compose.onRoot().performTouchInput { doubleClick() }
+
+        assertEquals(1, laps)
+    }
+
+    @Test
+    fun aDoubleTapMarksNoLapWhilePaused() {
+        var laps = 0
+        showActive(activeState(paused = true), onLap = { laps++ })
+
+        compose.onRoot().performTouchInput { doubleClick() }
+
+        assertEquals(0, laps)
+    }
+
+    @Test
+    fun talkBackOffersTheLapAsAnAction() {
+        var laps = 0
+        showActive(activeState(), onLap = { laps++ })
+
+        val label = string(R.string.mark_lap)
+        val lapAction =
+            SemanticsMatcher("offers $label") { node ->
+                node.config.getOrElseNullable(SemanticsActions.CustomActions) { null }.orEmpty().any { it.label == label }
+            }
+        compose
+            .onNode(lapAction)
+            .fetchSemanticsNode()
+            .config[SemanticsActions.CustomActions]
+            .single { it.label == label }
+            .action()
+
+        assertEquals(1, laps)
+    }
+
+    @Test
+    fun theLapsPageShowsTheRunningLapAndTheLastOne() {
+        val start = System.currentTimeMillis() - 200_000
+        val recording =
+            WatchRecording("s", WatchActivityType.RUN, start)
+                .copy(laps = listOf(LapMarkData("2027-01-15T08:02:05.000Z", 125, 400.0)))
+        showActive(activeState().copy(recording = recording, distanceMeters = 700.0))
+
+        compose.onRoot().performTouchInput { swipeLeft() }
+
+        compose.onNode(hasText(string(R.string.lap_title, 2))).assertIsDisplayed()
+        compose.onNode(hasText(compose.activity.resources.distanceText(300.0, imperial()))).assertIsDisplayed()
+        compose.onNode(hasText(string(R.string.last_lap, "02:05"))).assertIsDisplayed()
+    }
+
+    @Test
+    fun theFirstLapRunsFromTheStart() {
+        showActive(activeState())
+
+        compose.onRoot().performTouchInput { swipeLeft() }
+
+        compose.onNode(hasText(string(R.string.lap_title, 1))).assertIsDisplayed()
+        compose.onNode(hasText(string(R.string.last_lap, "00:00"))).assertDoesNotExist()
     }
 
     @Test
@@ -269,6 +412,30 @@ class WorkoutScreensTest {
         compose.onNode(hasText(string(R.string.end_workout))).performClick()
 
         assertEquals(1, ended)
+    }
+
+    @Test
+    fun resumingTurnsToTheMetrics() {
+        var state by mutableStateOf(activeState(paused = true))
+        show { ActiveScreen(state, AmbientState(), onPause = {}, onResume = {}, onLap = {}, onEnd = {}) }
+
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNode(hasText(string(R.string.resume))).assertIsDisplayed()
+        state = activeState()
+        compose.waitForIdle()
+
+        compose.onNode(hasText(string(R.string.pause))).assertIsNotDisplayed()
+    }
+
+    @Test
+    fun cancellingTheEndReturnsToTheControls() {
+        showActive(activeState())
+
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNode(hasText(string(R.string.end))).performClick()
+        compose.onNode(hasText(string(R.string.cancel))).performClick()
+
+        compose.onNode(hasText(string(R.string.pause))).assertIsDisplayed()
     }
 
     @Test

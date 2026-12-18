@@ -233,6 +233,93 @@ void main() {
       expect('<Trackpoint>'.allMatches(tcx), hasLength(2));
     });
 
+    group('with laps', () {
+      RecordingLapMark mark(int seconds, {double? meters}) => RecordingLapMark(
+        at: at(seconds),
+        elapsedSeconds: seconds,
+        distanceMeters: meters,
+      );
+
+      test('stores the laps with the marks distances', () async {
+        final record = await finalizer().finalizeWithoutRoute(
+          state: routeless().copyWith(
+            laps: [mark(20, meters: 41.5), mark(40)],
+            elapsedDurationSeconds: 55,
+          ),
+          heartRate: const [],
+          pauses: const [],
+          distanceMeters: 120.6,
+          id: 'laps',
+        );
+
+        final laps = await repository.getLaps('laps');
+        expect([for (final lap in laps) lap.durationSeconds], [20, 20, 15]);
+        expect(
+          [for (final lap in laps) lap.distanceMeters],
+          [41.5, 0, closeTo(79.1, 1e-9)],
+        );
+        expect(laps[1].startedAt, at(20));
+        expect(record.distanceMeters, 121);
+      });
+
+      test('never gives a lap a negative distance', () async {
+        await finalizer().finalizeWithoutRoute(
+          state: routeless().copyWith(
+            laps: [mark(20, meters: 100)],
+            elapsedDurationSeconds: 50,
+          ),
+          heartRate: const [],
+          pauses: const [],
+          distanceMeters: 80,
+          id: 'short',
+        );
+
+        final laps = await repository.getLaps('short');
+        expect([for (final lap in laps) lap.distanceMeters], [100, 0]);
+      });
+
+      test('writes one TCX lap each, the tracks split at the marks', () async {
+        final record = await finalizer().finalizeWithoutRoute(
+          state: routeless().copyWith(
+            laps: [mark(20, meters: 41.5), mark(40)],
+            elapsedDurationSeconds: 55,
+          ),
+          heartRate: segment([(10, 100), (30, 130), (50, 150)]),
+          pauses: [(start: at(35), end: at(45))],
+          distanceMeters: 120.6,
+          id: 'tcx',
+        );
+
+        final tcx = await repository.readActivityFileContents(record);
+        expect('<Lap '.allMatches(tcx), hasLength(3));
+        expect(tcx, contains('<Lap StartTime="2026-06-03T09:00:20.000Z">'));
+        expect(tcx, contains('<TotalTimeSeconds>20</TotalTimeSeconds>'));
+        expect(tcx, contains('<DistanceMeters>41.5</DistanceMeters>'));
+        expect(tcx, contains('<DistanceMeters>79.1</DistanceMeters>'));
+        // Lap 1 0-20, lap 2 20-35 (active until the pause), lap 3 45-60.
+        expect('<Track>'.allMatches(tcx), hasLength(3));
+        for (final bpm in [100, 130, 150]) {
+          expect('<Value>$bpm</Value>'.allMatches(tcx), hasLength(1));
+        }
+      });
+
+      test('writes a lap inside a pause without a track', () async {
+        final record = await finalizer().finalizeWithoutRoute(
+          state: routeless().copyWith(
+            laps: [mark(20), mark(30)],
+            elapsedDurationSeconds: 30,
+          ),
+          heartRate: const [],
+          pauses: [(start: at(20), end: at(30))],
+          id: 'gap',
+        );
+
+        final tcx = await repository.readActivityFileContents(record);
+        expect('<Lap '.allMatches(tcx), hasLength(3));
+        expect('<Track>'.allMatches(tcx), hasLength(2));
+      });
+    });
+
     test('queues the recording for Health unless it is in Health', () async {
       final queued = <String>[];
       final finalizer = ActivityFinalizer(

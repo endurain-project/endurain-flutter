@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
@@ -59,6 +60,22 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * The watch's spare button, where it has one free for apps, marks a lap
+     * while a workout runs; a held press counts once.
+     */
+    override fun onKeyDown(
+        keyCode: Int,
+        event: KeyEvent,
+    ): Boolean {
+        val recorder = (application as EndurainWearApplication).recorder
+        if (keyCode != KeyEvent.KEYCODE_STEM_1 || recorder.state.value.phase != WorkoutPhase.Active(paused = false)) {
+            return super.onKeyDown(keyCode, event)
+        }
+        if (event.repeatCount == 0) recorder.lap()
+        return true
     }
 
     companion object {
@@ -117,6 +134,7 @@ private fun EndurainWearScreen(
                         ambient = ambient,
                         onPause = recorder::pause,
                         onResume = recorder::resume,
+                        onLap = recorder::lap,
                         onEnd = recorder::end,
                     )
                 is WorkoutPhase.Finished -> SummaryScreen(phase.summary, recorder::dismissSummary)

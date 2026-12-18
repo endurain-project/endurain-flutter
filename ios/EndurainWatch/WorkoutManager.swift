@@ -45,15 +45,6 @@ final class WorkoutManager: NSObject {
         case finished(Summary)
     }
 
-    struct Summary: Equatable {
-        let activityType: WatchActivityType
-        let elapsedSeconds: TimeInterval
-        let distanceMeters: Double?
-        let hasRoute: Bool
-        let isSavedToHealth: Bool
-        let caloriesKilocalories: Double?
-    }
-
     /// Saves a workout whose HealthKit session is gone, ended at the date.
     typealias SaveInterrupted = @MainActor (WatchRecording, [WatchRecordedPoint], Date) async throws -> Void
 
@@ -424,6 +415,7 @@ final class WorkoutManager: NSObject {
         route.begin(with: points, heartRates: heartRates, workoutBuilder: builder)
         heartRateSource.start(from: recording.startedAt) { [weak self] in self?.logHeartRates($0) }
         splitAlerts.startFeeding { [weak self] in self?.updateSplits(at: Date()) }
+        donateLapIntent()
     }
 
     func detach() {

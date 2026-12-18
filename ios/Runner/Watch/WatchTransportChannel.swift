@@ -97,7 +97,7 @@ final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandle
                 }
             }
         case "publishSettings":
-            guard let arguments, let settings = WatchProtocol.settings(in: arguments) else {
+            guard let arguments, let settings = WatchProtocol.settings(fields: arguments) else {
                 result(FlutterError(
                     code: Self.errorInvalidArguments,
                     message: "Missing or malformed auto-pause settings",

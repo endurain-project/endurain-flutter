@@ -137,6 +137,90 @@ void main() {
     });
   });
 
+  group('buildLappedTcxDocument', () {
+    test('writes one lap each, a lap without a track having no Track', () {
+      final document = buildLappedTcxDocument(
+        sport: TcxSport.running,
+        startedAt: start,
+        laps: [
+          TcxLap(
+            startedAt: start,
+            totalTimeSeconds: 30,
+            distanceMeters: 41.5,
+            tracks: [
+              [TcxTrackPoint(time: at(0)), TcxTrackPoint(time: at(30))],
+            ],
+          ),
+          TcxLap(
+            startedAt: at(30),
+            totalTimeSeconds: 0,
+            distanceMeters: 0,
+            tracks: const [],
+          ),
+        ],
+      );
+
+      expect('<Lap '.allMatches(document), hasLength(2));
+      expect('<Track>'.allMatches(document), hasLength(1));
+      expect(document, contains('<Lap StartTime="2027-01-15T08:00:30.000Z">'));
+      expect(document, contains('<DistanceMeters>41.5</DistanceMeters>'));
+    });
+
+    test('is what buildTcxDocument writes for one lap', () {
+      final tracks = [
+        [TcxTrackPoint(time: at(0), heartRate: 90)],
+      ];
+
+      expect(
+        buildLappedTcxDocument(
+          sport: TcxSport.other,
+          startedAt: start,
+          laps: [
+            TcxLap(
+              startedAt: start,
+              totalTimeSeconds: 10,
+              distanceMeters: 5,
+              tracks: tracks,
+            ),
+          ],
+        ),
+        buildTcxDocument(
+          sport: TcxSport.other,
+          startedAt: start,
+          totalTimeSeconds: 10,
+          distanceMeters: 5,
+          tracks: tracks,
+        ),
+      );
+    });
+
+    test('rejects no laps and an empty track', () {
+      expect(
+        () => buildLappedTcxDocument(
+          sport: TcxSport.other,
+          startedAt: start,
+          laps: const [],
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => buildLappedTcxDocument(
+          sport: TcxSport.other,
+          startedAt: start,
+          laps: [
+            TcxLap(
+              startedAt: start,
+              totalTimeSeconds: 0,
+              distanceMeters: 0,
+              tracks: const [[]],
+            ),
+          ],
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
   group('tcxTracksSpanning', () {
     List<List<DateTime>> times(List<List<TcxTrackPoint>> tracks) => [
       for (final track in tracks) [for (final point in track) point.time],

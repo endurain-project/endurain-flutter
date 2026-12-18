@@ -78,12 +78,12 @@ class WorkoutSplitsTest {
             gateway.registered!!.onUpdate(active(500.0))
 
             assertEquals(1, platform.splitVibrations)
-            assertEquals(WatchSplitAlert.Distance(1, 120.0), recorder.state.value.splitAlert)
+            assertEquals(WorkoutCard.Split(WatchSplitAlert.Distance(1, 120.0)), recorder.state.value.card)
             runCurrent()
             assertEquals(1, store.load()!!.recording.splits?.splitIndex)
 
-            advanceTimeBy(WorkoutRecorder.SPLIT_CARD_MILLIS + 1)
-            assertNull(recorder.state.value.splitAlert)
+            advanceTimeBy(WorkoutRecorder.CARD_MILLIS + 1)
+            assertNull(recorder.state.value.card)
         }
 
     @Test
@@ -101,13 +101,13 @@ class WorkoutSplitsTest {
             gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED, distanceTotalMeters = 1500.0))
             gateway.registered!!.onUpdate(active(1500.0))
             assertEquals(0, platform.splitVibrations)
-            assertNull(recorder.state.value.splitAlert)
+            assertNull(recorder.state.value.card)
 
             advanceTimeBy(50_000)
             gateway.registered!!.onUpdate(active(1500.0))
 
             assertEquals(1, platform.splitVibrations)
-            val alert = recorder.state.value.splitAlert as WatchSplitAlert.Distance
+            val alert = (recorder.state.value.card as WorkoutCard.Split).alert as WatchSplitAlert.Distance
             assertEquals(1, alert.splitIndex)
             // 1 km falls 800 of the 1300 m between 100 s and 150 s of moving time.
             assertEquals(100.0 + 50.0 * 800.0 / 1300.0, alert.splitSeconds, 1e-6)
@@ -148,7 +148,7 @@ class WorkoutSplitsTest {
             gateway.registered!!.onUpdate(active(3100.0))
 
             assertEquals(1, platform.splitVibrations)
-            val alert = recorder.state.value.splitAlert as WatchSplitAlert.Distance
+            val alert = (recorder.state.value.card as WorkoutCard.Split).alert as WatchSplitAlert.Distance
             assertEquals(3, alert.splitIndex)
             assertTrue(alert.splitSeconds > 0)
         }
@@ -166,6 +166,6 @@ class WorkoutSplitsTest {
             gateway.registered!!.onUpdate(active(3000.0))
 
             assertEquals(0, platform.splitVibrations)
-            assertNull(recorder.state.value.splitAlert)
+            assertNull(recorder.state.value.card)
         }
 }

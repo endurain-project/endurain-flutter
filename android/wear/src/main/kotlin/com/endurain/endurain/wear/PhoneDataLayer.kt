@@ -53,7 +53,7 @@ data class PhoneSettings(
  */
 fun DataMap.phoneSettings(): PhoneSettings? {
     val version = if (containsKey(WatchProtocol.KEY_VERSION)) getInt(WatchProtocol.KEY_VERSION) else null
-    if (!WatchProtocol.isSupportedVersion(version)) return null
+    if (!WatchProtocol.isSupportedSettingsVersion(version)) return null
     return PhoneSettings(
         autoPauseEnabled =
             if (containsKey(WatchProtocol.KEY_AUTO_PAUSE_ENABLED)) getBoolean(WatchProtocol.KEY_AUTO_PAUSE_ENABLED) else null,

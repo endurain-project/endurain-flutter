@@ -62,4 +62,9 @@
     <string name="workout_ended_early_title">Vadba se je končala predčasno</string>
     <string name="workout_ended_early_text">Shranjena je in bo poslana v vaš telefon.</string>
     <string name="split_title">Odsek %1$d</string>
+    <string name="lap">Krog</string>
+    <string name="lap_title">Krog %1$d</string>
+    <string name="mark_lap">Označi krog</string>
+    <string name="last_lap">Zadnji krog %1$s</string>
+    <string name="laps">Krogi</string>
 </resources>

@@ -62,4 +62,9 @@
     <string name="workout_ended_early_title">Tréning skončil predčasne</string>
     <string name="workout_ended_early_text">Bol uložený a odošle sa do telefónu.</string>
     <string name="split_title">Úsek %1$d</string>
+    <string name="lap">Okruh</string>
+    <string name="lap_title">Okruh %1$d</string>
+    <string name="mark_lap">Označiť okruh</string>
+    <string name="last_lap">Posledný okruh %1$s</string>
+    <string name="laps">Okruhy</string>
 </resources>
