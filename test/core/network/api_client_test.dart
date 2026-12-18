@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:endurain/core/auth/auth_service.dart';
 import 'package:endurain/core/auth/auth_session_store.dart';
 import 'package:endurain/core/auth/secure_storage_service.dart';
+import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/network/api_client.dart';
@@ -435,6 +436,75 @@ void main() {
       await expectLater(uploadAdapter.abortTriggers.single, completes);
     });
 
+    test('aborts an upload whose answer stops after its headers', () async {
+      final storage = SecureStorageService();
+      await _seedSession(storage);
+      final uploadAdapter = _FakeMultipartUploadAdapter(
+        body: () => StreamController<List<int>>().stream,
+      );
+      final client = ApiClient(
+        storage: storage,
+        authService: AuthService(storage: storage),
+        uploadAdapter: uploadAdapter,
+        uploadIdleTimeout: const Duration(milliseconds: 1),
+      );
+
+      await expectLater(
+        client.uploadFile('/api/files', '/tmp/activity.gpx', 'file'),
+        throwsA(
+          isA<AppException>().having(
+            (exception) => exception.code,
+            'code',
+            AppErrorCode.requestTimeout,
+          ),
+        ),
+      );
+      await expectLater(uploadAdapter.abortTriggers.single, completes);
+    });
+
+    test('refuses an upload answer over the response size limit', () async {
+      final storage = SecureStorageService();
+      await _seedSession(storage);
+      final client = ApiClient(
+        storage: storage,
+        authService: AuthService(storage: storage),
+        uploadAdapter: _FakeMultipartUploadAdapter(
+          contentLength: ApiConstants.maxResponseBytes + 1,
+        ),
+      );
+
+      await expectLater(
+        client.uploadFile('/api/files', '/tmp/activity.gpx', 'file'),
+        throwsA(
+          isA<AppException>().having(
+            (exception) => exception.code,
+            'code',
+            AppErrorCode.unexpectedResponseFormat,
+          ),
+        ),
+      );
+    });
+
+    test('returns the answer with its body read', () async {
+      final storage = SecureStorageService();
+      await _seedSession(storage);
+      final client = ApiClient(
+        storage: storage,
+        authService: AuthService(storage: storage),
+        uploadAdapter: _FakeMultipartUploadAdapter(
+          body: () => Stream.value(utf8.encode('{"id":"job-1"}')),
+        ),
+      );
+
+      final response = await client.uploadFile(
+        '/api/files',
+        '/tmp/activity.gpx',
+        'file',
+      );
+
+      expect(response.body, '{"id":"job-1"}');
+    });
+
     test(
       'keeps an upload alive past the timeout while it progresses',
       () async {
@@ -534,6 +604,8 @@ class _FakeMultipartUploadAdapter implements MultipartUploadAdapter {
     this.failure,
     this.progressTicks = 0,
     this.progressInterval = Duration.zero,
+    this.body,
+    this.contentLength,
   }) : _statusCodes = statusCodes ?? [200];
 
   final List<int> _statusCodes;
@@ -544,6 +616,12 @@ class _FakeMultipartUploadAdapter implements MultipartUploadAdapter {
   /// every [progressInterval].
   final int progressTicks;
   final Duration progressInterval;
+
+  /// The body of each answer; empty when null.
+  final Stream<List<int>> Function()? body;
+
+  /// The `Content-Length` each answer declares.
+  final int? contentLength;
   late Uri url;
   late Map<String, String> headers;
   late String filePath;
@@ -581,7 +659,11 @@ class _FakeMultipartUploadAdapter implements MultipartUploadAdapter {
     final statusCode = _statusCodes.length > authorizationHeaders.length - 1
         ? _statusCodes[authorizationHeaders.length - 1]
         : _statusCodes.last;
-    return http.StreamedResponse(const Stream<List<int>>.empty(), statusCode);
+    return http.StreamedResponse(
+      body?.call() ?? const Stream<List<int>>.empty(),
+      statusCode,
+      contentLength: contentLength,
+    );
   }
 }
 

@@ -1,15 +1,17 @@
+import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/models/measurement_system.dart';
 
 /// Recording settings the phone shares with its watch apps, so a workout
 /// recorded on the watch follows the same auto-pause choice as one recorded
-/// on the phone, shows the same units as the phone app and alerts the same
-/// splits.
+/// on the phone, shows the same units as the phone app, alerts the same
+/// splits and belongs to the account signed in when it started.
 class WatchSettings {
   const WatchSettings({
     required this.autoPauseEnabled,
     required this.autoPauseDelaySeconds,
     required this.measurementSystem,
     required this.splitIntervals,
+    required this.account,
   });
 
   final bool autoPauseEnabled;
@@ -27,4 +29,10 @@ class WatchSettings {
   /// recording screen shows: activity type API value to the JSON form of its
   /// split (`SplitInterval.toJson`).
   final Map<String, Map<String, Object?>> splitIntervals;
+
+  /// The account signed in on the phone, `null` when none is. A watch
+  /// workout keeps the one it started with, so the phone uploads it to that
+  /// account even after a switch; one started without an account goes to the
+  /// next account that signs in.
+  final ConnectionProfile? account;
 }

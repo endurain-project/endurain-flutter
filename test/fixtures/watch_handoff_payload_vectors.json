@@ -1,5 +1,5 @@
 {
-  "description": "The watch handoff envelope: what the Wear OS app (WatchHandoffBuilder.kt) and the Apple Watch app (WatchHandoffBuilder.swift) write for a recording, and what the phone (WatchSessionHandoff.fromJson, Dart) reads. A recording starts at startedAt in segment 0; each pause stops the clock pausedAtSeconds after the start and each resume, resumedAtSeconds after it, starts the next segment. elapsedSeconds is the active time handed to the builder; the envelope rounds it to whole seconds. Points are given in any order and the envelope lists them by time. The envelope always lists every heart-rate reading, by time, and every pause, by time, as start and end instants; a recording that ends while paused closes its last pause at endedAt (an open pause in the input has no resumedAtSeconds). It carries distanceMeters only when it is above zero. Wear OS has no pause delay (Health Services pauses on its own) and writes 5, the phone's default; it never saves a health workout id. Payload versions: a missing version predates the field and is read as the first one; any version up to the current one is read; a newer one is neither read nor acknowledged, so the watch keeps it for an app update. Version 1 carried no heartRate or distanceMeters; a reader takes them as absent. The Wear OS Data Layer item and the Apple Watch transfer metadata carry the version too, and follow the same rule.",
+  "description": "The watch handoff envelope: what the Wear OS app (WatchHandoffBuilder.kt) and the Apple Watch app (WatchHandoffBuilder.swift) write for a recording, and what the phone (WatchSessionHandoff.fromJson, Dart) reads. A recording starts at startedAt in segment 0; each pause stops the clock pausedAtSeconds after the start and each resume, resumedAtSeconds after it, starts the next segment. elapsedSeconds is the active time handed to the builder; the envelope rounds it to whole seconds. Points are given in any order and the envelope lists them by time. The envelope always lists every heart-rate reading, by time, and every pause, by time, as start and end instants; a recording that ends while paused closes its last pause at endedAt (an open pause in the input has no resumedAtSeconds). It carries distanceMeters only when it is above zero. Wear OS has no pause delay (Health Services pauses on its own) and writes 5, the phone's default; it never saves a health workout id. Payload versions: a missing version predates the field and is read as the first one; any version up to the current one is read; a newer one is neither read nor acknowledged, so the watch keeps it for an app update. Version 1 carried no heartRate or distanceMeters; a reader takes them as absent. The Wear OS Data Layer item and the Apple Watch transfer metadata carry the version too, and follow the same rule. A recording made while the phone had an account signed in names it: the input account (the connectionOrigin and connectionProfileId of the watch settings when the recording started) becomes the session's connectionOrigin and connectionProfileId, optional fields every version reads; a recording without one carries neither, and the phone gives it to the next account that signs in.",
   "currentVersion": 2,
   "versions": [
     { "name": "missing", "version": null, "accepted": true },
@@ -84,6 +84,10 @@
       "platform": "wear",
       "recording": {
         "sessionId": "c1",
+        "account": {
+          "connectionOrigin": "https://endurain.example.test",
+          "connectionProfileId": "https://endurain.example.test#0b7f1c2e-4d5a-4e6b-8c9d-1f2a3b4c5d6e"
+        },
         "activityType": "walk",
         "startedAt": "2027-01-15T08:00:00.000Z",
         "autoPauseEnabled": false,
@@ -118,7 +122,9 @@
           "currentSegmentIndex": 0,
           "autoPauseEnabled": false,
           "autoPauseDelaySeconds": 5,
-          "pausedAutomatically": false
+          "pausedAutomatically": false,
+          "connectionOrigin": "https://endurain.example.test",
+          "connectionProfileId": "https://endurain.example.test#0b7f1c2e-4d5a-4e6b-8c9d-1f2a3b4c5d6e"
         },
         "points": []
       }
@@ -128,6 +134,10 @@
       "platform": "apple_watch",
       "recording": {
         "sessionId": "0B8E6C1A-5F2D-4E7B-8A9C-3D1E2F4A5B6C",
+        "account": {
+          "connectionOrigin": "https://endurain.example.test",
+          "connectionProfileId": "https://endurain.example.test#0b7f1c2e-4d5a-4e6b-8c9d-1f2a3b4c5d6e"
+        },
         "activityType": "ride",
         "startedAt": "2027-01-15T08:00:00.000Z",
         "autoPause": { "enabled": true, "delaySeconds": 10 },
@@ -171,7 +181,9 @@
           "currentSegmentIndex": 1,
           "autoPauseEnabled": true,
           "autoPauseDelaySeconds": 10,
-          "pausedAutomatically": false
+          "pausedAutomatically": false,
+          "connectionOrigin": "https://endurain.example.test",
+          "connectionProfileId": "https://endurain.example.test#0b7f1c2e-4d5a-4e6b-8c9d-1f2a3b4c5d6e"
         },
         "points": [
           {

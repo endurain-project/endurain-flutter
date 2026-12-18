@@ -2,6 +2,7 @@ package com.endurain.endurain.watch
 
 import android.content.Context
 import com.endurain.endurain.watchlink.HandoffFileStore
+import com.endurain.endurain.watchlink.WatchAccount
 import java.io.File
 
 /**
@@ -50,6 +51,8 @@ data class WatchSettings(
     val measurementSystem: String?,
     /** [WatchProtocol.KEY_SPLIT_INTERVALS] as Dart sent it; null when it sent none. */
     val splitIntervals: String? = null,
+    /** The account signed in on the phone, which a watch workout started now belongs to; null while none is. */
+    val account: WatchAccount? = null,
 )
 
 /** Maps the link state to a Dart `WatchLinkStatus` name. */

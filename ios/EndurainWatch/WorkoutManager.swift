@@ -349,7 +349,8 @@ final class WorkoutManager: NSObject {
             activityType: type,
             startedAt: start,
             autoPause: phoneLink.autoPauseSettings,
-            splitInterval: splitInterval(for: type)
+            splitInterval: splitInterval(for: type),
+            account: phoneLink.account
         )
         try await writer.begin(recording)
         attach(session: session, builder: builder, recording: recording, points: [], heartRates: [])

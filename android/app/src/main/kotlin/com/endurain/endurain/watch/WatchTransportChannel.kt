@@ -4,6 +4,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import com.endurain.endurain.watchlink.HandoffFileStore
+import com.endurain.endurain.watchlink.WatchAccount
 import com.endurain.endurain.watchlink.WatchProtocol
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
@@ -99,6 +100,11 @@ class WatchTransportChannel(
                                     call.argument<Any>(WatchProtocol.KEY_MEASUREMENT_SYSTEM),
                                 ),
                             splitIntervals = call.argument<Any>(WatchProtocol.KEY_SPLIT_INTERVALS) as? String,
+                            account =
+                                WatchAccount.of(
+                                    call.argument<Any>(WatchProtocol.KEY_CONNECTION_ORIGIN),
+                                    call.argument<Any>(WatchProtocol.KEY_CONNECTION_PROFILE_ID),
+                                ),
                         ),
                     )
                     null

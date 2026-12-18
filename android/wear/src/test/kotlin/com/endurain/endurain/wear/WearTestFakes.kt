@@ -1,5 +1,6 @@
 package com.endurain.endurain.wear
 
+import com.endurain.endurain.watchlink.WatchAccount
 import com.endurain.endurain.watchlink.WatchActivityType
 
 // Fakes of the recorder's collaborators, shared by the JVM tests.
@@ -144,6 +145,7 @@ internal class FakeWatchSettingsStore(
     var autoPauseEnabled: Boolean? = null,
     var imperialUnits: Boolean? = null,
     var splitIntervals: String? = null,
+    var account: WatchAccount? = null,
 ) : WatchSettingsStore {
     override fun autoPauseEnabled(): Boolean? = autoPauseEnabled
 
@@ -151,9 +153,12 @@ internal class FakeWatchSettingsStore(
 
     override fun splitIntervals(): String? = splitIntervals
 
+    override fun account(): WatchAccount? = account
+
     override fun save(settings: PhoneSettings) {
         settings.autoPauseEnabled?.let { autoPauseEnabled = it }
         settings.imperialUnits?.let { imperialUnits = it }
         splitIntervals = settings.splitIntervals
+        account = settings.account
     }
 }

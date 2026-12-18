@@ -8,7 +8,9 @@ import Foundation
 /// It also keeps the auto-pause setting the workout started with, so a
 /// recovered workout behaves as it did and the handoff reports it, and the
 /// split it alerts at with how far its alerts got, so a recovered workout
-/// keeps its interval and never alerts a split twice.
+/// keeps its interval and never alerts a split twice. The account signed in
+/// on the phone when it started is kept too, so the handoff names that
+/// account even after the phone switched.
 struct WatchRecording: Codable, Equatable {
     let sessionId: String
     let activityType: WatchActivityType
@@ -18,6 +20,10 @@ struct WatchRecording: Codable, Equatable {
     /// The split the workout alerts at, chosen when it started; nil for a
     /// recording saved before workouts alerted splits, which alerts none.
     let splitInterval: WatchSplitInterval?
+
+    /// The account signed in on the phone when the workout started; nil when
+    /// none was, or for a recording saved before workouts kept one.
+    let account: WatchAccount?
 
     /// How far the split alerts got.
     private(set) var splitState = WatchSplitState()
@@ -48,21 +54,24 @@ struct WatchRecording: Codable, Equatable {
         activityType: WatchActivityType,
         startedAt: Date,
         autoPause: WatchAutoPauseSettings = .disabled,
-        splitInterval: WatchSplitInterval? = nil
+        splitInterval: WatchSplitInterval? = nil,
+        account: WatchAccount? = nil
     ) {
         self.sessionId = sessionId
         self.activityType = activityType
         self.startedAt = startedAt
         self.autoPause = autoPause
         self.splitInterval = splitInterval
+        self.account = account
         self.currentRunStartedAt = startedAt
     }
 
     /// Reads a saved recording. One saved before workouts kept the auto-pause
     /// setting ran without it, so it decodes with auto-pause off; one saved
     /// before they kept their pause history decodes without it, one saved
-    /// before they kept their distance decodes without a distance, and one
-    /// saved before they alerted splits decodes without a split interval.
+    /// before they kept their distance decodes without a distance, one saved
+    /// before they alerted splits decodes without a split interval, and one
+    /// saved before they kept an account decodes without one.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         sessionId = try container.decode(String.self, forKey: .sessionId)
@@ -84,6 +93,7 @@ struct WatchRecording: Codable, Equatable {
         splitInterval = try container.decodeIfPresent(WatchSplitInterval.self, forKey: .splitInterval)
         splitState = try container.decodeIfPresent(WatchSplitState.self, forKey: .splitState)
             ?? WatchSplitState()
+        account = try container.decodeIfPresent(WatchAccount.self, forKey: .account)
     }
 
     var isPaused: Bool {

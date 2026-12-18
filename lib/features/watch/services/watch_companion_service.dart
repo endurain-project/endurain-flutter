@@ -91,6 +91,9 @@ class WatchCompanionService {
 
   StreamSubscription<WatchTransportEvent>? _eventSubscription;
 
+  /// Runs [publishSettings] calls one at a time, in call order.
+  final SerialTaskQueue _publishWork = SerialTaskQueue();
+
   /// Serializes the work that reads the inbox: sync passes and discards.
   final SerialTaskQueue _inboxWork = SerialTaskQueue();
   late final SingleFlight<WatchSyncSummary> _syncFlight =
@@ -216,7 +219,13 @@ class WatchCompanionService {
   ///
   /// Never throws: a failure is recorded as a breadcrumb and the next call
   /// sends the settings again.
-  Future<void> publishSettings() async {
+  ///
+  /// Calls run one at a time, in call order: an earlier read that finished
+  /// last would otherwise leave the watch on the settings it replaced, such
+  /// as the account a sign-out removed.
+  Future<void> publishSettings() => _publishWork.run(_publishSettingsNow);
+
+  Future<void> _publishSettingsNow() async {
     if (_disposed) {
       return;
     }

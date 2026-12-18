@@ -1,6 +1,7 @@
 package com.endurain.endurain.wear
 
 import android.content.Context
+import com.endurain.endurain.watchlink.WatchAccount
 import com.endurain.endurain.watchlink.WatchProtocol
 import com.google.android.gms.wearable.Asset
 import com.google.android.gms.wearable.DataClient
@@ -41,6 +42,8 @@ data class PhoneSettings(
     val imperialUnits: Boolean?,
     /** The phone's split of each activity type, the JSON [com.endurain.endurain.watchlink.WatchSplitInterval.resolve] reads. */
     val splitIntervals: String? = null,
+    /** The account signed in on the phone; null while none is. */
+    val account: WatchAccount? = null,
 )
 
 /**
@@ -58,6 +61,11 @@ fun DataMap.phoneSettings(): PhoneSettings? {
             WatchProtocol.knownMeasurementSystem(getString(WatchProtocol.KEY_MEASUREMENT_SYSTEM))
                 ?.let { it == WatchProtocol.MEASUREMENT_SYSTEM_IMPERIAL },
         splitIntervals = getString(WatchProtocol.KEY_SPLIT_INTERVALS),
+        account =
+            WatchAccount.of(
+                getString(WatchProtocol.KEY_CONNECTION_ORIGIN),
+                getString(WatchProtocol.KEY_CONNECTION_PROFILE_ID),
+            ),
     )
 }
 

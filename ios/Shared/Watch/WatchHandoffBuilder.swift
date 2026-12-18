@@ -5,7 +5,8 @@ import Foundation
 /// The result is exactly what the Dart `WatchSessionHandoff.fromJson` reads:
 /// the session in the shape of `ActiveActivitySession`, the points in the
 /// shape of `RecordedActivityPoint`, every heart-rate reading (also those
-/// without a GPS fix), every pause and the total distance when there is one.
+/// without a GPS fix), every pause, the total distance when there is one and
+/// the account the workout started with when it had one.
 enum WatchHandoffBuilder {
     static func envelope(
         recording: WatchRecording,
@@ -17,7 +18,7 @@ enum WatchHandoffBuilder {
         healthWorkoutId: String?
     ) -> [String: Any] {
         let end = max(endedAt, recording.startedAt)
-        let session: [String: Any] = [
+        var session: [String: Any] = [
             "schemaVersion": WatchProtocol.sessionSchemaVersion,
             "localSessionId": recording.sessionId,
             "activityType": recording.activityType.rawValue,
@@ -30,6 +31,10 @@ enum WatchHandoffBuilder {
             "autoPauseDelaySeconds": recording.autoPause.delaySeconds,
             "pausedAutomatically": false,
         ]
+        if let account = recording.account {
+            session["connectionOrigin"] = account.origin
+            session["connectionProfileId"] = account.profileId
+        }
         var envelope: [String: Any] = [
             "version": WatchProtocol.payloadVersion,
             "source": WatchProtocol.source,
@@ -87,13 +92,15 @@ enum WatchHandoffBuilder {
     }
 
     /// When a recording that was cut short ended: its last point or heart-rate
-    /// reading, or the start when it has neither.
+    /// reading, or the start when it has neither, and never before a pause
+    /// still open began (test/fixtures/watch_interrupted_end_vectors.json).
     static func endOfInterruptedRecording(
         _ recording: WatchRecording,
         points: [WatchRecordedPoint],
         heartRates: [WatchHeartRateReading]
     ) -> Date {
-        let last = (points.map { $0.timestamp } + heartRates.map { $0.timestamp }).max()
-        return max(last ?? recording.startedAt, recording.startedAt)
+        let times = points.map { $0.timestamp } + heartRates.map { $0.timestamp }
+            + [recording.pausedAt, recording.startedAt].compactMap { $0 }
+        return times.max() ?? recording.startedAt
     }
 }

@@ -279,18 +279,33 @@ void main() {
       );
     });
 
-    test('does not poll when the 202 body has no job id', () async {
-      var fetches = 0;
-      final service = _service(
-        uploadBody: <String, Object?>{},
-        jobs: const [],
-        onFetch: (_) => fetches++,
-      );
+    // A 202 only says the server took the file, not that it stored it, so
+    // the upload cannot count as done (and its file as safe to delete).
+    for (final (name, body) in [
+      ('no job id', jsonEncode(<String, Object?>{})),
+      ('a body that is not JSON', 'accepted'),
+    ]) {
+      test('fails a 202 with $name instead of treating it as done', () async {
+        var fetches = 0;
+        final service = _service(
+          uploadRawBody: body,
+          jobs: const [],
+          onFetch: (_) => fetches++,
+        );
 
-      await service.uploadActivityFile(_request());
-
-      expect(fetches, 0);
-    });
+        await expectLater(
+          service.uploadActivityFile(_request()),
+          throwsA(
+            isA<AppException>().having(
+              (e) => e.code,
+              'code',
+              AppErrorCode.unexpectedResponseFormat,
+            ),
+          ),
+        );
+        expect(fetches, 0);
+      });
+    }
 
     test('does not poll for a non-202 success', () async {
       var fetches = 0;
@@ -463,7 +478,8 @@ void main() {
 }
 
 ActivityUploadService _service({
-  required Map<String, Object?> uploadBody,
+  Map<String, Object?> uploadBody = const {},
+  String? uploadRawBody,
   required List<Map<String, dynamic>> jobs,
   int uploadStatus = 202,
   Map<String, String> uploadHeaders = const {},
@@ -486,8 +502,8 @@ ActivityUploadService _service({
     ),
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
-          return http.StreamedResponse(
-            Stream.value(utf8.encode(jsonEncode(uploadBody))),
+          return http.Response(
+            uploadRawBody ?? jsonEncode(uploadBody),
             uploadStatus,
             headers: uploadHeaders,
           );

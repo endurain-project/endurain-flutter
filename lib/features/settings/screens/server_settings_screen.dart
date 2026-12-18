@@ -68,9 +68,12 @@ class _ServerSettingsScreenState extends State<ServerSettingsScreen>
     );
 
     if (confirmed && mounted) {
-      // The local clear can fail when secure storage is unavailable, and some
-      // local data may fail to delete. The user asked to sign out, so the app
-      // still leaves the session; the message says what went wrong.
+      // The server sign-out and some local data deletes can fail; the app
+      // still leaves the session and the message says what went wrong. It
+      // stays signed in while the session is still on the device: a recording
+      // blocked the sign-out, or secure storage could not delete the
+      // credentials, which every part of the app would go on reading as the
+      // account signed in.
       String? warning;
       try {
         final signedOutOfServer = deleteLocalData
@@ -81,8 +84,8 @@ class _ServerSettingsScreenState extends State<ServerSettingsScreen>
         }
       } catch (error) {
         if (error is AppException &&
-            error.code == AppErrorCode.localDataDeleteRecordingInProgress) {
-          // Refused before anything happened: the session stays.
+            (error.code == AppErrorCode.localDataDeleteRecordingInProgress ||
+                error.code == AppErrorCode.secureStorageDeleteFailed)) {
           if (mounted) {
             await DialogUtils.showMessage(
               context,

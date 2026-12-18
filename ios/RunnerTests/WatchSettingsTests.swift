@@ -77,6 +77,29 @@ final class WatchSettingsTests: XCTestCase {
         }
     }
 
+    func testPublishSettingsPassesTheSignedInAccountOnUntilItSignsOut() {
+        let signedOut: [String: Any] = [
+            "version": WatchProtocol.payloadVersion,
+            "autoPauseEnabled": false,
+            "autoPauseDelaySeconds": 5,
+        ]
+        var signedIn = signedOut
+        signedIn["connectionOrigin"] = "https://endurain.example.test"
+        signedIn["connectionProfileId"] = "https://endurain.example.test#profile-1"
+        var sent: [[String: Any]] = []
+
+        _ = publish(signedIn)
+        bridge.transferPendingSettings { sent.append($0) }
+        _ = publish(signedOut)
+        bridge.transferPendingSettings { sent.append($0) }
+
+        XCTAssertEqual(sent.count, 2)
+        XCTAssertEqual(sent[0]["connectionOrigin"] as? String, "https://endurain.example.test")
+        XCTAssertEqual(sent[0]["connectionProfileId"] as? String, "https://endurain.example.test#profile-1")
+        XCTAssertNil(sent[1]["connectionOrigin"])
+        XCTAssertNil(sent[1]["connectionProfileId"])
+    }
+
     func testPublishSettingsRejectsMissingOrMalformedArguments() {
         let valid: [String: Any] = [
             "version": WatchProtocol.payloadVersion,

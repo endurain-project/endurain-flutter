@@ -19,8 +19,10 @@ import java.time.format.DateTimeParseException
  *
  * The phone also keeps one item at [SETTINGS_PATH] with its auto-pause
  * settings ([KEY_AUTO_PAUSE_ENABLED], [KEY_AUTO_PAUSE_DELAY_SECONDS]), the
- * units its app shows ([KEY_MEASUREMENT_SYSTEM]) and its splits
- * ([KEY_SPLIT_INTERVALS]); the watch reads the latest one.
+ * units its app shows ([KEY_MEASUREMENT_SYSTEM]), its splits
+ * ([KEY_SPLIT_INTERVALS]) and the account signed in on it
+ * ([KEY_CONNECTION_ORIGIN], [KEY_CONNECTION_PROFILE_ID]); the watch reads
+ * the latest one.
  */
 object WatchProtocol {
     /** Mirrors `WatchSessionHandoff.currentPayloadVersion` in Dart. */
@@ -58,6 +60,16 @@ object WatchProtocol {
      * passes on unread. Optional, like [KEY_MEASUREMENT_SYSTEM].
      */
     const val KEY_SPLIT_INTERVALS = "splitIntervals"
+
+    /**
+     * The origin and profile id of the account signed in on the phone (the
+     * Dart `ConnectionProfile.origin` and `.id`), which a watch workout
+     * started now belongs to; the handoff's session names them under the
+     * same keys. Both are left out while no account is signed in. Optional,
+     * like [KEY_MEASUREMENT_SYSTEM].
+     */
+    const val KEY_CONNECTION_ORIGIN = "connectionOrigin"
+    const val KEY_CONNECTION_PROFILE_ID = "connectionProfileId"
 
     /** The shortest auto-pause delay a settings payload may carry, as `WatchProtocol.swift` checks. */
     const val MIN_AUTO_PAUSE_DELAY_SECONDS = 1
@@ -134,4 +146,26 @@ object WatchProtocol {
 
     private val isoFormatter: DateTimeFormatter =
         DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)
+}
+
+/**
+ * The phone account a watch workout belongs to: the one signed in on the
+ * phone when the workout started ([WatchProtocol.KEY_CONNECTION_ORIGIN],
+ * [WatchProtocol.KEY_CONNECTION_PROFILE_ID]).
+ */
+data class WatchAccount(
+    val connectionOrigin: String,
+    val connectionProfileId: String,
+) {
+    companion object {
+        /** The account of [origin] and [profileId], or null unless both are non-empty strings. */
+        fun of(
+            origin: Any?,
+            profileId: Any?,
+        ): WatchAccount? {
+            val connectionOrigin = (origin as? String)?.takeIf { it.isNotEmpty() } ?: return null
+            val connectionProfileId = (profileId as? String)?.takeIf { it.isNotEmpty() } ?: return null
+            return WatchAccount(connectionOrigin, connectionProfileId)
+        }
+    }
 }

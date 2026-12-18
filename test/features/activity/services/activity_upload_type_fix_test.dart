@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:endurain/core/models/activity_file_format.dart';
@@ -402,10 +401,7 @@ class _FakeServer {
           uploads++;
           uploadedPaths.add(path);
           uploadedDocuments.add(await File(path).readAsString());
-          return http.StreamedResponse(
-            Stream.value(utf8.encode('{"id": "job-1"}')),
-            202,
-          );
+          return http.Response('{"id": "job-1"}', 202);
         },
     fetchIngestionJob: (endpoint, {expectedOrigin, expectedProfileId}) async =>
         (

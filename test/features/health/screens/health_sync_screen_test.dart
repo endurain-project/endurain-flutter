@@ -843,6 +843,8 @@ Widget _detailsFor(BuildContext context, String recordId) {
 class _StubHistoryController extends LocalActivityHistoryController {
   _StubHistoryController()
     : super(
+        activeConnectionProfile: () async => null,
+        accountChanges: ChangeNotifier(),
         repository: LocalActivityRepository(
           supportDirectoryProvider: () async => throw StateError('unused'),
         ),

@@ -231,6 +231,34 @@ final class PhoneLinkTests: XCTestCase {
         XCTAssertEqual(makeLink().splitIntervals, settings.splitIntervals)
     }
 
+    func testTheAccountIsTheOneSignedInOnThePhoneWhenItNamesBothParts() {
+        let origin = "https://endurain.example.test"
+        let profileId = "https://endurain.example.test#profile-1"
+        let link = makeLink()
+        func receive(_ account: [String: Any]) {
+            link.receive(applicationContext: WatchProtocol.settingsContext(
+                WatchSettings(autoPause: .disabled, measurementSystem: nil)
+            ).merging(account) { $1 })
+        }
+        XCTAssertNil(link.account)
+
+        receive(["connectionOrigin": origin, "connectionProfileId": profileId])
+        XCTAssertEqual(link.account, WatchAccount(origin: origin, profileId: profileId))
+
+        for partial: [String: Any] in [
+            [:],
+            ["connectionOrigin": origin],
+            ["connectionProfileId": profileId],
+            ["connectionOrigin": "", "connectionProfileId": profileId],
+            ["connectionOrigin": origin, "connectionProfileId": ""],
+            ["connectionOrigin": origin, "connectionProfileId": 1],
+        ] {
+            receive(["connectionOrigin": origin, "connectionProfileId": profileId])
+            receive(partial)
+            XCTAssertNil(link.account, "\(partial)")
+        }
+    }
+
     func testTheDefaultStorageDirectoriesAreNamedAsTheyAlwaysWere() {
         XCTAssertEqual(PhoneLink.defaultOutboxDirectory().lastPathComponent, "watch_outbox")
         XCTAssertEqual(
@@ -264,6 +292,12 @@ final class WatchHandoffVectorsTests: XCTestCase {
             let input = try XCTUnwrap(vector["recording"] as? [String: Any])
             let autoPause = try XCTUnwrap(input["autoPause"] as? [String: Any])
             let startedAt = try date(input["startedAt"])
+            let account = try (input["account"] as? [String: Any]).map { account in
+                WatchAccount(
+                    origin: try XCTUnwrap(account["connectionOrigin"] as? String),
+                    profileId: try XCTUnwrap(account["connectionProfileId"] as? String)
+                )
+            }
             var recording = WatchRecording(
                 sessionId: try XCTUnwrap(input["sessionId"] as? String),
                 activityType: try XCTUnwrap(WatchActivityType(rawValue: input["activityType"] as? String ?? "")),
@@ -271,7 +305,8 @@ final class WatchHandoffVectorsTests: XCTestCase {
                 autoPause: WatchAutoPauseSettings(
                     enabled: try XCTUnwrap(autoPause["enabled"] as? Bool),
                     delaySeconds: try XCTUnwrap(autoPause["delaySeconds"] as? Int)
-                )
+                ),
+                account: account
             )
             for pause in try XCTUnwrap(input["pauses"] as? [[String: Any]]) {
                 recording.pause(at: startedAt.addingTimeInterval(try XCTUnwrap(double(pause["pausedAtSeconds"]))))
@@ -327,6 +362,35 @@ final class WatchHandoffVectorsTests: XCTestCase {
             XCTAssertEqual(
                 WatchProtocol.isSupported(version: version),
                 vector["accepted"] as? Bool,
+                vector["name"] as? String ?? ""
+            )
+        }
+    }
+}
+
+/// test/fixtures/watch_interrupted_end_vectors.json: the Wear OS tests read the
+/// same cases, so both watches date a recording cut short alike.
+final class WatchInterruptedEndVectorsTests: XCTestCase {
+    func testEndsAnInterruptedRecordingAsTheSharedVectors() throws {
+        let vectors = try sharedFixture("watch_interrupted_end_vectors.json")
+        let startedAt = try XCTUnwrap(
+            WatchProtocol.date(fromTimestamp: try XCTUnwrap(vectors["startedAt"] as? String)))
+        func at(_ seconds: Int) -> Date { startedAt.addingTimeInterval(TimeInterval(seconds)) }
+        for vector in try sharedCases(vectors, "cases") {
+            var recording = WatchRecording(sessionId: "s", activityType: .run, startedAt: startedAt)
+            if let pausedAt = vector["pausedAtSeconds"] as? Int {
+                recording.pause(at: at(pausedAt))
+            }
+            let points = try XCTUnwrap(vector["points"] as? [Int]).map {
+                WatchRecordedPoint(timestamp: at($0), latitude: 0, longitude: 0, segmentIndex: 0)
+            }
+            let readings = try XCTUnwrap(vector["heartRate"] as? [Int]).map {
+                WatchHeartRateReading(timestamp: at($0), bpm: 120)
+            }
+
+            XCTAssertEqual(
+                WatchHandoffBuilder.endOfInterruptedRecording(recording, points: points, heartRates: readings),
+                at(try XCTUnwrap(vector["expectedEndSeconds"] as? Int)),
                 vector["name"] as? String ?? ""
             )
         }

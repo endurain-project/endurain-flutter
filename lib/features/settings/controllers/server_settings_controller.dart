@@ -40,15 +40,17 @@ class ServerSettingsController extends SafeNotifier {
   }
 
   /// Signs out of the server. Returns `true` when the server-side logout
-  /// succeeded; local tokens are always cleared regardless.
+  /// succeeded; local tokens are cleared regardless, and a failure to delete
+  /// them throws `AppErrorCode.secureStorageDeleteFailed`.
   Future<bool> logout() {
     return _repository.logout();
   }
 
   /// Signs out like [logout], then deletes the local activities, tracks,
   /// health imports, watch sessions and diagnostics. Throws when a recording
-  /// in progress blocks it (nothing was signed out) or when some data could
-  /// not be deleted (the sign-out still happened).
+  /// in progress blocks it (nothing was signed out), when the local tokens
+  /// could not be deleted (as [logout] does), or when some data could not be
+  /// deleted (the sign-out still happened).
   Future<bool> logoutAndDeleteLocalData() {
     return _repository.logoutAndDeleteLocalData();
   }

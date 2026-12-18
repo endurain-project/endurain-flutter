@@ -11,6 +11,7 @@ import 'package:endurain/features/activity/services/gpx_route_parser.dart';
 import 'package:endurain/features/activity/widgets/activity_details_laps.dart';
 import 'package:endurain/features/activity/widgets/activity_details_summary.dart';
 import 'package:endurain/features/activity/widgets/activity_route_map.dart';
+import 'package:endurain/features/activity/widgets/local_activity_delete_dialog.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:endurain/shared/layout/readable_content.dart';
@@ -113,27 +114,12 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
   }
 
   Future<void> _delete(LocalActivityRecord record) async {
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await DialogUtils.showConfirmDialog(
+    final deleted = await confirmAndDeleteLocalActivity(
       context,
-      title: l10n.activityDeleteLocalConfirmTitle,
-      message: l10n.activityDeleteLocalConfirmMessage,
-      confirmText: l10n.activityDeleteLocal,
-      isDestructive: true,
+      _controller,
+      record.id,
     );
-    if (!mounted || !confirmed) {
-      return;
-    }
-    try {
-      await _controller.delete(record.id);
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-      await DialogUtils.showErrorDialog(context, error);
-      return;
-    }
-    if (!mounted) {
+    if (!mounted || !deleted) {
       return;
     }
     if (widget.onDeleted case final onDeleted?) {

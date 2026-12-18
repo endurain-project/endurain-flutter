@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recording_lap.dart';
@@ -201,7 +202,7 @@ void main() {
       await store.upsert(_record(id: 'p2', endedAt: DateTime.utc(2026, 6, 2)));
       await store.upsert(_record(id: 'p3', endedAt: DateTime.utc(2026, 6, 1)));
 
-      final page = await store.listPage(offset: 0, limit: 2);
+      final page = await store.listPage(offset: 0, limit: 2, profile: null);
       expect(page.map((r) => r.id).toList(), ['p1', 'p2']);
       await store.close();
     });
@@ -212,7 +213,7 @@ void main() {
       await store.upsert(_record(id: 'p2', endedAt: DateTime.utc(2026, 6, 2)));
       await store.upsert(_record(id: 'p3', endedAt: DateTime.utc(2026, 6, 1)));
 
-      final page = await store.listPage(offset: 2, limit: 2);
+      final page = await store.listPage(offset: 2, limit: 2, profile: null);
       expect(page.map((r) => r.id).toList(), ['p3']);
       await store.close();
     });
@@ -223,8 +224,51 @@ void main() {
       await store.upsert(_record(id: 'p2', endedAt: DateTime.utc(2026, 6, 2)));
       await store.upsert(_record(id: 'p3', endedAt: DateTime.utc(2026, 6, 1)));
 
-      final page = await store.listPage(offset: 5, limit: 2);
+      final page = await store.listPage(offset: 5, limit: 2, profile: null);
       expect(page, isEmpty);
+      await store.close();
+    });
+  });
+
+  group('SqfliteActivityStore – listPage by account', () {
+    const mine = ConnectionProfile(
+      id: 'https://a.test#me',
+      origin: 'https://a.test',
+      kind: ConnectionKind.selfHosted,
+    );
+
+    Future<SqfliteActivityStore> seeded() async {
+      final store = makeStore();
+      for (final (id, origin, profileId) in [
+        ('mine', mine.origin, mine.id),
+        ('guest', null, null),
+        ('same-server-other-account', mine.origin, 'https://a.test#other'),
+        ('other-server', 'https://b.test', 'https://b.test#me'),
+      ]) {
+        await store.upsert(
+          _record(
+            id: id,
+          ).copyWith(connectionOrigin: origin, connectionProfileId: profileId),
+        );
+      }
+      return store;
+    }
+
+    test('lists what the account owns and what no account owns', () async {
+      final store = await seeded();
+
+      final page = await store.listPage(offset: 0, limit: 10, profile: mine);
+
+      expect(page.map((r) => r.id).toSet(), {'mine', 'guest'});
+      await store.close();
+    });
+
+    test('lists only what no account owns without one', () async {
+      final store = await seeded();
+
+      final page = await store.listPage(offset: 0, limit: 10, profile: null);
+
+      expect(page.map((r) => r.id).toList(), ['guest']);
       await store.close();
     });
   });

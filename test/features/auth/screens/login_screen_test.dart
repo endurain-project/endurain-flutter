@@ -18,6 +18,7 @@ import 'package:endurain/features/auth/screens/login_screen.dart';
 import 'package:endurain/features/auth/services/auth_coordinator.dart';
 import 'package:endurain/features/auth/services/sign_up_service.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
+import 'package:endurain/shared/adaptive/adaptive_back_button.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -82,6 +83,36 @@ void main() {
 
       controller.dispose();
     });
+
+    testWidgets(
+      'clears the password, keeping the username, when going back to the '
+      'server step',
+      (tester) async {
+        final controller = _controller(client: _authOptionsClient());
+        await tester.pumpWidget(_loginScreen(controller: controller));
+        await tester.enterText(find.byType(TextFormField), 'example.test');
+        await tester.tap(find.text(l10n.next));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.widgetWithText(TextFormField, l10n.username),
+          'joao',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, l10n.password),
+          'secret',
+        );
+
+        await tester.tap(find.byType(AdaptiveBackButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.next));
+        await tester.pumpAndSettle();
+
+        expect(find.widgetWithText(TextFormField, 'joao'), findsOneWidget);
+        expect(find.widgetWithText(TextFormField, 'secret'), findsNothing);
+
+        controller.dispose();
+      },
+    );
 
     testWidgets('signs in to the server the entered domain points to', (
       tester,

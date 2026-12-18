@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/watch/models/watch_link_status.dart';
@@ -134,6 +135,7 @@ void main() {
     autoPauseDelaySeconds: 10,
     measurementSystem: MeasurementSystem.metric,
     splitIntervals: {},
+    account: null,
   );
   Future<WatchSettings> readSettings() async => settings;
 
@@ -186,6 +188,45 @@ void main() {
     changes.notifyListeners();
     await pumpEventQueue();
     expect(transport.publishedSettings, [settings]);
+  });
+
+  test('publishes overlapping settings in call order', () async {
+    // A sign-out read fast must not be overwritten by the slower read of the
+    // account it replaced.
+    const signedIn = WatchSettings(
+      autoPauseEnabled: true,
+      autoPauseDelaySeconds: 10,
+      measurementSystem: MeasurementSystem.metric,
+      splitIntervals: {},
+      account: ConnectionProfile(
+        id: 'profile-1',
+        origin: 'https://example.test',
+        kind: ConnectionKind.selfHosted,
+      ),
+    );
+    final firstRead = Completer<void>();
+    var reads = 0;
+    final transport = FakeWatchTransport();
+    final service = WatchCompanionService(
+      transport: transport,
+      ingestionService: ingestion,
+      readSettings: () async {
+        if (++reads == 1) {
+          await firstRead.future;
+          return signedIn;
+        }
+        return settings;
+      },
+    );
+
+    final first = service.publishSettings();
+    final second = service.publishSettings();
+    await pumpEventQueue();
+    firstRead.complete();
+    await Future.wait([first, second]);
+
+    expect(transport.publishedSettings, [signedIn, settings]);
+    await service.dispose();
   });
 
   test('a failed settings publish is recorded, not thrown', () async {

@@ -13,7 +13,7 @@ import 'package:endurain/features/auth/controllers/sign_up_controller.dart';
 import 'package:endurain/features/auth/screens/sign_up_screen.dart';
 import 'package:endurain/features/auth/widgets/mfa_step.dart';
 import 'package:endurain/features/auth/widgets/server_protocol_selector.dart';
-import 'package:endurain/features/auth/widgets/sso_provider_icon.dart';
+import 'package:endurain/features/auth/widgets/sso_provider_buttons.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:endurain/shared/layout/readable_content.dart';
@@ -216,7 +216,11 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
     await DialogUtils.showErrorDialog(context, message);
   }
 
+  /// Leaves the sign-in step. The password is cleared so it is never sent to
+  /// a server other than the one it was typed for; the username stays, so
+  /// correcting a mistyped address does not mean typing it again.
   void _goBackToServerStep() {
+    _passwordController.clear();
     _controller.backToServerStep();
   }
 
@@ -419,36 +423,13 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
           ),
         ],
       ],
-      if (_controller.availableIdPs.isNotEmpty) ...[
-        if (_controller.localLoginEnabled) ...[
-          const SizedBox(height: UIConstants.paddingLarge),
-          Row(
-            children: [
-              const Expanded(child: Divider()),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: UIConstants.paddingStandard,
-                ),
-                child: Text(l10n.ssoOrDivider),
-              ),
-              const Expanded(child: Divider()),
-            ],
-          ),
-        ],
-        const SizedBox(height: UIConstants.paddingStandard),
-        for (final idp in _controller.availableIdPs) ...[
-          AdaptiveButton(
-            label: l10n.ssoSignInWith(idp.name),
-            icon: SsoProviderIcon(
-              provider: idp,
-              uploadedIconUrl: _controller.uploadedIconUrl(idp),
-            ),
-            onPressed: () => _handleSsoLogin(idp),
-            expand: true,
-          ),
-          const SizedBox(height: UIConstants.paddingMedium),
-        ],
-      ],
+      if (_controller.availableIdPs.isNotEmpty)
+        SsoProviderButtons(
+          providers: _controller.availableIdPs,
+          showDivider: _controller.localLoginEnabled,
+          uploadedIconUrl: _controller.uploadedIconUrl,
+          onSelected: _handleSsoLogin,
+        ),
     ];
   }
 

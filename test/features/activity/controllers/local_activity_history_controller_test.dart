@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/utils/gpx_document_builder.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
@@ -12,6 +13,7 @@ import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
@@ -41,6 +43,8 @@ void main() {
     group('refreshing a paged list', () {
       LocalActivityHistoryController build(LocalActivityRepository repo) {
         final controller = LocalActivityHistoryController(
+          activeConnectionProfile: _signedIn,
+          accountChanges: ChangeNotifier(),
           repository: repo,
           uploadService: _uploadServiceReturning(201),
           shareService: FakeShareService(),
@@ -100,7 +104,11 @@ void main() {
         await more;
 
         gated.gated = false;
-        final expected = await gated.listPage(offset: 0, limit: 100);
+        final expected = await gated.listPage(
+          offset: 0,
+          limit: 100,
+          profile: null,
+        );
         expect(controller.records.map((r) => r.id), [
           for (final record in expected.take(20)) record.id,
         ]);
@@ -162,8 +170,172 @@ void main() {
       });
     });
 
+    group('another account', () {
+      const mine = ConnectionProfile(
+        id: 'https://a.test#me',
+        origin: 'https://a.test',
+        kind: ConnectionKind.selfHosted,
+      );
+
+      LocalActivityRecord owned(String id, String? profileId) =>
+          _recordWithGpx(id: id, activityFileName: '$id.gpx').copyWith(
+            connectionOrigin: profileId == null ? null : mine.origin,
+            connectionProfileId: profileId,
+          );
+
+      LocalActivityHistoryController build(ConnectionProfile? profile) {
+        final controller = LocalActivityHistoryController(
+          activeConnectionProfile: () async => profile,
+          accountChanges: ChangeNotifier(),
+          repository: repository,
+          uploadService: _uploadServiceReturning(201),
+          shareService: FakeShareService(),
+        );
+        addTearDown(controller.dispose);
+        return controller;
+      }
+
+      setUp(() async {
+        await repository.upsert(owned('mine', mine.id));
+        await repository.upsert(owned('guest', null));
+        await repository.upsert(owned('theirs', 'https://a.test#other'));
+      });
+
+      test('lists only what the signed-in account owns or no account '
+          'owns', () async {
+        final controller = build(mine);
+
+        await controller.load();
+
+        expect(controller.records.map((r) => r.id).toSet(), {'mine', 'guest'});
+      });
+
+      test('lists only what no account owns while signed out', () async {
+        final controller = build(null);
+
+        await controller.load();
+
+        expect(controller.records.map((r) => r.id), ['guest']);
+      });
+
+      test('does not open a record another account owns', () async {
+        final controller = build(mine);
+
+        await controller.loadRecord('theirs');
+
+        expect(controller.records, isEmpty);
+      });
+
+      group('once the account signs out', () {
+        late ConnectionProfile? profile;
+        late _AccountSignal accountChanges;
+        late LocalActivityHistoryController controller;
+
+        setUp(() {
+          profile = mine;
+          accountChanges = _AccountSignal();
+          addTearDown(accountChanges.dispose);
+          controller = LocalActivityHistoryController(
+            activeConnectionProfile: () async => profile,
+            accountChanges: accountChanges,
+            repository: repository,
+            uploadService: _uploadServiceReturning(201),
+            shareService: FakeShareService(),
+          );
+          addTearDown(controller.dispose);
+        });
+
+        test('lists only what no account owns', () async {
+          await controller.load();
+          expect(controller.records.map((r) => r.id).toSet(), {
+            'mine',
+            'guest',
+          });
+
+          profile = null;
+          accountChanges.emit();
+          await pumpEventQueue();
+
+          expect(controller.records.map((r) => r.id), ['guest']);
+        });
+
+        test('shows none of its rows while the reload reads', () async {
+          await controller.loadRecord('mine');
+
+          profile = null;
+          accountChanges.emit();
+
+          // Nothing is shown again unless a reload for the new account reads
+          // it, so a failed reload leaves these rows hidden too.
+          expect(controller.records, isEmpty);
+          expect(controller.isLoading, isTrue);
+          await pumpEventQueue();
+        });
+
+        test('closes the record it owned', () async {
+          await controller.loadRecord('mine');
+          expect(controller.records.map((r) => r.id), ['mine']);
+
+          profile = null;
+          accountChanges.emit();
+          await pumpEventQueue();
+
+          expect(controller.records, isEmpty);
+        });
+
+        test('drops a page read for the account', () async {
+          for (var i = 0; i < 25; i++) {
+            await repository.upsert(owned('mine-$i', mine.id));
+          }
+          await controller.load();
+          expect(controller.hasMore, isTrue);
+          final pageRead = controller.loadMore();
+
+          profile = null;
+          accountChanges.emit();
+          await pageRead;
+          await pumpEventQueue();
+
+          expect(controller.records.map((r) => r.id), ['guest']);
+        });
+      });
+
+      test('drops a retried record the account no longer sees', () async {
+        final record = await _createRecord(repository, id: 'signed-in');
+        var profile = await _signedIn();
+        // The upload signs the account out, like a rejected token refresh.
+        final controller = LocalActivityHistoryController(
+          activeConnectionProfile: () async => profile,
+          accountChanges: ChangeNotifier(),
+          repository: repository,
+          uploadService: ActivityUploadService(
+            config: const ActivityUploadConfig(
+              endpoint: '/upload',
+              fieldName: 'file',
+            ),
+            uploadFile:
+                (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) {
+                  profile = null;
+                  return Future.value(http.Response('', 201));
+                },
+          ),
+          shareService: FakeShareService(),
+        );
+        addTearDown(controller.dispose);
+        await controller.load();
+
+        expect(controller.recordById(record.id), isNotNull);
+
+        await controller.retryUpload(record.id);
+
+        expect(controller.recordById(record.id), isNull);
+      });
+    });
+
     test('loads empty state', () async {
       final controller = LocalActivityHistoryController(
+        activeConnectionProfile: _signedIn,
+        accountChanges: ChangeNotifier(),
         repository: repository,
         uploadService: _uploadServiceReturning(201),
         shareService: FakeShareService(),
@@ -204,6 +376,8 @@ void main() {
       final record = _recordWithGpx(id: 'route_1', activityFileName: fileName);
       await repository.upsert(record);
       final controller = LocalActivityHistoryController(
+        activeConnectionProfile: _signedIn,
+        accountChanges: ChangeNotifier(),
         repository: repository,
         uploadService: _uploadServiceReturning(201),
         shareService: FakeShareService(),
@@ -243,6 +417,8 @@ void main() {
         ),
       );
       final controller = LocalActivityHistoryController(
+        activeConnectionProfile: _signedIn,
+        accountChanges: ChangeNotifier(),
         repository: repository,
         uploadService: _uploadServiceReturning(201),
         shareService: FakeShareService(),
@@ -255,6 +431,8 @@ void main() {
     test('loadRoute returns null when the GPX has no track points', () async {
       final record = await _createRecord(repository, id: 'empty_route');
       final controller = LocalActivityHistoryController(
+        activeConnectionProfile: _signedIn,
+        accountChanges: ChangeNotifier(),
         repository: repository,
         uploadService: _uploadServiceReturning(201),
         shareService: FakeShareService(),
@@ -287,6 +465,8 @@ void main() {
       final record = _recordWithGpx(id: 'big', activityFileName: fileName);
       await repository.upsert(record);
       final controller = LocalActivityHistoryController(
+        activeConnectionProfile: _signedIn,
+        accountChanges: ChangeNotifier(),
         repository: repository,
         uploadService: _uploadServiceReturning(201),
         shareService: FakeShareService(),
@@ -303,6 +483,8 @@ void main() {
       () async {
         final diagnostics = _CapturingDiagnostics();
         final controller = LocalActivityHistoryController(
+          activeConnectionProfile: _signedIn,
+          accountChanges: ChangeNotifier(),
           repository: _UnreadableGpxRepository(tempDirectory),
           uploadService: _uploadServiceReturning(201),
           shareService: FakeShareService(),
@@ -337,6 +519,8 @@ void main() {
       ];
       await repository.upsertWithLaps(record, laps);
       final controller = LocalActivityHistoryController(
+        activeConnectionProfile: _signedIn,
+        accountChanges: ChangeNotifier(),
         repository: repository,
         uploadService: _uploadServiceReturning(201),
         shareService: FakeShareService(),
@@ -352,6 +536,8 @@ void main() {
     test('loadLaps gives none and records a breadcrumb on failure', () async {
       final diagnostics = _CapturingDiagnostics();
       final controller = LocalActivityHistoryController(
+        activeConnectionProfile: _signedIn,
+        accountChanges: ChangeNotifier(),
         repository: _UnreadableLapsRepository(tempDirectory),
         uploadService: _uploadServiceReturning(201),
         shareService: FakeShareService(),
@@ -371,6 +557,8 @@ void main() {
       final record = _recordWithGpx(id: 'ghost', activityFileName: 'ghost.gpx');
       await repository.upsert(record);
       final controller = LocalActivityHistoryController(
+        activeConnectionProfile: _signedIn,
+        accountChanges: ChangeNotifier(),
         repository: repository,
         uploadService: _uploadServiceReturning(201),
         shareService: FakeShareService(),
@@ -388,6 +576,8 @@ void main() {
           await _createRecord(repository, id: 'newer_$index');
         }
         final controller = LocalActivityHistoryController(
+          activeConnectionProfile: _signedIn,
+          accountChanges: ChangeNotifier(),
           repository: repository,
           uploadService: _uploadServiceReturning(201),
           shareService: FakeShareService(),
@@ -404,6 +594,8 @@ void main() {
     test('retries pending upload successfully', () async {
       final record = await _createRecord(repository, id: 'retry_success');
       final controller = LocalActivityHistoryController(
+        activeConnectionProfile: _signedIn,
+        accountChanges: ChangeNotifier(),
         repository: repository,
         uploadService: _uploadServiceReturning(201),
         shareService: FakeShareService(),
@@ -423,6 +615,8 @@ void main() {
     test('marks retry failure safely', () async {
       final record = await _createRecord(repository, id: 'retry_failed');
       final controller = LocalActivityHistoryController(
+        activeConnectionProfile: _signedIn,
+        accountChanges: ChangeNotifier(),
         repository: repository,
         uploadService: _uploadServiceReturning(500),
         shareService: FakeShareService(),
@@ -457,6 +651,8 @@ void main() {
           await _createRecord(repository, id: 'record_$index');
         }
         final controller = LocalActivityHistoryController(
+          activeConnectionProfile: _signedIn,
+          accountChanges: ChangeNotifier(),
           repository: repository,
           uploadService: _uploadServiceReturning(201),
           shareService: FakeShareService(),
@@ -483,6 +679,8 @@ void main() {
       final record = await _createRecord(repository, id: 'delete_record');
       final removedProvenanceIds = <String>[];
       final controller = LocalActivityHistoryController(
+        activeConnectionProfile: _signedIn,
+        accountChanges: ChangeNotifier(),
         repository: repository,
         uploadService: _uploadServiceReturning(201),
         shareService: FakeShareService(),
@@ -505,6 +703,8 @@ void main() {
         final record = await _createRecord(repository, id: 'export_ok');
         final shareService = FakeShareService();
         final controller = LocalActivityHistoryController(
+          activeConnectionProfile: _signedIn,
+          accountChanges: ChangeNotifier(),
           repository: repository,
           uploadService: _uploadServiceReturning(201),
           shareService: shareService,
@@ -529,6 +729,8 @@ void main() {
         );
         final shareService = FakeShareService();
         final controller = LocalActivityHistoryController(
+          activeConnectionProfile: _signedIn,
+          accountChanges: ChangeNotifier(),
           repository: repository,
           uploadService: _uploadServiceReturning(201),
           shareService: shareService,
@@ -547,6 +749,8 @@ void main() {
       test('throws activityLocalActivityNotFound for unknown id', () async {
         final shareService = FakeShareService();
         final controller = LocalActivityHistoryController(
+          activeConnectionProfile: _signedIn,
+          accountChanges: ChangeNotifier(),
           repository: repository,
           uploadService: _uploadServiceReturning(201),
           shareService: shareService,
@@ -587,6 +791,8 @@ void main() {
 
         final shareService = FakeShareService();
         final controller = LocalActivityHistoryController(
+          activeConnectionProfile: _signedIn,
+          accountChanges: ChangeNotifier(),
           repository: repository,
           uploadService: _uploadServiceReturning(201),
           shareService: shareService,
@@ -629,6 +835,8 @@ void main() {
       ActivityRetentionSettingsRepository? retention,
     ) {
       final controller = LocalActivityHistoryController(
+        activeConnectionProfile: _signedIn,
+        accountChanges: ChangeNotifier(),
         repository: repository,
         uploadService: _uploadServiceReturning(201),
         shareService: FakeShareService(),
@@ -854,10 +1062,7 @@ ActivityUploadService _uploadServiceReturning(int statusCode) {
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
-          return http.StreamedResponse(
-            const Stream<List<int>>.empty(),
-            statusCode,
-          );
+          return http.Response('', statusCode);
         },
   );
 }
@@ -977,14 +1182,31 @@ class _GatedListRepository extends LocalActivityRepository {
   Future<List<LocalActivityRecord>> listPage({
     required int offset,
     required int limit,
+    required ConnectionProfile? profile,
   }) async {
     if (gated) {
       final gate = Completer<void>();
       pending.add(gate);
-      final page = await super.listPage(offset: offset, limit: limit);
+      final page = await super.listPage(
+        offset: offset,
+        limit: limit,
+        profile: profile,
+      );
       await gate.future;
       return page;
     }
-    return super.listPage(offset: offset, limit: limit);
+    return super.listPage(offset: offset, limit: limit, profile: profile);
   }
+}
+
+/// The account [_createRecord] binds its records to.
+Future<ConnectionProfile?> _signedIn() async => const ConnectionProfile(
+  id: 'profile-1',
+  origin: 'https://example.test',
+  kind: ConnectionKind.selfHosted,
+);
+
+/// Stands in for the app's connection-change signal.
+class _AccountSignal extends ChangeNotifier {
+  void emit() => notifyListeners();
 }

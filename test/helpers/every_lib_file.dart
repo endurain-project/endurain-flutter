@@ -209,6 +209,7 @@ export 'package:endurain/features/activity/widgets/activity_stop_confirmation_di
 export 'package:endurain/features/activity/widgets/activity_type_label.dart';
 export 'package:endurain/features/activity/widgets/activity_type_picker.dart';
 export 'package:endurain/features/activity/widgets/activity_upload_status_panel.dart';
+export 'package:endurain/features/activity/widgets/local_activity_delete_dialog.dart';
 export 'package:endurain/features/activity/widgets/recording_stats_view.dart';
 export 'package:endurain/features/activity/widgets/start_countdown_dialog.dart';
 export 'package:endurain/features/auth/controllers/account_deletion_controller.dart';
@@ -228,6 +229,7 @@ export 'package:endurain/features/auth/widgets/mfa_code_field.dart';
 export 'package:endurain/features/auth/widgets/mfa_step.dart';
 export 'package:endurain/features/auth/widgets/server_banner.dart';
 export 'package:endurain/features/auth/widgets/server_protocol_selector.dart';
+export 'package:endurain/features/auth/widgets/sso_provider_buttons.dart';
 export 'package:endurain/features/auth/widgets/sso_provider_icon.dart';
 export 'package:endurain/features/health/controllers/health_access_controller.dart';
 export 'package:endurain/features/health/controllers/health_sync_controller.dart';

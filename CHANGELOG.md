@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The local activity history shows only the activities of the account signed in and those recorded while no account was. Another account's activities stay on the phone and show again when that account signs back in. A history left open when the account signs out, or when its session ends, drops that account's activities at once.
+
+### Fixed
+
+- A Wear OS or Apple Watch workout now uploads to the account that was signed in on the phone when the workout started, even if you switch accounts before the watch syncs.
+- An upload the server accepted without naming a job to follow is no longer marked as uploaded, and its file is no longer deleted when you do not keep uploaded files. It shows as failed and can be retried.
+- An upload whose server answer stalls partway no longer holds up the uploads queued after it.
+- An Apple Watch workout recovered after the app stopped while it was paused no longer ends before its pause started.
+
+### Security
+
+- When the device's secure storage cannot delete the account's credentials, logging out now says so and keeps you signed in. Before, the app looked signed out while the credentials stayed on the device, and uploads, new recordings and the watch went on using that account.
+- Going back from the sign-in step to change the server address now clears the password, so it is never sent to a server other than the one it was typed for.
+
 ## [v0.14.0+30] - 2026-12-18
 
 ### Added

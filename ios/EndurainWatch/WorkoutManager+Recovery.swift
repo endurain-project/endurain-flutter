@@ -115,7 +115,8 @@ extension WorkoutManager {
                 activityType: type,
                 startedAt: session.startDate ?? Date(),
                 autoPause: phoneLink.autoPauseSettings,
-                splitInterval: splitInterval(for: type)
+                splitInterval: splitInterval(for: type),
+                account: phoneLink.account
             )
             writer.post("save the recovered workout") { try $0.begin(started) }
             recording = started

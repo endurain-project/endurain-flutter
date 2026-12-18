@@ -81,6 +81,8 @@ class AppServices {
   late final WatchModule _watch = WatchModule(
     infra: _infra,
     activity: _activity,
+    readAccount: _auth.session.getConnectionProfile,
+    accountChanges: _connectionChanges,
     saveToHealth: () => _health.saveQueue.drain(),
   );
 
@@ -124,6 +126,7 @@ class AppServices {
   LocalActivityHistoryController createLocalActivityHistoryController() {
     return _activity.createHistoryController(
       removeImportProvenance: _health.importRepository.removeByLocalActivityId,
+      accountChanges: _connectionChanges,
       repository: _activity.localActivities,
       uploadService: _activity.upload,
       shareService: _infra.share,

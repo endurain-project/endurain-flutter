@@ -187,7 +187,8 @@ internal class WorkoutStarter(
         // countdown applies; until the phone shares one, auto-pause stays off.
         val autoPause = plan.autoPauseSupported && phoneSettings.autoPauseEnabled() == true
         // The split stays the one resolved here for the whole workout, in
-        // the units the watch shows.
+        // the units the watch shows, and so does the account: one the phone
+        // signs in or switches to mid-workout does not take it over.
         val splitInterval =
             WatchSplitInterval.resolve(phoneSettings.splitIntervals(), plan.type, platform.imperialUnits())
         val newRecording =
@@ -197,6 +198,7 @@ internal class WorkoutStarter(
                 platform.nowMillis(),
                 autoPauseEnabled = autoPause,
                 splits = WatchSplitTracker(splitInterval),
+                account = phoneSettings.account(),
             )
         session.writer.submit { store.begin(newRecording) }
         session.attach(newRecording, emptyList(), emptyList())
