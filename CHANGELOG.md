@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Server discovery: enter your domain at sign-in and the app finds the server when the domain publishes `{"url": "https://endurain.example.com"}` at `/.well-known/endurain`. The address found is shown before you sign in.
 - A large stats view for recording: distance, time, pace or speed, heart rate and, once a reading arrives, power and cadence, in large type. On a narrow screen a button switches between the stats and the map while recording; on a wide window the stats fill the panel beside the map.
 - Splits on the recording screen: the time of the split in progress and of the last one for a distance split, or the distance for a time split.
 - A "Recording screen" setting to choose whether a recording opens on the stats or the map.

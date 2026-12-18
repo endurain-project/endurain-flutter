@@ -307,6 +307,7 @@
   "notLoggedIn": "未登录",
   "serverUrl": "服务器网址",
   "serverUrlHint": "https://example.com",
+  "loginDiscoveredServer": "正在登录 {url}",
   "warnHttpServerUrlTitle": "不安全的连接",
   "warnHttpServerUrlMessage": "此服务器网址使用普通 HTTP。您的登录凭据和数据将在不加密的情况下传输。仅在您了解并接受风险时才继续。",
   "warnHttpServerUrlConfirm": "仍然继续",

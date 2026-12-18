@@ -307,6 +307,7 @@
   "notLoggedIn": "Sessió no iniciada",
   "serverUrl": "URL del servidor",
   "serverUrlHint": "https://exemple.com",
+  "loginDiscoveredServer": "S'està iniciant la sessió a {url}",
   "warnHttpServerUrlTitle": "Connexió insegura",
   "warnHttpServerUrlMessage": "Aquest URL del servidor utilitza HTTP sense xifrar. Les vostres credencials i dades es transmetran sense xifratge. Continueu només si enteneu i accepteu el risc.",
   "warnHttpServerUrlConfirm": "Continua igualment",

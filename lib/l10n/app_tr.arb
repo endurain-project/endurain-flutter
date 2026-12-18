@@ -307,6 +307,7 @@
   "notLoggedIn": "Oturum açılmadı",
   "serverUrl": "Sunucu URL'si",
   "serverUrlHint": "https://ornek.com",
+  "loginDiscoveredServer": "{url} adresinde oturum açılıyor",
   "warnHttpServerUrlTitle": "Güvenli olmayan bağlantı",
   "warnHttpServerUrlMessage": "Bu sunucu URL'si düz HTTP kullanıyor. Oturum açma bilgileriniz ve verileriniz şifrelenmeden iletilecek. Yalnızca riski anlıyor ve kabul ediyorsanız devam edin.",
   "warnHttpServerUrlConfirm": "Yine de devam et",

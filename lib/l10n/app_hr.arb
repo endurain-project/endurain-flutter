@@ -307,6 +307,7 @@
   "notLoggedIn": "Niste prijavljeni",
   "serverUrl": "URL poslužitelja",
   "serverUrlHint": "https://primjer.com",
+  "loginDiscoveredServer": "Prijava na {url}",
   "warnHttpServerUrlTitle": "Nesigurna veza",
   "warnHttpServerUrlMessage": "Ovaj URL poslužitelja koristi obični HTTP. Vaši podaci za prijavu i podaci prenosit će se bez enkripcije. Nastavite samo ako razumijete i prihvaćate rizik.",
   "warnHttpServerUrlConfirm": "Ipak nastavi",

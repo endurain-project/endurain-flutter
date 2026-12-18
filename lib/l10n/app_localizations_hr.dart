@@ -1228,6 +1228,11 @@ class AppLocalizationsHr extends AppLocalizations {
   String get serverUrlHint => 'https://primjer.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Prijava na $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Nesigurna veza';
 
   @override

@@ -13,11 +13,11 @@ import 'package:endurain/features/auth/controllers/sign_up_controller.dart';
 import 'package:endurain/features/auth/screens/sign_up_screen.dart';
 import 'package:endurain/features/auth/widgets/mfa_step.dart';
 import 'package:endurain/features/auth/widgets/server_protocol_selector.dart';
+import 'package:endurain/features/auth/widgets/sso_provider_icon.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:endurain/shared/layout/readable_content.dart';
 import 'package:endurain/shared/state/owned_controllers.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -122,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
   Future<void> _handleSsoLogin(IdentityProvider idp) async {
     final oauthUrl = await _controller.beginSsoLogin(
       idp,
-      serverUrl: _serverUrlFor(_serverHostController.text),
+      serverUrl: _controller.serverUrl,
     );
     if (oauthUrl == null || !mounted) {
       return;
@@ -142,7 +142,7 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
   /// Opens the sign-up form for the connected server; a finished sign-up
   /// fills in the username to sign in with.
   Future<void> _openSignUp() async {
-    final serverUrl = _serverUrlFor(_serverHostController.text);
+    final serverUrl = _controller.serverUrl;
     final settings = _controller.serverSettings!;
     await adaptivePush<void>(
       context,
@@ -160,7 +160,7 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
     }
 
     await _controller.submitLogin(
-      serverUrl: _serverUrlFor(_serverHostController.text),
+      serverUrl: _controller.serverUrl,
       username: _usernameController.text,
       password: _passwordController.text,
     );
@@ -245,62 +245,6 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
       return AdaptiveBackButton(onPressed: widget.onCancel!);
     }
     return null;
-  }
-
-  /// Build SSO provider icon widget
-  /// Checks for local asset first, then tries URL, with fallback icon
-  Widget _buildSsoIcon(IdentityProvider idp) {
-    if (idp.icon == null || idp.icon!.isEmpty) {
-      return _buildUploadedOrDefaultIcon(idp);
-    }
-
-    // List of available local assets
-    const localAssets = [
-      'authelia',
-      'authentik',
-      'casdoor',
-      'keycloak',
-      'pocketid',
-    ];
-
-    // Check if icon matches a local asset (case-insensitive)
-    final iconLower = idp.icon!.toLowerCase();
-
-    if (localAssets.contains(iconLower)) {
-      final assetPath = 'assets/sso/$iconLower.svg';
-      // These SVGs are bundled assets declared in pubspec.yaml and the
-      // [localAssets] allowlist guarantees the file exists, so no synchronous
-      // failure path applies here.
-      return SvgPicture.asset(
-        assetPath,
-        width: 24,
-        height: 24,
-        fit: BoxFit.contain,
-      );
-    }
-
-    return _buildUploadedOrDefaultIcon(idp);
-  }
-
-  /// The icon an administrator uploaded for [idp], or the default person icon.
-  /// Endurain v0.21 serves an uploaded icon from its own public route; the
-  /// `icon` field holds only a built-in key.
-  Widget _buildUploadedOrDefaultIcon(IdentityProvider idp) {
-    const fallback = AdaptiveIcon(
-      materialIcon: Icons.person_outline,
-      cupertinoIcon: CupertinoIcons.person_circle,
-      size: 24,
-    );
-    final url = _controller.uploadedIconUrl(idp);
-    if (url == null) {
-      return fallback;
-    }
-    return Image.network(
-      url.toString(),
-      width: 24,
-      height: 24,
-      errorBuilder: (context, error, stackTrace) => fallback,
-    );
   }
 
   @override
@@ -413,7 +357,15 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
   }
 
   List<Widget> _buildLoginFields(AppLocalizations l10n) {
+    final discoveredServerUrl = _controller.discoveredServerUrl;
     return [
+      if (discoveredServerUrl != null) ...[
+        Text(
+          l10n.loginDiscoveredServer(discoveredServerUrl),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: UIConstants.paddingStandard),
+      ],
       if (_controller.localLoginEnabled) ...[
         AdaptiveTextFormField(
           label: l10n.username,
@@ -487,7 +439,10 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
         for (final idp in _controller.availableIdPs) ...[
           AdaptiveButton(
             label: l10n.ssoSignInWith(idp.name),
-            icon: _buildSsoIcon(idp),
+            icon: SsoProviderIcon(
+              provider: idp,
+              uploadedIconUrl: _controller.uploadedIconUrl(idp),
+            ),
             onPressed: () => _handleSsoLogin(idp),
             expand: true,
           ),

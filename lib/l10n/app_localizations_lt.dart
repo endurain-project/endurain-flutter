@@ -1207,6 +1207,11 @@ class AppLocalizationsLt extends AppLocalizations {
   String get serverUrlHint => 'https://pavyzdys.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Jungiamasi prie $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Nesaugus ryšys';
 
   @override

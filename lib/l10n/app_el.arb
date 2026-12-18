@@ -307,6 +307,7 @@
   "notLoggedIn": "Μη συνδεδεμένος",
   "serverUrl": "URL διακομιστή",
   "serverUrlHint": "https://example.com",
+  "loginDiscoveredServer": "Σύνδεση στο {url}",
   "warnHttpServerUrlTitle": "Μη ασφαλής σύνδεση",
   "warnHttpServerUrlMessage": "Αυτό το URL διακομιστή χρησιμοποιεί απλό HTTP. Τα διαπιστευτήρια και τα δεδομένα σας θα μεταδοθούν χωρίς κρυπτογράφηση. Συνεχίστε μόνο αν κατανοείτε και αποδέχεστε τον κίνδυνο.",
   "warnHttpServerUrlConfirm": "Συνέχεια ούτως ή άλλως",

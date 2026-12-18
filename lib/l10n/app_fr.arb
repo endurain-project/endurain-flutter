@@ -307,6 +307,7 @@
   "notLoggedIn": "Non connecté",
   "serverUrl": "URL du serveur",
   "serverUrlHint": "https://exemple.com",
+  "loginDiscoveredServer": "Connexion à {url}",
   "warnHttpServerUrlTitle": "Connexion non sécurisée",
   "warnHttpServerUrlMessage": "Cette URL de serveur utilise du HTTP non chiffré. Vos identifiants et données seront transmis sans chiffrement. Continuez seulement si vous comprenez et acceptez le risque.",
   "warnHttpServerUrlConfirm": "Continuer quand même",

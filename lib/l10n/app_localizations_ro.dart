@@ -1237,6 +1237,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get serverUrlHint => 'https://exemplu.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Conectare la $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Conexiune nesecurizată';
 
   @override

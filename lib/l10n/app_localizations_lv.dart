@@ -1213,6 +1213,11 @@ class AppLocalizationsLv extends AppLocalizations {
   String get serverUrlHint => 'https://piemers.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Pierakstīšanās: $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Nedrošs savienojums';
 
   @override

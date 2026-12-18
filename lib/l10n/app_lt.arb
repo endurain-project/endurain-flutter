@@ -307,6 +307,7 @@
   "notLoggedIn": "Neprisijungta",
   "serverUrl": "Serverio URL",
   "serverUrlHint": "https://pavyzdys.com",
+  "loginDiscoveredServer": "Jungiamasi prie {url}",
   "warnHttpServerUrlTitle": "Nesaugus ryšys",
   "warnHttpServerUrlMessage": "Šis serverio URL naudoja paprastą HTTP. Jūsų prisijungimo duomenys ir duomenys bus perduodami be šifravimo. Tęskite tik jei suprantate ir sutinkate su rizika.",
   "warnHttpServerUrlConfirm": "Vis tiek tęsti",

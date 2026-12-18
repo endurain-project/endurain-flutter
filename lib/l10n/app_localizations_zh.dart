@@ -1117,6 +1117,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get serverUrlHint => 'https://example.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return '正在登录 $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => '不安全的连接';
 
   @override
@@ -2894,6 +2899,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get serverUrlHint => 'https://example.com';
+
+  @override
+  String loginDiscoveredServer(String url) {
+    return '正在登入 $url';
+  }
 
   @override
   String get warnHttpServerUrlTitle => '不安全的連線';

@@ -1215,6 +1215,11 @@ class AppLocalizationsFi extends AppLocalizations {
   String get serverUrlHint => 'https://esimerkki.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Kirjaudutaan palvelimelle $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Suojaamaton yhteys';
 
   @override

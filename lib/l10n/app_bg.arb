@@ -307,6 +307,7 @@
   "notLoggedIn": "Не сте влезли",
   "serverUrl": "URL адрес на сървъра",
   "serverUrlHint": "https://primer.com",
+  "loginDiscoveredServer": "Влизане в {url}",
   "warnHttpServerUrlTitle": "Незащитена връзка",
   "warnHttpServerUrlMessage": "Този URL адрес на сървъра използва обикновен HTTP. Данните ви за вход и данните ви ще бъдат предадени без криптиране. Продължете само ако разбирате и приемате риска.",
   "warnHttpServerUrlConfirm": "Продължи въпреки това",

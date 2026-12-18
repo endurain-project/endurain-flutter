@@ -1,6 +1,7 @@
 import 'package:endurain/app/app_infrastructure.dart';
 import 'package:endurain/core/auth/auth_service.dart';
 import 'package:endurain/core/auth/auth_session_store.dart';
+import 'package:endurain/core/auth/server_discovery_service.dart';
 import 'package:endurain/core/auth/server_settings_service.dart';
 import 'package:endurain/core/auth/server_version_service.dart';
 import 'package:endurain/core/auth/sign_in_flow.dart';
@@ -68,6 +69,14 @@ class AuthModule {
     endpoints: _infra.endpoints,
     signInFlow: signInFlow,
     baseClient: http,
+  );
+
+  /// Finds the server a typed domain points at.
+  late final ServerDiscoveryService serverDiscovery = ServerDiscoveryService(
+    client: http,
+    config: _infra.config,
+    endpoints: _infra.endpoints,
+    diagnostics: _infra.diagnostics,
   );
 
   /// Public server-settings discovery (local-login/SSO availability).

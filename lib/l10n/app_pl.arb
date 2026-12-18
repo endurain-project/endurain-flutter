@@ -307,6 +307,7 @@
   "notLoggedIn": "Nie zalogowano",
   "serverUrl": "Adres URL serwera",
   "serverUrlHint": "https://przyklad.com",
+  "loginDiscoveredServer": "Logowanie do {url}",
   "warnHttpServerUrlTitle": "Niezabezpieczone połączenie",
   "warnHttpServerUrlMessage": "Ten adres URL serwera używa zwykłego HTTP. Twoje dane logowania i dane będą przesyłane bez szyfrowania. Kontynuuj tylko wtedy, gdy rozumiesz i akceptujesz ryzyko.",
   "warnHttpServerUrlConfirm": "Kontynuuj mimo to",

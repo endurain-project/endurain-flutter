@@ -307,6 +307,7 @@
   "notLoggedIn": "Sin iniciar sesión",
   "serverUrl": "URL del servidor",
   "serverUrlHint": "https://ejemplo.com",
+  "loginDiscoveredServer": "Iniciando sesión en {url}",
   "warnHttpServerUrlTitle": "Conexión insegura",
   "warnHttpServerUrlMessage": "Esta URL del servidor usa HTTP sin cifrar. Tus credenciales y datos se transmitirán sin cifrado. Continúa solo si entiendes y aceptas el riesgo.",
   "warnHttpServerUrlConfirm": "Continuar de todos modos",

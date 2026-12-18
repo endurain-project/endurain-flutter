@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:endurain/core/auth/auth_service.dart';
 import 'package:endurain/core/auth/secure_storage_service.dart';
+import 'package:endurain/core/auth/server_discovery_service.dart';
 import 'package:endurain/core/auth/server_settings_service.dart';
 import 'package:endurain/core/auth/server_version_service.dart';
 import 'package:endurain/core/auth/sso_service.dart';
@@ -78,6 +79,53 @@ void main() {
       expect(find.text(l10n.ssoSignInWith('Keycloak')), findsOneWidget);
       // The server does not take sign-ups.
       expect(find.text(l10n.signUpLink), findsNothing);
+
+      controller.dispose();
+    });
+
+    testWidgets('signs in to the server the entered domain points to', (
+      tester,
+    ) async {
+      final requestedHosts = <String>{};
+      final signIns = <String>[];
+      final controller = _controller(
+        client: MockClient((request) async {
+          requestedHosts.add(request.url.host);
+          if (request.url.path == ApiEndpoints.defaults.tokenEndpoint) {
+            signIns.add('${request.method} ${request.url.host}');
+          }
+          if (request.url.path ==
+              ApiEndpoints.defaults.serverSettingsEndpoint) {
+            return http.Response('{"local_login_enabled":true}', 200);
+          }
+          return http.Response('{"detail":"nope"}', 401);
+        }),
+        discoveryDocument: '{"url":"https://endurain.example.test"}',
+      );
+      await tester.pumpWidget(_loginScreen(controller: controller));
+
+      await tester.enterText(find.byType(TextFormField), 'example.test');
+      await tester.tap(find.text(l10n.next));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(l10n.loginDiscoveredServer('https://endurain.example.test')),
+        findsOneWidget,
+      );
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, l10n.username),
+        'joao',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, l10n.password),
+        'secret',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, l10n.login));
+      await tester.pumpAndSettle();
+
+      expect(requestedHosts, {'endurain.example.test'});
+      expect(signIns, ['POST endurain.example.test']);
 
       controller.dispose();
     });
@@ -552,12 +600,23 @@ TextField _mfaInput(WidgetTester tester) =>
 LoginController _controller({
   required http.Client client,
   AppConfig config = AppConfig.defaults,
+  String? discoveryDocument,
 }) {
   final storage = SecureStorageService(preferences: FakePreferencesStore());
   return LoginController(
     authCoordinator: AuthCoordinator(
       authService: AuthService(storage: storage, httpClient: client),
       ssoService: SsoService(storage: storage, httpClient: client),
+      serverDiscoveryService: ServerDiscoveryService(
+        client: BaseHttpClient(
+          httpClient: MockClient(
+            (_) async => discoveryDocument == null
+                ? http.Response('', 404)
+                : http.Response(discoveryDocument, 200),
+          ),
+        ),
+        config: config,
+      ),
       serverSettingsService: ServerSettingsService(
         storage: storage,
         httpClient: client,

@@ -1222,6 +1222,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get serverUrlHint => 'https://przyklad.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return 'Logowanie do $url';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Niezabezpieczone połączenie';
 
   @override

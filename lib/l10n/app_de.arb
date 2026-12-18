@@ -307,6 +307,7 @@
   "notLoggedIn": "Nicht angemeldet",
   "serverUrl": "Server-URL",
   "serverUrlHint": "https://beispiel.com",
+  "loginDiscoveredServer": "Anmeldung bei {url}",
   "warnHttpServerUrlTitle": "Unsichere Verbindung",
   "warnHttpServerUrlMessage": "Diese Server-URL verwendet unverschlüsseltes HTTP. Deine Anmeldedaten und Daten werden unverschlüsselt übertragen. Fahre nur fort, wenn du das Risiko verstehst und akzeptierst.",
   "warnHttpServerUrlConfirm": "Trotzdem fortfahren",

@@ -1200,6 +1200,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get serverUrlHint => 'https://ornek.com';
 
   @override
+  String loginDiscoveredServer(String url) {
+    return '$url adresinde oturum açılıyor';
+  }
+
+  @override
   String get warnHttpServerUrlTitle => 'Güvenli olmayan bağlantı';
 
   @override
