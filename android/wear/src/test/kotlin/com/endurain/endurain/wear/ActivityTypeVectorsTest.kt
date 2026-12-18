@@ -25,7 +25,24 @@ class ActivityTypeVectorsTest {
                 vector.optionalString("healthServices"),
                 type?.let { HealthServicesExerciseGateway.exerciseType(it).name },
             )
+            // A value the watch does not know has no watch type to group; the phone reads it as other.
+            if (type != null) assertEquals("$apiValue", vector.getString("group"), type.group.name.lowercase())
         }
+    }
+
+    @Test
+    fun theTypesKeepThePhonesPickerOrder() {
+        // The Dart ActivityType declaration order, which the lists follow.
+        val phoneOrder =
+            listOf(
+                "run", "trail_run", "track_run",
+                "ride", "gravel_ride", "mtb_ride", "commuting_ride", "ebike_ride", "ebike_mountain_ride",
+                "walk", "hike", "snow_shoeing",
+                "sailing", "rowing", "kayaking", "stand_up_paddling", "surf", "windsurf", "open_water_swimming",
+                "alpine_ski", "nordic_ski", "snowboard", "ice_skate",
+                "inline_skating", "other",
+            )
+        assertEquals(phoneOrder, WatchActivityType.entries.map { it.apiValue })
     }
 
     @Test

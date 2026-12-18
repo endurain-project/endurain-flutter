@@ -51,6 +51,8 @@ data class WatchSettings(
     val measurementSystem: String?,
     /** [WatchProtocol.KEY_SPLIT_INTERVALS] as Dart sent it; null when it sent none. */
     val splitIntervals: String? = null,
+    /** [WatchProtocol.KEY_FAVORITE_ACTIVITY_TYPES] as Dart sent it; null when it sent none. */
+    val favoriteActivityTypes: String? = null,
     /** The account signed in on the phone, which a watch workout started now belongs to; null while none is. */
     val account: WatchAccount? = null,
 )

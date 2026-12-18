@@ -103,6 +103,7 @@ void main() {
         final type = ActivityType.fromApiValue(apiValue);
 
         expect(type.name, vector['dart'], reason: '$apiValue');
+        expect(type.group.name, vector['group'], reason: '$apiValue');
         if (vector['watch'] != null) {
           expect(type.apiValue, apiValue, reason: '$apiValue');
         }

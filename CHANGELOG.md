@@ -11,6 +11,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Manual laps on Wear OS and Apple Watch: during a workout, double-tap the metrics or press the Lap button to close the running lap and start the next one. Lap sits on its own row above Pause and End, so a press meant for one does not land on another. A Laps page shows the running lap's time, distance and pace and the last lap's time, and the summary lists every lap. The laps are saved with the activity and upload with it.
 - On a Wear OS watch with a spare button free for apps, pressing it marks a lap.
 - On an Apple Watch Ultra with Endurain chosen for the Action button's Workout action, the Action button starts a workout and then marks laps; pressing it with the side button pauses and resumes.
+- Wear OS and Apple Watch record every activity type the phone does, not only run, ride, walk and hike. A pace shows for the activities on foot and a speed for the others, and the default split of every cycling type is 5 km or 5 mi, as on the phone. The Apple Watch shows the live distance of a swim, a ski or snowboard run and, from watchOS 11, of rowing, paddling, cross-country skiing and skating, so Health asks once more for access to those distances.
+- A "Favorite activities" setting to choose the four activities listed first when you pick one. The phone's activity picker shows them with a "More activities" entry that opens every type grouped by sport, and the Wear OS and Apple Watch start screens show them with a "More activities" screen. The watches follow the phone's choice and list run, ride, walk and hike until the phone has sent it.
 
 ### Changed
 

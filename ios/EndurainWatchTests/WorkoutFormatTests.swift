@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 @testable import EndurainWatch
@@ -82,6 +83,14 @@ final class WorkoutFormatTests: XCTestCase {
     func testNoPaceBelowTheSharedThreshold() throws {
         let threshold = try XCTUnwrap(try vectors()["minPaceMetersPerSecond"] as? NSNumber)
         XCTAssertEqual(WorkoutFormat.minPaceMetersPerSecond, threshold.doubleValue)
+    }
+
+    func testEveryActivityHasASymbolAndAnActionButtonEntry() {
+        for type in WatchActivityType.allCases {
+            XCTAssertNotNil(UIImage(systemName: type.symbolName), type.symbolName)
+            XCTAssertNotNil(WatchActivityType.caseDisplayRepresentations[type], type.rawValue)
+        }
+        XCTAssertEqual(WatchActivityType.caseDisplayRepresentations.count, WatchActivityType.allCases.count)
     }
 
     func testActivitiesThatShowPaceMatchTheSharedVectors() throws {

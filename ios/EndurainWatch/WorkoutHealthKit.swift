@@ -4,14 +4,15 @@ import HealthKit
 /// How the watch maps its activity types onto HealthKit workouts.
 enum WorkoutHealthKit {
     static func configuration(for type: WatchActivityType) -> HKWorkoutConfiguration {
-        let configuration = HKWorkoutConfiguration()
-        configuration.activityType = type.healthKitActivityType
-        configuration.locationType = .outdoor
-        return configuration
+        return .outdoor(type.healthKitActivityType)
     }
 
+    /// The type of a session HealthKit kept that the recording store never
+    /// saw, the only case where the watch reads its type back from HealthKit.
+    /// A subtype comes back as its base type (a trail run as a run), and a
+    /// HealthKit type the watch never records as other.
     static func activityType(for configuration: HKWorkoutConfiguration) -> WatchActivityType {
-        return WatchActivityType(healthKit: configuration.activityType) ?? .run
+        return WatchActivityType(healthKit: configuration.activityType) ?? .other
     }
 
     /// When the session last paused ([pausing]) or resumed according to its

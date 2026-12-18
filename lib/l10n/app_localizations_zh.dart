@@ -745,6 +745,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityTypeGroupWinter => '冬季运动';
 
   @override
+  String get activityTypeMore => '更多活动';
+
+  @override
   String get activityUploadFailed => '上传失败';
 
   @override
@@ -1758,6 +1761,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get splitSettingsDescription => '记录时会显示分段，并在每个分段结束时播报语音提示。';
 
   @override
+  String get favoriteActivitiesSettingsTitle => '常用活动';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle => '优先列出的活动';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      '选择活动时，这四项活动会优先列出，在应用和手表上都是如此。其他活动在“更多活动”中。';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return '常用 $position';
+  }
+
+  @override
   String get audioAnnouncementsSplitNote => '语音播报会在每个分段结束时进行。请在“分段”中设置分段长度。';
 
   @override
@@ -2526,6 +2544,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get activityTypeGroupWinter => '冬季運動';
+
+  @override
+  String get activityTypeMore => '更多活動';
 
   @override
   String get activityUploadFailed => '上傳失敗';
@@ -3540,6 +3561,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get splitSettingsDescription => '記錄時會顯示分段，並在每個分段結束時播報語音提示。';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => '常用活動';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle => '優先列出的活動';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      '選擇活動時，這四項活動會優先列出，在 App 和手錶上都是如此。其他活動在「更多活動」中。';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return '常用 $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote => '語音播報會在每個分段結束時進行。請在「分段」中設定分段長度。';

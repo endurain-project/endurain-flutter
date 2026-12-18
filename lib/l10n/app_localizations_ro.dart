@@ -823,6 +823,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get activityTypeGroupWinter => 'Sporturi de iarnă';
 
   @override
+  String get activityTypeMore => 'Mai multe activități';
+
+  @override
   String get activityUploadFailed => 'Încărcarea a eșuat';
 
   @override
@@ -1918,6 +1921,22 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Segmentele sunt afișate în timpul înregistrării, iar anunțurile sunt rostite la finalul fiecărui segment.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Activități preferate';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Activitățile afișate primele';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Aceste patru activități sunt afișate primele când alegi o activitate, în aplicație și pe ceas. Celelalte sunt la Mai multe activități.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Preferata $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

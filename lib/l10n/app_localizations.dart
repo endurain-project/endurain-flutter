@@ -1524,6 +1524,12 @@ abstract class AppLocalizations {
   /// **'Winter sports'**
   String get activityTypeGroupWinter;
 
+  /// Entry of the activity type picker that opens the list of every activity type - Used in: activity_type_picker.dart, favorite_activity_types_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'More activities'**
+  String get activityTypeMore;
+
   /// Activity upload failed status label - Used in: activity_upload_status_panel.dart
   ///
   /// In en, this message translates to:
@@ -3357,6 +3363,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Splits are shown while you record, and announcements are spoken at the end of each one.'**
   String get splitSettingsDescription;
+
+  /// Title of the favorite activities settings page - Used in: settings_screen.dart, favorite_activity_types_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite activities'**
+  String get favoriteActivitiesSettingsTitle;
+
+  /// Subtitle of the favorite activities settings entry - Used in: settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'The activities listed first'**
+  String get favoriteActivitiesSettingsSubtitle;
+
+  /// Text at the top of the favorite activities settings page - Used in: favorite_activity_types_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'These four activities are listed first when you choose an activity, in the app and on your watch. The others are under More activities.'**
+  String get favoriteActivitiesSettingsDescription;
+
+  /// Label of one of the four favorite activity slots, by its position (1 to 4) - Used in: favorite_activity_types_settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite {position}'**
+  String favoriteActivitiesSlot(int position);
 
   /// Note explaining that announcements are spoken at the end of each split - Used in: audio_announcement_settings_screen.dart
   ///

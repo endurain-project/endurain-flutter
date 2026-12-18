@@ -2,6 +2,7 @@ import 'package:endurain/app/modules/watch_module.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/favorite_activity_types.dart';
 import 'package:endurain/features/activity/models/split_interval.dart';
 import 'package:endurain/features/activity/models/split_settings.dart';
 import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
@@ -16,6 +17,7 @@ void main() {
       ),
       MeasurementSystem.metric,
       const SplitSettings(),
+      FavoriteActivityTypes.defaults,
       null,
     );
 
@@ -28,6 +30,7 @@ void main() {
       const MovementAutoPauseConfig(),
       MeasurementSystem.imperial,
       const SplitSettings(),
+      FavoriteActivityTypes.defaults,
       null,
     );
 
@@ -43,6 +46,7 @@ void main() {
       const MovementAutoPauseConfig(),
       MeasurementSystem.imperial,
       const SplitSettings().withInterval(ActivityType.run, timeSplit),
+      FavoriteActivityTypes.defaults,
       null,
     );
 
@@ -61,6 +65,23 @@ void main() {
     );
   });
 
+  test('the watch apps get the favorite activities in order', () {
+    final settings = WatchModule.watchSettingsFor(
+      const MovementAutoPauseConfig(),
+      MeasurementSystem.metric,
+      const SplitSettings(),
+      FavoriteActivityTypes.defaults.withTypeAt(0, ActivityType.nordicSki),
+      null,
+    );
+
+    expect(settings.favoriteActivityTypes, [
+      'nordic_ski',
+      'ride',
+      'walk',
+      'hike',
+    ]);
+  });
+
   test('the watch apps get the signed-in account', () {
     const account = ConnectionProfile(
       id: 'https://a.test#me',
@@ -72,6 +93,7 @@ void main() {
       const MovementAutoPauseConfig(),
       MeasurementSystem.metric,
       const SplitSettings(),
+      FavoriteActivityTypes.defaults,
       account,
     );
 

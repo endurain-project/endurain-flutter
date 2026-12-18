@@ -26,6 +26,10 @@ struct WatchSettings: Equatable {
     /// sent none.
     var splitIntervals: String? = nil
 
+    /// `WatchProtocol.keyFavoriteActivityTypes` as the phone sent it; nil
+    /// when it sent none.
+    var favoriteActivityTypes: String? = nil
+
     /// The account signed in on the phone; nil while none is.
     var account: WatchAccount? = nil
 }
@@ -90,6 +94,11 @@ enum WatchProtocol {
     /// activity type API value to the Dart `SplitInterval.toJson`, as a string
     /// the phone passes on unread.
     static let keySplitIntervals = "splitIntervals"
+    /// Optional: the four activity types the phone's picker lists first, a
+    /// JSON array of activity type API values (the Dart
+    /// `FavoriteActivityTypes.toJsonString`), as a string the phone passes on
+    /// unread.
+    static let keyFavoriteActivityTypes = "favoriteActivityTypes"
     /// Optional: the origin and profile id of the account signed in on the
     /// phone, both left out while none is. A watch app that does not know
     /// them reads the rest.
@@ -130,6 +139,7 @@ enum WatchProtocol {
         ]
         context[keyMeasurementSystem] = settings.measurementSystem
         context[keySplitIntervals] = settings.splitIntervals
+        context[keyFavoriteActivityTypes] = settings.favoriteActivityTypes
         context[keyConnectionOrigin] = settings.account?.origin
         context[keyConnectionProfileId] = settings.account?.profileId
         return context
@@ -158,6 +168,7 @@ enum WatchProtocol {
             autoPause: autoPause,
             measurementSystem: [measurementSystemMetric, measurementSystemImperial].contains(units) ? units : nil,
             splitIntervals: payload[keySplitIntervals] as? String,
+            favoriteActivityTypes: payload[keyFavoriteActivityTypes] as? String,
             account: account(in: payload)
         )
     }

@@ -63,6 +63,18 @@ final class WatchSettingsTests: XCTestCase {
         )
     }
 
+    func testPublishSettingsPassesTheFavoriteActivityTypesOnUnread() {
+        let favorites = #"["surf","swim","run"]"#
+        _ = publish([
+            "version": WatchProtocol.payloadVersion,
+            "autoPauseEnabled": false,
+            "autoPauseDelaySeconds": 5,
+            "favoriteActivityTypes": favorites,
+        ])
+
+        XCTAssertEqual(bridge.pendingSettings()?.favoriteActivityTypes, favorites)
+    }
+
     func testPublishSettingsDropsUnitsItDoesNotKnow() {
         for units: Any in ["nautical", 1] {
             _ = publish([
@@ -216,6 +228,16 @@ final class WatchSettingsTests: XCTestCase {
 
         XCTAssertEqual(context["splitIntervals"] as? String, splits)
         XCTAssertEqual(WatchProtocol.settings(in: context), settings)
+    }
+
+    func testTheSettingsContextCarriesTheFavoriteActivityTypes() {
+        let favorites = #"["hike","mtb_ride","sailing","run"]"#
+        let settings = WatchSettings(autoPause: .disabled, measurementSystem: nil, favoriteActivityTypes: favorites)
+        let context = WatchProtocol.settingsContext(settings)
+
+        XCTAssertEqual(context["favoriteActivityTypes"] as? String, favorites)
+        XCTAssertEqual(WatchProtocol.settings(in: context), settings)
+        XCTAssertNil(WatchProtocol.settingsContext(WatchSettings(autoPause: .disabled, measurementSystem: nil))["favoriteActivityTypes"])
     }
 
     func testASettingsContextFromANewerPhoneAppIsNotRead() {

@@ -24,6 +24,7 @@ class ActivityRecordingControls extends StatelessWidget {
     super.key,
     required this.state,
     required this.selectedActivityType,
+    required this.readFavoriteActivityTypes,
     required this.onActivityTypeChanged,
     required this.onStart,
     required this.onPause,
@@ -51,6 +52,9 @@ class ActivityRecordingControls extends StatelessWidget {
   /// stats stay up.
   final LocalActivityRecord? completedRecord;
   final ActivityType selectedActivityType;
+
+  /// The favorite activity types the idle picker lists first.
+  final List<ActivityType> Function() readFavoriteActivityTypes;
   final ValueChanged<ActivityType>? onActivityTypeChanged;
   final ValueChanged<ActivityType>? onStart;
   final VoidCallback? onPause;
@@ -418,6 +422,7 @@ class ActivityRecordingControls extends StatelessWidget {
         return [
           ActivityIdleStartControls(
             selectedActivityType: selectedActivityType,
+            readFavoriteActivityTypes: readFavoriteActivityTypes,
             onActivityTypeChanged: onActivityTypeChanged,
             onStart: onStart == null
                 ? null

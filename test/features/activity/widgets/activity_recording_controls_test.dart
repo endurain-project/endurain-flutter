@@ -6,6 +6,7 @@ import 'package:endurain/features/activity/models/activity_recording_error.dart'
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/activity_upload_state.dart';
+import 'package:endurain/features/activity/models/favorite_activity_types.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/widgets/activity_recording_controls.dart';
 import 'package:endurain/features/activity/widgets/activity_stats_display.dart';
@@ -37,6 +38,8 @@ void main() {
               lastError: ActivityRecordingError.locationStreamFailed,
             ),
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: (_) {},
             onStart: (_) => fail('Must not start a replacement recording'),
             onPause: null,
@@ -64,6 +67,8 @@ void main() {
               startedAt: DateTime.utc(2026, 9, 11),
             ),
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: null,
             onStart: null,
             onPause: () {},
@@ -88,6 +93,8 @@ void main() {
               startedAt: DateTime.utc(2026, 9, 11),
             ),
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: null,
             onStart: null,
             onPause: null,
@@ -110,6 +117,8 @@ void main() {
           child: ActivityRecordingControls(
             state: ActivityRecordingState(),
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: (_) {},
             onStart: (type) => startedType = type,
             onPause: null,
@@ -137,6 +146,8 @@ void main() {
             child: ActivityRecordingControls(
               state: ActivityRecordingState(),
               selectedActivityType: ActivityType.run,
+              readFavoriteActivityTypes: () =>
+                  FavoriteActivityTypes.defaults.types,
               onActivityTypeChanged: (_) {},
               onStart: (_) {},
               onPause: null,
@@ -167,6 +178,8 @@ void main() {
           child: ActivityRecordingControls(
             state: ActivityRecordingState(),
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: (type) => selectedType = type,
             onStart: (_) {},
             onPause: null,
@@ -202,6 +215,8 @@ void main() {
             child: ActivityRecordingControls(
               state: ActivityRecordingState(),
               selectedActivityType: ActivityType.run,
+              readFavoriteActivityTypes: () =>
+                  FavoriteActivityTypes.defaults.types,
               onActivityTypeChanged: (_) {},
               onStart: (_) {},
               onPause: null,
@@ -236,6 +251,8 @@ void main() {
                 ActivityRecordingControls(
                   state: ActivityRecordingState(),
                   selectedActivityType: ActivityType.run,
+                  readFavoriteActivityTypes: () =>
+                      FavoriteActivityTypes.defaults.types,
                   trailingReservedWidth: 88,
                   onActivityTypeChanged: (_) {},
                   onStart: (_) {},
@@ -275,6 +292,8 @@ void main() {
               status: ActivityRecordingStatus.recording,
             ),
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: null,
             onStart: null,
             onPause: () {},
@@ -296,6 +315,8 @@ void main() {
               status: ActivityRecordingStatus.paused,
             ),
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: null,
             onStart: null,
             onPause: null,
@@ -320,6 +341,8 @@ void main() {
               isAutoPaused: true,
             ),
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: null,
             onStart: null,
             onPause: null,
@@ -345,6 +368,8 @@ void main() {
               status: ActivityRecordingStatus.paused,
             ),
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: null,
             onStart: null,
             onPause: null,
@@ -370,6 +395,8 @@ void main() {
               status: ActivityRecordingStatus.stopping,
             ),
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: null,
             onStart: null,
             onPause: null,
@@ -395,6 +422,8 @@ void main() {
               lastError: ActivityRecordingError.emptyRecording,
             ),
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: null,
             onStart: (_) {},
             onPause: null,
@@ -421,6 +450,8 @@ void main() {
               lastError: ActivityRecordingError.locationPermissionDeniedForever,
             ),
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: null,
             onStart: (_) {},
             onPause: null,
@@ -454,6 +485,8 @@ void main() {
               lastError: ActivityRecordingError.locationPrecisionRequired,
             ),
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: null,
             onStart: (_) {},
             onPause: null,
@@ -487,6 +520,8 @@ void main() {
               status: ActivityRecordingStatus.completed,
             ),
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: null,
             onStart: null,
             onPause: null,
@@ -525,6 +560,8 @@ void main() {
                 ),
                 completedRecord: completedRecord,
                 selectedActivityType: ActivityType.ride,
+                readFavoriteActivityTypes: () =>
+                    FavoriteActivityTypes.defaults.types,
                 onActivityTypeChanged: null,
                 onStart: null,
                 onPause: null,

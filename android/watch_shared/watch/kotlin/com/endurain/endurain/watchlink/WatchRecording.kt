@@ -8,19 +8,6 @@ import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 
-/** Activity types the watch can record, by their Endurain API value. */
-enum class WatchActivityType(val apiValue: String) {
-    RUN("run"),
-    RIDE("ride"),
-    WALK("walk"),
-    HIKE("hike"),
-    ;
-
-    companion object {
-        fun fromApiValue(value: String?): WatchActivityType? = entries.firstOrNull { it.apiValue == value }
-    }
-}
-
 /** A pause of a recording, between the clock stopping and starting again. */
 data class WatchPause(
     val startMillis: Long,

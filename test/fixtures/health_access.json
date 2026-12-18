@@ -7,6 +7,12 @@
       "HKQuantityTypeIdentifierHeartRate",
       "HKQuantityTypeIdentifierDistanceWalkingRunning",
       "HKQuantityTypeIdentifierDistanceCycling",
+      "HKQuantityTypeIdentifierDistanceSwimming",
+      "HKQuantityTypeIdentifierDistanceDownhillSnowSports",
+      "HKQuantityTypeIdentifierDistanceRowing",
+      "HKQuantityTypeIdentifierDistancePaddleSports",
+      "HKQuantityTypeIdentifierDistanceCrossCountrySkiing",
+      "HKQuantityTypeIdentifierDistanceSkatingSports",
       "HKQuantityTypeIdentifierActiveEnergyBurned",
       "HKQuantityTypeIdentifierBasalEnergyBurned"
     ],

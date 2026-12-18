@@ -109,6 +109,9 @@ class AppStartup {
       // The split length, read from the announcement settings the first time
       // after an update, and used by the on-screen splits and announcements.
       _services.activity.splitSettingsController.load(),
+      // The favorite activity types, listed first by the activity picker and
+      // sent to the watches.
+      _services.activity.favoriteActivityTypesController.load(),
       // Remote crash reporting, only if the user previously opted in. No-op
       // (and no network) otherwise; it reads preferences and may start a
       // network transport.

@@ -814,6 +814,9 @@ class AppLocalizationsSl extends AppLocalizations {
   String get activityTypeGroupWinter => 'Zimski športi';
 
   @override
+  String get activityTypeMore => 'Več dejavnosti';
+
+  @override
   String get activityUploadFailed => 'Nalaganje ni uspelo';
 
   @override
@@ -1907,6 +1910,22 @@ class AppLocalizationsSl extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Odseki so prikazani med snemanjem, obvestila pa se izgovorijo ob koncu vsakega odseka.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Priljubljene dejavnosti';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Dejavnosti, prikazane najprej';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Te štiri dejavnosti so prikazane najprej, ko izberete dejavnost, v aplikaciji in na uri. Druge so pod Več dejavnosti.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Priljubljena $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

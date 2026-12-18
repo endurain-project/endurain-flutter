@@ -231,6 +231,36 @@ final class PhoneLinkTests: XCTestCase {
         XCTAssertEqual(makeLink().splitIntervals, settings.splitIntervals)
     }
 
+    func testTheStartScreenListsThePhonesFavoritesOnceReceivedAndAfterARelaunch() async throws {
+        XCTAssertEqual(makeLink().favoriteActivityTypes, WatchActivityType.defaultFavorites)
+        let link = makeLink()
+        var settings = WatchSettings(autoPause: .disabled, measurementSystem: nil)
+        settings.favoriteActivityTypes = #"["hike","mtb_ride","sailing","run"]"#
+
+        link.receive(applicationContext: WatchProtocol.settingsContext(settings))
+
+        // The favorites are published from a task hopped to the main actor.
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(link.favoriteActivityTypes, [.hike, .mtbRide, .sailing, .run])
+        XCTAssertEqual(makeLink().favoriteActivityTypes, [.hike, .mtbRide, .sailing, .run])
+    }
+
+    func testAContextWithoutFavoritesListsTheDefaults() async throws {
+        var settings = WatchSettings(autoPause: .disabled, measurementSystem: nil)
+        settings.favoriteActivityTypes = #"["surf","windsurf","rowing","sailing"]"#
+        let link = makeLink()
+        link.receive(applicationContext: WatchProtocol.settingsContext(settings))
+
+        // A phone app released before it shared its favorites sends none.
+        link.receive(applicationContext: WatchProtocol.settingsContext(
+            WatchSettings(autoPause: .disabled, measurementSystem: nil)
+        ))
+
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(link.favoriteActivityTypes, WatchActivityType.defaultFavorites)
+        XCTAssertEqual(makeLink().favoriteActivityTypes, WatchActivityType.defaultFavorites)
+    }
+
     func testTheAccountIsTheOneSignedInOnThePhoneWhenItNamesBothParts() {
         let origin = "https://endurain.example.test"
         let profileId = "https://endurain.example.test#profile-1"

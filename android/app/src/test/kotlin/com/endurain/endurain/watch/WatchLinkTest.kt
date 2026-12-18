@@ -266,6 +266,28 @@ class WatchTransportChannelTest {
     }
 
     @Test
+    fun publishingSettingsPassesTheFavoriteActivityTypesOn() {
+        val favorites = "[\"hike\",\"mtb_ride\",\"sailing\",\"run\"]"
+        // Phone apps released before the favorites were shared send none.
+        for ((sent, published) in listOf(favorites to favorites, null to null)) {
+            link.published.clear()
+
+            val result =
+                call(
+                    "publishSettings",
+                    mapOf(
+                        "version" to WatchProtocol.PAYLOAD_VERSION,
+                        "autoPauseEnabled" to false,
+                        "autoPauseDelaySeconds" to 5,
+                    ) + listOfNotNull(sent?.let { "favoriteActivityTypes" to it }),
+                )
+
+            assertTrue(result.succeeded)
+            assertEquals(published, link.published.single().favoriteActivityTypes)
+        }
+    }
+
+    @Test
     fun publishingSettingsPassesTheAccountOnOnlyWithBothItsKeys() {
         val origin = "https://endurain.example.test"
         val profileId = "https://endurain.example.test#0b7f1c2e-4d5a-4e6b-8c9d-1f2a3b4c5d6e"

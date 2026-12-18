@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 AppScaffold {
-                    EndurainWearScreen(app.recorder, app.phoneLink, ambient)
+                    EndurainWearScreen(app.recorder, app.phoneLink, app.phoneSettings, ambient)
                 }
             }
         }
@@ -94,12 +94,14 @@ class MainActivity : ComponentActivity() {
 private fun EndurainWearScreen(
     recorder: WorkoutRecorder,
     phoneLink: PhoneLink,
+    phoneSettings: WatchSettingsStore,
     ambientState: StateFlow<AmbientState>,
 ) {
     val state by recorder.state.collectAsStateWithLifecycle()
     val ambient by ambientState.collectAsStateWithLifecycle()
     val waiting by phoneLink.waitingCount.collectAsStateWithLifecycle()
     val countdownSeconds by recorder.countdownSeconds.collectAsStateWithLifecycle()
+    val favorites by phoneSettings.favoriteActivityTypes.collectAsStateWithLifecycle()
     val error = state.errorMessage
     when {
         error != null -> MessageScreen(stringResource(error)) { recorder.dismissError() }
@@ -110,6 +112,7 @@ private fun EndurainWearScreen(
                         enabled = phase == WorkoutPhase.Idle,
                         waitingCount = waiting,
                         countdownSeconds = countdownSeconds,
+                        favorites = favorites,
                         onStart = recorder::start,
                         onCycleCountdown = recorder::cycleCountdown,
                     )

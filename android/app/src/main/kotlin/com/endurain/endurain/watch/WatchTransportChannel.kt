@@ -100,6 +100,8 @@ class WatchTransportChannel(
                                     call.argument<Any>(WatchProtocol.KEY_MEASUREMENT_SYSTEM),
                                 ),
                             splitIntervals = call.argument<Any>(WatchProtocol.KEY_SPLIT_INTERVALS) as? String,
+                            favoriteActivityTypes =
+                                call.argument<Any>(WatchProtocol.KEY_FAVORITE_ACTIVITY_TYPES) as? String,
                             account =
                                 WatchAccount.of(
                                     call.argument<Any>(WatchProtocol.KEY_CONNECTION_ORIGIN),

@@ -816,6 +816,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get activityTypeGroupWinter => 'Zimné športy';
 
   @override
+  String get activityTypeMore => 'Ďalšie aktivity';
+
+  @override
   String get activityUploadFailed => 'Nahrávanie zlyhalo';
 
   @override
@@ -1903,6 +1906,22 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Úseky sa zobrazujú počas záznamu a hlasové oznamy zaznejú na konci každého úseku.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Obľúbené aktivity';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Aktivity zobrazené ako prvé';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Tieto štyri aktivity sa zobrazujú ako prvé, keď vyberáte aktivitu, v aplikácii aj na hodinkách. Ostatné nájdete v časti Ďalšie aktivity.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Obľúbená $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

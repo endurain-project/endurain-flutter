@@ -61,8 +61,8 @@ object WorkoutFormat {
         }
     }
 
-    /** Whether [type] shows a pace; a ride shows a speed. */
-    fun showsPace(type: WatchActivityType): Boolean = type != WatchActivityType.RIDE
+    /** Whether [type] shows a pace: an activity on foot does, the others show a speed. */
+    fun showsPace(type: WatchActivityType): Boolean = type.isOnFoot
 
     /** Kilometres, or miles with [imperial], per hour with one decimal, without the unit. */
     fun speed(

@@ -1,6 +1,7 @@
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/favorite_activity_types.dart';
 import 'package:endurain/features/activity/models/split_interval.dart';
 import 'package:endurain/features/activity/services/split_tracker.dart';
 import 'package:endurain/features/activity/widgets/activity_idle_start_controls.dart';
@@ -42,6 +43,8 @@ void main() {
           child: ActivityRecordingControls(
             state: state(status),
             selectedActivityType: ActivityType.run,
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
             onActivityTypeChanged: (_) {},
             onStart: (_) {},
             onPause: onPause,
