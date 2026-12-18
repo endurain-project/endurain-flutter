@@ -10,6 +10,7 @@ import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/screens/activity_details_screen.dart';
 import 'package:endurain/features/activity/services/activity_upload_queue.dart';
 import 'package:endurain/features/activity/widgets/activity_record_tile.dart';
+import 'package:endurain/features/activity/widgets/local_activity_delete_dialog.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:endurain/shared/layout/lazy_list_section.dart';
@@ -113,27 +114,8 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen>
     }
   }
 
-  Future<void> _delete(LocalActivityRecord record) async {
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await DialogUtils.showConfirmDialog(
-      context,
-      title: l10n.activityDeleteLocalConfirmTitle,
-      message: l10n.activityDeleteLocalConfirmMessage,
-      confirmText: l10n.activityDeleteLocal,
-      isDestructive: true,
-    );
-    if (!mounted || !confirmed) {
-      return;
-    }
-    try {
-      await _controller.delete(record.id);
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-      await DialogUtils.showErrorDialog(context, error);
-    }
-  }
+  Future<void> _delete(LocalActivityRecord record) =>
+      confirmAndDeleteLocalActivity(context, _controller, record.id);
 
   Future<void> _openDetails(LocalActivityRecord record) async {
     await adaptivePush<void>(

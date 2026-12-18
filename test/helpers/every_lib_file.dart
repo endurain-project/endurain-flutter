@@ -209,6 +209,7 @@ export 'package:endurain/features/activity/widgets/activity_stop_confirmation_di
 export 'package:endurain/features/activity/widgets/activity_type_label.dart';
 export 'package:endurain/features/activity/widgets/activity_type_picker.dart';
 export 'package:endurain/features/activity/widgets/activity_upload_status_panel.dart';
+export 'package:endurain/features/activity/widgets/local_activity_delete_dialog.dart';
 export 'package:endurain/features/activity/widgets/recording_stats_view.dart';
 export 'package:endurain/features/activity/widgets/start_countdown_dialog.dart';
 export 'package:endurain/features/auth/controllers/account_deletion_controller.dart';
