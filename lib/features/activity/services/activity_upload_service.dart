@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/models/activity_file_format.dart';
@@ -38,7 +37,7 @@ export 'ingestion_job_poller.dart'
 /// pass a fake. The named parameters mirror `ApiClient.uploadFile` so the
 /// method tear-off is a drop-in, preserving the idempotency key and the
 /// origin/profile scoping.
-typedef ActivityFileUploader = Future<http.StreamedResponse> Function(
+typedef ActivityFileUploader = Future<http.Response> Function(
   String endpoint,
   String filePath,
   String fieldName, {
@@ -110,7 +109,7 @@ class ActivityUploadService {
       throw const AppException(AppErrorCode.activityUploadNotConfigured);
     }
 
-    late final http.StreamedResponse response;
+    late final http.Response response;
     try {
       response = await uploader(
         config.endpoint,
@@ -128,9 +127,11 @@ class ActivityUploadService {
 
     final status = response.statusCode;
     if (status == 202) {
-      final job = await _readAcceptedJob(response, config);
+      final job = _readAcceptedJob(response, config);
       final poller = _jobPoller;
-      if (job == null || poller == null) return null;
+      if (poller == null) {
+        throw _acceptedWithoutJob;
+      }
       return poller.awaitCompletion(
         job.endpoint,
         firstWait: job.retryAfter,
@@ -139,13 +140,11 @@ class ActivityUploadService {
       );
     }
     if (status >= 200 && status < 300) {
-      // Success does not read the body; drain it so the connection is freed.
       // (A `401` never gets here: the API client refreshes the session, or
       // throws [AppErrorCode.sessionExpired].)
-      await response.stream.drain<void>();
       return null;
     }
-    final problemType = await _readProblemType(response);
+    final problemType = ApiResponse.problemType(response) ?? '';
     if (problemType == ApiResponse.idempotencyKeyInFlightType) {
       // The server still serves an earlier upload with this record's key,
       // such as one sent before the app was killed. Repeating it after the
@@ -204,42 +203,39 @@ class ActivityUploadService {
   static const String uploadLimitDetails =
       ActivityUploadFailures.uploadLimitDetails;
 
-  /// Reads the RFC 9457 problem `type` of a refused upload; empty when the
-  /// body is missing or not a problem document.
-  static Future<String> _readProblemType(http.StreamedResponse response) async {
-    return ApiResponse.problemType(await http.Response.fromStream(response)) ??
-        '';
-  }
-
   /// Reads the job a `202 Accepted` names: the path to poll (the
   /// `Content-Location` when it is a job path on this API, else built from the
   /// body's `id`) and the first `Retry-After`.
   ///
-  /// Returns `null` for a `202` that names no job, which callers treat as
-  /// already complete.
-  static Future<({String endpoint, Duration? retryAfter})?> _readAcceptedJob(
-    http.StreamedResponse response,
+  /// A `202` only says the server took the file. Without a job to follow the
+  /// app cannot tell whether it was stored, so the upload is not done and its
+  /// file stays; a retry sends the same Idempotency-Key, so the server
+  /// answers with the original upload's outcome.
+  static const AppException _acceptedWithoutJob = AppException(
+    AppErrorCode.unexpectedResponseFormat,
+    details: 'accepted without a job',
+    statusCode: 202,
+  );
+
+  /// Throws [AppErrorCode.unexpectedResponseFormat] for a `202` that names no
+  /// job.
+  static ({String endpoint, Duration? retryAfter}) _readAcceptedJob(
+    http.Response response,
     ActivityUploadConfig config,
-  ) async {
+  ) {
     final retryAfter = ApiResponse.retryAfter(response.headers);
     final location = response.headers[ApiConstants.contentLocationHeader];
     if (location != null && config.isJobPath(location)) {
-      await response.stream.drain<void>();
       return (endpoint: location, retryAfter: retryAfter);
     }
-    try {
-      final body = json.decode(await response.stream.bytesToString());
-      final id = body is Map ? body['id'] : null;
-      if (id is String && id.isNotEmpty) {
-        return (
-          endpoint: config.ingestionJobEndpoint(id),
-          retryAfter: retryAfter,
-        );
-      }
-    } catch (_) {
-      // No readable job: treated as finished, like an inline import.
+    if (ApiResponse.decodeJson(response) case {'id': final String id}
+        when id.isNotEmpty) {
+      return (
+        endpoint: config.ingestionJobEndpoint(id),
+        retryAfter: retryAfter,
+      );
     }
-    return null;
+    throw _acceptedWithoutJob;
   }
 
   /// Performs a complete upload workflow for [record]:

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:endurain/core/config/api_endpoints.dart';
@@ -61,10 +60,7 @@ void main() {
               endpoint = uploadEndpoint;
               filePath = uploadPath;
               fieldName = uploadFieldName;
-              return http.StreamedResponse(
-                const Stream<List<int>>.empty(),
-                201,
-              );
+              return http.Response('', 201);
             },
       );
 
@@ -94,10 +90,7 @@ void main() {
               expectedProfileId,
             }) async {
               capturedKey = idempotencyKey;
-              return http.StreamedResponse(
-                const Stream<List<int>>.empty(),
-                201,
-              );
+              return http.Response('', 201);
             },
       );
 
@@ -126,32 +119,6 @@ void main() {
           ),
         ),
       );
-    });
-
-    test('reads a successful answer to the end of its body', () async {
-      var listened = false;
-      final body = StreamController<List<int>>();
-      body.onListen = () {
-        listened = true;
-        unawaited(body.close());
-      };
-      final service = ActivityUploadService(
-        config: const ActivityUploadConfig(
-          endpoint: '/upload',
-          fieldName: 'file',
-        ),
-        uploadFile: (
-          _,
-          _,
-          _, {
-          idempotencyKey,
-          expectedOrigin,
-          expectedProfileId,
-        }) => Future.value(http.StreamedResponse(body.stream, 200)),
-      );
-
-      await service.uploadActivityFile(_request());
-      expect(listened, isTrue);
     });
 
     test(
@@ -268,10 +235,7 @@ void main() {
               expectedProfileId,
             }) async {
               uploadedPath = path;
-              return http.StreamedResponse(
-                const Stream<List<int>>.empty(),
-                201,
-              );
+              return http.Response('', 201);
             },
       );
 
@@ -318,10 +282,7 @@ void main() {
                 expectedProfileId,
               }) async {
                 uploadedOrigin = expectedOrigin;
-                return http.StreamedResponse(
-                  const Stream<List<int>>.empty(),
-                  201,
-                );
+                return http.Response('', 201);
               },
         );
 
@@ -406,10 +367,7 @@ void main() {
               expectedProfileId,
             }) async {
               uploadCalls++;
-              return http.StreamedResponse(
-                const Stream<List<int>>.empty(),
-                201,
-              );
+              return http.Response('', 201);
             },
       );
 
@@ -453,10 +411,7 @@ void main() {
               expectedProfileId,
             }) async {
               uploadCalls++;
-              return http.StreamedResponse(
-                const Stream<List<int>>.empty(),
-                201,
-              );
+              return http.Response('', 201);
             },
       );
 
@@ -499,10 +454,7 @@ void main() {
                 started.complete();
               }
               await finish.future;
-              return http.StreamedResponse(
-                const Stream<List<int>>.empty(),
-                201,
-              );
+              return http.Response('', 201);
             },
       );
 
@@ -547,10 +499,7 @@ void main() {
               }) async {
                 uploadStarted.complete();
                 await releaseUpload.future;
-                return http.StreamedResponse(
-                  const Stream<List<int>>.empty(),
-                  201,
-                );
+                return http.Response('', 201);
               },
         );
 
@@ -600,10 +549,7 @@ void main() {
               expectedProfileId,
             }) async {
               uploadCalls++;
-              return http.StreamedResponse(
-                const Stream<List<int>>.empty(),
-                201,
-              );
+              return http.Response('', 201);
             },
       );
 
@@ -631,18 +577,14 @@ void main() {
             fieldName: 'file',
           ),
           pollPolicy: IngestionPollPolicy(delay: (_, _) async {}),
-          uploadFile:
-              (
-                _,
-                _,
-                _, {
-                idempotencyKey,
-                expectedOrigin,
-                expectedProfileId,
-              }) async => http.StreamedResponse(
-                Stream.value(utf8.encode('{"id": "job-1"}')),
-                202,
-              ),
+          uploadFile: (
+            _,
+            _,
+            _, {
+            idempotencyKey,
+            expectedOrigin,
+            expectedProfileId,
+          }) async => http.Response('{"id": "job-1"}', 202),
           fetchIngestionJob:
               (endpoint, {expectedOrigin, expectedProfileId}) async => (
                 job: <String, dynamic>{
@@ -724,10 +666,7 @@ void main() {
               expectedProfileId,
             }) async {
               uploads++;
-              return http.StreamedResponse(
-                const Stream<List<int>>.empty(),
-                201,
-              );
+              return http.Response('', 201);
             },
       );
       const retained = _FakeRetentionSettings(enabled: true);
@@ -884,10 +823,7 @@ void main() {
               expectedProfileId,
             }) async {
               keys.add(idempotencyKey);
-              return http.StreamedResponse(
-                const Stream<List<int>>.empty(),
-                201,
-              );
+              return http.Response('', 201);
             },
       );
 
@@ -963,11 +899,7 @@ void main() {
                 expectedProfileId,
               }) async {
                 final (status, headers) = responses[call++];
-                return http.StreamedResponse(
-                  const Stream<List<int>>.empty(),
-                  status,
-                  headers: headers,
-                );
+                return http.Response('', status, headers: headers);
               },
         );
         final result = await service.performUploadAttempt(
@@ -1052,20 +984,13 @@ void main() {
                 if (keys.length == 1) {
                   // The server is still serving an earlier request with this
                   // key, for example one sent before the app was killed.
-                  return http.StreamedResponse(
-                    Stream.value(
-                      utf8.encode(
-                        '{"type":"urn:endurain:error:idempotency-key-in-flight"}',
-                      ),
-                    ),
+                  return http.Response(
+                    '{"type":"urn:endurain:error:idempotency-key-in-flight"}',
                     409,
                     headers: {ApiConstants.retryAfterHeader: '1'},
                   );
                 }
-                return http.StreamedResponse(
-                  const Stream<List<int>>.empty(),
-                  201,
-                );
+                return http.Response('', 201);
               },
         );
 
@@ -1104,8 +1029,8 @@ void main() {
                 expectedProfileId,
               }) async {
                 calls++;
-                return http.StreamedResponse(
-                  const Stream<List<int>>.empty(),
+                return http.Response(
+                  '',
                   429,
                   headers: {ApiConstants.retryAfterHeader: '86400'},
                 );
@@ -1151,8 +1076,8 @@ void main() {
                 idempotencyKey,
                 expectedOrigin,
                 expectedProfileId,
-              }) async => http.StreamedResponse(
-                const Stream<List<int>>.empty(),
+              }) async => http.Response(
+                '',
                 429,
                 headers: {ApiConstants.retryAfterHeader: '42'},
               ),
@@ -1187,8 +1112,8 @@ void main() {
                 idempotencyKey,
                 expectedOrigin,
                 expectedProfileId,
-              }) async => http.StreamedResponse(
-                const Stream<List<int>>.empty(),
+              }) async => http.Response(
+                '',
                 422,
                 headers: {ApiConstants.retryAfterHeader: '42'},
               ),
@@ -1394,10 +1319,7 @@ void main() {
               expectedOrigin,
               expectedProfileId,
             }) async {
-              return http.StreamedResponse(
-                const Stream<List<int>>.empty(),
-                201,
-              );
+              return http.Response('', 201);
             },
       );
 
@@ -1462,10 +1384,7 @@ ActivityUploadService _serviceReturningStatus(
     isFileStillNeeded: isFileStillNeeded,
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
-          return http.StreamedResponse(
-            const Stream<List<int>>.empty(),
-            statusCode,
-          );
+          return http.Response('', statusCode);
         },
   );
 }
@@ -1481,7 +1400,7 @@ ActivityUploadService _serviceWithResponses(List<int> statusCodes) {
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
           final code = statusCodes[callCount++];
-          return http.StreamedResponse(const Stream<List<int>>.empty(), code);
+          return http.Response('', code);
         },
   );
 }

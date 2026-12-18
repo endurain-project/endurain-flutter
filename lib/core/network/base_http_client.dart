@@ -184,13 +184,14 @@ class BaseHttpClient {
           'Unsupported request body type ${body.runtimeType}',
         );
     }
-    return _readCapped(await _client.send(request));
+    return readCapped(await _client.send(request));
   }
 
   /// Reads [response] like [http.Response.fromStream], refusing a body over
   /// [ApiConstants.maxResponseBytes] with
   /// [AppErrorCode.unexpectedResponseFormat] as soon as it is known to be one.
-  static Future<http.Response> _readCapped(
+  /// `ApiClient` reads its upload answers through it too.
+  static Future<http.Response> readCapped(
     http.StreamedResponse response,
   ) async {
     const limit = ApiConstants.maxResponseBytes;

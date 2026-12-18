@@ -447,7 +447,7 @@ void main() {
                     uploadCount += 1;
                     expect(expectedOrigin, _profile.origin);
                     expect(expectedProfileId, _profile.id);
-                    return http.StreamedResponse(const Stream.empty(), 201);
+                    return http.Response('', 201);
                   },
             ),
           );
@@ -1588,10 +1588,7 @@ ActivityUploadService _uploadServiceReturning(int statusCode) {
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
-          return http.StreamedResponse(
-            const Stream<List<int>>.empty(),
-            statusCode,
-          );
+          return http.Response('', statusCode);
         },
   );
 }
@@ -1607,7 +1604,7 @@ ActivityUploadService _uploadServiceWithResponses(List<int> statusCodes) {
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
           final code = statusCodes[callCount++];
-          return http.StreamedResponse(const Stream<List<int>>.empty(), code);
+          return http.Response('', code);
         },
   );
 }

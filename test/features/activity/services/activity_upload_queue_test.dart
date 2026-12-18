@@ -112,10 +112,7 @@ void main() {
                 expectedProfileId,
               }) async {
                 calls++;
-                return http.StreamedResponse(
-                  const Stream<List<int>>.empty(),
-                  500,
-                );
+                return http.Response('', 500);
               },
         ),
       );
@@ -293,10 +290,7 @@ void main() {
                 expectedProfileId,
               }) async {
                 calls++;
-                return http.StreamedResponse(
-                  const Stream<List<int>>.empty(),
-                  201,
-                );
+                return http.Response('', 201);
               },
         ),
       );
@@ -482,10 +476,7 @@ void main() {
               }) async {
                 calls++;
                 await Future<void>.delayed(Duration.zero);
-                return http.StreamedResponse(
-                  const Stream<List<int>>.empty(),
-                  201,
-                );
+                return http.Response('', 201);
               },
         ),
       );
@@ -526,10 +517,7 @@ void main() {
                   uploadStarted.complete();
                   await releaseUpload.future;
                 }
-                return http.StreamedResponse(
-                  const Stream<List<int>>.empty(),
-                  201,
-                );
+                return http.Response('', 201);
               },
         ),
       );
@@ -756,7 +744,7 @@ ActivityUploadService _failingUploadService(
     backoff: backoff,
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
-          return http.StreamedResponse(const Stream<List<int>>.empty(), status);
+          return http.Response('', status);
         },
   );
 }
@@ -785,7 +773,7 @@ ActivityUploadService _uploadServiceCapturing(
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
           keys.add(idempotencyKey);
-          return http.StreamedResponse(const Stream<List<int>>.empty(), status);
+          return http.Response('', status);
         },
   );
 }

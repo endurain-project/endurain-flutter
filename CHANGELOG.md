@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- An upload the server accepted without naming a job to follow is no longer marked as uploaded, and its file is no longer deleted when you do not keep uploaded files. It shows as failed and can be retried.
+- An upload whose server answer stalls partway no longer holds up the uploads queued after it.
+
 ### Security
 
 - Going back from the sign-in step to change the server address now clears the password, so it is never sent to a server other than the one it was typed for.

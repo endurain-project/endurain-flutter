@@ -854,10 +854,7 @@ ActivityUploadService _uploadServiceReturning(int statusCode) {
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
-          return http.StreamedResponse(
-            const Stream<List<int>>.empty(),
-            statusCode,
-          );
+          return http.Response('', statusCode);
         },
   );
 }

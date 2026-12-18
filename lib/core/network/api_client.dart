@@ -78,10 +78,13 @@ class ApiClient {
   /// `\`: the header is a quoted string, and no key the app makes needs
   /// escaping.
   ///
+  /// The answer comes back with its body read, under the same size limit as
+  /// the JSON verbs ([BaseHttpClient.readCapped]).
+  ///
   /// A final `4xx`/`5xx` answer or a transport error is recorded to
   /// diagnostics, and a transport error becomes an [AppException] through
   /// [asTransportFailure], as `BaseHttpClient` does for the JSON verbs.
-  Future<http.StreamedResponse> uploadFile(
+  Future<http.Response> uploadFile(
     String endpoint,
     String filePath,
     String fieldName, {
@@ -123,7 +126,7 @@ class ApiClient {
     }
   }
 
-  Future<http.StreamedResponse> _uploadFile(
+  Future<http.Response> _uploadFile(
     String endpoint,
     String filePath,
     String fieldName, {
@@ -131,13 +134,14 @@ class ApiClient {
     String? expectedOrigin,
     String? expectedProfileId,
   }) {
-    // An upload that sends nothing more of its file, or gets no response
-    // headers after sending it, for the idle timeout is aborted; a large file
-    // on a slow link keeps going as long as it moves. Each attempt has its
-    // own trigger, so the retry after a `401` is never aborted by the first
-    // attempt's. A retry of an upload the server processed before the abort
-    // is safe: it carries the same Idempotency-Key.
-    Future<http.StreamedResponse> upload(Uri url, String accessToken) async {
+    // An upload that sends nothing more of its file, gets no response headers
+    // after sending it, or gets no complete body after the headers, for the
+    // idle timeout is aborted; a large file on a slow link keeps going as long
+    // as it moves. Each attempt has its own trigger, so the retry after a
+    // `401` is never aborted by the first attempt's. A retry of an upload the
+    // server processed before the abort is safe: it carries the same
+    // Idempotency-Key.
+    Future<http.Response> upload(Uri url, String accessToken) async {
       final abort = Completer<void>();
       final timedOut = Completer<Never>();
       Timer? idle;
@@ -153,8 +157,8 @@ class ApiClient {
 
       restartIdleTimer();
       try {
-        return await Future.any([
-          _uploadAdapter.uploadFile(
+        Future<http.Response> send() async {
+          final response = await _uploadAdapter.uploadFile(
             url: url,
             headers: {
               ApiConstants.authorizationHeader: 'Bearer $accessToken',
@@ -166,9 +170,13 @@ class ApiClient {
             fieldName: fieldName,
             abortTrigger: abort.future,
             onProgress: restartIdleTimer,
-          ),
-          timedOut.future,
-        ]);
+          );
+          // The body gets a full idle window of its own.
+          restartIdleTimer();
+          return BaseHttpClient.readCapped(response);
+        }
+
+        return await Future.any([send(), timedOut.future]);
       } finally {
         idle?.cancel();
       }
@@ -362,10 +370,9 @@ class ApiClient {
   /// Resolves the active session and [send]s to `<origin><endpoint>` with its
   /// access token. A `401` refreshes the session and sends once more; a `401`
   /// that persists after the refresh throws [AppErrorCode.sessionExpired].
-  /// The body of a `401` is read to the end, so its connection is freed.
-  Future<R> _sendRetryingAfter401<R extends http.BaseResponse>(
+  Future<http.Response> _sendRetryingAfter401(
     String endpoint,
-    Future<R> Function(Uri url, String accessToken) send, {
+    Future<http.Response> Function(Uri url, String accessToken) send, {
     String? expectedOrigin,
     String? expectedProfileId,
   }) async {
@@ -383,7 +390,6 @@ class ApiClient {
     if (response.statusCode != 401) {
       return response;
     }
-    await _discardBody(response);
     final refreshed = await _sessions.refreshAfter401(
       serverUrl: serverUrl,
       rejectedAccessToken: session.accessToken,
@@ -392,17 +398,9 @@ class ApiClient {
     );
     final retried = await send(url, refreshed.accessToken);
     if (retried.statusCode == 401) {
-      await _discardBody(retried);
       throw const AppException(AppErrorCode.sessionExpired);
     }
     return retried;
-  }
-
-  /// Reads a streamed body to the end; a buffered one is already read.
-  Future<void> _discardBody(http.BaseResponse response) async {
-    if (response is http.StreamedResponse) {
-      await response.stream.drain<void>();
-    }
   }
 
   Map<String, String> _authHeaders(String token, [Map<String, String>? extra]) {
