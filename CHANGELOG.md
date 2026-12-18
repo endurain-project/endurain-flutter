@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+
+- Going back from the sign-in step to change the server address now clears the password, so it is never sent to a server other than the one it was typed for.
+
 ## [v0.14.0+30] - 2026-12-18
 
 ### Added

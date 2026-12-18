@@ -216,7 +216,11 @@ class _LoginScreenState extends State<LoginScreen> with OwnedControllers {
     await DialogUtils.showErrorDialog(context, message);
   }
 
+  /// Leaves the sign-in step. The password is cleared so it is never sent to
+  /// a server other than the one it was typed for; the username stays, so
+  /// correcting a mistyped address does not mean typing it again.
   void _goBackToServerStep() {
+    _passwordController.clear();
     _controller.backToServerStep();
   }
 
