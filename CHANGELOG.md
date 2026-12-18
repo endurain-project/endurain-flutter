@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
+- When the device's secure storage cannot delete the account's credentials, logging out now says so and keeps you signed in. Before, the app looked signed out while the credentials stayed on the device, and uploads, new recordings and the watch went on using that account.
 - Going back from the sign-in step to change the server address now clears the password, so it is never sent to a server other than the one it was typed for.
 
 ## [v0.14.0+30] - 2026-12-18

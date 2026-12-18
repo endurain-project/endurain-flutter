@@ -277,8 +277,9 @@ class AuthService {
 
   /// Logout and clear all tokens
   /// Returns true if server logout succeeded, false if it failed
-  /// Local tokens are always cleared regardless of server response; throws
-  /// only when secure storage cannot delete them at all.
+  /// Local tokens are cleared regardless of server response; throws
+  /// [AppErrorCode.secureStorageDeleteFailed] only when secure storage cannot
+  /// delete them at all, so the account is still signed in on this device.
   Future<bool> logout() async {
     // An unreadable store must not block sign-out: treat it as no session so
     // the local clear below still runs.
@@ -321,8 +322,8 @@ class AuthService {
     } catch (error) {
       // Reading or clearing the session failed. Signing out must not leave
       // credentials behind, so fall back to deleting every auth key; when even
-      // that fails the error reaches the caller, which still signs out of the
-      // app.
+      // that fails the error reaches the caller, which stays signed in since
+      // the credentials are still stored.
       await _sessionStore.clear();
       _diagnostics.recordBreadcrumbSync(
         DiagnosticsEvents.authSessionCleared,

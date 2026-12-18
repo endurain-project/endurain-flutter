@@ -142,7 +142,7 @@ void main() {
       expect(find.text(l10n.serverNotSecure), findsNothing);
     });
 
-    testWidgets('signs out of the app even when the local clear fails', (
+    testWidgets('stays signed in when the credentials cannot be deleted', (
       tester,
     ) async {
       final storage = SecureStorageService(preferences: FakePreferencesStore());
@@ -168,9 +168,69 @@ void main() {
       await tester.tap(find.text(l10n.logout).last);
       await tester.pumpAndSettle();
 
-      expect(loggedOut, isTrue);
+      // The session is still on the device, so the app keeps using it.
       expect(find.text(l10n.errorSecureStorageDeleteFailed), findsOneWidget);
-      expect(find.byType(ServerSettingsScreen), findsNothing);
+      expect(loggedOut, isFalse);
+      expect(find.byType(ServerSettingsScreen), findsOneWidget);
+    });
+
+    testWidgets('stays signed in when deleting the local data cannot delete '
+        'the credentials', (tester) async {
+      final storage = SecureStorageService(preferences: FakePreferencesStore());
+      var loggedOut = false;
+      final repository = ServerSettingsRepository(
+        storage: storage,
+        authService: AuthService(storage: storage),
+        sessionStore: AuthSessionStore(storage: storage),
+        logoutAndDeleteLocalData: () async =>
+            throw const AppException(AppErrorCode.secureStorageDeleteFailed),
+      );
+
+      await _pumpPushed(
+        tester,
+        ServerSettingsScreen(
+          repository: repository,
+          onLogout: () => loggedOut = true,
+        ),
+      );
+
+      await tester.tap(find.text(l10n.logoutAndDeleteLocalData));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.logoutAndDeleteLocalData).last);
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.errorSecureStorageDeleteFailed), findsOneWidget);
+      expect(loggedOut, isFalse);
+      expect(find.byType(ServerSettingsScreen), findsOneWidget);
+    });
+
+    testWidgets('signs out of the app when only some local data cannot be '
+        'deleted', (tester) async {
+      final storage = SecureStorageService(preferences: FakePreferencesStore());
+      var loggedOut = false;
+      final repository = ServerSettingsRepository(
+        storage: storage,
+        authService: AuthService(storage: storage),
+        sessionStore: AuthSessionStore(storage: storage),
+        logoutAndDeleteLocalData: () async =>
+            throw const AppException(AppErrorCode.localDataDeleteFailed),
+      );
+
+      await _pumpPushed(
+        tester,
+        ServerSettingsScreen(
+          repository: repository,
+          onLogout: () => loggedOut = true,
+        ),
+      );
+
+      await tester.tap(find.text(l10n.logoutAndDeleteLocalData));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.logoutAndDeleteLocalData).last);
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.errorLocalDataDeleteFailed), findsOneWidget);
+      expect(loggedOut, isTrue);
     });
 
     testWidgets('logs out and deletes local data once confirmed', (
