@@ -6,6 +6,7 @@ import 'package:endurain/features/activity/models/activity_recording_state.dart'
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recorded_track.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/models/stored_activity_file.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_gpx_builder.dart';
@@ -77,13 +78,17 @@ class ActivityFinalizer {
   }
 
   /// Builds the summary from [state] and persists the pending record for [id],
-  /// whose activity file is stored as [file], with the recording's laps, then
-  /// queues it for Health unless [saveToHealth] is off (a watch that saves its
-  /// workouts itself).
+  /// whose activity file is stored as [file], with [laps], then queues it for
+  /// Health unless [saveToHealth] is off (a watch that saves its workouts
+  /// itself).
+  ///
+  /// [laps] default to [ActivityRecordingState.recordingLaps]; a recording
+  /// without a route passes its own, as its track holds no distance for them.
   Future<LocalActivityRecord> persist({
     required ActivityRecordingState state,
     required String id,
     required StoredActivityFile file,
+    List<RecordingLap>? laps,
     String? connectionOrigin,
     String? connectionProfileId,
     bool saveToHealth = true,
@@ -95,7 +100,7 @@ class ActivityFinalizer {
           connectionOrigin: connectionOrigin,
           connectionProfileId: connectionProfileId,
         );
-    await _repository.upsertWithLaps(record, state.recordingLaps);
+    await _repository.upsertWithLaps(record, laps ?? state.recordingLaps);
     if (saveToHealth) {
       await _queueHealthSave?.call(record);
     }
@@ -129,6 +134,13 @@ class ActivityFinalizer {
   /// moving time is [ActivityRecordingState.elapsedDurationSeconds].
   /// [distanceMeters] is the distance the device measured, if any.
   ///
+  /// The recording's [ActivityRecordingState.laps] become the laps of the
+  /// record and of the file, one TCX `Lap` each with its moving time and
+  /// distance, the tracks split at each lap's start. A lap's distance is the
+  /// difference of its marks' `distanceMeters`, the last lap ending at
+  /// [distanceMeters]; a mark without one keeps the distance of the mark
+  /// before it, so its lap has none and the next is not counted twice.
+  ///
   /// Throws an `AppException` with `activityLocalRecordInvalid` when [state]
   /// has no start, and with `activityLocalSaveFailed` when the file cannot be
   /// stored.
@@ -152,10 +164,8 @@ class ActivityFinalizer {
       endedAt = startedAt;
     }
     final type = state.activityType ?? ActivityType.other;
-    final tracks = tcxTracksSpanning(
-      spans: _activeSpans((start: startedAt, end: endedAt), pauses),
-      readings: heartRate,
-    );
+    final spans = _activeSpans((start: startedAt, end: endedAt), pauses);
+    final tracks = tcxTracksSpanning(spans: spans, readings: heartRate);
     final samples = TrackSamples();
     for (final track in tracks) {
       samples.startSegment();
@@ -167,26 +177,90 @@ class ActivityFinalizer {
       movingSeconds: state.elapsedDurationSeconds.toDouble(),
       distanceMeters: distanceMeters,
     );
+    final laps = _lapsWithoutRoute(state, startedAt, distanceMeters ?? 0);
+    final tcxLaps = laps.isEmpty
+        ? [
+            TcxLap(
+              startedAt: startedAt,
+              totalTimeSeconds: metrics.movingDurationSeconds,
+              distanceMeters: distanceMeters ?? 0,
+              tracks: tracks,
+            ),
+          ]
+        : [
+            for (final (index, lap) in laps.indexed)
+              TcxLap(
+                startedAt: lap.startedAt,
+                totalTimeSeconds: lap.durationSeconds.toDouble(),
+                distanceMeters: lap.distanceMeters,
+                tracks: tcxTracksSpanning(
+                  spans: _clipSpans(
+                    spans,
+                    lap.startedAt,
+                    index + 1 < laps.length
+                        ? laps[index + 1].startedAt
+                        : endedAt,
+                  ),
+                  readings: heartRate,
+                ),
+              ),
+          ];
     final fileName = await _repository.writeActivityFile(
       id: id,
       format: ActivityFileFormat.tcx,
-      contents: buildTcxDocument(
+      contents: buildLappedTcxDocument(
         sport: type.tcxSport,
         startedAt: startedAt,
-        totalTimeSeconds: metrics.movingDurationSeconds,
-        distanceMeters: distanceMeters ?? 0,
-        tracks: tracks,
+        laps: tcxLaps,
       ),
     );
     return persist(
       state: state,
       id: id,
       file: StoredActivityFile(fileName: fileName, metrics: metrics),
+      laps: laps,
       connectionOrigin: connectionOrigin,
       connectionProfileId: connectionProfileId,
       saveToHealth: saveToHealth,
     );
   }
+
+  /// The laps of [state] when its track holds no distance: from the marks'
+  /// own `distanceMeters`, the last lap ending at [totalDistanceMeters].
+  static List<RecordingLap> _lapsWithoutRoute(
+    ActivityRecordingState state,
+    DateTime startedAt,
+    double totalDistanceMeters,
+  ) {
+    var known = 0.0;
+    final markDistances = <double>[];
+    for (final mark in state.laps) {
+      known = mark.distanceMeters ?? known;
+      markDistances.add(known);
+    }
+    return RecordingLap.fromMarks(
+      startedAt: startedAt,
+      marks: state.laps,
+      markDistances: markDistances,
+      totalSeconds: state.displayDurationSeconds,
+      totalDistanceMeters: totalDistanceMeters,
+    );
+  }
+
+  /// [spans] clipped to [start] to [end], dropping what is left empty.
+  static List<TimeSpan> _clipSpans(
+    List<TimeSpan> spans,
+    DateTime start,
+    DateTime end,
+  ) => [
+    for (final span in spans)
+      if ((
+            start: span.start.isBefore(start) ? start : span.start,
+            end: span.end.isAfter(end) ? end : span.end,
+          )
+          case final clipped when clipped.end.isAfter(clipped.start))
+        clipped,
+  ];
 
   /// The stretches of [whole] outside [pauses], in time order: each pause is
   /// clamped to [whole], an empty one is dropped and overlapping ones merge.

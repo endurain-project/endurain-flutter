@@ -235,6 +235,27 @@ void main() {
     expect(laps.last.startedAt, handoff.session.laps.last.at);
   });
 
+  test('stores the laps of a session without a route with the watch '
+      'distances', () async {
+    final handoff = WatchSessionHandoff.fromJson(
+      watchPayload('Apple Watch walk with laps, without a route'),
+    );
+
+    final result = await service.ingest(handoff);
+
+    expect(result.outcome, WatchIngestionOutcome.ingested);
+    final stored = (await repository.get(result.localActivityId!))!;
+    final laps = await repository.getLaps(stored.id);
+    expect([for (final lap in laps) lap.durationSeconds], [30, 40, 20]);
+    expect(
+      [for (final lap in laps) lap.distanceMeters],
+      [41.5, 0, closeTo(79.1, 1e-9)],
+    );
+    final tcx = await repository.readActivityFileContents(stored);
+    expect('<Lap '.allMatches(tcx), hasLength(3));
+    expect(tcx, contains('<DistanceMeters>79.1</DistanceMeters>'));
+  });
+
   test('queues a session for Health unless the watch saves it', () async {
     final queued = <String>[];
     WatchSessionIngestionService ingestion({

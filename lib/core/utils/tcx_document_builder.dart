@@ -71,6 +71,23 @@ List<List<TcxTrackPoint>> tcxTracksSpanning({
   ];
 }
 
+/// One lap of a TCX document: when it started, its moving time and distance
+/// as the server reads them, and the [tracks] it holds, one `Track` each. A
+/// lap without a track is written without a `Track` element.
+class TcxLap {
+  const TcxLap({
+    required this.startedAt,
+    required this.totalTimeSeconds,
+    required this.distanceMeters,
+    required this.tracks,
+  });
+
+  final DateTime startedAt;
+  final double totalTimeSeconds;
+  final double distanceMeters;
+  final List<List<TcxTrackPoint>> tracks;
+}
+
 /// Builds a TCX document with one lap that holds [tracks], one `Track` each.
 ///
 /// The server reads the lap's [totalTimeSeconds] as the moving time and its
@@ -86,29 +103,62 @@ String buildTcxDocument({
   required double distanceMeters,
   required List<List<TcxTrackPoint>> tracks,
 }) {
-  if (tracks.isEmpty || tracks.any((track) => track.isEmpty)) {
+  if (tracks.isEmpty) {
     throw ArgumentError.value(
       tracks,
       'tracks',
       'must hold at least one track, each with a trackpoint',
     );
   }
+  return buildLappedTcxDocument(
+    sport: sport,
+    startedAt: startedAt,
+    laps: [
+      TcxLap(
+        startedAt: startedAt,
+        totalTimeSeconds: totalTimeSeconds,
+        distanceMeters: distanceMeters,
+        tracks: tracks,
+      ),
+    ],
+  );
+}
+
+/// Builds a TCX document with one `Lap` for each of [laps], in order, whose
+/// first starts at [startedAt], the activity's start. The server reads each
+/// lap's time and distance, and sums the distances as the activity's.
+///
+/// Throws [ArgumentError] when [laps] is empty or a lap holds an empty track,
+/// as the TCX schema needs a trackpoint in each track.
+String buildLappedTcxDocument({
+  required TcxSport sport,
+  required DateTime startedAt,
+  required List<TcxLap> laps,
+}) {
+  if (laps.isEmpty || laps.any((lap) => lap.tracks.any((t) => t.isEmpty))) {
+    throw ArgumentError.value(
+      laps,
+      'laps',
+      'must hold at least one lap, each track with a trackpoint',
+    );
+  }
   final buffer = StringBuffer();
   final writer = TcxDocumentWriter(buffer)
-    ..writeHeader(sport: sport, startedAt: startedAt)
-    ..beginLap(
-      startedAt: startedAt,
-      totalTimeSeconds: totalTimeSeconds,
-      distanceMeters: distanceMeters,
+    ..writeHeader(sport: sport, startedAt: startedAt);
+  for (final lap in laps) {
+    writer.beginLap(
+      startedAt: lap.startedAt,
+      totalTimeSeconds: lap.totalTimeSeconds,
+      distanceMeters: lap.distanceMeters,
     );
-  for (final track in tracks) {
-    writer.beginTrack();
-    track.forEach(writer.writePoint);
-    writer.endTrack();
+    for (final track in lap.tracks) {
+      writer.beginTrack();
+      track.forEach(writer.writePoint);
+      writer.endTrack();
+    }
+    writer.endLap();
   }
-  writer
-    ..endLap()
-    ..writeFooter();
+  writer.writeFooter();
   return buffer.toString();
 }
 
