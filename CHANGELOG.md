@@ -8,7 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Manual laps on Wear OS and Apple Watch: a Lap button during a workout closes the running lap and starts the next one. The laps are saved with the activity and upload with it.
+- Manual laps on Wear OS and Apple Watch: during a workout, double-tap the metrics or press the Lap button to close the running lap and start the next one. Lap sits on its own row above Pause and End, so a press meant for one does not land on another. A Laps page shows the running lap's time, distance and pace and the last lap's time, and the summary lists every lap. The laps are saved with the activity and upload with it.
+- On a Wear OS watch with a spare button free for apps, pressing it marks a lap.
+- On an Apple Watch Ultra with Endurain chosen for the Action button's Workout action, the Action button starts a workout and then marks laps; pressing it with the side button pauses and resumes.
 
 ### Changed
 

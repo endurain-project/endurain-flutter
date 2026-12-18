@@ -64,4 +64,7 @@
     <string name="split_title">Интервал %1$d</string>
     <string name="lap">Обиколка</string>
     <string name="lap_title">Обиколка %1$d</string>
+    <string name="mark_lap">Отбележи обиколка</string>
+    <string name="last_lap">Последна обиколка %1$s</string>
+    <string name="laps">Обиколки</string>
 </resources>

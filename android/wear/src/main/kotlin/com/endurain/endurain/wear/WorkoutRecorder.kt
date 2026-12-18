@@ -281,7 +281,7 @@ class WorkoutRecorder(
         if (mutableState.value.phase != WorkoutPhase.Active(paused = false)) return
         if (session.recording?.isPaused != false) return
         val laps = session.markLap(platform.nowMillis()) ?: return
-        showCard(WorkoutCard.Lap.of(laps))
+        showCard(WorkoutCard.Lap(watchLaps(laps).last()))
     }
 
     private var cardTimer: Job? = null

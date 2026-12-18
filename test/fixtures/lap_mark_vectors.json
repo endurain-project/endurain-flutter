@@ -1,5 +1,5 @@
 {
-  "description": "Manual lap marks in the active session. 'markCases' check the native lap press on an active (recording or paused) session, LapMarks.mark(session, nowMillis) in Kotlin and Swift: the new mark's 'at' is nowMillis as an ISO-8601 UTC string with milliseconds and its 'elapsedSeconds' is SessionTiming.elapsedSeconds(session, nowMillis); the press is ignored ('expect' null) when the previous mark's 'at' (the session's startedAt before the first mark) cannot be read, when it comes less than 1 s after it, or when it adds no moving second to the previous mark's elapsedSeconds (0 before the first mark). Otherwise 'expect' is the session's whole 'laps' list afterwards. Phone marks never carry 'distanceMeters'. 'watchCases' check the same rule (LapMarkRule.next in Kotlin and Swift) applied to a watch recording (WatchRecording in watch_shared/watch and ios/Shared/Watch): it starts at 'startedAt', and its 'events' run in order, each 'pauseAtMillis' or 'resumeAtMillis' after the start pausing or resuming the clock, and each 'lapAtMillis' after it pressing Lap with the watch's 'distanceMeters' then (absent when it has none). A press's moving seconds are the recording's active time then in whole seconds, the fraction dropped; an accepted press appends a mark carrying the distance when there is one. 'expect' is the recording's whole 'laps' list after the events. 'parseCases' check reading a session's 'laps' key (Dart ActiveActivitySession.fromJson, Kotlin and Swift ActiveActivitySessionData): an absent key or a value that is not a list is no laps, and an entry that is not an object, has no 'at' that is a valid ISO-8601 time (a fraction of seconds is digits) or has no non-negative integer 'elapsedSeconds' is skipped. A mark's optional 'distanceMeters' is kept when it is a finite, non-negative number (an integer is meters too); an absent, non-numeric, boolean or negative value is no distance and the mark itself is kept. An 'expect' entry without 'distanceMeters' is a mark without a distance. A mark writes 'distanceMeters' only when it has one. Read by lap_mark_vectors_test.dart (parseCases), LapMarksTest.kt and LapMarksTests.swift (markCases, parseCases), and WatchRecordingTest.kt and the Apple Watch tests (watchCases).",
+  "description": "Manual lap marks in the active session. 'markCases' check the native lap press on an active (recording or paused) session, LapMarks.mark(session, nowMillis) in Kotlin and Swift: the new mark's 'at' is nowMillis as an ISO-8601 UTC string with milliseconds and its 'elapsedSeconds' is SessionTiming.elapsedSeconds(session, nowMillis); the press is ignored ('expect' null) when the previous mark's 'at' (the session's startedAt before the first mark) cannot be read, when it comes less than 1 s after it, or when it adds no moving second to the previous mark's elapsedSeconds (0 before the first mark). Otherwise 'expect' is the session's whole 'laps' list afterwards. Phone marks never carry 'distanceMeters'. 'watchCases' check the same rule (LapMarkRule.next in Kotlin and Swift) applied to a watch recording (WatchRecording in watch_shared/watch and ios/Shared/Watch): it starts at 'startedAt', and its 'events' run in order, each 'pauseAtMillis' or 'resumeAtMillis' after the start pausing or resuming the clock, and each 'lapAtMillis' after it pressing Lap with the watch's 'distanceMeters' then (absent when it has none). A press's moving seconds are the recording's active time then in whole seconds, the fraction dropped; an accepted press appends a mark carrying the distance when there is one. 'expect' is the recording's whole 'laps' list after the events. 'parseCases' check reading a session's 'laps' key (Dart ActiveActivitySession.fromJson, Kotlin and Swift ActiveActivitySessionData): an absent key or a value that is not a list is no laps, and an entry that is not an object, has no 'at' that is a valid ISO-8601 time (a fraction of seconds is digits) or has no non-negative integer 'elapsedSeconds' is skipped. A mark's optional 'distanceMeters' is kept when it is a finite, non-negative number (an integer is meters too); an absent, non-numeric, boolean or negative value is no distance and the mark itself is kept. An 'expect' entry without 'distanceMeters' is a mark without a distance. A mark writes 'distanceMeters' only when it has one. 'lapCases' check the laps a watch shows from its marks (watchLaps in the Wear OS app, WorkoutLap.laps in the Apple Watch app) on its lap card, its Laps page and its summary: lap N runs from mark N-1 (the start, at 0 s and 0 m, before the first) to mark N, and with an 'end' (the workout's elapsedSeconds and distanceMeters now, or at its end) the running lap follows, from the last mark to the end. A lap's 'seconds' and 'meters' are the differences of its ends, never below 0; it has 'meters' only when both ends have a distance. Read by lap_mark_vectors_test.dart (parseCases), LapMarksTest.kt and LapMarksTests.swift (markCases, parseCases), WatchRecordingTest.kt and the Apple Watch tests (watchCases), and WorkoutLapsTest.kt and WatchLapsTests.swift (lapCases).",
   "markCases": [
     {
       "name": "the first press records the moving seconds",
@@ -247,6 +247,68 @@
         { "lapAtMillis": 130000, "distanceMeters": 410.5 }
       ],
       "expect": [{ "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125, "distanceMeters": 410.5 }]
+    }
+  ],
+  "lapCases": [
+    { "name": "no marks and no end is no laps", "marks": [], "expect": [] },
+    {
+      "name": "no marks with an end is the whole workout as lap 1",
+      "marks": [],
+      "end": { "elapsedSeconds": 300, "distanceMeters": 1000 },
+      "expect": [{ "number": 1, "seconds": 300, "meters": 1000 }]
+    },
+    {
+      "name": "each mark closes a lap from the one before",
+      "marks": [
+        { "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125, "distanceMeters": 410.5 },
+        { "at": "2026-03-01T10:05:00.000Z", "elapsedSeconds": 300, "distanceMeters": 1002.25 }
+      ],
+      "expect": [
+        { "number": 1, "seconds": 125, "meters": 410.5 },
+        { "number": 2, "seconds": 175, "meters": 591.75 }
+      ]
+    },
+    {
+      "name": "the running lap ends at the end",
+      "marks": [{ "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125, "distanceMeters": 410.5 }],
+      "end": { "elapsedSeconds": 300, "distanceMeters": 1000 },
+      "expect": [
+        { "number": 1, "seconds": 125, "meters": 410.5 },
+        { "number": 2, "seconds": 175, "meters": 589.5 }
+      ]
+    },
+    {
+      "name": "a mark without a distance leaves its lap and the next without one",
+      "marks": [
+        { "at": "2026-03-01T10:01:00.000Z", "elapsedSeconds": 60, "distanceMeters": 200 },
+        { "at": "2026-03-01T10:02:00.000Z", "elapsedSeconds": 120 },
+        { "at": "2026-03-01T10:03:00.000Z", "elapsedSeconds": 180, "distanceMeters": 600 }
+      ],
+      "end": { "elapsedSeconds": 240, "distanceMeters": 800 },
+      "expect": [
+        { "number": 1, "seconds": 60, "meters": 200 },
+        { "number": 2, "seconds": 60 },
+        { "number": 3, "seconds": 60 },
+        { "number": 4, "seconds": 60, "meters": 200 }
+      ]
+    },
+    {
+      "name": "an end without a distance leaves the running lap without one",
+      "marks": [{ "at": "2026-03-01T10:01:00.000Z", "elapsedSeconds": 60, "distanceMeters": 200 }],
+      "end": { "elapsedSeconds": 90 },
+      "expect": [
+        { "number": 1, "seconds": 60, "meters": 200 },
+        { "number": 2, "seconds": 30 }
+      ]
+    },
+    {
+      "name": "an end behind the last mark is an empty lap",
+      "marks": [{ "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125, "distanceMeters": 410.5 }],
+      "end": { "elapsedSeconds": 124, "distanceMeters": 400 },
+      "expect": [
+        { "number": 1, "seconds": 125, "meters": 410.5 },
+        { "number": 2, "seconds": 0, "meters": 0 }
+      ]
     }
   ]
 }

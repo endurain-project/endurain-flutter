@@ -64,4 +64,7 @@
     <string name="split_title">Lõik %1$d</string>
     <string name="lap">Ring</string>
     <string name="lap_title">Ring %1$d</string>
+    <string name="mark_lap">Märgi ring</string>
+    <string name="last_lap">Eelmine ring %1$s</string>
+    <string name="laps">Ringid</string>
 </resources>

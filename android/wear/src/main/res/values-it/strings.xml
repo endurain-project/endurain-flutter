@@ -64,4 +64,7 @@
     <string name="split_title">Parziale %1$d</string>
     <string name="lap">Giro</string>
     <string name="lap_title">Giro %1$d</string>
+    <string name="mark_lap">Segna giro</string>
+    <string name="last_lap">Ultimo giro %1$s</string>
+    <string name="laps">Giri</string>
 </resources>

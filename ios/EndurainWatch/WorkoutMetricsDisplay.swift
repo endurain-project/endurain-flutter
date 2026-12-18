@@ -69,29 +69,18 @@ struct WorkoutMetricsDisplay: Equatable {
             : WorkoutFormat.duration(state.elapsedSeconds)
         showsPace = state.activityType.showsPace
         // A paused workout is not moving.
-        let speed = state.isRunning ? state.speedMetersPerSecond : nil
-        if showsPace {
-            let pace = WorkoutFormat.pace(speed, imperial: imperial)
-            paceOrSpeed = Line(
-                value: pace ?? Self.paceNone,
-                unit: imperial ? String(localized: "/mi") : String(localized: "/km"),
-                isKnown: pace != nil
-            )
-        } else {
-            paceOrSpeed = Line(
-                value: WorkoutFormat.speed(speed, imperial: imperial, locale: locale),
-                unit: imperial ? String(localized: "mph") : String(localized: "km/h")
-            )
-        }
+        paceOrSpeed = Self.paceOrSpeed(
+            state.isRunning ? state.speedMetersPerSecond : nil,
+            showsPace: showsPace,
+            imperial: imperial,
+            locale: locale
+        )
         heartRate = Line(
             value: state.heartRateBpm.map { "\($0)" } ?? Self.none,
             unit: String(localized: "bpm"),
             isKnown: state.heartRateBpm != nil
         )
-        distance = Line(
-            value: WorkoutFormat.distanceValue(state.distanceMeters, imperial: imperial, locale: locale),
-            unit: imperial ? String(localized: "mi") : String(localized: "km")
-        )
+        distance = Self.distance(state.distanceMeters, imperial: imperial, locale: locale)
         let calories = WorkoutFormat.calories(state.caloriesKilocalories, locale: locale)
         self.calories = Line(
             value: calories ?? Self.none,
@@ -99,6 +88,29 @@ struct WorkoutMetricsDisplay: Equatable {
             isKnown: calories != nil
         )
         note = Self.note(for: state)
+    }
+
+    /// The pace, or the speed of a ride, at [speed].
+    static func paceOrSpeed(_ speed: Double?, showsPace: Bool, imperial: Bool, locale: Locale) -> Line {
+        guard showsPace else {
+            return Line(
+                value: WorkoutFormat.speed(speed, imperial: imperial, locale: locale),
+                unit: imperial ? String(localized: "mph") : String(localized: "km/h")
+            )
+        }
+        let pace = WorkoutFormat.pace(speed, imperial: imperial)
+        return Line(
+            value: pace ?? Self.paceNone,
+            unit: imperial ? String(localized: "/mi") : String(localized: "/km"),
+            isKnown: pace != nil
+        )
+    }
+
+    static func distance(_ meters: Double?, imperial: Bool, locale: Locale) -> Line {
+        return Line(
+            value: WorkoutFormat.distanceValue(meters, imperial: imperial, locale: locale),
+            unit: imperial ? String(localized: "mi") : String(localized: "km")
+        )
     }
 
     /// The note of the start countdown, while GPS warms up.
@@ -136,6 +148,45 @@ extension WorkoutMetricsDisplay.Note {
         case .gpsLost: return String(localized: "GPS signal lost")
         case .heartRateMissing: return String(localized: "No heart rate: check Health access")
         case .heartRateUnavailable: return String(localized: "Heart rate unavailable")
+        }
+    }
+}
+
+/// What the Laps page shows: the running lap's number, moving time and, when
+/// the watch measured its distance, its average pace or speed and distance;
+/// then the time of the lap before it, as on the Wear OS Laps page.
+struct WorkoutLapDisplay: Equatable {
+    let title: String
+    let seconds: Int
+    let time: String
+    let showsPace: Bool
+    /// Nil when the lap has no distance.
+    let paceOrSpeed: WorkoutMetricsDisplay.Line?
+    let distance: WorkoutMetricsDisplay.Line?
+    /// "Last lap" and its time; nil during the first lap.
+    let lastLap: String?
+
+    /// Nil without [laps], whose last is the running lap.
+    init?(laps: [WorkoutLap], activityType: WatchActivityType, imperial: Bool, locale: Locale = .current) {
+        guard let lap = laps.last else { return nil }
+        title = String(localized: "Lap \(lap.number)")
+        seconds = lap.seconds
+        time = WorkoutFormat.duration(TimeInterval(lap.seconds))
+        showsPace = activityType.showsPace
+        if let meters = lap.distanceMeters {
+            paceOrSpeed = WorkoutMetricsDisplay.paceOrSpeed(
+                lap.seconds > 0 ? meters / Double(lap.seconds) : nil,
+                showsPace: showsPace,
+                imperial: imperial,
+                locale: locale
+            )
+            distance = WorkoutMetricsDisplay.distance(meters, imperial: imperial, locale: locale)
+        } else {
+            paceOrSpeed = nil
+            distance = nil
+        }
+        lastLap = laps.dropLast().last.map {
+            String(localized: "Last lap \(WorkoutFormat.duration(TimeInterval($0.seconds)))")
         }
     }
 }

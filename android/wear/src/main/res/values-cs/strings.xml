@@ -64,4 +64,7 @@
     <string name="split_title">Úsek %1$d</string>
     <string name="lap">Okruh</string>
     <string name="lap_title">Okruh %1$d</string>
+    <string name="mark_lap">Označit okruh</string>
+    <string name="last_lap">Poslední okruh %1$s</string>
+    <string name="laps">Okruhy</string>
 </resources>

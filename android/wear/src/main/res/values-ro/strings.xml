@@ -64,4 +64,7 @@
     <string name="split_title">Segmentul %1$d</string>
     <string name="lap">Tură</string>
     <string name="lap_title">Tura %1$d</string>
+    <string name="mark_lap">Marchează tura</string>
+    <string name="last_lap">Ultima tură %1$s</string>
+    <string name="laps">Ture</string>
 </resources>

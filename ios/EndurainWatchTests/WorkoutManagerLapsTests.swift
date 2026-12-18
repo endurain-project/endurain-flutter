@@ -73,11 +73,23 @@ final class WorkoutManagerLapsTests: XCTestCase {
         XCTAssertEqual(manager.recording?.laps, expected)
         XCTAssertEqual(
             manager.splitAlerts.shown,
-            .lap(WorkoutLapAlert(mark: expected[1], previous: expected[0], number: 2))
+            .lap(WorkoutLap(number: 2, seconds: 175, distanceMeters: 1002.25 - 410.5))
         )
         // Saved at once, so a relaunch keeps the marks.
         let saved = await manager.writer.load()
         XCTAssertEqual(saved?.recording.laps, expected)
+    }
+
+    func testTheLapsRunToTheMetricsOfTheMoment() throws {
+        try attach(WatchRecording(sessionId: "s", activityType: .run, startedAt: start), phase: .running)
+        manager.distanceMeters = 400
+        manager.lap(at: start.addingTimeInterval(125))
+        manager.distanceMeters = 700
+
+        XCTAssertEqual(manager.laps(at: start.addingTimeInterval(200)), [
+            WorkoutLap(number: 1, seconds: 125, distanceMeters: 400),
+            WorkoutLap(number: 2, seconds: 75, distanceMeters: 300),
+        ])
     }
 
     func testADoublePressMarksOneLap() throws {

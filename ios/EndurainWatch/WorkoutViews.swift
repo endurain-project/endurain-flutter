@@ -155,7 +155,8 @@ struct ActiveWorkoutView: View {
             // Vertical pages, so the Digital Crown moves between them.
             TabView(selection: $page) {
                 controls.tag(0)
-                MetricsView().tag(1)
+                MetricsView().lapOnDoubleTap().tag(1)
+                LapsView().lapOnDoubleTap().tag(2)
             }
             .tabViewStyle(.verticalPage)
             .navigationTitle(workout.activityType.map { Text($0.title) } ?? Text(verbatim: ""))
@@ -167,43 +168,49 @@ struct ActiveWorkoutView: View {
             }
         }
         .onChange(of: workout.splitAlerts.shown) { _, alert in
-            // Lap is pressed on the controls page; its card shows on the metrics.
-            if case .lap = alert {
+            // A lap marked on the controls page shows its card on the metrics.
+            if case .lap = alert, page == 0 {
                 page = 1
             }
         }
     }
 
+    /// Lap on a row of its own above Pause and End, so a press meant for one
+    /// does not land on another; End asks first.
     private var controls: some View {
         VStack(spacing: 8) {
-            if workout.phase == .paused {
-                Button {
-                    workout.resume()
-                } label: {
-                    Label("Resume", systemImage: "play.fill")
-                }
-                .tint(.green)
-            } else {
-                Button {
-                    workout.pause()
-                } label: {
-                    Label("Pause", systemImage: "pause.fill")
-                }
-                .tint(.yellow)
-                .disabled(workout.phase != .running)
-            }
             Button {
                 workout.lap()
             } label: {
                 Label("Lap", systemImage: "flag.fill")
             }
             .disabled(workout.phase != .running)
-            Button(role: .destructive) {
-                confirmingEnd = true
-            } label: {
-                Label("End", systemImage: "xmark")
+            HStack(spacing: 8) {
+                if workout.phase == .paused {
+                    Button {
+                        workout.resume()
+                    } label: {
+                        Label("Resume", systemImage: "play.fill")
+                    }
+                    .tint(.green)
+                } else {
+                    Button {
+                        workout.pause()
+                    } label: {
+                        Label("Pause", systemImage: "pause.fill")
+                    }
+                    .tint(.yellow)
+                    .disabled(workout.phase != .running)
+                }
+                Button(role: .destructive) {
+                    confirmingEnd = true
+                } label: {
+                    Label("End", systemImage: "xmark")
+                }
+                .disabled(workout.phase == .ending)
             }
-            .disabled(workout.phase == .ending)
+            // The row has room for the symbols; VoiceOver still reads the titles.
+            .labelStyle(.iconOnly)
         }
         .confirmationDialog("End this workout?", isPresented: $confirmingEnd) {
             Button("End Workout", role: .destructive) {
@@ -366,6 +373,9 @@ struct SummaryView: View {
                 if let calories = WorkoutFormat.calories(summary.caloriesKilocalories) {
                     Text("\(calories) kcal")
                         .font(.system(.title3, design: .rounded).monospacedDigit())
+                }
+                if !summary.laps.isEmpty {
+                    SummaryLapsView(laps: summary.laps)
                 }
                 if summary.hasRoute {
                     Text("Endurain on your iPhone uploads it the next time it opens.")

@@ -64,4 +64,7 @@
     <string name="split_title">Delstrekning %1$d</string>
     <string name="lap">Runde</string>
     <string name="lap_title">Runde %1$d</string>
+    <string name="mark_lap">Merk runde</string>
+    <string name="last_lap">Forrige runde %1$s</string>
+    <string name="laps">Runder</string>
 </resources>

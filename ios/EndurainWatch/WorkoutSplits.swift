@@ -123,26 +123,46 @@ extension WatchSplitState {
     }
 }
 
-/// A Lap press the workout just marked: which lap it closed, how long it
-/// took and, when the watch's distance covers it, how far it went.
-struct WorkoutLapAlert: Equatable {
+/// A lap the watch shows: its number from 1, the moving seconds it took and
+/// the distance the watch measured in it, when it had one at both ends.
+struct WorkoutLap: Equatable {
     let number: Int
     let seconds: Int
-    /// The watch's distance over the lap; nil when the mark or the one before
-    /// it has none.
     let distanceMeters: Double?
 
-    /// The alert for [mark], the [number]th of the recording, after
-    /// [previous] (nil for the first). A lap's time and distance run from the
-    /// previous mark, or from 0 at the start.
-    init(mark: LapMarkData, previous: LapMarkData?, number: Int) {
-        self.number = number
-        seconds = max(0, mark.elapsedSeconds - (previous?.elapsedSeconds ?? 0))
-        if let end = mark.distanceMeters, previous == nil || previous?.distanceMeters != nil {
-            distanceMeters = max(0, end - (previous?.distanceMeters ?? 0))
-        } else {
-            distanceMeters = nil
+    /// Where the running lap ends: the workout's moving seconds and distance
+    /// now, or at its end.
+    struct End: Equatable {
+        let elapsedSeconds: Int
+        let distanceMeters: Double?
+    }
+
+    /// The laps of [marks]: lap N runs from mark N-1 (the start, at 0 s and
+    /// 0 m, before the first) to mark N, and with an [end] the running lap
+    /// follows, from the last mark to it. A lap's seconds and metres are the
+    /// differences of its ends, never below 0, and it has metres only when
+    /// both ends have a distance. The Wear OS app's `watchLaps` is the same
+    /// (`lapCases` in test/fixtures/lap_mark_vectors.json).
+    static func laps(_ marks: [LapMarkData], end: End? = nil) -> [WorkoutLap] {
+        var ends = marks.map { End(elapsedSeconds: $0.elapsedSeconds, distanceMeters: $0.distanceMeters) }
+        if let end {
+            ends.append(end)
         }
+        var start = End(elapsedSeconds: 0, distanceMeters: 0)
+        var laps: [WorkoutLap] = []
+        for lapEnd in ends {
+            var meters: Double?
+            if let from = start.distanceMeters, let to = lapEnd.distanceMeters {
+                meters = max(0, to - from)
+            }
+            laps.append(WorkoutLap(
+                number: laps.count + 1,
+                seconds: max(0, lapEnd.elapsedSeconds - start.elapsedSeconds),
+                distanceMeters: meters
+            ))
+            start = lapEnd
+        }
+        return laps
     }
 }
 
@@ -150,7 +170,7 @@ struct WorkoutLapAlert: Equatable {
 /// marked.
 enum WorkoutCardAlert: Equatable {
     case split(WorkoutSplitAlert)
-    case lap(WorkoutLapAlert)
+    case lap(WorkoutLap)
 }
 
 /// What the card over the metrics shows: "Split N" and the split's time, or
@@ -186,7 +206,7 @@ struct WorkoutAlertCard: Equatable {
         }
     }
 
-    init(_ alert: WorkoutLapAlert, imperial: Bool, locale: Locale = .current) {
+    init(_ alert: WorkoutLap, imperial: Bool, locale: Locale = .current) {
         title = String(localized: "Lap \(alert.number)")
         let seconds = TimeInterval(alert.seconds)
         value = WorkoutFormat.duration(seconds)

@@ -64,4 +64,7 @@
     <string name="split_title">Split %1$d</string>
     <string name="lap">Ronde</string>
     <string name="lap_title">Ronde %1$d</string>
+    <string name="mark_lap">Ronde markeren</string>
+    <string name="last_lap">Vorige ronde %1$s</string>
+    <string name="laps">Rondes</string>
 </resources>

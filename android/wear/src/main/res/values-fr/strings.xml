@@ -64,4 +64,7 @@
     <string name="split_title">Tronçon %1$d</string>
     <string name="lap">Tour</string>
     <string name="lap_title">Tour %1$d</string>
+    <string name="mark_lap">Marquer un tour</string>
+    <string name="last_lap">Dernier tour %1$s</string>
+    <string name="laps">Tours</string>
 </resources>

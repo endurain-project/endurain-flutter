@@ -64,4 +64,7 @@
     <string name="split_title">%1$d. posms</string>
     <string name="lap">Aplis</string>
     <string name="lap_title">Aplis %1$d</string>
+    <string name="mark_lap">Atzīmēt apli</string>
+    <string name="last_lap">Pēdējais aplis %1$s</string>
+    <string name="laps">Apļi</string>
 </resources>

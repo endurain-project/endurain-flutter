@@ -64,4 +64,7 @@
     <string name="split_title">Split %1$d</string>
     <string name="lap">Omgang</string>
     <string name="lap_title">Omgang %1$d</string>
+    <string name="mark_lap">Markér omgang</string>
+    <string name="last_lap">Seneste omgang %1$s</string>
+    <string name="laps">Omgange</string>
 </resources>

@@ -76,7 +76,7 @@ class WorkoutLapsTest {
 
             val mark = LapMarkData(isoAt(125_000), 125, 410.5)
             assertEquals(listOf(mark), recorder.state.value.recording!!.laps)
-            assertEquals(WorkoutCard.Lap(1, 125, 410.5), recorder.state.value.card)
+            assertEquals(WorkoutCard.Lap(WatchLap(1, 125, 410.5)), recorder.state.value.card)
             assertEquals(1, platform.splitVibrations)
             runCurrent()
             assertEquals(listOf(mark), store.load()!!.recording.laps)
@@ -98,17 +98,25 @@ class WorkoutLapsTest {
             gateway.registered!!.onUpdate(active(1000.0))
             recorder.lap()
 
-            assertEquals(WorkoutCard.Lap(2, 100, 600.0), recorder.state.value.card)
+            assertEquals(WorkoutCard.Lap(WatchLap(2, 100, 600.0)), recorder.state.value.card)
         }
 
     @Test
-    fun aLapWithoutADistanceAtBothEndsShowsNoDistance() {
-        val first = LapMarkData("2027-01-15T08:01:00.000Z", 60)
-        val second = LapMarkData("2027-01-15T08:03:00.000Z", 180, 500.0)
+    fun theLapsFollowTheSharedVectors() {
+        for (case in SharedFixtures.load("lap_mark_vectors.json").objects("lapCases")) {
+            val name = case.getString("name")
+            val marks =
+                case.objects("marks").map {
+                    LapMarkData(it.getString("at"), it.getInt("elapsedSeconds"), it.optionalDouble("distanceMeters"))
+                }
+            val end = case.optJSONObject("end")?.let { LapEnd(it.getInt("elapsedSeconds"), it.optionalDouble("distanceMeters")) }
+            val expected =
+                case.objects("expect").map {
+                    WatchLap(it.getInt("number"), it.getInt("seconds"), it.optionalDouble("meters"))
+                }
 
-        assertEquals(WorkoutCard.Lap(1, 60, null), WorkoutCard.Lap.of(listOf(first)))
-        assertEquals(WorkoutCard.Lap(2, 120, null), WorkoutCard.Lap.of(listOf(first, second)))
-        assertEquals(WorkoutCard.Lap(1, 180, 500.0), WorkoutCard.Lap.of(listOf(second)))
+            assertEquals(name, expected, watchLaps(marks, end))
+        }
     }
 
     @Test
@@ -207,7 +215,7 @@ class WorkoutLapsTest {
 
             val laps = recorder.state.value.recording!!.laps
             assertEquals(listOf(60, 300), laps.map { it.elapsedSeconds })
-            assertEquals(2, (recorder.state.value.card as WorkoutCard.Lap).number)
+            assertEquals(2, (recorder.state.value.card as WorkoutCard.Lap).lap.number)
         }
 
     @Test

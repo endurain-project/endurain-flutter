@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
+import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ListHeader
@@ -57,6 +58,26 @@ internal fun SummaryScreen(
                     Text(
                         LocalResources.current.caloriesMetric(summary.caloriesKilocalories).text,
                         style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.transformedHeight(this, transformationSpec),
+                    )
+                }
+            }
+            if (summary.laps.isNotEmpty()) {
+                item {
+                    ListHeader(
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        transformation = SurfaceTransformation(transformationSpec),
+                    ) { Text(stringResource(R.string.laps)) }
+                }
+                items(summary.laps) { lap ->
+                    Text(
+                        listOfNotNull(
+                            stringResource(R.string.lap_title, lap.number),
+                            WorkoutFormat.duration(lap.seconds * 1000L),
+                            lap.meters?.let { distanceText(it) },
+                        ).joinToString(stringResource(R.string.metric_separator)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
                         modifier = Modifier.transformedHeight(this, transformationSpec),
                     )
                 }

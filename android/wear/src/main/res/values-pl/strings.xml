@@ -64,4 +64,7 @@
     <string name="split_title">Odcinek %1$d</string>
     <string name="lap">Okrążenie</string>
     <string name="lap_title">Okrążenie %1$d</string>
+    <string name="mark_lap">Oznacz okrążenie</string>
+    <string name="last_lap">Ostatnie okrążenie %1$s</string>
+    <string name="laps">Okrążenia</string>
 </resources>

@@ -119,6 +119,7 @@ internal class WorkoutFinisher(
                 distanceMeters = distance,
                 hasRoute = recorded.isNotEmpty(),
                 caloriesKilocalories = calories,
+                laps = if (current.laps.isEmpty()) emptyList() else watchLaps(current.laps, LapEnd((elapsed / 1000).toInt(), distance)),
             )
         val queued =
             try {

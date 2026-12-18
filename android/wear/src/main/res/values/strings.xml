@@ -72,4 +72,7 @@
     <string name="split_title">Split %1$d</string>
     <string name="lap">Lap</string>
     <string name="lap_title">Lap %1$d</string>
+    <string name="mark_lap">Mark lap</string>
+    <string name="last_lap">Last lap %1$s</string>
+    <string name="laps">Laps</string>
 </resources>

@@ -64,4 +64,7 @@
     <string name="split_title">第 %1$d 段</string>
     <string name="lap">計圈</string>
     <string name="lap_title">第 %1$d 圈</string>
+    <string name="mark_lap">標記一圈</string>
+    <string name="last_lap">上一圈 %1$s</string>
+    <string name="laps">分圈</string>
 </resources>

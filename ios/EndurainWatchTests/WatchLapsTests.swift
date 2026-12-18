@@ -45,6 +45,69 @@ final class WatchLapsTests: XCTestCase {
         }
     }
 
+    func testTheLapsFollowTheSharedLapCases() throws {
+        let vectors = try sharedFixture("lap_mark_vectors.json")
+        func number(_ value: Any?) -> Double? {
+            return (value as? NSNumber)?.doubleValue
+        }
+        for spec in try sharedCases(vectors, "lapCases") {
+            let name = spec["name"] as? String ?? "?"
+            let marks = try XCTUnwrap(spec["marks"] as? [[String: Any]], name).map {
+                LapMarkData(
+                    at: $0["at"] as? String ?? "",
+                    elapsedSeconds: ($0["elapsedSeconds"] as? NSNumber)?.intValue ?? -1,
+                    distanceMeters: number($0["distanceMeters"]))
+            }
+            let end = (spec["end"] as? [String: Any]).map {
+                WorkoutLap.End(
+                    elapsedSeconds: ($0["elapsedSeconds"] as? NSNumber)?.intValue ?? -1,
+                    distanceMeters: number($0["distanceMeters"]))
+            }
+            let expected = try XCTUnwrap(spec["expect"] as? [[String: Any]], name).map {
+                WorkoutLap(
+                    number: ($0["number"] as? NSNumber)?.intValue ?? -1,
+                    seconds: ($0["seconds"] as? NSNumber)?.intValue ?? -1,
+                    distanceMeters: number($0["meters"]))
+            }
+            XCTAssertEqual(WorkoutLap.laps(marks, end: end), expected, name)
+        }
+    }
+
+    // MARK: - The Laps page
+
+    private let posix = Locale(identifier: "en_US_POSIX")
+
+    func testTheLapsPageShowsTheRunningLapAndTheLastOne() throws {
+        let laps = [
+            WorkoutLap(number: 1, seconds: 125, distanceMeters: 400),
+            WorkoutLap(number: 2, seconds: 75, distanceMeters: 300),
+        ]
+
+        let display = try XCTUnwrap(WorkoutLapDisplay(laps: laps, activityType: .run, imperial: false, locale: posix))
+
+        XCTAssertEqual(display.title, "Lap 2")
+        XCTAssertEqual(display.time, "01:15")
+        // 300 m in 75 s is 4:10 per kilometre.
+        XCTAssertEqual(display.paceOrSpeed?.value, "4:10")
+        XCTAssertEqual(display.distance?.value, WorkoutFormat.distanceValue(300, imperial: false, locale: posix))
+        XCTAssertEqual(display.lastLap, "Last lap 02:05")
+    }
+
+    func testTheFirstLapHasNoLastLapAndALapWithoutDistanceNoPace() throws {
+        let display = try XCTUnwrap(WorkoutLapDisplay(
+            laps: [WorkoutLap(number: 1, seconds: 60, distanceMeters: nil)],
+            activityType: .ride,
+            imperial: false,
+            locale: posix
+        ))
+
+        XCTAssertEqual(display.title, "Lap 1")
+        XCTAssertNil(display.lastLap)
+        XCTAssertNil(display.paceOrSpeed)
+        XCTAssertNil(display.distance)
+        XCTAssertNil(WorkoutLapDisplay(laps: [], activityType: .run, imperial: false))
+    }
+
     func testAPressReturnsItsMarkAndAnIgnoredOneReturnsNil() throws {
         let startedAt = try start("2027-01-15T10:00:00.000Z")
         var recording = WatchRecording(sessionId: "s", activityType: .run, startedAt: startedAt)

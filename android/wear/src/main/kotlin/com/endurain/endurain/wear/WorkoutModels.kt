@@ -1,7 +1,6 @@
 package com.endurain.endurain.wear
 
 import androidx.annotation.StringRes
-import com.endurain.endurain.activity.LapMarkData
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchSplitAlert
@@ -39,6 +38,8 @@ data class WorkoutSummary(
     val hasRoute: Boolean,
     /** Total kilocalories burned, when Health Services reported them; none for a workout finished after its exercise was lost. */
     val caloriesKilocalories: Double? = null,
+    /** Every lap, the last one ending with the workout; none without a Lap press. */
+    val laps: List<WatchLap> = emptyList(),
 )
 
 data class WorkoutUiState(
@@ -64,30 +65,8 @@ sealed interface WorkoutCard {
     /** The split just closed. */
     data class Split(val alert: WatchSplitAlert) : WorkoutCard
 
-    /**
-     * The lap just marked: its [number], the moving [seconds] it took and the
-     * distance the watch measured in it, when it measured one at both ends.
-     */
-    data class Lap(
-        val number: Int,
-        val seconds: Int,
-        val meters: Double?,
-    ) : WorkoutCard {
-        companion object {
-            /** The card of the last of [laps]. */
-            fun of(laps: List<LapMarkData>): Lap {
-                val mark = laps.last()
-                val previous = laps.getOrNull(laps.size - 2)
-                val end = mark.distanceMeters
-                val start = if (previous == null) 0.0 else previous.distanceMeters
-                return Lap(
-                    number = laps.size,
-                    seconds = mark.elapsedSeconds - (previous?.elapsedSeconds ?: 0),
-                    meters = if (end != null && start != null) maxOf(0.0, end - start) else null,
-                )
-            }
-        }
-    }
+    /** The lap just marked. */
+    data class Lap(val lap: WatchLap) : WorkoutCard
 }
 
 /** Receives the finished workout's handoff envelope. */

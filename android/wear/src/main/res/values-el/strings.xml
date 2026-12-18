@@ -64,4 +64,7 @@
     <string name="split_title">Τμήμα %1$d</string>
     <string name="lap">Γύρος</string>
     <string name="lap_title">Γύρος %1$d</string>
+    <string name="mark_lap">Σήμανση γύρου</string>
+    <string name="last_lap">Τελευταίος γύρος %1$s</string>
+    <string name="laps">Γύροι</string>
 </resources>

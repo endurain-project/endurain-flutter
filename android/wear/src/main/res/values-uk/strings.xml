@@ -64,4 +64,7 @@
     <string name="split_title">Відрізок %1$d</string>
     <string name="lap">Коло</string>
     <string name="lap_title">Коло %1$d</string>
+    <string name="mark_lap">Позначити коло</string>
+    <string name="last_lap">Останнє коло %1$s</string>
+    <string name="laps">Кола</string>
 </resources>
