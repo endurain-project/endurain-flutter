@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [v0.14.0+30] - 2026-12-18
+
 ### Added
 
 - Server discovery: enter your domain at sign-in and the app finds the server when the domain publishes `{"url": "https://endurain.example.com"}` at `/.well-known/endurain`. The address found is shown before you sign in.
