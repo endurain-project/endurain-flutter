@@ -1,5 +1,9 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:endurain/core/auth/server_discovery_service.dart';
 import 'package:endurain/core/config/app_config.dart';
+import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/network/base_http_client.dart';
@@ -24,7 +28,7 @@ void main() {
     AppConfig config = AppConfig.defaults,
   }) {
     return ServerDiscoveryService(
-      http: BaseHttpClient(
+      client: BaseHttpClient(
         httpClient: MockClient((request) async {
           requests.add(request.url);
           return http.Response(body, status);
@@ -125,24 +129,56 @@ void main() {
       );
     });
 
-    test('reports a server that cannot be reached', () {
-      final discovery = ServerDiscoveryService(
-        http: BaseHttpClient(
-          httpClient: MockClient(
-            (_) async => throw http.ClientException('offline'),
+    for (final (what, handler)
+        in <(String, Future<http.Response> Function(http.Request))>[
+          (
+            'fails',
+            (_) async => throw http.ClientException('connection reset'),
           ),
+          (
+            'redirects forever',
+            (request) async =>
+                http.Response('', 302, headers: {'location': request.url.path}),
+          ),
+          (
+            'redirects to HTTP',
+            (_) async => http.Response(
+              '',
+              302,
+              headers: {'location': 'http://example.test/'},
+            ),
+          ),
+          (
+            'answers with too much',
+            (_) async => http.Response.bytes(
+              Uint8List(ApiConstants.maxResponseBytes + 1),
+              200,
+            ),
+          ),
+        ]) {
+      test('uses the entered address when the lookup $what', () async {
+        final discovery = ServerDiscoveryService(
+          client: BaseHttpClient(httpClient: MockClient(handler)),
+        );
+
+        expect(
+          await discovery.discover('https://example.test'),
+          'https://example.test',
+        );
+      });
+    }
+
+    test('uses the entered address when the lookup times out', () async {
+      final discovery = ServerDiscoveryService(
+        client: BaseHttpClient(
+          httpClient: MockClient((_) => Completer<http.Response>().future),
+          timeout: Duration.zero,
         ),
       );
 
       expect(
-        discovery.discover('https://example.test'),
-        throwsA(
-          isA<AppException>().having(
-            (e) => e.code,
-            'code',
-            AppErrorCode.networkUnavailable,
-          ),
-        ),
+        await discovery.discover('https://example.test'),
+        'https://example.test',
       );
     });
   });

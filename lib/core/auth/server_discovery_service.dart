@@ -5,6 +5,7 @@ import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/network/api_response.dart';
 import 'package:endurain/core/network/base_http_client.dart';
 import 'package:endurain/core/utils/server_url_resolver.dart';
+import 'package:http/http.dart' as http;
 
 /// Finds the server behind an address the user typed, so a domain can point at
 /// an instance hosted elsewhere (for example on a subdomain).
@@ -14,11 +15,11 @@ import 'package:endurain/core/utils/server_url_resolver.dart';
 /// without a usable one is taken to be the server itself.
 class ServerDiscoveryService {
   ServerDiscoveryService({
-    required BaseHttpClient http,
+    required BaseHttpClient client,
     AppConfig config = AppConfig.defaults,
     ApiEndpoints? endpoints,
     DiagnosticsRecorder diagnostics = const NoopDiagnosticsRecorder(),
-  }) : _http = http,
+  }) : _http = client,
        _config = config,
        _endpoints = endpoints ?? ApiEndpoints(config),
        _diagnostics = diagnostics;
@@ -31,8 +32,9 @@ class ServerDiscoveryService {
   /// Returns the normalized base URL of the server for [serverUrl].
   ///
   /// An address with a path already names an instance, so it is not looked up.
-  /// An `https` address is never sent on to an `http` one. A host that cannot
-  /// be reached throws, as its server could not be reached either.
+  /// An `https` address is never sent on to an `http` one. A failed lookup
+  /// keeps the entered address, as the document is optional; a server that
+  /// cannot be reached is reported by the requests that follow.
   Future<String> discover(String serverUrl) async {
     final entered = ServerUrlResolver.normalize(serverUrl, config: _config);
     final enteredUri = Uri.parse(entered);
@@ -40,9 +42,15 @@ class ServerDiscoveryService {
       return entered;
     }
 
-    final response = await _http.get(
-      enteredUri.replace(path: _endpoints.serverDiscoveryPath),
-    );
+    final http.Response response;
+    try {
+      response = await _http.get(
+        enteredUri.replace(path: _endpoints.serverDiscoveryPath),
+      );
+    } on AppException {
+      // Already recorded to diagnostics by the client.
+      return entered;
+    }
     if (response.statusCode != 200) {
       return entered;
     }

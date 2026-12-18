@@ -117,10 +117,14 @@ class LoginController extends SafeNotifier {
     return _guarded<IdentityProvider?>(() async {
       final entered = serverUrl.trim();
       final url = await _authCoordinator.discoverServerUrl(entered);
+      // Closing the screen abandons the remaining requests.
+      if (isDisposed) return null;
       _serverUrl = url;
       // An older server is refused before anything else is asked of it.
       await _authCoordinator.ensureServerSupported(url);
+      if (isDisposed) return null;
       final settings = await _authCoordinator.getServerSettings(url);
+      if (isDisposed) return null;
 
       List<IdentityProvider> providers = const [];
       if (settings.ssoEnabled) {
@@ -138,6 +142,7 @@ class LoginController extends SafeNotifier {
         }
       }
 
+      if (isDisposed) return null;
       _serverSettings = settings;
       _availableIdPs = providers;
       _discoveredServerUrl =
@@ -214,6 +219,8 @@ class LoginController extends SafeNotifier {
   }
 
   void backToServerStep() {
+    // A browser sign-in still open belongs to the server being left.
+    clearSsoPkce();
     _isStep2 = false;
     _availableIdPs = const [];
     _serverSettings = null;

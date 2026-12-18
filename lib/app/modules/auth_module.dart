@@ -73,7 +73,7 @@ class AuthModule {
 
   /// Finds the server a typed domain points at.
   late final ServerDiscoveryService serverDiscovery = ServerDiscoveryService(
-    http: http,
+    client: http,
     config: _infra.config,
     endpoints: _infra.endpoints,
     diagnostics: _infra.diagnostics,

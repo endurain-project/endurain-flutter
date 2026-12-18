@@ -71,6 +71,60 @@ void main() {
       controller.dispose();
     });
 
+    test('asks the server nothing once disposed during discovery', () async {
+      final discovery = Completer<http.Response>();
+      final controller = LoginController(
+        authCoordinator: _repository(
+          storage: SecureStorageService(),
+          client: MockClient((_) async => fail('No request expected.')),
+          discovery: discovery.future,
+          serverVersion: 'unreadable',
+        ),
+        appLinksService: const EmptyAppLinksService(),
+      );
+      final errors = <Object>[];
+      controller.startSsoCallbackListener(
+        onLoginSuccess: () {},
+        onError: errors.add,
+      );
+
+      final submitted = controller.submitServerUrl('https://example.test');
+      controller.dispose();
+      discovery.complete(http.Response('', 404));
+
+      expect(await submitted, isNull);
+      // The unreadable version would be reported had it been asked for.
+      expect(errors, isEmpty);
+    });
+
+    test('drops a pending SSO sign-in with the server it was for', () async {
+      final appLinks = FakeAppLinksService();
+      final controller = LoginController(
+        authCoordinator: _repository(
+          storage: SecureStorageService(),
+          client: MockClient((_) async => fail('No request expected.')),
+        ),
+        appLinksService: appLinks,
+      );
+      controller.startSsoCallbackListener(
+        onLoginSuccess: () => fail('Login should not complete.'),
+        onError: (error) => fail(error.toString()),
+      );
+      await controller.beginSsoLogin(
+        const IdentityProviderFixture().provider,
+        serverUrl: 'https://example.test',
+      );
+
+      controller.backToServerStep();
+      appLinks.add(
+        Uri.parse('com.endurain.endurain:/auth/sso/callback?session_id=late'),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      controller.dispose();
+      await appLinks.close();
+    });
+
     test('shows MFA input when local login requires MFA', () async {
       final storage = SecureStorageService();
       final controller = LoginController(
@@ -1283,6 +1337,7 @@ AuthCoordinator _repository({
   required SecureStorageService storage,
   required http.Client client,
   String serverVersion = 'v0.22.0',
+  Future<http.Response>? discovery,
 }) {
   // One shared sign-in flow, as the app wires it: an SSO sign-in with MFA
   // continues at AuthService.verifyMfa.
@@ -1307,8 +1362,10 @@ AuthCoordinator _repository({
       signInFlow: flow,
     ),
     serverDiscoveryService: ServerDiscoveryService(
-      http: BaseHttpClient(
-        httpClient: MockClient((_) async => http.Response('', 404)),
+      client: BaseHttpClient(
+        httpClient: MockClient(
+          (_) async => discovery ?? http.Response('', 404),
+        ),
       ),
     ),
     serverSettingsService: ServerSettingsService(

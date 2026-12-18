@@ -87,9 +87,13 @@ void main() {
       tester,
     ) async {
       final requestedHosts = <String>{};
+      final signIns = <String>[];
       final controller = _controller(
         client: MockClient((request) async {
           requestedHosts.add(request.url.host);
+          if (request.url.path == ApiEndpoints.defaults.tokenEndpoint) {
+            signIns.add('${request.method} ${request.url.host}');
+          }
           if (request.url.path ==
               ApiEndpoints.defaults.serverSettingsEndpoint) {
             return http.Response('{"local_login_enabled":true}', 200);
@@ -121,6 +125,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(requestedHosts, {'endurain.example.test'});
+      expect(signIns, ['POST endurain.example.test']);
 
       controller.dispose();
     });
@@ -603,7 +608,7 @@ LoginController _controller({
       authService: AuthService(storage: storage, httpClient: client),
       ssoService: SsoService(storage: storage, httpClient: client),
       serverDiscoveryService: ServerDiscoveryService(
-        http: BaseHttpClient(
+        client: BaseHttpClient(
           httpClient: MockClient(
             (_) async => discoveryDocument == null
                 ? http.Response('', 404)
