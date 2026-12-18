@@ -28,6 +28,14 @@ object WatchProtocol {
     /** Mirrors `WatchSessionHandoff.currentPayloadVersion` in Dart. */
     const val PAYLOAD_VERSION = 3
 
+    /**
+     * The version of the settings item, apart from [PAYLOAD_VERSION] so a
+     * handoff change leaves an older watch app reading the phone's settings.
+     * Bump it only when the settings item changes in a way an older watch
+     * cannot read; `settingsVersion` in `WatchProtocol.swift` mirrors it.
+     */
+    const val SETTINGS_VERSION = 2
+
     /** Mirrors the Dart `WatchSource.wearOs` name. */
     const val SOURCE = "wearOs"
 
@@ -107,6 +115,9 @@ object WatchProtocol {
      * nor acknowledged. Dart and Swift apply the same rule.
      */
     fun isSupportedVersion(version: Int?): Boolean = version == null || version <= PAYLOAD_VERSION
+
+    /** [isSupportedVersion] for the settings item, against [SETTINGS_VERSION]. */
+    fun isSupportedSettingsVersion(version: Int?): Boolean = version == null || version <= SETTINGS_VERSION
 
     /** [value] when it is a measurement system this build knows, otherwise null. */
     fun knownMeasurementSystem(value: Any?): String? =

@@ -580,7 +580,7 @@ final class WatchProtocolTests: XCTestCase {
     func testAutoPauseSettingsNeedADelayOfASecondOrMore() {
         func settings(delay: Int) -> WatchAutoPauseSettings? {
             return WatchProtocol.autoPauseSettings(in: [
-                WatchProtocol.keyVersion: WatchProtocol.payloadVersion,
+                WatchProtocol.keyVersion: WatchProtocol.settingsVersion,
                 WatchProtocol.keyAutoPauseEnabled: true,
                 WatchProtocol.keyAutoPauseDelaySeconds: delay,
             ])

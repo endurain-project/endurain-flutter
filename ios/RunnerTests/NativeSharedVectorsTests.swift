@@ -470,6 +470,7 @@ final class NativeSharedVectorsTests: XCTestCase {
     XCTAssertEqual(
       ActiveActivitySessionData.schemaVersionValue, int(constants["sessionSchemaVersion"]))
     XCTAssertEqual(WatchProtocol.sessionSchemaVersion, int(constants["sessionSchemaVersion"]))
+    XCTAssertEqual(WatchProtocol.settingsVersion, int(constants["watchSettingsVersion"]))
     XCTAssertEqual(
       ActivityAnnouncementController.minTimeAnnouncementIntervalSeconds,
       int(constants["announcementMinTimeIntervalSeconds"]))

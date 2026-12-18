@@ -22,7 +22,7 @@ private const val PROFILE_ID = "https://endurain.example.test#0b7f1c2e-4d5a-4e6b
 @Config(sdk = [35], application = Application::class)
 class PhoneSettingsTest {
     private fun item(
-        version: Int? = WatchProtocol.PAYLOAD_VERSION,
+        version: Int? = WatchProtocol.SETTINGS_VERSION,
         measurementSystem: String? = null,
         splitIntervals: String? = null,
         connectionOrigin: String? = null,
@@ -102,7 +102,15 @@ class PhoneSettingsTest {
 
     @Test
     fun anItemFromANewerPhoneAppIsNotRead() {
-        assertNull(item(version = WatchProtocol.PAYLOAD_VERSION + 1, measurementSystem = "imperial").phoneSettings())
+        assertNull(item(version = WatchProtocol.SETTINGS_VERSION + 1, measurementSystem = "imperial").phoneSettings())
+    }
+
+    @Test
+    fun theSettingsKeepTheirOwnVersionSoAnOlderWatchReadsThem() {
+        // A phone with newer handoffs still writes settings an older watch reads.
+        assertTrue(WatchProtocol.SETTINGS_VERSION < WatchProtocol.PAYLOAD_VERSION)
+        assertEquals(true, item(version = WatchProtocol.SETTINGS_VERSION).phoneSettings()?.autoPauseEnabled)
+        assertNull(item(version = WatchProtocol.PAYLOAD_VERSION).phoneSettings())
     }
 
     @Test

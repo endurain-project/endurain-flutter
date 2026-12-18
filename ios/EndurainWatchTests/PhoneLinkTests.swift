@@ -206,7 +206,7 @@ final class PhoneLinkTests: XCTestCase {
         ))
 
         var newer = WatchProtocol.settingsContext(WatchSettings(autoPause: .disabled, measurementSystem: nil))
-        newer[WatchProtocol.keyVersion] = WatchProtocol.payloadVersion + 1
+        newer[WatchProtocol.keyVersion] = WatchProtocol.settingsVersion + 1
         link.receive(applicationContext: newer)
         link.receive(applicationContext: ["autoPauseEnabled": false])
         link.receive(applicationContext: [:])
@@ -222,7 +222,7 @@ final class PhoneLinkTests: XCTestCase {
         makeLink().receive(applicationContext: WatchProtocol.settingsContext(settings))
 
         var newer = WatchProtocol.settingsContext(WatchSettings(autoPause: .disabled, measurementSystem: nil))
-        newer[WatchProtocol.keyVersion] = WatchProtocol.payloadVersion + 1
+        newer[WatchProtocol.keyVersion] = WatchProtocol.settingsVersion + 1
         makeLink().receive(applicationContext: newer)
         XCTAssertEqual(makeLink().splitIntervals, splits)
 
