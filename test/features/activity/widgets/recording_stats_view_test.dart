@@ -1,5 +1,6 @@
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/models/split_interval.dart';
 import 'package:endurain/features/activity/services/activity_stats_formatter.dart';
 import 'package:endurain/features/activity/services/split_tracker.dart';
@@ -108,5 +109,46 @@ void main() {
 
     expect(find.text(formatter.formatDistance(420)), findsOneWidget);
     expect(find.text('-'), findsWidgets);
+  });
+
+  testWidgets('leaves the lap row out until a lap is marked', (tester) async {
+    await pump(tester, state());
+
+    expect(find.text(l10n.activityLapLast), findsNothing);
+  });
+
+  testWidgets('shows the running lap beside the last lap', (tester) async {
+    final startedAt = DateTime.utc(2026, 3);
+    await pump(
+      tester,
+      state()
+          .copyWith(startedAt: startedAt)
+          .withLap(
+            RecordingLapMark(
+              at: startedAt.add(const Duration(seconds: 300)),
+              elapsedSeconds: 300,
+            ),
+          )
+          .withLap(
+            RecordingLapMark(
+              at: startedAt.add(const Duration(seconds: 700)),
+              elapsedSeconds: 700,
+            ),
+          ),
+    );
+
+    // 754 s recorded: lap 3 has run 54 s since the mark at 700 s, and lap 2
+    // closed after 400 s.
+    final noDistance = formatter.formatDistance(0);
+    expect(find.text(l10n.activityLapNumber(3)), findsOneWidget);
+    expect(
+      find.text(l10n.activityLapProgress('0:54', noDistance)),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.activityLapLast), findsOneWidget);
+    expect(
+      find.text(l10n.activityLapProgress('6:40', noDistance)),
+      findsOneWidget,
+    );
   });
 }

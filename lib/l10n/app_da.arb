@@ -695,6 +695,12 @@
   "recordingViewStats": "Statistik",
   "activitySplitCurrent": "Nuværende split",
   "activitySplitLast": "Seneste split",
+  "activityLap": "Omgang",
+  "activityLapNumber": "Omgang {number}",
+  "activityLapLast": "Seneste omgang",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Omgange",
   "recordingScreenSettingsTitle": "Optagelsesskærm",
   "recordingScreenSettingsSubtitle": "Hvad en optagelse viser, når den starter",
   "recordingScreenSettingsDescription": "Vælg den visning, en ny optagelse starter med. Du kan til enhver tid skifte mellem statistik og kort; det ændrer ikke denne indstilling.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Intet tempo"
+  "audioAnnouncementsNoPace": "Intet tempo",
+  "audioAnnouncementsSpokenLap": "Omgang {lap}. Tid {duration}. Distance {distance}. {lapMetric}."
 }

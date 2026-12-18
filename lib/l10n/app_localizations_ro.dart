@@ -1865,6 +1865,34 @@ class AppLocalizationsRo extends AppLocalizations {
   String get activitySplitLast => 'Ultimul segment';
 
   @override
+  String get activityLap => 'Tură';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Tura $number';
+  }
+
+  @override
+  String get activityLapLast => 'Ultima tură';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Ture';
+
+  @override
   String get recordingScreenSettingsTitle => 'Ecranul de înregistrare';
 
   @override
@@ -1905,4 +1933,14 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Fără ritm';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Tura $lap. Timp $duration. Distanță $distance. $lapMetric.';
+  }
 }

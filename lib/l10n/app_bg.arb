@@ -695,6 +695,12 @@
   "recordingViewStats": "Статистика",
   "activitySplitCurrent": "Текущ интервал",
   "activitySplitLast": "Последен интервал",
+  "activityLap": "Обиколка",
+  "activityLapNumber": "Обиколка {number}",
+  "activityLapLast": "Последна обиколка",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Обиколки",
   "recordingScreenSettingsTitle": "Екран за запис",
   "recordingScreenSettingsSubtitle": "Какво показва записът при стартиране",
   "recordingScreenSettingsDescription": "Изберете изгледа, с който започва нов запис. Можете да превключвате между статистиката и картата по всяко време; превключването не променя тази настройка.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Няма темпо"
+  "audioAnnouncementsNoPace": "Няма темпо",
+  "audioAnnouncementsSpokenLap": "Обиколка {lap}. Време {duration}. Разстояние {distance}. {lapMetric}."
 }

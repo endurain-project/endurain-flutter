@@ -5,6 +5,7 @@ import 'package:endurain/core/location/location_settings.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:geolocator/geolocator.dart';
@@ -145,6 +146,33 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
       details: {'segmentIndex': resumed.currentSegmentIndex},
     );
     _startStream();
+  }
+
+  /// Mirrors the native `LapMarks.mark`: ignores a press within a second of
+  /// the previous mark (or the start) or adding no moving second to it.
+  @override
+  Future<ActiveActivitySession> markLap() async {
+    final session = _session;
+    if (session == null || !session.isActive) {
+      throw StateError('No active session to mark a lap in.');
+    }
+    final now = _now();
+    final elapsedSeconds = _elapsedDurationSeconds(session, now);
+    final previous = session.laps.isEmpty ? null : session.laps.last;
+    if (now.difference(previous?.at ?? session.startedAt) <
+            const Duration(seconds: 1) ||
+        elapsedSeconds <= (previous?.elapsedSeconds ?? 0)) {
+      return session;
+    }
+    final marked = session.copyWith(
+      laps: [
+        ...session.laps,
+        RecordingLapMark(at: now, elapsedSeconds: elapsedSeconds),
+      ],
+    );
+    _session = marked;
+    await _store.saveSession(marked);
+    return marked;
   }
 
   @override

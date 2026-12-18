@@ -1830,6 +1830,34 @@ class AppLocalizationsSv extends AppLocalizations {
   String get activitySplitLast => 'Senaste delsträcka';
 
   @override
+  String get activityLap => 'Varv';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Varv $number';
+  }
+
+  @override
+  String get activityLapLast => 'Senaste varv';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Varv';
+
+  @override
   String get recordingScreenSettingsTitle => 'Inspelningsvy';
 
   @override
@@ -1870,4 +1898,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Inget tempo';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Varv $lap. Tid $duration. Distans $distance. $lapMetric.';
+  }
 }

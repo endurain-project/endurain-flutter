@@ -1832,6 +1832,34 @@ class AppLocalizationsNb extends AppLocalizations {
   String get activitySplitLast => 'Forrige delstrekning';
 
   @override
+  String get activityLap => 'Runde';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Runde $number';
+  }
+
+  @override
+  String get activityLapLast => 'Forrige runde';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Runder';
+
+  @override
   String get recordingScreenSettingsTitle => 'Opptaksskjerm';
 
   @override
@@ -1872,4 +1900,14 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Intet tempo';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Runde $lap. Tid $duration. Distanse $distance. $lapMetric.';
+  }
 }

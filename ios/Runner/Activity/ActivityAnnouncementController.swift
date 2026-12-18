@@ -127,6 +127,36 @@ final class ActivityAnnouncementController {
         speak([message], state: announcementState)
     }
 
+    /// Speaks the lap a Lap press closed, when announcements are on and a
+    /// lap sentence is configured, and starts the next lap at the current
+    /// distance and the press's moving seconds. [session] is the session
+    /// with the press's mark last in `laps`. Makes the new lap start durable
+    /// before the speech, like threshold progress, so a collection restart
+    /// (which restores the stored state) measures the next lap from it.
+    func announceLap(session: ActiveActivitySessionData) async {
+        guard let mark = session.laps.last,
+              let announcementState = await currentState() else {
+            return
+        }
+        let distanceMeters = announcementState.cumulativeDistanceMeters
+        let lapStarted = announcementState.copyWith(
+            lapStartDistanceMeters: distanceMeters,
+            lapStartElapsedSeconds: mark.elapsedSeconds
+        )
+        guard await checkpoint(lapStarted, persistBeforeSpeech: true),
+              announcementState.enabled,
+              !announcementState.lapMessageTemplate
+                .trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return
+        }
+        speak([AnnouncementSpeechBuilder.buildLap(
+            state: announcementState,
+            lap: session.laps.count,
+            distanceMeters: max(0, distanceMeters - announcementState.lapStartDistanceMeters),
+            elapsedSeconds: max(0, mark.elapsedSeconds - announcementState.lapStartElapsedSeconds)
+        )], state: announcementState)
+    }
+
     /// Makes in-memory progress durable, for a collection stop or pause.
     func flush() async {
         let uptime = Self.uptime()

@@ -9,9 +9,10 @@ import Foundation
 /// Channel names, method names, and payload keys mirror
 /// `NativeActivityRecorderChannelContract` and the Android
 /// `ActivityRecorderChannel`. Lifecycle transitions (start/pause/resume/stop/
-/// discard) are owned here; point batches and collection failures are emitted
-/// by the recorder via `ActivityRecorderCoordinator`. Drain/recover read
-/// from the durable `ActiveActivityStore`.
+/// discard) and Lap presses are owned here; point batches and collection
+/// failures are emitted by the recorder via `ActivityRecorderCoordinator`.
+/// Drain/recover read from the durable `ActiveActivityStore`. The spoken
+/// preview and countdown cues are in `ActivityRecorderChannel+Speech.swift`.
 ///
 /// Every method that touches the recording runs as an operation of the
 /// recorder's pipeline, in the order Dart called it and in order with the
@@ -97,6 +98,8 @@ final class ActivityRecorderChannel:
             pipeline.enqueue { await self.handleAppendSensorSample(call, result: result) }
         case ActivityRecorderChannel.methodDrainSensorSamples:
             pipeline.enqueue { await self.handleDrainSensorSamples(call, result: result) }
+        case ActivityRecorderChannel.methodMarkLap:
+            pipeline.enqueue { await self.handleMarkLap(call, result: result) }
         case ActivityRecorderChannel.methodRecover:
             pipeline.enqueue { result(await self.recorder.recoverActiveSession()?.toMap()) }
         case ActivityRecorderChannel.methodSpeakPreview:
@@ -292,6 +295,30 @@ final class ActivityRecorderChannel:
         result(nil)
     }
 
+    /// Records a Lap press on the recording or paused session and replies
+    /// with the session, unchanged when `LapMarks` ignores the press. The lap
+    /// is announced after the reply, in the same pipeline operation, so the
+    /// announcement state changes in order with the fixes.
+    private func handleMarkLap(_ call: FlutterMethodCall, result: @escaping FlutterResult) async {
+        guard isSupportedVersion(call.arguments as? [String: Any]) else {
+            result(FlutterError(code: Self.errorVersion, message: "Unsupported payload version", details: nil))
+            return
+        }
+        guard let session = await store.loadSession(), session.isActive else {
+            result(FlutterError(code: Self.errorState, message: "No active session", details: nil))
+            return
+        }
+        guard let marked = LapMarks.mark(session: session, nowMillis: LocationFixPolicy.nowMillis()) else {
+            result(session.toMap())
+            return
+        }
+        guard await persistSession(marked, result: result) else {
+            return
+        }
+        result(marked.toMap())
+        await recorder.announcements.announceLap(session: marked)
+    }
+
     private func persistSession(
         _ session: ActiveActivitySessionData,
         result: FlutterResult
@@ -387,36 +414,11 @@ final class ActivityRecorderChannel:
         }
     }
 
-    private func isSupportedVersion(_ arguments: [String: Any]?) -> Bool {
+    func isSupportedVersion(_ arguments: [String: Any]?) -> Bool {
         guard let version = JsonScalar.int(arguments?["version"]) else {
             return true
         }
         return version == ActivityRecorderChannel.payloadVersion
-    }
-
-    /// Speaks one sample announcement so the user can verify the device has a
-    /// working speech engine, at an audible volume, in the expected language.
-    /// Deliberately independent of the recorder lifecycle: it never touches the
-    /// durable store, so a preview cannot disturb an in-progress recording.
-    private func handleSpeakPreview(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
-        let arguments = call.arguments as? [String: Any]
-        if !isSupportedVersion(arguments) {
-            result(FlutterError(code: Self.errorVersion, message: "Unsupported payload version", details: nil))
-            return
-        }
-        guard
-            let announcements = arguments?["audioAnnouncements"] as? [String: Any],
-            let state = AnnouncementStateData.fromStartArguments(announcements)
-        else {
-            result(FlutterError(code: Self.errorArgs, message: "Missing audioAnnouncements", details: nil))
-            return
-        }
-        AudioAnnouncer.shared.speak(
-            AnnouncementSpeechBuilder.buildPreview(state: state),
-            duck: state.duckOtherAudio,
-            languageTag: state.languageTag
-        )
-        result(nil)
     }
 
     /// Shows the formatted distance and pace or speed of the recording on its
@@ -438,29 +440,7 @@ final class ActivityRecorderChannel:
         }
     }
 
-    /// Speaks one short start-countdown cue. Like the preview, it never
-    /// touches the durable store.
-    private func handleSpeakCue(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
-        let arguments = call.arguments as? [String: Any]
-        if !isSupportedVersion(arguments) {
-            result(FlutterError(code: Self.errorVersion, message: "Unsupported payload version", details: nil))
-            return
-        }
-        guard
-            let text = arguments?["text"] as? String,
-            !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-            let languageTag = arguments?["languageTag"] as? String,
-            !languageTag.isEmpty
-        else {
-            result(FlutterError(code: Self.errorArgs, message: "Missing text or languageTag", details: nil))
-            return
-        }
-        let duck = arguments?["duckOtherAudio"] as? Bool ?? true
-        AudioAnnouncer.shared.speak(text, duck: duck, languageTag: languageTag)
-        result(nil)
-    }
-
-    static let payloadVersion = 7
+    static let payloadVersion = 8
 
     static let methodChannelName = "endurain/activity_recorder/methods"
     static let eventChannelName = "endurain/activity_recorder/events"
@@ -479,6 +459,7 @@ final class ActivityRecorderChannel:
     static let methodBeginStartWarmUp = "beginStartWarmUp"
     static let methodEndStartWarmUp = "endStartWarmUp"
     static let methodUpdateLiveActivity = "updateLiveActivity"
+    static let methodMarkLap = "markLap"
 
     static let errorArgs = "invalid_arguments"
     static let errorState = "invalid_state"

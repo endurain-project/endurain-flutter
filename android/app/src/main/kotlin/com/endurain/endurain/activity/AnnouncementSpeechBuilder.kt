@@ -50,15 +50,7 @@ object AnnouncementSpeechBuilder {
         distanceMeters: Double,
         elapsedSeconds: Int,
     ): String {
-        val displayDistance = if (state.useImperialUnits) {
-            distanceMeters / METERS_PER_MILE
-        } else {
-            distanceMeters / METERS_PER_KILOMETER
-        }
-        val distanceText = state.distanceUnitTemplate.replace(
-            PLACEHOLDER_VALUE,
-            formatDecimal(displayDistance, state.languageTag),
-        )
+        val distanceText = formatDistance(state, distanceMeters)
         val durationText = formatClock(elapsedSeconds)
         val lapMetricText = buildMetricText(
             state,
@@ -76,6 +68,26 @@ object AnnouncementSpeechBuilder {
             .replace(PLACEHOLDER_DURATION, durationText)
             .replace(PLACEHOLDER_LAP_METRIC, lapMetricText)
             .replace(PLACEHOLDER_OVERALL_METRIC, overallMetricText)
+    }
+
+    /**
+     * Builds the sentence for a Lap press from [AnnouncementStateData.lapMessageTemplate].
+     *
+     * @param lap the number of the lap that closed, from 1.
+     * @param distanceMeters the lap's distance.
+     * @param elapsedSeconds the lap's moving time.
+     */
+    fun buildLap(
+        state: AnnouncementStateData,
+        lap: Int,
+        distanceMeters: Double,
+        elapsedSeconds: Int,
+    ): String {
+        return state.lapMessageTemplate
+            .replace(PLACEHOLDER_LAP, lap.toString())
+            .replace(PLACEHOLDER_DISTANCE, formatDistance(state, distanceMeters))
+            .replace(PLACEHOLDER_DURATION, formatClock(elapsedSeconds))
+            .replace(PLACEHOLDER_LAP_METRIC, buildMetricText(state, distanceMeters, elapsedSeconds))
     }
 
     /**
@@ -155,6 +167,19 @@ object AnnouncementSpeechBuilder {
         return formatDecimal(unitsPerHour, state.languageTag)
     }
 
+    /** [distanceMeters] in the state's unit, in its distance template. */
+    private fun formatDistance(state: AnnouncementStateData, distanceMeters: Double): String {
+        val displayDistance = if (state.useImperialUnits) {
+            distanceMeters / METERS_PER_MILE
+        } else {
+            distanceMeters / METERS_PER_KILOMETER
+        }
+        return state.distanceUnitTemplate.replace(
+            PLACEHOLDER_VALUE,
+            formatDecimal(displayDistance, state.languageTag),
+        )
+    }
+
     /** One decimal place, using [languageTag]'s decimal separator. */
     private fun formatDecimal(value: Double, languageTag: String): String {
         val locale = if (languageTag.isBlank()) {
@@ -184,6 +209,7 @@ object AnnouncementSpeechBuilder {
     }
 
     private const val PLACEHOLDER_VALUE = "{value}"
+    private const val PLACEHOLDER_LAP = "{lap}"
     private const val PLACEHOLDER_DISTANCE = "{distance}"
     private const val PLACEHOLDER_DURATION = "{duration}"
     private const val PLACEHOLDER_LAP_METRIC = "{lapMetric}"

@@ -236,6 +236,11 @@ abstract class ActivityLocationRecorder {
   /// Stops collection and marks the active session as completed.
   Future<void> stop();
 
+  /// Records a Lap press in the active session and returns the session with
+  /// its laps. A press within a second of the previous mark, or adding no
+  /// moving time to it, is ignored and returns the session unchanged.
+  Future<ActiveActivitySession> markLap();
+
   /// Cancels collection and clears the active session and its points.
   Future<void> discard();
 

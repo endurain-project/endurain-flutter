@@ -3,6 +3,7 @@ import 'package:endurain/core/utils/json_parsing.dart';
 import 'package:endurain/core/utils/sqlite_database_handle.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/repositories/activity_database_schema.dart';
 import 'package:endurain/features/activity/repositories/local_activity_store.dart';
 import 'package:flutter/foundation.dart';
@@ -24,6 +25,7 @@ class SqfliteActivityStore implements LocalActivityStore {
 
   static const String _dbFileName = 'activity.db';
   static const String _tableActivity = ActivityDatabaseSchema.activityTable;
+  static const String _tableLaps = ActivityDatabaseSchema.lapTable;
 
   final DatabaseFactory? _databaseFactory;
   final String? _databasePath;
@@ -75,6 +77,55 @@ class SqfliteActivityStore implements LocalActivityStore {
   }
 
   @override
+  Future<void> upsertWithLaps(
+    LocalActivityRecord record,
+    List<RecordingLap> laps,
+  ) async {
+    final db = await _open();
+    await db.transaction((txn) async {
+      await txn.insert(
+        _tableActivity,
+        _toRow(record),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await txn.delete(
+        _tableLaps,
+        where: 'record_id = ?',
+        whereArgs: [record.id],
+      );
+      for (final (index, lap) in laps.indexed) {
+        await txn.insert(_tableLaps, {
+          'record_id': record.id,
+          'lap_index': index,
+          'started_at': lap.startedAt.toUtcIso8601(),
+          'duration_seconds': lap.durationSeconds,
+          'distance_meters': lap.distanceMeters,
+        });
+      }
+    });
+  }
+
+  @override
+  Future<List<RecordingLap>> getLaps(String id) async {
+    final db = await _open();
+    final rows = await db.query(
+      _tableLaps,
+      where: 'record_id = ?',
+      whereArgs: [id],
+      orderBy: 'lap_index ASC',
+    );
+    return [
+      for (final row in rows)
+        RecordingLap(
+          number: (row['lap_index']! as int) + 1,
+          startedAt: jsonDateTime(row['started_at'])!,
+          durationSeconds: row['duration_seconds']! as int,
+          distanceMeters: (row['distance_meters']! as num).toDouble(),
+        ),
+    ];
+  }
+
+  @override
   Future<bool> updateIfPresent(LocalActivityRecord record) async {
     final db = await _open();
     return await db.update(
@@ -89,13 +140,19 @@ class SqfliteActivityStore implements LocalActivityStore {
   @override
   Future<void> delete(String id) async {
     final db = await _open();
-    await db.delete(_tableActivity, where: 'id = ?', whereArgs: [id]);
+    await db.transaction((txn) async {
+      await txn.delete(_tableLaps, where: 'record_id = ?', whereArgs: [id]);
+      await txn.delete(_tableActivity, where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   @override
   Future<void> deleteAll() async {
     final db = await _open();
-    await db.delete(_tableActivity);
+    await db.transaction((txn) async {
+      await txn.delete(_tableLaps);
+      await txn.delete(_tableActivity);
+    });
   }
 
   @override

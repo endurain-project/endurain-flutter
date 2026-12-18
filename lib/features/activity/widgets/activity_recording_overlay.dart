@@ -329,6 +329,7 @@ class _ActivityRecordingOverlayState extends State<ActivityRecordingOverlay> {
         onPause: _activityController.pause,
         onResume: _activityController.resume,
         onStop: _confirmStopActivity,
+        onLap: _activityController.markLap,
         uploadStatus: _activityController.uploadStatus,
         uploadError: _activityController.uploadError,
         onRetryUpload: _activityController.uploadCompletedGpx,

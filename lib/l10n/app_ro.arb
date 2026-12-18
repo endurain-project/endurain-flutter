@@ -695,6 +695,12 @@
   "recordingViewStats": "Statistici",
   "activitySplitCurrent": "Segmentul curent",
   "activitySplitLast": "Ultimul segment",
+  "activityLap": "Tură",
+  "activityLapNumber": "Tura {number}",
+  "activityLapLast": "Ultima tură",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Ture",
   "recordingScreenSettingsTitle": "Ecranul de înregistrare",
   "recordingScreenSettingsSubtitle": "Ce afișează o înregistrare la pornire",
   "recordingScreenSettingsDescription": "Alege vizualizarea cu care începe o înregistrare nouă. Poți comuta oricând între statistici și hartă; comutarea nu modifică această setare.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Fără ritm"
+  "audioAnnouncementsNoPace": "Fără ritm",
+  "audioAnnouncementsSpokenLap": "Tura {lap}. Timp {duration}. Distanță {distance}. {lapMetric}."
 }

@@ -1849,6 +1849,34 @@ class AppLocalizationsGl extends AppLocalizations {
   String get activitySplitLast => 'Último parcial';
 
   @override
+  String get activityLap => 'Volta';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Volta $number';
+  }
+
+  @override
+  String get activityLapLast => 'Última volta';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Voltas';
+
+  @override
   String get recordingScreenSettingsTitle => 'Pantalla de gravación';
 
   @override
@@ -1889,4 +1917,14 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Sen ritmo';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Volta $lap. Tempo $duration. Distancia $distance. $lapMetric.';
+  }
 }

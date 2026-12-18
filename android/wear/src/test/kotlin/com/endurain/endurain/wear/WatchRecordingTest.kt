@@ -504,7 +504,7 @@ class WatchHandoffBuilderTest {
         assertEquals("wearOs", envelope.getString("source"))
         assertFalse(envelope.has("healthWorkoutId"))
         val session = envelope.getJSONObject("session")
-        assertEquals(3, session.getInt("schemaVersion"))
+        assertEquals(4, session.getInt("schemaVersion"))
         assertEquals("B7E2", session.getString("localSessionId"))
         assertEquals("ride", session.getString("activityType"))
         assertEquals("completed", session.getString("status"))

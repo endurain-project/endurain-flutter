@@ -526,6 +526,98 @@ class ActivityRecorderChannelTest {
         assertEquals("invalid_state", result.errorCode)
     }
 
+    private fun recordingSession(laps: List<LapMarkData> = emptyList()) = ActiveActivitySessionData(
+        localSessionId = "recording_session",
+        activityType = "run",
+        status = ActiveActivitySessionData.STATUS_RECORDING,
+        startedAt = IsoTime.format(Date(System.currentTimeMillis() - 60_000)),
+        laps = laps,
+    )
+
+    private fun markLap(version: Int = ActivityRecorderChannel.PAYLOAD_VERSION): CapturingResult =
+        CapturingResult().also {
+            channel().callAndWait(MethodCall("markLap", mapOf("version" to version)), it)
+        }
+
+    @Test
+    fun markLapStoresTheMarkAndRepliesWithTheSession() {
+        store.saveSession(recordingSession())
+
+        val result = markLap()
+
+        val stored = store.loadSession()!!
+        assertEquals(1, stored.laps.size)
+        assertTrue(stored.laps.single().elapsedSeconds in 59..61)
+        assertEquals(stored.toMap(), result.value)
+        assertEquals(Looper.getMainLooper().thread, result.thread)
+    }
+
+    @Test
+    fun anIgnoredLapPressRepliesWithTheUnchangedSession() {
+        val session = recordingSession(laps = listOf(LapMarkData(IsoTime.nowUtc(), 60)))
+        store.saveSession(session)
+
+        val result = markLap()
+
+        assertNull(result.errorCode)
+        assertEquals(session.toMap(), result.value)
+        assertEquals(session.laps, store.loadSession()?.laps)
+    }
+
+    @Test
+    fun markLapWithoutAnActiveSessionRepliesWithAnInvalidStateError() {
+        assertEquals("invalid_state", markLap().errorCode)
+
+        store.saveSession(recordingSession().copy(status = ActiveActivitySessionData.STATUS_COMPLETED))
+
+        assertEquals("invalid_state", markLap().errorCode)
+        assertTrue(store.loadSession()!!.laps.isEmpty())
+    }
+
+    @Test
+    fun markLapRejectsAnOtherPayloadVersion() {
+        store.saveSession(recordingSession())
+
+        assertEquals("unsupported_version", markLap(ActivityRecorderChannel.PAYLOAD_VERSION - 1).errorCode)
+        assertTrue(store.loadSession()!!.laps.isEmpty())
+    }
+
+    @Test
+    fun anAcceptedLapPressStartsTheNextLapInTheRunningRecordersAnnouncements() {
+        store.saveSession(recordingSession())
+        store.saveAnnouncementState(
+            AnnouncementStateData(
+                enabled = true,
+                duckOtherAudio = false,
+                intervalUnit = AnnouncementStateData.UNIT_DISTANCE,
+                distanceIntervalMeters = 1000.0,
+                timeIntervalSeconds = 300,
+                useImperialUnits = false,
+                metric = AnnouncementStateData.METRIC_PACE,
+                languageTag = "en-US",
+                distanceUnitTemplate = "{value} km",
+                metricUnitTemplate = "{value} min/km",
+                metricLabel = "Pace",
+                messageTemplate = "{distance}",
+                lapMessageTemplate = "Lap {lap} {distance}",
+                cumulativeDistanceMeters = 1500.0,
+            ),
+        )
+        val controller = Robolectric.buildService(ActivityRecorderService::class.java).create()
+        try {
+            markLap()
+            shadowOf(Looper.getMainLooper()).idle()
+
+            val lapEnd = store.loadSession()!!.laps.single().elapsedSeconds
+            val announcement = store.loadAnnouncementState()!!
+            assertEquals(1500.0, announcement.lapStartDistanceMeters, 0.0)
+            assertEquals(lapEnd, announcement.lapStartElapsedSeconds)
+        } finally {
+            controller.destroy()
+            AudioAnnouncer.shutdown()
+        }
+    }
+
     private class RecordingSink : EventChannel.EventSink {
         val events = mutableListOf<Any?>()
 

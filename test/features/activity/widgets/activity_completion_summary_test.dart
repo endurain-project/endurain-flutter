@@ -1,6 +1,7 @@
 import 'package:endurain/core/localization/app_locales.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/widgets/activity_completion_summary.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
@@ -22,6 +23,53 @@ void main() {
         tester.pumpWidget(
           _TestApp(child: ActivityCompletionSummary(record: record)),
         );
+
+    testWidgets('lists the laps of a recording with laps', (tester) async {
+      final record = _record(
+        activityType: ActivityType.ride,
+        elapsedDurationSeconds: 600,
+        movingDurationSeconds: 600,
+        distanceMeters: 6000,
+        averageSpeedMetersPerSecond: 10,
+        maxSpeedMetersPerSecond: 12,
+      );
+      await pumpSummary(tester, record);
+      expect(find.text(l10n.activityLapsHeading), findsNothing);
+
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityCompletionSummary(
+            record: record,
+            laps: [
+              RecordingLap(
+                number: 1,
+                startedAt: record.startedAt,
+                durationSeconds: 400,
+                distanceMeters: 4000,
+              ),
+              RecordingLap(
+                number: 2,
+                startedAt: record.startedAt.add(const Duration(seconds: 400)),
+                durationSeconds: 200,
+                distanceMeters: 2000,
+              ),
+            ],
+          ),
+        ),
+      );
+
+      // A ride's laps show speed: 10 m/s is 36.0 km/h.
+      expect(find.text(l10n.activityLapsHeading), findsOneWidget);
+      expect(find.text(l10n.activityLapNumber(1)), findsOneWidget);
+      expect(
+        find.text(l10n.activityLapSummary('6:40', '4.00 km', '36.0 km/h')),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l10n.activityLapSummary('3:20', '2.00 km', '36.0 km/h')),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('shows the stored metrics of a ride', (tester) async {
       await pumpSummary(

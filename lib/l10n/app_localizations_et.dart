@@ -1835,6 +1835,34 @@ class AppLocalizationsEt extends AppLocalizations {
   String get activitySplitLast => 'Eelmine lõik';
 
   @override
+  String get activityLap => 'Ring';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Ring $number';
+  }
+
+  @override
+  String get activityLapLast => 'Eelmine ring';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Ringid';
+
+  @override
   String get recordingScreenSettingsTitle => 'Salvestuse ekraan';
 
   @override
@@ -1874,4 +1902,14 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Tempo puudub';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Ring $lap. Aeg $duration. Vahemaa $distance. $lapMetric.';
+  }
 }

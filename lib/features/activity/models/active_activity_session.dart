@@ -4,6 +4,7 @@
 
 import 'package:endurain/core/utils/json_parsing.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 
 /// Lifecycle status of an active (in-progress or recoverable) recording.
 ///
@@ -58,10 +59,11 @@ class ActiveActivitySession {
     this.autoPauseEnabled = false,
     this.autoPauseDelaySeconds = 5,
     this.pausedAutomatically = false,
+    this.laps = const [],
     this.schemaVersion = currentSchemaVersion,
   });
 
-  static const int currentSchemaVersion = 3;
+  static const int currentSchemaVersion = 4;
 
   final String localSessionId;
   final ActivityType activityType;
@@ -109,6 +111,10 @@ class ActiveActivitySession {
   /// preserve that it should show as auto-paused rather than manually paused.
   final bool pausedAutomatically;
 
+  /// The Lap presses so far, oldest first. Absent on sessions persisted
+  /// before schema version 4, which read as no laps.
+  final List<RecordingLapMark> laps;
+
   final int schemaVersion;
 
   Map<String, Object?> toJson() {
@@ -133,6 +139,8 @@ class ActiveActivitySession {
       'autoPauseEnabled': autoPauseEnabled,
       'autoPauseDelaySeconds': autoPauseDelaySeconds,
       'pausedAutomatically': pausedAutomatically,
+      // Absent means no laps, as in a watch handoff, which has none.
+      if (laps.isNotEmpty) 'laps': [for (final lap in laps) lap.toJson()],
     };
   }
 
@@ -170,6 +178,7 @@ class ActiveActivitySession {
       autoPauseEnabled: jsonBool(json['autoPauseEnabled']) ?? false,
       autoPauseDelaySeconds: jsonInt(json['autoPauseDelaySeconds']) ?? 5,
       pausedAutomatically: jsonBool(json['pausedAutomatically']) ?? false,
+      laps: RecordingLapMark.listFromJson(json['laps']),
       schemaVersion: jsonInt(json['schemaVersion']) ?? currentSchemaVersion,
     );
   }

@@ -1850,6 +1850,34 @@ class AppLocalizationsHr extends AppLocalizations {
   String get activitySplitLast => 'Zadnji split';
 
   @override
+  String get activityLap => 'Krug';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Krug $number';
+  }
+
+  @override
+  String get activityLapLast => 'Zadnji krug';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Krugovi';
+
+  @override
   String get recordingScreenSettingsTitle => 'Zaslon snimanja';
 
   @override
@@ -1889,4 +1917,14 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Nema tempa';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Krug $lap. Vrijeme $duration. Udaljenost $distance. $lapMetric.';
+  }
 }

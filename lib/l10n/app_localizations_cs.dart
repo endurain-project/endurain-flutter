@@ -1846,6 +1846,34 @@ class AppLocalizationsCs extends AppLocalizations {
   String get activitySplitLast => 'Poslední úsek';
 
   @override
+  String get activityLap => 'Okruh';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Okruh $number';
+  }
+
+  @override
+  String get activityLapLast => 'Poslední okruh';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Okruhy';
+
+  @override
   String get recordingScreenSettingsTitle => 'Obrazovka záznamu';
 
   @override
@@ -1884,4 +1912,14 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Bez tempa';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Okruh $lap. Čas $duration. Vzdálenost $distance. $lapMetric.';
+  }
 }

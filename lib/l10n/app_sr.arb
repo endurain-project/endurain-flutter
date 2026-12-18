@@ -695,6 +695,12 @@
   "recordingViewStats": "Статистика",
   "activitySplitCurrent": "Тренутна деоница",
   "activitySplitLast": "Последња деоница",
+  "activityLap": "Круг",
+  "activityLapNumber": "Круг {number}",
+  "activityLapLast": "Последњи круг",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Кругови",
   "recordingScreenSettingsTitle": "Екран снимања",
   "recordingScreenSettingsSubtitle": "Шта снимање приказује при покретању",
   "recordingScreenSettingsDescription": "Изаберите приказ којим почиње ново снимање. У сваком тренутку можете да пребацујете између статистике и мапе; пребацивање не мења ово подешавање.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Нема темпа"
+  "audioAnnouncementsNoPace": "Нема темпа",
+  "audioAnnouncementsSpokenLap": "Круг {lap}. Време {duration}. Раздаљина {distance}. {lapMetric}."
 }

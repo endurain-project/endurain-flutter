@@ -1849,6 +1849,34 @@ class AppLocalizationsBg extends AppLocalizations {
   String get activitySplitLast => 'Последен интервал';
 
   @override
+  String get activityLap => 'Обиколка';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Обиколка $number';
+  }
+
+  @override
+  String get activityLapLast => 'Последна обиколка';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Обиколки';
+
+  @override
   String get recordingScreenSettingsTitle => 'Екран за запис';
 
   @override
@@ -1888,4 +1916,14 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Няма темпо';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Обиколка $lap. Време $duration. Разстояние $distance. $lapMetric.';
+  }
 }

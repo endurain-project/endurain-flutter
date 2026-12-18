@@ -695,6 +695,12 @@
   "recordingViewStats": "Statisztika",
   "activitySplitCurrent": "Aktuális szakasz",
   "activitySplitLast": "Utolsó szakasz",
+  "activityLap": "Kör",
+  "activityLapNumber": "{number}. kör",
+  "activityLapLast": "Utolsó kör",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Körök",
   "recordingScreenSettingsTitle": "Rögzítési képernyő",
   "recordingScreenSettingsSubtitle": "Mit mutat a rögzítés indításkor",
   "recordingScreenSettingsDescription": "Válassza ki a nézetet, amellyel egy új rögzítés indul. Bármikor válthat a statisztika és a térkép között; a váltás nem módosítja ezt a beállítást.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Nincs tempó"
+  "audioAnnouncementsNoPace": "Nincs tempó",
+  "audioAnnouncementsSpokenLap": "{lap}. kör. Idő {duration}. Távolság {distance}. {lapMetric}."
 }

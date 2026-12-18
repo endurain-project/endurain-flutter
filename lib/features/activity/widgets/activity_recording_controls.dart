@@ -29,6 +29,7 @@ class ActivityRecordingControls extends StatelessWidget {
     required this.onPause,
     required this.onResume,
     required this.onStop,
+    this.onLap,
     this.completedRecord,
     this.uploadStatus = ActivityUploadStatus.idle,
     this.uploadError,
@@ -55,6 +56,10 @@ class ActivityRecordingControls extends StatelessWidget {
   final VoidCallback? onPause;
   final VoidCallback? onResume;
   final VoidCallback? onStop;
+
+  /// Closes the running lap. The button shows for an active recording and is
+  /// enabled only while it records.
+  final VoidCallback? onLap;
   final ActivityUploadStatus uploadStatus;
   final AppException? uploadError;
   final VoidCallback? onRetryUpload;
@@ -174,7 +179,10 @@ class ActivityRecordingControls extends StatelessWidget {
         ...errorWidgets,
         if (state.status == ActivityRecordingStatus.completed &&
             completedRecord != null)
-          ActivityCompletionSummary(record: completedRecord)
+          ActivityCompletionSummary(
+            record: completedRecord,
+            laps: state.recordingLaps,
+          )
         else
           ActivityStatsDisplay(state: state),
         ?autoPausedIndicator,
@@ -361,6 +369,7 @@ class ActivityRecordingControls extends StatelessWidget {
     switch (state.status) {
       case ActivityRecordingStatus.recording:
         return [
+          _lapButton(l10n, onLap),
           _controlButton(
             label: l10n.activityPause,
             materialIcon: Icons.pause,
@@ -379,6 +388,7 @@ class ActivityRecordingControls extends StatelessWidget {
       case ActivityRecordingStatus.paused:
       case ActivityRecordingStatus.failed when state.canRecover:
         return [
+          _lapButton(l10n, null),
           _controlButton(
             label: l10n.activityResume,
             materialIcon: Icons.play_arrow,
@@ -426,6 +436,16 @@ class ActivityRecordingControls extends StatelessWidget {
     }
     return state.lastError?.localizedMessage(l10n) ??
         l10n.activityRecordingFailed;
+  }
+
+  Widget _lapButton(AppLocalizations l10n, VoidCallback? onPressed) {
+    return _controlButton(
+      label: l10n.activityLap,
+      materialIcon: Icons.flag,
+      cupertinoIcon: CupertinoIcons.flag_fill,
+      onPressed: onPressed,
+      variant: AdaptiveButtonVariant.secondary,
+    );
   }
 
   Widget _controlButton({

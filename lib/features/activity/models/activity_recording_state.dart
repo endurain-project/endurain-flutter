@@ -3,6 +3,7 @@ import 'package:endurain/features/activity/models/activity_recording_error.dart'
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
 import 'package:endurain/features/activity/models/recorded_track.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 
 /// Ephemeral UI/recording status used by [ActivityRecordingState], the live
 /// state pushed to the controller/screen during a session. The durable,
@@ -32,6 +33,7 @@ class ActivityRecordingState {
     this.currentPowerWatts,
     this.currentCadenceRpm,
     this.isAutoPaused = false,
+    this.laps = const [],
     RecordedTrack? track,
   }) : track = track ?? RecordedTrack(activityType: activityType);
 
@@ -69,6 +71,10 @@ class ActivityRecordingState {
   /// UI uses this to show a distinct "auto-paused" indicator and to know
   /// that this pause may resume on its own once movement is detected again.
   final bool isAutoPaused;
+
+  /// The Lap presses so far, oldest first; [track] captures its distance at
+  /// each of them.
+  final List<RecordingLapMark> laps;
 
   /// The recorded track. The same instance is kept for as long as the track
   /// is unchanged, also across [copyWith] calls that do not replace it, so
@@ -118,6 +124,7 @@ class ActivityRecordingState {
     Object? currentPowerWatts = kUnset,
     Object? currentCadenceRpm = kUnset,
     bool? isAutoPaused,
+    List<RecordingLapMark>? laps,
     RecordedTrack? track,
   }) {
     return ActivityRecordingState(
@@ -147,6 +154,7 @@ class ActivityRecordingState {
           ? this.currentCadenceRpm
           : currentCadenceRpm as int?,
       isAutoPaused: isAutoPaused ?? this.isAutoPaused,
+      laps: laps ?? this.laps,
       track: track ?? this.track,
     );
   }
@@ -157,6 +165,27 @@ class ActivityRecordingState {
     final appended = track.append(runs);
     return identical(appended, track) ? this : copyWith(track: appended);
   }
+
+  /// The recording's laps (see [RecordingLap.fromMarks]), the last one
+  /// still running, or none before the first Lap press.
+  List<RecordingLap> get recordingLaps {
+    final start = startedAt;
+    if (start == null) {
+      return const [];
+    }
+    return RecordingLap.fromMarks(
+      startedAt: start,
+      marks: laps,
+      markDistances: track.lapDistancesMeters,
+      totalSeconds: displayDurationSeconds,
+      totalDistanceMeters: track.stats.distanceMeters,
+    );
+  }
+
+  /// This state with a lap marked by [mark], its distance captured by the
+  /// track.
+  ActivityRecordingState withLap(RecordingLapMark mark) =>
+      copyWith(laps: [...laps, mark], track: track.markLap(mark.at));
 
   /// This state with a new, empty track segment opened.
   ActivityRecordingState startNewSegment() =>

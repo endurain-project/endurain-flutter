@@ -6,7 +6,9 @@ import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/services/gpx_route_parser.dart';
+import 'package:endurain/features/activity/widgets/activity_details_laps.dart';
 import 'package:endurain/features/activity/widgets/activity_details_summary.dart';
 import 'package:endurain/features/activity/widgets/activity_route_map.dart';
 import 'package:endurain/l10n/app_localizations.dart';
@@ -65,6 +67,8 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
   late final LocalActivityHistoryController _controller;
   Future<_ActivityRouteMapData?>? _routeMapFuture;
   String? _routeMapKey;
+  Future<List<RecordingLap>>? _lapsFuture;
+  String? _lapsRecordId;
 
   @override
   void initState() {
@@ -157,6 +161,21 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
         final details = [
           ActivityDetailsSummary(record: record, controller: _controller),
           const SizedBox(height: UIConstants.paddingStandard),
+          FutureBuilder<List<RecordingLap>>(
+            future: _lapsFor(record),
+            builder: (context, snapshot) => switch (snapshot.data) {
+              final laps? when laps.isNotEmpty => Padding(
+                padding: const EdgeInsets.only(
+                  bottom: UIConstants.paddingStandard,
+                ),
+                child: ActivityDetailsLaps(
+                  laps: laps,
+                  activityType: record.activityType,
+                ),
+              ),
+              _ => const SizedBox.shrink(),
+            },
+          ),
           FutureBuilder<bool>(
             future: _controller.hasActivityFile(record),
             builder: (context, snapshot) {
@@ -270,6 +289,16 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
       _routeMapFuture = _loadRouteMap(record);
     }
     return _routeMapFuture!;
+  }
+
+  /// Memoizes the laps per record: they are stored once, when the recording
+  /// is saved, so rebuilds need not read them again.
+  Future<List<RecordingLap>> _lapsFor(LocalActivityRecord record) {
+    if (_lapsRecordId != record.id || _lapsFuture == null) {
+      _lapsRecordId = record.id;
+      _lapsFuture = _controller.loadLaps(record);
+    }
+    return _lapsFuture!;
   }
 
   Future<_ActivityRouteMapData?> _loadRouteMap(

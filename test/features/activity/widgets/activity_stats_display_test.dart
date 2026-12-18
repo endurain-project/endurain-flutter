@@ -2,6 +2,7 @@ import 'package:endurain/core/localization/app_locales.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/widgets/activity_stats_display.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
@@ -18,6 +19,38 @@ void main() {
   setUp(() => useDeviceLocale(metricDeviceLocale));
 
   group('ActivityStatsDisplay', () {
+    testWidgets('shows the running lap time once a lap is marked', (
+      tester,
+    ) async {
+      final l10n = AppLocalizationsEn();
+      final startedAt = DateTime.utc(2026, 3);
+      final recording = ActivityRecordingState(
+        status: ActivityRecordingStatus.recording,
+        startedAt: startedAt,
+        elapsedDurationSeconds: 400,
+      );
+      await tester.pumpWidget(
+        _TestApp(child: ActivityStatsDisplay(state: recording)),
+      );
+      expect(find.text(l10n.activityLapNumber(1)), findsNothing);
+
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityStatsDisplay(
+            state: recording.withLap(
+              RecordingLapMark(
+                at: startedAt.add(const Duration(seconds: 250)),
+                elapsedSeconds: 250,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text(l10n.activityLapNumber(2)), findsOneWidget);
+      expect(find.text('2:30'), findsOneWidget);
+    });
+
     testWidgets('shows empty recording stats safely', (tester) async {
       await tester.pumpWidget(
         _TestApp(

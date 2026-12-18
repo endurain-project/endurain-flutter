@@ -5,10 +5,12 @@ import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
+import 'package:endurain/features/activity/services/native_activity_recorder_channel.dart';
 import 'package:endurain/features/activity/services/recorded_track_reader.dart';
 import 'package:endurain/features/activity/services/recording_elapsed_clock.dart';
 import 'package:endurain/features/activity/services/recording_point_batcher.dart';
 import 'package:endurain/features/activity/services/recording_sensor_session.dart';
+import 'package:flutter/services.dart' show PlatformException;
 
 /// Restores a recording from the recorder's durable session (after the app
 /// was killed or lost its event sink) and replays the recorder events that
@@ -112,7 +114,10 @@ class RecordingSessionRecovery {
       }
       _adoptSession(session);
       await _sensors.restore();
-      final stored = await _reader.read(session.activityType);
+      final stored = await _reader.read(
+        session.activityType,
+        lapTimes: [for (final lap in session.laps) lap.at],
+      );
       if (_isDisposed()) {
         return false;
       }
@@ -161,6 +166,32 @@ class RecordingSessionRecovery {
     }
   }
 
+  /// Starts the recorder for [request], recovering the existing session when
+  /// the recorder rejects the start because one remains. Only clears stale
+  /// artifacts after confirming no session or points remain.
+  Future<void> startRecorder(ActivityRecorderStartRequest request) async {
+    try {
+      await _recorder.start(request);
+    } on PlatformException catch (error) {
+      if (error.code !=
+          NativeActivityRecorderChannelContract.errorInvalidState) {
+        rethrow;
+      }
+      if (await recoverNow()) {
+        return;
+      }
+      if (await _reader.hasPoints()) {
+        rethrow;
+      }
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.activityStaleSessionCleared,
+        details: {'activityType': request.activityType.name},
+      );
+      await _recorder.discard();
+      await _recorder.start(request);
+    }
+  }
+
   /// Rebuilds [state]'s track from the durable store before completion, so
   /// points persisted while the app was backgrounded (with a detached event
   /// sink) are included in the finalized activity. Returns false when the
@@ -168,7 +199,10 @@ class RecordingSessionRecovery {
   Future<bool> rebuildForCompletion(ActivityRecordingState state) async {
     try {
       await _sensors.restore();
-      final stored = await _reader.read(state.activityType);
+      final stored = await _reader.read(
+        state.activityType,
+        lapTimes: [for (final lap in state.laps) lap.at],
+      );
       if (stored.storedCount > 0) {
         _onPointsRestored(stored.track.pointCount);
         _emit(state.copyWith(track: stored.track));
@@ -218,6 +252,7 @@ class RecordingSessionRecovery {
             status == ActivityRecordingStatus.paused &&
             session.pausedAutomatically,
         elapsedDurationSeconds: _clock.currentSeconds,
+        laps: session.laps,
         track: track,
       ),
     );

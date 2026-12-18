@@ -695,6 +695,12 @@
   "recordingViewStats": "Statistika",
   "activitySplitCurrent": "Pašreizējais posms",
   "activitySplitLast": "Pēdējais posms",
+  "activityLap": "Aplis",
+  "activityLapNumber": "Aplis {number}",
+  "activityLapLast": "Pēdējais aplis",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Apļi",
   "recordingScreenSettingsTitle": "Ieraksta ekrāns",
   "recordingScreenSettingsSubtitle": "Ko ieraksts rāda sākot",
   "recordingScreenSettingsDescription": "Izvēlieties skatu, ar kādu sākas jauns ieraksts. Jebkurā brīdī varat pārslēgties starp statistiku un karti; pārslēgšanās šo iestatījumu nemaina.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Nav tempa"
+  "audioAnnouncementsNoPace": "Nav tempa",
+  "audioAnnouncementsSpokenLap": "Aplis {lap}. Laiks {duration}. Attālums {distance}. {lapMetric}."
 }

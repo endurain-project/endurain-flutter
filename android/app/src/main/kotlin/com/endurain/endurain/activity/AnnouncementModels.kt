@@ -44,6 +44,8 @@ data class AnnouncementStateData(
      * State saved before the cap existed caps nothing.
      */
     val maxSpeedMetersPerSecond: Double = NO_SPEED_CAP,
+    /** Spoken on a Lap press (see [AnnouncementSpeechBuilder.buildLap]); blank speaks nothing. */
+    val lapMessageTemplate: String = "",
     // Scheduler progress, checkpointed from GPS fixes and the elapsed-time timer.
     val cumulativeDistanceMeters: Double = 0.0,
     val lastAnnouncedDistanceIndex: Int = 0,
@@ -54,6 +56,9 @@ data class AnnouncementStateData(
     val lastAnnouncementDistanceMeters: Double = 0.0,
     val lastAnnouncementElapsedSeconds: Int = 0,
     val filter: AnnouncementFilterState = AnnouncementFilterState(),
+    // Where the current manual lap began, set on every Lap press.
+    val lapStartDistanceMeters: Double = 0.0,
+    val lapStartElapsedSeconds: Int = 0,
 ) {
     val isTimeBased: Boolean
         get() = intervalUnit == UNIT_TIME
@@ -84,6 +89,7 @@ data class AnnouncementStateData(
             put("autoResumedMessage", autoResumedMessage)
             put("noPaceMessage", noPaceMessage)
             put("maxSpeedMetersPerSecond", maxSpeedMetersPerSecond)
+            put("lapMessageTemplate", lapMessageTemplate)
             put("cumulativeDistanceMeters", cumulativeDistanceMeters)
             put("lastAnnouncedDistanceIndex", lastAnnouncedDistanceIndex)
             put("lastAnnouncedTimeIndex", lastAnnouncedTimeIndex)
@@ -93,6 +99,8 @@ data class AnnouncementStateData(
             put("lastAnnouncementDistanceMeters", lastAnnouncementDistanceMeters)
             put("lastAnnouncementElapsedSeconds", lastAnnouncementElapsedSeconds)
             put("filter", filter.toJson())
+            put("lapStartDistanceMeters", lapStartDistanceMeters)
+            put("lapStartElapsedSeconds", lapStartElapsedSeconds)
         }
     }
 
@@ -126,6 +134,8 @@ data class AnnouncementStateData(
                 // Absent from state saved before the phrase existed.
                 noPaceMessage = json.optString("noPaceMessage", ""),
                 maxSpeedMetersPerSecond = json.optDouble("maxSpeedMetersPerSecond", NO_SPEED_CAP),
+                // Absent, like the lap progress below, from state saved before laps existed.
+                lapMessageTemplate = json.optString("lapMessageTemplate", ""),
                 cumulativeDistanceMeters = json.optDouble("cumulativeDistanceMeters", 0.0),
                 lastAnnouncedDistanceIndex = json.optInt("lastAnnouncedDistanceIndex", 0),
                 lastAnnouncedTimeIndex = json.optInt("lastAnnouncedTimeIndex", 0),
@@ -137,6 +147,8 @@ data class AnnouncementStateData(
                 lastAnnouncementElapsedSeconds =
                     json.optInt("lastAnnouncementElapsedSeconds", 0),
                 filter = AnnouncementFilterState.fromJson(json.optJSONObject("filter")),
+                lapStartDistanceMeters = json.optDouble("lapStartDistanceMeters", 0.0),
+                lapStartElapsedSeconds = json.optInt("lapStartElapsedSeconds", 0),
             )
         }
 
@@ -172,6 +184,7 @@ data class AnnouncementStateData(
                 noPaceMessage = map["noPaceMessage"] as? String ?: "",
                 maxSpeedMetersPerSecond = (map["maxSpeedMetersPerSecond"] as? Number)?.toDouble()
                     ?: NO_SPEED_CAP,
+                lapMessageTemplate = map["lapMessageTemplate"] as? String ?: "",
             )
         }
     }

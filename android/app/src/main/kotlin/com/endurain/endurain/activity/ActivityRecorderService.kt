@@ -1,10 +1,8 @@
 package com.endurain.endurain.activity
 
-import android.Manifest
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
 import android.os.IBinder
@@ -333,7 +331,7 @@ class ActivityRecorderService : Service() {
         stopSelf()
     }
 
-    private fun locationAccessFailure(): String? = locationAccessFailure(this)
+    private fun locationAccessFailure(): String? = RecorderLocationAccess.failure(this)
 
     /** Swiping the app away ends a countdown's warm-up; a recording keeps running. */
     override fun onTaskRemoved(rootIntent: Intent?) {
@@ -386,26 +384,6 @@ class ActivityRecorderService : Service() {
         /** Full length of the start countdown, in seconds (a `Long` extra). */
         const val EXTRA_COUNTDOWN_SECONDS = "countdownSeconds"
 
-        /**
-         * Why location access does not allow recording, as a failure reason,
-         * or null when it does. Recording needs fine location: approximate
-         * fixes all fail the accuracy gate of [LocationFixProcessor], so the
-         * recording would have no route. Without any location, a recorder
-         * started with `startForegroundService` also cannot claim the
-         * `location` foreground type on Android 14+, so callers check this
-         * before starting it.
-         */
-        fun locationAccessFailure(context: Context): String? = when {
-            isGranted(context, Manifest.permission.ACCESS_FINE_LOCATION) -> null
-            isGranted(context, Manifest.permission.ACCESS_COARSE_LOCATION) ->
-                ActivityRecorderCoordinator.REASON_PRECISION_REQUIRED
-            else -> ActivityRecorderCoordinator.REASON_PERMISSION_LOST
-        }
-
-        private fun isGranted(context: Context, permission: String): Boolean =
-            ContextCompat.checkSelfPermission(context, permission) ==
-                PackageManager.PERMISSION_GRANTED
-
         private fun baseIntent(context: Context, action: String): Intent {
             return Intent(context, ActivityRecorderService::class.java).setAction(action)
         }
@@ -451,6 +429,14 @@ class ActivityRecorderService : Service() {
             val intent = baseIntent(context, ACTION_WARM_UP)
             countdownSeconds?.let { intent.putExtra(EXTRA_COUNTDOWN_SECONDS, it) }
             ContextCompat.startForegroundService(context, intent)
+        }
+
+        /**
+         * Speaks lap [lap], which a Lap press closed at [elapsedSeconds], in
+         * the running recording, if any (see [RecorderAnnouncementDriver.onLap]).
+         */
+        internal fun announceLap(lap: Int, elapsedSeconds: Int) {
+            activeInstance?.let { service -> service.worker.run { service.announcements.onLap(lap, elapsedSeconds) } }
         }
 
         /** Shows [metrics] in the notification of the running recording, if any. */

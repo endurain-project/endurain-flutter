@@ -8,6 +8,7 @@ import 'package:endurain/core/utils/gpx_document_builder.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
@@ -317,6 +318,54 @@ void main() {
         expect(diagnostics.events, ['activity.route_load_failed']);
       },
     );
+
+    test('loadLaps reads the laps stored with the record', () async {
+      final record = _recordWithGpx(id: 'laps', activityFileName: 'laps.gpx');
+      final laps = [
+        RecordingLap(
+          number: 1,
+          startedAt: record.startedAt,
+          durationSeconds: 300,
+          distanceMeters: 1000,
+        ),
+        RecordingLap(
+          number: 2,
+          startedAt: record.startedAt.add(const Duration(minutes: 5)),
+          durationSeconds: 120,
+          distanceMeters: 400,
+        ),
+      ];
+      await repository.upsertWithLaps(record, laps);
+      final controller = LocalActivityHistoryController(
+        repository: repository,
+        uploadService: _uploadServiceReturning(201),
+        shareService: FakeShareService(),
+      );
+      addTearDown(controller.dispose);
+
+      final loaded = await controller.loadLaps(record);
+
+      expect(loaded.map((lap) => lap.durationSeconds), [300, 120]);
+      expect(loaded.map((lap) => lap.distanceMeters), [1000, 400]);
+    });
+
+    test('loadLaps gives none and records a breadcrumb on failure', () async {
+      final diagnostics = _CapturingDiagnostics();
+      final controller = LocalActivityHistoryController(
+        repository: _UnreadableLapsRepository(tempDirectory),
+        uploadService: _uploadServiceReturning(201),
+        shareService: FakeShareService(),
+        diagnostics: diagnostics,
+      );
+      addTearDown(controller.dispose);
+
+      final laps = await controller.loadLaps(
+        _recordWithGpx(id: 'broken', activityFileName: 'broken.gpx'),
+      );
+
+      expect(laps, isEmpty);
+      expect(diagnostics.events, ['activity.laps_load_failed']);
+    });
 
     test('loadRoute returns null when the GPX file is missing', () async {
       final record = _recordWithGpx(id: 'ghost', activityFileName: 'ghost.gpx');
@@ -898,6 +947,18 @@ class _UnreadableGpxRepository extends LocalActivityRepository {
   @override
   Future<String> readActivityFileContents(LocalActivityRecord record) async =>
       throw const FileSystemException('unreadable');
+}
+
+class _UnreadableLapsRepository extends LocalActivityRepository {
+  _UnreadableLapsRepository(Directory directory)
+    : super(
+        supportDirectoryProvider: () async => directory,
+        store: createTestActivityStore(directory),
+      );
+
+  @override
+  Future<List<RecordingLap>> getLaps(String id) async =>
+      throw StateError('database is closed');
 }
 
 /// Repository over the seeded store whose page reads wait on [pending] once

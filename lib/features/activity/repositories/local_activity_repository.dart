@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/repositories/local_activity_store.dart';
 import 'package:endurain/features/activity/repositories/sqflite_activity_store.dart';
 import 'package:endurain/features/activity/services/local_activity_file_storage.dart';
@@ -61,6 +62,15 @@ class LocalActivityRepository {
       _fileStorage.delete(record.activityFileName);
 
   Future<void> upsert(LocalActivityRecord record) => _store.upsert(record);
+
+  /// See [LocalActivityStore.upsertWithLaps].
+  Future<void> upsertWithLaps(
+    LocalActivityRecord record,
+    List<RecordingLap> laps,
+  ) => _store.upsertWithLaps(record, laps);
+
+  /// See [LocalActivityStore.getLaps].
+  Future<List<RecordingLap>> getLaps(String id) => _store.getLaps(id);
 
   Future<bool> updateIfPresent(LocalActivityRecord record) =>
       _store.updateIfPresent(record);

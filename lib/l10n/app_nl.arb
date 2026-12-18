@@ -695,6 +695,12 @@
   "recordingViewStats": "Statistieken",
   "activitySplitCurrent": "Huidige split",
   "activitySplitLast": "Laatste split",
+  "activityLap": "Ronde",
+  "activityLapNumber": "Ronde {number}",
+  "activityLapLast": "Laatste ronde",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Rondes",
   "recordingScreenSettingsTitle": "Opnamescherm",
   "recordingScreenSettingsSubtitle": "Wat een opname toont bij het starten",
   "recordingScreenSettingsDescription": "Kies de weergave waarmee een nieuwe opname begint. Je kunt op elk moment wisselen tussen statistieken en kaart; wisselen verandert deze instelling niet.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Geen tempo"
+  "audioAnnouncementsNoPace": "Geen tempo",
+  "audioAnnouncementsSpokenLap": "Ronde {lap}. Tijd {duration}. Afstand {distance}. {lapMetric}."
 }

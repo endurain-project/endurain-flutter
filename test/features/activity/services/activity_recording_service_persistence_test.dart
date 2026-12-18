@@ -356,6 +356,9 @@ class _StoreBackedRecorder implements ActivityLocationRecorder {
   }
 
   @override
+  Future<ActiveActivitySession> markLap() async => _session!;
+
+  @override
   Future<void> discard() async {
     discardCount += 1;
   }

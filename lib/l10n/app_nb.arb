@@ -695,6 +695,12 @@
   "recordingViewStats": "Statistikk",
   "activitySplitCurrent": "Gjeldende delstrekning",
   "activitySplitLast": "Forrige delstrekning",
+  "activityLap": "Runde",
+  "activityLapNumber": "Runde {number}",
+  "activityLapLast": "Forrige runde",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Runder",
   "recordingScreenSettingsTitle": "Opptaksskjerm",
   "recordingScreenSettingsSubtitle": "Hva et opptak viser når det starter",
   "recordingScreenSettingsDescription": "Velg visningen et nytt opptak starter med. Du kan bytte mellom statistikk og kart når som helst; det endrer ikke denne innstillingen.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Intet tempo"
+  "audioAnnouncementsNoPace": "Intet tempo",
+  "audioAnnouncementsSpokenLap": "Runde {lap}. Tid {duration}. Distanse {distance}. {lapMetric}."
 }

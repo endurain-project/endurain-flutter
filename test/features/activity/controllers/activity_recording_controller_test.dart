@@ -1470,6 +1470,10 @@ class _InertActivityLocationRecorder implements ActivityLocationRecorder {
   Future<void> stop() async {}
 
   @override
+  Future<ActiveActivitySession> markLap() =>
+      throw StateError('The inert recorder holds no session.');
+
+  @override
   Future<void> discard() async {}
 
   @override

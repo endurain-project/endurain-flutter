@@ -27,6 +27,7 @@ final class AnnouncementModelsTests: XCTestCase {
       autoPausedMessage: "Enregistrement en pause",
       autoResumedMessage: "Enregistrement repris",
       noPaceMessage: "Pas d'allure",
+      lapMessageTemplate: "Tour {lap}. {distance} en {duration}. {lapMetric}.",
       cumulativeDistanceMeters: 4321.5,
       lastAnnouncedDistanceIndex: 4,
       lastAnnouncedTimeIndex: 2,
@@ -34,7 +35,9 @@ final class AnnouncementModelsTests: XCTestCase {
       lastLongitude: -9.1399,
       lastElapsedSeconds: 1234,
       lastAnnouncementDistanceMeters: 2500,
-      lastAnnouncementElapsedSeconds: 600
+      lastAnnouncementElapsedSeconds: 600,
+      lapStartDistanceMeters: 3200.25,
+      lapStartElapsedSeconds: 900
     )
   }
 
@@ -102,6 +105,7 @@ final class AnnouncementModelsTests: XCTestCase {
       "autoPausedMessage": "Recording paused",
       "autoResumedMessage": "Recording resumed",
       "noPaceMessage": "No pace",
+      "lapMessageTemplate": "Lap {lap}. {distance} in {duration}. {lapMetric}.",
     ]
 
     let state = AnnouncementStateData.fromStartArguments(args)
@@ -113,6 +117,9 @@ final class AnnouncementModelsTests: XCTestCase {
     XCTAssertEqual(state?.transitionMessage(autoPaused: true), "Recording paused")
     XCTAssertEqual(state?.transitionMessage(autoPaused: false), "Recording resumed")
     XCTAssertEqual(state?.noPaceMessage, "No pace")
+    XCTAssertEqual(state?.lapMessageTemplate, "Lap {lap}. {distance} in {duration}. {lapMetric}.")
+    XCTAssertEqual(state?.lapStartDistanceMeters, 0)
+    XCTAssertEqual(state?.lapStartElapsedSeconds, 0)
     XCTAssertEqual(state?.cumulativeDistanceMeters, 0)
     XCTAssertEqual(state?.lastAnnouncedDistanceIndex, 0)
   }
@@ -154,6 +161,19 @@ final class AnnouncementModelsTests: XCTestCase {
     map.removeValue(forKey: "noPaceMessage")
 
     XCTAssertEqual(AnnouncementStateData.fromJson(map)?.noPaceMessage, "")
+  }
+
+  func testStateSavedBeforeLapsLoadsSilentWithTheLapAtTheStart() {
+    var map = sampleState().toMap()
+    map.removeValue(forKey: "lapMessageTemplate")
+    map.removeValue(forKey: "lapStartDistanceMeters")
+    map.removeValue(forKey: "lapStartElapsedSeconds")
+
+    let state = AnnouncementStateData.fromJson(map)
+
+    XCTAssertEqual(state?.lapMessageTemplate, "")
+    XCTAssertEqual(state?.lapStartDistanceMeters, 0)
+    XCTAssertEqual(state?.lapStartElapsedSeconds, 0)
   }
 
   func testToMapOmitsAbsentOptionalLastPoint() {

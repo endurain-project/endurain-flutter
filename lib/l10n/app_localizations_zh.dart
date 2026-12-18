@@ -1706,6 +1706,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activitySplitLast => '上一分段';
 
   @override
+  String get activityLap => '计圈';
+
+  @override
+  String activityLapNumber(int number) {
+    return '第 $number 圈';
+  }
+
+  @override
+  String get activityLapLast => '上一圈';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => '分圈';
+
+  @override
   String get recordingScreenSettingsTitle => '记录界面';
 
   @override
@@ -1742,6 +1770,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => '无配速';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return '第$lap圈。时间$duration。距离$distance。$lapMetric。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3447,6 +3485,34 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get activitySplitLast => '上一分段';
 
   @override
+  String get activityLap => '計圈';
+
+  @override
+  String activityLapNumber(int number) {
+    return '第 $number 圈';
+  }
+
+  @override
+  String get activityLapLast => '上一圈';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => '分圈';
+
+  @override
   String get recordingScreenSettingsTitle => '記錄畫面';
 
   @override
@@ -3483,4 +3549,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get audioAnnouncementsNoPace => '無配速';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return '第$lap圈。時間$duration。距離$distance。$lapMetric。';
+  }
 }

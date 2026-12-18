@@ -695,6 +695,12 @@
   "recordingViewStats": "Στατιστικά",
   "activitySplitCurrent": "Τρέχον τμήμα",
   "activitySplitLast": "Τελευταίο τμήμα",
+  "activityLap": "Γύρος",
+  "activityLapNumber": "Γύρος {number}",
+  "activityLapLast": "Τελευταίος γύρος",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Γύροι",
   "recordingScreenSettingsTitle": "Οθόνη καταγραφής",
   "recordingScreenSettingsSubtitle": "Τι εμφανίζει μια καταγραφή όταν ξεκινά",
   "recordingScreenSettingsDescription": "Επιλέξτε την προβολή με την οποία ξεκινά μια νέα καταγραφή. Μπορείτε να εναλλάσσεστε ανά πάσα στιγμή μεταξύ στατιστικών και χάρτη· η εναλλαγή δεν αλλάζει αυτή τη ρύθμιση.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Χωρίς ρυθμό"
+  "audioAnnouncementsNoPace": "Χωρίς ρυθμό",
+  "audioAnnouncementsSpokenLap": "Γύρος {lap}. Χρόνος {duration}. Απόσταση {distance}. {lapMetric}."
 }

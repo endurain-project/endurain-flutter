@@ -125,6 +125,7 @@ export 'package:endurain/features/activity/models/local_activity_record.dart';
 export 'package:endurain/features/activity/models/recorded_activity_point.dart';
 export 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
 export 'package:endurain/features/activity/models/recorded_track.dart';
+export 'package:endurain/features/activity/models/recording_lap.dart';
 export 'package:endurain/features/activity/models/recording_live_activity_content.dart';
 export 'package:endurain/features/activity/models/recording_screen_view.dart';
 export 'package:endurain/features/activity/models/split_interval.dart';
@@ -190,8 +191,10 @@ export 'package:endurain/features/activity/services/uploaded_activity_type_servi
 export 'package:endurain/features/activity/services/uploaded_file_cleanup.dart';
 export 'package:endurain/features/activity/widgets/activity_average_pace_or_speed.dart';
 export 'package:endurain/features/activity/widgets/activity_completion_summary.dart';
+export 'package:endurain/features/activity/widgets/activity_details_laps.dart';
 export 'package:endurain/features/activity/widgets/activity_details_summary.dart';
 export 'package:endurain/features/activity/widgets/activity_idle_start_controls.dart';
+export 'package:endurain/features/activity/widgets/activity_lap_summary.dart';
 export 'package:endurain/features/activity/widgets/activity_record_tile.dart';
 export 'package:endurain/features/activity/widgets/activity_recording_controls.dart';
 export 'package:endurain/features/activity/widgets/activity_recording_overlay.dart';

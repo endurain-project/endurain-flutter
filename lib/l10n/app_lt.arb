@@ -695,6 +695,12 @@
   "recordingViewStats": "Statistika",
   "activitySplitCurrent": "Dabartinis tarpas",
   "activitySplitLast": "Paskutinis tarpas",
+  "activityLap": "Ratas",
+  "activityLapNumber": "Ratas {number}",
+  "activityLapLast": "Paskutinis ratas",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Ratai",
   "recordingScreenSettingsTitle": "Įrašymo ekranas",
   "recordingScreenSettingsSubtitle": "Ką rodo įrašymas pradėjus",
   "recordingScreenSettingsDescription": "Pasirinkite rodinį, kuriuo prasideda naujas įrašas. Bet kada galite perjungti statistiką ir žemėlapį; perjungimas šio nustatymo nekeičia.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Nėra tempo"
+  "audioAnnouncementsNoPace": "Nėra tempo",
+  "audioAnnouncementsSpokenLap": "Ratas {lap}. Laikas {duration}. Atstumas {distance}. {lapMetric}."
 }

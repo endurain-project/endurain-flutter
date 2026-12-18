@@ -31,6 +31,8 @@
 		AA00000000000000000000BA /* AnnouncementScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AA /* AnnouncementScheduler.swift */; };
 		AA00000000000000000000BB /* AudioAnnouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AB /* AudioAnnouncer.swift */; };
 		AA00000000000000000000BC /* SessionTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AC /* SessionTiming.swift */; };
+		1D0000000000000000000002 /* LapMarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D0000000000000000000001 /* LapMarks.swift */; };
+		1D0000000000000000000004 /* ActivityRecorderChannel+Speech.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D0000000000000000000003 /* ActivityRecorderChannel+Speech.swift */; };
 		AA00000000000000000000E2 /* LiveLocationSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000E1 /* LiveLocationSource.swift */; };
 		AA00000000000000000000F6 /* CoreLocationActivityRecorder+AutoPause.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000F5 /* CoreLocationActivityRecorder+AutoPause.swift */; };
 		AA00000000000000000000BD /* AnnouncementDistanceFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AD /* AnnouncementDistanceFilterTests.swift */; };
@@ -40,6 +42,7 @@
 		AA00000000000000000000C2 /* AnnouncementSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C3 /* AnnouncementSchedulerTests.swift */; };
 		AA00000000000000000000C4 /* AnnouncementStateCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C5 /* AnnouncementStateCache.swift */; };
 		AA00000000000000000000C6 /* AnnouncementStateCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C7 /* AnnouncementStateCacheTests.swift */; };
+		1D0000000000000000000006 /* LapMarksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D0000000000000000000005 /* LapMarksTests.swift */; };
 		AA00000000000000000000CC /* HealthKitHeartRateMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000CD /* HealthKitHeartRateMonitor.swift */; };
 		AA00000000000000000000CA /* HealthKitHeartRateMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000CB /* HealthKitHeartRateMonitorTests.swift */; };
 		AA00000000000000000000F2 /* HeartRateSeriesChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000F1 /* HeartRateSeriesChannel.swift */; };
@@ -289,6 +292,8 @@
 		AA00000000000000000000AA /* AnnouncementScheduler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementScheduler.swift; sourceTree = "<group>"; };
 		AA00000000000000000000AB /* AudioAnnouncer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AudioAnnouncer.swift; sourceTree = "<group>"; };
 		AA00000000000000000000AC /* SessionTiming.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/SessionTiming.swift; sourceTree = "<group>"; };
+		1D0000000000000000000001 /* LapMarks.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/LapMarks.swift; sourceTree = "<group>"; };
+		1D0000000000000000000003 /* ActivityRecorderChannel+Speech.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Activity/ActivityRecorderChannel+Speech.swift"; sourceTree = "<group>"; };
 		AA00000000000000000000E1 /* LiveLocationSource.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/LiveLocationSource.swift; sourceTree = "<group>"; };
 		AA00000000000000000000F5 /* CoreLocationActivityRecorder+AutoPause.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Activity/CoreLocationActivityRecorder+AutoPause.swift"; sourceTree = "<group>"; };
 		AA00000000000000000000AD /* AnnouncementDistanceFilterTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementDistanceFilterTests.swift; sourceTree = "<group>"; };
@@ -298,6 +303,7 @@
 		AA00000000000000000000C3 /* AnnouncementSchedulerTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementSchedulerTests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000C5 /* AnnouncementStateCache.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementStateCache.swift; sourceTree = "<group>"; };
 		AA00000000000000000000C7 /* AnnouncementStateCacheTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementStateCacheTests.swift; sourceTree = "<group>"; };
+		1D0000000000000000000005 /* LapMarksTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LapMarksTests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000CD /* HealthKitHeartRateMonitor.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/HealthKitHeartRateMonitor.swift; sourceTree = "<group>"; };
 		AA00000000000000000000CB /* HealthKitHeartRateMonitorTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HealthKitHeartRateMonitorTests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000F1 /* HeartRateSeriesChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Health/HeartRateSeriesChannel.swift; sourceTree = "<group>"; };
@@ -459,6 +465,7 @@
 				AA00000000000000000000C1 /* AnnouncementModelsTests.swift */,
 				AA00000000000000000000C3 /* AnnouncementSchedulerTests.swift */,
 				AA00000000000000000000C7 /* AnnouncementStateCacheTests.swift */,
+				1D0000000000000000000005 /* LapMarksTests.swift */,
 				AA00000000000000000000CB /* HealthKitHeartRateMonitorTests.swift */,
 				AA00000000000000000000F3 /* HeartRateSeriesEncodingTests.swift */,
 				AC00000000000000000000A6 /* HealthWorkoutSavePayloadTests.swift */,
@@ -536,6 +543,8 @@
 				AA00000000000000000000AA /* AnnouncementScheduler.swift */,
 				AA00000000000000000000AB /* AudioAnnouncer.swift */,
 				AA00000000000000000000AC /* SessionTiming.swift */,
+				1D0000000000000000000001 /* LapMarks.swift */,
+				1D0000000000000000000003 /* ActivityRecorderChannel+Speech.swift */,
 				AA00000000000000000000E1 /* LiveLocationSource.swift */,
 				1A0000000000000000000050 /* StartCountdownWarmUp.swift */,
 				1C0000000000000000000013 /* CoreLocationActivityRecorder+Authorization.swift */,
@@ -977,6 +986,7 @@
 				AA00000000000000000000C0 /* AnnouncementModelsTests.swift in Sources */,
 				AA00000000000000000000C2 /* AnnouncementSchedulerTests.swift in Sources */,
 				AA00000000000000000000C6 /* AnnouncementStateCacheTests.swift in Sources */,
+				1D0000000000000000000006 /* LapMarksTests.swift in Sources */,
 				AA00000000000000000000CA /* HealthKitHeartRateMonitorTests.swift in Sources */,
 				AA00000000000000000000F4 /* HeartRateSeriesEncodingTests.swift in Sources */,
 				AC00000000000000000000A7 /* HealthWorkoutSavePayloadTests.swift in Sources */,
@@ -1010,6 +1020,8 @@
 				AA00000000000000000000BA /* AnnouncementScheduler.swift in Sources */,
 				AA00000000000000000000BB /* AudioAnnouncer.swift in Sources */,
 				AA00000000000000000000BC /* SessionTiming.swift in Sources */,
+				1D0000000000000000000002 /* LapMarks.swift in Sources */,
+				1D0000000000000000000004 /* ActivityRecorderChannel+Speech.swift in Sources */,
 				AA00000000000000000000E2 /* LiveLocationSource.swift in Sources */,
 				1A0000000000000000000051 /* StartCountdownWarmUp.swift in Sources */,
 				1C0000000000000000000014 /* CoreLocationActivityRecorder+Authorization.swift in Sources */,

@@ -1,7 +1,3 @@
-// Recording type relationships (controller -> service -> recorder):
-// the durable session model survives app restarts; the ephemeral state model
-// drives the live UI.
-
 import 'dart:async';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
@@ -229,6 +225,9 @@ class ActivityRecordingController extends SafeNotifier {
       await _finalizeCompletedState(_recordingService.state);
     }
   }
+
+  /// See [ActivityRecordingService.markLap]; the new lap arrives as state.
+  Future<void> markLap() => _recordingService.markLap();
 
   Future<void> stop() async {
     await _recordingService.stop();

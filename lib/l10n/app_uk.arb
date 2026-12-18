@@ -695,6 +695,12 @@
   "recordingViewStats": "Статистика",
   "activitySplitCurrent": "Поточний відрізок",
   "activitySplitLast": "Останній відрізок",
+  "activityLap": "Коло",
+  "activityLapNumber": "Коло {number}",
+  "activityLapLast": "Останнє коло",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Кола",
   "recordingScreenSettingsTitle": "Екран запису",
   "recordingScreenSettingsSubtitle": "Що показує запис під час старту",
   "recordingScreenSettingsDescription": "Виберіть вигляд, з яким починається новий запис. Можна будь-коли перемикатися між статистикою та картою; перемикання не змінює це налаштування.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Немає темпу"
+  "audioAnnouncementsNoPace": "Немає темпу",
+  "audioAnnouncementsSpokenLap": "Коло {lap}. Час {duration}. Відстань {distance}. {lapMetric}."
 }

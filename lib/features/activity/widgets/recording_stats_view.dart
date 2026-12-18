@@ -1,5 +1,6 @@
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
+import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/models/split_interval.dart';
 import 'package:endurain/features/activity/services/activity_stats_formatter.dart';
 import 'package:endurain/features/activity/services/split_tracker.dart';
@@ -8,8 +9,8 @@ import 'package:endurain/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The live stats of a recording in large type: distance largest, then time
-/// and pace or speed, then the sensor readings, and the splits when [splits]
-/// is given.
+/// and pace or speed, then the sensor readings, the splits when [splits] is
+/// given, and the running and last laps once a lap is marked.
 ///
 /// Fills the width it is given and sizes to its content, scaling a value down
 /// rather than wrapping it when text is large.
@@ -42,6 +43,11 @@ class RecordingStatsView extends StatelessWidget {
     final heartRateBpm = state.currentHeartRateBpm ?? stats.currentHeartRateBpm;
     final powerWatts = state.currentPowerWatts ?? stats.currentPowerWatts;
     final cadenceRpm = state.currentCadenceRpm ?? stats.currentCadenceRpm;
+    final laps = state.recordingLaps;
+    String lapValue(RecordingLap lap) => l10n.activityLapProgress(
+      formatter.formatDuration(lap.durationSeconds),
+      formatter.formatDistance(lap.distanceMeters, locale: locale),
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -102,6 +108,16 @@ class RecordingStatsView extends StatelessWidget {
                 l10n.activitySplitLast,
                 _splitValue(splits.last, splits.unit, formatter, locale),
               ),
+            ],
+          ),
+        ],
+        if (laps.length >= 2) ...[
+          const SizedBox(height: UIConstants.paddingLarge),
+          _StatRow(
+            style: theme.titleLarge,
+            stats: [
+              (l10n.activityLapNumber(laps.last.number), lapValue(laps.last)),
+              (l10n.activityLapLast, lapValue(laps[laps.length - 2])),
             ],
           ),
         ],

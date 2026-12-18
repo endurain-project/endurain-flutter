@@ -37,6 +37,9 @@ struct AnnouncementStateData: Equatable {
     /// The fastest step counted as distance (see `AnnouncementDistanceFilter`).
     /// State saved before the cap existed caps nothing.
     let maxSpeedMetersPerSecond: Double
+    /// Spoken on a Lap press (see `AnnouncementSpeechBuilder.buildLap`);
+    /// blank says nothing. State saved before laps existed has none.
+    let lapMessageTemplate: String
     // Scheduler progress, checkpointed from GPS fixes and the elapsed-time timer.
     var cumulativeDistanceMeters: Double
     var lastAnnouncedDistanceIndex: Int
@@ -47,6 +50,10 @@ struct AnnouncementStateData: Equatable {
     var lastAnnouncementDistanceMeters: Double
     var lastAnnouncementElapsedSeconds: Int
     var filter: AnnouncementFilterState
+    /// Where the running manual lap started: the cumulative distance and the
+    /// recording's moving seconds at the last Lap press (0 before the first).
+    var lapStartDistanceMeters: Double
+    var lapStartElapsedSeconds: Int
 
     static let unitDistance = "distance"
     static let unitTime = "time"
@@ -71,6 +78,7 @@ struct AnnouncementStateData: Equatable {
         autoResumedMessage: String = "",
         noPaceMessage: String = "",
         maxSpeedMetersPerSecond: Double = noSpeedCap,
+        lapMessageTemplate: String = "",
         cumulativeDistanceMeters: Double = 0,
         lastAnnouncedDistanceIndex: Int = 0,
         lastAnnouncedTimeIndex: Int = 0,
@@ -79,7 +87,9 @@ struct AnnouncementStateData: Equatable {
         lastElapsedSeconds: Int = 0,
         lastAnnouncementDistanceMeters: Double = 0,
         lastAnnouncementElapsedSeconds: Int = 0,
-        filter: AnnouncementFilterState = AnnouncementFilterState()
+        filter: AnnouncementFilterState = AnnouncementFilterState(),
+        lapStartDistanceMeters: Double = 0,
+        lapStartElapsedSeconds: Int = 0
     ) {
         self.enabled = enabled
         self.duckOtherAudio = duckOtherAudio
@@ -97,6 +107,7 @@ struct AnnouncementStateData: Equatable {
         self.autoResumedMessage = autoResumedMessage
         self.noPaceMessage = noPaceMessage
         self.maxSpeedMetersPerSecond = maxSpeedMetersPerSecond
+        self.lapMessageTemplate = lapMessageTemplate
         self.cumulativeDistanceMeters = cumulativeDistanceMeters
         self.lastAnnouncedDistanceIndex = lastAnnouncedDistanceIndex
         self.lastAnnouncedTimeIndex = lastAnnouncedTimeIndex
@@ -106,6 +117,8 @@ struct AnnouncementStateData: Equatable {
         self.lastAnnouncementDistanceMeters = lastAnnouncementDistanceMeters
         self.lastAnnouncementElapsedSeconds = lastAnnouncementElapsedSeconds
         self.filter = filter
+        self.lapStartDistanceMeters = lapStartDistanceMeters
+        self.lapStartElapsedSeconds = lapStartElapsedSeconds
     }
 
     var isTimeBased: Bool {
@@ -131,7 +144,9 @@ struct AnnouncementStateData: Equatable {
         lastElapsedSeconds: Int? = nil,
         lastAnnouncementDistanceMeters: Double? = nil,
         lastAnnouncementElapsedSeconds: Int? = nil,
-        filter: AnnouncementFilterState? = nil
+        filter: AnnouncementFilterState? = nil,
+        lapStartDistanceMeters: Double? = nil,
+        lapStartElapsedSeconds: Int? = nil
     ) -> AnnouncementStateData {
         return AnnouncementStateData(
             enabled: enabled,
@@ -150,6 +165,7 @@ struct AnnouncementStateData: Equatable {
             autoResumedMessage: autoResumedMessage,
             noPaceMessage: noPaceMessage,
             maxSpeedMetersPerSecond: maxSpeedMetersPerSecond,
+            lapMessageTemplate: lapMessageTemplate,
             cumulativeDistanceMeters: cumulativeDistanceMeters ?? self.cumulativeDistanceMeters,
             lastAnnouncedDistanceIndex: lastAnnouncedDistanceIndex ?? self.lastAnnouncedDistanceIndex,
             lastAnnouncedTimeIndex: lastAnnouncedTimeIndex ?? self.lastAnnouncedTimeIndex,
@@ -160,7 +176,9 @@ struct AnnouncementStateData: Equatable {
                 ?? self.lastAnnouncementDistanceMeters,
             lastAnnouncementElapsedSeconds: lastAnnouncementElapsedSeconds
                 ?? self.lastAnnouncementElapsedSeconds,
-            filter: filter ?? self.filter
+            filter: filter ?? self.filter,
+            lapStartDistanceMeters: lapStartDistanceMeters ?? self.lapStartDistanceMeters,
+            lapStartElapsedSeconds: lapStartElapsedSeconds ?? self.lapStartElapsedSeconds
         )
     }
 
@@ -182,6 +200,7 @@ struct AnnouncementStateData: Equatable {
         map["autoResumedMessage"] = autoResumedMessage
         map["noPaceMessage"] = noPaceMessage
         map["maxSpeedMetersPerSecond"] = maxSpeedMetersPerSecond
+        map["lapMessageTemplate"] = lapMessageTemplate
         map["cumulativeDistanceMeters"] = cumulativeDistanceMeters
         map["lastAnnouncedDistanceIndex"] = lastAnnouncedDistanceIndex
         map["lastAnnouncedTimeIndex"] = lastAnnouncedTimeIndex
@@ -191,6 +210,8 @@ struct AnnouncementStateData: Equatable {
         map["lastAnnouncementDistanceMeters"] = lastAnnouncementDistanceMeters
         map["lastAnnouncementElapsedSeconds"] = lastAnnouncementElapsedSeconds
         map["filter"] = filter.toMap()
+        map["lapStartDistanceMeters"] = lapStartDistanceMeters
+        map["lapStartElapsedSeconds"] = lapStartElapsedSeconds
         return map
     }
 
@@ -228,6 +249,7 @@ struct AnnouncementStateData: Equatable {
             noPaceMessage: (json["noPaceMessage"] as? String) ?? "",
             maxSpeedMetersPerSecond:
                 JsonScalar.double(json["maxSpeedMetersPerSecond"]) ?? noSpeedCap,
+            lapMessageTemplate: (json["lapMessageTemplate"] as? String) ?? "",
             cumulativeDistanceMeters: JsonScalar.double(json["cumulativeDistanceMeters"]) ?? 0,
             lastAnnouncedDistanceIndex: JsonScalar.int(json["lastAnnouncedDistanceIndex"]) ?? 0,
             lastAnnouncedTimeIndex: JsonScalar.int(json["lastAnnouncedTimeIndex"]) ?? 0,
@@ -238,7 +260,9 @@ struct AnnouncementStateData: Equatable {
                 JsonScalar.double(json["lastAnnouncementDistanceMeters"]) ?? 0,
             lastAnnouncementElapsedSeconds:
                 JsonScalar.int(json["lastAnnouncementElapsedSeconds"]) ?? 0,
-            filter: AnnouncementFilterState.fromMap(json["filter"] as? [String: Any])
+            filter: AnnouncementFilterState.fromMap(json["filter"] as? [String: Any]),
+            lapStartDistanceMeters: JsonScalar.double(json["lapStartDistanceMeters"]) ?? 0,
+            lapStartElapsedSeconds: JsonScalar.int(json["lapStartElapsedSeconds"]) ?? 0
         )
     }
 
@@ -268,7 +292,8 @@ struct AnnouncementStateData: Equatable {
             autoResumedMessage: (map["autoResumedMessage"] as? String) ?? "",
             noPaceMessage: (map["noPaceMessage"] as? String) ?? "",
             maxSpeedMetersPerSecond:
-                JsonScalar.double(map["maxSpeedMetersPerSecond"]) ?? noSpeedCap
+                JsonScalar.double(map["maxSpeedMetersPerSecond"]) ?? noSpeedCap,
+            lapMessageTemplate: (map["lapMessageTemplate"] as? String) ?? ""
         )
     }
 }

@@ -77,8 +77,9 @@ class ActivityFinalizer {
   }
 
   /// Builds the summary from [state] and persists the pending record for [id],
-  /// whose activity file is stored as [file], then queues it for Health unless
-  /// [saveToHealth] is off (a watch that saves its workouts itself).
+  /// whose activity file is stored as [file], with the recording's laps, then
+  /// queues it for Health unless [saveToHealth] is off (a watch that saves its
+  /// workouts itself).
   Future<LocalActivityRecord> persist({
     required ActivityRecordingState state,
     required String id,
@@ -94,7 +95,7 @@ class ActivityFinalizer {
           connectionOrigin: connectionOrigin,
           connectionProfileId: connectionProfileId,
         );
-    await _repository.upsert(record);
+    await _repository.upsertWithLaps(record, state.recordingLaps);
     if (saveToHealth) {
       await _queueHealthSave?.call(record);
     }

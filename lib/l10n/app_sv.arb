@@ -695,6 +695,12 @@
   "recordingViewStats": "Statistik",
   "activitySplitCurrent": "Aktuell delsträcka",
   "activitySplitLast": "Senaste delsträcka",
+  "activityLap": "Varv",
+  "activityLapNumber": "Varv {number}",
+  "activityLapLast": "Senaste varv",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Varv",
   "recordingScreenSettingsTitle": "Inspelningsvy",
   "recordingScreenSettingsSubtitle": "Vad en inspelning visar när den startar",
   "recordingScreenSettingsDescription": "Välj vyn som en ny inspelning startar med. Du kan växla mellan statistik och karta när som helst; det ändrar inte den här inställningen.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Inget tempo"
+  "audioAnnouncementsNoPace": "Inget tempo",
+  "audioAnnouncementsSpokenLap": "Varv {lap}. Tid {duration}. Distans {distance}. {lapMetric}."
 }

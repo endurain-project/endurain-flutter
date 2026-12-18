@@ -695,6 +695,12 @@
   "recordingViewStats": "Statistika",
   "activitySplitCurrent": "Trenutni odsek",
   "activitySplitLast": "Zadnji odsek",
+  "activityLap": "Krog",
+  "activityLapNumber": "Krog {number}",
+  "activityLapLast": "Zadnji krog",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "Krogi",
   "recordingScreenSettingsTitle": "Zaslon snemanja",
   "recordingScreenSettingsSubtitle": "Kaj snemanje prikaže ob zagonu",
   "recordingScreenSettingsDescription": "Izberite pogled, s katerim se začne novo snemanje. Kadar koli lahko preklopite med statistiko in zemljevidom; preklop te nastavitve ne spremeni.",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "Ni tempa"
+  "audioAnnouncementsNoPace": "Ni tempa",
+  "audioAnnouncementsSpokenLap": "Krog {lap}. Čas {duration}. Razdalja {distance}. {lapMetric}."
 }

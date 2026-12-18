@@ -695,6 +695,12 @@
   "recordingViewStats": "统计",
   "activitySplitCurrent": "当前分段",
   "activitySplitLast": "上一分段",
+  "activityLap": "计圈",
+  "activityLapNumber": "第 {number} 圈",
+  "activityLapLast": "上一圈",
+  "activityLapProgress": "{duration} · {distance}",
+  "activityLapSummary": "{duration} · {distance} · {paceOrSpeed}",
+  "activityLapsHeading": "分圈",
   "recordingScreenSettingsTitle": "记录界面",
   "recordingScreenSettingsSubtitle": "记录开始时显示的内容",
   "recordingScreenSettingsDescription": "选择新记录开始时显示的视图。你可以随时在统计和地图之间切换；切换不会更改此设置。",
@@ -725,5 +731,6 @@
       }
     }
   },
-  "audioAnnouncementsNoPace": "无配速"
+  "audioAnnouncementsNoPace": "无配速",
+  "audioAnnouncementsSpokenLap": "第{lap}圈。时间{duration}。距离{distance}。{lapMetric}。"
 }

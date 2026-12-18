@@ -93,6 +93,72 @@ void main() {
       }
     });
   });
+
+  group('RecordedTrack laps', () {
+    // Ten metres every five seconds, a steady 2 m/s.
+    final points = [for (var i = 0; i <= 6; i++) _point(i * 10.0, i * 5)];
+    DateTime at(int seconds, [int milliseconds = 0]) =>
+        DateTime.utc(2026)
+            .add(Duration(seconds: seconds, milliseconds: milliseconds));
+
+    test('captures the distance before the first point at or after a lap '
+        'time, so the step across it opens the next lap', () {
+      final track = RecordedTrack(lapTimes: [at(12)])
+          .append([TrackRun(points)]);
+
+      expect(track.lapDistancesMeters.single, closeTo(20, 0.1));
+    });
+
+    test('a point exactly at a lap time belongs to the lap it opens', () {
+      final track = RecordedTrack(lapTimes: [at(10)])
+          .append([TrackRun(points)]);
+
+      expect(track.lapDistancesMeters.single, closeTo(10, 0.1));
+    });
+
+    test('a lap marked live captures what a rebuilt track captures, '
+        'whatever the batches', () {
+      final live = RecordedTrack()
+          .append([TrackRun(points.sublist(0, 3))])
+          .markLap(at(12))
+          .append([TrackRun(points.sublist(3, 5))])
+          .markLap(at(22))
+          .append([TrackRun(points.sublist(5))]);
+      final rebuilt = RecordedTrack(lapTimes: [at(12), at(22)])
+          .append([TrackRun(points)]);
+
+      expect(live.lapDistancesMeters, rebuilt.lapDistancesMeters);
+      expect(rebuilt.lapDistancesMeters[0], closeTo(20, 0.1));
+      expect(rebuilt.lapDistancesMeters[1], closeTo(40, 0.1));
+    });
+
+    test('a lap time no point has reached reports the distance so far', () {
+      final track = RecordedTrack()
+          .append([TrackRun(points.sublist(0, 3))])
+          .markLap(at(12));
+
+      expect(track.lapDistancesMeters.single, closeTo(20, 0.1));
+    });
+
+    test('a lap time the points already passed captures the distance now', () {
+      final track = RecordedTrack().append([TrackRun(points)]).markLap(at(12));
+
+      expect(track.lapDistancesMeters.single, closeTo(60, 0.1));
+    });
+
+    test('a pause inside a lap adds no distance between the segments', () {
+      final rebuilt = RecordedTrack(lapTimes: [at(66)]).append([
+        TrackRun([_point(0, 0), _point(10, 5)], startsNewSegment: true),
+        TrackRun([
+          _point(50, 60),
+          _point(60, 65),
+          _point(70, 70),
+        ], startsNewSegment: true),
+      ]);
+
+      expect(rebuilt.lapDistancesMeters.single, closeTo(20, 0.1));
+    });
+  });
 }
 
 /// Builds a random track batch by batch and compares the incremental track
