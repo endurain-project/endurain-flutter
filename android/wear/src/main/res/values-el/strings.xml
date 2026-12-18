@@ -62,4 +62,6 @@
     <string name="workout_ended_early_title">Η προπόνηση τελείωσε νωρίτερα</string>
     <string name="workout_ended_early_text">Αποθηκεύτηκε και θα σταλεί στο τηλέφωνό σας.</string>
     <string name="split_title">Τμήμα %1$d</string>
+    <string name="lap">Γύρος</string>
+    <string name="lap_title">Γύρος %1$d</string>
 </resources>

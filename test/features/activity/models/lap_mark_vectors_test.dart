@@ -28,7 +28,12 @@ void main() {
         [
           for (final lap
               in (vector['expect'] as List).cast<Map<String, dynamic>>())
-            {'at': lap['at'], 'elapsedSeconds': lap['elapsedSeconds']},
+            {
+              'at': lap['at'],
+              'elapsedSeconds': lap['elapsedSeconds'],
+              if (lap.containsKey('distanceMeters'))
+                'distanceMeters': (lap['distanceMeters'] as num).toDouble(),
+            },
         ],
       );
     });

@@ -1,5 +1,7 @@
 package com.endurain.endurain.watchlink
 
+import com.endurain.endurain.activity.LapMarkData
+import com.endurain.endurain.activity.LapMarkRule
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -83,6 +85,8 @@ data class WatchRecording(
      * or for a recording saved before the account was kept.
      */
     val account: WatchAccount? = null,
+    /** The Lap presses of this workout, oldest first; none for a recording saved before laps existed. */
+    val laps: List<LapMarkData> = emptyList(),
 ) {
     val isPaused: Boolean
         get() = currentRunStartedAtMillis == null
@@ -129,6 +133,36 @@ data class WatchRecording(
             )
         }
 
+    /**
+     * This recording with a mark for a press at [nowMillis] appended, or null
+     * when [LapMarkRule] ignores the press. [movingSeconds] is the workout's
+     * active time then and [distanceMeters] the watch's distance, when it has one.
+     */
+    fun lapped(
+        nowMillis: Long,
+        movingSeconds: Int,
+        distanceMeters: Double?,
+    ): WatchRecording? {
+        val mark =
+            LapMarkRule.next(laps.lastOrNull(), startedAtMillis, nowMillis, movingSeconds, distanceMeters)
+                ?: return null
+        return copy(laps = laps + mark)
+    }
+
+    /**
+     * The milliseconds from [fromMillis] to [toMillis] the clock ran: the
+     * time between them less every pause as of [toMillis] that overlaps it.
+     */
+    fun activeMillisBetween(
+        fromMillis: Long,
+        toMillis: Long,
+    ): Long {
+        if (toMillis <= fromMillis) return 0L
+        val paused =
+            pausesEndingAt(toMillis).sumOf { maxOf(0L, minOf(it.endMillis, toMillis) - maxOf(it.startMillis, fromMillis)) }
+        return maxOf(0L, toMillis - fromMillis - paused)
+    }
+
     /** Every pause as of [endedAtMillis]: the ended ones, and the one still open closed there. */
     fun pausesEndingAt(endedAtMillis: Long): List<WatchPause> =
         pauses + listOfNotNull(currentPauseStartedAtMillis?.let { WatchPause(it, maxOf(it, endedAtMillis)) })
@@ -148,6 +182,7 @@ data class WatchRecording(
             currentPauseStartedAtMillis?.let { put("currentPauseStartedAt", it) }
             splits?.let { put("splits", it.toJson()) }
             putAccount(account)
+            if (laps.isNotEmpty()) put("laps", JSONArray().apply { laps.forEach { put(it.toJson()) } })
         }
 
     companion object {
@@ -191,6 +226,8 @@ data class WatchRecording(
                         json.opt(WatchProtocol.KEY_CONNECTION_ORIGIN),
                         json.opt(WatchProtocol.KEY_CONNECTION_PROFILE_ID),
                     ),
+                // Absent in a recording saved before laps existed.
+                laps = LapMarkData.listFromJson(json.opt("laps")),
             )
         }
 

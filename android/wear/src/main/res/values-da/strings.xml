@@ -62,4 +62,6 @@
     <string name="workout_ended_early_title">Træningen sluttede før tid</string>
     <string name="workout_ended_early_text">Den er gemt og sendes til din telefon.</string>
     <string name="split_title">Split %1$d</string>
+    <string name="lap">Omgang</string>
+    <string name="lap_title">Omgang %1$d</string>
 </resources>

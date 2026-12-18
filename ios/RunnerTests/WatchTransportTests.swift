@@ -469,7 +469,7 @@ final class WatchHandoffBuilderTests: XCTestCase {
         )
         let envelope = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
 
-        XCTAssertEqual(envelope["version"] as? Int, 2)
+        XCTAssertEqual(envelope["version"] as? Int, WatchProtocol.payloadVersion)
         XCTAssertEqual(envelope["source"] as? String, "appleWatch")
         XCTAssertEqual(envelope["healthWorkoutId"] as? String, "HK-UUID")
         let session = try XCTUnwrap(envelope["session"] as? [String: Any])

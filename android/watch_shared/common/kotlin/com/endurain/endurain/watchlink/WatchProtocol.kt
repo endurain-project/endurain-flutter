@@ -26,7 +26,7 @@ import java.time.format.DateTimeParseException
  */
 object WatchProtocol {
     /** Mirrors `WatchSessionHandoff.currentPayloadVersion` in Dart. */
-    const val PAYLOAD_VERSION = 2
+    const val PAYLOAD_VERSION = 3
 
     /** Mirrors the Dart `WatchSource.wearOs` name. */
     const val SOURCE = "wearOs"

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Manual laps on Wear OS and Apple Watch: a Lap button during a workout closes the running lap and starts the next one. The laps are saved with the activity and upload with it.
+
 ### Changed
 
 - The local activity history shows only the activities of the account signed in and those recorded while no account was. Another account's activities stay on the phone and show again when that account signs back in. A history left open when the account signs out, or when its session ends, drops that account's activities at once.

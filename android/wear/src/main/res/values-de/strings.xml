@@ -62,4 +62,6 @@
     <string name="workout_ended_early_title">Training vorzeitig beendet</string>
     <string name="workout_ended_early_text">Es wurde gespeichert und wird an dein Smartphone gesendet.</string>
     <string name="split_title">Abschnitt %1$d</string>
+    <string name="lap">Runde</string>
+    <string name="lap_title">Runde %1$d</string>
 </resources>

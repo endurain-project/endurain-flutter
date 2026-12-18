@@ -10,7 +10,8 @@ import Foundation
 /// split it alerts at with how far its alerts got, so a recovered workout
 /// keeps its interval and never alerts a split twice. The account signed in
 /// on the phone when it started is kept too, so the handoff names that
-/// account even after the phone switched.
+/// account even after the phone switched. The Lap presses are kept as marks,
+/// which the handoff reports.
 struct WatchRecording: Codable, Equatable {
     let sessionId: String
     let activityType: WatchActivityType
@@ -49,6 +50,9 @@ struct WatchRecording: Codable, Equatable {
     /// Kept so a workout cut short by a crash still hands its distance over.
     private(set) var distanceMeters: Double?
 
+    /// The Lap presses the rule accepted, oldest first.
+    private(set) var laps: [LapMarkData] = []
+
     init(
         sessionId: String,
         activityType: WatchActivityType,
@@ -71,7 +75,8 @@ struct WatchRecording: Codable, Equatable {
     /// before they kept their pause history decodes without it, one saved
     /// before they kept their distance decodes without a distance, one saved
     /// before they alerted splits decodes without a split interval, and one
-    /// saved before they kept an account decodes without one.
+    /// saved before they kept an account decodes without one, and one saved
+    /// before they marked laps decodes without any.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         sessionId = try container.decode(String.self, forKey: .sessionId)
@@ -94,6 +99,7 @@ struct WatchRecording: Codable, Equatable {
         splitState = try container.decodeIfPresent(WatchSplitState.self, forKey: .splitState)
             ?? WatchSplitState()
         account = try container.decodeIfPresent(WatchAccount.self, forKey: .account)
+        laps = try container.decodeIfPresent([LapMarkData].self, forKey: .laps) ?? []
     }
 
     var isPaused: Bool {
@@ -121,6 +127,24 @@ struct WatchRecording: Codable, Equatable {
 
     mutating func noteSplitState(_ state: WatchSplitState) {
         splitState = state
+    }
+
+    /// Marks a Lap press at [date] with the watch's [distanceMeters] then, and
+    /// returns the mark; nil, and no mark, when `LapMarkRule` ignores the
+    /// press. Its moving seconds are the whole seconds of `elapsedSeconds(at:)`,
+    /// the clock the handoff's total comes from.
+    mutating func lap(at date: Date, distanceMeters: Double?) -> LapMarkData? {
+        guard let mark = LapMarkRule.next(
+            previous: laps.last,
+            startMillis: Int64((startedAt.timeIntervalSince1970 * 1000).rounded()),
+            nowMillis: Int64((date.timeIntervalSince1970 * 1000).rounded()),
+            elapsedSeconds: Int(elapsedSeconds(at: date)),
+            distanceMeters: distanceMeters
+        ) else {
+            return nil
+        }
+        laps.append(mark)
+        return mark
     }
 
     /// Stops the clock at [date]; [automatically] says auto-pause made the

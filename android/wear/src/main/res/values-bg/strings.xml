@@ -62,4 +62,6 @@
     <string name="workout_ended_early_title">Тренировката приключи по-рано</string>
     <string name="workout_ended_early_text">Запазена е и ще бъде изпратена на телефона ви.</string>
     <string name="split_title">Интервал %1$d</string>
+    <string name="lap">Обиколка</string>
+    <string name="lap_title">Обиколка %1$d</string>
 </resources>

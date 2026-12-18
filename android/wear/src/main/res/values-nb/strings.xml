@@ -62,4 +62,6 @@
     <string name="workout_ended_early_title">Treningen ble avsluttet tidlig</string>
     <string name="workout_ended_early_text">Den er lagret og blir sendt til telefonen din.</string>
     <string name="split_title">Delstrekning %1$d</string>
+    <string name="lap">Runde</string>
+    <string name="lap_title">Runde %1$d</string>
 </resources>

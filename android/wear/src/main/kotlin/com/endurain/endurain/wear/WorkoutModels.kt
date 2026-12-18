@@ -1,6 +1,7 @@
 package com.endurain.endurain.wear
 
 import androidx.annotation.StringRes
+import com.endurain.endurain.activity.LapMarkData
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchSplitAlert
@@ -54,9 +55,40 @@ data class WorkoutUiState(
     val locationStatus: SensorStatus = SensorStatus.UNKNOWN,
     val heartRateStatus: SensorStatus = SensorStatus.UNKNOWN,
     @StringRes val errorMessage: Int? = null,
-    /** The split just closed, shown on the active screen for [WorkoutRecorder.SPLIT_CARD_MILLIS]. */
-    val splitAlert: WatchSplitAlert? = null,
+    /** The split just closed or lap just marked, shown on the active screen for [WorkoutRecorder.CARD_MILLIS]. */
+    val card: WorkoutCard? = null,
 )
+
+/** A card the active screen shows in place of the metrics for a few seconds. */
+sealed interface WorkoutCard {
+    /** The split just closed. */
+    data class Split(val alert: WatchSplitAlert) : WorkoutCard
+
+    /**
+     * The lap just marked: its [number], the moving [seconds] it took and the
+     * distance the watch measured in it, when it measured one at both ends.
+     */
+    data class Lap(
+        val number: Int,
+        val seconds: Int,
+        val meters: Double?,
+    ) : WorkoutCard {
+        companion object {
+            /** The card of the last of [laps]. */
+            fun of(laps: List<LapMarkData>): Lap {
+                val mark = laps.last()
+                val previous = laps.getOrNull(laps.size - 2)
+                val end = mark.distanceMeters
+                val start = if (previous == null) 0.0 else previous.distanceMeters
+                return Lap(
+                    number = laps.size,
+                    seconds = mark.elapsedSeconds - (previous?.elapsedSeconds ?: 0),
+                    meters = if (end != null && start != null) maxOf(0.0, end - start) else null,
+                )
+            }
+        }
+    }
+}
 
 /** Receives the finished workout's handoff envelope. */
 fun interface HandoffSink {

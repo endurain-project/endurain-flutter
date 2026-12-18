@@ -308,12 +308,25 @@ final class WatchHandoffVectorsTests: XCTestCase {
                 ),
                 account: account
             )
+            // Pauses, resumes and Lap presses happen in time order.
+            var events: [(seconds: Double, apply: (inout WatchRecording) -> Void)] = []
             for pause in try XCTUnwrap(input["pauses"] as? [[String: Any]]) {
-                recording.pause(at: startedAt.addingTimeInterval(try XCTUnwrap(double(pause["pausedAtSeconds"]))))
+                let pausedAt = startedAt.addingTimeInterval(try XCTUnwrap(double(pause["pausedAtSeconds"])))
+                events.append((pausedAt.timeIntervalSince(startedAt), { $0.pause(at: pausedAt) }))
                 // A pause without a resume is still open when the recording ends.
                 if let resumedAt = double(pause["resumedAtSeconds"]) {
-                    recording.resume(at: startedAt.addingTimeInterval(resumedAt))
+                    let date = startedAt.addingTimeInterval(resumedAt)
+                    events.append((resumedAt, { $0.resume(at: date) }))
                 }
+            }
+            for lap in input["laps"] as? [[String: Any]] ?? [] {
+                let atSeconds = try XCTUnwrap(double(lap["atSeconds"]))
+                let distance = double(lap["distanceMeters"])
+                let date = startedAt.addingTimeInterval(atSeconds)
+                events.append((atSeconds, { _ = $0.lap(at: date, distanceMeters: distance) }))
+            }
+            for event in events.sorted(by: { $0.seconds < $1.seconds }) {
+                event.apply(&recording)
             }
             let points = try XCTUnwrap(input["points"] as? [[String: Any]]).map { point in
                 WatchRecordedPoint(

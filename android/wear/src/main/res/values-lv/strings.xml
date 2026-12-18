@@ -62,4 +62,6 @@
     <string name="workout_ended_early_title">Treniņš beidzās priekšlaicīgi</string>
     <string name="workout_ended_early_text">Tas ir saglabāts un tiks nosūtīts uz jūsu tālruni.</string>
     <string name="split_title">%1$d. posms</string>
+    <string name="lap">Aplis</string>
+    <string name="lap_title">Aplis %1$d</string>
 </resources>

@@ -2,6 +2,7 @@ package com.endurain.endurain.wear
 
 import android.util.Log
 import androidx.annotation.StringRes
+import com.endurain.endurain.activity.LapMarkData
 import com.endurain.endurain.watchlink.WatchHeartRateReading
 import com.endurain.endurain.watchlink.WatchRecordedPoint
 import com.endurain.endurain.watchlink.WatchRecording
@@ -28,7 +29,13 @@ internal class WorkoutSession(
 
     var recording: WatchRecording? = null
         private set
+
+    /** The moving time of Health Services' latest active-duration checkpoint; null before the first. */
     var activeDurationMillis: Long? = null
+        private set
+
+    /** When that checkpoint was made, in epoch milliseconds. */
+    private var activeDurationAtMillis: Long? = null
 
     /** The distance last handed to the writer, so an unchanged one is not saved again. */
     private var persistedDistance: Double? = null
@@ -44,7 +51,7 @@ internal class WorkoutSession(
     ) {
         recording = newRecording
         track.reset(savedPoints, savedHeartRate)
-        activeDurationMillis = null
+        resetActiveDuration()
         persistedDistance = newRecording.lastDistanceMeters
         shownMetrics = null
         state.update {
@@ -66,9 +73,55 @@ internal class WorkoutSession(
     fun detach() {
         recording = null
         track.reset()
-        activeDurationMillis = null
+        resetActiveDuration()
         persistedDistance = null
         shownMetrics = null
+    }
+
+    /** Keeps Health Services' active-duration checkpoint: [durationMillis] of moving time at [atMillis]. */
+    fun noteActiveDuration(
+        durationMillis: Long,
+        atMillis: Long?,
+    ) {
+        activeDurationMillis = durationMillis
+        activeDurationAtMillis = atMillis
+    }
+
+    private fun resetActiveDuration() {
+        activeDurationMillis = null
+        activeDurationAtMillis = null
+    }
+
+    /**
+     * The whole moving seconds of the workout at [nowMillis], the fraction
+     * dropped: the latest checkpoint's duration plus the time the clock ran
+     * since it (a pause after the checkpoint does not count), the same source
+     * [WorkoutFinisher] takes the total from, so the last lap ends where the
+     * total does. Before the first checkpoint it is the recording's own clock.
+     */
+    fun movingSeconds(nowMillis: Long): Int {
+        val current = recording ?: return 0
+        val checkpoint = activeDurationMillis
+        val checkpointAt = activeDurationAtMillis
+        val millis =
+            if (checkpoint != null && checkpointAt != null) {
+                checkpoint + current.activeMillisBetween(checkpointAt, nowMillis)
+            } else {
+                current.elapsedMillis(nowMillis)
+            }
+        return (millis / 1000).toInt()
+    }
+
+    /**
+     * Presses Lap at [nowMillis] with the shown distance, saves the recording
+     * at once (as a closed split is, so a restore keeps the mark) and returns
+     * the recording's marks, or null when the press is ignored.
+     */
+    fun markLap(nowMillis: Long): List<LapMarkData>? {
+        val current = recording ?: return null
+        val lapped = current.lapped(nowMillis, movingSeconds(nowMillis), state.value.distanceMeters) ?: return null
+        setRecording(lapped)
+        return lapped.laps
     }
 
     /** Replaces the timing state (a pause or resume) and saves it. */

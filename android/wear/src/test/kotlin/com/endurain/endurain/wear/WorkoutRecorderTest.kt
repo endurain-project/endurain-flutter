@@ -886,7 +886,7 @@ class WorkoutRecorderTest {
             runCurrent()
 
             val envelope = JSONObject(sent.single().toString(Charsets.UTF_8))
-            assertEquals(2, envelope.getInt("version"))
+            assertEquals(3, envelope.getInt("version"))
             assertEquals(40.0, envelope.getDouble("distanceMeters"), 0.0)
             assertEquals(listOf(98, 101), envelope.getJSONArray("heartRate").let { a -> (0 until a.length()).map { a.getJSONObject(it).getInt("bpm") } })
             assertEquals(0, envelope.getJSONArray("points").length())

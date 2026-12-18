@@ -1,5 +1,6 @@
 package com.endurain.endurain.wear
 
+import com.endurain.endurain.activity.LapMarkData
 import com.endurain.endurain.watchlink.WatchAccount
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchHandoffBuilder
@@ -79,6 +80,88 @@ class WatchRecordingTest {
     fun recordingRoundTripsThroughJson() {
         val recording = WatchRecording("s", WatchActivityType.HIKE, START).paused(START + 5_000)
         assertEquals(recording, WatchRecording.fromJson(JSONObject(recording.toJson().toString())))
+    }
+
+    @Test
+    fun lapVectorsPressedOnAWatchRecording() {
+        val cases = SharedFixtures.load("lap_mark_vectors.json").objects("watchCases")
+        assertTrue(cases.isNotEmpty())
+        for (spec in cases) {
+            val startedAt = WatchProtocol.parseTimestamp(spec.getString("startedAt"))!!
+            var recording = WatchRecording("vector", WatchActivityType.RUN, startedAt)
+            for (event in spec.objects("events")) {
+                recording =
+                    when {
+                        event.has("pauseAtMillis") -> recording.paused(startedAt + event.getLong("pauseAtMillis"))
+                        event.has("resumeAtMillis") -> recording.resumed(startedAt + event.getLong("resumeAtMillis"))
+                        else -> {
+                            val at = startedAt + event.getLong("lapAtMillis")
+                            recording.lapped(at, (recording.elapsedMillis(at) / 1000).toInt(), event.optionalDouble("distanceMeters"))
+                                ?: recording
+                        }
+                    }
+            }
+
+            val expected =
+                spec.objects("expect").map {
+                    LapMarkData(it.getString("at"), it.getInt("elapsedSeconds"), it.optionalDouble("distanceMeters"))
+                }
+            assertEquals(spec.getString("name"), expected, recording.laps)
+        }
+    }
+
+    @Test
+    fun anIgnoredPressChangesNothing() {
+        val recording = WatchRecording("s", WatchActivityType.RUN, START)
+
+        assertNull(recording.lapped(START + 900, 0, 1.0))
+        val lapped = recording.lapped(START + 60_000, 60, null)!!
+        assertNull(lapped.lapped(START + 60_500, 60, null))
+    }
+
+    @Test
+    fun activeTimeBetweenTwoInstantsLeavesOutThePauses() {
+        val recording =
+            WatchRecording("s", WatchActivityType.RUN, START)
+                .paused(START + 70_000)
+                .resumed(START + 130_000)
+                .paused(START + 150_000)
+
+        assertEquals(20_000, recording.activeMillisBetween(START + 60_000, START + 140_000))
+        // The open pause counts up to the later instant.
+        assertEquals(30_000, recording.activeMillisBetween(START + 60_000, START + 200_000))
+        assertEquals(0, recording.activeMillisBetween(START + 80_000, START + 120_000))
+        assertEquals(0, recording.activeMillisBetween(START + 140_000, START + 100_000))
+    }
+
+    @Test
+    fun lapsRoundTripThroughJsonAndAnOlderFileHasNone() {
+        val recording =
+            WatchRecording("s", WatchActivityType.RUN, START)
+                .lapped(START + 60_000, 60, 150.5)!!
+                .lapped(START + 120_000, 120, null)!!
+
+        assertEquals(recording, WatchRecording.fromJson(JSONObject(recording.toJson().toString())))
+        assertEquals(2, WatchRecording.fromJson(JSONObject(recording.toJson().toString()))!!.laps.size)
+
+        val older = JSONObject().put("sessionId", "s").put("activityType", "run").put("startedAt", START)
+        assertTrue(WatchRecording.fromJson(older)!!.laps.isEmpty())
+        assertFalse(WatchRecording("s", WatchActivityType.RUN, START).toJson().has("laps"))
+    }
+
+    @Test
+    fun theHandoffCarriesTheLapsOnlyWhenThereAreAny() {
+        val plain = WatchRecording("s", WatchActivityType.RUN, START)
+        val lapped = plain.lapped(START + 60_000, 60, 150.5)!!
+
+        fun session(recording: WatchRecording) =
+            WatchHandoffBuilder.envelope(recording, emptyList(), emptyList(), null, START + 90_000, 90_000).getJSONObject("session")
+
+        assertFalse(session(plain).has("laps"))
+        val laps = session(lapped).getJSONArray("laps")
+        assertEquals(1, laps.length())
+        assertEquals(60, laps.getJSONObject(0).getInt("elapsedSeconds"))
+        assertEquals(150.5, laps.getJSONObject(0).getDouble("distanceMeters"), 0.0)
     }
 
     @Test
@@ -444,12 +527,21 @@ class WatchHandoffBuilderTest {
                             WatchAccount(it.getString("connectionOrigin"), it.getString("connectionProfileId"))
                         },
                 )
+            // The pauses and the Lap presses happen in one timeline, so each press sees the pauses before it.
+            val timeline = mutableListOf<Pair<Long, (WatchRecording) -> WatchRecording>>()
             for (pause in input.objects("pauses")) {
-                recording = recording.paused(startedAt + pause.getLong("pausedAtSeconds") * 1000)
+                timeline += (pause.getLong("pausedAtSeconds") * 1000) to { r -> r.paused(startedAt + pause.getLong("pausedAtSeconds") * 1000) }
                 if (pause.has("resumedAtSeconds")) {
-                    recording = recording.resumed(startedAt + pause.getLong("resumedAtSeconds") * 1000)
+                    timeline += (pause.getLong("resumedAtSeconds") * 1000) to { r -> r.resumed(startedAt + pause.getLong("resumedAtSeconds") * 1000) }
                 }
             }
+            for (press in input.optJSONArray("laps")?.let { (0 until it.length()).map(it::getJSONObject) }.orEmpty()) {
+                val at = startedAt + press.getLong("atSeconds") * 1000
+                timeline += (press.getLong("atSeconds") * 1000) to { r ->
+                    r.lapped(at, (r.elapsedMillis(at) / 1000).toInt(), press.optionalDouble("distanceMeters")) ?: r
+                }
+            }
+            for ((_, apply) in timeline.sortedBy { it.first }) recording = apply(recording)
             val points =
                 input.objects("points").map {
                     WatchRecordedPoint(
@@ -522,7 +614,7 @@ class WatchHandoffBuilderTest {
                     .toString(Charsets.UTF_8),
             )
 
-        assertEquals(2, envelope.getInt("version"))
+        assertEquals(3, envelope.getInt("version"))
         assertEquals("wearOs", envelope.getString("source"))
         assertFalse(envelope.has("healthWorkoutId"))
         val session = envelope.getJSONObject("session")

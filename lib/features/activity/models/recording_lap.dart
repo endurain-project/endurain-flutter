@@ -7,19 +7,33 @@ import 'package:endurain/core/utils/json_parsing.dart';
 /// `session.json`), so a recovered recording keeps them. Lap N runs from mark
 /// N-1 (or the start) to mark N (or Stop).
 class RecordingLapMark {
-  const RecordingLapMark({required this.at, required this.elapsedSeconds});
+  const RecordingLapMark({
+    required this.at,
+    required this.elapsedSeconds,
+    this.distanceMeters,
+  });
 
   final DateTime at;
   final int elapsedSeconds;
 
+  /// The distance the watch measured at the press, if it had one. A phone
+  /// mark never carries it; the phone uses it only for a workout without a
+  /// route, as a workout with one takes lap distances from its filtered track.
+  final double? distanceMeters;
+
+  /// The mark as a session's `laps` entry; `distanceMeters` is written only
+  /// when set.
   Map<String, Object?> toJson() => {
     'at': at.toUtcIso8601(),
     'elapsedSeconds': elapsedSeconds,
+    if (distanceMeters != null) 'distanceMeters': distanceMeters,
   };
 
   /// The marks in a session's `laps` value. A value that is not a list is no
   /// marks; an entry without a valid `at` or a non-negative integer
-  /// `elapsedSeconds` is skipped, as the native recorders do
+  /// `elapsedSeconds` is skipped, as the native recorders do. A mark's
+  /// `distanceMeters` is kept when it is a finite, non-negative number and is
+  /// otherwise no distance, the mark staying
   /// (`test/fixtures/lap_mark_vectors.json`).
   static List<RecordingLapMark> listFromJson(Object? value) {
     if (value is! List) {
@@ -41,17 +55,23 @@ class RecordingLapMark {
     if (parsedAt == null || elapsedSeconds < 0) {
       return null;
     }
-    return RecordingLapMark(at: parsedAt, elapsedSeconds: elapsedSeconds);
+    final distance = jsonDouble(json['distanceMeters']);
+    return RecordingLapMark(
+      at: parsedAt,
+      elapsedSeconds: elapsedSeconds,
+      distanceMeters: distance != null && distance >= 0 ? distance : null,
+    );
   }
 
   @override
   bool operator ==(Object other) =>
       other is RecordingLapMark &&
       other.at == at &&
-      other.elapsedSeconds == elapsedSeconds;
+      other.elapsedSeconds == elapsedSeconds &&
+      other.distanceMeters == distanceMeters;
 
   @override
-  int get hashCode => Object.hash(at, elapsedSeconds);
+  int get hashCode => Object.hash(at, elapsedSeconds, distanceMeters);
 }
 
 /// One lap of a recording: its number from 1, when it started, its moving

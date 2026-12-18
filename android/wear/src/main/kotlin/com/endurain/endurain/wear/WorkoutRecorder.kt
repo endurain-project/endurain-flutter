@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.Log
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecordingStore
-import com.endurain.endurain.watchlink.WatchSplitAlert
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -240,12 +239,12 @@ class WorkoutRecorder(
         snapshot.caloriesTotal?.let { calories ->
             mutableState.update { it.copy(caloriesKilocalories = calories) }
         }
-        snapshot.activeDurationMillis?.let { session.activeDurationMillis = it }
+        snapshot.activeDurationMillis?.let { session.noteActiveDuration(it, snapshot.activeDurationAtMillis) }
 
         val now = platform.nowMillis()
         if (!current.isPaused && snapshot.state == GatewayExerciseState.ACTIVE) {
             if (session.track.add(snapshot.locations, current)) flushNeeded = true
-            session.trackSplits(now)?.let(::showSplit)
+            session.trackSplits(now)?.let { showCard(WorkoutCard.Split(it)) }
         }
         if (flushNeeded) session.flushPoints()
 
@@ -274,23 +273,38 @@ class WorkoutRecorder(
         }
     }
 
-    private var splitCard: Job? = null
+    /**
+     * Marks a lap at this moment, when the workout runs. Vibrates and shows
+     * the lap's card; a press the lap rule ignores does nothing.
+     */
+    fun lap() {
+        if (mutableState.value.phase != WorkoutPhase.Active(paused = false)) return
+        if (session.recording?.isPaused != false) return
+        val laps = session.markLap(platform.nowMillis()) ?: return
+        showCard(WorkoutCard.Lap.of(laps))
+    }
 
-    /** Vibrates and shows the card of the split just closed for [SPLIT_CARD_MILLIS]. */
-    private fun showSplit(alert: WatchSplitAlert) {
+    private var cardTimer: Job? = null
+
+    /**
+     * Vibrates and shows [card], a split just closed or a lap just marked,
+     * for [CARD_MILLIS]. One card shows at a time: a new one replaces the
+     * shown one, and the timer clears only the card it started for.
+     */
+    private fun showCard(card: WorkoutCard) {
         platform.vibrateSplit()
-        mutableState.update { it.copy(splitAlert = alert) }
-        splitCard?.cancel()
-        splitCard =
+        mutableState.update { it.copy(card = card) }
+        cardTimer?.cancel()
+        cardTimer =
             scope.launch {
-                delay(SPLIT_CARD_MILLIS)
-                mutableState.update { if (it.splitAlert == alert) it.copy(splitAlert = null) else it }
+                delay(CARD_MILLIS)
+                mutableState.update { if (it.card == card) it.copy(card = null) else it }
             }
     }
 
     companion object {
-        /** How long the active screen shows a split's card before its metrics again. */
-        const val SPLIT_CARD_MILLIS = 5_000L
+        /** How long the active screen shows a split's or lap's card before its metrics again. */
+        const val CARD_MILLIS = 5_000L
 
         /** How long to wait for Health Services to report the end before finishing anyway. */
         const val END_TIMEOUT_MILLIS = 20_000L

@@ -117,6 +117,7 @@ private fun EndurainWearScreen(
                         ambient = ambient,
                         onPause = recorder::pause,
                         onResume = recorder::resume,
+                        onLap = recorder::lap,
                         onEnd = recorder::end,
                     )
                 is WorkoutPhase.Finished -> SummaryScreen(phase.summary, recorder::dismissSummary)

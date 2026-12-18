@@ -2,22 +2,23 @@ import Foundation
 import Observation
 import WatchKit
 
-/// The split card over the metrics, and the clock that checks the running
-/// workout for a split.
+/// The card over the metrics, for a split or a lap, and the clock that checks
+/// the running workout for a split.
 ///
 /// The clock ticks every [feedInterval] rather than waiting for a new
 /// distance, because a time split ends while the distance stands still.
 @MainActor
 @Observable
 final class WorkoutSplitAlerts {
-    /// How long a split card stays over the metrics.
+    /// How long a card stays over the metrics.
     static let cardDuration: Duration = .seconds(5)
 
     /// How often the running workout is checked for a split.
     static let feedInterval: Duration = .seconds(1)
 
-    /// The split whose card is shown; nil once it went.
-    private(set) var shown: WorkoutSplitAlert?
+    /// The alert whose card is shown; nil once it went. One card at a time:
+    /// a new alert replaces the one shown.
+    private(set) var shown: WorkoutCardAlert?
 
     @ObservationIgnored private var feedTask: Task<Void, Never>?
     @ObservationIgnored private var hideTask: Task<Void, Never>?
@@ -45,7 +46,7 @@ final class WorkoutSplitAlerts {
 
     /// Taps the wrist with the notification haptic, distinct from the
     /// auto-pause stop and start, and shows [alert] for [cardDuration].
-    func present(_ alert: WorkoutSplitAlert) {
+    func present(_ alert: WorkoutCardAlert) {
         WKInterfaceDevice.current().play(.notification)
         shown = alert
         hideTask?.cancel()
@@ -90,6 +91,6 @@ extension WorkoutManager {
         guard let alert else { return }
         // Saved at once, so a recovered workout does not alert it again.
         persistRecording()
-        splitAlerts.present(alert)
+        splitAlerts.present(.split(alert))
     }
 }

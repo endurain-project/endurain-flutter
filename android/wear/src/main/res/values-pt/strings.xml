@@ -62,4 +62,6 @@
     <string name="workout_ended_early_title">O treino terminou mais cedo</string>
     <string name="workout_ended_early_text">Foi guardado e será enviado para o telemóvel.</string>
     <string name="split_title">Parcial %1$d</string>
+    <string name="lap">Volta</string>
+    <string name="lap_title">Volta %1$d</string>
 </resources>

@@ -40,6 +40,7 @@ internal fun ActiveScreen(
     ambient: AmbientState,
     onPause: () -> Unit,
     onResume: () -> Unit,
+    onLap: () -> Unit,
     onEnd: () -> Unit,
 ) {
     val paused = (state.phase as? WorkoutPhase.Active)?.paused == true
@@ -64,8 +65,8 @@ internal fun ActiveScreen(
         )
         return
     }
-    state.splitAlert?.let { alert ->
-        ScreenScaffold { contentPadding -> SplitCard(alert, contentPadding) }
+    state.card?.let { card ->
+        ScreenScaffold { contentPadding -> CardPage(card, contentPadding) }
         return
     }
     val pagerState = rememberPagerState(initialPage = 1, pageCount = { 2 })
@@ -89,6 +90,13 @@ internal fun ActiveScreen(
                             enabled = !ending,
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text(stringResource(if (paused) R.string.resume else R.string.pause)) },
+                        )
+                        Button(
+                            onClick = onLap,
+                            enabled = state.isRunning,
+                            colors = ButtonDefaults.filledTonalButtonColors(),
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text(stringResource(R.string.lap)) },
                         )
                         Button(
                             onClick = { confirmingEnd = true },
@@ -173,6 +181,18 @@ private fun MetricsPage(
     }
 }
 
+/** The card [card] shows: a split just closed or a lap just marked. */
+@Composable
+private fun CardPage(
+    card: WorkoutCard,
+    contentPadding: PaddingValues,
+) {
+    when (card) {
+        is WorkoutCard.Split -> SplitCard(card.alert, contentPadding)
+        is WorkoutCard.Lap -> LapCard(card, contentPadding)
+    }
+}
+
 /**
  * The split just closed: its number, and the moving time a distance split
  * took or the distance a time split covered.
@@ -187,13 +207,29 @@ private fun SplitCard(
             is WatchSplitAlert.Distance -> WorkoutFormat.duration(alert.splitSeconds.roundToLong() * 1000)
             is WatchSplitAlert.Time -> distanceText(alert.splitMeters)
         }
+    CardLayout(stringResource(R.string.split_title, alert.splitIndex), listOf(value), contentPadding)
+}
+
+/** The lap just marked: its number, its moving time and, when the watch measured one, its distance. */
+@Composable
+private fun LapCard(
+    lap: WorkoutCard.Lap,
+    contentPadding: PaddingValues,
+) {
+    val values = listOfNotNull(WorkoutFormat.duration(lap.seconds * 1000L), lap.meters?.let { distanceText(it) })
+    CardLayout(stringResource(R.string.lap_title, lap.number), values, contentPadding)
+}
+
+/** The layout of the cards: a [title] over its [values], one line each. */
+@Composable
+private fun CardLayout(
+    title: String,
+    values: List<String>,
+    contentPadding: PaddingValues,
+) {
     CenteredColumn(contentPadding, Arrangement.Center) {
-        Text(
-            stringResource(R.string.split_title, alert.splitIndex),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Text(value, style = MaterialTheme.typography.numeralSmall, maxLines = 1)
+        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        values.forEach { Text(it, style = MaterialTheme.typography.numeralSmall, maxLines = 1) }
     }
 }
 

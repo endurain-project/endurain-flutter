@@ -62,4 +62,6 @@
     <string name="workout_ended_early_title">锻炼已提前结束</string>
     <string name="workout_ended_early_text">锻炼已保存，将发送到你的手机。</string>
     <string name="split_title">第 %1$d 段</string>
+    <string name="lap">计圈</string>
+    <string name="lap_title">第 %1$d 圈</string>
 </resources>

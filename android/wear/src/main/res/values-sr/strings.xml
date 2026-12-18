@@ -62,4 +62,6 @@
     <string name="workout_ended_early_title">Вежба је раније завршена</string>
     <string name="workout_ended_early_text">Сачувана је и биће послата на телефон.</string>
     <string name="split_title">Деоница %1$d</string>
+    <string name="lap">Круг</string>
+    <string name="lap_title">Круг %1$d</string>
 </resources>

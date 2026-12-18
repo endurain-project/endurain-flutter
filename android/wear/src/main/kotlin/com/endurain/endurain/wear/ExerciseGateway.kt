@@ -57,7 +57,10 @@ data class ExerciseSnapshot(
     val speedMetersPerSecond: Double? = null,
     /** Kilocalories burned since the exercise started, resting and active. */
     val caloriesTotal: Double? = null,
+    /** The moving time Health Services had counted at [activeDurationAtMillis]. */
     val activeDurationMillis: Long? = null,
+    /** When Health Services made that active-duration checkpoint, in epoch milliseconds. */
+    val activeDurationAtMillis: Long? = null,
     val locations: List<GatewayLocation> = emptyList(),
 )
 
@@ -251,6 +254,7 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
             speedMetersPerSecond = metrics.getData(DataType.SPEED).lastOrNull()?.value,
             caloriesTotal = metrics.getData(DataType.CALORIES_TOTAL)?.total,
             activeDurationMillis = update.activeDurationCheckpoint?.activeDuration?.toMillis(),
+            activeDurationAtMillis = update.activeDurationCheckpoint?.time?.toEpochMilli(),
             locations =
                 metrics.getData(DataType.LOCATION).map { sample ->
                     val accuracy = sample.accuracy as? LocationAccuracy

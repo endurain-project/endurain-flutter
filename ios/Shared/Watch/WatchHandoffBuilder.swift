@@ -5,8 +5,9 @@ import Foundation
 /// The result is exactly what the Dart `WatchSessionHandoff.fromJson` reads:
 /// the session in the shape of `ActiveActivitySession`, the points in the
 /// shape of `RecordedActivityPoint`, every heart-rate reading (also those
-/// without a GPS fix), every pause, the total distance when there is one and
-/// the account the workout started with when it had one.
+/// without a GPS fix), every pause, the Lap marks when there are any, the
+/// total distance when there is one and the account the workout started with
+/// when it had one.
 enum WatchHandoffBuilder {
     static func envelope(
         recording: WatchRecording,
@@ -31,6 +32,9 @@ enum WatchHandoffBuilder {
             "autoPauseDelaySeconds": recording.autoPause.delaySeconds,
             "pausedAutomatically": false,
         ]
+        if !recording.laps.isEmpty {
+            session["laps"] = recording.laps.map { $0.toMap() }
+        }
         if let account = recording.account {
             session["connectionOrigin"] = account.origin
             session["connectionProfileId"] = account.profileId

@@ -53,7 +53,7 @@ class WatchSessionHandoff {
 
   /// Schema version for handoff payloads. Bump when the envelope or either
   /// embedded model changes shape in a way older native builds cannot read.
-  static const int currentPayloadVersion = 2;
+  static const int currentPayloadVersion = 3;
 
   /// The version of a payload written before payloads carried one.
   static const int _unversionedPayloadVersion = 1;

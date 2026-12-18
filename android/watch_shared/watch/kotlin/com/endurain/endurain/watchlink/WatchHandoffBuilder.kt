@@ -11,9 +11,9 @@ import kotlin.math.roundToLong
  * the session in the shape of `ActiveActivitySession`, the points in the
  * shape of `RecordedActivityPoint`, every heart-rate reading (also for a
  * workout without GPS, which the phone uploads without a map), every pause,
- * the total distance when there is one and the account the workout belongs
- * to when it has one. The Wear OS app saves no workout to a
- * health platform, so unlike the Apple Watch's envelope this one never
+ * the lap marks when there are any, the total distance when there is one and
+ * the account the workout belongs to when it has one. The Wear OS app saves
+ * no workout to a health platform, so unlike the Apple Watch's envelope this one never
  * carries a `healthWorkoutId`.
  */
 object WatchHandoffBuilder {
@@ -41,6 +41,9 @@ object WatchHandoffBuilder {
                 put("autoPauseDelaySeconds", WatchProtocol.DEFAULT_AUTO_PAUSE_DELAY_SECONDS)
                 put("pausedAutomatically", false)
                 putAccount(recording.account)
+                if (recording.laps.isNotEmpty()) {
+                    put("laps", JSONArray().apply { recording.laps.forEach { put(it.toJson()) } })
+                }
             }
         val endedAt = maxOf(endedAtMillis, recording.startedAtMillis)
         return JSONObject().apply {

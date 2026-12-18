@@ -1,5 +1,5 @@
 {
-  "description": "Manual lap marks in the active session. 'markCases' check the native lap press on an active (recording or paused) session, LapMarks.mark(session, nowMillis) in Kotlin and Swift: the new mark's 'at' is nowMillis as an ISO-8601 UTC string with milliseconds and its 'elapsedSeconds' is SessionTiming.elapsedSeconds(session, nowMillis); the press is ignored ('expect' null) when it comes less than 1 s after the previous mark's 'at' (the session's startedAt before the first mark) or adds no moving second to the previous mark's elapsedSeconds (0 before the first mark). Otherwise 'expect' is the session's whole 'laps' list afterwards. 'parseCases' check reading a session's 'laps' key (Dart ActiveActivitySession.fromJson, Kotlin and Swift ActiveActivitySessionData): an absent key or a value that is not a list is no laps, and an entry that is not an object, has no non-empty 'at' string or has no non-negative integer 'elapsedSeconds' is skipped. Read by lap_mark_vectors_test.dart, LapMarksTest.kt and NativeSharedVectorsTests.swift.",
+  "description": "Manual lap marks in the active session. 'markCases' check the native lap press on an active (recording or paused) session, LapMarks.mark(session, nowMillis) in Kotlin and Swift: the new mark's 'at' is nowMillis as an ISO-8601 UTC string with milliseconds and its 'elapsedSeconds' is SessionTiming.elapsedSeconds(session, nowMillis); the press is ignored ('expect' null) when it comes less than 1 s after the previous mark's 'at' (the session's startedAt before the first mark) or adds no moving second to the previous mark's elapsedSeconds (0 before the first mark). Otherwise 'expect' is the session's whole 'laps' list afterwards. Phone marks never carry 'distanceMeters'. 'watchCases' check the same rule (LapMarkRule.next in Kotlin and Swift) applied to a watch recording (WatchRecording in watch_shared/watch and ios/Shared/Watch): it starts at 'startedAt', and its 'events' run in order, each 'pauseAtMillis' or 'resumeAtMillis' after the start pausing or resuming the clock, and each 'lapAtMillis' after it pressing Lap with the watch's 'distanceMeters' then (absent when it has none). A press's moving seconds are the recording's active time then in whole seconds, the fraction dropped; an accepted press appends a mark carrying the distance when there is one. 'expect' is the recording's whole 'laps' list after the events. 'parseCases' check reading a session's 'laps' key (Dart ActiveActivitySession.fromJson, Kotlin and Swift ActiveActivitySessionData): an absent key or a value that is not a list is no laps, and an entry that is not an object, has no non-empty 'at' string or has no non-negative integer 'elapsedSeconds' is skipped. A mark's optional 'distanceMeters' is kept when it is a finite, non-negative number (an integer is meters too); an absent, non-numeric, boolean or negative value is no distance and the mark itself is kept. An 'expect' entry without 'distanceMeters' is a mark without a distance. A mark writes 'distanceMeters' only when it has one. Read by lap_mark_vectors_test.dart (parseCases), LapMarksTest.kt and LapMarksTests.swift (markCases, parseCases), and WatchRecordingTest.kt and the Apple Watch tests (watchCases).",
   "markCases": [
     {
       "name": "the first press records the moving seconds",
@@ -134,6 +134,106 @@
         ]
       },
       "expect": [{ "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125 }]
+    },
+    {
+      "name": "a mark keeps its distance",
+      "session": {
+        "laps": [
+          { "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125, "distanceMeters": 410.5 },
+          { "at": "2026-03-01T10:05:00.000Z", "elapsedSeconds": 300, "distanceMeters": 0 }
+        ]
+      },
+      "expect": [
+        { "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125, "distanceMeters": 410.5 },
+        { "at": "2026-03-01T10:05:00.000Z", "elapsedSeconds": 300, "distanceMeters": 0 }
+      ]
+    },
+    {
+      "name": "an integer distance is meters",
+      "session": {
+        "laps": [{ "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125, "distanceMeters": 400 }]
+      },
+      "expect": [{ "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125, "distanceMeters": 400 }]
+    },
+    {
+      "name": "an invalid distance is no distance and keeps the mark",
+      "session": {
+        "laps": [
+          { "at": "2026-03-01T10:01:00.000Z", "elapsedSeconds": 60, "distanceMeters": "410.5" },
+          { "at": "2026-03-01T10:02:00.000Z", "elapsedSeconds": 120, "distanceMeters": -1 },
+          { "at": "2026-03-01T10:03:00.000Z", "elapsedSeconds": 180, "distanceMeters": true },
+          { "at": "2026-03-01T10:04:00.000Z", "elapsedSeconds": 240, "distanceMeters": null },
+          { "at": "2026-03-01T10:05:00.000Z", "elapsedSeconds": 300, "distanceMeters": { "meters": 1 } }
+        ]
+      },
+      "expect": [
+        { "at": "2026-03-01T10:01:00.000Z", "elapsedSeconds": 60 },
+        { "at": "2026-03-01T10:02:00.000Z", "elapsedSeconds": 120 },
+        { "at": "2026-03-01T10:03:00.000Z", "elapsedSeconds": 180 },
+        { "at": "2026-03-01T10:04:00.000Z", "elapsedSeconds": 240 },
+        { "at": "2026-03-01T10:05:00.000Z", "elapsedSeconds": 300 }
+      ]
+    }
+  ],
+  "watchCases": [
+    {
+      "name": "the first press records the moving seconds and the distance",
+      "startedAt": "2026-03-01T10:00:00.000Z",
+      "events": [{ "lapAtMillis": 125000, "distanceMeters": 410.5 }],
+      "expect": [{ "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125, "distanceMeters": 410.5 }]
+    },
+    {
+      "name": "a press without a distance is still a mark",
+      "startedAt": "2026-03-01T10:00:00.000Z",
+      "events": [{ "lapAtMillis": 125000 }],
+      "expect": [{ "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125 }]
+    },
+    {
+      "name": "a later press appends a mark",
+      "startedAt": "2026-03-01T10:00:00.000Z",
+      "events": [
+        { "lapAtMillis": 125000, "distanceMeters": 410.5 },
+        { "lapAtMillis": 300000, "distanceMeters": 1002.25 }
+      ],
+      "expect": [
+        { "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125, "distanceMeters": 410.5 },
+        { "at": "2026-03-01T10:05:00.000Z", "elapsedSeconds": 300, "distanceMeters": 1002.25 }
+      ]
+    },
+    {
+      "name": "moving seconds leave out a pause and drop the fraction",
+      "startedAt": "2026-03-01T10:00:00.000Z",
+      "events": [
+        { "pauseAtMillis": 60000 },
+        { "resumeAtMillis": 120000 },
+        { "lapAtMillis": 185500, "distanceMeters": 300.75 }
+      ],
+      "expect": [{ "at": "2026-03-01T10:03:05.500Z", "elapsedSeconds": 125, "distanceMeters": 300.75 }]
+    },
+    {
+      "name": "a press within a second of the previous mark is ignored",
+      "startedAt": "2026-03-01T10:00:00.000Z",
+      "events": [
+        { "lapAtMillis": 125000, "distanceMeters": 410.5 },
+        { "lapAtMillis": 125900, "distanceMeters": 412.0 }
+      ],
+      "expect": [{ "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125, "distanceMeters": 410.5 }]
+    },
+    {
+      "name": "a press within a second of the start is ignored",
+      "startedAt": "2026-03-01T10:00:00.000Z",
+      "events": [{ "lapAtMillis": 900, "distanceMeters": 2.5 }],
+      "expect": []
+    },
+    {
+      "name": "a press that adds no moving second is ignored",
+      "startedAt": "2026-03-01T10:00:00.000Z",
+      "events": [
+        { "lapAtMillis": 125000, "distanceMeters": 410.5 },
+        { "pauseAtMillis": 125200 },
+        { "lapAtMillis": 130000, "distanceMeters": 410.5 }
+      ],
+      "expect": [{ "at": "2026-03-01T10:02:05.000Z", "elapsedSeconds": 125, "distanceMeters": 410.5 }]
     }
   ]
 }

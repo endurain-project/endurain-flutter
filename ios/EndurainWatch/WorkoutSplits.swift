@@ -123,16 +123,59 @@ extension WatchSplitState {
     }
 }
 
-/// What the split card shows: "Split N" and the split's time, or its
-/// distance for a time split, as the metrics page writes them.
-struct WorkoutSplitCard: Equatable {
+/// A Lap press the workout just marked: which lap it closed, how long it
+/// took and, when the watch's distance covers it, how far it went.
+struct WorkoutLapAlert: Equatable {
+    let number: Int
+    let seconds: Int
+    /// The watch's distance over the lap; nil when the mark or the one before
+    /// it has none.
+    let distanceMeters: Double?
+
+    /// The alert for [mark], the [number]th of the recording, after
+    /// [previous] (nil for the first). A lap's time and distance run from the
+    /// previous mark, or from 0 at the start.
+    init(mark: LapMarkData, previous: LapMarkData?, number: Int) {
+        self.number = number
+        seconds = max(0, mark.elapsedSeconds - (previous?.elapsedSeconds ?? 0))
+        if let end = mark.distanceMeters, previous == nil || previous?.distanceMeters != nil {
+            distanceMeters = max(0, end - (previous?.distanceMeters ?? 0))
+        } else {
+            distanceMeters = nil
+        }
+    }
+}
+
+/// What the card over the metrics reports: a completed split or a lap just
+/// marked.
+enum WorkoutCardAlert: Equatable {
+    case split(WorkoutSplitAlert)
+    case lap(WorkoutLapAlert)
+}
+
+/// What the card over the metrics shows: "Split N" and the split's time, or
+/// its distance for a time split; or "Lap N", the lap's time and, when known,
+/// its distance. Written as the metrics page writes them.
+struct WorkoutAlertCard: Equatable {
     let title: String
     let value: String
     /// What VoiceOver reads after the title.
     let spokenValue: String
+    /// A second line under [value]; nil when the card has none.
+    let detail: String?
+
+    init(_ alert: WorkoutCardAlert, imperial: Bool, locale: Locale = .current) {
+        switch alert {
+        case .split(let split):
+            self.init(split, imperial: imperial, locale: locale)
+        case .lap(let lap):
+            self.init(lap, imperial: imperial, locale: locale)
+        }
+    }
 
     init(_ alert: WorkoutSplitAlert, imperial: Bool, locale: Locale = .current) {
         title = String(localized: "Split \(alert.splitIndex)")
+        detail = nil
         switch alert.unit {
         case .distance:
             value = WorkoutFormat.duration(alert.value)
@@ -140,6 +183,20 @@ struct WorkoutSplitCard: Equatable {
         case .time:
             value = WorkoutFormat.distance(alert.value, usesMiles: imperial, locale: locale)
             spokenValue = WorkoutFormat.spokenDistance(alert.value, usesMiles: imperial)
+        }
+    }
+
+    init(_ alert: WorkoutLapAlert, imperial: Bool, locale: Locale = .current) {
+        title = String(localized: "Lap \(alert.number)")
+        let seconds = TimeInterval(alert.seconds)
+        value = WorkoutFormat.duration(seconds)
+        if let meters = alert.distanceMeters {
+            detail = WorkoutFormat.distance(meters, usesMiles: imperial, locale: locale)
+            spokenValue = "\(WorkoutFormat.spokenDuration(seconds)), "
+                + WorkoutFormat.spokenDistance(meters, usesMiles: imperial)
+        } else {
+            detail = nil
+            spokenValue = WorkoutFormat.spokenDuration(seconds)
         }
     }
 }

@@ -62,4 +62,6 @@
     <string name="workout_ended_early_title">Trening zakończył się przedwcześnie</string>
     <string name="workout_ended_early_text">Został zapisany i zostanie wysłany na telefon.</string>
     <string name="split_title">Odcinek %1$d</string>
+    <string name="lap">Okrążenie</string>
+    <string name="lap_title">Okrążenie %1$d</string>
 </resources>

@@ -70,8 +70,9 @@ class WorkoutScreensTest {
         state: WorkoutUiState,
         ambient: AmbientState = AmbientState(),
         onPause: () -> Unit = {},
+        onLap: () -> Unit = {},
         onEnd: () -> Unit = {},
-    ) = show { ActiveScreen(state, ambient, onPause = onPause, onResume = {}, onEnd = onEnd) }
+    ) = show { ActiveScreen(state, ambient, onPause = onPause, onResume = {}, onLap = onLap, onEnd = onEnd) }
 
     @Test
     fun theStartScreenOffersEveryActivityAndTheWaitingWorkouts() {
@@ -236,7 +237,7 @@ class WorkoutScreensTest {
 
     @Test
     fun aDistanceSplitShowsItsNumberAndTime() {
-        showActive(activeState().copy(splitAlert = WatchSplitAlert.Distance(3, 276.6)))
+        showActive(activeState().copy(card = WorkoutCard.Split(WatchSplitAlert.Distance(3, 276.6))))
 
         compose.onNode(hasText(string(R.string.split_title, 3))).assertIsDisplayed()
         compose.onNode(hasText("04:37")).assertIsDisplayed()
@@ -245,7 +246,7 @@ class WorkoutScreensTest {
 
     @Test
     fun aTimeSplitShowsItsDistance() {
-        showActive(activeState().copy(splitAlert = WatchSplitAlert.Time(2, 677.4)))
+        showActive(activeState().copy(card = WorkoutCard.Split(WatchSplitAlert.Time(2, 677.4))))
 
         compose.onNode(hasText(string(R.string.split_title, 2))).assertIsDisplayed()
         compose.onNode(hasText(compose.activity.resources.distanceText(677.4, imperial()))).assertIsDisplayed()
@@ -253,10 +254,53 @@ class WorkoutScreensTest {
 
     @Test
     fun ambientModeShowsNoSplit() {
-        showActive(activeState().copy(splitAlert = WatchSplitAlert.Distance(1, 300.0)), ambient = AmbientState(isAmbient = true))
+        showActive(activeState().copy(card = WorkoutCard.Split(WatchSplitAlert.Distance(1, 300.0))), ambient = AmbientState(isAmbient = true))
 
         compose.onNode(hasText(string(R.string.split_title, 1))).assertDoesNotExist()
     }
+
+    @Test
+    fun aLapCardShowsItsNumberTimeAndDistance() {
+        showActive(activeState().copy(card = WorkoutCard.Lap(4, 125, 410.5)))
+
+        compose.onNode(hasText(string(R.string.lap_title, 4))).assertIsDisplayed()
+        compose.onNode(hasText("02:05")).assertIsDisplayed()
+        compose.onNode(hasText(compose.activity.resources.distanceText(410.5, imperial()))).assertIsDisplayed()
+    }
+
+    @Test
+    fun aLapCardWithoutADistanceShowsNone() {
+        showActive(activeState().copy(card = WorkoutCard.Lap(1, 60, null)))
+
+        compose.onNode(hasText(string(R.string.lap_title, 1))).assertIsDisplayed()
+        compose.onNode(hasText(compose.activity.resources.distanceText(410.5, imperial()))).assertDoesNotExist()
+    }
+
+    @Test
+    fun theLapButtonMarksALapOnlyWhileTheWorkoutRuns() {
+        var laps = 0
+        showActive(activeState(), onLap = { laps++ })
+
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNode(hasText(string(R.string.lap))).assertIsEnabled().performClick()
+
+        assertEquals(1, laps)
+    }
+
+    private fun assertLapDisabled(state: WorkoutUiState) {
+        showActive(state)
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNode(hasText(string(R.string.lap))).assertIsNotEnabled()
+    }
+
+    @Test
+    fun theLapButtonIsDisabledWhilePaused() = assertLapDisabled(activeState(paused = true))
+
+    @Test
+    fun theLapButtonIsDisabledWhileAutoPaused() = assertLapDisabled(activeState(paused = true, pausedAutomatically = true))
+
+    @Test
+    fun theLapButtonIsDisabledWhileEnding() = assertLapDisabled(activeState().copy(phase = WorkoutPhase.Ending))
 
     @Test
     fun endingAWorkoutAsksFirst() {

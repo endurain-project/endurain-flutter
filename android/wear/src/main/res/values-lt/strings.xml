@@ -62,4 +62,6 @@
     <string name="workout_ended_early_title">Treniruotė baigėsi anksčiau</string>
     <string name="workout_ended_early_text">Ji išsaugota ir bus išsiųsta į jūsų telefoną.</string>
     <string name="split_title">Tarpas %1$d</string>
+    <string name="lap">Ratas</string>
+    <string name="lap_title">Ratas %1$d</string>
 </resources>
