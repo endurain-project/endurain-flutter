@@ -259,9 +259,13 @@ class LocalActivityHistoryController extends SafeNotifier {
     if (isDisposed) {
       return;
     }
+    final extent = max(_records.length, _pageSize);
+    // Hidden at once, not when the reload ends: it may fail and keep them.
+    // The reload notifies as it starts.
+    _records = const [];
     unawaited(switch (_recordId) {
       final id? => loadRecord(id),
-      null => _reloadFromStart(max(_records.length, _pageSize)),
+      null => _reloadFromStart(extent),
     });
   }
 

@@ -259,6 +259,19 @@ void main() {
           expect(controller.records.map((r) => r.id), ['guest']);
         });
 
+        test('shows none of its rows while the reload reads', () async {
+          await controller.loadRecord('mine');
+
+          profile = null;
+          accountChanges.emit();
+
+          // Nothing is shown again unless a reload for the new account reads
+          // it, so a failed reload leaves these rows hidden too.
+          expect(controller.records, isEmpty);
+          expect(controller.isLoading, isTrue);
+          await pumpEventQueue();
+        });
+
         test('closes the record it owned', () async {
           await controller.loadRecord('mine');
           expect(controller.records.map((r) => r.id), ['mine']);
