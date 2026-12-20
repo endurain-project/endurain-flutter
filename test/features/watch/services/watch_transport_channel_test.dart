@@ -58,63 +58,61 @@ void main() {
       expect(handoffs.single.sessionId, 'session_1');
     });
 
-    test(
-      'sends the auto-pause settings, units and splits to the watch',
-      () async {
-        final calls = <MethodCall>[];
-        messenger.setMockMethodCallHandler(methodChannel, (call) async {
-          calls.add(call);
-          return null;
-        });
+    test('sends the auto-pause settings, units, splits and favorites to the '
+        'watch', () async {
+      final calls = <MethodCall>[];
+      messenger.setMockMethodCallHandler(methodChannel, (call) async {
+        calls.add(call);
+        return null;
+      });
 
-        await MethodChannelWatchTransport().publishSettings(
-          const WatchSettings(
-            autoPauseEnabled: true,
-            autoPauseDelaySeconds: 15,
-            measurementSystem: MeasurementSystem.imperial,
-            splitIntervals: {
-              'run': {
-                'unit': 'time',
-                'distanceMeters': 1000,
-                'timeSeconds': 600,
-              },
-            },
-            account: null,
-          ),
-        );
-
-        expect(
-          calls.single.method,
-          WatchTransportChannelContract.publishSettings,
-        );
-        final arguments = calls.single.arguments as Map<Object?, Object?>;
-        expect(
-          arguments[WatchTransportChannelContract.argAutoPauseEnabled],
-          true,
-        );
-        expect(
-          arguments[WatchTransportChannelContract.argAutoPauseDelaySeconds],
-          15,
-        );
-        expect(
-          arguments[WatchTransportChannelContract.argMeasurementSystem],
-          'imperial',
-        );
-        expect(
-          jsonDecode(
-            arguments[WatchTransportChannelContract.argSplitIntervals]!
-                as String,
-          ),
-          {
+      await MethodChannelWatchTransport().publishSettings(
+        const WatchSettings(
+          autoPauseEnabled: true,
+          autoPauseDelaySeconds: 15,
+          measurementSystem: MeasurementSystem.imperial,
+          splitIntervals: {
             'run': {'unit': 'time', 'distanceMeters': 1000, 'timeSeconds': 600},
           },
-        );
-        expect(
-          arguments[WatchTransportChannelContract.argVersion],
-          WatchTransportChannelContract.payloadVersion,
-        );
-      },
-    );
+          favoriteActivityTypes: ['hike', 'run', 'sailing', 'mtb_ride'],
+          account: null,
+        ),
+      );
+
+      expect(
+        calls.single.method,
+        WatchTransportChannelContract.publishSettings,
+      );
+      final arguments = calls.single.arguments as Map<Object?, Object?>;
+      expect(
+        arguments[WatchTransportChannelContract.argAutoPauseEnabled],
+        true,
+      );
+      expect(
+        arguments[WatchTransportChannelContract.argAutoPauseDelaySeconds],
+        15,
+      );
+      expect(
+        arguments[WatchTransportChannelContract.argMeasurementSystem],
+        'imperial',
+      );
+      expect(
+        jsonDecode(
+          arguments[WatchTransportChannelContract.argSplitIntervals]! as String,
+        ),
+        {
+          'run': {'unit': 'time', 'distanceMeters': 1000, 'timeSeconds': 600},
+        },
+      );
+      expect(
+        arguments[WatchTransportChannelContract.argFavoriteActivityTypes],
+        '["hike","run","sailing","mtb_ride"]',
+      );
+      expect(
+        arguments[WatchTransportChannelContract.argVersion],
+        WatchTransportChannelContract.payloadVersion,
+      );
+    });
 
     for (final (name, account, origin, profileId) in [
       (
@@ -142,6 +140,7 @@ void main() {
             autoPauseDelaySeconds: 5,
             measurementSystem: MeasurementSystem.metric,
             splitIntervals: const {},
+            favoriteActivityTypes: const ['run', 'ride', 'walk', 'hike'],
             account: account,
           ),
         );
@@ -167,6 +166,7 @@ void main() {
             autoPauseDelaySeconds: 5,
             measurementSystem: MeasurementSystem.metric,
             splitIntervals: {},
+            favoriteActivityTypes: ['run', 'ride', 'walk', 'hike'],
             account: null,
           ),
         );

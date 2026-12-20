@@ -108,6 +108,7 @@ export 'package:endurain/features/account_migration/widgets/legacy_profile_adopt
 export 'package:endurain/features/activity/controllers/activity_recording_controller.dart';
 export 'package:endurain/features/activity/controllers/audio_announcement_settings_controller.dart';
 export 'package:endurain/features/activity/controllers/auto_pause_settings_controller.dart';
+export 'package:endurain/features/activity/controllers/favorite_activity_types_controller.dart';
 export 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 export 'package:endurain/features/activity/controllers/recording_screen_settings_controller.dart';
 export 'package:endurain/features/activity/controllers/split_settings_controller.dart';
@@ -123,6 +124,7 @@ export 'package:endurain/features/activity/models/activity_upload_state.dart';
 export 'package:endurain/features/activity/models/append_only_list.dart';
 export 'package:endurain/features/activity/models/audio_announcement_config.dart';
 export 'package:endurain/features/activity/models/audio_announcement_settings.dart';
+export 'package:endurain/features/activity/models/favorite_activity_types.dart';
 export 'package:endurain/features/activity/models/local_activity_record.dart';
 export 'package:endurain/features/activity/models/recorded_activity_point.dart';
 export 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
@@ -137,6 +139,7 @@ export 'package:endurain/features/activity/repositories/activity_database_schema
 export 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 export 'package:endurain/features/activity/repositories/audio_announcement_settings_repository.dart';
 export 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
+export 'package:endurain/features/activity/repositories/favorite_activity_types_repository.dart';
 export 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 export 'package:endurain/features/activity/repositories/local_activity_store.dart';
 export 'package:endurain/features/activity/repositories/recording_screen_settings_repository.dart';
@@ -147,6 +150,7 @@ export 'package:endurain/features/activity/screens/activity_details_screen.dart'
 export 'package:endurain/features/activity/screens/activity_history_screen.dart';
 export 'package:endurain/features/activity/screens/audio_announcement_settings_screen.dart';
 export 'package:endurain/features/activity/screens/auto_pause_settings_screen.dart';
+export 'package:endurain/features/activity/screens/favorite_activity_types_settings_screen.dart';
 export 'package:endurain/features/activity/screens/recording_screen_settings_screen.dart';
 export 'package:endurain/features/activity/screens/split_settings_screen.dart';
 export 'package:endurain/features/activity/screens/start_countdown_settings_screen.dart';

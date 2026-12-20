@@ -46,9 +46,9 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
         let heartRate = collectedTypes.contains(heartRateType)
             ? workoutBuilder.statistics(for: heartRateType).flatMap { Self.latestHeartRate(in: $0) }
             : nil
-        let distance = [HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling)]
-            .compactMap { workoutBuilder.statistics(for: $0)?.sumQuantity()?.doubleValue(for: .meter()) }
-            .max()
+        // The sport's own distance, the type the workout is saved with.
+        let distanceType = HealthWorkoutWriter.distanceType(for: workoutBuilder.workoutConfiguration.activityType)
+        let distance = workoutBuilder.statistics(for: distanceType)?.sumQuantity()?.doubleValue(for: .meter())
         // The total, resting and active, as Wear OS shows it.
         let energy = [HKQuantityType(.activeEnergyBurned), HKQuantityType(.basalEnergyBurned)]
             .compactMap { workoutBuilder.statistics(for: $0)?.sumQuantity()?.doubleValue(for: .kilocalorie()) }

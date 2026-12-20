@@ -1,6 +1,7 @@
 package com.endurain.endurain.wear
 
 import android.app.Application
+import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -9,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotDisplayed
@@ -17,6 +19,7 @@ import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performRotaryScrollInput
@@ -28,6 +31,8 @@ import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.MaterialTheme
 import com.endurain.endurain.activity.LapMarkData
 import com.endurain.endurain.watchlink.WatchActivityType
+import com.endurain.endurain.watchlink.WatchActivityTypeGroup
+import com.endurain.endurain.watchlink.WatchFavoriteActivityTypes
 import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchSplitAlert
 import org.junit.Assert.assertEquals
@@ -36,6 +41,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -83,26 +89,132 @@ class WorkoutScreensTest {
         onEnd: () -> Unit = {},
     ) = show { ActiveScreen(state, ambient, onPause = onPause, onResume = {}, onLap = onLap, onEnd = onEnd) }
 
-    @Test
-    fun theStartScreenOffersEveryActivityAndTheWaitingWorkouts() {
-        show { StartScreen(enabled = true, waitingCount = 2, countdownSeconds = 0, onStart = {}, onCycleCountdown = {}) }
+    private fun showStart(
+        enabled: Boolean = true,
+        waitingCount: Int = 0,
+        countdownSeconds: Int = 0,
+        favorites: List<WatchActivityType> = WatchFavoriteActivityTypes.DEFAULTS,
+        onStart: (WatchActivityType) -> Unit = {},
+        onCycleCountdown: () -> Unit = {},
+    ) = show { StartScreen(enabled, waitingCount, countdownSeconds, favorites, onStart, onCycleCountdown) }
 
-        compose.onNode(hasText(string(R.string.activity_run))).assertIsEnabled()
+    /** Location and the rest already allowed, so a start button starts at once. */
+    private fun grantStartPermissions() {
+        shadowOf(compose.activity.application).grantPermissions(*ExercisePermissions.requestedAtStart(Build.VERSION.SDK_INT))
+    }
+
+    @Test
+    fun theStartScreenOffersTheFavoritesAndTheWaitingWorkouts() {
+        showStart(waitingCount = 2)
+
+        WatchFavoriteActivityTypes.DEFAULTS.forEach {
+            scrollTo(string(it.label))
+            compose.onNode(hasText(string(it.label))).assertIsEnabled()
+        }
         scrollTo(string(R.string.waiting_for_phone, 2))
         compose.onNode(hasText(string(R.string.waiting_for_phone, 2))).assertExists()
     }
 
     @Test
+    fun theStartScreenListsThePhonesFavoritesOnly() {
+        val favorites =
+            listOf(WatchActivityType.HIKE, WatchActivityType.MTB_RIDE, WatchActivityType.SAILING, WatchActivityType.RUN)
+        showStart(favorites = favorites)
+
+        favorites.forEach {
+            scrollTo(string(it.label))
+            compose.onNode(hasText(string(it.label))).assertExists()
+        }
+        compose.onNode(hasText(string(R.string.activity_ride))).assertDoesNotExist()
+        compose.onNode(hasText(string(R.string.activity_walk))).assertDoesNotExist()
+    }
+
+    @Test
     fun theStartScreenIsDisabledWhileAWorkoutStarts() {
-        show { StartScreen(enabled = false, waitingCount = 0, countdownSeconds = 0, onStart = {}, onCycleCountdown = {}) }
+        showStart(enabled = false)
 
         compose.onNode(hasText(string(R.string.activity_run))).assertIsNotEnabled()
+        scrollTo(string(R.string.more_activities))
+        compose.onNode(hasText(string(R.string.more_activities))).assertIsNotEnabled()
+    }
+
+    @Test
+    fun aFavoriteStartsItsActivity() {
+        grantStartPermissions()
+        val started = mutableListOf<WatchActivityType>()
+        showStart(favorites = listOf(WatchActivityType.SAILING) + WatchFavoriteActivityTypes.DEFAULTS.take(3), onStart = { started += it })
+
+        compose.onNode(hasText(string(R.string.activity_sailing))).performClick()
+        // The launcher hands back a result it has at once on the next main looper turn.
+        compose.waitForIdle()
+
+        assertEquals(listOf(WatchActivityType.SAILING), started)
+    }
+
+    @Test
+    fun moreActivitiesListsEveryTypeUnderItsGroup() {
+        showStart()
+        scrollTo(string(R.string.more_activities))
+        compose.onNode(hasText(string(R.string.more_activities))).performClick()
+
+        WatchActivityTypeGroup.entries.forEach { group ->
+            scrollTo(string(group.label))
+            compose.onAllNodes(hasText(string(group.label))).onFirst().assertExists()
+            WatchActivityType.entries.filter { it.group == group }.forEach { type ->
+                scrollTo(string(type.label))
+                compose.onAllNodes(hasText(string(type.label))).onFirst().assertIsEnabled()
+            }
+        }
+        // The other types are headed with the Other activity's name, as on the phone.
+        compose.onAllNodes(hasText(string(R.string.activity_other))).assertCountEquals(2)
+        compose.onNode(hasText(string(R.string.more_activities))).assertDoesNotExist()
+    }
+
+    @Test
+    fun aTypePickedFromMoreActivitiesStartsItAndReturnsToTheStartList() {
+        grantStartPermissions()
+        val started = mutableListOf<WatchActivityType>()
+        showStart(onStart = { started += it })
+        scrollTo(string(R.string.more_activities))
+        compose.onNode(hasText(string(R.string.more_activities))).performClick()
+
+        scrollTo(string(R.string.activity_kayaking))
+        compose.onNode(hasText(string(R.string.activity_kayaking))).performClick()
+        compose.waitForIdle()
+
+        assertEquals(listOf(WatchActivityType.KAYAKING), started)
+        compose.onNode(hasText(string(R.string.app_name))).assertExists()
+    }
+
+    @Test
+    fun backFromMoreActivitiesReturnsToTheStartList() {
+        showStart()
+        scrollTo(string(R.string.more_activities))
+        compose.onNode(hasText(string(R.string.more_activities))).performClick()
+        compose.onNode(hasText(string(R.string.activity_group_running))).assertExists()
+
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+
+        compose.onNode(hasText(string(R.string.activity_group_running))).assertDoesNotExist()
+        compose.onNode(hasText(string(R.string.app_name))).assertExists()
+    }
+
+    @Test
+    fun swipingMoreActivitiesAwayReturnsToTheStartList() {
+        showStart()
+        scrollTo(string(R.string.more_activities))
+        compose.onNode(hasText(string(R.string.more_activities))).performClick()
+
+        compose.onRoot().performTouchInput { swipeRight() }
+
+        compose.onNode(hasText(string(R.string.activity_group_running))).assertDoesNotExist()
+        compose.onNode(hasText(string(R.string.app_name))).assertExists()
     }
 
     @Test
     fun theCountdownButtonCyclesTheSetting() {
         var cycles = 0
-        show { StartScreen(enabled = true, waitingCount = 0, countdownSeconds = 5, onStart = {}, onCycleCountdown = { cycles++ }) }
+        showStart(countdownSeconds = 5, onCycleCountdown = { cycles++ })
         val label = string(R.string.countdown_setting, string(R.string.countdown_seconds, 5))
 
         scrollTo(label)

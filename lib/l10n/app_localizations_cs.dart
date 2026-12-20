@@ -814,6 +814,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get activityTypeGroupWinter => 'Zimní sporty';
 
   @override
+  String get activityTypeMore => 'Další aktivity';
+
+  @override
   String get activityUploadFailed => 'Nahrání se nezdařilo';
 
   @override
@@ -1897,6 +1900,22 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Úseky se zobrazují během záznamu a hlasová oznámení zazní na konci každého úseku.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Oblíbené aktivity';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Aktivity zobrazené jako první';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Tyto čtyři aktivity se zobrazují jako první, když vybíráte aktivitu, v aplikaci i na hodinkách. Ostatní najdete v části Další aktivity.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Oblíbená $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

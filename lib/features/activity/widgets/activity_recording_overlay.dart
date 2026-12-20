@@ -37,6 +37,7 @@ class ActivityRecordingOverlay extends StatefulWidget {
     required this.startCountdownPlatform,
     required this.readAudioAnnouncementSettings,
     required this.readSplitSettings,
+    required this.readFavoriteActivityTypes,
     required this.historyBuilder,
     this.trailingReservedWidth = 0,
     this.docked = false,
@@ -62,6 +63,10 @@ class ActivityRecordingOverlay extends StatefulWidget {
   /// The current split preferences, read when a recording starts and as it
   /// goes, so a change made in Settings applies to the next split.
   final SplitSettings Function() readSplitSettings;
+
+  /// The favorite activity types, read when the activity picker opens so a
+  /// change made in Settings shows the next time.
+  final List<ActivityType> Function() readFavoriteActivityTypes;
 
   /// The activity history page opened from the finished-recording summary.
   final WidgetBuilder historyBuilder;
@@ -319,6 +324,7 @@ class _ActivityRecordingOverlayState extends State<ActivityRecordingOverlay> {
         state: _activityController.state,
         completedRecord: _activityController.completedRecord,
         selectedActivityType: _activityController.selectedActivityType,
+        readFavoriteActivityTypes: widget.readFavoriteActivityTypes,
         trailingReservedWidth: widget.trailingReservedWidth,
         docked: widget.docked,
         splits: _splits,

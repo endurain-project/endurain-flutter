@@ -18,9 +18,9 @@ import WatchConnectivity
 ///
 /// The phone's auto-pause setting arrives as the application context, also
 /// while the app is not running, and is kept in `UserDefaults` for the next
-/// workout to start with, with the phone's split of each activity type and
-/// the account signed in on the phone. The units the phone app shows arrive
-/// with it and go to the `WorkoutGlance`.
+/// workout to start with, with the phone's split of each activity type, its
+/// favorite activity types and the account signed in on the phone. The units
+/// the phone app shows arrive with it and go to the `WorkoutGlance`.
 ///
 /// Main-actor isolated for SwiftUI. WatchConnectivity calls the delegate on a
 /// background queue, so the delegate methods and the transfer logic are
@@ -50,6 +50,11 @@ final class PhoneLink: NSObject, WCSessionDelegate {
     /// Workouts not yet confirmed by the phone.
     private(set) var waitingCount = 0
 
+    /// The four activity types the start screen lists first: the phone's
+    /// favorites as last received (`WatchProtocol.keyFavoriteActivityTypes`),
+    /// or `WatchActivityType.defaultFavorites` before the phone has sent them.
+    private(set) var favoriteActivityTypes: [WatchActivityType]
+
     @ObservationIgnored nonisolated let outbox: HandoffFileStore
     /// Shows the waiting count in the complications.
     @ObservationIgnored nonisolated private let glance: WorkoutGlanceStore
@@ -66,6 +71,9 @@ final class PhoneLink: NSObject, WCSessionDelegate {
         self.outbox = outbox
         self.defaults = defaults
         self.glance = glance
+        favoriteActivityTypes = WatchActivityType.favorites(
+            payload: Self.storedSettings(in: defaults)?.favoriteActivityTypes
+        )
         super.init()
     }
 
@@ -81,33 +89,38 @@ final class PhoneLink: NSObject, WCSessionDelegate {
     /// (`WatchProtocol.keySplitIntervals`), or nil before the phone has sent
     /// them.
     nonisolated var splitIntervals: String? {
-        return defaults.dictionary(forKey: Self.autoPauseSettingsKey)
-            .flatMap(WatchProtocol.settings(in:))?
-            .splitIntervals
+        return Self.storedSettings(in: defaults)?.splitIntervals
     }
 
     /// The account signed in on the phone as last received, or nil while none
     /// is or before the phone has said.
     nonisolated var account: WatchAccount? {
-        return defaults.dictionary(forKey: Self.autoPauseSettingsKey)
-            .flatMap(WatchProtocol.settings(in:))?
-            .account
+        return Self.storedSettings(in: defaults)?.account
+    }
+
+    /// The settings last received, or nil before the phone has sent any.
+    nonisolated private static func storedSettings(in defaults: UserDefaults) -> WatchSettings? {
+        return defaults.dictionary(forKey: autoPauseSettingsKey).flatMap(WatchProtocol.settings(in:))
     }
 
     /// Keeps the settings in a received application context. One that cannot
     /// be read (from a newer phone app, or without the setting) leaves the
     /// previous settings in place, and one without units the previous units.
-    /// The units go to the glance, which the widgets read as well, from the
-    /// main actor like every other glance write.
+    /// The favorites go to the start screen, and the units to the glance,
+    /// which the widgets read as well, from the main actor like every other
+    /// glance write.
     nonisolated func receive(applicationContext: [String: Any]) {
         guard let settings = WatchProtocol.settings(in: applicationContext) else {
             return
         }
         defaults.set(WatchProtocol.settingsContext(settings), forKey: Self.autoPauseSettingsKey)
-        guard let units = settings.measurementSystem else { return }
-        let usesMiles = units == WatchProtocol.measurementSystemImperial
-        Task { @MainActor [glance] in
-            glance.saveUsesMiles(usesMiles)
+        let favorites = WatchActivityType.favorites(payload: settings.favoriteActivityTypes)
+        let usesMiles = settings.measurementSystem.map { $0 == WatchProtocol.measurementSystemImperial }
+        Task { @MainActor [weak self, glance] in
+            self?.favoriteActivityTypes = favorites
+            if let usesMiles {
+                glance.saveUsesMiles(usesMiles)
+            }
         }
     }
 

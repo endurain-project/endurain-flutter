@@ -135,6 +135,7 @@ void main() {
     autoPauseDelaySeconds: 10,
     measurementSystem: MeasurementSystem.metric,
     splitIntervals: {},
+    favoriteActivityTypes: ['run', 'ride', 'walk', 'hike'],
     account: null,
   );
   Future<WatchSettings> readSettings() async => settings;
@@ -198,6 +199,7 @@ void main() {
       autoPauseDelaySeconds: 10,
       measurementSystem: MeasurementSystem.metric,
       splitIntervals: {},
+      favoriteActivityTypes: ['run', 'ride', 'walk', 'hike'],
       account: ConnectionProfile(
         id: 'profile-1',
         origin: 'https://example.test',

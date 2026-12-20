@@ -4,6 +4,7 @@ import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/favorite_activity_types.dart';
 import 'package:endurain/features/activity/models/split_settings.dart';
 import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:endurain/features/watch/models/watch_settings.dart';
@@ -74,6 +75,7 @@ class WatchModule {
     settingsChanges: Listenable.merge([
       _infra.measurementSystemController,
       _activity.splitSettingsController,
+      _activity.favoriteActivityTypesController,
       _accountChanges,
     ]),
     onActivitiesIngested: () async {
@@ -85,8 +87,8 @@ class WatchModule {
     diagnostics: _infra.diagnostics,
   );
 
-  /// The phone's auto-pause choice, units, splits and signed-in account,
-  /// which the watch apps follow. The units resolve against the device
+  /// The phone's auto-pause choice, units, splits, favorite activities and
+  /// signed-in account, which the watch apps follow. The units resolve against the device
   /// locale, as the app's screens do.
   Future<WatchSettings> _readSettings() async => watchSettingsFor(
     await _activity.autoPauseSettings.getConfig(),
@@ -94,16 +96,18 @@ class WatchModule {
       PlatformDispatcher.instance.locale,
     ),
     _activity.splitSettingsController.settings,
+    _activity.favoriteActivityTypesController.favorites,
     await _readAccount(),
   );
 
   /// The [WatchSettings] that carry the phone's [autoPause] configuration,
-  /// [measurementSystem], the split of every activity type in [splits] and
-  /// the signed-in [account].
+  /// [measurementSystem], the split of every activity type in [splits], the
+  /// [favorites] and the signed-in [account].
   static WatchSettings watchSettingsFor(
     MovementAutoPauseConfig autoPause,
     MeasurementSystem measurementSystem,
     SplitSettings splits,
+    FavoriteActivityTypes favorites,
     ConnectionProfile? account,
   ) => WatchSettings(
     autoPauseEnabled: autoPause.enabled,
@@ -115,6 +119,7 @@ class WatchModule {
             .intervalFor(type, measurementSystem: measurementSystem)
             .toJson(),
     },
+    favoriteActivityTypes: [for (final type in favorites.types) type.apiValue],
     account: account,
   );
 

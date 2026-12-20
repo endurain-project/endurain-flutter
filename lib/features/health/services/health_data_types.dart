@@ -8,13 +8,20 @@ import 'package:health/health.dart';
 
 /// What the iPhone and Apple Watch apps read from HealthKit: workouts and
 /// their routes for the import, heart rate to avoid saving it twice and live
-/// during a recording, and distance and energy, which the watch shows live.
+/// during a recording, and the distance of every sport the watch records and
+/// energy, which the watch shows live.
 const List<HealthDataType> healthKitReadTypes = [
   HealthDataType.WORKOUT,
   HealthDataType.WORKOUT_ROUTE,
   HealthDataType.HEART_RATE,
   HealthDataType.DISTANCE_WALKING_RUNNING,
   HealthDataType.DISTANCE_CYCLING,
+  HealthDataType.DISTANCE_SWIMMING,
+  HealthDataType.DISTANCE_DOWNHILL_SNOW_SPORTS,
+  HealthDataType.DISTANCE_ROWING,
+  HealthDataType.DISTANCE_PADDLE_SPORTS,
+  HealthDataType.DISTANCE_CROSS_COUNTRY_SKIING,
+  HealthDataType.DISTANCE_SKATING_SPORTS,
   HealthDataType.ACTIVE_ENERGY_BURNED,
   HealthDataType.BASAL_ENERGY_BURNED,
 ];

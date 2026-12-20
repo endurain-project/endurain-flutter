@@ -39,6 +39,15 @@ final class HealthWorkoutSavePayloadTests: XCTestCase {
 
     func testSavesAnUnmappedActivityAsOther() {
         XCTAssertEqual(payload(activityType: "other").content().configuration.activityType, .other)
+        XCTAssertEqual(payload(activityType: "swim").content().configuration.activityType, .other)
+    }
+
+    func testSavesAnOpenWaterSwimAsASwimInOpenWater() {
+        let configuration = payload(activityType: "open_water_swimming").content().configuration
+
+        XCTAssertEqual(configuration.activityType, .swimming)
+        XCTAssertEqual(configuration.swimmingLocationType, .openWater)
+        XCTAssertEqual(payload().content().configuration.swimmingLocationType, .unknown)
     }
 
     func testTurnsPausesIntoPauseAndResumeEvents() {

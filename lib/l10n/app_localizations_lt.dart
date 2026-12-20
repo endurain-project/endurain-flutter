@@ -813,6 +813,9 @@ class AppLocalizationsLt extends AppLocalizations {
   String get activityTypeGroupWinter => 'Žiemos sportas';
 
   @override
+  String get activityTypeMore => 'Daugiau veiklų';
+
+  @override
   String get activityUploadFailed => 'Įkelti nepavyko';
 
   @override
@@ -1877,6 +1880,21 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Tarpai rodomi įrašymo metu, o pranešimai ištariami kiekvieno tarpo pabaigoje.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Mėgstamos veiklos';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle => 'Pirmiausia rodomos veiklos';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Šios keturios veiklos rodomos pirmiausia, kai renkatės veiklą, programėlėje ir laikrodyje. Kitos yra skiltyje Daugiau veiklų.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Mėgstama $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

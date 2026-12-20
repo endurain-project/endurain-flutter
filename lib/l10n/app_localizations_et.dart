@@ -814,6 +814,9 @@ class AppLocalizationsEt extends AppLocalizations {
   String get activityTypeGroupWinter => 'Talispordid';
 
   @override
+  String get activityTypeMore => 'Rohkem tegevusi';
+
+  @override
   String get activityUploadFailed => 'Üleslaadimine ebaõnnestus';
 
   @override
@@ -1887,6 +1890,22 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Lõike kuvatakse salvestamise ajal ja teated öeldakse iga lõigu lõpus.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Lemmiktegevused';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Esimesena kuvatavad tegevused';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Need neli tegevust kuvatakse esimesena, kui valid tegevust, rakenduses ja kellas. Ülejäänud leiad jaotisest Rohkem tegevusi.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Lemmik $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

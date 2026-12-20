@@ -182,6 +182,13 @@ class _SettingsScreenState extends State<SettingsScreen> with OwnedControllers {
                   header: l10n.settingsSectionRecording,
                   children: [
                     _SettingsNavTile(
+                      materialIcon: Icons.star_outline,
+                      cupertinoIcon: CupertinoIcons.star,
+                      title: l10n.favoriteActivitiesSettingsTitle,
+                      subtitle: l10n.favoriteActivitiesSettingsSubtitle,
+                      destination: widget.destinations.favoriteActivities,
+                    ),
+                    _SettingsNavTile(
                       materialIcon: Icons.timer_outlined,
                       cupertinoIcon: CupertinoIcons.timer,
                       title: l10n.startCountdownSettingsTitle,

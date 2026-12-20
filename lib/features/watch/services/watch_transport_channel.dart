@@ -48,6 +48,11 @@ class WatchTransportChannelContract {
   /// [argMeasurementSystem].
   static const String argSplitIntervals = 'splitIntervals';
 
+  /// A JSON array of the API values of the favorite activity types, sent as
+  /// a string like [argSplitIntervals]. Optional, like
+  /// [argMeasurementSystem].
+  static const String argFavoriteActivityTypes = 'favoriteActivityTypes';
+
   /// The origin and profile id of the account signed in on the phone, which
   /// a watch workout started now belongs to (the session's
   /// `connectionOrigin` and `connectionProfileId` in the handoff). Both are
@@ -244,6 +249,9 @@ class MethodChannelWatchTransport implements WatchTransportAdapter {
               .toJson(),
           WatchTransportChannelContract.argSplitIntervals: jsonEncode(
             settings.splitIntervals,
+          ),
+          WatchTransportChannelContract.argFavoriteActivityTypes: jsonEncode(
+            settings.favoriteActivityTypes,
           ),
           if (settings.account case final account?) ...{
             WatchTransportChannelContract.argConnectionOrigin: account.origin,

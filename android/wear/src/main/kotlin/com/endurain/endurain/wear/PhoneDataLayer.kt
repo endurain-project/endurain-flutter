@@ -42,6 +42,8 @@ data class PhoneSettings(
     val imperialUnits: Boolean?,
     /** The phone's split of each activity type, the JSON [com.endurain.endurain.watchlink.WatchSplitInterval.resolve] reads. */
     val splitIntervals: String? = null,
+    /** The user's favorite activity types, the JSON [com.endurain.endurain.watchlink.WatchFavoriteActivityTypes.resolve] reads. */
+    val favoriteActivityTypes: String? = null,
     /** The account signed in on the phone; null while none is. */
     val account: WatchAccount? = null,
 )
@@ -61,6 +63,7 @@ fun DataMap.phoneSettings(): PhoneSettings? {
             WatchProtocol.knownMeasurementSystem(getString(WatchProtocol.KEY_MEASUREMENT_SYSTEM))
                 ?.let { it == WatchProtocol.MEASUREMENT_SYSTEM_IMPERIAL },
         splitIntervals = getString(WatchProtocol.KEY_SPLIT_INTERVALS),
+        favoriteActivityTypes = getString(WatchProtocol.KEY_FAVORITE_ACTIVITY_TYPES),
         account =
             WatchAccount.of(
                 getString(WatchProtocol.KEY_CONNECTION_ORIGIN),

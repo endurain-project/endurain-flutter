@@ -821,6 +821,9 @@ class AppLocalizationsBg extends AppLocalizations {
   String get activityTypeGroupWinter => 'Зимни спортове';
 
   @override
+  String get activityTypeMore => 'Още активности';
+
+  @override
   String get activityUploadFailed => 'Качването не бе успешно';
 
   @override
@@ -1901,6 +1904,22 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get splitSettingsDescription =>
       'Интервалите се показват по време на запис, а съобщенията се изговарят в края на всеки интервал.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Любими активности';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Активностите, показани първи';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Тези четири активности се показват първи, когато избирате активност, в приложението и на часовника ви. Останалите са в „Още активности“.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Любима $position';
+  }
 
   @override
   String get audioAnnouncementsSplitNote =>

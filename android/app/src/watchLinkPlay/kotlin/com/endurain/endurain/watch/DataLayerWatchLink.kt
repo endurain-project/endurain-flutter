@@ -93,6 +93,9 @@ class DataLayerWatchLink(private val context: Context) : WatchLink {
                 dataMap.putInt(WatchProtocol.KEY_AUTO_PAUSE_DELAY_SECONDS, settings.autoPauseDelaySeconds)
                 settings.measurementSystem?.let { dataMap.putString(WatchProtocol.KEY_MEASUREMENT_SYSTEM, it) }
                 settings.splitIntervals?.let { dataMap.putString(WatchProtocol.KEY_SPLIT_INTERVALS, it) }
+                settings.favoriteActivityTypes?.let {
+                    dataMap.putString(WatchProtocol.KEY_FAVORITE_ACTIVITY_TYPES, it)
+                }
                 // Left out while signed out, so the latest item names no account.
                 settings.account?.let {
                     dataMap.putString(WatchProtocol.KEY_CONNECTION_ORIGIN, it.connectionOrigin)

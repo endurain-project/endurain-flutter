@@ -12,7 +12,7 @@ class EndurainWearApplication : Application() {
     lateinit var lastWorkout: LastWorkoutPreferences
         private set
 
-    /** The settings the phone shares with the watch (auto-pause). */
+    /** The settings the phone shares with the watch (auto-pause, units, splits, favorite activity types, account). */
     lateinit var phoneSettings: WatchSettingsPreferences
         private set
 

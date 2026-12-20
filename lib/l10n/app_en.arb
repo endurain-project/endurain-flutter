@@ -1029,6 +1029,10 @@
   "@activityTypeGroupWinter": {
     "description": "Activity type picker section title for winter sport types - Used in: activity_type_picker.dart"
   },
+  "activityTypeMore": "More activities",
+  "@activityTypeMore": {
+    "description": "Entry of the activity type picker that opens the list of every activity type - Used in: activity_type_picker.dart, favorite_activity_types_settings_screen.dart"
+  },
   "activityUploadFailed": "Upload failed",
   "@activityUploadFailed": {
     "description": "Activity upload failed status label - Used in: activity_upload_status_panel.dart"
@@ -2478,6 +2482,27 @@
   "splitSettingsDescription": "Splits are shown while you record, and announcements are spoken at the end of each one.",
   "@splitSettingsDescription": {
     "description": "Text at the top of the splits settings page - Used in: split_settings_screen.dart"
+  },
+  "favoriteActivitiesSettingsTitle": "Favorite activities",
+  "@favoriteActivitiesSettingsTitle": {
+    "description": "Title of the favorite activities settings page - Used in: settings_screen.dart, favorite_activity_types_settings_screen.dart"
+  },
+  "favoriteActivitiesSettingsSubtitle": "The activities listed first",
+  "@favoriteActivitiesSettingsSubtitle": {
+    "description": "Subtitle of the favorite activities settings entry - Used in: settings_screen.dart"
+  },
+  "favoriteActivitiesSettingsDescription": "These four activities are listed first when you choose an activity, in the app and on your watch. The others are under More activities.",
+  "@favoriteActivitiesSettingsDescription": {
+    "description": "Text at the top of the favorite activities settings page - Used in: favorite_activity_types_settings_screen.dart"
+  },
+  "favoriteActivitiesSlot": "Favorite {position}",
+  "@favoriteActivitiesSlot": {
+    "description": "Label of one of the four favorite activity slots, by its position (1 to 4) - Used in: favorite_activity_types_settings_screen.dart",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
   },
   "audioAnnouncementsSplitNote": "Announcements are spoken at the end of each split. Set the split length in Splits.",
   "@audioAnnouncementsSplitNote": {

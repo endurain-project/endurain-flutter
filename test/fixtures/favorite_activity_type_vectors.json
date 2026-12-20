@@ -1,0 +1,17 @@
+{
+  "description": "The four favorite activity types the activity pickers list first. The phone stores the user's choice and sends it to the watch apps as the settings key 'favoriteActivityTypes' (a JSON array of activity type API values, as a string). 'payload' is that string, or null when there is none. Every side reads it the same way: the API values it knows, in order, each once, at most four; a payload that is missing, is not JSON or is not an array keeps none. Then the defaults (run, ride, walk, hike) that are not already listed fill it up to four. Entries that are not strings are skipped; values are case-sensitive. Read by the Dart favorite_activity_types_test (FavoriteActivityTypes.fromJsonString), the Wear OS FavoriteActivityTypesTest and the Apple Watch FavoriteActivityTypesTests.",
+  "defaults": ["run", "ride", "walk", "hike"],
+  "cases": [
+    { "name": "no payload yet: the defaults", "payload": null, "expect": ["run", "ride", "walk", "hike"] },
+    { "name": "four known types keep their order", "payload": "[\"hike\",\"mtb_ride\",\"sailing\",\"run\"]", "expect": ["hike", "mtb_ride", "sailing", "run"] },
+    { "name": "an unknown type is skipped and a default fills its place", "payload": "[\"trail_run\",\"swim\",\"alpine_ski\",\"walk\"]", "expect": ["trail_run", "alpine_ski", "walk", "run"] },
+    { "name": "a repeated type is kept once", "payload": "[\"ride\",\"ride\",\"kayaking\",\"other\"]", "expect": ["ride", "kayaking", "other", "run"] },
+    { "name": "more than four keeps the first four", "payload": "[\"surf\",\"windsurf\",\"rowing\",\"sailing\",\"run\"]", "expect": ["surf", "windsurf", "rowing", "sailing"] },
+    { "name": "entries that are not strings are skipped", "payload": "[\"snowboard\",3,null,true,{\"a\":1},\"nordic_ski\"]", "expect": ["snowboard", "nordic_ski", "run", "ride"] },
+    { "name": "values are case-sensitive", "payload": "[\"Run\",\"RIDE\"]", "expect": ["run", "ride", "walk", "hike"] },
+    { "name": "an empty array: the defaults", "payload": "[]", "expect": ["run", "ride", "walk", "hike"] },
+    { "name": "an object is not an array: the defaults", "payload": "{\"run\":true}", "expect": ["run", "ride", "walk", "hike"] },
+    { "name": "a payload that is not JSON: the defaults", "payload": "not json", "expect": ["run", "ride", "walk", "hike"] },
+    { "name": "a default already listed is not added again", "payload": "[\"walk\",\"run\"]", "expect": ["walk", "run", "ride", "hike"] }
+  ]
+}
