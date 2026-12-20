@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [v0.15.0+31] - 2026-12-20
+
 ### Added
 
 - Manual laps on Wear OS and Apple Watch: during a workout, double-tap the metrics or press the Lap button to close the running lap and start the next one. Lap sits on its own row above Pause and End, so a press meant for one does not land on another. A Laps page shows the running lap's time, distance and pace and the last lap's time, and the summary lists every lap. The laps are saved with the activity and upload with it.
@@ -24,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - An upload the server accepted without naming a job to follow is no longer marked as uploaded, and its file is no longer deleted when you do not keep uploaded files. It shows as failed and can be retried.
 - An upload whose server answer stalls partway no longer holds up the uploads queued after it.
 - An Apple Watch workout recovered after the app stopped while it was paused no longer ends before its pause started.
+- On a small round Wear OS watch, the workout, countdown, question and summary screens no longer cut off lines and buttons at the edge of the screen: a screen that does not fit scrolls, with the crown or bezel too (swipe to turn the workout pages), and its last button (Cancel, OK or Done) follows the curve of the bottom edge. Pause, Resume and End are now icons that TalkBack names, so their labels no longer break mid-word in any language.
 
 ### Security
 

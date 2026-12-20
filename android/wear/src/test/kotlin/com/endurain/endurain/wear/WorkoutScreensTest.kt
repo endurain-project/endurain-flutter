@@ -8,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -16,13 +15,13 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performRotaryScrollInput
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
@@ -233,7 +232,7 @@ class WorkoutScreensTest {
         compose.onNode(hasText("01:05")).assertExists()
         compose.onNode(hasText(compose.activity.resources.distanceText(1_500.0, imperial()))).assertExists()
         compose.onNode(hasText(string(R.string.calories_kcal, "99"))).assertExists()
-        scrollTo(string(R.string.done))
+        scrollTo(string(R.string.summary_no_route))
         compose.onNode(hasText(string(R.string.summary_no_route))).assertExists()
         compose.onNode(hasText(string(R.string.laps))).assertDoesNotExist()
         compose.onNode(hasText(string(R.string.done))).performClick()
@@ -249,10 +248,11 @@ class WorkoutScreensTest {
         val separator = string(R.string.metric_separator)
         val distance = compose.activity.resources.distanceText(410.5, imperial())
 
-        scrollTo(string(R.string.done))
+        val lastLap = listOf(string(R.string.lap_title, 2), "01:00").joinToString(separator)
+        scrollTo(lastLap)
         compose.onNode(hasText(string(R.string.laps))).assertExists()
         compose.onNode(hasText(listOf(string(R.string.lap_title, 1), "02:05", distance).joinToString(separator))).assertExists()
-        compose.onNode(hasText(listOf(string(R.string.lap_title, 2), "01:00").joinToString(separator))).assertExists()
+        compose.onNode(hasText(lastLap)).assertExists()
     }
 
     private fun top(text: String) = compose.onNode(hasText(text)).fetchSemanticsNode().boundsInRoot.top
@@ -368,7 +368,7 @@ class WorkoutScreensTest {
         showActive(activeState(), ambient = AmbientState(isAmbient = true))
 
         compose.onNode(hasText(compose.activity.resources.distanceText(2_400.0, imperial()))).assertDoesNotExist()
-        compose.onNode(hasText(string(R.string.pause))).assertDoesNotExist()
+        compose.onNode(hasContentDescription(string(R.string.pause))).assertDoesNotExist()
     }
 
     @Test
@@ -385,7 +385,7 @@ class WorkoutScreensTest {
         showActive(activeState().copy(card = WorkoutCard.Lap(WatchLap(1, 60, null))), onPause = { pauses++ })
 
         compose.onRoot().performTouchInput { swipeRight() }
-        compose.onNode(hasText(string(R.string.pause))).performClick()
+        compose.onNode(hasContentDescription(string(R.string.pause))).performClick()
 
         assertEquals(1, pauses)
     }
@@ -519,7 +519,7 @@ class WorkoutScreensTest {
         showActive(activeState(), onEnd = { ended++ })
 
         compose.onRoot().performTouchInput { swipeRight() }
-        compose.onNode(hasText(string(R.string.end))).performClick()
+        compose.onNode(hasContentDescription(string(R.string.end))).performClick()
         compose.onNode(hasText(string(R.string.end_confirm))).assertExists()
         compose.onNode(hasText(string(R.string.end_workout))).performClick()
 
@@ -532,11 +532,11 @@ class WorkoutScreensTest {
         show { ActiveScreen(state, AmbientState(), onPause = {}, onResume = {}, onLap = {}, onEnd = {}) }
 
         compose.onRoot().performTouchInput { swipeRight() }
-        compose.onNode(hasText(string(R.string.resume))).assertIsDisplayed()
+        compose.onNode(hasContentDescription(string(R.string.resume))).assertIsDisplayed()
         state = activeState()
         compose.waitForIdle()
 
-        compose.onNode(hasText(string(R.string.pause))).assertIsNotDisplayed()
+        compose.onNode(hasContentDescription(string(R.string.pause))).assertIsNotDisplayed()
     }
 
     @Test
@@ -544,10 +544,10 @@ class WorkoutScreensTest {
         showActive(activeState())
 
         compose.onRoot().performTouchInput { swipeRight() }
-        compose.onNode(hasText(string(R.string.end))).performClick()
+        compose.onNode(hasContentDescription(string(R.string.end))).performClick()
         compose.onNode(hasText(string(R.string.cancel))).performClick()
 
-        compose.onNode(hasText(string(R.string.pause))).assertIsDisplayed()
+        compose.onNode(hasContentDescription(string(R.string.pause))).assertIsDisplayed()
     }
 
     @Test
@@ -556,20 +556,8 @@ class WorkoutScreensTest {
         showActive(activeState(), onPause = { pauses++ })
 
         compose.onRoot().performTouchInput { swipeRight() }
-        compose.onNode(hasText(string(R.string.pause))).performClick()
+        compose.onNode(hasContentDescription(string(R.string.pause))).performClick()
 
         assertEquals(1, pauses)
-    }
-
-    @OptIn(ExperimentalTestApi::class)
-    @Test
-    fun theCrownTurnsThePages() {
-        showActive(activeState())
-        compose.onNode(hasText(string(R.string.pause))).assertDoesNotExist()
-
-        compose.onRoot().performRotaryScrollInput { rotateToScrollHorizontally(-500f) }
-        compose.waitForIdle()
-
-        compose.onNode(hasText(string(R.string.pause))).assertExists()
     }
 }
