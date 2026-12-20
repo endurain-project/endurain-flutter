@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,13 +30,13 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
-import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.HorizontalPagerScaffold
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.lazy.transformedHeight
 import com.endurain.endurain.watchlink.WatchSplitAlert
 import kotlinx.coroutines.delay
 import kotlin.math.roundToLong
@@ -63,7 +62,7 @@ internal fun ActiveScreen(
         // Only the elapsed time, dimmed: Health Services batches the other
         // metrics in ambient mode, so they could be stale, and there are no
         // buttons to press with the screen off.
-        ScreenScaffold { contentPadding -> MetricsPage(state, ambient, paused, ending, contentPadding) }
+        MetricsPage(state, ambient, paused, ending)
         return
     }
     if (confirmingEnd) {
@@ -84,38 +83,31 @@ internal fun ActiveScreen(
         if (resumed && pagerState.currentPage == CONTROLS_PAGE) pagerState.animateScrollToPage(METRICS_PAGE)
     }
     // The scaffold adds the page indicator that shows there are other pages.
+    // A swipe turns the pages; the crown or bezel scrolls the page shown,
+    // which is a list so it fits a small round screen.
     HorizontalPagerScaffold(pagerState = pagerState) {
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxSize(),
-            // A horizontal pager has no rotary input by default: let the crown
-            // or bezel turn the pages, one per notch.
-            rotaryScrollableBehavior = RotaryScrollableDefaults.snapBehavior(pagerState),
-        ) { page ->
-            ScreenScaffold { contentPadding ->
-                when (page) {
-                    CONTROLS_PAGE ->
-                        ControlsPage(
-                            state = state,
-                            paused = paused,
-                            ending = ending,
-                            onPause = onPause,
-                            onResume = onResume,
-                            onLap = onLap,
-                            onEnd = { confirmingEnd = true },
-                            contentPadding = contentPadding,
-                        )
-                    METRICS_PAGE ->
-                        LapOnDoubleTap(state.isRunning, onLap) {
-                            val card = state.card
-                            if (card != null) {
-                                CardPage(card, contentPadding)
-                            } else {
-                                MetricsPage(state, ambient, paused, ending, contentPadding)
-                            }
+        HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+            when (page) {
+                CONTROLS_PAGE ->
+                    ControlsPage(
+                        state = state,
+                        paused = paused,
+                        ending = ending,
+                        onPause = onPause,
+                        onResume = onResume,
+                        onLap = onLap,
+                        onEnd = { confirmingEnd = true },
+                    )
+                METRICS_PAGE ->
+                    LapOnDoubleTap(state.isRunning, onLap) {
+                        val card = state.card
+                        if (card != null) {
+                            CardPage(card)
+                        } else {
+                            MetricsPage(state, ambient, paused, ending)
                         }
-                    else -> LapOnDoubleTap(state.isRunning, onLap) { LapsPage(state, ambient, contentPadding) }
-                }
+                    }
+                else -> LapOnDoubleTap(state.isRunning, onLap) { LapsPage(state, ambient) }
             }
         }
     }
@@ -138,30 +130,37 @@ private fun ControlsPage(
     onResume: () -> Unit,
     onLap: () -> Unit,
     onEnd: () -> Unit,
-    contentPadding: PaddingValues,
 ) {
-    CenteredColumn(contentPadding) {
-        Button(
-            onClick = onLap,
-            enabled = state.isRunning,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.lap)) },
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    ScrollingScreen { spec ->
+        item {
             Button(
-                onClick = if (paused) onResume else onPause,
-                enabled = !ending,
-                colors = ButtonDefaults.filledTonalButtonColors(),
-                modifier = Modifier.weight(1f),
-                label = { Text(stringResource(if (paused) R.string.resume else R.string.pause)) },
+                onClick = onLap,
+                enabled = state.isRunning,
+                modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                transformation = SurfaceTransformation(spec),
+                label = { Text(stringResource(R.string.lap)) },
             )
-            Button(
-                onClick = onEnd,
-                enabled = !ending,
-                colors = ButtonDefaults.filledTonalButtonColors(),
-                modifier = Modifier.weight(1f),
-                label = { Text(stringResource(R.string.end)) },
-            )
+        }
+        item {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.transformedHeight(this, spec),
+            ) {
+                Button(
+                    onClick = if (paused) onResume else onPause,
+                    enabled = !ending,
+                    colors = ButtonDefaults.filledTonalButtonColors(),
+                    modifier = Modifier.weight(1f),
+                    label = { Text(stringResource(if (paused) R.string.resume else R.string.pause)) },
+                )
+                Button(
+                    onClick = onEnd,
+                    enabled = !ending,
+                    colors = ButtonDefaults.filledTonalButtonColors(),
+                    modifier = Modifier.weight(1f),
+                    label = { Text(stringResource(R.string.end)) },
+                )
+            }
         }
     }
 }
@@ -222,52 +221,73 @@ private fun MetricsPage(
     ambient: AmbientState,
     paused: Boolean,
     ending: Boolean,
-    contentPadding: PaddingValues,
 ) {
     val now = rememberNow(ambient)
     val elapsed = WorkoutFormat.duration(state.recording?.elapsedMillis(now) ?: 0)
     val resources = LocalResources.current
     val imperial = imperialUnits()
-    CenteredColumn(contentPadding, Arrangement.Center) {
+    ScrollingScreen { spec ->
         state.activityType?.let {
-            Text(
-                stringResource(it.label),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            item {
+                Text(
+                    stringResource(it.label),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.transformedHeight(this, spec),
+                )
+            }
         }
-        MetricLine(
-            MetricText(elapsed, elapsed),
-            style = MaterialTheme.typography.numeralSmall,
-            color =
-                when {
-                    ambient.isAmbient -> MaterialTheme.colorScheme.onSurfaceVariant
-                    paused -> MaterialTheme.colorScheme.tertiary
-                    else -> MaterialTheme.colorScheme.primary
-                },
-        )
-        // Ambient mode shows the elapsed time only: the other metrics Health
-        // Services batches there could be stale.
-        if (ambient.isAmbient) return@CenteredColumn
-        val missing = state.missingMetrics
-        if (WorkoutMetric.SPEED !in missing) {
-            state.activityType?.let { MetricLine(resources.paceOrSpeedMetric(it, shownSpeed(state), imperial)) }
-        }
-        if (WorkoutMetric.HEART_RATE !in missing) {
-            val bpm = state.heartRateBpm
+        item {
             MetricLine(
-                resources.heartRateMetric(bpm),
-                description =
-                    if (bpm != null) {
-                        stringResource(R.string.heart_rate_description, bpm)
-                    } else {
-                        stringResource(R.string.hr_unavailable)
+                MetricText(elapsed, elapsed),
+                Modifier.transformedHeight(this, spec),
+                style = MaterialTheme.typography.numeralSmall,
+                color =
+                    when {
+                        ambient.isAmbient -> MaterialTheme.colorScheme.onSurfaceVariant
+                        paused -> MaterialTheme.colorScheme.tertiary
+                        else -> MaterialTheme.colorScheme.primary
                     },
             )
         }
-        if (WorkoutMetric.DISTANCE !in missing) MetricLine(resources.distanceMetric(state.distanceMeters, imperial))
-        if (WorkoutMetric.CALORIES !in missing) MetricLine(resources.caloriesMetric(state.caloriesKilocalories))
-        workoutNote(state, ending)?.let { FootnoteText(stringResource(it), maxLines = 1) }
+        // Ambient mode shows the elapsed time only: the other metrics Health
+        // Services batches there could be stale.
+        if (ambient.isAmbient) return@ScrollingScreen
+        val missing = state.missingMetrics
+        if (WorkoutMetric.SPEED !in missing) {
+            state.activityType?.let { type ->
+                item {
+                    MetricLine(
+                        resources.paceOrSpeedMetric(type, shownSpeed(state), imperial),
+                        Modifier.transformedHeight(this, spec),
+                    )
+                }
+            }
+        }
+        if (WorkoutMetric.HEART_RATE !in missing) {
+            val bpm = state.heartRateBpm
+            item {
+                MetricLine(
+                    resources.heartRateMetric(bpm),
+                    Modifier.transformedHeight(this, spec),
+                    description =
+                        if (bpm != null) {
+                            stringResource(R.string.heart_rate_description, bpm)
+                        } else {
+                            stringResource(R.string.hr_unavailable)
+                        },
+                )
+            }
+        }
+        if (WorkoutMetric.DISTANCE !in missing) {
+            item { MetricLine(resources.distanceMetric(state.distanceMeters, imperial), Modifier.transformedHeight(this, spec)) }
+        }
+        if (WorkoutMetric.CALORIES !in missing) {
+            item { MetricLine(resources.caloriesMetric(state.caloriesKilocalories), Modifier.transformedHeight(this, spec)) }
+        }
+        workoutNote(state, ending)?.let {
+            item { FootnoteText(stringResource(it), Modifier.transformedHeight(this, spec)) }
+        }
     }
 }
 
@@ -280,7 +300,6 @@ private fun MetricsPage(
 private fun LapsPage(
     state: WorkoutUiState,
     ambient: AmbientState,
-    contentPadding: PaddingValues,
 ) {
     val now = rememberNow(ambient)
     val recording = state.recording ?: return
@@ -289,36 +308,47 @@ private fun LapsPage(
     val lap = laps.last()
     val resources = LocalResources.current
     val imperial = imperialUnits()
-    CenteredColumn(contentPadding, Arrangement.Center) {
-        Text(
-            stringResource(R.string.lap_title, lap.number),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
+    ScrollingScreen { spec ->
+        item {
+            Text(
+                stringResource(R.string.lap_title, lap.number),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.transformedHeight(this, spec),
+            )
+        }
         val time = WorkoutFormat.duration(lap.seconds * 1000L)
-        MetricLine(MetricText(time, time), style = MaterialTheme.typography.numeralSmall)
+        item {
+            MetricLine(
+                MetricText(time, time),
+                Modifier.transformedHeight(this, spec),
+                style = MaterialTheme.typography.numeralSmall,
+            )
+        }
         lap.meters?.let { meters ->
-            state.activityType?.let {
+            state.activityType?.let { type ->
                 val speed = if (lap.seconds > 0) meters / lap.seconds else null
-                MetricLine(resources.paceOrSpeedMetric(it, speed, imperial))
+                item { MetricLine(resources.paceOrSpeedMetric(type, speed, imperial), Modifier.transformedHeight(this, spec)) }
             }
-            MetricLine(resources.distanceMetric(meters, imperial))
+            item { MetricLine(resources.distanceMetric(meters, imperial), Modifier.transformedHeight(this, spec)) }
         }
         laps.getOrNull(laps.size - 2)?.let {
-            FootnoteText(stringResource(R.string.last_lap, WorkoutFormat.duration(it.seconds * 1000L)), maxLines = 1)
+            item {
+                FootnoteText(
+                    stringResource(R.string.last_lap, WorkoutFormat.duration(it.seconds * 1000L)),
+                    Modifier.transformedHeight(this, spec),
+                )
+            }
         }
     }
 }
 
 /** The card [card] shows: a split just closed or a lap just marked. */
 @Composable
-private fun CardPage(
-    card: WorkoutCard,
-    contentPadding: PaddingValues,
-) {
+private fun CardPage(card: WorkoutCard) {
     when (card) {
-        is WorkoutCard.Split -> SplitCard(card.alert, contentPadding)
-        is WorkoutCard.Lap -> LapCard(card, contentPadding)
+        is WorkoutCard.Split -> SplitCard(card.alert)
+        is WorkoutCard.Lap -> LapCard(card)
     }
 }
 
@@ -327,27 +357,21 @@ private fun CardPage(
  * took or the distance a time split covered.
  */
 @Composable
-private fun SplitCard(
-    alert: WatchSplitAlert,
-    contentPadding: PaddingValues,
-) {
+private fun SplitCard(alert: WatchSplitAlert) {
     val value =
         when (alert) {
             is WatchSplitAlert.Distance -> WorkoutFormat.duration(alert.splitSeconds.roundToLong() * 1000)
             is WatchSplitAlert.Time -> distanceText(alert.splitMeters)
         }
-    CardLayout(stringResource(R.string.split_title, alert.splitIndex), listOf(value), contentPadding)
+    CardLayout(stringResource(R.string.split_title, alert.splitIndex), listOf(value))
 }
 
 /** The lap just marked: its number, its moving time and, when the watch measured one, its distance. */
 @Composable
-private fun LapCard(
-    card: WorkoutCard.Lap,
-    contentPadding: PaddingValues,
-) {
+private fun LapCard(card: WorkoutCard.Lap) {
     val lap = card.lap
     val values = listOfNotNull(WorkoutFormat.duration(lap.seconds * 1000L), lap.meters?.let { distanceText(it) })
-    CardLayout(stringResource(R.string.lap_title, lap.number), values, contentPadding)
+    CardLayout(stringResource(R.string.lap_title, lap.number), values)
 }
 
 /** The layout of the cards: a [title] over its [values], one line each. */
@@ -355,11 +379,26 @@ private fun LapCard(
 private fun CardLayout(
     title: String,
     values: List<String>,
-    contentPadding: PaddingValues,
 ) {
-    CenteredColumn(contentPadding, Arrangement.Center) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        values.forEach { Text(it, style = MaterialTheme.typography.numeralSmall, maxLines = 1) }
+    ScrollingScreen { spec ->
+        item {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.transformedHeight(this, spec),
+            )
+        }
+        values.forEach {
+            item {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.numeralSmall,
+                    maxLines = 1,
+                    modifier = Modifier.transformedHeight(this, spec),
+                )
+            }
+        }
     }
 }
 
@@ -370,6 +409,7 @@ private fun CardLayout(
 @Composable
 private fun MetricLine(
     metric: MetricText,
+    modifier: Modifier,
     style: TextStyle = MaterialTheme.typography.numeralExtraSmall,
     color: Color = MaterialTheme.colorScheme.onSurface,
     description: String? = null,
@@ -390,7 +430,7 @@ private fun MetricLine(
         style = style,
         color = color,
         maxLines = 1,
-        modifier = if (description != null) Modifier.semantics { contentDescription = description } else Modifier,
+        modifier = if (description != null) modifier.semantics { contentDescription = description } else modifier,
     )
 }
 

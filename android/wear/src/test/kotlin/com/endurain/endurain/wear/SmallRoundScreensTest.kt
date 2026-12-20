@@ -1,0 +1,234 @@
+package com.endurain.endurain.wear
+
+import android.app.Application
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.filter
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performRotaryScrollInput
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.wear.compose.material3.AppScaffold
+import androidx.wear.compose.material3.MaterialTheme
+import com.endurain.endurain.activity.LapMarkData
+import com.endurain.endurain.watchlink.WatchActivityType
+import com.endurain.endurain.watchlink.WatchRecording
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import kotlin.math.hypot
+import kotlin.math.min
+
+/**
+ * The screens on the smallest round watch, at the default font size: every
+ * line and button can be scrolled to and then sits whole on the display,
+ * as the Wear OS app quality guidelines require.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(
+    sdk = [35],
+    application = Application::class,
+    qualifiers = "w192dp-h192dp-small-notlong-round-watch-xhdpi-keyshidden-nonav",
+)
+class SmallRoundScreensTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private fun string(id: Int, vararg args: Any): String = compose.activity.getString(id, *args)
+
+    private fun show(content: @Composable () -> Unit) =
+        compose.setContent { MaterialTheme { AppScaffold { content() } } }
+
+    private fun activeState() =
+        WorkoutUiState(
+            phase = WorkoutPhase.Active(paused = false),
+            activityType = WatchActivityType.RUN,
+            recording = WatchRecording("s", WatchActivityType.RUN, System.currentTimeMillis()),
+            distanceMeters = 2_400.0,
+            heartRateBpm = 142,
+            speedMetersPerSecond = 3.0,
+            caloriesKilocalories = 187.4,
+            locationStatus = SensorStatus.ACQUIRING,
+        )
+
+    private fun showActive(state: WorkoutUiState) =
+        show { ActiveScreen(state, AmbientState(), onPause = {}, onResume = {}, onLap = {}, onEnd = {}) }
+
+    private val verticalList =
+        hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+
+    /** The vertical list on the screen; a pager also holds the lists of the pages beside it. */
+    private fun shownList(): SemanticsNodeInteraction {
+        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        val lists = compose.onAllNodes(verticalList)
+        val shown = lists.fetchSemanticsNodes().indexOfFirst { it.boundsInRoot.left >= screen.left && it.boundsInRoot.right <= screen.right }
+        return lists[shown]
+    }
+
+    /** Scrolls the list to its end, where the EdgeButton [text] shows whole on the bottom edge of the display. */
+    private fun assertEdgeButton(text: String) {
+        val list = shownList()
+        list.performScrollToIndex(list.fetchSemanticsNode().config[SemanticsProperties.CollectionInfo].rowCount - 1)
+        compose.onNode(hasText(text)).assertIsDisplayed()
+        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        val bounds = compose.onNode(hasText(text)).fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "\"$text\" at $bounds is not on the bottom edge of $screen",
+            bounds.bottom >= screen.bottom - screen.height * 0.03f,
+        )
+    }
+
+    /** Scrolls the vertical list holding [text] to it, then checks it lies whole within the display. */
+    private fun assertFits(text: String) = assertFits(hasText(text), text)
+
+    /** Scrolls the vertical list holding the node [matcher] finds to it, then checks it lies whole within the display. */
+    private fun assertFits(
+        matcher: SemanticsMatcher,
+        name: String,
+    ) {
+        shownList().performScrollToNode(matcher)
+        compose.onNode(matcher).assertIsDisplayed()
+        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        val bounds = compose.onNode(matcher).fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "\"$name\" at $bounds runs past the screen $screen",
+            bounds.height > 0 && bounds.top >= screen.top && bounds.bottom <= screen.bottom,
+        )
+    }
+
+    /**
+     * Checks every button wholly on the screen lies inside the round display:
+     * no end of its pill, or edge of its circle, reaches past the screen's
+     * edge. A button laid out across the whole width is an EdgeButton, whose
+     * shape follows the bottom edge.
+     */
+    private fun assertButtonsInsideTheRoundScreen() {
+        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        compose.onAllNodes(hasClickAction()).fetchSemanticsNodes().map { it.boundsInRoot }
+            .filter { it.top >= screen.top && it.bottom <= screen.bottom && it.width < screen.width }
+            .forEach { button ->
+                val capRadius = min(button.width, button.height) / 2
+                listOf(button.left + capRadius, button.right - capRadius).forEach { capX ->
+                    val reach = hypot(capX - screen.center.x, button.center.y - screen.center.y) + capRadius
+                    assertTrue("the button at $button reaches past the round screen", reach <= screen.width / 2 + 1)
+                }
+            }
+    }
+
+    @Test
+    fun theCountdownFits() {
+        val endsAt = System.currentTimeMillis() + 5_000
+        show {
+            CountdownScreen(
+                activeState().copy(phase = WorkoutPhase.CountingDown(endsAt)),
+                AmbientState(),
+                endsAt,
+                onCancel = {},
+                onStartNow = {},
+            )
+        }
+
+        assertFits(string(R.string.countdown_starts_in))
+        assertFits(string(R.string.gps_acquiring))
+        assertFits(string(R.string.countdown_start_now))
+        assertEdgeButton(string(R.string.cancel))
+        assertButtonsInsideTheRoundScreen()
+    }
+
+    @Test
+    fun theConfirmationFits() {
+        show { ConfirmScreen(string(R.string.takeover_confirm), string(R.string.takeover_start), {}, {}) }
+
+        assertFits(string(R.string.takeover_confirm))
+        assertFits(string(R.string.takeover_start))
+        assertEdgeButton(string(R.string.cancel))
+        assertButtonsInsideTheRoundScreen()
+    }
+
+    @Test
+    fun theMessageFits() {
+        show { MessageScreen(string(R.string.restore_failed)) {} }
+
+        assertFits(string(R.string.restore_failed))
+        assertEdgeButton(string(android.R.string.ok))
+        assertButtonsInsideTheRoundScreen()
+    }
+
+    @Test
+    fun theMetricsPageFits() {
+        showActive(activeState())
+
+        assertFits(string(R.string.activity_run))
+        assertFits(string(R.string.calories_kcal, "187"))
+        assertFits(string(R.string.gps_acquiring))
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun theCrownScrollsThePageShown() {
+        showActive(activeState())
+        val list = compose.onNode(verticalList and hasAnyDescendant(hasText(string(R.string.gps_acquiring))))
+        val scrolled = { list.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value() }
+        val before = scrolled()
+
+        compose.onRoot().performRotaryScrollInput { rotateToScrollVertically(100f) }
+        compose.waitForIdle()
+
+        assertTrue("the metrics page did not scroll", scrolled() > before)
+        compose.onNode(hasText(string(R.string.pause))).assertDoesNotExist()
+    }
+
+    @Test
+    fun theControlsPageFits() {
+        showActive(activeState())
+
+        compose.onRoot().performTouchInput { swipeRight() }
+
+        assertFits(string(R.string.lap))
+        assertFits(string(R.string.end))
+        assertButtonsInsideTheRoundScreen()
+    }
+
+    @Test
+    fun theSummaryFits() {
+        val laps = (1..4).map { WatchLap(it, 300, 1_000.0) }
+        val summary =
+            WorkoutSummary(WatchActivityType.RUN, 0, 1_200_000, 4_000.0, hasRoute = true, caloriesKilocalories = 312.0, laps = laps)
+        show { SummaryScreen(summary) {} }
+
+        assertFits(string(R.string.workout_saved))
+        assertFits(string(R.string.summary_uploads))
+        assertEdgeButton(string(R.string.done))
+        assertButtonsInsideTheRoundScreen()
+    }
+
+    @Test
+    fun theLapsPageFits() {
+        val start = System.currentTimeMillis() - 200_000
+        val recording =
+            WatchRecording("s", WatchActivityType.RUN, start)
+                .copy(laps = listOf(LapMarkData("2027-01-15T08:02:05.000Z", 125, 400.0)))
+        showActive(activeState().copy(recording = recording, distanceMeters = 700.0))
+
+        compose.onRoot().performTouchInput { swipeLeft() }
+
+        assertFits(string(R.string.lap_title, 2))
+        assertFits(string(R.string.last_lap, "02:05"))
+    }
+}

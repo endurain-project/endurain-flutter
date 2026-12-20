@@ -1,12 +1,10 @@
 package com.endurain.endurain.wear
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,17 +14,29 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope
+import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.lazy.TransformationSpec
+import androidx.wear.compose.material3.lazy.rememberTransformationSpec
+import androidx.wear.compose.material3.lazy.transformedHeight
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchActivityTypeGroup
 
 // Pieces shared by the workout screens.
 
-/** A question with a confirming and a cancelling button. */
+/**
+ * A question with a confirming button and, in the [EdgeButton] at the
+ * bottom of the screen, a cancelling one: the safe choice is the easiest
+ * to reach, and the confirming label of any length fits the list.
+ */
 @Composable
 internal fun ConfirmScreen(
     message: String,
@@ -34,19 +44,14 @@ internal fun ConfirmScreen(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    ScreenScaffold { contentPadding ->
-        CenteredColumn(contentPadding) {
-            Text(message, textAlign = TextAlign.Center)
+    ScrollingScreen(edgeButton = { CancelEdgeButton(onCancel) }) { spec ->
+        item { Text(message, textAlign = TextAlign.Center, modifier = Modifier.transformedHeight(this, spec)) }
+        item {
             Button(
                 onClick = onConfirm,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                transformation = SurfaceTransformation(spec),
                 label = { Text(confirmLabel) },
-            )
-            Button(
-                onClick = onCancel,
-                colors = ButtonDefaults.filledTonalButtonColors(),
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.cancel)) },
             )
         }
     }
@@ -57,31 +62,49 @@ internal fun MessageScreen(
     message: String,
     onDismiss: () -> Unit,
 ) {
-    ScreenScaffold { contentPadding ->
-        CenteredColumn(contentPadding) {
-            Text(message, textAlign = TextAlign.Center)
-            Button(onClick = onDismiss, label = { Text(stringResource(android.R.string.ok)) })
-        }
+    ScrollingScreen(
+        edgeButton = { EdgeButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } },
+    ) { spec ->
+        item { Text(message, textAlign = TextAlign.Center, modifier = Modifier.transformedHeight(this, spec)) }
+    }
+}
+
+/** The [EdgeButton] that cancels a question or the start countdown. */
+@Composable
+internal fun CancelEdgeButton(onCancel: () -> Unit) {
+    EdgeButton(onClick = onCancel, colors = ButtonDefaults.filledTonalButtonColors()) {
+        Text(stringResource(R.string.cancel))
     }
 }
 
 /**
- * The full-screen, centered layout of the workout screens, inset by the
- * [ScreenScaffold]'s [contentPadding]: the Material 3 margins, a share of
- * the screen size, that keep the content inside a round display.
+ * A workout screen as a scrolling list in a [ScreenScaffold], so its
+ * content never runs past the edges of a round display: the scaffold's
+ * padding keeps it inside the screen, and what does not fit scrolls, with
+ * the crown too. Content shorter than the screen sits in the middle. The
+ * screen's last action goes in [edgeButton], which follows the curve of
+ * the screen's bottom edge, where a full-width button would be clipped.
  */
 @Composable
-internal fun CenteredColumn(
-    contentPadding: PaddingValues,
-    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-    content: @Composable ColumnScope.() -> Unit,
+internal fun ScrollingScreen(
+    edgeButton: (@Composable BoxScope.() -> Unit)? = null,
+    content: TransformingLazyColumnScope.(TransformationSpec) -> Unit,
 ) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(contentPadding),
-        verticalArrangement = verticalArrangement,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        content = content,
-    )
+    val listState = rememberTransformingLazyColumnState()
+    val transformationSpec = rememberTransformationSpec()
+    val list: @Composable BoxScope.(PaddingValues) -> Unit = { contentPadding ->
+        TransformingLazyColumn(
+            state = listState,
+            contentPadding = contentPadding,
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+            modifier = Modifier.fillMaxSize(),
+        ) { content(transformationSpec) }
+    }
+    if (edgeButton != null) {
+        ScreenScaffold(scrollState = listState, edgeButton = edgeButton, content = list)
+    } else {
+        ScreenScaffold(scrollState = listState, content = list)
+    }
 }
 
 @Composable

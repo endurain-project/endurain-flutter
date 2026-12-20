@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - An upload the server accepted without naming a job to follow is no longer marked as uploaded, and its file is no longer deleted when you do not keep uploaded files. It shows as failed and can be retried.
 - An upload whose server answer stalls partway no longer holds up the uploads queued after it.
 - An Apple Watch workout recovered after the app stopped while it was paused no longer ends before its pause started.
+- On a small round Wear OS watch, the workout, countdown, question and summary screens no longer cut off lines and buttons at the edge of the screen: a screen whose content does not fit scrolls, and its last button (Cancel, OK or Done) follows the curve of the bottom edge. During a workout the crown or bezel scrolls the page shown; swipe to turn the pages.
 
 ### Security
 
