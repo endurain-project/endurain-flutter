@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -15,6 +16,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
@@ -45,7 +47,7 @@ internal fun ConfirmScreen(
     onCancel: () -> Unit,
 ) {
     ScrollingScreen(edgeButton = { CancelEdgeButton(onCancel) }) { spec ->
-        item { Text(message, textAlign = TextAlign.Center, modifier = Modifier.transformedHeight(this, spec)) }
+        item { Text(message, textAlign = TextAlign.Center, modifier = Modifier.transformedListItem(this, spec)) }
         item {
             Button(
                 onClick = onConfirm,
@@ -65,7 +67,7 @@ internal fun MessageScreen(
     ScrollingScreen(
         edgeButton = { EdgeButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } },
     ) { spec ->
-        item { Text(message, textAlign = TextAlign.Center, modifier = Modifier.transformedHeight(this, spec)) }
+        item { Text(message, textAlign = TextAlign.Center, modifier = Modifier.transformedListItem(this, spec)) }
     }
 }
 
@@ -106,6 +108,25 @@ internal fun ScrollingScreen(
         ScreenScaffold(scrollState = listState, content = list)
     }
 }
+
+/**
+ * [transformedHeight] for a list item that is not a Material surface, such
+ * as a line of text: near the screen's edge the list shrinks the item's
+ * slot, and this scales and fades the item with it, as a
+ * [SurfaceTransformation] does for a button, so it does not crowd the next.
+ */
+internal fun Modifier.transformedListItem(
+    scope: TransformingLazyColumnItemScope,
+    spec: TransformationSpec,
+): Modifier =
+    transformedHeight(scope, spec).graphicsLayer {
+        with(scope) {
+            with(spec) {
+                applyContainerTransformation(scrollProgress)
+                applyContentTransformation(scrollProgress)
+            }
+        }
+    }
 
 @Composable
 internal fun FootnoteText(

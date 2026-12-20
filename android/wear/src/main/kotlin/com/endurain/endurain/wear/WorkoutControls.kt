@@ -49,7 +49,7 @@ internal fun ControlsPage(
         item {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.transformedHeight(this, spec),
+                modifier = Modifier.transformedListItem(this, spec),
             ) {
                 if (paused) {
                     ControlIconButton(R.drawable.ic_resume, R.string.resume, onResume, enabled = !ending)

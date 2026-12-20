@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
@@ -36,6 +37,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.min
 
@@ -227,6 +229,30 @@ class SmallRoundScreensTest {
         assertFits(string(R.string.summary_uploads))
         assertEdgeButton(string(R.string.done))
         assertButtonsInsideTheRoundScreen(edgeButton = string(R.string.done))
+    }
+
+    @Test
+    fun aLineOfTextShrinksWithItsSlotNearTheEdge() {
+        val laps = (1..8).map { WatchLap(it, 300, 1_000.0) }
+        val summary =
+            WorkoutSummary(WatchActivityType.RUN, 0, 2_400_000, 8_000.0, hasRoute = true, caloriesKilocalories = 624.0, laps = laps)
+        show { SummaryScreen(summary) {} }
+        // Lap lines, all alike, now run from the middle of the screen to its bottom edge.
+        compose.onRoot().performTouchInput { swipeUp(startY = centerY + 60f, endY = centerY - 60f) }
+        compose.waitForIdle()
+
+        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        // The drawn bounds, scaled by the list's transformation of each line.
+        val lapLines =
+            compose.onAllNodes(hasText(string(R.string.lap_title, 1).substringBefore("1"), substring = true))
+                .fetchSemanticsNodes().map { it.boundsInRoot }
+                .filter { it.top >= screen.top && it.bottom <= screen.bottom }
+        val middle = lapLines.minBy { abs(it.center.y - screen.center.y) }
+        val edge = lapLines.maxBy { it.bottom }
+        assertTrue(
+            "the line at the edge ($edge) is drawn as tall as the one in the middle ($middle)",
+            edge.height < middle.height * 0.9f,
+        )
     }
 
     @Test

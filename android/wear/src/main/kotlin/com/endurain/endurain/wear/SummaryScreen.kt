@@ -29,7 +29,7 @@ internal fun SummaryScreen(
             Text(
                 WorkoutFormat.duration(summary.elapsedMillis),
                 style = MaterialTheme.typography.displaySmall,
-                modifier = Modifier.transformedHeight(this, transformationSpec),
+                modifier = Modifier.transformedListItem(this, transformationSpec),
             )
         }
         if (summary.distanceMeters != null) {
@@ -37,7 +37,7 @@ internal fun SummaryScreen(
                 Text(
                     distanceText(summary.distanceMeters),
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.transformedHeight(this, transformationSpec),
+                    modifier = Modifier.transformedListItem(this, transformationSpec),
                 )
             }
         }
@@ -46,7 +46,7 @@ internal fun SummaryScreen(
                 Text(
                     LocalResources.current.caloriesMetric(summary.caloriesKilocalories).text,
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.transformedHeight(this, transformationSpec),
+                    modifier = Modifier.transformedListItem(this, transformationSpec),
                 )
             }
         }
@@ -66,14 +66,14 @@ internal fun SummaryScreen(
                     ).joinToString(stringResource(R.string.metric_separator)),
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
-                    modifier = Modifier.transformedHeight(this, transformationSpec),
+                    modifier = Modifier.transformedListItem(this, transformationSpec),
                 )
             }
         }
         item {
             FootnoteText(
                 stringResource(if (summary.hasRoute) R.string.summary_uploads else R.string.summary_no_route),
-                Modifier.transformedHeight(this, transformationSpec),
+                Modifier.transformedListItem(this, transformationSpec),
             )
         }
     }

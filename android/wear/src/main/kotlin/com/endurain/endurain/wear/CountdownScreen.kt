@@ -45,7 +45,7 @@ internal fun CountdownScreen(
                 Text(
                     stringResource(it.label),
                     style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.transformedHeight(this, spec),
+                    modifier = Modifier.transformedListItem(this, spec),
                 )
             }
         }
@@ -53,7 +53,7 @@ internal fun CountdownScreen(
             Text(
                 stringResource(R.string.countdown_starts_in),
                 style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.transformedHeight(this, spec),
+                modifier = Modifier.transformedListItem(this, spec),
             )
         }
         item {
@@ -61,13 +61,13 @@ internal fun CountdownScreen(
                 "$remaining",
                 style = MaterialTheme.typography.displayLarge,
                 modifier =
-                    Modifier.transformedHeight(this, spec).semantics {
+                    Modifier.transformedListItem(this, spec).semantics {
                         contentDescription = remainingDescription
                         liveRegion = LiveRegionMode.Polite
                     },
             )
         }
-        countdownNote(state)?.let { item { FootnoteText(stringResource(it), Modifier.transformedHeight(this, spec)) } }
+        countdownNote(state)?.let { item { FootnoteText(stringResource(it), Modifier.transformedListItem(this, spec)) } }
         item {
             Button(
                 onClick = onStartNow,

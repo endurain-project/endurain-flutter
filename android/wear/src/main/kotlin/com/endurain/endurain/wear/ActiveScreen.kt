@@ -29,7 +29,6 @@ import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.material3.HorizontalPagerScaffold
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.lazy.transformedHeight
 import com.endurain.endurain.watchlink.WatchSplitAlert
 import kotlinx.coroutines.delay
 import kotlin.math.roundToLong
@@ -178,14 +177,14 @@ private fun MetricsPage(
                     stringResource(it.label),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.transformedHeight(this, spec),
+                    modifier = Modifier.transformedListItem(this, spec),
                 )
             }
         }
         item {
             MetricLine(
                 MetricText(elapsed, elapsed),
-                Modifier.transformedHeight(this, spec),
+                Modifier.transformedListItem(this, spec),
                 style = MaterialTheme.typography.numeralSmall,
                 color =
                     when {
@@ -204,7 +203,7 @@ private fun MetricsPage(
                 item {
                     MetricLine(
                         resources.paceOrSpeedMetric(type, shownSpeed(state), imperial),
-                        Modifier.transformedHeight(this, spec),
+                        Modifier.transformedListItem(this, spec),
                     )
                 }
             }
@@ -214,7 +213,7 @@ private fun MetricsPage(
             item {
                 MetricLine(
                     resources.heartRateMetric(bpm),
-                    Modifier.transformedHeight(this, spec),
+                    Modifier.transformedListItem(this, spec),
                     description =
                         if (bpm != null) {
                             stringResource(R.string.heart_rate_description, bpm)
@@ -225,13 +224,13 @@ private fun MetricsPage(
             }
         }
         if (WorkoutMetric.DISTANCE !in missing) {
-            item { MetricLine(resources.distanceMetric(state.distanceMeters, imperial), Modifier.transformedHeight(this, spec)) }
+            item { MetricLine(resources.distanceMetric(state.distanceMeters, imperial), Modifier.transformedListItem(this, spec)) }
         }
         if (WorkoutMetric.CALORIES !in missing) {
-            item { MetricLine(resources.caloriesMetric(state.caloriesKilocalories), Modifier.transformedHeight(this, spec)) }
+            item { MetricLine(resources.caloriesMetric(state.caloriesKilocalories), Modifier.transformedListItem(this, spec)) }
         }
         workoutNote(state, ending)?.let {
-            item { FootnoteText(stringResource(it), Modifier.transformedHeight(this, spec)) }
+            item { FootnoteText(stringResource(it), Modifier.transformedListItem(this, spec)) }
         }
     }
 }
@@ -259,29 +258,29 @@ private fun LapsPage(
                 stringResource(R.string.lap_title, lap.number),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.transformedHeight(this, spec),
+                modifier = Modifier.transformedListItem(this, spec),
             )
         }
         val time = WorkoutFormat.duration(lap.seconds * 1000L)
         item {
             MetricLine(
                 MetricText(time, time),
-                Modifier.transformedHeight(this, spec),
+                Modifier.transformedListItem(this, spec),
                 style = MaterialTheme.typography.numeralSmall,
             )
         }
         lap.meters?.let { meters ->
             state.activityType?.let { type ->
                 val speed = if (lap.seconds > 0) meters / lap.seconds else null
-                item { MetricLine(resources.paceOrSpeedMetric(type, speed, imperial), Modifier.transformedHeight(this, spec)) }
+                item { MetricLine(resources.paceOrSpeedMetric(type, speed, imperial), Modifier.transformedListItem(this, spec)) }
             }
-            item { MetricLine(resources.distanceMetric(meters, imperial), Modifier.transformedHeight(this, spec)) }
+            item { MetricLine(resources.distanceMetric(meters, imperial), Modifier.transformedListItem(this, spec)) }
         }
         laps.getOrNull(laps.size - 2)?.let {
             item {
                 FootnoteText(
                     stringResource(R.string.last_lap, WorkoutFormat.duration(it.seconds * 1000L)),
-                    Modifier.transformedHeight(this, spec),
+                    Modifier.transformedListItem(this, spec),
                 )
             }
         }
@@ -331,7 +330,7 @@ private fun CardLayout(
                 title,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.transformedHeight(this, spec),
+                modifier = Modifier.transformedListItem(this, spec),
             )
         }
         values.forEach {
@@ -340,7 +339,7 @@ private fun CardLayout(
                     it,
                     style = MaterialTheme.typography.numeralSmall,
                     maxLines = 1,
-                    modifier = Modifier.transformedHeight(this, spec),
+                    modifier = Modifier.transformedListItem(this, spec),
                 )
             }
         }

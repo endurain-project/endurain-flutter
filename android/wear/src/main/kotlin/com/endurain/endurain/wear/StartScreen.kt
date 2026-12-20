@@ -171,14 +171,14 @@ private fun StartList(
                     item {
                         FootnoteText(
                             stringResource(R.string.permissions_needed),
-                            Modifier.transformedHeight(this, transformationSpec),
+                            Modifier.transformedListItem(this, transformationSpec),
                         )
                     }
                 LocationDenial.OPEN_SETTINGS -> {
                     item {
                         FootnoteText(
                             stringResource(R.string.permissions_blocked),
-                            Modifier.transformedHeight(this, transformationSpec),
+                            Modifier.transformedListItem(this, transformationSpec),
                         )
                     }
                     item {
@@ -197,7 +197,7 @@ private fun StartList(
                 item {
                     FootnoteText(
                         stringResource(R.string.waiting_for_phone, waitingCount),
-                        Modifier.transformedHeight(this, transformationSpec),
+                        Modifier.transformedListItem(this, transformationSpec),
                     )
                 }
             }
