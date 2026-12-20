@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -367,7 +368,7 @@ class WorkoutScreensTest {
         showActive(activeState(), ambient = AmbientState(isAmbient = true))
 
         compose.onNode(hasText(compose.activity.resources.distanceText(2_400.0, imperial()))).assertDoesNotExist()
-        compose.onNode(hasText(string(R.string.pause))).assertDoesNotExist()
+        compose.onNode(hasContentDescription(string(R.string.pause))).assertDoesNotExist()
     }
 
     @Test
@@ -384,7 +385,7 @@ class WorkoutScreensTest {
         showActive(activeState().copy(card = WorkoutCard.Lap(WatchLap(1, 60, null))), onPause = { pauses++ })
 
         compose.onRoot().performTouchInput { swipeRight() }
-        compose.onNode(hasText(string(R.string.pause))).performClick()
+        compose.onNode(hasContentDescription(string(R.string.pause))).performClick()
 
         assertEquals(1, pauses)
     }
@@ -518,7 +519,7 @@ class WorkoutScreensTest {
         showActive(activeState(), onEnd = { ended++ })
 
         compose.onRoot().performTouchInput { swipeRight() }
-        compose.onNode(hasText(string(R.string.end))).performClick()
+        compose.onNode(hasContentDescription(string(R.string.end))).performClick()
         compose.onNode(hasText(string(R.string.end_confirm))).assertExists()
         compose.onNode(hasText(string(R.string.end_workout))).performClick()
 
@@ -531,11 +532,11 @@ class WorkoutScreensTest {
         show { ActiveScreen(state, AmbientState(), onPause = {}, onResume = {}, onLap = {}, onEnd = {}) }
 
         compose.onRoot().performTouchInput { swipeRight() }
-        compose.onNode(hasText(string(R.string.resume))).assertIsDisplayed()
+        compose.onNode(hasContentDescription(string(R.string.resume))).assertIsDisplayed()
         state = activeState()
         compose.waitForIdle()
 
-        compose.onNode(hasText(string(R.string.pause))).assertIsNotDisplayed()
+        compose.onNode(hasContentDescription(string(R.string.pause))).assertIsNotDisplayed()
     }
 
     @Test
@@ -543,10 +544,10 @@ class WorkoutScreensTest {
         showActive(activeState())
 
         compose.onRoot().performTouchInput { swipeRight() }
-        compose.onNode(hasText(string(R.string.end))).performClick()
+        compose.onNode(hasContentDescription(string(R.string.end))).performClick()
         compose.onNode(hasText(string(R.string.cancel))).performClick()
 
-        compose.onNode(hasText(string(R.string.pause))).assertIsDisplayed()
+        compose.onNode(hasContentDescription(string(R.string.pause))).assertIsDisplayed()
     }
 
     @Test
@@ -555,7 +556,7 @@ class WorkoutScreensTest {
         showActive(activeState(), onPause = { pauses++ })
 
         compose.onRoot().performTouchInput { swipeRight() }
-        compose.onNode(hasText(string(R.string.pause))).performClick()
+        compose.onNode(hasContentDescription(string(R.string.pause))).performClick()
 
         assertEquals(1, pauses)
     }

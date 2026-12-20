@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -191,7 +192,7 @@ class SmallRoundScreensTest {
         compose.waitForIdle()
 
         assertTrue("the metrics page did not scroll", scrolled() > before)
-        compose.onNode(hasText(string(R.string.pause))).assertDoesNotExist()
+        compose.onNode(hasContentDescription(string(R.string.pause))).assertDoesNotExist()
     }
 
     @Test
@@ -201,7 +202,12 @@ class SmallRoundScreensTest {
         compose.onRoot().performTouchInput { swipeRight() }
 
         assertFits(string(R.string.lap))
-        assertFits(string(R.string.end))
+        // Pause and End are icons, so no translation of their names breaks
+        // in a half-width button; TalkBack reads the names.
+        listOf(R.string.pause, R.string.end).map(::string).forEach {
+            assertFits(hasContentDescription(it), it)
+            compose.onNode(hasText(it)).assertDoesNotExist()
+        }
         assertButtonsInsideTheRoundScreen()
     }
 

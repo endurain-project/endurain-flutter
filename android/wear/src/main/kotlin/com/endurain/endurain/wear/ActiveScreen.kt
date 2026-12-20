@@ -2,11 +2,8 @@ package com.endurain.endurain.wear
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,14 +24,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
-import androidx.wear.compose.material3.Button
-import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.HorizontalPagerScaffold
 import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.transformedHeight
 import com.endurain.endurain.watchlink.WatchSplitAlert
@@ -90,7 +83,7 @@ internal fun ActiveScreen(
             when (page) {
                 CONTROLS_PAGE ->
                     ControlsPage(
-                        state = state,
+                        running = state.isRunning,
                         paused = paused,
                         ending = ending,
                         onPause = onPause,
@@ -116,54 +109,6 @@ internal fun ActiveScreen(
 private const val CONTROLS_PAGE = 0
 private const val METRICS_PAGE = 1
 private const val PAGE_COUNT = 3
-
-/**
- * Lap on a row of its own above Pause and End, so a press meant for one
- * does not land on another; End asks first.
- */
-@Composable
-private fun ControlsPage(
-    state: WorkoutUiState,
-    paused: Boolean,
-    ending: Boolean,
-    onPause: () -> Unit,
-    onResume: () -> Unit,
-    onLap: () -> Unit,
-    onEnd: () -> Unit,
-) {
-    ScrollingScreen { spec ->
-        item {
-            Button(
-                onClick = onLap,
-                enabled = state.isRunning,
-                modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
-                transformation = SurfaceTransformation(spec),
-                label = { Text(stringResource(R.string.lap)) },
-            )
-        }
-        item {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.transformedHeight(this, spec),
-            ) {
-                Button(
-                    onClick = if (paused) onResume else onPause,
-                    enabled = !ending,
-                    colors = ButtonDefaults.filledTonalButtonColors(),
-                    modifier = Modifier.weight(1f),
-                    label = { Text(stringResource(if (paused) R.string.resume else R.string.pause)) },
-                )
-                Button(
-                    onClick = onEnd,
-                    enabled = !ending,
-                    colors = ButtonDefaults.filledTonalButtonColors(),
-                    modifier = Modifier.weight(1f),
-                    label = { Text(stringResource(R.string.end)) },
-                )
-            }
-        }
-    }
-}
 
 /**
  * [content] that marks a lap on a double tap while [enabled], the workout
