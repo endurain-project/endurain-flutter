@@ -7,8 +7,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.filter
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -22,6 +22,9 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.MaterialTheme
 import com.endurain.endurain.activity.LapMarkData
@@ -86,12 +89,11 @@ class SmallRoundScreensTest {
     private fun assertEdgeButton(text: String) {
         val list = shownList()
         list.performScrollToIndex(list.fetchSemanticsNode().config[SemanticsProperties.CollectionInfo].rowCount - 1)
-        compose.onNode(hasText(text)).assertIsDisplayed()
-        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
-        val bounds = compose.onNode(hasText(text)).fetchSemanticsNode().boundsInRoot
+        val screen = compose.onRoot().getUnclippedBoundsInRoot()
+        val bounds = compose.onNode(hasText(text)).getUnclippedBoundsInRoot()
         assertTrue(
             "\"$text\" at $bounds is not on the bottom edge of $screen",
-            bounds.bottom >= screen.bottom - screen.height * 0.03f,
+            bounds.bottom <= screen.bottom && bounds.bottom >= screen.bottom - screen.height * 0.03f,
         )
     }
 
@@ -104,30 +106,33 @@ class SmallRoundScreensTest {
         name: String,
     ) {
         shownList().performScrollToNode(matcher)
-        compose.onNode(matcher).assertIsDisplayed()
-        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
-        val bounds = compose.onNode(matcher).fetchSemanticsNode().boundsInRoot
+        val screen = compose.onRoot().getUnclippedBoundsInRoot()
+        val bounds = compose.onNode(matcher).getUnclippedBoundsInRoot()
         assertTrue(
             "\"$name\" at $bounds runs past the screen $screen",
-            bounds.height > 0 && bounds.top >= screen.top && bounds.bottom <= screen.bottom,
+            bounds.height > 0.dp && bounds.top >= screen.top && bounds.bottom <= screen.bottom,
         )
     }
 
     /**
      * Checks every button wholly on the screen lies inside the round display:
      * no end of its pill, or edge of its circle, reaches past the screen's
-     * edge. A button laid out across the whole width is an EdgeButton, whose
-     * shape follows the bottom edge.
+     * edge. The screen's [edgeButton], if it has one, is left out: its shape
+     * follows the bottom edge, so its box spans the whole width.
      */
-    private fun assertButtonsInsideTheRoundScreen() {
-        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
-        compose.onAllNodes(hasClickAction()).fetchSemanticsNodes().map { it.boundsInRoot }
-            .filter { it.top >= screen.top && it.bottom <= screen.bottom && it.width < screen.width }
+    private fun assertButtonsInsideTheRoundScreen(edgeButton: String? = null) {
+        val screen = compose.onRoot().getUnclippedBoundsInRoot()
+        val buttons = compose.onAllNodes(if (edgeButton == null) hasClickAction() else hasClickAction() and !hasText(edgeButton))
+        (0 until buttons.fetchSemanticsNodes().size).map { buttons[it].getUnclippedBoundsInRoot() }
+            .filter { it.top >= screen.top && it.bottom <= screen.bottom }
             .forEach { button ->
-                val capRadius = min(button.width, button.height) / 2
-                listOf(button.left + capRadius, button.right - capRadius).forEach { capX ->
-                    val reach = hypot(capX - screen.center.x, button.center.y - screen.center.y) + capRadius
-                    assertTrue("the button at $button reaches past the round screen", reach <= screen.width / 2 + 1)
+                val capRadius = min(button.width.value, button.height.value) / 2
+                val centerX = (screen.left + screen.right).value / 2
+                val centerY = (screen.top + screen.bottom).value / 2
+                val buttonY = (button.top + button.bottom).value / 2
+                listOf(button.left.value + capRadius, button.right.value - capRadius).forEach { capX ->
+                    val reach = hypot(capX - centerX, buttonY - centerY) + capRadius
+                    assertTrue("the button at $button reaches past the round screen", reach <= screen.width.value / 2 + 0.5f)
                 }
             }
     }
@@ -149,7 +154,7 @@ class SmallRoundScreensTest {
         assertFits(string(R.string.gps_acquiring))
         assertFits(string(R.string.countdown_start_now))
         assertEdgeButton(string(R.string.cancel))
-        assertButtonsInsideTheRoundScreen()
+        assertButtonsInsideTheRoundScreen(edgeButton = string(R.string.cancel))
     }
 
     @Test
@@ -159,7 +164,7 @@ class SmallRoundScreensTest {
         assertFits(string(R.string.takeover_confirm))
         assertFits(string(R.string.takeover_start))
         assertEdgeButton(string(R.string.cancel))
-        assertButtonsInsideTheRoundScreen()
+        assertButtonsInsideTheRoundScreen(edgeButton = string(R.string.cancel))
     }
 
     @Test
@@ -168,7 +173,7 @@ class SmallRoundScreensTest {
 
         assertFits(string(R.string.restore_failed))
         assertEdgeButton(string(android.R.string.ok))
-        assertButtonsInsideTheRoundScreen()
+        assertButtonsInsideTheRoundScreen(edgeButton = string(android.R.string.ok))
     }
 
     @Test
@@ -221,7 +226,7 @@ class SmallRoundScreensTest {
         assertFits(string(R.string.workout_saved))
         assertFits(string(R.string.summary_uploads))
         assertEdgeButton(string(R.string.done))
-        assertButtonsInsideTheRoundScreen()
+        assertButtonsInsideTheRoundScreen(edgeButton = string(R.string.done))
     }
 
     @Test
