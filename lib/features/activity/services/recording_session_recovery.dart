@@ -63,7 +63,8 @@ class RecordingSessionRecovery {
 
   Future<bool>? _active;
   bool _isRecovering = false;
-  final List<ActivityRecorderEvent> _bufferedEvents = [];
+  final List<({ActivityRecorderEvent event, DateTime heldAt})> _bufferedEvents =
+      [];
 
   /// The recovery in flight, if any; commands wait for it before running.
   Future<bool>? get pending => _active;
@@ -74,7 +75,7 @@ class RecordingSessionRecovery {
     if (!_isRecovering) {
       return false;
     }
-    _bufferedEvents.add(event);
+    _bufferedEvents.add((event: event, heldAt: _now()));
     return true;
   }
 
@@ -158,11 +159,24 @@ class RecordingSessionRecovery {
       return true;
     } finally {
       _isRecovering = false;
-      final events = List<ActivityRecorderEvent>.of(_bufferedEvents);
+      final held = List.of(_bufferedEvents);
       _bufferedEvents.clear();
       if (!_isDisposed()) {
-        events.forEach(_replayEvent);
+        held.forEach(_replay);
       }
+    }
+  }
+
+  /// Replays a held event. A sensor reading keeps the age it gained while
+  /// held, so it times out from when it arrived.
+  void _replay(({ActivityRecorderEvent event, DateTime heldAt}) held) {
+    if (held.event.type == ActivityRecorderEventType.sensorReading) {
+      _sensors.onRecorderReading(
+        held.event,
+        age: _now().difference(held.heldAt),
+      );
+    } else {
+      _replayEvent(held.event);
     }
   }
 

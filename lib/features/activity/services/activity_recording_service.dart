@@ -762,11 +762,11 @@ class ActivityRecordingService {
   ActivityTrackPoint _toTrackPointWithSensors(RecordedActivityPoint point) =>
       _sensors.overlay(point.toTrackPoint(), point.timestamp);
 
-  void _onSensorSampleRecorded(RecordedSensorSample sample) {
-    final updated = _state.withCurrentSensorValue(sample.kind, sample.value);
+  void _onSensorSampleRecorded(RecordedSensorSample sample, Duration age) {
+    final next = _state.withCurrentSensorValue(sample.kind, sample.value, age);
     if (_state.status == ActivityRecordingStatus.recording &&
-        !identical(updated, _state)) {
-      _emit(updated);
+        !identical(next, _state)) {
+      _emit(next);
     }
   }
 

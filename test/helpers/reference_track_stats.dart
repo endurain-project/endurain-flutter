@@ -176,6 +176,7 @@ class ReferenceStatsCalculator {
         // The first point in each segment has no predecessor: its speed is
         // zero.
         speeds.add(0);
+        currentSpeedMetersPerSecond = null;
       }
       for (var index = 1; index < points.length; index += 1) {
         final previous = points[index - 1];

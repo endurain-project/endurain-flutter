@@ -167,6 +167,48 @@ void main() {
         expect(recorder.discardCount, 0);
       });
 
+      test('times out a reading held during recovery from when it arrived', () {
+        fakeAsync((async) {
+          var now = DateTime.utc(2026, 5, 30, 10);
+          final recorder = recorderFor(ActiveActivityStatus.recording);
+          final drain = Completer<List<RecordedActivityPoint>>();
+          recorder.drainOverride = (_) => drain.future;
+          final service = _buildService(recorder: recorder, now: () => now);
+          void elapse(int seconds) {
+            for (var i = 0; i < seconds; i++) {
+              now = now.add(const Duration(seconds: 1));
+              async.elapse(const Duration(seconds: 1));
+            }
+          }
+
+          unawaited(service.recoverActiveSession());
+          async.flushMicrotasks();
+          recorder._controller.add(
+            ActivityRecorderEvent.sensorReading(
+              RecordedSensorSample(
+                kind: RecordedSensorKind.heartRate,
+                timestamp: now,
+                value: 142,
+              ),
+              localSessionId: 'existing_session',
+            ),
+          );
+          async.flushMicrotasks();
+          elapse(7);
+          drain.complete(const []);
+          async.flushMicrotasks();
+
+          expect(service.state.currentHeartRateBpm, 142);
+          elapse(2);
+          expect(service.state.currentHeartRateBpm, 142);
+          elapse(1);
+          expect(service.state.currentHeartRateBpm, isNull);
+
+          service.dispose();
+          async.flushMicrotasks();
+        });
+      });
+
       test('fills a missing live batch from durable storage', () async {
         final recorder = recorderFor(ActiveActivityStatus.recording);
         final service = _buildService(recorder: recorder);

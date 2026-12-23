@@ -47,6 +47,7 @@ void main() {
   late bool disposed;
   late List<Object> failures;
   late List<RecordedSensorSample> recorded;
+  late List<Duration> ages;
   late RecordingSensorSession session;
 
   setUp(() {
@@ -56,6 +57,7 @@ void main() {
     disposed = false;
     failures = [];
     recorded = [];
+    ages = [];
     session = RecordingSensorSession(
       recorder: recorder,
       freshness: const Duration(seconds: 5),
@@ -63,7 +65,10 @@ void main() {
       isRecording: () => recording,
       isDisposed: () => disposed,
       onWriteFailed: (error, _) => failures.add(error),
-      onSampleRecorded: recorded.add,
+      onSampleRecorded: (sample, age) {
+        recorded.add(sample);
+        ages.add(age);
+      },
     );
   });
 
@@ -170,6 +175,25 @@ void main() {
       expect(await session.flush(), isTrue);
       expect(recorder.appended, isEmpty);
       expect(session.overlay(point, t0).heartRateBpm, isNull);
+    });
+
+    test('are not held back by samples restored from the sensor log', () async {
+      recorder.stored = [hr(0, 140)];
+      await session.restore();
+
+      session.onRecorderReading(reading(1, 150));
+
+      expect(recorded.map((sample) => sample.value), [150]);
+    });
+
+    test('keep the age they are reported with', () {
+      session.onRecorderReading(reading(0, 140));
+      session.onRecorderReading(
+        reading(1, 141),
+        age: const Duration(seconds: 4),
+      );
+
+      expect(ages, [Duration.zero, const Duration(seconds: 4)]);
     });
 
     test('are ignored while not recording or from another session', () {

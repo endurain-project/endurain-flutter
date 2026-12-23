@@ -63,8 +63,10 @@ class ActivityStatsAccumulator implements TrackPointSink {
   void addPoint(ActivityTrackPoint point) {
     final previous = _previousInSegment;
     if (previous == null) {
-      // The first point in each segment has no predecessor: its speed is zero.
+      // The first point in each segment has no predecessor: its speed is zero,
+      // and there is no current speed until the next one.
       _speedCount += 1;
+      _currentSpeedMetersPerSecond = null;
       _recentProgress = [(meters: _distanceMeters, seconds: _durationSeconds)];
     } else {
       _addPair(previous, point);

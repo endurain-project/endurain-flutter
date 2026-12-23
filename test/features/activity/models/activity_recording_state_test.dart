@@ -150,7 +150,7 @@ void main() {
         }
       });
 
-      test('prefer a streamed reading, and fall back to the points once it '
+      test('prefer a streamed reading, and let no point bring it back once it '
           'timed out', () {
         final streamed = recordingWith([_point()])
             .withCurrentSensorValue(RecordedSensorKind.heartRate, 150);
@@ -159,9 +159,11 @@ void main() {
         final later = streamed
             .copyWith(elapsedDurationSeconds: 10)
             .appendTrackRuns([
-              TrackRun([_point(heartRate: 120)]),
+              TrackRun([_point(heartRate: 150, power: 200)]),
             ]);
-        expect(later.currentHeartRateBpm, 120);
+        expect(later.currentHeartRateBpm, isNull);
+        // No power was streamed, so the point still supplies it.
+        expect(later.currentPowerWatts, 200);
       });
 
       test('time out when no point arrives', () {
@@ -192,6 +194,39 @@ void main() {
         );
         expect(completed.currentHeartRateBpm, 150);
         expect(completed.currentPowerWatts, 200);
+      });
+
+      test('do not come back, nor does the speed, when a new segment starts '
+          'after a pause', () {
+        final state = recordingWith([_point(power: 200)])
+            .withCurrentSensorValue(RecordedSensorKind.cadence, 88);
+
+        final resumed = state.startNewSegment();
+
+        expect(resumed.currentPowerWatts, isNull);
+        expect(resumed.currentCadenceRpm, isNull);
+        expect(resumed.liveSpeedMetersPerSecond, isNull);
+        expect(resumed.hasPower, isTrue);
+        expect(resumed.hasCadence, isTrue);
+      });
+
+      test('time out from the moment a held reading arrived', () {
+        final state = recordingWith([])
+            .copyWith(elapsedDurationSeconds: 20)
+            .withCurrentSensorValue(
+              RecordedSensorKind.heartRate,
+              150,
+              const Duration(seconds: 7),
+            );
+
+        expect(
+          state.copyWith(elapsedDurationSeconds: 22).currentHeartRateBpm,
+          150,
+        );
+        expect(
+          state.copyWith(elapsedDurationSeconds: 23).currentHeartRateBpm,
+          isNull,
+        );
       });
 
       test('keep the state when a reading repeats within a second', () {

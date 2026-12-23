@@ -30,6 +30,21 @@ void main() {
       expect(stats.currentSpeedMetersPerSecond, isNull);
     });
 
+    test(
+      'has no current speed again from the first point of a new segment',
+      () {
+        final stats = _statsOf([
+          [
+            _point(latitude: 0, longitude: 0, seconds: 0),
+            _point(latitude: 0, longitude: 0.001, seconds: 60),
+          ],
+          [_point(latitude: 0, longitude: 0.001, seconds: 120)],
+        ]);
+
+        expect(stats.currentSpeedMetersPerSecond, isNull);
+      },
+    );
+
     test('handles duplicate points within a segment', () {
       final stats = _statsOf(
         oneSegment([

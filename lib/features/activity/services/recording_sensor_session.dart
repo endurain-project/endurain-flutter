@@ -21,13 +21,15 @@ class RecordingSensorSession {
     required bool Function() isRecording,
     required bool Function() isDisposed,
     required void Function(Object error, StackTrace stackTrace) onWriteFailed,
-    required void Function(RecordedSensorSample sample) onSampleRecorded,
+    required void Function(RecordedSensorSample sample, Duration age)
+    onSampleRecorded,
   }) : _recorder = recorder,
        _activeSessionId = activeSessionId,
        _isRecording = isRecording,
        _isDisposed = isDisposed,
        _onWriteFailed = onWriteFailed,
        _onSampleRecorded = onSampleRecorded,
+       _freshness = freshness,
        _buffers = {
          for (final kind in RecordedSensorKind.values)
            kind: SensorReadingBuffer(freshness),
@@ -40,8 +42,14 @@ class RecordingSensorSession {
   final void Function(Object error, StackTrace stackTrace) _onWriteFailed;
 
   /// Shows a reading live, before the next (distance-filtered) GPS point.
-  final void Function(RecordedSensorSample sample) _onSampleRecorded;
+  final void Function(RecordedSensorSample sample, Duration age)
+  _onSampleRecorded;
   final Map<RecordedSensorKind, SensorReadingBuffer> _buffers;
+  final Duration _freshness;
+
+  /// When each kind of BLE sensor last streamed a reading in. Kept apart from
+  /// [_buffers], which recovery also fills with the recorder's own readings.
+  final Map<RecordedSensorKind, DateTime> _streamedAt = {};
 
   Future<void> _writes = Future<void>.value();
   String? _captureSessionId;
@@ -107,24 +115,33 @@ class RecordingSensorSession {
       }
       if (!_isDisposed() && sessionId == _activeSessionId()) {
         _buffers[sample.kind]!.add(sample.timestamp, sample.value);
-        _onSampleRecorded(sample);
+        _streamedAt[sample.kind] = sample.timestamp;
+        _onSampleRecorded(sample, Duration.zero);
       }
     });
   }
 
   /// Shows the reading of a sensor the recorder reads itself (Android's BLE
-  /// sensors, HealthKit on iOS), unless a BLE sensor of the same kind streams
-  /// readings in: those also win on the points (see [overlay]). The recorder
-  /// stores it, so it is neither persisted nor buffered here.
-  void onRecorderReading(ActivityRecorderEvent event) {
+  /// sensors, HealthKit on iOS), which arrived [age] ago, unless a BLE sensor
+  /// of the same kind streams readings in: those also win on the points (see
+  /// [overlay]). The recorder stores it, so it is neither persisted nor
+  /// buffered here.
+  void onRecorderReading(
+    ActivityRecorderEvent event, {
+    Duration age = Duration.zero,
+  }) {
     final sample = event.sample;
     if (sample == null ||
         !_isRecording() ||
-        event.localSessionId != _activeSessionId() ||
-        _buffers[sample.kind]!.nearest(sample.timestamp) != null) {
+        event.localSessionId != _activeSessionId()) {
       return;
     }
-    _onSampleRecorded(sample);
+    final streamedAt = _streamedAt[sample.kind];
+    if (streamedAt != null &&
+        sample.timestamp.difference(streamedAt).abs() <= _freshness) {
+      return;
+    }
+    _onSampleRecorded(sample, age);
   }
 
   void _reportWriteFailure(
@@ -177,5 +194,6 @@ class RecordingSensorSession {
     for (final buffer in _buffers.values) {
       buffer.clear();
     }
+    _streamedAt.clear();
   }
 }

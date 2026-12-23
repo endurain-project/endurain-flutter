@@ -215,20 +215,34 @@ class ActivityRecordingState {
   ActivityRecordingState withLap(RecordingLapMark mark) =>
       copyWith(laps: [...laps, mark], track: track.markLap(mark.at));
 
-  /// This state with a new, empty track segment opened.
-  ActivityRecordingState startNewSegment() =>
-      copyWith(track: track.startSegment());
+  /// This state with a new, empty track segment opened. The values taken
+  /// before it stop showing as live: [elapsedDurationSeconds] leaves out the
+  /// pause in between, so their age would not tell.
+  ActivityRecordingState startNewSegment() {
+    final expired = elapsedDurationSeconds - _liveTimeoutSeconds;
+    return copyWith(
+      track: track.startSegment(),
+      lastPointElapsedSeconds: expired,
+      sensorReadings: {
+        for (final MapEntry(:key, :value) in sensorReadings.entries)
+          key: (value: value.value, elapsedSeconds: expired),
+      },
+    );
+  }
 
-  /// The value of [kind] to show live: the newest reading streamed in, or the
-  /// one stamped onto the newest point. `null` while the recording is paused
-  /// or the sensor sends none, so the last value does not stay on screen after
-  /// it dropped out.
+  /// The value of [kind] to show live: the newest reading streamed in or, when
+  /// none was, the one stamped onto the newest point. `null` while the
+  /// recording is paused or the sensor sends none, so the last value does not
+  /// stay on screen after it dropped out; a point can repeat a reading that
+  /// already timed out.
   int? currentSensorValue(RecordedSensorKind kind) {
     final reading = sensorReadings[kind];
-    final value = reading != null && _isLive(reading.elapsedSeconds)
+    final value = reading == null
+        ? _isLive(lastPointElapsedSeconds)
+              ? track.lastPoint?.sensorValue(kind)
+              : null
+        : _isLive(reading.elapsedSeconds)
         ? reading.value
-        : _isLive(lastPointElapsedSeconds)
-        ? track.lastPoint?.sensorValue(kind)
         : null;
     // A strap without skin contact reports 0; power and cadence are 0 while
     // coasting.
@@ -246,13 +260,17 @@ class ActivityRecordingState {
       sensorReadings.containsKey(RecordedSensorKind.cadence) ||
       track.hasCadence;
 
-  /// This state with [value] as the newest reading of [kind], or this state
-  /// when it already holds that value for the current second.
+  /// This state with [value] as the newest reading of [kind], which arrived
+  /// [age] ago, or this state when it already holds that reading.
   ActivityRecordingState withCurrentSensorValue(
     RecordedSensorKind kind,
-    int value,
-  ) {
-    final reading = (value: value, elapsedSeconds: elapsedDurationSeconds);
+    int value, [
+    Duration age = Duration.zero,
+  ]) {
+    final reading = (
+      value: value,
+      elapsedSeconds: elapsedDurationSeconds - age.inSeconds,
+    );
     return sensorReadings[kind] == reading
         ? this
         : copyWith(sensorReadings: {...sensorReadings, kind: reading});
