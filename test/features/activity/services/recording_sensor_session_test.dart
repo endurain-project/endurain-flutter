@@ -186,6 +186,18 @@ void main() {
       expect(recorded.map((sample) => sample.value), [150]);
     });
 
+    test('are not held back by a BLE reading from before a pause', () async {
+      session.startCapture('s1');
+      session.onReading(hr(0, 140));
+      await session.flush();
+
+      session.stopCapture();
+      session.startCapture('s1');
+      session.onRecorderReading(reading(4, 150));
+
+      expect(recorded.map((sample) => sample.value), [140, 150]);
+    });
+
     test('keep the age they are reported with', () {
       session.onRecorderReading(reading(0, 140));
       session.onRecorderReading(

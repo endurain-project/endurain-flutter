@@ -59,8 +59,11 @@ class RecordingSensorSession {
   Future<void> get pendingWrites => _writes;
 
   /// Begins accepting readings for [sessionId]; null stops accepting them.
+  /// A BLE sensor streaming before this has no precedence until it streams
+  /// again: it may have dropped out in between.
   void startCapture(String? sessionId) {
     _captureSessionId = sessionId;
+    _streamedAt.clear();
   }
 
   void stopCapture() {
