@@ -38,6 +38,8 @@ class RecordingSensorSession {
   final bool Function() _isRecording;
   final bool Function() _isDisposed;
   final void Function(Object error, StackTrace stackTrace) _onWriteFailed;
+
+  /// Shows a reading live, before the next (distance-filtered) GPS point.
   final void Function(RecordedSensorSample sample) _onSampleRecorded;
   final Map<RecordedSensorKind, SensorReadingBuffer> _buffers;
 
@@ -108,6 +110,21 @@ class RecordingSensorSession {
         _onSampleRecorded(sample);
       }
     });
+  }
+
+  /// Shows the reading of a sensor the recorder reads itself (Android's BLE
+  /// sensors, HealthKit on iOS), unless a BLE sensor of the same kind streams
+  /// readings in: those also win on the points (see [overlay]). The recorder
+  /// stores it, so it is neither persisted nor buffered here.
+  void onRecorderReading(ActivityRecorderEvent event) {
+    final sample = event.sample;
+    if (sample == null ||
+        !_isRecording() ||
+        event.localSessionId != _activeSessionId() ||
+        _buffers[sample.kind]!.nearest(sample.timestamp) != null) {
+      return;
+    }
+    _onSampleRecorded(sample);
   }
 
   void _reportWriteFailure(

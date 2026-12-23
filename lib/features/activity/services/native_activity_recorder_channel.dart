@@ -14,7 +14,7 @@ class NativeActivityRecorderChannelContract {
 
   /// Schema version for method arguments and event payloads. Native code
   /// rejects a call carrying another version (`unsupported_version`).
-  static const int payloadVersion = 8;
+  static const int payloadVersion = 9;
 
   static const String methodChannelName = 'endurain/activity_recorder/methods';
   static const String eventChannelName = 'endurain/activity_recorder/events';
@@ -64,6 +64,7 @@ class NativeActivityRecorderChannelContract {
   static const String eventReason = 'reason';
   static const String eventLocalSessionId = 'localSessionId';
   static const String eventPointOffset = 'pointOffset';
+  static const String eventSample = 'sample';
 
   // Event type values.
   static const String eventStarted = 'started';
@@ -75,6 +76,7 @@ class NativeActivityRecorderChannelContract {
   static const String eventStopped = 'stopped';
   static const String eventFailed = 'failed';
   static const String eventRecoverableStateChanged = 'recoverableStateChanged';
+  static const String eventSensorReading = 'sensorReading';
 
   // PlatformException codes raised by the native handlers. Declared here (next
   // to the method names) so Dart callers can branch on a specific native
@@ -326,8 +328,27 @@ class NativeActivityRecorderChannel
             payload[NativeActivityRecorderChannelContract.eventReason],
           ),
         );
+      case NativeActivityRecorderChannelContract.eventSensorReading:
+        return _parseSensorReading(payload);
       default:
         return null;
+    }
+  }
+
+  ActivityRecorderEvent? _parseSensorReading(Map<Object?, Object?> payload) {
+    final localSessionId =
+        payload[NativeActivityRecorderChannelContract.eventLocalSessionId];
+    final sample = payload[NativeActivityRecorderChannelContract.eventSample];
+    if (localSessionId is! String || localSessionId.isEmpty || sample is! Map) {
+      return null;
+    }
+    try {
+      return ActivityRecorderEvent.sensorReading(
+        RecordedSensorSample.fromJson(sample),
+        localSessionId: localSessionId,
+      );
+    } on FormatException {
+      return null;
     }
   }
 

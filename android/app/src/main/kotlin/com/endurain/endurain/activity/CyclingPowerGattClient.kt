@@ -16,9 +16,9 @@ import java.util.UUID
  * `autoConnect = true` so the OS restores the link if the meter briefly drops
  * out of range mid-activity.
  */
-class CyclingPowerGattClient(context: Context) :
+class CyclingPowerGattClient(context: Context, onReading: (Int) -> Unit) :
     BleNotifyClient(context, "CyclingPowerGatt") {
-    private val reading = FreshReading()
+    private val reading = FreshReading(onUpdate = onReading)
 
     /**
      * The latest decoded instantaneous power in watts, or `null` when not connected or when none

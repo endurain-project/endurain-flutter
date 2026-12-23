@@ -59,7 +59,7 @@ class ActivityRecorderService : Service() {
         announcements = RecorderAnnouncementDriver(this, store, worker.handler)
         wakeLock = RecordingWakeLock(this, worker.handler)
         foreground = ForegroundServiceCompat(this, notifications, store)
-        sensors = RecorderSensors(applicationContext)
+        sensors = RecorderSensors(applicationContext, store, worker)
         fixPipeline = RecordingFixPipeline(
             store, fixProcessor, sensors, announcements, wakeLock,
             onPersistenceFailure = ::failPersistence,

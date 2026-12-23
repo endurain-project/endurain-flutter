@@ -388,6 +388,40 @@ void main() {
       expect(received.single.pointOffset, 12);
     });
 
+    test('parses sensor reading events and drops malformed ones', () async {
+      final received = <ActivityRecorderEvent>[];
+      final subscription = channel.events.listen(received.add);
+      addTearDown(subscription.cancel);
+      await pumpEventQueue();
+
+      // As ActivityRecorderCoordinator.kt and .swift send it.
+      const sample = {
+        'schemaVersion': 1,
+        'kind': 'heartRate',
+        't': '2026-06-03T09:00:01.000Z',
+        'value': 142,
+      };
+      for (final payload in [
+        {'localSessionId': 'session_1', 'sample': sample},
+        {'sample': sample},
+        {'localSessionId': 'session_1'},
+        {
+          'localSessionId': 'session_1',
+          'sample': {...sample, 'kind': 'unknown'},
+        },
+      ]) {
+        await _sendEvent(codec, {'type': 'sensorReading', ...payload});
+      }
+      await pumpEventQueue();
+
+      final event = received.single;
+      expect(event.type, ActivityRecorderEventType.sensorReading);
+      expect(event.localSessionId, 'session_1');
+      expect(event.sample!.kind, RecordedSensorKind.heartRate);
+      expect(event.sample!.value, 142);
+      expect(event.sample!.timestamp, DateTime.utc(2026, 6, 3, 9, 0, 1));
+    });
+
     test('a skipped malformed point keeps the stored entry count', () async {
       final received = <ActivityRecorderEvent>[];
       final subscription = channel.events.listen(received.add);

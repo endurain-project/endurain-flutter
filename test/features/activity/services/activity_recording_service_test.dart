@@ -1849,6 +1849,71 @@ void main() {
         });
       });
 
+      test('shows the readings the recorder takes itself while no point '
+          'arrives, until they stop or the recording pauses', () {
+        fakeAsync((async) {
+          var now = DateTime.utc(2026, 5, 30, 10);
+          final recorder = _ControllableRecorder();
+          final service = _buildService(recorder: recorder, now: () => now);
+          void elapse(int seconds, {required bool sensorConnected}) {
+            for (var i = 0; i < seconds; i++) {
+              now = now.add(const Duration(seconds: 1));
+              async.elapse(const Duration(seconds: 1));
+              if (!sensorConnected) {
+                continue;
+              }
+              for (final (kind, value) in [
+                (RecordedSensorKind.heartRate, 142),
+                (RecordedSensorKind.power, 240),
+                (RecordedSensorKind.cadence, 88),
+              ]) {
+                recorder._controller.add(
+                  ActivityRecorderEvent.sensorReading(
+                    RecordedSensorSample(
+                      kind: kind,
+                      timestamp: now,
+                      value: value,
+                    ),
+                    localSessionId: service.localSessionId!,
+                  ),
+                );
+              }
+              async.flushMicrotasks();
+            }
+          }
+
+          List<int?> shown() => [
+            service.state.currentHeartRateBpm,
+            service.state.currentPowerWatts,
+            service.state.currentCadenceRpm,
+          ];
+
+          unawaited(service.start(activityType: ActivityType.ride));
+          async.flushMicrotasks();
+
+          elapse(30, sensorConnected: true);
+          expect(service.state.track.pointCount, 0);
+          expect(shown(), [142, 240, 88]);
+
+          elapse(9, sensorConnected: false);
+          expect(shown(), [142, 240, 88]);
+          elapse(1, sensorConnected: false);
+          expect(shown(), [null, null, null]);
+
+          elapse(1, sensorConnected: true);
+          expect(shown(), [142, 240, 88]);
+
+          unawaited(service.pause());
+          async.flushMicrotasks();
+          elapse(2, sensorConnected: true);
+          expect(service.state.status, ActivityRecordingStatus.paused);
+          expect(shown(), [null, null, null]);
+
+          service.dispose();
+          async.flushMicrotasks();
+        });
+      });
+
       test(
         'leaves heart rate null when no reading is within the window',
         () async {

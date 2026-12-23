@@ -264,3 +264,19 @@ data class RecordedActivityPointData(
         }
     }
 }
+
+/** One reading of an external sensor, as Dart's `RecordedSensorSample` parses it. */
+data class RecordedSensorSampleData(
+    val kind: String,
+    val timestamp: String,
+    val value: Int,
+) {
+    fun toMap(): Map<String, Any> =
+        mapOf("schemaVersion" to 1, "kind" to kind, "t" to timestamp, "value" to value)
+
+    companion object {
+        const val KIND_HEART_RATE = "heartRate"
+        const val KIND_POWER = "power"
+        const val KIND_CADENCE = "cadence"
+    }
+}

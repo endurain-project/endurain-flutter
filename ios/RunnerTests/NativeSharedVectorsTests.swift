@@ -432,6 +432,7 @@ final class NativeSharedVectorsTests: XCTestCase {
         ActivityRecorderCoordinator.eventStopped,
         ActivityRecorderCoordinator.eventFailed,
         ActivityRecorderCoordinator.eventRecoverableStateChanged,
+        ActivityRecorderCoordinator.eventSensorReading,
       ]),
       try iosEntries(contract, "eventTypes"))
     XCTAssertEqual(

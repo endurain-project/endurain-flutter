@@ -17,11 +17,13 @@ final class ActivityRecorderPipelineTests: XCTestCase {
     return directory
   }
 
-  private func recordingSession() -> ActiveActivitySessionData {
+  private func recordingSession(
+    status: String = ActiveActivitySessionData.statusRecording
+  ) -> ActiveActivitySessionData {
     ActiveActivitySessionData(
       localSessionId: "pipeline_session",
       activityType: "run",
-      status: ActiveActivitySessionData.statusRecording,
+      status: status,
       startedAt: IsoTime.format(Date().addingTimeInterval(-60))
     )
   }
@@ -41,10 +43,12 @@ final class ActivityRecorderPipelineTests: XCTestCase {
   private func makeRecorder(
     _ store: ActiveActivityStore,
     source: FakeLiveLocationSource,
+    heartRateMonitor: HealthKitHeartRateMonitor? = nil,
     onEvent: @escaping ([String: Any]) -> Void
   ) -> (CoreLocationActivityRecorder, ActivityRecorderChannel) {
     let recorder = CoreLocationActivityRecorder(
-      store: store, manager: RecoveryLocationManager(), locationSource: source
+      store: store, manager: RecoveryLocationManager(), locationSource: source,
+      heartRateMonitor: heartRateMonitor
     )
     let channel = ActivityRecorderChannel(store: store, recorder: recorder)
     _ = channel.onListen(withArguments: nil) { payload in
@@ -128,6 +132,38 @@ final class ActivityRecorderPipelineTests: XCTestCase {
 
     XCTAssertEqual(offsets, [0, 1, 2])
     XCTAssertEqual(storedLinesAtEvent, [1, 2, 3])
+  }
+
+  func testAHealthKitReadingIsReportedOnceStoredAndOnlyWhileRecording() async throws {
+    let store = ActiveActivityStore(activeDirectory: makeDirectory())
+    let session = recordingSession()
+    try await store.saveSession(session)
+    let monitor = HealthKitHeartRateMonitor()
+    var events: [[String: Any]] = []
+    let (recorder, _) = makeRecorder(
+      store, source: FakeLiveLocationSource(), heartRateMonitor: monitor
+    ) { events.append($0) }
+    let date = Date(timeIntervalSince1970: 1_800_000_000)
+
+    monitor.onSample?(142, date)
+    await recorder.pipeline.settle()
+
+    let stored = try await store.readSensorSamples(localSessionId: session.localSessionId)
+    XCTAssertEqual(stored.count, 1)
+    XCTAssertEqual(events.count, 1)
+    let event = try XCTUnwrap(events.first)
+    XCTAssertEqual(event["type"] as? String, "sensorReading")
+    XCTAssertEqual(event["localSessionId"] as? String, session.localSessionId)
+    XCTAssertEqual(
+      RecordedSensorSampleData.fromJson(try XCTUnwrap(event["sample"] as? [String: Any])),
+      RecordedSensorSampleData(kind: "heartRate", timestamp: IsoTime.format(date), value: 142)
+    )
+
+    try await store.saveSession(
+      recordingSession(status: ActiveActivitySessionData.statusPaused))
+    monitor.onSample?(150, date)
+    await recorder.pipeline.settle()
+    XCTAssertEqual(events.count, 1)
   }
 
   func testFailedAppendDropsTheFixesQueuedBehindIt() async throws {

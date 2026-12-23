@@ -440,7 +440,7 @@ final class ActivityRecorderChannel:
         }
     }
 
-    static let payloadVersion = 8
+    static let payloadVersion = 9
 
     static let methodChannelName = "endurain/activity_recorder/methods"
     static let eventChannelName = "endurain/activity_recorder/events"

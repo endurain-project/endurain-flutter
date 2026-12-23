@@ -156,6 +156,46 @@ void main() {
     expect(recorded, isEmpty);
   });
 
+  group('readings the recorder takes itself', () {
+    ActivityRecorderEvent reading(int offsetSeconds, int bpm) =>
+        ActivityRecorderEvent.sensorReading(
+          hr(offsetSeconds, bpm),
+          localSessionId: 's1',
+        );
+
+    test('show live without being stored or stamped onto points', () async {
+      session.onRecorderReading(reading(0, 140));
+
+      expect(recorded.single.value, 140);
+      expect(await session.flush(), isTrue);
+      expect(recorder.appended, isEmpty);
+      expect(session.overlay(point, t0).heartRateBpm, isNull);
+    });
+
+    test('are ignored while not recording or from another session', () {
+      recording = false;
+      session.onRecorderReading(reading(0, 140));
+      recording = true;
+      activeSessionId = 's2';
+      session.onRecorderReading(reading(1, 141));
+
+      expect(recorded, isEmpty);
+    });
+
+    test('give way to a connected BLE sensor of the same kind', () async {
+      session.startCapture('s1');
+      session.onReading(hr(0, 140));
+      await session.flush();
+
+      session.onRecorderReading(reading(5, 150));
+      expect(recorded.map((sample) => sample.value), [140]);
+
+      // The BLE sensor has been silent for longer than the freshness window.
+      session.onRecorderReading(reading(6, 151));
+      expect(recorded.map((sample) => sample.value), [140, 151]);
+    });
+  });
+
   test('reset clears the failure flag and buffers', () async {
     session.startCapture('s1');
     recorder.failAppend = true;
