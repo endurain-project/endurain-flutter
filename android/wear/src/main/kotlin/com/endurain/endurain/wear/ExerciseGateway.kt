@@ -48,13 +48,20 @@ data class HeartRateSample(
     val atMillis: Long,
 )
 
+/** The current speed, with the time it was taken. */
+data class SpeedSample(
+    val metersPerSecond: Double,
+    val atMillis: Long,
+)
+
 /** One Health Services update, free of Health Services types so the recorder is testable on the JVM. */
 data class ExerciseSnapshot(
     val state: GatewayExerciseState,
     /** Every heart-rate reading of the update, oldest first: Health Services batches them (screen off). */
     val heartRates: List<HeartRateSample> = emptyList(),
     val distanceTotalMeters: Double? = null,
-    val speedMetersPerSecond: Double? = null,
+    /** The newest speed of the update; null when it brought none. */
+    val speed: SpeedSample? = null,
     /** Kilocalories burned since the exercise started, resting and active. */
     val caloriesTotal: Double? = null,
     /** The moving time Health Services had counted at [activeDurationAtMillis]. */
@@ -251,7 +258,10 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
                     HeartRateSample(sample.value.roundToInt(), sample.getTimeInstant(bootInstant).toEpochMilli())
                 },
             distanceTotalMeters = metrics.getData(DataType.DISTANCE_TOTAL)?.total,
-            speedMetersPerSecond = metrics.getData(DataType.SPEED).lastOrNull()?.value,
+            speed =
+                metrics.getData(DataType.SPEED).lastOrNull()?.let { sample ->
+                    SpeedSample(sample.value, sample.getTimeInstant(bootInstant).toEpochMilli())
+                },
             caloriesTotal = metrics.getData(DataType.CALORIES_TOTAL)?.total,
             activeDurationMillis = update.activeDurationCheckpoint?.activeDuration?.toMillis(),
             activeDurationAtMillis = update.activeDurationCheckpoint?.time?.toEpochMilli(),

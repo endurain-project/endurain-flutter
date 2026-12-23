@@ -202,7 +202,7 @@ private fun MetricsPage(
             state.activityType?.let { type ->
                 item {
                     MetricLine(
-                        resources.paceOrSpeedMetric(type, shownSpeed(state), imperial),
+                        resources.paceOrSpeedMetric(type, shownSpeed(state, now), imperial),
                         Modifier.transformedListItem(this, spec),
                     )
                 }
@@ -381,8 +381,21 @@ private fun MetricLine(
 private val WorkoutUiState.isRunning: Boolean
     get() = phase == WorkoutPhase.Active(paused = false)
 
-/** The speed the pace or speed line shows: none unless the workout runs, since a paused one is not moving. */
-internal fun shownSpeed(state: WorkoutUiState): Double? = if (state.isRunning) state.speedMetersPerSecond else null
+/** How long a speed shows after it was taken, as on the Apple Watch (`WorkoutSignals.gpsTimeout`). */
+private const val SPEED_TIMEOUT_MILLIS = 10_000L
+
+/**
+ * The speed the pace or speed line shows at [nowMillis]: none unless the
+ * workout runs, since a paused one is not moving, and none once Health
+ * Services stopped sending speeds, so the last one does not stay on screen.
+ */
+internal fun shownSpeed(
+    state: WorkoutUiState,
+    nowMillis: Long,
+): Double? =
+    state.speed
+        ?.takeIf { state.isRunning && nowMillis - it.atMillis < SPEED_TIMEOUT_MILLIS }
+        ?.metersPerSecond
 
 /**
  * Whether distance and speed are left out for a missing activity-recognition

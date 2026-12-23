@@ -68,7 +68,7 @@ class SmallRoundScreensTest {
             recording = WatchRecording("s", WatchActivityType.RUN, System.currentTimeMillis()),
             distanceMeters = 2_400.0,
             heartRateBpm = 142,
-            speedMetersPerSecond = 3.0,
+            speed = SpeedSample(3.0, System.currentTimeMillis()),
             caloriesKilocalories = 187.4,
             locationStatus = SensorStatus.ACQUIRING,
         )

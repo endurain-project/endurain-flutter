@@ -35,6 +35,7 @@ import com.endurain.endurain.watchlink.WatchFavoriteActivityTypes
 import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchSplitAlert
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -75,7 +76,7 @@ class WorkoutScreensTest {
             },
         distanceMeters = 2_400.0,
         heartRateBpm = 142,
-        speedMetersPerSecond = 3.0,
+        speed = SpeedSample(3.0, System.currentTimeMillis()),
         caloriesKilocalories = 187.4,
         missingMetrics = missing,
     )
@@ -332,6 +333,34 @@ class WorkoutScreensTest {
 
         compose.onNode(hasText(resources.paceOrSpeedMetric(WatchActivityType.RUN, null, imperial()).text)).assertExists()
         compose.onNode(hasText(resources.paceOrSpeedMetric(WatchActivityType.RUN, 3.0, imperial()).text)).assertDoesNotExist()
+    }
+
+    @Test
+    fun aSpeedShowsForTenSecondsAfterItWasTaken() {
+        val takenAt = 1_800_000_000_000L
+        val state = activeState().copy(speed = SpeedSample(3.0, takenAt))
+
+        assertEquals(3.0, shownSpeed(state, takenAt + 9_999))
+        assertNull(shownSpeed(state, takenAt + 10_000))
+    }
+
+    @Test
+    fun aRunShowsNoPaceOnceSpeedsStopArriving() {
+        showActive(activeState().copy(speed = SpeedSample(3.0, System.currentTimeMillis() - 60_000)))
+
+        compose.onNode(hasText(string(if (imperial()) R.string.pace_mi else R.string.pace_km, "--:--"))).assertExists()
+    }
+
+    @Test
+    fun aRideShowsNoSpeedOnceSpeedsStopArriving() {
+        showActive(
+            activeState().copy(
+                activityType = WatchActivityType.RIDE,
+                speed = SpeedSample(3.0, System.currentTimeMillis() - 60_000),
+            ),
+        )
+
+        compose.onNode(hasText(string(if (imperial()) R.string.speed_mph else R.string.speed_kmh, "--"))).assertExists()
     }
 
     @Test

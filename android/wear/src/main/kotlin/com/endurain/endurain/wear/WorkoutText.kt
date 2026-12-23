@@ -51,7 +51,7 @@ internal fun Resources.heartRateMetric(bpm: Int?): MetricText =
 /**
  * Pace for the activities that [WorkoutFormat.showsPace] and speed for a
  * ride, with the localized unit, such as "5:12 /km" or "24.3 km/h"; the pace
- * is "--:--" while standing still.
+ * is "--:--" while standing still, and either shows dashes without a speed.
  */
 internal fun Resources.paceOrSpeedMetric(
     type: WatchActivityType,
@@ -59,7 +59,7 @@ internal fun Resources.paceOrSpeedMetric(
     imperial: Boolean,
 ): MetricText {
     if (!WorkoutFormat.showsPace(type)) {
-        val speed = WorkoutFormat.speed(metersPerSecond, imperial)
+        val speed = metersPerSecond?.let { WorkoutFormat.speed(it, imperial) } ?: getString(R.string.speed_none)
         return MetricText(getString(if (imperial) R.string.speed_mph else R.string.speed_kmh, speed), speed)
     }
     val pace = WorkoutFormat.pace(metersPerSecond, imperial) ?: getString(R.string.pace_none)

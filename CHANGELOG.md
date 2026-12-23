@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The live pace and speed of a phone recording no longer stay at their last value after you stop: they show "-" while the recording is paused or once no movement was recorded for ten seconds.
 - Heart rate, power and cadence of an Android recording, and Apple Health heart rate (such as from AirPods Pro 3) of an iPhone recording, now keep updating while you stand still. They only changed when the phone moved a few metres.
 - Heart rate, power and cadence of a phone recording no longer stay at their last value after a sensor drops out: they show "-" once no reading arrived for ten seconds, and while the recording is paused.
+- The pace or speed of a Wear OS workout no longer stays at its last value when the watch stops measuring it: it shows dashes after ten seconds. A ride without a speed, for example while paused, shows dashes instead of 0.0.
 
 ## [v0.15.0+31] - 2026-12-20
 
