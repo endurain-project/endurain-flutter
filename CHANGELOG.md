@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [v0.15.1+32] - 2026-12-23
+
 ### Fixed
 
 - The live pace and speed of a phone recording, on the recording screen, the iPhone Live Activity and the Android notification, now come from the distance covered over the last ten seconds. They showed the speed the phone reported with its latest GPS fix, which could be far off, for example 8:04 min/km while running at 6:00. Saved activities were not affected.
