@@ -15,7 +15,7 @@
     <string name="activity_sailing">Plachtenie</string>
     <string name="activity_rowing">Veslovanie</string>
     <string name="activity_kayaking">Kajak</string>
-    <string name="activity_stand_up_paddling">Stand-up paddleboarding</string>
+    <string name="activity_stand_up_paddling">Stand-up paddle\u00ADboarding</string>
     <string name="activity_surf">Surfing</string>
     <string name="activity_windsurf">Windsurfing</string>
     <string name="activity_open_water_swimming">Plávanie vo voľnej vode</string>
@@ -38,6 +38,7 @@
     <string name="end_workout">Ukončiť tréning</string>
     <string name="cancel">Zrušiť</string>
     <string name="done">Hotovo</string>
+    <string name="ok">OK</string>
     <string name="saving">Ukladá sa…</string>
     <string name="workout_saved">Tréning uložený</string>
     <string name="summary_uploads">Endurain v telefóne ho nahrá pri ďalšom otvorení.</string>

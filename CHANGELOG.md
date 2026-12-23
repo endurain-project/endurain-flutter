@@ -13,6 +13,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Heart rate, power and cadence of an Android recording, and Apple Health heart rate (such as from AirPods Pro 3) of an iPhone recording, now keep updating while you stand still. They only changed when the phone moved a few metres.
 - Heart rate, power and cadence of a phone recording no longer stay at their last value after a sensor drops out: they show "-" once no reading arrived for ten seconds, and while the recording is paused.
 - The pace or speed of a Wear OS workout no longer stays at its last value when the watch stops measuring it: it shows dashes after ten seconds. A ride without a speed, for example while paused, shows dashes instead of 0.0.
+- On a round Wear OS watch, the last button of the start screen and of the "More activities" list is no longer cut off by the edge of the screen when you scroll to the end.
+- On a round Wear OS watch, activity names, questions, messages and notes at the top or bottom of a screen are no longer cut off by its edge, in any language, and the summary shows the whole line of a lap over an hour long.
+- On Wear OS, long words no longer break between any two letters: they break where the language allows it, with a hyphen. Cancel is now a cross that TalkBack names, and the OK button of a message reads as the message calls it in every language.
 
 ## [v0.15.0+31] - 2026-12-20
 

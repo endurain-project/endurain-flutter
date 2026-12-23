@@ -9,10 +9,10 @@
     <string name="activity_gravel_ride">Гравел колоездене</string>
     <string name="activity_mtb_ride">Планинско колоездене</string>
     <string name="activity_commuting_ride">Колоездене до работа</string>
-    <string name="activity_ebike_ride">Електрическо колоездене</string>
-    <string name="activity_ebike_mountain_ride">Планинско електрическо колоездене</string>
+    <string name="activity_ebike_ride">Електричес\u00ADко колоездене</string>
+    <string name="activity_ebike_mountain_ride">Планинско електричес\u00ADко колоездене</string>
     <string name="activity_snow_shoeing">Ходене със снегоходки</string>
-    <string name="activity_sailing">Ветроходство</string>
+    <string name="activity_sailing">Ветроход\u00ADство</string>
     <string name="activity_rowing">Гребане</string>
     <string name="activity_kayaking">Каякинг</string>
     <string name="activity_stand_up_paddling">Гребане правостоящ (SUP)</string>
@@ -35,9 +35,10 @@
     <string name="resume">Продължи</string>
     <string name="end">Край</string>
     <string name="end_confirm">Да се приключи ли тренировката?</string>
-    <string name="end_workout">Приключи тренировката</string>
+    <string name="end_workout">Приключи трениров\u00ADката</string>
     <string name="cancel">Отказ</string>
     <string name="done">Готово</string>
+    <string name="ok">OK</string>
     <string name="saving">Запазване…</string>
     <string name="workout_saved">Тренировката е запазена</string>
     <string name="summary_uploads">Endurain на телефона ви ще я качи при следващото отваряне.</string>

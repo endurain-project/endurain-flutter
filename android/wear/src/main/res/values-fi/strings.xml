@@ -7,10 +7,10 @@
     <string name="activity_trail_run">Polkujuoksu</string>
     <string name="activity_track_run">Ratajuoksu</string>
     <string name="activity_gravel_ride">Gravel-pyöräily</string>
-    <string name="activity_mtb_ride">Maastopyöräily</string>
-    <string name="activity_commuting_ride">Työmatkapyöräily</string>
+    <string name="activity_mtb_ride">Maasto\u00ADpyöräily</string>
+    <string name="activity_commuting_ride">Työmatka\u00ADpyöräily</string>
     <string name="activity_ebike_ride">Sähköpyöräily</string>
-    <string name="activity_ebike_mountain_ride">Sähkömaastopyöräily</string>
+    <string name="activity_ebike_mountain_ride">Sähkö\u00ADmaasto\u00ADpyöräily</string>
     <string name="activity_snow_shoeing">Lumikenkäily</string>
     <string name="activity_sailing">Purjehdus</string>
     <string name="activity_rowing">Soutu</string>
@@ -38,6 +38,7 @@
     <string name="end_workout">Lopeta harjoitus</string>
     <string name="cancel">Peruuta</string>
     <string name="done">Valmis</string>
+    <string name="ok">OK</string>
     <string name="saving">Tallennetaan…</string>
     <string name="workout_saved">Harjoitus tallennettu</string>
     <string name="summary_uploads">Puhelimesi Endurain lataa sen, kun se avataan seuraavan kerran.</string>

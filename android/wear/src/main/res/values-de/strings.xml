@@ -11,14 +11,14 @@
     <string name="activity_commuting_ride">Radpendeln</string>
     <string name="activity_ebike_ride">E-Bike</string>
     <string name="activity_ebike_mountain_ride">E-Mountainbike</string>
-    <string name="activity_snow_shoeing">Schneeschuhwandern</string>
+    <string name="activity_snow_shoeing">Schneeschuh\u00ADwandern</string>
     <string name="activity_sailing">Segeln</string>
     <string name="activity_rowing">Rudern</string>
     <string name="activity_kayaking">Kajakfahren</string>
     <string name="activity_stand_up_paddling">Stand-up-Paddling</string>
     <string name="activity_surf">Surfen</string>
     <string name="activity_windsurf">Windsurfen</string>
-    <string name="activity_open_water_swimming">Freiwasserschwimmen</string>
+    <string name="activity_open_water_swimming">Freiwasser\u00ADschwimmen</string>
     <string name="activity_alpine_ski">Skifahren</string>
     <string name="activity_nordic_ski">Skilanglauf</string>
     <string name="activity_snowboard">Snowboarden</string>
@@ -38,6 +38,7 @@
     <string name="end_workout">Training beenden</string>
     <string name="cancel">Abbrechen</string>
     <string name="done">Fertig</string>
+    <string name="ok">OK</string>
     <string name="saving">Speichern…</string>
     <string name="workout_saved">Training gespeichert</string>
     <string name="summary_uploads">Endurain auf deinem Smartphone lädt es beim nächsten Öffnen hoch.</string>

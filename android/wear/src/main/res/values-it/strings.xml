@@ -38,6 +38,7 @@
     <string name="end_workout">Termina allenamento</string>
     <string name="cancel">Annulla</string>
     <string name="done">Fatto</string>
+    <string name="ok">OK</string>
     <string name="saving">Salvataggio…</string>
     <string name="workout_saved">Allenamento salvato</string>
     <string name="summary_uploads">Endurain sul telefono lo caricherà alla prossima apertura.</string>

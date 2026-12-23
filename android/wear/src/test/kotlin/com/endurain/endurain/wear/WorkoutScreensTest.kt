@@ -564,7 +564,7 @@ class WorkoutScreensTest {
 
         compose.onRoot().performTouchInput { swipeRight() }
         compose.onNode(hasContentDescription(string(R.string.end))).performClick()
-        compose.onNode(hasText(string(R.string.cancel))).performClick()
+        compose.onNode(hasContentDescription(string(R.string.cancel))).performClick()
 
         compose.onNode(hasContentDescription(string(R.string.pause))).assertIsDisplayed()
     }

@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.ListHeader
@@ -18,7 +19,7 @@ internal fun SummaryScreen(
     summary: WorkoutSummary,
     onDone: () -> Unit,
 ) {
-    ScrollingScreen(edgeButton = { EdgeButton(onClick = onDone) { Text(stringResource(R.string.done)) } }) { transformationSpec ->
+    ScrollingScreen(edgeButton = { EdgeButton(onClick = onDone) { ButtonLabel(stringResource(R.string.done)) } }) { transformationSpec ->
         item {
             ListHeader(
                 modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
@@ -65,7 +66,7 @@ internal fun SummaryScreen(
                         lap.meters?.let { distanceText(it) },
                     ).joinToString(stringResource(R.string.metric_separator)),
                     style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier.transformedListItem(this, transformationSpec),
                 )
             }
@@ -73,7 +74,7 @@ internal fun SummaryScreen(
         item {
             FootnoteText(
                 stringResource(if (summary.hasRoute) R.string.summary_uploads else R.string.summary_no_route),
-                Modifier.transformedListItem(this, transformationSpec),
+                transformationSpec,
             )
         }
     }

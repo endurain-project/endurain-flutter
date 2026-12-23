@@ -5,15 +5,22 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
@@ -22,10 +29,15 @@ import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
+import androidx.wear.compose.material3.EdgeButtonDefaults
+import androidx.wear.compose.material3.EdgeButtonSize
+import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.LocalTextStyle
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.TextDefaults
 import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
@@ -47,13 +59,13 @@ internal fun ConfirmScreen(
     onCancel: () -> Unit,
 ) {
     ScrollingScreen(edgeButton = { CancelEdgeButton(onCancel) }) { spec ->
-        item { Text(message, textAlign = TextAlign.Center, modifier = Modifier.transformedListItem(this, spec)) }
+        item { MessageText(message, spec) }
         item {
             Button(
                 onClick = onConfirm,
                 modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                 transformation = SurfaceTransformation(spec),
-                label = { Text(confirmLabel) },
+                label = { ButtonLabel(confirmLabel) },
             )
         }
     }
@@ -65,19 +77,38 @@ internal fun MessageScreen(
     onDismiss: () -> Unit,
 ) {
     ScrollingScreen(
-        edgeButton = { EdgeButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } },
+        edgeButton = { EdgeButton(onClick = onDismiss) { ButtonLabel(stringResource(R.string.ok)) } },
     ) { spec ->
-        item { Text(message, textAlign = TextAlign.Center, modifier = Modifier.transformedListItem(this, spec)) }
+        item { MessageText(message, spec) }
     }
 }
 
-/** The [EdgeButton] that cancels a question or the start countdown. */
+/**
+ * The [EdgeButton] that cancels a question or the start countdown. It shows
+ * a cross, since not every translation of its name fits; TalkBack reads the
+ * name.
+ */
 @Composable
 internal fun CancelEdgeButton(onCancel: () -> Unit) {
     EdgeButton(onClick = onCancel, colors = ButtonDefaults.filledTonalButtonColors()) {
-        Text(stringResource(R.string.cancel))
+        Icon(
+            painterResource(R.drawable.ic_cancel),
+            contentDescription = stringResource(R.string.cancel),
+            modifier = Modifier.size(EdgeButtonDefaults.iconSizeFor(EdgeButtonSize.Small)),
+        )
     }
 }
+
+/** The text of a button, with a word too long for its line hyphenated. */
+@Composable
+internal fun ButtonLabel(text: String) = Text(text, style = LocalTextStyle.current.hyphenated())
+
+/**
+ * Breaks a word too long for a line of its own where its translation marks
+ * it with a soft hyphen or, for the languages Android knows, by its rules,
+ * and with a hyphen rather than between any two letters.
+ */
+private fun TextStyle.hyphenated(): TextStyle = copy(hyphens = Hyphens.Auto)
 
 /**
  * A workout screen as a scrolling list in a [ScreenScaffold], so its
@@ -128,22 +159,73 @@ internal fun Modifier.transformedListItem(
         }
     }
 
+/**
+ * The short line a screen opens with, such as the activity's name. It rests
+ * close to the top of the round display, so a long one wraps within the
+ * narrow width there.
+ */
 @Composable
-internal fun FootnoteText(
+internal fun TransformingLazyColumnItemScope.OpeningText(
     text: String,
-    modifier: Modifier = Modifier,
-    maxLines: Int = Int.MAX_VALUE,
+    spec: TransformationSpec,
+    style: TextStyle,
+    color: Color = Color.Unspecified,
+) = CurveText(text, spec, style, color, top = TextDefaults.minimumTopListContentPadding, inset = NARROW_INSET)
+
+/** A question or message of several lines at the top of a screen, low enough for lines of nearly the full width. */
+@Composable
+private fun TransformingLazyColumnItemScope.MessageText(
+    text: String,
+    spec: TransformationSpec,
+) = CurveText(text, spec, LocalTextStyle.current, top = TextDefaults.minimumBottomListContentPadding, inset = WIDE_INSET)
+
+/** A note, often the last item of a list, high enough there for lines of nearly the full width. */
+@Composable
+internal fun TransformingLazyColumnItemScope.FootnoteText(
+    text: String,
+    spec: TransformationSpec,
+) = CurveText(
+    text,
+    spec,
+    MaterialTheme.typography.labelSmall,
+    MaterialTheme.colorScheme.onSurfaceVariant,
+    bottom = TextDefaults.minimumBottomListContentPadding,
+    inset = WIDE_INSET,
+)
+
+/**
+ * Text that stays inside the curve of a round display as the first or last
+ * item of its list: it then rests at least [top] or [bottom] from the
+ * screen's edge, and wraps [inset], a fraction of the screen's width, short
+ * of the list's padding on each side.
+ */
+@Composable
+private fun TransformingLazyColumnItemScope.CurveText(
+    text: String,
+    spec: TransformationSpec,
+    style: TextStyle,
+    color: Color = Color.Unspecified,
+    top: Dp = 0.dp,
+    bottom: Dp = 0.dp,
+    inset: Float,
 ) {
     Text(
         text,
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = style.hyphenated(),
+        color = color,
         textAlign = TextAlign.Center,
-        maxLines = maxLines,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier.fillMaxWidth(),
+        modifier =
+            Modifier
+                .transformedListItem(this, spec)
+                .minimumVerticalContentPadding(top = top, bottom = bottom)
+                .padding(horizontal = LocalConfiguration.current.screenWidthDp.dp * inset),
     )
 }
+
+// What the circle takes from the list's width on each side, at
+// minimumTopListContentPadding and at minimumBottomListContentPadding.
+private const val NARROW_INSET = 0.12f
+private const val WIDE_INSET = 0.03f
 
 /** [WorkoutFormat.distance] with its localized unit, such as "1.50 km". */
 @Composable

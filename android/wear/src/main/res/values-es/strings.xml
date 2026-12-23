@@ -35,9 +35,10 @@
     <string name="resume">Reanudar</string>
     <string name="end">Finalizar</string>
     <string name="end_confirm">¿Finalizar el entrenamiento?</string>
-    <string name="end_workout">Finalizar entrenamiento</string>
+    <string name="end_workout">Finalizar entrena\u00ADmiento</string>
     <string name="cancel">Cancelar</string>
     <string name="done">Listo</string>
+    <string name="ok">Aceptar</string>
     <string name="saving">Guardando…</string>
     <string name="workout_saved">Entrenamiento guardado</string>
     <string name="summary_uploads">Endurain en tu teléfono lo subirá la próxima vez que se abra.</string>

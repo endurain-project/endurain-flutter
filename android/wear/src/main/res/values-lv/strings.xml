@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="activity_run">Skriešana</string>
-    <string name="activity_ride">Riteņbraukšana</string>
+    <string name="activity_ride">Riteņ\u00ADbraukšana</string>
     <string name="activity_walk">Pastaiga</string>
     <string name="activity_hike">Pārgājiens</string>
     <string name="activity_trail_run">Skriešana pa takām</string>
     <string name="activity_track_run">Skriešana stadionā</string>
-    <string name="activity_gravel_ride">Gravel riteņbraukšana</string>
-    <string name="activity_mtb_ride">Kalnu riteņbraukšana</string>
+    <string name="activity_gravel_ride">Gravel riteņ\u00ADbraukšana</string>
+    <string name="activity_mtb_ride">Kalnu riteņ\u00ADbraukšana</string>
     <string name="activity_commuting_ride">Braukšana uz darbu</string>
-    <string name="activity_ebike_ride">Elektrovelosipēds</string>
+    <string name="activity_ebike_ride">Elektro\u00ADvelosipēds</string>
     <string name="activity_ebike_mountain_ride">Elektriskais kalnu velosipēds</string>
     <string name="activity_snow_shoeing">Pārgājiens ar sniega kurpēm</string>
     <string name="activity_sailing">Burāšana</string>
@@ -23,10 +23,10 @@
     <string name="activity_nordic_ski">Distanču slēpošana</string>
     <string name="activity_snowboard">Snovbords</string>
     <string name="activity_ice_skate">Slidošana</string>
-    <string name="activity_inline_skating">Skrituļslidošana</string>
+    <string name="activity_inline_skating">Skrituļ\u00ADslidošana</string>
     <string name="activity_other">Cits</string>
     <string name="activity_group_running">Skriešana</string>
-    <string name="activity_group_cycling">Riteņbraukšana</string>
+    <string name="activity_group_cycling">Riteņ\u00ADbraukšana</string>
     <string name="activity_group_walking">Pastaigas un pārgājieni</string>
     <string name="activity_group_water">Ūdens sports</string>
     <string name="activity_group_winter">Ziemas sports</string>
@@ -38,6 +38,7 @@
     <string name="end_workout">Beigt treniņu</string>
     <string name="cancel">Atcelt</string>
     <string name="done">Gatavs</string>
+    <string name="ok">Labi</string>
     <string name="saving">Saglabā…</string>
     <string name="workout_saved">Treniņš saglabāts</string>
     <string name="summary_uploads">Endurain jūsu tālrunī to augšupielādēs nākamreiz, kad tiks atvērts.</string>
@@ -53,7 +54,7 @@
     <string name="notification_channel">Treniņš</string>
     <string name="notification_recording">Notiek treniņa ierakstīšana</string>
     <string name="notification_starting">Sāk treniņu</string>
-    <string name="countdown_setting">Atpakaļskaitīšana: %1$s</string>
+    <string name="countdown_setting">Atpakaļ\u00ADskaitīšana: %1$s</string>
     <string name="countdown_off">Izslēgts</string>
     <string name="countdown_seconds">%1$d s</string>
     <string name="countdown_starts_in">Līdz ierakstīšanas sākumam</string>

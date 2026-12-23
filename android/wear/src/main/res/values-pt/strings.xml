@@ -37,7 +37,8 @@
     <string name="end_confirm">Terminar este treino?</string>
     <string name="end_workout">Terminar treino</string>
     <string name="cancel">Cancelar</string>
-    <string name="done">Concluído</string>
+    <string name="done">Concluí\u00ADdo</string>
+    <string name="ok">OK</string>
     <string name="saving">A guardar…</string>
     <string name="workout_saved">Treino guardado</string>
     <string name="summary_uploads">O Endurain no telemóvel envia-o da próxima vez que for aberto.</string>

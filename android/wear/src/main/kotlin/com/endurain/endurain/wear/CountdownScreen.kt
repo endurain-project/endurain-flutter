@@ -42,19 +42,11 @@ internal fun CountdownScreen(
     ScrollingScreen(edgeButton = { CancelEdgeButton(onCancel) }) { spec ->
         state.activityType?.let {
             item {
-                Text(
-                    stringResource(it.label),
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.transformedListItem(this, spec),
-                )
+                OpeningText(stringResource(it.label), spec, style = MaterialTheme.typography.labelMedium)
             }
         }
         item {
-            Text(
-                stringResource(R.string.countdown_starts_in),
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.transformedListItem(this, spec),
-            )
+            OpeningText(stringResource(R.string.countdown_starts_in), spec, style = MaterialTheme.typography.labelSmall)
         }
         item {
             Text(
@@ -67,13 +59,13 @@ internal fun CountdownScreen(
                     },
             )
         }
-        countdownNote(state)?.let { item { FootnoteText(stringResource(it), Modifier.transformedListItem(this, spec)) } }
+        countdownNote(state)?.let { item { FootnoteText(stringResource(it), spec) } }
         item {
             Button(
                 onClick = onStartNow,
                 modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                 transformation = SurfaceTransformation(spec),
-                label = { Text(stringResource(R.string.countdown_start_now)) },
+                label = { ButtonLabel(stringResource(R.string.countdown_start_now)) },
             )
         }
     }

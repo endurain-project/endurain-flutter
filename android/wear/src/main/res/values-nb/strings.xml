@@ -7,7 +7,7 @@
     <string name="activity_trail_run">Terrengløping</string>
     <string name="activity_track_run">Baneløping</string>
     <string name="activity_gravel_ride">Gravelsykling</string>
-    <string name="activity_mtb_ride">Terrengsykling</string>
+    <string name="activity_mtb_ride">Terreng\u00ADsykling</string>
     <string name="activity_commuting_ride">Sykling til jobb</string>
     <string name="activity_ebike_ride">Elsykling</string>
     <string name="activity_ebike_mountain_ride">Elektrisk terrengsykling</string>
@@ -38,6 +38,7 @@
     <string name="end_workout">Avslutt trening</string>
     <string name="cancel">Avbryt</string>
     <string name="done">Ferdig</string>
+    <string name="ok">OK</string>
     <string name="saving">Lagrer…</string>
     <string name="workout_saved">Trening lagret</string>
     <string name="summary_uploads">Endurain på telefonen laster den opp neste gang appen åpnes.</string>

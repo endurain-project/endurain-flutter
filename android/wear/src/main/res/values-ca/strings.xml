@@ -38,6 +38,7 @@
     <string name="end_workout">Finalitza l\'entrenament</string>
     <string name="cancel">Cancel·la</string>
     <string name="done">Fet</string>
+    <string name="ok">D\'acord</string>
     <string name="saving">Desant…</string>
     <string name="workout_saved">Entrenament desat</string>
     <string name="summary_uploads">Endurain al telèfon el pujarà la propera vegada que s\'obri.</string>
@@ -56,7 +57,7 @@
     <string name="countdown_setting">Compte enrere: %1$s</string>
     <string name="countdown_off">Desactivat</string>
     <string name="countdown_seconds">%1$d s</string>
-    <string name="countdown_starts_in">L\'enregistrament comença d\'aquí a</string>
+    <string name="countdown_starts_in">L\'enregistra\u00ADment comença d\'aquí a</string>
     <string name="countdown_seconds_left">Segons restants: %1$d</string>
     <string name="countdown_start_now">Comença ara</string>
     <string name="distance_km">%1$s km</string>

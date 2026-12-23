@@ -39,6 +39,7 @@
     <string name="end_workout">End workout</string>
     <string name="cancel">Cancel</string>
     <string name="done">Done</string>
+    <string name="ok">OK</string>
     <string name="saving">Saving…</string>
     <string name="workout_saved">Workout saved</string>
     <string name="summary_uploads">Endurain on your phone uploads it the next time it opens.</string>
