@@ -761,12 +761,12 @@ class ActivityRecordingService {
       _sensors.overlay(point.toTrackPoint(), point.timestamp);
 
   void _onSensorSampleRecorded(RecordedSensorSample sample) {
-    // Surface the live reading immediately so the UI shows a current value even
-    // before the next (distance-filtered) GPS point is recorded. The durable
-    // per-point value is still stamped from the buffer when points land.
+    // Shows the reading live, before the next (distance-filtered) GPS point is
+    // recorded.
+    final updated = _state.withCurrentSensorValue(sample.kind, sample.value);
     if (_state.status == ActivityRecordingStatus.recording &&
-        sample.value != _state.currentSensorValue(sample.kind)) {
-      _emit(_state.withCurrentSensorValue(sample.kind, sample.value));
+        !identical(updated, _state)) {
+      _emit(updated);
     }
   }
 

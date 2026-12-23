@@ -234,9 +234,6 @@ List<Object?> _fields(ActivityRecordingStats stats) => [
   stats.durationSeconds,
   stats.averageSpeedMetersPerSecond,
   stats.currentSpeedMetersPerSecond,
-  stats.currentHeartRateBpm,
-  stats.currentPowerWatts,
-  stats.currentCadenceRpm,
 ];
 
 List<double>? _boundsFields(GpxBounds? bounds) => bounds == null

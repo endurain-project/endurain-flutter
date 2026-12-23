@@ -2,6 +2,7 @@ import 'package:endurain/core/localization/app_locales.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
 import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/widgets/activity_stats_display.dart';
 import 'package:endurain/l10n/app_localizations.dart';
@@ -102,7 +103,7 @@ void main() {
               status: ActivityRecordingStatus.recording,
               track: trackOfPoints([
                 _point(latitude: 0, longitude: 0, seconds: 0),
-                _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 2),
+                _point(latitude: 0, longitude: 0.001, seconds: 60),
               ]),
             ),
           ),
@@ -111,7 +112,7 @@ void main() {
 
       expect(find.text('1:00'), findsOneWidget);
       expect(find.text('111 m'), findsOneWidget);
-      expect(find.text('7.2 km/h'), findsOneWidget);
+      expect(find.text('6.7 km/h'), findsOneWidget);
     });
 
     testWidgets('renders imperial units when the device region is imperial', (
@@ -128,19 +129,20 @@ void main() {
               status: ActivityRecordingStatus.recording,
               track: trackOfPoints([
                 _point(latitude: 0, longitude: 0, seconds: 0),
-                _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 2),
+                _point(latitude: 0, longitude: 0.001, seconds: 60),
               ]),
             ),
           ),
         ),
       );
 
-      // Same track as the metric test above: 111 m is 365 ft, 2 m/s is 4.5 mph.
+      // Same track as the metric test above: 111 m is 365 ft, 6.7 km/h is
+      // 4.2 mph.
       expect(find.text('1:00'), findsOneWidget);
       expect(find.text('365 ft'), findsOneWidget);
-      expect(find.text('4.5 mph'), findsOneWidget);
+      expect(find.text('4.2 mph'), findsOneWidget);
       expect(find.text('111 m'), findsNothing);
-      expect(find.text('7.2 km/h'), findsNothing);
+      expect(find.text('6.7 km/h'), findsNothing);
     });
 
     testWidgets('shows pace for a completed run', (tester) async {
@@ -152,7 +154,7 @@ void main() {
               activityType: ActivityType.run,
               track: trackOfPoints([
                 _point(latitude: 0, longitude: 0, seconds: 0),
-                _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 2),
+                _point(latitude: 0, longitude: 0.001, seconds: 60),
               ], activityType: ActivityType.run),
             ),
           ),
@@ -160,8 +162,36 @@ void main() {
       );
 
       expect(find.text(AppLocalizationsEn().activityStatPace), findsOneWidget);
-      expect(find.text('8:20 min/km'), findsOneWidget);
-      expect(find.text('7.2 km/h'), findsNothing);
+      expect(find.text('8:59 min/km'), findsOneWidget);
+      expect(find.text('6.7 km/h'), findsNothing);
+    });
+
+    testWidgets('clears the live pace once no point arrives or the recording '
+        'pauses', (tester) async {
+      final moving = ActivityRecordingState(
+        status: ActivityRecordingStatus.recording,
+        activityType: ActivityType.run,
+        elapsedDurationSeconds: 60,
+        track: trackOfPoints([
+          _point(latitude: 0, longitude: 0, seconds: 0),
+          _point(latitude: 0, longitude: 0.001, seconds: 60),
+        ], activityType: ActivityType.run),
+      );
+      Future<void> show(ActivityRecordingState state) => tester.pumpWidget(
+        _TestApp(child: ActivityStatsDisplay(state: state)),
+      );
+
+      await show(moving.copyWith(elapsedDurationSeconds: 69));
+      expect(find.text('8:59 min/km'), findsOneWidget);
+
+      // The pace and the heart rate, which has no reading.
+      await show(moving.copyWith(elapsedDurationSeconds: 70));
+      expect(find.text('8:59 min/km'), findsNothing);
+      expect(find.text('-'), findsNWidgets(2));
+
+      await show(moving.copyWith(status: ActivityRecordingStatus.paused));
+      expect(find.text('8:59 min/km'), findsNothing);
+      expect(find.text('-'), findsNWidgets(2));
     });
 
     testWidgets('hides stale stats after discard', (tester) async {
@@ -189,7 +219,6 @@ void main() {
                   latitude: 0,
                   longitude: 0.001,
                   seconds: 60,
-                  speed: 2,
                   heartRate: 138,
                 ),
               ]),
@@ -213,8 +242,7 @@ void main() {
           child: ActivityStatsDisplay(
             state: ActivityRecordingState(
               status: ActivityRecordingStatus.recording,
-              currentHeartRateBpm: 129,
-            ),
+            ).withCurrentSensorValue(RecordedSensorKind.heartRate, 129),
           ),
         ),
       );
@@ -234,18 +262,16 @@ void main() {
           child: ActivityStatsDisplay(
             state: ActivityRecordingState(
               status: ActivityRecordingStatus.recording,
-              currentHeartRateBpm: 150,
               track: trackOfPoints([
                 _point(latitude: 0, longitude: 0, seconds: 0, heartRate: 120),
                 _point(
                   latitude: 0,
                   longitude: 0.001,
                   seconds: 60,
-                  speed: 2,
                   heartRate: 138,
                 ),
               ]),
-            ),
+            ).withCurrentSensorValue(RecordedSensorKind.heartRate, 150),
           ),
         ),
       );
@@ -264,7 +290,7 @@ void main() {
               status: ActivityRecordingStatus.recording,
               track: trackOfPoints([
                 _point(latitude: 0, longitude: 0, seconds: 0),
-                _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 2),
+                _point(latitude: 0, longitude: 0.001, seconds: 60),
               ]),
             ),
           ),
@@ -279,15 +305,76 @@ void main() {
       expect(find.text('-'), findsOneWidget);
     });
 
-    testWidgets('shows live power and cadence when present', (tester) async {
+    testWidgets('clears live sensor values once their readings stop', (
+      tester,
+    ) async {
+      final recording =
+          ActivityRecordingState(
+                status: ActivityRecordingStatus.recording,
+                elapsedDurationSeconds: 60,
+              )
+              .withCurrentSensorValue(RecordedSensorKind.heartRate, 150)
+              .withCurrentSensorValue(RecordedSensorKind.power, 250)
+              .withCurrentSensorValue(RecordedSensorKind.cadence, 88);
+      Future<void> show(ActivityRecordingState state) => tester.pumpWidget(
+        _TestApp(child: ActivityStatsDisplay(state: state)),
+      );
+
+      await show(recording.copyWith(elapsedDurationSeconds: 69));
+      expect(find.text('150 bpm'), findsOneWidget);
+      expect(find.text('250 W'), findsOneWidget);
+      expect(find.text('88 rpm'), findsOneWidget);
+
+      // The tiles stay, so the layout does not jump when a sensor drops out:
+      // pace, heart rate, power and cadence.
+      await show(recording.copyWith(elapsedDurationSeconds: 70));
+      expect(find.text(AppLocalizationsEn().activityStatPower), findsOneWidget);
+      expect(
+        find.text(AppLocalizationsEn().activityStatCadence),
+        findsOneWidget,
+      );
+      expect(find.text('-'), findsNWidgets(4));
+    });
+
+    testWidgets('clears the sensor values of points once a point has none', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _TestApp(
           child: ActivityStatsDisplay(
             state: ActivityRecordingState(
               status: ActivityRecordingStatus.recording,
-              currentPowerWatts: 250,
-              currentCadenceRpm: 88,
+              track: trackOfPoints([
+                _point(
+                  latitude: 0,
+                  longitude: 0,
+                  seconds: 0,
+                  heartRate: 138,
+                  power: 250,
+                  cadence: 88,
+                ),
+                _point(latitude: 0, longitude: 0.001, seconds: 60),
+              ]),
             ),
+          ),
+        ),
+      );
+
+      // Heart rate, power and cadence.
+      expect(find.text(AppLocalizationsEn().activityStatPower), findsOneWidget);
+      expect(find.text('-'), findsNWidgets(3));
+    });
+
+    testWidgets('shows live power and cadence when present', (tester) async {
+      await tester.pumpWidget(
+        _TestApp(
+          child: ActivityStatsDisplay(
+            state:
+                ActivityRecordingState(
+                      status: ActivityRecordingStatus.recording,
+                    )
+                    .withCurrentSensorValue(RecordedSensorKind.power, 250)
+                    .withCurrentSensorValue(RecordedSensorKind.cadence, 88),
           ),
         ),
       );
@@ -311,7 +398,7 @@ void main() {
               status: ActivityRecordingStatus.recording,
               track: trackOfPoints([
                 _point(latitude: 0, longitude: 0, seconds: 0),
-                _point(latitude: 0, longitude: 0.001, seconds: 60, speed: 2),
+                _point(latitude: 0, longitude: 0.001, seconds: 60),
               ]),
             ),
           ),
@@ -343,7 +430,6 @@ ActivityTrackPoint _point({
   required double latitude,
   required double longitude,
   required int seconds,
-  double? speed,
   int? heartRate,
   int? power,
   int? cadence,
@@ -352,7 +438,6 @@ ActivityTrackPoint _point({
     latitude: latitude,
     longitude: longitude,
     timestamp: DateTime.utc(2026).add(Duration(seconds: seconds)),
-    speedMetersPerSecond: speed,
     heartRateBpm: heartRate,
     powerWatts: power,
     cadenceRpm: cadence,

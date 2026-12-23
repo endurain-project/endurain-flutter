@@ -799,6 +799,40 @@ void main() {
       });
     });
 
+    test('clears the live speed while no point arrives and shows it again '
+        'once points do', () {
+      fakeAsync((async) {
+        var now = DateTime.utc(2026, 5, 30, 10);
+        final recorder = _ControllableRecorder();
+        final service = _buildService(recorder: recorder, now: () => now);
+        void elapse(int seconds) {
+          for (var i = 0; i < seconds; i++) {
+            now = now.add(const Duration(seconds: 1));
+            async.elapse(const Duration(seconds: 1));
+          }
+        }
+
+        unawaited(service.start(activityType: ActivityType.run));
+        async.flushMicrotasks();
+        elapse(5);
+        recorder.emitPoints(_walk(6));
+        async.flushMicrotasks();
+
+        elapse(9);
+        expect(service.state.liveSpeedMetersPerSecond, closeTo(2.5, 0.1));
+
+        elapse(1);
+        expect(service.state.status, ActivityRecordingStatus.recording);
+        expect(service.state.liveSpeedMetersPerSecond, isNull);
+
+        recorder.emitPoints(_walk(1, startIndex: 6));
+        async.flushMicrotasks();
+        expect(service.state.liveSpeedMetersPerSecond, closeTo(2.5, 0.1));
+
+        service.dispose();
+      });
+    });
+
     test('does not count paused time in elapsed duration', () {
       fakeAsync((async) {
         var now = DateTime.utc(2026, 5, 30, 10);
@@ -1771,6 +1805,48 @@ void main() {
         heartRate.add((timestamp: pointTime, bpm: 150));
         await pumpEventQueue();
         expect(service.state.currentHeartRateBpm, 150);
+      });
+
+      test('clears the live bpm once readings stop, not while a steady one '
+          'repeats', () {
+        fakeAsync((async) {
+          var now = DateTime.utc(2026, 5, 30, 10);
+          final heartRate =
+              StreamController<({DateTime timestamp, int bpm})>.broadcast();
+          final service = _buildService(
+            recorder: _ControllableRecorder(),
+            now: () => now,
+            heartRateReadings: heartRate.stream,
+          );
+          void elapse(int seconds, {required bool sensorConnected}) {
+            for (var i = 0; i < seconds; i++) {
+              now = now.add(const Duration(seconds: 1));
+              async.elapse(const Duration(seconds: 1));
+              if (sensorConnected) {
+                heartRate.add((timestamp: now, bpm: 142));
+                async.flushMicrotasks();
+              }
+            }
+          }
+
+          unawaited(service.start(activityType: ActivityType.run));
+          async.flushMicrotasks();
+
+          elapse(30, sensorConnected: true);
+          expect(service.state.currentHeartRateBpm, 142);
+
+          elapse(9, sensorConnected: false);
+          expect(service.state.currentHeartRateBpm, 142);
+          elapse(1, sensorConnected: false);
+          expect(service.state.currentHeartRateBpm, isNull);
+
+          elapse(1, sensorConnected: true);
+          expect(service.state.currentHeartRateBpm, 142);
+
+          service.dispose();
+          unawaited(heartRate.close());
+          async.flushMicrotasks();
+        });
       });
 
       test(

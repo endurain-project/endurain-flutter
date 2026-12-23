@@ -99,6 +99,13 @@ class ActivityTrackPoint {
     );
   }
 
+  /// The value of [kind] this point carries, or `null` when it has none.
+  int? sensorValue(RecordedSensorKind kind) => switch (kind) {
+    RecordedSensorKind.heartRate => heartRateBpm,
+    RecordedSensorKind.power => powerWatts,
+    RecordedSensorKind.cadence => cadenceRpm,
+  };
+
   /// Returns a copy of this point with the value for [kind] set to [value].
   ActivityTrackPoint withSensorValue(RecordedSensorKind kind, int value) {
     return switch (kind) {

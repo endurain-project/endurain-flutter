@@ -1,5 +1,4 @@
 import 'package:endurain/core/models/measurement_system.dart';
-import 'package:endurain/features/activity/models/activity_recording_stats.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -167,18 +166,16 @@ class ActivityStatsFormatter {
   static bool showsPace(ActivityType? activityType) =>
       activityType?.isOnFoot ?? false;
 
-  /// The live pace (a run) or speed (any other activity) of [stats]: the
-  /// current speed, or the average one before there is a current speed.
-  String formatLivePaceOrSpeed(
-    ActivityRecordingStats stats, {
+  /// [metersPerSecond] as a pace for an activity on foot, or as a speed for
+  /// any other (see [showsPace]).
+  String formatPaceOrSpeed(
+    double? metersPerSecond, {
     required ActivityType? activityType,
     String? locale,
   }) {
-    final speed =
-        stats.currentSpeedMetersPerSecond ?? stats.averageSpeedMetersPerSecond;
     return showsPace(activityType)
-        ? formatPace(speed)
-        : formatSpeed(speed, locale: locale);
+        ? formatPace(metersPerSecond)
+        : formatSpeed(metersPerSecond, locale: locale);
   }
 
   String formatHeartRate(int? bpm) {

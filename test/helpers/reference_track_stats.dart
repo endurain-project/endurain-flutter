@@ -132,8 +132,7 @@ class ReferenceOutlierFilter {
 }
 
 /// Derives the live metrics from recorded track points: speeds come from
-/// geodesic position deltas, and zero heart-rate and power samples are treated
-/// as sensor dropouts rather than readings.
+/// geodesic position deltas.
 class ReferenceStatsCalculator {
   ReferenceStatsCalculator({
     Distance? distance,
@@ -166,26 +165,12 @@ class ReferenceStatsCalculator {
     var distanceMeters = 0.0;
     var durationSeconds = 0.0;
     double? currentSpeedMetersPerSecond;
-    int? currentHeartRateBpm;
-    int? currentPowerWatts;
-    int? currentCadenceRpm;
     final speeds = <double>[];
 
     for (final segment in segments) {
       final points = segment;
-
-      for (final point in points) {
-        // A zero reading means the sensor dropped out, not a real measurement.
-        final bpm = point.heartRateBpm;
-        if (bpm != null && bpm != 0) {
-          currentHeartRateBpm = bpm;
-        }
-        final watts = point.powerWatts;
-        if (watts != null && watts != 0) {
-          currentPowerWatts = watts;
-        }
-        currentCadenceRpm = point.cadenceRpm ?? currentCadenceRpm;
-      }
+      // The distance and moving time at each point that advanced the time.
+      final progress = [(meters: distanceMeters, seconds: durationSeconds)];
 
       if (points.isNotEmpty) {
         // The first point in each segment has no predecessor: its speed is
@@ -215,19 +200,14 @@ class ReferenceStatsCalculator {
               pairDistanceMeters /
               math.max(pairSeconds, _outlierFilter.minimumIntervalSeconds);
           speeds.add(pairSpeed);
-          currentSpeedMetersPerSecond = pairSpeed;
+          progress.add((meters: distanceMeters, seconds: durationSeconds));
         } else {
           speeds.add(0);
         }
       }
-    }
-
-    // The live readout prefers the GPS-reported speed of the last point because
-    // it reacts faster.
-    final lastSegment = segments.last;
-    if (lastSegment.isNotEmpty) {
-      currentSpeedMetersPerSecond =
-          lastSegment.last.speedMetersPerSecond ?? currentSpeedMetersPerSecond;
+      if (progress.length > 1) {
+        currentSpeedMetersPerSecond = _recentSpeed(progress);
+      }
     }
 
     return ActivityRecordingStats(
@@ -235,10 +215,31 @@ class ReferenceStatsCalculator {
       durationSeconds: durationSeconds.round(),
       averageSpeedMetersPerSecond: speeds.isEmpty ? null : _mean(speeds),
       currentSpeedMetersPerSecond: currentSpeedMetersPerSecond,
-      currentHeartRateBpm: currentHeartRateBpm,
-      currentPowerWatts: currentPowerWatts,
-      currentCadenceRpm: currentCadenceRpm,
     );
+  }
+
+  /// The speed over the last ten seconds of [progress], or over all of it
+  /// while it is shorter.
+  double _recentSpeed(List<({double meters, double seconds})> progress) {
+    final end = progress.last;
+    final startSeconds = end.seconds - 10;
+    var from = progress.first;
+    final reached = progress.lastIndexWhere((p) => p.seconds <= startSeconds);
+    if (reached >= 0) {
+      final before = progress[reached];
+      final after = progress[reached + 1];
+      final share =
+          (startSeconds - before.seconds) / (after.seconds - before.seconds);
+      from = (
+        meters: before.meters + (after.meters - before.meters) * share,
+        seconds: startSeconds,
+      );
+    }
+    return (end.meters - from.meters) /
+        math.max(
+          end.seconds - from.seconds,
+          _outlierFilter.minimumIntervalSeconds,
+        );
   }
 
   static double _mean(Iterable<double> values) {

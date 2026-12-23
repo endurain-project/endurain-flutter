@@ -29,13 +29,20 @@ class ActivityRecordingState {
     this.localActivityId,
     this.lastError,
     this.elapsedDurationSeconds = 0,
-    this.currentHeartRateBpm,
-    this.currentPowerWatts,
-    this.currentCadenceRpm,
+    this.sensorReadings = const {},
     this.isAutoPaused = false,
     this.laps = const [],
     RecordedTrack? track,
-  }) : track = track ?? RecordedTrack(activityType: activityType);
+    int? lastPointElapsedSeconds,
+  }) : track = track ?? RecordedTrack(activityType: activityType),
+       lastPointElapsedSeconds =
+           lastPointElapsedSeconds ?? elapsedDurationSeconds;
+
+  /// How long a live value shows without a new point or reading. A recording
+  /// without a new point for this long is not moving, or has lost GPS: the
+  /// recorders store none while the phone stays within a few metres. A sensor
+  /// silent for this long has dropped out.
+  static const int _liveTimeoutSeconds = 10;
 
   final ActivityRecordingStatus status;
   final ActivityType? activityType;
@@ -45,25 +52,11 @@ class ActivityRecordingState {
   final ActivityRecordingError? lastError;
   final int elapsedDurationSeconds;
 
-  /// Most recent live heart rate (bpm) from a connected sensor, updated as
-  /// readings arrive rather than only when a GPS point is recorded. `null` when
-  /// no live heart-rate stream is feeding the recording (e.g. Android, where
-  /// the native recorder stamps heart rate onto points instead). Surfaced live
-  /// while recording; the durable per-point heart rate still lives on the
-  /// track points.
-  final int? currentHeartRateBpm;
-
-  /// Most recent live power (watts) from a connected power meter, updated as
-  /// readings arrive rather than only when a GPS point is recorded. `null` when
-  /// no live power stream is feeding the recording. Surfaced live while
-  /// recording; the durable per-point power still lives on the track points.
-  final int? currentPowerWatts;
-
-  /// Most recent live cadence (rpm) from a connected cadence sensor, updated as
-  /// readings arrive rather than only when a GPS point is recorded. `null` when
-  /// no live cadence stream is feeding the recording. Surfaced live while
-  /// recording; the durable per-point cadence still lives on the track points.
-  final int? currentCadenceRpm;
+  /// The newest reading streamed in from each connected sensor, with the
+  /// [elapsedDurationSeconds] it arrived at. Updated as readings arrive rather
+  /// than only when a GPS point is recorded.
+  final Map<RecordedSensorKind, ({int value, int elapsedSeconds})>
+  sensorReadings;
 
   /// Whether the recording is currently paused automatically by the
   /// movement/auto-pause detector, as opposed to an explicit user pause.
@@ -80,6 +73,43 @@ class ActivityRecordingState {
   /// is unchanged, also across [copyWith] calls that do not replace it, so
   /// callers can cache work derived from it by identity.
   final RecordedTrack track;
+
+  /// The [elapsedDurationSeconds] at which [track] last grew, or at which this
+  /// recording was started or restored. Counted on the recorder's clock, as
+  /// the time of a GPS fix can be off from the phone's.
+  final int lastPointElapsedSeconds;
+
+  /// The speed to show live: the current one, or the average before there is a
+  /// current one. `null` while the recording is paused or no point arrives, so
+  /// the last speed does not stay on screen after the user stopped.
+  double? get liveSpeedMetersPerSecond {
+    if (!_isLive(lastPointElapsedSeconds)) {
+      return null;
+    }
+    final stats = track.stats;
+    return stats.currentSpeedMetersPerSecond ??
+        stats.averageSpeedMetersPerSecond;
+  }
+
+  /// Whether a value taken at [elapsedSeconds] still shows: not while paused,
+  /// when none are taken, nor once it timed out. The last values stay when the
+  /// recording is over.
+  bool _isLive(int elapsedSeconds) => switch (status) {
+    ActivityRecordingStatus.paused => false,
+    ActivityRecordingStatus.recording =>
+      elapsedDurationSeconds - elapsedSeconds < _liveTimeoutSeconds,
+    _ => true,
+  };
+
+  /// The heart rate (bpm) to show live; see [currentSensorValue].
+  int? get currentHeartRateBpm =>
+      currentSensorValue(RecordedSensorKind.heartRate);
+
+  /// The power (watts) to show live; see [currentSensorValue].
+  int? get currentPowerWatts => currentSensorValue(RecordedSensorKind.power);
+
+  /// The cadence (rpm) to show live; see [currentSensorValue].
+  int? get currentCadenceRpm => currentSensorValue(RecordedSensorKind.cadence);
 
   /// The recording's moving time in seconds: the track's, or the recorder's
   /// clock while that is ahead of the last point.
@@ -120,12 +150,11 @@ class ActivityRecordingState {
     Object? localActivityId = kUnset,
     Object? lastError = kUnset,
     int? elapsedDurationSeconds,
-    Object? currentHeartRateBpm = kUnset,
-    Object? currentPowerWatts = kUnset,
-    Object? currentCadenceRpm = kUnset,
+    Map<RecordedSensorKind, ({int value, int elapsedSeconds})>? sensorReadings,
     bool? isAutoPaused,
     List<RecordingLapMark>? laps,
     RecordedTrack? track,
+    int? lastPointElapsedSeconds,
   }) {
     return ActivityRecordingState(
       status: status ?? this.status,
@@ -144,18 +173,12 @@ class ActivityRecordingState {
           : lastError as ActivityRecordingError?,
       elapsedDurationSeconds:
           elapsedDurationSeconds ?? this.elapsedDurationSeconds,
-      currentHeartRateBpm: identical(currentHeartRateBpm, kUnset)
-          ? this.currentHeartRateBpm
-          : currentHeartRateBpm as int?,
-      currentPowerWatts: identical(currentPowerWatts, kUnset)
-          ? this.currentPowerWatts
-          : currentPowerWatts as int?,
-      currentCadenceRpm: identical(currentCadenceRpm, kUnset)
-          ? this.currentCadenceRpm
-          : currentCadenceRpm as int?,
+      sensorReadings: sensorReadings ?? this.sensorReadings,
       isAutoPaused: isAutoPaused ?? this.isAutoPaused,
       laps: laps ?? this.laps,
       track: track ?? this.track,
+      lastPointElapsedSeconds:
+          lastPointElapsedSeconds ?? this.lastPointElapsedSeconds,
     );
   }
 
@@ -163,7 +186,12 @@ class ActivityRecordingState {
   /// [RecordedTrack.append]), or this state when they hold no point.
   ActivityRecordingState appendTrackRuns(List<TrackRun> runs) {
     final appended = track.append(runs);
-    return identical(appended, track) ? this : copyWith(track: appended);
+    return identical(appended, track)
+        ? this
+        : copyWith(
+            track: appended,
+            lastPointElapsedSeconds: elapsedDurationSeconds,
+          );
   }
 
   /// The recording's laps (see [RecordingLap.fromMarks]), the last one
@@ -191,24 +219,42 @@ class ActivityRecordingState {
   ActivityRecordingState startNewSegment() =>
       copyWith(track: track.startSegment());
 
-  /// The current live value for [kind], or `null` when none has been reported.
+  /// The value of [kind] to show live: the newest reading streamed in, or the
+  /// one stamped onto the newest point. `null` while the recording is paused
+  /// or the sensor sends none, so the last value does not stay on screen after
+  /// it dropped out.
   int? currentSensorValue(RecordedSensorKind kind) {
-    return switch (kind) {
-      RecordedSensorKind.heartRate => currentHeartRateBpm,
-      RecordedSensorKind.power => currentPowerWatts,
-      RecordedSensorKind.cadence => currentCadenceRpm,
-    };
+    final reading = sensorReadings[kind];
+    final value = reading != null && _isLive(reading.elapsedSeconds)
+        ? reading.value
+        : _isLive(lastPointElapsedSeconds)
+        ? track.lastPoint?.sensorValue(kind)
+        : null;
+    // A strap without skin contact reports 0; power and cadence are 0 while
+    // coasting.
+    return kind == RecordedSensorKind.heartRate && value == 0 ? null : value;
   }
 
-  /// Returns a copy with the live value for [kind] set to [value].
+  /// Whether a sensor gave the recording a power reading, also when it has
+  /// dropped out since.
+  bool get hasPower =>
+      sensorReadings.containsKey(RecordedSensorKind.power) || track.hasPower;
+
+  /// Whether a sensor gave the recording a cadence reading, also when it has
+  /// dropped out since.
+  bool get hasCadence =>
+      sensorReadings.containsKey(RecordedSensorKind.cadence) ||
+      track.hasCadence;
+
+  /// This state with [value] as the newest reading of [kind], or this state
+  /// when it already holds that value for the current second.
   ActivityRecordingState withCurrentSensorValue(
     RecordedSensorKind kind,
     int value,
   ) {
-    return switch (kind) {
-      RecordedSensorKind.heartRate => copyWith(currentHeartRateBpm: value),
-      RecordedSensorKind.power => copyWith(currentPowerWatts: value),
-      RecordedSensorKind.cadence => copyWith(currentCadenceRpm: value),
-    };
+    final reading = (value: value, elapsedSeconds: elapsedDurationSeconds);
+    return sensorReadings[kind] == reading
+        ? this
+        : copyWith(sensorReadings: {...sensorReadings, kind: reading});
   }
 }

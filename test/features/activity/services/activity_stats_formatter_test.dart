@@ -1,5 +1,4 @@
 import 'package:endurain/core/models/measurement_system.dart';
-import 'package:endurain/features/activity/models/activity_recording_stats.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/services/activity_stats_formatter.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
@@ -63,29 +62,14 @@ void main() {
       }
     });
 
-    test('prefers the current speed and falls back to the average', () {
-      const current = ActivityRecordingStats(
-        distanceMeters: 0,
-        durationSeconds: 0,
-        averageSpeedMetersPerSecond: 2,
-        currentSpeedMetersPerSecond: 5,
-      );
-      const averageOnly = ActivityRecordingStats(
-        distanceMeters: 0,
-        durationSeconds: 0,
-        averageSpeedMetersPerSecond: 2,
-      );
-
+    test('formats a pace on foot and a speed for other activities', () {
       expect(
-        metric.formatLivePaceOrSpeed(current, activityType: ActivityType.run),
+        metric.formatPaceOrSpeed(5, activityType: ActivityType.run),
         metric.formatPace(5),
       );
       expect(
-        metric.formatLivePaceOrSpeed(
-          averageOnly,
-          activityType: ActivityType.ride,
-        ),
-        metric.formatSpeed(2),
+        metric.formatPaceOrSpeed(5, activityType: ActivityType.ride),
+        metric.formatSpeed(5),
       );
     });
   });

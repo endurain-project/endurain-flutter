@@ -105,8 +105,8 @@ class RecordingLiveActivityPublisher {
       speedLabel: ActivityStatsFormatter.showsPace(state.activityType)
           ? labels.pace
           : labels.speed,
-      speedValue: formatter.formatLivePaceOrSpeed(
-        stats,
+      speedValue: formatter.formatPaceOrSpeed(
+        state.liveSpeedMetersPerSecond,
         activityType: state.activityType,
         locale: labels.numberLocale,
       ),
