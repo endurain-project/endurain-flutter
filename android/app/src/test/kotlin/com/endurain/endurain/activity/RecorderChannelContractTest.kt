@@ -1,12 +1,15 @@
 package com.endurain.endurain.activity
 
 import android.app.Application
+import android.os.Looper
+import io.flutter.plugin.common.EventChannel
 import java.lang.reflect.Modifier
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -61,6 +64,38 @@ class RecorderChannelContractTest {
             constants(ActivityRecorderChannel::class.java, "ERROR_"),
         )
     }
+
+    @Test
+    fun theSensorReadingEventMatchesTheContract() {
+        val expected = contract.getJSONObject("sensorReadingEvent")
+        val sample = expected.getJSONObject("sample")
+        val events = mutableListOf<Any?>()
+        ActivityRecorderCoordinator.attach(object : EventChannel.EventSink {
+            override fun success(event: Any?) {
+                events.add(event)
+            }
+            override fun error(code: String, message: String?, details: Any?) = Unit
+            override fun endOfStream() = Unit
+        })
+        try {
+            ActivityRecorderCoordinator.emitSensorReading(
+                RecordedSensorSampleData(sample.getString("kind"), sample.getString("t"), sample.getInt("value")),
+                expected.getString("localSessionId"),
+            )
+            shadowOf(Looper.getMainLooper()).idle()
+
+            assertEquals(listOf(asMap(expected)), events)
+        } finally {
+            ActivityRecorderCoordinator.detachAll()
+        }
+    }
+
+    /** [json] as the maps and values the event channel carries. */
+    private fun asMap(json: JSONObject): Map<String, Any> =
+        json.keys().asSequence().associateWith { key ->
+            val value = json.get(key)
+            if (value is JSONObject) asMap(value) else value
+        }
 
     /** The shared and Android-only entries of [key]. */
     private fun androidEntries(key: String): Set<String> {

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
@@ -420,6 +423,25 @@ void main() {
       expect(event.sample!.kind, RecordedSensorKind.heartRate);
       expect(event.sample!.value, 142);
       expect(event.sample!.timestamp, DateTime.utc(2026, 6, 3, 9, 0, 1));
+    });
+
+    test('reads the sensor reading event of the channel contract', () async {
+      final contract = jsonDecode(
+        File('test/fixtures/recorder_channel_contract.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final payload = contract['sensorReadingEvent'] as Map<String, dynamic>;
+      final received = <ActivityRecorderEvent>[];
+      final subscription = channel.events.listen(received.add);
+      addTearDown(subscription.cancel);
+      await pumpEventQueue();
+
+      await _sendEvent(codec, payload);
+      await pumpEventQueue();
+
+      final event = received.single;
+      expect(event.type, ActivityRecorderEventType.sensorReading);
+      expect(event.localSessionId, payload['localSessionId']);
+      expect(event.sample!.toJson(), payload['sample']);
     });
 
     test('a skipped malformed point keeps the stored entry count', () async {
