@@ -99,6 +99,15 @@ class RecorderSensorsTest {
         assertTrue(events.isEmpty())
     }
 
+    @Test
+    fun aLinkOfAnEarlierRecordingReportsNoReading() {
+        store.saveSession(session.copy(localSessionId = "next_session"))
+
+        notify(HEART_RATE, 0x2a37, 0x00, 142)
+
+        assertTrue(events.isEmpty())
+    }
+
     private companion object {
         const val HEART_RATE = "00:11:22:33:44:55"
         const val POWER = "66:77:88:99:AA:BB"

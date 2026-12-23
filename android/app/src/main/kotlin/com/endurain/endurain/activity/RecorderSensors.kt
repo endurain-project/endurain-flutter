@@ -32,30 +32,35 @@ internal class RecorderSensors(
     /** (Re)connects to the sensors bound in [session], if any. */
     fun start(session: ActiveActivitySessionData?) {
         stop()
-        session?.heartRateDeviceId?.takeIf { it.isNotEmpty() }?.let { deviceId ->
-            heartRateClient = HeartRateGattClient(context) { report(RecordedSensorSampleData.KIND_HEART_RATE, it) }
+        if (session == null) return
+        fun reporter(kind: String): (Int) -> Unit = { report(session.localSessionId, kind, it) }
+        session.heartRateDeviceId?.takeIf { it.isNotEmpty() }?.let { deviceId ->
+            heartRateClient = HeartRateGattClient(context, reporter(RecordedSensorSampleData.KIND_HEART_RATE))
                 .also { it.start(deviceId) }
         }
-        session?.powerDeviceId?.takeIf { it.isNotEmpty() }?.let { deviceId ->
-            powerClient = CyclingPowerGattClient(context) { report(RecordedSensorSampleData.KIND_POWER, it) }
+        session.powerDeviceId?.takeIf { it.isNotEmpty() }?.let { deviceId ->
+            powerClient = CyclingPowerGattClient(context, reporter(RecordedSensorSampleData.KIND_POWER))
                 .also { it.start(deviceId) }
         }
-        session?.cadenceDeviceId?.takeIf { it.isNotEmpty() }?.let { deviceId ->
-            cadenceClient = CadenceGattClient(context) { report(RecordedSensorSampleData.KIND_CADENCE, it) }
+        session.cadenceDeviceId?.takeIf { it.isNotEmpty() }?.let { deviceId ->
+            cadenceClient = CadenceGattClient(context, reporter(RecordedSensorSampleData.KIND_CADENCE))
                 .also { it.start(deviceId) }
         }
     }
 
     /**
-     * Reports a reading of [kind], unless the recording is paused: the links
-     * stay up then. The clients call this on a GATT binder thread.
+     * Reports a reading of [kind] for the recording [localSessionId], unless it
+     * is paused (the links stay up then) or no longer the stored one (a late
+     * callback of its links). The clients call this on a GATT binder thread.
      */
-    private fun report(kind: String, value: Int) {
+    private fun report(localSessionId: String, kind: String, value: Int) {
         val sample = RecordedSensorSampleData(kind, IsoTime.format(Date()), value)
         worker.run {
             val session = store.loadSession()
-            if (session?.status == ActiveActivitySessionData.STATUS_RECORDING) {
-                ActivityRecorderCoordinator.emitSensorReading(sample, session.localSessionId)
+            if (session?.localSessionId == localSessionId &&
+                session.status == ActiveActivitySessionData.STATUS_RECORDING
+            ) {
+                ActivityRecorderCoordinator.emitSensorReading(sample, localSessionId)
             }
         }
     }
