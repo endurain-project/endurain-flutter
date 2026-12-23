@@ -315,7 +315,8 @@ class ActivityRecorderChannel(
      * session map, unchanged when the press is ignored. The mark is written
      * under the store's lock, like a pause, so a fix, auto-pause or pause
      * rewriting the session at the same time cannot drop it. The running
-     * service then speaks the lap that closed.
+     * service speaks the lap that closed; it is handed over before the reply,
+     * so it is queued there by the time Flutter hears of the mark.
      */
     private fun handleMarkLap(call: MethodCall, result: MethodChannel.Result) {
         if (!isSupportedVersion(call)) {
@@ -341,8 +342,8 @@ class ActivityRecorderChannel(
             result.success(session.toMap())
             return
         }
-        result.success(marked.toMap())
         ActivityRecorderService.announceLap(marked.laps.size, marked.laps.last().elapsedSeconds)
+        result.success(marked.toMap())
     }
 
     private fun handleDiscard(result: MethodChannel.Result) {
