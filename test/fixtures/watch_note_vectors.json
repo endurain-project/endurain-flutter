@@ -1,5 +1,5 @@
 {
-  "description": "The one note below a workout's metrics on the Wear OS app (workoutNote, ActiveScreen.kt) and the Apple Watch app (WorkoutMetricsDisplay.swift). The most pressing state wins, in this order: saving (the workout is ending), autoPaused (auto-pause made the current pause), locationOff (location access is off, so no route, distance or pace is recorded), then, only while the workout runs (sensors stop while paused, so their state says nothing then): gpsAcquiring, gpsLost, heartRateMissing (no heart rate is recorded: on Wear OS its permission is off, on the Apple Watch none ever arrived), heartRateUnavailable (the sensor stopped delivering). expected is null when no note shows. paceWhilePaused: a workout that is not running is not moving, so the pace or speed line formats no speed (shownMetersPerSecond null), whatever the last reading was. countdownNotes: the note of the start countdown (countdownNote on both watches), while GPS warms up: locationOff, then gpsAcquiring; a lost signal shows nothing, as no workout runs yet.",
+  "description": "The one note below a workout's metrics on the Wear OS app (workoutNote, ActiveScreen.kt) and the Apple Watch app (WorkoutMetricsDisplay.swift). The most pressing state wins, in this order: saving (the workout is ending), autoPaused (auto-pause made the current pause), locationOff (location access is off, so no route, distance or pace is recorded), then, only while the workout runs (sensors stop while paused, so their state says nothing then): gpsAcquiring, gpsLost, heartRateMissing (no heart rate is recorded: on Wear OS its permission is off, on the Apple Watch none ever arrived), heartRateUnavailable (the sensor stopped delivering). expected is null when no note shows. paceWhilePaused: a workout that is not running is not moving, so the pace or speed line formats no speed (shownMetersPerSecond null), whatever the last reading was. countdownNotes: the note of the start countdown (countdownNote on both watches), while GPS warms up: locationOff, then gpsAcquiring; a lost signal shows nothing, as no workout runs yet. speedFreshness: whether a running workout still shows a speed taken ageMillis ago (shownSpeed on Wear OS, WorkoutSpeed on the Apple Watch).",
   "notes": [
     {
       "name": "saving wins over everything",
@@ -107,6 +107,11 @@
     { "name": "a paused run shows no pace", "activityType": "run", "running": false, "metersPerSecond": 4.0, "shownMetersPerSecond": null },
     { "name": "a running ride shows its speed", "activityType": "ride", "running": true, "metersPerSecond": 10.0, "shownMetersPerSecond": 10.0 },
     { "name": "a paused ride shows no speed", "activityType": "ride", "running": false, "metersPerSecond": 10.0, "shownMetersPerSecond": null }
+  ],
+  "speedFreshness": [
+    { "name": "a speed just under ten seconds old shows", "ageMillis": 9999, "shown": true },
+    { "name": "a speed ten seconds old is gone", "ageMillis": 10000, "shown": false },
+    { "name": "an older speed is gone", "ageMillis": 10001, "shown": false }
   ],
   "countdownNotes": [
     { "name": "a missing location permission wins over the GPS warm-up", "locationDenied": true, "gps": "acquiring", "expected": "locationOff" },

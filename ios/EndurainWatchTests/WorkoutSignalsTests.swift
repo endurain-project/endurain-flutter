@@ -126,13 +126,24 @@ final class WorkoutSignalsTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(speed.metersPerSecond(at: at(3))), 2, accuracy: 0.0001)
     }
 
+    func testSpeedTimesOutAsOnWearOS() throws {
+        var speed = WorkoutSpeed()
+        speed.add([fix(0, speed: 3)])
+        for vector in try sharedCases(try sharedFixture("watch_note_vectors.json"), "speedFreshness") {
+            let age = try XCTUnwrap(vector["ageMillis"] as? NSNumber).doubleValue / 1000
+            XCTAssertEqual(
+                speed.metersPerSecond(at: at(age)) != nil,
+                try XCTUnwrap(vector["shown"] as? Bool),
+                vector["name"] as? String ?? "")
+        }
+    }
+
     func testSpeedIsUnknownOnceTheGpsIsLost() {
         var speed = WorkoutSpeed()
         XCTAssertNil(speed.metersPerSecond(at: at(0)))
 
         speed.add([fix(1, speed: 3)])
-        XCTAssertNotNil(speed.metersPerSecond(at: at(1 + WorkoutSignals.gpsTimeout)))
-        XCTAssertNil(speed.metersPerSecond(at: at(2 + WorkoutSignals.gpsTimeout)))
+        XCTAssertNotNil(speed.metersPerSecond(at: at(1)))
 
         speed.reset()
         XCTAssertNil(speed.metersPerSecond(at: at(1)))

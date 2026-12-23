@@ -109,10 +109,10 @@ struct WorkoutSpeed: Equatable {
     }
 
     /// The mean speed over the window ending at the newest fix, or nil when
-    /// that fix is older than [WorkoutSignals.gpsTimeout] at [now].
+    /// that fix is [WorkoutSignals.gpsTimeout] old at [now], as on Wear OS.
     func metersPerSecond(at now: Date) -> Double? {
         guard let newest = samples.last,
-              now.timeIntervalSince(newest.at) <= WorkoutSignals.gpsTimeout
+              now.timeIntervalSince(newest.at) < WorkoutSignals.gpsTimeout
         else {
             return nil
         }

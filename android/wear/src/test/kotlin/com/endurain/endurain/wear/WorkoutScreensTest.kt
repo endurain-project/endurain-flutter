@@ -35,7 +35,6 @@ import com.endurain.endurain.watchlink.WatchFavoriteActivityTypes
 import com.endurain.endurain.watchlink.WatchRecording
 import com.endurain.endurain.watchlink.WatchSplitAlert
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -333,15 +332,6 @@ class WorkoutScreensTest {
 
         compose.onNode(hasText(resources.paceOrSpeedMetric(WatchActivityType.RUN, null, imperial()).text)).assertExists()
         compose.onNode(hasText(resources.paceOrSpeedMetric(WatchActivityType.RUN, 3.0, imperial()).text)).assertDoesNotExist()
-    }
-
-    @Test
-    fun aSpeedShowsForTenSecondsAfterItWasTaken() {
-        val takenAt = 1_800_000_000_000L
-        val state = activeState().copy(speed = SpeedSample(3.0, takenAt))
-
-        assertEquals(3.0, shownSpeed(state, takenAt + 9_999))
-        assertNull(shownSpeed(state, takenAt + 10_000))
     }
 
     @Test

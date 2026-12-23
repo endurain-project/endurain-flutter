@@ -74,6 +74,17 @@ class WatchNoteVectorsTest {
     }
 
     @Test
+    fun aSpeedTimesOutAsOnTheAppleWatch() {
+        val cases = vectors.objects("speedFreshness")
+        assertTrue(cases.isNotEmpty())
+        val state = WorkoutUiState(phase = WorkoutPhase.Active(paused = false), speed = SpeedSample(3.0, START))
+        for (vector in cases) {
+            val shown = shownSpeed(state, START + vector.getLong("ageMillis"))
+            assertEquals(vector.getString("name"), vector.getBoolean("shown"), shown != null)
+        }
+    }
+
+    @Test
     fun theCountdownNoteMatchesTheAppleWatch() {
         val cases = vectors.objects("countdownNotes")
         assertTrue(cases.isNotEmpty())
