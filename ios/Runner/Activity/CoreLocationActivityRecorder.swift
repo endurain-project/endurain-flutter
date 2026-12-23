@@ -94,8 +94,9 @@ final class CoreLocationActivityRecorder:
         self.stationaryAutoPause = PipelineTimer(pipeline: pipeline)
         super.init()
         announcements.isCollecting = { [weak self] in self?.isCollecting ?? false }
-        // HealthKit readings join the sensor log so Dart matches the nearest
-        // reading to each point and can show it live while standing still.
+        // HealthKit readings join the sensor log, so Dart matches the nearest
+        // reading to each point, and go to Dart as they arrive, so it shows
+        // them live while standing still.
         self.heartRateMonitor.onSample = { [weak self] bpm, date in
             self?.pipeline.enqueue { [weak self] in
                 await self?.storeHeartRate(bpm, at: date)
@@ -108,14 +109,18 @@ final class CoreLocationActivityRecorder:
         guard let sessionId = await store.loadSession()?.localSessionId else {
             return
         }
-        try? await store.appendSensorSample(
-            RecordedSensorSampleData(
-                kind: "heartRate",
-                timestamp: IsoTime.format(date),
-                value: bpm
-            ),
-            localSessionId: sessionId
+        let sample = RecordedSensorSampleData(
+            kind: "heartRate",
+            timestamp: IsoTime.format(date),
+            value: bpm
         )
+        do {
+            // Refuses the sample unless the session is recording.
+            try await store.appendSensorSample(sample, localSessionId: sessionId)
+        } catch {
+            return
+        }
+        pipeline.events.emitSensorReading(sample, localSessionId: sessionId)
     }
 
     /// Starts (or resumes) location collection. Restores the last persisted

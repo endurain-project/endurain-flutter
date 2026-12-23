@@ -110,6 +110,8 @@ class RecordingAutoPauseCoordinator {
       paused.startNewSegment().copyWith(
         status: ActivityRecordingStatus.recording,
         isAutoPaused: false,
+        // The segment can have started a while ago, when the event was held.
+        elapsedDurationSeconds: _clock.currentSeconds,
       ),
     );
     final state = _readState();

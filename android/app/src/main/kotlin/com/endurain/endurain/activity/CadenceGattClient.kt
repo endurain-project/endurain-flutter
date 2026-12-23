@@ -19,8 +19,9 @@ import java.util.UUID
  * between consecutive notifications, so that state is kept here; running cadence
  * is reported directly.
  */
-class CadenceGattClient(context: Context) : BleNotifyClient(context, "CadenceGatt") {
-    private val reading = FreshReading()
+class CadenceGattClient(context: Context, onReading: (Int) -> Unit) :
+    BleNotifyClient(context, "CadenceGatt") {
+    private val reading = FreshReading(onUpdate = onReading)
 
     /**
      * The latest decoded cadence in RPM (cycling) or SPM (running), or `null`

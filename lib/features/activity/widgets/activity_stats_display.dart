@@ -26,12 +26,6 @@ class ActivityStatsDisplay extends StatelessWidget {
     final durationSeconds = stats.durationSeconds > state.elapsedDurationSeconds
         ? stats.durationSeconds
         : state.elapsedDurationSeconds;
-    // Prefer the live sensor reading so a current bpm shows immediately, even
-    // before the next distance-filtered GPS point lands. Fall back to the
-    // per-point value (e.g. Android, where the native recorder stamps points).
-    final heartRateBpm = state.currentHeartRateBpm ?? stats.currentHeartRateBpm;
-    final powerWatts = state.currentPowerWatts ?? stats.currentPowerWatts;
-    final cadenceRpm = state.currentCadenceRpm ?? stats.currentCadenceRpm;
     final laps = state.recordingLaps;
 
     return Wrap(
@@ -51,8 +45,8 @@ class ActivityStatsDisplay extends StatelessWidget {
           label: ActivityStatsFormatter.showsPace(state.activityType)
               ? l10n.activityStatPace
               : l10n.activityStatSpeed,
-          value: formatter.formatLivePaceOrSpeed(
-            stats,
+          value: formatter.formatPaceOrSpeed(
+            state.liveSpeedMetersPerSecond,
             activityType: state.activityType,
             locale: locale,
           ),
@@ -60,19 +54,19 @@ class ActivityStatsDisplay extends StatelessWidget {
         // Always shown (like pace/speed): displays "-" until a reading arrives.
         _StatItem(
           label: l10n.activityStatHeartRate,
-          value: formatter.formatHeartRate(heartRateBpm),
+          value: formatter.formatHeartRate(state.currentHeartRateBpm),
         ),
         // Power and cadence are shown only once a reading arrives, so users
         // without those sensors are not shown perpetually empty tiles.
-        if (powerWatts != null)
+        if (state.hasPower)
           _StatItem(
             label: l10n.activityStatPower,
-            value: formatter.formatPower(powerWatts),
+            value: formatter.formatPower(state.currentPowerWatts),
           ),
-        if (cadenceRpm != null)
+        if (state.hasCadence)
           _StatItem(
             label: l10n.activityStatCadence,
-            value: formatter.formatCadence(cadenceRpm),
+            value: formatter.formatCadence(state.currentCadenceRpm),
           ),
         // The running lap's time, once a lap is marked.
         if (laps.isNotEmpty)

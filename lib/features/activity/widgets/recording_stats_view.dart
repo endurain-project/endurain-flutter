@@ -38,11 +38,6 @@ class RecordingStatsView extends StatelessWidget {
     final locale = context.numberFormatLocale;
     final formatter = this.formatter ?? context.statsFormatter;
     final stats = state.track.stats;
-    // Prefer the live sensor reading so a current bpm shows immediately, even
-    // before the next GPS point lands; fall back to the per-point value.
-    final heartRateBpm = state.currentHeartRateBpm ?? stats.currentHeartRateBpm;
-    final powerWatts = state.currentPowerWatts ?? stats.currentPowerWatts;
-    final cadenceRpm = state.currentCadenceRpm ?? stats.currentCadenceRpm;
     final laps = state.recordingLaps;
     String lapValue(RecordingLap lap) => l10n.activityLapProgress(
       formatter.formatDuration(lap.durationSeconds),
@@ -70,8 +65,8 @@ class RecordingStatsView extends StatelessWidget {
               ActivityStatsFormatter.showsPace(state.activityType)
                   ? l10n.activityStatPace
                   : l10n.activityStatSpeed,
-              formatter.formatLivePaceOrSpeed(
-                stats,
+              formatter.formatPaceOrSpeed(
+                state.liveSpeedMetersPerSecond,
                 activityType: state.activityType,
                 locale: locale,
               ),
@@ -85,14 +80,20 @@ class RecordingStatsView extends StatelessWidget {
             // Always shown, "-" until a reading arrives.
             (
               l10n.activityStatHeartRate,
-              formatter.formatHeartRate(heartRateBpm),
+              formatter.formatHeartRate(state.currentHeartRateBpm),
             ),
             // Power and cadence only once a reading arrives, so users without
             // those sensors are not shown perpetually empty values.
-            if (powerWatts != null)
-              (l10n.activityStatPower, formatter.formatPower(powerWatts)),
-            if (cadenceRpm != null)
-              (l10n.activityStatCadence, formatter.formatCadence(cadenceRpm)),
+            if (state.hasPower)
+              (
+                l10n.activityStatPower,
+                formatter.formatPower(state.currentPowerWatts),
+              ),
+            if (state.hasCadence)
+              (
+                l10n.activityStatCadence,
+                formatter.formatCadence(state.currentCadenceRpm),
+              ),
           ],
         ),
         if (splits case final splits?) ...[

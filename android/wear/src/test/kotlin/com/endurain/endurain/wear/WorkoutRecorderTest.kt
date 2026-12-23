@@ -956,9 +956,12 @@ class WorkoutRecorderTest {
             recorder.start(WatchActivityType.RUN)
             runCurrent()
 
-            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, speedMetersPerSecond = 3.5))
+            val speed = SpeedSample(3.5, BASE_TIME)
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, speed = speed))
+            // An update without a speed keeps the last one, with its time.
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, distanceTotalMeters = 10.0))
 
-            assertEquals(3.5, recorder.state.value.speedMetersPerSecond)
+            assertEquals(speed, recorder.state.value.speed)
         }
 
     @Test

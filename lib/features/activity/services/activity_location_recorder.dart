@@ -44,6 +44,10 @@ enum ActivityRecorderEventType {
   /// detector observed enough consecutive movement), not in response to an
   /// explicit [ActivityLocationRecorder.resume] call.
   autoResumed,
+
+  /// A sensor the recorder reads itself delivered a reading. For live display
+  /// only: the recorder stores the value on the points or in its sensor log.
+  sensorReading,
 }
 
 /// Points read from a recorder's durable store that remembers how many
@@ -108,6 +112,7 @@ class ActivityRecorderEvent {
     this.failureReason,
     this.localSessionId,
     this.pointOffset,
+    this.sample,
   });
 
   const ActivityRecorderEvent.started(ActiveActivitySession session)
@@ -149,12 +154,22 @@ class ActivityRecorderEvent {
         session: session,
       );
 
+  const ActivityRecorderEvent.sensorReading(
+    RecordedSensorSample sample, {
+    required String localSessionId,
+  }) : this(
+         type: ActivityRecorderEventType.sensorReading,
+         sample: sample,
+         localSessionId: localSessionId,
+       );
+
   final ActivityRecorderEventType type;
   final ActiveActivitySession? session;
   final List<RecordedActivityPoint> points;
   final ActivityRecorderFailureReason? failureReason;
   final String? localSessionId;
   final int? pointOffset;
+  final RecordedSensorSample? sample;
 }
 
 /// Request used to start a new recording through an [ActivityLocationRecorder].

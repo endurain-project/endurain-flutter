@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- The live pace and speed of a phone recording, on the recording screen, the iPhone Live Activity and the Android notification, now come from the distance covered over the last ten seconds. They showed the speed the phone reported with its latest GPS fix, which could be far off, for example 8:04 min/km while running at 6:00. Saved activities were not affected.
+- The live pace and speed of a phone recording no longer stay at their last value after you stop: they show "-" while the recording is paused or once no movement was recorded for ten seconds.
+- Heart rate, power and cadence of an Android recording, and Apple Health heart rate (such as from AirPods Pro 3) of an iPhone recording, now keep updating while you stand still. They only changed when the phone moved a few metres.
+- Heart rate, power and cadence of a phone recording no longer stay at their last value after a sensor drops out: they show "-" once no reading arrived for ten seconds, and while the recording is paused.
+- The pace or speed of a Wear OS workout no longer stays at its last value when the watch stops measuring it: it shows dashes after ten seconds. A ride without a speed, for example while paused, shows dashes instead of 0.0.
+
 ## [v0.15.0+31] - 2026-12-20
 
 ### Added

@@ -669,6 +669,8 @@ class ActivityRecordingService {
       case ActivityRecorderEventType.autoPaused:
       case ActivityRecorderEventType.autoResumed:
         _autoPause.handle(event);
+      case ActivityRecorderEventType.sensorReading:
+        _sensors.onRecorderReading(event);
     }
   }
 
@@ -760,13 +762,11 @@ class ActivityRecordingService {
   ActivityTrackPoint _toTrackPointWithSensors(RecordedActivityPoint point) =>
       _sensors.overlay(point.toTrackPoint(), point.timestamp);
 
-  void _onSensorSampleRecorded(RecordedSensorSample sample) {
-    // Surface the live reading immediately so the UI shows a current value even
-    // before the next (distance-filtered) GPS point is recorded. The durable
-    // per-point value is still stamped from the buffer when points land.
+  void _onSensorSampleRecorded(RecordedSensorSample sample, Duration age) {
+    final next = _state.withCurrentSensorValue(sample.kind, sample.value, age);
     if (_state.status == ActivityRecordingStatus.recording &&
-        sample.value != _state.currentSensorValue(sample.kind)) {
-      _emit(_state.withCurrentSensorValue(sample.kind, sample.value));
+        !identical(next, _state)) {
+      _emit(next);
     }
   }
 

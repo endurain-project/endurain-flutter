@@ -63,8 +63,19 @@ object ActivityRecorderCoordinator {
             mapOf(
                 KEY_TYPE to TYPE_POINT_BATCH_AVAILABLE,
                 KEY_POINTS to points.map { it.toMap() },
-                "localSessionId" to localSessionId,
+                KEY_LOCAL_SESSION_ID to localSessionId,
                 "pointOffset" to pointOffset,
+            ),
+        )
+    }
+
+    /** Reports [sample] for live display; it reaches the recording through the points. */
+    fun emitSensorReading(sample: RecordedSensorSampleData, localSessionId: String) {
+        emit(
+            mapOf(
+                KEY_TYPE to TYPE_SENSOR_READING,
+                KEY_LOCAL_SESSION_ID to localSessionId,
+                KEY_SAMPLE to sample.toMap(),
             ),
         )
     }
@@ -102,6 +113,8 @@ object ActivityRecorderCoordinator {
     const val KEY_SESSION = "session"
     const val KEY_POINTS = "points"
     const val KEY_REASON = "reason"
+    const val KEY_LOCAL_SESSION_ID = "localSessionId"
+    const val KEY_SAMPLE = "sample"
 
     // Event type values.
     const val TYPE_STARTED = "started"
@@ -113,6 +126,7 @@ object ActivityRecorderCoordinator {
     const val TYPE_STOPPED = "stopped"
     const val TYPE_FAILED = "failed"
     const val TYPE_RECOVERABLE_STATE_CHANGED = "recoverableStateChanged"
+    const val TYPE_SENSOR_READING = "sensorReading"
 
     // Failure reasons (mirror Dart ActivityRecorderFailureReason names).
     const val REASON_LOCATION_STREAM_FAILED = "locationStreamFailed"

@@ -69,6 +69,7 @@
     <string name="speed_kmh">%1$s km/h</string>
     <string name="speed_mph">%1$s mph</string>
     <string name="pace_none" translatable="false">--:--</string>
+    <string name="speed_none" translatable="false">--</string>
     <string name="gps_acquiring">Acquiring GPS…</string>
     <string name="gps_lost">GPS signal lost</string>
     <string name="hr_unavailable">Heart rate unavailable</string>

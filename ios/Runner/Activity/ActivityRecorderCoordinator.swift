@@ -55,6 +55,16 @@ final class ActivityRecorderCoordinator {
         ])
     }
 
+    /// Reports [sample] for live display; it is already in the sensor log.
+    func emitSensorReading(_ sample: RecordedSensorSampleData, localSessionId: String) {
+        emit([
+            "version": payloadVersion,
+            "type": ActivityRecorderCoordinator.eventSensorReading,
+            "localSessionId": localSessionId,
+            "sample": sample.toMap(),
+        ])
+    }
+
     func emitRecoverableStateChanged(_ session: ActiveActivitySessionData?) {
         var payload: [String: Any] = [
             "version": payloadVersion,
@@ -87,6 +97,7 @@ final class ActivityRecorderCoordinator {
     static let eventStopped = "stopped"
     static let eventFailed = "failed"
     static let eventRecoverableStateChanged = "recoverableStateChanged"
+    static let eventSensorReading = "sensorReading"
 
     static let reasonLocationStreamFailed = "locationStreamFailed"
     static let reasonPermissionLost = "permissionLost"

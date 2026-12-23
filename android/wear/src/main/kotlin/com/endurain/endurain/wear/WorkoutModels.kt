@@ -48,7 +48,8 @@ data class WorkoutUiState(
     val recording: WatchRecording? = null,
     val distanceMeters: Double? = null,
     val heartRateBpm: Int? = null,
-    val speedMetersPerSecond: Double? = null,
+    /** The last speed reported; the screens show it through [shownSpeed]. */
+    val speed: SpeedSample? = null,
     /** Total kilocalories burned since the start, resting and active. */
     val caloriesKilocalories: Double? = null,
     /** Metrics the workout leaves out because their permission is denied. */

@@ -30,6 +30,21 @@ void main() {
       expect(stats.currentSpeedMetersPerSecond, isNull);
     });
 
+    test(
+      'has no current speed again from the first point of a new segment',
+      () {
+        final stats = _statsOf([
+          [
+            _point(latitude: 0, longitude: 0, seconds: 0),
+            _point(latitude: 0, longitude: 0.001, seconds: 60),
+          ],
+          [_point(latitude: 0, longitude: 0.001, seconds: 120)],
+        ]);
+
+        expect(stats.currentSpeedMetersPerSecond, isNull);
+      },
+    );
+
     test('handles duplicate points within a segment', () {
       final stats = _statsOf(
         oneSegment([
@@ -49,14 +64,82 @@ void main() {
         oneSegment([
           _point(latitude: 0, longitude: 0, seconds: 0),
           _point(latitude: 0, longitude: 0.001, seconds: 60),
-          _point(latitude: 0, longitude: 0.002, seconds: 120, speed: 2.5),
+          _point(latitude: 0, longitude: 0.002, seconds: 120),
         ]),
       );
 
       expect(stats.distanceMeters, closeTo(222.6, 0.1));
       expect(stats.durationSeconds, 120);
       expect(stats.averageSpeedMetersPerSecond, closeTo(1.24, 0.01));
-      expect(stats.currentSpeedMetersPerSecond, 2.5);
+      expect(stats.currentSpeedMetersPerSecond, closeTo(1.86, 0.01));
+    });
+
+    // -------------------------------------------------------------------------
+    // Current speed: the distance covered over the last ten seconds.
+    // -------------------------------------------------------------------------
+
+    test('takes the current speed from the distance covered, not from the '
+        'speed a fix reports', () {
+      // 6:00 min/km, while every fix reports 8:04 min/km.
+      const pace = 1000 / 360;
+      final stats = _statsOf(
+        oneSegment([
+          for (var i = 0; i <= 73; i++)
+            _pointAt(i * pace, i, speed: 1000 / 484),
+        ]),
+      );
+
+      expect(stats.currentSpeedMetersPerSecond, closeTo(pace, 0.001));
+    });
+
+    test('evens out the position noise of single fixes', () {
+      // 3 m/s, with every other fix 1 m ahead: steps of 4 m and 2 m.
+      final stats = _statsOf(
+        oneSegment([
+          for (var i = 0; i <= 31; i++)
+            _pointAt(i * 3.0 + (i.isOdd ? 1 : 0), i),
+        ]),
+      );
+
+      expect(stats.currentSpeedMetersPerSecond, closeTo(3, 0.001));
+    });
+
+    test('follows a change of speed within ten seconds', () {
+      // 2 m/s for 30 seconds, then 4 m/s.
+      List<ActivityTrackPoint> until(int end) => [
+        for (var i = 0; i <= end; i++)
+          _pointAt(i <= 30 ? i * 2.0 : 60 + (i - 30) * 4.0, i),
+      ];
+
+      expect(
+        _statsOf(oneSegment(until(35))).currentSpeedMetersPerSecond,
+        closeTo(3, 0.001),
+      );
+      expect(
+        _statsOf(oneSegment(until(40))).currentSpeedMetersPerSecond,
+        closeTo(4, 0.001),
+      );
+    });
+
+    test('counts only the last ten seconds of a gap between fixes', () {
+      // Standing still for 25 seconds stores no fix; then 3 m/s again.
+      final stats = _statsOf(
+        oneSegment([
+          for (var i = 0; i <= 20; i++) _pointAt(i * 3.0, i),
+          for (var i = 0; i <= 10; i++) _pointAt(60 + i * 3.0, 45 + i),
+        ]),
+      );
+
+      expect(stats.currentSpeedMetersPerSecond, closeTo(3, 0.001));
+    });
+
+    test('starts the current speed afresh after a pause', () {
+      final stats = _statsOf([
+        [for (var i = 0; i <= 20; i++) _pointAt(i * 2.0, i)],
+        [for (var i = 0; i <= 3; i++) _pointAt(40 + i * 4.0, 60 + i)],
+      ]);
+
+      expect(stats.currentSpeedMetersPerSecond, closeTo(4, 0.001));
     });
 
     test('ignores non-monotonic timestamp pairs for duration', () {
@@ -122,102 +205,6 @@ void main() {
       // Distance should be double that of a single-segment walk of the same length.
       expect(stats.distanceMeters, closeTo(single.distanceMeters * 2, 1));
     });
-
-    // -------------------------------------------------------------------------
-    // Heart rate and other sensors.
-    // -------------------------------------------------------------------------
-
-    test('reports null heart rate when no point carries a reading', () {
-      final stats = _statsOf(
-        oneSegment([
-          _point(latitude: 0, longitude: 0, seconds: 0),
-          _point(latitude: 0, longitude: 0.001, seconds: 60),
-        ]),
-      );
-
-      expect(stats.currentHeartRateBpm, isNull);
-    });
-
-    test('tracks the latest heart rate across segments', () {
-      final seg1 = [
-        _point(latitude: 0, longitude: 0, seconds: 0, heartRate: 100),
-        _point(latitude: 0, longitude: 0.001, seconds: 60, heartRate: 120),
-      ];
-      final seg2 = [
-        _point(latitude: 0, longitude: 5, seconds: 120, heartRate: 140),
-        _point(latitude: 0, longitude: 5.001, seconds: 180, heartRate: 160),
-      ];
-
-      final stats = _statsOf([seg1, seg2]);
-
-      expect(stats.currentHeartRateBpm, 160);
-    });
-
-    test('treats zero heart rate and power as sensor dropouts', () {
-      final stats = _statsOf(
-        oneSegment([
-          _point(
-            latitude: 0,
-            longitude: 0,
-            seconds: 0,
-            heartRate: 140,
-            power: 200,
-            cadence: 90,
-          ),
-          _point(
-            latitude: 0,
-            longitude: 0.001,
-            seconds: 60,
-            heartRate: 0,
-            power: 0,
-            cadence: 0,
-          ),
-        ]),
-      );
-
-      // Cadence keeps its zeros: coasting is a genuine measurement.
-      expect(stats.currentHeartRateBpm, 140);
-      expect(stats.currentPowerWatts, 200);
-      expect(stats.currentCadenceRpm, 0);
-    });
-
-    test('reports null power and cadence when no point carries them', () {
-      final stats = _statsOf(
-        oneSegment([
-          _point(latitude: 0, longitude: 0, seconds: 0),
-          _point(latitude: 0, longitude: 0.001, seconds: 60),
-        ]),
-      );
-
-      expect(stats.currentPowerWatts, isNull);
-
-      expect(stats.currentCadenceRpm, isNull);
-    });
-
-    test('tracks the latest power and cadence', () {
-      final stats = _statsOf(
-        oneSegment([
-          _point(
-            latitude: 0,
-            longitude: 0,
-            seconds: 0,
-            power: 200,
-            cadence: 80,
-          ),
-          _point(latitude: 0, longitude: 0.001, seconds: 60),
-          _point(
-            latitude: 0,
-            longitude: 0.002,
-            seconds: 120,
-            power: 300,
-            cadence: 90,
-          ),
-        ]),
-      );
-
-      expect(stats.currentPowerWatts, 300);
-      expect(stats.currentCadenceRpm, 90);
-    });
   });
 }
 
@@ -226,20 +213,23 @@ ActivityTrackPoint _point({
   required double longitude,
   int seconds = 0,
   double? speed,
-  int? heartRate,
-  int? power,
-  int? cadence,
 }) {
   return ActivityTrackPoint(
     latitude: latitude,
     longitude: longitude,
     timestamp: DateTime.utc(2026).add(Duration(seconds: seconds)),
     speedMetersPerSecond: speed,
-    heartRateBpm: heartRate,
-    powerWatts: power,
-    cadenceRpm: cadence,
   );
 }
+
+/// A point [metersEast] of the origin along the equator.
+ActivityTrackPoint _pointAt(double metersEast, int seconds, {double? speed}) =>
+    _point(
+      latitude: 0,
+      longitude: metersEast / 111319.49,
+      seconds: seconds,
+      speed: speed,
+    );
 
 /// The stats of a track holding [segments], as the app computes them.
 ActivityRecordingStats _statsOf(

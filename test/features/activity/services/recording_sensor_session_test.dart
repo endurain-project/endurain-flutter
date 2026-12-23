@@ -47,6 +47,7 @@ void main() {
   late bool disposed;
   late List<Object> failures;
   late List<RecordedSensorSample> recorded;
+  late List<Duration> ages;
   late RecordingSensorSession session;
 
   setUp(() {
@@ -56,6 +57,7 @@ void main() {
     disposed = false;
     failures = [];
     recorded = [];
+    ages = [];
     session = RecordingSensorSession(
       recorder: recorder,
       freshness: const Duration(seconds: 5),
@@ -63,7 +65,10 @@ void main() {
       isRecording: () => recording,
       isDisposed: () => disposed,
       onWriteFailed: (error, _) => failures.add(error),
-      onSampleRecorded: recorded.add,
+      onSampleRecorded: (sample, age) {
+        recorded.add(sample);
+        ages.add(age);
+      },
     );
   });
 
@@ -154,6 +159,77 @@ void main() {
     expect(await session.flush(), isFalse);
     expect(failures, hasLength(1));
     expect(recorded, isEmpty);
+  });
+
+  group('readings the recorder takes itself', () {
+    ActivityRecorderEvent reading(int offsetSeconds, int bpm) =>
+        ActivityRecorderEvent.sensorReading(
+          hr(offsetSeconds, bpm),
+          localSessionId: 's1',
+        );
+
+    test('show live without being stored or stamped onto points', () async {
+      session.onRecorderReading(reading(0, 140));
+
+      expect(recorded.single.value, 140);
+      expect(await session.flush(), isTrue);
+      expect(recorder.appended, isEmpty);
+      expect(session.overlay(point, t0).heartRateBpm, isNull);
+    });
+
+    test('are not held back by samples restored from the sensor log', () async {
+      recorder.stored = [hr(0, 140)];
+      await session.restore();
+
+      session.onRecorderReading(reading(1, 150));
+
+      expect(recorded.map((sample) => sample.value), [150]);
+    });
+
+    test('are not held back by a BLE reading from before a pause', () async {
+      session.startCapture('s1');
+      session.onReading(hr(0, 140));
+      await session.flush();
+
+      session.stopCapture();
+      session.startCapture('s1');
+      session.onRecorderReading(reading(4, 150));
+
+      expect(recorded.map((sample) => sample.value), [140, 150]);
+    });
+
+    test('keep the age they are reported with', () {
+      session.onRecorderReading(reading(0, 140));
+      session.onRecorderReading(
+        reading(1, 141),
+        age: const Duration(seconds: 4),
+      );
+
+      expect(ages, [Duration.zero, const Duration(seconds: 4)]);
+    });
+
+    test('are ignored while not recording or from another session', () {
+      recording = false;
+      session.onRecorderReading(reading(0, 140));
+      recording = true;
+      activeSessionId = 's2';
+      session.onRecorderReading(reading(1, 141));
+
+      expect(recorded, isEmpty);
+    });
+
+    test('give way to a connected BLE sensor of the same kind', () async {
+      session.startCapture('s1');
+      session.onReading(hr(0, 140));
+      await session.flush();
+
+      session.onRecorderReading(reading(5, 150));
+      expect(recorded.map((sample) => sample.value), [140]);
+
+      // The BLE sensor has been silent for longer than the freshness window.
+      session.onRecorderReading(reading(6, 151));
+      expect(recorded.map((sample) => sample.value), [140, 151]);
+    });
   });
 
   test('reset clears the failure flag and buffers', () async {

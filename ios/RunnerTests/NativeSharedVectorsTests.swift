@@ -395,6 +395,26 @@ final class NativeSharedVectorsTests: XCTestCase {
   }
 
   @MainActor
+  func testTheSensorReadingEventMatchesTheContract() throws {
+    let contract = try load("recorder_channel_contract.json")
+    let expected = try XCTUnwrap(contract["sensorReadingEvent"] as? [String: Any])
+    let sample = try XCTUnwrap(
+      RecordedSensorSampleData.fromJson(try XCTUnwrap(expected["sample"] as? [String: Any])))
+    let coordinator = ActivityRecorderCoordinator()
+    var events: [NSDictionary] = []
+    coordinator.attach { event in
+      if let payload = event as? [String: Any] {
+        events.append(payload as NSDictionary)
+      }
+    }
+
+    coordinator.emitSensorReading(
+      sample, localSessionId: try XCTUnwrap(expected["localSessionId"] as? String))
+
+    XCTAssertEqual(events, [expected as NSDictionary])
+  }
+
+  @MainActor
   func testRecorderChannelConstantsMatchTheContract() throws {
     let contract = try load("recorder_channel_contract.json")
     XCTAssertEqual(ActivityRecorderChannel.payloadVersion, int(contract["payloadVersion"]))
@@ -432,6 +452,7 @@ final class NativeSharedVectorsTests: XCTestCase {
         ActivityRecorderCoordinator.eventStopped,
         ActivityRecorderCoordinator.eventFailed,
         ActivityRecorderCoordinator.eventRecoverableStateChanged,
+        ActivityRecorderCoordinator.eventSensorReading,
       ]),
       try iosEntries(contract, "eventTypes"))
     XCTAssertEqual(

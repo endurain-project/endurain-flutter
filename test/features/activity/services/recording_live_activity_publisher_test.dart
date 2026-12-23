@@ -146,6 +146,23 @@ void main() {
     expect(adapter.updates.single.pausedLabel, 'Auto-paused');
   });
 
+  test('clears the pace while no point arrives', () async {
+    final moving = recording(ActivityType.run);
+    publisher
+      ..configure(labels)
+      ..update(moving, localSessionId: 'session')
+      ..update(
+        moving.copyWith(elapsedDurationSeconds: 10),
+        localSessionId: 'session',
+      );
+    await pumpEventQueue();
+
+    expect(adapter.updates.map((content) => content.speedValue), [
+      labels.formatter.formatPace(11.12),
+      labels.formatter.formatPace(null),
+    ]);
+  });
+
   test('sends a state only when the content changed', () async {
     final state = recording(ActivityType.run);
     publisher

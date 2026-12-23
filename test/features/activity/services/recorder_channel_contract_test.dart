@@ -64,6 +64,7 @@ void main() {
       _Contract.eventStopped,
       _Contract.eventFailed,
       _Contract.eventRecoverableStateChanged,
+      _Contract.eventSensorReading,
     }, _allPlatforms(contract, 'eventTypes'));
   });
 

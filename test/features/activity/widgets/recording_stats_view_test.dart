@@ -1,5 +1,6 @@
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
 import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/models/split_interval.dart';
 import 'package:endurain/features/activity/services/activity_stats_formatter.dart';
@@ -24,9 +25,14 @@ void main() {
     status: ActivityRecordingStatus.recording,
     activityType: type,
     elapsedDurationSeconds: 754,
-    currentHeartRateBpm: heartRate,
-    currentPowerWatts: power,
-    currentCadenceRpm: cadence,
+    sensorReadings: {
+      for (final (kind, value) in [
+        (RecordedSensorKind.heartRate, heartRate),
+        (RecordedSensorKind.power, power),
+        (RecordedSensorKind.cadence, cadence),
+      ])
+        if (value != null) kind: (value: value, elapsedSeconds: 754),
+    },
   );
 
   Future<void> pump(

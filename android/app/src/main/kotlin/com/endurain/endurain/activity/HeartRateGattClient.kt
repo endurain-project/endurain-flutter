@@ -16,8 +16,9 @@ import java.util.UUID
  * uses `autoConnect = true` so the OS restores the link if the strap briefly
  * drops out of range mid-activity.
  */
-class HeartRateGattClient(context: Context) : BleNotifyClient(context, "HeartRateGatt") {
-    private val reading = FreshReading()
+class HeartRateGattClient(context: Context, onReading: (Int) -> Unit) :
+    BleNotifyClient(context, "HeartRateGatt") {
+    private val reading = FreshReading(onUpdate = onReading)
 
     /**
      * The latest decoded heart rate in BPM, or `null` when not connected or when none

@@ -15,6 +15,7 @@ import android.os.SystemClock
 internal class FreshReading(
     private val maxAgeMillis: Long = DEFAULT_MAX_AGE_MILLIS,
     private val clock: () -> Long = SystemClock::elapsedRealtime,
+    private val onUpdate: (Int) -> Unit = {},
 ) {
     private class Sample(val value: Int, val atMillis: Long)
 
@@ -30,6 +31,7 @@ internal class FreshReading(
 
     fun update(value: Int) {
         sample = Sample(value, clock())
+        onUpdate(value)
     }
 
     fun clear() {

@@ -4,9 +4,6 @@ class ActivityRecordingStats {
     required this.durationSeconds,
     this.averageSpeedMetersPerSecond,
     this.currentSpeedMetersPerSecond,
-    this.currentHeartRateBpm,
-    this.currentPowerWatts,
-    this.currentCadenceRpm,
   });
 
   final double distanceMeters;
@@ -17,19 +14,7 @@ class ActivityRecordingStats {
   /// no points.
   final double? averageSpeedMetersPerSecond;
 
+  /// Speed over the last few seconds, from the distance covered. `null` until
+  /// a segment holds two points.
   final double? currentSpeedMetersPerSecond;
-
-  /// Most recent heart rate (bpm) stamped onto a track point, or `null` when no
-  /// heart-rate source contributed to the recording. Surfaced live while
-  /// recording.
-  final int? currentHeartRateBpm;
-
-  /// Most recent power (watts) stamped onto a track point, or `null` when no
-  /// power source contributed to the recording. Surfaced live while recording.
-  final int? currentPowerWatts;
-
-  /// Most recent cadence (rpm) stamped onto a track point, or `null` when no
-  /// cadence source contributed to the recording. Surfaced live while
-  /// recording.
-  final int? currentCadenceRpm;
 }

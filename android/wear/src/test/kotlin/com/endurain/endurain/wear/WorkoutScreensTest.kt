@@ -75,7 +75,7 @@ class WorkoutScreensTest {
             },
         distanceMeters = 2_400.0,
         heartRateBpm = 142,
-        speedMetersPerSecond = 3.0,
+        speed = SpeedSample(3.0, System.currentTimeMillis()),
         caloriesKilocalories = 187.4,
         missingMetrics = missing,
     )
@@ -332,6 +332,25 @@ class WorkoutScreensTest {
 
         compose.onNode(hasText(resources.paceOrSpeedMetric(WatchActivityType.RUN, null, imperial()).text)).assertExists()
         compose.onNode(hasText(resources.paceOrSpeedMetric(WatchActivityType.RUN, 3.0, imperial()).text)).assertDoesNotExist()
+    }
+
+    @Test
+    fun aRunShowsNoPaceOnceSpeedsStopArriving() {
+        showActive(activeState().copy(speed = SpeedSample(3.0, System.currentTimeMillis() - 60_000)))
+
+        compose.onNode(hasText(string(if (imperial()) R.string.pace_mi else R.string.pace_km, "--:--"))).assertExists()
+    }
+
+    @Test
+    fun aRideShowsNoSpeedOnceSpeedsStopArriving() {
+        showActive(
+            activeState().copy(
+                activityType = WatchActivityType.RIDE,
+                speed = SpeedSample(3.0, System.currentTimeMillis() - 60_000),
+            ),
+        )
+
+        compose.onNode(hasText(string(if (imperial()) R.string.speed_mph else R.string.speed_kmh, "--"))).assertExists()
     }
 
     @Test

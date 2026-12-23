@@ -233,8 +233,8 @@ class WorkoutRecorder(
             mutableState.update { it.copy(distanceMeters = total) }
             session.keepDistance(total)
         }
-        snapshot.speedMetersPerSecond?.let { speed ->
-            mutableState.update { it.copy(speedMetersPerSecond = speed) }
+        snapshot.speed?.let { speed ->
+            mutableState.update { it.copy(speed = speed) }
         }
         snapshot.caloriesTotal?.let { calories ->
             mutableState.update { it.copy(caloriesKilocalories = calories) }

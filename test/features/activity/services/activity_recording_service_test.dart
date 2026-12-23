@@ -167,6 +167,108 @@ void main() {
         expect(recorder.discardCount, 0);
       });
 
+      test('times out a reading held during recovery from when it arrived', () {
+        fakeAsync((async) {
+          var now = DateTime.utc(2026, 5, 30, 10);
+          final recorder = recorderFor(ActiveActivityStatus.recording);
+          final drain = Completer<List<RecordedActivityPoint>>();
+          recorder.drainOverride = (_) => drain.future;
+          final service = _buildService(recorder: recorder, now: () => now);
+          void elapse(int seconds) {
+            for (var i = 0; i < seconds; i++) {
+              now = now.add(const Duration(seconds: 1));
+              async.elapse(const Duration(seconds: 1));
+            }
+          }
+
+          unawaited(service.recoverActiveSession());
+          async.flushMicrotasks();
+          recorder._controller.add(
+            ActivityRecorderEvent.sensorReading(
+              RecordedSensorSample(
+                kind: RecordedSensorKind.heartRate,
+                timestamp: now,
+                value: 142,
+              ),
+              localSessionId: 'existing_session',
+            ),
+          );
+          async.flushMicrotasks();
+          elapse(7);
+          drain.complete(const []);
+          async.flushMicrotasks();
+
+          expect(service.state.currentHeartRateBpm, 142);
+          elapse(2);
+          expect(service.state.currentHeartRateBpm, 142);
+          elapse(1);
+          expect(service.state.currentHeartRateBpm, isNull);
+
+          service.dispose();
+          async.flushMicrotasks();
+        });
+      });
+
+      test('times out a reading held behind an auto-resume from when it '
+          'arrived', () {
+        fakeAsync((async) {
+          var now = DateTime.utc(2026, 5, 30, 10);
+          ActiveActivitySession session(
+            ActiveActivityStatus status, {
+            DateTime? resumedAt,
+          }) => ActiveActivitySession(
+            localSessionId: 'existing_session',
+            activityType: ActivityType.run,
+            status: status,
+            startedAt: startedAt,
+            elapsedDurationSeconds: 60,
+            resumedAt: resumedAt,
+            pausedAutomatically: status == ActiveActivityStatus.paused,
+          );
+          final recorder = _ControllableRecorder()
+            ..recoveredSession = session(ActiveActivityStatus.paused);
+          final drain = Completer<List<RecordedActivityPoint>>();
+          recorder.drainOverride = (_) => drain.future;
+          final service = _buildService(recorder: recorder, now: () => now);
+          void elapse(int seconds) {
+            for (var i = 0; i < seconds; i++) {
+              now = now.add(const Duration(seconds: 1));
+              async.elapse(const Duration(seconds: 1));
+            }
+          }
+
+          unawaited(service.recoverActiveSession());
+          async.flushMicrotasks();
+          recorder.emitAutoResumed(
+            session(ActiveActivityStatus.recording, resumedAt: now),
+          );
+          elapse(3);
+          recorder._controller.add(
+            ActivityRecorderEvent.sensorReading(
+              RecordedSensorSample(
+                kind: RecordedSensorKind.heartRate,
+                timestamp: now,
+                value: 142,
+              ),
+              localSessionId: 'existing_session',
+            ),
+          );
+          async.flushMicrotasks();
+          elapse(4);
+          drain.complete(const []);
+          async.flushMicrotasks();
+
+          expect(service.state.status, ActivityRecordingStatus.recording);
+          elapse(5);
+          expect(service.state.currentHeartRateBpm, 142);
+          elapse(1);
+          expect(service.state.currentHeartRateBpm, isNull);
+
+          service.dispose();
+          async.flushMicrotasks();
+        });
+      });
+
       test('fills a missing live batch from durable storage', () async {
         final recorder = recorderFor(ActiveActivityStatus.recording);
         final service = _buildService(recorder: recorder);
@@ -794,6 +896,40 @@ void main() {
         expect(service.state.status, ActivityRecordingStatus.recording);
         expect(service.state.track.pointCount, 0);
         expect(service.state.elapsedDurationSeconds, 1);
+
+        service.dispose();
+      });
+    });
+
+    test('clears the live speed while no point arrives and shows it again '
+        'once points do', () {
+      fakeAsync((async) {
+        var now = DateTime.utc(2026, 5, 30, 10);
+        final recorder = _ControllableRecorder();
+        final service = _buildService(recorder: recorder, now: () => now);
+        void elapse(int seconds) {
+          for (var i = 0; i < seconds; i++) {
+            now = now.add(const Duration(seconds: 1));
+            async.elapse(const Duration(seconds: 1));
+          }
+        }
+
+        unawaited(service.start(activityType: ActivityType.run));
+        async.flushMicrotasks();
+        elapse(5);
+        recorder.emitPoints(_walk(6));
+        async.flushMicrotasks();
+
+        elapse(9);
+        expect(service.state.liveSpeedMetersPerSecond, closeTo(2.5, 0.1));
+
+        elapse(1);
+        expect(service.state.status, ActivityRecordingStatus.recording);
+        expect(service.state.liveSpeedMetersPerSecond, isNull);
+
+        recorder.emitPoints(_walk(1, startIndex: 6));
+        async.flushMicrotasks();
+        expect(service.state.liveSpeedMetersPerSecond, closeTo(2.5, 0.1));
 
         service.dispose();
       });
@@ -1771,6 +1907,113 @@ void main() {
         heartRate.add((timestamp: pointTime, bpm: 150));
         await pumpEventQueue();
         expect(service.state.currentHeartRateBpm, 150);
+      });
+
+      test('clears the live bpm once readings stop, not while a steady one '
+          'repeats', () {
+        fakeAsync((async) {
+          var now = DateTime.utc(2026, 5, 30, 10);
+          final heartRate =
+              StreamController<({DateTime timestamp, int bpm})>.broadcast();
+          final service = _buildService(
+            recorder: _ControllableRecorder(),
+            now: () => now,
+            heartRateReadings: heartRate.stream,
+          );
+          void elapse(int seconds, {required bool sensorConnected}) {
+            for (var i = 0; i < seconds; i++) {
+              now = now.add(const Duration(seconds: 1));
+              async.elapse(const Duration(seconds: 1));
+              if (sensorConnected) {
+                heartRate.add((timestamp: now, bpm: 142));
+                async.flushMicrotasks();
+              }
+            }
+          }
+
+          unawaited(service.start(activityType: ActivityType.run));
+          async.flushMicrotasks();
+
+          elapse(30, sensorConnected: true);
+          expect(service.state.currentHeartRateBpm, 142);
+
+          elapse(9, sensorConnected: false);
+          expect(service.state.currentHeartRateBpm, 142);
+          elapse(1, sensorConnected: false);
+          expect(service.state.currentHeartRateBpm, isNull);
+
+          elapse(1, sensorConnected: true);
+          expect(service.state.currentHeartRateBpm, 142);
+
+          service.dispose();
+          unawaited(heartRate.close());
+          async.flushMicrotasks();
+        });
+      });
+
+      test('shows the readings the recorder takes itself while no point '
+          'arrives, until they stop or the recording pauses', () {
+        fakeAsync((async) {
+          var now = DateTime.utc(2026, 5, 30, 10);
+          final recorder = _ControllableRecorder();
+          final service = _buildService(recorder: recorder, now: () => now);
+          void elapse(int seconds, {required bool sensorConnected}) {
+            for (var i = 0; i < seconds; i++) {
+              now = now.add(const Duration(seconds: 1));
+              async.elapse(const Duration(seconds: 1));
+              if (!sensorConnected) {
+                continue;
+              }
+              for (final (kind, value) in [
+                (RecordedSensorKind.heartRate, 142),
+                (RecordedSensorKind.power, 240),
+                (RecordedSensorKind.cadence, 88),
+              ]) {
+                recorder._controller.add(
+                  ActivityRecorderEvent.sensorReading(
+                    RecordedSensorSample(
+                      kind: kind,
+                      timestamp: now,
+                      value: value,
+                    ),
+                    localSessionId: service.localSessionId!,
+                  ),
+                );
+              }
+              async.flushMicrotasks();
+            }
+          }
+
+          List<int?> shown() => [
+            service.state.currentHeartRateBpm,
+            service.state.currentPowerWatts,
+            service.state.currentCadenceRpm,
+          ];
+
+          unawaited(service.start(activityType: ActivityType.ride));
+          async.flushMicrotasks();
+
+          elapse(30, sensorConnected: true);
+          expect(service.state.track.pointCount, 0);
+          expect(shown(), [142, 240, 88]);
+
+          elapse(9, sensorConnected: false);
+          expect(shown(), [142, 240, 88]);
+          elapse(1, sensorConnected: false);
+          expect(shown(), [null, null, null]);
+
+          elapse(1, sensorConnected: true);
+          expect(shown(), [142, 240, 88]);
+
+          unawaited(service.pause());
+          async.flushMicrotasks();
+          elapse(2, sensorConnected: true);
+          expect(service.state.status, ActivityRecordingStatus.paused);
+          expect(shown(), [null, null, null]);
+
+          service.dispose();
+          async.flushMicrotasks();
+        });
       });
 
       test(

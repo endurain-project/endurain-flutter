@@ -41,7 +41,7 @@ class WatchNoteVectorsTest {
             phase = if (vector.optBoolean("ending")) WorkoutPhase.Ending else WorkoutPhase.Active(paused = !running),
             activityType = activityType,
             recording = recording,
-            speedMetersPerSecond = vector.optionalDouble("metersPerSecond"),
+            speed = vector.optionalDouble("metersPerSecond")?.let { SpeedSample(it, START) },
             missingMetrics = missing,
             locationStatus =
                 when (vector.optString("gps")) {
@@ -69,7 +69,18 @@ class WatchNoteVectorsTest {
     fun aWorkoutThatIsNotRunningShowsNoPaceOrSpeed() {
         for (vector in vectors.objects("paceWhilePaused")) {
             val type = WatchActivityType.fromApiValue(vector.getString("activityType"))!!
-            assertEquals(vector.getString("name"), vector.optionalDouble("shownMetersPerSecond"), shownSpeed(state(vector, type)))
+            assertEquals(vector.getString("name"), vector.optionalDouble("shownMetersPerSecond"), shownSpeed(state(vector, type), START))
+        }
+    }
+
+    @Test
+    fun aSpeedTimesOutAsOnTheAppleWatch() {
+        val cases = vectors.objects("speedFreshness")
+        assertTrue(cases.isNotEmpty())
+        val state = WorkoutUiState(phase = WorkoutPhase.Active(paused = false), speed = SpeedSample(3.0, START))
+        for (vector in cases) {
+            val shown = shownSpeed(state, START + vector.getLong("ageMillis"))
+            assertEquals(vector.getString("name"), vector.getBoolean("shown"), shown != null)
         }
     }
 
