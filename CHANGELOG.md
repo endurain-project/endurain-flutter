@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - A phone recording that stops by itself while the app is not on screen, for example because location was turned off or the storage is full, now sends a "Recording interrupted" notification. Before, Android only removed the recording notification and the iPhone showed the recording as paused. The iPhone app asks for permission to send notifications before your first recording; recording works whatever you answer.
+- The Android recording notification keeps updating its distance and pace or speed after you swipe the app away. They stayed at their last values, although the recording went on.
 - Automatic import from Health Connect now also works while the app is closed. On Android it only ran while the app was open.
 - A Wear OS workout no longer loses GPS points around a pause or at its end: points the watch delivers late are kept, in the part of the track they belong to.
 - A Wear OS or Apple Watch workout that could not be queued for the phone, for example because the watch's storage was full, is no longer erased when you start another one. The watch queues it first, and does not start the new workout while that still fails.

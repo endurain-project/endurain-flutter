@@ -10,6 +10,7 @@ import android.location.Location
 import android.location.LocationManager
 import android.os.Looper
 import android.os.SystemClock
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,7 +31,8 @@ import java.util.Date
 /**
  * The recording notification shows what the iPhone Live Activity shows: the
  * distance and pace or speed Flutter formats (`updateLiveActivity`), and the
- * elapsed time and paused state of the stored session.
+ * elapsed time and paused state of the stored session. Without Flutter the
+ * recorder goes on with the distance and pace or speed itself.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
@@ -40,6 +42,8 @@ class RecordingNotificationTest {
     private lateinit var locations: LocationManager
     private lateinit var notificationManager: NotificationManager
     private val controllers = mutableListOf<ServiceController<ActivityRecorderService>>()
+    private var northMeters = 0.0
+    private var fixTimeMillis = System.currentTimeMillis()
     private val startedAtMillis = (System.currentTimeMillis() / 1000L - 60L) * 1000L
 
     @Before
@@ -93,6 +97,16 @@ class RecordingNotificationTest {
         speedLabel = "Pace",
         speedValue = "5:30 /km",
         pausedLabel = "Paused",
+        format = RecordingMetricsFormat(
+            maxSpeedMetersPerSecond = 12.0,
+            showsPace = true,
+            useImperialUnits = false,
+            decimalSeparator = ".",
+            groupingSeparator = ",",
+            shortDistanceTemplate = "{value} m",
+            longDistanceTemplate = "{value} km",
+            speedTemplate = "{value} /km",
+        ),
     )
 
     private fun send(controller: ServiceController<ActivityRecorderService>, action: String) {
@@ -210,28 +224,141 @@ class RecordingNotificationTest {
         assertNull(shown())
     }
 
+    /** What swiping the app away does: its engine ends and unregisters the channel. */
+    private fun endFlutter() {
+        ActivityRecorderChannel(application).unregister()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    /** Records one fix a second, each [metersPerSecond] further north than the one before. */
+    private fun move(seconds: Int, metersPerSecond: Double = 3.0) {
+        repeat(seconds) {
+            northMeters += metersPerSecond
+            fixTimeMillis += 1_000L
+            fix(fixTimeMillis, latitude = 41.1 + northMeters / METERS_PER_DEGREE, speed = metersPerSecond.toFloat())
+        }
+    }
+
+    private fun startRecordingWithFlutter(autoPauseEnabled: Boolean = false): ServiceController<ActivityRecorderService> {
+        store.saveSession(session(autoPauseEnabled = autoPauseEnabled))
+        return recordingService().also { showMetrics() }
+    }
+
+    @Test
+    fun theDistanceAndPaceGoOnWithoutFlutter() {
+        startRecordingWithFlutter()
+        move(seconds = 21)
+        assertEquals("Distance 1.20 km · Pace 5:30 /km", shown()?.text)
+
+        endFlutter()
+        // Everything recorded before counts too: 20 steps of 3 m.
+        assertEquals("Distance 60 m · Pace 5:33 /km", shown()?.text)
+        move(seconds = 10, metersPerSecond = 4.0)
+
+        assertEquals("Distance 100 m · Pace 4:10 /km", shown()?.text)
+        assertTrue(shown()!!.showsCounter)
+    }
+
+    @Test
+    fun thePaceClearsTenSecondsAfterTheLastPointWithoutFlutter() {
+        startRecordingWithFlutter()
+        move(seconds = 21)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+        endFlutter()
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
+        assertEquals("Distance 60 m · Pace 5:33 /km", shown()?.text)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+
+        assertEquals("Distance 60 m · Pace -", shown()?.text)
+    }
+
+    @Test
+    fun aPauseWithoutFlutterClearsThePace() {
+        startRecordingWithFlutter(autoPauseEnabled = true)
+        move(seconds = 21)
+        endFlutter()
+
+        move(seconds = 6, metersPerSecond = 0.0)
+
+        assertTrue(store.loadSession()!!.pausedAutomatically)
+        assertEquals("Run · Paused", shown()?.title)
+        assertEquals("Distance 60 m · Pace -", shown()?.text)
+    }
+
+    @Test
+    fun pointsThatCannotBeReadLeaveNoFrozenValuesWithoutFlutter() {
+        startRecordingWithFlutter()
+        move(seconds = 5)
+        // A directory where the points log belongs cannot be read. The store
+        // is bound to the first test's files dir, so ask it for the file.
+        val pointsFile = ActiveActivityStore::class.java.getDeclaredField("pointsFile")
+            .apply { isAccessible = true }.get(store) as java.io.File
+        assertTrue(pointsFile.delete() && pointsFile.mkdirs())
+
+        endFlutter()
+
+        assertEquals("Distance - · Pace -", shown()?.text)
+    }
+
+    @Test
+    fun flutterTakesTheNotificationBack() {
+        startRecordingWithFlutter()
+        move(seconds = 21)
+        endFlutter()
+
+        showMetrics()
+        move(seconds = 5)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(30))
+
+        assertEquals("Distance 1.20 km · Pace 5:30 /km", shown()?.text)
+    }
+
+    @Test
+    fun aRecordingThatEndedWithoutFlutterPostsNothingMore() {
+        val controller = startRecordingWithFlutter()
+        move(seconds = 21)
+        endFlutter()
+
+        send(controller, ActivityRecorderService.ACTION_STOP)
+        notificationManager.cancelAll()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(30))
+
+        assertNull(shown())
+    }
+
     @Test
     fun theMetricsAreReadFromTheChannelArguments() {
-        val arguments = mapOf(
-            "version" to ActivityRecorderChannel.PAYLOAD_VERSION,
-            "localSessionId" to SESSION_ID,
-            "title" to "Run",
-            "distanceLabel" to "Distance",
-            "distanceValue" to "1.20 km",
-            "speedLabel" to "Pace",
-            "speedValue" to "5:30 /km",
-            "pausedLabel" to "Paused",
-        )
+        val update = SharedFixtures.load("recorder_channel_contract.json").getJSONObject("liveActivityUpdate")
+        val arguments = update.toMap()
+        val format = arguments.getValue("metricsFormat") as Map<*, *>
 
-        assertEquals(metrics(), RecordingNotificationMetrics.fromArguments(arguments))
-        assertNull(RecordingNotificationMetrics.fromArguments(arguments - "speedValue"))
+        assertEquals(
+            metrics("session_1").copy(distanceValue = "5.20 km", speedValue = "5:12 min/km").let {
+                it.copy(format = it.format.copy(speedTemplate = "{value} min/km"))
+            },
+            RecordingNotificationMetrics.fromArguments(arguments),
+        )
+        for (key in arguments.keys - "version" - "staleLabel") {
+            assertNull(key, RecordingNotificationMetrics.fromArguments(arguments - key))
+        }
+        for (key in format.keys) {
+            assertNull(
+                "$key",
+                RecordingNotificationMetrics.fromArguments(arguments + ("metricsFormat" to format - key)),
+            )
+        }
         assertNull(RecordingNotificationMetrics.fromArguments(null))
     }
 
-    private fun fix(timeMillis: Long) {
+    private fun JSONObject.toMap(): Map<String, Any> =
+        keys().asSequence().associateWith { key -> get(key).let { if (it is JSONObject) it.toMap() else it } }
+
+    private fun fix(timeMillis: Long, latitude: Double = 41.1, speed: Float? = null) {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
         shadowOf(locations).simulateLocation(Location(LocationManager.GPS_PROVIDER).apply {
-            latitude = 41.1
+            this.latitude = latitude
+            speed?.let { this.speed = it }
             longitude = -8.0
             time = timeMillis
             accuracy = 5f
@@ -243,5 +370,8 @@ class RecordingNotificationTest {
     private companion object {
         const val SESSION_ID = "existing_session"
         const val DEFAULT_TEXT = "Recording activity"
+
+        /** One degree of latitude at 41.1 north. */
+        const val METERS_PER_DEGREE = 111_052.0
     }
 }

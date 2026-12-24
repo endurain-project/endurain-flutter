@@ -1,0 +1,857 @@
+{
+  "description": "What the recording notification of the Android phone shows once Flutter no longer runs, which must equal what the app showed. Read by the Dart recording_notification_vectors_test (RecordedTrack, ActivityRecordingState and ActivityStatsFormatter) and the Kotlin RecordingNotificationVectorsTest (RecordingTrackMeter and RecordingMetricsFormat). 'track' lists stored points in order with the distance and live speed right after each: the speed is taken over the last ten seconds, is the average before a segment has two points, and leaves out what the outlier filter (track_outlier_filter_vectors.json) drops; compare with tolerance. 'distance' formats a distance with English unit labels and the separators Dart sends for numberLocale. Pace and speed formatting is pinned by pace_speed_vectors.json. Expected values come from the Dart code. Fixes are metres north of 38.7, -9.1 at 111034 m per degree; timeMillis is Unix time in milliseconds.",
+  "tolerance": 0.000001,
+  "track": [
+    {
+      "name": "one fix has no distance and no speed",
+      "activityType": "run",
+      "maxSpeedMetersPerSecond": 12.0,
+      "fixes": [
+        {
+          "segmentIndex": 0,
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "distanceMeters": 0.0,
+          "speedMetersPerSecond": 0.0
+        }
+      ]
+    },
+    {
+      "name": "a steady run",
+      "activityType": "run",
+      "maxSpeedMetersPerSecond": 12.0,
+      "fixes": [
+        {
+          "segmentIndex": 0,
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "distanceMeters": 0.0,
+          "speedMetersPerSecond": 0.0
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700027018751015,
+          "longitude": -9.1,
+          "timeMillis": 1767225601000,
+          "distanceMeters": 2.999345159770037,
+          "speedMetersPerSecond": 2.999345159770037
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70005403750203,
+          "longitude": -9.1,
+          "timeMillis": 1767225602000,
+          "distanceMeters": 5.998690334419079,
+          "speedMetersPerSecond": 2.9993451672095395
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70008105625304,
+          "longitude": -9.1,
+          "timeMillis": 1767225603000,
+          "distanceMeters": 8.99803552324046,
+          "speedMetersPerSecond": 2.9993451744134867
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70010807500405,
+          "longitude": -9.1,
+          "timeMillis": 1767225604000,
+          "distanceMeters": 11.997380726587515,
+          "speedMetersPerSecond": 2.999345181646879
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700135093755065,
+          "longitude": -9.1,
+          "timeMillis": 1767225605000,
+          "distanceMeters": 14.996725940926911,
+          "speedMetersPerSecond": 2.9993451881853823
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700162112506085,
+          "longitude": -9.1,
+          "timeMillis": 1767225606000,
+          "distanceMeters": 17.99607117261865,
+          "speedMetersPerSecond": 2.9993451954364416
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.7001891312571,
+          "longitude": -9.1,
+          "timeMillis": 1767225607000,
+          "distanceMeters": 20.99541641636273,
+          "speedMetersPerSecond": 2.999345202337533
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70021615000811,
+          "longitude": -9.1,
+          "timeMillis": 1767225608000,
+          "distanceMeters": 23.994761674279154,
+          "speedMetersPerSecond": 2.9993452092848942
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70024316875912,
+          "longitude": -9.1,
+          "timeMillis": 1767225609000,
+          "distanceMeters": 26.99410694601459,
+          "speedMetersPerSecond": 2.999345216223843
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700270187510135,
+          "longitude": -9.1,
+          "timeMillis": 1767225610000,
+          "distanceMeters": 29.993452232275708,
+          "speedMetersPerSecond": 2.9993452232275706
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70029720626115,
+          "longitude": -9.1,
+          "timeMillis": 1767225611000,
+          "distanceMeters": 32.992797532002506,
+          "speedMetersPerSecond": 2.9993452372232468
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70032422501216,
+          "longitude": -9.1,
+          "timeMillis": 1767225612000,
+          "distanceMeters": 35.992142845548315,
+          "speedMetersPerSecond": 2.9993452511129233
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70035124376317,
+          "longitude": -9.1,
+          "timeMillis": 1767225613000,
+          "distanceMeters": 38.991488172913144,
+          "speedMetersPerSecond": 2.9993452649672685
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700378262514185,
+          "longitude": -9.1,
+          "timeMillis": 1767225614000,
+          "distanceMeters": 41.99083351374365,
+          "speedMetersPerSecond": 2.9993452787156136
+        }
+      ]
+    },
+    {
+      "name": "the speed follows a change of pace within ten seconds",
+      "activityType": "run",
+      "maxSpeedMetersPerSecond": 12.0,
+      "fixes": [
+        {
+          "segmentIndex": 0,
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "distanceMeters": 0.0,
+          "speedMetersPerSecond": 0.0
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700027018751015,
+          "longitude": -9.1,
+          "timeMillis": 1767225601000,
+          "distanceMeters": 2.999345159770037,
+          "speedMetersPerSecond": 2.999345159770037
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70005403750203,
+          "longitude": -9.1,
+          "timeMillis": 1767225602000,
+          "distanceMeters": 5.998690334419079,
+          "speedMetersPerSecond": 2.9993451672095395
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70008105625304,
+          "longitude": -9.1,
+          "timeMillis": 1767225603000,
+          "distanceMeters": 8.99803552324046,
+          "speedMetersPerSecond": 2.9993451744134867
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70010807500405,
+          "longitude": -9.1,
+          "timeMillis": 1767225604000,
+          "distanceMeters": 11.997380726587515,
+          "speedMetersPerSecond": 2.999345181646879
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700135093755065,
+          "longitude": -9.1,
+          "timeMillis": 1767225605000,
+          "distanceMeters": 14.996725940926911,
+          "speedMetersPerSecond": 2.9993451881853823
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700162112506085,
+          "longitude": -9.1,
+          "timeMillis": 1767225606000,
+          "distanceMeters": 17.99607117261865,
+          "speedMetersPerSecond": 2.9993451954364416
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.7001891312571,
+          "longitude": -9.1,
+          "timeMillis": 1767225607000,
+          "distanceMeters": 20.99541641636273,
+          "speedMetersPerSecond": 2.999345202337533
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70021615000811,
+          "longitude": -9.1,
+          "timeMillis": 1767225608000,
+          "distanceMeters": 23.994761674279154,
+          "speedMetersPerSecond": 2.9993452092848942
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70024316875912,
+          "longitude": -9.1,
+          "timeMillis": 1767225609000,
+          "distanceMeters": 26.99410694601459,
+          "speedMetersPerSecond": 2.999345216223843
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700270187510135,
+          "longitude": -9.1,
+          "timeMillis": 1767225610000,
+          "distanceMeters": 29.993452232275708,
+          "speedMetersPerSecond": 2.9993452232275706
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70029720626115,
+          "longitude": -9.1,
+          "timeMillis": 1767225611000,
+          "distanceMeters": 32.992797532002506,
+          "speedMetersPerSecond": 2.9993452372232468
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70032422501216,
+          "longitude": -9.1,
+          "timeMillis": 1767225612000,
+          "distanceMeters": 35.992142845548315,
+          "speedMetersPerSecond": 2.9993452511129233
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70036925626385,
+          "longitude": -9.1,
+          "timeMillis": 1767225613000,
+          "distanceMeters": 40.99105173236355,
+          "speedMetersPerSecond": 3.1993016209123093
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700414287515535,
+          "longitude": -9.1,
+          "timeMillis": 1767225614000,
+          "distanceMeters": 45.989960656779765,
+          "speedMetersPerSecond": 3.399257993019225
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70045931876723,
+          "longitude": -9.1,
+          "timeMillis": 1767225615000,
+          "distanceMeters": 50.98886962233029,
+          "speedMetersPerSecond": 3.5992143681403377
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70050435001892,
+          "longitude": -9.1,
+          "timeMillis": 1767225616000,
+          "distanceMeters": 55.98777862371514,
+          "speedMetersPerSecond": 3.799170745109649
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700549381270605,
+          "longitude": -9.1,
+          "timeMillis": 1767225617000,
+          "distanceMeters": 60.98668766552764,
+          "speedMetersPerSecond": 3.999127124916491
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70059441252229,
+          "longitude": -9.1,
+          "timeMillis": 1767225618000,
+          "distanceMeters": 65.98559674494113,
+          "speedMetersPerSecond": 4.199083507066198
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70063944377398,
+          "longitude": -9.1,
+          "timeMillis": 1767225619000,
+          "distanceMeters": 70.98450586372229,
+          "speedMetersPerSecond": 4.39903989177077
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70068447502567,
+          "longitude": -9.1,
+          "timeMillis": 1767225620000,
+          "distanceMeters": 75.98341502116446,
+          "speedMetersPerSecond": 4.598996278888875
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70072950627736,
+          "longitude": -9.1,
+          "timeMillis": 1767225621000,
+          "distanceMeters": 80.98232421762097,
+          "speedMetersPerSecond": 4.798952668561847
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70077453752905,
+          "longitude": -9.1,
+          "timeMillis": 1767225622000,
+          "distanceMeters": 85.98123345167849,
+          "speedMetersPerSecond": 4.998909060613018
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70081956878074,
+          "longitude": -9.1,
+          "timeMillis": 1767225623000,
+          "distanceMeters": 90.98014272333702,
+          "speedMetersPerSecond": 4.9989090990973475
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700864600032425,
+          "longitude": -9.1,
+          "timeMillis": 1767225624000,
+          "distanceMeters": 95.97905203542325,
+          "speedMetersPerSecond": 4.998909137864349
+        }
+      ]
+    },
+    {
+      "name": "the window opens inside a step",
+      "activityType": "run",
+      "maxSpeedMetersPerSecond": 12.0,
+      "fixes": [
+        {
+          "segmentIndex": 0,
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "distanceMeters": 0.0,
+          "speedMetersPerSecond": 0.0
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70010807500405,
+          "longitude": -9.1,
+          "timeMillis": 1767225604000,
+          "distanceMeters": 11.997380726240841,
+          "speedMetersPerSecond": 2.9993451815602103
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70036025001351,
+          "longitude": -9.1,
+          "timeMillis": 1767225625000,
+          "distanceMeters": 39.99126995018004,
+          "speedMetersPerSecond": 1.3330423439971046
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70054037502027,
+          "longitude": -9.1,
+          "timeMillis": 1767225629000,
+          "distanceMeters": 59.98690585329417,
+          "speedMetersPerSecond": 2.7993889967096757
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70064845002432,
+          "longitude": -9.1,
+          "timeMillis": 1767225633000,
+          "distanceMeters": 71.98428769070962,
+          "speedMetersPerSecond": 3.4659102428523796
+        }
+      ]
+    },
+    {
+      "name": "a new segment shows the average until its second fix",
+      "activityType": "run",
+      "maxSpeedMetersPerSecond": 12.0,
+      "fixes": [
+        {
+          "segmentIndex": 0,
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "distanceMeters": 0.0,
+          "speedMetersPerSecond": 0.0
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700027018751015,
+          "longitude": -9.1,
+          "timeMillis": 1767225601000,
+          "distanceMeters": 2.999345159770037,
+          "speedMetersPerSecond": 2.999345159770037
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70005403750203,
+          "longitude": -9.1,
+          "timeMillis": 1767225602000,
+          "distanceMeters": 5.998690334419079,
+          "speedMetersPerSecond": 2.9993451672095395
+        },
+        {
+          "segmentIndex": 1,
+          "latitude": 38.70450312516887,
+          "longitude": -9.1,
+          "timeMillis": 1767225660000,
+          "distanceMeters": 5.998690334419079,
+          "speedMetersPerSecond": 1.4996725836047697
+        },
+        {
+          "segmentIndex": 1,
+          "latitude": 38.70453915017022,
+          "longitude": -9.1,
+          "timeMillis": 1767225661000,
+          "distanceMeters": 9.997820306858262,
+          "speedMetersPerSecond": 3.9991299724391833
+        },
+        {
+          "segmentIndex": 1,
+          "latitude": 38.70457517517157,
+          "longitude": -9.1,
+          "timeMillis": 1767225662000,
+          "distanceMeters": 13.996950303079682,
+          "speedMetersPerSecond": 3.9991299843303016
+        }
+      ]
+    },
+    {
+      "name": "a bad first fix is held, then dropped",
+      "activityType": "run",
+      "maxSpeedMetersPerSecond": 12.0,
+      "fixes": [
+        {
+          "segmentIndex": 0,
+          "latitude": 38.702701875101326,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "distanceMeters": 0.0,
+          "speedMetersPerSecond": 0.0
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225601000,
+          "distanceMeters": 0.0,
+          "speedMetersPerSecond": 0.0
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700027018751015,
+          "longitude": -9.1,
+          "timeMillis": 1767225602000,
+          "distanceMeters": 2.999345159770037,
+          "speedMetersPerSecond": 2.999345159770037
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70005403750203,
+          "longitude": -9.1,
+          "timeMillis": 1767225603000,
+          "distanceMeters": 5.998690334419079,
+          "speedMetersPerSecond": 2.9993451672095395
+        }
+      ]
+    },
+    {
+      "name": "a jump that comes back is dropped",
+      "activityType": "run",
+      "maxSpeedMetersPerSecond": 12.0,
+      "fixes": [
+        {
+          "segmentIndex": 0,
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "distanceMeters": 0.0,
+          "speedMetersPerSecond": 0.0
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700027018751015,
+          "longitude": -9.1,
+          "timeMillis": 1767225601000,
+          "distanceMeters": 2.999345159770037,
+          "speedMetersPerSecond": 2.999345159770037
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.7008105625304,
+          "longitude": -9.1,
+          "timeMillis": 1767225602000,
+          "distanceMeters": 2.999345159770037,
+          "speedMetersPerSecond": 2.999345159770037
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70008105625304,
+          "longitude": -9.1,
+          "timeMillis": 1767225603000,
+          "distanceMeters": 8.998035522887793,
+          "speedMetersPerSecond": 2.999345174295931
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70010807500405,
+          "longitude": -9.1,
+          "timeMillis": 1767225604000,
+          "distanceMeters": 11.997380726234848,
+          "speedMetersPerSecond": 2.999345181558712
+        }
+      ]
+    },
+    {
+      "name": "a relocation counts no distance",
+      "activityType": "run",
+      "maxSpeedMetersPerSecond": 12.0,
+      "fixes": [
+        {
+          "segmentIndex": 0,
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "distanceMeters": 0.0,
+          "speedMetersPerSecond": 0.0
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700027018751015,
+          "longitude": -9.1,
+          "timeMillis": 1767225601000,
+          "distanceMeters": 2.999345159770037,
+          "speedMetersPerSecond": 2.999345159770037
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.708105625303965,
+          "longitude": -9.1,
+          "timeMillis": 1767225602000,
+          "distanceMeters": 2.999345159770037,
+          "speedMetersPerSecond": 2.999345159770037
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70813264405498,
+          "longitude": -9.1,
+          "timeMillis": 1767225603000,
+          "distanceMeters": 2.999345159770037,
+          "speedMetersPerSecond": 2.999345159770037
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70815966280599,
+          "longitude": -9.1,
+          "timeMillis": 1767225604000,
+          "distanceMeters": 2.999345159770037,
+          "speedMetersPerSecond": 2.999345159770037
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.708186681557,
+          "longitude": -9.1,
+          "timeMillis": 1767225605000,
+          "distanceMeters": 2.999345159770037,
+          "speedMetersPerSecond": 0.9997817199233457
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.708213700308015,
+          "longitude": -9.1,
+          "timeMillis": 1767225606000,
+          "distanceMeters": 5.998694531832124,
+          "speedMetersPerSecond": 2.9993493720620865
+        }
+      ]
+    },
+    {
+      "name": "fixes with the same time add no speed",
+      "activityType": "ride",
+      "maxSpeedMetersPerSecond": 35.0,
+      "fixes": [
+        {
+          "segmentIndex": 0,
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "distanceMeters": 0.0,
+          "speedMetersPerSecond": 0.0
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.7000720500027,
+          "longitude": -9.1,
+          "timeMillis": 1767225601000,
+          "distanceMeters": 7.998253793120439,
+          "speedMetersPerSecond": 7.998253793120439
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70008105625304,
+          "longitude": -9.1,
+          "timeMillis": 1767225601000,
+          "distanceMeters": 8.998035523242237,
+          "speedMetersPerSecond": 7.998253793120439
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70015310625575,
+          "longitude": -9.1,
+          "timeMillis": 1767225602000,
+          "distanceMeters": 16.996289427621395,
+          "speedMetersPerSecond": 8.498144713810698
+        }
+      ]
+    },
+    {
+      "name": "fixes a fraction of a second apart",
+      "activityType": "ride",
+      "maxSpeedMetersPerSecond": 35.0,
+      "fixes": [
+        {
+          "segmentIndex": 0,
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "distanceMeters": 0.0,
+          "speedMetersPerSecond": 0.0
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.70003602500135,
+          "longitude": -9.1,
+          "timeMillis": 1767225600400,
+          "distanceMeters": 3.9991268834317952,
+          "speedMetersPerSecond": 3.9991268834317952
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.7000720500027,
+          "longitude": -9.1,
+          "timeMillis": 1767225600800,
+          "distanceMeters": 7.998253792765526,
+          "speedMetersPerSecond": 7.998253792765526
+        },
+        {
+          "segmentIndex": 0,
+          "latitude": 38.700162112506085,
+          "longitude": -9.1,
+          "timeMillis": 1767225601800,
+          "distanceMeters": 17.99607117262262,
+          "speedMetersPerSecond": 9.997817318123678
+        }
+      ]
+    }
+  ],
+  "distance": [
+    {
+      "name": "nothing yet",
+      "meters": 0.0,
+      "useImperialUnits": false,
+      "numberLocale": "en",
+      "decimalSeparator": ".",
+      "groupingSeparator": ",",
+      "expected": "0 m"
+    },
+    {
+      "name": "metres round to the nearest",
+      "meters": 420.5,
+      "useImperialUnits": false,
+      "numberLocale": "en",
+      "decimalSeparator": ".",
+      "groupingSeparator": ",",
+      "expected": "421 m"
+    },
+    {
+      "name": "just below a kilometre rounds up in metres",
+      "meters": 999.6,
+      "useImperialUnits": false,
+      "numberLocale": "en",
+      "decimalSeparator": ".",
+      "groupingSeparator": ",",
+      "expected": "1,000 m"
+    },
+    {
+      "name": "a full kilometre",
+      "meters": 1000.0,
+      "useImperialUnits": false,
+      "numberLocale": "en",
+      "decimalSeparator": ".",
+      "groupingSeparator": ",",
+      "expected": "1.00 km"
+    },
+    {
+      "name": "kilometres keep two decimals",
+      "meters": 1234.4,
+      "useImperialUnits": false,
+      "numberLocale": "en",
+      "decimalSeparator": ".",
+      "groupingSeparator": ",",
+      "expected": "1.23 km"
+    },
+    {
+      "name": "kilometres round up",
+      "meters": 5206.0,
+      "useImperialUnits": false,
+      "numberLocale": "en",
+      "decimalSeparator": ".",
+      "groupingSeparator": ",",
+      "expected": "5.21 km"
+    },
+    {
+      "name": "kilometres round down a value just below a tie",
+      "meters": 1005.0,
+      "useImperialUnits": false,
+      "numberLocale": "en",
+      "decimalSeparator": ".",
+      "groupingSeparator": ",",
+      "expected": "1.00 km"
+    },
+    {
+      "name": "kilometres round up at a tie",
+      "meters": 1125.0,
+      "useImperialUnits": false,
+      "numberLocale": "en",
+      "decimalSeparator": ".",
+      "groupingSeparator": ",",
+      "expected": "1.13 km"
+    },
+    {
+      "name": "a comma as the decimal separator",
+      "meters": 12345.0,
+      "useImperialUnits": false,
+      "numberLocale": "de",
+      "decimalSeparator": ",",
+      "groupingSeparator": ".",
+      "expected": "12,35 km"
+    },
+    {
+      "name": "a thousand kilometres are grouped",
+      "meters": 1234567.0,
+      "useImperialUnits": false,
+      "numberLocale": "en",
+      "decimalSeparator": ".",
+      "groupingSeparator": ",",
+      "expected": "1,234.57 km"
+    },
+    {
+      "name": "a thousand kilometres in German",
+      "meters": 1234567.0,
+      "useImperialUnits": false,
+      "numberLocale": "de",
+      "decimalSeparator": ",",
+      "groupingSeparator": ".",
+      "expected": "1.234,57 km"
+    },
+    {
+      "name": "a thousand kilometres in French",
+      "meters": 1234567.0,
+      "useImperialUnits": false,
+      "numberLocale": "fr",
+      "decimalSeparator": ",",
+      "groupingSeparator": " ",
+      "expected": "1 234,57 km"
+    },
+    {
+      "name": "a thousand kilometres in European Portuguese",
+      "meters": 1234567.0,
+      "useImperialUnits": false,
+      "numberLocale": "pt-PT",
+      "decimalSeparator": ",",
+      "groupingSeparator": " ",
+      "expected": "1 234,57 km"
+    },
+    {
+      "name": "feet",
+      "meters": 100.0,
+      "useImperialUnits": true,
+      "numberLocale": "en",
+      "decimalSeparator": ".",
+      "groupingSeparator": ",",
+      "expected": "328 ft"
+    },
+    {
+      "name": "feet are grouped",
+      "meters": 1110.7,
+      "useImperialUnits": true,
+      "numberLocale": "en",
+      "decimalSeparator": ".",
+      "groupingSeparator": ",",
+      "expected": "3,644 ft"
+    },
+    {
+      "name": "feet are grouped in Spanish",
+      "meters": 1110.7,
+      "useImperialUnits": true,
+      "numberLocale": "es",
+      "decimalSeparator": ",",
+      "groupingSeparator": ".",
+      "expected": "3.644 ft"
+    },
+    {
+      "name": "just below a mile stays in feet",
+      "meters": 1609.3,
+      "useImperialUnits": true,
+      "numberLocale": "en",
+      "decimalSeparator": ".",
+      "groupingSeparator": ",",
+      "expected": "5,280 ft"
+    },
+    {
+      "name": "a full mile",
+      "meters": 1609.344,
+      "useImperialUnits": true,
+      "numberLocale": "en",
+      "decimalSeparator": ".",
+      "groupingSeparator": ",",
+      "expected": "1.00 mi"
+    },
+    {
+      "name": "miles keep two decimals",
+      "meters": 8046.72,
+      "useImperialUnits": true,
+      "numberLocale": "en",
+      "decimalSeparator": ".",
+      "groupingSeparator": ",",
+      "expected": "5.00 mi"
+    }
+  ]
+}

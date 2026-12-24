@@ -416,6 +416,17 @@ final class NativeSharedVectorsTests: XCTestCase {
     XCTAssertEqual(events, [expected as NSDictionary])
   }
 
+  func testTheLiveActivityUpdateOfTheContractIsRead() throws {
+    let contract = try load("recorder_channel_contract.json")
+    let update = try XCTUnwrap(contract["liveActivityUpdate"] as? [String: Any])
+
+    let metrics = try XCTUnwrap(WorkoutActivityAttributes.Metrics(channelArguments: update))
+
+    XCTAssertEqual(metrics.title, "Run")
+    XCTAssertEqual(metrics.distanceValue, "5.20 km")
+    XCTAssertEqual(metrics.speedValue, "5:12 min/km")
+  }
+
   @MainActor
   func testRecorderChannelConstantsMatchTheContract() throws {
     let contract = try load("recorder_channel_contract.json")

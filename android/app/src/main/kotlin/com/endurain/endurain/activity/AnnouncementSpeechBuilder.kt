@@ -25,8 +25,8 @@ import kotlin.math.roundToInt
  * another common source of engine misreadings.
  */
 object AnnouncementSpeechBuilder {
-    private const val METERS_PER_KILOMETER = 1000.0
-    private const val METERS_PER_MILE = 1609.344
+    internal const val METERS_PER_KILOMETER = 1000.0
+    internal const val METERS_PER_MILE = 1609.344
 
     /** Roughly 10.8 km/h; only ever used to render a settings preview. */
     private const val SAMPLE_SPEED_METERS_PER_SECOND = 3.0
@@ -36,7 +36,7 @@ object AnnouncementSpeechBuilder {
      * kilometre): slower is standing still, as on the recording screen
      * (`ActivityStatsFormatter.minPaceMetersPerSecond`).
      */
-    private const val MIN_PACE_METERS_PER_SECOND = 0.25
+    internal const val MIN_PACE_METERS_PER_SECOND = 0.25
 
     /**
      * @param distanceMeters cumulative distance (in meters) at the
@@ -196,7 +196,7 @@ object AnnouncementSpeechBuilder {
     }
 
     /** `H:MM:SS` once an hour has elapsed, otherwise `M:SS`. */
-    private fun formatClock(totalSeconds: Int): String {
+    internal fun formatClock(totalSeconds: Int): String {
         val safeSeconds = maxOf(0, totalSeconds)
         val hours = safeSeconds / 3600
         val minutes = (safeSeconds % 3600) / 60
@@ -208,7 +208,7 @@ object AnnouncementSpeechBuilder {
         }
     }
 
-    private const val PLACEHOLDER_VALUE = "{value}"
+    internal const val PLACEHOLDER_VALUE = "{value}"
     private const val PLACEHOLDER_LAP = "{lap}"
     private const val PLACEHOLDER_DISTANCE = "{distance}"
     private const val PLACEHOLDER_DURATION = "{duration}"

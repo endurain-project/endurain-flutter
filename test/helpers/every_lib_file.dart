@@ -131,6 +131,7 @@ export 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
 export 'package:endurain/features/activity/models/recorded_track.dart';
 export 'package:endurain/features/activity/models/recording_lap.dart';
 export 'package:endurain/features/activity/models/recording_live_activity_content.dart';
+export 'package:endurain/features/activity/models/recording_metrics_format.dart';
 export 'package:endurain/features/activity/models/recording_screen_view.dart';
 export 'package:endurain/features/activity/models/split_interval.dart';
 export 'package:endurain/features/activity/models/split_settings.dart';

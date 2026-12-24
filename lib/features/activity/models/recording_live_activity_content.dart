@@ -1,3 +1,5 @@
+import 'package:endurain/features/activity/models/recording_metrics_format.dart';
+
 /// What the iPhone Lock Screen and Dynamic Island, and the Android recording
 /// notification, show for a recording, localized and formatted exactly as
 /// the recording screen shows it.
@@ -14,6 +16,7 @@ class RecordingLiveActivityContent {
     required this.speedValue,
     required this.pausedLabel,
     required this.staleLabel,
+    required this.metricsFormat,
   });
 
   /// The recording the content belongs to.
@@ -36,6 +39,10 @@ class RecordingLiveActivityContent {
   /// app stopped refreshing it, for example after it was closed.
   final String staleLabel;
 
+  /// How the Android recorder keeps the distance and pace or speed going
+  /// without Flutter. The iPhone recorder stops with the app and ignores it.
+  final RecordingMetricsFormat metricsFormat;
+
   /// The `updateLiveActivity` method-channel arguments, without the payload
   /// version.
   Map<String, Object> toChannelMap() => {
@@ -47,6 +54,7 @@ class RecordingLiveActivityContent {
     'speedValue': speedValue,
     'pausedLabel': pausedLabel,
     'staleLabel': staleLabel,
+    'metricsFormat': metricsFormat.toChannelMap(),
   };
 
   @override
@@ -59,7 +67,8 @@ class RecordingLiveActivityContent {
       other.speedLabel == speedLabel &&
       other.speedValue == speedValue &&
       other.pausedLabel == pausedLabel &&
-      other.staleLabel == staleLabel;
+      other.staleLabel == staleLabel &&
+      other.metricsFormat == metricsFormat;
 
   @override
   int get hashCode => Object.hash(
@@ -71,5 +80,6 @@ class RecordingLiveActivityContent {
     speedValue,
     pausedLabel,
     staleLabel,
+    metricsFormat,
   );
 }

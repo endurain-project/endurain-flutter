@@ -71,6 +71,7 @@ class ActivityRecorderChannel(
             warmUpBegun = false
             ActivityRecorderService.endWarmUp()
         }
+        ActivityRecorderService.onFlutterGone()
         ioExecutor.shutdown()
     }
 
@@ -453,7 +454,7 @@ class ActivityRecorderChannel(
     }
 
     companion object {
-        const val PAYLOAD_VERSION = 9
+        const val PAYLOAD_VERSION = 10
 
         const val METHOD_CHANNEL = "endurain/activity_recorder/methods"
         const val EVENT_CHANNEL = "endurain/activity_recorder/events"

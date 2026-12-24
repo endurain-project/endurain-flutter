@@ -33,11 +33,14 @@ internal class RecorderNotifications(private val context: Context) {
     fun build(title: String, text: String): Notification = builder(title, text).build()
 
     /**
-     * The notification of [session] with Flutter's [metrics]: a counter of the
+     * Shows the notification of [session] with its [metrics]: a counter of the
      * recorded time while it records, or the paused label and the time
      * recorded while it is paused.
      */
-    fun buildLive(metrics: RecordingNotificationMetrics, session: ActiveActivitySessionData): Notification {
+    fun showLive(metrics: RecordingNotificationMetrics, session: ActiveActivitySessionData) =
+        show(buildLive(metrics, session))
+
+    private fun buildLive(metrics: RecordingNotificationMetrics, session: ActiveActivitySessionData): Notification {
         val text = context.getString(
             R.string.activity_recording_notification_metrics,
             metrics.distanceLabel,
@@ -67,7 +70,7 @@ internal class RecorderNotifications(private val context: Context) {
      * Replaces the shown recording notification. Without the Android 13+
      * notification permission it is not shown, so there is nothing to update.
      */
-    fun show(notification: Notification) {
+    private fun show(notification: Notification) {
         if (!hasNotificationPermission()) {
             return
         }

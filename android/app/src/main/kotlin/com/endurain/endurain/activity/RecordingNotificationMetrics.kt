@@ -5,7 +5,8 @@ package com.endurain.endurain.activity
  * the activity type's name and the distance and pace or speed, localized and
  * formatted by Flutter as the recording screen shows them. The same content
  * as the iPhone Live Activity; the elapsed time and the paused state come
- * from the stored session, so they stay right while Flutter is not running.
+ * from the stored session. [LiveRecordingNotification] replaces the two values
+ * while Flutter is not running.
  */
 internal data class RecordingNotificationMetrics(
     val localSessionId: String,
@@ -16,6 +17,8 @@ internal data class RecordingNotificationMetrics(
     val speedValue: String,
     /** Shown next to the title while the recording is paused. */
     val pausedLabel: String,
+    /** How to go on with the distance and speed without Flutter. */
+    val format: RecordingMetricsFormat,
 ) {
     companion object {
         /** Reads the `updateLiveActivity` channel arguments; null when one is missing. */
@@ -29,6 +32,8 @@ internal data class RecordingNotificationMetrics(
                 speedLabel = text("speedLabel") ?: return null,
                 speedValue = text("speedValue") ?: return null,
                 pausedLabel = text("pausedLabel") ?: return null,
+                format = RecordingMetricsFormat.fromArguments(arguments?.get("metricsFormat") as? Map<*, *>)
+                    ?: return null,
             )
         }
     }

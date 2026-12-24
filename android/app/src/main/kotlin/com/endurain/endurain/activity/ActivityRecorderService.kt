@@ -34,6 +34,7 @@ class ActivityRecorderService : Service() {
     private lateinit var announcements: RecorderAnnouncementDriver
     private lateinit var wakeLock: RecordingWakeLock
     private lateinit var foreground: ForegroundServiceCompat
+    private lateinit var liveNotification: LiveRecordingNotification
     private lateinit var sensors: RecorderSensors
     private val fixProcessor = LocationFixProcessor()
     private lateinit var fixPipeline: RecordingFixPipeline
@@ -42,9 +43,6 @@ class ActivityRecorderService : Service() {
 
     private var activeNotificationTitle: String? = null
     private var activeNotificationText: String? = null
-
-    /** What Flutter last sent for the recording notification (see [showMetrics]). */
-    private var notificationMetrics: RecordingNotificationMetrics? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -59,11 +57,13 @@ class ActivityRecorderService : Service() {
         announcements = RecorderAnnouncementDriver(this, store, worker.handler)
         wakeLock = RecordingWakeLock(this, worker.handler)
         foreground = ForegroundServiceCompat(this, notifications, store)
+        liveNotification = LiveRecordingNotification(store, notifications, foreground, worker.handler)
         sensors = RecorderSensors(applicationContext, store, worker)
         fixPipeline = RecordingFixPipeline(
             store, fixProcessor, sensors, announcements, wakeLock,
             onPersistenceFailure = ::failPersistence,
-            onSessionChanged = ::refreshNotification,
+            onSessionChanged = liveNotification::refresh,
+            onPointStored = liveNotification::onPointStored,
         )
         collection = RecorderCollection(
             store, collector, fixProcessor, fixPipeline, wakeLock, announcements,
@@ -107,7 +107,7 @@ class ActivityRecorderService : Service() {
         val text = requestedText ?: notifications.defaultText()
         activeNotificationTitle = title
         activeNotificationText = text
-        notificationMetrics = null
+        liveNotification.reset()
         fixProcessor.resumedFromPause = false
         locationAccessFailure()?.let {
             failForLocationAccess(it)
@@ -138,7 +138,7 @@ class ActivityRecorderService : Service() {
         )) {
             return
         }
-        refreshNotification(session)
+        liveNotification.refresh(session)
         if (session != null && session.status == ActiveActivitySessionData.STATUS_RECORDING) {
             if (!beginCollection()) {
                 stopAfterCollectionFailure()
@@ -153,7 +153,7 @@ class ActivityRecorderService : Service() {
         announcements.flush()
         stopCollection()
         // Keep the foreground notification so recording can resume cheaply.
-        refreshNotification(store.loadSession())
+        liveNotification.refresh(store.loadSession())
     }
 
     private fun handleStop() {
@@ -161,7 +161,7 @@ class ActivityRecorderService : Service() {
         stopCollection()
         stopSensorCapture()
         fixProcessor.resumedFromPause = false
-        notificationMetrics = null
+        liveNotification.reset()
         notifications.cancelInterrupted()
         foreground.stop()
         stopSelf()
@@ -213,7 +213,7 @@ class ActivityRecorderService : Service() {
             return
         }
         // Read again: the rebase above moved the segment start.
-        refreshNotification(store.loadSession())
+        liveNotification.refresh(store.loadSession())
         if (session.requiresLocationMonitoring) {
             fixProcessor.resumedFromPause =
                 session.status == ActiveActivitySessionData.STATUS_RECORDING &&
@@ -246,30 +246,6 @@ class ActivityRecorderService : Service() {
     }
 
     private fun persistFailure() = SessionRecovery.persistFailure(store)
-
-    /** Shows [metrics] in the notification while their recording is the stored one. */
-    private fun showMetrics(metrics: RecordingNotificationMetrics) {
-        val session = store.loadSession()
-        if (session?.localSessionId != metrics.localSessionId) {
-            return
-        }
-        notificationMetrics = metrics
-        refreshNotification(session)
-    }
-
-    /**
-     * Redraws the notification for [session] once Flutter sent its metrics; only in the
-     * foreground, so a notification removed by a stop never comes back.
-     */
-    private fun refreshNotification(session: ActiveActivitySessionData?) {
-        val metrics = notificationMetrics ?: return
-        if (session == null || !session.isActive || session.localSessionId != metrics.localSessionId ||
-            !foreground.inForeground
-        ) {
-            return
-        }
-        notifications.show(notifications.buildLive(metrics, session))
-    }
 
     /** Persists and reports why location access does not allow recording. */
     private fun failForLocationAccess(reason: String) {
@@ -362,6 +338,7 @@ class ActivityRecorderService : Service() {
             announcements.flush()
         }
         stopCollection()
+        liveNotification.reset()
         warmUp.handOver()
         stopSensorCapture()
         wakeLock.release()
@@ -446,7 +423,12 @@ class ActivityRecorderService : Service() {
 
         /** Shows [metrics] in the notification of the running recording, if any. */
         internal fun showMetrics(metrics: RecordingNotificationMetrics) {
-            activeInstance?.let { service -> service.worker.run { service.showMetrics(metrics) } }
+            activeInstance?.let { service -> service.worker.run { service.liveNotification.show(metrics) } }
+        }
+
+        /** The engine that sent the metrics is gone, so the running recording's notification goes on alone. */
+        internal fun onFlutterGone() {
+            activeInstance?.let { service -> service.worker.run { service.liveNotification.onFlutterGone() } }
         }
 
         /** Ends the warm-up, unless a recording started from it. */

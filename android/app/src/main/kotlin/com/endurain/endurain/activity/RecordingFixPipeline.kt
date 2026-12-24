@@ -12,8 +12,8 @@ import java.util.Date
  * ([autoPauseDetector], [nextPointOffset]). Session rewrites go through
  * [ActiveActivityStore.updateSession] so a pause or stop issued from another
  * thread meanwhile is never overwritten. A failed point append calls
- * [onPersistenceFailure]; an automatic pause or resume calls
- * [onSessionChanged] with the session it stored.
+ * [onPersistenceFailure] and a stored one [onPointStored]; an automatic pause
+ * or resume calls [onSessionChanged] with the session it stored.
  */
 internal class RecordingFixPipeline(
     private val store: ActiveActivityStore,
@@ -23,6 +23,7 @@ internal class RecordingFixPipeline(
     private val wakeLock: RecordingWakeLock,
     private val onPersistenceFailure: () -> Unit,
     private val onSessionChanged: (ActiveActivitySessionData) -> Unit,
+    private val onPointStored: (RecordedActivityPointData) -> Unit,
 ) {
     private var autoPauseDetector: MovementAutoPauseDetector? = null
     private var nextPointOffset = 0
@@ -111,6 +112,7 @@ internal class RecordingFixPipeline(
             nextPointOffset,
         )
         nextPointOffset += 1
+        onPointStored(point)
         announcements.onFix(fix.timeMillis, fix.latitude, fix.longitude, outcome.isNewSegment)
     }
 
