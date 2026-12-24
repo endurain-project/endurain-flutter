@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A Wear OS workout no longer loses GPS points around a pause or at its end: points the watch delivers late are kept, in the part of the track they belong to.
 - A Wear OS or Apple Watch workout that could not be queued for the phone, for example because the watch's storage was full, is no longer erased when you start another one. The watch queues it first, and does not start the new workout while that still fails.
 - On Apple Watch, starting a workout with the Action button or Siri no longer erases an earlier workout that the watch could not check after the app restarted. Tap OK on the message to try again first.
+- Starting a recording on the phone now shows an error when the device's secure storage cannot be read. Before, the Start button did nothing.
 - An upload answered by something other than the Endurain server, such as a Wi-Fi login page, is no longer marked as uploaded, and its file is no longer deleted when you do not keep uploaded files. It is tried again later.
 - Recordings waiting to be saved to Apple Health or Health Connect are no longer dropped when the access request fails, or while it is still showing. The app asks again the next time you open it.
 - On Android, a Wear OS workout now makes the app ask for access to Health Connect, right away if the app is open and otherwise the next time you open it. Such workouts waited unsaved until you made a recording on the phone.

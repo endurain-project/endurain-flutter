@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/features/activity/controllers/activity_recording_controller.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
@@ -175,6 +176,12 @@ class _ActivityRecordingOverlayState extends State<ActivityRecordingOverlay> {
     _isStartFlowRunning = true;
     try {
       await _runStartFlow(type);
+    } on AppException catch (error) {
+      // Nothing records yet, for example because the account the recording
+      // belongs to could not be read; the user can start again.
+      if (mounted) {
+        await DialogUtils.showErrorDialog(context, error);
+      }
     } finally {
       _isStartFlowRunning = false;
     }

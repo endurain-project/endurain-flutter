@@ -2,6 +2,8 @@ import 'package:endurain/core/constants/map_constants.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/location/location_service.dart';
 import 'package:endurain/core/location/location_types.dart';
+import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/services/map_settings_repository.dart';
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
@@ -612,6 +614,55 @@ void main() {
       await platform.close();
     });
 
+    testWidgets('says why a recording did not start when the account cannot be '
+        'read, and starts on the next try', (tester) async {
+      final platform = FakeLocationPlatformAdapter(
+        currentPosition: testPosition(latitude: 41.1579, longitude: -8.6291),
+      );
+      final mapController = await _mapController(platform);
+      var storageAvailable = false;
+      final activityController = _activityController(
+        platform,
+        activeConnectionProfile: () async => storageAvailable
+            ? null
+            : throw const AppException(AppErrorCode.secureStorageReadFailed),
+      );
+
+      await tester.pumpWidget(
+        _MapTestApp(
+          child: MapScreen(
+            urlLauncher: const UrlLauncherService(),
+            recordingOverlayBuilder: _defaultOverlay,
+            controller: mapController,
+            activityController: activityController,
+          ),
+        ),
+      );
+      await _pumpMapFrame(tester);
+
+      await tester.tap(_startButton);
+      final message = find.text(l10n.errorSecureStorageReadFailed);
+      await _pumpUntil(tester, () => message.evaluate().isNotEmpty);
+
+      expect(activityController.state.status, ActivityRecordingStatus.idle);
+
+      await tester.tap(find.text(l10n.ok));
+      await _pumpUntil(tester, () => message.evaluate().isEmpty);
+      storageAvailable = true;
+      await tester.tap(_startButton);
+      await _pumpUntil(
+        tester,
+        () =>
+            activityController.state.status ==
+            ActivityRecordingStatus.recording,
+      );
+
+      await _completeRecorderCommand(tester, activityController.discard);
+      activityController.dispose();
+      mapController.dispose();
+      await platform.close();
+    });
+
     testWidgets('counts down before recording when the countdown is on', (
       tester,
     ) async {
@@ -1209,8 +1260,9 @@ Future<MapStateController> _mapController(
 }
 
 ActivityRecordingController _activityController(
-  FakeLocationPlatformAdapter platform,
-) {
+  FakeLocationPlatformAdapter platform, {
+  Future<ConnectionProfile?> Function()? activeConnectionProfile,
+}) {
   final locationService = LocationService(platformAdapter: platform);
   return createTestRecordingController(
     recordingService: ActivityRecordingService(
@@ -1223,6 +1275,7 @@ ActivityRecordingController _activityController(
     uploadService: ActivityUploadService(
       config: const ActivityUploadConfig(endpoint: '', fieldName: ''),
     ),
+    activeConnectionProfile: activeConnectionProfile,
     ownsService: true,
   );
 }
