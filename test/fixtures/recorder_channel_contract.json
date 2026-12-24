@@ -1,5 +1,5 @@
 {
-  "description": "The phone recorder channel contract between Dart (NativeActivityRecorderChannelContract and ActivityRecorderFailureReason), Kotlin (ActivityRecorderChannel and ActivityRecorderCoordinator) and Swift (the same two types). Each platform's constants must equal 'shared' plus its own '<platform>Only' list; Dart declares the union of all three, since it calls both platforms. On iOS Dart reads the BLE sensors and hands their samples to the native log (Android's foreground service reads them itself). Each platform reports the sensor readings its native recorder takes itself as sensorReading events, for live display only, and Android shows the Live Activity content in its recording notification; only Android asks for the notification permission; the iOS recorder emits only the shared failure reasons. sensorReadingEvent is the whole payload of one such event: Kotlin and Swift must emit it and Dart must read it. Read by recorder_channel_contract_test.dart, native_activity_recorder_channel_test.dart, RecorderChannelContractTest.kt and NativeSharedVectorsTests.swift.",
+  "description": "The phone recorder channel contract between Dart (NativeActivityRecorderChannelContract and ActivityRecorderFailureReason), Kotlin (ActivityRecorderChannel and ActivityRecorderCoordinator) and Swift (the same two types). Each platform's constants must equal 'shared' plus its own '<platform>Only' list; Dart declares the union of all three, since it calls both platforms. On iOS Dart reads the BLE sensors and hands their samples to the native log (Android's foreground service reads them itself). Each platform reports the sensor readings its native recorder takes itself as sensorReading events, for live display only, and Android shows the Live Activity content in its recording notification; both ask for the notification permission when Dart requests it; the iOS recorder emits only the shared failure reasons. sensorReadingEvent is the whole payload of one such event: Kotlin and Swift must emit it and Dart must read it. Read by recorder_channel_contract_test.dart, native_activity_recorder_channel_test.dart, RecorderChannelContractTest.kt and NativeSharedVectorsTests.swift.",
   "payloadVersion": 9,
   "methodChannel": "endurain/activity_recorder/methods",
   "eventChannel": "endurain/activity_recorder/events",
@@ -17,11 +17,10 @@
       "beginStartWarmUp",
       "endStartWarmUp",
       "updateLiveActivity",
-      "markLap"
-    ],
-    "androidOnly": [
+      "markLap",
       "requestNotificationPermission"
     ],
+    "androidOnly": [],
     "iosOnly": [
       "appendSensorSample",
       "drainSensorSamples"

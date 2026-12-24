@@ -74,15 +74,6 @@ void main() {
       },
     );
 
-    test('treats a missing native implementation as granted', () async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, (call) async {
-            throw MissingPluginException();
-          });
-
-      expect(await adapter.requestNotificationPermission(), isTrue);
-    });
-
     test('treats a null reply as not granted', () async {
       expect(await adapter.requestNotificationPermission(), isFalse);
     });

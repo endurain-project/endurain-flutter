@@ -75,6 +75,10 @@ final class CoreLocationActivityRecorder:
     private var nextPointOffset = 0
     var didRequestFullAccuracy = false
 
+    /// Called when a running recording ended without the user asking for it,
+    /// after its failure was reported to Flutter.
+    var onInterrupted: (() -> Void)?
+
     /// Key of the purpose string under
     /// `NSLocationTemporaryUsageDescriptionDictionary` in Info.plist.
     static let fullAccuracyPurposeKey = "EndurainActivityRecording"
@@ -195,15 +199,20 @@ final class CoreLocationActivityRecorder:
     /// commands and timers queue behind this operation, so none sees a half
     /// recovered recording. A no-op without such a session or while already
     /// collecting; a later Dart `recover` then reports the live session
-    /// without restarting it.
+    /// without restarting it. A recording that cannot continue is reported
+    /// through `onInterrupted`: no Flutter engine may be there to show it.
     @discardableResult
     func resumeAfterRelaunch() -> Task<Void, Never> {
         return pipeline.enqueue { [self] in
             let snapshot = await store.collectionSnapshot()
-            if !isCollecting, snapshot.session?.requiresLocationMonitoring == true {
+            let needsResume = !isCollecting && snapshot.session?.requiresLocationMonitoring == true
+            if needsResume {
                 _ = await recover(snapshot)
             }
             pipeline.onSessionChange?(await store.loadSession())
+            if needsResume, !isCollecting {
+                onInterrupted?()
+            }
         }
     }
 
@@ -425,7 +434,7 @@ final class CoreLocationActivityRecorder:
         // cleanly.
         if isNewSegment {
             guard await pipeline.saveSession(session.copyWith(currentSegmentIndex: segmentIndex)) else {
-                await stopCollection()
+                await stopAfterPersistenceFailure()
                 return
             }
         }

@@ -24,6 +24,7 @@ final class ActivityRecorderChannel:
     private let recorder: CoreLocationActivityRecorder
     private let startWarmUp = StartCountdownWarmUp()
     private let liveActivity: WorkoutLiveActivity
+    private let requestNotificationPermission: () async -> Bool
 
     private var methodChannel: FlutterMethodChannel?
     private var eventChannel: FlutterEventChannel?
@@ -39,10 +40,12 @@ final class ActivityRecorderChannel:
     init(
         store: ActiveActivityStore = .shared,
         recorder: CoreLocationActivityRecorder? = nil,
-        liveActivity: WorkoutLiveActivity? = nil
+        liveActivity: WorkoutLiveActivity? = nil,
+        requestNotificationPermission: @escaping () async -> Bool = RecordingNotices.requestAuthorization
     ) {
         self.recorder = recorder ?? CoreLocationActivityRecorder(store: store)
         self.liveActivity = liveActivity ?? WorkoutLiveActivity()
+        self.requestNotificationPermission = requestNotificationPermission
         super.init()
     }
 
@@ -114,6 +117,9 @@ final class ActivityRecorderChannel:
             result(nil)
         case ActivityRecorderChannel.methodUpdateLiveActivity:
             handleUpdateLiveActivity(call, result: result)
+        case ActivityRecorderChannel.methodRequestNotificationPermission:
+            // Not on the pipeline: the recorder must not wait for the user.
+            Task { result(await requestNotificationPermission()) }
         default:
             result(FlutterMethodNotImplemented)
         }
@@ -460,6 +466,7 @@ final class ActivityRecorderChannel:
     static let methodEndStartWarmUp = "endStartWarmUp"
     static let methodUpdateLiveActivity = "updateLiveActivity"
     static let methodMarkLap = "markLap"
+    static let methodRequestNotificationPermission = "requestNotificationPermission"
 
     static let errorArgs = "invalid_arguments"
     static let errorState = "invalid_state"

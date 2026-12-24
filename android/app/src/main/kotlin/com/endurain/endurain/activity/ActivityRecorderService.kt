@@ -162,6 +162,7 @@ class ActivityRecorderService : Service() {
         stopSensorCapture()
         fixProcessor.resumedFromPause = false
         notificationMetrics = null
+        notifications.cancelInterrupted()
         foreground.stop()
         stopSelf()
     }
@@ -285,7 +286,8 @@ class ActivityRecorderService : Service() {
      * subscribes to a single preferred provider (GPS, with network as
      * fallback), a provider toggle may require switching providers, so the
      * listener is re-registered via [beginCollection]. If no usable provider
-     * remains, the session is persisted as failed and the service is stopped.
+     * remains, the session is persisted as failed, the service is stopped and
+     * the user is told.
      */
     private fun handleProviderAvailabilityChanged() {
         val failure = collector.unavailability()
@@ -293,11 +295,13 @@ class ActivityRecorderService : Service() {
             collection.fail(failure)
             stopCollection()
             stopSelf()
+            notifications.postInterrupted()
             return
         }
         // Re-subscribe so a GPS<->network provider switch takes effect.
         if (!beginCollection()) {
             stopAfterCollectionFailure()
+            notifications.postInterrupted()
         }
     }
 
@@ -320,7 +324,7 @@ class ActivityRecorderService : Service() {
         }
     }
 
-    /** Ends the recording after the store refused a write; Dart is told why. */
+    /** Ends the recording after the store refused a write; Dart and the user are told. */
     private fun failPersistence() {
         persistFailure()
         ActivityRecorderCoordinator.emitFailed(
@@ -329,6 +333,7 @@ class ActivityRecorderService : Service() {
         stopCollection()
         foreground.stop()
         stopSelf()
+        notifications.postInterrupted()
     }
 
     private fun locationAccessFailure(): String? = RecorderLocationAccess.failure(this)

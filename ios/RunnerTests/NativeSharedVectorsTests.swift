@@ -441,6 +441,7 @@ final class NativeSharedVectorsTests: XCTestCase {
         ActivityRecorderChannel.methodEndStartWarmUp,
         ActivityRecorderChannel.methodUpdateLiveActivity,
         ActivityRecorderChannel.methodMarkLap,
+        ActivityRecorderChannel.methodRequestNotificationPermission,
       ]),
       try iosEntries(contract, "methods"))
     XCTAssertEqual(

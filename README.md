@@ -66,7 +66,8 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Recordings saved to Apple Health (iPhone) or Health Connect (Android) with their route, distance, pauses and heart rate, including Wear OS workouts that reach the phone; turned on or off under "Save to health" in Settings. Failed saves are retried with a growing wait, and heart rate is added only when Health has none for the workout's time
 - Metric or imperial units, chosen in Settings
 - GPS track capture with elapsed-time tracking across pauses and resumes
-- Background location tracking while a recording is active, including Android foreground-service notification support (the Android 13+ notification permission is requested right before the first recording or start countdown, not at launch) and, on iOS, a background activity session that needs only While Using location access
+- Background location tracking while a recording is active, including Android foreground-service notification support and, on iOS, a background activity session that needs only While Using location access
+- A notification when a recording is interrupted while the app is not on screen (the notification permission of Android 13+ and iOS is requested right before the first recording or start countdown, not at launch)
 - Location permission and disabled-location error handling, including app settings shortcut
 - Stop confirmation flow with discard option
 - GPX 1.1 generation from completed tracks
@@ -451,7 +452,7 @@ Text the operating system shows outside Flutter is translated separately, in the
 
 - Android phone app (notifications, the Health Connect rationale): `android/app/src/main/res/values-*/strings.xml`. The build generates the Android 13+ per-app language list from these folders (`generateLocaleConfig`).
 - Wear OS app: `android/wear/src/main/res/values-*/strings.xml`.
-- iPhone permission prompts: `ios/Runner/InfoPlist.xcstrings`.
+- iPhone app: `ios/Runner/Localizable.xcstrings` (its notification) and `ios/Runner/InfoPlist.xcstrings` (its permission prompts).
 - Apple Watch app: `ios/EndurainWatch/Localizable.xcstrings` (its screens) and `ios/EndurainWatch/InfoPlist.xcstrings` (its permission prompts).
 
 The native text follows the device language (or, on Android 13+ and iOS, the per-app language set in system settings); the in-app language picker does not change it.
@@ -761,7 +762,7 @@ Each `local_activity` row contains: `id`, `activity_type`, `started_at`, `ended_
 
 ### Active Recording Recovery Contract
 
-The native recorder owns collection and the private active-session log. Flutter recovery attaches without pausing a live recorder. A stopped recorder restarts only sessions marked `recording`; explicitly paused and failed sessions stay paused until user action. Only a session marked completed or stopping by an explicit Stop is finalized on recovery, preserving interrupted save/upload retries.
+The native recorder owns collection and the private active-session log. Flutter recovery attaches without pausing a live recorder. A stopped recorder restarts only sessions marked `recording`; explicitly paused and failed sessions stay paused until user action. A recording that fails, or that a restart cannot resume, while the app is not on screen posts a "Recording interrupted" notification, removed once the recording runs again, is finished or is discarded. Only a session marked completed or stopping by an explicit Stop is finalized on recovery, preserving interrupted save/upload retries.
 
 Point events carry the local session ID and an offset into the valid persisted-point log. Flutter subscribes before recovery, buffers events during the initial drain, skips replayed offsets, and drains a missing range before accepting later batches. Events from another session are ignored. A sensor the native recorder reads itself (the BLE sensors on Android, HealthKit heart rate on iOS) also reports each reading as it arrives, for live display only: the recording takes its values from the points and the iOS sensor log. Flutter reads the log in pages (`drain` with a `limit`) and keeps only a summary of the track (stats, route, first and last point), so memory grows only by the route's coordinates; both native logs index the file so a page is read without parsing what precedes it. The channel payload version (currently 9) ships together on Dart, Android, and iOS. The session (schema 4) lists the Lap presses as `laps`, each with its time and the moving seconds then, so a recovered recording keeps its laps.
 
