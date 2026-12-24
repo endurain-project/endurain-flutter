@@ -55,13 +55,18 @@ internal class WorkoutTrack {
         return unsavedHeartRate.size >= POINT_FLUSH_THRESHOLD
     }
 
-    /** Adds the usable [fixes] of [recording]; true when enough are unsaved to [drainUnsaved]. */
+    /**
+     * Adds the usable [fixes] taken while the clock of [recording] ran, each
+     * in the segment it was taken in (by when it was taken, as
+     * [noteHeartRate]). True when enough are unsaved to [drainUnsaved].
+     */
     fun add(
         fixes: List<GatewayLocation>,
         recording: WatchRecording,
     ): Boolean {
         val newPoints =
             fixes.mapNotNull { fix ->
+                val segmentIndex = recording.segmentIndexAt(fix.timestampMillis) ?: return@mapNotNull null
                 LocationSampleMapper.point(
                     timestampMillis = fix.timestampMillis,
                     latitude = fix.latitude,
@@ -70,10 +75,10 @@ internal class WorkoutTrack {
                     bearing = fix.bearing,
                     horizontalErrorMeters = fix.horizontalErrorMeters,
                     verticalErrorMeters = fix.verticalErrorMeters,
-                    segmentIndex = recording.segmentIndex,
+                    segmentIndex = segmentIndex,
                     lastHeartRate = lastHeartRate,
                 )
-            }.filter { it.timestampMillis >= recording.startedAtMillis }
+            }
         points += newPoints
         unsavedPoints += newPoints
         return unsavedPoints.size >= POINT_FLUSH_THRESHOLD

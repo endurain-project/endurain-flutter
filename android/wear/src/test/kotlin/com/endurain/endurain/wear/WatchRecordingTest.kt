@@ -241,6 +241,25 @@ class WatchRecordingTest {
     }
 
     @Test
+    fun theSegmentIsTheOneTheClockWasInThen() {
+        val recording =
+            WatchRecording("s", WatchActivityType.RUN, START)
+                .paused(START + 10_000)
+                .resumed(START + 20_000)
+                .paused(START + 30_000)
+                .resumed(START + 40_000)
+                .paused(START + 50_000)
+
+        assertNull(recording.segmentIndexAt(START - 1))
+        assertEquals(0, recording.segmentIndexAt(START + 9_999))
+        assertNull(recording.segmentIndexAt(START + 10_000))
+        assertEquals(1, recording.segmentIndexAt(START + 20_000))
+        assertNull(recording.segmentIndexAt(START + 35_000))
+        assertEquals(2, recording.segmentIndexAt(START + 45_000))
+        assertNull(recording.segmentIndexAt(START + 50_000))
+    }
+
+    @Test
     fun anOlderRecordingPausedAfterAResumeLeavesThePauseStartUnknown() {
         val loaded = WatchRecording.fromJson(olderJson(1, 50_000, null))!!
 

@@ -241,9 +241,10 @@ class WorkoutRecorder(
         }
         snapshot.activeDurationMillis?.let { session.noteActiveDuration(it, snapshot.activeDurationAtMillis) }
 
+        if (session.track.add(snapshot.locations, current)) flushNeeded = true
+
         val now = platform.nowMillis()
         if (!current.isPaused && snapshot.state == GatewayExerciseState.ACTIVE) {
-            if (session.track.add(snapshot.locations, current)) flushNeeded = true
             session.trackSplits(now)?.let { showCard(WorkoutCard.Split(it)) }
         }
         if (flushNeeded) session.flushPoints()

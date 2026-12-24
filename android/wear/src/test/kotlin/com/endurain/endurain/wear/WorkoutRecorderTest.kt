@@ -845,6 +845,37 @@ class WorkoutRecorderTest {
             )
         }
 
+    // Health Services delivers fixes in batches, so an update can bring fixes
+    // from before the pause or end it reports.
+    @Test
+    fun aFixCountsByWhenItWasTakenNotWhenItArrived() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform, HandoffSink { data, _ -> sent += data })
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            advanceTimeBy(10_000)
+            // Taken before the pause, delivered with it and while paused.
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED, locations = fixes(4, 5)))
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED, locations = fixes(6, 12)))
+            advanceTimeBy(10_000)
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE))
+            // Taken before, during and after the pause, delivered after the resume.
+            advanceTimeBy(10_000)
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, locations = fixes(7, 15, 25)))
+            // Delivered with the end.
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ENDED, locations = fixes(28)))
+            runCurrent()
+
+            val points = JSONObject(sent.single().toString(Charsets.UTF_8)).getJSONArray("points")
+            assertEquals(
+                listOf(4 to 0, 5 to 0, 6 to 0, 7 to 0, 25 to 1, 28 to 1),
+                (0 until points.length()).map { points.getJSONObject(it) }.map {
+                    ((WatchProtocol.parseTimestamp(it.getString("t"))!! - BASE_TIME) / 1000).toInt() to it.getInt("seg")
+                },
+            )
+        }
+
     @Test
     fun theWorkoutEnvelopeListsItsPausesAndClosesAnOpenOne() =
         runTest {

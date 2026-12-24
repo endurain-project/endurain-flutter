@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Automatic import from Health Connect now also works while the app is closed. On Android it only ran while the app was open.
+- A Wear OS workout no longer loses GPS points around a pause or at its end: points the watch delivers late are kept, in the part of the track they belong to.
 
 ## [v0.15.1+32] - 2026-12-23
 
