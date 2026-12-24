@@ -180,11 +180,13 @@ class ActivityRecorderServiceTest {
 
     @Test
     fun warmUpTimeoutIsTheCountdownPlusAMinuteClampedToOneToElevenMinutes() {
-        assertEquals(90_000L, WarmUpPolicy.timeoutMillis(30))
-        assertEquals(60_000L, WarmUpPolicy.timeoutMillis(0))
-        assertEquals(60_000L, WarmUpPolicy.timeoutMillis(-5))
-        assertEquals(11 * 60_000L, WarmUpPolicy.timeoutMillis(600))
-        assertEquals(11 * 60_000L, WarmUpPolicy.timeoutMillis(3_600))
+        val vectors = SharedFixtures.load("start_countdown_vectors.json").getJSONArray("warmUpTimeouts")
+        assertTrue(vectors.length() > 0)
+        for (index in 0 until vectors.length()) {
+            val vector = vectors.getJSONObject(index)
+            val countdown = if (vector.isNull("countdownSeconds")) null else vector.getLong("countdownSeconds")
+            assertEquals("$countdown", vector.getLong("expected") * 1_000, WarmUpPolicy.timeoutMillis(countdown))
+        }
         assertEquals(11 * 60_000L, WarmUpPolicy.timeoutMillis(Long.MAX_VALUE))
         assertEquals(60_000L, WarmUpPolicy.timeoutMillis(Long.MIN_VALUE))
         assertEquals(

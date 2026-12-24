@@ -428,6 +428,16 @@ final class NativeSharedVectorsTests: XCTestCase {
   }
 
   @MainActor
+  func testStartWarmUpTimeoutVectors() throws {
+    for vector in try array(try load("start_countdown_vectors.json"), "warmUpTimeouts") {
+      let countdown = (vector["countdownSeconds"] as? NSNumber)?.intValue
+      XCTAssertEqual(
+        StartCountdownWarmUp.timeoutSeconds(countdownSeconds: countdown),
+        int(vector["expected"]), "\(String(describing: countdown))")
+    }
+  }
+
+  @MainActor
   func testRecorderChannelConstantsMatchTheContract() throws {
     let contract = try load("recorder_channel_contract.json")
     XCTAssertEqual(ActivityRecorderChannel.payloadVersion, int(contract["payloadVersion"]))

@@ -21,9 +21,9 @@ abstract class StartCountdownPlatformAdapter {
   /// foreground service, and the recording then starts inside that same
   /// service, so it can start on time even with another app in front.
   ///
-  /// [countdownSeconds] is the countdown's full length. Android sizes a
-  /// safety timeout from it so a warm-up that is never ended (or taken over by
-  /// a recording) cannot keep the foreground service running indefinitely.
+  /// [countdownSeconds] is the countdown's full length. Both platforms
+  /// size a safety timeout from it so a warm-up that is never ended (or taken
+  /// over by a recording) cannot keep location running indefinitely.
   ///
   /// Call it while the app is in the foreground.
   Future<void> beginWarmUp({required int countdownSeconds});

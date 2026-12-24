@@ -22,7 +22,7 @@ final class ActivityRecorderChannel:
     NSObject,
     @preconcurrency FlutterStreamHandler {
     private let recorder: CoreLocationActivityRecorder
-    private let startWarmUp = StartCountdownWarmUp()
+    private let startWarmUp: StartCountdownWarmUp
     private let liveActivity: WorkoutLiveActivity
     private let requestNotificationPermission: () async -> Bool
 
@@ -41,10 +41,12 @@ final class ActivityRecorderChannel:
         store: ActiveActivityStore = .shared,
         recorder: CoreLocationActivityRecorder? = nil,
         liveActivity: WorkoutLiveActivity? = nil,
+        startWarmUp: StartCountdownWarmUp? = nil,
         requestNotificationPermission: @escaping () async -> Bool = RecordingNotices.requestAuthorization
     ) {
         self.recorder = recorder ?? CoreLocationActivityRecorder(store: store)
         self.liveActivity = liveActivity ?? WorkoutLiveActivity()
+        self.startWarmUp = startWarmUp ?? StartCountdownWarmUp()
         self.requestNotificationPermission = requestNotificationPermission
         super.init()
     }
@@ -110,7 +112,8 @@ final class ActivityRecorderChannel:
         case ActivityRecorderChannel.methodSpeakCue:
             handleSpeakCue(call, result: result)
         case ActivityRecorderChannel.methodBeginStartWarmUp:
-            startWarmUp.begin()
+            let arguments = call.arguments as? [String: Any]
+            startWarmUp.begin(countdownSeconds: JsonScalar.int(arguments?["countdownSeconds"]))
             result(nil)
         case ActivityRecorderChannel.methodEndStartWarmUp:
             startWarmUp.end()

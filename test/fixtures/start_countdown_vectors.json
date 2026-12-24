@@ -1,5 +1,5 @@
 {
-  "description": "The start countdown. options and sanitize are the watches' (StartCountdown.kt on Wear OS, WorkoutCountdown.swift on the Apple Watch): the lengths offered, 0 meaning no countdown, and a stored length that is not one of them reading as 0. The phone (StartCountdown, Dart) offers its own range of lengths and shares only the rest: the seconds shown are the time left rounded up, so 1 shows until the very end and 0 once it has passed, and each of the last cueSeconds seconds is cued.",
+  "description": "The start countdown. options and sanitize are the watches' (StartCountdown.kt on Wear OS, WorkoutCountdown.swift on the Apple Watch): the lengths offered, 0 meaning no countdown, and a stored length that is not one of them reading as 0. The phone (StartCountdown, Dart) offers its own range of lengths and shares only the rest: the seconds shown are the time left rounded up, so 1 shows until the very end and 0 once it has passed, and each of the last cueSeconds seconds is cued. warmUpTimeouts is the phones' (WarmUpPolicy.kt on Android, StartCountdownWarmUp.swift on the iPhone): the seconds after which a warm-up nobody ended is ended, for a countdown of that length, null when it is unknown.",
   "options": [0, 3, 5, 10],
   "cueSeconds": 3,
   "sanitize": [
@@ -18,5 +18,14 @@
     { "name": "the last millisecond still shows 1", "millisLeft": 1, "expected": 1 },
     { "name": "the end", "millisLeft": 0, "expected": 0 },
     { "name": "past the end", "millisLeft": -500, "expected": 0 }
+  ],
+  "warmUpTimeouts": [
+    { "countdownSeconds": 30, "expected": 90 },
+    { "countdownSeconds": 0, "expected": 60 },
+    { "countdownSeconds": -5, "expected": 60 },
+    { "countdownSeconds": 599, "expected": 659 },
+    { "countdownSeconds": 600, "expected": 660 },
+    { "countdownSeconds": 3600, "expected": 660 },
+    { "countdownSeconds": null, "expected": 660 }
   ]
 }

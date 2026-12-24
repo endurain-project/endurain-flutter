@@ -123,6 +123,7 @@
 		1F0000000000000000000002 /* RecordingNotices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F0000000000000000000001 /* RecordingNotices.swift */; };
 		1F0000000000000000000004 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 1F0000000000000000000003 /* Localizable.xcstrings */; };
 		1F0000000000000000000006 /* RecordingNoticesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F0000000000000000000005 /* RecordingNoticesTests.swift */; };
+		1F0000000000000000000008 /* StartCountdownWarmUpTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F0000000000000000000007 /* StartCountdownWarmUpTests.swift */; };
 		1A000000000000000000000C /* WorkoutActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000002 /* WorkoutActivityAttributes.swift */; };
 		1A000000000000000000000D /* WorkoutActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000002 /* WorkoutActivityAttributes.swift */; };
 		1A000000000000000000000E /* EndurainLiveActivityBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000003 /* EndurainLiveActivityBundle.swift */; };
@@ -371,6 +372,7 @@
 		1F0000000000000000000001 /* RecordingNotices.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/RecordingNotices.swift; sourceTree = "<group>"; };
 		1F0000000000000000000003 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		1F0000000000000000000005 /* RecordingNoticesTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RecordingNoticesTests.swift; sourceTree = "<group>"; };
+		1F0000000000000000000007 /* StartCountdownWarmUpTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StartCountdownWarmUpTests.swift; sourceTree = "<group>"; };
 		1A0000000000000000000002 /* WorkoutActivityAttributes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LiveActivity/WorkoutActivityAttributes.swift; sourceTree = "<group>"; };
 		1A0000000000000000000003 /* EndurainLiveActivityBundle.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EndurainLiveActivityBundle.swift; sourceTree = "<group>"; };
 		1A0000000000000000000004 /* WorkoutLiveActivityWidget.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutLiveActivityWidget.swift; sourceTree = "<group>"; };
@@ -507,6 +509,7 @@
 				1A0000000000000000000040 /* WorkoutLiveActivityTests.swift */,
 				1C0000000000000000000001 /* ActivityRecorderPipelineTests.swift */,
 				1F0000000000000000000005 /* RecordingNoticesTests.swift */,
+				1F0000000000000000000007 /* StartCountdownWarmUpTests.swift */,
 			);
 			path = RunnerTests;
 			sourceTree = "<group>";
@@ -1042,6 +1045,7 @@
 				1A0000000000000000000041 /* WorkoutLiveActivityTests.swift in Sources */,
 				1C0000000000000000000002 /* ActivityRecorderPipelineTests.swift in Sources */,
 				1F0000000000000000000006 /* RecordingNoticesTests.swift in Sources */,
+				1F0000000000000000000008 /* StartCountdownWarmUpTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
