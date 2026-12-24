@@ -5,6 +5,7 @@ import androidx.annotation.MainThread
 import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
+import io.flutter.plugin.common.BinaryMessenger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -53,16 +54,13 @@ internal object HealthBackgroundSyncRunner {
     private suspend fun runHeadless(context: Context): Boolean {
         // Registers every plugin, as the app's engine does.
         val engine = FlutterEngine(context)
+        var healthChannels: HealthChannels? = null
         try {
             return suspendCancellableCoroutine { continuation ->
-                HealthBackgroundSyncChannel(
-                    setScheduled = { HealthBackgroundSyncWorker.schedule(context, it) },
-                    // A headless engine only runs the import it was started for.
-                    onListen = {},
-                    onFinished = { succeeded ->
+                healthChannels =
+                    registerHeadlessChannels(context, engine.dartExecutor.binaryMessenger) { succeeded ->
                         if (continuation.isActive) continuation.resume(succeeded)
-                    },
-                ).register(engine.dartExecutor.binaryMessenger)
+                    }
                 engine.dartExecutor.executeDartEntrypoint(
                     DartExecutor.DartEntrypoint(
                         FlutterInjector.instance().flutterLoader().findAppBundlePath(),
@@ -71,7 +69,30 @@ internal object HealthBackgroundSyncRunner {
                 )
             }
         } finally {
+            healthChannels?.unregister()
             engine.destroy()
         }
+    }
+
+    /**
+     * Registers the app's own channels that an import calls on a headless
+     * engine. The caller unregisters the returned ones with the engine.
+     */
+    @MainThread
+    internal fun registerHeadlessChannels(
+        context: Context,
+        messenger: BinaryMessenger,
+        onFinished: (Boolean) -> Unit,
+    ): HealthChannels {
+        HealthBackgroundSyncChannel(
+            setScheduled = { HealthBackgroundSyncWorker.schedule(context, it) },
+            // A headless engine only runs the import it was started for.
+            onListen = {},
+            onFinished = onFinished,
+        ).register(messenger)
+        return HealthChannels(
+            context,
+            launchAccessRequest = { throw IllegalStateException("No activity to ask for access") },
+        ).also { it.register(messenger) }
     }
 }

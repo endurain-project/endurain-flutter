@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Automatic import from Health Connect now also works while the app is closed. On Android it only ran while the app was open.
+
 ## [v0.15.1+32] - 2026-12-23
 
 ### Fixed
