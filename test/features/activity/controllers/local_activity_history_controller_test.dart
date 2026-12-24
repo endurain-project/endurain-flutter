@@ -15,10 +15,10 @@ import 'package:endurain/features/activity/repositories/local_activity_repositor
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
 
 import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/fake_share_service.dart';
+import '../../../helpers/fake_upload_job.dart';
 import '../../../helpers/local_activity_listing.dart';
 import '../../../helpers/sqlite_local_activity_repository.dart';
 
@@ -46,7 +46,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: repo,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: FakeShareService(),
         );
         addTearDown(controller.dispose);
@@ -188,7 +188,7 @@ void main() {
           activeConnectionProfile: () async => profile,
           accountChanges: ChangeNotifier(),
           repository: repository,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: FakeShareService(),
         );
         addTearDown(controller.dispose);
@@ -239,7 +239,7 @@ void main() {
             activeConnectionProfile: () async => profile,
             accountChanges: accountChanges,
             repository: repository,
-            uploadService: _uploadServiceReturning(201),
+            uploadService: _uploadServiceReturning(202),
             shareService: FakeShareService(),
           );
           addTearDown(controller.dispose);
@@ -309,6 +309,8 @@ void main() {
           accountChanges: ChangeNotifier(),
           repository: repository,
           uploadService: ActivityUploadService(
+            fetchIngestionJob: succeededUploadJob,
+            pollPolicy: immediatePollPolicy,
             config: const ActivityUploadConfig(
               endpoint: '/upload',
               fieldName: 'file',
@@ -316,7 +318,7 @@ void main() {
             uploadFile:
                 (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) {
                   profile = null;
-                  return Future.value(http.Response('', 201));
+                  return Future.value(uploadResponse(202));
                 },
           ),
           shareService: FakeShareService(),
@@ -337,7 +339,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
       );
       addTearDown(controller.dispose);
@@ -379,7 +381,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
       );
       addTearDown(controller.dispose);
@@ -420,7 +422,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
       );
       addTearDown(controller.dispose);
@@ -434,7 +436,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
       );
       addTearDown(controller.dispose);
@@ -468,7 +470,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
       );
       addTearDown(controller.dispose);
@@ -486,7 +488,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: _UnreadableGpxRepository(tempDirectory),
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: FakeShareService(),
           diagnostics: diagnostics,
         );
@@ -522,7 +524,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
       );
       addTearDown(controller.dispose);
@@ -539,7 +541,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: _UnreadableLapsRepository(tempDirectory),
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
         diagnostics: diagnostics,
       );
@@ -560,7 +562,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
       );
       addTearDown(controller.dispose);
@@ -579,7 +581,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: repository,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: FakeShareService(),
         );
         addTearDown(controller.dispose);
@@ -597,7 +599,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
       );
       addTearDown(controller.dispose);
@@ -654,7 +656,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: repository,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: FakeShareService(),
         );
         addTearDown(controller.dispose);
@@ -682,7 +684,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
         removeImportProvenance: (id) async {
           removedProvenanceIds.add(id);
@@ -706,7 +708,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: repository,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: shareService,
         );
         addTearDown(controller.dispose);
@@ -732,7 +734,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: repository,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: shareService,
         );
         addTearDown(controller.dispose);
@@ -752,7 +754,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: repository,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: shareService,
         );
         addTearDown(controller.dispose);
@@ -794,7 +796,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: repository,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: shareService,
         );
         addTearDown(controller.dispose);
@@ -838,7 +840,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
         retentionSettingsRepository: retention,
       );
@@ -1059,10 +1061,12 @@ LocalActivityRecord _recordWithGpx({
 
 ActivityUploadService _uploadServiceReturning(int statusCode) {
   return ActivityUploadService(
+    fetchIngestionJob: succeededUploadJob,
+    pollPolicy: immediatePollPolicy,
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
-          return http.Response('', statusCode);
+          return uploadResponse(statusCode);
         },
   );
 }

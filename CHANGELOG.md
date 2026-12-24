@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Automatic import from Health Connect now also works while the app is closed. On Android it only ran while the app was open.
 - A Wear OS workout no longer loses GPS points around a pause or at its end: points the watch delivers late are kept, in the part of the track they belong to.
+- An upload answered by something other than the Endurain server, such as a Wi-Fi login page, is no longer marked as uploaded, and its file is no longer deleted when you do not keep uploaded files. It is tried again later.
 
 ## [v0.15.1+32] - 2026-12-23
 

@@ -140,10 +140,18 @@ class ActivityUploadService {
       );
     }
     if (status >= 200 && status < 300) {
-      // (A `401` never gets here: the API client refreshes the session, or
-      // throws [AppErrorCode.sessionExpired].)
-      return null;
+      // The server accepts an upload only with a `202`, so something else
+      // answered, such as a Wi-Fi login page. The file was not stored; the
+      // upload works again once that is out of the way.
+      throw AppException(
+        AppErrorCode.unexpectedResponseFormat,
+        details: 'HTTP $status',
+        statusCode: status,
+        isTransient: true,
+      );
     }
+    // (A `401` never gets here: the API client refreshes the session, or
+    // throws [AppErrorCode.sessionExpired].)
     final problemType = ApiResponse.problemType(response) ?? '';
     if (problemType == ApiResponse.idempotencyKeyInFlightType) {
       // The server still serves an earlier upload with this record's key,

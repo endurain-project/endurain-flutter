@@ -15,6 +15,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../helpers/fake_upload_job.dart';
 import '../../../helpers/local_activity_listing.dart';
 import '../../../helpers/recording_diagnostics.dart';
 import '../../../helpers/sqlite_local_activity_repository.dart';
@@ -58,7 +59,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
       );
 
       await queue.drain();
@@ -158,7 +159,7 @@ void main() {
       final retriedKeys = <String?>[];
       await ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(retriedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(retriedKeys, status: 202),
       ).drain();
       expect(retriedKeys.toSet(), {'q_auth_a', 'q_auth_b'});
     });
@@ -180,7 +181,7 @@ void main() {
         repository: repository,
         uploadService: _uploadServiceCapturing(
           attemptedKeys,
-          status: 201,
+          status: 202,
           ensureServerSupported: () async {
             versionChecks++;
             throw const AppException(AppErrorCode.serverVersionUnsupported);
@@ -202,7 +203,7 @@ void main() {
       final retriedKeys = <String?>[];
       await ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(retriedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(retriedKeys, status: 202),
       ).drain();
       expect(retriedKeys.toSet(), {'q_old_a', 'q_old_b'});
     });
@@ -227,7 +228,7 @@ void main() {
           repository: repository,
           uploadService: _uploadServiceCapturing(
             attemptedKeys,
-            status: 201,
+            status: 202,
             ensureServerSupported: () async =>
                 throw const AppException(AppErrorCode.serverVersionUnsupported),
           ),
@@ -258,7 +259,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
       );
 
       await queue.drain();
@@ -280,6 +281,8 @@ void main() {
       final queue = ActivityUploadQueue(
         repository: repository,
         uploadService: ActivityUploadService(
+          fetchIngestionJob: succeededUploadJob,
+          pollPolicy: immediatePollPolicy,
           uploadFile:
               (
                 _,
@@ -290,7 +293,7 @@ void main() {
                 expectedProfileId,
               }) async {
                 calls++;
-                return http.Response('', 201);
+                return uploadResponse(202);
               },
         ),
       );
@@ -309,7 +312,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
         isUploadAuthorized: () async => false,
       );
 
@@ -330,7 +333,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
         isUploadAuthorized: () async => authorized,
       );
 
@@ -360,7 +363,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
         activeConnectionProfile: () async => const ConnectionProfile(
           id: 'profile-active',
           origin: 'https://active.example',
@@ -392,7 +395,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
         activeConnectionProfile: () async => const ConnectionProfile(
           id: 'profile-active',
           origin: 'https://active.example',
@@ -428,7 +431,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
         activeConnectionProfile: () async => profile,
         reconcileProfile: (active) async {
           reconciled.add(active.id);
@@ -461,6 +464,8 @@ void main() {
       final queue = ActivityUploadQueue(
         repository: repository,
         uploadService: ActivityUploadService(
+          fetchIngestionJob: succeededUploadJob,
+          pollPolicy: immediatePollPolicy,
           config: const ActivityUploadConfig(
             endpoint: '/upload',
             fieldName: 'file',
@@ -476,7 +481,7 @@ void main() {
               }) async {
                 calls++;
                 await Future<void>.delayed(Duration.zero);
-                return http.Response('', 201);
+                return uploadResponse(202);
               },
         ),
       );
@@ -499,6 +504,8 @@ void main() {
       final queue = ActivityUploadQueue(
         repository: repository,
         uploadService: ActivityUploadService(
+          fetchIngestionJob: succeededUploadJob,
+          pollPolicy: immediatePollPolicy,
           config: const ActivityUploadConfig(
             endpoint: '/upload',
             fieldName: 'file',
@@ -517,7 +524,7 @@ void main() {
                   uploadStarted.complete();
                   await releaseUpload.future;
                 }
-                return http.Response('', 201);
+                return uploadResponse(202);
               },
         ),
       );
@@ -546,7 +553,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
         connectivitySignal: controller.stream,
       );
       addTearDown(queue.dispose);
@@ -605,7 +612,7 @@ void main() {
         var now = DateTime.utc(2026, 6, 3, 8, 59);
         final queue = ActivityUploadQueue(
           repository: repository,
-          uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+          uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
           now: () => now,
         );
 
@@ -674,7 +681,7 @@ void main() {
           nextUploadAttemptAt: DateTime.utc(2099),
           uploadAttemptCount: 5,
         );
-        final service = _uploadServiceCapturing([], status: 201);
+        final service = _uploadServiceCapturing([], status: 202);
 
         final result = await service.performUploadAttempt(
           record: record,
@@ -697,7 +704,7 @@ void main() {
         final attemptedKeys = <String?>[];
         final queue = ActivityUploadQueue(
           repository: repository,
-          uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+          uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
           retentionSettingsRepository: null,
           now: () => failedAt,
         );
@@ -719,7 +726,7 @@ void main() {
         final diagnostics = RecordingDiagnostics();
         final queue = ActivityUploadQueue(
           repository: repository,
-          uploadService: _uploadServiceCapturing([], status: 201),
+          uploadService: _uploadServiceCapturing([], status: 202),
           activeConnectionProfile: () async => throw StateError('profile gone'),
           diagnostics: diagnostics,
         );
@@ -740,11 +747,13 @@ ActivityUploadService _failingUploadService(
   RetryBackoff backoff = const RetryBackoff(),
 }) {
   return ActivityUploadService(
+    fetchIngestionJob: succeededUploadJob,
+    pollPolicy: immediatePollPolicy,
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
     backoff: backoff,
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
-          return http.Response('', status);
+          return uploadResponse(status);
         },
   );
 }
@@ -768,12 +777,14 @@ ActivityUploadService _uploadServiceCapturing(
   Future<void> Function()? ensureServerSupported,
 }) {
   return ActivityUploadService(
+    fetchIngestionJob: succeededUploadJob,
+    pollPolicy: immediatePollPolicy,
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
     ensureServerSupported: ensureServerSupported,
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
           keys.add(idempotencyKey);
-          return http.Response('', status);
+          return uploadResponse(status);
         },
   );
 }

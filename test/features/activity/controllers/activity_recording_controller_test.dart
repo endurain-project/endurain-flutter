@@ -32,12 +32,12 @@ import 'package:endurain/features/activity/services/recording_live_activity_publ
 import 'package:endurain/features/activity/services/track_samples.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
 
 import '../../../helpers/active_activity_session_x.dart';
 import '../../../helpers/active_activity_store.dart';
 import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/fake_recording_live_activity_adapter.dart';
+import '../../../helpers/fake_upload_job.dart';
 import '../../../helpers/file_active_activity_store.dart';
 import '../../../helpers/geolocator_activity_location_recorder.dart';
 import '../../../helpers/in_memory_active_activity_store.dart';
@@ -431,6 +431,8 @@ void main() {
             localActivityRepository: repository,
             isUploadAuthorized: () async => true,
             uploadService: ActivityUploadService(
+              fetchIngestionJob: succeededUploadJob,
+              pollPolicy: immediatePollPolicy,
               config: const ActivityUploadConfig(
                 endpoint: '/upload',
                 fieldName: 'file',
@@ -447,7 +449,7 @@ void main() {
                     uploadCount += 1;
                     expect(expectedOrigin, _profile.origin);
                     expect(expectedProfileId, _profile.id);
-                    return http.Response('', 201);
+                    return uploadResponse(202);
                   },
             ),
           );
@@ -765,7 +767,7 @@ void main() {
       final controller = createTestRecordingController(
         recordingService: service,
         localActivityRepository: _ThrowingLocalActivityRepository(),
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
       );
       addTearDown(controller.dispose);
 
@@ -798,7 +800,7 @@ void main() {
         final controller = createTestRecordingController(
           recordingService: service,
           localActivityRepository: _ThrowingLocalActivityRepository(),
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
         );
         addTearDown(controller.dispose);
 
@@ -983,7 +985,7 @@ void main() {
         recordingService: service,
         localActivityRepository: repository,
         localActivityIdProvider: () => 'upload_success',
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         activeConnectionProfile: () async => _profile,
       );
       addTearDown(controller.dispose);
@@ -1002,39 +1004,36 @@ void main() {
       expect(await repository.hasActivityFile(record), isTrue);
     });
 
-    test(
-      'guest mode saves locally as pending without attempting upload',
-      () async {
-        final adapter = RecordingLocationPlatformAdapter();
-        final tempDirectory = await Directory.systemTemp.createTemp(
-          'endurain_guest_no_upload_',
-        );
-        addTearDown(() => tempDirectory.deleteSync(recursive: true));
-        final repository = _repositoryFor(tempDirectory);
-        final service = _recordingService(adapter: adapter);
-        final controller = createTestRecordingController(
-          recordingService: service,
-          localActivityRepository: repository,
-          localActivityIdProvider: () => 'guest_activity',
-          // A 201 upload service would mark the record uploaded if it were
-          // ever called; the authorization gate must prevent that.
-          uploadService: _uploadServiceReturning(201),
-          isUploadAuthorized: () async => false,
-        );
-        addTearDown(controller.dispose);
+    test('guest mode saves locally as pending without attempting upload', () async {
+      final adapter = RecordingLocationPlatformAdapter();
+      final tempDirectory = await Directory.systemTemp.createTemp(
+        'endurain_guest_no_upload_',
+      );
+      addTearDown(() => tempDirectory.deleteSync(recursive: true));
+      final repository = _repositoryFor(tempDirectory);
+      final service = _recordingService(adapter: adapter);
+      final controller = createTestRecordingController(
+        recordingService: service,
+        localActivityRepository: repository,
+        localActivityIdProvider: () => 'guest_activity',
+        // An accepting upload service would mark the record uploaded if it were
+        // ever called; the authorization gate must prevent that.
+        uploadService: _uploadServiceReturning(202),
+        isUploadAuthorized: () async => false,
+      );
+      addTearDown(controller.dispose);
 
-        await controller.start(ActivityType.run);
-        adapter.addPosition(recordingPosition());
-        await pumpEventQueue();
-        await controller.stop();
-        await pumpEventQueue();
+      await controller.start(ActivityType.run);
+      adapter.addPosition(recordingPosition());
+      await pumpEventQueue();
+      await controller.stop();
+      await pumpEventQueue();
 
-        final record = (await repository.list()).single;
-        expect(controller.uploadStatus, ActivityUploadStatus.awaitingSignIn);
-        expect(record.uploadStatus, LocalActivityUploadStatus.pending);
-        expect(await repository.hasActivityFile(record), isTrue);
-      },
-    );
+      final record = (await repository.list()).single;
+      expect(controller.uploadStatus, ActivityUploadStatus.awaitingSignIn);
+      expect(record.uploadStatus, LocalActivityUploadStatus.pending);
+      expect(await repository.hasActivityFile(record), isTrue);
+    });
 
     test(
       'starting again after a guest activity dismisses its summary and records',
@@ -1156,7 +1155,7 @@ void main() {
           recordingService: service,
           localActivityRepository: repository,
           localActivityIdProvider: () => 'clear_completed',
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
         );
         addTearDown(controller.dispose);
 
@@ -1233,7 +1232,7 @@ void main() {
           recordingService: service,
           localActivityRepository: repository,
           localActivityIdProvider: () => 'retention_disabled',
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           activeConnectionProfile: () async => _profile,
           retentionSettingsRepository: _FakeRetentionSettings(enabled: false),
         );
@@ -1265,7 +1264,7 @@ void main() {
           recordingService: service,
           localActivityRepository: repository,
           localActivityIdProvider: () => 'cleanup_failed',
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           activeConnectionProfile: () async => _profile,
           retentionSettingsRepository: _FakeRetentionSettings(enabled: false),
         );
@@ -1304,7 +1303,7 @@ void main() {
         recordingService: service,
         localActivityRepository: repository,
         localActivityIdProvider: () => 'retry_5xx',
-        uploadService: _uploadServiceWithResponses([500, 201]),
+        uploadService: _uploadServiceWithResponses([500, 202]),
         activeConnectionProfile: () async => _profile,
       );
       addTearDown(controller.dispose);
@@ -1593,10 +1592,12 @@ ActivityUploadService _sessionExpiredUploadService() {
 
 ActivityUploadService _uploadServiceReturning(int statusCode) {
   return ActivityUploadService(
+    fetchIngestionJob: succeededUploadJob,
+    pollPolicy: immediatePollPolicy,
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
-          return http.Response('', statusCode);
+          return uploadResponse(statusCode);
         },
   );
 }
@@ -1604,6 +1605,8 @@ ActivityUploadService _uploadServiceReturning(int statusCode) {
 ActivityUploadService _uploadServiceWithResponses(List<int> statusCodes) {
   var callCount = 0;
   return ActivityUploadService(
+    fetchIngestionJob: succeededUploadJob,
+    pollPolicy: immediatePollPolicy,
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
     retryPolicy: ActivityUploadRetryPolicy(
       maxAttempts: statusCodes.length,
@@ -1612,7 +1615,7 @@ ActivityUploadService _uploadServiceWithResponses(List<int> statusCodes) {
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
           final code = statusCodes[callCount++];
-          return http.Response('', code);
+          return uploadResponse(code);
         },
   );
 }

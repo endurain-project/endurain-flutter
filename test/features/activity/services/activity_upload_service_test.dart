@@ -16,6 +16,7 @@ import 'package:endurain/features/activity/services/uploaded_activity_metrics_se
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../helpers/fake_upload_job.dart';
 import '../../../helpers/sqlite_local_activity_repository.dart';
 
 void main() {
@@ -44,6 +45,8 @@ void main() {
       String? filePath;
       String? fieldName;
       final service = ActivityUploadService(
+        fetchIngestionJob: succeededUploadJob,
+        pollPolicy: immediatePollPolicy,
         config: const ActivityUploadConfig(
           endpoint: '/api/v1/activities/import/gpx',
           fieldName: 'file',
@@ -60,7 +63,7 @@ void main() {
               endpoint = uploadEndpoint;
               filePath = uploadPath;
               fieldName = uploadFieldName;
-              return http.Response('', 201);
+              return uploadResponse(202);
             },
       );
 
@@ -76,6 +79,8 @@ void main() {
     test('forwards the idempotency key to the uploader', () async {
       String? capturedKey;
       final service = ActivityUploadService(
+        fetchIngestionJob: succeededUploadJob,
+        pollPolicy: immediatePollPolicy,
         config: const ActivityUploadConfig(
           endpoint: '/upload',
           fieldName: 'file',
@@ -90,7 +95,7 @@ void main() {
               expectedProfileId,
             }) async {
               capturedKey = idempotencyKey;
-              return http.Response('', 201);
+              return uploadResponse(202);
             },
       );
 
@@ -192,7 +197,7 @@ void main() {
       () async {
         final record = await _createRecord(repository, id: 'svc_success');
         final now = DateTime.utc(2026, 6, 8, 10, 0);
-        final service = _serviceReturningStatus(201);
+        final service = _serviceReturningStatus(202);
 
         final result = await service.performUploadAttempt(
           record: record,
@@ -216,6 +221,8 @@ void main() {
       );
       String? uploadedPath;
       final service = ActivityUploadService(
+        fetchIngestionJob: succeededUploadJob,
+        pollPolicy: immediatePollPolicy,
         config: const ActivityUploadConfig(
           endpoint: '/upload',
           fieldName: 'file',
@@ -235,7 +242,7 @@ void main() {
               expectedProfileId,
             }) async {
               uploadedPath = path;
-              return http.Response('', 201);
+              return uploadResponse(202);
             },
       );
 
@@ -263,6 +270,8 @@ void main() {
         );
         String? uploadedOrigin;
         final service = ActivityUploadService(
+          fetchIngestionJob: succeededUploadJob,
+          pollPolicy: immediatePollPolicy,
           config: const ActivityUploadConfig(
             endpoint: '/upload',
             fieldName: 'file',
@@ -282,7 +291,7 @@ void main() {
                 expectedProfileId,
               }) async {
                 uploadedOrigin = expectedOrigin;
-                return http.Response('', 201);
+                return uploadResponse(202);
               },
         );
 
@@ -353,6 +362,8 @@ void main() {
       );
       var uploadCalls = 0;
       final service = ActivityUploadService(
+        fetchIngestionJob: succeededUploadJob,
+        pollPolicy: immediatePollPolicy,
         config: const ActivityUploadConfig(
           endpoint: '/upload',
           fieldName: 'file',
@@ -367,7 +378,7 @@ void main() {
               expectedProfileId,
             }) async {
               uploadCalls++;
-              return http.Response('', 201);
+              return uploadResponse(202);
             },
       );
 
@@ -392,6 +403,8 @@ void main() {
       );
       var uploadCalls = 0;
       final service = ActivityUploadService(
+        fetchIngestionJob: succeededUploadJob,
+        pollPolicy: immediatePollPolicy,
         config: const ActivityUploadConfig(
           endpoint: '/upload',
           fieldName: 'file',
@@ -411,7 +424,7 @@ void main() {
               expectedProfileId,
             }) async {
               uploadCalls++;
-              return http.Response('', 201);
+              return uploadResponse(202);
             },
       );
 
@@ -436,6 +449,8 @@ void main() {
       final finish = Completer<void>();
       var uploadCalls = 0;
       final service = ActivityUploadService(
+        fetchIngestionJob: succeededUploadJob,
+        pollPolicy: immediatePollPolicy,
         config: const ActivityUploadConfig(
           endpoint: '/upload',
           fieldName: 'file',
@@ -454,7 +469,7 @@ void main() {
                 started.complete();
               }
               await finish.future;
-              return http.Response('', 201);
+              return uploadResponse(202);
             },
       );
 
@@ -484,6 +499,8 @@ void main() {
         final uploadStarted = Completer<void>();
         final releaseUpload = Completer<void>();
         final service = ActivityUploadService(
+          fetchIngestionJob: succeededUploadJob,
+          pollPolicy: immediatePollPolicy,
           config: const ActivityUploadConfig(
             endpoint: '/upload',
             fieldName: 'file',
@@ -499,7 +516,7 @@ void main() {
               }) async {
                 uploadStarted.complete();
                 await releaseUpload.future;
-                return http.Response('', 201);
+                return uploadResponse(202);
               },
         );
 
@@ -535,6 +552,8 @@ void main() {
       await repository.deleteActivityFile(uploaded);
       var uploadCalls = 0;
       final service = ActivityUploadService(
+        fetchIngestionJob: succeededUploadJob,
+        pollPolicy: immediatePollPolicy,
         config: const ActivityUploadConfig(
           endpoint: '/upload',
           fieldName: 'file',
@@ -549,7 +568,7 @@ void main() {
               expectedProfileId,
             }) async {
               uploadCalls++;
-              return http.Response('', 201);
+              return uploadResponse(202);
             },
       );
 
@@ -627,7 +646,7 @@ void main() {
         cleanupThrowingRepository,
         id: 'svc_cleanup_failed',
       );
-      final service = _serviceReturningStatus(201);
+      final service = _serviceReturningStatus(202);
 
       final result = await service.performUploadAttempt(
         record: record,
@@ -652,6 +671,8 @@ void main() {
       final record = await _createRecord(repository, id: 'svc_cleanup_retry');
       var uploads = 0;
       final service = ActivityUploadService(
+        fetchIngestionJob: succeededUploadJob,
+        pollPolicy: immediatePollPolicy,
         config: const ActivityUploadConfig(
           endpoint: '/upload',
           fieldName: 'file',
@@ -666,7 +687,7 @@ void main() {
               expectedProfileId,
             }) async {
               uploads++;
-              return http.Response('', 201);
+              return uploadResponse(202);
             },
       );
       const retained = _FakeRetentionSettings(enabled: true);
@@ -694,7 +715,7 @@ void main() {
         final record = await _createRecord(repository, id: 'svc_gpx_needed');
         final needed = {record.id};
         final service = _serviceReturningStatus(
-          201,
+          202,
           isFileStillNeeded: (id) async => needed.contains(id),
         );
         const deleting = _FakeRetentionSettings(enabled: false);
@@ -721,6 +742,34 @@ void main() {
         expect(await repository.hasActivityFile(cleaned), isFalse);
       },
     );
+
+    test('keeps the file when a login page answers the upload', () async {
+      final record = await _createRecord(repository, id: 'svc_login_page');
+      const deleting = _FakeRetentionSettings(enabled: false);
+
+      await expectLater(
+        _serviceReturningStatus(200).performUploadAttempt(
+          record: record,
+          repository: repository,
+          retentionRepository: deleting,
+        ),
+        throwsA(isA<AppException>()),
+      );
+
+      final failed = (await repository.get(record.id))!;
+      expect(failed.uploadStatus, LocalActivityUploadStatus.failed);
+      expect(failed.autoRetryEligible, isTrue);
+      expect(failed.nextUploadAttemptAt, isNotNull);
+      expect(await repository.hasActivityFile(failed), isTrue);
+
+      // Past the login page the same record uploads.
+      final uploaded = await _serviceReturningStatus(202).performUploadAttempt(
+        record: failed,
+        repository: repository,
+        retentionRepository: deleting,
+      );
+      expect(uploaded.uploadStatus, LocalActivityUploadStatus.uploaded);
+    });
 
     test('marks record failed and rethrows on upload error', () async {
       final record = await _createRecord(repository, id: 'svc_fail');
@@ -795,7 +844,7 @@ void main() {
 
     test('5xx is retried and succeeds on second attempt', () async {
       final record = await _createRecord(repository, id: 'svc_retry_5xx');
-      final service = _serviceWithResponses([500, 201]);
+      final service = _serviceWithResponses([500, 202]);
 
       final result = await service.performUploadAttempt(
         record: record,
@@ -809,6 +858,8 @@ void main() {
       final record = await _createRecord(repository, id: 'svc_idem');
       final keys = <String?>[];
       final service = ActivityUploadService(
+        fetchIngestionJob: succeededUploadJob,
+        pollPolicy: immediatePollPolicy,
         config: const ActivityUploadConfig(
           endpoint: '/upload',
           fieldName: 'file',
@@ -823,7 +874,7 @@ void main() {
               expectedProfileId,
             }) async {
               keys.add(idempotencyKey);
-              return http.Response('', 201);
+              return uploadResponse(202);
             },
       );
 
@@ -852,7 +903,7 @@ void main() {
     test('4xx is not retried even when maxAttempts > 1', () async {
       final record = await _createRecord(repository, id: 'svc_no_retry_4xx');
       // maxAttempts=3 but the 422 should not be retried
-      final service = _serviceWithResponses([422, 201, 201]);
+      final service = _serviceWithResponses([422, 202, 202]);
 
       await expectLater(
         service.performUploadAttempt(record: record, repository: repository),
@@ -879,6 +930,8 @@ void main() {
         final waits = <Duration>[];
         var call = 0;
         final service = ActivityUploadService(
+          fetchIngestionJob: succeededUploadJob,
+          pollPolicy: immediatePollPolicy,
           config: const ActivityUploadConfig(
             endpoint: '/upload',
             fieldName: 'file',
@@ -899,7 +952,7 @@ void main() {
                 expectedProfileId,
               }) async {
                 final (status, headers) = responses[call++];
-                return http.Response('', status, headers: headers);
+                return uploadResponse(status, headers: headers);
               },
         );
         final result = await service.performUploadAttempt(
@@ -914,7 +967,7 @@ void main() {
         test('HTTP $status waits the server Retry-After', () async {
           final waits = await waitsFor([
             (status, {ApiConstants.retryAfterHeader: '30'}),
-            (201, const {}),
+            (202, const {}),
           ], id: 'svc_retry_after_$status');
 
           expect(waits, [const Duration(seconds: 30)]);
@@ -925,7 +978,7 @@ void main() {
         final waits = await waitsFor([
           (429, const {}),
           (503, const {}),
-          (201, const {}),
+          (202, const {}),
         ]);
 
         expect(waits, [const Duration(seconds: 2), const Duration(seconds: 2)]);
@@ -934,7 +987,7 @@ void main() {
       test('a Retry-After shorter than the policy delay is ignored', () async {
         final waits = await waitsFor([
           (429, {ApiConstants.retryAfterHeader: '1'}),
-          (201, const {}),
+          (202, const {}),
         ], retryDelay: const Duration(seconds: 5));
 
         expect(waits, [const Duration(seconds: 5)]);
@@ -943,7 +996,7 @@ void main() {
       test('a malformed Retry-After falls back to the policy delay', () async {
         final waits = await waitsFor([
           (429, {ApiConstants.retryAfterHeader: 'soon'}),
-          (201, const {}),
+          (202, const {}),
         ]);
 
         expect(waits, [const Duration(seconds: 2)]);
@@ -952,7 +1005,7 @@ void main() {
       test('a Retry-After at the limit is still waited', () async {
         final waits = await waitsFor([
           (503, {ApiConstants.retryAfterHeader: '120'}),
-          (201, const {}),
+          (202, const {}),
         ], maxRetryAfter: const Duration(seconds: 120));
 
         expect(waits, [const Duration(seconds: 120)]);
@@ -963,6 +1016,8 @@ void main() {
         final waits = <Duration>[];
         final keys = <String?>[];
         final service = ActivityUploadService(
+          fetchIngestionJob: succeededUploadJob,
+          pollPolicy: immediatePollPolicy,
           config: const ActivityUploadConfig(
             endpoint: '/upload',
             fieldName: 'file',
@@ -990,7 +1045,7 @@ void main() {
                     headers: {ApiConstants.retryAfterHeader: '1'},
                   );
                 }
-                return http.Response('', 201);
+                return uploadResponse(202);
               },
         );
 
@@ -1053,7 +1108,7 @@ void main() {
         final waits = await waitsFor([
           (429, {ApiConstants.retryAfterHeader: '30'}),
           (500, const {}),
-          (201, const {}),
+          (202, const {}),
         ]);
 
         expect(waits, [
@@ -1154,7 +1209,7 @@ void main() {
     for (final status in [408, 429]) {
       test('HTTP $status is transient and retried', () async {
         final record = await _createRecord(repository, id: 'svc_retry_$status');
-        final service = _serviceWithResponses([status, 201]);
+        final service = _serviceWithResponses([status, 202]);
 
         final result = await service.performUploadAttempt(
           record: record,
@@ -1302,6 +1357,8 @@ void main() {
       final record = await _createRecord(throwingRepo, id: 'svc_bug');
       var delayCalls = 0;
       final service = ActivityUploadService(
+        fetchIngestionJob: succeededUploadJob,
+        pollPolicy: immediatePollPolicy,
         config: const ActivityUploadConfig(
           endpoint: '/upload',
           fieldName: 'file',
@@ -1319,7 +1376,7 @@ void main() {
               expectedOrigin,
               expectedProfileId,
             }) async {
-              return http.Response('', 201);
+              return uploadResponse(202);
             },
       );
 
@@ -1380,11 +1437,13 @@ ActivityUploadService _serviceReturningStatus(
   Future<bool> Function(String recordId)? isFileStillNeeded,
 }) {
   return ActivityUploadService(
+    fetchIngestionJob: succeededUploadJob,
+    pollPolicy: immediatePollPolicy,
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
     isFileStillNeeded: isFileStillNeeded,
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
-          return http.Response('', statusCode);
+          return uploadResponse(statusCode);
         },
   );
 }
@@ -1392,6 +1451,8 @@ ActivityUploadService _serviceReturningStatus(
 ActivityUploadService _serviceWithResponses(List<int> statusCodes) {
   var callCount = 0;
   return ActivityUploadService(
+    fetchIngestionJob: succeededUploadJob,
+    pollPolicy: immediatePollPolicy,
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
     retryPolicy: ActivityUploadRetryPolicy(
       maxAttempts: statusCodes.length,
@@ -1400,7 +1461,7 @@ ActivityUploadService _serviceWithResponses(List<int> statusCodes) {
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
           final code = statusCodes[callCount++];
-          return http.Response('', code);
+          return uploadResponse(code);
         },
   );
 }
