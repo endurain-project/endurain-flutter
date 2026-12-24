@@ -109,8 +109,10 @@ final class CoreLocationActivityRecorder:
         manager.delegate = self
     }
 
+    /// Stores a HealthKit reading and reports it. A write that fails stops
+    /// the recording, as it does for a point or a BLE reading.
     private func storeHeartRate(_ bpm: Int, at date: Date) async {
-        guard let sessionId = await store.loadSession()?.localSessionId else {
+        guard isCollecting, let sessionId = await store.loadSession()?.localSessionId else {
             return
         }
         let sample = RecordedSensorSampleData(
@@ -119,9 +121,12 @@ final class CoreLocationActivityRecorder:
             value: bpm
         )
         do {
-            // Refuses the sample unless the session is recording.
             try await store.appendSensorSample(sample, localSessionId: sessionId)
+        } catch ActiveActivityStore.SensorError.invalidSession {
+            // Paused: the reading belongs to no point.
+            return
         } catch {
+            await stopAfterPersistenceFailure()
             return
         }
         pipeline.events.emitSensorReading(sample, localSessionId: sessionId)

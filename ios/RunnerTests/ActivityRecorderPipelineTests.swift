@@ -143,6 +143,8 @@ final class ActivityRecorderPipelineTests: XCTestCase {
     let (recorder, _) = makeRecorder(
       store, source: FakeLiveLocationSource(), heartRateMonitor: monitor
     ) { events.append($0) }
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
     let date = Date(timeIntervalSince1970: 1_800_000_000)
 
     monitor.onSample?(142, date)
@@ -164,6 +166,49 @@ final class ActivityRecorderPipelineTests: XCTestCase {
     monitor.onSample?(150, date)
     await recorder.pipeline.settle()
     XCTAssertEqual(events.count, 1)
+  }
+
+  /// A full disk refuses the failed session too, so the session still reads
+  /// as recording when the reading queued behind the failed one runs.
+  func testAHealthKitReadingThatCannotBeStoredFailsTheRecordingOnce() async throws {
+    for sessionIsWritable in [true, false] {
+      let directory = makeDirectory()
+      let refusesSession = TestSwitch(isOn: false)
+      let store = ActiveActivityStore(activeDirectory: directory, sessionWriter: { data, url in
+        if refusesSession.isOn {
+          throw CocoaError(.fileWriteOutOfSpace)
+        }
+        try data.write(to: url, options: .atomic)
+      })
+      try await store.saveSession(recordingSession())
+      let source = FakeLiveLocationSource()
+      let monitor = HealthKitHeartRateMonitor()
+      var events: [String] = []
+      let (recorder, _) = makeRecorder(store, source: source, heartRateMonitor: monitor) { event in
+        events.append(event["type"] as? String ?? "")
+      }
+      var interruptions = 0
+      recorder.onInterrupted = { interruptions += 1 }
+      let started = await recorder.startCollection()
+      XCTAssertTrue(started)
+      try FileManager.default.createDirectory(
+        at: directory.appendingPathComponent("sensors.jsonl"), withIntermediateDirectories: false)
+      refusesSession.isOn = !sessionIsWritable
+
+      monitor.onSample?(142, Date())
+      monitor.onSample?(143, Date())
+      await recorder.pipeline.settle()
+
+      XCTAssertEqual(interruptions, 1, "session writable: \(sessionIsWritable)")
+      XCTAssertFalse(source.isRunning)
+      XCTAssertFalse(events.isEmpty)
+      XCTAssertTrue(events.allSatisfy { $0 == ActivityRecorderCoordinator.eventFailed })
+      let status = await store.loadSession()?.status
+      XCTAssertEqual(
+        status,
+        sessionIsWritable
+          ? ActiveActivitySessionData.statusFailed : ActiveActivitySessionData.statusRecording)
+    }
   }
 
   func testFailedAppendDropsTheFixesQueuedBehindIt() async throws {
