@@ -9,7 +9,7 @@
     <string name="activity_gravel_ride">Гравійний велосипед</string>
     <string name="activity_mtb_ride">Гірський велосипед</string>
     <string name="activity_commuting_ride">Велопоїздка на роботу</string>
-    <string name="activity_ebike_ride">Електровелосипед</string>
+    <string name="activity_ebike_ride">Електро\u00ADвелосипед</string>
     <string name="activity_ebike_mountain_ride">Електричний гірський велосипед</string>
     <string name="activity_snow_shoeing">Ходьба на снігоступах</string>
     <string name="activity_sailing">Вітрильний спорт</string>
@@ -19,7 +19,7 @@
     <string name="activity_surf">Серфінг</string>
     <string name="activity_windsurf">Віндсерфінг</string>
     <string name="activity_open_water_swimming">Плавання у відкритій воді</string>
-    <string name="activity_alpine_ski">Гірськолижний спорт</string>
+    <string name="activity_alpine_ski">Гірсько\u00ADлижний спорт</string>
     <string name="activity_nordic_ski">Бігові лижі</string>
     <string name="activity_snowboard">Сноубординг</string>
     <string name="activity_ice_skate">Катання на ковзанах</string>
@@ -38,6 +38,7 @@
     <string name="end_workout">Завершити тренування</string>
     <string name="cancel">Скасувати</string>
     <string name="done">Готово</string>
+    <string name="ok">OK</string>
     <string name="saving">Збереження…</string>
     <string name="workout_saved">Тренування збережено</string>
     <string name="summary_uploads">Endurain на телефоні завантажить його під час наступного відкриття.</string>
@@ -45,7 +46,7 @@
     <string name="waiting_for_phone">Очікує Endurain на телефоні: %1$d</string>
     <string name="permissions_needed">Endurain потрібне точне місцезнаходження, щоб записати тренування.</string>
     <string name="permissions_blocked">Місцезнаходження для Endurain вимкнено. Увімкніть його в Налаштуваннях, щоб записувати тренування.</string>
-    <string name="open_settings">Відкрити налаштування</string>
+    <string name="open_settings">Відкрити налашту\u00ADвання</string>
     <string name="start_failed">Не вдалося почати тренування.</string>
     <string name="workout_stopped">Сеанс тренування неочікувано зупинився.</string>
     <string name="exercise_unsupported">Цей годинник не може записати цю активність.</string>

@@ -3,7 +3,7 @@
     <string name="activity_run">Трчање</string>
     <string name="activity_ride">Бициклизам</string>
     <string name="activity_walk">Ходање</string>
-    <string name="activity_hike">Планинарење</string>
+    <string name="activity_hike">Планина\u00ADрење</string>
     <string name="activity_trail_run">Трејл трчање</string>
     <string name="activity_track_run">Трчање на стази</string>
     <string name="activity_gravel_ride">Гравел бициклизам</string>
@@ -38,6 +38,7 @@
     <string name="end_workout">Заврши вежбу</string>
     <string name="cancel">Откажи</string>
     <string name="done">Готово</string>
+    <string name="ok">У реду</string>
     <string name="saving">Чување…</string>
     <string name="workout_saved">Вежба сачувана</string>
     <string name="summary_uploads">Endurain на телефону ће је отпремити при следећем отварању.</string>

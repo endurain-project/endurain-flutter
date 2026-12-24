@@ -38,6 +38,7 @@
     <string name="end_workout">Antrenmanı bitir</string>
     <string name="cancel">İptal</string>
     <string name="done">Bitti</string>
+    <string name="ok">Tamam</string>
     <string name="saving">Kaydediliyor…</string>
     <string name="workout_saved">Antrenman kaydedildi</string>
     <string name="summary_uploads">Telefonunuzdaki Endurain bir sonraki açılışta yükleyecek.</string>

@@ -43,7 +43,7 @@ internal fun ControlsPage(
                 enabled = running,
                 modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                 transformation = SurfaceTransformation(spec),
-                label = { Text(stringResource(R.string.lap)) },
+                label = { ButtonLabel(stringResource(R.string.lap)) },
             )
         }
         item {

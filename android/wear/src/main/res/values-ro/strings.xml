@@ -35,9 +35,10 @@
     <string name="resume">Reia</string>
     <string name="end">Încheie</string>
     <string name="end_confirm">Încheiați antrenamentul?</string>
-    <string name="end_workout">Încheie antrenamentul</string>
+    <string name="end_workout">Încheie antrena\u00ADmentul</string>
     <string name="cancel">Anulează</string>
     <string name="done">Gata</string>
+    <string name="ok">OK</string>
     <string name="saving">Se salvează…</string>
     <string name="workout_saved">Antrenament salvat</string>
     <string name="summary_uploads">Endurain de pe telefon îl va încărca la următoarea deschidere.</string>

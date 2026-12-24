@@ -4,14 +4,14 @@
     <string name="activity_ride">Cykling</string>
     <string name="activity_walk">Promenad</string>
     <string name="activity_hike">Vandring</string>
-    <string name="activity_trail_run">Terränglöpning</string>
+    <string name="activity_trail_run">Terräng\u00ADlöpning</string>
     <string name="activity_track_run">Banlöpning</string>
     <string name="activity_gravel_ride">Gravelcykling</string>
     <string name="activity_mtb_ride">Mountainbike</string>
     <string name="activity_commuting_ride">Cykelpendling</string>
     <string name="activity_ebike_ride">Elcykling</string>
-    <string name="activity_ebike_mountain_ride">Elmountainbike</string>
-    <string name="activity_snow_shoeing">Snöskovandring</string>
+    <string name="activity_ebike_mountain_ride">Elmountain\u00ADbike</string>
+    <string name="activity_snow_shoeing">Snösko\u00ADvandring</string>
     <string name="activity_sailing">Segling</string>
     <string name="activity_rowing">Rodd</string>
     <string name="activity_kayaking">Kajakpaddling</string>
@@ -20,9 +20,9 @@
     <string name="activity_windsurf">Vindsurfing</string>
     <string name="activity_open_water_swimming">Öppet vatten-simning</string>
     <string name="activity_alpine_ski">Alpin skidåkning</string>
-    <string name="activity_nordic_ski">Längdskidåkning</string>
+    <string name="activity_nordic_ski">Längdskid\u00ADåkning</string>
     <string name="activity_snowboard">Snowboard</string>
-    <string name="activity_ice_skate">Skridskoåkning</string>
+    <string name="activity_ice_skate">Skridsko\u00ADåkning</string>
     <string name="activity_inline_skating">Inlines</string>
     <string name="activity_other">Annat</string>
     <string name="activity_group_running">Löpning</string>
@@ -38,6 +38,7 @@
     <string name="end_workout">Avsluta pass</string>
     <string name="cancel">Avbryt</string>
     <string name="done">Klar</string>
+    <string name="ok">OK</string>
     <string name="saving">Sparar…</string>
     <string name="workout_saved">Träningspass sparat</string>
     <string name="summary_uploads">Endurain på telefonen laddar upp det nästa gång appen öppnas.</string>

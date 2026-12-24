@@ -8,7 +8,7 @@
     <string name="activity_track_run">Baneløb</string>
     <string name="activity_gravel_ride">Gravelcykling</string>
     <string name="activity_mtb_ride">Mountainbike</string>
-    <string name="activity_commuting_ride">Pendlercykling</string>
+    <string name="activity_commuting_ride">Pendler\u00ADcykling</string>
     <string name="activity_ebike_ride">El-cykel</string>
     <string name="activity_ebike_mountain_ride">El-mountainbike</string>
     <string name="activity_snow_shoeing">Snesko</string>
@@ -38,6 +38,7 @@
     <string name="end_workout">Afslut træning</string>
     <string name="cancel">Annuller</string>
     <string name="done">Færdig</string>
+    <string name="ok">OK</string>
     <string name="saving">Gemmer…</string>
     <string name="workout_saved">Træning gemt</string>
     <string name="summary_uploads">Endurain på din telefon uploader den, næste gang den åbnes.</string>

@@ -173,11 +173,11 @@ private fun MetricsPage(
     ScrollingScreen { spec ->
         state.activityType?.let {
             item {
-                Text(
+                OpeningText(
                     stringResource(it.label),
+                    spec,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.transformedListItem(this, spec),
                 )
             }
         }
@@ -230,7 +230,7 @@ private fun MetricsPage(
             item { MetricLine(resources.caloriesMetric(state.caloriesKilocalories), Modifier.transformedListItem(this, spec)) }
         }
         workoutNote(state, ending)?.let {
-            item { FootnoteText(stringResource(it), Modifier.transformedListItem(this, spec)) }
+            item { FootnoteText(stringResource(it), spec) }
         }
     }
 }
@@ -280,7 +280,7 @@ private fun LapsPage(
             item {
                 FootnoteText(
                     stringResource(R.string.last_lap, WorkoutFormat.duration(it.seconds * 1000L)),
-                    Modifier.transformedListItem(this, spec),
+                    spec,
                 )
             }
         }

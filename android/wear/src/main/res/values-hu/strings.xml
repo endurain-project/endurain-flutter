@@ -23,14 +23,14 @@
     <string name="activity_nordic_ski">Sífutás</string>
     <string name="activity_snowboard">Snowboard</string>
     <string name="activity_ice_skate">Korcsolyázás</string>
-    <string name="activity_inline_skating">Görkorcsolyázás</string>
+    <string name="activity_inline_skating">Görkorcsolyá\u00ADzás</string>
     <string name="activity_other">Egyéb</string>
     <string name="activity_group_running">Futás</string>
     <string name="activity_group_cycling">Kerékpározás</string>
     <string name="activity_group_walking">Séta és túrázás</string>
     <string name="activity_group_water">Vízi sportok</string>
     <string name="activity_group_winter">Téli sportok</string>
-    <string name="more_activities">További tevékenységek</string>
+    <string name="more_activities">További tevékeny\u00ADségek</string>
     <string name="pause">Szünet</string>
     <string name="resume">Folytatás</string>
     <string name="end">Befejezés</string>
@@ -38,6 +38,7 @@
     <string name="end_workout">Edzés befejezése</string>
     <string name="cancel">Mégse</string>
     <string name="done">Kész</string>
+    <string name="ok">OK</string>
     <string name="saving">Mentés…</string>
     <string name="workout_saved">Edzés mentve</string>
     <string name="summary_uploads">A telefonján lévő Endurain a következő megnyitáskor feltölti.</string>
@@ -53,7 +54,7 @@
     <string name="notification_channel">Edzés</string>
     <string name="notification_recording">Edzés rögzítése</string>
     <string name="notification_starting">Edzés indítása</string>
-    <string name="countdown_setting">Visszaszámlálás: %1$s</string>
+    <string name="countdown_setting">Vissza\u00ADszámlálás: %1$s</string>
     <string name="countdown_off">Ki</string>
     <string name="countdown_seconds">%1$d mp</string>
     <string name="countdown_starts_in">A rögzítés indulásáig</string>

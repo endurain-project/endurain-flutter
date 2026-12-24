@@ -38,6 +38,7 @@
     <string name="end_workout">結束鍛鍊</string>
     <string name="cancel">取消</string>
     <string name="done">完成</string>
+    <string name="ok">確定</string>
     <string name="saving">正在儲存…</string>
     <string name="workout_saved">鍛鍊已儲存</string>
     <string name="summary_uploads">手機上的 Endurain 下次開啟時會上傳。</string>

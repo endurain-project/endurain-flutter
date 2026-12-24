@@ -30,7 +30,7 @@
     <string name="activity_group_walking">Περπάτημα και πεζοπορία</string>
     <string name="activity_group_water">Θαλάσσια σπορ</string>
     <string name="activity_group_winter">Χειμερινά σπορ</string>
-    <string name="more_activities">Περισσότερες δραστηριότητες</string>
+    <string name="more_activities">Περισσό\u00ADτερες δραστηριό\u00ADτητες</string>
     <string name="pause">Παύση</string>
     <string name="resume">Συνέχεια</string>
     <string name="end">Τερματισμός</string>
@@ -38,6 +38,7 @@
     <string name="end_workout">Τερματισμός προπόνησης</string>
     <string name="cancel">Άκυρο</string>
     <string name="done">Τέλος</string>
+    <string name="ok">OK</string>
     <string name="saving">Αποθήκευση…</string>
     <string name="workout_saved">Η προπόνηση αποθηκεύτηκε</string>
     <string name="summary_uploads">Το Endurain στο τηλέφωνό σας θα τη μεταφορτώσει την επόμενη φορά που θα ανοίξει.</string>

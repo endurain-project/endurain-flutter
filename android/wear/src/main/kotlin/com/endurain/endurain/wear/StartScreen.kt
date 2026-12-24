@@ -145,9 +145,9 @@ private fun StartList(
                     onClick = onShowAll,
                     enabled = enabled,
                     colors = ButtonDefaults.filledTonalButtonColors(),
-                    modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                    modifier = Modifier.listButton(this, transformationSpec),
                     transformation = SurfaceTransformation(transformationSpec),
-                    label = { Text(stringResource(R.string.more_activities)) },
+                    label = { ButtonLabel(stringResource(R.string.more_activities)) },
                 )
             }
             item {
@@ -161,33 +161,27 @@ private fun StartList(
                     onClick = onCycleCountdown,
                     enabled = enabled,
                     colors = ButtonDefaults.filledTonalButtonColors(),
-                    modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                    modifier = Modifier.listButton(this, transformationSpec),
                     transformation = SurfaceTransformation(transformationSpec),
-                    label = { Text(stringResource(R.string.countdown_setting, value)) },
+                    label = { ButtonLabel(stringResource(R.string.countdown_setting, value)) },
                 )
             }
             when (locationDenial) {
                 LocationDenial.ASK_AGAIN ->
                     item {
-                        FootnoteText(
-                            stringResource(R.string.permissions_needed),
-                            Modifier.transformedListItem(this, transformationSpec),
-                        )
+                        FootnoteText(stringResource(R.string.permissions_needed), transformationSpec)
                     }
                 LocationDenial.OPEN_SETTINGS -> {
                     item {
-                        FootnoteText(
-                            stringResource(R.string.permissions_blocked),
-                            Modifier.transformedListItem(this, transformationSpec),
-                        )
+                        FootnoteText(stringResource(R.string.permissions_blocked), transformationSpec)
                     }
                     item {
                         Button(
                             onClick = { context.startActivity(appSettingsIntent(context)) },
                             colors = ButtonDefaults.filledTonalButtonColors(),
-                            modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                            modifier = Modifier.listButton(this, transformationSpec),
                             transformation = SurfaceTransformation(transformationSpec),
-                            label = { Text(stringResource(R.string.open_settings)) },
+                            label = { ButtonLabel(stringResource(R.string.open_settings)) },
                         )
                     }
                 }
@@ -195,10 +189,7 @@ private fun StartList(
             }
             if (waitingCount > 0) {
                 item {
-                    FootnoteText(
-                        stringResource(R.string.waiting_for_phone, waitingCount),
-                        Modifier.transformedListItem(this, transformationSpec),
-                    )
+                    FootnoteText(stringResource(R.string.waiting_for_phone, waitingCount), transformationSpec)
                 }
             }
         }
@@ -245,10 +236,24 @@ private fun TransformingLazyColumnItemScope.ActivityTypeButton(
     Button(
         onClick = { onPick(type) },
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+        modifier = Modifier.listButton(this, transformationSpec),
         transformation = SurfaceTransformation(transformationSpec),
-        label = { Text(stringResource(type.label)) },
+        label = { ButtonLabel(stringResource(type.label)) },
     )
+}
+
+/**
+ * A full-width button of a list. Where it is the last item, the list ends
+ * with room below it, so it rests where the round display is wide enough
+ * for its ends; the scaffold's own padding leaves them cut off.
+ */
+@Composable
+private fun Modifier.listButton(
+    scope: TransformingLazyColumnItemScope,
+    spec: TransformationSpec,
+): Modifier {
+    val padding = ButtonDefaults.minimumVerticalListContentPadding
+    return with(scope) { fillMaxWidth().transformedHeight(this, spec).minimumVerticalContentPadding(padding) }
 }
 
 /** The app's page in the system settings, where a permission Android no longer asks for can be allowed. */

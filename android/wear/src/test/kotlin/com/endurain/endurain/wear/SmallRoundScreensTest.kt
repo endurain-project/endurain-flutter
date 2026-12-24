@@ -6,18 +6,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performRotaryScrollInput
-import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
@@ -30,6 +27,7 @@ import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.MaterialTheme
 import com.endurain.endurain.activity.LapMarkData
 import com.endurain.endurain.watchlink.WatchActivityType
+import com.endurain.endurain.watchlink.WatchFavoriteActivityTypes
 import com.endurain.endurain.watchlink.WatchRecording
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -37,6 +35,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.min
@@ -44,8 +43,10 @@ import kotlin.math.min
 /**
  * The screens on the smallest round watch, at the default font size: every
  * line and button can be scrolled to and then sits whole on the display,
- * as the Wear OS app quality guidelines require.
+ * as the Wear OS app quality guidelines require. [RoundScreenEdgeTest] checks
+ * the curve of the display in every language.
  */
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @RunWith(RobolectricTestRunner::class)
 @Config(
     sdk = [35],
@@ -76,25 +77,19 @@ class SmallRoundScreensTest {
     private fun showActive(state: WorkoutUiState) =
         show { ActiveScreen(state, AmbientState(), onPause = {}, onResume = {}, onLap = {}, onEnd = {}) }
 
-    private val verticalList =
-        hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
-
-    /** The vertical list on the screen; a pager also holds the lists of the pages beside it. */
-    private fun shownList(): SemanticsNodeInteraction {
-        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
-        val lists = compose.onAllNodes(verticalList)
-        val shown = lists.fetchSemanticsNodes().indexOfFirst { it.boundsInRoot.left >= screen.left && it.boundsInRoot.right <= screen.right }
-        return lists[shown]
-    }
-
     /** Scrolls the list to its end, where the EdgeButton [text] shows whole on the bottom edge of the display. */
-    private fun assertEdgeButton(text: String) {
-        val list = shownList()
-        list.performScrollToIndex(list.fetchSemanticsNode().config[SemanticsProperties.CollectionInfo].rowCount - 1)
+    private fun assertEdgeButton(text: String) = assertEdgeButton(hasText(text), text)
+
+    /** Scrolls the list to its end, where the EdgeButton [matcher] finds shows whole on the bottom edge of the display. */
+    private fun assertEdgeButton(
+        matcher: SemanticsMatcher,
+        name: String,
+    ) {
+        compose.shownList().scrollToEnd()
         val screen = compose.onRoot().getUnclippedBoundsInRoot()
-        val bounds = compose.onNode(hasText(text)).getUnclippedBoundsInRoot()
+        val bounds = compose.onNode(matcher).getUnclippedBoundsInRoot()
         assertTrue(
-            "\"$text\" at $bounds is not on the bottom edge of $screen",
+            "\"$name\" at $bounds is not on the bottom edge of $screen",
             bounds.bottom <= screen.bottom && bounds.bottom >= screen.bottom - screen.height * 0.03f,
         )
     }
@@ -107,7 +102,7 @@ class SmallRoundScreensTest {
         matcher: SemanticsMatcher,
         name: String,
     ) {
-        shownList().performScrollToNode(matcher)
+        compose.shownList().performScrollToNode(matcher)
         val screen = compose.onRoot().getUnclippedBoundsInRoot()
         val bounds = compose.onNode(matcher).getUnclippedBoundsInRoot()
         assertTrue(
@@ -124,7 +119,7 @@ class SmallRoundScreensTest {
      */
     private fun assertButtonsInsideTheRoundScreen(edgeButton: String? = null) {
         val screen = compose.onRoot().getUnclippedBoundsInRoot()
-        val buttons = compose.onAllNodes(if (edgeButton == null) hasClickAction() else hasClickAction() and !hasText(edgeButton))
+        val buttons = compose.onAllNodes(if (edgeButton == null) hasClickAction() else hasClickAction() and !hasText(edgeButton) and !hasContentDescription(edgeButton))
         (0 until buttons.fetchSemanticsNodes().size).map { buttons[it].getUnclippedBoundsInRoot() }
             .filter { it.top >= screen.top && it.bottom <= screen.bottom }
             .forEach { button ->
@@ -137,6 +132,20 @@ class SmallRoundScreensTest {
                     assertTrue("the button at $button reaches past the round screen", reach <= screen.width.value / 2 + 0.5f)
                 }
             }
+    }
+
+    @Test
+    fun theStartScreenFits() {
+        show { StartScreen(true, 1, 5, WatchFavoriteActivityTypes.DEFAULTS, onStart = {}, onCycleCountdown = {}) }
+
+        assertFits(string(R.string.app_name))
+        assertFits(string(R.string.countdown_setting, string(R.string.countdown_seconds, 5)))
+        assertFits(string(R.string.waiting_for_phone, 1))
+        assertFits(string(R.string.more_activities))
+        compose.onNode(hasText(string(R.string.more_activities))).performClick()
+
+        assertFits(string(R.string.activity_group_running))
+        assertFits(string(R.string.activity_inline_skating))
     }
 
     @Test
@@ -155,7 +164,7 @@ class SmallRoundScreensTest {
         assertFits(string(R.string.countdown_starts_in))
         assertFits(string(R.string.gps_acquiring))
         assertFits(string(R.string.countdown_start_now))
-        assertEdgeButton(string(R.string.cancel))
+        assertEdgeButton(hasContentDescription(string(R.string.cancel)), string(R.string.cancel))
         assertButtonsInsideTheRoundScreen(edgeButton = string(R.string.cancel))
     }
 
@@ -165,7 +174,7 @@ class SmallRoundScreensTest {
 
         assertFits(string(R.string.takeover_confirm))
         assertFits(string(R.string.takeover_start))
-        assertEdgeButton(string(R.string.cancel))
+        assertEdgeButton(hasContentDescription(string(R.string.cancel)), string(R.string.cancel))
         assertButtonsInsideTheRoundScreen(edgeButton = string(R.string.cancel))
     }
 
@@ -174,8 +183,8 @@ class SmallRoundScreensTest {
         show { MessageScreen(string(R.string.restore_failed)) {} }
 
         assertFits(string(R.string.restore_failed))
-        assertEdgeButton(string(android.R.string.ok))
-        assertButtonsInsideTheRoundScreen(edgeButton = string(android.R.string.ok))
+        assertEdgeButton(string(R.string.ok))
+        assertButtonsInsideTheRoundScreen(edgeButton = string(R.string.ok))
     }
 
     @Test
@@ -191,7 +200,7 @@ class SmallRoundScreensTest {
     @Test
     fun theCrownScrollsThePageShown() {
         showActive(activeState())
-        val list = compose.onNode(verticalList and hasAnyDescendant(hasText(string(R.string.gps_acquiring))))
+        val list = compose.shownList()
         val scrolled = { list.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value() }
         val before = scrolled()
 
