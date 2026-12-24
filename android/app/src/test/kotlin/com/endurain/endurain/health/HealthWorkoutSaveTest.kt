@@ -24,6 +24,7 @@ import androidx.health.connect.client.records.HeartRateRecord
 import com.endurain.endurain.activity.SharedFixtures
 import java.time.Instant
 import java.time.ZoneOffset
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -153,11 +154,103 @@ class HealthWorkoutSaveTest {
         assertEquals(1, records.size)
     }
 
+    // test/fixtures/health_workout_save.json, which the Dart and Swift tests
+    // read too.
+    private val contract = SharedFixtures.load("health_workout_save.json")
+
+    private fun JSONObject.objects(key: String): List<JSONObject> =
+        getJSONArray(key).let { array -> (0 until array.length()).map(array::getJSONObject) }
+
+    private fun JSONObject.doubleOrNull(key: String): Double? = if (isNull(key)) null else getDouble(key)
+
+    /** The fixture's `arguments` as the Flutter codec hands them over. */
+    private fun JSONObject.asChannelArguments(): Map<String, Any?> =
+        keys().asSequence().associateWith { key ->
+            when (key) {
+                "pauses" -> getJSONArray(key).let { list -> LongArray(list.length(), list::getLong) }
+                "route", "heartRate" ->
+                    getJSONArray(key).let { list ->
+                        DoubleArray(list.length()) { if (list.isNull(it)) Double.NaN else list.getDouble(it) }
+                    }
+                else -> get(key).takeUnless { it == JSONObject.NULL }
+            }
+        }
+
+    @Test
+    fun theChannelMatchesTheFixture() {
+        val errorCodes = contract.getJSONObject("errorCodes")
+
+        assertEquals(contract.getString("channel"), HealthWorkoutSaveChannel.CHANNEL_NAME)
+        assertEquals(contract.getString("method"), HealthWorkoutSaveChannel.METHOD_SAVE)
+        assertEquals(contract.getInt("payloadVersion"), HealthWorkoutSavePayload.PAYLOAD_VERSION)
+        assertEquals(errorCodes.getString("permissionDenied"), HealthWorkoutSaveChannel.ERROR_PERMISSION_DENIED)
+        assertEquals(errorCodes.getString("notSupported"), HealthWorkoutSaveChannel.ERROR_NOT_SUPPORTED)
+        assertEquals(errorCodes.getString("healthError"), HealthWorkoutSaveChannel.ERROR_HEALTH)
+        assertEquals(errorCodes.getString("invalidArgument"), HealthWorkoutSaveChannel.ERROR_INVALID_ARGUMENT)
+    }
+
+    @Test
+    fun savesTheWorkoutsOfTheFixture() {
+        for (vector in contract.objects("workouts")) {
+            val name = vector.getString("name")
+            val workout = vector.getJSONObject("workout")
+
+            val records = records(vector.getJSONObject("arguments").asChannelArguments())
+
+            val session = records.filterIsInstance<ExerciseSessionRecord>().single()
+            assertEquals(name, workout.getString("id"), session.metadata.clientRecordId)
+            assertEquals(
+                name,
+                HealthConnectExerciseType.forApiValue(workout.getString("activityType")),
+                session.exerciseType,
+            )
+            assertEquals(name, workout.getLong("startMs"), session.startTime.toEpochMilli())
+            assertEquals(name, workout.getLong("endMs"), session.endTime.toEpochMilli())
+            assertEquals(
+                name,
+                workout.objects("pauses").map { it.getLong("startMs") to it.getLong("endMs") },
+                session.segments.map { it.startTime.toEpochMilli() to it.endTime.toEpochMilli() },
+            )
+            val route = (session.exerciseRouteResult as? ExerciseRouteResult.Data)?.exerciseRoute?.route.orEmpty()
+            assertEquals(
+                name,
+                workout.objects("route").map {
+                    listOf(
+                        it.getLong("timeMs"),
+                        it.getDouble("latitude"),
+                        it.getDouble("longitude"),
+                        it.doubleOrNull("elevation"),
+                    )
+                },
+                route.map { listOf(it.time.toEpochMilli(), it.latitude, it.longitude, it.altitude?.inMeters) },
+            )
+            assertEquals(
+                name,
+                workout.doubleOrNull("distanceMeters"),
+                records.filterIsInstance<DistanceRecord>().singleOrNull()?.distance?.inMeters,
+            )
+            assertEquals(
+                name,
+                workout.objects("heartRate").map { it.getLong("timeMs") to it.getLong("bpm") },
+                records.filterIsInstance<HeartRateRecord>().flatMap { it.samples }
+                    .map { it.time.toEpochMilli() to it.beatsPerMinute },
+            )
+        }
+    }
+
     @Test
     fun rejectsAMalformedPayload() {
-        assertNull(HealthWorkoutSavePayload.fromArguments(arguments() + ("version" to 2)))
-        assertNull(HealthWorkoutSavePayload.fromArguments(arguments() + ("route" to listOf(1.0))))
-        assertNull(HealthWorkoutSavePayload.fromArguments(arguments() + ("endMs" to start - 1)))
+        val valid = contract.objects("workouts").first().getJSONObject("arguments").asChannelArguments()
+        for (case in contract.objects("malformed")) {
+            val set = case.getJSONObject("set")
+            val changed = set.keys().asSequence().associateWith { key ->
+                set.optJSONArray(key)?.let { list -> List(list.length(), list::getDouble) } ?: set.get(key)
+            }
+            val removed = case.getJSONArray("remove").let { list -> List(list.length(), list::getString) }
+            val arguments = valid + changed - removed.toSet()
+
+            assertNull(case.getString("name"), HealthWorkoutSavePayload.fromArguments(arguments))
+        }
         assertNull(HealthWorkoutSavePayload.fromArguments("not a map"))
     }
 }

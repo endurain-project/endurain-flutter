@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/gpx_document_builder.dart';
 import 'package:endurain/features/health/models/health_workout_save.dart';
@@ -40,25 +43,52 @@ void main() {
     heartRate: [HealthWorkoutHeartRate(time: start, bpm: 120)],
   );
 
+  // Kotlin and Swift read the same payloads (HealthWorkoutSaveTest.kt and
+  // NativeSharedVectorsTests.swift).
   group('HealthWorkoutSaveChannelContract', () {
-    test('encodes the workout as flat lists the native sides read', () {
-      final payload = HealthWorkoutSaveChannelContract.encode(workout);
-      final startMs = start.millisecondsSinceEpoch;
+    final contract = jsonDecode(
+      File('test/fixtures/health_workout_save.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
 
-      expect(payload['version'], 1);
-      expect(payload['id'], 'local-1');
-      expect(payload['activityType'], 'run');
-      expect(payload['startMs'], startMs);
-      expect(payload['endMs'], startMs + 600000);
-      expect(payload['distanceMeters'], 2000);
-      expect(payload['pauses'], isA<Int64List>());
-      expect(payload['pauses'], [startMs + 120000, startMs + 180000]);
-      final route = payload['route']! as Float64List;
-      expect(route.sublist(0, 4), [startMs.toDouble(), 41.1, -8.6, 12]);
-      expect(route.sublist(4, 7), [startMs + 1000.0, 41.2, -8.5]);
-      expect(route[7].isNaN, isTrue);
-      expect(payload['heartRate'], [startMs.toDouble(), 120]);
+    test('names the channel, version and errors of the fixture', () {
+      final errorCodes = contract['errorCodes'] as Map<String, dynamic>;
+
+      expect(HealthWorkoutSaveChannelContract.channelName, contract['channel']);
+      expect(HealthWorkoutSaveChannelContract.saveMethod, contract['method']);
+      expect(
+        HealthWorkoutSaveChannelContract.payloadVersion,
+        contract['payloadVersion'],
+      );
+      expect(
+        HealthWorkoutSaveChannelContract.notAuthorizedError,
+        errorCodes['permissionDenied'],
+      );
+      expect(
+        HealthWorkoutSaveChannelContract.unavailableError,
+        errorCodes['notSupported'],
+      );
     });
+
+    for (final vector
+        in (contract['workouts'] as List).cast<Map<String, dynamic>>()) {
+      test('encodes a ${vector['name']} as the native sides read it', () {
+        final payload = HealthWorkoutSaveChannelContract.encode(
+          _workoutOf(vector['workout'] as Map<String, dynamic>),
+        );
+
+        expect(payload['pauses'], isA<Int64List>());
+        expect(payload['route'], isA<Float64List>());
+        expect(payload['heartRate'], isA<Float64List>());
+        expect({
+          ...payload,
+          // JSON has no NaN; the fixture writes null for it.
+          'route': [
+            for (final value in payload['route']! as Float64List)
+              value.isNaN ? null : value,
+          ],
+        }, vector['arguments']);
+      });
+    }
   });
 
   group('HealthPackageWorkoutSaveAdapter availability', () {
@@ -203,6 +233,44 @@ void main() {
       );
     });
   });
+}
+
+HealthWorkoutSave _workoutOf(Map<String, dynamic> json) {
+  DateTime time(Map<String, dynamic> from, String key) =>
+      DateTime.fromMillisecondsSinceEpoch(from[key] as int, isUtc: true);
+  List<Map<String, dynamic>> list(String key) =>
+      (json[key] as List).cast<Map<String, dynamic>>();
+
+  return HealthWorkoutSave(
+    id: json['id'] as String,
+    activityType: json['activityType'] as String,
+    start: time(json, 'startMs'),
+    end: time(json, 'endMs'),
+    distanceMeters: json['distanceMeters'] as double?,
+    pauses: [
+      for (final pause in list('pauses'))
+        HealthWorkoutPause(
+          start: time(pause, 'startMs'),
+          end: time(pause, 'endMs'),
+        ),
+    ],
+    route: [
+      for (final point in list('route'))
+        GpxTrackPoint(
+          latitude: point['latitude'] as double,
+          longitude: point['longitude'] as double,
+          time: time(point, 'timeMs'),
+          elevationMeters: point['elevation'] as double?,
+        ),
+    ],
+    heartRate: [
+      for (final reading in list('heartRate'))
+        HealthWorkoutHeartRate(
+          time: time(reading, 'timeMs'),
+          bpm: reading['bpm'] as int,
+        ),
+    ],
+  );
 }
 
 class _FakeHealth extends Health {

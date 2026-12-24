@@ -7,7 +7,8 @@ import 'package:health/health.dart';
 
 /// The method channel that saves a workout natively. Mirrored by
 /// `HealthWorkoutSaveChannel.swift` (`ios/Runner/Health`) and
-/// `HealthWorkoutSaveChannel.kt` (`android/app`).
+/// `HealthWorkoutSaveChannel.kt` (`android/app`), and pinned by
+/// test/fixtures/health_workout_save.json.
 abstract final class HealthWorkoutSaveChannelContract {
   static const String channelName = 'endurain/health_workout_save';
   static const String saveMethod = 'saveWorkout';

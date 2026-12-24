@@ -7,7 +7,8 @@ import HealthKit
 
 /// A recording the phone saves to Health, as Dart sends it. Mirrors
 /// `HealthWorkoutSaveChannelContract` in
-/// `lib/features/health/services/health_package_workout_save_adapter.dart`.
+/// `lib/features/health/services/health_package_workout_save_adapter.dart`,
+/// pinned by `test/fixtures/health_workout_save.json`.
 struct HealthWorkoutSavePayload: Equatable {
     static let payloadVersion = 1
 
@@ -96,6 +97,10 @@ final class HealthWorkoutSaveChannel {
     static let channelName = "endurain/health_workout_save"
     static let saveMethod = "saveWorkout"
 
+    static let errorInvalidArgument = "INVALID_ARGUMENT"
+    static let errorNotSupported = "NOT_SUPPORTED"
+    static let errorPermissionDenied = "PERMISSION_DENIED"
+
     private let healthStore: HKHealthStore
     private var channel: FlutterMethodChannel?
 
@@ -119,15 +124,15 @@ final class HealthWorkoutSaveChannel {
             return
         }
         guard let payload = Self.decode(call.arguments) else {
-            result(FlutterError(code: "INVALID_ARGUMENT", message: "Malformed workout payload", details: nil))
+            result(FlutterError(code: Self.errorInvalidArgument, message: "Malformed workout payload", details: nil))
             return
         }
         guard HKHealthStore.isHealthDataAvailable() else {
-            result(FlutterError(code: "NOT_SUPPORTED", message: nil, details: nil))
+            result(FlutterError(code: Self.errorNotSupported, message: nil, details: nil))
             return
         }
         guard healthStore.authorizationStatus(for: .workoutType()) == .sharingAuthorized else {
-            result(FlutterError(code: "PERMISSION_DENIED", message: nil, details: nil))
+            result(FlutterError(code: Self.errorPermissionDenied, message: nil, details: nil))
             return
         }
         Task {
@@ -153,7 +158,8 @@ final class HealthWorkoutSaveChannel {
         try await HealthWorkoutWriter.save(payload.content(), to: healthStore)
     }
 
-    private static func decode(_ arguments: Any?) -> HealthWorkoutSavePayload? {
+    /// The payload of a `saveWorkout` call, or nil when it is malformed.
+    static func decode(_ arguments: Any?) -> HealthWorkoutSavePayload? {
         guard let args = arguments as? [String: Any],
               (args["version"] as? NSNumber)?.intValue == HealthWorkoutSavePayload.payloadVersion,
               let id = args["id"] as? String,
