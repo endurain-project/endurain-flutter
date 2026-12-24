@@ -22,8 +22,8 @@ class HealthSaveSettingsRepository {
       _preferences.writeBool(key: _keyEnabled, value: enabled);
 
   /// Whether the app has asked for access to save workouts. It asks once on
-  /// its own, after the first recording; after that only when the user turns
-  /// saving on or taps to allow it.
+  /// its own, when a recording waits to be saved; after that only when the
+  /// user turns saving on or taps to allow it.
   Future<bool> isAccessRequested() =>
       _preferences.readBool(key: _keyAccessRequested);
 

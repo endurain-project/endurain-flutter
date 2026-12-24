@@ -68,7 +68,7 @@ class AppServices {
     // Lazy for the same reason: the health module depends on this one.
     queueHealthSave: (record) => _health.saveQueue.enqueue(record),
     isFileStillNeeded: (recordId) => _health.saveQueue.isPending(recordId),
-    onRecordingStored: () => _health.saveQueue.saveAfterRecording(),
+    onRecordingStored: () => _health.saveQueue.drainAskingForAccess(),
   );
   late final HealthModule _health = HealthModule(
     infra: _infra,
@@ -83,7 +83,7 @@ class AppServices {
     activity: _activity,
     readAccount: _auth.session.getConnectionProfile,
     accountChanges: _connectionChanges,
-    saveToHealth: () => _health.saveQueue.drain(),
+    saveToHealth: () => _health.saveQueue.drainAskingForAccess(),
   );
 
   // ── Session ────────────────────────────────────────────────────────────────

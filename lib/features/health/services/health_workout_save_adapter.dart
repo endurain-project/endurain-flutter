@@ -5,8 +5,11 @@ import 'package:endurain/features/health/models/health_workout_save.dart';
 ///
 /// Implementations never log coordinates or device identifiers.
 abstract class HealthWorkoutSaveAdapter {
-  /// Whether this platform has a Health store to save to.
-  bool get isSupported;
+  /// Whether this device has a Health store to save to: Health Connect may
+  /// be missing on Android.
+  ///
+  /// Throws when that cannot be told.
+  Future<bool> isAvailable();
 
   /// Whether Health has heart rate readings between [start] and [end], from
   /// any source.
@@ -27,7 +30,7 @@ class UnsupportedHealthWorkoutSaveAdapter implements HealthWorkoutSaveAdapter {
   const UnsupportedHealthWorkoutSaveAdapter();
 
   @override
-  bool get isSupported => false;
+  Future<bool> isAvailable() async => false;
 
   @override
   Future<bool> hasHeartRate({

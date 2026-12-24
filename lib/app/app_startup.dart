@@ -170,6 +170,9 @@ class AppStartup {
     // Run the automatic health imports the platform starts in the background
     // while the app is running on this engine, instead of on a headless one.
     unawaited(_services.health.listenForBackgroundSync());
+    // Save recordings whose save to Health is still pending, asking for access
+    // once if one waits for it: app resume alone would miss a cold launch.
+    unawaited(_services.health.saveQueue.drainAskingForAccess());
     // Pull any workout a paired companion watch finished while the app was
     // not running. Touching the coordinator also starts it listening for
     // watch push events; app resume alone would miss a cold launch.

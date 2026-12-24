@@ -4,6 +4,10 @@ import 'package:endurain/features/health/services/health_workout_save_adapter.da
 
 /// Records what is asked of it; failures are set by the test.
 class FakeHealthWorkoutSaveAdapter implements HealthWorkoutSaveAdapter {
+  bool available = true;
+
+  /// Makes [isAvailable] throw, as when the platform cannot be asked.
+  bool availabilityFails = false;
   bool healthHasHeartRate = false;
   bool heartRateReadFails = false;
   AppException? saveError;
@@ -12,7 +16,10 @@ class FakeHealthWorkoutSaveAdapter implements HealthWorkoutSaveAdapter {
   final List<HealthWorkoutSave> saved = [];
 
   @override
-  bool get isSupported => true;
+  Future<bool> isAvailable() async {
+    if (availabilityFails) throw StateError('no answer');
+    return available;
+  }
 
   @override
   Future<bool> hasHeartRate({

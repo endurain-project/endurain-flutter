@@ -1,4 +1,6 @@
+import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/services/platform/health_connect_settings_service.dart';
+import 'package:endurain/core/utils/error_localizations.dart';
 import 'package:endurain/features/health/models/health_access.dart';
 import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_data_kind.dart';
@@ -268,6 +270,33 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(service.installCount, 1);
+  });
+
+  testWidgets('shows a failed first load and tries again', (tester) async {
+    final service = FakeHealthAccessService(
+      access: HealthAccess(
+        sdkStatus: HealthSdkStatus.available,
+        write: allWrites,
+        read: allReads,
+      ),
+    )..nextError = const AppException(AppErrorCode.healthUnavailable);
+    await pumpScreen(tester, service);
+
+    expect(find.byType(AdaptiveLoadingIndicator), findsNothing);
+    expect(
+      find.text(
+        localizedErrorMessage(
+          const AppException(AppErrorCode.healthUnavailable),
+          l10n,
+        ),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text(l10n.tryAgain));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.healthAccessSaveSection), findsOneWidget);
   });
 
   testWidgets('says when Health is not available', (tester) async {

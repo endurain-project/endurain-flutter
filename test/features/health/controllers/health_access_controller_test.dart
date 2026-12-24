@@ -49,6 +49,7 @@ void main() {
         adapter: FakeHealthWorkoutSaveAdapter(),
         requestAccess: () async {},
         canSave: () async => false,
+        isAppOnScreen: () => true,
         localActivities: LocalActivityRepository(
           supportDirectoryProvider: () async => throw UnimplementedError(),
         ),

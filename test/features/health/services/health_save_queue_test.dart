@@ -11,7 +11,6 @@ import 'package:endurain/features/activity/repositories/local_activity_repositor
 import 'package:endurain/features/health/repositories/health_save_settings_repository.dart';
 import 'package:endurain/features/health/repositories/sqflite_health_save_store.dart';
 import 'package:endurain/features/health/services/health_save_queue.dart';
-import 'package:endurain/features/health/services/health_workout_save_adapter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -32,7 +31,9 @@ void main() {
   late int settledCount;
   late int requests;
   late bool grantOnRequest;
+  AppException? requestError;
   late bool writable;
+  late bool onScreen;
 
   setUp(() async {
     now = DateTime.utc(2026, 6, 3, 10);
@@ -49,7 +50,9 @@ void main() {
     settledCount = 0;
     requests = 0;
     grantOnRequest = false;
+    requestError = null;
     writable = false;
+    onScreen = true;
   });
 
   tearDown(() async {
@@ -61,13 +64,16 @@ void main() {
     store: store,
     settings: settings,
     adapter: adapter,
-    // Like HealthAccessService.requestAccess, which remembers the request.
+    // Like HealthAccessService.requestAccess, which remembers a request that
+    // completed.
     requestAccess: () async {
       requests++;
+      if (requestError case final error?) throw error;
       await settings.setAccessRequested();
       writable = grantOnRequest;
     },
     canSave: () async => writable,
+    isAppOnScreen: () => onScreen,
     localActivities: activities,
     backoff: RetryBackoff(random: () => 0),
     maxAttempts: maxAttempts,
@@ -181,18 +187,19 @@ void main() {
     });
 
     test('adds nothing where there is no Health store', () async {
-      final unsupported = HealthSaveQueue(
-        store: store,
-        settings: settings,
-        adapter: const UnsupportedHealthWorkoutSaveAdapter(),
-        requestAccess: () async {},
-        canSave: () async => false,
-        localActivities: activities,
-      );
+      adapter.available = false;
 
-      await unsupported.enqueue(await storeRecording('a'));
+      await queue().enqueue(await storeRecording('a'));
 
       expect(await pendingIds(), isEmpty);
+    });
+
+    test('adds a recording when the Health store cannot be checked', () async {
+      adapter.availabilityFails = true;
+
+      await queue().enqueue(await storeRecording('a'));
+
+      expect(await pendingIds(), ['a']);
     });
   });
 
@@ -290,6 +297,46 @@ void main() {
       expect(await pendingIds(), isEmpty);
     });
 
+    test('drops saves where there is no Health store', () async {
+      await queue().enqueue(await storeRecording('a'));
+      adapter.available = false;
+
+      await queue().drain();
+
+      expect(await pendingIds(), isEmpty);
+      expect(settledCount, 1, reason: 'the activity file can be deleted');
+    });
+
+    test('keeps saves when the Health store cannot be checked', () async {
+      await queue().enqueue(await storeRecording('a'));
+      adapter.availabilityFails = true;
+
+      await queue().drain();
+
+      expect(await pendingIds(), ['a']);
+    });
+
+    test('keeps saves when access is allowed while it is checked', () async {
+      final saves = HealthSaveQueue(
+        store: store,
+        settings: settings,
+        adapter: adapter,
+        requestAccess: () async {},
+        // Not allowed yet when read; the request completes right after.
+        canSave: () async {
+          await settings.setAccessRequested();
+          return false;
+        },
+        isAppOnScreen: () => onScreen,
+        localActivities: activities,
+      );
+      await saves.enqueue(await storeRecording('a'));
+
+      await saves.drain();
+
+      expect(await pendingIds(), ['a']);
+    });
+
     test('drops a save whose recording was deleted', () async {
       writable = true;
       await queue().enqueue(await storeRecording('a'));
@@ -340,19 +387,19 @@ void main() {
     });
   });
 
-  group('saveAfterRecording', () {
+  group('drainAskingForAccess', () {
     test('asks for access once, then saves', () async {
       grantOnRequest = true;
       await queue().enqueue(await storeRecording('a'));
 
-      await queue().saveAfterRecording();
+      await queue().drainAskingForAccess();
 
       expect(requests, 1);
       expect(await settings.isAccessRequested(), isTrue);
       expect(adapter.saved.single.id, 'a');
 
       await queue().enqueue(await storeRecording('b'));
-      await queue().saveAfterRecording();
+      await queue().drainAskingForAccess();
       expect(requests, 1);
       expect(adapter.saved.last.id, 'b');
     });
@@ -360,16 +407,58 @@ void main() {
     test('does not ask again after a refusal', () async {
       await queue().enqueue(await storeRecording('a'));
 
-      await queue().saveAfterRecording();
+      await queue().drainAskingForAccess();
       await queue().enqueue(await storeRecording('b'));
-      await queue().saveAfterRecording();
+      await queue().drainAskingForAccess();
 
       expect(requests, 1);
       expect(await pendingIds(), isEmpty);
     });
 
+    test('keeps saves and asks again after a failed request', () async {
+      requestError = const AppException(AppErrorCode.healthUnavailable);
+      await queue().enqueue(await storeRecording('a'));
+
+      await queue().drainAskingForAccess();
+
+      expect(await pendingIds(), ['a']);
+
+      requestError = null;
+      grantOnRequest = true;
+      await queue().drainAskingForAccess();
+
+      expect(requests, 2);
+      expect(adapter.saved.single.id, 'a');
+    });
+
+    test('waits for the app to be on screen before asking', () async {
+      grantOnRequest = true;
+      onScreen = false;
+      await queue().enqueue(await storeRecording('a'));
+
+      await queue().drainAskingForAccess();
+
+      expect(requests, 0);
+      expect(await pendingIds(), ['a']);
+
+      onScreen = true;
+      await queue().drainAskingForAccess();
+
+      expect(requests, 1);
+      expect(adapter.saved.single.id, 'a');
+    });
+
+    test('does not ask where there is no Health store', () async {
+      await queue().enqueue(await storeRecording('a'));
+      adapter.available = false;
+
+      await queue().drainAskingForAccess();
+
+      expect(requests, 0);
+    });
+
     test('does not ask while nothing is pending', () async {
-      await queue().saveAfterRecording();
+      await queue().drainAskingForAccess();
 
       expect(requests, 0);
       expect(await settings.isAccessRequested(), isFalse);

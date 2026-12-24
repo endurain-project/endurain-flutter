@@ -75,7 +75,15 @@ class HealthPackageWorkoutSaveAdapter implements HealthWorkoutSaveAdapter {
   Future<void> _ensureConfigured() => _configureOnce ??= _health.configure();
 
   @override
-  bool get isSupported => true;
+  Future<bool> isAvailable() async {
+    if (defaultTargetPlatform == TargetPlatform.iOS) return true;
+    final status = await _health.getHealthConnectSdkStatus();
+    // The plugin replies null when the check itself failed.
+    if (status == null) {
+      throw const AppException(AppErrorCode.healthUnavailable);
+    }
+    return status == HealthConnectSdkStatus.sdkAvailable;
+  }
 
   @override
   Future<bool> hasHeartRate({

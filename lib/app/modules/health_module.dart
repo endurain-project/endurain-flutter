@@ -23,6 +23,7 @@ import 'package:endurain/features/health/services/health_workout_file_builder.da
 import 'package:endurain/features/health/services/health_workout_save_adapter.dart';
 import 'package:endurain/features/health/services/heart_rate_series_reader.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:health/health.dart';
 
 /// Wires the Health platform sync feature (Apple HealthKit / Android Health
@@ -121,6 +122,8 @@ class HealthModule {
     adapter: _workoutSaveAdapter,
     requestAccess: accessService.requestAccess,
     canSave: accessService.canSave,
+    isAppOnScreen: () =>
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
     localActivities: _activity.localActivities,
     onSavesSettled: _activity.uploadQueue.drain,
     diagnostics: _infra.diagnostics,

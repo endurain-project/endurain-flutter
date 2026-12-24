@@ -61,6 +61,46 @@ void main() {
     });
   });
 
+  group('HealthPackageWorkoutSaveAdapter availability', () {
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    for (final (status, expected) in [
+      (HealthConnectSdkStatus.sdkAvailable, isTrue),
+      (HealthConnectSdkStatus.sdkUnavailable, isFalse),
+      (HealthConnectSdkStatus.sdkUnavailableProviderUpdateRequired, isFalse),
+    ]) {
+      test('follows Health Connect on Android: ${status.name}', () async {
+        final adapter = HealthPackageWorkoutSaveAdapter(
+          health: _FakeHealth(sdkStatus: status),
+        );
+
+        expect(await adapter.isAvailable(), expected);
+      });
+    }
+
+    test('throws when Health Connect gives no status', () async {
+      final adapter = HealthPackageWorkoutSaveAdapter(health: _FakeHealth());
+
+      await expectLater(
+        adapter.isAvailable(),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.code,
+            'code',
+            AppErrorCode.healthUnavailable,
+          ),
+        ),
+      );
+    });
+
+    test('is always there on iOS', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final adapter = HealthPackageWorkoutSaveAdapter(health: _FakeHealth());
+
+      expect(await adapter.isAvailable(), isTrue);
+    });
+  });
+
   group('HealthPackageWorkoutSaveAdapter heart rate', () {
     test('reads at most one reading in the workout time', () async {
       final health = _FakeHealth(heartRate: true);
@@ -146,7 +186,7 @@ void main() {
     test('has no heart rate and cannot save', () async {
       const adapter = UnsupportedHealthWorkoutSaveAdapter();
 
-      expect(adapter.isSupported, isFalse);
+      expect(await adapter.isAvailable(), isFalse);
       expect(
         await adapter.hasHeartRate(start: workout.start, end: workout.end),
         isFalse,
@@ -166,10 +206,13 @@ void main() {
 }
 
 class _FakeHealth extends Health {
-  _FakeHealth({this.heartRate = false});
+  _FakeHealth({this.heartRate = false, this.sdkStatus});
 
   /// Whether a heart rate read finds a reading.
   final bool heartRate;
+
+  /// What Health Connect's status check returns; null when it failed.
+  final HealthConnectSdkStatus? sdkStatus;
 
   int configureCallCount = 0;
   int? lastReadLimit;
@@ -177,6 +220,10 @@ class _FakeHealth extends Health {
 
   @override
   Future<void> configure() async => configureCallCount++;
+
+  @override
+  Future<HealthConnectSdkStatus?> getHealthConnectSdkStatus() async =>
+      sdkStatus;
 
   @override
   Future<List<HealthDataPoint>> getHealthDataFromTypes({

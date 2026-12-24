@@ -280,7 +280,8 @@ On Android, the manifest declares these Health Connect permissions:
 - `WRITE_EXERCISE`, `WRITE_EXERCISE_ROUTE`, `WRITE_DISTANCE` and
   `WRITE_HEART_RATE`, to save the workouts recorded in Endurain (and on Wear OS)
   with their route, distance and heart rate. Endurain asks for them once, after
-  the first recording, and saves whatever subset the user allows.
+  the first recording on the phone or Wear OS, and saves whatever subset the
+  user allows.
 
 Endurain does not request `READ_STEPS` or `READ_TOTAL_CALORIES_BURNED`:
 nothing in the app uses step counts or calories, and Google Play rejects Health

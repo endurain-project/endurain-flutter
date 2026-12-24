@@ -104,9 +104,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       if (_services.config.healthSyncEnabled) {
         unawaited(_autoSyncHealthOnResume());
       }
-      // Save recordings whose save to Health is still pending. Never asks
-      // for access and never throws.
-      unawaited(_services.health.saveQueue.drain());
+      // Save recordings whose save to Health is still pending, asking for
+      // access once if one waits for it: a watch workout may have arrived
+      // while the app was in the background. Never throws.
+      unawaited(_services.health.saveQueue.drainAskingForAccess());
       // Reconnect any remembered heart-rate, power, and cadence sensors that
       // may have dropped while backgrounded. Best-effort and self-guarded: each
       // no-ops when none is paired, Bluetooth is off, or a recording currently

@@ -90,7 +90,13 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
         return AdaptiveScaffold(
           title: l10n.healthAccessScreenTitle,
           body: access == null
-              ? const Center(child: AdaptiveLoadingIndicator())
+              ? switch (_controller.error) {
+                  null => const Center(child: AdaptiveLoadingIndicator()),
+                  final error => _LoadFailedBody(
+                    message: localizedErrorMessage(error, l10n),
+                    onRetry: _controller.load,
+                  ),
+                }
               : switch (access.sdkStatus) {
                   HealthSdkStatus.unsupported => _CenteredMessage(
                     message: l10n.healthSyncUnsupported,
@@ -263,6 +269,33 @@ class _CenteredMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(child: AdaptiveEmptyStateText(message: message));
+  }
+}
+
+class _LoadFailedBody extends StatelessWidget {
+  const _LoadFailedBody({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(UIConstants.paddingStandard),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AdaptiveEmptyStateText(message: message),
+            const SizedBox(height: UIConstants.paddingStandard),
+            AdaptiveButton(
+              label: AppLocalizations.of(context)!.tryAgain,
+              onPressed: onRetry,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

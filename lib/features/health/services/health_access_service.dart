@@ -37,6 +37,8 @@ class HealthAccessService {
   /// whichever screen asked.
   final Future<void> Function()? _onAccessRequested;
 
+  Future<bool>? _pendingRequest;
+
   /// Reads what the app may do now, without asking the user anything.
   Future<HealthAccess> load() async {
     if (!_healthSyncEnabled) {
@@ -75,22 +77,29 @@ class HealthAccessService {
   /// allowed, and the request changed nothing, as when Health Connect no
   /// longer shows its dialog after two denials.
   ///
+  /// A call made while a request is showing shares it: closing the platform's
+  /// dialog also returns to the app, which may ask on its own.
+  ///
   /// Throws [AppException] with [AppErrorCode.healthUnavailable] when the
   /// health platform cannot be reached.
-  Future<bool> requestAccess() async {
+  Future<bool> requestAccess() =>
+      _pendingRequest ??= _request().whenComplete(() => _pendingRequest = null);
+
+  Future<bool> _request() async {
     if (!_healthSyncEnabled) return false;
     final before = await load();
-    try {
-      await _saveSettings.setAccessRequested();
-    } catch (_) {
-      // Asking still goes ahead; the flag only stops the automatic prompt.
-    }
     try {
       await _access.request();
     } on AppException {
       rethrow;
     } catch (e) {
       throw AppException(AppErrorCode.healthUnavailable, cause: e);
+    }
+    // Only now: once this is set, saves without access are dropped.
+    try {
+      await _saveSettings.setAccessRequested();
+    } catch (_) {
+      // The request went through; without the flag the app may ask again.
     }
     final after = await load();
     _diagnostics.recordBreadcrumbSync(

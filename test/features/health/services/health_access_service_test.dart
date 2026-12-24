@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
@@ -186,6 +188,36 @@ void main() {
         ),
       );
       expect(drained, 0);
+      expect(
+        await saveSettings.isAccessRequested(),
+        isFalse,
+        reason: 'the user was not asked',
+      );
+    });
+
+    test('shares one request between overlapping callers', () async {
+      final dialog = Completer<void>();
+      access
+        ..requestGate = dialog.future
+        ..read = reportedReads({HealthDataKind.workouts});
+      final shared = service();
+
+      final results = Future.wait([
+        shared.requestAccess(),
+        shared.requestAccess(),
+      ]);
+      await pumpEventQueue();
+
+      expect(await saveSettings.isAccessRequested(), isFalse);
+
+      dialog.complete();
+
+      expect(await results, [true, true]);
+      expect(access.requestCount, 1);
+      expect(await saveSettings.isAccessRequested(), isTrue);
+
+      await shared.requestAccess();
+      expect(access.requestCount, 2, reason: 'a later request asks again');
     });
 
     test('asks for nothing when the feature is off', () async {
