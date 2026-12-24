@@ -78,6 +78,15 @@ class HealthSyncSettingsRepository {
     ]);
   }
 
+  /// Deletes the settings of every profile that ever used this device.
+  Future<void> clearAll() {
+    return Future.wait([
+      _preferences.deleteAllScoped(prefix: _keyAutoSync),
+      _storage.deleteAllScoped(prefix: _keyConnected),
+      _storage.deleteAllScoped(prefix: _keyWorkoutChangesToken),
+    ]);
+  }
+
   /// Moves both settings of [fromProfileId] onto [toProfileId], used when an
   /// account changes its profile id (the integer-to-UUID switch of Endurain
   /// v0.21). A value [toProfileId] already has is kept.

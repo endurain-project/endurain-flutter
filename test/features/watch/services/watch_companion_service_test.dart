@@ -82,6 +82,16 @@ class FakeWatchTransport implements WatchTransportAdapter {
     if (!_firstAcknowledgement.isCompleted) _firstAcknowledgement.complete();
   }
 
+  bool failDiscard = false;
+
+  @override
+  Future<void> discardHandoffs() async {
+    if (failDiscard) {
+      throw StateError('discard failed');
+    }
+    handoffs = [];
+  }
+
   @override
   Future<void> dispose() async {
     disposed = true;
@@ -473,7 +483,7 @@ void main() {
     await service.dispose();
   });
 
-  test('discarding acknowledges every pending session unstored', () async {
+  test('discarding drops every pending session unstored', () async {
     final transport = FakeWatchTransport(
       handoffs: [
         buildHandoff(),
@@ -488,7 +498,7 @@ void main() {
 
     await service.discardPendingSessions();
 
-    expect(transport.acknowledged, ['watch_session_1', 'watch_session_2']);
+    expect(transport.handoffs, isEmpty);
     expect(await repository.count(), 0);
     await service.dispose();
   });
@@ -508,22 +518,22 @@ void main() {
     final discard = service.discardPendingSessions();
     await pumpEventQueue();
 
-    // The discard has not read the inbox while the sync still holds it.
-    expect(transport.drainCount, 1);
+    // The discard leaves the inbox alone while the sync still holds it.
+    expect(transport.handoffs, hasLength(1));
 
     transport.drainGate = null;
     gate.complete();
     await sync;
     await discard;
 
-    expect(transport.drainCount, 2);
+    expect(transport.handoffs, isEmpty);
     expect(await repository.count(), 1);
     await service.dispose();
   });
 
   test('a transport failure fails the discard', () async {
     final service = WatchCompanionService(
-      transport: FakeWatchTransport(failDrain: true),
+      transport: FakeWatchTransport()..failDiscard = true,
       ingestionService: ingestion,
       readSettings: readSettings,
     );

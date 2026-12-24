@@ -57,6 +57,18 @@ class ActivityUploadFiles {
   /// The folder of the temporary directory the built files go in.
   static const String directoryName = 'activity_uploads';
 
+  Future<Directory> _directory() async => Directory(
+    '${(await _temporaryDirectoryProvider()).path}'
+    '${Platform.pathSeparator}$directoryName',
+  );
+
+  /// Deletes every built file, those included that an upload cut short by the
+  /// app closing left behind.
+  Future<void> deleteAll() async {
+    final directory = await _directory();
+    if (directory.existsSync()) await directory.delete(recursive: true);
+  }
+
   /// Throws [AppErrorCode.activityLocalGpxMissing] when the stored file is
   /// gone, and [AppErrorCode.activityUploadFailed] when the TCX cannot be
   /// built from it.
@@ -73,10 +85,7 @@ class ActivityUploadFiles {
     }
     File? file;
     try {
-      final directory = Directory(
-        '${(await _temporaryDirectoryProvider()).path}'
-        '${Platform.pathSeparator}$directoryName',
-      );
+      final directory = await _directory();
       await directory.create(recursive: true);
       // Named as the stored file is, whose name is already safe.
       final gpxName = record.activityFileName;

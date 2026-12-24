@@ -30,6 +30,7 @@ import 'package:endurain/features/activity/repositories/start_countdown_settings
 import 'package:endurain/features/activity/services/activity_finalizer.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
+import 'package:endurain/features/activity/services/activity_upload_file.dart';
 import 'package:endurain/features/activity/services/activity_upload_queue.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
 import 'package:endurain/features/activity/services/audio_announcement_preview_adapter.dart';
@@ -96,7 +97,11 @@ class ActivityModule {
     expectedProfileId: expectedProfileId,
   );
 
+  /// The files built for uploads, in the temporary directory.
+  late final ActivityUploadFiles uploadFiles = ActivityUploadFiles();
+
   late final ActivityUploadService upload = ActivityUploadService(
+    uploadFiles: uploadFiles,
     uploadFile: _auth.apiClient.uploadFile,
     config: ActivityUploadConfig.fromEndpoints(_infra.endpoints),
     retryPolicy: const ActivityUploadRetryPolicy(maxAttempts: 3),

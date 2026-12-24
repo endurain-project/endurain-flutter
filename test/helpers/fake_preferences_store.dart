@@ -22,4 +22,9 @@ class _InMemoryPreferencesBackend implements AppPreferencesBackend {
   Future<void> delete(String key) async {
     _map.remove(key);
   }
+
+  @override
+  Future<void> deleteWhere(bool Function(String key) test) async {
+    _map.removeWhere((key, _) => test(key));
+  }
 }

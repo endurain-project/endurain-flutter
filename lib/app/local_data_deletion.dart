@@ -1,13 +1,13 @@
 import 'package:endurain/core/models/app_exception.dart';
-import 'package:endurain/core/models/auth_session.dart';
 
 /// Signs out and deletes what the app stored on this device for the people
 /// who used it, so whoever uses the device next does not see their tracks.
 ///
-/// Deleted: the local activities and their activity files, the health-import
-/// records and every profile's Health Sync settings, the sessions waiting in
-/// the companion-watch inbox and the ledger of those already received, the
-/// pre-v0.21 profile aliases, and the diagnostics report.
+/// Deleted: the local activities, their activity files and the files built
+/// for uploads, the health-import records and every profile's Health Sync
+/// settings, the sessions waiting in the companion-watch inbox and the ledger
+/// of those already received, the pre-v0.21 profile aliases, and the
+/// diagnostics report.
 /// Kept: device settings (language, units, map tiles, sensor pairings,
 /// recording preferences) and the server URL.
 ///
@@ -17,11 +17,11 @@ import 'package:endurain/core/models/auth_session.dart';
 class LocalDataDeletion {
   LocalDataDeletion({
     required this._isRecordingInProgress,
-    required this._readActiveProfile,
     required this._signOut,
     required this._discardWatchSessions,
     required this._deleteHealthData,
     required this._deleteActivities,
+    required this._deleteUploadFiles,
     required this._clearWatchLedger,
     required this._clearLegacyProfileAliases,
     required this._clearDiagnostics,
@@ -30,17 +30,14 @@ class LocalDataDeletion {
   /// Whether a recording is active, stopping, or stopped and recoverable;
   /// its track would be stored after the delete.
   final bool Function() _isRecordingInProgress;
-  final Future<ConnectionProfile?> Function() _readActiveProfile;
 
   /// Signs out of the server and clears the local session; returns whether
   /// the server-side sign-out succeeded.
   final Future<bool> Function() _signOut;
   final Future<void> Function() _discardWatchSessions;
-
-  /// Takes the id of the profile that signed out, whose Health Sync settings
-  /// may exist without any import.
-  final Future<void> Function(String? signedOutProfileId) _deleteHealthData;
+  final Future<void> Function() _deleteHealthData;
   final Future<void> Function() _deleteActivities;
+  final Future<void> Function() _deleteUploadFiles;
   final Future<void> Function() _clearWatchLedger;
   final Future<void> Function() _clearLegacyProfileAliases;
   final Future<void> Function() _clearDiagnostics;
@@ -56,13 +53,6 @@ class LocalDataDeletion {
     if (_isRecordingInProgress()) {
       throw const AppException(AppErrorCode.localDataDeleteRecordingInProgress);
     }
-    // Read before signing out, which clears it. An unreadable session must
-    // not block the delete; the other profiles' data is still found.
-    final profile = await _readActiveProfile().then<ConnectionProfile?>(
-      (value) => value,
-      onError: (Object _) => null,
-    );
-
     Object? firstError;
     StackTrace? firstStackTrace;
     var signedOutOfServer = false;
@@ -77,8 +67,9 @@ class LocalDataDeletion {
     // whose activities the activity step then deletes.
     for (final step in <Future<void> Function()>[
       _discardWatchSessions,
-      () => _deleteHealthData(profile?.id),
+      _deleteHealthData,
       _deleteActivities,
+      _deleteUploadFiles,
       _clearWatchLedger,
       _clearLegacyProfileAliases,
       _clearDiagnostics,

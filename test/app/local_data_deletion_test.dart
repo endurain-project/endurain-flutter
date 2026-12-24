@@ -1,26 +1,17 @@
 import 'package:endurain/app/local_data_deletion.dart';
 import 'package:endurain/core/models/app_exception.dart';
-import 'package:endurain/core/models/auth_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const profile = ConnectionProfile(
-    id: 'https://example.test#user',
-    origin: 'https://example.test',
-    kind: ConnectionKind.selfHosted,
-  );
-
   group('LocalDataDeletion', () {
     late List<String> calls;
     late bool recording;
-    late ConnectionProfile? activeProfile;
     late Future<bool> Function() signOut;
     late Set<String> failingSteps;
 
     setUp(() {
       calls = <String>[];
       recording = false;
-      activeProfile = profile;
       signOut = () async {
         calls.add('signOut');
         return true;
@@ -37,16 +28,11 @@ void main() {
 
     LocalDataDeletion deletion() => LocalDataDeletion(
       isRecordingInProgress: () => recording,
-      readActiveProfile: () async {
-        calls.add('readProfile');
-        return activeProfile;
-      },
       signOut: () => signOut(),
       discardWatchSessions: step('discardWatchSessions'),
-      deleteHealthData: (profileId) async {
-        calls.add('deleteHealthData:$profileId');
-      },
+      deleteHealthData: step('deleteHealthData'),
       deleteActivities: step('deleteActivities'),
+      deleteUploadFiles: step('deleteUploadFiles'),
       clearWatchLedger: step('clearWatchLedger'),
       clearLegacyProfileAliases: step('clearLegacyProfileAliases'),
       clearDiagnostics: step('clearDiagnostics'),
@@ -57,11 +43,11 @@ void main() {
 
       expect(signedOutOfServer, isTrue);
       expect(calls, [
-        'readProfile',
         'signOut',
         'discardWatchSessions',
-        'deleteHealthData:${profile.id}',
+        'deleteHealthData',
         'deleteActivities',
+        'deleteUploadFiles',
         'clearWatchLedger',
         'clearLegacyProfileAliases',
         'clearDiagnostics',
@@ -88,15 +74,6 @@ void main() {
         ),
       );
       expect(calls, isEmpty);
-    });
-
-    test('an unreadable session still deletes the data', () async {
-      activeProfile = null;
-
-      await deletion().signOutAndDelete();
-
-      expect(calls, contains('deleteHealthData:null'));
-      expect(calls.last, 'clearDiagnostics');
     });
 
     test('a failed step still runs the others, then reports it', () async {

@@ -79,6 +79,23 @@ final class HandoffFileStore: Sendable {
     func entries() throws -> [Entry] {
         lock.lock()
         defer { lock.unlock() }
+        return try storedEntries()
+    }
+
+    /// Deletes every file, those that name no session included, and returns
+    /// the ids of the sessions that were stored.
+    func removeAll() throws -> [String] {
+        lock.lock()
+        defer { lock.unlock() }
+        let sessionIds = try storedEntries().map { $0.sessionId }
+        if fileManager.fileExists(atPath: directory.path) {
+            try fileManager.removeItem(at: directory)
+        }
+        return sessionIds
+    }
+
+    /// Called with [lock] held.
+    private func storedEntries() throws -> [Entry] {
         guard fileManager.fileExists(atPath: directory.path) else {
             return []
         }

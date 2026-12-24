@@ -68,6 +68,20 @@ class HandoffFileStore(val directory: File) {
         return stale.map { it.sessionId }
     }
 
+    /**
+     * Deletes every file, those that name no session included, and returns
+     * the ids of the sessions that were stored.
+     */
+    @Throws(IOException::class)
+    fun clear(): List<String> =
+        synchronized(lock) {
+            val sessionIds = entries().map { it.sessionId }
+            if (!directory.deleteRecursively()) {
+                throw IOException("Could not empty ${directory.name}")
+            }
+            sessionIds
+        }
+
     companion object {
         private const val EXTENSION = "json"
 

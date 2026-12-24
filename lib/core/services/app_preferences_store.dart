@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:endurain/core/utils/private_storage_paths.dart';
+import 'package:endurain/core/utils/scoped_storage_key.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -138,6 +139,13 @@ class AppPreferencesStore {
     await _backend.delete(key);
   }
 
+  /// Removes the values stored under [prefix] for every scope (see
+  /// [scopedStorageKey]).
+  Future<void> deleteAllScoped({required String prefix}) async {
+    await _ensureMigrated();
+    await _backend.deleteWhere((key) => isScopedStorageKeyOf(prefix, key));
+  }
+
   Future<void> _migrateLegacyPreferences() async {
     if (await _backend.read(_migrationKey) != null) {
       return;
@@ -185,6 +193,9 @@ abstract interface class AppPreferencesBackend {
   Future<void> write(String key, String value);
 
   Future<void> delete(String key);
+
+  /// Removes every key that passes [test].
+  Future<void> deleteWhere(bool Function(String key) test);
 }
 
 /// [AppPreferencesBackend] keeping every preference in one JSON file in the
@@ -234,6 +245,11 @@ final class PrivateFilePreferencesBackend implements AppPreferencesBackend {
 
   @override
   Future<void> delete(String key) => _update((values) => values.remove(key));
+
+  @override
+  Future<void> deleteWhere(bool Function(String key) test) {
+    return _update((values) => values.removeWhere((key, _) => test(key)));
+  }
 
   Future<Map<String, String>> _load() {
     return _values ??= _loadAndMovePlatformValues().catchError((

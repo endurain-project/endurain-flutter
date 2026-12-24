@@ -17,8 +17,7 @@ class FakeHealthAutoSyncService implements HealthAutoSyncService {
   Future<bool> syncInBackground() async => true;
 
   @override
-  Future<void> deleteLocalData({required String? signedOutProfileId}) async =>
-      enabled = false;
+  Future<void> deleteLocalData() async => enabled = false;
 
   @override
   void dispose() {}

@@ -106,6 +106,20 @@ class HandoffFileStoreTest {
     }
 
     @Test
+    fun clearDeletesEveryFileAndNamesTheSessions() {
+        store.save("{broken".toByteArray(), "broken")
+        store.save(ByteArray(0), "s")
+        File(directory, "zz.json").writeText("") // no session id in the name
+
+        assertEquals(setOf("broken", "s"), store.clear().toSet())
+
+        assertTrue(directory.listFiles().isNullOrEmpty())
+        assertTrue(store.clear().isEmpty())
+        store.save(ByteArray(0), "next")
+        assertEquals(listOf("next"), store.entries().map { it.sessionId })
+    }
+
+    @Test
     fun ignoresForeignFiles() {
         directory.mkdirs()
         File(directory, "notes.txt").writeText("")
@@ -202,6 +216,43 @@ class WatchTransportChannelTest {
         assertTrue(result.succeeded)
         assertTrue(inbox.entries().isEmpty())
         assertEquals(listOf("s"), link.acknowledged)
+    }
+
+    @Test
+    fun discardEmptiesTheInboxAndLetsTheWatchDropItsCopies() {
+        inbox.save(envelope("stored"), "stored")
+        inbox.save("{broken".toByteArray(), "broken")
+        // Published but never stored here: too large, or from a newer app.
+        link.publishedSessions = listOf("stored", "not stored")
+
+        val result = call("discardHandoffs", mapOf("version" to WatchProtocol.PAYLOAD_VERSION))
+
+        assertTrue(result.succeeded)
+        assertTrue(inbox.entries().isEmpty())
+        assertEquals(listOf("broken", "not stored", "stored"), link.acknowledged.sorted())
+    }
+
+    @Test
+    fun discardNeedsNoWatchOnAPhoneWithoutTheWearService() {
+        inbox.save(envelope("s"), "s")
+        link.publishedSessions = null
+
+        val result = call("discardHandoffs", mapOf("version" to WatchProtocol.PAYLOAD_VERSION))
+
+        assertTrue(result.succeeded)
+        assertTrue(inbox.entries().isEmpty())
+        assertTrue(link.acknowledged.isEmpty())
+    }
+
+    @Test
+    fun discardReportsAWatchLinkThatFails() {
+        inbox.save(envelope("s"), "s")
+        link.failure = IllegalStateException("timed out")
+
+        val result = call("discardHandoffs", mapOf("version" to WatchProtocol.PAYLOAD_VERSION))
+
+        assertEquals(WatchTransportChannel.ERROR_STORE_READ_FAILED, result.errorCode)
+        assertTrue(inbox.entries().isEmpty())
     }
 
     @Test
@@ -373,6 +424,8 @@ class WatchTransportChannelTest {
         var pending: Map<String, ByteArray> = emptyMap()
         val acknowledged = mutableListOf<String>()
         val published = mutableListOf<WatchSettings>()
+        var publishedSessions: List<String>? = emptyList()
+        var failure: Exception? = null
 
         override fun linkStatus(): String = status
 
@@ -382,6 +435,11 @@ class WatchTransportChannelTest {
 
         override fun pullPendingHandoffs(inbox: HandoffFileStore) {
             pending.forEach { (id, data) -> inbox.save(data, id) }
+        }
+
+        override fun publishedSessionIds(): List<String>? {
+            failure?.let { throw it }
+            return publishedSessions
         }
 
         override fun acknowledge(sessionId: String) {

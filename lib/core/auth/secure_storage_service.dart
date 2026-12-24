@@ -142,6 +142,26 @@ class SecureStorageService {
     }
   }
 
+  /// Deletes the values stored under [prefix] for every scope (see
+  /// [scopedStorageKey]).
+  ///
+  /// The platform lists keys only together with their values, so this throws
+  /// [AppErrorCode.secureStorageReadFailed] when a stored value is unreadable.
+  Future<void> deleteAllScoped({required String prefix}) async {
+    final List<String> keys;
+    try {
+      keys = [
+        for (final key in (await _storage.readAll()).keys)
+          if (isScopedStorageKeyOf(prefix, key)) key,
+      ];
+    } catch (e) {
+      throw AppException(AppErrorCode.secureStorageReadFailed, cause: e);
+    }
+    for (final key in keys) {
+      await delete(key: key);
+    }
+  }
+
   // Server-specific methods
   //
   // The URL is mirrored to [_preferences] so a secure-storage failure or reset

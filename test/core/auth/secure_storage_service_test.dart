@@ -21,6 +21,21 @@ class _ThrowingStorage extends Fake implements FlutterSecureStorage {
   }
 }
 
+/// Fake [FlutterSecureStorage] whose [readAll] always throws.
+class _ThrowingReadAllStorage extends Fake implements FlutterSecureStorage {
+  @override
+  Future<Map<String, String>> readAll({
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    throw Exception('keychain unavailable');
+  }
+}
+
 /// Fake [FlutterSecureStorage] whose [write] always throws.
 class _ThrowingWriteStorage extends Fake implements FlutterSecureStorage {
   @override
@@ -438,6 +453,24 @@ void main() {
       });
     });
 
+    test('deleteAllScoped reports storage it cannot read', () async {
+      final storage = SecureStorageService(
+        storage: _ThrowingReadAllStorage(),
+        preferences: AppPreferencesStore(backend: _MemoryBackend()),
+      );
+
+      await expectLater(
+        storage.deleteAllScoped(prefix: 'health_connected'),
+        throwsA(
+          isA<AppException>().having(
+            (error) => error.code,
+            'code',
+            AppErrorCode.secureStorageReadFailed,
+          ),
+        ),
+      );
+    });
+
     test('resetAll removes every secure value', () async {
       FlutterSecureStorage.setMockInitialValues(<String, String>{
         'a': '1',
@@ -481,6 +514,10 @@ class _MemoryBackend implements AppPreferencesBackend {
 
   @override
   Future<void> delete(String key) async => _values.remove(key);
+
+  @override
+  Future<void> deleteWhere(bool Function(String key) test) async =>
+      _values.removeWhere((key, _) => test(key));
 }
 
 class _FailingBackend implements AppPreferencesBackend {
@@ -493,6 +530,10 @@ class _FailingBackend implements AppPreferencesBackend {
 
   @override
   Future<void> delete(String key) async => throw StateError('unavailable');
+
+  @override
+  Future<void> deleteWhere(bool Function(String key) test) async =>
+      throw StateError('unavailable');
 }
 
 class _RecordingDiagnostics implements DiagnosticsRecorder {

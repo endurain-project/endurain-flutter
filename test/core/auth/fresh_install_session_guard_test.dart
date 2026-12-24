@@ -18,6 +18,10 @@ class _MemoryBackend implements AppPreferencesBackend {
 
   @override
   Future<void> delete(String key) async => values.remove(key);
+
+  @override
+  Future<void> deleteWhere(bool Function(String key) test) async =>
+      values.removeWhere((key, _) => test(key));
 }
 
 void main() {

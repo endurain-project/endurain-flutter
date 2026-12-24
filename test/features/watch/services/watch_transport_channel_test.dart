@@ -195,6 +195,37 @@ void main() {
       );
     });
 
+    test('discards the inbox natively and reports a failure', () async {
+      final calls = <MethodCall>[];
+      messenger.setMockMethodCallHandler(methodChannel, (call) async {
+        calls.add(call);
+        return null;
+      });
+      final transport = MethodChannelWatchTransport();
+
+      await transport.discardHandoffs();
+
+      expect(
+        calls.single.method,
+        WatchTransportChannelContract.discardHandoffs,
+      );
+      expect(calls.single.arguments, {
+        WatchTransportChannelContract.argVersion:
+            WatchTransportChannelContract.payloadVersion,
+      });
+
+      messenger.setMockMethodCallHandler(
+        methodChannel,
+        (_) async => throw PlatformException(
+          code: WatchTransportChannelContract.errorStoreReadFailed,
+        ),
+      );
+      await expectLater(
+        transport.discardHandoffs(),
+        throwsA(isA<PlatformException>()),
+      );
+    });
+
     test('does not activate the event stream when unsupported', () async {
       final calls = <MethodCall>[];
       messenger.setMockMethodCallHandler(methodChannel, (call) async {
@@ -218,6 +249,7 @@ void main() {
       expect(await transport.drainPendingHandoffs(), isEmpty);
       expect(await transport.events.toList(), isEmpty);
       await expectLater(transport.acknowledgeHandoff('session_1'), completes);
+      await expectLater(transport.discardHandoffs(), completes);
     });
 
     test('keeps the push stream alive after a probe failure', () async {

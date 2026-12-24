@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - On Android, a Wear OS workout now makes the app ask for access to Health Connect, right away if the app is open and otherwise the next time you open it. Such workouts waited unsaved until you made a recording on the phone.
 - On an Android phone without Health Connect, recordings no longer pile up waiting to be saved to it, which kept their files on the phone even when you do not keep uploaded files.
 - The Health access screen shows an error and a "Try again" button when it cannot read the access, instead of loading forever.
+- "Logout and delete local data" now also deletes watch workouts the app cannot read, a file left behind by an interrupted upload, and the Health import settings of every account used on the phone.
+- On an Android phone without Wear OS support, "Logout and delete local data" no longer reports that some data could not be deleted when everything was.
 
 ## [v0.15.1+32] - 2026-12-23
 

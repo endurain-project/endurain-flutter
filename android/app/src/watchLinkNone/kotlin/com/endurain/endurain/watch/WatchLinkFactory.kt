@@ -20,6 +20,8 @@ private object UnsupportedWatchLink : WatchLink {
 
     override fun pullPendingHandoffs(inbox: HandoffFileStore) {}
 
+    override fun publishedSessionIds(): List<String>? = null
+
     override fun acknowledge(sessionId: String) {}
 
     override fun publishSettings(settings: WatchSettings) {}

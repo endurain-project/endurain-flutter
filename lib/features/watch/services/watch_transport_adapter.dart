@@ -27,6 +27,10 @@ abstract class WatchTransportAdapter {
   /// native side (and in turn the watch) to drop its copy.
   Future<void> acknowledgeHandoff(String sessionId);
 
+  /// Drops every session waiting on the phone, those it cannot read included,
+  /// and lets the watch drop its copies.
+  Future<void> discardHandoffs();
+
   /// Sends [settings] to the paired watch, which keeps the latest and applies
   /// them to the next workout it records.
   Future<void> publishSettings(WatchSettings settings);
@@ -49,6 +53,9 @@ class UnsupportedWatchTransport implements WatchTransportAdapter {
 
   @override
   Future<void> acknowledgeHandoff(String sessionId) async {}
+
+  @override
+  Future<void> discardHandoffs() async {}
 
   @override
   Future<void> publishSettings(WatchSettings settings) async {}

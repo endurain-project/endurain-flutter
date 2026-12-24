@@ -127,6 +127,11 @@ android {
             kotlin.srcDir("../watch_shared/common/kotlin")
             kotlin.srcDir("$watchLinkSourceDir/kotlin")
         }
+        if (watchLinkEnabled) {
+            getByName("test") {
+                kotlin.srcDir("src/testWatchLinkPlay/kotlin")
+            }
+        }
     }
 }
 

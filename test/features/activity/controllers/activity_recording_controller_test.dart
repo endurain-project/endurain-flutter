@@ -56,6 +56,10 @@ class _ThrowingPreferencesBackend implements AppPreferencesBackend {
   @override
   Future<void> write(String key, String value) =>
       Future.error(StateError('unavailable'));
+
+  @override
+  Future<void> deleteWhere(bool Function(String key) test) =>
+      Future.error(StateError('unavailable'));
 }
 
 void main() {

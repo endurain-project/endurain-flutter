@@ -114,9 +114,9 @@ class WatchCompanionService {
   /// more pass once it finishes; the returned summary covers both passes.
   Future<WatchSyncSummary> syncPendingSessions() => _syncFlight.run();
 
-  /// Acknowledges every pending handoff without storing it, so neither the
-  /// phone nor the watch keeps those sessions. Used when the user deletes the
-  /// local data at sign-out.
+  /// Discards every pending handoff without storing it, those this app
+  /// version cannot read included, so neither the phone nor the watch keeps
+  /// those sessions. Used when the user deletes the local data at sign-out.
   ///
   /// Runs after a sync pass in progress, so whatever that pass stored is
   /// already in the local activities the caller deletes next. A watch out of
@@ -125,12 +125,7 @@ class WatchCompanionService {
   /// Unlike [syncPendingSessions], a transport failure is thrown, so the
   /// caller can report that some sessions were not discarded.
   Future<void> discardPendingSessions() {
-    return _inboxWork.run(() async {
-      final handoffs = await _transport.drainPendingHandoffs();
-      for (final handoff in handoffs) {
-        await _transport.acknowledgeHandoff(handoff.sessionId);
-      }
-    });
+    return _inboxWork.run(_transport.discardHandoffs);
   }
 
   Future<WatchSyncSummary> _runSync() async {

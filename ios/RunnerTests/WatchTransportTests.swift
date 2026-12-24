@@ -1,3 +1,4 @@
+@preconcurrency import Flutter
 import Foundation
 import XCTest
 
@@ -227,6 +228,20 @@ final class HandoffFileStoreTests: XCTestCase {
     func testMarkDeliveredIgnoresAnUnknownSession() throws {
         store.markDelivered("missing")
         XCTAssertTrue(store.isEmpty)
+    }
+
+    func testRemoveAllDeletesEveryFileAndNamesTheSessions() throws {
+        try store.save(Data("{broken".utf8), sessionId: "broken")
+        try store.save(Data(), sessionId: "s")
+        // No session id in the name.
+        try Data().write(to: directory.appendingPathComponent("zz.json"))
+
+        XCTAssertEqual(Set(try store.removeAll()), ["broken", "s"])
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
+        XCTAssertEqual(try store.removeAll(), [])
+        try store.save(Data(), sessionId: "next")
+        XCTAssertEqual(try store.entries().map { $0.sessionId }, ["next"])
     }
 
     func testIgnoresForeignFiles() throws {
@@ -679,6 +694,24 @@ final class WatchConnectivityBridgeTests: XCTestCase {
         // The simulator has no paired watch, so the acknowledgement stays
         // queued (once) for when one is.
         XCTAssertEqual(bridge.pendingAcknowledgements(), ["s"])
+    }
+
+    @MainActor
+    func testDiscardEmptiesTheInboxAndLetsTheWatchDropItsCopies() async throws {
+        try bridge.inbox.save(envelope(sessionId: "good"), sessionId: "good")
+        try bridge.inbox.save(Data("{broken".utf8), sessionId: "broken")
+        let channel = WatchTransportChannel(bridge: bridge)
+
+        let reply = await withCheckedContinuation { continuation in
+            channel.handle(FlutterMethodCall(
+                methodName: "discardHandoffs",
+                arguments: ["version": WatchProtocol.payloadVersion]
+            )) { continuation.resume(returning: $0 == nil) }
+        }
+
+        XCTAssertTrue(reply)
+        XCTAssertTrue(bridge.inbox.isEmpty)
+        XCTAssertEqual(Set(bridge.pendingAcknowledgements()), ["good", "broken"])
     }
 
     func testReadInboxReturnsReadableEnvelopesOnly() throws {

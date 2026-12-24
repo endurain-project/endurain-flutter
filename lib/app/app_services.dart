@@ -159,16 +159,14 @@ class AppServices {
   /// is wired here.
   late final LocalDataDeletion localDataDeletion = LocalDataDeletion(
     isRecordingInProgress: _activity.hasRecordingInProgress,
-    readActiveProfile: _auth.session.getConnectionProfile,
     signOut: _auth.service.logout,
     discardWatchSessions: _watch.companion.discardPendingSessions,
-    deleteHealthData: (profileId) async {
-      await _health.autoSyncService.deleteLocalData(
-        signedOutProfileId: profileId,
-      );
+    deleteHealthData: () async {
       await _health.saveQueue.clear();
+      await _health.autoSyncService.deleteLocalData();
     },
     deleteActivities: _activity.localActivities.deleteAll,
+    deleteUploadFiles: _activity.uploadFiles.deleteAll,
     clearWatchLedger: _watch.ledger.clear,
     clearLegacyProfileAliases: _legacyProfileAliases.clear,
     clearDiagnostics: _infra.diagnostics.clearReport,

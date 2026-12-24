@@ -624,4 +624,7 @@ class _NoopBackend implements AppPreferencesBackend {
 
   @override
   Future<void> delete(String key) async {}
+
+  @override
+  Future<void> deleteWhere(bool Function(String key) test) async {}
 }

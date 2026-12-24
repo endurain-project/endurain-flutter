@@ -100,6 +100,32 @@ void main() {
       expect(await repo.workoutChangesToken(profileA), isNull);
       expect(await repo.workoutChangesToken(profileB), 'token-b');
     });
+
+    test('clearAll removes the settings of every profile only', () async {
+      final storage = SecureStorageService();
+      final preferences = FakePreferencesStore();
+      final repo = HealthSyncSettingsRepository(
+        preferences: preferences,
+        storage: storage,
+      );
+      for (final profile in [profileA, profileB]) {
+        await repo.setAutoSyncEnabled(profile, true);
+        await repo.setConnected(profile, true);
+        await repo.setWorkoutChangesToken(profile, 'token');
+      }
+      await storage.setDeviceId('https://a.test', 'device');
+      await preferences.write(key: 'theme', value: 'dark');
+
+      await repo.clearAll();
+
+      for (final profile in [profileA, profileB]) {
+        expect(await repo.isAutoSyncEnabled(profile), isFalse);
+        expect(await repo.isConnected(profile), isFalse);
+        expect(await repo.workoutChangesToken(profile), isNull);
+      }
+      expect(await storage.getDeviceId('https://a.test'), 'device');
+      expect(await preferences.read(key: 'theme'), 'dark');
+    });
   });
 
   group('moveProfile', () {
