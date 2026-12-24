@@ -26,6 +26,19 @@ internal class WorkoutFinisher(
     /** Finishes with what was recorded when Health Services never reports the end. */
     private var endTimeout: Job? = null
 
+    /**
+     * Queues the finished workout that could not be queued, and is still the
+     * saved recording; null when there is none.
+     */
+    private var queueKept: (suspend () -> Boolean)? = null
+
+    /**
+     * Queues the finished workout an earlier try could not. False when that
+     * fails again: a new workout must not start then, because it would
+     * replace the saved recording.
+     */
+    suspend fun queueKeptWorkout(): Boolean = queueKept?.invoke() ?: true
+
     fun end() {
         if (session.state.value.phase !is WorkoutPhase.Active) return
         session.state.update { it.copy(phase = WorkoutPhase.Ending) }
@@ -122,18 +135,13 @@ internal class WorkoutFinisher(
                 laps = if (current.laps.isEmpty()) emptyList() else watchLaps(current.laps, LapEnd((elapsed / 1000).toInt(), distance)),
             )
         val queued =
-            try {
-                session.writer.submit {
+            queue(
+                before = {
                     session.writer.appendInOrder(unsaved)
                     session.writer.appendHeartRateInOrder(unsavedHeartRate)
-                    handoff.enqueue(current, recorded, heartRate, summary)
-                }
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                Log.w(TAG, "Could not queue the workout", error)
-                false
-            }
+                },
+                enqueue = { handoff.enqueue(current, recorded, heartRate, summary) },
+            )
         session.state.update {
             WorkoutUiState(
                 phase = WorkoutPhase.Finished(summary),
@@ -143,10 +151,35 @@ internal class WorkoutFinisher(
     }
 
     /**
-     * Queues a saved recording whose exercise is gone, and tells the user,
-     * who did not end it and may not be looking at the watch.
+     * Runs [before] and [enqueue] off the main thread. When the workout could
+     * not be queued, [enqueue] alone is kept for [queueKeptWorkout].
      */
-    suspend fun finishInterrupted(saved: WatchSavedRecording) {
+    private suspend fun queue(
+        before: () -> Unit = {},
+        enqueue: () -> Boolean,
+    ): Boolean {
+        val queued =
+            try {
+                session.writer.submit {
+                    before()
+                    enqueue()
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.w(TAG, "Could not queue the workout", error)
+                false
+            }
+        queueKept = if (queued) null else ({ queue(enqueue = enqueue) })
+        return queued
+    }
+
+    /**
+     * Queues a saved recording whose exercise is gone, and tells the user,
+     * who did not end it and may not be looking at the watch. False when it
+     * could not be queued.
+     */
+    suspend fun finishInterrupted(saved: WatchSavedRecording): Boolean {
         // A sticky restart may have put the service back in the foreground
         // for a workout that no longer runs: drop its notification.
         platform.stopService()
@@ -169,5 +202,7 @@ internal class WorkoutFinisher(
             InterruptedHandoff.FAILED -> session.queueFailed()
             InterruptedHandoff.DROPPED -> Unit
         }
+        queueKept = if (outcome == InterruptedHandoff.FAILED) ({ finishInterrupted(saved) }) else null
+        return outcome != InterruptedHandoff.FAILED
     }
 }

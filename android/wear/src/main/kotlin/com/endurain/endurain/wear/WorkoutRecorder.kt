@@ -110,7 +110,7 @@ class WorkoutRecorder(
     private val starter =
         WorkoutStarter(
             session = session,
-            store = store,
+            finisher = finisher,
             gateway = gateway,
             platform = platform,
             subscription = subscription,

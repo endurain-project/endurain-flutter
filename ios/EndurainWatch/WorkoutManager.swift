@@ -122,6 +122,8 @@ final class WorkoutManager: NSObject {
     /// Set while a restore could not tell whether HealthKit still runs the
     /// workout; dismissing its notice tries again.
     @ObservationIgnored var restoreFailed = false
+    /// The finished workout that could not be queued, still the stored recording.
+    @ObservationIgnored var keptHandoff: FinishedHandoff?
     /// Set while `finish` runs, so a second call cannot queue the workout twice.
     @ObservationIgnored var isFinishing = false
 
@@ -236,6 +238,10 @@ final class WorkoutManager: NSObject {
             return
         }
         phase = .starting
+        guard await queueKeptWorkout() else {
+            phase = .idle
+            return
+        }
         signals = WorkoutSignals()
         var startedSession: HKWorkoutSession?
         do {

@@ -981,6 +981,109 @@ class WorkoutRecorderTest {
         }
 
     @Test
+    fun aWorkoutThatCouldNotBeQueuedIsQueuedBeforeTheNextOneStarts() =
+        runTest {
+            var full = true
+            val recorder =
+                recorder(
+                    this,
+                    sink = HandoffSink { data, sessionId ->
+                        if (full) throw IOException("full")
+                        handoffs += sessionId
+                        sent += data
+                    },
+                )
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            val first = store.load()!!.recording.sessionId
+            advanceTimeBy(60_000)
+            recorder.end()
+            runCurrent()
+            val summary = (recorder.state.value.phase as WorkoutPhase.Finished).summary
+            recorder.dismissError()
+            recorder.dismissSummary()
+            advanceTimeBy(600_000)
+
+            full = false
+            recorder.start(WatchActivityType.RIDE)
+            runCurrent()
+
+            assertEquals(listOf(first), handoffs)
+            // The workout as it ended, not as the retry found it.
+            val session = JSONObject(String(sent.single())).getJSONObject("session")
+            assertEquals(WatchProtocol.timestamp(summary.endedAtMillis), session.getString("endedAt"))
+            assertEquals(listOf(summary), lastWorkouts)
+            assertEquals(WorkoutPhase.Active(paused = false), recorder.state.value.phase)
+            assertEquals(WatchActivityType.RIDE, store.load()!!.recording.activityType)
+        }
+
+    @Test
+    fun aWorkoutThatStillCannotBeQueuedKeepsTheNextOneFromReplacingIt() =
+        runTest {
+            val recorder = recorder(this, sink = HandoffSink { _, _ -> throw IOException("full") })
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            val first = store.load()!!.recording.sessionId
+            recorder.end()
+            runCurrent()
+            recorder.dismissError()
+            recorder.dismissSummary()
+
+            recorder.start(WatchActivityType.RIDE)
+            runCurrent()
+
+            assertEquals(WorkoutPhase.Idle, recorder.state.value.phase)
+            assertEquals(R.string.queue_failed, recorder.state.value.errorMessage)
+            assertEquals(1, gateway.started)
+            assertEquals(first, store.load()!!.recording.sessionId)
+        }
+
+    @Test
+    fun anInterruptedWorkoutThatCouldNotBeQueuedIsQueuedBeforeTheNextOneStarts() =
+        runTest {
+            saveRecording()
+            gateway.ownership += Result.success(false)
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            var full = true
+            val recorder =
+                recorder(
+                    this,
+                    platform,
+                    HandoffSink { _, sessionId ->
+                        if (full) throw IOException("full")
+                        handoffs += sessionId
+                    },
+                )
+            recorder.restoreUnfinishedRecording()
+            runCurrent()
+            recorder.dismissError()
+
+            full = false
+            recorder.start(WatchActivityType.RIDE)
+            runCurrent()
+
+            assertEquals(listOf("saved"), handoffs)
+            assertEquals(1, platform.endedEarlyNotices)
+            assertEquals(WorkoutPhase.Active(paused = false), recorder.state.value.phase)
+            assertEquals(WatchActivityType.RIDE, store.load()!!.recording.activityType)
+        }
+
+    @Test
+    fun aNewRecordingTakesNoUnsavedPointsOfAnEarlierOne() =
+        runTest {
+            val writer = RecordingWriter(store, this, StandardTestDispatcher(testScheduler))
+            val point = WatchRecordedPoint(BASE_TIME, 38.7, -9.1, segmentIndex = 0)
+            // A folder in place of the points file makes the append fail.
+            File(directory, "points.jsonl").mkdirs()
+            assertFalse(writer.submit { writer.appendInOrder(listOf(point)) })
+
+            writer.begin(WatchRecording("new", WatchActivityType.RUN, BASE_TIME))
+            writer.submit { writer.appendInOrder(listOf(point.copy(timestampMillis = BASE_TIME + 1_000))) }
+
+            assertEquals(listOf(BASE_TIME + 1_000), store.load()!!.points.map { it.timestampMillis })
+        }
+
+    @Test
     fun speedReachesTheState() =
         runTest {
             val recorder = recorder(this)

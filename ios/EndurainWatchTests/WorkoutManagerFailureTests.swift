@@ -375,9 +375,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
 
     func testAnInterruptedWorkoutThatCannotBeQueuedIsNotAnnouncedAsSaved() async throws {
         let workout = try interruptedWorkout()
-        // A file where the outbox folder goes makes the write fail.
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try Data().write(to: directory.appendingPathComponent("outbox"))
+        try blockOutbox()
 
         await manager.finishInterrupted(workout.recording, points: workout.points, heartRates: [])
 
@@ -389,6 +387,79 @@ final class WorkoutManagerFailureTests: XCTestCase {
         XCTAssertEqual(endedEarlyNotices, 0)
         let kept = await manager.writer.load()
         XCTAssertEqual(kept?.recording.sessionId, "session-1")
+    }
+
+    // MARK: - A workout that could not be queued
+
+    /// Puts a file where the outbox folder goes, which makes every save fail.
+    private func blockOutbox() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try Data().write(to: directory.appendingPathComponent("outbox"))
+    }
+
+    private func unblockOutbox() throws {
+        try FileManager.default.removeItem(at: directory.appendingPathComponent("outbox"))
+    }
+
+    func testAWorkoutThatStillCannotBeQueuedKeepsTheNextOneFromReplacingIt() async throws {
+        try attachSession(phase: .running)
+        try blockOutbox()
+        await manager.finish(at: Date())
+        manager.dismissError()
+        manager.dismissSummary()
+        manager.locationAccess = .allowed
+
+        // In a task: a start that is not held back waits for Health access.
+        let start = Task { await manager.start(.ride) }
+        await waitUntil { self.manager.errorMessage != nil }
+
+        XCTAssertEqual(
+            manager.errorMessage,
+            String(localized: "The workout could not be queued for your iPhone. It will be retried.")
+        )
+        XCTAssertEqual(manager.phase, .idle)
+        let kept = await manager.writer.load()
+        XCTAssertEqual(kept?.recording.sessionId, "session-1")
+        start.cancel()
+    }
+
+    func testAKeptWorkoutIsQueuedAsItEnded() async throws {
+        try attachSession(phase: .running)
+        let endedAt = Date()
+        try blockOutbox()
+        await manager.finish(at: endedAt)
+        XCTAssertEqual(queuedCount(), 0)
+
+        try unblockOutbox()
+        let isQueued = await manager.queueKeptWorkout()
+
+        XCTAssertTrue(isQueued)
+        XCTAssertNil(manager.keptHandoff)
+        XCTAssertEqual(try queuedSession()["endedAt"] as? String, WatchProtocol.timestamp(endedAt))
+        // The user ended it, so nothing tells them it ended early.
+        XCTAssertEqual(endedEarlyNotices, 0)
+        XCTAssertEqual(savedInterrupted, [])
+        let left = await manager.writer.load()
+        XCTAssertNil(left)
+    }
+
+    func testAKeptInterruptedWorkoutIsAnnouncedAndSavedToHealthOnceQueued() async throws {
+        _ = try interruptedWorkout()
+        recoveryAnswers = [.success(nil)]
+        try blockOutbox()
+        manager.restoreUnfinishedRecording()
+        await waitUntil { self.manager.errorMessage != nil && self.manager.phase == .idle }
+        XCTAssertEqual(manager.phase, .idle)
+        XCTAssertEqual(endedEarlyNotices, 0)
+
+        try unblockOutbox()
+        let isQueued = await manager.queueKeptWorkout()
+        await waitUntil { self.savedInterrupted == ["session-1"] }
+
+        XCTAssertTrue(isQueued)
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertEqual(savedInterrupted, ["session-1"])
+        XCTAssertEqual(endedEarlyNotices, 1)
     }
 
     func testAnInterruptedWorkoutHealthRefusesKeepsAnEarlierNotice() async throws {

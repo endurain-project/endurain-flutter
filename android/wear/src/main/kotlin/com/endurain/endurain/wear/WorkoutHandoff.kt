@@ -16,7 +16,7 @@ internal enum class InterruptedHandoff {
     /** Nothing was recorded: the recording was cleared, not sent. */
     DROPPED,
 
-    /** It could not be queued and stays on disk for the next launch. */
+    /** It could not be queued and stays on disk for the next start or launch. */
     FAILED,
 }
 
@@ -54,7 +54,8 @@ internal class WorkoutHandoff(
             lastWorkout.save(summary)
             true
         } catch (error: IOException) {
-            // The recording stays on disk; the next launch finishes it again.
+            // The recording stays on disk; the next start or launch queues it
+            // again (WorkoutFinisher.queueKeptWorkout, WorkoutRestorer).
             Log.w(TAG, "Could not queue the workout", error)
             false
         }

@@ -3,7 +3,6 @@ package com.endurain.endurain.wear
 import android.util.Log
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecording
-import com.endurain.endurain.watchlink.WatchRecordingStore
 import com.endurain.endurain.watchlink.WatchSplitInterval
 import com.endurain.endurain.watchlink.WatchSplitTracker
 import kotlinx.coroutines.CancellationException
@@ -14,13 +13,13 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 /**
- * Starts a workout: checks what the watch can record, asks before taking
- * over another app's workout, runs the optional countdown and begins the
- * exercise.
+ * Starts a workout: queues a finished one still waiting for that, checks
+ * what the watch can record, asks before taking over another app's workout,
+ * runs the optional countdown and begins the exercise.
  */
 internal class WorkoutStarter(
     private val session: WorkoutSession,
-    private val store: WatchRecordingStore,
+    private val finisher: WorkoutFinisher,
     private val gateway: ExerciseGateway,
     private val platform: WorkoutPlatform,
     private val subscription: ExerciseSubscription,
@@ -55,6 +54,10 @@ internal class WorkoutStarter(
         exerciseNeedsEnding = false
         scope.launch {
             try {
+                if (!finisher.queueKeptWorkout()) {
+                    session.fail(R.string.queue_failed)
+                    return@launch
+                }
                 val support = gateway.support(type)
                 if (support == null) {
                     session.fail(R.string.exercise_unsupported)
@@ -200,7 +203,7 @@ internal class WorkoutStarter(
                 splits = WatchSplitTracker(splitInterval),
                 account = phoneSettings.account(),
             )
-        session.writer.submit { store.begin(newRecording) }
+        session.writer.begin(newRecording)
         session.attach(newRecording, emptyList(), emptyList())
         subscription.register()
         gateway.start(plan.type, plan.metrics, autoPause)

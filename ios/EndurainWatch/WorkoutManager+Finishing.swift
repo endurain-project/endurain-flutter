@@ -16,6 +16,20 @@ extension WorkoutManager {
         let laps: [WorkoutLap]
     }
 
+    /// A finished workout to queue for the iPhone.
+    struct FinishedHandoff {
+        let recording: WatchRecording
+        let points: [WatchRecordedPoint]
+        let heartRates: [WatchHeartRateReading]
+        let endedAt: Date
+        let elapsedSeconds: TimeInterval
+        let distanceMeters: Double?
+        let healthWorkoutId: String?
+        /// Whether its HealthKit session was gone, so the user did not end it
+        /// and Health does not have it yet.
+        var isInterrupted = false
+    }
+
     /// Ends the session and finishes with what was recorded after HealthKit
     /// reports that the session failed. Before the workout runs it only
     /// cleans up. Late state changes of the failed session find nothing left
@@ -75,7 +89,7 @@ extension WorkoutManager {
         let health = await saveToHealth(sessionId: recording.sessionId, endedAt: endDate)
 
         let recordedPoints = route.points
-        await enqueueHandoff(
+        await enqueueHandoff(FinishedHandoff(
             recording: recording,
             points: recordedPoints,
             heartRates: route.heartRates,
@@ -83,7 +97,7 @@ extension WorkoutManager {
             elapsedSeconds: elapsed,
             distanceMeters: distanceMeters,
             healthWorkoutId: health.workoutId
-        )
+        ))
         let summary = Summary(
             activityType: recording.activityType,
             elapsedSeconds: elapsed,
@@ -123,52 +137,59 @@ extension WorkoutManager {
     }
 
     /// Queues the workout for the iPhone. Returns whether it is queued; when
-    /// it is not, the recording stays on the watch for the next launch.
+    /// it is not, the recording stays on the watch for the next start
+    /// (`queueKeptWorkout`) or launch.
     ///
     /// The workout is encoded and written on the recording writer's queue,
     /// not on the main actor, and the stored recording is forgotten there in
     /// the same step. The step is posted before this suspends, so a workout
     /// started while it runs comes after it and is kept.
     @discardableResult
-    func enqueueHandoff(
-        recording: WatchRecording,
-        points: [WatchRecordedPoint],
-        heartRates: [WatchHeartRateReading],
-        endedAt: Date,
-        elapsedSeconds: TimeInterval,
-        distanceMeters: Double?,
-        healthWorkoutId: String?
-    ) async -> Bool {
+    func enqueueHandoff(_ handoff: FinishedHandoff) async -> Bool {
         let phoneLink = phoneLink
         let writer = writer
         do {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
                 writer.postHandOff({
                     let data = try WatchHandoffBuilder.data(
-                        recording: recording,
-                        points: points,
-                        heartRates: heartRates,
-                        distanceMeters: distanceMeters,
-                        endedAt: endedAt,
-                        elapsedSeconds: elapsedSeconds,
-                        healthWorkoutId: healthWorkoutId
+                        recording: handoff.recording,
+                        points: handoff.points,
+                        heartRates: handoff.heartRates,
+                        distanceMeters: handoff.distanceMeters,
+                        endedAt: handoff.endedAt,
+                        elapsedSeconds: handoff.elapsedSeconds,
+                        healthWorkoutId: handoff.healthWorkoutId
                     )
-                    try phoneLink.enqueue(data, sessionId: recording.sessionId)
+                    try phoneLink.enqueue(data, sessionId: handoff.recording.sessionId)
                 }, completion: { continuation.resume(with: $0) })
             }
+            keptHandoff = nil
             glance.saveLastWorkout(WorkoutGlance.LastWorkout(
-                activityType: recording.activityType,
-                endedAt: endedAt,
-                elapsedSeconds: elapsedSeconds,
-                distanceMeters: distanceMeters
+                activityType: handoff.recording.activityType,
+                endedAt: handoff.endedAt,
+                elapsedSeconds: handoff.elapsedSeconds,
+                distanceMeters: handoff.distanceMeters
             ))
             return true
         } catch {
-            // The recording stays on disk; the next launch finishes it again.
+            keptHandoff = handoff
             Self.log.error("Could not queue the workout: \(error.localizedDescription, privacy: .private)")
             showError(String(localized: "The workout could not be queued for your iPhone. It will be retried."))
             return false
         }
+    }
+
+    /// Queues the finished workout an earlier try could not. Returns false
+    /// when that fails again: a new workout must not start then, because it
+    /// would replace the stored recording.
+    func queueKeptWorkout() async -> Bool {
+        guard let kept = keptHandoff else { return true }
+        guard await enqueueHandoff(kept) else { return false }
+        if kept.isInterrupted {
+            // The new workout does not wait for Health to save this one.
+            Task { await completeInterrupted(kept) }
+        }
+        return true
     }
 
     func persistRecording() {

@@ -43,9 +43,6 @@ extension WorkoutManager {
             adopt(session, in: session.state, saved: saved)
             endRestore()
         } else {
-            // Idle before the handoff clears the stored recording, with no
-            // suspension in between: a workout started from here on is new.
-            endRestore()
             await finishInterrupted(saved.recording, points: saved.points, heartRates: saved.heartRates)
         }
     }
@@ -186,9 +183,10 @@ extension WorkoutManager {
         let elapsed = recording.elapsedSeconds(at: end)
         if points.isEmpty && heartRates.isEmpty && elapsed < 1 {
             writer.postClear()
+            endRestore()
             return
         }
-        let isQueued = await enqueueHandoff(
+        let handoff = FinishedHandoff(
             recording: recording,
             points: points,
             heartRates: heartRates,
@@ -196,15 +194,26 @@ extension WorkoutManager {
             elapsedSeconds: elapsed,
             // The last distance the live builder reported before the crash.
             distanceMeters: recording.distanceMeters,
-            healthWorkoutId: nil
+            healthWorkoutId: nil,
+            isInterrupted: true
         )
-        guard isQueued else { return }
+        let isQueued = await enqueueHandoff(handoff)
+        // Only now can a new workout start: it replaces the stored recording,
+        // unless this one could not be queued and `start` queues it first.
+        endRestore()
+        if isQueued {
+            await completeInterrupted(handoff)
+        }
+    }
+
+    /// Tells the user a queued workout ended early and saves it to Health.
+    func completeInterrupted(_ handoff: FinishedHandoff) async {
         notifyEndedEarly()
         // Without points or heart-rate readings the end is unknown, so there
         // is no workout to save.
-        guard end > recording.startedAt else { return }
+        guard handoff.endedAt > handoff.recording.startedAt else { return }
         do {
-            try await saveInterrupted(recording, points, end)
+            try await saveInterrupted(handoff.recording, handoff.points, handoff.endedAt)
         } catch {
             Self.log.error(
                 "Could not save an interrupted workout to Health: \(error.localizedDescription, privacy: .private)"
