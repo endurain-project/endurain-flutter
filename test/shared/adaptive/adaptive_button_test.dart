@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:endurain/core/theme/app_theme_tokens.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -123,6 +124,29 @@ void main() {
 
     final textContext = tester.element(find.text('Delete'));
     expect(DefaultTextStyle.of(textContext).style.color, CupertinoColors.white);
+  });
+
+  testWidgets('Apple primary button uses the theme color for its content', (
+    tester,
+  ) async {
+    PlatformUtils.debugIsApplePlatformOverride = true;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+    for (final (brightness, expected) in [
+      (Brightness.light, CupertinoColors.white),
+      (Brightness.dark, AppThemeTokens.brandDarkSurface),
+    ]) {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      await tester.pumpWidget(
+        AdaptiveApp(
+          title: 'Test',
+          home: AdaptiveButton(label: 'Save', onPressed: () {}),
+        ),
+      );
+
+      final textContext = tester.element(find.text('Save'));
+      expect(DefaultTextStyle.of(textContext).style.color, expected);
+    }
   });
 
   testWidgets('expand wraps button in full-width SizedBox', (tester) async {

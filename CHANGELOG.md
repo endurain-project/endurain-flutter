@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - On an Android phone without Wear OS support, "Logout and delete local data" no longer reports that some data could not be deleted when everything was.
 - An iPhone recording now stops with an error when a heart rate reading from Apple Health cannot be stored, for example because the storage is full, as it already did for a Bluetooth sensor. Before, the readings were lost without a word.
 - On the iPhone, the location updates that run during the start countdown now always end, at most a minute after the countdown. If starting the recording got stuck, they could go on in the background until the app was closed. Android already had this limit.
+- On the iPhone in dark mode, the icons on the green buttons of the map and recording screens (start, your location, and the switch between map and stats) are now dark, as on the other green buttons. They were white, which was hard to see.
 
 ## [v0.15.1+32] - 2026-12-23
 

@@ -25,7 +25,7 @@ class AdaptiveFloatingActionButton extends StatelessWidget {
         child: CupertinoButton.filled(
           padding: EdgeInsets.zero,
           onPressed: onPressed,
-          child: Icon(cupertinoIcon, color: CupertinoColors.white, size: 28),
+          child: Icon(cupertinoIcon, size: 28),
         ),
       );
     }

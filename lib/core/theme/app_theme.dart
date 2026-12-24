@@ -240,10 +240,12 @@ class AppTheme {
 
   // Cupertino themes for iOS/macOS. Navigation chrome stays native, but the
   // brand color and the shared type roles match the Material side so content
-  // looks consistent across platforms.
+  // looks consistent across platforms. `primaryContrastingColor` is what goes
+  // on a button filled with the primary color, as `onPrimary` is in Material.
   static CupertinoThemeData get cupertinoLightTheme {
     return CupertinoThemeData(
       primaryColor: AppThemeTokens.brandMid,
+      primaryContrastingColor: CupertinoColors.white,
       brightness: Brightness.light,
       scaffoldBackgroundColor: AppThemeTokens.lightBackground,
       barBackgroundColor: AppThemeTokens.lightCard,
@@ -254,6 +256,7 @@ class AppTheme {
   static CupertinoThemeData get cupertinoDarkTheme {
     return CupertinoThemeData(
       primaryColor: AppThemeTokens.brandDarkForeground,
+      primaryContrastingColor: AppThemeTokens.brandDarkSurface,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppThemeTokens.darkBackground,
       barBackgroundColor: AppThemeTokens.darkCard,

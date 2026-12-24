@@ -5,6 +5,8 @@ import 'package:endurain/core/theme/brand_colors.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/contrast.dart';
+
 void main() {
   group('AppTheme Material', () {
     test('light theme uses accessible dark teal as primary', () {
@@ -87,6 +89,19 @@ void main() {
         AppTheme.cupertinoDarkTheme.primaryColor,
         AppThemeTokens.brandDarkForeground,
       );
+    });
+
+    test('content on a primary button is readable in both themes', () {
+      for (final theme in [
+        AppTheme.cupertinoLightTheme,
+        AppTheme.cupertinoDarkTheme,
+      ]) {
+        expect(
+          contrastRatio(theme.primaryContrastingColor, theme.primaryColor),
+          greaterThanOrEqualTo(minTextContrast),
+          reason: '${theme.brightness}',
+        );
+      }
     });
 
     test('text roles match the shared sizes and weights', () {
