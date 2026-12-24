@@ -526,6 +526,33 @@ final class WorkoutManagerFailureTests: XCTestCase {
         XCTAssertNil(manager.errorMessage)
     }
 
+    /// The Action button and Siri start a workout without the start screen,
+    /// which the notice of the failed restore covers.
+    func testAStartKeepsTheRecordingOfAFailedRestore() async throws {
+        _ = try interruptedWorkout()
+        recoveryAnswers = []
+        manager.restoreUnfinishedRecording()
+        await waitUntil { self.manager.errorMessage != nil }
+        manager.locationAccess = .allowed
+
+        var hasReturned = false
+        // In a task: a start that is not held back waits for Health access.
+        let start = Task {
+            await manager.start(.ride)
+            hasReturned = true
+        }
+        await waitUntil { hasReturned }
+
+        XCTAssertTrue(hasReturned)
+        XCTAssertEqual(manager.phase, .idle)
+        let kept = await manager.writer.load()
+        XCTAssertEqual(kept?.recording.sessionId, "session-1")
+        // The notice still offers another try.
+        XCTAssertTrue(manager.restoreFailed)
+        XCTAssertEqual(manager.errorMessage, WorkoutManager.restoreFailedMessage)
+        start.cancel()
+    }
+
     func testAnEmptyInterruptedWorkoutIsDropped() async throws {
         let recording = WatchRecording(sessionId: "session-1", activityType: .run, startedAt: Date())
 

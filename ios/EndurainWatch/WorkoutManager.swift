@@ -226,7 +226,9 @@ final class WorkoutManager: NSObject {
     // MARK: - Controls
 
     func start(_ type: WatchActivityType) async {
-        guard phase == .idle else { return }
+        // After a failed restore the saved workout is still on disk, and a new
+        // one would replace it. Dismissing the notice tries the restore again.
+        guard phase == .idle, !restoreFailed else { return }
         guard HKHealthStore.isHealthDataAvailable() else {
             showError(String(localized: "Health data is not available on this watch."))
             return
