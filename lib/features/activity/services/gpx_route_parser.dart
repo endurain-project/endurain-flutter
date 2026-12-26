@@ -1,4 +1,3 @@
-import 'package:endurain/core/utils/gpx_document_builder.dart';
 import 'package:latlong2/latlong.dart';
 
 /// Geometry parsed from a stored GPX document: the ordered track segments and
@@ -46,12 +45,6 @@ class GpxRouteParser {
     r'''([A-Za-z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')''',
   );
 
-  static final RegExp _timePattern = RegExp(r'<time>([^<]*)</time>');
-  static final RegExp _elevationPattern = RegExp(r'<ele>([^<]*)</ele>');
-  static final RegExp _heartRatePattern = RegExp(
-    r'<gpxtpx:hr>([^<]*)</gpxtpx:hr>',
-  );
-
   /// Returns the parsed [GpxRoute], or `null` when [gpx] contains no valid
   /// track points.
   GpxRoute? parse(String gpx) {
@@ -68,19 +61,6 @@ class GpxRouteParser {
     return GpxRoute(segments: segments);
   }
 
-  /// The track of [gpx] with the time, elevation and heart rate of each
-  /// point, one list per segment that holds points. Points without a valid
-  /// time are left out.
-  List<List<GpxTrackPoint>> parseTrack(String gpx) {
-    return [
-      for (final segment in _segmentsOf(gpx))
-        [
-          for (final match in _trackPointPattern.allMatches(segment))
-            ?_trackPoint(match),
-        ],
-    ].where((segment) => segment.isNotEmpty).toList();
-  }
-
   /// The content of each `<trkseg>`, or the whole document when its points
   /// are not wrapped in one.
   Iterable<String> _segmentsOf(String gpx) {
@@ -89,27 +69,6 @@ class GpxRouteParser {
     ];
     return segments.isEmpty ? [gpx] : segments;
   }
-
-  GpxTrackPoint? _trackPoint(RegExpMatch match) {
-    final coordinates = _coordinates(match);
-    final content = match.group(2) ?? '';
-    final time = DateTime.tryParse(_element(_timePattern, content) ?? '');
-    if (coordinates == null || time == null) {
-      return null;
-    }
-    return GpxTrackPoint(
-      latitude: coordinates.latitude,
-      longitude: coordinates.longitude,
-      time: time.toUtc(),
-      elevationMeters: double.tryParse(
-        _element(_elevationPattern, content) ?? '',
-      ),
-      heartRate: int.tryParse(_element(_heartRatePattern, content) ?? ''),
-    );
-  }
-
-  String? _element(RegExp pattern, String content) =>
-      pattern.firstMatch(content)?.group(1)?.trim();
 
   LatLng? _coordinates(RegExpMatch match) {
     String? latText;

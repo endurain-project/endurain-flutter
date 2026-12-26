@@ -1,12 +1,9 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
-import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/retry_backoff.dart';
 import 'package:endurain/core/utils/single_flight.dart';
-import 'package:endurain/core/utils/tcx_document_parser.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
-import 'package:endurain/features/activity/services/gpx_route_parser.dart';
 import 'package:endurain/features/health/models/health_pending_save.dart';
 import 'package:endurain/features/health/models/health_workout_save.dart';
 import 'package:endurain/features/health/repositories/health_save_settings_repository.dart';
@@ -34,7 +31,6 @@ class HealthSaveQueue {
     required Future<bool> Function() canSave,
     required bool Function() isAppOnScreen,
     required LocalActivityRepository localActivities,
-    GpxRouteParser parser = const GpxRouteParser(),
     HealthWorkoutSaveBuilder builder = const HealthWorkoutSaveBuilder(),
     RetryBackoff backoff = const RetryBackoff(),
     int maxAttempts = 8,
@@ -48,7 +44,6 @@ class HealthSaveQueue {
        _canSave = canSave,
        _isAppOnScreen = isAppOnScreen,
        _localActivities = localActivities,
-       _parser = parser,
        _builder = builder,
        _backoff = backoff,
        _maxAttempts = maxAttempts,
@@ -69,7 +64,6 @@ class HealthSaveQueue {
   /// Whether the user has the app open, so an access request can show.
   final bool Function() _isAppOnScreen;
   final LocalActivityRepository _localActivities;
-  final GpxRouteParser _parser;
   final HealthWorkoutSaveBuilder _builder;
   final RetryBackoff _backoff;
   final int _maxAttempts;
@@ -213,16 +207,10 @@ class HealthSaveQueue {
       error.code == AppErrorCode.healthPermissionDenied;
 
   Future<HealthWorkoutSave> _workoutOf(LocalActivityRecord record) async {
-    final contents = await _localActivities.readActivityFileContents(record);
-    final workout = record.fileFormat == ActivityFileFormat.tcx
-        ? _builder.buildWithoutRoute(
-            record: record,
-            tracks: parseTcxTracks(contents),
-          )
-        : _builder.build(
-            record: record,
-            segments: _parser.parseTrack(contents),
-          );
+    final workout = await _builder.buildFromFile(
+      record: record,
+      path: await _localActivities.readActivityFilePath(record),
+    );
     if (workout.heartRate.isEmpty || !await _healthHasHeartRate(workout)) {
       return workout;
     }

@@ -1,5 +1,11 @@
+import 'dart:io';
+import 'dart:isolate';
+
+import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/utils/gpx_document_builder.dart';
+import 'package:endurain/core/utils/gpx_track_reader.dart';
 import 'package:endurain/core/utils/tcx_document_builder.dart';
+import 'package:endurain/core/utils/tcx_document_parser.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/health/models/health_workout_save.dart';
 
@@ -10,6 +16,30 @@ import 'package:endurain/features/health/models/health_workout_save.dart';
 /// segments is a pause. Heart rate comes from the points that carry it.
 class HealthWorkoutSaveBuilder {
   const HealthWorkoutSaveBuilder();
+
+  /// Builds the workout of [record] from its activity file at [path].
+  ///
+  /// Runs on a background isolate: the file of a long recording is megabytes
+  /// of text, which would hold up the UI.
+  Future<HealthWorkoutSave> buildFromFile({
+    required LocalActivityRecord record,
+    required String path,
+  }) => Isolate.run(() => _readFile(record, path));
+
+  Future<HealthWorkoutSave> _readFile(
+    LocalActivityRecord record,
+    String path,
+  ) async {
+    if (record.fileFormat == ActivityFileFormat.tcx) {
+      final tcx = await File(path).readAsString();
+      return buildWithoutRoute(record: record, tracks: parseTcxTracks(tcx));
+    }
+    final segments = <int, List<GpxTrackPoint>>{};
+    await for (final (:segment, :point) in readGpxFile(path)) {
+      (segments[segment] ??= []).add(point);
+    }
+    return build(record: record, segments: segments.values.toList());
+  }
 
   HealthWorkoutSave build({
     required LocalActivityRecord record,

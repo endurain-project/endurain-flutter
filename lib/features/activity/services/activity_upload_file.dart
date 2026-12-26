@@ -103,12 +103,7 @@ class ActivityUploadFiles {
           lappedTcxChunks(
             activityType: record.activityType,
             laps: laps,
-            points: readGpxTrackPoints(
-              File(storedPath)
-                  .openRead()
-                  .transform(utf8.decoder)
-                  .transform(const LineSplitter()),
-            ),
+            points: readGpxFile(storedPath),
           ).transform(utf8.encoder),
         );
       } finally {

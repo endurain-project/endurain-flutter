@@ -29,64 +29,6 @@ void main() {
       expect(route.end!.latitude, closeTo(41.3, 1e-6));
     });
 
-    test('reads the time, elevation and heart rate of each point', () {
-      final start = DateTime.utc(2026, 6, 3, 9);
-      final gpx = buildGpx([
-        [
-          GpxTrackPoint(
-            latitude: 41.1,
-            longitude: -8.6,
-            time: start,
-            elevationMeters: 12.5,
-            heartRate: 140,
-            cadence: 80,
-          ),
-          GpxTrackPoint(
-            latitude: 41.2,
-            longitude: -8.5,
-            time: start.add(const Duration(seconds: 1)),
-          ),
-        ],
-        [
-          GpxTrackPoint(
-            latitude: 41.3,
-            longitude: -8.4,
-            time: start.add(const Duration(seconds: 9)),
-            heartRate: 150,
-          ),
-        ],
-      ]);
-
-      final segments = parser.parseTrack(gpx);
-
-      expect(segments, hasLength(2));
-      final first = segments.first.first;
-      expect(first.latitude, closeTo(41.1, 1e-6));
-      expect(first.time, start);
-      expect(first.elevationMeters, 12.5);
-      expect(first.heartRate, 140);
-      expect(segments.first.last.elevationMeters, isNull);
-      expect(segments.first.last.heartRate, isNull);
-      expect(segments.last.single.heartRate, 150);
-      expect(segments.last.single.time, start.add(const Duration(seconds: 9)));
-    });
-
-    test('leaves out track points without a valid time', () {
-      const gpx = '''
-<gpx><trk><trkseg>
-<trkpt lat="41.1" lon="-8.6"><time>2026-06-03T09:00:00.000Z</time></trkpt>
-<trkpt lat="41.2" lon="-8.5"/>
-<trkpt lat="41.3" lon="-8.4"><time>soon</time></trkpt>
-</trkseg><trkseg>
-<trkpt lat="41.4" lon="-8.3"></trkpt>
-</trkseg></trk></gpx>''';
-
-      final segments = parser.parseTrack(gpx);
-
-      expect(segments, hasLength(1));
-      expect(segments.single.single.latitude, closeTo(41.1, 1e-6));
-    });
-
     test('reads lon before lat and single-quoted attributes', () {
       const gpx = '''
 <gpx><trk><trkseg>
