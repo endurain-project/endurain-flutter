@@ -5,6 +5,7 @@ import 'package:endurain/features/settings/repositories/locale_settings_reposito
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_preferences_store.dart';
+import '../../../helpers/setting_save_failure.dart';
 
 void main() {
   group('LocaleController', () {
@@ -60,6 +61,19 @@ void main() {
 
       expect(controller.locale, isNull);
       expect(await preferences.read(key: 'app_locale'), isNull);
+    });
+
+    test('setLocale goes back and throws when it cannot be saved', () async {
+      await controller.setLocale(const Locale('pt'));
+      preferences.failWrites = true;
+
+      await expectLater(
+        controller.setLocale(const Locale('de')),
+        throwsSettingSaveFailed,
+      );
+
+      expect(controller.locale, const Locale('pt'));
+      expect(await preferences.read(key: 'app_locale'), 'pt');
     });
 
     test('load falls back to the system locale on a read error', () async {

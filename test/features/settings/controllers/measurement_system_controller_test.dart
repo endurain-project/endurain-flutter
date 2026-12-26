@@ -7,6 +7,7 @@ import 'package:endurain/features/settings/repositories/measurement_settings_rep
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_preferences_store.dart';
+import '../../../helpers/setting_save_failure.dart';
 
 void main() {
   late FakePreferencesStore preferences;
@@ -128,6 +129,26 @@ void main() {
       await controller.setPreference(MeasurementSystem.imperial);
       expect(notifications, 1);
     });
+
+    test(
+      'setPreference goes back and throws when it cannot be saved',
+      () async {
+        final controller = buildController();
+        addTearDown(controller.dispose);
+        await controller.setPreference(MeasurementSystem.imperial);
+        preferences.failWrites = true;
+        final shown = <MeasurementSystem?>[];
+        controller.addListener(() => shown.add(controller.preference));
+
+        await expectLater(
+          controller.setPreference(MeasurementSystem.metric),
+          throwsSettingSaveFailed,
+        );
+
+        // The watches follow each notification, so they get the old units back.
+        expect(shown, [MeasurementSystem.metric, MeasurementSystem.imperial]);
+      },
+    );
 
     test('setPreference(null) restores the device-region default', () async {
       final controller = buildController();

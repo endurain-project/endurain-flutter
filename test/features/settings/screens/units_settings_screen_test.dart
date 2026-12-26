@@ -15,14 +15,14 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final l10n = AppLocalizationsEn();
+  late FakePreferencesStore preferences;
   late MeasurementSystemController controller;
 
   setUp(() {
     PlatformUtils.debugIsApplePlatformOverride = false;
+    preferences = FakePreferencesStore();
     controller = MeasurementSystemController(
-      repository: MeasurementSettingsRepository(
-        preferences: FakePreferencesStore(),
-      ),
+      repository: MeasurementSettingsRepository(preferences: preferences),
     );
   });
 
@@ -121,6 +121,23 @@ void main() {
 
     expect(controller.preference, MeasurementSystem.imperial);
     expect(find.byIcon(Icons.check), findsOneWidget);
+  });
+
+  testWidgets('says when the units could not be saved', (tester) async {
+    await controller.setPreference(MeasurementSystem.metric);
+    await pumpScreen(tester);
+    await tester.pumpAndSettle();
+    preferences.failWrites = true;
+
+    for (final label in [l10n.unitsImperial, l10n.unitsSystemDefault]) {
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.errorSettingSaveFailed), findsOneWidget);
+      expect(controller.preference, MeasurementSystem.metric);
+      await tester.tap(find.text(l10n.ok));
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('selecting follow-device clears the explicit preference', (

@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:endurain/features/settings/repositories/locale_settings_repository.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
+import 'package:endurain/shared/state/saved_setting.dart';
 
 /// App-wide selected [Locale], persisted as a BCP 47 tag.
 ///
@@ -13,30 +14,24 @@ class LocaleController extends SafeNotifier {
 
   final LocaleSettingsRepository _repository;
 
-  Locale? _locale;
+  late final SavedSetting<Locale?> _locale = SavedSetting(
+    initial: null,
+    read: _repository.getLocale,
+    write: _repository.setLocale,
+    onChanged: notify,
+  );
 
   /// The selected locale, or `null` to follow the system locale.
-  Locale? get locale => _locale;
+  Locale? get locale => _locale.value;
 
   /// Loads the persisted locale once at startup. On any read error the app
-  /// silently falls back to the system locale.
+  /// silently follows the system locale.
   Future<void> load() async {
-    try {
-      _locale = await _repository.getLocale();
-    } catch (_) {
-      _locale = null;
-    }
+    await _locale.load();
     notify();
   }
 
-  /// Selects [locale] (or `null` for the system default), notifies listeners
-  /// immediately, then persists the choice.
-  Future<void> setLocale(Locale? locale) async {
-    if (_locale == locale) {
-      return;
-    }
-    _locale = locale;
-    notify();
-    await _repository.setLocale(locale);
-  }
+  /// Selects [locale] (or `null` for the system default) and stores it
+  /// ([SavedSetting.save]).
+  Future<void> setLocale(Locale? locale) => _locale.save(locale);
 }
