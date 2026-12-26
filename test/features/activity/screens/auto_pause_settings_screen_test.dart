@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoListTileChevron;
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/auto_pause_settings_controller.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
@@ -155,6 +156,7 @@ void main() {
   });
 
   testWidgets('selecting a delay preset persists it', (tester) async {
+    PlatformUtils.debugIsApplePlatformOverride = false;
     await pumpScreen(tester);
     await tester.pumpAndSettle();
 
@@ -165,4 +167,31 @@ void main() {
     expect(await repository.getDelaySeconds(), 30);
     expect(find.byIcon(Icons.check), findsOneWidget);
   });
+
+  for (final isApple in [false, true]) {
+    testWidgets('tells screen readers which option is chosen '
+        '(${isApple ? 'iPhone' : 'Android'})', (tester) async {
+      PlatformUtils.debugIsApplePlatformOverride = isApple;
+      final handle = tester.ensureSemantics();
+      await repository.setDelaySeconds(30);
+      await pumpScreen(tester);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getSemantics(
+          find.text(l10n.activityAutoPauseDelayOptionLabel(30)),
+        ),
+        isSemantics(isSelected: true, hasSelectedState: true),
+      );
+      expect(
+        tester.getSemantics(
+          find.text(l10n.activityAutoPauseDelayOptionLabel(5)),
+        ),
+        isSemantics(isSelected: false, hasSelectedState: true),
+      );
+      // A chevron would say the other options open a page.
+      expect(find.byType(CupertinoListTileChevron), findsNothing);
+      handle.dispose();
+    });
+  }
 }

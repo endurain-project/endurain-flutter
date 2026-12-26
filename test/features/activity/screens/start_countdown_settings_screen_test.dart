@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoListTileChevron;
+import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/start_countdown_settings_controller.dart';
 import 'package:endurain/features/activity/repositories/start_countdown_settings_repository.dart';
 import 'package:endurain/features/activity/screens/start_countdown_settings_screen.dart';
@@ -22,7 +24,10 @@ void main() {
     controller = StartCountdownSettingsController(repository: repository);
   });
 
-  tearDown(() => controller.dispose());
+  tearDown(() {
+    controller.dispose();
+    PlatformUtils.debugResetOverrides();
+  });
 
   Future<void> pumpScreen(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -66,4 +71,31 @@ void main() {
     expect(config.enabled, isTrue);
     expect(config.seconds, 5);
   });
+
+  for (final isApple in [false, true]) {
+    testWidgets('tells screen readers which option is chosen '
+        '(${isApple ? 'iPhone' : 'Android'})', (tester) async {
+      PlatformUtils.debugIsApplePlatformOverride = isApple;
+      final handle = tester.ensureSemantics();
+      await repository.setEnabled(true);
+      await repository.setSeconds(30);
+      await pumpScreen(tester);
+
+      expect(
+        tester.getSemantics(
+          find.text(l10n.startCountdownDurationOptionLabel(30)),
+        ),
+        isSemantics(isSelected: true, hasSelectedState: true),
+      );
+      expect(
+        tester.getSemantics(
+          find.text(l10n.startCountdownDurationOptionLabel(5)),
+        ),
+        isSemantics(isSelected: false, hasSelectedState: true),
+      );
+      // A chevron would say the other options open a page.
+      expect(find.byType(CupertinoListTileChevron), findsNothing);
+      handle.dispose();
+    });
+  }
 }

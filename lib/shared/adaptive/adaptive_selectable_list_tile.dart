@@ -25,22 +25,25 @@ class AdaptiveSelectableListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      selected: selected,
-      child: AdaptiveListTile(
-        title: title,
-        subtitle: subtitle,
-        onTap: onTap,
-        // A non-null trailing suppresses the Cupertino disclosure chevron so
-        // the check mark alone signals selection.
-        trailing: selected
-            ? AdaptiveIcon(
-                materialIcon: Icons.check,
-                cupertinoIcon: CupertinoIcons.check_mark,
-                color: Theme.of(context).colorScheme.primary,
-              )
-            : const SizedBox.shrink(),
+    // Material's row sets a selected state of its own, so without the merge a
+    // screen reader would land on that row and read it as not selected.
+    return MergeSemantics(
+      child: Semantics(
+        selected: selected,
+        child: AdaptiveListTile(
+          title: title,
+          subtitle: subtitle,
+          onTap: onTap,
+          // A non-null trailing suppresses the Cupertino disclosure chevron so
+          // the check mark alone signals selection.
+          trailing: selected
+              ? AdaptiveIcon(
+                  materialIcon: Icons.check,
+                  cupertinoIcon: CupertinoIcons.check_mark,
+                  color: Theme.of(context).colorScheme.primary,
+                )
+              : const SizedBox.shrink(),
+        ),
       ),
     );
   }

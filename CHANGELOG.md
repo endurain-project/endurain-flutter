@@ -30,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - On the iPhone, the Health access screen now shows Distance as allowed only when Endurain may save the distance of every sport. It looked only at walking, running and cycling, so it could say "Allowed" while the distance of your swims, skiing, rowing, paddling or skating was not saved.
 - The diagnostics report and the crash reports, both off unless you turn them on, no longer contain the text of an error, which could include an answer from your server or your own data. They now give its type, code, HTTP status and place in the app's code. Error texts already in the report on your phone are removed when you open the updated app.
 - If the app's first attempt to connect to Apple Health or Health Connect fails, it now tries again the next time it needs it. Importing workouts and asking for access could keep failing until you restarted the app, and a recording could be saved without its heart rate.
+- Screen readers now say which option is chosen in the auto-pause and start countdown settings and, on Android, also in the language, units and default recording view settings and in the full list of activity types. TalkBack read the chosen one there as not selected.
+- In the auto-pause and start countdown settings on the iPhone, the options you have not chosen no longer show an arrow, as if they opened another page.
 
 ## [v0.15.1+32] - 2026-12-23
 

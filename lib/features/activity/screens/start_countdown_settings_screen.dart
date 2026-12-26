@@ -80,9 +80,9 @@ class _StartCountdownSettingsScreenState
               header: l10n.startCountdownDurationHelperText,
               children: [
                 for (final seconds in _presetsSeconds)
-                  _DurationOptionTile(
+                  AdaptiveSelectableListTile(
                     title: l10n.startCountdownDurationOptionLabel(seconds),
-                    isSelected: _controller.seconds == seconds,
+                    selected: _controller.seconds == seconds,
                     onTap: () => _controller.setSeconds(seconds),
                   ),
               ],
@@ -101,29 +101,6 @@ class _StartCountdownSettingsScreenState
           ],
         ],
       ),
-    );
-  }
-}
-
-class _DurationOptionTile extends StatelessWidget {
-  const _DurationOptionTile({
-    required this.title,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final String title;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return AdaptiveListTile(
-      title: title,
-      onTap: onTap,
-      trailing: isSelected
-          ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
-          : null,
     );
   }
 }

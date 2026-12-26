@@ -31,17 +31,27 @@ void main() {
     expect(find.byIcon(Icons.check), findsNothing);
   });
 
-  testWidgets('exposes the selected state to semantics', (tester) async {
-    PlatformUtils.debugIsApplePlatformOverride = false;
-    final handle = tester.ensureSemantics();
-    await pump(tester, selected: true);
+  for (final isApple in [false, true]) {
+    for (final selected in [false, true]) {
+      testWidgets('the row screen readers read says selected: $selected '
+          '(${isApple ? 'iPhone' : 'Android'})', (tester) async {
+        PlatformUtils.debugIsApplePlatformOverride = isApple;
+        final handle = tester.ensureSemantics();
+        await pump(tester, selected: selected);
 
-    expect(
-      tester.getSemantics(find.byType(AdaptiveSelectableListTile)),
-      isSemantics(isSelected: true, hasSelectedState: true),
-    );
-    handle.dispose();
-  });
+        expect(
+          tester.getSemantics(find.text('Metric')),
+          isSemantics(
+            label: 'Metric',
+            isSelected: selected,
+            hasSelectedState: true,
+            hasTapAction: true,
+          ),
+        );
+        handle.dispose();
+      });
+    }
+  }
 
   testWidgets('has no chevron on unselected Apple rows', (tester) async {
     PlatformUtils.debugIsApplePlatformOverride = true;

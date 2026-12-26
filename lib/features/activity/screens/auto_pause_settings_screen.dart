@@ -92,9 +92,9 @@ class _AutoPauseSettingsScreenState extends State<AutoPauseSettingsScreen>
               header: l10n.activityAutoPauseDelayHelperText,
               children: [
                 for (final seconds in _delayPresetsSeconds)
-                  _DelayOptionTile(
+                  AdaptiveSelectableListTile(
                     title: l10n.activityAutoPauseDelayOptionLabel(seconds),
-                    isSelected: _controller.delaySeconds == seconds,
+                    selected: _controller.delaySeconds == seconds,
                     onTap: () => _controller.setDelaySeconds(seconds),
                   ),
               ],
@@ -102,29 +102,6 @@ class _AutoPauseSettingsScreenState extends State<AutoPauseSettingsScreen>
           ],
         ],
       ),
-    );
-  }
-}
-
-class _DelayOptionTile extends StatelessWidget {
-  const _DelayOptionTile({
-    required this.title,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final String title;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return AdaptiveListTile(
-      title: title,
-      onTap: onTap,
-      trailing: isSelected
-          ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
-          : null,
     );
   }
 }
