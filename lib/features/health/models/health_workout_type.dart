@@ -3,22 +3,22 @@ import 'package:endurain/features/activity/models/activity_type.dart';
 /// Maps OS workout category identifiers to [ActivityType] values.
 ///
 /// Used by the health import adapter to normalise platform-specific workout
-/// types into the canonical Endurain type. Unknown types fall back to
-/// [ActivityType.other], mirroring [ActivityType.fromApiValue]'s behaviour.
+/// types into the canonical Endurain type. A platform type that is not
+/// recognised is [HealthWorkoutType.other].
 enum HealthWorkoutType {
-  run('run'),
-  ride('ride'),
-  walk('walk'),
-  hike('hike'),
-  sailing('sailing'),
-  other('other');
+  run(ActivityType.run),
+  ride(ActivityType.ride),
+  walk(ActivityType.walk),
+  hike(ActivityType.hike),
+  sailing(ActivityType.sailing),
+  other(ActivityType.other);
 
-  const HealthWorkoutType(this._apiValue);
+  const HealthWorkoutType(this._activityType);
 
-  final String _apiValue;
+  final ActivityType _activityType;
 
   /// Returns the corresponding [ActivityType] for this workout type.
-  ActivityType toActivityType() => ActivityType.fromApiValue(_apiValue);
+  ActivityType toActivityType() => _activityType;
 
   /// Maps a platform-level workout type string (e.g. from the `health`
   /// package's `HealthWorkoutActivityType.name`) to a [HealthWorkoutType].

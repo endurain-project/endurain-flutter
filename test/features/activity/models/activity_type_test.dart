@@ -109,5 +109,27 @@ void main() {
         }
       }
     });
+
+    /// The Android phone app saves a recording to Health Connect by the
+    /// type's API value, so only these vectors show it a type it has not
+    /// mapped (HealthWorkoutSaveTest.kt).
+    test('the shared vectors cover every type', () {
+      final json = jsonDecode(
+        File('test/fixtures/activity_type_vectors.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final covered = {
+        for (final vector
+            in (json['types'] as List).cast<Map<String, dynamic>>())
+          vector['apiValue'],
+      };
+
+      expect(
+        ActivityType.values
+            .map((type) => type.apiValue)
+            .toSet()
+            .difference(covered),
+        isEmpty,
+      );
+    });
   });
 }

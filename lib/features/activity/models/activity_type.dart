@@ -48,14 +48,12 @@ enum ActivityType {
   /// A recording on foot shows pace rather than speed, and a GPX holds its
   /// cadence as the rate of one leg, half the steps per minute the app records
   /// and shows. The server doubles that cadence for these activities only.
-  bool get isOnFoot => switch (this) {
-    ActivityType.run ||
-    ActivityType.trailRun ||
-    ActivityType.trackRun ||
-    ActivityType.walk ||
-    ActivityType.hike ||
-    ActivityType.snowShoeing => true,
-    _ => false,
+  bool get isOnFoot => switch (group) {
+    ActivityTypeGroup.running || ActivityTypeGroup.walking => true,
+    ActivityTypeGroup.cycling ||
+    ActivityTypeGroup.water ||
+    ActivityTypeGroup.winter ||
+    ActivityTypeGroup.other => false,
   };
 
   /// The sport a TCX file names for this activity.
@@ -73,7 +71,22 @@ enum ActivityType {
     ActivityType.commutingRide ||
     ActivityType.ebikeRide ||
     ActivityType.ebikeMountainRide => TcxSport.biking,
-    _ => TcxSport.other,
+    ActivityType.walk ||
+    ActivityType.hike ||
+    ActivityType.snowShoeing ||
+    ActivityType.sailing ||
+    ActivityType.rowing ||
+    ActivityType.kayaking ||
+    ActivityType.standUpPaddling ||
+    ActivityType.surf ||
+    ActivityType.windsurf ||
+    ActivityType.openWaterSwimming ||
+    ActivityType.alpineSki ||
+    ActivityType.nordicSki ||
+    ActivityType.snowboard ||
+    ActivityType.iceSkate ||
+    ActivityType.inlineSkating ||
+    ActivityType.other => TcxSport.other,
   };
 
   /// The type the server gives an activity whose TCX file names
