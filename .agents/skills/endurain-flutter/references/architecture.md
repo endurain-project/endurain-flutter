@@ -26,9 +26,8 @@
 
 ## Feature coupling
 
-- `lib/features/auth` and `lib/features/activity` never import `lib/features/map` (the map imports activity).
-- The map imports only `activity_recording_controller.dart` from activity; health, watch and account_migration import only the activity files `activity_coupling_guard_test.dart` lists.
-- `lib/features/settings` imports no activity code and only the listed health entry points.
+- The table in `feature_dependency_guard_test.dart` names every file a feature may import from another one, lowest feature first; a feature uses only features listed above it.
+- A new feature is added to the table, and a file no longer imported is removed from it.
 - A new cross-feature need goes through `lib/core`, `lib/shared` or a constructor parameter wired in `lib/app`, never a new import edge between features.
 
 ## Guards
@@ -41,7 +40,7 @@
 | `controller_notifier_guard_test.dart` | a notifier in `lib/features` skips `SafeNotifier` or calls `notifyListeners()`, or a `SafeNotifier` keeps its own disposal flag |
 | `layering_guard_test.dart` | `lib/core` or `lib/shared` imports `lib/features` or `lib/app` |
 | `feature_boundary_guard_test.dart` | a feature imports another feature's store, or a store is used outside repositories, services and the root |
-| `feature_coupling_guard_test.dart`, `activity_coupling_guard_test.dart` | a feature import edge above is crossed, or map, health, watch or account_migration imports an activity file outside its list |
+| `feature_dependency_guard_test.dart` | a feature imports or exports another feature's file that the table does not list, or the table lists an unused file, misses a feature or could allow a circle |
 | `native_log_privacy_guard_test.dart` | a Swift log interpolates error text with `privacy: .public` |
 | `file_size_guard_test.dart` | a Dart, Kotlin or Swift source reaches 500 lines, or a capped legacy file grows |
 | `design_system_migration_guard_test.dart` | core-SDK Material or Cupertino is imported, or the generated `localizationsDelegates` is used |
