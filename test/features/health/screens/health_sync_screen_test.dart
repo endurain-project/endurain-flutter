@@ -18,7 +18,6 @@ import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_sync_state.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
@@ -46,7 +45,7 @@ void main() {
     sourceId: id,
     routeWithheld: routeWithheld,
     routeMayArrive: routeMayArrive,
-    type: HealthWorkoutType.run,
+    type: ActivityType.run,
     startedAt: startedAt ?? start,
     endedAt: endedAt ?? end,
     distanceMeters: 5000,
@@ -586,12 +585,19 @@ void main() {
           makeWorkout('run'),
           HealthWorkout(
             sourceId: 'ride',
-            type: HealthWorkoutType.ride,
+            type: ActivityType.ride,
             startedAt: start,
             endedAt: end,
             route: [
               HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start),
             ],
+          ),
+          HealthWorkout(
+            sourceId: 'row',
+            type: ActivityType.rowing,
+            startedAt: start,
+            endedAt: end,
+            route: const [],
           ),
         ],
       );
@@ -600,6 +606,7 @@ void main() {
 
       expect(find.byIcon(Icons.directions_run), findsOneWidget);
       expect(find.byIcon(Icons.directions_bike), findsOneWidget);
+      expect(find.byIcon(Icons.rowing), findsOneWidget);
       expect(find.byIcon(CupertinoIcons.flame), findsNothing);
       expect(find.byIcon(CupertinoIcons.bolt), findsNothing);
       addTearDown(controller.dispose);

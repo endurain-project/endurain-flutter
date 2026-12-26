@@ -37,6 +37,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - When a choice in the language, units, audio announcements, splits, favorite activities, default recording view, auto-pause, start countdown or saving to Apple Health or Health Connect settings, or whether to keep uploaded files, cannot be saved, for example because the storage is full, the app now says so and shows the choice that still applies. Most of them kept showing the new choice until you restarted the app, and the watches got units, splits and favorites that were never saved. The others went back without a word, and after two quick changes auto-pause and the Health switch could still show a choice that was never saved.
 - The diagnostics report and crash report switches also say so when they cannot be saved, and stay as they were. After turning crash reports off failed, the app could show them as off until a restart turned them on again.
 - A workout that runs past midnight now shows the same date, the day it started, in both lists of the Health import. Once imported it showed the day it ended.
+- Rowing, surfing, open water swims, skiing, snowboarding, snowshoeing and ice skating workouts imported from Apple Health or Health Connect now keep their type instead of becoming "Other". Some still become "Other" because the type does not say which sport it was: any skiing on Android, skating on the iPhone, and paddle sports.
 
 ## [v0.15.1+32] - 2026-12-23
 

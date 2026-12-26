@@ -1,11 +1,11 @@
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
 import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_sync_state.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -14,7 +14,7 @@ void main() {
 
   HealthWorkout makeWorkout(String id) => HealthWorkout(
     sourceId: id,
-    type: HealthWorkoutType.run,
+    type: ActivityType.run,
     startedAt: start,
     endedAt: end,
     route: [
@@ -106,7 +106,7 @@ void main() {
         'get one', () {
       HealthWorkout bare({required bool mayArrive}) => HealthWorkout(
         sourceId: 'b',
-        type: HealthWorkoutType.run,
+        type: ActivityType.run,
         startedAt: start,
         endedAt: end,
         route: const [],

@@ -4,6 +4,7 @@ import 'package:endurain/core/auth/secure_storage_service.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
+import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/repositories/sqflite_activity_store.dart';
@@ -16,7 +17,6 @@ import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
 import 'package:endurain/features/health/repositories/health_sync_settings_repository.dart';
 import 'package:endurain/features/health/services/health_sync_service.dart';
@@ -70,7 +70,7 @@ void main() {
     sourceId: id,
     routeWithheld: routeWithheld,
     routeMayArrive: routeMayArrive,
-    type: HealthWorkoutType.run,
+    type: ActivityType.run,
     startedAt: start,
     endedAt: endedAt ?? end,
     route: hasRoute
@@ -501,7 +501,7 @@ void main() {
       adapter.workouts = [
         HealthWorkout(
           sourceId: 'w1',
-          type: HealthWorkoutType.run,
+          type: ActivityType.run,
           startedAt: points.first.timestamp,
           endedAt: points.last.timestamp,
           route: [

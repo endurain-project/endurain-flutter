@@ -1,9 +1,9 @@
 import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/utils/tcx_document_builder.dart';
+import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/services/track_samples.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/services/health_workout_file_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,7 +15,7 @@ void main() {
 
   HealthWorkout makeWorkout({
     List<HealthRoutePoint> route = const [],
-    HealthWorkoutType type = HealthWorkoutType.run,
+    ActivityType type = ActivityType.run,
   }) => HealthWorkout(
     sourceId: 'test-uuid',
     type: type,
@@ -128,7 +128,7 @@ void main() {
 
     test('uses activityType apiValue as track type', () {
       final workout = makeWorkout(
-        type: HealthWorkoutType.ride,
+        type: ActivityType.ride,
         route: [makePoint()],
       );
       final gpx = builder.build(workout, samples: TrackSamples()).contents;
@@ -158,7 +158,7 @@ void main() {
       List<TcxTrackPoint> heartRate = const [],
       double? distanceMeters,
       double? activeDurationSeconds,
-      HealthWorkoutType type = HealthWorkoutType.run,
+      ActivityType type = ActivityType.run,
     }) => HealthWorkout(
       sourceId: 'test-uuid',
       type: type,
@@ -173,7 +173,7 @@ void main() {
     test('writes TCX with the sport, moving time and distance', () {
       final file = builder.build(
         routeless(
-          type: HealthWorkoutType.ride,
+          type: ActivityType.ride,
           distanceMeters: 12345.67,
           activeDurationSeconds: 3000,
         ),

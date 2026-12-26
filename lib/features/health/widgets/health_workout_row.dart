@@ -1,6 +1,6 @@
 import 'package:endurain/core/constants/ui_constants.dart';
+import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,14 +71,30 @@ class HealthWorkoutRow extends StatelessWidget {
     return parts.isEmpty ? null : Text(parts.join(' · '));
   }
 
-  Widget _workoutIcon(HealthWorkoutType type) {
+  Widget _workoutIcon(ActivityType type) {
     final icon = switch (type) {
-      HealthWorkoutType.run => Icons.directions_run,
-      HealthWorkoutType.ride => Icons.directions_bike,
-      HealthWorkoutType.walk => Icons.directions_walk,
-      HealthWorkoutType.hike => Icons.hiking,
-      HealthWorkoutType.sailing => Icons.sailing,
-      HealthWorkoutType.other => Icons.fitness_center,
+      ActivityType.run ||
+      ActivityType.trailRun ||
+      ActivityType.trackRun => Icons.directions_run,
+      ActivityType.ride ||
+      ActivityType.gravelRide ||
+      ActivityType.mtbRide ||
+      ActivityType.commutingRide ||
+      ActivityType.ebikeRide ||
+      ActivityType.ebikeMountainRide => Icons.directions_bike,
+      ActivityType.walk => Icons.directions_walk,
+      ActivityType.hike => Icons.hiking,
+      ActivityType.snowShoeing => Icons.snowshoeing,
+      ActivityType.sailing => Icons.sailing,
+      ActivityType.rowing => Icons.rowing,
+      ActivityType.kayaking || ActivityType.standUpPaddling => Icons.kayaking,
+      ActivityType.surf || ActivityType.windsurf => Icons.surfing,
+      ActivityType.openWaterSwimming => Icons.pool,
+      ActivityType.alpineSki || ActivityType.nordicSki => Icons.downhill_skiing,
+      ActivityType.snowboard => Icons.snowboarding,
+      ActivityType.iceSkate => Icons.ice_skating,
+      ActivityType.inlineSkating => Icons.roller_skating,
+      ActivityType.other => Icons.fitness_center,
     };
     return Icon(icon);
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/health/controllers/health_sync_controller.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
 import 'package:endurain/features/health/models/health_history_limit.dart';
@@ -11,7 +12,6 @@ import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_sync_state.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes/fake_health_access_service.dart';
@@ -29,7 +29,7 @@ void main() {
   }) => HealthWorkout(
     sourceId: id,
     routeWithheld: routeWithheld,
-    type: HealthWorkoutType.run,
+    type: ActivityType.run,
     startedAt: start,
     endedAt: end,
     route: hasRoute

@@ -2,9 +2,9 @@ import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/services/health_heart_rate_index.dart';
 import 'package:endurain/features/health/services/health_route_correlation.dart';
+import 'package:endurain/features/health/services/health_workout_activity_type.dart';
 import 'package:endurain/features/health/services/heart_rate_series_reader.dart';
 import 'package:health/health.dart';
 
@@ -229,10 +229,6 @@ HealthWorkout? mapHealthWorkout({
   final value = point.value;
   if (value is! WorkoutHealthValue) return null;
 
-  final type = HealthWorkoutType.fromPlatformValue(
-    value.workoutActivityType.name,
-  );
-
   // Convert total distance to meters.
   double? distanceMeters;
   final rawDist = value.totalDistance;
@@ -257,7 +253,7 @@ HealthWorkout? mapHealthWorkout({
   final duration = value.duration?.toDouble();
   return HealthWorkout(
     sourceId: point.uuid,
-    type: type,
+    type: value.workoutActivityType.activityType,
     startedAt: startedAt,
     endedAt: endedAt,
     distanceMeters: distanceMeters,

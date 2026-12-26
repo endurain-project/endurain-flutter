@@ -1,11 +1,9 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
-import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_changes.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/services/health_package_platform_adapter.dart';
 import 'package:endurain/features/health/services/health_platform_adapter.dart';
 import 'package:endurain/features/health/services/health_workout_changes_reader.dart';
@@ -17,7 +15,7 @@ import 'package:health/health.dart';
 import '../../../helpers/recording_diagnostics.dart';
 
 // These tests verify the adapter contract using the
-// UnsupportedHealthPlatformAdapter and the HealthWorkoutType mapping logic.
+// UnsupportedHealthPlatformAdapter.
 // The concrete HealthPackagePlatformAdapter can only be exercised in
 // integration tests with a real native platform.
 
@@ -37,34 +35,6 @@ void main() {
         end: DateTime.utc(2025, 6, 2),
       );
       expect(workouts, isA<List<HealthWorkout>>());
-    });
-  });
-
-  group('HealthWorkoutType mapping — platform value round-trip', () {
-    test('RUNNING maps to run -> ActivityType.run', () {
-      final type = HealthWorkoutType.fromPlatformValue('RUNNING');
-      expect(type.toActivityType(), ActivityType.run);
-    });
-
-    test('CYCLING maps to ride -> ActivityType.ride', () {
-      final type = HealthWorkoutType.fromPlatformValue('CYCLING');
-      expect(type.toActivityType(), ActivityType.ride);
-    });
-
-    test('WALKING maps to walk -> ActivityType.walk', () {
-      final type = HealthWorkoutType.fromPlatformValue('WALKING');
-      expect(type.toActivityType(), ActivityType.walk);
-    });
-
-    test('HIKING maps to hike -> ActivityType.hike', () {
-      final type = HealthWorkoutType.fromPlatformValue('HIKING');
-      expect(type.toActivityType(), ActivityType.hike);
-    });
-
-    test('unknown type maps to other -> ActivityType.other', () {
-      final type = HealthWorkoutType.fromPlatformValue('TENNIS');
-      expect(type, HealthWorkoutType.other);
-      expect(type.toActivityType(), ActivityType.other);
     });
   });
 

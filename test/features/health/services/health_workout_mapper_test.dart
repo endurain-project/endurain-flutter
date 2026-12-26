@@ -1,8 +1,8 @@
 import 'package:endurain/core/diagnostics/diagnostics_sanitizer.dart';
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/services/health_heart_rate_index.dart';
 import 'package:endurain/features/health/services/health_read_failure.dart';
 import 'package:endurain/features/health/services/health_read_window.dart';
@@ -320,7 +320,7 @@ void main() {
       expect(meters.distanceMeters, 500);
       expect(unknown.distanceMeters, 700);
       expect(none.distanceMeters, isNull);
-      expect(none.type, HealthWorkoutType.fromPlatformValue('RUNNING'));
+      expect(none.type, ActivityType.run);
     });
 
     group('routeMayArrive', () {

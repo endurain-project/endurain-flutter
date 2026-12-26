@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/utils/tcx_document_builder.dart';
+import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/repositories/sqflite_activity_store.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
 import 'package:endurain/features/health/services/health_workout_file_builder.dart';
 import 'package:endurain/features/health/services/health_workout_importer.dart';
@@ -67,7 +67,7 @@ void main() {
     final record = await importedRecord(
       HealthWorkout(
         sourceId: 'w1',
-        type: HealthWorkoutType.run,
+        type: ActivityType.run,
         startedAt: start,
         endedAt: end,
         route: const [],
@@ -101,7 +101,7 @@ void main() {
     final record = await importedRecord(
       HealthWorkout(
         sourceId: 'w2',
-        type: HealthWorkoutType.run,
+        type: ActivityType.run,
         startedAt: start,
         endedAt: end,
         route: [

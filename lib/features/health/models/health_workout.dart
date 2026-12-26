@@ -1,6 +1,6 @@
 import 'package:endurain/core/utils/tcx_document_builder.dart';
+import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 
 /// How long after a workout ends an automatic import still waits for a route
 /// the platform has not saved yet.
@@ -51,8 +51,8 @@ class HealthWorkout {
   /// persisted so it is never re-imported automatically.
   final String sourceId;
 
-  /// Workout category mapped to an Endurain type.
-  final HealthWorkoutType type;
+  /// The Endurain type the workout is imported as.
+  final ActivityType type;
 
   /// UTC start timestamp of the workout.
   final DateTime startedAt;
