@@ -144,6 +144,23 @@ void main() {
       expect(health.lastReadWindow, (start: workout.start, end: workout.end));
     });
 
+    test('reads again after a failed plugin setup', () async {
+      final health = _FakeHealth(heartRate: true)
+        ..configureError = StateError('no device');
+      final adapter = HealthPackageWorkoutSaveAdapter(health: health);
+      await expectLater(
+        adapter.hasHeartRate(start: workout.start, end: workout.end),
+        throwsStateError,
+      );
+
+      health.configureError = null;
+
+      expect(
+        await adapter.hasHeartRate(start: workout.start, end: workout.end),
+        isTrue,
+      );
+    });
+
     test('reports none when Health has none', () async {
       final adapter = HealthPackageWorkoutSaveAdapter(health: _FakeHealth());
 
@@ -282,12 +299,19 @@ class _FakeHealth extends Health {
   /// What Health Connect's status check returns; null when it failed.
   final HealthConnectSdkStatus? sdkStatus;
 
+  /// Thrown by [configure] when set.
+  Object? configureError;
   int configureCallCount = 0;
   int? lastReadLimit;
   ({DateTime start, DateTime end})? lastReadWindow;
 
   @override
-  Future<void> configure() async => configureCallCount++;
+  Future<void> configure() async {
+    configureCallCount++;
+    if (configureError case final error?) {
+      Error.throwWithStackTrace(error, StackTrace.current);
+    }
+  }
 
   @override
   Future<HealthConnectSdkStatus?> getHealthConnectSdkStatus() async =>

@@ -1044,6 +1044,28 @@ void main() {
       expect(health.configureCallCount, 1);
     });
 
+    test('reads changes again after a failed plugin setup', () async {
+      final health = _FakeHealth()..configureError = StateError('no device');
+      final adapter = HealthPackagePlatformAdapter(
+        health: health,
+        workoutChangesReader: _FakeChangesReader(),
+      );
+      await expectLater(
+        adapter.workoutChangesToken(),
+        throwsA(
+          isA<AppException>().having(
+            (error) => error.code,
+            'code',
+            AppErrorCode.healthReadFailed,
+          ),
+        ),
+      );
+
+      health.configureError = null;
+
+      expect(await adapter.workoutChangesToken(), 'anchors');
+    });
+
     test('maps a failed read to healthReadFailed', () async {
       final adapter = HealthPackagePlatformAdapter(
         health: _FakeHealth(),
@@ -1128,6 +1150,9 @@ class _FakeHealth extends Health {
   /// A workout read starting before this time returns nothing at all, as the
   /// plugin reports a read Health Connect refuses.
   final DateTime? refuseReadsBefore;
+
+  /// Thrown by [configure] when set.
+  Object? configureError;
   int configureCallCount = 0;
   int heartRateReadCount = 0;
   int historyAvailableCallCount = 0;
@@ -1138,6 +1163,9 @@ class _FakeHealth extends Health {
   @override
   Future<void> configure() async {
     configureCallCount++;
+    if (configureError case final error?) {
+      Error.throwWithStackTrace(error, StackTrace.current);
+    }
   }
 
   @override

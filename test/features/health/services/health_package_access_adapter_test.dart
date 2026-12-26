@@ -39,6 +39,20 @@ void main() {
       expect(health.configureCount, 1);
     });
 
+    test('asks again after a failed plugin setup', () async {
+      final health = _FakeHealth()..configureError = StateError('no device');
+      final adapter = adapterFor(health);
+      await expectLater(
+        adapter.request(),
+        throwsCode(AppErrorCode.healthReadFailed),
+      );
+
+      health.configureError = null;
+      await adapter.request();
+
+      expect(health.requestedTypes, healthKitAccessRequest().types);
+    });
+
     test('needs a request while HealthKit would show its sheet', () async {
       final health = _FakeHealth(
         requestStatus: HealthAuthorizationRequestStatus.shouldRequest,
@@ -237,6 +251,8 @@ class _FakeHealth extends Health {
   /// Types whose write HealthKit reports as not allowed.
   final Set<HealthDataType> deniedWrites;
 
+  /// Thrown by [configure] when set.
+  Object? configureError;
   int configureCount = 0;
   List<HealthDataType>? requestedTypes;
   List<HealthDataAccess>? requestedAccess;
@@ -250,7 +266,12 @@ class _FakeHealth extends Health {
   }
 
   @override
-  Future<void> configure() async => configureCount++;
+  Future<void> configure() async {
+    configureCount++;
+    if (configureError case final error?) {
+      Error.throwWithStackTrace(error, StackTrace.current);
+    }
+  }
 
   @override
   Future<bool> requestAuthorization(

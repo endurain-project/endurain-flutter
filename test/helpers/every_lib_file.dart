@@ -275,6 +275,7 @@ export 'package:endurain/features/health/services/health_package_access_adapter.
 export 'package:endurain/features/health/services/health_package_platform_adapter.dart';
 export 'package:endurain/features/health/services/health_package_workout_save_adapter.dart';
 export 'package:endurain/features/health/services/health_platform_adapter.dart';
+export 'package:endurain/features/health/services/health_plugin_setup.dart';
 export 'package:endurain/features/health/services/health_read_failure.dart';
 export 'package:endurain/features/health/services/health_read_window.dart';
 export 'package:endurain/features/health/services/health_route_correlation.dart';

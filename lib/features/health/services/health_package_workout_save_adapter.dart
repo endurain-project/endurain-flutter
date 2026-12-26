@@ -1,5 +1,6 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_workout_save.dart';
+import 'package:endurain/features/health/services/health_plugin_setup.dart';
 import 'package:endurain/features/health/services/health_workout_save_adapter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -71,9 +72,7 @@ class HealthPackageWorkoutSaveAdapter implements HealthWorkoutSaveAdapter {
 
   final Health _health;
   final MethodChannel _channel;
-  Future<void>? _configureOnce;
-
-  Future<void> _ensureConfigured() => _configureOnce ??= _health.configure();
+  late final HealthPluginSetup _setup = HealthPluginSetup(_health);
 
   @override
   Future<bool> isAvailable() async {
@@ -91,7 +90,7 @@ class HealthPackageWorkoutSaveAdapter implements HealthWorkoutSaveAdapter {
     required DateTime start,
     required DateTime end,
   }) async {
-    await _ensureConfigured();
+    await _setup.ensureConfigured();
     final readings = await _health.getHealthDataFromTypes(
       types: const [HealthDataType.HEART_RATE],
       startTime: start,

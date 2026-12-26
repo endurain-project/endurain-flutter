@@ -6,6 +6,7 @@ import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_changes.dart';
 import 'package:endurain/features/health/services/health_heart_rate_index.dart';
 import 'package:endurain/features/health/services/health_platform_adapter.dart';
+import 'package:endurain/features/health/services/health_plugin_setup.dart';
 import 'package:endurain/features/health/services/health_read_failure.dart';
 import 'package:endurain/features/health/services/health_read_window.dart';
 import 'package:endurain/features/health/services/health_workout_changes_reader.dart';
@@ -58,7 +59,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   final DateTime Function() _now;
   int _routeConsentDeniedCount = 0;
   HealthHistoryLimit _historyLimit = HealthHistoryLimit.none;
-  Future<void>? _configureOnce;
+  late final HealthPluginSetup _setup = HealthPluginSetup(_health);
 
   @override
   int get routeConsentDeniedCount => _routeConsentDeniedCount;
@@ -66,20 +67,12 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   @override
   HealthHistoryLimit get historyLimit => _historyLimit;
 
-  /// The `health` plugin requires [Health.configure] to be called exactly once
-  /// before any other call. Without it, iOS HealthKit calls fail before a
-  /// permission prompt can be shown. The future is cached so configuration
-  /// runs only once for the lifetime of this adapter.
-  Future<void> _ensureConfigured() {
-    return _configureOnce ??= _health.configure();
-  }
-
   // ── Status ──────────────────────────────────────────────
 
   @override
   Future<HealthSdkStatus> getSdkStatus() async {
     try {
-      await _ensureConfigured();
+      await _setup.ensureConfigured();
       if (_targetPlatform() == TargetPlatform.iOS) {
         return HealthSdkStatus.available;
       }
@@ -127,7 +120,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     _routeConsentDeniedCount = 0;
     _historyLimit = HealthHistoryLimit.none;
     try {
-      await _ensureConfigured();
+      await _setup.ensureConfigured();
       final plan = await planHealthRead(
         requestedStart: start,
         end: end,
@@ -238,7 +231,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   @override
   Future<String> workoutChangesToken() async {
     try {
-      await _ensureConfigured();
+      await _setup.ensureConfigured();
       return await _changesReader.currentToken();
     } catch (error) {
       throw healthReadFailed(error);
@@ -248,7 +241,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   @override
   Future<HealthWorkoutChanges> workoutChangesSince(String token) async {
     try {
-      await _ensureConfigured();
+      await _setup.ensureConfigured();
       return await _changesReader.changesSince(token);
     } catch (error) {
       throw healthReadFailed(error);
@@ -290,7 +283,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     if (_targetPlatform() == TargetPlatform.iOS) return true;
     if (_targetPlatform() != TargetPlatform.android) return false;
     try {
-      await _ensureConfigured();
+      await _setup.ensureConfigured();
       return await isAvailable() && await isAuthorized();
     } catch (error) {
       throw healthReadFailed(error);
@@ -307,7 +300,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     if (_targetPlatform() == TargetPlatform.iOS) return true;
     if (_targetPlatform() != TargetPlatform.android) return false;
     try {
-      await _ensureConfigured();
+      await _setup.ensureConfigured();
       if (!await isAvailable()) return false;
       if (await isAuthorized()) return true;
       return await request();
