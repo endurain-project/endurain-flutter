@@ -1,6 +1,7 @@
 import 'package:endurain/app/app_services.dart';
 import 'package:endurain/features/activity/controllers/auto_pause_settings_controller.dart';
 import 'package:endurain/features/activity/controllers/recording_screen_settings_controller.dart';
+import 'package:endurain/features/activity/controllers/recording_start_controller.dart';
 import 'package:endurain/features/activity/controllers/start_countdown_settings_controller.dart';
 import 'package:endurain/features/activity/screens/activity_details_screen.dart';
 import 'package:endurain/features/activity/screens/activity_history_screen.dart';
@@ -72,8 +73,11 @@ class AppScreens {
             controller: controller,
             trailingReservedWidth: trailingReservedWidth,
             docked: docked,
-            startCountdownSettings: activity.startCountdownSettings,
-            startCountdownPlatform: activity.startCountdownPlatform,
+            createStartController: () => RecordingStartController(
+              recording: controller,
+              countdownSettings: activity.startCountdownSettings,
+              platform: activity.startCountdownPlatform,
+            ),
             readAudioAnnouncementSettings: () =>
                 activity.audioAnnouncementSettingsController.settings,
             readSplitSettings: () => activity.splitSettingsController.settings,

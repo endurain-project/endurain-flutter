@@ -81,6 +81,8 @@ void main() {
       services.activity.splitSettingsController.settings,
     );
     expect(overlay.historyBuilder(context), isA<ActivityHistoryScreen>());
+    final startController = overlay.createStartController();
+    addTearDown(startController.dispose);
   });
 
   testWidgets('the login route builds its controller from the auth module', (

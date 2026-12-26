@@ -111,6 +111,7 @@ export 'package:endurain/features/activity/controllers/auto_pause_settings_contr
 export 'package:endurain/features/activity/controllers/favorite_activity_types_controller.dart';
 export 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 export 'package:endurain/features/activity/controllers/recording_screen_settings_controller.dart';
+export 'package:endurain/features/activity/controllers/recording_start_controller.dart';
 export 'package:endurain/features/activity/controllers/split_settings_controller.dart';
 export 'package:endurain/features/activity/controllers/start_countdown_settings_controller.dart';
 export 'package:endurain/features/activity/models/active_activity_session.dart';
