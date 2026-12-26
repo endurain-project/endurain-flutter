@@ -1,5 +1,6 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
@@ -13,7 +14,7 @@ class FakeHealthSyncService implements HealthSyncService {
   HealthAuthorizationStatus authStatus;
   List<HealthWorkout> workouts;
   int routeConsentDeniedCountValue;
-  bool olderWorkoutsUnavailableValue = false;
+  HealthHistoryLimit historyLimitValue = HealthHistoryLimit.none;
   DateTime? lastSyncAtValue;
   List<HealthImportedWorkout> importedWorkouts = const [];
   bool availableHasMore = false;
@@ -44,7 +45,7 @@ class FakeHealthSyncService implements HealthSyncService {
   int get routeConsentDeniedCount => routeConsentDeniedCountValue;
 
   @override
-  bool get olderWorkoutsUnavailable => olderWorkoutsUnavailableValue;
+  HealthHistoryLimit get historyLimit => historyLimitValue;
 
   @override
   Future<HealthSdkStatus> status() async {

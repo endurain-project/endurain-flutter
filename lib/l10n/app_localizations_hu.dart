@@ -1500,7 +1500,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'A régebbi edzések nem jelennek meg, mert a Health Connectben nincs engedélyezve a korábbi adatokhoz való hozzáférés. Az importálásukhoz engedélyezze a „Hozzáférés a korábbi adatokhoz” lehetőséget az Endurain számára a Health Connectben.';
+      'Előfordulhat, hogy néhány régebbi edzés hiányzik. Ha nem engedélyezi a „Hozzáférés a korábbi adatokhoz” lehetőséget, a Health Connect csak azokat az edzéseket osztja meg, amelyek legfeljebb 30 nappal az Endurain első hozzáférése előttiek.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>

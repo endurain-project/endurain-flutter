@@ -1474,7 +1474,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Health Connect\'te geçmiş verilere erişim izni verilmediği için eski antrenmanlar gösterilmiyor. İçe aktarmak için Health Connect\'te Endurain\'e \"Geçmiş verilere erişim\" izni verin.';
+      'Bazı eski antrenmanlar eksik olabilir. \"Geçmiş verilere erişim\" izni vermezseniz Health Connect yalnızca Endurain\'e ilk kez erişim verdiğiniz tarihten 30 gün öncesinden itibaren olan antrenmanları paylaşır.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>

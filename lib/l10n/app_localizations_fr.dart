@@ -1508,7 +1508,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Les entraînements plus anciens ne s\'affichent pas, car l\'accès aux données passées n\'a pas été accordé dans Health Connect. Autorisez « Accès aux données passées » pour Endurain dans Health Connect pour les importer.';
+      'Certains entraînements plus anciens peuvent manquer. Si vous n\'autorisez pas « Accès aux données passées », Health Connect ne partage que les entraînements à partir de 30 jours avant votre première autorisation d\'accès pour Endurain.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>

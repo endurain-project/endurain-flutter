@@ -430,7 +430,7 @@
   "healthAccessBlockedMessage": "存取權限被拒絕兩次後，Health Connect 將不再詢問。請開啟 Health Connect，允許 Endurain 儲存和讀取體能訓練、路線、距離和心率。",
   "healthAccessOpenHealthConnect": "開啟 Health Connect",
   "healthSyncNoRouteHintIos": "沒有 GPS 路線的戶外運動將不含地圖上傳。如果「健康」App 為其中某項顯示了路線，請在「健康」App 中開啟您的個人資料，然後開啟「App 和服務」，選擇 Endurain，並開啟「體能訓練路線」。",
-  "healthSyncHistoryAccessGuidance": "由於未在 Health Connect 中授予存取過往資料的權限，因此未顯示較早的運動。若要匯入這些運動，請在 Health Connect 中允許 Endurain「存取過往資料」。",
+  "healthSyncHistoryAccessGuidance": "部分較早的運動可能缺少。如果不允許「存取過往資料」，Health Connect 只會分享從您首次授予 Endurain 存取權限前 30 天開始的運動。",
   "healthSyncHistoryAccessGuidanceIos": "未顯示較早的體能訓練，因為 Endurain 只能讀取您在「健康」中的近期歷史記錄。若要匯入，請開啟「健康」App，點一下您的個人資料照片，然後點一下「App 和服務」，選擇 Endurain 並允許它讀取您的全部歷史記錄。",
   "healthSyncReviewAccess": "檢查存取權限",
   "healthSyncViewAvailable": "可匯入",

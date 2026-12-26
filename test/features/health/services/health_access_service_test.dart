@@ -119,6 +119,24 @@ void main() {
     });
   });
 
+  group('access to past data', () {
+    test('is asked for on its own, without the app\'s one request', () async {
+      expect(await service().hasHistoryAccess(), isFalse);
+
+      expect(await service().requestHistoryAccess(), isTrue);
+
+      expect(await service().hasHistoryAccess(), isTrue);
+      expect(drained, 0);
+    });
+
+    test('is neither held nor asked for when health sync is off', () async {
+      platform.historyAccess = true;
+
+      expect(await service(enabled: false).hasHistoryAccess(), isFalse);
+      expect(await service(enabled: false).requestHistoryAccess(), isFalse);
+    });
+  });
+
   group('requestAccess', () {
     test('asks once, remembers it and saves waiting recordings', () async {
       access

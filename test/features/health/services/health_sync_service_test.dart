@@ -11,6 +11,7 @@ import 'package:endurain/features/activity/services/activity_upload_queue.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
 import 'package:endurain/features/health/models/health_data_kind.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
@@ -394,31 +395,67 @@ void main() {
       expect(adapter.excludedSourceIds, ['w1']);
     });
 
-    test('stops paging back once history access is declined', () async {
-      final now = DateTime.utc(2025, 6, 1, 11, 0);
-      adapter.historyDeclinedBefore = now.subtract(const Duration(days: 30));
-      adapter.workoutPages = [
-        [makeWorkout('recent')],
-        const [],
-      ];
+    group('when the platform limits older workouts', () {
+      setUp(() {
+        adapter
+          ..historyLimitedBefore = DateTime.utc(
+            2025,
+            6,
+            1,
+            11,
+          ).subtract(const Duration(days: 30))
+          ..workoutPages = [
+            [makeWorkout('recent')],
+            [makeWorkout('older')],
+            const [],
+          ];
+      });
 
-      final first = await service.loadAvailable(
-        range: const HealthImportRange.lastYear(),
-      );
-      expect(first.hasMore, isTrue);
-      expect(service.olderWorkoutsUnavailable, isFalse);
+      test('keeps paging back while they may still be readable', () async {
+        adapter.limitOfOlderReads = HealthHistoryLimit.possible;
 
-      final second = await service.loadMoreAvailable();
-      expect(second.hasMore, isFalse);
-      expect(second.items.map((w) => w.sourceId), ['recent']);
-      expect(service.olderWorkoutsUnavailable, isTrue);
+        await service.loadAvailable(range: const HealthImportRange.lastYear());
+        expect(service.historyLimit, HealthHistoryLimit.none);
 
-      final third = await service.loadMoreAvailable();
-      expect(third.hasMore, isFalse);
-      expect(adapter.readWindows, hasLength(2));
+        final second = await service.loadMoreAvailable();
+        expect(second.items.map((w) => w.sourceId), {'recent', 'older'});
+        expect(second.hasMore, isTrue);
+        expect(service.historyLimit, HealthHistoryLimit.possible);
 
-      await service.loadAvailable(range: const HealthImportRange.lastYear());
-      expect(service.olderWorkoutsUnavailable, isFalse);
+        await service.loadMoreAvailable();
+        expect(adapter.readWindows, hasLength(3));
+      });
+
+      test('stops paging back once nothing older can be read', () async {
+        adapter.limitOfOlderReads = HealthHistoryLimit.reached;
+
+        final first = await service.loadAvailable(
+          range: const HealthImportRange.lastYear(),
+        );
+        expect(first.hasMore, isTrue);
+
+        final second = await service.loadMoreAvailable();
+        expect(second.hasMore, isFalse);
+        expect(service.historyLimit, HealthHistoryLimit.reached);
+
+        await service.loadMoreAvailable();
+        expect(adapter.readWindows, hasLength(2));
+
+        await service.loadAvailable(range: const HealthImportRange.lastYear());
+        expect(service.historyLimit, HealthHistoryLimit.none);
+      });
+
+      test('still tells of missing workouts when access is given between two '
+          'pages', () async {
+        adapter.limitOfOlderReads = HealthHistoryLimit.possible;
+        await service.loadAvailable(range: const HealthImportRange.lastYear());
+        await service.loadMoreAvailable();
+
+        adapter.limitOfOlderReads = HealthHistoryLimit.none;
+        await service.loadMoreAvailable();
+
+        expect(service.historyLimit, HealthHistoryLimit.possible);
+      });
     });
   });
 

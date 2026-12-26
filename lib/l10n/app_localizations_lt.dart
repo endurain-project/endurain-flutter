@@ -1482,7 +1482,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Senesnės treniruotės nerodomos, nes „Health Connect“ nesuteikta prieiga prie ankstesnių duomenų. Kad jas importuotumėte, „Health Connect“ įjunkite Endurain leidimą „Prieiga prie ankstesnių duomenų“.';
+      'Kai kurių senesnių treniruočių gali trūkti. Jei neleisite „Prieiga prie ankstesnių duomenų“, „Health Connect“ bendrins tik treniruotes nuo 30 dienų iki tada, kai pirmą kartą suteikėte Endurain prieigą.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>

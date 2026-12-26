@@ -1512,7 +1512,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Starejše vadbe niso prikazane, ker v Health Connect ni bil odobren dostop do preteklih podatkov. Če jih želite uvoziti, v Health Connect za Endurain dovolite »Dostop do preteklih podatkov«.';
+      'Nekatere starejše vadbe morda manjkajo. Če ne dovolite možnosti »Dostop do preteklih podatkov«, Health Connect deli samo vadbe od 30 dni pred tem, ko ste Endurainu prvič dovolili dostop.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>

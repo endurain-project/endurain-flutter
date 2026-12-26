@@ -430,7 +430,7 @@
   "healthAccessBlockedMessage": "Health Connect smette di chiedere dopo che l'accesso è stato negato due volte. Apri Health Connect per consentire a Endurain di salvare e leggere allenamenti, percorsi, distanza e frequenza cardiaca.",
   "healthAccessOpenHealthConnect": "Apri Health Connect",
   "healthSyncNoRouteHintIos": "Gli allenamenti all'aperto senza percorso GPS vengono caricati senza mappa. Se l'app Salute mostra un percorso per uno di essi, nell'app Salute apri il tuo profilo, quindi App e servizi, seleziona Endurain e attiva Percorsi di allenamento.",
-  "healthSyncHistoryAccessGuidance": "Gli allenamenti meno recenti non vengono mostrati perché non è stato concesso l'accesso ai dati passati in Health Connect. Consenti «Accesso ai dati passati» per Endurain in Health Connect per importarli.",
+  "healthSyncHistoryAccessGuidance": "Alcuni allenamenti meno recenti potrebbero mancare. Se non consenti «Accesso ai dati passati», Health Connect condivide solo gli allenamenti a partire da 30 giorni prima della prima volta in cui hai dato accesso a Endurain.",
   "healthSyncHistoryAccessGuidanceIos": "Gli allenamenti meno recenti non vengono mostrati perché Endurain può leggere solo la tua cronologia recente di Salute. Per importarli, apri l'app Salute, tocca la tua immagine del profilo, poi App e servizi, seleziona Endurain e consentigli di leggere tutta la cronologia.",
   "healthSyncReviewAccess": "Controlla l'accesso",
   "healthSyncViewAvailable": "Disponibili",

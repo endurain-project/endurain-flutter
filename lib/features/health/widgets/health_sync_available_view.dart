@@ -5,6 +5,7 @@ import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/features/activity/widgets/activity_stats_formatter_scope.dart';
 import 'package:endurain/features/activity/widgets/activity_type_label.dart';
 import 'package:endurain/features/health/controllers/health_sync_controller.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_sync_state.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
@@ -26,10 +27,14 @@ class HealthSyncAvailableView extends StatelessWidget {
     super.key,
     required this.controller,
     required this.state,
+    required this.onOpenHealthConnect,
   });
 
   final HealthSyncController controller;
   final HealthSyncState state;
+
+  /// Opens Endurain's access in Health Connect.
+  final VoidCallback onOpenHealthConnect;
 
   @override
   Widget build(BuildContext context) {
@@ -88,8 +93,8 @@ class HealthSyncAvailableView extends StatelessWidget {
                 if (defaultTargetPlatform == TargetPlatform.iOS &&
                     state.hasOutdoorWorkoutWithoutRoute)
                   _buildNoRouteHint(context, l10n),
-                if (state.olderWorkoutsUnavailable)
-                  _buildHistoryAccessNotice(context, l10n),
+                if (state.historyLimit == HealthHistoryLimit.reached)
+                  _buildHistoryReachedNotice(context, l10n),
                 if (state.error != null)
                   HealthSyncInlineError(error: state.error!),
                 _buildToolbar(context, l10n, state),
@@ -104,6 +109,8 @@ class HealthSyncAvailableView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (state.historyLimit == HealthHistoryLimit.possible)
+                  _buildHistoryAccessPrompt(context, l10n, state),
                 if (state.availableHasMore) ...[
                   const SizedBox(height: UIConstants.paddingStandard),
                   Center(
@@ -280,19 +287,49 @@ class HealthSyncAvailableView extends StatelessWidget {
     );
   }
 
-  /// Explains why paging stopped early: on Android, workouts older than the
-  /// default window need Health Connect's history permission, which the user
-  /// declined.
-  Widget _buildHistoryAccessNotice(
+  /// Tells iOS 27 users why the list ends where it does, and how to let the
+  /// app read all their Health history.
+  Widget _buildHistoryReachedNotice(
     BuildContext context,
     AppLocalizations l10n,
   ) {
     return _buildNotice(
       context,
-      defaultTargetPlatform == TargetPlatform.iOS
-          ? l10n.healthSyncHistoryAccessGuidanceIos
-          : l10n.healthSyncHistoryAccessGuidance,
+      l10n.healthSyncHistoryAccessGuidanceIos,
       Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+  }
+
+  /// Explains why Health Connect may leave out older workouts and offers
+  /// access to past data: its own question first, then its settings, as it
+  /// stops asking after two denials.
+  Widget _buildHistoryAccessPrompt(
+    BuildContext context,
+    AppLocalizations l10n,
+    HealthSyncState state,
+  ) {
+    return Column(
+      children: [
+        _buildNotice(
+          context,
+          l10n.healthSyncHistoryAccessGuidance,
+          Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        if (state.historyAccessDeclined)
+          AdaptiveButton(
+            label: l10n.healthAccessOpenHealthConnect,
+            variant: AdaptiveButtonVariant.secondary,
+            onPressed: onOpenHealthConnect,
+          )
+        else
+          AdaptiveButton(
+            label: l10n.healthAccessAllow,
+            variant: AdaptiveButtonVariant.secondary,
+            onPressed: state.isRequestingHistoryAccess
+                ? null
+                : controller.requestHistoryAccess,
+          ),
+      ],
     );
   }
 

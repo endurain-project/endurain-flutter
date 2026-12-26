@@ -1495,7 +1495,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Vanhempia harjoituksia ei näytetä, koska Health Connectin aiempien tietojen käyttöä ei ole sallittu. Tuo ne sallimalla Endurainille ”Aiempien tietojen käyttö” Health Connectissa.';
+      'Joitakin vanhempia harjoituksia saattaa puuttua. Jos et salli kohtaa ”Aiempien tietojen käyttö”, Health Connect jakaa vain harjoitukset, jotka alkavat aikaisintaan 30 päivää ennen kuin annoit Endurainille käyttöoikeuden ensimmäisen kerran.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>

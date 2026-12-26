@@ -1483,7 +1483,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Ældre træninger vises ikke, fordi adgang til tidligere data i Health Connect ikke er givet. Tillad \"Adgang til tidligere data\" for Endurain i Health Connect for at importere dem.';
+      'Nogle ældre træninger mangler måske. Medmindre du tillader \"Adgang til tidligere data\", deler Health Connect kun træninger fra 30 dage før, du første gang gav Endurain adgang, og frem.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>

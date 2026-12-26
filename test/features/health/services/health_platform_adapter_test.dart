@@ -1,4 +1,5 @@
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/services/health_access_adapter.dart';
 import 'package:endurain/features/health/services/health_platform_adapter.dart';
@@ -28,8 +29,8 @@ void main() {
       expect(workouts, isEmpty);
     });
 
-    test('reports no declined history access', () {
-      expect(adapter.historyAccessDeclined, isFalse);
+    test('reports no limit on older workouts', () {
+      expect(adapter.historyLimit, HealthHistoryLimit.none);
     });
 
     test('has no workout changes to read', () async {
@@ -55,10 +56,15 @@ void main() {
       );
     });
 
-    test('has no background read access and cannot ask for it', () async {
-      expect(await adapter.hasBackgroundReadAccess(), isFalse);
-      expect(await adapter.requestBackgroundReadAccess(), isFalse);
-    });
+    test(
+      'has no background or past data access and cannot ask for it',
+      () async {
+        expect(await adapter.hasBackgroundReadAccess(), isFalse);
+        expect(await adapter.requestBackgroundReadAccess(), isFalse);
+        expect(await adapter.hasHistoryAccess(), isFalse);
+        expect(await adapter.requestHistoryAccess(), isFalse);
+      },
+    );
   });
 
   group('UnsupportedHealthAccessAdapter', () {

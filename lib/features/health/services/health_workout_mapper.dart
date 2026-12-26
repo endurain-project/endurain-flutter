@@ -1,4 +1,5 @@
 import 'package:endurain/core/models/measurement_system.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_type.dart';
@@ -291,7 +292,7 @@ HealthRoutePoint _mergeHeartRate({
 /// nothing to import, so no routes or heart rate were read.
 Map<String, Object?> healthReadDiagnosticsDetails({
   required HealthWorkoutPartition partition,
-  required bool historyClamped,
+  required HealthHistoryLimit historyLimit,
   List<HealthWorkout> workouts = const [],
   List<HealthRouteData> routes = const [],
   int routeConsentDenied = 0,
@@ -309,7 +310,7 @@ Map<String, Object?> healthReadDiagnosticsDetails({
     'workouts_with_route': workouts.where((w) => w.hasRoute).length,
     'routes_withheld': workouts.where((w) => w.routeWithheld).length,
     'route_read_failed': routeConsentDenied > 0,
-    'history_clamped': historyClamped,
+    'history_limit': historyLimit.name,
     'companion_watch_skipped': partition.companionSkipped,
     'companion_watch_sources': partition.companionSourceIds.join(', '),
     'already_handled_skipped': partition.excludedSkipped,

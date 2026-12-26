@@ -112,6 +112,19 @@ class HealthAccessService {
         _sameGrants(before.write, after.write);
   }
 
+  /// Whether Health Connect lets the app read past data, without asking the
+  /// user anything.
+  Future<bool> hasHistoryAccess() async =>
+      _healthSyncEnabled && await _platform.hasHistoryAccess();
+
+  /// Asks for access to past data in Health Connect. It is not part of
+  /// [requestAccess]: only an import of older workouts needs it.
+  ///
+  /// Returns whether it is allowed. Throws like
+  /// [HealthPlatformAdapter.requestHistoryAccess].
+  Future<bool> requestHistoryAccess() async =>
+      _healthSyncEnabled && await _platform.requestHistoryAccess();
+
   /// Opens the store page of Health Connect on Android.
   Future<void> installHealthConnect() async {
     if (!_healthSyncEnabled) return;

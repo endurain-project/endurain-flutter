@@ -1719,7 +1719,7 @@
   },
   "healthAccessAllow": "Permitir acesso",
   "@healthAccessAllow": {
-    "description": "Button that asks for health access, for saving and importing - Used in: health_access_screen.dart"
+    "description": "Button that asks for health access, for saving and importing, or for access to past data - Used in: health_access_screen.dart, health_sync_available_view.dart"
   },
   "healthAccessWorkouts": "Treinos",
   "@healthAccessWorkouts": {
@@ -1763,7 +1763,7 @@
   },
   "healthAccessOpenHealthConnect": "Abrir o Health Connect",
   "@healthAccessOpenHealthConnect": {
-    "description": "Botão de confirmação que abre o ecrã de permissões do Health Connect - Usado em: health_access_screen.dart"
+    "description": "Botão que abre o ecrã de permissões do Health Connect - Usado em: health_access_screen.dart, health_sync_screen.dart, health_sync_available_view.dart"
   },
   "healthSyncAuthorize": "Começar a importar",
   "@healthSyncAuthorize": {
@@ -1831,9 +1831,9 @@
   "@healthSyncNoRouteHintIos": {
     "description": "Sugestão mostrada no iOS quando um treino ao ar livre listado não tem rota GPS e o acesso de leitura a Rotas de treino pode estar desativado - Usado em: health_sync_available_view.dart"
   },
-  "healthSyncHistoryAccessGuidance": "Os treinos mais antigos não são apresentados porque não foi concedido acesso aos dados anteriores no Health Connect. Permita \"Acesso a dados anteriores\" para o Endurain no Health Connect para os importar.",
+  "healthSyncHistoryAccessGuidance": "Podem faltar alguns treinos mais antigos. Se não permitir \"Acesso a dados anteriores\", o Health Connect só partilha treinos a partir de 30 dias antes de ter dado acesso ao Endurain pela primeira vez.",
   "@healthSyncHistoryAccessGuidance": {
-    "description": "Orientação mostrada no Android quando os treinos mais antigos ficam ocultos porque o acesso ao histórico do Health Connect foi recusado - Usado em: health_sync_available_view.dart"
+    "description": "Orientação mostrada no Android por cima do botão que permite o acesso a dados anteriores, quando o Health Connect pode ter omitido treinos mais antigos - Usado em: health_sync_available_view.dart"
   },
   "healthSyncHistoryAccessGuidanceIos": "Os treinos mais antigos não são apresentados porque o Endurain só pode ler o seu histórico recente da app Saúde. Para os importar, abra a app Saúde, toque na sua fotografia de perfil, depois em Apps e Serviços, selecione Endurain e permita que leia todo o seu histórico.",
   "@healthSyncHistoryAccessGuidanceIos": {

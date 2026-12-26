@@ -12,7 +12,7 @@ const int _maxLines = 500;
 
 const Map<String, int> _legacyCaps = {
   'lib/features/activity/services/activity_recording_service.dart': 778,
-  'lib/features/health/services/health_sync_service.dart': 509,
+  'lib/features/health/services/health_sync_service.dart': 508,
 };
 
 /// Source roots checked, with the file extension each one holds. Generated

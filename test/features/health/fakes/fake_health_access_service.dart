@@ -27,6 +27,15 @@ class FakeHealthAccessService implements HealthAccessService {
   /// What [access] becomes once [requestAccess] runs, when set.
   HealthAccess? accessAfterRequest;
 
+  /// Returned by [hasHistoryAccess].
+  bool historyAccess = false;
+
+  /// What [requestHistoryAccess] grants.
+  bool historyAccessOnRequest = false;
+
+  /// Runs while [requestHistoryAccess] is showing, when set.
+  Future<void> Function()? duringHistoryRequest;
+
   /// Thrown by the next call when set.
   AppException? nextError;
 
@@ -51,6 +60,19 @@ class FakeHealthAccessService implements HealthAccessService {
 
   @override
   Future<bool> canSave() async => access.canSave;
+
+  @override
+  Future<bool> hasHistoryAccess() async {
+    _maybeThrow();
+    return historyAccess;
+  }
+
+  @override
+  Future<bool> requestHistoryAccess() async {
+    _maybeThrow();
+    await duringHistoryRequest?.call();
+    return historyAccess = historyAccessOnRequest;
+  }
 
   @override
   Future<void> installHealthConnect() async {

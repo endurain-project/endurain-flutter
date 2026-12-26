@@ -1493,7 +1493,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Vanemaid treeninguid ei kuvata, sest Health Connectis pole varasematele andmetele juurdepääsu antud. Nende importimiseks lubage Health Connectis Endurainile „Juurdepääs varasematele andmetele“.';
+      'Mõned vanemad treeningud võivad puududa. Kui te ei luba valikut „Juurdepääs varasematele andmetele“, jagab Health Connect ainult treeninguid alates 30 päevast enne seda, kui andsite Endurainile esimest korda juurdepääsu.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>

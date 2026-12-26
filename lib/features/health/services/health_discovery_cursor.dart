@@ -1,3 +1,4 @@
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 
@@ -16,8 +17,8 @@ class HealthDiscoveryCursor {
   bool hasMore = false;
   int routeConsentDeniedCount = 0;
 
-  /// Set once a read reports that older history is unreadable; stops paging.
-  bool historyUnavailable = false;
+  /// Whether the platform kept older workouts from the pages read so far.
+  HealthHistoryLimit historyLimit = HealthHistoryLimit.none;
 
   /// Starts a fresh discovery pass for [profileId] over [range]/[bounds].
   void begin({
@@ -32,7 +33,7 @@ class HealthDiscoveryCursor {
     nextPageEndExclusive = bounds.endExclusive;
     hasMore = bounds.endExclusive.isAfter(bounds.startInclusive);
     routeConsentDeniedCount = 0;
-    historyUnavailable = false;
+    historyLimit = HealthHistoryLimit.none;
   }
 
   /// Drops all cursor state so no route-scoped candidates linger.
@@ -44,6 +45,6 @@ class HealthDiscoveryCursor {
     nextPageEndExclusive = null;
     hasMore = false;
     routeConsentDeniedCount = 0;
-    historyUnavailable = false;
+    historyLimit = HealthHistoryLimit.none;
   }
 }

@@ -430,7 +430,7 @@
   "healthAccessBlockedMessage": "Health Connect nu mai întreabă după ce accesul a fost refuzat de două ori. Deschideți Health Connect pentru a permite Endurain să salveze și să citească antrenamente, trasee, distanță și ritm cardiac.",
   "healthAccessOpenHealthConnect": "Deschide Health Connect",
   "healthSyncNoRouteHintIos": "Antrenamentele în aer liber fără traseu GPS sunt încărcate fără hartă. Dacă aplicația Sănătate afișează un traseu pentru unul dintre ele, în aplicația Sănătate deschideți profilul, apoi Aplicații și servicii, selectați Endurain și activați Trasee de antrenament.",
-  "healthSyncHistoryAccessGuidance": "Antrenamentele mai vechi nu sunt afișate deoarece nu a fost acordat accesul la datele anterioare în Health Connect. Permiteți „Acces la datele anterioare” pentru Endurain în Health Connect pentru a le importa.",
+  "healthSyncHistoryAccessGuidance": "Este posibil ca unele antrenamente mai vechi să lipsească. Dacă nu permiteți „Acces la datele anterioare”, Health Connect partajează numai antrenamentele începând cu 30 de zile înainte de prima dată când ați acordat acces aplicației Endurain.",
   "healthSyncHistoryAccessGuidanceIos": "Antrenamentele mai vechi nu sunt afișate deoarece Endurain poate citi doar istoricul recent din Sănătate. Pentru a le importa, deschideți aplicația Sănătate, atingeți fotografia de profil, apoi Aplicații și servicii, selectați Endurain și permiteți-i să citească tot istoricul.",
   "healthSyncReviewAccess": "Verificați accesul",
   "healthSyncViewAvailable": "Disponibile",

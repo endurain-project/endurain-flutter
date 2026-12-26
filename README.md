@@ -271,9 +271,10 @@ On Android, the manifest declares these Health Connect permissions:
 - `READ_EXERCISE_ROUTES`, to retrieve the GPS route. Health Connect may require
   separate user consent for routes written by another app; until it is granted,
   such a workout is not importable, because its route would be lost for good.
-- `READ_HEALTH_DATA_HISTORY`, to read beyond Health Connect's standard 30-day
-  window. Endurain requests this only when the selected range reaches older
-  data and falls back to the readable recent window if the user declines.
+- `READ_HEALTH_DATA_HISTORY`, to read workouts from more than 30 days before the
+  user first gave Endurain access. Endurain requests it only when the user taps
+  "Allow access" on the notice that older workouts may be missing. Without it,
+  Endurain imports what Health Connect still shares.
 - `READ_HEALTH_DATA_IN_BACKGROUND`, for automatic import while the app is not
   in the foreground (periodic WorkManager work). Endurain requests it only when
   the user turns automatic import on. Without it, automatic import runs only

@@ -1,5 +1,6 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
@@ -37,7 +38,9 @@ class HealthSyncState {
     this.importedCount = 0,
     this.failedImportCount = 0,
     this.routeConsentDeniedCount = 0,
-    this.olderWorkoutsUnavailable = false,
+    this.historyLimit = HealthHistoryLimit.none,
+    this.isRequestingHistoryAccess = false,
+    this.historyAccessDeclined = false,
     this.error,
   });
 
@@ -97,11 +100,17 @@ class HealthSyncState {
   /// → app → "Always allow" for exercise routes.
   final int routeConsentDeniedCount;
 
-  /// `true` when the importable list stopped paging back because workouts
-  /// older than Health Connect's 30-day window need history access that was
-  /// not granted (Android). The UI should explain why older workouts are
-  /// missing instead of offering "Load more".
-  final bool olderWorkoutsUnavailable;
+  /// Whether the platform kept older workouts from the importable list. The UI
+  /// should explain why workouts are, or may be, missing.
+  final HealthHistoryLimit historyLimit;
+
+  /// `true` while Health Connect asks the user for access to past data.
+  final bool isRequestingHistoryAccess;
+
+  /// `true` once the user was asked for access to past data and it was not
+  /// given. Health Connect stops asking after two denials, so the UI should
+  /// lead to its settings instead of asking again.
+  final bool historyAccessDeclined;
 
   /// Whether the list holds an outdoor workout without a route: HealthKit
   /// marks it as one that should have a route, yet none was read. HealthKit
@@ -135,7 +144,9 @@ class HealthSyncState {
     int? importedCount,
     int? failedImportCount,
     int? routeConsentDeniedCount,
-    bool? olderWorkoutsUnavailable,
+    HealthHistoryLimit? historyLimit,
+    bool? isRequestingHistoryAccess,
+    bool? historyAccessDeclined,
     Object? error = _unset,
   }) {
     return HealthSyncState(
@@ -163,8 +174,11 @@ class HealthSyncState {
       failedImportCount: failedImportCount ?? this.failedImportCount,
       routeConsentDeniedCount:
           routeConsentDeniedCount ?? this.routeConsentDeniedCount,
-      olderWorkoutsUnavailable:
-          olderWorkoutsUnavailable ?? this.olderWorkoutsUnavailable,
+      historyLimit: historyLimit ?? this.historyLimit,
+      isRequestingHistoryAccess:
+          isRequestingHistoryAccess ?? this.isRequestingHistoryAccess,
+      historyAccessDeclined:
+          historyAccessDeclined ?? this.historyAccessDeclined,
       error: error == _unset ? this.error : error as AppException?,
     );
   }

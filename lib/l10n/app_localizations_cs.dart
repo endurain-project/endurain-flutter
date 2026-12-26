@@ -1500,7 +1500,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Starší tréninky se nezobrazují, protože nebyl udělen přístup k minulým datům v Health Connect. Chcete-li je importovat, povolte pro Endurain v Health Connect „Přístup k minulým datům“.';
+      'Některé starší tréninky mohou chybět. Pokud nepovolíte „Přístup k minulým datům“, Health Connect sdílí jen tréninky od 30 dnů před tím, než jste aplikaci Endurain poprvé udělili přístup.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>

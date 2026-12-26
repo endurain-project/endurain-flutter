@@ -1509,7 +1509,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Stariji treninzi nisu prikazani jer u Health Connectu nije odobren pristup prošlim podacima. Dopustite „Pristup prošlim podacima” za Endurain u Health Connectu da biste ih uvezli.';
+      'Neki stariji treninzi možda nedostaju. Ako ne dopustite „Pristup prošlim podacima”, Health Connect dijeli samo treninge od 30 dana prije nego što ste Endurainu prvi put dali pristup.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>

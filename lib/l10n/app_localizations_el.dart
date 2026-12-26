@@ -1519,7 +1519,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Οι παλαιότερες προπονήσεις δεν εμφανίζονται, επειδή δεν δόθηκε πρόσβαση σε προηγούμενα δεδομένα στο Health Connect. Επιτρέψτε την «Πρόσβαση σε προηγούμενα δεδομένα» για το Endurain στο Health Connect για να τις εισαγάγετε.';
+      'Μπορεί να λείπουν ορισμένες παλαιότερες προπονήσεις. Αν δεν επιτρέψετε την «Πρόσβαση σε προηγούμενα δεδομένα», το Health Connect κοινοποιεί μόνο προπονήσεις από 30 ημέρες πριν δώσετε για πρώτη φορά πρόσβαση στο Endurain και μετά.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>

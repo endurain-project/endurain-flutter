@@ -430,7 +430,7 @@
   "healthAccessBlockedMessage": "Health Connect vraagt niet meer nadat toegang twee keer is geweigerd. Open Health Connect om Endurain toe te staan trainingen, routes, afstand en hartslag op te slaan en te lezen.",
   "healthAccessOpenHealthConnect": "Health Connect openen",
   "healthSyncNoRouteHintIos": "Buitentrainingen zonder GPS-route worden zonder kaart geüpload. Als de Gezondheid-app voor een training wel een route toont, open je in de Gezondheid-app je profiel en vervolgens Apps en services, selecteer je Endurain en zet je Trainingsroutes aan.",
-  "healthSyncHistoryAccessGuidance": "Oudere trainingen worden niet getoond omdat geen toegang tot eerdere gegevens in Health Connect is verleend. Sta 'Toegang tot eerdere gegevens' toe voor Endurain in Health Connect om ze te importeren.",
+  "healthSyncHistoryAccessGuidance": "Sommige oudere trainingen ontbreken mogelijk. Als je 'Toegang tot eerdere gegevens' niet toestaat, deelt Health Connect alleen trainingen vanaf 30 dagen voordat je Endurain voor het eerst toegang gaf.",
   "healthSyncHistoryAccessGuidanceIos": "Oudere trainingen worden niet getoond omdat Endurain alleen je recente Gezondheid-geschiedenis mag lezen. Om ze te importeren, open je de Gezondheid-app, tik je op je profielfoto, dan op Apps en services, selecteer je Endurain en laat je het je hele geschiedenis lezen.",
   "healthSyncReviewAccess": "Toegang controleren",
   "healthSyncViewAvailable": "Beschikbaar",

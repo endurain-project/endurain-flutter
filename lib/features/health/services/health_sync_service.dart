@@ -8,6 +8,7 @@ import 'package:endurain/features/activity/repositories/local_activity_repositor
 import 'package:endurain/features/activity/services/activity_upload_queue.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
 import 'package:endurain/features/health/models/health_data_kind.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
@@ -82,10 +83,8 @@ class HealthSyncService {
   /// Number of listed workouts whose route Health Connect withholds.
   int get routeConsentDeniedCount => _cursor.routeConsentDeniedCount;
 
-  /// Whether the importable list stopped paging back because older workouts
-  /// need history access the user has not granted (Health Connect without
-  /// `READ_HEALTH_DATA_HISTORY`, or iOS 27 access limited to recent history).
-  bool get olderWorkoutsUnavailable => _cursor.historyUnavailable;
+  /// Whether the platform kept older workouts from the importable list.
+  HealthHistoryLimit get historyLimit => _cursor.historyLimit;
 
   // ── Status ──────────────────────────────────────────────────────────────
 
@@ -246,11 +245,11 @@ class HealthSyncService {
     cursor.candidates = mergedById.values.toList()
       ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
     cursor.nextPageEndExclusive = pageStart;
-    // Without history access, every older page would prompt again and come
-    // back empty, so paging stops here.
-    if (_adapter.historyAccessDeclined) cursor.historyUnavailable = true;
+    if (_adapter.historyLimit != HealthHistoryLimit.none) {
+      cursor.historyLimit = _adapter.historyLimit;
+    }
     cursor.hasMore =
-        !cursor.historyUnavailable &&
+        cursor.historyLimit != HealthHistoryLimit.reached &&
         pageStart.isAfter(cursorBounds.startInclusive);
     cursor.routeConsentDeniedCount += _adapter.routeConsentDeniedCount;
     _diagnostics.recordBreadcrumbSync(
@@ -262,7 +261,7 @@ class HealthSyncService {
         'route_withheld': candidates.where((w) => w.routeWithheld).length,
         'held': candidates.where((w) => w.isHeldBack(_now())).length,
         'has_more': cursor.hasMore,
-        'history_unavailable': cursor.historyUnavailable,
+        'history_limit': cursor.historyLimit.name,
       },
     );
     return HealthWorkoutPage(

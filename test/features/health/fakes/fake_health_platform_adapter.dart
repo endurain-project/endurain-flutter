@@ -1,4 +1,5 @@
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_changes.dart';
@@ -19,10 +20,11 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
   List<List<HealthWorkout>> workoutPages = const [];
   int _routeConsentDeniedCount = 0;
 
-  /// Reported as [historyAccessDeclined] after a read whose start is before
-  /// this time (mimics Health Connect without the history permission).
-  DateTime? historyDeclinedBefore;
-  bool _historyAccessDeclined = false;
+  /// Reported as [historyLimit] after a read whose start is before
+  /// [historyLimitedBefore].
+  HealthHistoryLimit limitOfOlderReads = HealthHistoryLimit.none;
+  DateTime? historyLimitedBefore;
+  HealthHistoryLimit _historyLimit = HealthHistoryLimit.none;
   AppException? readWorkoutsError;
 
   /// Returned by [workoutChangesToken]; each call takes the next one.
@@ -35,6 +37,11 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
 
   /// What [requestBackgroundReadAccess] grants.
   bool backgroundReadAccessOnRequest = true;
+
+  bool historyAccess = false;
+
+  /// What [requestHistoryAccess] grants.
+  bool historyAccessOnRequest = true;
 
   // Call counters
   int getSdkStatusCallCount = 0;
@@ -62,7 +69,7 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
   int get routeConsentDeniedCount => _routeConsentDeniedCount;
 
   @override
-  bool get historyAccessDeclined => _historyAccessDeclined;
+  HealthHistoryLimit get historyLimit => _historyLimit;
 
   @override
   Future<HealthSdkStatus> getSdkStatus() async {
@@ -85,9 +92,10 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
     lastReadStart = start;
     lastReadEnd = end;
     readWindows.add((start: start, end: end));
-    final declinedBefore = historyDeclinedBefore;
-    _historyAccessDeclined =
-        declinedBefore != null && start.isBefore(declinedBefore);
+    final limitedBefore = historyLimitedBefore;
+    _historyLimit = limitedBefore != null && start.isBefore(limitedBefore)
+        ? limitOfOlderReads
+        : HealthHistoryLimit.none;
     if (readWorkoutsError case final error?) throw error;
     final List<HealthWorkout> page;
     if (workoutPages.isNotEmpty) {
@@ -140,4 +148,11 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
     backgroundReadAccess = backgroundReadAccessOnRequest;
     return backgroundReadAccess;
   }
+
+  @override
+  Future<bool> hasHistoryAccess() async => historyAccess;
+
+  @override
+  Future<bool> requestHistoryAccess() async =>
+      historyAccess = historyAccessOnRequest;
 }

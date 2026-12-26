@@ -4,6 +4,7 @@ import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/controllers/health_sync_controller.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
@@ -276,13 +277,85 @@ void main() {
         expect(controller.state.routeConsentDeniedCount, 3);
       });
 
-      test('copies the older-workouts-unavailable flag from service', () async {
-        service.olderWorkoutsUnavailableValue = true;
-        service.workouts = [makeWorkout('w1')];
+      group('with older workouts that may be missing', () {
+        setUp(() async {
+          service
+            ..historyLimitValue = HealthHistoryLimit.possible
+            ..workouts = [makeWorkout('recent')];
+          await controller.loadImportableWorkouts();
+          // What the next read returns with access to past data.
+          service
+            ..historyLimitValue = HealthHistoryLimit.none
+            ..workouts = [makeWorkout('recent'), makeWorkout('old')];
+        });
 
-        await controller.loadImportableWorkouts();
+        test('lists them once access to past data is given', () async {
+          expect(controller.state.historyLimit, HealthHistoryLimit.possible);
+          access.historyAccessOnRequest = true;
 
-        expect(controller.state.olderWorkoutsUnavailable, isTrue);
+          await controller.requestHistoryAccess();
+
+          expect(controller.state.importableWorkouts, hasLength(2));
+          expect(controller.state.historyLimit, HealthHistoryLimit.none);
+          expect(controller.state.historyAccessDeclined, isFalse);
+        });
+
+        test('keeps the list and remembers that access was declined', () async {
+          await controller.requestHistoryAccess();
+
+          expect(controller.state.importableWorkouts, hasLength(1));
+          expect(controller.state.historyAccessDeclined, isTrue);
+          expect(controller.state.isRequestingHistoryAccess, isFalse);
+          expect(controller.state.error, isNull);
+        });
+
+        test('shows why access could not be asked for', () async {
+          access.nextError = const AppException(AppErrorCode.healthUnavailable);
+
+          await controller.requestHistoryAccess();
+
+          expect(controller.state.error?.code, AppErrorCode.healthUnavailable);
+          expect(controller.state.isRequestingHistoryAccess, isFalse);
+          expect(controller.state.historyAccessDeclined, isFalse);
+        });
+
+        test('leaves the list alone while Health Connect is asking', () async {
+          access
+            ..historyAccess = true
+            ..duringHistoryRequest = () async {
+              expect(controller.state.isRequestingHistoryAccess, isTrue);
+              await controller.refreshHistoryAccess();
+              expect(controller.state.importableWorkouts, hasLength(1));
+            };
+
+          await controller.requestHistoryAccess();
+        });
+
+        test('lists them after access was given in Health Connect', () async {
+          access.historyAccess = true;
+
+          await controller.refreshHistoryAccess();
+
+          expect(controller.state.importableWorkouts, hasLength(2));
+        });
+
+        test('keeps the selection on return without access', () async {
+          controller.toggleSelection('recent');
+
+          await controller.refreshHistoryAccess();
+
+          expect(controller.state.selectedSourceIds, {'recent'});
+          expect(controller.state.importableWorkouts, hasLength(1));
+        });
+
+        test('shows an error when the access cannot be checked', () async {
+          access.nextError = const AppException(AppErrorCode.healthReadFailed);
+
+          await controller.refreshHistoryAccess();
+
+          expect(controller.state.error?.code, AppErrorCode.healthReadFailed);
+          expect(controller.state.importableWorkouts, hasLength(1));
+        });
       });
 
       test('shows loading flag then clears it', () async {

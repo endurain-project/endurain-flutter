@@ -2550,7 +2550,7 @@ abstract class AppLocalizations {
   /// **'Open the Health app, tap your profile picture, then Apps and Services, and select Endurain. Turn on what Endurain may share to save your recordings, and what it may read to import your workouts.'**
   String get healthAccessHowToChangeIos;
 
-  /// Button that asks for health access, for saving and importing - Used in: health_access_screen.dart
+  /// Button that asks for health access, for saving and importing, or for access to past data - Used in: health_access_screen.dart, health_sync_available_view.dart
   ///
   /// In en, this message translates to:
   /// **'Allow access'**
@@ -2616,7 +2616,7 @@ abstract class AppLocalizations {
   /// **'Health Connect stops asking after access has been declined twice. Open Health Connect to allow Endurain to save and read workouts, routes, distance and heart rate.'**
   String get healthAccessBlockedMessage;
 
-  /// Confirm button that opens the Health Connect permission screen - Used in: health_access_screen.dart
+  /// Button that opens the Health Connect permission screen - Used in: health_access_screen.dart, health_sync_screen.dart, health_sync_available_view.dart
   ///
   /// In en, this message translates to:
   /// **'Open Health Connect'**
@@ -2706,10 +2706,10 @@ abstract class AppLocalizations {
   /// **'Outdoor workouts without a GPS route upload without a map. If Apple Health shows a route for one, open your profile in the Health app, then Apps and Services, select Endurain, and turn on Workout Routes.'**
   String get healthSyncNoRouteHintIos;
 
-  /// Guidance shown on Android when older workouts are hidden because Health Connect history access was declined - Used in: health_sync_available_view.dart
+  /// Guidance shown on Android above the button that allows access to past data, when Health Connect may have left out older workouts - Used in: health_sync_available_view.dart
   ///
   /// In en, this message translates to:
-  /// **'Older workouts aren\'t shown because Health Connect access to past data wasn\'t granted. Allow \"Access past data\" for Endurain in Health Connect to import them.'**
+  /// **'Some older workouts may be missing. Unless you allow \"Access past data\", Health Connect only shares workouts from 30 days before you first gave Endurain access.'**
   String get healthSyncHistoryAccessGuidance;
 
   /// Guidance shown on iOS when older workouts are hidden because the user lets Endurain read only recent Health history (iOS 27) - Used in: health_sync_available_view.dart

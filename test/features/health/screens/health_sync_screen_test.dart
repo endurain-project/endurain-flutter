@@ -11,6 +11,7 @@ import 'package:endurain/features/activity/screens/activity_details_screen.dart'
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
 import 'package:endurain/features/health/controllers/health_sync_controller.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
@@ -485,18 +486,39 @@ void main() {
       addTearDown(controller.dispose);
     }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
-    testWidgets('explains hidden older workouts when history access was '
+    testWidgets('offers access to past data, then Health Connect itself once '
         'declined', (tester) async {
       service = FakeHealthSyncService(
         sdkStatus: HealthSdkStatus.available,
         authStatus: HealthAuthorizationStatus.granted,
         workouts: [makeWorkout('w1')],
-      )..olderWorkoutsUnavailableValue = true;
-      await pumpScreen(tester);
+      )..historyLimitValue = HealthHistoryLimit.possible;
+      final settings = _FakeSettings();
+      await pumpScreen(tester, settingsService: settings);
+      addTearDown(controller.dispose);
       final l10n = l10nOf(tester);
 
       expect(find.text(l10n.healthSyncHistoryAccessGuidance), findsOneWidget);
-      addTearDown(controller.dispose);
+      expect(find.text(l10n.healthAccessOpenHealthConnect), findsNothing);
+      await tester.tap(find.text(l10n.healthAccessAllow));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.healthAccessAllow), findsNothing);
+      await tester.tap(find.text(l10n.healthAccessOpenHealthConnect));
+      await tester.pumpAndSettle();
+      expect(settings.openCalls, 1);
+
+      // Allowed there: the list is read again on return.
+      access.historyAccess = true;
+      service
+        ..historyLimitValue = HealthHistoryLimit.none
+        ..workouts = [makeWorkout('w1'), makeWorkout('w2')];
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.healthSyncHistoryAccessGuidance), findsNothing);
+      expect(controller.state.importableWorkouts, hasLength(2));
     }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
     testWidgets('points to the Health app for history iOS limits', (
@@ -506,7 +528,7 @@ void main() {
         sdkStatus: HealthSdkStatus.available,
         authStatus: HealthAuthorizationStatus.granted,
         workouts: [makeWorkout('w1')],
-      )..olderWorkoutsUnavailableValue = true;
+      )..historyLimitValue = HealthHistoryLimit.reached;
       await pumpScreen(tester);
       final l10n = l10nOf(tester);
 

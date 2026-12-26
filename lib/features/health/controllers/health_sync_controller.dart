@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
@@ -214,7 +215,7 @@ class HealthSyncController extends SafeNotifier {
           isLoadingWorkouts: false,
           availableHasMore: page.hasMore,
           routeConsentDeniedCount: _service.routeConsentDeniedCount,
-          olderWorkoutsUnavailable: _service.olderWorkoutsUnavailable,
+          historyLimit: _service.historyLimit,
           lastSyncAt: lastSyncAt,
           error: null,
         ),
@@ -255,13 +256,53 @@ class HealthSyncController extends SafeNotifier {
           availableHasMore: page.hasMore,
           isLoadingMoreAvailable: false,
           routeConsentDeniedCount: _service.routeConsentDeniedCount,
-          olderWorkoutsUnavailable: _service.olderWorkoutsUnavailable,
+          historyLimit: _service.historyLimit,
           error: null,
         ),
       );
     } catch (error) {
       final appError = _asAppException(error);
       _update(_state.copyWith(isLoadingMoreAvailable: false, error: appError));
+    }
+  }
+
+  /// Asks for access to past data in Health Connect and, when it is given,
+  /// lists the workouts again.
+  Future<void> requestHistoryAccess() async {
+    if (_state.isRequestingHistoryAccess) return;
+    _update(_state.copyWith(isRequestingHistoryAccess: true, error: null));
+    try {
+      final granted = await _access.requestHistoryAccess();
+      _update(
+        _state.copyWith(
+          isRequestingHistoryAccess: false,
+          historyAccessDeclined: !granted,
+        ),
+      );
+      if (granted) await loadImportableWorkouts();
+    } catch (error) {
+      _update(
+        _state.copyWith(
+          isRequestingHistoryAccess: false,
+          error: _asAppException(error),
+        ),
+      );
+    }
+  }
+
+  /// Lists the workouts again when access to past data was given in Health
+  /// Connect while the list may lack older workouts.
+  Future<void> refreshHistoryAccess() async {
+    if (_state.historyLimit != HealthHistoryLimit.possible ||
+        _state.isRequestingHistoryAccess ||
+        _state.isLoadingWorkouts ||
+        _state.isImporting) {
+      return;
+    }
+    try {
+      if (await _access.hasHistoryAccess()) await loadImportableWorkouts();
+    } catch (error) {
+      _update(_state.copyWith(error: _asAppException(error)));
     }
   }
 
@@ -400,7 +441,7 @@ class HealthSyncController extends SafeNotifier {
           importedCount: importedCount,
           failedImportCount: failedImportCount,
           routeConsentDeniedCount: _service.routeConsentDeniedCount,
-          olderWorkoutsUnavailable: _service.olderWorkoutsUnavailable,
+          historyLimit: _service.historyLimit,
           availableHasMore: page.hasMore,
           importedHasMore: importedPage?.hasMore ?? _state.importedHasMore,
           lastSyncAt: lastSyncAt,

@@ -1,5 +1,6 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_sync_state.dart';
@@ -37,7 +38,9 @@ void main() {
       expect(state.lastSyncAt, isNull);
       expect(state.importedCount, 0);
       expect(state.routeConsentDeniedCount, 0);
-      expect(state.olderWorkoutsUnavailable, isFalse);
+      expect(state.historyLimit, HealthHistoryLimit.none);
+      expect(state.isRequestingHistoryAccess, isFalse);
+      expect(state.historyAccessDeclined, isFalse);
       expect(state.error, isNull);
     });
 
@@ -50,7 +53,9 @@ void main() {
         lastSyncAt: DateTime.utc(2025, 6, 1),
         importedCount: 2,
         routeConsentDeniedCount: 1,
-        olderWorkoutsUnavailable: true,
+        historyLimit: HealthHistoryLimit.possible,
+        isRequestingHistoryAccess: true,
+        historyAccessDeclined: true,
       );
 
       final copy = state.copyWith(isLoadingWorkouts: true);
@@ -62,9 +67,11 @@ void main() {
       expect(copy.lastSyncAt, DateTime.utc(2025, 6, 1));
       expect(copy.importedCount, 2);
       expect(copy.routeConsentDeniedCount, 1);
-      expect(copy.olderWorkoutsUnavailable, isTrue);
+      expect(copy.historyLimit, HealthHistoryLimit.possible);
+      expect(copy.isRequestingHistoryAccess, isTrue);
+      expect(copy.historyAccessDeclined, isTrue);
       expect(
-        copy.copyWith(olderWorkoutsUnavailable: false).olderWorkoutsUnavailable,
+        copy.copyWith(historyAccessDeclined: false).historyAccessDeclined,
         isFalse,
       );
     });

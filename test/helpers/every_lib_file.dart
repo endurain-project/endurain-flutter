@@ -242,6 +242,7 @@ export 'package:endurain/features/health/models/health_access.dart';
 export 'package:endurain/features/health/models/health_authorization_status.dart';
 export 'package:endurain/features/health/models/health_data_access_details.dart';
 export 'package:endurain/features/health/models/health_data_kind.dart';
+export 'package:endurain/features/health/models/health_history_limit.dart';
 export 'package:endurain/features/health/models/health_import_range.dart';
 export 'package:endurain/features/health/models/health_imported_workout.dart';
 export 'package:endurain/features/health/models/health_pending_save.dart';
