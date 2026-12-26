@@ -43,6 +43,7 @@ import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/fake_recording_live_activity_adapter.dart';
 import '../../../helpers/fake_upload_job.dart';
 import '../../../helpers/file_active_activity_store.dart';
+import '../../../helpers/finished_recording_fakes.dart';
 import '../../../helpers/geolocator_activity_location_recorder.dart';
 import '../../../helpers/in_memory_active_activity_store.dart';
 import '../../../helpers/local_activity_listing.dart';
@@ -470,12 +471,12 @@ void main() {
           expect(controller.state.status, ActivityRecordingStatus.paused);
           expect(controller.state.activityType, ActivityType.ride);
           expect(store.session!.localSessionId, 'session_1');
-          expect(controller.uploadStatus, ActivityUploadStatus.idle);
+          expect(controller.finished.uploadStatus, ActivityUploadStatus.idle);
           expect(await repository.list(), isEmpty);
           expect(uploadCount, 0);
 
           await controller.stop();
-          await controller.uploadCompletedGpx();
+          await controller.finished.upload();
 
           expect(uploadCount, 1);
           expect((await repository.list()).single.id, 'session_1');
@@ -614,7 +615,7 @@ void main() {
         adapter.addPosition(recordingPosition(latitude: 41.1, longitude: -8.6));
         await pumpEventQueue();
         await controller.stop();
-        await controller.uploadCompletedGpx();
+        await controller.finished.upload();
 
         final records = await repository.list();
         expect(controller.state.status, ActivityRecordingStatus.completed);
@@ -711,7 +712,7 @@ void main() {
         controller.state.lastError,
         ActivityRecordingError.gpxGenerationFailed,
       );
-      expect(controller.uploadStatus, ActivityUploadStatus.idle);
+      expect(controller.finished.uploadStatus, ActivityUploadStatus.idle);
       // Neither a record nor a partial GPX (or its staging file) is left.
       expect(await repository.list(), isEmpty);
       expect(
@@ -789,9 +790,9 @@ void main() {
         controller.state.lastError,
         ActivityRecordingError.localSaveFailed,
       );
-      expect(controller.uploadStatus, ActivityUploadStatus.failed);
+      expect(controller.finished.uploadStatus, ActivityUploadStatus.failed);
       expect(
-        controller.uploadError,
+        controller.finished.uploadError,
         isA<AppException>().having(
           (exception) => exception.code,
           'code',
@@ -830,7 +831,7 @@ void main() {
       () async {
         // Drives `_setState` directly through the recording service's state
         // stream — the only path that reaches the guard. Going through
-        // `uploadCompletedGpx()` does NOT work: it early-returns while the
+        // `finished.upload()` does NOT work: it early-returns while the
         // status is not `completed`, so the guard is never evaluated and the
         // assertion would hold even with the guard deleted.
         final service = _StatePushingRecordingService();
@@ -1002,10 +1003,10 @@ void main() {
       adapter.addPosition(recordingPosition());
       await pumpEventQueue();
       await controller.stop();
-      await controller.uploadCompletedGpx();
+      await controller.finished.upload();
 
       final record = (await repository.list()).single;
-      expect(controller.uploadStatus, ActivityUploadStatus.uploaded);
+      expect(controller.finished.uploadStatus, ActivityUploadStatus.uploaded);
       expect(record.uploadStatus, LocalActivityUploadStatus.uploaded);
       expect(record.uploadedAt, isNotNull);
       expect(record.lastUploadErrorCode, isNull);
@@ -1038,7 +1039,10 @@ void main() {
       await pumpEventQueue();
 
       final record = (await repository.list()).single;
-      expect(controller.uploadStatus, ActivityUploadStatus.awaitingSignIn);
+      expect(
+        controller.finished.uploadStatus,
+        ActivityUploadStatus.awaitingSignIn,
+      );
       expect(record.uploadStatus, LocalActivityUploadStatus.pending);
       expect(await repository.hasActivityFile(record), isTrue);
     });
@@ -1073,7 +1077,7 @@ void main() {
 
         expect(controller.state.status, ActivityRecordingStatus.recording);
         expect(controller.state.activityType, ActivityType.walk);
-        expect(controller.uploadStatus, ActivityUploadStatus.idle);
+        expect(controller.finished.uploadStatus, ActivityUploadStatus.idle);
         // The first activity stays saved for upload after sign-in.
         final saved = (await repository.list()).single;
         expect(saved.uploadStatus, LocalActivityUploadStatus.pending);
@@ -1128,6 +1132,82 @@ void main() {
         );
       },
     );
+
+    group('a finished recording on screen', () {
+      late SavedRecordRepository repository;
+      late GatedUploadService uploads;
+      late ActivityRecordingController controller;
+
+      setUp(() async {
+        repository = SavedRecordRepository();
+        uploads = GatedUploadService();
+        final adapter = RecordingLocationPlatformAdapter();
+        controller = createTestRecordingController(
+          recordingService: _recordingService(adapter: adapter),
+          localActivityRepository: repository,
+          localActivityIdProvider: () => savedRecord.id,
+          uploadService: uploads,
+        );
+        addTearDown(controller.dispose);
+        await controller.start(ActivityType.run);
+        adapter.addPosition(recordingPosition());
+        await pumpEventQueue();
+        await controller.stop();
+      });
+
+      test('stays while its upload runs, whatever is started', () async {
+        await controller.start(ActivityType.walk);
+
+        expect(controller.state.status, ActivityRecordingStatus.completed);
+        expect(controller.state.activityType, ActivityType.run);
+        expect(controller.finished.record, same(savedRecord));
+        expect(
+          controller.finished.uploadStatus,
+          ActivityUploadStatus.uploading,
+        );
+      });
+
+      test('stays when it cannot be deleted', () async {
+        uploads.result.complete(savedRecord);
+        await pumpEventQueue();
+        repository.deleteError = const AppException(
+          AppErrorCode.activityLocalDeleteFailed,
+        );
+
+        await controller.discard();
+
+        expect(controller.state.status, ActivityRecordingStatus.completed);
+        expect(controller.finished.record, same(savedRecord));
+        expect(
+          controller.finished.uploadStatus,
+          ActivityUploadStatus.cleanupFailed,
+        );
+      });
+    });
+
+    test('a new recording drops the error of a failed save', () async {
+      final controller = createTestRecordingController(
+        recordingService: _recordingService(),
+        localActivityRepository: _ThrowingLocalActivityRepository(),
+      );
+      addTearDown(controller.dispose);
+      await controller.finished.save(
+        state: ActivityRecordingState(
+          status: ActivityRecordingStatus.completed,
+        ),
+        id: 'unsaved',
+        pages: const Stream.empty(),
+        connectionOrigin: null,
+        connectionProfileId: null,
+      );
+      expect(controller.finished.uploadStatus, ActivityUploadStatus.failed);
+
+      await controller.start(ActivityType.run);
+
+      expect(controller.state.status, ActivityRecordingStatus.recording);
+      expect(controller.finished.uploadStatus, ActivityUploadStatus.idle);
+      expect(controller.finished.uploadError, isNull);
+    });
 
     test(
       'keeps the connection profile captured when recording starts',
@@ -1189,10 +1269,10 @@ void main() {
       adapter.addPosition(recordingPosition());
       await pumpEventQueue();
       await controller.stop();
-      await controller.uploadCompletedGpx();
+      await controller.finished.upload();
 
       final record = (await repository.list()).single;
-      expect(controller.uploadStatus, ActivityUploadStatus.failed);
+      expect(controller.finished.uploadStatus, ActivityUploadStatus.failed);
       expect(record.uploadStatus, LocalActivityUploadStatus.failed);
       expect(record.lastUploadErrorCode, AppErrorCode.sessionExpired);
       expect(await repository.hasActivityFile(record), isTrue);
@@ -1220,17 +1300,17 @@ void main() {
         adapter.addPosition(recordingPosition());
         await pumpEventQueue();
         await controller.stop();
-        await controller.uploadCompletedGpx();
-        expect(controller.completedRecord?.id, 'clear_completed');
+        await controller.finished.upload();
+        expect(controller.finished.record?.id, 'clear_completed');
         // The summary shows the record for as long as it is completed.
         controller.addListener(() {
           if (controller.state.status == ActivityRecordingStatus.completed) {
-            expect(controller.completedRecord, isNotNull);
+            expect(controller.finished.record, isNotNull);
           }
         });
         await controller.clearCompleted();
 
-        expect(controller.completedRecord, isNull);
+        expect(controller.finished.record, isNull);
         final records = await repository.list();
         expect(controller.state.status, ActivityRecordingStatus.idle);
         expect(records, hasLength(1));
@@ -1258,19 +1338,19 @@ void main() {
       adapter.addPosition(recordingPosition());
       await pumpEventQueue();
       await controller.stop();
-      await controller.uploadCompletedGpx();
+      await controller.finished.upload();
       expect(await repository.list(), hasLength(1));
 
-      expect(controller.completedRecord?.id, 'discard_retained');
+      expect(controller.finished.record?.id, 'discard_retained');
       // The summary shows the record for as long as it is completed.
       controller.addListener(() {
         if (controller.state.status == ActivityRecordingStatus.completed) {
-          expect(controller.completedRecord, isNotNull);
+          expect(controller.finished.record, isNotNull);
         }
       });
       await controller.discard();
 
-      expect(controller.completedRecord, isNull);
+      expect(controller.finished.record, isNull);
       expect(controller.state.status, ActivityRecordingStatus.idle);
       expect(await repository.list(), isEmpty);
     });
@@ -1299,7 +1379,7 @@ void main() {
         adapter.addPosition(recordingPosition());
         await pumpEventQueue();
         await controller.stop();
-        await controller.uploadCompletedGpx();
+        await controller.finished.upload();
 
         final record = (await repository.list()).single;
         expect(record.uploadStatus, LocalActivityUploadStatus.uploaded);
@@ -1331,12 +1411,15 @@ void main() {
         adapter.addPosition(recordingPosition());
         await pumpEventQueue();
         await controller.stop();
-        await controller.uploadCompletedGpx();
+        await controller.finished.upload();
 
         final record = (await repository.list()).single;
-        expect(controller.uploadStatus, ActivityUploadStatus.cleanupFailed);
         expect(
-          controller.uploadError?.code,
+          controller.finished.uploadStatus,
+          ActivityUploadStatus.cleanupFailed,
+        );
+        expect(
+          controller.finished.uploadError?.code,
           AppErrorCode.activityGpxCleanupFailed,
         );
         expect(record.uploadStatus, LocalActivityUploadStatus.uploaded);
@@ -1369,11 +1452,11 @@ void main() {
       adapter.addPosition(recordingPosition());
       await pumpEventQueue();
       await controller.stop();
-      await controller.uploadCompletedGpx();
+      await controller.finished.upload();
 
       final records = await repository.list();
       expect(records.single.uploadStatus, LocalActivityUploadStatus.uploaded);
-      expect(controller.uploadStatus, ActivityUploadStatus.uploaded);
+      expect(controller.finished.uploadStatus, ActivityUploadStatus.uploaded);
     });
   });
 }

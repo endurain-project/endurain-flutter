@@ -1,88 +1,61 @@
 import 'dart:async';
 
-import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/location/location_settings.dart';
-import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/utils/id_generation.dart';
+import 'package:endurain/features/activity/controllers/finished_recording_controller.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/activity_upload_state.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
-import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recording_screen_view.dart';
-import 'package:endurain/features/activity/models/stored_activity_file.dart';
-import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
-import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/repositories/recording_screen_settings_repository.dart';
-import 'package:endurain/features/activity/services/activity_finalizer.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
-import 'package:endurain/features/activity/services/activity_upload_service.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_adapter.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_publisher.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
 
+/// Drives the live recording and what the map shows of it. What happens to
+/// the recording once it is over lives in [finished].
 class ActivityRecordingController extends SafeNotifier {
   ActivityRecordingController({
     required this._recordingService,
-    required this._uploadService,
-    required this._localActivityRepository,
-    required this._finalizer,
-    this._retentionSettingsRepository,
+    required this.finished,
     this._autoPauseSettingsRepository,
     this._recordingScreenSettings,
-    Future<bool> Function()? isUploadAuthorized,
     Future<ConnectionProfile?> Function()? activeConnectionProfile,
-    DiagnosticsRecorder? diagnostics,
     String Function()? localActivityIdProvider,
-    DateTime Function()? now,
     RecordingLiveActivityPublisher? liveActivity,
-    this._onRecordingStored,
     this._ownsService = true,
   }) : _liveActivity =
            liveActivity ??
            RecordingLiveActivityPublisher(
              adapter: const UnsupportedRecordingLiveActivityAdapter(),
            ),
-       _isUploadAuthorized = isUploadAuthorized ?? _alwaysAuthorized,
        _activeConnectionProfile = activeConnectionProfile ?? _noActiveProfile,
-       _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
-       _localActivityIdProvider = localActivityIdProvider ?? localActivityId,
-       _now = now ?? DateTime.now {
+       _localActivityIdProvider = localActivityIdProvider ?? localActivityId {
     _stateSubscription = _recordingService.stateStream.listen(_setState);
   }
 
-  static Future<bool> _alwaysAuthorized() async => true;
   static Future<ConnectionProfile?> _noActiveProfile() async => null;
 
   final ActivityRecordingService _recordingService;
-  final ActivityUploadService _uploadService;
-  final LocalActivityRepository _localActivityRepository;
-  final ActivityFinalizer _finalizer;
-  final ActivityRetentionSettingsRepository? _retentionSettingsRepository;
+
+  /// The finished recording: its saved record, upload and deletion. Owned and
+  /// disposed by this controller.
+  final FinishedRecordingController finished;
   final AutoPauseSettingsRepository? _autoPauseSettingsRepository;
   final RecordingScreenSettingsRepository? _recordingScreenSettings;
-  final Future<bool> Function() _isUploadAuthorized;
   final Future<ConnectionProfile?> Function() _activeConnectionProfile;
-  final DiagnosticsRecorder _diagnostics;
   final String Function() _localActivityIdProvider;
-  final DateTime Function() _now;
   final RecordingLiveActivityPublisher _liveActivity;
-
-  /// Runs once a finished recording is stored (saving it to Health).
-  final Future<void> Function()? _onRecordingStored;
   final bool _ownsService;
   late final StreamSubscription<ActivityRecordingState> _stateSubscription;
 
   ActivityRecordingState _state = ActivityRecordingState();
   ActivityType _selectedActivityType = ActivityType.run;
-  String? _completedLocalActivityId;
-  LocalActivityRecord? _completedLocalActivityRecord;
-  ActivityUploadStatus _uploadStatus = ActivityUploadStatus.idle;
-  AppException? _uploadError;
-  Future<void>? _activeUpload;
   Future<bool>? _activeRecovery;
   Future<void>? _activeFinalize;
   RecordingScreenView _screenView = RecordingScreenView.map;
@@ -99,14 +72,6 @@ class ActivityRecordingController extends SafeNotifier {
     _screenView = _screenView.other;
     notify();
   }
-
-  /// The saved record of the finished recording on screen, or `null` until it
-  /// is stored.
-  LocalActivityRecord? get completedRecord => _completedLocalActivityRecord;
-
-  ActivityUploadStatus get uploadStatus => _uploadStatus;
-
-  AppException? get uploadError => _uploadError;
 
   /// Supplies the localized notification text used to keep location tracking
   /// alive while the app is backgrounded during a recording.
@@ -146,7 +111,7 @@ class ActivityRecordingController extends SafeNotifier {
       // A finished activity still on screen is already saved; starting a new
       // one dismisses its summary instead of silently doing nothing. An
       // upload in flight keeps the summary, so its result is not lost.
-      if (_uploadStatus == ActivityUploadStatus.uploading) {
+      if (finished.uploadStatus == ActivityUploadStatus.uploading) {
         return;
       }
       await clearCompleted();
@@ -154,9 +119,7 @@ class ActivityRecordingController extends SafeNotifier {
         return;
       }
     }
-    _completedLocalActivityId = null;
-    _completedLocalActivityRecord = null;
-    _setUploadState(ActivityUploadStatus.idle);
+    finished.clear();
     selectActivityType(type);
     final localActivityId = _localActivityIdProvider();
     final profile = await _activeConnectionProfile();
@@ -233,8 +196,7 @@ class ActivityRecordingController extends SafeNotifier {
       await _finalizeCompletedState(completedState);
       return;
     }
-    _completedLocalActivityId = null;
-    _completedLocalActivityRecord = null;
+    finished.clear();
     _setState(completedState);
   }
 
@@ -246,59 +208,45 @@ class ActivityRecordingController extends SafeNotifier {
   }
 
   Future<void> _finalizeCompleted(ActivityRecordingState completedState) async {
-    final localRecord = await _saveCompletedActivity(completedState);
-    if (localRecord == null) {
+    final id = _recordingService.localSessionId ?? _localActivityIdProvider();
+    final error = await finished.save(
+      state: completedState,
+      id: id,
+      pages: _recordingService.storedTrackRuns(),
+      connectionOrigin: _recordingService.connectionOrigin,
+      connectionProfileId: _recordingService.connectionProfileId,
+    );
+    if (error != null) {
+      _setState(
+        completedState.copyWith(
+          status: ActivityRecordingStatus.failed,
+          lastError: error,
+        ),
+      );
       return;
     }
     await _recordingService.acknowledgeFinalized();
     _setState(
-      completedState.copyWith(localActivityId: localRecord.id),
+      completedState.copyWith(localActivityId: id),
       isDurablyFinalized: true,
     );
-    unawaited(_onRecordingStored?.call());
-    if (await _isUploadAuthorized()) {
-      unawaited(uploadCompletedGpx());
-    } else {
-      // Saved as pending; the upload queue sends it after the next sign-in.
-      _setUploadState(ActivityUploadStatus.awaitingSignIn);
-    }
+    await finished.handOver();
   }
 
+  /// Drops the recording, and deletes it from the phone when it was saved.
   Future<void> discard() async {
-    try {
-      final localActivityId =
-          _completedLocalActivityId ?? _state.localActivityId;
-      if (localActivityId != null) {
-        await _localActivityRepository.delete(localActivityId);
-      }
-    } on AppException catch (error) {
-      _setUploadState(ActivityUploadStatus.cleanupFailed, error: error);
-      return;
+    if (await finished.delete()) {
+      await clearCompleted();
     }
-    await clearCompleted();
   }
 
+  /// Dismisses the finished recording; what was saved stays on the phone.
   Future<void> clearCompleted() async {
-    _setUploadState(ActivityUploadStatus.idle);
     await _recordingService.discard();
-    _completedLocalActivityId = null;
-    _completedLocalActivityRecord = null;
     _screenView = RecordingScreenView.map;
+    // The state first: the summary reads the record while it is completed.
     _setState(_recordingService.state);
-  }
-
-  Future<void> uploadCompletedGpx() {
-    if (_uploadStatus == ActivityUploadStatus.uploading) {
-      return _activeUpload ?? Future<void>.value();
-    }
-    if ((_completedLocalActivityId ?? _state.localActivityId) == null ||
-        _state.status != ActivityRecordingStatus.completed) {
-      return Future<void>.value();
-    }
-
-    final upload = _uploadCompletedGpx();
-    _activeUpload = upload.whenComplete(() => _activeUpload = null);
-    return _activeUpload!;
+    finished.clear();
   }
 
   Future<bool> openLocationSettings() {
@@ -312,142 +260,6 @@ class ActivityRecordingController extends SafeNotifier {
 
   Future<RecordingScreenView> _preferredScreenView() async =>
       await _recordingScreenSettings?.getView() ?? RecordingScreenView.stats;
-
-  Future<LocalActivityRecord?> _saveCompletedActivity(
-    ActivityRecordingState completedState,
-  ) async {
-    try {
-      final localActivityId =
-          _recordingService.localSessionId ?? _localActivityIdProvider();
-      // A recovered completed session can be finalized again when the app
-      // died after saving it but before acknowledging the native session.
-      // Keep the saved record (it may already be uploaded) instead of
-      // replacing it with a fresh pending one.
-      final existing = await _localActivityRepository.get(localActivityId);
-      if (existing != null) {
-        _completedLocalActivityId = existing.id;
-        _completedLocalActivityRecord = existing;
-        return existing;
-      }
-      final file = await _writeCompletedGpx(completedState, localActivityId);
-      if (file == null) {
-        return null;
-      }
-      final localRecord = await _finalizer.persist(
-        state: completedState,
-        id: localActivityId,
-        file: file,
-        connectionOrigin: _recordingService.connectionOrigin,
-        connectionProfileId: _recordingService.connectionProfileId,
-      );
-      _completedLocalActivityId = localRecord.id;
-      _completedLocalActivityRecord = localRecord;
-      return localRecord;
-    } on AppException catch (error) {
-      _failLocalSave(completedState, error);
-      return null;
-    } catch (error) {
-      _failLocalSave(
-        completedState,
-        AppException(AppErrorCode.activityLocalSaveFailed, cause: error),
-      );
-      return null;
-    }
-  }
-
-  /// Streams the GPX from the recorder's store. A file that cannot be stored
-  /// fails like any local save (rethrown); a document that cannot be built
-  /// fails as a GPX generation failure and returns null.
-  Future<StoredActivityFile?> _writeCompletedGpx(
-    ActivityRecordingState completedState,
-    String localActivityId,
-  ) async {
-    try {
-      return await _finalizer.writeGpx(
-        state: completedState,
-        pages: _recordingService.storedTrackRuns(),
-        id: localActivityId,
-      );
-    } on AppException {
-      rethrow;
-    } catch (error) {
-      // Sanitized breadcrumb only — record the error type, never coordinates,
-      // so a field report can pinpoint a GPX-generation failure (the one path
-      // that can lose a just-finished workout) without leaking GPS data.
-      _diagnostics.recordBreadcrumbSync(
-        DiagnosticsEvents.activityGpxGenerationFailed,
-        details: diagnosticErrorDetails(error),
-      );
-      _setState(
-        completedState.copyWith(
-          status: ActivityRecordingStatus.failed,
-          lastError: ActivityRecordingError.gpxGenerationFailed,
-        ),
-      );
-      return null;
-    }
-  }
-
-  void _failLocalSave(
-    ActivityRecordingState completedState,
-    AppException error,
-  ) {
-    _completedLocalActivityId = null;
-    _completedLocalActivityRecord = null;
-    _setUploadState(ActivityUploadStatus.failed, error: error);
-    _setState(
-      completedState.copyWith(
-        status: ActivityRecordingStatus.failed,
-        lastError: ActivityRecordingError.localSaveFailed,
-      ),
-    );
-  }
-
-  Future<void> _uploadCompletedGpx() async {
-    _setUploadState(ActivityUploadStatus.uploading);
-    try {
-      final record = await _completedRecordForUpload();
-      final uploaded = await _uploadService.performUploadAttempt(
-        record: record,
-        repository: _localActivityRepository,
-        retentionRepository: _retentionSettingsRepository,
-        now: _now,
-      );
-      _completedLocalActivityRecord = uploaded;
-      if (uploaded.lastUploadErrorCode ==
-          AppErrorCode.activityGpxCleanupFailed) {
-        _setUploadState(
-          ActivityUploadStatus.cleanupFailed,
-          error: const AppException(AppErrorCode.activityGpxCleanupFailed),
-        );
-        return;
-      }
-      _setUploadState(ActivityUploadStatus.uploaded);
-    } catch (error) {
-      final appError = error is AppException
-          ? error
-          : AppException(AppErrorCode.activityUploadFailed, cause: error);
-      _uploadError = appError;
-      _setUploadState(ActivityUploadStatus.failed, error: appError);
-    }
-  }
-
-  Future<LocalActivityRecord> _completedRecordForUpload() async {
-    final localActivityId = _completedLocalActivityId ?? _state.localActivityId;
-    if (localActivityId == null) {
-      throw const AppException(AppErrorCode.activityLocalActivityNotFound);
-    }
-    final cachedRecord = _completedLocalActivityRecord;
-    if (cachedRecord != null && cachedRecord.id == localActivityId) {
-      return cachedRecord;
-    }
-    final record = await _localActivityRepository.get(localActivityId);
-    if (record == null) {
-      throw const AppException(AppErrorCode.activityLocalActivityNotFound);
-    }
-    _completedLocalActivityRecord = record;
-    return record;
-  }
 
   /// Updates the recorded state and notifies listeners.
   ///
@@ -478,15 +290,10 @@ class ActivityRecordingController extends SafeNotifier {
     notify();
   }
 
-  void _setUploadState(ActivityUploadStatus status, {AppException? error}) {
-    _uploadStatus = status;
-    _uploadError = error;
-    notify();
-  }
-
   @override
   void dispose() {
     unawaited(_stateSubscription.cancel());
+    finished.dispose();
     if (_ownsService) {
       _recordingService.dispose();
     }

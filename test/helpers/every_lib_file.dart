@@ -109,6 +109,7 @@ export 'package:endurain/features/activity/controllers/activity_recording_contro
 export 'package:endurain/features/activity/controllers/audio_announcement_settings_controller.dart';
 export 'package:endurain/features/activity/controllers/auto_pause_settings_controller.dart';
 export 'package:endurain/features/activity/controllers/favorite_activity_types_controller.dart';
+export 'package:endurain/features/activity/controllers/finished_recording_controller.dart';
 export 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 export 'package:endurain/features/activity/controllers/recording_screen_settings_controller.dart';
 export 'package:endurain/features/activity/controllers/recording_start_controller.dart';

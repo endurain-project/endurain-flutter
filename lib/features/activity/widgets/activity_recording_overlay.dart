@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/features/activity/controllers/activity_recording_controller.dart';
+import 'package:endurain/features/activity/controllers/finished_recording_controller.dart';
 import 'package:endurain/features/activity/controllers/recording_start_controller.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
@@ -88,6 +89,7 @@ class _ActivityRecordingOverlayState extends State<ActivityRecordingOverlay> {
   SplitProgress? _splits;
 
   ActivityRecordingController get _activityController => widget.controller;
+  FinishedRecordingController get _finished => _activityController.finished;
 
   @override
   void initState() {
@@ -220,10 +222,10 @@ class _ActivityRecordingOverlayState extends State<ActivityRecordingOverlay> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _activityController,
+      listenable: Listenable.merge([_activityController, _finished]),
       builder: (context, _) => ActivityRecordingControls(
         state: _activityController.state,
-        completedRecord: _activityController.completedRecord,
+        completedRecord: _finished.record,
         selectedActivityType: _activityController.selectedActivityType,
         readFavoriteActivityTypes: widget.readFavoriteActivityTypes,
         trailingReservedWidth: widget.trailingReservedWidth,
@@ -237,9 +239,9 @@ class _ActivityRecordingOverlayState extends State<ActivityRecordingOverlay> {
         onResume: _activityController.resume,
         onStop: _confirmStopActivity,
         onLap: _activityController.markLap,
-        uploadStatus: _activityController.uploadStatus,
-        uploadError: _activityController.uploadError,
-        onRetryUpload: _activityController.uploadCompletedGpx,
+        uploadStatus: _finished.uploadStatus,
+        uploadError: _finished.uploadError,
+        onRetryUpload: _finished.upload,
         onDone: _activityController.clearCompleted,
         onDelete: _deleteCompletedActivity,
         onViewHistory: _openActivityHistory,

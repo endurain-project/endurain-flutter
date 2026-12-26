@@ -13,6 +13,7 @@ import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/activity_recording_controller.dart';
 import 'package:endurain/features/activity/controllers/audio_announcement_settings_controller.dart';
 import 'package:endurain/features/activity/controllers/favorite_activity_types_controller.dart';
+import 'package:endurain/features/activity/controllers/finished_recording_controller.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:endurain/features/activity/controllers/split_settings_controller.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
@@ -239,15 +240,18 @@ class ActivityModule {
   ActivityRecordingController _buildRecordingController() {
     final controller = ActivityRecordingController(
       recordingService: createRecordingService(),
-      uploadService: upload,
-      localActivityRepository: localActivities,
-      finalizer: finalizer,
-      retentionSettingsRepository: retentionSettings,
+      finished: FinishedRecordingController(
+        uploadService: upload,
+        repository: localActivities,
+        finalizer: finalizer,
+        retentionSettingsRepository: retentionSettings,
+        isUploadAuthorized: _auth.service.isAuthenticated,
+        onStored: _onRecordingStored,
+        diagnostics: _infra.diagnostics,
+      ),
       autoPauseSettingsRepository: autoPauseSettings,
       recordingScreenSettings: recordingScreenSettings,
-      isUploadAuthorized: _auth.service.isAuthenticated,
       activeConnectionProfile: _auth.session.getConnectionProfile,
-      diagnostics: _infra.diagnostics,
       liveActivity: RecordingLiveActivityPublisher(
         // The native recorders show it: iOS on its Live Activity, Android in
         // the recording notification.
@@ -256,7 +260,6 @@ class ActivityModule {
             : const UnsupportedRecordingLiveActivityAdapter(),
         diagnostics: _infra.diagnostics,
       ),
-      onRecordingStored: _onRecordingStored,
     );
     // When a recording ends, the native recorder releases the sensor handoff;
     // bring the Dart-side sensor links back so they are ready again without the

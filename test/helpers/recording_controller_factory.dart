@@ -1,6 +1,7 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/features/activity/controllers/activity_recording_controller.dart';
+import 'package:endurain/features/activity/controllers/finished_recording_controller.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
@@ -38,24 +39,25 @@ ActivityRecordingController createTestRecordingController({
   final repository = localActivityRepository ?? LocalActivityRepository();
   return ActivityRecordingController(
     recordingService: recordingService,
-    uploadService: uploadService ?? ActivityUploadService(),
-    localActivityRepository: repository,
-    finalizer: ActivityFinalizer(
+    finished: FinishedRecordingController(
+      uploadService: uploadService ?? ActivityUploadService(),
       repository: repository,
-      summaryBuilder: const LocalActivitySummaryBuilder(),
-      gpxBuilder: gpxBuilder,
+      finalizer: createTestFinalizer(
+        repository,
+        gpxBuilder: gpxBuilder,
+        now: now,
+      ),
+      retentionSettingsRepository: retentionSettingsRepository,
+      isUploadAuthorized: isUploadAuthorized,
+      onStored: onRecordingStored,
+      diagnostics: diagnostics,
       now: now,
     ),
-    retentionSettingsRepository: retentionSettingsRepository,
     autoPauseSettingsRepository: autoPauseSettingsRepository,
     recordingScreenSettings: recordingScreenSettings,
-    isUploadAuthorized: isUploadAuthorized,
     activeConnectionProfile: activeConnectionProfile,
-    diagnostics: diagnostics,
     localActivityIdProvider: localActivityIdProvider,
-    now: now,
     liveActivity: liveActivity,
-    onRecordingStored: onRecordingStored,
     ownsService: ownsService,
   );
 }

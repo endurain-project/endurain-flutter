@@ -18,7 +18,7 @@ import 'package:endurain/features/activity/services/track_samples.dart';
 /// writes the GPX (or, for a recording without a route, the TCX), builds the
 /// summary and persists the record.
 ///
-/// Shared by the phone recorder (`ActivityRecordingController`) and the watch
+/// Shared by the phone recorder (`FinishedRecordingController`) and the watch
 /// ingestion so both finalise activities identically.
 ///
 /// A stored recording is handed to the `queueHealthSave` callback unless it
