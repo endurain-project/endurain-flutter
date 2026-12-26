@@ -8,6 +8,7 @@ import 'package:endurain/features/activity/services/audio_announcement_preview_a
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_preferences_store.dart';
+import '../../../helpers/setting_save_failure.dart';
 
 void main() {
   late FakePreferencesStore preferences;
@@ -91,6 +92,48 @@ void main() {
 
       await controller.setEnabledFor(ActivityType.ride, false);
       expect(notifications, 1);
+    });
+
+    test('a change that cannot be saved goes back and throws', () async {
+      final controller = buildController();
+      addTearDown(controller.dispose);
+      await controller.setEnabledFor(ActivityType.ride, false);
+      preferences.failWrites = true;
+
+      await expectLater(
+        controller.setMasterEnabled(true),
+        throwsSettingSaveFailed,
+      );
+      await expectLater(
+        controller.setDuckOtherAudio(false),
+        throwsSettingSaveFailed,
+      );
+      await expectLater(
+        controller.setEnabledFor(ActivityType.run, false),
+        throwsSettingSaveFailed,
+      );
+
+      expect(controller.settings.masterEnabled, isFalse);
+      expect(controller.settings.duckOtherAudio, isTrue);
+      expect(controller.settings.enabledFor(ActivityType.run), isTrue);
+      expect(controller.settings.enabledFor(ActivityType.ride), isFalse);
+    });
+
+    test('a later change stores an earlier one that failed', () async {
+      final controller = buildController();
+      addTearDown(controller.dispose);
+      preferences.failWrites = true;
+
+      final first = controller.setMasterEnabled(true);
+      final second = controller.setDuckOtherAudio(false);
+      await first;
+      preferences.failWrites = false;
+      await second;
+
+      final stored = await repository.getSettings();
+      expect(stored.masterEnabled, isTrue);
+      expect(stored.duckOtherAudio, isFalse);
+      expect(controller.settings.masterEnabled, isTrue);
     });
 
     test('load falls back to defaults when the read throws', () async {

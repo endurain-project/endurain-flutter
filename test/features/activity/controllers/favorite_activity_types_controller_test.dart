@@ -5,6 +5,7 @@ import 'package:endurain/features/activity/repositories/favorite_activity_types_
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_preferences_store.dart';
+import '../../../helpers/setting_save_failure.dart';
 
 void main() {
   late FakePreferencesStore preferences;
@@ -58,6 +59,24 @@ void main() {
         (await repository.getFavorites()).types[3],
         ActivityType.alpineSki,
       );
+    });
+
+    test('setTypeAt goes back and throws when it cannot be saved', () async {
+      final controller = FavoriteActivityTypesController(
+        repository: repository,
+      );
+      addTearDown(controller.dispose);
+      preferences.failWrites = true;
+      final shown = <ActivityType>[];
+      controller.addListener(() => shown.add(controller.favorites.types[3]));
+
+      await expectLater(
+        controller.setTypeAt(3, ActivityType.alpineSki),
+        throwsSettingSaveFailed,
+      );
+
+      // The watches follow each notification, so they get the old one back.
+      expect(shown, [ActivityType.alpineSki, ActivityType.hike]);
     });
 
     test('setTypeAt with the type already there changes nothing', () async {

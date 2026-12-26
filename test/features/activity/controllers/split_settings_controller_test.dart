@@ -7,12 +7,15 @@ import 'package:endurain/features/activity/repositories/split_settings_repositor
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_preferences_store.dart';
+import '../../../helpers/setting_save_failure.dart';
 
 void main() {
+  late FakePreferencesStore preferences;
   late SplitSettingsRepository repository;
 
   setUp(() {
-    repository = SplitSettingsRepository(preferences: FakePreferencesStore());
+    preferences = FakePreferencesStore();
+    repository = SplitSettingsRepository(preferences: preferences);
   });
 
   group('SplitSettingsController', () {
@@ -59,6 +62,33 @@ void main() {
             .distanceMeters,
         1000,
       );
+    });
+
+    test('setInterval goes back and throws when it cannot be saved', () async {
+      final controller = SplitSettingsController(repository: repository);
+      addTearDown(controller.dispose);
+      const saved = SplitInterval(distanceMeters: 2000);
+      await controller.setInterval(ActivityType.run, saved);
+      preferences.failWrites = true;
+      final shown = <double?>[];
+      controller.addListener(
+        () => shown.add(
+          controller.settings
+              .storedIntervalFor(ActivityType.run)
+              ?.distanceMeters,
+        ),
+      );
+
+      await expectLater(
+        controller.setInterval(
+          ActivityType.run,
+          const SplitInterval(distanceMeters: 3000),
+        ),
+        throwsSettingSaveFailed,
+      );
+
+      // The watches follow each notification, so they get the old split back.
+      expect(shown, [3000, 2000]);
     });
 
     test('load reads the persisted settings and notifies once', () async {

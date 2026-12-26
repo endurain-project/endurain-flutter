@@ -1,5 +1,6 @@
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/models/measurement_system.dart';
+import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/features/activity/controllers/split_settings_controller.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/split_interval.dart';
@@ -56,8 +57,10 @@ class SplitSettingsScreen extends StatelessWidget {
                     measurementSystem: measurementSystem,
                   ),
                   measurementSystem: measurementSystem,
-                  onChanged: (interval) =>
-                      controller.setInterval(type, interval),
+                  onChanged: (interval) => DialogUtils.showErrorOnFailure(
+                    context,
+                    controller.setInterval(type, interval),
+                  ),
                 ),
                 const SizedBox(height: UIConstants.paddingMedium),
               ],

@@ -38,6 +38,8 @@ class AudioAnnouncementSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final settingsController = controller;
+    Future<void> save(Future<void> change) =>
+        DialogUtils.showErrorOnFailure(context, change);
 
     return AdaptiveScaffold(
       title: l10n.audioAnnouncementsTitle,
@@ -57,13 +59,15 @@ class AudioAnnouncementSettingsScreen extends StatelessWidget {
                     title: l10n.audioAnnouncementsMasterSwitch,
                     subtitle: l10n.audioAnnouncementsMasterSwitchSubtitle,
                     value: settings.masterEnabled,
-                    onChanged: settingsController.setMasterEnabled,
+                    onChanged: (enabled) =>
+                        save(settingsController.setMasterEnabled(enabled)),
                   ),
                   AdaptiveSwitchListTile(
                     title: l10n.audioAnnouncementsDuckSwitch,
                     subtitle: l10n.audioAnnouncementsDuckSwitchSubtitle,
                     value: settings.duckOtherAudio,
-                    onChanged: settingsController.setDuckOtherAudio,
+                    onChanged: (duck) =>
+                        save(settingsController.setDuckOtherAudio(duck)),
                   ),
                 ],
               ),
@@ -96,7 +100,7 @@ class AudioAnnouncementSettingsScreen extends StatelessWidget {
                   enabled: settings.enabledFor(type),
                   masterEnabled: settings.masterEnabled,
                   onChanged: (enabled) =>
-                      settingsController.setEnabledFor(type, enabled),
+                      save(settingsController.setEnabledFor(type, enabled)),
                   onPreview: () => _preview(
                     context,
                     controller: settingsController,

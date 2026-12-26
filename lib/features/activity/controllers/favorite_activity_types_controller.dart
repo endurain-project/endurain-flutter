@@ -2,6 +2,7 @@ import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/favorite_activity_types.dart';
 import 'package:endurain/features/activity/repositories/favorite_activity_types_repository.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
+import 'package:endurain/shared/state/saved_setting.dart';
 
 /// App-lifetime controller for the favorite activity types.
 ///
@@ -14,29 +15,28 @@ class FavoriteActivityTypesController extends SafeNotifier {
 
   final FavoriteActivityTypesRepository _repository;
 
-  FavoriteActivityTypes _favorites = FavoriteActivityTypes.defaults;
+  late final SavedSetting<FavoriteActivityTypes> _favorites = SavedSetting(
+    initial: FavoriteActivityTypes.defaults,
+    read: _repository.getFavorites,
+    write: _repository.setFavorites,
+    onChanged: notify,
+  );
 
-  FavoriteActivityTypes get favorites => _favorites;
+  FavoriteActivityTypes get favorites => _favorites.value;
 
   /// Loads the persisted favorites. On any read error the app keeps the
   /// defaults.
   Future<void> load() async {
-    try {
-      _favorites = await _repository.getFavorites();
-    } catch (_) {
-      _favorites = FavoriteActivityTypes.defaults;
-    }
+    await _favorites.load();
     notify();
   }
 
   /// Makes [type] the favorite at [index] ([FavoriteActivityTypes.withTypeAt])
   /// and saves the favorites.
   Future<void> setTypeAt(int index, ActivityType type) async {
-    if (_favorites.types[index] == type) {
+    if (favorites.types[index] == type) {
       return;
     }
-    _favorites = _favorites.withTypeAt(index, type);
-    notify();
-    await _repository.setFavorites(_favorites);
+    await _favorites.save(favorites.withTypeAt(index, type));
   }
 }

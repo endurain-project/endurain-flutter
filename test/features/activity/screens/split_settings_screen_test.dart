@@ -20,13 +20,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final l10n = AppLocalizationsEn();
+  late FakePreferencesStore preferences;
   late SplitSettingsController controller;
   late MeasurementSystemController measurementController;
 
   setUp(() {
     PlatformUtils.debugIsApplePlatformOverride = false;
+    preferences = FakePreferencesStore();
     controller = SplitSettingsController(
-      repository: SplitSettingsRepository(preferences: FakePreferencesStore()),
+      repository: SplitSettingsRepository(preferences: preferences),
     );
     measurementController = MeasurementSystemController(
       repository: MeasurementSettingsRepository(
@@ -108,6 +110,20 @@ void main() {
     expect(
       find.text(l10n.audioAnnouncementsIntervalDistance('5.0', 'mi')),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('says when a split could not be saved', (tester) async {
+    await pumpScreen(tester);
+    preferences.failWrites = true;
+
+    await tester.tap(find.byIcon(Icons.add_circle_outline).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.errorSettingSaveFailed), findsOneWidget);
+    expect(
+      controller.settings.intervalFor(ActivityType.run).distanceMeters,
+      1000,
     );
   });
 

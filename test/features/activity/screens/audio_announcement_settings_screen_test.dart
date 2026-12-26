@@ -26,6 +26,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final l10n = AppLocalizationsEn();
+  late FakePreferencesStore preferences;
   late AudioAnnouncementSettingsController controller;
   late SplitSettingsController splitController;
   late MeasurementSystemController measurementController;
@@ -34,10 +35,9 @@ void main() {
   setUp(() {
     PlatformUtils.debugIsApplePlatformOverride = false;
     previewAdapter = _RecordingPreviewAdapter();
+    preferences = FakePreferencesStore();
     controller = AudioAnnouncementSettingsController(
-      repository: AudioAnnouncementSettingsRepository(
-        preferences: FakePreferencesStore(),
-      ),
+      repository: AudioAnnouncementSettingsRepository(preferences: preferences),
       previewAdapter: previewAdapter,
     );
     splitController = SplitSettingsController(
@@ -108,6 +108,36 @@ void main() {
       await tester.scrollUntilVisible(label, 200);
       expect(label, findsOneWidget);
     }
+  });
+
+  testWidgets('says when a choice could not be saved', (tester) async {
+    await controller.setMasterEnabled(true);
+    await pumpScreen(tester);
+    preferences.failWrites = true;
+
+    for (final switchTile in [
+      find.widgetWithText(
+        AdaptiveSwitchListTile,
+        l10n.audioAnnouncementsMasterSwitch,
+      ),
+      find.widgetWithText(
+        AdaptiveSwitchListTile,
+        l10n.audioAnnouncementsDuckSwitch,
+      ),
+      // The switch of the first activity's card.
+      find.byType(Switch).at(2),
+    ]) {
+      await tester.tap(switchTile);
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.errorSettingSaveFailed), findsOneWidget);
+      await tester.tap(find.text(l10n.ok));
+      await tester.pumpAndSettle();
+    }
+
+    expect(controller.settings.masterEnabled, isTrue);
+    expect(controller.settings.duckOtherAudio, isTrue);
+    expect(controller.settings.enabledFor(ActivityType.values.first), isTrue);
   });
 
   testWidgets('toggling the master switch updates the controller', (

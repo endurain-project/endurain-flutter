@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:endurain/core/constants/ui_constants.dart';
+import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/features/activity/controllers/recording_screen_settings_controller.dart';
 import 'package:endurain/features/activity/models/recording_screen_view.dart';
 import 'package:endurain/l10n/app_localizations.dart';
@@ -53,6 +54,9 @@ class _RecordingScreenSettingsScreenState
     }
   }
 
+  Future<void> _select(RecordingScreenView view) =>
+      DialogUtils.showErrorOnFailure(context, _controller.select(view));
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -67,12 +71,12 @@ class _RecordingScreenSettingsScreenState
               AdaptiveSelectableListTile(
                 title: l10n.recordingViewStats,
                 selected: _controller.view == RecordingScreenView.stats,
-                onTap: () => _controller.select(RecordingScreenView.stats),
+                onTap: () => _select(RecordingScreenView.stats),
               ),
               AdaptiveSelectableListTile(
                 title: l10n.recordingViewMap,
                 selected: _controller.view == RecordingScreenView.map,
-                onTap: () => _controller.select(RecordingScreenView.map),
+                onTap: () => _select(RecordingScreenView.map),
               ),
             ],
           ),
