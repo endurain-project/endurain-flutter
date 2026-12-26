@@ -13,7 +13,7 @@ import androidx.annotation.VisibleForTesting
  * service command run on [looper], never on the main thread, so a slow disk
  * cannot drop frames or trigger an ANR while the app is visible.
  *
- * Thread ownership inside [ActivityRecorderService]: everything that is not
+ * Thread ownership inside [ActivityRecorder]: everything that is not
  * `@Volatile` (session processing state, sensor clients, collector, wake lock,
  * announcement driver) is touched only on this thread. The main thread only
  * posts commands here ([run]) and receives Flutter event-sink callbacks, which
