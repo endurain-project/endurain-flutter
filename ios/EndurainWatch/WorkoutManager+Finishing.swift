@@ -42,7 +42,7 @@ extension WorkoutManager {
             cancelCountdown()
             showError(message)
         case .starting:
-            failStart(session: startingSession ?? session, error: error)
+            failStart(error)
         case .running, .paused, .ending:
             guard let session else { return }
             showError(message)

@@ -260,28 +260,26 @@ final class WorkoutManagerFailureTests: XCTestCase {
     }
 
     func testAFailureDuringTheCountdownCleansUp() async throws {
-        let session = try makeSession()
-        manager.startingSession = session
+        let session = try manager.preparation.prepare(.run).session
         manager.phase = .countingDown(endsAt: Date().addingTimeInterval(10))
 
         await manager.handleSessionFailure(SessionFailure(), from: ObjectIdentifier(session))
 
         XCTAssertEqual(manager.phase, .idle)
-        XCTAssertNil(manager.startingSession)
+        XCTAssertNil(manager.preparation.current)
         XCTAssertNil(manager.activityType)
         XCTAssertNotNil(manager.errorMessage)
         XCTAssertEqual(queuedCount(), 0)
     }
 
     func testAFailureOfTheSessionBeingStartedCleansUp() async throws {
-        let session = try makeSession()
-        manager.startingSession = session
+        let session = try manager.preparation.prepare(.run).session
         manager.phase = .starting
 
         await manager.handleSessionFailure(SessionFailure(), from: ObjectIdentifier(session))
 
         XCTAssertEqual(manager.phase, .idle)
-        XCTAssertNil(manager.startingSession)
+        XCTAssertNil(manager.preparation.current)
         XCTAssertNotNil(manager.errorMessage)
     }
 

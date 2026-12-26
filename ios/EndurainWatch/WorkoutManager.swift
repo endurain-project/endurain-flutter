@@ -2,7 +2,6 @@ import CoreLocation
 import Foundation
 import HealthKit
 import Observation
-import WatchKit
 
 /// Records one outdoor workout on the watch and hands it to the iPhone.
 ///
@@ -22,7 +21,8 @@ import WatchKit
 /// pause and resume as the buttons (see `WorkoutManager+AutoPause.swift`).
 /// [WorkoutSignals] and [WorkoutSpeed] follow the GPS and heart-rate
 /// readings for the screens; [WorkoutHeartRateSource] feeds the heart-rate log.
-/// Split alerts live in `WorkoutManager+Splits.swift`.
+/// Split alerts live in `WorkoutManager+Splits.swift`, and the start with its
+/// countdown in `WorkoutManager+Starting.swift`.
 ///
 /// Crash and relaunch recovery lives in `WorkoutManager+Recovery.swift`,
 /// finishing a workout in `WorkoutManager+Finishing.swift`, and the HealthKit
@@ -54,6 +54,9 @@ final class WorkoutManager: NSObject {
     /// Tells the user an interrupted workout was queued for the iPhone.
     typealias NotifyEndedEarly = @MainActor () -> Void
 
+    /// Asks for the Health and notification access a workout needs.
+    typealias RequestAccess = @MainActor () async throws -> Void
+
     nonisolated static let log = AppLogger.make(category: "WorkoutManager")
 
     private static let countdownSecondsKey = "startCountdownSeconds"
@@ -66,7 +69,7 @@ final class WorkoutManager: NSObject {
     }
 
     var phase: Phase = .idle
-    private(set) var activityType: WatchActivityType?
+    var activityType: WatchActivityType?
     var distanceMeters: Double?
     var heartRateBpm: Int?
     /// Total kilocalories burned so far, active and resting.
@@ -89,6 +92,10 @@ final class WorkoutManager: NSObject {
     @ObservationIgnored let route: WorkoutRouteRecorder
     @ObservationIgnored let heartRateSource: WorkoutHeartRateSource
     @ObservationIgnored let splitAlerts = WorkoutSplitAlerts()
+    /// The workout being started, until it is attached or the start is
+    /// abandoned; its session's callbacks belong to this workout too.
+    @ObservationIgnored let preparation: WorkoutPreparation
+    @ObservationIgnored let requestAccess: RequestAccess
     @ObservationIgnored var session: HKWorkoutSession?
     @ObservationIgnored var builder: HKLiveWorkoutBuilder?
     @ObservationIgnored var recording: WatchRecording?
@@ -101,11 +108,6 @@ final class WorkoutManager: NSObject {
     @ObservationIgnored var resumeFixes: [CLLocation] = []
     /// Pauses a still workout when Core Location stops delivering fixes.
     @ObservationIgnored var stationaryAutoPauseTask: Task<Void, Never>?
-    @ObservationIgnored private var pendingStart: (session: HKWorkoutSession, builder: HKLiveWorkoutBuilder, type: WatchActivityType)?
-    /// The session `start()` created, from then until it is attached or the
-    /// start is abandoned; its callbacks belong to this workout too.
-    @ObservationIgnored var startingSession: HKWorkoutSession?
-    @ObservationIgnored private var countdownTask: Task<Void, Never>?
     @ObservationIgnored let phoneLink: PhoneLink
     /// How long `end()` waits for HealthKit to report the end before it
     /// finishes with what was recorded (`END_TIMEOUT_MILLIS` in the Wear OS
@@ -136,7 +138,8 @@ final class WorkoutManager: NSObject {
         recoverSession: RecoverSession? = nil,
         restoreBackoff: [Duration] = [.seconds(1), .seconds(2), .seconds(4), .seconds(8)],
         notifyEndedEarly: @escaping NotifyEndedEarly = WorkoutNotices.postEndedEarly,
-        heartRateSamples: WorkoutHeartRateSource.Samples? = nil
+        heartRateSamples: WorkoutHeartRateSource.Samples? = nil,
+        requestAccess: RequestAccess? = nil
     ) {
         self.writer = WatchRecordingWriter(store: store)
         self.glance = glance
@@ -150,6 +153,11 @@ final class WorkoutManager: NSObject {
         }
         self.restoreBackoff = restoreBackoff
         self.notifyEndedEarly = notifyEndedEarly
+        self.requestAccess = requestAccess ?? { [healthStore] in
+            try await HealthAccessTypes.requestAuthorization(healthStore)
+            await WorkoutNotices.requestAuthorization()
+        }
+        self.preparation = WorkoutPreparation(healthStore: healthStore)
         self.route = WorkoutRouteRecorder(healthStore: healthStore, writer: writer)
         self.heartRateSource = WorkoutHeartRateSource(
             samples: heartRateSamples ?? WorkoutHeartRateSource.samples(in: healthStore)
@@ -225,151 +233,6 @@ final class WorkoutManager: NSObject {
 
     // MARK: - Controls
 
-    func start(_ type: WatchActivityType) async {
-        // After a failed restore the saved workout is still on disk, and a new
-        // one would replace it. Dismissing the notice tries the restore again.
-        guard phase == .idle, !restoreFailed else { return }
-        guard HKHealthStore.isHealthDataAvailable() else {
-            showError(String(localized: "Health data is not available on this watch."))
-            return
-        }
-        // The start screen says why while access is denied or approximate;
-        // the user starts again once they answered the prompt.
-        guard locationAccess == .allowed else {
-            location.requestAuthorizationIfNeeded()
-            return
-        }
-        phase = .starting
-        guard await queueKeptWorkout() else {
-            phase = .idle
-            return
-        }
-        signals = WorkoutSignals()
-        var startedSession: HKWorkoutSession?
-        do {
-            try await HealthAccessTypes.requestAuthorization(healthStore)
-            await WorkoutNotices.requestAuthorization()
-            let configuration = WorkoutHealthKit.configuration(for: type)
-            let session = try HKWorkoutSession(
-                healthStore: healthStore,
-                configuration: configuration
-            )
-            startedSession = session
-            startingSession = session
-            let builder = session.associatedWorkoutBuilder()
-            builder.dataSource = HKLiveWorkoutDataSource(
-                healthStore: healthStore,
-                workoutConfiguration: configuration
-            )
-            if countdownSeconds > 0 {
-                beginCountdown(session: session, builder: builder, type: type)
-                return
-            }
-            try await begin(session: session, builder: builder, type: type)
-        } catch {
-            failStart(session: startedSession, error: error)
-        }
-    }
-
-    /// Starts the workout now instead of waiting for the countdown.
-    func skipCountdown() {
-        guard case .countingDown = phase, let expected = pendingStart?.session else { return }
-        countdownTask?.cancel()
-        countdownTask = nil
-        // Bound to this countdown: if it is cancelled and another one starts
-        // before the task runs, the task must not start the new one early.
-        Task { await finishCountdown(expecting: expected) }
-    }
-
-    /// Stops the countdown without recording anything.
-    func cancelCountdown() {
-        guard case .countingDown = phase else { return }
-        countdownTask?.cancel()
-        countdownTask = nil
-        pendingStart?.session.end()
-        pendingStart = nil
-        startingSession = nil
-        location.stop()
-        activityType = nil
-        phase = .idle
-    }
-
-    // MARK: - Countdown
-
-    private func beginCountdown(
-        session: HKWorkoutSession,
-        builder: HKLiveWorkoutBuilder,
-        type: WatchActivityType
-    ) {
-        pendingStart = (session, builder, type)
-        activityType = type
-        // A prepared session keeps the app running when the wrist is lowered
-        // and warms up the sensors; collection only begins at zero.
-        session.prepare()
-        // Warm up GPS too. `record` ignores fixes until the workout runs.
-        location.start()
-        let endsAt = Date().addingTimeInterval(TimeInterval(countdownSeconds))
-        phase = .countingDown(endsAt: endsAt)
-        countdownTask = Task { [weak self] in
-            await self?.runCountdown(until: endsAt)
-        }
-    }
-
-    private func runCountdown(until endsAt: Date) async {
-        await WorkoutCountdown.run(until: endsAt)
-        guard !Task.isCancelled else { return }
-        countdownTask = nil
-        await finishCountdown()
-    }
-
-    private func finishCountdown(expecting expected: HKWorkoutSession? = nil) async {
-        guard case .countingDown = phase, let pending = pendingStart else { return }
-        if let expected, pending.session !== expected { return }
-        pendingStart = nil
-        phase = .starting
-        do {
-            try await begin(session: pending.session, builder: pending.builder, type: pending.type)
-            WKInterfaceDevice.current().play(.start)
-        } catch {
-            failStart(session: pending.session, error: error)
-        }
-    }
-
-    // MARK: - Starting
-
-    private func begin(
-        session: HKWorkoutSession,
-        builder: HKLiveWorkoutBuilder,
-        type: WatchActivityType
-    ) async throws {
-        let start = Date()
-        let recording = WatchRecording(
-            sessionId: UUID().uuidString,
-            activityType: type,
-            startedAt: start,
-            autoPause: phoneLink.autoPauseSettings,
-            splitInterval: splitInterval(for: type),
-            account: phoneLink.account
-        )
-        try await writer.begin(recording)
-        attach(session: session, builder: builder, recording: recording, points: [], heartRates: [])
-        session.startActivity(with: start)
-        try await builder.beginCollection(at: start)
-        signals.expectHeartRate(from: start)
-        phase = .running
-        location.start()
-    }
-
-    func failStart(session: HKWorkoutSession?, error: Error) {
-        Self.log.error("Could not start a workout: \(error.localizedDescription, privacy: .private)")
-        session?.end()
-        startingSession = nil
-        writer.postClear()
-        detach()
-        phase = .idle
-        showError(String(localized: "The workout could not be started."))
-    }
-
     func pause() {
         awaitingAutomaticTransition = false
         resumeFixes = []
@@ -406,7 +269,7 @@ final class WorkoutManager: NSObject {
         heartRates: [WatchHeartRateReading]
     ) {
         self.session = session
-        startingSession = nil
+        preparation.handOver()
         self.builder = builder
         session.delegate = self
         builder.delegate = self
@@ -446,7 +309,7 @@ final class WorkoutManager: NSObject {
     /// starting. Callbacks of an earlier, ended session must not touch a
     /// newer workout.
     func isCurrent(_ sessionId: ObjectIdentifier) -> Bool {
-        return [session, startingSession].contains { $0.map(ObjectIdentifier.init) == sessionId }
+        return [session, preparation.current?.session].contains { $0.map(ObjectIdentifier.init) == sessionId }
     }
 
     func handle(state: HKWorkoutSessionState, date: Date, from sessionId: ObjectIdentifier) {
