@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:endurain/features/activity/models/activity_recording_error.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
+import 'package:endurain/features/activity/services/live_recording_session.dart';
 import 'package:endurain/features/activity/services/native_activity_recorder_channel.dart';
 import 'package:endurain/features/activity/services/sensor_reading_buffer.dart';
 import 'package:flutter/services.dart' show PlatformException;
@@ -11,35 +13,21 @@ import 'package:flutter/services.dart' show PlatformException;
 /// recording: persists each sample through the recorder, keeps time-ordered
 /// buffers, and stamps the nearest reading onto track points.
 ///
-/// The owning service supplies its lifecycle through callbacks so this class
-/// stays free of recording-state logic.
+/// It only reads whether the [LiveRecordingSession] is recording, and fails it
+/// when a sample cannot be stored; the owning service shows the readings.
 class RecordingSensorSession {
   RecordingSensorSession({
-    required ActivitySensorRecorder? recorder,
-    required Duration freshness,
-    required String? Function() activeSessionId,
-    required bool Function() isRecording,
-    required bool Function() isDisposed,
-    required void Function(Object error, StackTrace stackTrace) onWriteFailed,
-    required void Function(RecordedSensorSample sample, Duration age)
-    onSampleRecorded,
-  }) : _recorder = recorder,
-       _activeSessionId = activeSessionId,
-       _isRecording = isRecording,
-       _isDisposed = isDisposed,
-       _onWriteFailed = onWriteFailed,
-       _onSampleRecorded = onSampleRecorded,
-       _freshness = freshness,
-       _buffers = {
+    required this._session,
+    required this._recorder,
+    required this._freshness,
+    required this._onSampleRecorded,
+  }) : _buffers = {
          for (final kind in RecordedSensorKind.values)
-           kind: SensorReadingBuffer(freshness),
+           kind: SensorReadingBuffer(_freshness),
        };
 
+  final LiveRecordingSession _session;
   final ActivitySensorRecorder? _recorder;
-  final String? Function() _activeSessionId;
-  final bool Function() _isRecording;
-  final bool Function() _isDisposed;
-  final void Function(Object error, StackTrace stackTrace) _onWriteFailed;
 
   /// Shows a reading live, before the next (distance-filtered) GPS point.
   final void Function(RecordedSensorSample sample, Duration age)
@@ -81,20 +69,20 @@ class RecordingSensorSession {
   /// failed, so the caller must not finalize.
   Future<bool> flush() async {
     await _writes;
-    return !_isDisposed() && !_writeFailed;
+    return !_session.isDisposed && !_writeFailed;
   }
 
   void onReading(RecordedSensorSample sample) {
     // Only buffer while actively recording; readings while idle or paused are
     // not associated with any track point.
     final sessionId = _captureSessionId;
-    if (!_isRecording() || sessionId == null) {
+    if (!_session.isRecording || sessionId == null) {
       return;
     }
     _writes = _writes.then((_) async {
       // Re-checked when the write runs: a pause or stop queued behind earlier
       // writes means the recorder no longer takes samples for this session.
-      if (sessionId != _activeSessionId() || _writeFailed || !_isRecording()) {
+      if (sessionId != _session.id || _writeFailed || !_session.isRecording) {
         return;
       }
       try {
@@ -116,7 +104,7 @@ class RecordingSensorSession {
         _reportWriteFailure(sessionId, error, stackTrace);
         return;
       }
-      if (!_isDisposed() && sessionId == _activeSessionId()) {
+      if (_session.isCurrent(sessionId)) {
         _buffers[sample.kind]!.add(sample.timestamp, sample.value);
         _streamedAt[sample.kind] = sample.timestamp;
         _onSampleRecorded(sample, Duration.zero);
@@ -135,8 +123,8 @@ class RecordingSensorSession {
   }) {
     final sample = event.sample;
     if (sample == null ||
-        !_isRecording() ||
-        event.localSessionId != _activeSessionId()) {
+        !_session.isRecording ||
+        event.localSessionId != _session.id) {
       return;
     }
     final streamedAt = _streamedAt[sample.kind];
@@ -152,23 +140,27 @@ class RecordingSensorSession {
     Object error,
     StackTrace stackTrace,
   ) {
-    if (!_isDisposed() && sessionId == _activeSessionId()) {
+    if (_session.isCurrent(sessionId)) {
       _writeFailed = true;
-      _onWriteFailed(error, stackTrace);
+      _session.failWith(
+        error,
+        stackTrace,
+        ActivityRecordingError.localSaveFailed,
+      );
     }
   }
 
   /// Reloads the persisted samples of the active session into the buffers.
   Future<void> restore() async {
     final recorder = _recorder;
-    final sessionId = _activeSessionId();
+    final sessionId = _session.id;
     if (recorder == null || sessionId == null) {
       return;
     }
     final samples = await recorder.drainSensorSamples(
       localSessionId: sessionId,
     );
-    if (_isDisposed() || sessionId != _activeSessionId()) {
+    if (!_session.isCurrent(sessionId)) {
       return;
     }
     final ordered = samples.toList()

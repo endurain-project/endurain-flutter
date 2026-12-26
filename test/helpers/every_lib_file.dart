@@ -177,6 +177,7 @@ export 'package:endurain/features/activity/services/geo_distance.dart';
 export 'package:endurain/features/activity/services/gpx_route_parser.dart';
 export 'package:endurain/features/activity/services/gpx_track_cleaner.dart';
 export 'package:endurain/features/activity/services/ingestion_job_poller.dart';
+export 'package:endurain/features/activity/services/live_recording_session.dart';
 export 'package:endurain/features/activity/services/local_activity_file_storage.dart';
 export 'package:endurain/features/activity/services/local_activity_summary_builder.dart';
 export 'package:endurain/features/activity/services/movement_auto_pause_config.dart';

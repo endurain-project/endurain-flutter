@@ -1879,6 +1879,104 @@ void main() {
       },
     );
 
+    group('point milestones', () {
+      Iterable<Object?> milestones(_FakeDiagnosticsRecorder diagnostics) => [
+        for (final (index, event) in diagnostics.events.indexed)
+          if (event == DiagnosticsEvents.activityPointMilestone)
+            diagnostics.breadcrumbDetails[index]['pointCount'],
+      ];
+
+      test('are counted anew for each recording', () async {
+        final recorder = _ControllableRecorder();
+        final diagnostics = _FakeDiagnosticsRecorder();
+        final service = _buildService(
+          recorder: recorder,
+          diagnostics: diagnostics,
+        );
+        addTearDown(service.dispose);
+
+        for (var recording = 0; recording < 2; recording++) {
+          await service.start(activityType: ActivityType.run);
+          recorder.emitPoints(_walk(26));
+          await pumpEventQueue();
+          await service.discard();
+        }
+
+        expect(milestones(diagnostics), [26, 26]);
+      });
+
+      test('go on from the points of a recovered recording', () async {
+        final recorder = _ControllableRecorder()
+          ..recoveredSession = ActiveActivitySession(
+            localSessionId: 'existing_session',
+            activityType: ActivityType.run,
+            status: ActiveActivityStatus.recording,
+            startedAt: DateTime.utc(2026, 5, 30, 10),
+          );
+        recorder._drained.addAll(_walk(30));
+        final diagnostics = _FakeDiagnosticsRecorder();
+        final service = _buildService(
+          recorder: recorder,
+          diagnostics: diagnostics,
+        );
+        addTearDown(service.dispose);
+        await service.recoverActiveSession();
+
+        recorder.emitPoints(_walk(24, startIndex: 30));
+        await pumpEventQueue();
+        expect(milestones(diagnostics), isEmpty);
+        recorder.emitPoints(_walk(1, startIndex: 54));
+        await pumpEventQueue();
+
+        expect(milestones(diagnostics), [55]);
+      });
+    });
+
+    test('fails when points the recorder announced are missing', () async {
+      final recorder = _ControllableRecorder();
+      final service = _buildService(recorder: recorder);
+      addTearDown(service.dispose);
+      await service.start(activityType: ActivityType.run);
+
+      recorder._controller.add(
+        ActivityRecorderEvent.pointBatchAvailable(
+          _walk(1, startIndex: 5),
+          localSessionId: recorder.lastStartRequest!.localSessionId,
+          pointOffset: 5,
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(service.state.status, ActivityRecordingStatus.failed);
+      expect(service.state.lastError, ActivityRecordingError.localSaveFailed);
+    });
+
+    for (final (name, letGo) in [
+      ('discard', (ActivityRecordingService service) => service.discard()),
+      (
+        'acknowledging a saved recording',
+        (ActivityRecordingService service) => service.acknowledgeFinalized(),
+      ),
+    ]) {
+      test('$name forgets the session', () async {
+        final service = _buildService(recorder: _ControllableRecorder());
+        addTearDown(service.dispose);
+        await service.start(
+          activityType: ActivityType.run,
+          localSessionId: 'session',
+          connectionOrigin: 'https://example.com',
+          connectionProfileId: 'profile',
+        );
+        expect(service.localSessionId, 'session');
+
+        await letGo(service);
+
+        expect(service.localSessionId, isNull);
+        expect(service.connectionOrigin, isNull);
+        expect(service.connectionProfileId, isNull);
+      });
+    }
+
     group('heart rate stamping', () {
       final pointTime = DateTime.utc(2026, 5, 30, 10, 0, 30);
 
