@@ -11,7 +11,6 @@ import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:endurain/shared/layout/lazy_list_section.dart';
 import 'package:endurain/shared/layout/readable_content.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The "Imported" tab: previously imported workouts and their upload status.
@@ -133,8 +132,7 @@ class _ImportedWorkoutTile extends StatelessWidget {
         ? l10n.activityHistoryFileMissing
         : l10n.activityHistoryEntryTitle(
             activity.activityType.localizedLabel(l10n),
-            DateFormat.yMd(Localizations.localeOf(context).toLanguageTag())
-                .format(activity.endedAt.toLocal()),
+            formatLocalDate(context, activity.endedAt),
           );
     final subtitle = [
       l10n.healthSyncImportedAt(

@@ -670,6 +670,26 @@ void main() {
       addTearDown(controller.dispose);
     });
 
+    testWidgets('names the days of a custom range', (tester) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+        workouts: [makeWorkout('w1')],
+      );
+      await pumpScreen(tester);
+
+      await controller.setRange(
+        HealthImportRange.custom(
+          startDate: DateTime(2025, 6),
+          endDate: DateTime(2025, 6, 30),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('6/1/2025 - 6/30/2025'), findsOneWidget);
+      addTearDown(controller.dispose);
+    });
+
     testWidgets('shows imported upload status and opens activity details', (
       tester,
     ) async {

@@ -16,7 +16,6 @@ import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:endurain/shared/layout/lazy_list_section.dart';
 import 'package:endurain/shared/layout/readable_content.dart';
 import 'package:flutter/foundation.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The "Available" tab: import range, auto-sync toggle and stopping the
@@ -235,7 +234,6 @@ class HealthSyncAvailableView extends StatelessWidget {
     AppLocalizations l10n,
     HealthImportRange range,
   ) {
-    final locale = Localizations.localeOf(context).toLanguageTag();
     return switch (range.preset) {
       HealthImportRangePreset.last30Days => l10n.healthSyncRange30Days,
       HealthImportRangePreset.last3Months => l10n.healthSyncRange3Months,
@@ -243,8 +241,8 @@ class HealthSyncAvailableView extends StatelessWidget {
       HealthImportRangePreset.lastYear => l10n.healthSyncRangeYear,
       HealthImportRangePreset.allHistory => l10n.healthSyncRangeAll,
       HealthImportRangePreset.custom =>
-        '${DateFormat.yMd(locale).format(range.customStartDate!)} - '
-            '${DateFormat.yMd(locale).format(range.customEndDate!)}',
+        '${formatLocalDate(context, range.customStartDate!)} - '
+            '${formatLocalDate(context, range.customEndDate!)}',
     };
   }
 
@@ -427,9 +425,7 @@ class HealthSyncAvailableView extends StatelessWidget {
     HealthWorkout workout,
   ) {
     final typeLabel = workout.type.toActivityType().localizedLabel(l10n);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final dateStr = DateFormat.yMd(locale).format(workout.startedAt.toLocal());
-    return '$typeLabel · $dateStr';
+    return '$typeLabel · ${formatLocalDate(context, workout.startedAt)}';
   }
 
   String? _formatSubtitle(BuildContext context, HealthWorkout workout) {
