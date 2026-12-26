@@ -2,13 +2,11 @@ import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/live_recording_session.dart';
-import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:endurain/features/activity/services/recording_sensor_session.dart';
 
 /// Bridges the native recorder's autonomous auto-pause and auto-resume events
 /// (its movement detector, not an explicit pause or resume call) into the live
-/// recording state, and holds the auto-pause configuration snapshotted into
-/// the next recording.
+/// recording state.
 class RecordingAutoPauseCoordinator {
   RecordingAutoPauseCoordinator({
     required this._session,
@@ -19,10 +17,6 @@ class RecordingAutoPauseCoordinator {
   final LiveRecordingSession _session;
   final RecordingSensorSession _sensors;
   final DateTime Function() _now;
-
-  /// The auto-pause configuration to snapshot into the next recording's
-  /// session.
-  MovementAutoPauseConfig config = const MovementAutoPauseConfig();
 
   /// Applies a recorder event when it is an auto-pause or auto-resume.
   /// Returns whether [event] was one of those two.

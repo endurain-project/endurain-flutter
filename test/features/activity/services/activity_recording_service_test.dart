@@ -20,6 +20,7 @@ import 'package:endurain/features/activity/models/split_interval.dart';
 import 'package:endurain/features/activity/models/split_settings.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
+import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:endurain/features/activity/services/native_activity_recorder_channel.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:fake_async/fake_async.dart';
@@ -624,9 +625,11 @@ void main() {
         notificationTitle: 'Recording activity',
         notificationText: 'Tracking your location.',
       );
+      const autoPause = MovementAutoPauseConfig(enabled: true);
       service
         ..configureAudioAnnouncements(announcements)
-        ..configureBackgroundTracking(background);
+        ..configureBackgroundTracking(background)
+        ..configureAutoPause(autoPause);
 
       await service.discard();
       await service.start(activityType: ActivityType.run);
@@ -634,6 +637,7 @@ void main() {
       final request = recorder.lastStartRequest;
       expect(request?.audioAnnouncementConfig, same(announcements));
       expect(request?.backgroundConfig, same(background));
+      expect(request?.autoPauseConfig, same(autoPause));
     });
 
     test('records in the background on iOS with while-in-use access', () async {
@@ -1878,6 +1882,55 @@ void main() {
         expect(details?.containsKey('secondsSinceLastPoint'), isFalse);
       },
     );
+
+    test('a start after a lost recording begins from scratch', () async {
+      final time = DateTime.utc(2026, 5, 30, 10);
+      final heartRate =
+          StreamController<({DateTime timestamp, int bpm})>.broadcast();
+      addTearDown(heartRate.close);
+      final recorder = _ControllableRecorder();
+      final service = _buildService(
+        recorder: recorder,
+        heartRateReadings: heartRate.stream,
+      );
+      addTearDown(service.dispose);
+      await service.start(activityType: ActivityType.run);
+      heartRate.add((timestamp: time, bpm: 142));
+      await pumpEventQueue();
+      recorder.emitPoints(_walk(3));
+      await pumpEventQueue();
+      expect(service.state.track.pointCount, 3);
+      recorder.emitFailure(ActivityRecorderFailureReason.locationStreamFailed);
+      await pumpEventQueue();
+      // The recorder holds nothing to recover.
+      recorder._drained.clear();
+
+      await service.start(activityType: ActivityType.walk);
+      recorder.emitPoints([
+        _point(latitude: 41.1, longitude: -8.6, timestamp: time),
+      ]);
+      await pumpEventQueue();
+
+      expect(service.state.status, ActivityRecordingStatus.recording);
+      expect(_onlyPoint(service.state).latitude, 41.1);
+      expect(_onlyPoint(service.state).heartRateBpm, isNull);
+    });
+
+    test('starts without a sensor that cannot be handed over', () async {
+      final recorder = _ControllableRecorder();
+      final service = _buildService(
+        recorder: recorder,
+        prepareHeartRateSource: () async => throw StateError('disconnected'),
+        preparePowerSource: () async => 'power-1',
+      );
+      addTearDown(service.dispose);
+
+      await service.start(activityType: ActivityType.ride);
+
+      expect(service.state.status, ActivityRecordingStatus.recording);
+      expect(recorder.lastStartRequest?.heartRateDeviceId, isNull);
+      expect(recorder.lastStartRequest?.powerDeviceId, 'power-1');
+    });
 
     group('point milestones', () {
       Iterable<Object?> milestones(_FakeDiagnosticsRecorder diagnostics) => [

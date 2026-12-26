@@ -16,14 +16,13 @@ import 'package:endurain/features/activity/models/recorded_track.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/live_recording_session.dart';
 import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
-import 'package:endurain/features/activity/services/native_activity_recorder_channel.dart';
 import 'package:endurain/features/activity/services/recorded_track_reader.dart';
 import 'package:endurain/features/activity/services/recording_auto_pause_coordinator.dart';
 import 'package:endurain/features/activity/services/recording_permission_gate.dart';
 import 'package:endurain/features/activity/services/recording_point_batcher.dart';
 import 'package:endurain/features/activity/services/recording_sensor_session.dart';
 import 'package:endurain/features/activity/services/recording_session_recovery.dart';
-import 'package:flutter/services.dart' show PlatformException;
+import 'package:endurain/features/activity/services/recording_start_sequence.dart';
 
 class ActivityRecordingService {
   ActivityRecordingService({
@@ -43,8 +42,17 @@ class ActivityRecordingService {
        _permissions = RecordingPermissionGate(
          locationService ?? LocationService(),
        ),
-       _sensorFreshness = sensorFreshness,
-       _prepareSensorSources = prepareSensorSources {
+       _sensorFreshness = sensorFreshness {
+    _startSequence = RecordingStartSequence(
+      session: _session,
+      permissions: _permissions,
+      batcher: _batcher,
+      sensors: _sensors,
+      recovery: _recovery,
+      prepareSensorSources: prepareSensorSources,
+      startRecorderEvents: _startRecorderEvents,
+      now: _now,
+    );
     _sensorSubscription = sensorReadings?.listen(_sensors.onReading);
   }
 
@@ -55,13 +63,6 @@ class ActivityRecordingService {
   final ActivitySensorRecorder? _sensorRecorder;
   final Duration _sensorFreshness;
   final SerialTaskQueue _commands = SerialTaskQueue();
-
-  /// Resolves each paired sensor's device id for the native recorder (and frees
-  /// the Dart-side BLE connection) at recording start, keyed by sensor kind.
-  /// Empty when native sensor capture is not in use (e.g. iOS keeps the Dart
-  /// BLE connection and streams readings in instead).
-  final Map<RecordedSensorKind, Future<String?> Function()>
-  _prepareSensorSources;
 
   late final LiveRecordingSession _session = LiveRecordingSession(
     now: _now,
@@ -106,10 +107,10 @@ class ActivityRecordingService {
         now: _now,
       );
 
+  late final RecordingStartSequence _startSequence;
+
   StreamSubscription<RecordedSensorSample>? _sensorSubscription;
   StreamSubscription<ActivityRecorderEvent>? _recorderSubscription;
-  BackgroundLocationConfig? _backgroundConfig;
-  AudioAnnouncementConfig? _audioAnnouncementConfig;
 
   ActivityRecordingState get state => _session.state;
 
@@ -127,14 +128,14 @@ class ActivityRecordingService {
   /// tracking alive in the background. Like the rest of the setup below, it
   /// applies to every later [start] until it is replaced.
   void configureBackgroundTracking(BackgroundLocationConfig config) {
-    _backgroundConfig = config;
+    _startSequence.background = config;
   }
 
   /// Supplies the auto-pause configuration to snapshot into the next
   /// recording's session. Called by the controller before [start] with the
   /// current value of `AutoPauseSettingsRepository.getConfig()`.
   void configureAutoPause(MovementAutoPauseConfig config) {
-    _autoPause.config = config;
+    _startSequence.autoPause = config;
   }
 
   /// Supplies the localized spoken-announcement configuration used by the
@@ -142,7 +143,7 @@ class ActivityRecordingService {
   /// the caller (locale/unit/settings may change), so this is a cheap setter,
   /// not a start of anything by itself.
   void configureAudioAnnouncements(AudioAnnouncementConfig config) {
-    _audioAnnouncementConfig = config;
+    _startSequence.announcements = config;
   }
 
   Future<void> start({
@@ -150,23 +151,7 @@ class ActivityRecordingService {
     String? localSessionId,
     String? connectionOrigin,
     String? connectionProfileId,
-  }) => _commands.run(
-    () => _start(
-      activityType: activityType,
-      localSessionId: localSessionId,
-      connectionOrigin: connectionOrigin,
-      connectionProfileId: connectionProfileId,
-    ),
-  );
-
-  Future<void> _start({
-    required ActivityType activityType,
-    String? localSessionId,
-    String? connectionOrigin,
-    String? connectionProfileId,
-  }) async {
-    await _recovery.pending;
-    _ensureNotDisposed();
+  }) => _inTurn(() async {
     if (_session.state.status == ActivityRecordingStatus.failed &&
         _session.id != null) {
       await _recoverFailedSession();
@@ -178,100 +163,13 @@ class ActivityRecordingService {
         _session.state.status == ActivityRecordingStatus.stopping) {
       return;
     }
-
-    _session.recordBreadcrumb(
-      DiagnosticsEvents.activityStartRequested,
-      details: {'activityType': activityType.name},
-    );
-    final locationErrorKey = await _permissions.locationError();
-    if (locationErrorKey != null) {
-      _session.recordBreadcrumb(
-        DiagnosticsEvents.activityStartFailed,
-        details: {
-          'reason': locationErrorKey.name,
-          'activityType': activityType.name,
-        },
-      );
-      _session.emit(
-        ActivityRecordingState(
-          status: ActivityRecordingStatus.failed,
-          activityType: activityType,
-          lastError: locationErrorKey,
-        ),
-      );
-      return;
-    }
-    final startedAt = _now();
-    final resolvedSessionId = localSessionId ?? recordingSessionId();
-    _session.adopt(
-      id: resolvedSessionId,
+    await _startSequence.run(
+      activityType: activityType,
+      sessionId: localSessionId ?? recordingSessionId(),
       connectionOrigin: connectionOrigin,
       connectionProfileId: connectionProfileId,
     );
-    _session.clock
-      ..reset()
-      ..beginSegment(startedAt);
-    _batcher.reset();
-    _sensors.reset();
-    _session.emit(
-      ActivityRecordingState(
-        status: ActivityRecordingStatus.recording,
-        activityType: activityType,
-        startedAt: startedAt,
-        track: RecordedTrack(activityType: activityType).startSegment(),
-      ),
-    );
-    _session.recordBreadcrumb(
-      DiagnosticsEvents.activityStarted,
-      details: {
-        'activityType': activityType.name,
-        'distanceFilterMeters': LocationDistanceFilters.recordingMeters,
-      },
-    );
-    _session.startTicker();
-    _startRecorderEvents();
-    // Hand each paired sensor off to the native recorder (Android), resolving
-    // its device id and releasing the Dart-side BLE link. A handoff failure for
-    // any kind must never block the recording start.
-    final sensorDeviceIds = <RecordedSensorKind, String?>{};
-    for (final entry in _prepareSensorSources.entries) {
-      try {
-        sensorDeviceIds[entry.key] = await entry.value();
-      } catch (_) {
-        sensorDeviceIds[entry.key] = null;
-      }
-    }
-    try {
-      await _recovery.startRecorder(
-        ActivityRecorderStartRequest(
-          localSessionId: resolvedSessionId,
-          activityType: activityType,
-          startedAt: startedAt,
-          connectionOrigin: connectionOrigin,
-          connectionProfileId: connectionProfileId,
-          backgroundConfig: _backgroundConfig,
-          audioAnnouncementConfig: _audioAnnouncementConfig,
-          heartRateDeviceId: sensorDeviceIds[RecordedSensorKind.heartRate],
-          powerDeviceId: sensorDeviceIds[RecordedSensorKind.power],
-          cadenceDeviceId: sensorDeviceIds[RecordedSensorKind.cadence],
-          autoPauseConfig: _autoPause.config,
-        ),
-      );
-      if (!_session.isDisposed && _session.isRecording) {
-        _sensors.startCapture(_session.id);
-      }
-    } catch (error, stackTrace) {
-      _session.failWith(
-        error,
-        stackTrace,
-        error is PlatformException &&
-                error.code ==
-                    NativeActivityRecorderChannelContract.errorStoreWriteFailed
-            ? ActivityRecordingError.localSaveFailed
-            : ActivityRecordingError.locationStreamFailed,
-      );
-    }
-  }
+  });
 
   Future<bool> openAppSettings() => _permissions.openAppSettings();
 
@@ -280,11 +178,9 @@ class ActivityRecordingService {
   /// prompt before the user puts the phone away.
   Future<bool> isLocationReady() => _permissions.isLocationReady();
 
-  Future<void> pause() => _commands.run(_pause);
+  Future<void> pause() => _inTurn(_pause);
 
   Future<void> _pause() async {
-    await _recovery.pending;
-    _ensureNotDisposed();
     if (_session.state.status == ActivityRecordingStatus.paused) {
       if (_session.state.isAutoPaused) {
         await _convertAutoPauseToManual();
@@ -321,11 +217,9 @@ class ActivityRecordingService {
     await _runRecorderCommand(_recorder.pause);
   }
 
-  Future<void> resume() => _commands.run(_resume);
+  Future<void> resume() => _inTurn(_resume);
 
   Future<void> _resume() async {
-    await _recovery.pending;
-    _ensureNotDisposed();
     if (_session.state.status == ActivityRecordingStatus.failed) {
       await _recoverFailedSession();
       if (!_session.state.isActive) {
@@ -370,11 +264,9 @@ class ActivityRecordingService {
 
   /// Closes the running lap and opens the next one. Only a running recording
   /// takes a lap; the recorder ignores a press within a second of the last.
-  Future<void> markLap() => _commands.run(_markLap);
+  Future<void> markLap() => _inTurn(_markLap);
 
   Future<void> _markLap() async {
-    await _recovery.pending;
-    _ensureNotDisposed();
     if (!_session.isRecording) {
       return;
     }
@@ -398,11 +290,9 @@ class ActivityRecordingService {
     }
   }
 
-  Future<void> stop() => _commands.run(_stop);
+  Future<void> stop() => _inTurn(_stop);
 
   Future<void> _stop() async {
-    await _recovery.pending;
-    _ensureNotDisposed();
     if (_session.state.status == ActivityRecordingStatus.failed) {
       await _recoverFailedSession();
     }
@@ -467,11 +357,9 @@ class ActivityRecordingService {
     );
   }
 
-  Future<void> discard() => _commands.run(_discard);
+  Future<void> discard() => _inTurn(_discard);
 
   Future<void> _discard() async {
-    await _recovery.pending;
-    _ensureNotDisposed();
     _sensors.stopCapture();
     await _sensors.pendingWrites;
     _session.clock.reset();
@@ -547,6 +435,13 @@ class ActivityRecordingService {
     }
   }
 
+  /// Runs [command] once the commands before it and any recovery are done.
+  Future<T> _inTurn<T>(Future<T> Function() command) => _commands.run(() async {
+    await _recovery.pending;
+    _ensureNotDisposed();
+    return command();
+  });
+
   /// Runs [command]; `false` when it threw, which fails the recording.
   Future<bool> _runRecorderCommand(Future<void> Function() command) async {
     try {
@@ -582,13 +477,9 @@ class ActivityRecordingService {
   /// stop is finishing or that is waiting to be acknowledged.
   Future<bool> recoverActiveSession() {
     _ensureNotDisposed();
-    return _commands.run(_recoverActiveSession);
-  }
-
-  Future<bool> _recoverActiveSession() async {
-    await _recovery.pending;
-    _ensureNotDisposed();
-    return _recovery.recover(isActive: _session.state.ownsRecorderSession);
+    return _inTurn(
+      () => _recovery.recover(isActive: _session.state.ownsRecorderSession),
+    );
   }
 
   ActivityTrackPoint _toTrackPointWithSensors(RecordedActivityPoint point) =>
