@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Miestne aktivity sa nepodarilo načítať.",
   "activityHistoryRefresh": "Obnoviť",
   "activityHistoryLocalActivities": "Miestne aktivity",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Trvanie: {duration}",
   "activityHistoryDistance": "Vzdialenosť: {distance}",
   "activityHistoryUploadStatus": "Nahranie: {status}",

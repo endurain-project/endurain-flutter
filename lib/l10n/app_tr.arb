@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Yerel etkinlikler yüklenemedi.",
   "activityHistoryRefresh": "Yenile",
   "activityHistoryLocalActivities": "Yerel etkinlikler",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Süre: {duration}",
   "activityHistoryDistance": "Mesafe: {distance}",
   "activityHistoryUploadStatus": "Yükleme: {status}",

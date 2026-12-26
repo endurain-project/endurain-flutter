@@ -1164,15 +1164,15 @@
   "@activityHistoryLocalActivities": {
     "description": "Cabeçalho da lista de atividades locais retidas - Usado em: activity_history_screen.dart"
   },
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "@activityHistoryEntryTitle": {
-    "description": "Título do item de atividade local - Usado em: activity_history_screen.dart",
+    "description": "Title of an activity or Health workout in a list: its type and date - Used in: activity_record_tile.dart, health_sync_available_view.dart, health_sync_imported_view.dart",
     "placeholders": {
       "activityType": {
         "type": "String",
         "example": "Corrida"
       },
-      "endedAt": {
+      "date": {
         "type": "String",
         "example": "2026-06-02 14:30"
       }

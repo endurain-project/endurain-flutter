@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Activitățile locale nu au putut fi încărcate.",
   "activityHistoryRefresh": "Reîmprospătează",
   "activityHistoryLocalActivities": "Activități locale",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Durată: {duration}",
   "activityHistoryDistance": "Distanță: {distance}",
   "activityHistoryUploadStatus": "Încărcare: {status}",

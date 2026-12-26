@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Δεν ήταν δυνατή η φόρτωση των τοπικών δραστηριοτήτων.",
   "activityHistoryRefresh": "Ανανέωση",
   "activityHistoryLocalActivities": "Τοπικές δραστηριότητες",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Διάρκεια: {duration}",
   "activityHistoryDistance": "Απόσταση: {distance}",
   "activityHistoryUploadStatus": "Μεταφόρτωση: {status}",

@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "無法載入本機活動。",
   "activityHistoryRefresh": "重新整理",
   "activityHistoryLocalActivities": "本機活動",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "時長：{duration}",
   "activityHistoryDistance": "距離：{distance}",
   "activityHistoryUploadStatus": "上傳：{status}",

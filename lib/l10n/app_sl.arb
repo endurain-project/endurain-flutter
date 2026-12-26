@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Lokalnih aktivnosti ni bilo mogoče naložiti.",
   "activityHistoryRefresh": "Osveži",
   "activityHistoryLocalActivities": "Lokalne aktivnosti",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Trajanje: {duration}",
   "activityHistoryDistance": "Razdalja: {distance}",
   "activityHistoryUploadStatus": "Nalaganje: {status}",

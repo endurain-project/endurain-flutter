@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Nem sikerült betölteni a helyi tevékenységeket.",
   "activityHistoryRefresh": "Frissítés",
   "activityHistoryLocalActivities": "Helyi tevékenységek",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Időtartam: {duration}",
   "activityHistoryDistance": "Távolság: {distance}",
   "activityHistoryUploadStatus": "Feltöltés: {status}",

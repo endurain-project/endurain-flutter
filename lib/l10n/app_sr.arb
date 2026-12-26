@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Није могуће учитати локалне активности.",
   "activityHistoryRefresh": "Освежи",
   "activityHistoryLocalActivities": "Локалне активности",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Трајање: {duration}",
   "activityHistoryDistance": "Раздаљина: {distance}",
   "activityHistoryUploadStatus": "Отпремање: {status}",

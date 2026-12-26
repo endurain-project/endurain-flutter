@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Nepavyko įkelti vietinių veiklų.",
   "activityHistoryRefresh": "Atnaujinti",
   "activityHistoryLocalActivities": "Vietinės veiklos",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Trukmė: {duration}",
   "activityHistoryDistance": "Atstumas: {distance}",
   "activityHistoryUploadStatus": "Įkėlimas: {status}",

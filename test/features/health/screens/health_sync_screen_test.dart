@@ -40,13 +40,15 @@ void main() {
     bool hasRoute = true,
     bool routeWithheld = false,
     bool routeMayArrive = false,
+    DateTime? startedAt,
+    DateTime? endedAt,
   }) => HealthWorkout(
     sourceId: id,
     routeWithheld: routeWithheld,
     routeMayArrive: routeMayArrive,
     type: HealthWorkoutType.run,
-    startedAt: start,
-    endedAt: end,
+    startedAt: startedAt ?? start,
+    endedAt: endedAt ?? end,
     distanceMeters: 5000,
     route: hasRoute
         ? [HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start)]
@@ -56,11 +58,13 @@ void main() {
   LocalActivityRecord makeActivity(
     String id, {
     LocalActivityUploadStatus uploadStatus = LocalActivityUploadStatus.pending,
+    DateTime? startedAt,
+    DateTime? endedAt,
   }) => LocalActivityRecord(
     id: id,
     activityType: ActivityType.run,
-    startedAt: start,
-    endedAt: end,
+    startedAt: startedAt ?? start,
+    endedAt: endedAt ?? end,
     elapsedDurationSeconds: end.difference(start).inSeconds,
     distanceMeters: 5000,
     pointCount: 1,
@@ -724,6 +728,37 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.byType(ActivityDetailsScreen), findsOneWidget);
+      addTearDown(controller.dispose);
+    });
+
+    testWidgets('both lists date a workout past midnight by its start', (
+      tester,
+    ) async {
+      final lateStart = DateTime(2025, 6, 1, 23, 30).toUtc();
+      final lateEnd = DateTime(2025, 6, 2, 0, 30).toUtc();
+      final activity = makeActivity(
+        'local-late',
+        startedAt: lateStart,
+        endedAt: lateEnd,
+      );
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+        workouts: [makeWorkout('late', startedAt: lateStart, endedAt: lateEnd)],
+      )..importedWorkouts = [makeImported('local-late', activity: activity)];
+      await pumpScreen(tester);
+      final l10n = l10nOf(tester);
+      final title = l10n.activityHistoryEntryTitle(
+        l10n.activityTypeRun,
+        '6/1/2025',
+      );
+
+      expect(find.text(title), findsOneWidget);
+
+      await tester.tap(find.text(l10n.healthSyncViewImported));
+      await tester.pumpAndSettle();
+
+      expect(find.text(title), findsOneWidget);
       addTearDown(controller.dispose);
     });
 

@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Nie udało się wczytać lokalnych aktywności.",
   "activityHistoryRefresh": "Odśwież",
   "activityHistoryLocalActivities": "Lokalne aktywności",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Czas trwania: {duration}",
   "activityHistoryDistance": "Dystans: {distance}",
   "activityHistoryUploadStatus": "Przesyłanie: {status}",

@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Neizdevās ielādēt lokālās aktivitātes.",
   "activityHistoryRefresh": "Atsvaidzināt",
   "activityHistoryLocalActivities": "Lokālās aktivitātes",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Ilgums: {duration}",
   "activityHistoryDistance": "Attālums: {distance}",
   "activityHistoryUploadStatus": "Augšupielāde: {status}",

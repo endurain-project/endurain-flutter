@@ -132,7 +132,7 @@ class _ImportedWorkoutTile extends StatelessWidget {
         ? l10n.activityHistoryFileMissing
         : l10n.activityHistoryEntryTitle(
             activity.activityType.localizedLabel(l10n),
-            formatLocalDate(context, activity.endedAt),
+            formatLocalDate(context, activity.startedAt),
           );
     final subtitle = [
       l10n.healthSyncImportedAt(

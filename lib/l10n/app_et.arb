@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Kohalikke tegevusi ei õnnestunud laadida.",
   "activityHistoryRefresh": "Värskenda",
   "activityHistoryLocalActivities": "Kohalikud tegevused",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Kestus: {duration}",
   "activityHistoryDistance": "Vahemaa: {distance}",
   "activityHistoryUploadStatus": "Üleslaadimine: {status}",

@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "No s'han pogut carregar les activitats locals.",
   "activityHistoryRefresh": "Actualitza",
   "activityHistoryLocalActivities": "Activitats locals",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Durada: {duration}",
   "activityHistoryDistance": "Distància: {distance}",
   "activityHistoryUploadStatus": "Pujada: {status}",

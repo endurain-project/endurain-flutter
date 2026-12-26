@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Det gick inte att läsa in lokala aktiviteter.",
   "activityHistoryRefresh": "Uppdatera",
   "activityHistoryLocalActivities": "Lokala aktiviteter",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Varaktighet: {duration}",
   "activityHistoryDistance": "Distans: {distance}",
   "activityHistoryUploadStatus": "Uppladdning: {status}",

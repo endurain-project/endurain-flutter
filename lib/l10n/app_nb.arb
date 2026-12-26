@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Kunne ikke laste inn lokale aktiviteter.",
   "activityHistoryRefresh": "Oppdater",
   "activityHistoryLocalActivities": "Lokale aktiviteter",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Varighet: {duration}",
   "activityHistoryDistance": "Distanse: {distance}",
   "activityHistoryUploadStatus": "Opplasting: {status}",

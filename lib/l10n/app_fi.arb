@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Paikallisia aktiviteetteja ei voitu ladata.",
   "activityHistoryRefresh": "Päivitä",
   "activityHistoryLocalActivities": "Paikalliset aktiviteetit",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Kesto: {duration}",
   "activityHistoryDistance": "Matka: {distance}",
   "activityHistoryUploadStatus": "Lataus: {status}",

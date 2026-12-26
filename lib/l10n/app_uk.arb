@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Не вдалося завантажити локальні активності.",
   "activityHistoryRefresh": "Оновити",
   "activityHistoryLocalActivities": "Локальні активності",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Тривалість: {duration}",
   "activityHistoryDistance": "Відстань: {distance}",
   "activityHistoryUploadStatus": "Завантаження: {status}",

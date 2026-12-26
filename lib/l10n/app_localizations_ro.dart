@@ -997,8 +997,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Activități locale';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override

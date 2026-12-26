@@ -424,8 +424,10 @@ class HealthSyncAvailableView extends StatelessWidget {
     AppLocalizations l10n,
     HealthWorkout workout,
   ) {
-    final typeLabel = workout.type.toActivityType().localizedLabel(l10n);
-    return '$typeLabel · ${formatLocalDate(context, workout.startedAt)}';
+    return l10n.activityHistoryEntryTitle(
+      workout.type.toActivityType().localizedLabel(l10n),
+      formatLocalDate(context, workout.startedAt),
+    );
   }
 
   String? _formatSubtitle(BuildContext context, HealthWorkout workout) {

@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "无法加载本地活动。",
   "activityHistoryRefresh": "刷新",
   "activityHistoryLocalActivities": "本地活动",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "时长：{duration}",
   "activityHistoryDistance": "距离：{distance}",
   "activityHistoryUploadStatus": "上传：{status}",

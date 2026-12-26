@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Локалните дейности не можаха да бъдат заредени.",
   "activityHistoryRefresh": "Опресни",
   "activityHistoryLocalActivities": "Локални дейности",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Продължителност: {duration}",
   "activityHistoryDistance": "Разстояние: {distance}",
   "activityHistoryUploadStatus": "Качване: {status}",

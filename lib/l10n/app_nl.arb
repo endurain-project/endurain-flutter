@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Kan lokale activiteiten niet laden.",
   "activityHistoryRefresh": "Vernieuwen",
   "activityHistoryLocalActivities": "Lokale activiteiten",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Duur: {duration}",
   "activityHistoryDistance": "Afstand: {distance}",
   "activityHistoryUploadStatus": "Upload: {status}",

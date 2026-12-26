@@ -989,8 +989,8 @@ class AppLocalizationsSr extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Локалне активности';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override

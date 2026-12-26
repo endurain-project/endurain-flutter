@@ -1794,11 +1794,11 @@ abstract class AppLocalizations {
   /// **'Local activities'**
   String get activityHistoryLocalActivities;
 
-  /// Local activity list item title - Used in: activity_history_screen.dart
+  /// Title of an activity or Health workout in a list: its type and date - Used in: activity_record_tile.dart, health_sync_available_view.dart, health_sync_imported_view.dart
   ///
   /// In en, this message translates to:
-  /// **'{activityType} • {endedAt}'**
-  String activityHistoryEntryTitle(String activityType, String endedAt);
+  /// **'{activityType} • {date}'**
+  String activityHistoryEntryTitle(String activityType, String date);
 
   /// Local activity list duration line - Used in: activity_history_screen.dart
   ///

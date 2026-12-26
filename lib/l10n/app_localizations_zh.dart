@@ -889,8 +889,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityHistoryLocalActivities => '本地活动';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -2694,8 +2694,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get activityHistoryLocalActivities => '本機活動';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override

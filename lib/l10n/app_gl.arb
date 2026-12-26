@@ -261,7 +261,7 @@
   "activityHistoryLoadFailed": "Non se puideron cargar as actividades locais.",
   "activityHistoryRefresh": "Actualizar",
   "activityHistoryLocalActivities": "Actividades locais",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Duración: {duration}",
   "activityHistoryDistance": "Distancia: {distance}",
   "activityHistoryUploadStatus": "Subida: {status}",
