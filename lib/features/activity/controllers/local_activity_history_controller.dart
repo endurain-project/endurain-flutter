@@ -34,6 +34,7 @@ class LocalActivityHistoryController extends SafeNotifier {
     DateTime Function()? now,
     DiagnosticsRecorder? diagnostics,
     Future<void> Function(String localActivityId)? removeImportProvenance,
+    Stream<void>? uploadCompletedSignal,
   }) : _uploadService = uploadService,
        _now = now ?? DateTime.now,
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
@@ -41,6 +42,9 @@ class LocalActivityHistoryController extends SafeNotifier {
     // A sign-out can leave the history open: both session modes stay on
     // home, which this screen is pushed over.
     _accountChanges.addListener(_reloadForAccount);
+    _uploadCompletedSubscription = uploadCompletedSignal?.listen(
+      (_) => unawaited(_reloadShown(_loadedExtent)),
+    );
   }
 
   static const int _pageSize = 20;
@@ -59,6 +63,10 @@ class LocalActivityHistoryController extends SafeNotifier {
   final DateTime Function() _now;
   final DiagnosticsRecorder _diagnostics;
   final Future<void> Function(String localActivityId)? _removeImportProvenance;
+
+  /// Fires when a pass over the upload queue ended, which may have changed the
+  /// upload status of the records shown.
+  StreamSubscription<void>? _uploadCompletedSubscription;
 
   List<LocalActivityRecord> _records = const [];
 
@@ -176,7 +184,7 @@ class LocalActivityHistoryController extends SafeNotifier {
   /// one query, so a refresh keeps the user's place in a long list.
   Future<void> refresh() async {
     await Future.wait([
-      _reloadFromStart(max(_records.length, _pageSize)),
+      _reloadFromStart(_loadedExtent),
       _loadRetainUploadedFiles(),
     ]);
   }
@@ -259,15 +267,22 @@ class LocalActivityHistoryController extends SafeNotifier {
     if (isDisposed) {
       return;
     }
-    final extent = max(_records.length, _pageSize);
+    final extent = _loadedExtent;
     // Hidden at once, not when the reload ends: it may fail and keep them.
     // The reload notifies as it starts.
     _records = const [];
-    unawaited(switch (_recordId) {
-      final id? => loadRecord(id),
-      null => _reloadFromStart(extent),
-    });
+    unawaited(_reloadShown(extent));
   }
+
+  /// The rows a reload asks for: those already loaded, at least one page.
+  int get _loadedExtent => max(_records.length, _pageSize);
+
+  /// Re-reads the one record [loadRecord] shows, or the list's first [extent]
+  /// rows.
+  Future<void> _reloadShown(int extent) => switch (_recordId) {
+    final id? => loadRecord(id),
+    null => _reloadFromStart(extent),
+  };
 
   void _beginLoad({bool clearError = true}) {
     _activeLoads += 1;
@@ -427,6 +442,7 @@ class LocalActivityHistoryController extends SafeNotifier {
   @override
   void dispose() {
     _accountChanges.removeListener(_reloadForAccount);
+    unawaited(_uploadCompletedSubscription?.cancel());
     super.dispose();
   }
 

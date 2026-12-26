@@ -170,6 +170,75 @@ void main() {
       });
     });
 
+    group('when the upload queue finishes', () {
+      late StreamController<void> uploads;
+      late LocalActivityHistoryController controller;
+
+      setUp(() {
+        uploads = StreamController<void>.broadcast();
+        addTearDown(uploads.close);
+        controller = LocalActivityHistoryController(
+          activeConnectionProfile: _signedIn,
+          accountChanges: ChangeNotifier(),
+          repository: repository,
+          uploadService: _uploadServiceReturning(202),
+          shareService: FakeShareService(),
+          uploadCompletedSignal: uploads.stream,
+        );
+      });
+
+      /// Marks [record] uploaded in storage, as the queue does, and announces
+      /// it.
+      Future<void> finishUpload(LocalActivityRecord record) async {
+        await repository.upsert(
+          record.copyWith(uploadStatus: LocalActivityUploadStatus.uploaded),
+        );
+        uploads.add(null);
+        await _untilLoaded(controller);
+      }
+
+      test('shows the new status and keeps the loaded pages', () async {
+        addTearDown(controller.dispose);
+        await _seedRecords(repository, 45);
+        final record = await _createRecord(repository, id: 'waiting');
+        await controller.load();
+        await controller.loadMore();
+        await controller.loadMore();
+        expect(controller.records, hasLength(46));
+
+        await finishUpload(record);
+
+        expect(controller.records, hasLength(46));
+        expect(
+          controller.recordById('waiting')!.uploadStatus,
+          LocalActivityUploadStatus.uploaded,
+        );
+      });
+
+      test('reloads only the record a details route shows', () async {
+        addTearDown(controller.dispose);
+        await _seedRecords(repository, 3);
+        final record = await _createRecord(repository, id: 'waiting');
+        await controller.loadRecord('waiting');
+
+        await finishUpload(record);
+
+        expect(controller.records.map((r) => r.id), ['waiting']);
+        expect(
+          controller.records.single.uploadStatus,
+          LocalActivityUploadStatus.uploaded,
+        );
+      });
+
+      test('stops listening once disposed', () {
+        expect(uploads.hasListener, isTrue);
+
+        controller.dispose();
+
+        expect(uploads.hasListener, isFalse);
+      });
+    });
+
     group('another account', () {
       const mine = ConnectionProfile(
         id: 'https://a.test#me',
@@ -1007,6 +1076,22 @@ Future<void> _seedRecords(LocalActivityRepository repository, int count) async {
       ),
     );
   }
+}
+
+/// Completes when the reload an event starts has ended.
+Future<void> _untilLoaded(LocalActivityHistoryController controller) {
+  final done = Completer<void>();
+  var started = false;
+  void check() {
+    if (controller.isLoading) {
+      started = true;
+    } else if (started && !done.isCompleted) {
+      done.complete();
+    }
+  }
+
+  controller.addListener(check);
+  return done.future.whenComplete(() => controller.removeListener(check));
 }
 
 Future<LocalActivityRecord> _createRecord(

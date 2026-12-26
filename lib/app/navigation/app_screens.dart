@@ -165,7 +165,6 @@ class AppScreens {
     return ActivityHistoryScreen(
       urlLauncher: _services.infra.urlLauncher,
       createController: _services.createLocalActivityHistoryController,
-      uploadQueue: _services.activity.uploadQueue,
       mapSettingsRepository: _services.createMapSettingsRepository(),
     );
   }

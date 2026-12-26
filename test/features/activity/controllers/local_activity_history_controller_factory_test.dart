@@ -27,5 +27,18 @@ void main() {
 
       expect(identical(first, second), isFalse);
     });
+
+    test('reloads the history when the upload queue finishes', () async {
+      final services = AppServices();
+      final controller = services.createLocalActivityHistoryController();
+      addTearDown(controller.dispose);
+      var changes = 0;
+      controller.addListener(() => changes++);
+
+      await services.activity.uploadQueue.drain();
+      await pumpEventQueue();
+
+      expect(changes, greaterThan(0));
+    });
   });
 }

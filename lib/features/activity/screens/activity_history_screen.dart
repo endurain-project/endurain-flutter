@@ -8,7 +8,6 @@ import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/screens/activity_details_screen.dart';
-import 'package:endurain/features/activity/services/activity_upload_queue.dart';
 import 'package:endurain/features/activity/widgets/activity_record_tile.dart';
 import 'package:endurain/features/activity/widgets/local_activity_delete_dialog.dart';
 import 'package:endurain/l10n/app_localizations.dart';
@@ -25,7 +24,6 @@ class ActivityHistoryScreen extends StatefulWidget {
     required this.urlLauncher,
     this.controller,
     this.createController,
-    this.uploadQueue,
     this.mapSettingsRepository,
   }) : assert(
          controller != null || createController != null,
@@ -40,10 +38,6 @@ class ActivityHistoryScreen extends StatefulWidget {
   final LocalActivityHistoryController? controller;
   final LocalActivityHistoryController Function()? createController;
 
-  /// Drained when the app resumes, so uploads that failed offline retry while
-  /// the list is on screen. Null disables that.
-  final ActivityUploadQueue? uploadQueue;
-
   /// Supplies each record's tile server for the route preview. Null hides the
   /// preview map.
   final MapSettingsRepository? mapSettingsRepository;
@@ -53,9 +47,8 @@ class ActivityHistoryScreen extends StatefulWidget {
 }
 
 class _ActivityHistoryScreenState extends State<ActivityHistoryScreen>
-    with WidgetsBindingObserver, OwnedControllers {
+    with OwnedControllers {
   late final LocalActivityHistoryController _controller;
-  ActivityUploadQueue? _uploadQueue;
   MapSettingsRepository? _mapSettings;
 
   /// The record shown beside the list when there is room for both. Null, or
@@ -69,38 +62,12 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _controller = registerController(
       widget.controller,
       () => widget.createController!(),
     );
-    _uploadQueue = widget.uploadQueue;
     _mapSettings = widget.mapSettingsRepository;
     unawaited(_controller.load());
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      unawaited(_drainQueueAndRefresh());
-    }
-  }
-
-  Future<void> _drainQueueAndRefresh() async {
-    final queue = _uploadQueue;
-    if (queue != null) {
-      await queue.drain();
-    }
-    if (!mounted) {
-      return;
-    }
-    await _controller.refresh();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
   }
 
   Future<void> _retry(LocalActivityRecord record) async {

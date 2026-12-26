@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
@@ -377,11 +379,14 @@ void main() {
       expect(loadMoreCallCount, 1);
     });
 
-    testWidgets('keeps a paged-in record open across an app resume', (
+    testWidgets('keeps a paged-in record open when uploads finish', (
       tester,
     ) async {
       final repository = _InMemoryHistoryRepository(45);
+      final uploads = StreamController<void>.broadcast();
+      addTearDown(uploads.close);
       final controller = LocalActivityHistoryController(
+        uploadCompletedSignal: uploads.stream,
         activeConnectionProfile: () async => null,
         accountChanges: ChangeNotifier(),
         repository: repository,
@@ -414,7 +419,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(l10n.activityHistoryDetailsTitle), findsOneWidget);
 
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      uploads.add(null);
       await tester.pumpAndSettle();
 
       expect(find.text(l10n.activityHistoryDetailsMissing), findsNothing);

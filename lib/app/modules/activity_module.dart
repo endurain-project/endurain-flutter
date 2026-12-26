@@ -293,6 +293,7 @@ class ActivityModule {
           retentionSettingsRepository ?? retentionSettings,
       diagnostics: _infra.diagnostics,
       removeImportProvenance: removeImportProvenance,
+      uploadCompletedSignal: uploadQueue.onDrainCompleted,
     );
   }
 
