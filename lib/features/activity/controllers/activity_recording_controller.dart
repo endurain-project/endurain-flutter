@@ -85,7 +85,6 @@ class ActivityRecordingController extends SafeNotifier {
   Future<void>? _activeUpload;
   Future<bool>? _activeRecovery;
   Future<void>? _activeFinalize;
-  BackgroundLocationConfig? _backgroundConfig;
   RecordingScreenView _screenView = RecordingScreenView.map;
 
   ActivityRecordingState get state => _state;
@@ -112,7 +111,6 @@ class ActivityRecordingController extends SafeNotifier {
   /// Supplies the localized notification text used to keep location tracking
   /// alive while the app is backgrounded during a recording.
   void configureBackgroundTracking(BackgroundLocationConfig config) {
-    _backgroundConfig = config;
     _recordingService.configureBackgroundTracking(config);
   }
 
@@ -171,7 +169,6 @@ class ActivityRecordingController extends SafeNotifier {
     _screenView = await _preferredScreenView();
     await _recordingService.start(
       activityType: _selectedActivityType,
-      backgroundConfig: _backgroundConfig,
       localSessionId: localActivityId,
       connectionOrigin: profile?.origin,
       connectionProfileId: profile?.id,

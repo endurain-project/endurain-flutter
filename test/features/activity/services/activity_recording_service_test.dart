@@ -5,19 +5,23 @@ import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/location/location_service.dart';
 import 'package:endurain/core/location/location_settings.dart';
 import 'package:endurain/core/location/location_types.dart';
+import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
+import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
 import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
 import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/models/split_interval.dart';
+import 'package:endurain/features/activity/models/split_settings.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
 import 'package:endurain/features/activity/services/native_activity_recorder_channel.dart';
+import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show PlatformException;
@@ -525,10 +529,8 @@ void main() {
         notificationTitle: 'Recording activity',
         notificationText: 'Tracking your location.',
       );
-      await service.start(
-        activityType: ActivityType.run,
-        backgroundConfig: config,
-      );
+      service.configureBackgroundTracking(config);
+      await service.start(activityType: ActivityType.run);
 
       expect(recorder.lastStartRequest?.backgroundConfig, same(config));
     });
@@ -555,10 +557,8 @@ void main() {
             'Distance {distance}. Time {duration}. '
             'Lap {lapMetric}. Overall {overallMetric}.',
       );
-      await service.start(
-        activityType: ActivityType.run,
-        audioAnnouncementConfig: config,
-      );
+      service.configureAudioAnnouncements(config);
+      await service.start(activityType: ActivityType.run);
 
       expect(recorder.lastStartRequest?.audioAnnouncementConfig, same(config));
     });
@@ -615,6 +615,27 @@ void main() {
       expect(recorder.lastStartRequest?.backgroundConfig, isNotNull);
     });
 
+    test('a discard keeps the setup for the next recording', () async {
+      final recorder = _ControllableRecorder();
+      final service = _buildService(recorder: recorder);
+      addTearDown(service.dispose);
+      final announcements = _announcements();
+      const background = BackgroundLocationConfig(
+        notificationTitle: 'Recording activity',
+        notificationText: 'Tracking your location.',
+      );
+      service
+        ..configureAudioAnnouncements(announcements)
+        ..configureBackgroundTracking(background);
+
+      await service.discard();
+      await service.start(activityType: ActivityType.run);
+
+      final request = recorder.lastStartRequest;
+      expect(request?.audioAnnouncementConfig, same(announcements));
+      expect(request?.backgroundConfig, same(background));
+    });
+
     test('records in the background on iOS with while-in-use access', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
@@ -626,13 +647,13 @@ void main() {
       );
       addTearDown(service.dispose);
 
-      await service.start(
-        activityType: ActivityType.run,
-        backgroundConfig: const BackgroundLocationConfig(
+      service.configureBackgroundTracking(
+        const BackgroundLocationConfig(
           notificationTitle: 'Recording activity',
           notificationText: 'Tracking your location.',
         ),
       );
+      await service.start(activityType: ActivityType.run);
 
       expect(service.state.status, ActivityRecordingStatus.recording);
       expect(recorder.startCount, 1);
@@ -2566,6 +2587,18 @@ ActivityTrackPoint _onlyPoint(ActivityRecordingState state) {
 ///
 /// Lets tests drive recorder events (point batches, failures, stream errors)
 /// and durable drains independently of any platform location stream.
+AudioAnnouncementConfig _announcements() => AudioAnnouncementConfig.build(
+  l10n: AppLocalizationsEn(),
+  settings: AudioAnnouncementSettings.defaults(),
+  interval: const SplitSettings().intervalFor(
+    ActivityType.run,
+    measurementSystem: MeasurementSystem.metric,
+  ),
+  activityType: ActivityType.run,
+  measurementSystem: MeasurementSystem.metric,
+  languageTag: 'en',
+);
+
 class _ControllableRecorder implements ActivityLocationRecorder {
   _ControllableRecorder({this._pointsPersistedOnStop = const []});
 

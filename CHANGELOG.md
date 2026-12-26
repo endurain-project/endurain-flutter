@@ -38,6 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The diagnostics report and crash report switches also say so when they cannot be saved, and stay as they were. After turning crash reports off failed, the app could show them as off until a restart turned them on again.
 - A workout that runs past midnight now shows the same date, the day it started, in both lists of the Health import. Once imported it showed the day it ended.
 - Rowing, surfing, open water swims, skiing, snowboarding, snowshoeing and ice skating workouts imported from Apple Health or Health Connect now keep their type instead of becoming "Other". Some still become "Other" because the type does not say which sport it was: any skiing on Android, skating on the iPhone, and paddle sports.
+- Starting a recording while the app is still restoring a finished one, for example right after it was closed while saving, no longer turns off the spoken announcements of the new recording.
 
 ## [v0.15.1+32] - 2026-12-23
 

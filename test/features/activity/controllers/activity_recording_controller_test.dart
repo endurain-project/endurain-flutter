@@ -6,6 +6,7 @@ import 'package:endurain/core/location/location_service.dart';
 import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
+import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/core/services/app_preferences_store.dart';
 import 'package:endurain/features/activity/controllers/activity_recording_controller.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
@@ -13,10 +14,13 @@ import 'package:endurain/features/activity/models/activity_recording_error.dart'
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/activity_upload_state.dart';
+import 'package:endurain/features/activity/models/audio_announcement_config.dart';
+import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
 import 'package:endurain/features/activity/models/recorded_track.dart';
 import 'package:endurain/features/activity/models/recording_screen_view.dart';
+import 'package:endurain/features/activity/models/split_settings.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
@@ -1077,6 +1081,55 @@ void main() {
     );
 
     test(
+      'starting over a finished activity keeps the spoken announcements',
+      () async {
+        final adapter = RecordingLocationPlatformAdapter();
+        final tempDirectory = await Directory.systemTemp.createTemp(
+          'endurain_announcements_',
+        );
+        addTearDown(() => tempDirectory.deleteSync(recursive: true));
+        final recorder = _RequestKeepingRecorder(
+          store: InMemoryActiveActivityStore(),
+          positions: adapter.positions,
+        );
+        final controller = createTestRecordingController(
+          recordingService: ActivityRecordingService(
+            recorder: recorder,
+            locationService: LocationService(platformAdapter: adapter),
+          ),
+          localActivityRepository: _repositoryFor(tempDirectory),
+          isUploadAuthorized: () async => false,
+        );
+        addTearDown(controller.dispose);
+        await controller.start(ActivityType.run);
+        adapter.addPosition(recordingPosition());
+        await pumpEventQueue();
+        await controller.stop();
+        expect(controller.state.status, ActivityRecordingStatus.completed);
+        final announcements = AudioAnnouncementConfig.build(
+          l10n: AppLocalizationsEn(),
+          settings: AudioAnnouncementSettings.defaults(),
+          interval: const SplitSettings().intervalFor(
+            ActivityType.walk,
+            measurementSystem: MeasurementSystem.metric,
+          ),
+          activityType: ActivityType.walk,
+          measurementSystem: MeasurementSystem.metric,
+          languageTag: 'en',
+        );
+
+        controller.configureAudioAnnouncements(announcements);
+        await controller.start(ActivityType.walk);
+
+        expect(controller.state.status, ActivityRecordingStatus.recording);
+        expect(
+          recorder.lastRequest?.audioAnnouncementConfig,
+          same(announcements),
+        );
+      },
+    );
+
+    test(
       'keeps the connection profile captured when recording starts',
       () async {
         final adapter = RecordingLocationPlatformAdapter();
@@ -1458,6 +1511,19 @@ class _StatePushingRecordingService extends ActivityRecordingService {
   void dispose() {
     unawaited(_pushed.close());
     super.dispose();
+  }
+}
+
+/// Keeps the request the last recording was started with.
+class _RequestKeepingRecorder extends GeolocatorActivityLocationRecorder {
+  _RequestKeepingRecorder({required super.store, required super.positions});
+
+  ActivityRecorderStartRequest? lastRequest;
+
+  @override
+  Future<void> start(ActivityRecorderStartRequest request) {
+    lastRequest = request;
+    return super.start(request);
   }
 }
 

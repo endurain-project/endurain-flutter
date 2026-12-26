@@ -161,6 +161,9 @@ class ActivityRecordingService {
   /// its [ActivityRecordingState.track] was rebuilt from on completion.
   Stream<List<TrackRun>> storedTrackRuns() => _reader.runs();
 
+  /// Supplies the localized text of the notification that keeps location
+  /// tracking alive in the background. Like the rest of the setup below, it
+  /// applies to every later [start] until it is replaced.
   void configureBackgroundTracking(BackgroundLocationConfig config) {
     _backgroundConfig = config;
   }
@@ -182,16 +185,12 @@ class ActivityRecordingService {
 
   Future<void> start({
     required ActivityType activityType,
-    BackgroundLocationConfig? backgroundConfig,
-    AudioAnnouncementConfig? audioAnnouncementConfig,
     String? localSessionId,
     String? connectionOrigin,
     String? connectionProfileId,
   }) => _commands.run(
     () => _start(
       activityType: activityType,
-      backgroundConfig: backgroundConfig,
-      audioAnnouncementConfig: audioAnnouncementConfig,
       localSessionId: localSessionId,
       connectionOrigin: connectionOrigin,
       connectionProfileId: connectionProfileId,
@@ -200,8 +199,6 @@ class ActivityRecordingService {
 
   Future<void> _start({
     required ActivityType activityType,
-    BackgroundLocationConfig? backgroundConfig,
-    AudioAnnouncementConfig? audioAnnouncementConfig,
     String? localSessionId,
     String? connectionOrigin,
     String? connectionProfileId,
@@ -240,12 +237,6 @@ class ActivityRecordingService {
         ),
       );
       return;
-    }
-    if (backgroundConfig != null) {
-      _backgroundConfig = backgroundConfig;
-    }
-    if (audioAnnouncementConfig != null) {
-      _audioAnnouncementConfig = audioAnnouncementConfig;
     }
     final startedAt = _now();
     final resolvedSessionId = localSessionId ?? recordingSessionId();
@@ -561,8 +552,6 @@ class ActivityRecordingService {
     await _sensors.pendingWrites;
     _clock.reset();
     _lastBreadcrumbPointCount = 0;
-    _backgroundConfig = null;
-    _audioAnnouncementConfig = null;
     _batcher.reset();
     final discarded = await _runRecorderCommand(
       _recorder.discard,
