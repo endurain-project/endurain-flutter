@@ -6,6 +6,9 @@ import WatchKit
 /// nothing yet, and the countdown before it does.
 @MainActor
 final class WorkoutPreparation {
+    /// The session ended before the workout recorded.
+    struct EndedEarly: Error {}
+
     struct Prepared {
         let session: HKWorkoutSession
         let builder: HKLiveWorkoutBuilder
@@ -95,11 +98,14 @@ extension WorkoutManager {
         do {
             try await requestAccess()
             let prepared = try preparation.prepare(type)
+            // Heard from now on, so a session that stops during the countdown
+            // ends the start instead of leaving it to count down for nothing.
+            prepared.session.delegate = self
             if countdownSeconds > 0 {
                 beginCountdown(prepared)
-                return
+            } else {
+                await begin(prepared)
             }
-            try await begin(prepared)
         } catch {
             failStart(error)
         }
@@ -137,15 +143,18 @@ extension WorkoutManager {
     private func finishCountdown(of prepared: WorkoutPreparation.Prepared) async {
         guard case .countingDown = phase, preparation.current?.session === prepared.session else { return }
         phase = .starting
-        do {
-            try await begin(prepared)
+        await begin(prepared)
+        if phase == .running {
             WKInterfaceDevice.current().play(.start)
-        } catch {
-            failStart(error)
         }
     }
 
-    private func begin(_ prepared: WorkoutPreparation.Prepared) async throws {
+    /// Records [prepared] from now on, or tells the user it could not start.
+    ///
+    /// The session can stop while this waits. The start, or the workout, was
+    /// ended then and the user told, so there is nothing left to do here.
+    private func begin(_ prepared: WorkoutPreparation.Prepared) async {
+        let sessionId = ObjectIdentifier(prepared.session)
         let start = Date()
         let recording = WatchRecording(
             sessionId: UUID().uuidString,
@@ -155,19 +164,26 @@ extension WorkoutManager {
             splitInterval: splitInterval(for: prepared.type),
             account: phoneLink.account
         )
-        try await writer.begin(recording)
-        attach(
-            session: prepared.session,
-            builder: prepared.builder,
-            recording: recording,
-            points: [],
-            heartRates: []
-        )
-        prepared.session.startActivity(with: start)
-        try await prepared.builder.beginCollection(at: start)
-        signals.expectHeartRate(from: start)
-        phase = .running
-        location.start()
+        do {
+            try await writer.begin(recording)
+            guard isCurrent(sessionId) else { return }
+            attach(
+                session: prepared.session,
+                builder: prepared.builder,
+                recording: recording,
+                points: [],
+                heartRates: []
+            )
+            prepared.session.startActivity(with: start)
+            try await prepared.builder.beginCollection(at: start)
+            guard isCurrent(sessionId) else { return }
+            signals.expectHeartRate(from: start)
+            phase = .running
+            location.start()
+        } catch {
+            guard isCurrent(sessionId) else { return }
+            failStart(error)
+        }
     }
 
     /// Ends the workout being started, forgets it and tells the user.

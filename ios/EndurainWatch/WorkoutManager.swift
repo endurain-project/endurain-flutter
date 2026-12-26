@@ -353,7 +353,13 @@ final class WorkoutManager: NSObject {
             isPausedAutomatically = recording?.pausedAutomatically ?? false
             phase = .paused
         case .ended:
-            Task { await finish(at: date) }
+            Task {
+                if preparation.current.map({ ObjectIdentifier($0.session) }) == sessionId {
+                    await handleSessionFailure(WorkoutPreparation.EndedEarly(), from: sessionId)
+                } else {
+                    await finish(at: date)
+                }
+            }
         default:
             break
         }
