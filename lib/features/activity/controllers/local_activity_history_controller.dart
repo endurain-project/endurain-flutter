@@ -15,6 +15,7 @@ import 'package:endurain/features/activity/repositories/local_activity_repositor
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
 import 'package:endurain/features/activity/services/gpx_route_parser.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
+import 'package:endurain/shared/state/saved_setting.dart';
 import 'package:flutter/foundation.dart';
 
 /// GPX documents larger than this (in UTF-16 code units) are parsed on a
@@ -82,19 +83,19 @@ class LocalActivityHistoryController extends SafeNotifier {
   int _listGeneration = 0;
   AppException? _error;
   bool _hasMore = true;
-  bool _retainUploadedFiles = true;
 
-  /// The last retention value known to be in storage (read or written).
-  bool _storedRetainUploadedFiles = true;
-
-  /// Bumped by every save, so a read or a failed write that a newer save
-  /// superseded never overwrites what the switch shows.
-  int _retainSaveGeneration = 0;
-
-  /// Retention writes run one at a time, in call order, so storage always ends
-  /// on the last successful write. Reads wait behind it too, so a refresh
-  /// during a pending write sees the written value.
-  Future<void> _retainWriteQueue = Future<void>.value();
+  /// Whether an activity file is kept on device after its upload; `null` when
+  /// no repository was provided to store it.
+  late final SavedSetting<bool>? _retainUploadedFiles =
+      switch (_retentionSettingsRepository) {
+        null => null,
+        final repository => SavedSetting(
+          initial: true,
+          read: repository.isRetainUploadedFilesEnabled,
+          write: repository.setRetainUploadedFilesEnabled,
+          onChanged: notify,
+        ),
+      };
 
   List<LocalActivityRecord> get records => List.unmodifiable(_records);
 
@@ -108,10 +109,10 @@ class LocalActivityHistoryController extends SafeNotifier {
 
   /// Whether the file retention switch can be shown. It is hidden when no
   /// retention repository was provided, since the value could not be saved.
-  bool get canConfigureFileRetention => _retentionSettingsRepository != null;
+  bool get canConfigureFileRetention => _retainUploadedFiles != null;
 
   /// Whether an activity file is kept on device after a successful upload.
-  bool get retainUploadedFiles => _retainUploadedFiles;
+  bool get retainUploadedFiles => _retainUploadedFiles?.value ?? true;
 
   LocalActivityRecord? recordById(String id) {
     for (final record in _records) {
@@ -298,57 +299,14 @@ class LocalActivityHistoryController extends SafeNotifier {
   }
 
   Future<void> _loadRetainUploadedFiles() async {
-    final repository = _retentionSettingsRepository;
-    if (repository == null) {
-      return;
-    }
-    final generation = _retainSaveGeneration;
-    try {
-      // Read behind any pending write, so the result reflects it. Queued
-      // writes never fail (they handle their own errors), so the read always
-      // runs.
-      final stored = await _retainWriteQueue.then(
-        (_) => repository.isRetainUploadedFilesEnabled(),
-      );
-      if (generation != _retainSaveGeneration) {
-        // A save started while this read was in flight; it owns the value.
-        return;
-      }
-      _retainUploadedFiles = stored;
-      _storedRetainUploadedFiles = stored;
-      notify();
-    } catch (_) {
-      // Keep the safe default (retain) when the preference cannot be read.
-    }
+    await _retainUploadedFiles?.load();
+    notify();
   }
 
-  /// Persists the uploaded-files retention preference.
-  ///
-  /// Applied optimistically so the switch responds immediately. Writes are
-  /// queued in call order; if the latest one fails, the switch reverts to the
-  /// last value known to be stored. An earlier write that fails while a newer
-  /// one is queued leaves the switch alone, since the newer write decides.
-  Future<void> setRetainUploadedFiles(bool value) {
-    final repository = _retentionSettingsRepository;
-    if (repository == null) {
-      return Future<void>.value();
-    }
-    final generation = ++_retainSaveGeneration;
-    _retainUploadedFiles = value;
-    notify();
-    final write = _retainWriteQueue.then((_) async {
-      try {
-        await repository.setRetainUploadedFilesEnabled(value);
-        _storedRetainUploadedFiles = value;
-      } catch (_) {
-        if (generation == _retainSaveGeneration) {
-          _retainUploadedFiles = _storedRetainUploadedFiles;
-          notify();
-        }
-      }
-    });
-    _retainWriteQueue = write;
-    return write;
+  /// Chooses whether an activity file is kept on device after its upload, and
+  /// stores the choice ([SavedSetting.save]).
+  Future<void> setRetainUploadedFiles(bool value) async {
+    await _retainUploadedFiles?.save(value);
   }
 
   /// Shares the activity file of the record with [id], with the MIME type of

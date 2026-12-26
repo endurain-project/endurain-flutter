@@ -4,6 +4,7 @@ import 'package:endurain/features/health/repositories/health_save_settings_repos
 import 'package:endurain/features/health/services/health_access_service.dart';
 import 'package:endurain/features/health/services/health_save_queue.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
+import 'package:endurain/shared/state/saved_setting.dart';
 
 /// Route-owned controller of the Health access screen and the Health row of
 /// the device access screen: the save switch and the app's access to Apple
@@ -21,8 +22,13 @@ class HealthAccessController extends SafeNotifier {
   final HealthSaveSettingsRepository _saveSettings;
   final HealthSaveQueue _saveQueue;
 
+  late final SavedSetting<bool> _saveEnabled = SavedSetting(
+    initial: true,
+    read: _saveSettings.isEnabled,
+    write: _saveSettings.setEnabled,
+    onChanged: notify,
+  );
   HealthAccess? _access;
-  bool _saveEnabled = true;
   bool _isRequesting = false;
   AppException? _error;
 
@@ -30,7 +36,7 @@ class HealthAccessController extends SafeNotifier {
   HealthAccess? get access => _access;
 
   /// Whether recordings are saved to Health.
-  bool get saveEnabled => _saveEnabled;
+  bool get saveEnabled => _saveEnabled.value;
 
   /// Whether the access request is showing.
   bool get isRequesting => _isRequesting;
@@ -39,31 +45,16 @@ class HealthAccessController extends SafeNotifier {
   Future<void> load() async {
     _error = null;
     notify();
-    try {
-      _saveEnabled = await _saveSettings.isEnabled();
-    } catch (_) {
-      // Keep the default on a read failure.
-    }
+    await _saveEnabled.load();
     await _reloadAccess();
     notify();
   }
 
   /// Turns saving on, asking for access when a request can still ask for it,
-  /// or off, dropping the saves still pending.
+  /// or off, dropping the saves still pending. Neither happens when the
+  /// choice was not stored ([SavedSetting.save]).
   Future<void> setSaveEnabled(bool enabled) async {
-    if (_saveEnabled == enabled) return;
-    final previous = _saveEnabled;
-    _saveEnabled = enabled;
-    notify();
-    try {
-      await _saveSettings.setEnabled(enabled);
-    } catch (_) {
-      if (_saveEnabled == enabled) {
-        _saveEnabled = previous;
-        notify();
-      }
-      return;
-    }
+    if (!await _saveEnabled.save(enabled)) return;
     final access = _access;
     if (!enabled) {
       await _saveQueue.drain();

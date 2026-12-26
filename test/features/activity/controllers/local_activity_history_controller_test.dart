@@ -20,6 +20,7 @@ import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/fake_share_service.dart';
 import '../../../helpers/fake_upload_job.dart';
 import '../../../helpers/local_activity_listing.dart';
+import '../../../helpers/setting_save_failure.dart';
 import '../../../helpers/sqlite_local_activity_repository.dart';
 
 void main() {
@@ -962,7 +963,10 @@ void main() {
       final controller = buildController(_ThrowingRetentionSettings());
       await controller.load();
 
-      await controller.setRetainUploadedFiles(false);
+      await expectLater(
+        controller.setRetainUploadedFiles(false),
+        throwsSettingSaveFailed,
+      );
 
       // The switch must not keep showing a value that was never stored.
       expect(controller.retainUploadedFiles, isTrue);
@@ -1006,7 +1010,10 @@ void main() {
 
       // The rollback baseline matches storage too: a failed save reverts to
       // the value that was actually written.
-      final failing = controller.setRetainUploadedFiles(true);
+      final failing = expectLater(
+        controller.setRetainUploadedFiles(true),
+        throwsSettingSaveFailed,
+      );
       await pumpEventQueue();
       retention.writes.last.completeError(StateError('write failed'));
       await failing;
@@ -1043,7 +1050,10 @@ void main() {
       final controller = buildController(retention);
 
       final first = controller.setRetainUploadedFiles(false);
-      final second = controller.setRetainUploadedFiles(true);
+      final second = expectLater(
+        controller.setRetainUploadedFiles(true),
+        throwsSettingSaveFailed,
+      );
       await pumpEventQueue();
       retention.writes[0].complete();
       await pumpEventQueue();

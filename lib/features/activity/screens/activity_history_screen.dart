@@ -210,7 +210,10 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen>
                       title: l10n.activityRetainUploadedFiles,
                       subtitle: l10n.activityRetainUploadedFilesSubtitle,
                       value: _controller.retainUploadedFiles,
-                      onChanged: _controller.setRetainUploadedFiles,
+                      onChanged: (retain) => DialogUtils.showErrorOnFailure(
+                        context,
+                        _controller.setRetainUploadedFiles(retain),
+                      ),
                     ),
                   ],
                 ),

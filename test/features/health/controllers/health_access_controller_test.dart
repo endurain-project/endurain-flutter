@@ -11,6 +11,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../../helpers/fake_health_workout_save_adapter.dart';
 import '../../../helpers/fake_preferences_store.dart';
+import '../../../helpers/setting_save_failure.dart';
 import '../fakes/fake_health_access_adapter.dart';
 import '../fakes/fake_health_access_service.dart';
 
@@ -26,6 +27,7 @@ void main() {
     write: allWrites,
   );
 
+  late FakePreferencesStore preferences;
   late SqfliteHealthSaveStore store;
   late HealthSaveSettingsRepository settings;
   late FakeHealthAccessService service;
@@ -36,9 +38,8 @@ void main() {
       databaseFactory: databaseFactoryFfiNoIsolate,
       databasePath: inMemoryDatabasePath,
     );
-    settings = HealthSaveSettingsRepository(
-      preferences: FakePreferencesStore(),
-    );
+    preferences = FakePreferencesStore();
+    settings = HealthSaveSettingsRepository(preferences: preferences);
     service = FakeHealthAccessService(access: missing);
     controller = HealthAccessController(
       service: service,
@@ -80,6 +81,39 @@ void main() {
     expect(controller.saveEnabled, isFalse);
     expect(await settings.isEnabled(), isFalse);
     expect(await store.list(), isEmpty);
+    expect(service.requestCount, 0);
+  });
+
+  test('keeps the pending saves when turning saving off fails', () async {
+    await controller.load();
+    await store.add('a');
+    preferences.failWrites = true;
+
+    // Two quick taps: neither is stored, so saving is still on.
+    final off = controller.setSaveEnabled(false);
+    final on = controller.setSaveEnabled(true);
+    await Future.wait([off, on]);
+
+    expect(controller.saveEnabled, isTrue);
+    expect(await store.list(), hasLength(1));
+
+    await expectLater(
+      controller.setSaveEnabled(false),
+      throwsSettingSaveFailed,
+    );
+
+    expect(controller.saveEnabled, isTrue);
+    expect(await store.list(), hasLength(1));
+  });
+
+  test('does not ask for access when turning saving on fails', () async {
+    await settings.setEnabled(false);
+    await controller.load();
+    preferences.failWrites = true;
+
+    await expectLater(controller.setSaveEnabled(true), throwsSettingSaveFailed);
+
+    expect(controller.saveEnabled, isFalse);
     expect(service.requestCount, 0);
   });
 

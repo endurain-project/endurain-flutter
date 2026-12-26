@@ -102,6 +102,32 @@ void main() {
       expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
     });
 
+    testWidgets('says when the switch could not be saved', (tester) async {
+      final controller = _RetentionHistoryController(
+        ActivityRetentionSettingsRepository(
+          preferences: FakePreferencesStore()..failWrites = true,
+        ),
+      );
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        AdaptiveApp(
+          title: 'Test',
+          home: ActivityHistoryScreen(
+            urlLauncher: const UrlLauncherService(),
+            controller: controller,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.errorSettingSaveFailed), findsOneWidget);
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    });
+
     testWidgets('hides the switch without a retention repository', (
       tester,
     ) async {

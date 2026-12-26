@@ -134,7 +134,10 @@ class _HealthAccessScreenState extends State<HealthAccessScreen>
                 value: _controller.saveEnabled,
                 onChanged: _controller.isRequesting
                     ? null
-                    : _controller.setSaveEnabled,
+                    : (enabled) => DialogUtils.showErrorOnFailure(
+                        context,
+                        _controller.setSaveEnabled(enabled),
+                      ),
               ),
               if (_controller.saveEnabled) ...[
                 if (!access.canSave)

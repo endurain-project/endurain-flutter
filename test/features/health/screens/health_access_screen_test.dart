@@ -88,6 +88,28 @@ void main() {
     expect(find.text(l10n.healthAccessAllow), findsNothing);
   });
 
+  testWidgets('says when the save switch could not be saved', (tester) async {
+    final preferences = FakePreferencesStore()..failWrites = true;
+    await pumpScreen(
+      tester,
+      FakeHealthAccessService(
+        access: HealthAccess(
+          sdkStatus: HealthSdkStatus.available,
+          write: allWrites,
+          read: allReads,
+        ),
+      ),
+      saveSettings: HealthSaveSettingsRepository(preferences: preferences),
+    );
+
+    await tester.tap(find.text(l10n.healthSaveToggleLabel));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.errorSettingSaveFailed), findsOneWidget);
+    // Still on, so what the app saves is still listed.
+    expect(find.text(l10n.healthAccessAllowed), findsNWidgets(8));
+  });
+
   testWidgets('leaves the import out for a guest', (tester) async {
     await pumpScreen(
       tester,
