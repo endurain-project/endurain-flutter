@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Не вдалося видалити з безпечного сховища. Сховище пристрою може бути недоступним.",
   "errorSecureStorageReadFailed": "Не вдалося прочитати з безпечного сховища. Сховище пристрою може бути недоступним.",
   "errorSecureStorageWriteFailed": "Не вдалося записати в безпечне сховище. Сховище пристрою може бути недоступним.",
+  "errorSettingSaveFailed": "Не вдалося зберегти це налаштування",
   "errorUnexpectedResponseFormat": "Сервер повернув неочікувану відповідь",
   "errorUnsupportedHttpMethod": "Непідтримуваний метод HTTP",
   "errorUnsupportedHttpMethodWithDetails": "Непідтримуваний метод HTTP: {details}",

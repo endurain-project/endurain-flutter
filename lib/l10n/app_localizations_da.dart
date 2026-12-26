@@ -280,6 +280,9 @@ class AppLocalizationsDa extends AppLocalizations {
       'Kan ikke skrive til sikker lagring. Enhedens lagring er muligvis ikke tilgængelig.';
 
   @override
+  String get errorSettingSaveFailed => 'Denne indstilling kunne ikke gemmes';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Serveren returnerede et uventet svar';
 

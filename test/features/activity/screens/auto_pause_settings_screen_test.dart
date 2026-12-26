@@ -31,13 +31,13 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final l10n = AppLocalizationsEn();
+  late FakePreferencesStore preferences;
   late AutoPauseSettingsRepository repository;
   late AutoPauseSettingsController controller;
 
   setUp(() {
-    repository = AutoPauseSettingsRepository(
-      preferences: FakePreferencesStore(),
-    );
+    preferences = FakePreferencesStore();
+    repository = AutoPauseSettingsRepository(preferences: preferences);
     controller = AutoPauseSettingsController(
       repository: repository,
       onSaved: () async {},
@@ -58,6 +58,30 @@ void main() {
       ),
     );
   }
+
+  testWidgets('says when a choice could not be saved', (tester) async {
+    await pumpScreen(tester);
+    await tester.pumpAndSettle();
+    preferences.failWrites = true;
+
+    for (final label in [
+      l10n.activityAutoPauseToggleLabel,
+      l10n.activityAutoPauseDelayOptionLabel(30),
+    ]) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.errorSettingSaveFailed), findsOneWidget);
+      await tester.tap(find.text(l10n.ok));
+      await tester.pumpAndSettle();
+    }
+
+    expect(controller.enabled, isTrue);
+    expect(
+      controller.delaySeconds,
+      AutoPauseSettingsRepository.defaultDelaySeconds,
+    );
+  });
 
   testWidgets('says the Wear OS app follows the setting without the delay', (
     tester,

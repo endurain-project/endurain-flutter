@@ -288,6 +288,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν είναι δυνατή η εγγραφή στον ασφαλή χώρο αποθήκευσης. Ο χώρος αποθήκευσης της συσκευής ενδέχεται να μην είναι διαθέσιμος.';
 
   @override
+  String get errorSettingSaveFailed =>
+      'Δεν ήταν δυνατή η αποθήκευση αυτής της ρύθμισης';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Ο διακομιστής επέστρεψε μια μη αναμενόμενη απόκριση';
 

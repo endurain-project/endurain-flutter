@@ -285,6 +285,9 @@ class AppLocalizationsRo extends AppLocalizations {
       'Nu se poate scrie în stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.';
 
   @override
+  String get errorSettingSaveFailed => 'Această setare nu a putut fi salvată';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Serverul a returnat un răspuns neahteptat';
 

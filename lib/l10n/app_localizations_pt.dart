@@ -286,6 +286,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível escrever no armazenamento seguro. O armazenamento do seu dispositivo pode estar indisponível.';
 
   @override
+  String get errorSettingSaveFailed =>
+      'Não foi possível guardar esta definição';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'O servidor devolveu uma resposta inesperada';
 

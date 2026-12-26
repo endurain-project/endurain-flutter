@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Impossible de supprimer du stockage sécurisé. Le stockage de l'appareil est peut-être indisponible.",
   "errorSecureStorageReadFailed": "Impossible de lire depuis le stockage sécurisé. Le stockage de l'appareil est peut-être indisponible.",
   "errorSecureStorageWriteFailed": "Impossible d'écrire dans le stockage sécurisé. Le stockage de l'appareil est peut-être indisponible.",
+  "errorSettingSaveFailed": "Impossible d'enregistrer ce réglage",
   "errorUnexpectedResponseFormat": "Le serveur a renvoyé une réponse inattendue",
   "errorUnsupportedHttpMethod": "Méthode HTTP non prise en charge",
   "errorUnsupportedHttpMethodWithDetails": "Méthode HTTP non prise en charge : {details}",

@@ -281,6 +281,9 @@ class AppLocalizationsSl extends AppLocalizations {
       'V varno shrambo ni mogoče pisati. Shramba naprave morda ni na voljo.';
 
   @override
+  String get errorSettingSaveFailed => 'Te nastavitve ni bilo mogoče shraniti';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Strežnik je vrnil nepričakovan odgovor';
 

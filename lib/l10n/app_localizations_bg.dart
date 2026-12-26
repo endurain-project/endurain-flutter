@@ -285,6 +285,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'Не може да се записва в защитеното хранилище. Хранилището на устройството може да не е налично.';
 
   @override
+  String get errorSettingSaveFailed =>
+      'Тази настройка не можа да бъде записана';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Сървърът върна неочакван отговор';
 

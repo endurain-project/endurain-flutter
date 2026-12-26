@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Impossibile eliminare dall'archivio sicuro. L'archivio del dispositivo potrebbe non essere disponibile.",
   "errorSecureStorageReadFailed": "Impossibile leggere dall'archivio sicuro. L'archivio del dispositivo potrebbe non essere disponibile.",
   "errorSecureStorageWriteFailed": "Impossibile scrivere nell'archivio sicuro. L'archivio del dispositivo potrebbe non essere disponibile.",
+  "errorSettingSaveFailed": "Impossibile salvare questa impostazione",
   "errorUnexpectedResponseFormat": "Il server ha restituito una risposta imprevista",
   "errorUnsupportedHttpMethod": "Metodo HTTP non supportato",
   "errorUnsupportedHttpMethodWithDetails": "Metodo HTTP non supportato: {details}",

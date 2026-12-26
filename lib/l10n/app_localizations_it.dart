@@ -286,6 +286,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile scrivere nell\'archivio sicuro. L\'archivio del dispositivo potrebbe non essere disponibile.';
 
   @override
+  String get errorSettingSaveFailed =>
+      'Impossibile salvare questa impostazione';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Il server ha restituito una risposta imprevista';
 

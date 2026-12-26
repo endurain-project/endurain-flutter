@@ -570,6 +570,12 @@ abstract class AppLocalizations {
   /// **'Unable to write to secure storage. Your device storage may be unavailable.'**
   String get errorSecureStorageWriteFailed;
 
+  /// Error shown when a choice in the settings could not be stored on the device, so the previous one still applies - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this setting'**
+  String get errorSettingSaveFailed;
+
   /// Error for unsupported API response shape - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:

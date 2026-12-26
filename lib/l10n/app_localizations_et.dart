@@ -282,6 +282,9 @@ class AppLocalizationsEt extends AppLocalizations {
       'Turvamällu ei saa kirjutada. Seadme mälu ei pruugi olla saadaval.';
 
   @override
+  String get errorSettingSaveFailed => 'Seda sätet ei õnnestunud salvestada';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Server tagastas ootamatu vastuse';
 

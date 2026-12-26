@@ -280,6 +280,9 @@ class AppLocalizationsLv extends AppLocalizations {
       'Nevar ierakstīt drošajā krātuvē. Ierīces krātuve, iespējams, nav pieejama.';
 
   @override
+  String get errorSettingSaveFailed => 'Neizdevās saglabāt šo iestatījumu';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Serveris atgrieza negaidītu atbildi';
 

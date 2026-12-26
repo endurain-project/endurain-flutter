@@ -14,13 +14,13 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final l10n = AppLocalizationsEn();
+  late FakePreferencesStore preferences;
   late StartCountdownSettingsRepository repository;
   late StartCountdownSettingsController controller;
 
   setUp(() {
-    repository = StartCountdownSettingsRepository(
-      preferences: FakePreferencesStore(),
-    );
+    preferences = FakePreferencesStore();
+    repository = StartCountdownSettingsRepository(preferences: preferences);
     controller = StartCountdownSettingsController(repository: repository);
   });
 
@@ -70,6 +70,43 @@ void main() {
     final config = await repository.getConfig();
     expect(config.enabled, isTrue);
     expect(config.seconds, 5);
+  });
+
+  testWidgets('says when a choice could not be saved', (tester) async {
+    await repository.setEnabled(true);
+    await pumpScreen(tester);
+    preferences.failWrites = true;
+
+    for (final label in [
+      l10n.startCountdownToggleLabel,
+      l10n.startCountdownDurationOptionLabel(30),
+      l10n.startCountdownVoiceLabel,
+    ]) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.errorSettingSaveFailed), findsOneWidget);
+      await tester.tap(find.text(l10n.ok));
+      await tester.pumpAndSettle();
+    }
+
+    expect(controller.enabled, isTrue);
+    expect(controller.seconds, 10);
+    expect(controller.voiceEnabled, isTrue);
+  });
+
+  testWidgets('says nothing when the screen is closed before a save fails', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    preferences.failWrites = true;
+
+    await tester.tap(find.text(l10n.startCountdownToggleLabel));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text(l10n.errorSettingSaveFailed), findsNothing);
   });
 
   for (final isApple in [false, true]) {

@@ -245,6 +245,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorSecureStorageWriteFailed => '无法写入安全存储。您的设备存储可能不可用。';
 
   @override
+  String get errorSettingSaveFailed => '无法保存此设置';
+
+  @override
   String get errorUnexpectedResponseFormat => '服务器返回了意外的响应';
 
   @override
@@ -2043,6 +2046,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get errorSecureStorageWriteFailed => '無法寫入安全儲存空間。您的裝置儲存空間可能無法使用。';
+
+  @override
+  String get errorSettingSaveFailed => '無法儲存此設定';
 
   @override
   String get errorUnexpectedResponseFormat => '伺服器傳回非預期的回應';

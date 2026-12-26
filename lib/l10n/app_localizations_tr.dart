@@ -273,6 +273,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Güvenli depolamaya yazılamıyor. Cihaz depolamanız kullanılamıyor olabilir.';
 
   @override
+  String get errorSettingSaveFailed => 'Bu ayar kaydedilemedi';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Sunucu beklenmeyen bir yanıt döndürdü';
 

@@ -283,6 +283,9 @@ class AppLocalizationsFi extends AppLocalizations {
       'Suojattuun tallennustilaan ei voi kirjoittaa. Laitteen tallennustila ei ehkä ole käytettävissä.';
 
   @override
+  String get errorSettingSaveFailed => 'Tätä asetusta ei voitu tallentaa';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Palvelin palautti odottamattoman vastauksen';
 

@@ -282,6 +282,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kan niet schrijven naar beveiligde opslag. De opslag van je apparaat is mogelijk niet beschikbaar.';
 
   @override
+  String get errorSettingSaveFailed => 'Kan deze instelling niet opslaan';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'De server gaf een onverwacht antwoord';
 

@@ -282,6 +282,9 @@ class AppLocalizationsCs extends AppLocalizations {
       'Do zabezpečeného úložiště nelze zapisovat. Úložiště zařízení nemusí být dostupné.';
 
   @override
+  String get errorSettingSaveFailed => 'Toto nastavení se nepodařilo uložit';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Server vrátil neočekávanou odpověď';
 

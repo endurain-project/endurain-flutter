@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "No es pot suprimir de l'emmagatzematge segur. És possible que l'emmagatzematge del dispositiu no estigui disponible.",
   "errorSecureStorageReadFailed": "No es pot llegir de l'emmagatzematge segur. És possible que l'emmagatzematge del dispositiu no estigui disponible.",
   "errorSecureStorageWriteFailed": "No es pot escriure a l'emmagatzematge segur. És possible que l'emmagatzematge del dispositiu no estigui disponible.",
+  "errorSettingSaveFailed": "No s'ha pogut desar aquesta configuració",
   "errorUnexpectedResponseFormat": "El servidor ha retornat una resposta inesperada",
   "errorUnsupportedHttpMethod": "Mètode HTTP no admès",
   "errorUnsupportedHttpMethodWithDetails": "Mètode HTTP no admès: {details}",

@@ -34,6 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Saving a long recording to Apple Health or Health Connect no longer makes the app stutter: its file is now read in the background.
 - Screen readers now say which option is chosen in the auto-pause and start countdown settings, in the pop-ups for the activity type and the Health import date range and, on Android, also in the language, units and default recording view settings and in the full list of activity types. TalkBack read the chosen one there as not selected.
 - In the auto-pause and start countdown settings on the iPhone, the options you have not chosen no longer show an arrow, as if they opened another page.
+- When a choice in the auto-pause or start countdown settings cannot be saved, for example because the storage is full, the app now says so and shows the choice that still applies. It went back without a word, and after two quick changes to the auto-pause delay it could show one that was never saved.
 
 ## [v0.15.1+32] - 2026-12-23
 

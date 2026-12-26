@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Nepavyksta ištrinti iš saugios saugyklos. Įrenginio saugykla gali būti nepasiekiama.",
   "errorSecureStorageReadFailed": "Nepavyksta nuskaityti iš saugios saugyklos. Įrenginio saugykla gali būti nepasiekiama.",
   "errorSecureStorageWriteFailed": "Nepavyksta įrašyti į saugią saugyklą. Įrenginio saugykla gali būti nepasiekiama.",
+  "errorSettingSaveFailed": "Nepavyko įrašyti šio nustatymo",
   "errorUnexpectedResponseFormat": "Serveris grąžino netikėtą atsakymą",
   "errorUnsupportedHttpMethod": "Nepalaikomas HTTP metodas",
   "errorUnsupportedHttpMethodWithDetails": "Nepalaikomas HTTP metodas: {details}",

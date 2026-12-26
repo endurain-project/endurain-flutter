@@ -288,6 +288,9 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem lehet írni a biztonságos tárolóba. Előfordulhat, hogy az eszköz tárhelye nem érhető el.';
 
   @override
+  String get errorSettingSaveFailed => 'Nem sikerült menteni ezt a beállítást';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'A kiszolgáló váratlan választ adott';
 

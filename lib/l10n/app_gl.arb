@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Non se pode eliminar do almacenamento seguro. É posible que o almacenamento do dispositivo non estea dispoñible.",
   "errorSecureStorageReadFailed": "Non se pode ler do almacenamento seguro. É posible que o almacenamento do dispositivo non estea dispoñible.",
   "errorSecureStorageWriteFailed": "Non se pode escribir no almacenamento seguro. É posible que o almacenamento do dispositivo non estea dispoñible.",
+  "errorSettingSaveFailed": "Non se puido gardar esta configuración",
   "errorUnexpectedResponseFormat": "O servidor devolveu unha resposta inesperada",
   "errorUnsupportedHttpMethod": "Método HTTP non admitido",
   "errorUnsupportedHttpMethodWithDetails": "Método HTTP non admitido: {details}",

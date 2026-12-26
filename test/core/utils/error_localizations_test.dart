@@ -32,6 +32,19 @@ void main() {
       );
     });
 
+    test('says a setting could not be saved', () {
+      expect(
+        localizedErrorMessage(
+          const AppException(
+            AppErrorCode.settingSaveFailed,
+            cause: 'No space left on device',
+          ),
+          l10n,
+        ),
+        l10n.errorSettingSaveFailed,
+      );
+    });
+
     test('says the server is being upgraded', () {
       expect(
         localizedErrorMessage(

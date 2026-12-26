@@ -285,6 +285,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se puede escribir en el almacenamiento seguro. Es posible que el almacenamiento del dispositivo no esté disponible.';
 
   @override
+  String get errorSettingSaveFailed => 'No se pudo guardar esta configuración';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'El servidor devolvió una respuesta inesperada';
 

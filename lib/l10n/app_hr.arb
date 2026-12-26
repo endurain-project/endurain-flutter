@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Nije moguće izbrisati iz sigurne pohrane. Pohrana uređaja možda nije dostupna.",
   "errorSecureStorageReadFailed": "Nije moguće čitati iz sigurne pohrane. Pohrana uređaja možda nije dostupna.",
   "errorSecureStorageWriteFailed": "Nije moguće pisati u sigurnu pohranu. Pohrana uređaja možda nije dostupna.",
+  "errorSettingSaveFailed": "Ovu postavku nije moguće spremiti",
   "errorUnexpectedResponseFormat": "Poslužitelj je vratio neočekivani odgovor",
   "errorUnsupportedHttpMethod": "Nepodržana HTTP metoda",
   "errorUnsupportedHttpMethodWithDetails": "Nepodržana HTTP metoda: {details}",

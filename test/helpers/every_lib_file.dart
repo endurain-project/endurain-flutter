@@ -408,3 +408,4 @@ export 'package:endurain/shared/map/map_tile_layer.dart';
 export 'package:endurain/shared/state/measurement_system_scope.dart';
 export 'package:endurain/shared/state/owned_controllers.dart';
 export 'package:endurain/shared/state/safe_notifier.dart';
+export 'package:endurain/shared/state/saved_setting.dart';

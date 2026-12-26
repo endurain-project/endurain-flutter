@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Turvamälust ei saa kustutada. Seadme mälu ei pruugi olla saadaval.",
   "errorSecureStorageReadFailed": "Turvamälust ei saa lugeda. Seadme mälu ei pruugi olla saadaval.",
   "errorSecureStorageWriteFailed": "Turvamällu ei saa kirjutada. Seadme mälu ei pruugi olla saadaval.",
+  "errorSettingSaveFailed": "Seda sätet ei õnnestunud salvestada",
   "errorUnexpectedResponseFormat": "Server tagastas ootamatu vastuse",
   "errorUnsupportedHttpMethod": "Toetamata HTTP-meetod",
   "errorUnsupportedHttpMethodWithDetails": "Toetamata HTTP-meetod: {details}",

@@ -277,6 +277,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to write to secure storage. Your device storage may be unavailable.';
 
   @override
+  String get errorSettingSaveFailed => 'Could not save this setting';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'The server returned an unexpected response';
 

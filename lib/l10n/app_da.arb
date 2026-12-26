@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Kan ikke slette fra sikker lagring. Enhedens lagring er muligvis ikke tilgængelig.",
   "errorSecureStorageReadFailed": "Kan ikke læse fra sikker lagring. Enhedens lagring er muligvis ikke tilgængelig.",
   "errorSecureStorageWriteFailed": "Kan ikke skrive til sikker lagring. Enhedens lagring er muligvis ikke tilgængelig.",
+  "errorSettingSaveFailed": "Denne indstilling kunne ikke gemmes",
   "errorUnexpectedResponseFormat": "Serveren returnerede et uventet svar",
   "errorUnsupportedHttpMethod": "HTTP-metoden understøttes ikke",
   "errorUnsupportedHttpMethodWithDetails": "HTTP-metoden understøttes ikke: {details}",

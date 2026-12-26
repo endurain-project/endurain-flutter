@@ -1,13 +1,13 @@
 import 'package:endurain/features/activity/repositories/start_countdown_settings_repository.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
+import 'package:endurain/shared/state/saved_setting.dart';
 
 /// Route-owned state for the start-countdown settings screen.
 ///
 /// The preference is read fresh each time Start is tapped, so this controller
-/// only lives as long as the settings screen. Changes show at once and are
-/// saved in order, one at a time per preference. Once every save has settled
-/// the screen shows the last value that was actually saved, even when a
-/// save in between failed.
+/// only lives as long as the settings screen. Each setting is a
+/// [SavedSetting]: a change shows at once, and its setter throws when it
+/// could not be saved.
 class StartCountdownSettingsController extends SafeNotifier {
   StartCountdownSettingsController({
     required StartCountdownSettingsRepository repository,
@@ -15,95 +15,41 @@ class StartCountdownSettingsController extends SafeNotifier {
 
   final StartCountdownSettingsRepository _repository;
 
-  final _Preference<bool> _enabled = _Preference(
-    StartCountdownSettingsRepository.defaultEnabled,
+  late final SavedSetting<bool> _enabled = SavedSetting(
+    initial: StartCountdownSettingsRepository.defaultEnabled,
+    read: _repository.isEnabled,
+    write: _repository.setEnabled,
+    onChanged: notify,
   );
-  final _Preference<int> _seconds = _Preference(
-    StartCountdownSettingsRepository.defaultSeconds,
+  late final SavedSetting<int> _seconds = SavedSetting(
+    initial: StartCountdownSettingsRepository.defaultSeconds,
+    read: _repository.getSeconds,
+    write: _repository.setSeconds,
+    onChanged: notify,
   );
-  final _Preference<bool> _voiceEnabled = _Preference(
-    StartCountdownSettingsRepository.defaultVoiceEnabled,
+  late final SavedSetting<bool> _voiceEnabled = SavedSetting(
+    initial: StartCountdownSettingsRepository.defaultVoiceEnabled,
+    read: _repository.isVoiceEnabled,
+    write: _repository.setVoiceEnabled,
+    onChanged: notify,
   );
   bool _isLoaded = false;
 
-  bool get enabled => _enabled.shown;
-  int get seconds => _seconds.shown;
-  bool get voiceEnabled => _voiceEnabled.shown;
+  bool get enabled => _enabled.value;
+  int get seconds => _seconds.value;
+  bool get voiceEnabled => _voiceEnabled.value;
   bool get isLoaded => _isLoaded;
 
   Future<void> load() async {
-    try {
-      final enabled = await _repository.isEnabled();
-      final seconds = await _repository.getSeconds();
-      final voiceEnabled = await _repository.isVoiceEnabled();
-      _enabled.loaded(enabled);
-      _seconds.loaded(seconds);
-      _voiceEnabled.loaded(voiceEnabled);
-    } catch (_) {
-      // Keep the defaults on a read failure.
-    }
+    await Future.wait([_enabled.load(), _seconds.load(), _voiceEnabled.load()]);
     _isLoaded = true;
     notify();
   }
 
-  Future<void> setEnabled(bool enabled) =>
-      _save(_enabled, enabled, _repository.setEnabled);
+  Future<void> setEnabled(bool enabled) => _enabled.save(enabled);
 
-  Future<void> setSeconds(int seconds) => _save(
-    _seconds,
-    StartCountdownSettingsRepository.clampSeconds(seconds),
-    _repository.setSeconds,
-  );
+  Future<void> setSeconds(int seconds) =>
+      _seconds.save(StartCountdownSettingsRepository.clampSeconds(seconds));
 
-  Future<void> setVoiceEnabled(bool enabled) =>
-      _save(_voiceEnabled, enabled, _repository.setVoiceEnabled);
-
-  Future<void> _save<T>(
-    _Preference<T> preference,
-    T value,
-    Future<void> Function(T value) write,
-  ) {
-    if (preference.shown == value) {
-      return preference.pending ?? Future<void>.value();
-    }
-    preference.shown = value;
-    final request = ++preference.requests;
-    notify();
-    Future<void> save() async {
-      try {
-        await write(value);
-        preference.saved = value;
-      } catch (_) {
-        // Rolled back below once no newer change is queued.
-      }
-      if (request == preference.requests &&
-          preference.shown != preference.saved) {
-        preference.shown = preference.saved;
-        notify();
-      }
-    }
-
-    final previous = preference.pending;
-    final next = previous == null ? save() : previous.then((_) => save());
-    preference.pending = next;
-    return next;
-  }
-}
-
-/// One preference: what the screen shows, what storage holds, and the queue
-/// of saves still running.
-class _Preference<T> {
-  _Preference(T initial) : shown = initial, saved = initial;
-
-  T shown;
-  T saved;
-  int requests = 0;
-
-  /// The last queued save; null before the first one.
-  Future<void>? pending;
-
-  void loaded(T value) {
-    shown = value;
-    saved = value;
-  }
+  Future<void> setVoiceEnabled(bool enabled) => _voiceEnabled.save(enabled);
 }

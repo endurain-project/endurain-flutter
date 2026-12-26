@@ -349,6 +349,10 @@
   "@errorSecureStorageWriteFailed": {
     "description": "Error shown when the platform keychain or secure storage fails to write - Used in: error_localizations.dart"
   },
+  "errorSettingSaveFailed": "Could not save this setting",
+  "@errorSettingSaveFailed": {
+    "description": "Error shown when a choice in the settings could not be stored on the device, so the previous one still applies - Used in: error_localizations.dart"
+  },
   "errorUnexpectedResponseFormat": "The server returned an unexpected response",
   "@errorUnexpectedResponseFormat": {
     "description": "Error for unsupported API response shape - Used in: error_localizations.dart"

@@ -285,6 +285,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det går inte att skriva till säker lagring. Enhetens lagring kanske inte är tillgänglig.';
 
   @override
+  String get errorSettingSaveFailed =>
+      'Det gick inte att spara den här inställningen';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Servern returnerade ett oväntat svar';
 

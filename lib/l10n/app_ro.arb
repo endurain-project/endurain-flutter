@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Nu se poate șterge din stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.",
   "errorSecureStorageReadFailed": "Nu se poate citi din stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.",
   "errorSecureStorageWriteFailed": "Nu se poate scrie în stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.",
+  "errorSettingSaveFailed": "Această setare nu a putut fi salvată",
   "errorUnexpectedResponseFormat": "Serverul a returnat un răspuns neahteptat",
   "errorUnsupportedHttpMethod": "Metodă HTTP neacceptată",
   "errorUnsupportedHttpMethodWithDetails": "Metodă HTTP neacceptată: {details}",

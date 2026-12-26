@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Nie można usunąć z bezpiecznego magazynu. Magazyn urządzenia może być niedostępny.",
   "errorSecureStorageReadFailed": "Nie można odczytać z bezpiecznego magazynu. Magazyn urządzenia może być niedostępny.",
   "errorSecureStorageWriteFailed": "Nie można zapisać w bezpiecznym magazynie. Magazyn urządzenia może być niedostępny.",
+  "errorSettingSaveFailed": "Nie udało się zapisać tego ustawienia",
   "errorUnexpectedResponseFormat": "Serwer zwrócił nieoczekiwaną odpowiedź",
   "errorUnsupportedHttpMethod": "Nieobsługiwana metoda HTTP",
   "errorUnsupportedHttpMethodWithDetails": "Nieobsługiwana metoda HTTP: {details}",

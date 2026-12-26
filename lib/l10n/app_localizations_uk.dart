@@ -282,6 +282,9 @@ class AppLocalizationsUk extends AppLocalizations {
       'Не вдалося записати в безпечне сховище. Сховище пристрою може бути недоступним.';
 
   @override
+  String get errorSettingSaveFailed => 'Не вдалося зберегти це налаштування';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Сервер повернув неочікувану відповідь';
 

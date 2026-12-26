@@ -98,6 +98,10 @@ enum AppErrorCode {
   serverVersionUnsupported,
   sessionExpired,
 
+  /// A choice in the app's settings could not be stored on the device, so the
+  /// previous one still applies. [AppException.cause] holds the storage error.
+  settingSaveFailed,
+
   /// A sign-up was refused. [AppException.statusCode] says why: `403`
   /// sign-up is off, `409` the username is taken, `429` rate limited;
   /// otherwise the server's detail.

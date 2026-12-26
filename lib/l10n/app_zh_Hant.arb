@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "無法從安全儲存空間刪除。您的裝置儲存空間可能無法使用。",
   "errorSecureStorageReadFailed": "無法從安全儲存空間讀取。您的裝置儲存空間可能無法使用。",
   "errorSecureStorageWriteFailed": "無法寫入安全儲存空間。您的裝置儲存空間可能無法使用。",
+  "errorSettingSaveFailed": "無法儲存此設定",
   "errorUnexpectedResponseFormat": "伺服器傳回非預期的回應",
   "errorUnsupportedHttpMethod": "不支援的 HTTP 方法",
   "errorUnsupportedHttpMethodWithDetails": "不支援的 HTTP 方法：{details}",

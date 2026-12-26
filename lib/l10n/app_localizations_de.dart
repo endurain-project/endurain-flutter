@@ -288,6 +288,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schreiben in den sicheren Speicher nicht möglich. Der Gerätespeicher ist möglicherweise nicht verfügbar.';
 
   @override
+  String get errorSettingSaveFailed =>
+      'Diese Einstellung konnte nicht gespeichert werden';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Der Server hat eine unerwartete Antwort zurückgegeben';
 

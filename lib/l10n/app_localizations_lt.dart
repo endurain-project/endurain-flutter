@@ -278,6 +278,9 @@ class AppLocalizationsLt extends AppLocalizations {
       'Nepavyksta įrašyti į saugią saugyklą. Įrenginio saugykla gali būti nepasiekiama.';
 
   @override
+  String get errorSettingSaveFailed => 'Nepavyko įrašyti šio nustatymo';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Serveris grąžino netikėtą atsakymą';
 

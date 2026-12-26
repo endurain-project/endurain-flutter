@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Nem lehet törölni a biztonságos tárolóból. Előfordulhat, hogy az eszköz tárhelye nem érhető el.",
   "errorSecureStorageReadFailed": "Nem lehet olvasni a biztonságos tárolóból. Előfordulhat, hogy az eszköz tárhelye nem érhető el.",
   "errorSecureStorageWriteFailed": "Nem lehet írni a biztonságos tárolóba. Előfordulhat, hogy az eszköz tárhelye nem érhető el.",
+  "errorSettingSaveFailed": "Nem sikerült menteni ezt a beállítást",
   "errorUnexpectedResponseFormat": "A kiszolgáló váratlan választ adott",
   "errorUnsupportedHttpMethod": "Nem támogatott HTTP-metódus",
   "errorUnsupportedHttpMethodWithDetails": "Nem támogatott HTTP-metódus: {details}",

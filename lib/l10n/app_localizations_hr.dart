@@ -284,6 +284,9 @@ class AppLocalizationsHr extends AppLocalizations {
       'Nije moguće pisati u sigurnu pohranu. Pohrana uređaja možda nije dostupna.';
 
   @override
+  String get errorSettingSaveFailed => 'Ovu postavku nije moguće spremiti';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Poslužitelj je vratio neočekivani odgovor';
 

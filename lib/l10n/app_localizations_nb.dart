@@ -280,6 +280,9 @@ class AppLocalizationsNb extends AppLocalizations {
       'Kan ikke skrive til sikker lagring. Enhetens lagring er kanskje ikke tilgjengelig.';
 
   @override
+  String get errorSettingSaveFailed => 'Kunne ikke lagre denne innstillingen';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Serveren returnerte et uventet svar';
 

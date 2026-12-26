@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Suojatusta tallennustilasta ei voi poistaa. Laitteen tallennustila ei ehkä ole käytettävissä.",
   "errorSecureStorageReadFailed": "Suojatusta tallennustilasta ei voi lukea. Laitteen tallennustila ei ehkä ole käytettävissä.",
   "errorSecureStorageWriteFailed": "Suojattuun tallennustilaan ei voi kirjoittaa. Laitteen tallennustila ei ehkä ole käytettävissä.",
+  "errorSettingSaveFailed": "Tätä asetusta ei voitu tallentaa",
   "errorUnexpectedResponseFormat": "Palvelin palautti odottamattoman vastauksen",
   "errorUnsupportedHttpMethod": "HTTP-menetelmää ei tueta",
   "errorUnsupportedHttpMethodWithDetails": "HTTP-menetelmää ei tueta: {details}",

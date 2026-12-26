@@ -289,6 +289,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'No es pot escriure a l\'emmagatzematge segur. És possible que l\'emmagatzematge del dispositiu no estigui disponible.';
 
   @override
+  String get errorSettingSaveFailed =>
+      'No s\'ha pogut desar aquesta configuració';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'El servidor ha retornat una resposta inesperada';
 

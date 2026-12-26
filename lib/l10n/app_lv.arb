@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Nevar izdzēst no drošās krātuves. Ierīces krātuve, iespējams, nav pieejama.",
   "errorSecureStorageReadFailed": "Nevar nolasīt no drošās krātuves. Ierīces krātuve, iespējams, nav pieejama.",
   "errorSecureStorageWriteFailed": "Nevar ierakstīt drošajā krātuvē. Ierīces krātuve, iespējams, nav pieejama.",
+  "errorSettingSaveFailed": "Neizdevās saglabāt šo iestatījumu",
   "errorUnexpectedResponseFormat": "Serveris atgrieza negaidītu atbildi",
   "errorUnsupportedHttpMethod": "Neatbalstīta HTTP metode",
   "errorUnsupportedHttpMethodWithDetails": "Neatbalstīta HTTP metode: {details}",

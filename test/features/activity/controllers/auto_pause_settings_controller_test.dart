@@ -4,6 +4,7 @@ import 'package:endurain/features/activity/repositories/auto_pause_settings_repo
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_preferences_store.dart';
+import '../../../helpers/setting_save_failure.dart';
 
 class _ThrowingPreferencesBackend implements AppPreferencesBackend {
   @override
@@ -76,7 +77,7 @@ void main() {
       expect(saves, 1);
     });
 
-    test('setEnabled rolls back when persistence fails', () async {
+    test('setEnabled rolls back and throws when persistence fails', () async {
       final controller = AutoPauseSettingsController(
         repository: AutoPauseSettingsRepository(
           preferences: AppPreferencesStore(
@@ -87,7 +88,7 @@ void main() {
       );
       addTearDown(controller.dispose);
 
-      await controller.setEnabled(false);
+      await expectLater(controller.setEnabled(false), throwsSettingSaveFailed);
 
       expect(controller.enabled, isTrue);
       expect(saves, 0);
@@ -121,18 +122,42 @@ void main() {
       },
     );
 
-    test('setDelaySeconds rolls back when persistence fails', () async {
-      final controller = AutoPauseSettingsController(
-        repository: AutoPauseSettingsRepository(
-          preferences: AppPreferencesStore(
-            backend: _ThrowingPreferencesBackend(),
+    test(
+      'setDelaySeconds rolls back and throws when persistence fails',
+      () async {
+        final controller = AutoPauseSettingsController(
+          repository: AutoPauseSettingsRepository(
+            preferences: AppPreferencesStore(
+              backend: _ThrowingPreferencesBackend(),
+            ),
           ),
-        ),
-        onSaved: () async => saves++,
-      );
-      addTearDown(controller.dispose);
+          onSaved: () async => saves++,
+        );
+        addTearDown(controller.dispose);
 
-      await controller.setDelaySeconds(30);
+        await expectLater(
+          controller.setDelaySeconds(30),
+          throwsSettingSaveFailed,
+        );
+
+        expect(
+          controller.delaySeconds,
+          AutoPauseSettingsRepository.defaultDelaySeconds,
+        );
+        expect(saves, 0);
+      },
+    );
+
+    test('two quick saves that fail go back to the stored delay', () async {
+      final controller = buildController();
+      addTearDown(controller.dispose);
+      await controller.load();
+      preferences.failWrites = true;
+
+      await Future.wait([
+        controller.setDelaySeconds(30),
+        expectLater(controller.setDelaySeconds(60), throwsSettingSaveFailed),
+      ]);
 
       expect(
         controller.delaySeconds,

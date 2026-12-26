@@ -285,6 +285,9 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie można zapisać w bezpiecznym magazynie. Magazyn urządzenia może być niedostępny.';
 
   @override
+  String get errorSettingSaveFailed => 'Nie udało się zapisać tego ustawienia';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Serwer zwrócił nieoczekiwaną odpowiedź';
 

@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "无法从安全存储中删除。您的设备存储可能不可用。",
   "errorSecureStorageReadFailed": "无法从安全存储中读取。您的设备存储可能不可用。",
   "errorSecureStorageWriteFailed": "无法写入安全存储。您的设备存储可能不可用。",
+  "errorSettingSaveFailed": "无法保存此设置",
   "errorUnexpectedResponseFormat": "服务器返回了意外的响应",
   "errorUnsupportedHttpMethod": "不支持的 HTTP 方法",
   "errorUnsupportedHttpMethodWithDetails": "不支持的 HTTP 方法：{details}",

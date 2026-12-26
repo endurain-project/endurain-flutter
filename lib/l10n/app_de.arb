@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Löschen aus dem sicheren Speicher nicht möglich. Der Gerätespeicher ist möglicherweise nicht verfügbar.",
   "errorSecureStorageReadFailed": "Lesen aus dem sicheren Speicher nicht möglich. Der Gerätespeicher ist möglicherweise nicht verfügbar.",
   "errorSecureStorageWriteFailed": "Schreiben in den sicheren Speicher nicht möglich. Der Gerätespeicher ist möglicherweise nicht verfügbar.",
+  "errorSettingSaveFailed": "Diese Einstellung konnte nicht gespeichert werden",
   "errorUnexpectedResponseFormat": "Der Server hat eine unerwartete Antwort zurückgegeben",
   "errorUnsupportedHttpMethod": "Nicht unterstützte HTTP-Methode",
   "errorUnsupportedHttpMethodWithDetails": "Nicht unterstützte HTTP-Methode: {details}",

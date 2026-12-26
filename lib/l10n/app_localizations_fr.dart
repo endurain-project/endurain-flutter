@@ -286,6 +286,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'écrire dans le stockage sécurisé. Le stockage de l\'appareil est peut-être indisponible.';
 
   @override
+  String get errorSettingSaveFailed => 'Impossible d\'enregistrer ce réglage';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Le serveur a renvoyé une réponse inattendue';
 

@@ -282,6 +282,9 @@ class AppLocalizationsSr extends AppLocalizations {
       'Није могуће уписивати у безбедно складиште. Складиште уређаја можда није доступно.';
 
   @override
+  String get errorSettingSaveFailed => 'Није могуће сачувати ово подешавање';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Сервер је вратио неочекивани одговор';
 

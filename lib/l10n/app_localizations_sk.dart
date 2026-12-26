@@ -283,6 +283,9 @@ class AppLocalizationsSk extends AppLocalizations {
       'Do zabezpečeného úložiska nie je možné zapisovať. Úložisko zariadenia nemusí byť dostupné.';
 
   @override
+  String get errorSettingSaveFailed => 'Toto nastavenie sa nepodarilo uložiť';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Server vrátil neočakávanú odpoveď';
 

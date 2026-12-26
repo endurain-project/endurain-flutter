@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:endurain/core/constants/ui_constants.dart';
+import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/auto_pause_settings_controller.dart';
 import 'package:endurain/l10n/app_localizations.dart';
@@ -58,6 +59,9 @@ class _AutoPauseSettingsScreenState extends State<AutoPauseSettingsScreen>
     }
   }
 
+  Future<void> _save(Future<void> change) =>
+      DialogUtils.showErrorOnFailure(context, change);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -73,7 +77,9 @@ class _AutoPauseSettingsScreenState extends State<AutoPauseSettingsScreen>
                 title: l10n.activityAutoPauseToggleLabel,
                 subtitle: l10n.activityAutoPauseToggleDescription,
                 value: _controller.enabled,
-                onChanged: _controller.isLoaded ? _controller.setEnabled : null,
+                onChanged: _controller.isLoaded
+                    ? (enabled) => _save(_controller.setEnabled(enabled))
+                    : null,
               ),
             ],
           ),
@@ -95,7 +101,7 @@ class _AutoPauseSettingsScreenState extends State<AutoPauseSettingsScreen>
                   AdaptiveSelectableListTile(
                     title: l10n.activityAutoPauseDelayOptionLabel(seconds),
                     selected: _controller.delaySeconds == seconds,
-                    onTap: () => _controller.setDelaySeconds(seconds),
+                    onTap: () => _save(_controller.setDelaySeconds(seconds)),
                   ),
               ],
             ),

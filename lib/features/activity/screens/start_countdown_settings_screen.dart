@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:endurain/core/constants/ui_constants.dart';
+import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/features/activity/controllers/start_countdown_settings_controller.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
@@ -54,6 +55,9 @@ class _StartCountdownSettingsScreenState
     }
   }
 
+  Future<void> _save(Future<void> change) =>
+      DialogUtils.showErrorOnFailure(context, change);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -70,7 +74,9 @@ class _StartCountdownSettingsScreenState
                 title: l10n.startCountdownToggleLabel,
                 subtitle: l10n.startCountdownToggleDescription,
                 value: _controller.enabled,
-                onChanged: loaded ? _controller.setEnabled : null,
+                onChanged: loaded
+                    ? (enabled) => _save(_controller.setEnabled(enabled))
+                    : null,
               ),
             ],
           ),
@@ -83,7 +89,7 @@ class _StartCountdownSettingsScreenState
                   AdaptiveSelectableListTile(
                     title: l10n.startCountdownDurationOptionLabel(seconds),
                     selected: _controller.seconds == seconds,
-                    onTap: () => _controller.setSeconds(seconds),
+                    onTap: () => _save(_controller.setSeconds(seconds)),
                   ),
               ],
             ),
@@ -94,7 +100,8 @@ class _StartCountdownSettingsScreenState
                   title: l10n.startCountdownVoiceLabel,
                   subtitle: l10n.startCountdownVoiceDescription,
                   value: _controller.voiceEnabled,
-                  onChanged: _controller.setVoiceEnabled,
+                  onChanged: (enabled) =>
+                      _save(_controller.setVoiceEnabled(enabled)),
                 ),
               ],
             ),

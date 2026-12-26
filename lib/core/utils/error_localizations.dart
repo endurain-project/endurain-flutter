@@ -142,6 +142,7 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
       ServerVersion.minimumSupported.toString(),
     ),
     AppErrorCode.sessionExpired => l10n.errorSessionExpired,
+    AppErrorCode.settingSaveFailed => l10n.errorSettingSaveFailed,
     AppErrorCode.signInStepUnsupported => l10n.errorSignInStepUnsupported,
     AppErrorCode.signUpFailed => switch (error.statusCode) {
       403 => l10n.errorSignUpDisabled,

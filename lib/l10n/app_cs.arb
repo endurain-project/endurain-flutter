@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Ze zabezpečeného úložiště nelze odstranit. Úložiště zařízení nemusí být dostupné.",
   "errorSecureStorageReadFailed": "Ze zabezpečeného úložiště nelze číst. Úložiště zařízení nemusí být dostupné.",
   "errorSecureStorageWriteFailed": "Do zabezpečeného úložiště nelze zapisovat. Úložiště zařízení nemusí být dostupné.",
+  "errorSettingSaveFailed": "Toto nastavení se nepodařilo uložit",
   "errorUnexpectedResponseFormat": "Server vrátil neočekávanou odpověď",
   "errorUnsupportedHttpMethod": "Nepodporovaná metoda HTTP",
   "errorUnsupportedHttpMethodWithDetails": "Nepodporovaná metoda HTTP: {details}",

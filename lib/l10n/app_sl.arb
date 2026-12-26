@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Iz varne shrambe ni mogoče izbrisati. Shramba naprave morda ni na voljo.",
   "errorSecureStorageReadFailed": "Iz varne shrambe ni mogoče brati. Shramba naprave morda ni na voljo.",
   "errorSecureStorageWriteFailed": "V varno shrambo ni mogoče pisati. Shramba naprave morda ni na voljo.",
+  "errorSettingSaveFailed": "Te nastavitve ni bilo mogoče shraniti",
   "errorUnexpectedResponseFormat": "Strežnik je vrnil nepričakovan odgovor",
   "errorUnsupportedHttpMethod": "Nepodprta metoda HTTP",
   "errorUnsupportedHttpMethodWithDetails": "Nepodprta metoda HTTP: {details}",

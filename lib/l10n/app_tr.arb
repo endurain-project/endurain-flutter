@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Güvenli depolamadan silinemiyor. Cihaz depolamanız kullanılamıyor olabilir.",
   "errorSecureStorageReadFailed": "Güvenli depolamadan okunamıyor. Cihaz depolamanız kullanılamıyor olabilir.",
   "errorSecureStorageWriteFailed": "Güvenli depolamaya yazılamıyor. Cihaz depolamanız kullanılamıyor olabilir.",
+  "errorSettingSaveFailed": "Bu ayar kaydedilemedi",
   "errorUnexpectedResponseFormat": "Sunucu beklenmeyen bir yanıt döndürdü",
   "errorUnsupportedHttpMethod": "Desteklenmeyen HTTP yöntemi",
   "errorUnsupportedHttpMethodWithDetails": "Desteklenmeyen HTTP yöntemi: {details}",
