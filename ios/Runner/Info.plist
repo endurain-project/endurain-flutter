@@ -143,7 +143,8 @@
 	<true/>
 	<!-- App Review justification for each mode:
 	     - location: GPS track capture continues while an activity is recorded
-	       with the screen off (see CoreLocationActivityRecorder.swift).
+	       with the screen off (see LiveLocationSource.swift), and so does the
+	       countdown before it starts (see StartCountdownWarmUp.swift).
 	     - bluetooth-central: keeps a paired heart-rate/power/cadence sensor
 	       connected for the duration of that same recording.
 	     - audio: plays spoken distance/time/pace milestone announcements
