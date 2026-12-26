@@ -142,7 +142,7 @@ class HealthModule {
   );
 
   late final HealthAccessAdapter _accessAdapter = isMobilePlatform
-      ? HealthPackageAccessAdapter()
+      ? HealthPackageAccessAdapter(deviceInfo: _infra.deviceInfo)
       : const UnsupportedHealthAccessAdapter();
 
   /// Creates a route-owned controller of the Health access screen.

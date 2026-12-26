@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 
-/// Reads the device facts the diagnostics report header needs.
+/// Reads the device facts the diagnostics report header needs, and the iOS
+/// version for features that depend on it.
 ///
 /// Only an explicit allowlist of fields leaves this class. The plugin also
 /// exposes the name the user gave the device (`name`, e.g. "Jane's iPhone"),
@@ -26,6 +27,10 @@ class DeviceInfoService {
     }
     return const {};
   }
+
+  /// The major version of iOS on this device, such as 18. Only on iOS.
+  Future<int> iosMajorVersion() async =>
+      int.parse((await _plugin.iosInfo).systemVersion.split('.').first);
 
   @visibleForTesting
   static Map<String, Object?> androidSummary(AndroidDeviceInfo info) => {

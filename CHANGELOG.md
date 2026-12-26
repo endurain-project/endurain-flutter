@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - On the iPhone, the location updates that run during the start countdown now always end, at most a minute after the countdown. If starting the recording got stuck, they could go on in the background until the app was closed. Android already had this limit.
 - On the iPhone in dark mode, the icons on the green buttons of the map and recording screens (start, your location, and the switch between map and stats) are now dark, as on the other green buttons. They were white, which was hard to see.
 - When iOS asks whether Endurain may find devices on your local network, it now says why: to connect to a server on it, such as your Endurain server at home.
+- On the iPhone, the Health access screen now shows Distance as allowed only when Endurain may save the distance of every sport. It looked only at walking, running and cycling, so it could say "Allowed" while the distance of your swims, skiing, rowing, paddling or skating was not saved.
 
 ## [v0.15.1+32] - 2026-12-23
 

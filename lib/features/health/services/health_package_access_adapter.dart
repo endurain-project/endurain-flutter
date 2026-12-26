@@ -1,4 +1,5 @@
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/services/platform/device_info_service.dart';
 import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_data_kind.dart';
 import 'package:endurain/features/health/services/health_access_adapter.dart';
@@ -15,13 +16,16 @@ class HealthPackageAccessAdapter implements HealthAccessAdapter {
     Health? health,
     HealthConnectAccessChannel healthConnect =
         const HealthConnectAccessChannel(),
+    DeviceInfoService? deviceInfo,
     TargetPlatform Function()? targetPlatform,
   }) : _health = health ?? Health(),
        _healthConnect = healthConnect,
+       _deviceInfo = deviceInfo ?? DeviceInfoService(),
        _targetPlatform = targetPlatform ?? (() => defaultTargetPlatform);
 
   final Health _health;
   final HealthConnectAccessChannel _healthConnect;
+  final DeviceInfoService _deviceInfo;
   final TargetPlatform Function() _targetPlatform;
   Future<void>? _configureOnce;
 
@@ -81,12 +85,17 @@ class HealthPackageAccessAdapter implements HealthAccessAdapter {
   }
 
   /// HealthKit reports writing per type; a kind is allowed when all of its
-  /// types are.
+  /// types that this iOS version has are.
   Future<HealthDataAccessDetails> _healthKitWrites() async {
     await _ensureConfigured();
+    final hasIos18Types = await _deviceInfo.iosMajorVersion() >= 18;
     final allowed = <HealthDataKind>{};
-    for (final MapEntry(key: kind, value: types)
+    for (final MapEntry(key: kind, value: kindTypes)
         in healthKitKindTypes.entries) {
+      final types = [
+        for (final type in kindTypes)
+          if (hasIos18Types || !healthKitTypesSinceIos18.contains(type)) type,
+      ];
       final granted = await _health.hasPermissions(
         types,
         permissions: List.filled(types.length, HealthDataAccess.WRITE),

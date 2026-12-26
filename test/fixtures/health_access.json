@@ -42,7 +42,13 @@
       ],
       "distance": [
         "HKQuantityTypeIdentifierDistanceWalkingRunning",
-        "HKQuantityTypeIdentifierDistanceCycling"
+        "HKQuantityTypeIdentifierDistanceCycling",
+        "HKQuantityTypeIdentifierDistanceSwimming",
+        "HKQuantityTypeIdentifierDistanceDownhillSnowSports",
+        "HKQuantityTypeIdentifierDistanceRowing",
+        "HKQuantityTypeIdentifierDistancePaddleSports",
+        "HKQuantityTypeIdentifierDistanceCrossCountrySkiing",
+        "HKQuantityTypeIdentifierDistanceSkatingSports"
       ],
       "energy": [
         "HKQuantityTypeIdentifierActiveEnergyBurned"
