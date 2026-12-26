@@ -7,6 +7,7 @@ import 'package:endurain/core/diagnostics/diagnostics_storage.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/json_parsing.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 // Callers import this file for the whole diagnostics API.
@@ -53,11 +54,14 @@ abstract class DiagnosticsStore implements DiagnosticsRecorder {
   Future<void> flush();
 }
 
-/// The breadcrumb details that identify [error] without its message: its type,
-/// and for an [AppException] its code, HTTP status, and the type of its cause.
+/// What identifies [error] without its message: its type, for an
+/// [AppException] its code, HTTP status, and the type of its cause, and for a
+/// [PlatformException] the code its native side gave it.
 ///
-/// Messages are left out because they can carry server text or user data; the
-/// code and status are what a report reader needs to tell failures apart.
+/// Breadcrumbs, stored errors and crash reports all describe an error with
+/// this. Messages are left out because they can carry server text or user
+/// data, which no redaction pattern can recognize; the codes are what a report
+/// reader needs to tell failures apart.
 Map<String, Object?> diagnosticErrorDetails(Object error) {
   return {
     'type': error.runtimeType.toString(),
@@ -66,6 +70,7 @@ Map<String, Object?> diagnosticErrorDetails(Object error) {
       'status': ?error.statusCode,
       if (error.cause != null) 'cause': error.cause.runtimeType.toString(),
     },
+    if (error is PlatformException) 'code': error.code,
   };
 }
 
@@ -100,6 +105,8 @@ class DiagnosticsService implements DiagnosticsStore {
   final DateTime Function() _now;
   final int maxBreadcrumbs;
   final int maxErrors;
+
+  static const int _schemaVersion = 3;
 
   DiagnosticsStorage? _storage;
   bool _initialized = false;
@@ -138,6 +145,9 @@ class DiagnosticsService implements DiagnosticsStore {
     final payload = _storage!.readPayloadSync();
     _enabled = payload['enabled'] == true;
     _loadInMemory(payload);
+    if (_dropStoredErrorMessages()) {
+      _storage!.writeSync(DiagnosticsStorage.encode(_currentPayload()));
+    }
     _initialized = true;
   }
 
@@ -268,8 +278,7 @@ class DiagnosticsService implements DiagnosticsStore {
     _errors.add({
       'at': _now().toUtcIso8601(),
       'source': DiagnosticsSanitizer.text(source),
-      'type': DiagnosticsSanitizer.text(error.runtimeType.toString()),
-      'message': DiagnosticsSanitizer.text(error.toString(), maxLength: 800),
+      ...DiagnosticsSanitizer.details(diagnosticErrorDetails(error)),
       'stack': DiagnosticsSanitizer.text(
         stackTrace.toString(),
         maxLength: 8000,
@@ -354,12 +363,25 @@ class DiagnosticsService implements DiagnosticsStore {
         : const {};
   }
 
+  /// Removes the messages that reports before schema version 3 stored with
+  /// their errors, and returns whether there were any.
+  bool _dropStoredErrorMessages() {
+    var dropped = false;
+    for (final error in _errors) {
+      if (error is Map && error.containsKey('message')) {
+        error.remove('message');
+        dropped = true;
+      }
+    }
+    return dropped;
+  }
+
   bool get _hasContent => _breadcrumbs.isNotEmpty || _errors.isNotEmpty;
 
   /// Builds the on-disk payload from the current in-memory state.
   Map<String, Object?> _currentPayload() {
     return {
-      'schemaVersion': 2,
+      'schemaVersion': _schemaVersion,
       'app': 'Endurain',
       if (_enabled) 'enabled': true,
       if (_context.isNotEmpty) 'context': _context,

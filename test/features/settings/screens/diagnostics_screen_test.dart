@@ -103,8 +103,10 @@ void main() {
         {
           'at': '2026-06-01T12:30:00Z',
           'source': DiagnosticsSources.flutter,
-          'type': 'StateError',
-          'message': 'Something failed',
+          'type': 'AppException',
+          'code': 'tokenExchangeFailed',
+          'status': 403,
+          'cause': 'FormatException',
           'stack': 'stack',
         },
       ],
@@ -123,7 +125,16 @@ void main() {
       find.text(l10n.diagnosticsEventTitle(DiagnosticsEvents.activityStarted)),
       findsOneWidget,
     );
-    expect(find.text(l10n.diagnosticsErrorTitle('StateError')), findsOneWidget);
+    expect(
+      find.text(l10n.diagnosticsErrorTitle('AppException')),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        'code: tokenExchangeFailed, status: 403, cause: FormatException',
+      ),
+      findsOneWidget,
+    );
     await _scrollToDiagnosticsActions(tester, l10n);
     expect(find.text(l10n.diagnosticsCopy), findsOneWidget);
     expect(find.text(l10n.diagnosticsClear), findsOneWidget);

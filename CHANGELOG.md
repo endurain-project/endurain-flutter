@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - On the iPhone in dark mode, the icons on the green buttons of the map and recording screens (start, your location, and the switch between map and stats) are now dark, as on the other green buttons. They were white, which was hard to see.
 - When iOS asks whether Endurain may find devices on your local network, it now says why: to connect to a server on it, such as your Endurain server at home.
 - On the iPhone, the Health access screen now shows Distance as allowed only when Endurain may save the distance of every sport. It looked only at walking, running and cycling, so it could say "Allowed" while the distance of your swims, skiing, rowing, paddling or skating was not saved.
+- The diagnostics report and the crash reports, both off unless you turn them on, no longer contain the text of an error, which could include an answer from your server or your own data. They now give its type, code, HTTP status and place in the app's code. Error texts already in the report on your phone are removed when you open the updated app.
 
 ## [v0.15.1+32] - 2026-12-23
 

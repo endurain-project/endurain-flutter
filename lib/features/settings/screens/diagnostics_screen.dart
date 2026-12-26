@@ -260,8 +260,13 @@ class _DiagnosticsErrorsSection extends StatelessWidget {
       parts.add(formatLocalDateTime(context, at, includeSeconds: true));
     }
     parts.add(error.source);
-    if (error.message.isNotEmpty) {
-      parts.add(error.message);
+    final details = {
+      'code': ?error.code,
+      'status': ?error.status,
+      'cause': ?error.cause,
+    };
+    if (details.isNotEmpty) {
+      parts.add(_formatDetails(details));
     }
     return parts.join('\n');
   }
