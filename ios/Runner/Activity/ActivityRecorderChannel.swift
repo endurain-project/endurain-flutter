@@ -8,11 +8,10 @@ import Foundation
 ///
 /// Channel names, method names, and payload keys mirror
 /// `NativeActivityRecorderChannelContract` and the Android
-/// `ActivityRecorderChannel`. Lifecycle transitions (start/pause/resume/stop/
-/// discard) and Lap presses are owned here; point batches and collection
+/// `ActivityRecorderChannel`. The methods that act on the stored recording are
+/// `RecorderSessionCommands`; the spoken preview and countdown cues are in
+/// `ActivityRecorderChannel+Speech.swift`. Point batches and collection
 /// failures are emitted by the recorder via `ActivityRecorderCoordinator`.
-/// Drain/recover read from the durable `ActiveActivityStore`. The spoken
-/// preview and countdown cues are in `ActivityRecorderChannel+Speech.swift`.
 ///
 /// Every method that touches the recording runs as an operation of the
 /// recorder's pipeline, in the order Dart called it and in order with the
@@ -22,6 +21,7 @@ final class ActivityRecorderChannel:
     NSObject,
     @preconcurrency FlutterStreamHandler {
     private let recorder: CoreLocationActivityRecorder
+    private let session: RecorderSessionCommands
     private let startWarmUp: StartCountdownWarmUp
     private let liveActivity: WorkoutLiveActivity
     private let requestNotificationPermission: () async -> Bool
@@ -44,7 +44,9 @@ final class ActivityRecorderChannel:
         startWarmUp: StartCountdownWarmUp? = nil,
         requestNotificationPermission: @escaping () async -> Bool = RecordingNotices.requestAuthorization
     ) {
-        self.recorder = recorder ?? CoreLocationActivityRecorder(store: store)
+        let recorder = recorder ?? CoreLocationActivityRecorder(store: store)
+        self.recorder = recorder
+        self.session = RecorderSessionCommands(recorder: recorder)
         self.liveActivity = liveActivity ?? WorkoutLiveActivity()
         self.startWarmUp = startWarmUp ?? StartCountdownWarmUp()
         self.requestNotificationPermission = requestNotificationPermission
@@ -88,25 +90,25 @@ final class ActivityRecorderChannel:
     func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case ActivityRecorderChannel.methodStart:
-            pipeline.enqueue { await self.handleStart(call, result: result) }
+            pipeline.enqueue { await self.session.start(call, result: result) }
         case ActivityRecorderChannel.methodPause:
-            pipeline.enqueue { await self.handlePause(result: result) }
+            pipeline.enqueue { await self.session.pause(result: result) }
         case ActivityRecorderChannel.methodResume:
-            pipeline.enqueue { await self.handleResume(result: result) }
+            pipeline.enqueue { await self.session.resume(result: result) }
         case ActivityRecorderChannel.methodStop:
-            pipeline.enqueue { await self.handleStop(result: result) }
+            pipeline.enqueue { await self.session.stop(result: result) }
         case ActivityRecorderChannel.methodDiscard:
-            pipeline.enqueue { await self.handleDiscard(result: result) }
+            pipeline.enqueue { await self.session.discard(result: result) }
         case ActivityRecorderChannel.methodDrain:
-            pipeline.enqueue { await self.handleDrain(call, result: result) }
+            pipeline.enqueue { await self.session.drain(call, result: result) }
         case ActivityRecorderChannel.methodAppendSensorSample:
-            pipeline.enqueue { await self.handleAppendSensorSample(call, result: result) }
+            pipeline.enqueue { await self.session.appendSensorSample(call, result: result) }
         case ActivityRecorderChannel.methodDrainSensorSamples:
-            pipeline.enqueue { await self.handleDrainSensorSamples(call, result: result) }
+            pipeline.enqueue { await self.session.drainSensorSamples(call, result: result) }
         case ActivityRecorderChannel.methodMarkLap:
-            pipeline.enqueue { await self.handleMarkLap(call, result: result) }
+            pipeline.enqueue { await self.session.markLap(call, result: result) }
         case ActivityRecorderChannel.methodRecover:
-            pipeline.enqueue { result(await self.recorder.recoverActiveSession()?.toMap()) }
+            pipeline.enqueue { await self.session.recover(result: result) }
         case ActivityRecorderChannel.methodSpeakPreview:
             handleSpeakPreview(call, result: result)
         case ActivityRecorderChannel.methodSpeakCue:
@@ -128,306 +130,12 @@ final class ActivityRecorderChannel:
         }
     }
 
-    private func handleStart(_ call: FlutterMethodCall, result: @escaping FlutterResult) async {
-        let arguments = call.arguments as? [String: Any]
-        if !isSupportedVersion(arguments) {
-            result(FlutterError(
-                code: ActivityRecorderChannel.errorVersion,
-                message: "Unsupported payload version",
-                details: nil
-            ))
-            return
-        }
-        guard
-            let localSessionId = arguments?["localSessionId"] as? String,
-            !localSessionId.isEmpty
-        else {
-            result(FlutterError(
-                code: ActivityRecorderChannel.errorArgs,
-                message: "Missing localSessionId",
-                details: nil
-            ))
-            return
-        }
-        if await store.hasRecoverableData() {
-            result(FlutterError(
-                code: ActivityRecorderChannel.errorState,
-                message: "A recoverable session already exists",
-                details: nil
-            ))
-            return
-        }
-        let activityType = (arguments?["activityType"] as? String) ?? ""
-        let startedAt = (arguments?["startedAt"] as? String) ?? IsoTime.nowUtc()
-        let connectionOrigin = arguments?["connectionOrigin"] as? String
-        let connectionProfileId = arguments?["connectionProfileId"] as? String
-        let heartRateDeviceId = arguments?["hrDeviceId"] as? String
-        let powerDeviceId = arguments?["powerDeviceId"] as? String
-        let cadenceDeviceId = arguments?["cadenceDeviceId"] as? String
-        // Default conservatively (disabled) if omitted by an older Dart build.
-        let autoPauseEnabled = (arguments?["autoPauseEnabled"] as? Bool) ?? false
-        let autoPauseDelaySeconds = JsonScalar.int(arguments?["autoPauseDelaySeconds"]) ?? 5
-        let audioAnnouncements = arguments?["audioAnnouncements"] as? [String: Any]
-
-        let session = ActiveActivitySessionData(
-            localSessionId: localSessionId,
-            activityType: activityType,
-            status: ActiveActivitySessionData.statusRecording,
-            startedAt: startedAt,
-            connectionOrigin: connectionOrigin,
-            connectionProfileId: connectionProfileId,
-            heartRateDeviceId: heartRateDeviceId,
-            powerDeviceId: powerDeviceId,
-            cadenceDeviceId: cadenceDeviceId,
-            currentSegmentIndex: 0,
-            autoPauseEnabled: autoPauseEnabled,
-            autoPauseDelaySeconds: autoPauseDelaySeconds
-        )
-        guard await persistSession(session, result: result) else {
-            return
-        }
-        if let announcementState = AnnouncementStateData.fromStartArguments(audioAnnouncements) {
-            await store.saveAnnouncementState(announcementState)
-        }
-
-        if !(await recorder.startCollection()) {
-            // Collection never started, so no point was ever captured. Clear the
-            // store rather than persisting an empty `failed` session: leaving it
-            // behind makes `hasRecoverableData()` true forever, so every later
-            // `start` is rejected with `invalid_state` and recording stays
-            // broken until the app is relaunched.
-            guard await clearStore(result: result) else {
-                return
-            }
-            result(FlutterError(
-                code: ActivityRecorderChannel.errorService,
-                message: "Unable to start recorder",
-                details: nil
-            ))
-            return
-        }
-
-        pipeline.events.emitSession(
-            type: ActivityRecorderCoordinator.eventStarted,
-            session: session
-        )
-        result(nil)
-    }
-
-    private func handlePause(result: @escaping FlutterResult) async {
-        guard let session = await store.loadSession() else {
-            result(FlutterError(
-                code: ActivityRecorderChannel.errorState,
-                message: "No active session",
-                details: nil
-            ))
-            return
-        }
-        let nowMillis = Int64(Date().timeIntervalSince1970 * 1000)
-        let updated = session.copyWith(
-            status: ActiveActivitySessionData.statusPaused,
-            pausedAt: .some(IsoTime.format(Date(timeIntervalSince1970: Double(nowMillis) / 1000))),
-            elapsedDurationSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: nowMillis),
-            pausedAutomatically: false
-        )
-        guard await persistSession(updated, result: result) else {
-            return
-        }
-        await recorder.stopCollection()
-        pipeline.events.emitSession(
-            type: ActivityRecorderCoordinator.eventPaused,
-            session: updated
-        )
-        result(nil)
-    }
-
-    private func handleResume(result: @escaping FlutterResult) async {
-        guard let session = await store.loadSession() else {
-            result(FlutterError(
-                code: ActivityRecorderChannel.errorState,
-                message: "No active session",
-                details: nil
-            ))
-            return
-        }
-        let nowMillis = Int64(Date().timeIntervalSince1970 * 1000)
-        let updated = session.copyWith(
-            status: ActiveActivitySessionData.statusRecording,
-            resumedAt: .some(IsoTime.format(Date(timeIntervalSince1970: Double(nowMillis) / 1000))),
-            pausedAt: .some(nil),
-            pausedAutomatically: false
-        )
-        guard await persistSession(updated, result: result) else {
-            return
-        }
-        if !(await recorder.resumeCollection(nowMillis: nowMillis)) {
-            // The recorder already reported why (location access). The
-            // recording itself is intact, so the paused session goes back,
-            // as on Android, and can be resumed once access is back.
-            guard await persistSession(session, result: result) else {
-                return
-            }
-            result(FlutterError(
-                code: ActivityRecorderChannel.errorService,
-                message: "Unable to resume recorder",
-                details: nil
-            ))
-            return
-        }
-        pipeline.events.emitSession(
-            type: ActivityRecorderCoordinator.eventResumed,
-            session: updated
-        )
-        result(nil)
-    }
-
-    private func handleStop(result: @escaping FlutterResult) async {
-        let session = await store.loadSession()
-        await recorder.stopCollection()
-        guard let session = session else {
-            result(nil)
-            return
-        }
-        let nowMillis = Int64(Date().timeIntervalSince1970 * 1000)
-        let updated = session.copyWith(
-            status: ActiveActivitySessionData.statusCompleted,
-            endedAt: .some(IsoTime.format(Date(timeIntervalSince1970: Double(nowMillis) / 1000))),
-            elapsedDurationSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: nowMillis)
-        )
-        guard await persistSession(updated, result: result) else {
-            return
-        }
-        pipeline.events.emitSession(
-            type: ActivityRecorderCoordinator.eventStopped,
-            session: updated
-        )
-        result(nil)
-    }
-
-    /// Records a Lap press on the recording or paused session and replies
-    /// with the session, unchanged when `LapMarks` ignores the press. The lap
-    /// is announced after the reply, in the same pipeline operation, so the
-    /// announcement state changes in order with the fixes.
-    private func handleMarkLap(_ call: FlutterMethodCall, result: @escaping FlutterResult) async {
-        guard isSupportedVersion(call.arguments as? [String: Any]) else {
-            result(FlutterError(code: Self.errorVersion, message: "Unsupported payload version", details: nil))
-            return
-        }
-        guard let session = await store.loadSession(), session.isActive else {
-            result(FlutterError(code: Self.errorState, message: "No active session", details: nil))
-            return
-        }
-        guard let marked = LapMarks.mark(session: session, nowMillis: LocationFixPolicy.nowMillis()) else {
-            result(session.toMap())
-            return
-        }
-        guard await persistSession(marked, result: result) else {
-            return
-        }
-        result(marked.toMap())
-        await recorder.announcements.announceLap(session: marked)
-    }
-
-    private func persistSession(
-        _ session: ActiveActivitySessionData,
-        result: FlutterResult
-    ) async -> Bool {
-        guard await pipeline.saveSession(session) else {
-            await recorder.stopCollection()
-            result(FlutterError(
-                code: ActivityRecorderChannel.errorStoreWrite,
-                message: "Unable to persist recording state",
-                details: nil
-            ))
-            return false
-        }
-        return true
-    }
-
-    private func handleDiscard(result: @escaping FlutterResult) async {
-        await recorder.stopCollection()
-        guard await clearStore(result: result) else {
-            return
-        }
-        pipeline.events.emitRecoverableStateChanged(nil)
-        result(nil)
-    }
-
-    private func clearStore(result: FlutterResult) async -> Bool {
-        guard await pipeline.clear() else {
-            result(FlutterError(
-                code: Self.errorStoreWrite,
-                message: "Unable to remove recording data",
-                details: nil
-            ))
-            return false
-        }
-        return true
-    }
-
-    private func handleDrain(_ call: FlutterMethodCall, result: @escaping FlutterResult) async {
-        let arguments = call.arguments as? [String: Any]
-        guard isSupportedVersion(arguments) else {
-            result(FlutterError(code: Self.errorVersion, message: "Unsupported payload version", details: nil))
-            return
-        }
-        let sinceOffset = JsonScalar.int(arguments?["sinceOffset"]) ?? 0
-        guard let limit = JsonScalar.int(arguments?["limit"]), limit > 0 else {
-            result(FlutterError(code: Self.errorArgs, message: "Missing or invalid limit", details: nil))
-            return
-        }
-        do {
-            let points = try await store.readPoints(sinceOffset: sinceOffset, limit: limit).map { $0.toMap() }
-            result(points)
-        } catch {
-            result(FlutterError(
-                code: ActivityRecorderChannel.errorStore,
-                message: "Unable to read persisted recording points",
-                details: nil
-            ))
-        }
-    }
-
-    private func handleAppendSensorSample(_ call: FlutterMethodCall, result: @escaping FlutterResult) async {
-        let arguments = call.arguments as? [String: Any]
-        guard isSupportedVersion(arguments),
-              let localSessionId = arguments?["localSessionId"] as? String,
-              let payload = arguments?["sample"] as? [String: Any],
-              let sample = RecordedSensorSampleData.fromJson(payload) else {
-            result(FlutterError(code: Self.errorArgs, message: "Invalid sensor sample", details: nil))
-            return
-        }
-        do {
-            try await store.appendSensorSample(sample, localSessionId: localSessionId)
-            result(nil)
-        } catch ActiveActivityStore.SensorError.invalidSession {
-            result(FlutterError(code: Self.errorState, message: "Recording changed", details: nil))
-        } catch {
-            await recorder.stopAfterPersistenceFailure()
-            result(FlutterError(code: Self.errorStoreWrite, message: "Unable to persist sensor sample", details: nil))
-        }
-    }
-
-    private func handleDrainSensorSamples(_ call: FlutterMethodCall, result: @escaping FlutterResult) async {
-        let arguments = call.arguments as? [String: Any]
-        guard let localSessionId = arguments?["localSessionId"] as? String else {
-            result(FlutterError(code: Self.errorArgs, message: "Missing localSessionId", details: nil))
-            return
-        }
-        do {
-            result(try await store.readSensorSamples(localSessionId: localSessionId).map { $0.toMap() })
-        } catch ActiveActivityStore.SensorError.invalidSession {
-            result(FlutterError(code: Self.errorState, message: "Recording changed", details: nil))
-        } catch {
-            result(FlutterError(code: Self.errorStore, message: "Unable to read sensor samples", details: nil))
-        }
-    }
-
-    func isSupportedVersion(_ arguments: [String: Any]?) -> Bool {
+    /// Whether [arguments] carry this payload version, or none.
+    static func isSupportedVersion(_ arguments: [String: Any]?) -> Bool {
         guard let version = JsonScalar.int(arguments?["version"]) else {
             return true
         }
-        return version == ActivityRecorderChannel.payloadVersion
+        return version == payloadVersion
     }
 
     /// Shows the formatted distance and pace or speed of the recording on its
@@ -435,7 +143,7 @@ final class ActivityRecorderChannel:
     /// its writes. iOS only; the durable session is never changed.
     private func handleUpdateLiveActivity(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let arguments = call.arguments as? [String: Any]
-        guard isSupportedVersion(arguments),
+        guard Self.isSupportedVersion(arguments),
               let localSessionId = arguments?["localSessionId"] as? String,
               let metrics = WorkoutActivityAttributes.Metrics(channelArguments: arguments) else {
             result(FlutterError(code: Self.errorArgs, message: "Invalid Live Activity metrics", details: nil))
