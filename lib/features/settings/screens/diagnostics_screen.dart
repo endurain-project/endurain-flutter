@@ -48,10 +48,14 @@ class _DiagnosticsScreenState extends State<DiagnosticsScreen>
     unawaited(_controller.load());
   }
 
-  Future<void> _setEnabled(bool value) => _controller.setEnabled(value);
+  Future<void> _setEnabled(bool value) =>
+      DialogUtils.showErrorOnFailure(context, _controller.setEnabled(value));
 
   Future<void> _setCrashReportingEnabled(bool value) =>
-      _controller.setCrashReportingEnabled(value);
+      DialogUtils.showErrorOnFailure(
+        context,
+        _controller.setCrashReportingEnabled(value),
+      );
 
   Future<void> _copyReport(DiagnosticsReport report) async {
     final l10n = AppLocalizations.of(context)!;

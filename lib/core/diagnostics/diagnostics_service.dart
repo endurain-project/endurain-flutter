@@ -39,6 +39,8 @@ abstract class DiagnosticsStore implements DiagnosticsRecorder {
   /// Enables or disables local diagnostics collection and persists the choice.
   ///
   /// Disabling discards any stored report so it stops occupying device storage.
+  /// Throws [AppErrorCode.settingSaveFailed], and keeps the earlier choice,
+  /// when this one could not be stored.
   Future<void> setEnabled(bool enabled);
 
   void recordFlutterErrorSync(FlutterErrorDetails details);
@@ -177,16 +179,23 @@ class DiagnosticsService implements DiagnosticsStore {
     if (enabled) {
       // Persist the opt-in synchronously so a restart before any event still
       // reports diagnostics as enabled.
-      _writeSync();
+      if (!_writeSync()) {
+        _enabled = false;
+        throw const AppException(AppErrorCode.settingSaveFailed);
+      }
     } else {
       // Let any in-flight async flush settle, then discard the stored report
-      // so disabled diagnostics free device storage.
+      // so disabled diagnostics free device storage. The opt-in is stored in
+      // the report, so it stands while the report cannot be deleted.
       await _activeFlush;
+      if (!storage.deleteAll()) {
+        _enabled = true;
+        throw const AppException(AppErrorCode.settingSaveFailed);
+      }
       _breadcrumbs.clear();
       _errors.clear();
       _dirty = false;
       _lastUpdatedAt = null;
-      storage.deleteAll();
     }
   }
 
@@ -393,14 +402,14 @@ class DiagnosticsService implements DiagnosticsStore {
   }
 
   /// Writes the current state synchronously (see [DiagnosticsStorage.writeSync]).
-  void _writeSync() {
+  bool _writeSync() {
     final storage = _storage;
     if (storage == null) {
-      return;
+      return false;
     }
     _lastUpdatedAt = _now();
     _syncWriteGeneration++;
-    storage.writeSync(DiagnosticsStorage.encode(_currentPayload()));
+    return storage.writeSync(DiagnosticsStorage.encode(_currentPayload()));
   }
 
   /// Kicks a coalesced async flush for buffered breadcrumbs.

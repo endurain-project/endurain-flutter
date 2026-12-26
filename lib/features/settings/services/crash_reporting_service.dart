@@ -1,4 +1,5 @@
 import 'package:endurain/core/diagnostics/crash_reporter.dart';
+import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/settings/repositories/crash_reporting_settings_repository.dart';
 
 /// Coordinates opt-in remote crash reporting.
@@ -57,11 +58,21 @@ class CrashReportingService {
     }
   }
 
-  /// Toggles the opt-in and (de)activates the transport to match.
+  /// Stores the opt-in, then (de)activates the transport to match.
+  ///
+  /// Throws [AppErrorCode.settingSaveFailed], and keeps the earlier choice,
+  /// when this one could not be stored: it would be back after a restart.
   Future<void> setEnabled(bool enabled) async {
-    await load();
+    try {
+      await load();
+      await _settings.setEnabled(enabled);
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(
+        AppException(AppErrorCode.settingSaveFailed, cause: error),
+        stackTrace,
+      );
+    }
     _enabled = enabled;
-    await _settings.setEnabled(enabled);
     await _applyReporterState();
   }
 

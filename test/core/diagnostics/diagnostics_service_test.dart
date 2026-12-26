@@ -7,6 +7,8 @@ import 'package:endurain/core/models/app_exception.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/setting_save_failure.dart';
+
 void main() {
   group('DiagnosticsService', () {
     late Directory tempDirectory;
@@ -340,6 +342,44 @@ void main() {
       expect(await second.readReport(), isNotNull);
     });
 
+    test('stays off and throws when turning it on cannot be stored', () async {
+      final service = createService();
+      await service.initialize();
+      // A directory in its place makes the write of the report fail.
+      Directory('${privateDirectory().path}/endurain_diagnostics.json.sync.tmp')
+          .createSync();
+
+      await expectLater(service.setEnabled(true), throwsSettingSaveFailed);
+
+      expect(service.isEnabled, isFalse);
+      service.recordBreadcrumbSync(DiagnosticsEvents.activityStarted);
+      expect(await service.readReport(), isNull);
+    });
+
+    test('stays on and throws when the report cannot be deleted', () async {
+      final first = createService();
+      await first.initialize();
+      await first.setEnabled(true);
+      first.recordBreadcrumbSync(DiagnosticsEvents.activityStarted);
+      await first.flush();
+      final service = createService();
+      await IOOverrides.runZoned(
+        service.initialize,
+        createFile: (path) => path.endsWith('endurain_diagnostics.json')
+            ? _UndeletableFile(path)
+            : Zone.root.run(() => File(path)),
+      );
+
+      await expectLater(service.setEnabled(false), throwsSettingSaveFailed);
+
+      expect(service.isEnabled, isTrue);
+      final report = await service.readReport();
+      expect(
+        report?.breadcrumbs.single.event,
+        DiagnosticsEvents.activityStarted,
+      );
+    });
+
     test('buffers breadcrumbs and persists them to disk on flush', () async {
       final first = createService();
       await first.initialize();
@@ -653,4 +693,25 @@ class _RedactionCase {
   final String input;
   final List<String> mustNotContain;
   final String mustContain;
+}
+
+/// The report file on a device that refuses to delete it.
+class _UndeletableFile extends Fake implements File {
+  _UndeletableFile(this.path) : _file = Zone.root.run(() => File(path));
+
+  final File _file;
+
+  @override
+  final String path;
+
+  @override
+  bool existsSync() => _file.existsSync();
+
+  @override
+  String readAsStringSync({Encoding encoding = utf8}) =>
+      _file.readAsStringSync(encoding: encoding);
+
+  @override
+  void deleteSync({bool recursive = false}) =>
+      throw FileSystemException('Cannot delete file', path);
 }
