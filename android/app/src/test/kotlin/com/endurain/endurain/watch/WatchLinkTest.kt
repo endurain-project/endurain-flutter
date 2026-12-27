@@ -191,20 +191,15 @@ class WatchTransportChannelTest {
     }
 
     @Test
-    fun drainsReadableEnvelopesAfterPullingFromTheLink() {
+    fun listsTheWaitingFilesAfterPullingFromTheLink() {
         link.pending = mapOf("good" to envelope("good"))
+        // Dart decides what it can read, so this one is listed too.
         inbox.save("{broken".toByteArray(), "broken")
 
-        @Suppress("UNCHECKED_CAST")
-        val handoffs = call("drainHandoffs", mapOf("version" to WatchProtocol.PAYLOAD_VERSION)).value as List<Map<String, Any?>>
+        val paths = call("pendingHandoffs", mapOf("version" to WatchProtocol.PAYLOAD_VERSION)).value as List<*>
 
-        assertEquals(1, handoffs.size)
-        @Suppress("UNCHECKED_CAST")
-        val session = handoffs.single()["session"] as Map<String, Any?>
-        assertEquals("good", session["localSessionId"])
-        assertTrue((handoffs.single()["points"] as List<*>).isEmpty())
-        // The unreadable one stays for a later app version.
-        assertEquals(2, inbox.entries().size)
+        assertEquals(inbox.entries().map { it.file.path }, paths)
+        assertEquals(setOf(String(envelope("good")), "{broken"), paths.map { File(it as String).readText() }.toSet())
     }
 
     @Test

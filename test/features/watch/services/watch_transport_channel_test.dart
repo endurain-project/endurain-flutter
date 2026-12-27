@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/models/measurement_system.dart';
@@ -39,23 +40,61 @@ void main() {
   });
 
   group('MethodChannelWatchTransport', () {
-    test('drains handoffs and skips unreadable envelopes', () async {
+    test('lists the files of the waiting handoffs', () async {
       messenger.setMockMethodCallHandler(methodChannel, (call) async {
-        if (call.method == WatchTransportChannelContract.drainHandoffs) {
-          return <Object?>[
-            handoffPayload('session_1'),
-            {'version': 999, 'source': 'wearOs'},
-            'not-a-map',
-          ];
-        }
-        return null;
+        expect(call.method, WatchTransportChannelContract.pendingHandoffs);
+        expect(call.arguments, {
+          WatchTransportChannelContract.argVersion:
+              WatchTransportChannelContract.payloadVersion,
+        });
+        return ['/inbox/1.json', '/inbox/2.json'];
       });
 
-      final transport = MethodChannelWatchTransport();
-      final handoffs = await transport.drainPendingHandoffs();
+      expect(await MethodChannelWatchTransport().pendingHandoffs(), [
+        '/inbox/1.json',
+        '/inbox/2.json',
+      ]);
+    });
 
-      expect(handoffs, hasLength(1));
-      expect(handoffs.single.sessionId, 'session_1');
+    group('reading a handoff file', () {
+      late Directory inbox;
+
+      setUp(
+        () => inbox = Directory.systemTemp.createTempSync('watch_transport'),
+      );
+      tearDown(() => inbox.deleteSync(recursive: true));
+
+      String file(String text) =>
+          (File('${inbox.path}/handoff.json')..writeAsStringSync(text)).path;
+
+      test('returns its session', () async {
+        final handoff = await MethodChannelWatchTransport().readHandoff(
+          file(jsonEncode(handoffPayload('session_1'))),
+        );
+
+        expect(handoff!.sessionId, 'session_1');
+        expect(handoff.points, hasLength(1));
+      });
+
+      for (final (name, text) in [
+        ('from a newer watch app', '{"version": 999, "source": "wearOs"}'),
+        ('that is not JSON', '{broken'),
+        ('that is not an object', '[]'),
+      ]) {
+        test('returns none for one $name, and keeps it', () async {
+          final path = file(text);
+
+          expect(await MethodChannelWatchTransport().readHandoff(path), isNull);
+          expect(File(path).existsSync(), isTrue);
+        });
+      }
+
+      test('reports a file that cannot be read', () async {
+        await expectLater(
+          MethodChannelWatchTransport().readHandoff('${inbox.path}/gone.json'),
+          throwsA(isA<FileSystemException>()),
+        );
+      });
     });
 
     test('sends the auto-pause settings, units, splits and favorites to the '
@@ -246,7 +285,7 @@ void main() {
       // MissingPluginException, which the adapter must absorb.
       final transport = MethodChannelWatchTransport();
 
-      expect(await transport.drainPendingHandoffs(), isEmpty);
+      expect(await transport.pendingHandoffs(), isEmpty);
       expect(await transport.events.toList(), isEmpty);
       await expectLater(transport.acknowledgeHandoff('session_1'), completes);
       await expectLater(transport.discardHandoffs(), completes);

@@ -10,9 +10,6 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
-import org.json.JSONArray
-import org.json.JSONException
-import org.json.JSONObject
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -20,7 +17,7 @@ import java.util.concurrent.Executors
  * Serves the Dart `WatchTransportChannelContract` from a [WatchLink] and the
  * phone's durable inbox.
  *
- * Methods: `linkStatus`, `drainHandoffs`, `acknowledgeHandoff`,
+ * Methods: `linkStatus`, `pendingHandoffs`, `acknowledgeHandoff`,
  * `discardHandoffs` and `publishSettings`, each with a `version` argument that
  * must match [WatchProtocol.PAYLOAD_VERSION].
  * Events: `linkStatusChanged` and `handoffAvailable`.
@@ -68,20 +65,11 @@ class WatchTransportChannel(
         }
         when (call.method) {
             "linkStatus" -> runInBackground(result) { link.linkStatus() }
-            "drainHandoffs" ->
-                executor.execute {
-                    val handoffs =
-                        try {
-                            link.pullPendingHandoffs(inbox)
-                            readInbox(inbox)
-                        } catch (error: Exception) {
-                            Log.w(TAG, "Could not read the watch inbox", error)
-                            mainHandler.post {
-                                result.error(ERROR_STORE_READ_FAILED, "Could not read the watch inbox", null)
-                            }
-                            return@execute
-                        }
-                    mainHandler.post { result.success(handoffs) }
+            "pendingHandoffs" ->
+                runInBackground(result) {
+                    link.pullPendingHandoffs(inbox)
+                    // Dart reads the files itself, one at a time.
+                    inbox.entries().map { it.file.path }
                 }
             "discardHandoffs" ->
                 runInBackground(result) {
@@ -180,33 +168,6 @@ class WatchTransportChannel(
         const val ERROR_UNSUPPORTED_VERSION = "unsupported_version"
         const val ERROR_STORE_READ_FAILED = "store_read_failed"
         private val KNOWN_METHODS =
-            setOf("linkStatus", "drainHandoffs", "acknowledgeHandoff", "discardHandoffs", "publishSettings")
-
-        /**
-         * Every readable envelope in [inbox], as plain maps and lists the
-         * Flutter codec accepts. An unreadable file is left in place (and
-         * skipped) so a later app version can still read it.
-         */
-        fun readInbox(inbox: HandoffFileStore): List<Map<String, Any?>> =
-            inbox.entries().mapNotNull { entry ->
-                try {
-                    toMap(JSONObject(entry.file.readText()))
-                } catch (_: JSONException) {
-                    null
-                } catch (_: java.io.IOException) {
-                    null
-                }
-            }
-
-        fun toMap(json: JSONObject): Map<String, Any?> =
-            json.keys().asSequence().associateWith { key -> toPlain(json.get(key)) }
-
-        private fun toPlain(value: Any?): Any? =
-            when (value) {
-                JSONObject.NULL -> null
-                is JSONObject -> toMap(value)
-                is JSONArray -> (0 until value.length()).map { toPlain(value.get(it)) }
-                else -> value
-            }
+            setOf("linkStatus", "pendingHandoffs", "acknowledgeHandoff", "discardHandoffs", "publishSettings")
     }
 }

@@ -714,17 +714,26 @@ final class WatchConnectivityBridgeTests: XCTestCase {
         XCTAssertEqual(Set(bridge.pendingAcknowledgements()), ["good", "broken"])
     }
 
-    func testReadInboxReturnsReadableEnvelopesOnly() throws {
-        try bridge.inbox.save(envelope(sessionId: "good"), sessionId: "good")
+    @MainActor
+    func testListsTheFilesOfTheWaitingSessions() async throws {
+        let good = envelope(sessionId: "good")
+        try bridge.inbox.save(good, sessionId: "good")
+        // Dart decides what it can read, so this one is listed too.
         try bridge.inbox.save(Data("{broken".utf8), sessionId: "broken")
+        let channel = WatchTransportChannel(bridge: bridge)
 
-        let handoffs = try WatchTransportChannel.readInbox(bridge.inbox).get()
+        let paths = await withCheckedContinuation { continuation in
+            channel.handle(FlutterMethodCall(
+                methodName: "pendingHandoffs",
+                arguments: ["version": WatchProtocol.payloadVersion]
+            )) { continuation.resume(returning: $0 as? [String]) }
+        }
 
-        XCTAssertEqual(handoffs.count, 1)
-        let session = try XCTUnwrap(handoffs.first?["session"] as? [String: Any])
-        XCTAssertEqual(session["localSessionId"] as? String, "good")
-        // The unreadable one stays for a later app version.
-        XCTAssertEqual(try bridge.inbox.entries().count, 2)
+        XCTAssertEqual(paths, try bridge.inbox.entries().map { $0.url.path })
+        XCTAssertEqual(
+            Set(try XCTUnwrap(paths).map { try Data(contentsOf: URL(fileURLWithPath: $0)) }),
+            [good, Data("{broken".utf8)]
+        )
     }
 
     func testLeavesASessionFromANewerWatchAppUnprocessedAndUnacknowledged() throws {
@@ -745,16 +754,6 @@ final class WatchConnectivityBridgeTests: XCTestCase {
 
         XCTAssertEqual(bridge.storeReceivedHandoff(fileURL: file, metadata: nil), .deferred)
         XCTAssertTrue(bridge.inbox.isEmpty)
-    }
-
-    func testDrainSkipsAStoredSessionFromANewerWatchApp() throws {
-        try bridge.inbox.save(
-            envelope(sessionId: "newer", version: WatchProtocol.payloadVersion + 1),
-            sessionId: "newer"
-        )
-
-        XCTAssertTrue(try WatchTransportChannel.readInbox(bridge.inbox).get().isEmpty)
-        XCTAssertEqual(try bridge.inbox.entries().count, 1)
     }
 
     func testAcceptsOlderAndUnversionedPayloads() {

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:endurain/app.dart';
@@ -37,7 +38,7 @@ void main() {
   ];
 
   late Directory directory;
-  late List<Object?> handoffs;
+  late List<String> handoffs;
   late int requests;
 
   setUpAll(
@@ -86,7 +87,7 @@ void main() {
         watch,
         (call) async => switch (call.method) {
           WatchTransportChannelContract.linkStatus => 'connected',
-          WatchTransportChannelContract.drainHandoffs => handoffs,
+          WatchTransportChannelContract.pendingHandoffs => handoffs,
           _ => null,
         },
       );
@@ -119,21 +120,38 @@ void main() {
     }
   }
 
-  Map<String, Object?> wearWorkout(String id) => {
-    'version': WatchSessionHandoff.currentPayloadVersion,
-    'source': 'wearOs',
-    'session': {
-      'localSessionId': id,
-      'activityType': 'run',
-      'status': 'completed',
-      'startedAt': '2026-06-03T09:00:00.000Z',
-      'endedAt': '2026-06-03T09:00:05.000Z',
-    },
-    'points': [
-      {'t': '2026-06-03T09:00:00.000Z', 'lat': 41.0, 'lon': -8.0, 'seg': 0},
-      {'t': '2026-06-03T09:00:05.000Z', 'lat': 41.001, 'lon': -8.0, 'seg': 0},
-    ],
-  };
+  /// The inbox file of a Wear OS workout.
+  String wearWorkout(String id) {
+    final file = File('${directory.path}/$id.json')
+      ..writeAsStringSync(
+        jsonEncode({
+          'version': WatchSessionHandoff.currentPayloadVersion,
+          'source': 'wearOs',
+          'session': {
+            'localSessionId': id,
+            'activityType': 'run',
+            'status': 'completed',
+            'startedAt': '2026-06-03T09:00:00.000Z',
+            'endedAt': '2026-06-03T09:00:05.000Z',
+          },
+          'points': [
+            {
+              't': '2026-06-03T09:00:00.000Z',
+              'lat': 41.0,
+              'lon': -8.0,
+              'seg': 0,
+            },
+            {
+              't': '2026-06-03T09:00:05.000Z',
+              'lat': 41.001,
+              'lon': -8.0,
+              'seg': 0,
+            },
+          ],
+        }),
+      );
+    return file.path;
+  }
 
   test('asks when a Wear OS workout arrives while the app is open', () async {
     putApp(AppLifecycleState.resumed);

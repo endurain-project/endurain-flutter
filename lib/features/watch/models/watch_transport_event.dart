@@ -6,7 +6,7 @@ enum WatchTransportEventType {
   linkStatusChanged,
 
   /// The native side holds at least one pending session handoff. The phone
-  /// responds by calling `WatchTransportAdapter.drainPendingHandoffs`.
+  /// responds by calling `WatchTransportAdapter.pendingHandoffs`.
   handoffAvailable,
 }
 

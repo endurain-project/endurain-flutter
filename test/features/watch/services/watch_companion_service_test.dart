@@ -52,9 +52,9 @@ class FakeWatchTransport implements WatchTransportAdapter {
   Stream<WatchTransportEvent> get events => controller.stream;
 
   @override
-  Future<List<WatchSessionHandoff>> drainPendingHandoffs() async {
+  Future<List<String>> pendingHandoffs() async {
     drainCount++;
-    final snapshot = handoffs;
+    final snapshot = [for (final handoff in handoffs) handoff.sessionId];
     final gate = drainGate;
     if (gate != null) {
       await gate.future;
@@ -63,6 +63,26 @@ class FakeWatchTransport implements WatchTransportAdapter {
       throw StateError('drain failed');
     }
     return snapshot;
+  }
+
+  /// Sessions, by id, this app version cannot read.
+  Set<String> unreadable = const {};
+
+  /// Sessions, by id, whose file cannot be read.
+  Set<String> failing = const {};
+
+  /// The reads and acknowledgements, in order.
+  final List<String> log = <String>[];
+
+  @override
+  Future<WatchSessionHandoff?> readHandoff(String path) async {
+    log.add('read $path');
+    if (failing.contains(path)) {
+      throw FileSystemException('unreadable', path);
+    }
+    return unreadable.contains(path)
+        ? null
+        : handoffs.firstWhere((handoff) => handoff.sessionId == path);
   }
 
   final List<WatchSettings> publishedSettings = <WatchSettings>[];
@@ -79,6 +99,7 @@ class FakeWatchTransport implements WatchTransportAdapter {
   @override
   Future<void> acknowledgeHandoff(String sessionId) async {
     acknowledged.add(sessionId);
+    log.add('acknowledge $sessionId');
     if (!_firstAcknowledgement.isCompleted) _firstAcknowledgement.complete();
   }
 
@@ -273,6 +294,63 @@ void main() {
     expect(summary.failed, 0);
     expect(transport.acknowledged, ['watch_session_1']);
     expect(uploadDrains, 1);
+    await service.dispose();
+  });
+
+  // A long workout takes tens of MB, so the waiting ones must not be held in
+  // memory together.
+  test('reads a session only once the one before it is stored', () async {
+    final transport = FakeWatchTransport(
+      handoffs: [
+        buildHandoff(sessionId: 'first'),
+        buildHandoff(sessionId: 'second'),
+      ],
+    );
+    final service = WatchCompanionService(
+      transport: transport,
+      ingestionService: ingestion,
+      readSettings: readSettings,
+    );
+
+    final summary = await service.syncPendingSessions();
+
+    expect(summary.ingested, 2);
+    expect(transport.log, [
+      'read first',
+      'acknowledge first',
+      'read second',
+      'acknowledge second',
+    ]);
+    await service.dispose();
+  });
+
+  test('a session it cannot read does not hold up the others', () async {
+    final transport =
+        FakeWatchTransport(
+            handoffs: [
+              buildHandoff(sessionId: 'newer app'),
+              buildHandoff(sessionId: 'bad file'),
+              buildHandoff(sessionId: 'good'),
+            ],
+          )
+          ..unreadable = {'newer app'}
+          ..failing = {'bad file'};
+    final diagnostics = RecordingDiagnostics();
+    final service = WatchCompanionService(
+      transport: transport,
+      ingestionService: ingestion,
+      readSettings: readSettings,
+      diagnostics: diagnostics,
+    );
+
+    final summary = await service.syncPendingSessions();
+
+    expect(summary.deferred, 1);
+    expect(summary.failed, 1);
+    expect(summary.ingested, 1);
+    // The other two stay queued for a later pass or app version.
+    expect(transport.acknowledged, ['good']);
+    expect(diagnostics.events, contains(DiagnosticsEvents.watchSyncFailed));
     await service.dispose();
   });
 
@@ -612,7 +690,7 @@ void main() {
     const transport = UnsupportedWatchTransport();
 
     expect(await transport.events.isEmpty, isTrue);
-    expect(await transport.drainPendingHandoffs(), isEmpty);
+    expect(await transport.pendingHandoffs(), isEmpty);
     await transport.acknowledgeHandoff('session_1');
     await transport.publishSettings(settings);
     await transport.dispose();
