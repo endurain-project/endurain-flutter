@@ -74,6 +74,7 @@
     <string name="gps_lost">GPS-signaali katosi</string>
     <string name="hr_unavailable">Syke ei ole saatavilla</string>
     <string name="auto_paused">Automaattisesti keskeytetty</string>
+    <string name="auto_pause_unavailable">Automaattinen tauko ei ole saatavilla tälle aktiviteetille</string>
     <string name="hr_not_recorded">Sykettä ei tallenneta: ei lupaa</string>
     <string name="distance_not_recorded">Matkaa ja nopeutta ei tallenneta: ei lupaa</string>
     <string name="restore_failed">Harjoitusta ei voitu tarkistaa. Yritä uudelleen napauttamalla OK.</string>

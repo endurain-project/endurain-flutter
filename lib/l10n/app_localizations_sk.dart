@@ -883,7 +883,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Aplikácia pre Wear OS toto nastavenie používa tiež. Pozastaví sa hneď, ako zastavíte, bez oneskorenia.';
+      'Aplikácia pre Wear OS toto nastavenie používa tiež. Pozastaví sa hneď, ako zastavíte, bez oneskorenia. Automatická pauza funguje len pri aktivitách, ktoré hodinky podporujú.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>

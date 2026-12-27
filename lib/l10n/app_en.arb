@@ -1109,9 +1109,9 @@
   "@activityAutoPauseDelayHelperText": {
     "description": "Helper text above the auto-pause delay options - Used in: auto_pause_settings_screen.dart"
   },
-  "activityAutoPauseWearOsNote": "The Wear OS app uses this setting too. It pauses as soon as you stop, without the delay.",
+  "activityAutoPauseWearOsNote": "The Wear OS app uses this setting too. It pauses as soon as you stop, without the delay. Auto-pause only works for activities the watch supports.",
   "@activityAutoPauseWearOsNote": {
-    "description": "Note that the Wear OS app follows the auto-pause setting, without the delay - Used in: auto_pause_settings_screen.dart"
+    "description": "Note that the Wear OS app follows the auto-pause setting, without the delay and only for the activities the watch supports - Used in: auto_pause_settings_screen.dart"
   },
   "activityAutoPauseAppleWatchNote": "The Apple Watch app uses these settings too.",
   "@activityAutoPauseAppleWatchNote": {

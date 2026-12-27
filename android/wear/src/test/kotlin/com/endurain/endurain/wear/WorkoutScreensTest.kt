@@ -383,6 +383,20 @@ class WorkoutScreensTest {
     }
 
     @Test
+    fun anUnavailableAutoPauseShowsOnlyWithoutAMorePressingNote() {
+        val state = activeState().let { it.copy(recording = it.recording!!.copy(autoPauseUnavailable = true)) }
+        showActive(state)
+        compose.onNode(hasText(string(R.string.auto_pause_unavailable))).assertExists()
+
+        assertEquals(
+            R.string.hr_unavailable,
+            workoutNote(state.copy(heartRateStatus = SensorStatus.UNAVAILABLE), ending = false),
+        )
+        val pausedByTheUser = state.copy(recording = state.recording!!.paused(System.currentTimeMillis()))
+        assertEquals(null, workoutNote(pausedByTheUser.copy(phase = WorkoutPhase.Active(paused = true)), ending = false))
+    }
+
+    @Test
     fun ambientModeShowsOnlyTheElapsedTime() {
         showActive(activeState(), ambient = AmbientState(isAmbient = true))
 

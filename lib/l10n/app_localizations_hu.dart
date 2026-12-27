@@ -892,7 +892,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'A Wear OS-alkalmazás is ezt a beállítást használja. Azonnal szünetel, amint megállsz, késleltetés nélkül.';
+      'A Wear OS-alkalmazás is ezt a beállítást használja. Azonnal szünetel, amint megállsz, késleltetés nélkül. Az automatikus szüneteltetés csak az óra által támogatott tevékenységeknél működik.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>

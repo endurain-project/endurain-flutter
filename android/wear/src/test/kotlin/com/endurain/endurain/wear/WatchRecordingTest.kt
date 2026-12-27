@@ -60,6 +60,16 @@ class WatchRecordingTest {
         assertEquals(false, WatchRecording.fromJson(older)?.autoPauseEnabled)
     }
 
+    // A workout the app returns to after a restart still says so.
+    @Test
+    fun anUnavailableAutoPauseRoundTripsAndOlderRecordingsLackIt() {
+        val recording = WatchRecording("s", WatchActivityType.RIDE, START, autoPauseUnavailable = true)
+        assertEquals(recording, WatchRecording.fromJson(JSONObject(recording.toJson().toString())))
+
+        val older = JSONObject().put("sessionId", "s").put("activityType", "ride").put("startedAt", START)
+        assertEquals(false, WatchRecording.fromJson(older)?.autoPauseUnavailable)
+    }
+
     @Test
     fun anAutomaticPauseIsKeptUntilTheResume() {
         val paused = WatchRecording("s", WatchActivityType.RUN, START).paused(START + 5_000, automatically = true)

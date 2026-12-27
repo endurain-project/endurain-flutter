@@ -885,7 +885,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Arī Wear OS lietotne izmanto šo iestatījumu. Tā pauzē, tiklīdz apstājaties, bez aizkaves.';
+      'Arī Wear OS lietotne izmanto šo iestatījumu. Tā pauzē, tiklīdz apstājaties, bez aizkaves. Automātiskā pauze darbojas tikai aktivitātēm, ko pulkstenis atbalsta.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>

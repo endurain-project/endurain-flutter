@@ -78,6 +78,7 @@
     <string name="gps_lost">GPS signal lost</string>
     <string name="hr_unavailable">Heart rate unavailable</string>
     <string name="auto_paused">Auto-paused</string>
+    <string name="auto_pause_unavailable">Auto-pause not available for this activity</string>
     <string name="hr_not_recorded">Heart rate not recorded: no permission</string>
     <string name="distance_not_recorded">Distance and speed not recorded: no permission</string>
     <string name="restore_failed">Couldn\'t check your workout. Tap OK to try again.</string>

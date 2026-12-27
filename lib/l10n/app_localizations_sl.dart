@@ -883,7 +883,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Tudi aplikacija za Wear OS uporablja to nastavitev. Začasno ustavi takoj, ko se ustavite, brez zamika.';
+      'Tudi aplikacija za Wear OS uporablja to nastavitev. Začasno ustavi takoj, ko se ustavite, brez zamika. Samodejni premor deluje le pri aktivnostih, ki jih ura podpira.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>

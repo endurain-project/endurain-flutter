@@ -411,7 +411,9 @@ private val WorkoutUiState.isRouteMetricMissing: Boolean
  * saving, an automatic pause, distance and speed left out for a missing
  * permission, then, only while the workout runs (the sensors stop while
  * paused, so their state says nothing then), the GPS signal, no heart rate
- * for a missing permission, and a heart-rate sensor that fails.
+ * for a missing permission, and a heart-rate sensor that fails. Last comes a
+ * note the Apple Watch has no use for, as it finds the pauses itself: that
+ * this watch cannot auto-pause the activity.
  */
 @StringRes
 internal fun workoutNote(
@@ -427,6 +429,7 @@ internal fun workoutNote(
         state.locationStatus == SensorStatus.UNAVAILABLE -> R.string.gps_lost
         WorkoutMetric.HEART_RATE in state.missingMetrics -> R.string.hr_not_recorded
         state.heartRateStatus == SensorStatus.UNAVAILABLE -> R.string.hr_unavailable
+        state.recording?.autoPauseUnavailable == true -> R.string.auto_pause_unavailable
         else -> null
     }
 

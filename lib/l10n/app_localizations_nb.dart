@@ -880,7 +880,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Wear OS-appen bruker også denne innstillingen. Den setter på pause så snart du stopper, uten forsinkelsen.';
+      'Wear OS-appen bruker også denne innstillingen. Den setter på pause så snart du stopper, uten forsinkelsen. Automatisk pause fungerer bare for aktiviteter klokken støtter.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>

@@ -875,7 +875,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'The Wear OS app uses this setting too. It pauses as soon as you stop, without the delay.';
+      'The Wear OS app uses this setting too. It pauses as soon as you stop, without the delay. Auto-pause only works for activities the watch supports.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>

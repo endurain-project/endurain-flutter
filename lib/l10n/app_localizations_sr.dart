@@ -885,7 +885,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Апликација за Wear OS такође користи ово подешавање. Паузира чим станете, без одлагања.';
+      'Апликација за Wear OS такође користи ово подешавање. Паузира чим станете, без одлагања. Аутоматска пауза ради само за активности које сат подржава.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>

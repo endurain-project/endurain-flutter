@@ -891,7 +891,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'A app para Wear OS também usa esta definição. Coloca em pausa assim que para, sem o atraso.';
+      'A app para Wear OS também usa esta definição. Coloca em pausa assim que para, sem o atraso. A pausa automática só funciona nas atividades que o relógio suporta.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>

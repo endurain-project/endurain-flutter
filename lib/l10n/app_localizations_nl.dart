@@ -886,7 +886,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'De Wear OS-app gebruikt deze instelling ook. Die pauzeert zodra je stilstaat, zonder de vertraging.';
+      'De Wear OS-app gebruikt deze instelling ook. Die pauzeert zodra je stilstaat, zonder de vertraging. Automatisch pauzeren werkt alleen bij activiteiten die het horloge ondersteunt.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>

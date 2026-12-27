@@ -257,6 +257,14 @@ open class RoundScreenEdgeTest {
     }
 
     @Test
+    fun theMetricsPageWithoutAutoPause() {
+        showActive(type = 1) {
+            it.copy(recording = it.recording!!.copy(autoPauseUnavailable = true), locationStatus = SensorStatus.AVAILABLE)
+        }
+        assertNothingIsCutOff()
+    }
+
+    @Test
     fun theControlsPage() {
         showActive()
         compose.onRoot().performTouchInput { swipeRight() }

@@ -1157,6 +1157,20 @@ class WorkoutRecorderTest {
 
             assertEquals(false, gateway.startedAutoPause)
             assertEquals(false, store.load()!!.recording.autoPauseEnabled)
+            assertEquals(R.string.auto_pause_unavailable, workoutNote(recorder.state.value, ending = false))
+        }
+
+    @Test
+    fun anAutoPauseTheUserDidNotTurnOnIsNotReportedAsUnavailable() =
+        runTest {
+            phoneSettings.autoPauseEnabled = false
+            gateway.autoPauseSupported = false
+            val recorder = recorder(this)
+
+            recorder.start(WatchActivityType.RIDE)
+            runCurrent()
+
+            assertEquals(null, workoutNote(recorder.state.value, ending = false))
         }
 
     @Test

@@ -875,7 +875,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Wear OS uygulaması da bu ayarı kullanır. Durduğunuz anda, gecikme olmadan duraklatır.';
+      'Wear OS uygulaması da bu ayarı kullanır. Durduğunuz anda, gecikme olmadan duraklatır. Otomatik duraklatma yalnızca saatin desteklediği etkinliklerde çalışır.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>

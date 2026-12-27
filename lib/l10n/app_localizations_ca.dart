@@ -897,7 +897,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'L\'app de Wear OS també fa servir aquest ajust. Es posa en pausa tan bon punt t\'atures, sense l\'espera.';
+      'L\'app de Wear OS també fa servir aquest ajust. Es posa en pausa tan bon punt t\'atures, sense l\'espera. La pausa automàtica només funciona amb les activitats que el rellotge admet.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>

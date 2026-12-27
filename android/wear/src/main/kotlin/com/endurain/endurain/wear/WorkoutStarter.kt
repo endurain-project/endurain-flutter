@@ -188,7 +188,8 @@ internal class WorkoutStarter(
     private suspend fun beginExercise(plan: PlannedStart) {
         // The phone's choice is read now, so one that arrived during the
         // countdown applies; until the phone shares one, auto-pause stays off.
-        val autoPause = plan.autoPauseSupported && phoneSettings.autoPauseEnabled() == true
+        val wantsAutoPause = phoneSettings.autoPauseEnabled() == true
+        val autoPause = wantsAutoPause && plan.autoPauseSupported
         // The split stays the one resolved here for the whole workout, in
         // the units the watch shows, and so does the account: one the phone
         // signs in or switches to mid-workout does not take it over.
@@ -200,6 +201,7 @@ internal class WorkoutStarter(
                 plan.type,
                 platform.nowMillis(),
                 autoPauseEnabled = autoPause,
+                autoPauseUnavailable = wantsAutoPause && !plan.autoPauseSupported,
                 splits = WatchSplitTracker(splitInterval),
                 account = phoneSettings.account(),
             )

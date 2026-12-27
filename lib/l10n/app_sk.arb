@@ -236,7 +236,7 @@
   "activityAutoPauseToggleLabel": "Automaticky pozastaviť",
   "activityAutoPauseToggleDescription": "Nahrávanie sa automaticky pozastaví, keď sa prestanete pohybovať, a obnoví sa, keď sa znova začnete pohybovať.",
   "activityAutoPauseDelayHelperText": "Vyberte, ako dlho čakať bez pohybu pred pozastavením.",
-  "activityAutoPauseWearOsNote": "Aplikácia pre Wear OS toto nastavenie používa tiež. Pozastaví sa hneď, ako zastavíte, bez oneskorenia.",
+  "activityAutoPauseWearOsNote": "Aplikácia pre Wear OS toto nastavenie používa tiež. Pozastaví sa hneď, ako zastavíte, bez oneskorenia. Automatická pauza funguje len pri aktivitách, ktoré hodinky podporujú.",
   "activityAutoPauseAppleWatchNote": "Aplikácia pre Apple Watch tieto nastavenia používa tiež.",
   "activityAutoPauseDelayOptionLabel": "{seconds, plural, one{{seconds} sekunda} few{{seconds} sekundy} many{{seconds} sekundy} other{{seconds} sekúnd}}",
   "activityAutoPausedIndicator": "Automaticky pozastavené",

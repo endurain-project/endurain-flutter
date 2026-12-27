@@ -901,7 +901,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Η εφαρμογή Wear OS χρησιμοποιεί επίσης αυτή τη ρύθμιση. Κάνει παύση μόλις σταματήσετε, χωρίς την καθυστέρηση.';
+      'Η εφαρμογή Wear OS χρησιμοποιεί επίσης αυτή τη ρύθμιση. Κάνει παύση μόλις σταματήσετε, χωρίς την καθυστέρηση. Η αυτόματη παύση λειτουργεί μόνο για δραστηριότητες που υποστηρίζει το ρολόι.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>

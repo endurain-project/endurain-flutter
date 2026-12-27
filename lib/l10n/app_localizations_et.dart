@@ -883,7 +883,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Wear OS-i rakendus kasutab samuti seda seadet. See peatub kohe, kui seisma jääd, ilma viivituseta.';
+      'Wear OS-i rakendus kasutab samuti seda seadet. See peatub kohe, kui seisma jääd, ilma viivituseta. Automaatne paus töötab ainult tegevustega, mida kell toetab.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
