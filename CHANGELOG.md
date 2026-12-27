@@ -54,6 +54,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Many hours of watch workouts waiting to reach the phone, such as those of a multi-day hike, no longer crash the Android app each time you open it. The phone now takes them in one at a time, on Android and iPhone.
 - Wear OS and Apple Watch no longer delete a workout the phone has not confirmed after 90 days. It was gone without a warning, even when it had never reached the phone. To remove one the phone will never take, tap "Waiting for Endurain on your phone" on the watch's start screen, then the workout, and confirm.
 - TalkBack and VoiceOver now read a recording error as soon as it appears, for example when the location updates stop, and again when another try fails for the same reason. You had to find the message on the screen yourself. On Wear OS, TalkBack now also reads the message of a workout that could not start or stopped.
+- TalkBack and VoiceOver now also read how the upload of a finished recording goes: that it is uploading, that it is uploaded or waits for you to sign in, or that it failed and why.
 
 ## [v0.15.1+32] - 2026-12-23
 
