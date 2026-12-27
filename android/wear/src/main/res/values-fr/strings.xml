@@ -49,6 +49,9 @@
     <string name="open_settings">Ouvrir les paramètres</string>
     <string name="start_failed">Impossible de démarrer l\'entraînement.</string>
     <string name="workout_stopped">La séance d’entraînement s’est arrêtée de manière inattendue.</string>
+    <string name="workout_ended_by_other_app">Une autre application a démarré un entraînement, ce qui a mis fin à celui-ci.</string>
+    <string name="workout_ended_permission_lost">L’entraînement s’est terminé, car une autorisation nécessaire a été désactivée.</string>
+    <string name="workout_ended_paused_too_long">L’entraînement s’est terminé, car il est resté en pause trop longtemps.</string>
     <string name="exercise_unsupported">Cette montre ne peut pas enregistrer cette activité.</string>
     <string name="queue_failed">Impossible de mettre l\'entraînement en file d\'attente pour votre téléphone. Une nouvelle tentative aura lieu.</string>
     <string name="notification_channel">Entraînement</string>

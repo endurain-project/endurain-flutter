@@ -51,7 +51,7 @@ interface WorkoutPlatform {
     /** A split closed ([WorkoutRecorder]'s split card). */
     fun vibrateSplit()
 
-    /** A workout whose exercise was gone was sent to the phone ([WorkoutNotices.postEndedEarly]). */
+    /** A workout the user did not end was sent to the phone ([WorkoutNotices.postEndedEarly]). */
     fun notifyWorkoutEndedEarly()
 
     /** Drops the notice to return to a workout that no longer runs ([WorkoutNotices.cancelInterrupted]). */

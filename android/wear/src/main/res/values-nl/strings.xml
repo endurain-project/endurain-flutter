@@ -49,6 +49,9 @@
     <string name="open_settings">Instellingen openen</string>
     <string name="start_failed">De training kon niet worden gestart.</string>
     <string name="workout_stopped">De trainingssessie is onverwacht gestopt.</string>
+    <string name="workout_ended_by_other_app">Een andere app is een training gestart, waardoor deze is beëindigd.</string>
+    <string name="workout_ended_permission_lost">De training is beëindigd omdat een benodigde machtiging is uitgeschakeld.</string>
+    <string name="workout_ended_paused_too_long">De training is beëindigd omdat die te lang was gepauzeerd.</string>
     <string name="exercise_unsupported">Dit horloge kan deze activiteit niet opnemen.</string>
     <string name="queue_failed">De training kon niet in de wachtrij voor je telefoon worden gezet. Er wordt opnieuw geprobeerd.</string>
     <string name="notification_channel">Training</string>

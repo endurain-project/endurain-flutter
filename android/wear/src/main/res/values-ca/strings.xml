@@ -49,6 +49,9 @@
     <string name="open_settings">Obre la configuració</string>
     <string name="start_failed">No s\'ha pogut iniciar l\'entrenament.</string>
     <string name="workout_stopped">La sessió d\'entrenament s\'ha aturat inesperadament.</string>
+    <string name="workout_ended_by_other_app">Una altra aplicació ha iniciat un entrenament i aquest ha finalitzat.</string>
+    <string name="workout_ended_permission_lost">L\'entrenament ha finalitzat perquè s\'ha desactivat un permís necessari.</string>
+    <string name="workout_ended_paused_too_long">L\'entrenament ha finalitzat perquè ha estat en pausa massa temps.</string>
     <string name="exercise_unsupported">Aquest rellotge no pot enregistrar aquesta activitat.</string>
     <string name="queue_failed">No s\'ha pogut posar l\'entrenament a la cua per al telèfon. Es tornarà a provar.</string>
     <string name="notification_channel">Entrenament</string>

@@ -50,6 +50,9 @@
     <string name="open_settings">Open settings</string>
     <string name="start_failed">The workout could not be started.</string>
     <string name="workout_stopped">The workout session stopped unexpectedly.</string>
+    <string name="workout_ended_by_other_app">Another app started a workout, which ended this one.</string>
+    <string name="workout_ended_permission_lost">The workout ended because a permission it needs was turned off.</string>
+    <string name="workout_ended_paused_too_long">The workout ended because it was paused for too long.</string>
     <string name="exercise_unsupported">This watch can\'t record this activity.</string>
     <string name="queue_failed">The workout could not be queued for your phone. It will be retried.</string>
     <string name="notification_channel">Workout</string>

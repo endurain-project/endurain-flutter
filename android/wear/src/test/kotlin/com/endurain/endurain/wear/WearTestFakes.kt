@@ -17,6 +17,9 @@ internal class FakeGateway : ExerciseGateway {
     var ended = 0
     var startFailure: Exception? = null
     var registrationFailureOnStart: Exception? = null
+    /** What the exercise reports while [prepare] or [start] runs. */
+    var updateOnPrepare: ExerciseSnapshot? = null
+    var updateOnStart: ExerciseSnapshot? = null
     var endFailure: Exception? = null
     var endReportsEnded = true
     var otherApp = false
@@ -33,6 +36,7 @@ internal class FakeGateway : ExerciseGateway {
     override suspend fun prepare(type: WatchActivityType, metrics: Set<WorkoutMetric>) {
         registeredBeforePrepare = registered != null
         prepared++
+        updateOnPrepare?.let { registered?.onUpdate(it) }
     }
 
     override suspend fun start(
@@ -45,6 +49,7 @@ internal class FakeGateway : ExerciseGateway {
         started++
         startedMetrics = metrics
         startedAutoPause = autoPause
+        updateOnStart?.let { registered?.onUpdate(it) }
     }
 
     override suspend fun pause() {
@@ -56,7 +61,7 @@ internal class FakeGateway : ExerciseGateway {
     override suspend fun end() {
         ended++
         endFailure?.let { throw it }
-        if (endReportsEnded) registered?.onUpdate(ExerciseSnapshot(GatewayExerciseState.ENDED))
+        if (endReportsEnded) registered?.onUpdate(ExerciseSnapshot(GatewayExerciseState.ENDED, GatewayEndReason.USER))
     }
 
     override suspend fun ownsRunningExercise(): Boolean {

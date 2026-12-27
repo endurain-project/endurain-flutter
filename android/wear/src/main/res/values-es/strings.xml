@@ -49,6 +49,9 @@
     <string name="open_settings">Abrir ajustes</string>
     <string name="start_failed">No se pudo iniciar el entrenamiento.</string>
     <string name="workout_stopped">La sesión de entrenamiento se detuvo inesperadamente.</string>
+    <string name="workout_ended_by_other_app">Otra aplicación inició un entrenamiento y este finalizó.</string>
+    <string name="workout_ended_permission_lost">El entrenamiento finalizó porque se desactivó un permiso necesario.</string>
+    <string name="workout_ended_paused_too_long">El entrenamiento finalizó porque estuvo en pausa demasiado tiempo.</string>
     <string name="exercise_unsupported">Este reloj no puede grabar esta actividad.</string>
     <string name="queue_failed">No se pudo poner el entrenamiento en cola para tu teléfono. Se volverá a intentar.</string>
     <string name="notification_channel">Entrenamiento</string>

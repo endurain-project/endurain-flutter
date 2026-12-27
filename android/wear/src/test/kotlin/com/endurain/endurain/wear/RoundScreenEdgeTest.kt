@@ -300,6 +300,24 @@ open class RoundScreenEdgeTest {
         assertNothingIsCutOff()
     }
 
+    @Test
+    fun theMessageOfAWorkoutAnotherAppEnded() {
+        show { MessageScreen(it.getString(R.string.workout_ended_by_other_app)) {} }
+        assertNothingIsCutOff()
+    }
+
+    @Test
+    fun theMessageOfAWorkoutThatLostAPermission() {
+        show { MessageScreen(it.getString(R.string.workout_ended_permission_lost)) {} }
+        assertNothingIsCutOff()
+    }
+
+    @Test
+    fun theMessageOfAWorkoutPausedForTooLong() {
+        show { MessageScreen(it.getString(R.string.workout_ended_paused_too_long)) {} }
+        assertNothingIsCutOff()
+    }
+
     private fun showSummary(hasRoute: Boolean) {
         val laps = (10..12).map { WatchLap(it, 3_725, 10_400.0) }
         show {

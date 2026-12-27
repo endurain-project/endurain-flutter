@@ -49,6 +49,9 @@
     <string name="open_settings">開啟設定</string>
     <string name="start_failed">無法開始鍛鍊。</string>
     <string name="workout_stopped">鍛鍊工作階段意外停止。</string>
+    <string name="workout_ended_by_other_app">另一個應用程式開始了鍛鍊，因此這次鍛鍊已結束。</string>
+    <string name="workout_ended_permission_lost">鍛鍊已結束，因為所需的權限被關閉。</string>
+    <string name="workout_ended_paused_too_long">鍛鍊已結束，因為暫停時間過長。</string>
     <string name="exercise_unsupported">此手錶無法記錄此活動。</string>
     <string name="queue_failed">無法將鍛鍊加入手機佇列。稍後將重試。</string>
     <string name="notification_channel">鍛鍊</string>

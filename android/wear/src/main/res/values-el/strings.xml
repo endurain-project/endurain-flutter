@@ -49,6 +49,9 @@
     <string name="open_settings">Άνοιγμα ρυθμίσεων</string>
     <string name="start_failed">Δεν ήταν δυνατή η έναρξη της προπόνησης.</string>
     <string name="workout_stopped">Η συνεδρία προπόνησης σταμάτησε απροσδόκητα.</string>
+    <string name="workout_ended_by_other_app">Μια άλλη εφαρμογή ξεκίνησε προπόνηση, οπότε αυτή η προπόνηση τερματίστηκε.</string>
+    <string name="workout_ended_permission_lost">Η προπόνηση τερματίστηκε επειδή ανακλήθηκε μια απαραίτητη άδεια.</string>
+    <string name="workout_ended_paused_too_long">Η προπόνηση τερματίστηκε επειδή ήταν σε παύση για πολλή ώρα.</string>
     <string name="exercise_unsupported">Αυτό το ρολόι δεν μπορεί να καταγράψει αυτήν τη δραστηριότητα.</string>
     <string name="queue_failed">Δεν ήταν δυνατή η προετοιμασία της προπόνησης για το τηλέφωνό σας. Θα γίνει νέα προσπάθεια.</string>
     <string name="notification_channel">Προπόνηση</string>

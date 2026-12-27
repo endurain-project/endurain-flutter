@@ -40,6 +40,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Rowing, surfing, open water swims, skiing, snowboarding, snowshoeing and ice skating workouts imported from Apple Health or Health Connect now keep their type instead of becoming "Other". Some still become "Other" because the type does not say which sport it was: any skiing on Android, skating on the iPhone, and paddle sports.
 - Starting a recording while the app is still restoring a finished one, for example right after it was closed while saving, no longer turns off the spoken announcements of the new recording.
 - When Apple Watch stops a workout during the start countdown, for example because another app started one, the countdown now ends and the watch tells you. It went on counting down, although the workout could no longer start.
+- When something other than you ends a Wear OS workout, the watch now says why (another app started a workout, a permission was turned off, or it was paused for too long) and sends a "Workout ended early" notification. It showed the summary as if you had ended the workout yourself.
+- On Wear OS, when another app starts a workout during the start countdown, the countdown now ends and the watch tells you. It went on and ended the other app's workout without asking.
 
 ## [v0.15.1+32] - 2026-12-23
 

@@ -49,6 +49,9 @@
     <string name="open_settings">Deschide setările</string>
     <string name="start_failed">Antrenamentul nu a putut fi pornit.</string>
     <string name="workout_stopped">Sesiunea de antrenament s-a oprit neașteptat.</string>
+    <string name="workout_ended_by_other_app">Altă aplicație a pornit un antrenament, așa că cel de aici s-a încheiat.</string>
+    <string name="workout_ended_permission_lost">Antrenamentul s-a încheiat deoarece o permisiune necesară a fost dezactivată.</string>
+    <string name="workout_ended_paused_too_long">Antrenamentul s-a încheiat deoarece a fost în pauză prea mult timp.</string>
     <string name="exercise_unsupported">Acest ceas nu poate înregistra această activitate.</string>
     <string name="queue_failed">Antrenamentul nu a putut fi pus în coadă pentru telefon. Se va reîncerca.</string>
     <string name="notification_channel">Antrenament</string>

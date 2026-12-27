@@ -49,6 +49,9 @@
     <string name="open_settings">Otvoriť nastavenia</string>
     <string name="start_failed">Tréning sa nepodarilo spustiť.</string>
     <string name="workout_stopped">Tréningová relácia sa neočakávane zastavila.</string>
+    <string name="workout_ended_by_other_app">Iná aplikácia spustila tréning, a tým ukončila tento.</string>
+    <string name="workout_ended_permission_lost">Tréning sa skončil, pretože bolo vypnuté potrebné povolenie.</string>
+    <string name="workout_ended_paused_too_long">Tréning sa skončil, pretože bol príliš dlho pozastavený.</string>
     <string name="exercise_unsupported">Tieto hodinky nemôžu zaznamenať túto aktivitu.</string>
     <string name="queue_failed">Tréning sa nepodarilo zaradiť do frontu pre telefón. Akcia sa zopakuje.</string>
     <string name="notification_channel">Tréning</string>

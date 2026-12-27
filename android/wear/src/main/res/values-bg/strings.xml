@@ -49,6 +49,9 @@
     <string name="open_settings">Отвори настройките</string>
     <string name="start_failed">Тренировката не можа да започне.</string>
     <string name="workout_stopped">Тренировъчната сесия спря неочаквано.</string>
+    <string name="workout_ended_by_other_app">Друго приложение започна тренировка и тази приключи.</string>
+    <string name="workout_ended_permission_lost">Тренировката приключи, защото нужно разрешение беше изключено.</string>
+    <string name="workout_ended_paused_too_long">Тренировката приключи, защото беше на пауза твърде дълго.</string>
     <string name="exercise_unsupported">Този часовник не може да записва тази дейност.</string>
     <string name="queue_failed">Тренировката не можа да бъде подготвена за телефона ви. Ще бъде опитано отново.</string>
     <string name="notification_channel">Тренировка</string>

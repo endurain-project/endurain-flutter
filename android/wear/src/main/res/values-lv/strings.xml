@@ -49,6 +49,9 @@
     <string name="open_settings">Atvērt iestatījumus</string>
     <string name="start_failed">Treniņu neizdevās sākt.</string>
     <string name="workout_stopped">Treniņa sesija negaidīti apstājās.</string>
+    <string name="workout_ended_by_other_app">Cita lietotne sāka treniņu, tāpēc šis tika beigts.</string>
+    <string name="workout_ended_permission_lost">Treniņš beidzās, jo tika izslēgta nepieciešamā atļauja.</string>
+    <string name="workout_ended_paused_too_long">Treniņš beidzās, jo pārāk ilgi bija pauzēts.</string>
     <string name="exercise_unsupported">Šis pulkstenis nevar ierakstīt šo aktivitāti.</string>
     <string name="queue_failed">Treniņu neizdevās ievietot tālruņa rindā. Tiks mēģināts vēlreiz.</string>
     <string name="notification_channel">Treniņš</string>

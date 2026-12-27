@@ -12,6 +12,7 @@ import androidx.health.services.client.data.DataType
 import androidx.health.services.client.data.DataTypeAvailability
 import androidx.health.services.client.data.DeltaDataType
 import androidx.health.services.client.data.ExerciseConfig
+import androidx.health.services.client.data.ExerciseEndReason
 import androidx.health.services.client.data.ExerciseLapSummary
 import androidx.health.services.client.data.ExerciseState
 import androidx.health.services.client.data.ExerciseTrackedStatus
@@ -42,6 +43,9 @@ data class GatewayLocation(
  */
 enum class GatewayExerciseState { ACTIVE, PAUSED, AUTO_PAUSED, ENDED, OTHER }
 
+/** Why an exercise ended, reduced to what the recorder acts on. [USER] is this app's own request to end it. */
+enum class GatewayEndReason { USER, OTHER_APP, PERMISSION_LOST, PAUSED_TOO_LONG, OTHER }
+
 /** One heart-rate reading of an update, with the time it was taken. */
 data class HeartRateSample(
     val bpm: Int,
@@ -57,6 +61,8 @@ data class SpeedSample(
 /** One Health Services update, free of Health Services types so the recorder is testable on the JVM. */
 data class ExerciseSnapshot(
     val state: GatewayExerciseState,
+    /** Null while the exercise has not ended. */
+    val endReason: GatewayEndReason? = null,
     /** Every heart-rate reading of the update, oldest first: Health Services batches them (screen off). */
     val heartRates: List<HeartRateSample> = emptyList(),
     val distanceTotalMeters: Double? = null,
@@ -253,6 +259,7 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
                     state == ExerciseState.ACTIVE -> GatewayExerciseState.ACTIVE
                     else -> GatewayExerciseState.OTHER
                 },
+            endReason = if (state.isEnded) endReason(update.exerciseStateInfo.endReason) else null,
             heartRates =
                 metrics.getData(DataType.HEART_RATE_BPM).map { sample ->
                     HeartRateSample(sample.value.roundToInt(), sample.getTimeInstant(bootInstant).toEpochMilli())
@@ -315,6 +322,18 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
                 WorkoutMetric.DISTANCE -> DataType.DISTANCE_TOTAL
                 WorkoutMetric.SPEED -> DataType.SPEED
                 WorkoutMetric.CALORIES -> DataType.CALORIES_TOTAL
+            }
+
+        // The ExerciseEndReason constants are public API; lint misreads the
+        // library's restriction on their companion object.
+        @SuppressLint("RestrictedApi")
+        fun endReason(reason: Int): GatewayEndReason =
+            when (reason) {
+                ExerciseEndReason.USER_END -> GatewayEndReason.USER
+                ExerciseEndReason.AUTO_END_SUPERSEDED -> GatewayEndReason.OTHER_APP
+                ExerciseEndReason.AUTO_END_PERMISSION_LOST -> GatewayEndReason.PERMISSION_LOST
+                ExerciseEndReason.AUTO_END_PAUSE_EXPIRED -> GatewayEndReason.PAUSED_TOO_LONG
+                else -> GatewayEndReason.OTHER
             }
 
         /**

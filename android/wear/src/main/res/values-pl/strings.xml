@@ -49,6 +49,9 @@
     <string name="open_settings">Otwórz ustawienia</string>
     <string name="start_failed">Nie udało się rozpocząć treningu.</string>
     <string name="workout_stopped">Sesja treningowa nieoczekiwanie się zatrzymała.</string>
+    <string name="workout_ended_by_other_app">Inna aplikacja rozpoczęła trening, dlatego ten się zakończył.</string>
+    <string name="workout_ended_permission_lost">Trening zakończył się, ponieważ wyłączono wymagane uprawnienie.</string>
+    <string name="workout_ended_paused_too_long">Trening zakończył się, ponieważ był zbyt długo wstrzymany.</string>
     <string name="exercise_unsupported">Ten zegarek nie może nagrać tej aktywności.</string>
     <string name="queue_failed">Nie udało się dodać treningu do kolejki dla telefonu. Nastąpi ponowna próba.</string>
     <string name="notification_channel">Trening</string>

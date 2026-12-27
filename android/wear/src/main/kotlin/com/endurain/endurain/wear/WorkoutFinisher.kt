@@ -1,6 +1,7 @@
 package com.endurain.endurain.wear
 
 import android.util.Log
+import androidx.annotation.StringRes
 import com.endurain.endurain.watchlink.WatchSavedRecording
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -59,12 +60,13 @@ internal class WorkoutFinisher(
     }
 
     /**
-     * Ends the workout after Health Services stopped sending its updates (see
-     * [WorkoutRecorder]): no update will report the end, so the workout is
-     * finished at once with what was recorded, and the user is told why it
-     * stopped. A workout that is not running or ending is left alone.
+     * Ends a workout no update will report the end of (see [WorkoutRecorder]):
+     * it is finished at once with what was recorded, and the user is told
+     * [why]. A workout that is not running or ending is left alone.
      */
-    fun endAfterLostUpdates() {
+    fun endUnreported(
+        @StringRes why: Int,
+    ) {
         val phase = session.state.value.phase
         if (phase !is WorkoutPhase.Active && phase != WorkoutPhase.Ending) return
         session.state.update { it.copy(phase = WorkoutPhase.Ending) }
@@ -81,9 +83,25 @@ internal class WorkoutFinisher(
             }
             // A reported end finished the workout meanwhile, so the updates came.
             if (session.recording == null) return@launch
-            finish()
-            session.state.update { it.copy(errorMessage = it.errorMessage ?: R.string.workout_stopped) }
+            if (phase is WorkoutPhase.Active) {
+                finishEndedEarly(why)
+            } else if (finish()) {
+                session.state.update { it.copy(errorMessage = why) }
+            }
         }
+    }
+
+    /**
+     * Finishes a workout the user did not end and tells them [why], also with
+     * a notification, since they may not be looking at the watch. One that
+     * could not be queued keeps the message of that instead.
+     */
+    suspend fun finishEndedEarly(
+        @StringRes why: Int,
+    ) {
+        if (!finish()) return
+        session.state.update { it.copy(errorMessage = why) }
+        platform.notifyWorkoutEndedEarly()
     }
 
     private fun scheduleEndTimeout() {
@@ -104,10 +122,10 @@ internal class WorkoutFinisher(
      * Saves the last points and readings, queues the handoff and clears the saved
      * recording, all off the main thread; the screen shows "ending" meanwhile.
      * The recording is detached first, so a second call (or a late update)
-     * finds nothing to finish.
+     * finds nothing to finish. Returns whether this call queued the workout.
      */
-    suspend fun finish() {
-        val current = session.recording ?: return
+    suspend fun finish(): Boolean {
+        val current = session.recording ?: return false
         endTimeout?.cancel()
         endTimeout = null
         val unsaved = session.track.drainUnsaved()
@@ -148,6 +166,7 @@ internal class WorkoutFinisher(
                 errorMessage = if (queued) null else R.string.queue_failed,
             )
         }
+        return queued
     }
 
     /**

@@ -49,6 +49,9 @@
     <string name="open_settings">Öppna inställningar</string>
     <string name="start_failed">Träningspasset kunde inte startas.</string>
     <string name="workout_stopped">Träningspasset avbröts oväntat.</string>
+    <string name="workout_ended_by_other_app">En annan app startade ett träningspass, så det här avslutades.</string>
+    <string name="workout_ended_permission_lost">Träningspasset avslutades eftersom en nödvändig behörighet stängdes av.</string>
+    <string name="workout_ended_paused_too_long">Träningspasset avslutades eftersom det var pausat för länge.</string>
     <string name="exercise_unsupported">Den här klockan kan inte spela in den här aktiviteten.</string>
     <string name="queue_failed">Träningspasset kunde inte köas för telefonen. Ett nytt försök görs.</string>
     <string name="notification_channel">Träningspass</string>
