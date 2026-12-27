@@ -43,6 +43,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - When something other than you ends a Wear OS workout, the watch now says why (another app started a workout, a permission was turned off, or it was paused for too long) and sends a "Workout ended early" notification. It showed the summary as if you had ended the workout yourself.
 - On Wear OS, when another app starts a workout during the start countdown, the countdown now ends and the watch tells you. It went on and ended the other app's workout without asking.
 - When another app starts a workout and ends the one on your Apple Watch, the watch now says so, and it sends a "Workout ended early" notification whenever a running workout ends without you ending it. The message only said that the session stopped unexpectedly, and you could miss it while the other app was open.
+- On Android, a Bluetooth heart rate, power or cadence sensor now reconnects when Bluetooth is turned off and on again during a recording, or turned on after it started. The rest of the recording had no readings from it until you paused and resumed.
 
 ## [v0.15.1+32] - 2026-12-23
 

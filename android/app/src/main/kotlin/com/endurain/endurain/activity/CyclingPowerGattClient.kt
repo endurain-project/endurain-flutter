@@ -3,6 +3,7 @@ package com.endurain.endurain.activity
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCharacteristic
 import android.content.Context
+import android.os.Looper
 import java.util.UUID
 
 /**
@@ -16,8 +17,8 @@ import java.util.UUID
  * `autoConnect = true` so the OS restores the link if the meter briefly drops
  * out of range mid-activity.
  */
-class CyclingPowerGattClient(context: Context, onReading: (Int) -> Unit) :
-    BleNotifyClient(context, "CyclingPowerGatt") {
+class CyclingPowerGattClient(context: Context, looper: Looper, onReading: (Int) -> Unit) :
+    BleNotifyClient(context, "CyclingPowerGatt", looper) {
     private val reading = FreshReading(onUpdate = onReading)
 
     /**

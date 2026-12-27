@@ -8,8 +8,9 @@ internal fun interface ReconnectScheduler {
     fun schedule(delayMillis: Long, task: Runnable): () -> Unit
 }
 
-internal class MainLooperReconnectScheduler : ReconnectScheduler {
-    private val handler = Handler(Looper.getMainLooper())
+/** Runs the tasks on the thread of [looper]. */
+internal class LooperReconnectScheduler(looper: Looper) : ReconnectScheduler {
+    private val handler = Handler(looper)
 
     override fun schedule(delayMillis: Long, task: Runnable): () -> Unit {
         handler.postDelayed(task, delayMillis)
