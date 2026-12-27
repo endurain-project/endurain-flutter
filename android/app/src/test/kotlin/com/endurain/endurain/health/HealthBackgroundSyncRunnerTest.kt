@@ -1,6 +1,7 @@
 package com.endurain.endurain.health
 
 import android.app.Application
+import com.endurain.endurain.UserCertificatesChannel
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.FlutterException
 import io.flutter.plugin.common.MethodCall
@@ -9,6 +10,7 @@ import java.nio.ByteBuffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -57,9 +59,20 @@ class HealthBackgroundSyncRunnerTest {
         assertEquals(listOf(true), finished)
     }
 
+    // The import uploads to the server, whose certificate authority may be one
+    // the user installed.
+    @Test
+    fun aHeadlessImportCanReadTheInstalledCertificates() {
+        register()
+
+        assertTrue(messenger.handles(UserCertificatesChannel.CHANNEL_NAME))
+    }
+
     /** Delivers calls to the registered handlers, as the engine does for Dart. */
     private class HandlingMessenger : BinaryMessenger {
         private val handlers = mutableMapOf<String, BinaryMessenger.BinaryMessageHandler>()
+
+        fun handles(channel: String) = channel in handlers
 
         /** The encoded answer, or null when no channel answers [method]. */
         fun call(channel: String, method: String, arguments: Any? = null): ByteBuffer? {

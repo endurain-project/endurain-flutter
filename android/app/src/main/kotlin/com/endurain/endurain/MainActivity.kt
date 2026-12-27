@@ -21,6 +21,7 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterFragmentActivity() {
     private var recorderChannel: ActivityRecorderChannel? = null
     private var deviceMeasurementSystemChannel: DeviceMeasurementSystemChannel? = null
+    private var userCertificatesChannel: UserCertificatesChannel? = null
     private var healthConnectSettingsChannel: HealthConnectSettingsChannel? = null
     private var healthChannels: HealthChannels? = null
     private var watchTransportChannel: WatchTransportChannel? = null
@@ -72,6 +73,9 @@ class MainActivity : FlutterFragmentActivity() {
         deviceMeasurementSystemChannel = DeviceMeasurementSystemChannel().also {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
         }
+        userCertificatesChannel = UserCertificatesChannel().also {
+            it.register(flutterEngine.dartExecutor.binaryMessenger)
+        }
         healthConnectSettingsChannel = HealthConnectSettingsChannel(this).also {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
         }
@@ -107,6 +111,8 @@ class MainActivity : FlutterFragmentActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         deviceMeasurementSystemChannel?.unregister()
         deviceMeasurementSystemChannel = null
+        userCertificatesChannel?.unregister()
+        userCertificatesChannel = null
         healthConnectSettingsChannel?.unregister()
         healthConnectSettingsChannel = null
         healthChannels?.unregister()

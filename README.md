@@ -22,6 +22,7 @@
 - [Getting Started](#getting-started)
 - [Health Platform Permissions](#health-platform-permissions)
 - [SSO/OAuth Callback](#ssooauth-callback)
+- [Private Certificate Authorities](#private-certificate-authorities)
 - [Local Diagnostics](#local-diagnostics)
 - [Manual QA Checklists](#manual-qa-checklists)
 - [Development Workflow](#development-workflow)
@@ -327,6 +328,17 @@ For production deployments that control a public domain, verified HTTPS callback
 - Serve Android Digital Asset Links from `https://<your-domain>/.well-known/assetlinks.json`.
 - Serve the Apple App Site Association file from `https://<your-domain>/.well-known/apple-app-site-association`.
 - Add the HTTPS callback URL to the Endurain server and identity-provider allowed redirect/callback URL configuration.
+
+## Private Certificate Authorities
+
+A server can use a certificate from your own certificate authority instead of a public one. Install the authority's certificate (not the server's) on the phone:
+
+- **Android:** in the system settings, open **Security & privacy > More security & privacy > Encryption & credentials > Install a certificate > CA certificate**. The names vary by device; searching the settings for "CA certificate" also finds it. The app reads the installed authorities when it starts and each time you return to it.
+- **iPhone:** install the certificate's profile, then turn on full trust for it under **Settings > General > About > Certificate Trust Settings**.
+
+The app still checks everything else, so the certificate must be valid and name the host in the server URL.
+
+An installed authority can vouch for any server, not only yours. Whoever holds its key, such as an employer that manages the phone, can read the app's traffic if it passes through their network. Install only an authority you trust. After removing one on Android, restart the app so that it stops trusting it.
 
 ## Local Diagnostics
 

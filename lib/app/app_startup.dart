@@ -85,6 +85,10 @@ class AppStartup {
         details: {'version': context['appVersion']},
       );
 
+    // Before anything reaches a server, which may need one of them. It never
+    // throws.
+    await infra.userCertificates.trustInstalled();
+
     // Before anything reaches the server: a v0.21 server refuses the tokens
     // of a session stored before its upgrade, and the app then clears it.
     // Remember which pre-v0.21 account it was so its local data can follow
@@ -187,6 +191,7 @@ class AppStartup {
   Future<void> runHealthBackgroundSync() async {
     final diagnostics = _services.infra.diagnostics;
     await _bestEffort(diagnostics.initialize, _stepTimeout);
+    await _services.infra.userCertificates.trustInstalled();
     final succeeded = await _services.health.runBackgroundSync();
     await _bestEffort(diagnostics.flush, _stepTimeout);
     await _services.health.reportBackgroundSyncFinished(succeeded: succeeded);

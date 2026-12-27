@@ -74,6 +74,7 @@ export 'package:endurain/core/services/platform/package_info_service.dart';
 export 'package:endurain/core/services/platform/sentry_crash_reporter.dart';
 export 'package:endurain/core/services/platform/share_service.dart';
 export 'package:endurain/core/services/platform/url_launcher_service.dart';
+export 'package:endurain/core/services/platform/user_certificate_service.dart';
 export 'package:endurain/core/theme/app_theme.dart';
 export 'package:endurain/core/theme/app_theme_tokens.dart';
 export 'package:endurain/core/theme/brand_colors.dart';

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- On Android, the app now connects to a server whose certificate comes from your own certificate authority, once you install that authority in Android's settings. Until now only certificates from public authorities worked. You can install it while the app is open, then go back and try again.
+
 ### Fixed
 
 - A phone recording that stops by itself while the app is not on screen, for example because location was turned off or the storage is full, now sends a "Recording interrupted" notification. Before, Android only removed the recording notification and the iPhone showed the recording as paused. The iPhone app asks for permission to send notifications before your first recording; recording works whatever you answer.
