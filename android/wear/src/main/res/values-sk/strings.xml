@@ -44,6 +44,10 @@
     <string name="summary_uploads">Endurain v telefóne ho nahrá pri ďalšom otvorení.</string>
     <string name="summary_no_route">Nebola zaznamenaná žiadna trasa GPS. Endurain v telefóne ho nahrá bez mapy pri ďalšom otvorení.</string>
     <string name="waiting_for_phone">Čaká na Endurain v telefóne: %1$d</string>
+    <string name="waiting_workouts">Čakajúce tréningy</string>
+    <string name="waiting_workouts_note">Hodinky ich uchovajú, kým ich nebude mať Endurain v telefóne. Ťuknutím tréning odstránite.</string>
+    <string name="delete_workout_confirm">Odstrániť tento tréning? Telefón ho nepotvrdil, takže sa môže navždy stratiť.</string>
+    <string name="delete">Odstrániť</string>
     <string name="permissions_needed">Endurain potrebuje na záznam tréningu presnú polohu.</string>
     <string name="permissions_blocked">Poloha je pre Endurain vypnutá. Zapnite ju v Nastaveniach, aby ste mohli zaznamenávať tréningy.</string>
     <string name="open_settings">Otvoriť nastavenia</string>

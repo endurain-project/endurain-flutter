@@ -1,9 +1,12 @@
 package com.endurain.endurain.wear
 
+import com.endurain.endurain.watchlink.HandoffFileStore
 import com.endurain.endurain.watchlink.WatchAccount
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchFavoriteActivityTypes
 import kotlinx.coroutines.flow.MutableStateFlow
+import java.io.File
+import java.util.concurrent.TimeUnit
 
 // Fakes of the recorder's collaborators, shared by the JVM tests.
 
@@ -172,3 +175,7 @@ internal class FakeWatchSettingsStore(
         account = settings.account
     }
 }
+
+/** [count] workouts waiting for the phone, queued a day apart from the start of 2027 on. */
+internal fun waitingWorkouts(count: Int): List<HandoffFileStore.Entry> =
+    (0 until count).map { HandoffFileStore.Entry("w$it", File("w$it"), 1_800_000_000_000L + TimeUnit.DAYS.toMillis(it.toLong())) }

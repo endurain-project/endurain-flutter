@@ -44,6 +44,10 @@
     <string name="summary_uploads">Endurain no teu teléfono subirao a próxima vez que se abra.</string>
     <string name="summary_no_route">Non se gravou ningunha ruta GPS. Endurain no teu teléfono subirao sen mapa a próxima vez que se abra.</string>
     <string name="waiting_for_phone">Agardando por Endurain no teléfono: %1$d</string>
+    <string name="waiting_workouts">Adestramentos en espera</string>
+    <string name="waiting_workouts_note">O reloxo gárdaos ata que Endurain os teña no teléfono. Toca un para eliminalo.</string>
+    <string name="delete_workout_confirm">Eliminar este adestramento? O teléfono non o confirmou, así que podería perderse para sempre.</string>
+    <string name="delete">Eliminar</string>
     <string name="permissions_needed">Endurain necesita a localización precisa para rexistrar un adestramento.</string>
     <string name="permissions_blocked">A localización está desactivada para Endurain. Actívaa en Configuración para rexistrar adestramentos.</string>
     <string name="open_settings">Abrir configuración</string>

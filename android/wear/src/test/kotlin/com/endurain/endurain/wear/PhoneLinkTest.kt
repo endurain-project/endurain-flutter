@@ -17,6 +17,7 @@ import org.junit.Test
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.util.concurrent.TimeUnit
 
 private const val NOW = 1_800_000_000_000L
 
@@ -25,6 +26,7 @@ private class FakePhoneDataLayer : PhoneDataLayer {
     val deleted = mutableListOf<String>()
     var acknowledged: List<String> = emptyList()
     var publishFailure: Exception? = null
+    var whilePublishing: () -> Unit = {}
     var acknowledgementFailure: Exception? = null
     var settings: PhoneSettings? = null
 
@@ -33,6 +35,7 @@ private class FakePhoneDataLayer : PhoneDataLayer {
         data: ByteArray,
     ) {
         publishFailure?.let { throw it }
+        whilePublishing()
         published += sessionId
     }
 
@@ -73,7 +76,6 @@ class PhoneLinkTest {
             dataLayer = dataLayer,
             scope = TestScope(StandardTestDispatcher(testScheduler)),
             settingsStore = phoneSettings,
-            nowMillis = { NOW },
             onWaitingCountChanged = { countChanges++ },
         )
 
@@ -87,7 +89,7 @@ class PhoneLinkTest {
 
             assertEquals(listOf("a"), outbox.entries().map { it.sessionId })
             assertEquals(listOf("a"), dataLayer.published)
-            assertEquals(1, link.waitingCount.value)
+            assertEquals(1, link.waiting.value.size)
             assertEquals(1, countChanges)
         }
 
@@ -120,7 +122,7 @@ class PhoneLinkTest {
 
             assertTrue(outbox.entries().isEmpty())
             assertEquals(listOf("a"), dataLayer.deleted)
-            assertEquals(0, link.waitingCount.value)
+            assertEquals(0, link.waiting.value.size)
             assertEquals(2, countChanges)
         }
 
@@ -138,24 +140,55 @@ class PhoneLinkTest {
             assertEquals(listOf("b"), outbox.entries().map { it.sessionId })
             assertEquals(listOf("a"), dataLayer.deleted)
             assertEquals(listOf("b"), dataLayer.published)
-            assertEquals(1, link.waitingCount.value)
+            assertEquals(1, link.waiting.value.size)
         }
 
     @Test
-    fun republishingDropsWorkoutsPastTheRetention() =
+    fun aWorkoutThePhoneNeverConfirmedIsKeptAndPublishedHoweverOld() =
         runTest {
             outbox.save(byteArrayOf(1), "old")
-            outbox.entry("old")!!.file.setLastModified(NOW - PhoneLink.RETENTION_MILLIS - 1)
-            outbox.save(byteArrayOf(2), "new")
-            outbox.entry("new")!!.file.setLastModified(NOW)
+            outbox.entry("old")!!.file.setLastModified(NOW - TimeUnit.DAYS.toMillis(1_000))
             val link = phoneLink()
 
             link.republishPending()
             runCurrent()
 
-            assertEquals(listOf("new"), outbox.entries().map { it.sessionId })
-            assertEquals(listOf("old"), dataLayer.deleted)
-            assertEquals(listOf("new"), dataLayer.published)
+            assertEquals(listOf("old"), outbox.entries().map { it.sessionId })
+            assertEquals(listOf("old"), dataLayer.published)
+            assertTrue(dataLayer.deleted.isEmpty())
+        }
+
+    @Test
+    fun deletingAWorkoutDropsItAndItsItemOnly() =
+        runTest {
+            outbox.save(byteArrayOf(1), "stuck")
+            outbox.save(byteArrayOf(2), "kept")
+            val link = phoneLink()
+            link.republishPending()
+            runCurrent()
+            countChanges = 0
+
+            link.delete("stuck")
+            runCurrent()
+
+            assertEquals(listOf("kept"), outbox.entries().map { it.sessionId })
+            assertEquals(listOf("kept"), link.waiting.value.map { it.sessionId })
+            assertEquals(listOf("stuck"), dataLayer.deleted)
+            assertEquals(1, countChanges)
+        }
+
+    // Its item, put back by the publish, would still bring it to the phone.
+    @Test
+    fun aWorkoutDeletedWhileItIsPublishedLeavesNoItem() =
+        runTest {
+            outbox.save(byteArrayOf(1), "a")
+            dataLayer.whilePublishing = { outbox.remove("a") }
+
+            phoneLink().republishPending()
+            runCurrent()
+
+            assertEquals(listOf("a"), dataLayer.published)
+            assertEquals(listOf("a"), dataLayer.deleted)
         }
 
     @Test

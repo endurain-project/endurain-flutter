@@ -44,6 +44,10 @@
     <string name="summary_uploads">Endurain на телефоні завантажить його під час наступного відкриття.</string>
     <string name="summary_no_route">Маршрут GPS не записано. Endurain на телефоні завантажить його без карти під час наступного відкриття.</string>
     <string name="waiting_for_phone">Очікує Endurain на телефоні: %1$d</string>
+    <string name="waiting_workouts">Тренування в очікуванні</string>
+    <string name="waiting_workouts_note">Годинник зберігає їх, доки їх не отримає Endurain на телефоні. Торкніться тренування, щоб видалити його.</string>
+    <string name="delete_workout_confirm">Видалити це тренування? Телефон його не підтвердив, тож воно може бути втрачене назавжди.</string>
+    <string name="delete">Видалити</string>
     <string name="permissions_needed">Endurain потрібне точне місцезнаходження, щоб записати тренування.</string>
     <string name="permissions_blocked">Місцезнаходження для Endurain вимкнено. Увімкніть його в Налаштуваннях, щоб записувати тренування.</string>
     <string name="open_settings">Відкрити налашту\u00ADвання</string>

@@ -44,6 +44,10 @@
     <string name="summary_uploads">Endurain jūsu tālrunī to augšupielādēs nākamreiz, kad tiks atvērts.</string>
     <string name="summary_no_route">GPS maršruts netika ierakstīts. Endurain jūsu tālrunī to augšupielādēs bez kartes nākamreiz, kad tiks atvērts.</string>
     <string name="waiting_for_phone">Gaida Endurain tālrunī: %1$d</string>
+    <string name="waiting_workouts">Gaidošie treniņi</string>
+    <string name="waiting_workouts_note">Pulkstenis tos glabā, līdz tos saņem Endurain tālrunī. Pieskarieties treniņam, lai to dzēstu.</string>
+    <string name="delete_workout_confirm">Dzēst šo treniņu? Tālrunis to nav apstiprinājis, tāpēc tas var tikt zaudēts neatgriezeniski.</string>
+    <string name="delete">Dzēst</string>
     <string name="permissions_needed">Endurain ir nepieciešama precīza atrašanās vieta, lai ierakstītu treniņu.</string>
     <string name="permissions_blocked">Atrašanās vieta Endurain ir izslēgta. Ieslēdziet to iestatījumos, lai ierakstītu treniņus.</string>
     <string name="open_settings">Atvērt iestatījumus</string>

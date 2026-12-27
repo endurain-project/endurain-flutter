@@ -99,9 +99,12 @@ internal fun CancelEdgeButton(onCancel: () -> Unit) {
     }
 }
 
-/** The text of a button, with a word too long for its line hyphenated. */
+/**
+ * The text of a button, with a word too long for its line hyphenated. The
+ * button grows with it, past the three lines a Material label is cut at.
+ */
 @Composable
-internal fun ButtonLabel(text: String) = Text(text, style = LocalTextStyle.current.hyphenated())
+internal fun ButtonLabel(text: String) = Text(text, style = LocalTextStyle.current.hyphenated(), maxLines = Int.MAX_VALUE)
 
 /**
  * Breaks a word too long for a line of its own where its translation marks

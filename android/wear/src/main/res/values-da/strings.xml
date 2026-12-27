@@ -44,6 +44,10 @@
     <string name="summary_uploads">Endurain på din telefon uploader den, næste gang den åbnes.</string>
     <string name="summary_no_route">Der blev ikke registreret nogen GPS-rute. Endurain på din telefon uploader den uden kort, næste gang den åbnes.</string>
     <string name="waiting_for_phone">Venter på Endurain på din telefon: %1$d</string>
+    <string name="waiting_workouts">Ventende træninger</string>
+    <string name="waiting_workouts_note">Uret gemmer dem, indtil Endurain på din telefon har dem. Tryk på en for at slette den.</string>
+    <string name="delete_workout_confirm">Slet denne træning? Din telefon har ikke bekræftet den, så den kan gå tabt for altid.</string>
+    <string name="delete">Slet</string>
     <string name="permissions_needed">Endurain skal bruge præcis placering for at optage en træning.</string>
     <string name="permissions_blocked">Placering er slået fra for Endurain. Slå den til i Indstillinger for at optage træninger.</string>
     <string name="open_settings">Åbn indstillinger</string>

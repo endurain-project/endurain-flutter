@@ -45,6 +45,10 @@
     <string name="summary_uploads">Endurain on your phone uploads it the next time it opens.</string>
     <string name="summary_no_route">No GPS route was recorded. Endurain on your phone uploads it without a map the next time it opens.</string>
     <string name="waiting_for_phone">Waiting for Endurain on your phone: %1$d</string>
+    <string name="waiting_workouts">Waiting workouts</string>
+    <string name="waiting_workouts_note">The watch keeps these until Endurain on your phone has them. Tap one to delete it.</string>
+    <string name="delete_workout_confirm">Delete this workout? Your phone hasn\'t confirmed it, so it may be lost for good.</string>
+    <string name="delete">Delete</string>
     <string name="permissions_needed">Endurain needs precise location to record a workout.</string>
     <string name="permissions_blocked">Location is off for Endurain. Turn it on in Settings to record a workout.</string>
     <string name="open_settings">Open settings</string>

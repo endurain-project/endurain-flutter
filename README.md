@@ -521,8 +521,9 @@ are in `ios/Shared/Platform`.
   and distance. The watch keeps every workout until the phone confirms it, and sends a
   delivered workout again if the phone has not confirmed it, the next time
   the watch syncs (the phone ignores duplicates). The first resend waits 10
-  minutes and each later one twice as long, up to 24 hours. Workouts the phone
-  never confirms are dropped from the watch after 90 days, as on Wear OS.
+  minutes and each later one twice as long, up to 24 hours. A workout the phone
+  never confirms stays on the watch until you delete it from the list behind
+  "Waiting for Endurain on your iPhone" on the start screen, as on Wear OS.
 - Health Sync skips every workout the watch app saved to Health, so a watch
   workout is never imported twice.
 
@@ -625,8 +626,9 @@ cd android
   watch app from GitHub cannot connect to it. Install both apps from GitHub,
   or both from Play.
 - Workouts without a GPS route are uploaded by the phone as TCX files with the
-  watch's heart rate and distance. Workouts the phone
-  never confirms are dropped from the watch after 90 days.
+  watch's heart rate and distance. A workout the phone never confirms stays on
+  the watch until you delete it from the list behind "Waiting for Endurain on
+  your phone" on the start screen.
 - Because it is its own Gradle root (`android/wear`), it does not read
   `android/local.properties` or Flutter's JDK setting. If Gradle cannot find
   the Android SDK or a JDK 17, set `ANDROID_HOME` (the `sdk.dir` from

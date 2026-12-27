@@ -44,6 +44,10 @@
     <string name="summary_uploads">Endurain al telèfon el pujarà la propera vegada que s\'obri.</string>
     <string name="summary_no_route">No s\'ha enregistrat cap ruta GPS. Endurain al telèfon el pujarà sense mapa la propera vegada que s\'obri.</string>
     <string name="waiting_for_phone">Esperant Endurain al telèfon: %1$d</string>
+    <string name="waiting_workouts">Entrenaments pendents</string>
+    <string name="waiting_workouts_note">El rellotge els desa fins que Endurain els tingui al telèfon. Toca\'n un per suprimir-lo.</string>
+    <string name="delete_workout_confirm">Vols suprimir aquest entrenament? El telèfon no l\'ha confirmat i es podria perdre per sempre.</string>
+    <string name="delete">Suprimeix</string>
     <string name="permissions_needed">Endurain necessita la ubicació precisa per enregistrar un entrenament.</string>
     <string name="permissions_blocked">La ubicació està desactivada per a Endurain. Activa-la a Configuració per enregistrar entrenaments.</string>
     <string name="open_settings">Obre la configuració</string>

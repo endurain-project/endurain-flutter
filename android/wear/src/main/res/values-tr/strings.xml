@@ -44,6 +44,10 @@
     <string name="summary_uploads">Telefonunuzdaki Endurain bir sonraki açılışta yükleyecek.</string>
     <string name="summary_no_route">GPS rotası kaydedilmedi. Telefonunuzdaki Endurain bir sonraki açılışta haritasız olarak yükleyecek.</string>
     <string name="waiting_for_phone">Telefondaki Endurain bekleniyor: %1$d</string>
+    <string name="waiting_workouts">Bekleyen antrenmanlar</string>
+    <string name="waiting_workouts_note">Telefondaki Endurain bunları alana kadar saat saklar. Silmek için birine dokun.</string>
+    <string name="delete_workout_confirm">Bu antrenman silinsin mi? Telefon bunu onaylamadı, bu yüzden kalıcı olarak kaybolabilir.</string>
+    <string name="delete">Sil</string>
     <string name="permissions_needed">Endurain\'in antrenman kaydetmek için tam konuma ihtiyacı var.</string>
     <string name="permissions_blocked">Endurain için konum kapalı. Antrenman kaydetmek için Ayarlar\'dan açın.</string>
     <string name="open_settings">Ayarları aç</string>

@@ -44,6 +44,10 @@
     <string name="summary_uploads">Endurain de pe telefon îl va încărca la următoarea deschidere.</string>
     <string name="summary_no_route">Nu s-a înregistrat niciun traseu GPS. Endurain de pe telefon îl va încărca fără hartă la următoarea deschidere.</string>
     <string name="waiting_for_phone">Se așteaptă Endurain pe telefon: %1$d</string>
+    <string name="waiting_workouts">Antrenamente în așteptare</string>
+    <string name="waiting_workouts_note">Ceasul le păstrează până când Endurain le are pe telefon. Atinge unul pentru a-l șterge.</string>
+    <string name="delete_workout_confirm">Ștergi acest antrenament? Telefonul nu l-a confirmat, așa că s-ar putea pierde definitiv.</string>
+    <string name="delete">Șterge</string>
     <string name="permissions_needed">Endurain are nevoie de locația exactă pentru a înregistra un antrenament.</string>
     <string name="permissions_blocked">Locația este dezactivată pentru Endurain. Activeaz-o în Setări pentru a înregistra antrenamente.</string>
     <string name="open_settings">Deschide setările</string>

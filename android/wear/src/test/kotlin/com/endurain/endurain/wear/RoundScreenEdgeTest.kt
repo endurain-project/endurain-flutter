@@ -167,7 +167,7 @@ open class RoundScreenEdgeTest {
     }
 
     private fun showStart(waitingCount: Int = 0) =
-        show { StartScreen(true, waitingCount, 5, longestTypes(it), onStart = {}, onCycleCountdown = {}) }
+        show { StartScreen(true, waitingWorkouts(waitingCount), 5, longestTypes(it), onStart = {}, onCycleCountdown = {}, onDelete = {}) }
 
     private fun click(text: String) {
         compose.shownList().performScrollToNode(hasText(text))
@@ -231,6 +231,21 @@ open class RoundScreenEdgeTest {
         showStart()
         click(languages.first().getString(R.string.more_activities))
         compose.shownList().performScrollToNode(hasText(languages.first().getString(R.string.activity_group_running)))
+        assertNothingIsCutOff()
+    }
+
+    @Test
+    fun theWaitingWorkouts() {
+        showStart(waitingCount = 12)
+        click(languages.first().getString(R.string.waiting_for_phone, 12))
+        assertNothingIsCutOff()
+    }
+
+    @Test
+    fun theQuestionBeforeDeletingAWaitingWorkout() {
+        showStart(waitingCount = 1)
+        click(languages.first().getString(R.string.waiting_for_phone, 1))
+        click(compose.activity.queuedTime(waitingWorkouts(1).first()))
         assertNothingIsCutOff()
     }
 

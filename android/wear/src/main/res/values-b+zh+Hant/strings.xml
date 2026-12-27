@@ -44,6 +44,10 @@
     <string name="summary_uploads">手機上的 Endurain 下次開啟時會上傳。</string>
     <string name="summary_no_route">未記錄 GPS 路線。手機上的 Endurain 下次開啟時會不帶地圖上傳。</string>
     <string name="waiting_for_phone">等待手機上的 Endurain：%1$d</string>
+    <string name="waiting_workouts">等待中的鍛鍊</string>
+    <string name="waiting_workouts_note">手錶會保留這些鍛鍊，直到手機上的 Endurain 收到它們。點一下即可刪除。</string>
+    <string name="delete_workout_confirm">要刪除此鍛鍊嗎？手機尚未確認，因此可能會永久遺失。</string>
+    <string name="delete">刪除</string>
     <string name="permissions_needed">Endurain 需要精確位置才能記錄鍛鍊。</string>
     <string name="permissions_blocked">Endurain 的位置權限已關閉。請在設定中開啟以記錄鍛鍊。</string>
     <string name="open_settings">開啟設定</string>

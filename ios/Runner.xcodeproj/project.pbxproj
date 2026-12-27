@@ -79,6 +79,7 @@
 		DD000000000000000000000C /* EndurainWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000008 /* EndurainWatchApp.swift */; };
 		DD000000000000000000000D /* WorkoutManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000009 /* WorkoutManager.swift */; };
 		DD000000000000000000000E /* PhoneLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC000000000000000000000A /* PhoneLink.swift */; };
+		DD0000000000000000000018 /* WaitingWorkoutsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000015 /* WaitingWorkoutsView.swift */; };
 		DD000000000000000000000F /* WorkoutViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC000000000000000000000B /* WorkoutViews.swift */; };
 		DD0000000000000000000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CC000000000000000000000C /* Assets.xcassets */; };
 		DD0000000000000000000011 /* EndurainWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = CC000000000000000000000F /* EndurainWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -352,6 +353,7 @@
 		CC0000000000000000000008 /* EndurainWatchApp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EndurainWatchApp.swift; sourceTree = "<group>"; };
 		CC0000000000000000000009 /* WorkoutManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutManager.swift; sourceTree = "<group>"; };
 		CC000000000000000000000A /* PhoneLink.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PhoneLink.swift; sourceTree = "<group>"; };
+		CC0000000000000000000015 /* WaitingWorkoutsView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WaitingWorkoutsView.swift; sourceTree = "<group>"; };
 		CC000000000000000000000B /* WorkoutViews.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutViews.swift; sourceTree = "<group>"; };
 		CC000000000000000000000C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		CC000000000000000000000D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -626,6 +628,7 @@
 				AB0000000000000000000006 /* WorkoutManager+Delegates.swift */,
 				CC000000000000000000000A /* PhoneLink.swift */,
 				CC000000000000000000000B /* WorkoutViews.swift */,
+				CC0000000000000000000015 /* WaitingWorkoutsView.swift */,
 				FF0000000000000000000008 /* PrivacyInfo.xcprivacy */,
 				FF0000000000000000000007 /* WorkoutCountdown.swift */,
 				FF0000000000000000000006 /* WorkoutHealthKit.swift */,
@@ -1146,6 +1149,7 @@
 				AB0000000000000000000016 /* WorkoutManager+Delegates.swift in Sources */,
 				DD000000000000000000000E /* PhoneLink.swift in Sources */,
 				DD000000000000000000000F /* WorkoutViews.swift in Sources */,
+				DD0000000000000000000018 /* WaitingWorkoutsView.swift in Sources */,
 				FF0000000000000000000107 /* WorkoutCountdown.swift in Sources */,
 				FF0000000000000000000106 /* WorkoutHealthKit.swift in Sources */,
 				FF0000000000000000000105 /* WorkoutLocationSource.swift in Sources */,

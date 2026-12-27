@@ -59,15 +59,6 @@ class HandoffFileStore(val directory: File) {
         }
     }
 
-    /** Drops entries saved before [epochMillis] and returns their ids. */
-    fun pruneSavedBefore(epochMillis: Long): List<String> {
-        val stale = entries().filter { it.savedAtMillis < epochMillis }
-        synchronized(lock) {
-            stale.forEach { it.file.delete() }
-        }
-        return stale.map { it.sessionId }
-    }
-
     /**
      * Deletes every file, those that name no session included, and returns
      * the ids of the sessions that were stored.

@@ -52,6 +52,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The Wear OS tile and complication now switch between kilometres and miles when you change the units on the phone. They kept the old units until your next workout.
 - When auto-pause is on but your Wear OS watch cannot auto-pause the activity you started, the workout now says so, and the auto-pause settings on the phone mention it. The clock went on while you stood still, without a word.
 - Many hours of watch workouts waiting to reach the phone, such as those of a multi-day hike, no longer crash the Android app each time you open it. The phone now takes them in one at a time, on Android and iPhone.
+- Wear OS and Apple Watch no longer delete a workout the phone has not confirmed after 90 days. It was gone without a warning, even when it had never reached the phone. To remove one the phone will never take, tap "Waiting for Endurain on your phone" on the watch's start screen, then the workout, and confirm.
 
 ## [v0.15.1+32] - 2026-12-23
 

@@ -183,8 +183,7 @@ final class HandoffFileStore: Sendable {
     /// is safe because the phone stores one copy per session and Dart
     /// ignores a session it already has. A file the phone can never accept
     /// would otherwise be resent forever at a fixed rate, so the wait doubles
-    /// with every unacknowledged delivery, up to [maxDelay]. Only
-    /// [pruneSavedBefore] ever drops an unacknowledged workout.
+    /// with every unacknowledged delivery, up to [maxDelay].
     func entriesToTransfer(
         at now: Date = Date(),
         baseDelay: TimeInterval,
@@ -211,16 +210,6 @@ final class HandoffFileStore: Sendable {
     ) -> TimeInterval {
         let doublings = min(max(attempts - 1, 0), 30)
         return min(baseDelay * Double(1 << doublings), maxDelay)
-    }
-
-    /// Drops the entries saved before [date], delivered or not, and returns
-    /// their session ids.
-    func pruneSavedBefore(_ date: Date) -> [String] {
-        let stale = ((try? entries()) ?? []).filter { $0.savedAt < date }
-        for entry in stale {
-            remove(entry.sessionId)
-        }
-        return stale.map { $0.sessionId }
     }
 
     func remove(_ sessionId: String) {

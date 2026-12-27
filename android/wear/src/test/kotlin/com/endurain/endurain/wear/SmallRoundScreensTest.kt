@@ -136,7 +136,7 @@ class SmallRoundScreensTest {
 
     @Test
     fun theStartScreenFits() {
-        show { StartScreen(true, 1, 5, WatchFavoriteActivityTypes.DEFAULTS, onStart = {}, onCycleCountdown = {}) }
+        show { StartScreen(true, waitingWorkouts(1), 5, WatchFavoriteActivityTypes.DEFAULTS, onStart = {}, onCycleCountdown = {}, onDelete = {}) }
 
         assertFits(string(R.string.app_name))
         assertFits(string(R.string.countdown_setting, string(R.string.countdown_seconds, 5)))

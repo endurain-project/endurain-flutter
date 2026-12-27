@@ -44,6 +44,10 @@
     <string name="summary_uploads">Endurain sul telefono lo caricherà alla prossima apertura.</string>
     <string name="summary_no_route">Non è stato registrato alcun percorso GPS. Endurain sul telefono lo caricherà senza mappa alla prossima apertura.</string>
     <string name="waiting_for_phone">In attesa di Endurain sul telefono: %1$d</string>
+    <string name="waiting_workouts">Allenamenti in attesa</string>
+    <string name="waiting_workouts_note">L\'orologio li conserva finché Endurain non li ha sul telefono. Toccane uno per eliminarlo.</string>
+    <string name="delete_workout_confirm">Eliminare questo allenamento? Il telefono non l\'ha confermato, quindi potrebbe andare perso per sempre.</string>
+    <string name="delete">Elimina</string>
     <string name="permissions_needed">Endurain ha bisogno della posizione precisa per registrare un allenamento.</string>
     <string name="permissions_blocked">La posizione è disattivata per Endurain. Attivala nelle Impostazioni per registrare gli allenamenti.</string>
     <string name="open_settings">Apri impostazioni</string>

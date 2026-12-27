@@ -44,6 +44,10 @@
     <string name="summary_uploads">Endurain auf deinem Smartphone lädt es beim nächsten Öffnen hoch.</string>
     <string name="summary_no_route">Es wurde keine GPS-Route aufgezeichnet. Endurain auf deinem Smartphone lädt es beim nächsten Öffnen ohne Karte hoch.</string>
     <string name="waiting_for_phone">Wartet auf Endurain auf dem Smartphone: %1$d</string>
+    <string name="waiting_workouts">Wartende Trainings</string>
+    <string name="waiting_workouts_note">Die Uhr behält sie, bis Endurain auf dem Smartphone sie hat. Zum Löschen antippen.</string>
+    <string name="delete_workout_confirm">Dieses Training löschen? Das Smartphone hat es nicht bestätigt. Es könnte endgültig verloren gehen.</string>
+    <string name="delete">Löschen</string>
     <string name="permissions_needed">Endurain benötigt den genauen Standort, um ein Training aufzuzeichnen.</string>
     <string name="permissions_blocked">Der Standort ist für Endurain deaktiviert. Aktiviere ihn in den Einstellungen, um Trainings aufzuzeichnen.</string>
     <string name="open_settings">Einstellungen öffnen</string>

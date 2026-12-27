@@ -44,6 +44,10 @@
     <string name="summary_uploads">Endurain v telefonu jo bo naložil ob naslednjem odprtju.</string>
     <string name="summary_no_route">Pot GPS ni bila posneta. Endurain v telefonu jo bo naložil brez zemljevida ob naslednjem odprtju.</string>
     <string name="waiting_for_phone">Čakanje na Endurain v telefonu: %1$d</string>
+    <string name="waiting_workouts">Čakajoče vadbe</string>
+    <string name="waiting_workouts_note">Ura jih hrani, dokler jih nima Endurain v telefonu. Tapnite vadbo, da jo izbrišete.</string>
+    <string name="delete_workout_confirm">Želite izbrisati to vadbo? Telefon je ni potrdil, zato je lahko za vedno izgubljena.</string>
+    <string name="delete">Izbriši</string>
     <string name="permissions_needed">Endurain za snemanje vadbe potrebuje natančno lokacijo.</string>
     <string name="permissions_blocked">Lokacija je za Endurain izklopljena. Vklopite jo v Nastavitvah, da boste lahko snemali vadbe.</string>
     <string name="open_settings">Odpri nastavitve</string>

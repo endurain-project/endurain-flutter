@@ -30,10 +30,6 @@ class SharedConstantsTest {
     @Test
     fun handoffConstantsMatch() {
         assertEquals(
-            TimeUnit.DAYS.toMillis(constants.getLong("watchHandoffRetentionDays")),
-            PhoneLink.RETENTION_MILLIS,
-        )
-        assertEquals(
             constants.getInt("autoPauseDefaultDelaySeconds"),
             WatchProtocol.DEFAULT_AUTO_PAUSE_DELAY_SECONDS,
         )

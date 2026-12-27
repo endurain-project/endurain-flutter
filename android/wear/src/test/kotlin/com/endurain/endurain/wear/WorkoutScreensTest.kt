@@ -95,7 +95,32 @@ class WorkoutScreensTest {
         favorites: List<WatchActivityType> = WatchFavoriteActivityTypes.DEFAULTS,
         onStart: (WatchActivityType) -> Unit = {},
         onCycleCountdown: () -> Unit = {},
-    ) = show { StartScreen(enabled, waitingCount, countdownSeconds, favorites, onStart, onCycleCountdown) }
+    ) = show {
+        StartScreen(enabled, waitingWorkouts(waitingCount), countdownSeconds, favorites, onStart, onCycleCountdown, onDelete = {})
+    }
+
+    private fun click(text: String) {
+        scrollTo(text)
+        compose.onNode(hasText(text)).performClick()
+    }
+
+    /** Opens the list of [count] waiting workouts, where deleting one takes it off; returns the deleted ids. */
+    private fun showWaiting(count: Int): List<String> {
+        var waiting by mutableStateOf(waitingWorkouts(count))
+        val deleted = mutableListOf<String>()
+        show {
+            StartScreen(true, waiting, 0, WatchFavoriteActivityTypes.DEFAULTS, onStart = {}, onCycleCountdown = {}) { id ->
+                deleted += id
+                waiting = waiting.filter { it.sessionId != id }
+            }
+        }
+        click(string(R.string.waiting_for_phone, count))
+        return deleted
+    }
+
+    private fun queuedTime(index: Int) = compose.activity.queuedTime(waitingWorkouts(index + 1)[index])
+
+    private fun deleteQuestion(index: Int) = hasText(queuedTime(index) + "\n" + string(R.string.delete_workout_confirm))
 
     /** Location and the rest already allowed, so a start button starts at once. */
     private fun grantStartPermissions() {
@@ -208,6 +233,49 @@ class WorkoutScreensTest {
 
         compose.onNode(hasText(string(R.string.activity_group_running))).assertDoesNotExist()
         compose.onNode(hasText(string(R.string.app_name))).assertExists()
+    }
+
+    @Test
+    fun aWaitingWorkoutIsDeletedOnlyAfterConfirming() {
+        val deleted = showWaiting(2)
+        compose.onNode(hasText(string(R.string.waiting_workouts_note))).assertExists()
+
+        click(queuedTime(0))
+        compose.onNode(deleteQuestion(0)).assertExists()
+        compose.onNode(hasContentDescription(string(R.string.cancel))).performClick()
+        assertEquals(emptyList<String>(), deleted)
+
+        click(queuedTime(0))
+        click(string(R.string.delete))
+        assertEquals(listOf("w0"), deleted)
+        compose.onNode(hasText(queuedTime(0))).assertDoesNotExist()
+        scrollTo(queuedTime(1))
+    }
+
+    @Test
+    fun deletingTheLastWaitingWorkoutReturnsToTheStartList() {
+        showWaiting(1)
+
+        click(queuedTime(0))
+        click(string(R.string.delete))
+
+        compose.onNode(hasText(string(R.string.app_name))).assertExists()
+        compose.onNode(hasText(string(R.string.waiting_workouts))).assertDoesNotExist()
+    }
+
+    @Test
+    fun swipingTheDeleteQuestionAwayReturnsToTheListAndThenToTheStartList() {
+        val deleted = showWaiting(1)
+        click(queuedTime(0))
+
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNode(deleteQuestion(0)).assertDoesNotExist()
+        compose.onNode(hasText(string(R.string.waiting_workouts))).assertExists()
+
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNode(hasText(string(R.string.waiting_workouts))).assertDoesNotExist()
+        compose.onNode(hasText(string(R.string.app_name))).assertExists()
+        assertEquals(emptyList<String>(), deleted)
     }
 
     @Test

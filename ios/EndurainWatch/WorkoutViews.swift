@@ -70,11 +70,14 @@ struct StartView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                if phoneLink.waitingCount > 0 {
+                if !phoneLink.waiting.isEmpty {
                     Section {
-                        Text("Waiting for Endurain on your iPhone: \(phoneLink.waitingCount)")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                        NavigationLink {
+                            WaitingWorkoutsView()
+                        } label: {
+                            Text("Waiting for Endurain on your iPhone: \(phoneLink.waiting.count)")
+                                .font(.footnote)
+                        }
                     }
                 }
             }

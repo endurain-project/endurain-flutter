@@ -44,6 +44,10 @@
     <string name="summary_uploads">Endurain sur votre téléphone l\'enverra à sa prochaine ouverture.</string>
     <string name="summary_no_route">Aucun itinéraire GPS n\'a été enregistré. Endurain sur votre téléphone l\'enverra sans carte à sa prochaine ouverture.</string>
     <string name="waiting_for_phone">En attente d\'Endurain sur le téléphone : %1$d</string>
+    <string name="waiting_workouts">Entraînements en attente</string>
+    <string name="waiting_workouts_note">La montre les garde jusqu\'à ce qu\'Endurain les ait sur le téléphone. Touchez-en un pour le supprimer.</string>
+    <string name="delete_workout_confirm">Supprimer cet entraînement ? Le téléphone ne l\'a pas confirmé, il pourrait donc être perdu pour toujours.</string>
+    <string name="delete">Supprimer</string>
     <string name="permissions_needed">Endurain a besoin de la position exacte pour enregistrer un entraînement.</string>
     <string name="permissions_blocked">La position est désactivée pour Endurain. Activez-la dans les paramètres pour enregistrer des entraînements.</string>
     <string name="open_settings">Ouvrir les paramètres</string>

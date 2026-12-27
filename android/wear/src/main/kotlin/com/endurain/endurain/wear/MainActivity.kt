@@ -99,7 +99,7 @@ private fun EndurainWearScreen(
 ) {
     val state by recorder.state.collectAsStateWithLifecycle()
     val ambient by ambientState.collectAsStateWithLifecycle()
-    val waiting by phoneLink.waitingCount.collectAsStateWithLifecycle()
+    val waiting by phoneLink.waiting.collectAsStateWithLifecycle()
     val countdownSeconds by recorder.countdownSeconds.collectAsStateWithLifecycle()
     val favorites by phoneSettings.favoriteActivityTypes.collectAsStateWithLifecycle()
     val error = state.errorMessage
@@ -110,11 +110,12 @@ private fun EndurainWearScreen(
                 WorkoutPhase.Idle, WorkoutPhase.Starting ->
                     StartScreen(
                         enabled = phase == WorkoutPhase.Idle,
-                        waitingCount = waiting,
+                        waiting = waiting,
                         countdownSeconds = countdownSeconds,
                         favorites = favorites,
                         onStart = recorder::start,
                         onCycleCountdown = recorder::cycleCountdown,
+                        onDelete = phoneLink::delete,
                     )
                 WorkoutPhase.ConfirmingTakeover ->
                     ConfirmScreen(

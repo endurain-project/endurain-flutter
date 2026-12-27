@@ -12,7 +12,6 @@
   "watchMaxHorizontalAccuracyMeters": 50,
   "watchHeartRateFreshnessSeconds": 10,
   "watchPointFlushThreshold": 10,
-  "watchHandoffRetentionDays": 90,
   "watchHandoffMaxSessionIdBytes": 120,
   "watchHandoffMaxPayloadBytes": 33554432
 }

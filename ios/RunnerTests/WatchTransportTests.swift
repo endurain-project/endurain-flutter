@@ -192,36 +192,19 @@ final class HandoffFileStoreTests: XCTestCase {
         XCTAssertTrue(leftovers.isEmpty)
     }
 
-    func testPruneDropsWhatWasSavedBeforeTheCutoff() throws {
-        let cutoff = Date().addingTimeInterval(-60 * 60)
-        try store.save(Data("old".utf8), sessionId: "old")
-        try store.save(Data("old".utf8), sessionId: "old-delivered")
-        try store.save(Data("new".utf8), sessionId: "new")
-        for id in ["old", "old-delivered"] {
-            try FileManager.default.setAttributes(
-                [.creationDate: cutoff.addingTimeInterval(-1)],
-                ofItemAtPath: try XCTUnwrap(entry(id)).url.path
-            )
-        }
-        // A later delivery does not make an old workout new.
-        store.markDelivered("old-delivered", at: cutoff.addingTimeInterval(60))
-
-        XCTAssertEqual(Set(store.pruneSavedBefore(cutoff)), ["old", "old-delivered"])
-        XCTAssertEqual(try store.entries().map { $0.sessionId }, ["new"])
-        XCTAssertTrue(store.pruneSavedBefore(cutoff).isEmpty)
-    }
-
-    func testSavingAgainRestartsTheSavedClock() throws {
-        let cutoff = Date().addingTimeInterval(-60 * 60)
+    func testADeliveryKeepsWhenAWorkoutWasSavedAndSavingAgainRenewsIt() throws {
+        let saved = Date(timeIntervalSince1970: 1_800_000_000)
         try store.save(Data("a".utf8), sessionId: "s")
         try FileManager.default.setAttributes(
-            [.creationDate: cutoff.addingTimeInterval(-1)],
+            [.creationDate: saved],
             ofItemAtPath: try XCTUnwrap(entry("s")).url.path
         )
 
-        try store.save(Data("b".utf8), sessionId: "s")
+        store.markDelivered("s", at: saved.addingTimeInterval(60))
+        XCTAssertEqual(try XCTUnwrap(entry("s")).savedAt, saved)
 
-        XCTAssertTrue(store.pruneSavedBefore(cutoff).isEmpty)
+        try store.save(Data("b".utf8), sessionId: "s")
+        XCTAssertNotEqual(try XCTUnwrap(entry("s")).savedAt, saved)
         XCTAssertEqual(storedData("s"), Data("b".utf8))
     }
 

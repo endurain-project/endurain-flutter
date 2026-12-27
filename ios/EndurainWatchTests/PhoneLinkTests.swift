@@ -2,8 +2,8 @@ import XCTest
 
 @testable import EndurainWatch
 
-/// The watch's outbox policy: what is resent, when, and how long an
-/// unconfirmed workout is kept. The store's own behaviour is covered by
+/// The watch's outbox policy: what is resent, when, and that only
+/// the phone's confirmation or the user removes a workout. The store's own behaviour is covered by
 /// `HandoffFileStoreTests` in RunnerTests; these pin the schedule the watch
 /// app configures it with.
 @MainActor
@@ -82,33 +82,55 @@ final class PhoneLinkTests: XCTestCase {
         XCTAssertEqual(storedData("s"), Data("w".utf8))
     }
 
-    func testAnUnconfirmedWorkoutIsKeptForNinetyDaysAsOnWearOS() async throws {
-        XCTAssertEqual(PhoneLink.retention, 90 * 24 * 60 * 60)
-        let now = Date()
-        try outbox.save(Data("w".utf8), sessionId: "old")
-        try outbox.save(Data("w".utf8), sessionId: "kept")
-        outbox.markDelivered("old", at: now)
-        let old = try XCTUnwrap(outbox.entries().first { $0.sessionId == "old" })
-        try FileManager.default.setAttributes(
-            [.creationDate: now.addingTimeInterval(-PhoneLink.retention - 1)],
-            ofItemAtPath: old.url.path
-        )
-        let kept = try XCTUnwrap(outbox.entries().first { $0.sessionId == "kept" })
-        try FileManager.default.setAttributes(
-            [.creationDate: now.addingTimeInterval(-PhoneLink.retention + 60)],
-            ofItemAtPath: kept.url.path
-        )
+    func testAWorkoutThePhoneNeverConfirmedSurvivesALaunchHoweverOld() throws {
+        for id in ["unsent", "delivered"] {
+            try outbox.save(Data("w".utf8), sessionId: id)
+            let entry = try XCTUnwrap(outbox.entries().first { $0.sessionId == id })
+            try FileManager.default.setAttributes(
+                [.creationDate: Date().addingTimeInterval(-1_000 * 24 * 60 * 60)],
+                ofItemAtPath: entry.url.path
+            )
+        }
+        outbox.markDelivered("delivered")
+
+        makeLink().session(.default, activationDidCompleteWith: .activated, error: nil)
+
+        XCTAssertEqual(Set(try outbox.entries().map { $0.sessionId }), ["unsent", "delivered"])
+    }
+
+    func testDeletingRemovesOnlyThatWorkoutAndUpdatesTheList() async throws {
         let glance = WorkoutGlanceStore(defaults: defaults) {}
-        glance.saveWaitingCount(2)
         let link = PhoneLink(outbox: outbox, defaults: defaults, glance: glance)
+        try outbox.save(Data("w".utf8), sessionId: "stuck")
+        outbox.markDelivered("stuck")
+        try outbox.save(Data("w".utf8), sessionId: "kept")
 
-        link.pruneExpired(now: now)
+        await link.delete("stuck")
 
-        XCTAssertEqual(try outbox.entries().map { $0.sessionId }, ["kept"])
-        // The count is published from a task hopped to the main actor.
+        XCTAssertNil(storedData("stuck"))
+        XCTAssertNotNil(storedData("kept"))
+        // The list is published from a task hopped to the main actor.
         try await Task.sleep(for: .milliseconds(200))
-        XCTAssertEqual(link.waitingCount, 1)
+        XCTAssertEqual(link.waiting.map { $0.sessionId }, ["kept"])
         XCTAssertEqual(glance.load().waitingCount, 1)
+    }
+
+    func testTheWaitingWorkoutsAreListedOldestFirstWhateverWasSentLast() async throws {
+        for (id, age) in [("newer", 60.0), ("older", 3_600.0)] {
+            try outbox.save(Data("w".utf8), sessionId: id)
+            let entry = try XCTUnwrap(outbox.entries().first { $0.sessionId == id })
+            try FileManager.default.setAttributes(
+                [.creationDate: Date().addingTimeInterval(-age)],
+                ofItemAtPath: entry.url.path
+            )
+        }
+        outbox.markDelivered("older", at: Date().addingTimeInterval(60))
+        let link = makeLink()
+
+        link.activate()
+
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(link.waiting.map { $0.sessionId }, ["older", "newer"])
     }
 
     func testEnqueueKeepsTheWorkoutAndCountsItAsWaiting() async throws {
@@ -119,13 +141,13 @@ final class PhoneLinkTests: XCTestCase {
         XCTAssertEqual(storedData("queued"), Data("w".utf8))
         // The count is published from a task hopped to the main actor.
         try await Task.sleep(for: .milliseconds(200))
-        XCTAssertEqual(link.waitingCount, 1)
+        XCTAssertEqual(link.waiting.count, 1)
     }
 
     func testEnqueueRejectsAnUnusableSessionId() {
         let link = makeLink()
         XCTAssertThrowsError(try link.enqueue(Data("w".utf8), sessionId: ""))
-        XCTAssertEqual(link.waitingCount, 0)
+        XCTAssertEqual(link.waiting.count, 0)
     }
 
     func testAnAcknowledgementDropsTheWorkout() throws {

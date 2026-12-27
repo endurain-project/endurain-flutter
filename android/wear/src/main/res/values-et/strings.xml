@@ -44,6 +44,10 @@
     <string name="summary_uploads">Telefonis olev Endurain laadib selle üles järgmisel avamisel.</string>
     <string name="summary_no_route">GPS-marsruuti ei salvestatud. Telefonis olev Endurain laadib selle üles ilma kaardita järgmisel avamisel.</string>
     <string name="waiting_for_phone">Ootab telefonis Endurain\'i: %1$d</string>
+    <string name="waiting_workouts">Ootel treeningud</string>
+    <string name="waiting_workouts_note">Kell hoiab neid alles, kuni need on telefonis Endurainil olemas. Kustutamiseks puuduta treeningut.</string>
+    <string name="delete_workout_confirm">Kas kustutada see treening? Telefon pole seda kinnitanud, seega võib see jäädavalt kaduma minna.</string>
+    <string name="delete">Kustuta</string>
     <string name="permissions_needed">Endurain vajab treeningu salvestamiseks täpset asukohta.</string>
     <string name="permissions_blocked">Endurain\'i asukoht on välja lülitatud. Lülita see seadetes sisse, et treeninguid salvestada.</string>
     <string name="open_settings">Ava seaded</string>

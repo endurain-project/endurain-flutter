@@ -44,6 +44,10 @@
     <string name="summary_uploads">Endurain на телефону ће је отпремити при следећем отварању.</string>
     <string name="summary_no_route">ГПС рута није снимљена. Endurain на телефону ће је отпремити без мапе при следећем отварању.</string>
     <string name="waiting_for_phone">Чека се Endurain на телефону: %1$d</string>
+    <string name="waiting_workouts">Вежбе на чекању</string>
+    <string name="waiting_workouts_note">Сат их чува док их Endurain на телефону не прими. Додирните вежбу да бисте је избрисали.</string>
+    <string name="delete_workout_confirm">Избрисати ову вежбу? Телефон је није потврдио, па би могла бити заувек изгубљена.</string>
+    <string name="delete">Избриши</string>
     <string name="permissions_needed">Endurain-у је потребна прецизна локација за снимање вежбе.</string>
     <string name="permissions_blocked">Локација је искључена за Endurain. Укључите је у Подешавањима да бисте снимали вежбе.</string>
     <string name="open_settings">Отвори подешавања</string>

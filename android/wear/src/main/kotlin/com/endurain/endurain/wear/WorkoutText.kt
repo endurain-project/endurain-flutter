@@ -2,6 +2,7 @@ package com.endurain.endurain.wear
 
 import android.content.Context
 import android.content.res.Resources
+import com.endurain.endurain.watchlink.HandoffFileStore
 import com.endurain.endurain.watchlink.WatchActivityType
 import android.text.format.DateUtils
 
@@ -89,3 +90,11 @@ internal fun Resources.workoutLine(
 /** The day [summary] ended, such as "Nov 27", with the year when it is not this one. */
 internal fun Context.workoutDate(summary: WorkoutSummary): String =
     DateUtils.formatDateTime(this, summary.endedAtMillis, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH)
+
+/** When [workout] was queued for the phone, such as "Nov 27, 10:42 AM", with the year when it is not this one. */
+internal fun Context.queuedTime(workout: HandoffFileStore.Entry): String =
+    DateUtils.formatDateTime(
+        this,
+        workout.savedAtMillis,
+        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH,
+    )

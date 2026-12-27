@@ -28,7 +28,6 @@ import java.nio.file.Files
 import java.util.concurrent.AbstractExecutorService
 import java.util.concurrent.TimeUnit
 
-private const val START = 1_800_000_000_000L
 
 class HandoffFileStoreTest {
     private lateinit var directory: File
@@ -92,17 +91,13 @@ class HandoffFileStoreTest {
     }
 
     @Test
-    fun removeAndPrune() {
-        store.save(ByteArray(0), "old")
-        store.save(ByteArray(0), "recent")
-        store.entry("old")!!.file.setLastModified(START)
-        store.entry("recent")!!.file.setLastModified(START + 10_000)
+    fun removeDropsOnlyThatSession() {
+        store.save(ByteArray(0), "a")
+        store.save(ByteArray(0), "b")
 
-        assertEquals(listOf("old"), store.pruneSavedBefore(START + 5_000))
-        assertEquals(listOf("recent"), store.entries().map { it.sessionId })
+        store.remove("a")
 
-        store.remove("recent")
-        assertTrue(store.entries().isEmpty())
+        assertEquals(listOf("b"), store.entries().map { it.sessionId })
     }
 
     @Test

@@ -44,6 +44,10 @@
     <string name="summary_uploads">Endurain telefone ją įkels kitą kartą atidarius programą.</string>
     <string name="summary_no_route">GPS maršrutas neįrašytas. Endurain telefone ją įkels be žemėlapio kitą kartą atidarius programą.</string>
     <string name="waiting_for_phone">Laukiama Endurain telefone: %1$d</string>
+    <string name="waiting_workouts">Laukiančios treniruotės</string>
+    <string name="waiting_workouts_note">Laikrodis jas saugo, kol jas gaus Endurain telefone. Palieskite treniruotę, kad ją ištrintumėte.</string>
+    <string name="delete_workout_confirm">Ištrinti šią treniruotę? Telefonas jos nepatvirtino, todėl ji gali būti prarasta visam laikui.</string>
+    <string name="delete">Ištrinti</string>
     <string name="permissions_needed">Endurain reikia tikslios vietos treniruotei įrašyti.</string>
     <string name="permissions_blocked">Endurain vietos nustatymas išjungtas. Įjunkite jį nustatymuose, kad galėtumėte įrašyti treniruotes.</string>
     <string name="open_settings">Atidaryti nustatymus</string>
