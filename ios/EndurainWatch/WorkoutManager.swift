@@ -354,10 +354,12 @@ final class WorkoutManager: NSObject {
             phase = .paused
         case .ended:
             Task {
-                if preparation.current.map({ ObjectIdentifier($0.session) }) == sessionId {
-                    await handleSessionFailure(WorkoutPreparation.EndedEarly(), from: sessionId)
-                } else {
+                // Ending means the user asked for it; otherwise something
+                // else ended the session.
+                if phase == .ending {
                     await finish(at: date)
+                } else {
+                    await handleSessionFailure(EndedEarly(), from: sessionId, at: date)
                 }
             }
         default:

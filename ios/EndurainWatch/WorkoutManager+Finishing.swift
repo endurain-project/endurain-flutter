@@ -4,6 +4,9 @@ import HealthKit
 // MARK: - Finishing
 
 extension WorkoutManager {
+    /// The session ended without an error although the user did not end it.
+    struct EndedEarly: Error {}
+
     struct Summary: Equatable {
         let activityType: WatchActivityType
         let elapsedSeconds: TimeInterval
@@ -30,13 +33,19 @@ extension WorkoutManager {
         var isInterrupted = false
     }
 
-    /// Ends the session and finishes with what was recorded after HealthKit
-    /// reports that the session failed. Before the workout runs it only
-    /// cleans up. Late state changes of the failed session find nothing left
-    /// to finish.
-    func handleSessionFailure(_ error: Error, from sessionId: ObjectIdentifier) async {
-        guard isCurrent(sessionId) else { return }
-        let message = String(localized: "The workout session stopped unexpectedly.")
+    /// Ends the session, finishes with what was recorded by [date] and tells
+    /// the user why after HealthKit reports that the session failed. Before
+    /// the workout runs it only cleans up. A session HealthKit reports again
+    /// while its workout is being finished was already told about.
+    func handleSessionFailure(
+        _ error: Error,
+        from sessionId: ObjectIdentifier,
+        at date: Date = Date()
+    ) async {
+        guard isCurrent(sessionId), !isFinishing else { return }
+        let message = (error as? HKError)?.code == .errorAnotherWorkoutSessionStarted
+            ? String(localized: "Another app started a workout, which ended this one.")
+            : String(localized: "The workout session stopped unexpectedly.")
         switch phase {
         case .countingDown:
             cancelCountdown()
@@ -45,9 +54,14 @@ extension WorkoutManager {
             failStart(error)
         case .running, .paused, .ending:
             guard let session else { return }
+            let isEndedByUser = phase == .ending
             showError(message)
             session.end()
-            await finish(at: Date())
+            let isQueued = await finish(at: date)
+            if isQueued, !isEndedByUser {
+                // They may not be looking at the watch.
+                notifyEndedEarly()
+            }
         case .idle, .finished:
             break
         }
@@ -67,16 +81,18 @@ extension WorkoutManager {
     }
 
     /// Queues the workout once: a second call (a late `.ended` after a
-    /// failure, say) never replaces the summary or queues it again.
-    func finish(at endDate: Date) async {
+    /// failure, say) never replaces the summary or queues it again. Returns
+    /// whether this call queued it.
+    @discardableResult
+    func finish(at endDate: Date) async -> Bool {
         endTimeoutTask?.cancel()
         endTimeoutTask = nil
-        guard !isFinishing else { return }
+        guard !isFinishing else { return false }
         guard let recording else {
-            if case .finished = phase { return }
+            if case .finished = phase { return false }
             detach()
             phase = .idle
-            return
+            return false
         }
         isFinishing = true
         defer { isFinishing = false }
@@ -89,7 +105,7 @@ extension WorkoutManager {
         let health = await saveToHealth(sessionId: recording.sessionId, endedAt: endDate)
 
         let recordedPoints = route.points
-        await enqueueHandoff(FinishedHandoff(
+        let isQueued = await enqueueHandoff(FinishedHandoff(
             recording: recording,
             points: recordedPoints,
             heartRates: route.heartRates,
@@ -112,6 +128,7 @@ extension WorkoutManager {
         )
         detach()
         phase = .finished(summary)
+        return isQueued
     }
 
     /// Saves the workout and its route to Health. Endurain gets the workout

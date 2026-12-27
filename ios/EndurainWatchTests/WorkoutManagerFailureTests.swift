@@ -204,6 +204,87 @@ final class WorkoutManagerFailureTests: XCTestCase {
         XCTAssertEqual(queuedCount(), 1)
     }
 
+    private static let stopped = String(localized: "The workout session stopped unexpectedly.")
+    private static let endedByAnotherApp = String(localized: "Another app started a workout, which ended this one.")
+
+    func testAWorkoutAnotherAppEndsSaysSoAndNotifies() async throws {
+        try attachSession(phase: .running)
+
+        await manager.handleSessionFailure(HKError(.errorAnotherWorkoutSessionStarted), from: sessionId)
+
+        guard case .finished = manager.phase else {
+            return XCTFail("expected a finished workout, got \(manager.phase)")
+        }
+        XCTAssertEqual(manager.errorMessage, Self.endedByAnotherApp)
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertEqual(endedEarlyNotices, 1)
+    }
+
+    func testAnotherAppsWorkoutDuringTheCountdownSaysSo() async throws {
+        let session = try manager.preparation.prepare(.run).session
+        manager.phase = .countingDown(endsAt: Date().addingTimeInterval(10))
+
+        await manager.handleSessionFailure(
+            HKError(.errorAnotherWorkoutSessionStarted),
+            from: ObjectIdentifier(session)
+        )
+
+        XCTAssertEqual(manager.phase, .idle)
+        XCTAssertEqual(manager.errorMessage, Self.endedByAnotherApp)
+        // Nothing was saved.
+        XCTAssertEqual(endedEarlyNotices, 0)
+    }
+
+    func testAFailedSessionNotifiesOnceItsEndIsReportedToo() async throws {
+        try attachSession(phase: .running)
+
+        // HealthKit reports the failure first and then the end.
+        let manager = try XCTUnwrap(manager)
+        let id = try XCTUnwrap(sessionId)
+        let failure = Task { await manager.handleSessionFailure(SessionFailure(), from: id) }
+        let end = Task { manager.handle(state: .ended, date: Date(), from: id) }
+        await failure.value
+        await end.value
+        await waitForFinished()
+
+        XCTAssertEqual(manager.errorMessage, Self.stopped)
+        manager.dismissError()
+        XCTAssertNil(manager.errorMessage, "told more than once")
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertEqual(endedEarlyNotices, 1)
+    }
+
+    func testASessionThatEndsWithoutAnErrorIsAnnounced() async throws {
+        try attachSession(phase: .paused)
+
+        manager.handle(state: .ended, date: Date(), from: sessionId)
+        await waitForFinished()
+
+        XCTAssertEqual(manager.errorMessage, Self.stopped)
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertEqual(endedEarlyNotices, 1)
+    }
+
+    func testAWorkoutTheUserEndsIsNotAnnounced() async throws {
+        try attachSession(phase: .ending)
+
+        manager.handle(state: .ended, date: Date(), from: sessionId)
+        await waitForFinished()
+
+        XCTAssertNil(manager.errorMessage)
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertEqual(endedEarlyNotices, 0)
+    }
+
+    func testAFailedSessionThatCannotBeQueuedIsNotAnnouncedAsSaved() async throws {
+        try attachSession(phase: .running)
+        try blockOutbox()
+
+        await manager.handleSessionFailure(SessionFailure(), from: sessionId)
+
+        XCTAssertEqual(endedEarlyNotices, 0)
+    }
+
     func testALateEndedAfterAFailureChangesNothing() async throws {
         try attachSession(phase: .running)
         await manager.handleSessionFailure(SessionFailure(), from: sessionId)

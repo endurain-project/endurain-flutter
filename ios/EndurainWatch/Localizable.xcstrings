@@ -1300,6 +1300,191 @@
         }
       }
     },
+    "Another app started a workout, which ended this one." : {
+      "comment" : "Error alert when another app's workout ended this one.",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Друго приложение започна тренировка и тази приключи."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una altra aplicació ha iniciat un entrenament i aquest ha finalitzat."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jiná aplikace spustila trénink, a tím ukončila tento."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En anden app startede en træning, så denne blev afsluttet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine andere App hat ein Training gestartet und dieses dadurch beendet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μια άλλη εφαρμογή ξεκίνησε προπόνηση, οπότε αυτή η προπόνηση τερματίστηκε."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra aplicación inició un entrenamiento y este finalizó."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teine rakendus alustas treeningut, mistõttu see treening lõppes."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toinen sovellus aloitti harjoituksen, joten tämä päättyi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une autre application a démarré un entraînement, ce qui a mis fin à celui-ci."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outra aplicación iniciou un adestramento e este rematou."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druga aplikacija započela je vježbu, pa je ova završena."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy másik alkalmazás edzést indított, ezért ez befejeződött."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un’altra app ha avviato un allenamento, terminando questo."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kita programa pradėjo treniruotę, todėl ši baigėsi."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cita lietotne sāka treniņu, tāpēc šis tika beigts."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En annen app startet en trening, så denne ble avsluttet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een andere app is een training gestart, waardoor deze is beëindigd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inna aplikacja rozpoczęła trening, dlatego ten się zakończył."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outra aplicação iniciou um treino e este terminou."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outra aplicação iniciou um treino e este terminou."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altă aplicație a pornit un antrenament, așa că cel de aici s-a încheiat."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iná aplikácia spustila tréning, a tým ukončila tento."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druga aplikacija je začela vadbo, zato se je ta končala."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Друга апликација је започела вежбу, па је ова завршена."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En annan app startade ett träningspass, så det här avslutades."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir uygulama antrenman başlattı, bu yüzden bu antrenman sona erdi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інший застосунок почав тренування, тому це завершилося."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一个应用开始了锻炼，因此本次锻炼已结束。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一個應用程式開始了鍛鍊，因此這次鍛鍊已結束。"
+          }
+        }
+      }
+    },
     "Auto-paused" : {
       "comment" : "Shown under the workout time while auto-pause has paused the workout because the user stopped moving.",
       "localizations" : {
@@ -6115,7 +6300,7 @@
       }
     },
     "It was saved and will be sent to your iPhone." : {
-      "comment" : "Text of the notification when the watch finds a workout it did not end and sends it to the iPhone.",
+      "comment" : "Text of the notification when a workout the user did not end is sent to the iPhone.",
       "localizations" : {
         "bg" : {
           "stringUnit" : {
@@ -15920,7 +16105,7 @@
       }
     },
     "Workout ended early" : {
-      "comment" : "Title of the notification when the watch finds a workout it did not end and sends it to the iPhone.",
+      "comment" : "Title of the notification when a workout the user did not end is sent to the iPhone.",
       "localizations" : {
         "bg" : {
           "stringUnit" : {

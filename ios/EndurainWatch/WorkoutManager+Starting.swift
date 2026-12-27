@@ -6,9 +6,6 @@ import WatchKit
 /// nothing yet, and the countdown before it does.
 @MainActor
 final class WorkoutPreparation {
-    /// The session ended before the workout recorded.
-    struct EndedEarly: Error {}
-
     struct Prepared {
         let session: HKWorkoutSession
         let builder: HKLiveWorkoutBuilder
