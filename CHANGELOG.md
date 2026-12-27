@@ -45,6 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - When another app starts a workout and ends the one on your Apple Watch, the watch now says so, and it sends a "Workout ended early" notification whenever a running workout ends without you ending it. The message only said that the session stopped unexpectedly, and you could miss it while the other app was open.
 - On Android, a Bluetooth heart rate, power or cadence sensor now reconnects when Bluetooth is turned off and on again during a recording, or turned on after it started. The rest of the recording had no readings from it until you paused and resumed.
 - A saved Bluetooth heart rate, power or cadence sensor now connects whenever you switch it on, also during an iPhone recording. The app stopped looking for it about a minute and a half after it was opened. While it looks, you can still scan for another sensor in the sensor settings.
+- The Wear OS tile and complication now switch between kilometres and miles when you change the units on the phone. They kept the old units until your next workout.
 
 ## [v0.15.1+32] - 2026-12-23
 

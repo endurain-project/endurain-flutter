@@ -47,8 +47,8 @@ interface WatchSettingsStore {
 
 /** The phone's settings, kept in shared preferences so a workout started out of range uses them. */
 class WatchSettingsPreferences(context: Context) : WatchSettingsStore {
-    private val preferences =
-        context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val preferences = appContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
     override fun autoPauseEnabled(): Boolean? = boolean(KEY_AUTO_PAUSE_ENABLED)
 
@@ -68,7 +68,9 @@ class WatchSettingsPreferences(context: Context) : WatchSettingsStore {
         return WatchAccount.of(values[KEY_CONNECTION_ORIGIN], values[KEY_CONNECTION_PROFILE_ID])
     }
 
+    /** Saves [settings] and, when they change the units, asks the tile and complication to show them. */
     override fun save(settings: PhoneSettings) {
+        val previousUnits = imperialUnits()
         preferences.edit {
             settings.autoPauseEnabled?.let { putBoolean(KEY_AUTO_PAUSE_ENABLED, it) }
             settings.imperialUnits?.let { putBoolean(KEY_IMPERIAL_UNITS, it) }
@@ -78,6 +80,7 @@ class WatchSettingsPreferences(context: Context) : WatchSettingsStore {
             putString(KEY_CONNECTION_PROFILE_ID, settings.account?.connectionProfileId)
         }
         favorites.value = WatchFavoriteActivityTypes.resolve(settings.favoriteActivityTypes)
+        if (imperialUnits() != previousUnits) WorkoutGlance.requestUpdate(appContext)
     }
 
     private fun boolean(key: String): Boolean? = if (preferences.contains(key)) preferences.getBoolean(key, false) else null
