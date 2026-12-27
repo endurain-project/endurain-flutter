@@ -32,9 +32,11 @@ class ActivityRecordingState {
     this.sensorReadings = const {},
     this.isAutoPaused = false,
     this.laps = const [],
+    Object? errorOccurrence,
     RecordedTrack? track,
     int? lastPointElapsedSeconds,
-  }) : track = track ?? RecordedTrack(activityType: activityType),
+  }) : errorOccurrence = lastError == null ? null : errorOccurrence ?? Object(),
+       track = track ?? RecordedTrack(activityType: activityType),
        lastPointElapsedSeconds =
            lastPointElapsedSeconds ?? elapsedDurationSeconds;
 
@@ -50,6 +52,12 @@ class ActivityRecordingState {
   final DateTime? endedAt;
   final String? localActivityId;
   final ActivityRecordingError? lastError;
+
+  /// Tells this occurrence of [lastError] from the next one of the same
+  /// error, so a screen reader hears that trying again failed too. Compared
+  /// by identity: setting an error makes a new one, and [copyWith] calls that
+  /// do not set one keep it.
+  final Object? errorOccurrence;
   final int elapsedDurationSeconds;
 
   /// The newest reading streamed in from each connected sensor, with the
@@ -171,6 +179,7 @@ class ActivityRecordingState {
       lastError: identical(lastError, kUnset)
           ? this.lastError
           : lastError as ActivityRecordingError?,
+      errorOccurrence: identical(lastError, kUnset) ? errorOccurrence : null,
       elapsedDurationSeconds:
           elapsedDurationSeconds ?? this.elapsedDurationSeconds,
       sensorReadings: sensorReadings ?? this.sensorReadings,

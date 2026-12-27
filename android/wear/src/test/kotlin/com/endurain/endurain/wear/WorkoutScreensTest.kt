@@ -1,7 +1,10 @@
 package com.endurain.endurain.wear
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Application
 import android.os.Build
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -276,6 +279,33 @@ class WorkoutScreensTest {
         compose.onNode(hasText(string(R.string.waiting_workouts))).assertDoesNotExist()
         compose.onNode(hasText(string(R.string.app_name))).assertExists()
         assertEquals(emptyList<String>(), deleted)
+    }
+
+    // The message takes the place of a screen; without a new pane, TalkBack
+    // would not say that anything changed.
+    @Test
+    fun anErrorIsAnnouncedEachTimeItsScreenAppears() {
+        val manager = shadowOf(compose.activity.getSystemService(AccessibilityManager::class.java))
+        manager.setEnabled(true)
+        manager.setTouchExplorationEnabled(true)
+        manager.setEnabledAccessibilityServiceList(listOf(AccessibilityServiceInfo()))
+        val message = string(R.string.start_failed)
+        var shown by mutableStateOf(false)
+        show { if (shown) MessageScreen(message) { shown = false } else StartScreen(true, emptyList(), 0, emptyList(), {}, {}, {}) }
+        val announced = {
+            compose.waitForIdle()
+            manager.sentAccessibilityEvents.count {
+                it.contentChangeTypes and AccessibilityEvent.CONTENT_CHANGE_TYPE_PANE_APPEARED != 0 && message in it.text
+            }
+        }
+        assertEquals(0, announced())
+
+        shown = true
+        assertEquals(1, announced())
+        compose.onNode(hasText(string(R.string.ok))).performClick()
+        compose.onNode(hasText(string(R.string.app_name))).assertExists()
+        shown = true
+        assertEquals(2, announced())
     }
 
     @Test

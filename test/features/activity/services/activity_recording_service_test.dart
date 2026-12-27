@@ -856,6 +856,28 @@ void main() {
       expect(recorder.resumeCount, 0);
     });
 
+    test('a resume refused again reports its error anew', () async {
+      final adapter = RecordingLocationPlatformAdapter(
+        requestedAccuracy: LocationPrecision.reduced,
+      );
+      final service = _buildService(
+        recorder: _ControllableRecorder(),
+        locationService: LocationService(platformAdapter: adapter),
+      );
+      addTearDown(service.dispose);
+      await service.start(activityType: ActivityType.run);
+      await service.pause();
+      adapter.accuracy = LocationPrecision.reduced;
+
+      await service.resume();
+      final first = service.state;
+      await service.resume();
+
+      expect(first.lastError, ActivityRecordingError.locationPrecisionRequired);
+      expect(service.state.lastError, first.lastError);
+      expect(service.state.errorOccurrence, isNot(same(first.errorOccurrence)));
+    });
+
     test('records recorder point batches as track points', () async {
       final recorder = _ControllableRecorder();
       final diagnostics = _FakeDiagnosticsRecorder();

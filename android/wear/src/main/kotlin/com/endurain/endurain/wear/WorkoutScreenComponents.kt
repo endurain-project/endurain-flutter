@@ -1,6 +1,7 @@
 package com.endurain.endurain.wear
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
@@ -71,15 +74,22 @@ internal fun ConfirmScreen(
     }
 }
 
+/**
+ * A [message] with a button to dismiss it. It takes the place of another
+ * screen, often without the user doing anything, so it is a pane named by
+ * the message: TalkBack reads that when the pane appears.
+ */
 @Composable
 internal fun MessageScreen(
     message: String,
     onDismiss: () -> Unit,
 ) {
-    ScrollingScreen(
-        edgeButton = { EdgeButton(onClick = onDismiss) { ButtonLabel(stringResource(R.string.ok)) } },
-    ) { spec ->
-        item { MessageText(message, spec) }
+    Box(Modifier.semantics { paneTitle = message }) {
+        ScrollingScreen(
+            edgeButton = { EdgeButton(onClick = onDismiss) { ButtonLabel(stringResource(R.string.ok)) } },
+        ) { spec ->
+            item { MessageText(message, spec) }
+        }
     }
 }
 

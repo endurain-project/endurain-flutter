@@ -93,19 +93,23 @@ class LiveRecordingSession {
   }
 
   /// Ends the recording in [reason]. What the recorder stored stays with it.
+  ///
+  /// The recorder can report one failure twice, as an event and as the error
+  /// of a command; the second report is not another occurrence of the error.
   void fail(ActivityRecordingError reason) {
     final elapsedDurationSeconds = clock.freeze();
     recordBreadcrumb(
       DiagnosticsEvents.activityFailed,
       details: {'reason': reason.name, 'pointCount': _state.track.pointCount},
     );
-    emit(
-      _state.copyWith(
-        status: ActivityRecordingStatus.failed,
-        lastError: reason,
-        elapsedDurationSeconds: elapsedDurationSeconds,
-      ),
+    final isKnown =
+        _state.status == ActivityRecordingStatus.failed &&
+        _state.lastError == reason;
+    final failed = _state.copyWith(
+      status: ActivityRecordingStatus.failed,
+      elapsedDurationSeconds: elapsedDurationSeconds,
     );
+    emit(isKnown ? failed : failed.copyWith(lastError: reason));
   }
 
   /// Reports [error] to the diagnostics and ends the recording in [reason].

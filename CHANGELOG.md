@@ -53,6 +53,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - When auto-pause is on but your Wear OS watch cannot auto-pause the activity you started, the workout now says so, and the auto-pause settings on the phone mention it. The clock went on while you stood still, without a word.
 - Many hours of watch workouts waiting to reach the phone, such as those of a multi-day hike, no longer crash the Android app each time you open it. The phone now takes them in one at a time, on Android and iPhone.
 - Wear OS and Apple Watch no longer delete a workout the phone has not confirmed after 90 days. It was gone without a warning, even when it had never reached the phone. To remove one the phone will never take, tap "Waiting for Endurain on your phone" on the watch's start screen, then the workout, and confirm.
+- TalkBack and VoiceOver now read a recording error as soon as it appears, for example when the location updates stop, and again when another try fails for the same reason. You had to find the message on the screen yourself. On Wear OS, TalkBack now also reads the message of a workout that could not start or stopped.
 
 ## [v0.15.1+32] - 2026-12-23
 

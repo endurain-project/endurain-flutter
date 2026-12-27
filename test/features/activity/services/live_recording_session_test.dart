@@ -80,6 +80,19 @@ void main() {
       });
     });
 
+    test('one failure reported twice is one occurrence of its error', () {
+      record();
+      session.fail(ActivityRecordingError.localSaveFailed);
+      final first = session.state.errorOccurrence;
+
+      session.fail(ActivityRecordingError.localSaveFailed);
+      expect(session.state.errorOccurrence, same(first));
+
+      record();
+      session.fail(ActivityRecordingError.localSaveFailed);
+      expect(session.state.errorOccurrence, isNot(same(first)));
+    });
+
     test('shows a sensor reading only while recording', () {
       void read(int bpm) => session.showSensorReading(
         RecordedSensorSample(

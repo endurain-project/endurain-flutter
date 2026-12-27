@@ -1,5 +1,6 @@
 import 'package:endurain/core/localization/app_locales.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
+import 'package:endurain/features/activity/models/activity_recording_error.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/favorite_activity_types.dart';
@@ -24,6 +25,7 @@ void main() {
     ActivityRecordingState state, {
     double width = 400,
     bool docked = false,
+    bool showsStats = false,
   }) => MaterialApp(
     localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -42,6 +44,7 @@ void main() {
             onResume: () {},
             onStop: () {},
             docked: docked,
+            showsStats: showsStats,
           ),
         ),
       ),
@@ -155,6 +158,57 @@ void main() {
         isLiveRegion: true,
       ),
     );
+    handle.dispose();
+  });
+
+  const resumeError = ActivityRecordingError.locationServiceDisabled;
+  final resumeRefused = states['paused']!.copyWith(lastError: resumeError);
+  final errorStates = {
+    'floating': ActivityRecordingState(
+      status: ActivityRecordingStatus.failed,
+      startedAt: DateTime.utc(2026, 9, 11),
+      lastError: ActivityRecordingError.locationStreamFailed,
+    ),
+    'docked': resumeRefused,
+    'stats': resumeRefused,
+  };
+  for (final MapEntry(key: layout, value: state) in errorStates.entries) {
+    testWidgets('announces a recording error in the $layout layout', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final message = state.lastError!.localizedMessage(l10n);
+      await tester.pumpWidget(
+        app(state, docked: layout == 'docked', showsStats: layout == 'stats'),
+      );
+
+      expect(
+        tester.getSemantics(find.text(message)),
+        matchesSemantics(label: message, isLiveRegion: true),
+      );
+      handle.dispose();
+    });
+  }
+
+  testWidgets('announces the same error again when it comes back', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final message = find.text(resumeError.localizedMessage(l10n));
+    await tester.pumpWidget(app(resumeRefused));
+    final announced = tester.getSemantics(message).id;
+
+    // Redrawn for another reason: nothing new to say.
+    await tester.pumpWidget(
+      app(resumeRefused.copyWith(elapsedDurationSeconds: 5)),
+    );
+    expect(tester.getSemantics(message).id, announced);
+
+    // Both platforms announce a live region that is new or whose text changed.
+    await tester.pumpWidget(
+      app(resumeRefused.copyWith(lastError: resumeError)),
+    );
+    expect(tester.getSemantics(message).id, isNot(announced));
     handle.dispose();
   });
 
