@@ -50,14 +50,13 @@ class SensorsModule {
   /// nothing is remembered, one is already connected, Bluetooth is off, or the
   /// `canAutoReconnect` gate currently forbids it.
   ///
-  /// By default this is a one-shot attempt that never prompts. Pass
-  /// [withRetries] on cold launch to use [SensorService.autoConnectRemembered]
-  /// instead, which activates the Bluetooth stack (requesting permission when
-  /// needed) and retries a few times.
-  Future<void> reconnectRemembered({bool withRetries = false}) async {
+  /// By default this never prompts. Pass [activateBluetooth] on cold launch to
+  /// use [SensorService.autoConnectRemembered] instead, which activates the
+  /// Bluetooth stack, requesting permission when needed.
+  Future<void> reconnectRemembered({bool activateBluetooth = false}) async {
     await Future.wait([
       for (final sensor in services.values)
-        if (withRetries)
+        if (activateBluetooth)
           sensor.autoConnectRemembered()
         else
           sensor.tryReconnectRemembered(),

@@ -77,6 +77,44 @@ void main() {
       );
     });
 
+    test('recordingStarted detects a start, not a resume', () {
+      for (final previous in const [
+        null,
+        ActivityRecordingStatus.idle,
+        ActivityRecordingStatus.completed,
+        ActivityRecordingStatus.failed,
+      ]) {
+        expect(
+          ActivityModule.recordingStarted(
+            previous,
+            ActivityRecordingStatus.recording,
+          ),
+          isTrue,
+          reason: '$previous -> recording should count as a start',
+        );
+      }
+      for (final previous in const [
+        ActivityRecordingStatus.recording,
+        ActivityRecordingStatus.paused,
+      ]) {
+        expect(
+          ActivityModule.recordingStarted(
+            previous,
+            ActivityRecordingStatus.recording,
+          ),
+          isFalse,
+          reason: '$previous -> recording is no start',
+        );
+      }
+      expect(
+        ActivityModule.recordingStarted(
+          ActivityRecordingStatus.recording,
+          ActivityRecordingStatus.paused,
+        ),
+        isFalse,
+      );
+    });
+
     test('usesNativeHeartRateHandoff is Android-only', () {
       // Only Android releases the Dart BLE link to the native foreground
       // service (FOREGROUND_SERVICE_CONNECTED_DEVICE). iOS and every other

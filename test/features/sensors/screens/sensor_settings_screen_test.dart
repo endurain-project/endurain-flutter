@@ -214,6 +214,30 @@ void main() {
     await tester.pump();
   });
 
+  testWidgets('leaves scanning available while looking for the saved sensor', (
+    tester,
+  ) async {
+    const device = BleSensorDevice(id: '1', name: 'Polar H10');
+    await preferences.saveRemembered(
+      key: SensorPreferencesRepository.rememberedHeartRateSensorKey,
+      device: device,
+    );
+    adapter.connectGate = Completer<void>();
+    unawaited(service.tryReconnectRemembered());
+
+    await pumpScreen(tester);
+    expect(find.text(l10n.sensorsConnecting), findsOneWidget);
+    expect(find.text(l10n.sensorsForget), findsOneWidget);
+
+    await tester.tap(find.text(l10n.sensorsScan));
+    await tester.pump();
+    await tester.pump();
+    expect(adapter.scanCalls, 1);
+
+    adapter.connectGate!.complete();
+    await tester.pump();
+  });
+
   testWidgets('shows the live heart rate when a sensor is connected', (
     tester,
   ) async {

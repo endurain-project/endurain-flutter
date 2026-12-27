@@ -166,7 +166,7 @@ class AppStartup {
     // Reconnect any remembered heart-rate, power, and cadence sensors so they
     // are ready before the user starts recording. Touching each coordinator
     // also starts it listening for Bluetooth becoming ready.
-    unawaited(_services.sensors.reconnectRemembered(withRetries: true));
+    unawaited(_services.sensors.reconnectRemembered(activateBluetooth: true));
     // Run the automatic health imports the platform starts in the background
     // while the app is running on this engine, instead of on a headless one.
     unawaited(_services.health.listenForBackgroundSync());

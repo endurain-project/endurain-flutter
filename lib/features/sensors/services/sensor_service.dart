@@ -25,17 +25,13 @@ class SensorService {
     required SensorPreferencesRepository preferences,
     required String rememberedKey,
     bool Function()? canAutoReconnect,
-    int autoReconnectAttempts = 4,
-    Duration autoReconnectRetryDelay = const Duration(seconds: 2),
-    List<Duration> linkLossRetryDelays = defaultLinkLossRetryDelays,
-  }) : assert(linkLossRetryDelays.isNotEmpty),
+    List<Duration> reconnectDelays = defaultReconnectDelays,
+  }) : assert(reconnectDelays.isNotEmpty),
        _adapter = adapter,
        _preferences = preferences,
        _rememberedKey = rememberedKey,
        _canAutoReconnect = canAutoReconnect ?? _alwaysAllowReconnect,
-       _autoReconnectAttempts = autoReconnectAttempts,
-       _autoReconnectRetryDelay = autoReconnectRetryDelay,
-       _linkLossRetryDelays = linkLossRetryDelays {
+       _reconnectDelays = reconnectDelays {
     _statusSubscription = _adapter.connectionStatus.listen(_handleStatus);
     _measurementSubscription = _adapter.measurements.listen(_handleMeasurement);
     _bluetoothSubscription = _adapter.bluetoothState.listen(
@@ -45,10 +41,11 @@ class SensorService {
 
   static bool _alwaysAllowReconnect() => true;
 
-  /// Waits between reconnect attempts after the link drops unexpectedly. The
-  /// last delay repeats until the sensor is back, the user disconnects or
-  /// forgets it, or the service is disposed.
-  static const List<Duration> defaultLinkLossRetryDelays = [
+  /// Waits between automatic attempts to connect the remembered sensor. The
+  /// first is short because a platform may not expose a paired sensor right
+  /// after a cold launch. The last repeats until the sensor connects, the user
+  /// disconnects or forgets it, or the service is disposed.
+  static const List<Duration> defaultReconnectDelays = [
     Duration(seconds: 2),
     Duration(seconds: 5),
     Duration(seconds: 10),
@@ -64,14 +61,7 @@ class SensorService {
   /// best-effort reconnect attempts never fight that handoff connection.
   final bool Function() _canAutoReconnect;
 
-  /// Auto-connect retry policy. Right after a cold launch the platform may not
-  /// yet expose a previously-paired peripheral (on iOS `retrievePeripherals`
-  /// returns empty until the central settles), so a single attempt can fail
-  /// where a manual retry a moment later succeeds; a few spaced retries make
-  /// reconnection reliable without user interaction.
-  final int _autoReconnectAttempts;
-  final Duration _autoReconnectRetryDelay;
-  final List<Duration> _linkLossRetryDelays;
+  final List<Duration> _reconnectDelays;
 
   /// The in-flight [autoConnectRemembered] / [tryReconnectRemembered] runs.
   /// Set synchronously, before the first await, so concurrent callers (cold
@@ -80,12 +70,21 @@ class SensorService {
   Future<void>? _autoConnectFuture;
   Future<bool>? _reconnectFuture;
 
-  /// Whether the user wants the sensor linked: set by a successful [connect],
-  /// cleared by [disconnect], [forget] and [dispose]. Only then is a dropped
-  /// link reconnected automatically.
+  /// Whether the user wants the sensor linked: set by a successful [connect]
+  /// and by looking for the remembered sensor, cleared by [disconnect],
+  /// [forget] and [dispose]. Only then does a failed attempt or a dropped link
+  /// lead to another attempt.
   bool _keepLinked = false;
-  Timer? _linkLossTimer;
-  int _linkLossAttempt = 0;
+  Timer? _reconnectTimer;
+  int _reconnectDelayIndex = 0;
+
+  /// Identifies the latest [connect], automatic attempt or [disconnect], so
+  /// what an earlier one still has to finish leaves the later one alone.
+  int _linkRequest = 0;
+
+  /// Whether the latest attempt was made automatically. The outcome of a single
+  /// one is not reported: the search goes on.
+  bool _isAutomaticAttempt = false;
   bool _disposed = false;
 
   final StreamController<SensorConnectionStatus> _statusController =
@@ -143,20 +142,38 @@ class SensorService {
   /// Stops an in-progress scan.
   Future<void> stopScan() => _adapter.stopScan();
 
-  /// Connects to [device] and remembers it for future reconnects.
+  /// Connects to [device] and remembers it for future reconnects, replacing any
+  /// automatic attempt.
   ///
   /// Rethrows if the connection attempt fails, in which case the device is not
   /// remembered.
-  Future<void> connect(BleSensorDevice device) async {
+  Future<void> connect(BleSensorDevice device) =>
+      _link(device, _startLinkRequest(), isAutomatic: false);
+
+  Future<void> _link(
+    BleSensorDevice device,
+    int request, {
+    required bool isAutomatic,
+  }) async {
+    _isAutomaticAttempt = isAutomatic;
     _connectedDevice = device;
+    if (!isAutomatic) {
+      _setStatus(SensorConnectionStatus.connecting);
+    } else if (_status != SensorConnectionStatus.failed) {
+      // A failure the user caused stays visible while the search goes on.
+      _setStatus(SensorConnectionStatus.reconnecting);
+    }
     try {
       await _adapter.connect(device);
     } catch (_) {
-      _connectedDevice = null;
+      if (request == _linkRequest) {
+        _connectedDevice = null;
+        _scheduleReconnect();
+      }
       rethrow;
     }
     _keepLinked = true;
-    _cancelLinkLossReconnect();
+    _reconnectDelayIndex = 0;
     await _preferences.saveRemembered(key: _rememberedKey, device: device);
   }
 
@@ -165,9 +182,20 @@ class SensorService {
     // Before the adapter reports `disconnected`, so this is not mistaken for a
     // dropped link.
     _keepLinked = false;
-    _cancelLinkLossReconnect();
+    _reconnectDelayIndex = 0;
+    final request = _startLinkRequest();
     await _adapter.disconnect();
-    _connectedDevice = null;
+    if (request == _linkRequest) {
+      _connectedDevice = null;
+    }
+  }
+
+  /// Takes over from the attempt that is running or waiting, if any.
+  int _startLinkRequest() {
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
+    _reconnectFuture = null;
+    return ++_linkRequest;
   }
 
   /// Returns the remembered sensor, if any.
@@ -184,24 +212,28 @@ class SensorService {
     await _preferences.clearRemembered(key: _rememberedKey);
   }
 
-  /// Attempts to reconnect to the remembered sensor when Bluetooth is ready.
+  /// Looks for the remembered sensor, starting with an attempt right away.
   ///
-  /// Returns `true` when a reconnect was attempted. A call made while an
-  /// attempt is already in flight joins it and returns its result. No-ops
-  /// (returning `false`) when a sensor is already connected/connecting,
-  /// nothing is remembered, or Bluetooth is not ready. Failures are swallowed:
-  /// automatic reconnection is best-effort.
+  /// While attempts fail, more follow after [defaultReconnectDelays] until the
+  /// sensor connects or the user disconnects or forgets it. They pause while
+  /// Bluetooth is not ready; becoming ready starts the next one.
+  ///
+  /// Returns whether an attempt was made. A call made while one is already in
+  /// flight joins it and returns its result. No-ops (returning `false`) when a
+  /// sensor is already connected or the user is connecting one, nothing is
+  /// remembered, or Bluetooth is not ready. Never throws.
   Future<bool> tryReconnectRemembered() {
     final inFlight = _reconnectFuture;
     if (inFlight != null) {
       return inFlight;
     }
-    if (!_canAutoReconnect() ||
+    if (_disposed ||
+        !_canAutoReconnect() ||
         _status == SensorConnectionStatus.connected ||
         _status == SensorConnectionStatus.connecting) {
       return Future<bool>.value(false);
     }
-    final attempt = _reconnectRemembered();
+    final attempt = _reconnectRemembered(_startLinkRequest());
     _reconnectFuture = attempt;
     return attempt.whenComplete(() {
       if (identical(_reconnectFuture, attempt)) {
@@ -210,23 +242,31 @@ class SensorService {
     });
   }
 
-  Future<bool> _reconnectRemembered() async {
+  Future<bool> _reconnectRemembered(int request) async {
     final BleSensorDevice? remembered;
+    final bool isBluetoothReady;
     try {
       remembered = await _preferences.getRemembered(key: _rememberedKey);
-      if (remembered == null ||
-          await _adapter.currentBluetoothState() !=
-              SensorBluetoothState.ready) {
-        return false;
-      }
+      // The state can turn ready, and be reported, while it is being read.
+      isBluetoothReady =
+          await _adapter.currentBluetoothState() ==
+              SensorBluetoothState.ready ||
+          _bluetoothState == SensorBluetoothState.ready;
     } catch (_) {
-      // Storage or adapter unavailable: nothing to reconnect right now.
+      // Storage or adapter unavailable: a search under way tries again later.
+      if (request == _linkRequest) {
+        _scheduleReconnect();
+      }
       return false;
     }
+    if (request != _linkRequest || remembered == null || !isBluetoothReady) {
+      return false;
+    }
+    _keepLinked = true;
     try {
-      await connect(remembered);
+      await _link(remembered, request, isAutomatic: true);
     } catch (_) {
-      // Best-effort reconnect.
+      // Best-effort: _link has scheduled the next attempt.
     }
     return true;
   }
@@ -234,7 +274,7 @@ class SensorService {
   /// Best-effort automatic reconnect for app/screen open.
   ///
   /// Activates the Bluetooth stack — requesting permission is a no-op when it
-  /// was already granted for a previously-paired sensor — and reconnects the
+  /// was already granted for a previously-paired sensor — and looks for the
   /// remembered sensor. Unlike [tryReconnectRemembered] it does not require the
   /// adapter to already report ready: activating the stack is what transitions
   /// iOS to ready, after which the ready-triggered reconnect (or the immediate
@@ -268,62 +308,29 @@ class SensorService {
     try {
       await _adapter.ensurePermissions();
     } catch (_) {
-      // Best-effort activation; the reconnect attempts below still run.
+      // Best-effort activation; the attempt below still runs.
     }
-    for (var attempt = 0; attempt < _autoReconnectAttempts; attempt++) {
-      if (isConnected || _disposed) {
-        return;
-      }
-      // Joins an attempt already in flight (e.g. one triggered by Bluetooth
-      // becoming ready) rather than starting a competing connection.
-      await tryReconnectRemembered();
-      if (isConnected || attempt == _autoReconnectAttempts - 1) {
-        return;
-      }
-      // Give the platform a moment to expose the peripheral before retrying.
-      await Future<void>.delayed(_autoReconnectRetryDelay);
-    }
+    await tryReconnectRemembered();
   }
 
-  /// Schedules the next reconnect attempt after an unexpected link loss,
-  /// backing off through [_linkLossRetryDelays].
-  void _scheduleLinkLossReconnect() {
-    _linkLossTimer?.cancel();
-    _linkLossTimer = null;
+  /// Schedules the next automatic attempt, backing off through
+  /// [_reconnectDelays].
+  void _scheduleReconnect() {
     if (_disposed || !_keepLinked || !_canAutoReconnect()) {
       return;
     }
-    final index = _linkLossAttempt < _linkLossRetryDelays.length
-        ? _linkLossAttempt
-        : _linkLossRetryDelays.length - 1;
-    _linkLossAttempt++;
-    _linkLossTimer = Timer(
-      _linkLossRetryDelays[index],
-      () => unawaited(_retryAfterLinkLoss()),
-    );
-  }
-
-  Future<void> _retryAfterLinkLoss() async {
-    _linkLossTimer = null;
-    if (_disposed || !_keepLinked || isConnected) {
-      return;
+    final delay = _reconnectDelays[_reconnectDelayIndex];
+    if (_reconnectDelayIndex < _reconnectDelays.length - 1) {
+      _reconnectDelayIndex++;
     }
-    await tryReconnectRemembered();
-    if (!isConnected && _linkLossTimer == null) {
-      _scheduleLinkLossReconnect();
-    }
-  }
-
-  void _cancelLinkLossReconnect() {
-    _linkLossTimer?.cancel();
-    _linkLossTimer = null;
-    _linkLossAttempt = 0;
+    _reconnectTimer?.cancel();
+    _reconnectTimer = Timer(delay, () => unawaited(tryReconnectRemembered()));
   }
 
   Future<void> dispose() async {
     _disposed = true;
     _keepLinked = false;
-    _cancelLinkLossReconnect();
+    _startLinkRequest();
     await _statusSubscription?.cancel();
     await _measurementSubscription?.cancel();
     await _bluetoothSubscription?.cancel();
@@ -334,7 +341,22 @@ class SensorService {
   }
 
   void _handleStatus(SensorConnectionStatus status) {
-    final previous = _status;
+    if (_isAutomaticAttempt &&
+        (status == SensorConnectionStatus.connecting ||
+            status == SensorConnectionStatus.failed)) {
+      return;
+    }
+    final wasConnected = isConnected;
+    _setStatus(status);
+    // A link the user did not end (out of range, sensor slept, radio glitch):
+    // the adapter only reports it, so look for the sensor from here.
+    if (status == SensorConnectionStatus.disconnected && wasConnected) {
+      _reconnectDelayIndex = 0;
+      _scheduleReconnect();
+    }
+  }
+
+  void _setStatus(SensorConnectionStatus status) {
     _status = status;
     if (status == SensorConnectionStatus.disconnected ||
         status == SensorConnectionStatus.failed) {
@@ -342,14 +364,6 @@ class SensorService {
     }
     if (!_statusController.isClosed) {
       _statusController.add(status);
-    }
-    // A link the user did not end (out of range, sensor slept, radio glitch):
-    // the adapter only reports it, so reconnect here with a bounded backoff.
-    if (status == SensorConnectionStatus.disconnected &&
-        previous == SensorConnectionStatus.connected &&
-        _keepLinked) {
-      _linkLossAttempt = 0;
-      _scheduleLinkLossReconnect();
     }
   }
 

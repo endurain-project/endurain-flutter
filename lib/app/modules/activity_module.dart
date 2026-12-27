@@ -413,15 +413,19 @@ class ActivityModule {
 
   ActivityRecordingStatus? _previousRecordingStatus;
 
-  /// Reconnects the remembered external sensors when a recording leaves the
-  /// phase that owns them (recording/paused/stopping) for a terminal one
-  /// (completed/failed/idle). By this point the native recorder has released the
-  /// BLE links, so the Dart side can reclaim them. No-ops on the non-native
-  /// path, where the links were never handed off.
+  /// Looks for the remembered external sensors at the two ends of a recording.
+  ///
+  /// When it leaves the phase that owns them (recording/paused/stopping) for a
+  /// terminal one (completed/failed/idle), the native recorder has released the
+  /// BLE links, so the Dart side can reclaim them. When it starts, a sensor
+  /// switched on just before is tried at once instead of after the current
+  /// pause between attempts; on the native path [canAutoReconnectSensors]
+  /// forbids that, since the recorder looks for the sensors itself.
   void _handleRecordingStatusForSensors(ActivityRecordingStatus status) {
     final previous = _previousRecordingStatus;
     _previousRecordingStatus = status;
-    if (heartRateHandoffReleased(previous, status)) {
+    if (heartRateHandoffReleased(previous, status) ||
+        recordingStarted(previous, status)) {
       unawaited(_sensors.reconnectRemembered());
     }
   }
@@ -456,4 +460,15 @@ class ActivityModule {
     };
     return owningSensor.contains(previous) && !owningSensor.contains(current);
   }
+
+  /// Whether a recording status transition from [previous] to [current] starts
+  /// a recording, rather than resuming a paused one.
+  @visibleForTesting
+  static bool recordingStarted(
+    ActivityRecordingStatus? previous,
+    ActivityRecordingStatus current,
+  ) =>
+      current == ActivityRecordingStatus.recording &&
+      previous != ActivityRecordingStatus.recording &&
+      previous != ActivityRecordingStatus.paused;
 }
