@@ -41,7 +41,7 @@ jobs:
       # defines ANDROID_SDK_ROOT, which leaves the emulator path "undefined".
       ANDROID_HOME: /opt/android-sdk
     container:
-      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3
+      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3@sha256:613888f257ae1ef2f0f8f30f0706f048e3d7f6c17cea682aaf090d2f16bbd4f3 # 3.50.3
       options: --device /dev/kvm
     steps:
       - name: Checkout code
