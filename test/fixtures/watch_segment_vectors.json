@@ -1,0 +1,43 @@
+{
+  "description": "Which segment of a watch recording a GPS fix belongs to, by when it was taken rather than when it arrived: Wear OS WatchRecording.segmentIndexAt (Kotlin, WatchRecordingTest) and Apple Watch WatchRecording.segmentIndex(at:) (Swift, WatchSegmentVectorsTests). The recording starts at startedAt; every time is in seconds after it. pauses are the pauses that ended; pausedAtSeconds is the start of one still open, or null. expectedSegment is null when the clock did not run then, and the fix is dropped. A pause includes its start and not its end.",
+  "startedAt": "2027-01-15T08:00:00.000Z",
+  "cases": [
+    {
+      "name": "a recording never paused has one segment",
+      "pauses": [],
+      "pausedAtSeconds": null,
+      "fixes": [
+        { "atSeconds": -1, "expectedSegment": null },
+        { "atSeconds": 0, "expectedSegment": 0 },
+        { "atSeconds": 60, "expectedSegment": 0 }
+      ]
+    },
+    {
+      "name": "a fix from before an open pause belongs to the segment before it",
+      "pauses": [],
+      "pausedAtSeconds": 10,
+      "fixes": [
+        { "atSeconds": 9, "expectedSegment": 0 },
+        { "atSeconds": 10, "expectedSegment": null },
+        { "atSeconds": 15, "expectedSegment": null }
+      ]
+    },
+    {
+      "name": "a late fix belongs to the segment it was taken in",
+      "pauses": [
+        { "startSeconds": 10, "endSeconds": 20 },
+        { "startSeconds": 30, "endSeconds": 40 }
+      ],
+      "pausedAtSeconds": 50,
+      "fixes": [
+        { "atSeconds": 9, "expectedSegment": 0 },
+        { "atSeconds": 10, "expectedSegment": null },
+        { "atSeconds": 19, "expectedSegment": null },
+        { "atSeconds": 20, "expectedSegment": 1 },
+        { "atSeconds": 35, "expectedSegment": null },
+        { "atSeconds": 45, "expectedSegment": 2 },
+        { "atSeconds": 50, "expectedSegment": null }
+      ]
+    }
+  ]
+}

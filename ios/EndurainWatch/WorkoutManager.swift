@@ -319,7 +319,10 @@ final class WorkoutManager: NSObject {
         switch state {
         case .running:
             if var recording, recording.isPaused {
-                recording.resume(at: date)
+                // An automatic resume starts at the fix that showed the
+                // movement, which HealthKit's date is a moment after, so that
+                // fix is the first of the new segment.
+                recording.resume(at: resumeFixes.first.map { min($0.timestamp, date) } ?? date)
                 self.recording = recording
                 persistRecording()
                 if !awaitingAutomaticTransition {

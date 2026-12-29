@@ -5,9 +5,9 @@ import WatchKit
 // MARK: - Location and auto-pause
 
 extension WorkoutManager {
-    /// Adds the fixes of a running workout to the track and lets auto-pause
-    /// pause or resume it. Fixes keep arriving while paused, so movement can
-    /// end an automatic pause.
+    /// Adds the fixes of a workout to the track and lets auto-pause pause or
+    /// resume it. Fixes keep arriving while paused, so movement can end an
+    /// automatic pause; the track keeps those taken before the pause.
     func record(_ locations: [CLLocation]) {
         guard phase == .running || phase == .paused, let recording, let autoPause else {
             return
@@ -16,6 +16,8 @@ extension WorkoutManager {
         if phase == .running {
             speed.add(locations)
             route.record(outcome.fixesToRecord, for: recording)
+        } else {
+            route.record(locations, for: recording)
         }
         guard !awaitingAutomaticTransition else { return }
         if case .autoResume = outcome.transition {

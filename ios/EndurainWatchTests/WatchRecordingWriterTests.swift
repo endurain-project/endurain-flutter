@@ -143,6 +143,35 @@ final class WatchRecordingWriterTests: XCTestCase {
     }
 }
 
+/// test/fixtures/watch_segment_vectors.json: the Wear OS tests read the same
+/// cases, so both watches put a late fix in the same segment.
+final class WatchSegmentVectorsTests: XCTestCase {
+    func testTheSegmentIsTheOneTheClockWasInThen() throws {
+        let vectors = try sharedFixture("watch_segment_vectors.json")
+        let startedAt = try XCTUnwrap(
+            WatchProtocol.date(fromTimestamp: try XCTUnwrap(vectors["startedAt"] as? String)))
+        func at(_ seconds: Int) -> Date { startedAt.addingTimeInterval(TimeInterval(seconds)) }
+        for vector in try sharedCases(vectors, "cases") {
+            var recording = WatchRecording(sessionId: "s", activityType: .run, startedAt: startedAt)
+            for pause in try XCTUnwrap(vector["pauses"] as? [[String: Int]]) {
+                recording.pause(at: at(try XCTUnwrap(pause["startSeconds"])))
+                recording.resume(at: at(try XCTUnwrap(pause["endSeconds"])))
+            }
+            if let pausedAt = vector["pausedAtSeconds"] as? Int {
+                recording.pause(at: at(pausedAt))
+            }
+            for fix in try sharedCases(vector, "fixes") {
+                let seconds = try XCTUnwrap(fix["atSeconds"] as? Int)
+                XCTAssertEqual(
+                    recording.segmentIndex(at: at(seconds)),
+                    fix["expectedSegment"] as? Int,
+                    "\(vector["name"] as? String ?? ""), at \(seconds)"
+                )
+            }
+        }
+    }
+}
+
 /// The heart-rate log of the route recorder: independent of GPS fixes,
 /// kept to the running time of the workout, saved in batches and restored on
 /// a relaunch.
@@ -219,6 +248,29 @@ final class WorkoutRouteRecorderHeartRateTests: XCTestCase {
 
         XCTAssertTrue(recorder.heartRates.isEmpty)
         XCTAssertEqual(recorder.points.map { $0.heartRateBpm }, [125])
+    }
+
+    private func fixes(_ seconds: TimeInterval...) -> [CLLocation] {
+        return seconds.map { second in
+            CLLocation(
+                coordinate: CLLocationCoordinate2D(latitude: 41, longitude: -8.6),
+                altitude: 0,
+                horizontalAccuracy: 5,
+                verticalAccuracy: -1,
+                timestamp: start.addingTimeInterval(second)
+            )
+        }
+    }
+
+    // As on Wear OS (`aFixCountsByWhenItWasTakenNotWhenItArrived`).
+    func testAFixCountsByWhenItWasTakenNotWhenItArrived() {
+        recording.pause(at: start.addingTimeInterval(10))
+        recorder.record(fixes(6, 12), for: recording)
+        recording.resume(at: start.addingTimeInterval(20))
+        recorder.record(fixes(-1, 7, 15, 25), for: recording)
+
+        XCTAssertEqual(recorder.points.map { $0.timestamp.timeIntervalSince(start) }, [6, 7, 25])
+        XCTAssertEqual(recorder.points.map { $0.segmentIndex }, [0, 0, 1])
     }
 
     func testIgnoresNonPositiveReadingsAndARepeatedSample() {

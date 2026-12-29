@@ -60,6 +60,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Apple Health and Health Connect now get the pauses you or auto-pause made in a phone recording. Losing GPS, for example in a tunnel, or standing still with auto-pause off was saved as a pause too. Recordings made before this update are saved as before.
 - A phone recording that comes back paused after a problem, for example because the location updates stopped or the app was closed by the system, no longer says "Auto-paused" when it was auto-paused before. It waited for you to move, but nothing was tracking movement any more; it now waits for you to tap Resume. Its pause is also saved from the moment it began.
 - On the iPhone, a power loss or a crash of the phone during a recording can no longer leave the app unable to read it. The file that describes the recording is now written fully to storage each time, as on Android.
+- Apple Watch no longer loses GPS points around a pause: points the watch delivers late are kept, in the part of the track they belong to, and those taken during a pause are left out, as on Wear OS.
 - Ending an Apple Watch workout just as it pauses no longer says that something else stopped it.
 
 ## [v0.15.1+32] - 2026-12-23

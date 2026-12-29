@@ -250,23 +250,33 @@ class WatchRecordingTest {
         assertEquals(listOf(WatchPause(START + 30_000, START + 90_000)), loaded.pausesEndingAt(START + 90_000))
     }
 
+    /**
+     * test/fixtures/watch_segment_vectors.json: the Apple Watch tests read the
+     * same cases, so both watches put a late fix in the same segment.
+     */
     @Test
     fun theSegmentIsTheOneTheClockWasInThen() {
-        val recording =
-            WatchRecording("s", WatchActivityType.RUN, START)
-                .paused(START + 10_000)
-                .resumed(START + 20_000)
-                .paused(START + 30_000)
-                .resumed(START + 40_000)
-                .paused(START + 50_000)
-
-        assertNull(recording.segmentIndexAt(START - 1))
-        assertEquals(0, recording.segmentIndexAt(START + 9_999))
-        assertNull(recording.segmentIndexAt(START + 10_000))
-        assertEquals(1, recording.segmentIndexAt(START + 20_000))
-        assertNull(recording.segmentIndexAt(START + 35_000))
-        assertEquals(2, recording.segmentIndexAt(START + 45_000))
-        assertNull(recording.segmentIndexAt(START + 50_000))
+        val vectors = SharedFixtures.load("watch_segment_vectors.json")
+        val startedAt = WatchProtocol.parseTimestamp(vectors.getString("startedAt"))!!
+        fun at(seconds: Int) = startedAt + seconds * 1000L
+        for (vector in vectors.objects("cases")) {
+            var recording = WatchRecording("s", WatchActivityType.RUN, startedAt)
+            for (pause in vector.objects("pauses")) {
+                recording =
+                    recording.paused(at(pause.getInt("startSeconds"))).resumed(at(pause.getInt("endSeconds")))
+            }
+            if (!vector.isNull("pausedAtSeconds")) {
+                recording = recording.paused(at(vector.getInt("pausedAtSeconds")))
+            }
+            for (fix in vector.objects("fixes")) {
+                val seconds = fix.getInt("atSeconds")
+                assertEquals(
+                    "${vector.getString("name")}, at $seconds",
+                    if (fix.isNull("expectedSegment")) null else fix.getInt("expectedSegment"),
+                    recording.segmentIndexAt(at(seconds)),
+                )
+            }
+        }
     }
 
     @Test

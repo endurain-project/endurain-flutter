@@ -119,6 +119,60 @@ final class WorkoutManagerFailureTests: XCTestCase {
         }
     }
 
+    private func fix(at date: Date, speed: CLLocationSpeed = 3) -> CLLocation {
+        return CLLocation(
+            coordinate: CLLocationCoordinate2D(latitude: 41, longitude: -8.6),
+            altitude: 0,
+            horizontalAccuracy: 5,
+            verticalAccuracy: -1,
+            course: 0,
+            speed: speed,
+            timestamp: date
+        )
+    }
+
+    // As on Wear OS (`aFixCountsByWhenItWasTakenNotWhenItArrived`).
+    func testAFixFromBeforeAPauseIsKeptWhenItArrivesDuringThePause() throws {
+        try attachSession(phase: .running)
+        let start = try XCTUnwrap(manager.recording).startedAt
+        func at(_ second: TimeInterval) -> Date { start.addingTimeInterval(second) }
+
+        manager.record([fix(at: at(10))])
+        manager.handle(state: .paused, date: at(20), from: sessionId)
+        manager.record([fix(at: at(15)), fix(at: at(25))])
+        manager.handle(state: .running, date: at(30), from: sessionId)
+        manager.record([fix(at: at(28)), fix(at: at(35))])
+
+        XCTAssertEqual(manager.route.points.map { $0.timestamp }, [at(10), at(15), at(35)])
+        XCTAssertEqual(manager.route.points.map { $0.segmentIndex }, [0, 0, 1])
+    }
+
+    /// HealthKit reports the resume a moment after the fix that caused it.
+    func testAnAutomaticResumeStartsAtTheFixThatShowedTheMovement() throws {
+        try attachSession(phase: .running)
+        let start = try XCTUnwrap(manager.recording).startedAt
+        func at(_ second: TimeInterval) -> Date { start.addingTimeInterval(second) }
+        manager.autoPause = WorkoutAutoPause(
+            settings: WatchAutoPauseSettings(enabled: true, delaySeconds: 5),
+            now: start
+        )
+        manager.record([fix(at: at(10))])
+        manager.awaitingAutomaticTransition = true
+        manager.handle(state: .paused, date: at(20), from: sessionId)
+        XCTAssertEqual(manager.recording?.pausedAutomatically, true)
+
+        manager.record([fix(at: at(30)), fix(at: at(31)), fix(at: at(32))])
+        XCTAssertTrue(manager.awaitingAutomaticTransition)
+        manager.handle(state: .running, date: at(32.6), from: sessionId)
+
+        XCTAssertEqual(manager.route.points.map { $0.timestamp }, [at(10), at(32)])
+        XCTAssertEqual(manager.route.points.map { $0.segmentIndex }, [0, 1])
+        let pause = try XCTUnwrap(manager.recording?.pauses.first)
+        // The detector times stillness in whole milliseconds.
+        XCTAssertEqual(pause.start.timeIntervalSince(at(10)), 0, accuracy: 0.001)
+        XCTAssertEqual(pause.end, at(32))
+    }
+
     func testAPauseReportedWhileEndingDoesNotReopenTheWorkout() async throws {
         try attachSession(phase: .ending)
 
