@@ -93,24 +93,27 @@ internal class WorkoutSession(
     }
 
     /**
-     * The whole moving seconds of the workout at [nowMillis], the fraction
-     * dropped: the latest checkpoint's duration plus the time the clock ran
-     * since it (a pause after the checkpoint does not count), the same source
-     * [WorkoutFinisher] takes the total from, so the last lap ends where the
-     * total does. Before the first checkpoint it is the recording's own clock.
+     * The moving milliseconds of the workout at [nowMillis]: the latest
+     * checkpoint's duration plus the time the clock ran since it (a pause
+     * after the checkpoint does not count), the same source [WorkoutFinisher]
+     * takes the total from, so the last lap ends where the total does. Before
+     * the first checkpoint it is the recording's own clock.
      */
-    fun movingSeconds(nowMillis: Long): Int {
-        val current = recording ?: return 0
+    private fun movingMillis(
+        current: WatchRecording,
+        nowMillis: Long,
+    ): Long {
         val checkpoint = activeDurationMillis
         val checkpointAt = activeDurationAtMillis
-        val millis =
-            if (checkpoint != null && checkpointAt != null) {
-                checkpoint + current.activeMillisBetween(checkpointAt, nowMillis)
-            } else {
-                current.elapsedMillis(nowMillis)
-            }
-        return (millis / 1000).toInt()
+        return if (checkpoint != null && checkpointAt != null) {
+            checkpoint + current.activeMillisBetween(checkpointAt, nowMillis)
+        } else {
+            current.elapsedMillis(nowMillis)
+        }
     }
+
+    /** The whole moving seconds of the workout at [nowMillis], the fraction dropped. */
+    fun movingSeconds(nowMillis: Long): Int = recording?.let { (movingMillis(it, nowMillis) / 1000).toInt() } ?: 0
 
     /**
      * Presses Lap at [nowMillis] with the shown distance, saves the recording
@@ -159,7 +162,7 @@ internal class WorkoutSession(
     fun trackSplits(nowMillis: Long): WatchSplitAlert? {
         val current = recording ?: return null
         val tracker = current.splits ?: return null
-        val (next, alert) = tracker.update(state.value.distanceMeters ?: 0.0, current.elapsedMillis(nowMillis) / 1000.0)
+        val (next, alert) = tracker.update(state.value.distanceMeters ?: 0.0, movingMillis(current, nowMillis) / 1000.0)
         val updated = current.copy(splits = next)
         recording = updated
         if (alert != null) {

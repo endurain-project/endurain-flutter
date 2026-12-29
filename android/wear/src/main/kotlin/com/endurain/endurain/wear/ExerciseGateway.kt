@@ -7,21 +7,28 @@ import androidx.core.content.ContextCompat
 import androidx.health.services.client.ExerciseClient
 import androidx.health.services.client.ExerciseUpdateCallback
 import androidx.health.services.client.HealthServices
+import androidx.health.services.client.data.AggregateDataType
 import androidx.health.services.client.data.Availability
+import androidx.health.services.client.data.ComparisonType
 import androidx.health.services.client.data.DataType
 import androidx.health.services.client.data.DataTypeAvailability
+import androidx.health.services.client.data.DataTypeCondition
 import androidx.health.services.client.data.DeltaDataType
 import androidx.health.services.client.data.ExerciseConfig
 import androidx.health.services.client.data.ExerciseEndReason
+import androidx.health.services.client.data.ExerciseGoal
 import androidx.health.services.client.data.ExerciseLapSummary
 import androidx.health.services.client.data.ExerciseState
 import androidx.health.services.client.data.ExerciseTrackedStatus
 import androidx.health.services.client.data.ExerciseType
+import androidx.health.services.client.data.ExerciseTypeCapabilities
 import androidx.health.services.client.data.ExerciseUpdate
 import androidx.health.services.client.data.LocationAccuracy
 import androidx.health.services.client.data.LocationAvailability
 import androidx.health.services.client.data.WarmUpConfig
 import com.endurain.endurain.watchlink.WatchActivityType
+import com.endurain.endurain.watchlink.WatchSplitInterval
+import com.endurain.endurain.watchlink.WatchSplitUnit
 import kotlinx.coroutines.guava.await
 import java.time.Instant
 import kotlin.math.roundToInt
@@ -82,6 +89,8 @@ data class ExerciseSupport(
     val metrics: Set<WorkoutMetric>,
     /** Whether Health Services can pause and resume this activity on its own. */
     val autoPause: Boolean,
+    /** The splits Health Services can report as they close ([ExerciseGateway.addSplitMilestone]). */
+    val splitMilestones: Set<WatchSplitUnit>,
 )
 
 /** How well a sensor delivers right now. */
@@ -118,6 +127,14 @@ interface ExerciseGateway {
         metrics: Set<WorkoutMetric>,
         autoPause: Boolean,
     )
+
+    /**
+     * Makes Health Services send an update each time the running exercise
+     * completes another [interval], rather than only with the next batch,
+     * which can take minutes with the screen off. It keeps doing so when the
+     * app is restarted.
+     */
+    suspend fun addSplitMilestone(interval: WatchSplitInterval)
 
     suspend fun pause()
 
@@ -156,6 +173,7 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
         return ExerciseSupport(
             metrics = WorkoutMetric.entries.filter { dataType(it) in supported }.toSet(),
             autoPause = typeCapabilities.supportsAutoPauseAndResume,
+            splitMilestones = splitMilestones(typeCapabilities),
         )
     }
 
@@ -187,6 +205,10 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
                 .setIsGpsEnabled(DataType.LOCATION in dataTypes)
                 .build()
         client.startExerciseAsync(config).await()
+    }
+
+    override suspend fun addSplitMilestone(interval: WatchSplitInterval) {
+        client.addGoalToActiveExerciseAsync(splitMilestone(interval)).await()
     }
 
     override suspend fun pause() {
@@ -323,6 +345,33 @@ class HealthServicesExerciseGateway(context: Context) : ExerciseGateway {
                 WorkoutMetric.SPEED -> DataType.SPEED
                 WorkoutMetric.CALORIES -> DataType.CALORIES_TOTAL
             }
+
+        private fun splitDataType(unit: WatchSplitUnit): AggregateDataType<out Number, *> =
+            when (unit) {
+                WatchSplitUnit.DISTANCE -> DataType.DISTANCE_TOTAL
+                WatchSplitUnit.TIME -> DataType.ACTIVE_EXERCISE_DURATION_TOTAL
+            }
+
+        /** The splits a watch with [capabilities] can report as milestones. */
+        fun splitMilestones(capabilities: ExerciseTypeCapabilities): Set<WatchSplitUnit> =
+            WatchSplitUnit.entries
+                .filter {
+                    val comparisons = capabilities.supportedMilestones[splitDataType(it)].orEmpty()
+                    ComparisonType.GREATER_THAN_OR_EQUAL in comparisons
+                }.toSet()
+
+        /** The milestone reached at each multiple of [interval]. */
+        fun splitMilestone(interval: WatchSplitInterval): ExerciseGoal<out Number> =
+            when (interval.unit) {
+                WatchSplitUnit.DISTANCE -> milestone(DataType.DISTANCE_TOTAL, interval.distanceMeters)
+                WatchSplitUnit.TIME -> milestone(DataType.ACTIVE_EXERCISE_DURATION_TOTAL, interval.timeSeconds.toLong())
+            }
+
+        private fun <T : Number> milestone(
+            dataType: AggregateDataType<T, *>,
+            every: T,
+        ): ExerciseGoal<T> =
+            ExerciseGoal.createMilestone(DataTypeCondition(dataType, every, ComparisonType.GREATER_THAN_OR_EQUAL), every)
 
         // The ExerciseEndReason constants are public API; lint misreads the
         // library's restriction on their companion object.

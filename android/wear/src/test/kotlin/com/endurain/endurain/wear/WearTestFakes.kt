@@ -4,6 +4,8 @@ import com.endurain.endurain.watchlink.HandoffFileStore
 import com.endurain.endurain.watchlink.WatchAccount
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchFavoriteActivityTypes
+import com.endurain.endurain.watchlink.WatchSplitInterval
+import com.endurain.endurain.watchlink.WatchSplitUnit
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -34,7 +36,11 @@ internal class FakeGateway : ExerciseGateway {
     var autoPauseSupported = true
     var startedAutoPause: Boolean? = null
 
-    override suspend fun support(type: WatchActivityType) = supported?.let { ExerciseSupport(it, autoPauseSupported) }
+    var splitMilestones: Set<WatchSplitUnit> = WatchSplitUnit.entries.toSet()
+    val addedMilestones = mutableListOf<WatchSplitInterval>()
+    var milestoneFailure: Exception? = null
+
+    override suspend fun support(type: WatchActivityType) = supported?.let { ExerciseSupport(it, autoPauseSupported, splitMilestones) }
 
     override suspend fun prepare(type: WatchActivityType, metrics: Set<WorkoutMetric>) {
         registeredBeforePrepare = registered != null
@@ -53,6 +59,11 @@ internal class FakeGateway : ExerciseGateway {
         startedMetrics = metrics
         startedAutoPause = autoPause
         updateOnStart?.let { registered?.onUpdate(it) }
+    }
+
+    override suspend fun addSplitMilestone(interval: WatchSplitInterval) {
+        milestoneFailure?.let { throw it }
+        addedMilestones += interval
     }
 
     override suspend fun pause() {
