@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:endurain/core/models/activity_file_format.dart';
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/core/utils/gpx_document_builder.dart';
 import 'package:endurain/core/utils/gpx_track_reader.dart';
 import 'package:endurain/core/utils/tcx_document_builder.dart';
@@ -12,8 +13,10 @@ import 'package:endurain/features/health/models/health_workout_save.dart';
 /// Builds the [HealthWorkoutSave] of a stored recording from its record and
 /// the segments of its GPX track, or of its TCX tracks when it has no route.
 ///
-/// The recorder starts a new segment after each pause, so the gap between two
-/// segments is a pause. Heart rate comes from the points that carry it.
+/// The pauses are those stored with the recording. An older record has none
+/// stored; the recorder starts a new segment after each pause, so the gaps
+/// between its segments stand in for them, although a while without a GPS fix
+/// leaves one too. Heart rate comes from the points that carry it.
 class HealthWorkoutSaveBuilder {
   const HealthWorkoutSaveBuilder();
 
@@ -50,10 +53,10 @@ class HealthWorkoutSaveBuilder {
     return _save(
       record: record,
       route: route,
-      pauses: _pausesBetween([
+      spans: [
         for (final segment in segments)
-          (first: segment.first.time, last: segment.last.time),
-      ]),
+          (start: segment.first.time, end: segment.last.time),
+      ],
       heartRate: [
         for (final point in route)
           if (point.heartRate case final bpm? when bpm > 0)
@@ -73,10 +76,10 @@ class HealthWorkoutSaveBuilder {
     return _save(
       record: record,
       route: const [],
-      pauses: _pausesBetween([
+      spans: [
         for (final track in tracks)
-          (first: track.first.time, last: track.last.time),
-      ]),
+          (start: track.first.time, end: track.last.time),
+      ],
       heartRate: [
         for (final point in points)
           if (point.heartRate case final bpm? when bpm > 0)
@@ -88,7 +91,7 @@ class HealthWorkoutSaveBuilder {
   HealthWorkoutSave _save({
     required LocalActivityRecord record,
     required List<GpxTrackPoint> route,
-    required List<HealthWorkoutPause> pauses,
+    required List<TimeSpan> spans,
     required List<HealthWorkoutHeartRate> heartRate,
   }) => HealthWorkoutSave(
     id: record.id,
@@ -96,23 +99,36 @@ class HealthWorkoutSaveBuilder {
     start: record.startedAt.toUtc(),
     end: record.endedAt.toUtc(),
     distanceMeters: record.distanceMeters > 0 ? record.distanceMeters : null,
-    pauses: pauses,
+    pauses: _pausesWithin(record, record.pauses ?? _gapsBetween(spans)),
     route: route,
     heartRate: heartRate,
   );
 
-  /// The gaps between the end of each span and the start of the next.
-  List<HealthWorkoutPause> _pausesBetween(
-    List<({DateTime first, DateTime last})> spans,
+  /// [pauses], which are in time order, clamped to the time of [record] and to
+  /// the end of the pause before, without the empty ones: Health takes neither
+  /// a pause outside the workout nor two that overlap.
+  List<HealthWorkoutPause> _pausesWithin(
+    LocalActivityRecord record,
+    List<TimeSpan> pauses,
   ) {
-    final pauses = <HealthWorkoutPause>[];
-    for (var i = 1; i < spans.length; i++) {
-      final pausedAt = spans[i - 1].last;
-      final resumedAt = spans[i].first;
-      if (resumedAt.isAfter(pausedAt)) {
-        pauses.add(HealthWorkoutPause(start: pausedAt, end: resumedAt));
+    final within = <HealthWorkoutPause>[];
+    var from = record.startedAt;
+    for (final pause in pauses) {
+      final start = pause.start.isBefore(from) ? from : pause.start;
+      final end = pause.end.isAfter(record.endedAt)
+          ? record.endedAt
+          : pause.end;
+      if (end.isAfter(start)) {
+        within.add(HealthWorkoutPause(start: start, end: end));
+        from = end;
       }
     }
-    return pauses;
+    return within;
   }
+
+  /// The gaps between the end of each span and the start of the next.
+  List<TimeSpan> _gapsBetween(List<TimeSpan> spans) => [
+    for (var i = 1; i < spans.length; i++)
+      (start: spans[i - 1].end, end: spans[i].start),
+  ];
 }

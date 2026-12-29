@@ -1,3 +1,4 @@
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/core/utils/copy_with.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
@@ -29,6 +30,7 @@ extension ActiveActivitySessionTestX on ActiveActivitySession {
     int? autoPauseDelaySeconds,
     bool? pausedAutomatically,
     List<RecordingLapMark>? laps,
+    List<TimeSpan>? pauses,
     int? schemaVersion,
   }) {
     return ActiveActivitySession(
@@ -66,6 +68,7 @@ extension ActiveActivitySessionTestX on ActiveActivitySession {
           autoPauseDelaySeconds ?? this.autoPauseDelaySeconds,
       pausedAutomatically: pausedAutomatically ?? this.pausedAutomatically,
       laps: laps ?? this.laps,
+      pauses: pauses ?? this.pauses,
       schemaVersion: schemaVersion ?? this.schemaVersion,
     );
   }

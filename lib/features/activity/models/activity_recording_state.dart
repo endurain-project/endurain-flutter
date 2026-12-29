@@ -1,3 +1,4 @@
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/core/utils/copy_with.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
@@ -32,6 +33,7 @@ class ActivityRecordingState {
     this.sensorReadings = const {},
     this.isAutoPaused = false,
     this.laps = const [],
+    this.pauses,
     Object? errorOccurrence,
     RecordedTrack? track,
     int? lastPointElapsedSeconds,
@@ -76,6 +78,10 @@ class ActivityRecordingState {
   /// The Lap presses so far, oldest first; [track] captures its distance at
   /// each of them.
   final List<RecordingLapMark> laps;
+
+  /// When a completed recording was paused, in time order; null when the
+  /// recorder does not tell, and until the recording is completed.
+  final List<TimeSpan>? pauses;
 
   /// The recorded track. The same instance is kept for as long as the track
   /// is unchanged, also across [copyWith] calls that do not replace it, so
@@ -161,6 +167,7 @@ class ActivityRecordingState {
     Map<RecordedSensorKind, ({int value, int elapsedSeconds})>? sensorReadings,
     bool? isAutoPaused,
     List<RecordingLapMark>? laps,
+    List<TimeSpan>? pauses,
     RecordedTrack? track,
     int? lastPointElapsedSeconds,
   }) {
@@ -185,6 +192,7 @@ class ActivityRecordingState {
       sensorReadings: sensorReadings ?? this.sensorReadings,
       isAutoPaused: isAutoPaused ?? this.isAutoPaused,
       laps: laps ?? this.laps,
+      pauses: pauses ?? this.pauses,
       track: track ?? this.track,
       lastPointElapsedSeconds:
           lastPointElapsedSeconds ?? this.lastPointElapsedSeconds,

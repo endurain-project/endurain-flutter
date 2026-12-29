@@ -119,6 +119,28 @@ void main() {
     expect(laps.last.startedAt, mark.at);
   });
 
+  test('finalize stores the pauses of the recording with it', () async {
+    final track = points(10);
+    final pause = (
+      start: DateTime.utc(2026, 6, 3, 9, 0, 4),
+      end: DateTime.utc(2026, 6, 3, 9, 0, 6),
+    );
+
+    await finalizer().finalize(
+      state: completedState(track).copyWith(pauses: [pause]),
+      pages: pagesOf(track),
+      id: 'a1',
+    );
+    await finalizer().finalize(
+      state: completedState(track),
+      pages: pagesOf(track),
+      id: 'unknown',
+    );
+
+    expect((await repository.get('a1'))?.pauses, [pause]);
+    expect((await repository.get('unknown'))?.pauses, isNull);
+  });
+
   test('finalize stores no laps for a recording without a press', () async {
     final track = points(5);
 
@@ -155,9 +177,8 @@ void main() {
 
     test('stores a TCX file and a pending record', () async {
       final record = await finalizer().finalizeWithoutRoute(
-        state: routeless(),
+        state: routeless().copyWith(pauses: [(start: at(25), end: at(35))]),
         heartRate: segment([(10, 100), (20, 120), (30, 130), (40, 140)]),
-        pauses: [(start: at(25), end: at(35))],
         distanceMeters: 150.4,
         id: 'indoor',
         connectionOrigin: 'https://example.test',
@@ -170,6 +191,7 @@ void main() {
       expect(record.movingDurationSeconds, 50);
       expect(record.elapsedDurationSeconds, 60);
       expect(record.averageHeartRateBpm, 126);
+      expect(record.pauses, [(start: at(25), end: at(35))]);
       expect(record.endedAt, start.add(const Duration(seconds: 60)));
       expect(record.connectionOrigin, 'https://example.test');
       expect(await repository.get('indoor'), isNotNull);
@@ -184,15 +206,16 @@ void main() {
       'clamps, merges and drops empty pauses into the active spans',
       () async {
         final record = await finalizer().finalizeWithoutRoute(
-          state: routeless(),
+          state: routeless().copyWith(
+            pauses: [
+              (start: at(40), end: at(50)),
+              (start: at(-10), end: at(5)),
+              (start: at(45), end: at(55)),
+              (start: at(20), end: at(20)),
+              (start: at(58), end: at(80)),
+            ],
+          ),
           heartRate: const [],
-          pauses: [
-            (start: at(40), end: at(50)),
-            (start: at(-10), end: at(5)),
-            (start: at(45), end: at(55)),
-            (start: at(20), end: at(20)),
-            (start: at(58), end: at(80)),
-          ],
           id: 'pauses',
         );
 
@@ -210,7 +233,6 @@ void main() {
       final record = await finalizer().finalizeWithoutRoute(
         state: routeless().copyWith(elapsedDurationSeconds: 1800),
         heartRate: const [],
-        pauses: const [],
         distanceMeters: 5013.46,
         id: 'rounded',
       );
@@ -224,7 +246,6 @@ void main() {
       final record = await finalizer().finalizeWithoutRoute(
         state: routeless(),
         heartRate: const [],
-        pauses: const [],
         id: 'bare',
       );
 
@@ -247,7 +268,6 @@ void main() {
             elapsedDurationSeconds: 55,
           ),
           heartRate: const [],
-          pauses: const [],
           distanceMeters: 120.6,
           id: 'laps',
         );
@@ -269,7 +289,6 @@ void main() {
             elapsedDurationSeconds: 50,
           ),
           heartRate: const [],
-          pauses: const [],
           distanceMeters: 80,
           id: 'short',
         );
@@ -283,9 +302,9 @@ void main() {
           state: routeless().copyWith(
             laps: [mark(20, meters: 41.5), mark(40)],
             elapsedDurationSeconds: 55,
+            pauses: [(start: at(35), end: at(45))],
           ),
           heartRate: segment([(10, 100), (30, 130), (50, 150)]),
-          pauses: [(start: at(35), end: at(45))],
           distanceMeters: 120.6,
           id: 'tcx',
         );
@@ -308,9 +327,9 @@ void main() {
           state: routeless().copyWith(
             laps: [mark(20), mark(30)],
             elapsedDurationSeconds: 30,
+            pauses: [(start: at(20), end: at(30))],
           ),
           heartRate: const [],
-          pauses: [(start: at(20), end: at(30))],
           id: 'gap',
         );
 
@@ -331,13 +350,11 @@ void main() {
       await finalizer.finalizeWithoutRoute(
         state: routeless(),
         heartRate: const [],
-        pauses: const [],
         id: 'phone',
       );
       await finalizer.finalizeWithoutRoute(
         state: routeless(),
         heartRate: const [],
-        pauses: const [],
         id: 'in-health',
         saveToHealth: false,
       );

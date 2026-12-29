@@ -26,7 +26,8 @@ extension CoreLocationActivityRecorder {
             status: ActiveActivitySessionData.statusRecording,
             resumedAt: .some(IsoTime.format(Date(timeIntervalSince1970: Double(effectiveMillis) / 1000))),
             pausedAt: .some(nil),
-            pausedAutomatically: false
+            pausedAutomatically: false,
+            pauses: SessionTiming.pausesEnded(session, atMillis: effectiveMillis)
         )
         guard await pipeline.saveSession(resumed) else {
             await stopAfterPersistenceFailure()
@@ -98,8 +99,9 @@ extension CoreLocationActivityRecorder {
     func transitionToAutoPaused(_ session: ActiveActivitySessionData, nowMillis: Int64) async {
         stationaryAutoPause.cancel()
         // Back-date the pause to when movement last stopped so the stillness
-        // delay is not counted as recorded time.
-        let anchorMillis = IsoTime.toEpochMillis(session.resumedAt ?? session.startedAt)
+        // delay is not counted as recorded time, but not into the pause before
+        // it.
+        let anchorMillis = IsoTime.toEpochMillisExact(session.resumedAt ?? session.startedAt)
         var pausedAtMillis = min(autoPauseDetector?.lastMovementAtMillis ?? nowMillis, nowMillis)
         if let anchorMillis = anchorMillis {
             pausedAtMillis = max(pausedAtMillis, min(anchorMillis, nowMillis))

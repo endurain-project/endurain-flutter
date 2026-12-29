@@ -27,6 +27,10 @@ struct ActiveActivitySessionData {
     /// The Lap presses so far, oldest first. Sessions persisted before
     /// schema version 4 have none.
     let laps: [LapMarkData]
+    /// The pauses that ended, oldest first (see `SessionTiming.pausesEnded`);
+    /// one still open starts at `pausedAt`. Nil when they are not known: the
+    /// session was started before schema version 5, or rebuilt from its points.
+    let pauses: [RecordingPauseData]?
     let schemaVersion: Int
 
     init(
@@ -48,6 +52,7 @@ struct ActiveActivitySessionData {
         autoPauseDelaySeconds: Int = ActiveActivitySessionData.defaultAutoPauseDelaySeconds,
         pausedAutomatically: Bool = false,
         laps: [LapMarkData] = [],
+        pauses: [RecordingPauseData]? = nil,
         schemaVersion: Int = ActiveActivitySessionData.schemaVersionValue
     ) {
         self.localSessionId = localSessionId
@@ -68,6 +73,7 @@ struct ActiveActivitySessionData {
         self.autoPauseDelaySeconds = autoPauseDelaySeconds
         self.pausedAutomatically = pausedAutomatically
         self.laps = laps
+        self.pauses = pauses
         self.schemaVersion = schemaVersion
     }
 
@@ -104,6 +110,7 @@ struct ActiveActivitySessionData {
         map["autoPauseDelaySeconds"] = autoPauseDelaySeconds
         map["pausedAutomatically"] = pausedAutomatically
         map["laps"] = laps.map { $0.toMap() }
+        if let pauses = pauses { map["pauses"] = pauses.map { $0.toMap() } }
         return map
     }
 
@@ -125,7 +132,8 @@ struct ActiveActivitySessionData {
         elapsedDurationSeconds: Int? = nil,
         currentSegmentIndex: Int? = nil,
         pausedAutomatically: Bool? = nil,
-        laps: [LapMarkData]? = nil
+        laps: [LapMarkData]? = nil,
+        pauses: [RecordingPauseData]? = nil
     ) -> ActiveActivitySessionData {
         return ActiveActivitySessionData(
             localSessionId: localSessionId,
@@ -146,6 +154,7 @@ struct ActiveActivitySessionData {
             autoPauseDelaySeconds: autoPauseDelaySeconds,
             pausedAutomatically: pausedAutomatically ?? self.pausedAutomatically,
             laps: laps ?? self.laps,
+            pauses: pauses ?? self.pauses,
             schemaVersion: schemaVersion
         )
     }
@@ -182,11 +191,12 @@ struct ActiveActivitySessionData {
             autoPauseDelaySeconds: JsonScalar.int(json["autoPauseDelaySeconds"]) ?? defaultAutoPauseDelaySeconds,
             pausedAutomatically: (json["pausedAutomatically"] as? Bool) ?? false,
             laps: LapMarkData.list(from: json["laps"]),
+            pauses: RecordingPauseData.list(from: json["pauses"]),
             schemaVersion: JsonScalar.int(json["schemaVersion"]) ?? schemaVersionValue
         )
     }
 
-    static let schemaVersionValue = 4
+    static let schemaVersionValue = 5
 
     /// The Dart `AutoPauseSettingsRepository.defaultDelaySeconds`.
     static let defaultAutoPauseDelaySeconds = 5
@@ -195,6 +205,33 @@ struct ActiveActivitySessionData {
     static let statusPaused = "paused"
     static let statusCompleted = "completed"
     static let statusFailed = "failed"
+}
+
+/// A pause of the recording that ended, both times ISO-8601 UTC.
+struct RecordingPauseData: Equatable {
+    let start: String
+    let end: String
+
+    func toMap() -> [String: Any] {
+        return ["start": start, "end": end]
+    }
+
+    /// The pauses in a session's `pauses` value: a value that is not a list is
+    /// unknown pauses (nil), and an entry without two valid times is skipped.
+    static func list(from value: Any?) -> [RecordingPauseData]? {
+        guard let entries = value as? [Any] else {
+            return nil
+        }
+        return entries.compactMap { entry in
+            guard let json = entry as? [String: Any],
+                  let start = json["start"] as? String, IsoTime.toEpochMillisExact(start) != nil,
+                  let end = json["end"] as? String, IsoTime.toEpochMillisExact(end) != nil
+            else {
+                return nil
+            }
+            return RecordingPauseData(start: start, end: end)
+        }
+    }
 }
 
 /// Native mirror of the Dart `RecordedActivityPoint` model.

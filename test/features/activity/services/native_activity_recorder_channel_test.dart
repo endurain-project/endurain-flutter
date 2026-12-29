@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
@@ -235,6 +236,36 @@ void main() {
         NativeActivityRecorderChannelContract.resume,
         NativeActivityRecorderChannelContract.stop,
         NativeActivityRecorderChannelContract.discard,
+      ]);
+    });
+
+    test('returns the session a stop completed, with its pauses', () async {
+      messenger.setMockMethodCallHandler(methodChannel, (call) async {
+        expect(call.method, 'stop');
+        return {
+          'schemaVersion': 5,
+          'localSessionId': 'session_1',
+          'activityType': 'run',
+          'status': 'completed',
+          'startedAt': '2026-06-03T09:00:00.000Z',
+          'endedAt': '2026-06-03T10:00:00.000Z',
+          'pauses': [
+            {
+              'start': '2026-06-03T09:10:00.000Z',
+              'end': '2026-06-03T09:12:00.000Z',
+            },
+          ],
+        };
+      });
+
+      final session = await channel.stop();
+
+      expect(session?.status, ActiveActivityStatus.completed);
+      expect(session?.pauses, [
+        (
+          start: DateTime.utc(2026, 6, 3, 9, 10),
+          end: DateTime.utc(2026, 6, 3, 9, 12),
+        ),
       ]);
     });
 

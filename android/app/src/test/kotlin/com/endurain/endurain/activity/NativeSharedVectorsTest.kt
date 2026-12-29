@@ -237,6 +237,7 @@ class NativeSharedVectorsTest {
         pausedAt = spec.stringOrNull("pausedAt"),
         endedAt = spec.stringOrNull("endedAt"),
         elapsedDurationSeconds = spec.getInt("elapsedDurationSeconds"),
+        pauses = RecordingPauseData.listFromJson(spec.opt("pauses")),
     )
 
     @Test
@@ -274,6 +275,25 @@ class NativeSharedVectorsTest {
                 name,
                 expect.getInt("elapsedDurationSeconds"),
                 actual.elapsedDurationSeconds,
+            )
+            assertEquals(name, RecordingPauseData.listFromJson(expect.opt("pauses")), actual.pauses)
+        }
+    }
+
+    @Test
+    fun sessionTimingPauseVectors() {
+        val cases = SharedFixtures.load("session_timing_vectors.json")
+            .getJSONArray("pauseCases").objects()
+        assertTrue(cases.isNotEmpty())
+        for (spec in cases) {
+            val name = spec.getString("name")
+            val session = sessionFrom(spec.getJSONObject("session"))
+            val nowMillis = spec.getLong("nowMillis")
+            assertEquals(name, spec.getString("pauseStart"), SessionTiming.pauseStart(session, nowMillis))
+            assertEquals(
+                name,
+                RecordingPauseData.listFromJson(spec.opt("pausesEnded")),
+                SessionTiming.pausesEndedAt(session, nowMillis),
             )
         }
     }

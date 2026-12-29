@@ -623,6 +623,34 @@ class ActivityRecorderServiceTest {
     }
 
     @Test
+    fun anAutomaticPauseIsStoredOnceMovementEndsIt() {
+        val startMillis = System.currentTimeMillis()
+        store.saveSession(
+            session().copy(
+                startedAt = IsoTime.format(Date(startMillis)),
+                autoPauseEnabled = true,
+                autoPauseDelaySeconds = 2,
+                pauses = emptyList(),
+            ),
+        )
+        send(service(), ActivityRecorderService.ACTION_START)
+        for (second in 0..6) {
+            fix(41.1, startMillis + second * 1_000L)
+        }
+        val paused = store.loadSession()!!
+        assertTrue(paused.pausedAutomatically)
+        assertEquals(emptyList<RecordingPauseData>(), paused.pauses)
+
+        for (second in 7..16) {
+            fix(41.1 + (second - 6) * 0.0001, startMillis + second * 1_000L)
+        }
+
+        val resumed = store.loadSession()!!
+        assertEquals(ActiveActivitySessionData.STATUS_RECORDING, resumed.status)
+        assertEquals(listOf(RecordingPauseData(paused.pausedAt!!, resumed.resumedAt!!)), resumed.pauses)
+    }
+
+    @Test
     fun pointEventsIncludeSessionIdentityAndDurableOffset() {
         val events = mutableListOf<Map<*, *>>()
         ActivityRecorderCoordinator.attach(object : EventChannel.EventSink {

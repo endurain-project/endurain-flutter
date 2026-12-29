@@ -82,7 +82,8 @@ final class RecorderSessionCommands {
             cadenceDeviceId: cadenceDeviceId,
             currentSegmentIndex: 0,
             autoPauseEnabled: autoPauseEnabled,
-            autoPauseDelaySeconds: autoPauseDelaySeconds
+            autoPauseDelaySeconds: autoPauseDelaySeconds,
+            pauses: []
         )
         guard await persistSession(session, result: result) else {
             return
@@ -128,7 +129,7 @@ final class RecorderSessionCommands {
         let nowMillis = Int64(Date().timeIntervalSince1970 * 1000)
         let updated = session.copyWith(
             status: ActiveActivitySessionData.statusPaused,
-            pausedAt: .some(IsoTime.format(Date(timeIntervalSince1970: Double(nowMillis) / 1000))),
+            pausedAt: .some(SessionTiming.pauseStart(session, nowMillis: nowMillis)),
             elapsedDurationSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: nowMillis),
             pausedAutomatically: false
         )
@@ -158,7 +159,8 @@ final class RecorderSessionCommands {
             status: ActiveActivitySessionData.statusRecording,
             resumedAt: .some(IsoTime.format(Date(timeIntervalSince1970: Double(nowMillis) / 1000))),
             pausedAt: .some(nil),
-            pausedAutomatically: false
+            pausedAutomatically: false,
+            pauses: SessionTiming.pausesEnded(session, atMillis: nowMillis)
         )
         guard await persistSession(updated, result: result) else {
             return
@@ -184,7 +186,8 @@ final class RecorderSessionCommands {
         result(nil)
     }
 
-    /// Completes the session; its points stay until Dart discards them.
+    /// Completes the session and replies with it, or nil without one. Its
+    /// points stay until Dart discards them.
     func stop(result: @escaping FlutterResult) async {
         let session = await store.loadSession()
         await recorder.stopCollection()
@@ -196,7 +199,8 @@ final class RecorderSessionCommands {
         let updated = session.copyWith(
             status: ActiveActivitySessionData.statusCompleted,
             endedAt: .some(IsoTime.format(Date(timeIntervalSince1970: Double(nowMillis) / 1000))),
-            elapsedDurationSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: nowMillis)
+            elapsedDurationSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: nowMillis),
+            pauses: SessionTiming.pausesEnded(session, atMillis: nowMillis)
         )
         guard await persistSession(updated, result: result) else {
             return
@@ -205,7 +209,7 @@ final class RecorderSessionCommands {
             type: ActivityRecorderCoordinator.eventStopped,
             session: updated
         )
-        result(nil)
+        result(updated.toMap())
     }
 
     /// Records a Lap press on the recording or paused session and replies

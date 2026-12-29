@@ -14,7 +14,7 @@ class NativeActivityRecorderChannelContract {
 
   /// Schema version for method arguments and event payloads. Native code
   /// rejects a call carrying another version (`unsupported_version`).
-  static const int payloadVersion = 10;
+  static const int payloadVersion = 11;
 
   static const String methodChannelName = 'endurain/activity_recorder/methods';
   static const String eventChannelName = 'endurain/activity_recorder/events';
@@ -23,6 +23,8 @@ class NativeActivityRecorderChannelContract {
   static const String start = 'start';
   static const String pause = 'pause';
   static const String resume = 'resume';
+
+  /// Completes the durable session; replies with it.
   static const String stop = 'stop';
   static const String discard = 'discard';
   static const String drain = 'drain';
@@ -182,11 +184,8 @@ class NativeActivityRecorderChannel
   }
 
   @override
-  Future<void> stop() {
-    return _methodChannel.invokeMethod<void>(
-      NativeActivityRecorderChannelContract.stop,
-    );
-  }
+  Future<ActiveActivitySession?> stop() =>
+      _invokeForSession(NativeActivityRecorderChannelContract.stop);
 
   @override
   Future<ActiveActivitySession> markLap() async {
@@ -257,9 +256,14 @@ class NativeActivityRecorderChannel
   }
 
   @override
-  Future<ActiveActivitySession?> recoverActiveSession() async {
+  Future<ActiveActivitySession?> recoverActiveSession() =>
+      _invokeForSession(NativeActivityRecorderChannelContract.recover);
+
+  /// The session [method] replies with; null when it has none to give, or one
+  /// that cannot be read.
+  Future<ActiveActivitySession?> _invokeForSession(String method) async {
     final result = await _methodChannel.invokeMethod<Map<Object?, Object?>>(
-      NativeActivityRecorderChannelContract.recover,
+      method,
     );
     if (result == null) {
       return null;

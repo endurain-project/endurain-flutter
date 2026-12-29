@@ -44,7 +44,7 @@ class WatchSessionHandoff {
     required this.session,
     required this.points,
     this.heartRate = const [],
-    this.pauses = const [],
+    this.pauses,
     this.distanceMeters,
     this.droppedPointCount = 0,
     this.healthWorkoutId,
@@ -69,13 +69,13 @@ class WatchSessionHandoff {
   /// cannot be stored without.
   final List<WatchHeartRateReading> heartRate;
 
-  /// When the recording was paused, in time order, empty for a version 1
-  /// payload. A recording that ended while paused closes its last pause at its
+  /// When the recording was paused, in time order, or null when the payload
+  /// does not tell (version 1). A recording that ended while paused closes its last pause at its
   /// end.
   ///
   /// A malformed pause, or one that ends before it starts, is skipped like a
   /// malformed reading.
-  final List<TimeSpan> pauses;
+  final List<TimeSpan>? pauses;
 
   /// The distance the watch measured, when it measured one above zero; the
   /// only distance of a session without a route.
@@ -117,13 +117,7 @@ class WatchSessionHandoff {
       'session': session.toJson(),
       'points': [for (final point in points) point.toJson()],
       'heartRate': [for (final reading in heartRate) reading.toJson()],
-      'pauses': [
-        for (final pause in pauses)
-          {
-            'start': pause.start.toUtcIso8601(),
-            'end': pause.end.toUtcIso8601(),
-          },
-      ],
+      if (pauses case final pauses?) 'pauses': timeSpansToJson(pauses),
       if (distanceMeters != null) 'distanceMeters': distanceMeters,
       if (healthWorkoutId != null) 'healthWorkoutId': healthWorkoutId,
     };
@@ -158,7 +152,7 @@ class WatchSessionHandoff {
       session: ActiveActivitySession.fromJson(session),
       points: parsed.points,
       heartRate: _parseHeartRate(json['heartRate']),
-      pauses: _parsePauses(json['pauses']),
+      pauses: timeSpansFromJson(json['pauses']),
       distanceMeters: switch (jsonDouble(json['distanceMeters'])) {
         final distance? when distance > 0 => distance,
         _ => null,
@@ -187,24 +181,6 @@ class WatchSessionHandoff {
       }
     }
     return readings;
-  }
-
-  static List<TimeSpan> _parsePauses(Object? value) {
-    if (value is! List) {
-      return const [];
-    }
-    final pauses = <TimeSpan>[];
-    for (final entry in value) {
-      if (entry is! Map) {
-        continue;
-      }
-      final start = jsonDateTime(entry['start']);
-      final end = jsonDateTime(entry['end']);
-      if (start != null && end != null && !end.isBefore(start)) {
-        pauses.add((start: start, end: end));
-      }
-    }
-    return pauses..sort((a, b) => a.start.compareTo(b.start));
   }
 
   static ({List<RecordedActivityPoint> points, int dropped}) _parsePoints(

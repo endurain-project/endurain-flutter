@@ -217,8 +217,8 @@ final class ActivityRecorderChannelPersistenceTests: XCTestCase {
     }
     await recorder.pipeline.settle()
 
-    XCTAssertNil(reply)
     let stopped = try unwrapped(await store.loadSession())
+    XCTAssertEqual(reply as? NSDictionary, stopped.toMap() as NSDictionary)
     XCTAssertEqual(stopped.status, ActiveActivitySessionData.statusCompleted)
     XCTAssertEqual(stopped.elapsedDurationSeconds, 120)
   }
@@ -1057,6 +1057,47 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     XCTAssertTrue(pausedAgain.pausedAutomatically)
   }
 
+  func testAFailureWhilePausedAndItsRecoveryKeepTheStartOfThePause() async throws {
+    let store = makeStore()
+    let pausedAt = IsoTime.format(Date().addingTimeInterval(-30))
+    try await store.saveSession(
+      session(ActiveActivitySessionData.statusPaused).copyWith(pausedAt: .some(pausedAt), pauses: []))
+    let recorder = makeRecorder(store, source: FakeLiveLocationSource())
+
+    await recorder.persistFailure()
+    let failed = try unwrapped(await store.loadSession())
+    XCTAssertEqual(failed.status, ActiveActivitySessionData.statusFailed)
+    XCTAssertEqual(failed.pausedAt, pausedAt)
+    let recovered = await recorder.recoverActiveSession()
+
+    XCTAssertEqual(recovered?.status, ActiveActivitySessionData.statusPaused)
+    XCTAssertEqual(recovered?.pausedAt, pausedAt)
+  }
+
+  func testAnAutomaticPauseIsStoredOnceMovementEndsIt() async throws {
+    let store = makeStore()
+    let start = Date()
+    try await store.saveSession(autoPausingSession(delaySeconds: 2).copyWith(pauses: []))
+    let source = FakeLiveLocationSource()
+    let recorder = makeRecorder(store, source: source)
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
+    await source.deliver((0...6).map { fix(start.addingTimeInterval(Double($0))) }, to: recorder)
+    let paused = try unwrapped(await store.loadSession())
+    XCTAssertTrue(paused.pausedAutomatically)
+    XCTAssertEqual(paused.pauses, [])
+
+    await source.deliver((7...10).map {
+      fix(start.addingTimeInterval(Double($0)), latitude: 41.1 + Double($0) * 0.00003, speed: 3)
+    }, to: recorder)
+
+    let resumed = try unwrapped(await store.loadSession())
+    XCTAssertEqual(resumed.status, ActiveActivitySessionData.statusRecording)
+    XCTAssertEqual(resumed.pauses, [
+      RecordingPauseData(start: try XCTUnwrap(paused.pausedAt), end: try XCTUnwrap(resumed.resumedAt))
+    ])
+  }
+
   func testMovingUpdateCancelsTheStationaryAutoPause() async throws {
     let store = makeStore()
     try await store.saveSession(ActiveActivitySessionData(
@@ -1225,7 +1266,8 @@ final class ActiveRecordingModelsTests: XCTestCase {
       currentSegmentIndex: 3,
       autoPauseEnabled: true,
       autoPauseDelaySeconds: 15,
-      pausedAutomatically: true
+      pausedAutomatically: true,
+      pauses: [RecordingPauseData(start: "2026-07-15T10:03:00.000Z", end: "2026-07-15T10:05:00.000Z")]
     )
 
     let decoded = ActiveActivitySessionData.fromJson(session.toMap())
@@ -1244,6 +1286,7 @@ final class ActiveRecordingModelsTests: XCTestCase {
     XCTAssertEqual(decoded?.autoPauseEnabled, true)
     XCTAssertEqual(decoded?.autoPauseDelaySeconds, 15)
     XCTAssertEqual(decoded?.pausedAutomatically, true)
+    XCTAssertEqual(decoded?.pauses, session.pauses)
     XCTAssertEqual(
       decoded?.schemaVersion, ActiveActivitySessionData.schemaVersionValue)
   }
@@ -1263,8 +1306,24 @@ final class ActiveRecordingModelsTests: XCTestCase {
     XCTAssertNil(map["resumedAt"])
     XCTAssertNil(map["pausedAt"])
     XCTAssertNil(map["endedAt"])
+    // Unknown, which is not the same as none.
+    XCTAssertNil(map["pauses"])
+    XCTAssertNil(ActiveActivitySessionData.fromJson(map)?.pauses)
+    XCTAssertEqual(ActiveActivitySessionData.fromJson(session.copyWith(pauses: []).toMap())?.pauses, [])
     XCTAssertEqual(
       map["schemaVersion"] as? Int, ActiveActivitySessionData.schemaVersionValue)
+  }
+
+  func testAPauseWithoutTwoValidTimesIsSkipped() {
+    let valid = ["start": "2026-07-15T10:03:00.000Z", "end": "2026-07-15T10:05:00.000Z"]
+    let entries: [Any] = [
+      ["start": "2026-07-15T10:03:00.000Z"], 7, ["start": "x", "end": "2026-07-15T10:05:00.000Z"], valid,
+    ]
+
+    XCTAssertEqual(
+      RecordingPauseData.list(from: entries),
+      [RecordingPauseData(start: "2026-07-15T10:03:00.000Z", end: "2026-07-15T10:05:00.000Z")])
+    XCTAssertNil(RecordingPauseData.list(from: "none"))
   }
 
   func testSessionToJsonStringIsParseableBack() {

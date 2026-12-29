@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/core/utils/json_parsing.dart';
 import 'package:endurain/core/utils/sqlite_database_handle.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
@@ -324,6 +327,10 @@ class SqfliteActivityStore implements LocalActivityStore {
       'idempotency_key': r.idempotencyKey,
       'connection_origin': r.connectionOrigin,
       'connection_profile_id': r.connectionProfileId,
+      'pauses': switch (r.pauses) {
+        final pauses? => jsonEncode(timeSpansToJson(pauses)),
+        null => null,
+      },
     };
   }
 
@@ -361,6 +368,10 @@ class SqfliteActivityStore implements LocalActivityStore {
       idempotencyKey: row['idempotency_key'] as String?,
       connectionOrigin: row['connection_origin'] as String?,
       connectionProfileId: row['connection_profile_id'] as String?,
+      pauses: switch (row['pauses']) {
+        final String pauses => timeSpansFromJson(jsonDecode(pauses)),
+        _ => null,
+      },
     );
   }
 

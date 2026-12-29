@@ -4,7 +4,7 @@ import 'package:sqflite/sqflite.dart';
 /// The schema of `activity.db`: its tables, its version and the migrations
 /// that build it.
 abstract final class ActivityDatabaseSchema {
-  static const int version = 17;
+  static const int version = 18;
 
   /// The table of local activity metadata.
   static const String activityTable = 'local_activity';
@@ -48,6 +48,7 @@ abstract final class ActivityDatabaseSchema {
       15: _migrateToV15,
       16: _migrateToV16,
       17: _migrateToV17,
+      18: _migrateToV18,
     },
   );
 
@@ -277,5 +278,12 @@ abstract final class ActivityDatabaseSchema {
         PRIMARY KEY (record_id, lap_index)
       )
     ''');
+  }
+
+  /// Schema version 18: when the recording was paused, as a JSON list of
+  /// spans. Null, as for activities recorded before this migration, means the
+  /// pauses are not known.
+  static Future<void> _migrateToV18(Database db) async {
+    await db.execute('ALTER TABLE $activityTable ADD COLUMN pauses TEXT');
   }
 }

@@ -89,7 +89,7 @@ extension CoreLocationActivityRecorder {
         let nowMillis = LocationFixPolicy.nowMillis()
         await pipeline.saveSession(session.copyWith(
             status: ActiveActivitySessionData.statusFailed,
-            pausedAt: .some(IsoTime.nowUtc()),
+            pausedAt: .some(SessionTiming.pauseStart(session, nowMillis: nowMillis)),
             elapsedDurationSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: nowMillis)
         ))
     }

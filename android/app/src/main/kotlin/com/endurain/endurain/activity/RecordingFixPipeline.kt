@@ -141,6 +141,7 @@ internal class RecordingFixPipeline(
                 resumedAt = IsoTime.format(Date(fix.timeMillis)),
                 pausedAt = null,
                 pausedAutomatically = false,
+                pauses = SessionTiming.pausesEndedAt(current, fix.timeMillis),
             )
         } ?: return
         fixProcessor.resumedFromPause = true
@@ -165,8 +166,9 @@ internal class RecordingFixPipeline(
                 return@updateSession null
             }
             // Back-date the pause to when movement last stopped so the
-            // stillness delay is not counted as recorded time.
-            val anchorMillis = IsoTime.toEpochMillis(session.resumedAt ?: session.startedAt)
+            // stillness delay is not counted as recorded time, but not into
+            // the pause before it.
+            val anchorMillis = IsoTime.toEpochMillisExact(session.resumedAt ?: session.startedAt)
             val pausedAtMillis = (autoPauseDetector?.lastMovementAtMillis ?: nowMillis)
                 .coerceAtLeast(anchorMillis ?: Long.MIN_VALUE)
                 .coerceAtMost(nowMillis)

@@ -31,6 +31,12 @@ data class ActiveActivitySessionData(
     val pausedAutomatically: Boolean = false,
     /** The Lap presses of this recording, oldest first (see [LapMarks]). */
     val laps: List<LapMarkData> = emptyList(),
+    /**
+     * The pauses that ended, oldest first (see [SessionTiming.pausesEndedAt]);
+     * one still open starts at [pausedAt]. Null when they are not known: the
+     * session was started before schema version 5, or rebuilt from its points.
+     */
+    val pauses: List<RecordingPauseData>? = null,
     val schemaVersion: Int = SCHEMA_VERSION,
 ) {
     val isActive: Boolean
@@ -74,6 +80,7 @@ data class ActiveActivitySessionData(
             put("autoPauseDelaySeconds", autoPauseDelaySeconds)
             put("pausedAutomatically", pausedAutomatically)
             put("laps", JSONArray(laps.map { it.toJson() }))
+            pauses?.let { pauses -> put("pauses", JSONArray(pauses.map { JSONObject(it.toMap()) })) }
         }
     }
 
@@ -99,11 +106,12 @@ data class ActiveActivitySessionData(
         map["autoPauseDelaySeconds"] = autoPauseDelaySeconds
         map["pausedAutomatically"] = pausedAutomatically
         map["laps"] = laps.map { it.toMap() }
+        pauses?.let { pauses -> map["pauses"] = pauses.map { it.toMap() } }
         return map
     }
 
     companion object {
-        const val SCHEMA_VERSION = 4
+        const val SCHEMA_VERSION = 5
 
         /** The Dart `AutoPauseSettingsRepository.defaultDelaySeconds`. */
         const val DEFAULT_AUTO_PAUSE_DELAY_SECONDS = 5
@@ -143,8 +151,39 @@ data class ActiveActivitySessionData(
                 pausedAutomatically = json.optBoolean("pausedAutomatically", false),
                 // Absent on sessions persisted before schema version 4.
                 laps = LapMarkData.listFromJson(json.opt("laps")),
+                pauses = RecordingPauseData.listFromJson(json.opt("pauses")),
                 schemaVersion = json.optInt("schemaVersion", SCHEMA_VERSION),
             )
+        }
+    }
+}
+
+/** A pause of the recording that ended, both times ISO-8601 UTC. */
+data class RecordingPauseData(
+    val start: String,
+    val end: String,
+) {
+    fun toMap(): Map<String, String> = mapOf("start" to start, "end" to end)
+
+    companion object {
+        /**
+         * Reads a session's `pauses` value: anything but an array is unknown
+         * pauses (null), and an entry without two valid times is skipped.
+         */
+        fun listFromJson(value: Any?): List<RecordingPauseData>? {
+            val array = value as? JSONArray ?: return null
+            return (0 until array.length()).mapNotNull { index ->
+                val entry = array.optJSONObject(index) ?: return@mapNotNull null
+                val start = entry.optStringOrNull("start")
+                val end = entry.optStringOrNull("end")
+                if (start == null || end == null ||
+                    IsoTime.toEpochMillisExact(start) == null || IsoTime.toEpochMillisExact(end) == null
+                ) {
+                    null
+                } else {
+                    RecordingPauseData(start, end)
+                }
+            }
         }
     }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/location/location_service.dart';
 import 'package:endurain/core/location/location_settings.dart';
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/core/utils/id_generation.dart';
 import 'package:endurain/core/utils/serial_task_queue.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';
@@ -312,12 +313,16 @@ class ActivityRecordingService {
     if (!await _sensors.flush()) {
       return;
     }
-    final stopped = await _runRecorderCommand(_recorder.stop);
+    List<TimeSpan>? pauses;
+    final stopped = await _runRecorderCommand(
+      () async => pauses = (await _recorder.stop())?.pauses,
+    );
     if (!stopped) {
       return;
     }
 
-    if (!await _recovery.rebuildForCompletion(_session.state)) {
+    final state = _session.state.copyWith(pauses: pauses);
+    if (!await _recovery.rebuildForCompletion(state)) {
       _session.emit(
         _session.state.copyWith(
           status: ActivityRecordingStatus.failed,

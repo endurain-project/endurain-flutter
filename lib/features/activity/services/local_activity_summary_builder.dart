@@ -38,6 +38,7 @@ class LocalActivitySummaryBuilder {
       pointCount: track.pointCount,
       activityFileName: file.fileName,
       createdAt: createdAt.toUtc(),
+      pauses: state.pauses,
     );
   }
 }

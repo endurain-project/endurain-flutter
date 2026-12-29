@@ -74,6 +74,7 @@ internal class RecorderSessionCommands(
             currentSegmentIndex = 0,
             autoPauseEnabled = autoPauseEnabled,
             autoPauseDelaySeconds = autoPauseDelaySeconds,
+            pauses = emptyList(),
         )
         try {
             store.saveSession(session)
@@ -120,7 +121,7 @@ internal class RecorderSessionCommands(
         val updated = store.updateSession { session ->
             session.copy(
                 status = ActiveActivitySessionData.STATUS_PAUSED,
-                pausedAt = IsoTime.format(Date(nowMillis)),
+                pausedAt = SessionTiming.pauseStart(session, nowMillis),
                 elapsedDurationSeconds = SessionTiming.elapsedSeconds(session, nowMillis),
                 pausedAutomatically = false,
             )
@@ -156,6 +157,7 @@ internal class RecorderSessionCommands(
                 resumedAt = IsoTime.format(Date(nowMillis)),
                 pausedAt = null,
                 pausedAutomatically = false,
+                pauses = SessionTiming.pausesEndedAt(current, nowMillis),
             )
         }
         if (updated == null) {
@@ -181,7 +183,10 @@ internal class RecorderSessionCommands(
         result.success(null)
     }
 
-    /** Completes the session and stops the service; its points stay until Dart discards them. */
+    /**
+     * Completes the session, stops the service and replies with the session
+     * map, or null without a session. Its points stay until Dart discards them.
+     */
     fun stop(result: MethodChannel.Result) {
         val nowMillis = System.currentTimeMillis()
         // Mark the session completed before tearing the service down. The
@@ -193,6 +198,7 @@ internal class RecorderSessionCommands(
                 status = ActiveActivitySessionData.STATUS_COMPLETED,
                 endedAt = IsoTime.format(Date(nowMillis)),
                 elapsedDurationSeconds = SessionTiming.elapsedSeconds(session, nowMillis),
+                pauses = SessionTiming.pausesEndedAt(session, nowMillis),
             )
         }
         ActivityRecorderService.stop(appContext)
@@ -202,7 +208,7 @@ internal class RecorderSessionCommands(
                 updated,
             )
         }
-        result.success(null)
+        result.success(updated?.toMap())
     }
 
     /**

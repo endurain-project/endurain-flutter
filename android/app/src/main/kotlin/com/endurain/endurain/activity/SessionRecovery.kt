@@ -1,7 +1,6 @@
 package com.endurain.endurain.activity
 
 import android.content.Context
-import java.util.Date
 
 /**
  * Brings a stored recording back after the app (re)attaches or the process
@@ -24,7 +23,7 @@ internal object SessionRecovery {
         if (session.status == ActiveActivitySessionData.STATUS_FAILED) {
             val paused = session.copy(
                 status = ActiveActivitySessionData.STATUS_PAUSED,
-                pausedAt = IsoTime.nowUtc(),
+                pausedAt = SessionTiming.pauseStart(session, System.currentTimeMillis()),
                 endedAt = null,
             )
             store.saveSession(paused)
@@ -69,7 +68,7 @@ internal object SessionRecovery {
     ): ActiveActivitySessionData {
         val rebased = SessionTiming.afterInterruption(
             session,
-            store.lastPoint()?.timestamp?.let(IsoTime::toEpochMillis),
+            store.lastPoint()?.timestamp?.let(IsoTime::toEpochMillisExact),
             System.currentTimeMillis(),
         )
         store.saveSession(rebased)
@@ -92,7 +91,7 @@ internal object SessionRecovery {
                 val nowMillis = System.currentTimeMillis()
                 session.copy(
                     status = ActiveActivitySessionData.STATUS_FAILED,
-                    pausedAt = IsoTime.format(Date(nowMillis)),
+                    pausedAt = SessionTiming.pauseStart(session, nowMillis),
                     elapsedDurationSeconds = SessionTiming.elapsedSeconds(session, nowMillis),
                 )
             }

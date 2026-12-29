@@ -248,8 +248,9 @@ abstract class ActivityLocationRecorder {
   /// Resumes collection, starting a new track segment.
   Future<void> resume();
 
-  /// Stops collection and marks the active session as completed.
-  Future<void> stop();
+  /// Stops collection and marks the active session as completed. Returns the
+  /// completed session, or null when there is none.
+  Future<ActiveActivitySession?> stop();
 
   /// Records a Lap press in the active session and returns the session with
   /// its laps. A press within a second of the previous mark, or adding no

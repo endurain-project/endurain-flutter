@@ -174,7 +174,6 @@ class WatchSessionIngestionService {
           heartRate: [
             for (final reading in handoff.heartRate) reading.toTrackPoint(),
           ],
-          pauses: handoff.pauses,
           distanceMeters: handoff.distanceMeters,
           id: localActivityId,
           connectionOrigin: handoff.session.connectionOrigin,
@@ -265,6 +264,7 @@ class WatchSessionIngestionService {
       localActivityId: localActivityId,
       elapsedDurationSeconds: session.elapsedDurationSeconds,
       laps: session.laps,
+      pauses: handoff.pauses,
       track: RecordedTrack(
         activityType: session.activityType,
         lapTimes: [for (final mark in session.laps) mark.at],

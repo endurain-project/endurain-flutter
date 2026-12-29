@@ -1704,6 +1704,35 @@ void main() {
       expect(recorder.stopCount, 1);
     });
 
+    test('stop completes with the pauses the recorder stored', () async {
+      final pause = (
+        start: DateTime.utc(2026, 5, 30, 10, 10),
+        end: DateTime.utc(2026, 5, 30, 10, 12),
+      );
+      final recorder = _ControllableRecorder()
+        ..stoppedSession = ActiveActivitySession(
+          localSessionId: 'session_1',
+          activityType: ActivityType.walk,
+          status: ActiveActivityStatus.completed,
+          startedAt: DateTime.utc(2026, 5, 30, 10),
+          pauses: [pause],
+        );
+      final service = _buildService(recorder: recorder);
+      addTearDown(service.dispose);
+
+      await service.start(activityType: ActivityType.walk);
+      recorder.emitPoints([_point(latitude: 41.1, longitude: -8.6)]);
+      await pumpEventQueue();
+      await service.stop();
+
+      expect(service.state.status, ActivityRecordingStatus.completed);
+      expect(service.state.pauses, [pause]);
+
+      // The next recording has none of them.
+      await service.start(activityType: ActivityType.walk);
+      expect(service.state.pauses, isNull);
+    });
+
     test('empty stop fails safely without completing', () async {
       final recorder = _ControllableRecorder();
       final service = _buildService(recorder: recorder);
@@ -2783,6 +2812,9 @@ class _ControllableRecorder implements ActivityLocationRecorder {
   ActiveActivitySession? recoveredSession;
   Future<List<RecordedActivityPoint>> Function(int)? drainOverride;
 
+  /// The session `stop` returns.
+  ActiveActivitySession? stoppedSession;
+
   /// When set, `stop` waits for it before persisting the stop.
   Future<void>? stopGate;
 
@@ -2832,10 +2864,11 @@ class _ControllableRecorder implements ActivityLocationRecorder {
   }
 
   @override
-  Future<void> stop() async {
+  Future<ActiveActivitySession?> stop() async {
     stopCount += 1;
     await stopGate;
     _drained.addAll(_pointsPersistedOnStop);
+    return stoppedSession;
   }
 
   @override

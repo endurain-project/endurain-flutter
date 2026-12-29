@@ -274,7 +274,10 @@ final class ActivityRecorderPipelineTests: XCTestCase {
     await recorder.pipeline.settle()
 
     XCTAssertEqual(replies.count, 5)
-    XCTAssertTrue(replies.allSatisfy { $0 == nil })
+    // Only the stop has something to tell: the session it completed.
+    XCTAssertEqual(
+      replies.map { ($0 as? [String: Any])?["status"] as? String },
+      [nil, nil, nil, ActiveActivitySessionData.statusCompleted, nil])
     XCTAssertEqual(changes, [
       ActiveActivitySessionData.statusRecording,
       ActiveActivitySessionData.statusPaused,
@@ -282,6 +285,57 @@ final class ActivityRecorderPipelineTests: XCTestCase {
       ActiveActivitySessionData.statusCompleted,
       nil,
     ])
+  }
+
+  func testManualPausesAreStoredWhenTheyEnd() async throws {
+    let store = ActiveActivityStore(activeDirectory: makeDirectory())
+    let (recorder, channel) = makeRecorder(store, source: FakeLiveLocationSource()) { _ in }
+    func call(_ method: String) async -> Any? {
+      var reply: Any?
+      channel.handle(FlutterMethodCall(methodName: method, arguments: [
+        "version": ActivityRecorderChannel.payloadVersion,
+        "localSessionId": "pipeline_session",
+        "activityType": "run",
+      ])) { reply = $0 }
+      await recorder.pipeline.settle()
+      return reply
+    }
+    func stored() async throws -> ActiveActivitySessionData {
+      let session = await store.loadSession()
+      return try XCTUnwrap(session)
+    }
+    _ = await call(ActivityRecorderChannel.methodStart)
+    let started = try await stored()
+    XCTAssertEqual(started.pauses, [])
+
+    // Paused by auto-pause half a minute ago, then by hand: one pause, from
+    // its first start.
+    let pausedAt = IsoTime.format(Date().addingTimeInterval(-30))
+    try await store.saveSession(started.copyWith(
+      status: ActiveActivitySessionData.statusPaused,
+      pausedAt: .some(pausedAt),
+      pausedAutomatically: true
+    ))
+    _ = await call(ActivityRecorderChannel.methodPause)
+    let paused = try await stored()
+    XCTAssertEqual(paused.pausedAt, pausedAt)
+    _ = await call(ActivityRecorderChannel.methodResume)
+    let resumed = try await stored()
+    let first = RecordingPauseData(start: pausedAt, end: try XCTUnwrap(resumed.resumedAt))
+    XCTAssertEqual(resumed.pauses, [first])
+
+    // Stopping ends the pause the recording is in.
+    let pausedAgainAt = IsoTime.format(Date().addingTimeInterval(-5))
+    try await store.saveSession(resumed.copyWith(
+      status: ActiveActivitySessionData.statusPaused,
+      pausedAt: .some(pausedAgainAt)
+    ))
+    let reply = await call(ActivityRecorderChannel.methodStop)
+    let stopped = try await stored()
+    XCTAssertEqual(stopped.pauses, [
+      first, RecordingPauseData(start: pausedAgainAt, end: try XCTUnwrap(stopped.endedAt)),
+    ])
+    XCTAssertEqual(reply as? NSDictionary, stopped.toMap() as NSDictionary)
   }
 
   func testStoreFileWorkRunsOffTheMainThread() async throws {

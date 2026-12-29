@@ -238,6 +238,7 @@ class RecordingSessionRecovery {
             session.pausedAutomatically,
         elapsedDurationSeconds: _session.clock.currentSeconds,
         laps: session.laps,
+        pauses: isCompleted ? session.pauses : null,
         track: track,
       ),
     );

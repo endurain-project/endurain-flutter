@@ -232,7 +232,7 @@ final class CoreLocationActivityRecorder:
         if session.status == ActiveActivitySessionData.statusFailed {
             let paused = session.copyWith(
                 status: ActiveActivitySessionData.statusPaused,
-                pausedAt: .some(IsoTime.nowUtc()),
+                pausedAt: .some(SessionTiming.pauseStart(session, nowMillis: LocationFixPolicy.nowMillis())),
                 endedAt: .some(nil)
             )
             guard await pipeline.saveSession(paused) else {
@@ -246,7 +246,7 @@ final class CoreLocationActivityRecorder:
         }
         let recovered = SessionTiming.afterInterruption(
             session,
-            lastPointMillis: IsoTime.toEpochMillis(snapshot.lastPoint?.timestamp),
+            lastPointMillis: IsoTime.toEpochMillisExact(snapshot.lastPoint?.timestamp),
             nowMillis: LocationFixPolicy.nowMillis()
         )
         guard await pipeline.saveSession(recovered) else {

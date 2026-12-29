@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/core/utils/gpx_document_builder.dart';
 import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
@@ -66,6 +67,35 @@ void main() {
     expect([for (final sample in save.heartRate) sample.bpm], [120, 140]);
     expect(save.withoutHeartRate().heartRate, isEmpty);
     expect(save.withoutHeartRate().route, hasLength(5));
+  });
+
+  test('takes the pauses stored with the recording, not the gaps', () {
+    DateTime at(int minute) => start.add(Duration(minutes: minute));
+    List<(DateTime, DateTime)> pausesOf(List<TimeSpan> stored) {
+      final save = const HealthWorkoutSaveBuilder().build(
+        record: record().copyWith(pauses: stored),
+        // The GPS was lost between 10 and 15.
+        segments: [
+          [point(0), point(10)],
+          [point(15), point(29)],
+        ],
+      );
+      return [for (final pause in save.pauses) (pause.start, pause.end)];
+    }
+
+    expect(pausesOf(const []), isEmpty);
+    expect(pausesOf([(start: at(18), end: at(20))]), [(at(18), at(20))]);
+    // Health refuses a pause outside the workout, and two that overlap.
+    expect(
+      pausesOf([
+        (start: at(-5), end: at(2)),
+        (start: at(1), end: at(4)),
+        (start: at(3), end: at(4)),
+        (start: at(28), end: at(35)),
+        (start: at(31), end: at(32)),
+      ]),
+      [(at(0), at(2)), (at(2), at(4)), (at(28), at(30))],
+    );
   });
 
   test('leaves out a zero distance', () {

@@ -1,5 +1,6 @@
 package com.endurain.endurain.activity
 
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -41,6 +42,7 @@ class ActiveRecordingModelsTest {
             autoPauseEnabled = true,
             autoPauseDelaySeconds = 15,
             pausedAutomatically = true,
+            pauses = listOf(RecordingPauseData("2026-07-15T10:03:00.000Z", "2026-07-15T10:05:00.000Z")),
         )
 
         val decoded = ActiveActivitySessionData.fromJson(session.toJson())
@@ -64,6 +66,27 @@ class ActiveRecordingModelsTest {
         assertFalse(json.has("resumedAt"))
         assertFalse(json.has("pausedAt"))
         assertFalse(json.has("endedAt"))
+        // Unknown, which is not the same as none.
+        assertFalse(json.has("pauses"))
+        assertNull(ActiveActivitySessionData.fromJson(json)?.pauses)
+        assertEquals(
+            emptyList<RecordingPauseData>(),
+            ActiveActivitySessionData.fromJson(session.copy(pauses = emptyList()).toJson())?.pauses,
+        )
+    }
+
+    @Test
+    fun aPauseWithoutTwoValidTimesIsSkipped() {
+        val pauses = JSONArray(
+            """[{"start": "2026-07-15T10:03:00.000Z"}, 7, {"start": "x", "end": "2026-07-15T10:05:00.000Z"},
+                {"start": "2026-07-15T10:03:00.000Z", "end": "2026-07-15T10:05:00.000Z"}]""",
+        )
+
+        assertEquals(
+            listOf(RecordingPauseData("2026-07-15T10:03:00.000Z", "2026-07-15T10:05:00.000Z")),
+            RecordingPauseData.listFromJson(pauses),
+        )
+        assertNull(RecordingPauseData.listFromJson("none"))
     }
 
     // ── Sensor binding (drives the Android 14+ foreground-service type) ────

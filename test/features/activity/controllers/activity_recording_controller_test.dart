@@ -1717,7 +1717,7 @@ class _InertActivityLocationRecorder implements ActivityLocationRecorder {
   Future<void> resume() async {}
 
   @override
-  Future<void> stop() async {}
+  Future<ActiveActivitySession?> stop() async => null;
 
   @override
   Future<ActiveActivitySession> markLap() =>

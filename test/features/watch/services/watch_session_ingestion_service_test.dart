@@ -461,6 +461,16 @@ void main() {
 
       expect(result.outcome, WatchIngestionOutcome.ingested);
       final stored = (await repository.get(result.localActivityId!))!;
+      expect(stored.pauses, [
+        (
+          start: DateTime.utc(2026, 6, 3, 9, 0, 3),
+          end: DateTime.utc(2026, 6, 3, 9, 0, 4),
+        ),
+        (
+          start: DateTime.utc(2026, 6, 3, 9, 0, 5),
+          end: DateTime.utc(2026, 6, 3, 9, 0, 7),
+        ),
+      ]);
       final tcx = await repository.readActivityFileContents(stored);
       // Active 0-3, 4-5 (no reading) and 7-10; the reading at 6 s was taken
       // in a pause.
@@ -483,6 +493,7 @@ void main() {
       expect(stored.activityFileName, endsWith('.tcx'));
       expect(stored.distanceMeters, 0);
       expect(stored.movingDurationSeconds, 10);
+      expect(stored.pauses, isNull);
       final tcx = await repository.readActivityFileContents(stored);
       expect('<Trackpoint>'.allMatches(tcx), hasLength(2));
       expect(tcx, contains('<DistanceMeters>0</DistanceMeters>'));

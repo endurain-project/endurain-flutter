@@ -2,6 +2,7 @@
 // the durable session model survives app restarts; the ephemeral state model
 // drives the live UI.
 
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/core/utils/json_parsing.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/recording_lap.dart';
@@ -60,10 +61,11 @@ class ActiveActivitySession {
     this.autoPauseDelaySeconds = 5,
     this.pausedAutomatically = false,
     this.laps = const [],
+    this.pauses,
     this.schemaVersion = currentSchemaVersion,
   });
 
-  static const int currentSchemaVersion = 4;
+  static const int currentSchemaVersion = 5;
 
   final String localSessionId;
   final ActivityType activityType;
@@ -115,6 +117,14 @@ class ActiveActivitySession {
   /// before schema version 4, which read as no laps.
   final List<RecordingLapMark> laps;
 
+  /// The pauses that ended, oldest first: manual and automatic ones, and the
+  /// time the recorder was not running. A pause still open starts at
+  /// [pausedAt].
+  ///
+  /// Null when they are unknown: a recording started before schema version 5,
+  /// or a watch session, whose handoff carries them beside the session.
+  final List<TimeSpan>? pauses;
+
   final int schemaVersion;
 
   Map<String, Object?> toJson() {
@@ -141,6 +151,7 @@ class ActiveActivitySession {
       'pausedAutomatically': pausedAutomatically,
       // Absent means no laps, as in a session without a Lap press.
       if (laps.isNotEmpty) 'laps': [for (final lap in laps) lap.toJson()],
+      if (pauses case final pauses?) 'pauses': timeSpansToJson(pauses),
     };
   }
 
@@ -179,6 +190,7 @@ class ActiveActivitySession {
       autoPauseDelaySeconds: jsonInt(json['autoPauseDelaySeconds']) ?? 5,
       pausedAutomatically: jsonBool(json['pausedAutomatically']) ?? false,
       laps: RecordingLapMark.listFromJson(json['laps']),
+      pauses: timeSpansFromJson(json['pauses']),
       schemaVersion: jsonInt(json['schemaVersion']) ?? currentSchemaVersion,
     );
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/location/location_settings.dart';
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
@@ -135,6 +136,7 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
       status: ActiveActivityStatus.recording,
       resumedAt: resumedAt,
       pausedAt: null,
+      pauses: _pausesEndedAt(session, resumedAt),
       pausedAutomatically: false,
     );
     _session = resumed;
@@ -176,10 +178,10 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
   }
 
   @override
-  Future<void> stop() async {
+  Future<ActiveActivitySession?> stop() async {
     final session = _session;
     if (session == null) {
-      return;
+      return null;
     }
     await _cancelStream();
     await _waitForPendingPositions();
@@ -188,6 +190,7 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
       status: ActiveActivityStatus.completed,
       elapsedDurationSeconds: _elapsedDurationSeconds(session, endedAt),
       endedAt: endedAt,
+      pauses: _pausesEndedAt(session, endedAt),
     );
     _session = completed;
     await _store.complete(completed);
@@ -196,6 +199,7 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
       DiagnosticsEvents.activityRecorderStopped,
       details: {'segmentCount': completed.currentSegmentIndex + 1},
     );
+    return completed;
   }
 
   @override
@@ -446,6 +450,7 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
       status: ActiveActivityStatus.recording,
       resumedAt: resumedAt,
       pausedAt: null,
+      pauses: _pausesEndedAt(session, resumedAt),
       pausedAutomatically: false,
     );
     _session = resumed;
@@ -553,6 +558,18 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
       ActivitySegmentBreakReason.none ||
       ActivitySegmentBreakReason.pauseResume => false,
     };
+  }
+
+  /// Mirrors the native `SessionTiming.pausesEndedAt`.
+  List<TimeSpan>? _pausesEndedAt(ActiveActivitySession session, DateTime at) {
+    final pausedAt = session.pausedAt;
+    return [
+      ...?session.pauses,
+      if (session.status == ActiveActivityStatus.paused &&
+          pausedAt != null &&
+          at.isAfter(pausedAt))
+        (start: pausedAt, end: at),
+    ];
   }
 
   int _elapsedDurationSeconds(

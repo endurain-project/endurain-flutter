@@ -198,7 +198,8 @@ final class NativeSharedVectorsTests: XCTestCase {
       resumedAt: optionalString(spec["resumedAt"]),
       pausedAt: optionalString(spec["pausedAt"]),
       endedAt: optionalString(spec["endedAt"]),
-      elapsedDurationSeconds: int(spec["elapsedDurationSeconds"]))
+      elapsedDurationSeconds: int(spec["elapsedDurationSeconds"]),
+      pauses: RecordingPauseData.list(from: spec["pauses"]))
   }
 
   func testSessionTimingElapsedVectors() throws {
@@ -229,6 +230,21 @@ final class NativeSharedVectorsTests: XCTestCase {
       XCTAssertEqual(actual.endedAt, optionalString(expect["endedAt"]), name)
       XCTAssertEqual(
         actual.elapsedDurationSeconds, int(expect["elapsedDurationSeconds"]), name)
+      XCTAssertEqual(actual.pauses, RecordingPauseData.list(from: expect["pauses"]), name)
+    }
+  }
+
+  func testSessionTimingPauseVectors() throws {
+    let json = try load("session_timing_vectors.json")
+    for spec in try array(json, "pauseCases") {
+      let name = spec["name"] as? String ?? "?"
+      let paused = session(try XCTUnwrap(spec["session"] as? [String: Any], name))
+      let nowMillis = Int64(int(spec["nowMillis"]))
+      XCTAssertEqual(
+        SessionTiming.pauseStart(paused, nowMillis: nowMillis), spec["pauseStart"] as? String, name)
+      XCTAssertEqual(
+        SessionTiming.pausesEnded(paused, atMillis: nowMillis),
+        RecordingPauseData.list(from: spec["pausesEnded"]), name)
     }
   }
 

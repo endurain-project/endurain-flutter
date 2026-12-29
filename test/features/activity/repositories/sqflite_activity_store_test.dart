@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recording_lap.dart';
@@ -450,7 +451,7 @@ void main() {
         await store.list();
 
         final db = await databaseFactoryFfi.openDatabase(dbPath);
-        expect(await db.getVersion(), 17);
+        expect(await db.getVersion(), 18);
         expect(
           await db.query(
             'sqlite_master',
@@ -693,9 +694,9 @@ void main() {
         failed('no-gpx', AppErrorCode.activityLocalGpxMissing),
       );
       await seeded.close();
-      // v11 changes rows, not columns, so without the columns of v12, v13 and
-      // v16, the indexes of v15 and the lap table of v17 the file is back at
-      // v10.
+      // v11 changes rows, not columns, so without the columns of v12, v13, v16
+      // and v18, the indexes of v15 and the lap table of v17 the file is back
+      // at v10.
       final db = await databaseFactoryFfi.openDatabase(dbPath);
       await db.execute('DROP TABLE activity_laps');
       await db.execute('DROP INDEX local_activity_ended_at_idx');
@@ -706,6 +707,7 @@ void main() {
         'average_power_watts',
         'average_cadence_rpm',
         'pending_type_activity_id',
+        'pauses',
       ]) {
         await db.execute('ALTER TABLE local_activity DROP COLUMN $column');
       }
@@ -737,6 +739,7 @@ void main() {
       await db.execute(
         'ALTER TABLE local_activity DROP COLUMN pending_type_activity_id',
       );
+      await db.execute('ALTER TABLE local_activity DROP COLUMN pauses');
       await db.setVersion(15);
       await db.close();
 
@@ -763,6 +766,7 @@ void main() {
       await seeded.close();
       final db = await databaseFactoryFfi.openDatabase(dbPath);
       await db.execute('DROP TABLE activity_laps');
+      await db.execute('ALTER TABLE local_activity DROP COLUMN pauses');
       await db.setVersion(16);
       await db.close();
 
@@ -775,6 +779,39 @@ void main() {
       expect(await store.getLaps('kept'), isEmpty);
       await store.upsertWithLaps((await store.get('kept'))!, [_laps.first]);
       expect(await store.getLaps('kept'), hasLength(1));
+      await store.close();
+    });
+
+    test('v18 adds the pauses, unknown for existing rows', () async {
+      final dbPath = '${tempDir.path}${Platform.pathSeparator}activity.db';
+      final seeded = SqfliteActivityStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: dbPath,
+      );
+      await seeded.upsert(_record(id: 'kept'));
+      await seeded.close();
+      final db = await databaseFactoryFfi.openDatabase(dbPath);
+      await db.execute('ALTER TABLE local_activity DROP COLUMN pauses');
+      await db.setVersion(17);
+      await db.close();
+
+      final store = SqfliteActivityStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: dbPath,
+      );
+
+      final migrated = await store.get('kept');
+      expect(migrated, isNotNull);
+      expect(migrated?.pauses, isNull);
+      final pause = (
+        start: DateTime.utc(2026, 6, 2, 10, 1),
+        end: DateTime.utc(2026, 6, 2, 10, 2, 0, 500),
+      );
+      await store.upsert(migrated!.copyWith(pauses: [pause]));
+      expect((await store.get('kept'))?.pauses, [pause]);
+      // Known to have none, which is not the same as unknown.
+      await store.upsert(migrated.copyWith(pauses: const <TimeSpan>[]));
+      expect((await store.get('kept'))?.pauses, isEmpty);
       await store.close();
     });
 
