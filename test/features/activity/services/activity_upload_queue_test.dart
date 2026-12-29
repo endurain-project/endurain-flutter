@@ -166,6 +166,61 @@ void main() {
       expect(retriedKeys.toSet(), {'q_auth_a', 'q_auth_b'});
     });
 
+    test('stops while the server is down and keeps the backlog', () async {
+      for (final minute in [30, 31, 32]) {
+        await _createRecord(
+          repository,
+          id: 'q_$minute',
+          status: LocalActivityUploadStatus.pending,
+          endedAt: DateTime.utc(2026, 6, 2, 10, minute),
+        );
+      }
+      final attemptedKeys = <String?>[];
+      var status = 503;
+      var now = DateTime.utc(2026, 6, 3, 8);
+      final queue = ActivityUploadQueue(
+        repository: repository,
+        uploadService: ActivityUploadService(
+          fetchIngestionJob: succeededUploadJob,
+          pollPolicy: immediatePollPolicy,
+          config: const ActivityUploadConfig(
+            endpoint: '/upload',
+            fieldName: 'file',
+          ),
+          backoff: RetryBackoff(random: () => 0),
+          uploadFile:
+              (
+                _,
+                _,
+                _, {
+                idempotencyKey,
+                expectedOrigin,
+                expectedProfileId,
+              }) async {
+                attemptedKeys.add(idempotencyKey);
+                return uploadResponse(status);
+              },
+        ),
+        now: () => now,
+      );
+      addTearDown(queue.dispose);
+
+      await queue.drain();
+      expect(attemptedKeys, ['q_30']);
+      for (final id in ['q_31', 'q_32']) {
+        final record = (await repository.get(id))!;
+        expect(record.uploadStatus, LocalActivityUploadStatus.pending);
+        expect(record.uploadAttemptCount, 0);
+        expect(record.nextUploadAttemptAt, isNull);
+      }
+
+      // The first one's retry finds the server back, so all of them go.
+      now = now.add(const Duration(minutes: 1));
+      status = 202;
+      await queue.drain();
+      expect(attemptedKeys, ['q_30', 'q_30', 'q_31', 'q_32']);
+    });
+
     test('stops at an older server and uploads once it is updated', () async {
       await _createRecord(
         repository,
@@ -763,10 +818,11 @@ void main() {
 
         test('uploads to another server go on', () async {
           await pending('q_here');
-          await pending('q_there', minute: 31, origin: 'https://b.example');
           final uploads = queue();
           addTearDown(uploads.dispose);
+          await uploads.drain();
 
+          await pending('q_there', minute: 31, origin: 'https://b.example');
           await uploads.drain();
 
           expect(attemptedKeys, ['q_here', 'q_there']);

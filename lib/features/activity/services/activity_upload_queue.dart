@@ -130,8 +130,10 @@ class ActivityUploadQueue {
   Stream<void> get onDrainCompleted => _drainCompletedController.stream;
 
   /// Re-attempts every locally-stored activity whose upload has not yet
-  /// succeeded. Best-effort: a failure on one record does not stop the others,
-  /// and each record keeps its persisted `failed` status for the UI.
+  /// succeeded. Best-effort: a failure that may concern only that record does
+  /// not stop the others, and each record keeps its persisted `failed` status
+  /// for the UI. A failure every other upload would share ends the uploads of
+  /// this drain.
   ///
   /// Single-flight: a concurrent call returns the in-progress future.
   Future<void> drain() => _drainFlight.run();
@@ -206,8 +208,6 @@ class ActivityUploadQueue {
               record.fileCleanupPending)) {
         continue;
       }
-      // An earlier upload of this drain may have been told to wait.
-      if (_isBackingOff(record)) continue;
       try {
         await _uploadService.performUploadAttempt(
           record: record,
@@ -225,10 +225,12 @@ class ActivityUploadQueue {
           DiagnosticsEvents.activityUploadQueueRecordFailed,
           details: {'id': record.id, ...diagnosticErrorDetails(error)},
         );
-        // A lost session or an older server fails every remaining upload the
-        // same way; those records stay retryable and drain after the next
-        // sign-in or server update.
-        if (ActivityUploadFailures.blocksEveryUpload(error)) {
+        // A lost session, an older server or one that is down fails every
+        // remaining upload the same way; those records stay retryable and
+        // drain after the next sign-in, the server update or the retry of
+        // this record.
+        if (ActivityUploadFailures.blocksEveryUpload(error) ||
+            ActivityUploadFailures.isServerWide(error)) {
           uploadsBlocked = true;
         }
       }
