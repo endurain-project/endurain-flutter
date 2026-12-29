@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,15 +21,23 @@ class ServerProtocolSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     if (PlatformUtils.isApplePlatform) {
       return CupertinoFormRow(
-        prefix: Text(label),
-        child: CupertinoSlidingSegmentedControl<String>(
-          groupValue: value,
-          children: const {'https': Text('HTTPS'), 'http': Text('HTTP')},
-          onValueChanged: (selected) {
-            if (selected != null) {
-              onChanged(selected);
-            }
-          },
+        // Large text does not leave room for both on one line; the control then
+        // goes below the label instead of cutting "HTTPS" and "HTTP" alike.
+        child: OverflowBar(
+          alignment: MainAxisAlignment.spaceBetween,
+          overflowSpacing: UIConstants.paddingSmall,
+          children: [
+            Text(label, style: CupertinoTheme.of(context).textTheme.textStyle),
+            CupertinoSlidingSegmentedControl<String>(
+              groupValue: value,
+              children: const {'https': Text('HTTPS'), 'http': Text('HTTP')},
+              onValueChanged: (selected) {
+                if (selected != null) {
+                  onChanged(selected);
+                }
+              },
+            ),
+          ],
         ),
       );
     }
