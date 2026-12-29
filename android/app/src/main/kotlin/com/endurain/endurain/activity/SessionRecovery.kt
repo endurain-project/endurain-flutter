@@ -15,7 +15,8 @@ internal object SessionRecovery {
      * A failed session becomes a paused one that the user can resume. An
      * interrupted recording is rebased past the time the process was dead and
      * the service is asked to reattach; if Android refuses, the session is
-     * left paused and the failure is reported.
+     * left paused and the failure is reported. Either way nothing watches for
+     * movement any more, so the pause is not an automatic one.
      */
     fun recover(context: Context): ActiveActivitySessionData? {
         val store = ActiveActivityStore.of(context)
@@ -25,6 +26,7 @@ internal object SessionRecovery {
                 status = ActiveActivitySessionData.STATUS_PAUSED,
                 pausedAt = SessionTiming.pauseStart(session, System.currentTimeMillis()),
                 endedAt = null,
+                pausedAutomatically = false,
             )
             store.saveSession(paused)
             ActivityRecorderService.pauseActiveInstance()
@@ -49,7 +51,8 @@ internal object SessionRecovery {
         if (failureReason != null) {
             val paused = recovered.copy(
                 status = ActiveActivitySessionData.STATUS_PAUSED,
-                pausedAt = IsoTime.nowUtc(),
+                pausedAt = SessionTiming.pauseStart(recovered, System.currentTimeMillis()),
+                pausedAutomatically = false,
             )
             store.saveSession(paused)
             ActivityRecorderCoordinator.emitFailed(failureReason)

@@ -58,6 +58,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Tapping Done, or starting another recording, while a long recording is still being saved no longer cuts its end off. Done and Delete now wait until the recording is on the phone, and if it cannot be saved it stays there so you can try again.
 - On the iPhone, a recording now gets its GPS points when you lock the phone during the start countdown. iOS stopped its location updates in the background, because the recording only asked for them once the phone was locked.
 - Apple Health and Health Connect now get the pauses you or auto-pause made in a phone recording. Losing GPS, for example in a tunnel, or standing still with auto-pause off was saved as a pause too. Recordings made before this update are saved as before.
+- A phone recording that comes back paused after a problem, for example because the location updates stopped or the app was closed by the system, no longer says "Auto-paused" when it was auto-paused before. It waited for you to move, but nothing was tracking movement any more; it now waits for you to tap Resume. Its pause is also saved from the moment it began.
 - Ending an Apple Watch workout just as it pauses no longer says that something else stopped it.
 
 ## [v0.15.1+32] - 2026-12-23

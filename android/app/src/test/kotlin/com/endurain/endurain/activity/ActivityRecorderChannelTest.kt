@@ -571,7 +571,9 @@ class ActivityRecorderChannelTest {
     @Test
     fun aFailureWhilePausedAndItsRecoveryKeepTheStartOfThePause() {
         val pausedAt = secondsAgo(30)
-        store.saveSession(pausedSession().copy(pausedAt = pausedAt, pauses = emptyList()))
+        store.saveSession(
+            pausedSession().copy(pausedAt = pausedAt, pausedAutomatically = true, pauses = emptyList()),
+        )
 
         SessionRecovery.persistFailure(store)
         assertEquals(ActiveActivitySessionData.STATUS_FAILED, store.loadSession()?.status)
@@ -580,6 +582,25 @@ class ActivityRecorderChannelTest {
 
         assertEquals(ActiveActivitySessionData.STATUS_PAUSED, recovered?.status)
         assertEquals(pausedAt, recovered?.pausedAt)
+        // Nothing watches for movement any more, so it is not an auto-pause.
+        assertEquals(false, recovered?.pausedAutomatically)
+        assertEquals(recovered, store.loadSession())
+    }
+
+    @Test
+    fun anAutomaticPauseThatCannotReconnectBecomesAManualOneFromItsFirstStart() {
+        val pausedAt = secondsAgo(30)
+        store.saveSession(
+            pausedSession().copy(pausedAt = pausedAt, pausedAutomatically = true, pauses = emptyList()),
+        )
+        denyLocation()
+
+        val recovered = SessionRecovery.recover(application)
+
+        assertEquals(ActiveActivitySessionData.STATUS_PAUSED, recovered?.status)
+        assertEquals(pausedAt, recovered?.pausedAt)
+        assertEquals(false, recovered?.pausedAutomatically)
+        assertEquals(recovered, store.loadSession())
     }
 
     @Test

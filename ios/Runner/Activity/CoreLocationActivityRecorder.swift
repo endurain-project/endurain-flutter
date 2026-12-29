@@ -233,7 +233,9 @@ final class CoreLocationActivityRecorder:
             let paused = session.copyWith(
                 status: ActiveActivitySessionData.statusPaused,
                 pausedAt: .some(SessionTiming.pauseStart(session, nowMillis: LocationFixPolicy.nowMillis())),
-                endedAt: .some(nil)
+                endedAt: .some(nil),
+                // Nothing watches for movement any more.
+                pausedAutomatically: false
             )
             guard await pipeline.saveSession(paused) else {
                 return session
@@ -257,7 +259,8 @@ final class CoreLocationActivityRecorder:
         guard mayCollect() else {
             let paused = recovered.copyWith(
                 status: ActiveActivitySessionData.statusPaused,
-                pausedAt: .some(IsoTime.nowUtc())
+                pausedAt: .some(SessionTiming.pauseStart(recovered, nowMillis: LocationFixPolicy.nowMillis())),
+                pausedAutomatically: false
             )
             await pipeline.saveSession(paused)
             return paused

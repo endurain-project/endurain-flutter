@@ -1061,7 +1061,8 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     let store = makeStore()
     let pausedAt = IsoTime.format(Date().addingTimeInterval(-30))
     try await store.saveSession(
-      session(ActiveActivitySessionData.statusPaused).copyWith(pausedAt: .some(pausedAt), pauses: []))
+      session(ActiveActivitySessionData.statusPaused)
+        .copyWith(pausedAt: .some(pausedAt), pausedAutomatically: true, pauses: []))
     let recorder = makeRecorder(store, source: FakeLiveLocationSource())
 
     await recorder.persistFailure()
@@ -1072,6 +1073,30 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
 
     XCTAssertEqual(recovered?.status, ActiveActivitySessionData.statusPaused)
     XCTAssertEqual(recovered?.pausedAt, pausedAt)
+    // Nothing watches for movement any more, so it is not an auto-pause.
+    XCTAssertEqual(recovered?.pausedAutomatically, false)
+    let stored = await store.loadSession()
+    XCTAssertEqual(stored?.pausedAutomatically, false)
+  }
+
+  func testAnAutomaticPauseThatCannotReconnectBecomesAManualOneFromItsFirstStart() async throws {
+    let store = makeStore()
+    let pausedAt = IsoTime.format(Date().addingTimeInterval(-30))
+    try await store.saveSession(
+      session(ActiveActivitySessionData.statusPaused)
+        .copyWith(pausedAt: .some(pausedAt), pausedAutomatically: true, pauses: []))
+    let manager = RecoveryLocationManager()
+    manager.permission = .denied
+    let recorder = makeRecorder(store, manager: manager, source: FakeLiveLocationSource())
+
+    let recovered = await recorder.recoverActiveSession()
+
+    XCTAssertEqual(recovered?.status, ActiveActivitySessionData.statusPaused)
+    XCTAssertEqual(recovered?.pausedAt, pausedAt)
+    XCTAssertEqual(recovered?.pausedAutomatically, false)
+    let stored = await store.loadSession()
+    XCTAssertEqual(stored?.pausedAt, pausedAt)
+    XCTAssertEqual(stored?.pausedAutomatically, false)
   }
 
   func testAnAutomaticPauseIsStoredOnceMovementEndsIt() async throws {
