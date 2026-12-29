@@ -75,14 +75,16 @@ class MapStateController extends SafeNotifier {
 
   Future<void> _loadSettings() async {
     final generation = ++_settingsGeneration;
-    final String tileServerUrl;
-    final String? tileAttribution;
+    String tileServerUrl;
+    String? tileAttribution;
     try {
       tileServerUrl = await _mapSettingsRepository.getTileServerUrl();
       tileAttribution = await _mapSettingsRepository.getTileAttribution();
     } catch (_) {
-      // Storage unavailable: keep drawing with the URL already in use.
-      return;
+      // Which server is connected may be unknown too, so the URL in use can
+      // belong to the previous one, which must not see where the user is.
+      tileServerUrl = MapConstants.defaultTileServerUrl;
+      tileAttribution = null;
     }
     if (isDisposed || generation != _settingsGeneration) {
       return;

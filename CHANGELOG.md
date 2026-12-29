@@ -81,6 +81,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - On Wear OS watches that support it, the watch itself now tells the app when a split ends. The app looked for the end of a split only when new measurements arrived, which can take minutes while the screen is off, so an alert could come late.
 - "Logout and delete local data" now also deletes the map tiles saved on the phone and, on Android, the copy of the last track you shared. Both could show where you had been.
 - On iPhone, if signing you out of the previous account fails after you reinstall the app, the app now tries again the next time it starts. It tried only once and then kept the old account signed in.
+- When the app cannot read the map settings after you switch servers, the map now uses OpenStreetMap. It kept loading tiles from the previous server, which could see the area you were looking at.
 
 ## [v0.15.1+32] - 2026-12-23
 

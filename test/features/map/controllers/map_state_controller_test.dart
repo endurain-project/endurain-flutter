@@ -1,6 +1,7 @@
 import 'package:endurain/core/constants/map_constants.dart';
 import 'package:endurain/core/location/location_service.dart';
 import 'package:endurain/core/location/location_types.dart';
+import 'package:endurain/core/models/server_settings.dart';
 import 'package:endurain/core/services/map_settings_repository.dart';
 import 'package:endurain/features/map/controllers/map_state_controller.dart';
 import 'package:flutter/services.dart';
@@ -109,6 +110,43 @@ void main() {
       await pumpEventQueue();
 
       expect(controller.tileServerUrl, MapConstants.defaultTileServerUrl);
+    });
+
+    test('leaves the previous tile server when the settings of the new '
+        'connection cannot be read', () async {
+      final changes = TileServerUrlChanges();
+      addTearDown(changes.dispose);
+      var readable = true;
+      final settings = MapSettingsRepository(
+        preferences: FakePreferencesStore(),
+        activeConnectionOrigin: () async => readable
+            ? 'https://endurain.example.test'
+            : throw StateError('Storage unavailable'),
+        changes: changes,
+      );
+      await settings.saveFromServerSettings(
+        ServerSettings.fromJson({
+          'tileserver_url': 'https://tiles.example.test/{z}/{x}/{y}.png',
+          'tileserver_attribution': 'Example tiles',
+        }),
+        origin: 'https://endurain.example.test',
+      );
+      final controller = MapStateController(
+        locationService: LocationService(
+          platformAdapter: FakeLocationPlatformAdapter(),
+        ),
+        mapSettingsRepository: settings,
+      );
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      expect(controller.tileAttribution, 'Example tiles');
+
+      readable = false;
+      changes.notifyChanged();
+      await pumpEventQueue();
+
+      expect(controller.tileServerUrl, MapConstants.defaultTileServerUrl);
+      expect(controller.tileAttribution, isNull);
     });
 
     test('stops listening for tile URL changes once disposed', () async {
