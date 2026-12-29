@@ -40,6 +40,7 @@ void main() {
               expect(request.url.query, isEmpty);
               expect(request.bodyFields['username'], 'joao');
               expect(request.bodyFields['password'], 'secret');
+              expect(request.bodyFields['app_id'], 'com.endurain.endurain');
               expect(request.bodyFields['code_challenge_method'], 'S256');
               expect(request.bodyFields['code_challenge'], isNotEmpty);
               expect(request.headers[ApiConstants.deviceIdHeader], isNull);
@@ -47,8 +48,10 @@ void main() {
             }
             if (path ==
                 ApiEndpoints.defaults.sessionTokensEndpoint('session-1')) {
-              final verifier =
-                  (jsonDecode(request.body) as Map)['code_verifier'] as String;
+              final body = jsonDecode(request.body) as Map;
+              // The server refuses fields it does not know in this step.
+              expect(body.keys, ['code_verifier']);
+              final verifier = body['code_verifier'] as String;
               expect(
                 PkceUtils.generateCodeChallenge(verifier),
                 requests.first.bodyFields['code_challenge'],

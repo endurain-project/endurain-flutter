@@ -1,5 +1,11 @@
 /// API endpoint constants
 class ApiConstants {
+  /// Names this app to the server at password sign-in, so the session and what
+  /// it uploads can be shown as coming from Endurain Mobile. It is the bundle
+  /// id and package name of the phone app; the ids of its watch apps extend it
+  /// (`com.endurain.endurain.watchkitapp`).
+  static const String appId = 'com.endurain.endurain';
+
   // Headers
   static const String clientTypeHeader = 'X-Client-Type';
   static const String clientTypeValue = 'mobile';
