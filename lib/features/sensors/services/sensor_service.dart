@@ -25,13 +25,10 @@ class SensorService {
     required SensorPreferencesRepository preferences,
     required String rememberedKey,
     bool Function()? canAutoReconnect,
-    List<Duration> reconnectDelays = defaultReconnectDelays,
-  }) : assert(reconnectDelays.isNotEmpty),
-       _adapter = adapter,
+  }) : _adapter = adapter,
        _preferences = preferences,
        _rememberedKey = rememberedKey,
-       _canAutoReconnect = canAutoReconnect ?? _alwaysAllowReconnect,
-       _reconnectDelays = reconnectDelays {
+       _canAutoReconnect = canAutoReconnect ?? _alwaysAllowReconnect {
     _statusSubscription = _adapter.connectionStatus.listen(_handleStatus);
     _measurementSubscription = _adapter.measurements.listen(_handleMeasurement);
     _bluetoothSubscription = _adapter.bluetoothState.listen(
@@ -45,7 +42,7 @@ class SensorService {
   /// first is short because a platform may not expose a paired sensor right
   /// after a cold launch. The last repeats until the sensor connects, the user
   /// disconnects or forgets it, or the service is disposed.
-  static const List<Duration> defaultReconnectDelays = [
+  static const List<Duration> _reconnectDelays = [
     Duration(seconds: 2),
     Duration(seconds: 5),
     Duration(seconds: 10),
@@ -60,8 +57,6 @@ class SensorService {
   /// native recorder during an Android recording) holds the sensor, so
   /// best-effort reconnect attempts never fight that handoff connection.
   final bool Function() _canAutoReconnect;
-
-  final List<Duration> _reconnectDelays;
 
   /// The in-flight [autoConnectRemembered] / [tryReconnectRemembered] runs.
   /// Set synchronously, before the first await, so concurrent callers (cold
@@ -214,7 +209,7 @@ class SensorService {
 
   /// Looks for the remembered sensor, starting with an attempt right away.
   ///
-  /// While attempts fail, more follow after [defaultReconnectDelays] until the
+  /// While attempts fail, more follow after [_reconnectDelays] until the
   /// sensor connects or the user disconnects or forgets it. They pause while
   /// Bluetooth is not ready; becoming ready starts the next one.
   ///
