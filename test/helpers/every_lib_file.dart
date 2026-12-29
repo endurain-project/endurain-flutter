@@ -50,6 +50,7 @@ export 'package:endurain/core/location/location_types.dart';
 export 'package:endurain/core/models/activity_file_format.dart';
 export 'package:endurain/core/models/app_exception.dart';
 export 'package:endurain/core/models/auth_session.dart';
+export 'package:endurain/core/models/calendar_day.dart';
 export 'package:endurain/core/models/identity_provider.dart';
 export 'package:endurain/core/models/measurement_system.dart';
 export 'package:endurain/core/models/server_settings.dart';
