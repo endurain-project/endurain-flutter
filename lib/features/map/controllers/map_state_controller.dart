@@ -20,6 +20,7 @@ class MapStateController extends SafeNotifier {
   bool _initialized = false;
   bool _recordingActive = false;
   bool _appInForeground = true;
+  bool _mapVisible = true;
 
   /// Whether the map needed positions of its own at the last
   /// [_syncPositionStream].
@@ -131,8 +132,8 @@ class MapStateController extends SafeNotifier {
 
   /// Keeps the position subscription in step with the state that decides
   /// whether it should exist: permission granted, no recording (the native
-  /// recorder owns the durable stream then) and the app in the foreground
-  /// (nothing is drawn in the background, so the GPS would only burn battery).
+  /// recorder owns the durable stream then) and the map on screen (nothing is
+  /// drawn otherwise, so the GPS would only burn battery).
   ///
   /// A map that needs positions again but has no location looks for it: the
   /// user may have allowed or turned on location meanwhile. That never asks
@@ -142,7 +143,7 @@ class MapStateController extends SafeNotifier {
       return;
     }
     final neededPositions = _needsPositions;
-    _needsPositions = !_recordingActive && _appInForeground;
+    _needsPositions = !_recordingActive && _appInForeground && _mapVisible;
     if (!_needsPositions) {
       _cancelPositionStream();
       return;
@@ -222,6 +223,13 @@ class MapStateController extends SafeNotifier {
   /// when it returns to the foreground (unless a recording is active).
   void setAppInForeground(bool inForeground) {
     _appInForeground = inForeground;
+    _syncPositionStream();
+  }
+
+  /// Pauses the position stream while the map is hidden, by another tab or a
+  /// page over it, and resumes it when the map is back on screen.
+  void setMapVisible(bool visible) {
+    _mapVisible = visible;
     _syncPositionStream();
   }
 

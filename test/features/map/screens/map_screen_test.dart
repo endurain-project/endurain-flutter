@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:endurain/core/constants/map_constants.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/location/location_service.dart';
@@ -475,6 +477,49 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       platform.addPosition(testPosition(latitude: 51.0, longitude: 11.0));
       await tester.pump();
+      expect(mapController.currentLocation.latitude, closeTo(51.0, 1e-6));
+
+      activityController.dispose();
+      mapController.dispose();
+      await platform.close();
+    });
+
+    testWidgets('pauses the map position stream under a full-screen page', (
+      tester,
+    ) async {
+      final platform = FakeLocationPlatformAdapter(
+        currentPosition: testPosition(latitude: 41.1579, longitude: -8.6291),
+      );
+      final mapController = await _mapController(platform);
+      final activityController = _activityController(platform);
+
+      await tester.pumpWidget(
+        _MapTestApp(
+          child: MapScreen(
+            urlLauncher: const UrlLauncherService(),
+            recordingOverlayBuilder: _defaultOverlay,
+            controller: mapController,
+            activityController: activityController,
+          ),
+        ),
+      );
+      await _pumpMapFrame(tester);
+
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      platform.addPosition(testPosition(latitude: 50.0, longitude: 10.0));
+      await _pumpMapFrame(tester);
+      expect(mapController.currentLocation.latitude, closeTo(41.1579, 1e-6));
+
+      navigator.pop();
+      await tester.pumpAndSettle();
+      platform.addPosition(testPosition(latitude: 51.0, longitude: 11.0));
+      await _pumpMapFrame(tester);
       expect(mapController.currentLocation.latitude, closeTo(51.0, 1e-6));
 
       activityController.dispose();

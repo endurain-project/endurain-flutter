@@ -326,6 +326,20 @@ void main() {
         expect(controller.hasLocationPermission, isTrue);
       });
 
+      test('looks again when the map is back on screen', () async {
+        final (controller, platform) = await make(serviceEnabled: false);
+
+        controller.setMapVisible(false);
+        platform.serviceEnabled = true;
+        await pumpEventQueue();
+        expect(controller.hasLocationPermission, isFalse);
+
+        controller.setMapVisible(true);
+        await pumpEventQueue();
+
+        expect(controller.hasLocationPermission, isTrue);
+      });
+
       test('asks for permission only at the start', () async {
         final (controller, platform) = await make(
           permission: LocationAccess.denied,
@@ -411,6 +425,27 @@ void main() {
         platform.addPosition(testPosition(latitude: 52.0, longitude: 13.0));
         await pumpEventQueue();
 
+        expect(controller.currentLocation.latitude, closeTo(52.0, 0.001));
+      });
+
+      test('a hidden map takes no positions until it is back', () async {
+        final (controller, platform) = await make();
+
+        controller.setMapVisible(false);
+        platform.addPosition(testPosition(latitude: 99.0, longitude: 0.0));
+        await pumpEventQueue();
+        expect(controller.currentLocation.latitude, closeTo(41.1, 0.001));
+
+        // Returning to the app on another tab does not start it either.
+        controller.setAppInForeground(false);
+        controller.setAppInForeground(true);
+        platform.addPosition(testPosition(latitude: 99.0, longitude: 0.0));
+        await pumpEventQueue();
+        expect(controller.currentLocation.latitude, closeTo(41.1, 0.001));
+
+        controller.setMapVisible(true);
+        platform.addPosition(testPosition(latitude: 52.0, longitude: 13.0));
+        await pumpEventQueue();
         expect(controller.currentLocation.latitude, closeTo(52.0, 0.001));
       });
 

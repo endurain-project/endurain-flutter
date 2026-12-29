@@ -62,7 +62,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - On the iPhone, a power loss or a crash of the phone during a recording can no longer leave the app unable to read it. The file that describes the recording is now written fully to storage each time, as on Android.
 - Apple Watch no longer loses GPS points around a pause: points the watch delivers late are kept, in the part of the track they belong to, and those taken during a pause are left out, as on Wear OS.
 - Opening Endurain on a Wear OS watch during a workout now brings back its indicator on the watch face, and keeps Android from closing the app, when Android had not allowed that while the app was closed. The workout itself went on, but showed no sign of it outside the app.
-- The map now shows your location once you turn on location or allow it in the system settings and come back to the app, or finish a recording. It stayed without your location until you restarted the app.
+- The map now shows your location once you turn on location or allow it in the system settings and come back to the app or the map, or finish a recording. It stayed without your location until you restarted the app.
+- The map no longer uses GPS while you are on another tab or on a page that covers it, which saves battery. A recording is not affected.
 - Ending an Apple Watch workout just as it pauses no longer says that something else stopped it.
 
 ## [v0.15.1+32] - 2026-12-23

@@ -160,6 +160,13 @@ class _MapScreenState extends State<MapScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Off on a hidden tab and under a full-screen page.
+    _controller.setMapVisible(TickerMode.valuesOf(context).enabled);
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // No map is visible in the background, so the map's own position stream
     // (separate from the native recorder) is paused until the app returns.
