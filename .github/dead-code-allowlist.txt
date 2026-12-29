@@ -34,7 +34,6 @@ lib/features/watch/models/watch_session_handoff.dart:WatchSource.wearOs
 lib/core/diagnostics/diagnostics_report.dart:DiagnosticsReport.app
 lib/core/diagnostics/diagnostics_report.dart:DiagnosticsReport.schemaVersion
 lib/core/diagnostics/diagnostics_report.dart:DiagnosticsReport.context
-lib/core/diagnostics/diagnostics_report.dart:DiagnosticsErrorEntry.stack
 
 # --- Domain discriminators that are required constructor data and asserted by decoder/store tests ---
 lib/core/models/auth_session.dart:ConnectionProfile.kind

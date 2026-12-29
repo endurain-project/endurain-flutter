@@ -96,7 +96,6 @@ class DiagnosticsErrorEntry {
     required this.code,
     required this.status,
     required this.cause,
-    required this.stack,
   });
 
   final DateTime? at;
@@ -112,8 +111,6 @@ class DiagnosticsErrorEntry {
   /// The type of the underlying error.
   final String? cause;
 
-  final String stack;
-
   factory DiagnosticsErrorEntry.fromJson(Map<dynamic, dynamic> json) {
     return DiagnosticsErrorEntry(
       at: _dateTimeValue(json['at']),
@@ -122,7 +119,6 @@ class DiagnosticsErrorEntry {
       code: _stringValue(json['code']),
       status: _intValue(json['status']),
       cause: _stringValue(json['cause']),
-      stack: _stringValue(json['stack']) ?? '',
     );
   }
 }

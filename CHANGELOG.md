@@ -175,7 +175,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [v0.13.0+27] - 2026-12-16
 
-This release includes changes on v0.13.0+26 plus the bellow.
+This release includes changes on v0.13.0+26 plus the below.
 
 ### Changed
 
