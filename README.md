@@ -414,7 +414,7 @@ when a public declaration in `lib/` is referenced nowhere in `lib/`; justified
 exceptions go in `.github/dead-code-allowlist.txt` with a reason), the Dart
 test suite with a coverage threshold (80% overall and 60%
 per file), the Kotlin unit tests, Android lint (`:app:lintDebug`) for the phone
-app, and a debug Android build. It also builds, tests and lints the Wear OS app
+app, and the minified release APKs, signed with a key made for that run. It also builds, tests and lints the Wear OS app
 (a separate Gradle build, see [Wear OS app](#wear-os-app)). The `Integration`
 workflow runs the `integration_test/` smoke tests on an Android emulator for
 changes to `lib/`, `android/` or `integration_test/`. Two more checks run on

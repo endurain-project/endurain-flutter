@@ -21,6 +21,41 @@ permissions:
   packages: read
 
 jobs:
+  # A pull request that only touches documentation skips the jobs below that
+  # build and test the app. They are skipped one by one rather than with a path
+  # filter on the workflow: a skipped job counts as passed for a required
+  # check, while a workflow that never starts leaves the check waiting.
+  changes:
+    name: Changed files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs-only: ${{ steps.filter.outputs.docs-only }}
+    steps:
+      # The merge commit and its parents; the first parent is the base branch.
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Look for changes outside the documentation
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          docs_only=false
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            changed="$(git diff --name-only HEAD^1 HEAD)"
+            echo "$changed"
+            if [[ -n "$changed" ]] && ! grep --quiet --invert-match '\.md$' <<< "$changed"; then
+              docs_only=true
+            fi
+          fi
+          echo "docs-only=$docs_only" >> "$GITHUB_OUTPUT"
+
   versions:
     name: Version pins
     runs-on: ubuntu-latest
@@ -37,6 +72,9 @@ jobs:
 
   format:
     name: Format
+    needs: changes
+    # Also runs when the changed files could not be read.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     container:
@@ -56,6 +94,9 @@ jobs:
 
   analyze:
     name: Analyze
+    needs: changes
+    # Also runs when the changed files could not be read.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container:
@@ -80,6 +121,9 @@ jobs:
 
   test:
     name: Test
+    needs: changes
+    # Also runs when the changed files could not be read.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
@@ -115,6 +159,9 @@ jobs:
 
   android-unit-test:
     name: Android unit tests
+    needs: changes
+    # Also runs when the changed files could not be read.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     container:
@@ -192,8 +239,25 @@ jobs:
 
   android-build:
     name: Android build
+    needs: changes
+    # Also runs when the changed files could not be read.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    # The memory limits of build-android-apk.yml: minifying needs more than the
+    # project's Gradle settings leave on a runner.
+    env:
+      GRADLE_OPTS: >-
+        -Xmx3072m
+        -XX:MaxMetaspaceSize=768m
+        -XX:ReservedCodeCacheSize=128m
+        -Dorg.gradle.daemon=false
+        -Dorg.gradle.workers.max=1
+        -Dkotlin.compiler.execution.strategy=in-process
+      JAVA_TOOL_OPTIONS: >-
+        -Xmx3072m
+        -XX:MaxMetaspaceSize=768m
+        -XX:ReservedCodeCacheSize=128m
     container:
       image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3@sha256:613888f257ae1ef2f0f8f30f0706f048e3d7f6c17cea682aaf090d2f16bbd4f3 # 3.50.3
     steps:
@@ -211,7 +275,38 @@ jobs:
         with:
           name: android-build
 
-      # Debug signing keeps this gate safe for forks and pull requests.
-      - name: Build debug APK
+      # Release builds are minified and refuse to start without an upload key.
+      # The real key never reaches this workflow, which also runs for forks, so
+      # each run makes its own and throws it away.
+      - name: Create a throwaway signing key
         shell: bash
-        run: flutter build apk --debug --target-platform android-arm64
+        run: |
+          set -euo pipefail
+          keystore="$RUNNER_TEMP/throwaway.jks"
+          password="$(head -c 24 /dev/urandom | base64 | tr -d '/+=')"
+          echo "::add-mask::$password"
+          keytool -genkeypair -keystore "$keystore" -storetype PKCS12 \
+            -storepass "$password" -alias throwaway -dname "CN=Endurain CI" \
+            -keyalg RSA -keysize 2048 -validity 1
+          {
+            echo "ANDROID_KEYSTORE_PATH=$keystore"
+            echo "ANDROID_KEYSTORE_PASSWORD=$password"
+            echo "ANDROID_KEY_ALIAS=throwaway"
+            echo "ANDROID_KEY_PASSWORD=$password"
+          } >> "$GITHUB_ENV"
+
+      # The three APKs a release attaches (build-android-apk.yml), so what only
+      # minification breaks fails here and not while publishing.
+      - name: Build release APK
+        shell: bash
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Build release APK without Google Play Services
+        shell: bash
+        run: |
+          flutter build apk --release --target-platform android-arm64 \
+            --android-project-arg=endurain.wearable=false
+
+      - name: Build release Wear OS APK
+        shell: bash
+        run: cd android && ./gradlew -p wear assembleRelease --console=plain

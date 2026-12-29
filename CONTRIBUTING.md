@@ -59,7 +59,15 @@ PRs that are too large to review efficiently will be asked to be split before th
 
 ## Testing and Quality Checks
 
-Before opening a PR, run the same checks as CI.
+Before opening a PR, run the same checks as CI. A PR that only changes `.md`
+files skips the jobs that build and test the app.
+
+Flutter version (the `Version pins` job; fails when a workflow or the CI
+image names another version than `.flutter-version`):
+
+```bash
+.github/scripts/check_flutter_version.sh
+```
 
 Dart (the `Format`, `Analyze` and `Test` jobs):
 
@@ -90,6 +98,10 @@ flutter build apk --config-only
 (cd android && ./gradlew -p wear assembleDebug testDebugUnitTest lintDebug --console=plain)
 flutter build apk --debug --target-platform android-arm64
 ```
+
+The `Android build` job builds the minified release APKs with a signing key it
+makes for that run. To do the same locally, see "Building from Source" in the
+README.
 
 iOS and watchOS (the `iOS` workflow runs them in two jobs, one per simulator,
 on macOS runners for pull requests that touch `ios/**`, `lib/**`, the pubspec
