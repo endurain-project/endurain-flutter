@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:endurain/core/models/activity_file_format.dart';
@@ -297,6 +298,26 @@ void main() {
       expect(await pendingIds(), isEmpty);
     });
 
+    test('stops when saving is turned off during a pass', () async {
+      writable = true;
+      final saves = queue();
+      for (final id in ['a', 'b', 'c']) {
+        await saves.enqueue(await storeRecording(id));
+      }
+      final turnedOff = Completer<void>();
+      adapter.onSave = () async {
+        await settings.setEnabled(false);
+        // As the settings screen does.
+        unawaited(saves.drain().whenComplete(turnedOff.complete));
+      };
+
+      await saves.drain();
+      await turnedOff.future;
+
+      expect(adapter.attempts, 1);
+      expect(await pendingIds(), isEmpty);
+    });
+
     test('drops saves where there is no Health store', () async {
       await queue().enqueue(await storeRecording('a'));
       adapter.available = false;
@@ -471,5 +492,33 @@ void main() {
     await queue().clear();
 
     expect(await pendingIds(), isEmpty);
+  });
+
+  test('clear waits for the save under way and stops the rest', () async {
+    writable = true;
+    final saves = queue();
+    for (final id in ['a', 'b', 'c']) {
+      await saves.enqueue(await storeRecording(id));
+    }
+    final saving = Completer<void>();
+    final health = Completer<void>();
+    adapter.onSave = () {
+      saving.complete();
+      return health.future;
+    };
+    final pass = saves.drain();
+    await saving.future;
+
+    var cleared = false;
+    final clear = saves.clear().whenComplete(() => cleared = true);
+    await pumpEventQueue();
+    expect(cleared, isFalse);
+
+    health.complete();
+    await clear;
+    expect(adapter.attempts, 1);
+    expect(await pendingIds(), isEmpty);
+    await pass;
+    expect(adapter.attempts, 1);
   });
 }

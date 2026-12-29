@@ -117,8 +117,13 @@ class HealthSaveQueue {
     return drain();
   }
 
-  /// Drops every pending save.
-  Future<void> clear() => _store.deleteAll();
+  /// Drops every pending save, and waits for the one under way, which cannot
+  /// be called back.
+  Future<void> clear() async {
+    await _store.deleteAll();
+    // Joins a running pass, which finds its other saves gone and ends.
+    await drain();
+  }
 
   Future<void> _pass() async {
     try {
@@ -138,6 +143,10 @@ class HealthSaveQueue {
       var settled = false;
       for (final save in pending) {
         if (save.nextAttemptAt?.isAfter(_now()) ?? false) continue;
+        // Both can have changed since this pass read them. Turning saving off
+        // asks for another pass, which drops what is left.
+        if (!await _settings.isEnabled()) break;
+        if (!await _store.contains(save.activityId)) continue;
         settled = await _attempt(save) || settled;
       }
       if (settled) await _onSavesSettled?.call();
