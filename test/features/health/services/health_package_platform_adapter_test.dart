@@ -1292,7 +1292,7 @@ HealthDataPoint _workoutPoint({
     unit: HealthDataUnit.NO_UNIT,
     dateFrom: start,
     dateTo: end,
-    sourcePlatform: HealthPlatformType.googleHealthConnect,
+    sourcePlatform: HealthPlatformType.appleHealth,
     sourceDeviceId: 'device',
     sourceId: sourceId,
     sourceName: 'source',

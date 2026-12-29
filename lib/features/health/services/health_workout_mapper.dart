@@ -1,3 +1,4 @@
+import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
@@ -5,15 +6,11 @@ import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/services/health_heart_rate_index.dart';
 import 'package:endurain/features/health/services/health_route_correlation.dart';
 import 'package:endurain/features/health/services/health_workout_activity_type.dart';
+import 'package:endurain/features/health/services/health_workout_origin.dart';
 import 'package:endurain/features/health/services/heart_rate_series_reader.dart';
 import 'package:health/health.dart';
 
-/// Bundle id of the Endurain app. Its companion watch app's id extends it
-/// (`com.endurain.endurain.watchkitapp`).
-const _endurainAppId = 'com.endurain.endurain';
-
-/// Whether [sourceId] (the writing app's bundle id or package name) is one of
-/// Endurain's own apps.
+/// Whether [appId] (see [healthWritingAppId]) is one of Endurain's own apps.
 ///
 /// The workouts Endurain saves are recordings it already holds: the phone's
 /// own, and its companion watch app's, which reach the phone through the watch
@@ -22,8 +19,8 @@ const _endurainAppId = 'com.endurain.endurain';
 /// under the watch app's own id. Filtering by source (rather than only by the
 /// health workout id a handoff carries) also covers a workout that syncs to
 /// the phone's health store before the watch's own transfer arrives.
-bool _isEndurainSource(String sourceId) =>
-    sourceId == _endurainAppId || sourceId.startsWith('$_endurainAppId.');
+bool _isEndurainApp(String appId) =>
+    appId == ApiConstants.appId || appId.startsWith('${ApiConstants.appId}.');
 
 /// Padding around each workout when reading its heart rate series, so a
 /// reading just before the start or after the end can still reach the first
@@ -58,18 +55,18 @@ class HealthWorkoutPartition {
   /// Points left to import.
   final List<HealthDataPoint> importable;
 
-  /// Workouts written by Endurain's companion watch app.
+  /// Workouts written by Endurain's own apps, on the phone or the watch.
   final int companionSkipped;
 
-  /// The source ids those companion workouts were saved under.
+  /// The ids of the apps those workouts were saved by.
   final Set<String> companionSourceIds;
 
   /// Workouts [partitionHealthWorkoutPoints] was told were already handled.
   final int excludedSkipped;
 }
 
-/// Drops companion-watch workouts and the ones [exclude] reports as already
-/// handled.
+/// Drops the workouts Endurain's own apps saved and the ones [exclude] reports
+/// as already handled.
 Future<HealthWorkoutPartition> partitionHealthWorkoutPoints(
   List<HealthDataPoint> points, {
   Future<bool> Function(String sourceId)? exclude,
@@ -79,9 +76,10 @@ Future<HealthWorkoutPartition> partitionHealthWorkoutPoints(
   final companionSourceIds = <String>{};
   var excluded = 0;
   for (final point in points) {
-    if (_isEndurainSource(point.sourceId)) {
+    final appId = healthWritingAppId(point);
+    if (_isEndurainApp(appId)) {
       companion++;
-      companionSourceIds.add(point.sourceId);
+      companionSourceIds.add(appId);
     } else if (exclude != null && await exclude(point.uuid)) {
       excluded++;
     } else {

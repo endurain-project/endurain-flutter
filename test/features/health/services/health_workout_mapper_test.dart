@@ -17,7 +17,9 @@ HealthDataPoint _point({
   required DateTime start,
   required DateTime end,
   String uuid = 'uuid',
+  HealthPlatformType platform = HealthPlatformType.appleHealth,
   String sourceId = 'source',
+  String sourceName = 'source',
   Map<String, dynamic>? metadata,
 }) {
   return HealthDataPoint(
@@ -27,10 +29,10 @@ HealthDataPoint _point({
     unit: HealthDataUnit.NO_UNIT,
     dateFrom: start,
     dateTo: end,
-    sourcePlatform: HealthPlatformType.googleHealthConnect,
+    sourcePlatform: platform,
     sourceDeviceId: 'device',
     sourceId: sourceId,
-    sourceName: 'source',
+    sourceName: sourceName,
     metadata: metadata,
   );
 }
@@ -39,7 +41,9 @@ HealthDataPoint _workout(
   String uuid,
   DateTime start,
   DateTime end, {
+  HealthPlatformType platform = HealthPlatformType.appleHealth,
   String sourceId = 'source',
+  String sourceName = 'source',
   int? distance,
   HealthDataUnit? unit,
   num? duration,
@@ -57,7 +61,27 @@ HealthDataPoint _workout(
     start: start,
     end: end,
     uuid: uuid,
+    platform: platform,
     sourceId: sourceId,
+    sourceName: sourceName,
+  );
+}
+
+/// A Health Connect workout as the plugin sends it: without a source id, and
+/// with the package name of the app that wrote it as the source name.
+HealthDataPoint _healthConnectWorkout(
+  String uuid,
+  DateTime start,
+  DateTime end, {
+  required String packageName,
+}) {
+  return _workout(
+    uuid,
+    start,
+    end,
+    platform: HealthPlatformType.googleHealthConnect,
+    sourceId: '',
+    sourceName: packageName,
   );
 }
 
@@ -127,6 +151,27 @@ void main() {
         'com.endurain.endurain',
         'com.endurain.endurain.watchkitapp',
       });
+    });
+
+    test('skips the workouts Endurain saved to Health Connect', () async {
+      final result = await partitionHealthWorkoutPoints([
+        _healthConnectWorkout(
+          'own',
+          t0,
+          t1,
+          packageName: 'com.endurain.endurain',
+        ),
+        _healthConnectWorkout(
+          'samsung',
+          t0,
+          t1,
+          packageName: 'com.sec.android.app.shealth',
+        ),
+      ]);
+
+      expect(result.importable.map((p) => p.uuid), ['samsung']);
+      expect(result.companionSkipped, 1);
+      expect(result.companionSourceIds, {'com.endurain.endurain'});
     });
 
     test('keeps everything without an exclude callback', () async {

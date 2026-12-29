@@ -296,6 +296,7 @@ export 'package:endurain/features/health/services/health_workout_changes_reader.
 export 'package:endurain/features/health/services/health_workout_file_builder.dart';
 export 'package:endurain/features/health/services/health_workout_importer.dart';
 export 'package:endurain/features/health/services/health_workout_mapper.dart';
+export 'package:endurain/features/health/services/health_workout_origin.dart';
 export 'package:endurain/features/health/services/health_workout_save_adapter.dart';
 export 'package:endurain/features/health/services/health_workout_save_builder.dart';
 export 'package:endurain/features/health/services/heart_rate_series_reader.dart';
