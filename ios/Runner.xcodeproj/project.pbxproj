@@ -26,6 +26,7 @@
 		AA00000000000000000000B6 /* GeodesicDistance.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A6 /* GeodesicDistance.swift */; };
 		AA000000000000000000010B /* AnnouncementDistanceFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000010A /* AnnouncementDistanceFilter.swift */; };
 		AA00000000000000000000B7 /* AnnouncementThresholdCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */; };
+		AA000000000000000000011E /* JsonScalar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000011D /* JsonScalar.swift */; };
 		AA0000000000000000000111 /* RecordingTrackMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000110 /* RecordingTrackMeter.swift */; };
 		1E0000000000000000000011 /* IsoTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000001 /* IsoTime.swift */; };
 		1E0000000000000000000012 /* LapMarkData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000002 /* LapMarkData.swift */; };
@@ -148,6 +149,11 @@
 		1A0000000000000000000061 /* RecordingBackgroundActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000060 /* RecordingBackgroundActivity.swift */; };
 		5A0000000000000000000002 /* MovementAutoPauseDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C8 /* MovementAutoPauseDetector.swift */; };
 		5A0000000000000000000010 /* AnnouncementThresholdCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */; };
+		AA0000000000000000000121 /* WorkoutTrackDistance.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000120 /* WorkoutTrackDistance.swift */; };
+		AA000000000000000000011F /* JsonScalar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000011D /* JsonScalar.swift */; };
+		AA000000000000000000011C /* RecordingTrackMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000110 /* RecordingTrackMeter.swift */; };
+		AA000000000000000000011B /* AnnouncementDistanceFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000010A /* AnnouncementDistanceFilter.swift */; };
+		AA000000000000000000011A /* GeodesicDistance.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A6 /* GeodesicDistance.swift */; };
 		5A0000000000000000000003 /* MovementSample+Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0000000000000000000001 /* MovementSample+Location.swift */; };
 		5A0000000000000000000004 /* MovementSample+Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0000000000000000000001 /* MovementSample+Location.swift */; };
 		5A0000000000000000000006 /* WorkoutAutoPause.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0000000000000000000005 /* WorkoutAutoPause.swift */; };
@@ -171,6 +177,7 @@
 		7B000000000000000000001E /* EndurainWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000B /* EndurainWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		7B00000000000000000000F2 /* WorkoutManagerFailureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B00000000000000000000F1 /* WorkoutManagerFailureTests.swift */; };
 		7B0000000000000000000AF2 /* InterruptedWorkoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0000000000000000000AF1 /* InterruptedWorkoutTests.swift */; };
+		AA0000000000000000000119 /* WorkoutManagerDistanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000118 /* WorkoutManagerDistanceTests.swift */; };
 		7B000000000000000000001F /* WorkoutSignalsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000C /* WorkoutSignalsTests.swift */; };
 		7C00000000000000000000B2 /* WatchRecordingWriterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C00000000000000000000B1 /* WatchRecordingWriterTests.swift */; };
 		7C00000000000000000000D2 /* WorkoutHeartRateSourceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C00000000000000000000D1 /* WorkoutHeartRateSourceTests.swift */; };
@@ -317,6 +324,7 @@
 		AA00000000000000000000A6 /* GeodesicDistance.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/GeodesicDistance.swift; sourceTree = "<group>"; };
 		AA000000000000000000010A /* AnnouncementDistanceFilter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementDistanceFilter.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementThresholdCalculator.swift; sourceTree = "<group>"; };
+		AA000000000000000000011D /* JsonScalar.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/JsonScalar.swift; sourceTree = "<group>"; };
 		AA0000000000000000000110 /* RecordingTrackMeter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/RecordingTrackMeter.swift; sourceTree = "<group>"; };
 		1E0000000000000000000001 /* IsoTime.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/IsoTime.swift; sourceTree = "<group>"; };
 		1E0000000000000000000002 /* LapMarkData.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/LapMarkData.swift; sourceTree = "<group>"; };
@@ -382,6 +390,7 @@
 		7C00000000000000000000A1 /* WatchRecordingWriter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WatchRecordingWriter.swift; sourceTree = "<group>"; };
 		7C00000000000000000000C1 /* WorkoutHeartRateSource.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutHeartRateSource.swift; sourceTree = "<group>"; };
 		FF0000000000000000000A04 /* InterruptedWorkout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InterruptedWorkout.swift; sourceTree = "<group>"; };
+		AA0000000000000000000120 /* WorkoutTrackDistance.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutTrackDistance.swift; sourceTree = "<group>"; };
 		FF0000000000000000000005 /* WorkoutLocationSource.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutLocationSource.swift; sourceTree = "<group>"; };
 		FF0000000000000000000006 /* WorkoutHealthKit.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutHealthKit.swift; sourceTree = "<group>"; };
 		FF0000000000000000000007 /* WorkoutCountdown.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutCountdown.swift; sourceTree = "<group>"; };
@@ -420,6 +429,7 @@
 		7B000000000000000000000B /* EndurainWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = EndurainWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		7B00000000000000000000F1 /* WorkoutManagerFailureTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutManagerFailureTests.swift; sourceTree = "<group>"; };
 		7B0000000000000000000AF1 /* InterruptedWorkoutTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InterruptedWorkoutTests.swift; sourceTree = "<group>"; };
+		AA0000000000000000000118 /* WorkoutManagerDistanceTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutManagerDistanceTests.swift; sourceTree = "<group>"; };
 		7B000000000000000000000C /* WorkoutSignalsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutSignalsTests.swift; sourceTree = "<group>"; };
 		7C00000000000000000000B1 /* WatchRecordingWriterTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WatchRecordingWriterTests.swift; sourceTree = "<group>"; };
 		7C00000000000000000000D1 /* WorkoutHeartRateSourceTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutHeartRateSourceTests.swift; sourceTree = "<group>"; };
@@ -496,6 +506,7 @@
 				5A0000000000000000000007 /* WorkoutAutoPauseTests.swift */,
 				7B00000000000000000000F1 /* WorkoutManagerFailureTests.swift */,
 				7B0000000000000000000AF1 /* InterruptedWorkoutTests.swift */,
+				AA0000000000000000000118 /* WorkoutManagerDistanceTests.swift */,
 				7B000000000000000000000C /* WorkoutSignalsTests.swift */,
 				7C00000000000000000000B1 /* WatchRecordingWriterTests.swift */,
 				7C00000000000000000000D1 /* WorkoutHeartRateSourceTests.swift */,
@@ -598,8 +609,6 @@
 				AA00000000000000000000A3 /* ActivityRecorderCoordinator.swift */,
 				AA00000000000000000000A4 /* CoreLocationActivityRecorder.swift */,
 				AA00000000000000000000A5 /* ActivityRecorderChannel.swift */,
-				AA00000000000000000000A6 /* GeodesicDistance.swift */,
-				AA000000000000000000010A /* AnnouncementDistanceFilter.swift */,
 				AA00000000000000000000A8 /* AnnouncementModels.swift */,
 				AA00000000000000000000A9 /* AnnouncementSpeechBuilder.swift */,
 				AA00000000000000000000AA /* AnnouncementScheduler.swift */,
@@ -658,6 +667,7 @@
 				7C00000000000000000000A1 /* WatchRecordingWriter.swift */,
 				7C00000000000000000000C1 /* WorkoutHeartRateSource.swift */,
 				FF0000000000000000000A04 /* InterruptedWorkout.swift */,
+				AA0000000000000000000120 /* WorkoutTrackDistance.swift */,
 				5A0000000000000000000005 /* WorkoutAutoPause.swift */,
 				7B0000000000000000000004 /* WorkoutManager+AutoPause.swift */,
 				7B0000000000000000000001 /* WorkoutFormat.swift */,
@@ -700,6 +710,9 @@
 				1A0000000000000000000002 /* WorkoutActivityAttributes.swift */,
 				AA00000000000000000000C8 /* MovementAutoPauseDetector.swift */,
 				AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */,
+				AA000000000000000000011D /* JsonScalar.swift */,
+				AA000000000000000000010A /* AnnouncementDistanceFilter.swift */,
+				AA00000000000000000000A6 /* GeodesicDistance.swift */,
 				AA0000000000000000000110 /* RecordingTrackMeter.swift */,
 				1E0000000000000000000001 /* IsoTime.swift */,
 				1E0000000000000000000002 /* LapMarkData.swift */,
@@ -1043,6 +1056,7 @@
 				5A0000000000000000000009 /* MovementAutoPauseDetectorTests.swift in Sources */,
 				7B00000000000000000000F2 /* WorkoutManagerFailureTests.swift in Sources */,
 				7B0000000000000000000AF2 /* InterruptedWorkoutTests.swift in Sources */,
+				AA0000000000000000000119 /* WorkoutManagerDistanceTests.swift in Sources */,
 				7B000000000000000000001F /* WorkoutSignalsTests.swift in Sources */,
 				7C00000000000000000000B2 /* WatchRecordingWriterTests.swift in Sources */,
 				7C00000000000000000000D2 /* WorkoutHeartRateSourceTests.swift in Sources */,
@@ -1102,6 +1116,7 @@
 				AA00000000000000000000B6 /* GeodesicDistance.swift in Sources */,
 				AA000000000000000000010B /* AnnouncementDistanceFilter.swift in Sources */,
 				AA00000000000000000000B7 /* AnnouncementThresholdCalculator.swift in Sources */,
+				AA000000000000000000011E /* JsonScalar.swift in Sources */,
 				AA0000000000000000000111 /* RecordingTrackMeter.swift in Sources */,
 				1E0000000000000000000011 /* IsoTime.swift in Sources */,
 				1E0000000000000000000012 /* LapMarkData.swift in Sources */,
@@ -1191,6 +1206,11 @@
 				5A0000000000000000000006 /* WorkoutAutoPause.swift in Sources */,
 				5A0000000000000000000002 /* MovementAutoPauseDetector.swift in Sources */,
 				5A0000000000000000000010 /* AnnouncementThresholdCalculator.swift in Sources */,
+				AA0000000000000000000121 /* WorkoutTrackDistance.swift in Sources */,
+				AA000000000000000000011F /* JsonScalar.swift in Sources */,
+				AA000000000000000000011C /* RecordingTrackMeter.swift in Sources */,
+				AA000000000000000000011B /* AnnouncementDistanceFilter.swift in Sources */,
+				AA000000000000000000011A /* GeodesicDistance.swift in Sources */,
 				1E0000000000000000000021 /* IsoTime.swift in Sources */,
 				1E0000000000000000000022 /* LapMarkData.swift in Sources */,
 				5A0000000000000000000004 /* MovementSample+Location.swift in Sources */,

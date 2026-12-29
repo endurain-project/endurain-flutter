@@ -117,14 +117,14 @@ final class WorkoutRouteRecorder {
     /// Adds the usable fixes taken while [recording] ran to the track. A fix
     /// counts by when it was taken, not when it arrived, as on Wear OS: one
     /// from before a pause can arrive during or after it, and belongs to the
-    /// segment before it.
-    func record(_ locations: [CLLocation], for recording: WatchRecording) {
+    /// segment before it. Returns the points added.
+    func record(_ locations: [CLLocation], for recording: WatchRecording) -> [WatchRecordedPoint] {
         let accepted = locations.compactMap { location in
             Self.isUsable(location)
                 ? recording.segmentIndex(at: location.timestamp).map { (location: location, segmentIndex: $0) }
                 : nil
         }
-        guard !accepted.isEmpty else { return }
+        guard !accepted.isEmpty else { return [] }
         let newPoints = accepted.map { fix in
             Self.point(
                 from: fix.location,
@@ -138,6 +138,7 @@ final class WorkoutRouteRecorder {
         if unsavedPoints.count >= Self.pointFlushThreshold {
             flush()
         }
+        return newPoints
     }
 
     /// Hands the points and readings not yet saved to the writer, which keeps

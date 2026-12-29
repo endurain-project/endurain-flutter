@@ -15,9 +15,9 @@ extension WorkoutManager {
         let outcome = autoPause.handle(locations, for: recording)
         if phase == .running {
             speed.add(locations)
-            route.record(outcome.fixesToRecord, for: recording)
+            recordTrack(outcome.fixesToRecord, for: recording)
         } else {
-            route.record(locations, for: recording)
+            recordTrack(locations, for: recording)
         }
         guard !awaitingAutomaticTransition else { return }
         if case .autoResume = outcome.transition {

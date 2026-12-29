@@ -66,6 +66,8 @@ final class WatchHealthKitTests: XCTestCase {
             XCTAssertEqual(WatchActivityType.healthKitActivityType(forApiValue: apiValue), expectedHealthKit, apiValue)
             if let watchType {
                 XCTAssertEqual(watchType.group.rawValue, vector["group"] as? String, apiValue)
+                XCTAssertEqual(
+                    watchType.maxSpeedMetersPerSecond, vector["maxSpeedMetersPerSecond"] as? Double, apiValue)
             }
         }
     }
@@ -88,6 +90,18 @@ final class WatchHealthKitTests: XCTestCase {
         for (workout, identifier) in expected {
             XCTAssertEqual(
                 HealthWorkoutWriter.distanceType(for: workout), HKQuantityType(identifier), "\(workout.rawValue)")
+        }
+    }
+
+    /// HealthKit collects the sport's own distance where it has one; the watch
+    /// measures the others along the track.
+    func testHealthKitCollectsNoDistanceForTheSportsWithoutTheirOwn() {
+        guard #available(watchOS 11.0, *) else { return }
+        for type in WatchActivityType.allCases {
+            let source = HKLiveWorkoutDataSource(
+                healthStore: HKHealthStore(), workoutConfiguration: WorkoutHealthKit.configuration(for: type))
+            let isMeasured = [.snowShoeing, .sailing, .surf, .windsurf, .other].contains(type)
+            XCTAssertEqual(WorkoutTrackDistance.isCollected(by: source, for: type), !isMeasured, type.rawValue)
         }
     }
 

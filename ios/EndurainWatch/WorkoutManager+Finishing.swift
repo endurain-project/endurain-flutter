@@ -142,6 +142,7 @@ extension WorkoutManager {
     ) async -> (isSaved: Bool, workoutId: String?) {
         guard let builder else { return (false, nil) }
         await route.waitForRoute()
+        await addMeasuredDistance(to: builder)
         do {
             try await builder.endCollection(at: endedAt)
             try await builder.addMetadata(HealthWorkoutWriter.metadata(syncIdentifier: sessionId))

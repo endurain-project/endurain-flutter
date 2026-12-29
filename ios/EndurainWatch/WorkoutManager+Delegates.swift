@@ -59,7 +59,9 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
                 self.signals.noteHeartRate(at: heartRate.at)
                 self.route.rememberHeartRate(heartRate.bpm, at: heartRate.at)
             }
-            if let distance {
+            // A distance the watch measures itself is not replaced by the
+            // samples it adds at the end.
+            if let distance, self.trackMeter == nil {
                 self.distanceMeters = distance
                 self.keepDistance(distance)
             }

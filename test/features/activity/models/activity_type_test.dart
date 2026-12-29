@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/services/activity_track_outlier_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -104,6 +105,11 @@ void main() {
 
         expect(type.name, vector['dart'], reason: '$apiValue');
         expect(type.group.name, vector['group'], reason: '$apiValue');
+        expect(
+          ActivityTrackOutlierFilter.maxSpeedMetersPerSecond(type),
+          vector['maxSpeedMetersPerSecond'],
+          reason: '$apiValue',
+        );
         if (vector['watch'] != null) {
           expect(type.apiValue, apiValue, reason: '$apiValue');
         }

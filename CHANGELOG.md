@@ -77,6 +77,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - On Android, a Bluetooth heart rate, power or cadence sensor that is lost during a recording is now looked for until the recording ends, as on the iPhone. After eight failed tries in a row the app gave up on it, and the rest of the recording had no readings from it until you paused and resumed.
 - On Wear OS, TalkBack now names the time, pace or speed, distance and calories of a workout and of the running lap, and reads times and distances in words, as VoiceOver does on Apple Watch. It read bare numbers.
 - When iOS restarts the app in the background during a recording, the Lock Screen and Dynamic Island now keep updating the distance and pace or speed. They showed the old values until you opened the app, although the recording went on.
+- Apple Watch now shows the distance of snowshoeing, sailing, surfing, windsurfing and "Other" workouts, measured with GPS, and saves it to Apple Health. It stayed at zero, so their distance splits never alerted either.
 
 ## [v0.15.1+32] - 2026-12-23
 

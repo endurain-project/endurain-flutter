@@ -100,6 +100,9 @@ final class WorkoutManager: NSObject {
     @ObservationIgnored var builder: HKLiveWorkoutBuilder?
     @ObservationIgnored var recording: WatchRecording?
     @ObservationIgnored var autoPause: WorkoutAutoPause?
+    /// Measures the distance along the track; nil when HealthKit collects the
+    /// sport's distance.
+    @ObservationIgnored var trackMeter: RecordingTrackMeter?
     /// Set while a pause or resume auto-pause asked for waits for HealthKit
     /// to apply it, so the state change is known to be automatic.
     @ObservationIgnored var awaitingAutomaticTransition = false
@@ -286,6 +289,10 @@ final class WorkoutManager: NSObject {
         resumeFixes = []
         isPausedAutomatically = recording.isPaused && recording.pausedAutomatically
         route.begin(with: points, heartRates: heartRates, workoutBuilder: builder)
+        trackMeter = WorkoutTrackDistance.isCollected(by: builder.dataSource, for: recording.activityType)
+            ? nil
+            : RecordingTrackMeter(maxSpeedMetersPerSecond: recording.activityType.maxSpeedMetersPerSecond)
+        measure(points)
         heartRateSource.start(from: recording.startedAt) { [weak self] in self?.logHeartRates($0) }
         splitAlerts.startFeeding { [weak self] in self?.updateSplits(at: Date()) }
         donateLapIntent()
@@ -298,6 +305,7 @@ final class WorkoutManager: NSObject {
         builder = nil
         recording = nil
         autoPause = nil
+        trackMeter = nil
         awaitingAutomaticTransition = false
         resumeFixes = []
         speed.reset()
@@ -330,7 +338,7 @@ final class WorkoutManager: NSObject {
                     // must not pause the workout again at once.
                     autoPause?.restart(at: date)
                 }
-                route.record(resumeFixes, for: recording)
+                recordTrack(resumeFixes, for: recording)
                 signals.expectHeartRate(from: date)
             }
             resumeFixes = []
