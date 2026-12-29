@@ -37,7 +37,7 @@
 
 Endurain mobile app is the official companion app for [Endurain](https://github.com/endurain-project/endurain), a self-hosted fitness tracking service. Built with Flutter, it provides a native mobile experience for tracking your fitness activities while maintaining full control over your data.
 
-The app is designed with privacy in mind, connecting directly to your self-hosted Endurain server without any third-party services or analytics.
+The app is designed with privacy in mind, connecting directly to your self-hosted Endurain server. It has no analytics or advertising. Map images come from the tile server your Endurain server or you have set, and from OpenStreetMap by default. Crash reports are sent to Endurain only if you turn them on.
 
 ## Current Features
 
