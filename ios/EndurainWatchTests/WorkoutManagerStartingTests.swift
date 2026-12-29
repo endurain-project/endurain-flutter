@@ -1,7 +1,19 @@
+import CoreLocation
 import HealthKit
 import XCTest
 
 @testable import EndurainWatch
+
+/// Answers for the location access the simulator has, and asks for nothing.
+final class FakeLocationManager: CLLocationManager {
+    var status = CLAuthorizationStatus.authorizedWhenInUse
+    var accuracy = CLAccuracyAuthorization.fullAccuracy
+
+    override var authorizationStatus: CLAuthorizationStatus { status }
+    override var accuracyAuthorization: CLAccuracyAuthorization { accuracy }
+    override func requestWhenInUseAuthorization() {}
+    override func requestTemporaryFullAccuracyAuthorization(withPurposeKey purposeKey: String) {}
+}
 
 /// How a workout starts, with and without the countdown, checked against real
 /// HealthKit sessions in a private store.
@@ -28,6 +40,7 @@ final class WorkoutManagerStartingTests: XCTestCase {
             store: WatchRecordingStore(directory: directory.appendingPathComponent("recording", isDirectory: true)),
             glance: glance,
             phoneLink: PhoneLink(outbox: outbox, defaults: defaults, glance: glance),
+            location: WorkoutLocationSource(manager: FakeLocationManager()),
             heartRateSamples: { _ in AsyncThrowingStream { _ in } },
             requestAccess: { [unowned self] in
                 if let error = self.accessError { throw error }
@@ -35,7 +48,6 @@ final class WorkoutManagerStartingTests: XCTestCase {
         )
         savedCountdown = manager.countdownSeconds
         manager.countdownSeconds = 60
-        manager.locationAccess = .allowed
     }
 
     override func tearDown() async throws {

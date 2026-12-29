@@ -27,6 +27,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
     /// How many times the user was told a workout ended early.
     private var endedEarlyNotices = 0
 
+    private var locationManager = FakeLocationManager()
     private var directory: URL!
     private var outbox: HandoffFileStore!
     private var defaults: UserDefaults!
@@ -57,6 +58,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
             store: store,
             glance: glance,
             phoneLink: PhoneLink(outbox: outbox, defaults: defaults, glance: glance),
+            location: WorkoutLocationSource(manager: locationManager),
             endTimeout: endTimeout,
             saveInterrupted: { [unowned self] recording, _, _ in
                 // The iPhone's copy is safe before HealthKit is asked.
@@ -486,7 +488,6 @@ final class WorkoutManagerFailureTests: XCTestCase {
         await manager.finish(at: Date())
         manager.dismissError()
         manager.dismissSummary()
-        manager.locationAccess = .allowed
 
         // In a task: a start that is not held back waits for Health access.
         let start = Task { await manager.start(.ride) }
@@ -612,7 +613,6 @@ final class WorkoutManagerFailureTests: XCTestCase {
         recoveryAnswers = []
         manager.restoreUnfinishedRecording()
         await waitUntil { self.manager.errorMessage != nil }
-        manager.locationAccess = .allowed
 
         var hasReturned = false
         // In a task: a start that is not held back waits for Health access.
@@ -765,8 +765,16 @@ final class WorkoutManagerFailureTests: XCTestCase {
     }
 
     func testAWorkoutDoesNotStartWithoutPreciseLocation() async {
-        for access in [WorkoutLocationAccess.notAsked, .denied, .approximate] {
-            manager.locationAccess = access
+        for (access, status, accuracy) in [
+            (WorkoutLocationAccess.notAsked, CLAuthorizationStatus.notDetermined, CLAccuracyAuthorization.fullAccuracy),
+            (.denied, .denied, .fullAccuracy),
+            (.approximate, .authorizedWhenInUse, .reducedAccuracy)
+        ] {
+            locationManager = FakeLocationManager()
+            locationManager.status = status
+            locationManager.accuracy = accuracy
+            manager = makeManager(endTimeout: .seconds(60))
+            XCTAssertEqual(manager.locationAccess, access)
 
             await manager.start(.run)
 

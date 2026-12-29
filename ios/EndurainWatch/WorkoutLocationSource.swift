@@ -36,7 +36,7 @@ enum WorkoutLocationAccess: Equatable {
 final class WorkoutLocationSource: NSObject {
     nonisolated private static let log = AppLogger.make(category: "WorkoutLocationSource")
 
-    private let manager = CLLocationManager()
+    private let manager: CLLocationManager
     private var isUpdating = false
     private var didRequestFullAccuracy = false
 
@@ -50,7 +50,8 @@ final class WorkoutLocationSource: NSObject {
     /// Called when the location authorization or its accuracy changes.
     var onAccessChange: ((WorkoutLocationAccess) -> Void)?
 
-    override init() {
+    init(manager: CLLocationManager = CLLocationManager()) {
+        self.manager = manager
         super.init()
         manager.delegate = self
     }

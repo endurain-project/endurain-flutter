@@ -86,7 +86,7 @@ final class WorkoutManager: NSObject {
     private var errorMessages: [String] = []
 
     @ObservationIgnored let healthStore = HKHealthStore()
-    @ObservationIgnored let location = WorkoutLocationSource()
+    @ObservationIgnored let location: WorkoutLocationSource
     @ObservationIgnored let writer: WatchRecordingWriter
     @ObservationIgnored let glance: WorkoutGlanceStore
     @ObservationIgnored let route: WorkoutRouteRecorder
@@ -133,6 +133,7 @@ final class WorkoutManager: NSObject {
         store: WatchRecordingStore = WatchRecordingStore(directory: WorkoutManager.defaultRecordingDirectory()),
         glance: WorkoutGlanceStore = .shared,
         phoneLink: PhoneLink = .shared,
+        location: WorkoutLocationSource = WorkoutLocationSource(),
         endTimeout: Duration = .seconds(20),
         saveInterrupted: SaveInterrupted? = nil,
         recoverSession: RecoverSession? = nil,
@@ -144,6 +145,7 @@ final class WorkoutManager: NSObject {
         self.writer = WatchRecordingWriter(store: store)
         self.glance = glance
         self.phoneLink = phoneLink
+        self.location = location
         self.endTimeout = endTimeout
         self.saveInterrupted = saveInterrupted ?? { [healthStore] recording, points, endedAt in
             try await InterruptedWorkout.save(recording, points: points, endedAt: endedAt, to: healthStore)
