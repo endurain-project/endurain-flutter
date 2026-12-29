@@ -2,17 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Architecture guard: source files stay small enough to review.
-///
-/// New files must stay within [_maxLines]. Files that were already larger when
-/// this guard was added are capped at their size, so they can shrink but never
-/// grow; a cap is lowered as soon as its file shrinks, and dropped once the
-/// file is within [_maxLines].
+/// Most lines a source file may have, so that it stays small enough to review.
 const int _maxLines = 500;
-
-const Map<String, int> _legacyCaps = {
-  'lib/features/health/services/health_sync_service.dart': 508,
-};
 
 /// Source roots checked, with the file extension each one holds. Generated
 /// localizations (lib/l10n) are excluded.
@@ -43,16 +34,12 @@ void main() {
     }
   }
 
-  int lineCount(File file) => file.readAsLinesSync().length;
-
-  test('source files stay within their line budget', () {
+  test('source files stay within the line limit', () {
     final offenders = <String>[];
     for (final file in sources()) {
-      final path = file.path;
-      final limit = _legacyCaps[path] ?? _maxLines;
-      final lines = lineCount(file);
-      if (lines > limit) {
-        offenders.add('$path: $lines lines (limit $limit)');
+      final lines = file.readAsLinesSync().length;
+      if (lines > _maxLines) {
+        offenders.add('${file.path}: $lines lines');
       }
     }
 
@@ -60,26 +47,9 @@ void main() {
       offenders,
       isEmpty,
       reason:
-          'Split these files into smaller, focused units. A legacy file may '
-          'only shrink; new files are limited to $_maxLines lines.\n'
+          'Split these files into smaller, focused units of at most '
+          '$_maxLines lines.\n'
           '${offenders.join('\n')}',
     );
-  });
-
-  test('legacy caps point at existing files that still need them', () {
-    final stale = <String>[];
-    for (final MapEntry(key: path, value: cap) in _legacyCaps.entries) {
-      final file = File(path);
-      if (!file.existsSync()) {
-        stale.add('$path no longer exists');
-      } else if (lineCount(file) <= _maxLines) {
-        stale.add('$path is within $_maxLines lines; remove its cap ($cap)');
-      } else if (lineCount(file) < cap) {
-        // Slack under a cap would let the file grow back unnoticed.
-        stale.add('$path has ${lineCount(file)} lines; lower its cap ($cap)');
-      }
-    }
-
-    expect(stale, isEmpty, reason: stale.join('\n'));
   });
 }

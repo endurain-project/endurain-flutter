@@ -651,7 +651,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(service.importWorkoutsCallCount, 1);
-      expect(service.importAllCallCount, 0);
       addTearDown(controller.dispose);
     });
 

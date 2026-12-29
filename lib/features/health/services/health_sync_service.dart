@@ -183,9 +183,9 @@ class HealthSyncService {
 
   /// Reads the next page of importable workouts into [cursor].
   ///
-  /// The Health Sync screen pages through the service's own cursor; one-shot
-  /// imports ([importAll], [importIncremental]) pass a fresh one so they never
-  /// disturb what the screen is showing.
+  /// The Health Sync screen pages through the service's own cursor; an
+  /// automatic import ([importIncremental]) passes a fresh one so it never
+  /// disturbs what the screen is showing.
   Future<HealthWorkoutPage> _loadAvailableForProfile(
     ConnectionProfile profile, {
     required HealthDiscoveryCursor cursor,
@@ -400,27 +400,6 @@ class HealthSyncService {
     return (imported: imported, failed: failed);
   }
 
-  /// Imports **all** importable candidates discovered in the default
-  /// 30-day range.
-  ///
-  /// Ignores any wider range from a prior [loadAvailable] preview and
-  /// re-discovers the default range before importing. Automatic imports go
-  /// through [importIncremental] instead; this is the unconditional entry
-  /// point for one-shot "import everything" flows.
-  Future<({int imported, int failed})> importAll() {
-    if (!_healthSyncEnabled) {
-      return Future.value((imported: 0, failed: 0));
-    }
-    return _serialize(() async {
-      final profile = await _requireActiveProfile();
-      final result = await _importBounds(
-        profile,
-        HealthImportRange.defaultRange.resolve(_now()),
-      );
-      return (imported: result.imported, failed: result.failed);
-    });
-  }
-
   /// Imports every importable workout in [bounds] for [profile], as one
   /// automatic pass (see `HealthAutoSyncService`).
   ///
@@ -441,49 +420,37 @@ class HealthSyncService {
     }
     return _serialize(() async {
       await _ensureProfileUnchanged(profile);
-      return _importBounds(profile, bounds, incremental: true);
-    });
-  }
-
-  /// Discovers and imports [bounds] (nothing when `null`) with its own
-  /// discovery state, leaving the Health Sync screen's list and paging
-  /// untouched. An [incremental] pass holds back the workouts
-  /// [HealthWorkout.isHeldBack] names.
-  Future<({int imported, int failed, DateTime? heldUntil})> _importBounds(
-    ConnectionProfile profile,
-    HealthImportBounds? bounds, {
-    bool incremental = false,
-  }) async {
-    final cursor = HealthDiscoveryCursor();
-    if (bounds != null) {
-      await _loadAvailableForProfile(
+      // Its own discovery state, so the Health Sync screen's list and paging
+      // stay as they are.
+      final cursor = HealthDiscoveryCursor();
+      if (bounds != null) {
+        await _loadAvailableForProfile(
+          profile,
+          cursor: cursor,
+          range: HealthImportRange.defaultRange,
+          reset: true,
+          bounds: bounds,
+        );
+      }
+      final now = _now();
+      final held = cursor.candidates.where((w) => w.isHeldBack(now)).toList();
+      final ids = {
+        for (final w in cursor.candidates)
+          if (w.isImportable && !held.contains(w)) w.sourceId,
+      };
+      final result = await _importSelected(
         profile,
-        cursor: cursor,
-        range: HealthImportRange.defaultRange,
-        reset: true,
-        bounds: bounds,
+        ids,
+        cursor.candidates,
+        incremental: true,
+        held: held.length,
       );
-    }
-    final now = _now();
-    final held = [
-      if (incremental) ...cursor.candidates.where((w) => w.isHeldBack(now)),
-    ];
-    final ids = {
-      for (final w in cursor.candidates)
-        if (w.isImportable && !held.contains(w)) w.sourceId,
-    };
-    final result = await _importSelected(
-      profile,
-      ids,
-      cursor.candidates,
-      incremental: incremental,
-      held: held.length,
-    );
-    return (
-      imported: result.imported,
-      failed: result.failed,
-      heldUntil: firstHoldEnd(held),
-    );
+      return (
+        imported: result.imported,
+        failed: result.failed,
+        heldUntil: firstHoldEnd(held),
+      );
+    });
   }
 
   // ── Private ─────────────────────────────────────────────────────────────

@@ -60,6 +60,12 @@ void main() {
   final start = DateTime.utc(2025, 6, 1, 9, 0);
   final end = DateTime.utc(2025, 6, 1, 10, 0);
 
+  /// What an automatic import reads.
+  final bounds = HealthImportBounds(
+    startInclusive: DateTime.utc(2025, 5, 31),
+    endExclusive: DateTime.utc(2025, 6, 2),
+  );
+
   HealthWorkout makeWorkout(
     String id, {
     bool hasRoute = true,
@@ -258,7 +264,7 @@ void main() {
   group('listImportable', () {
     test('excludes already-imported workouts', () async {
       adapter.workouts = [makeWorkout('w1'), makeWorkout('w2')];
-      await service.importAll();
+      await service.importIncremental(profile, bounds);
       adapter.workouts = [makeWorkout('w1'), makeWorkout('w2')];
 
       final result = await _listImportable(service);
@@ -386,7 +392,7 @@ void main() {
 
     test('skips imported workouts inside the read', () async {
       adapter.workouts = [makeWorkout('w1')];
-      await service.importAll();
+      await service.importIncremental(profile, bounds);
       adapter.workouts = [makeWorkout('w1'), makeWorkout('w2')];
 
       final result = await _listImportable(service);
@@ -606,6 +612,14 @@ void main() {
       expect(result.failed, 0);
     });
 
+    test('lists the workouts first when nothing was listed yet', () async {
+      adapter.workouts = [makeWorkout('w1'), makeWorkout('w2')];
+
+      final result = await service.importWorkouts(['w1', 'w2']);
+
+      expect(result.imported, 2);
+    });
+
     test('drain is called after successful imports', () async {
       adapter.workouts = [makeWorkout('w1')];
       await _listImportable(service);
@@ -630,7 +644,7 @@ void main() {
     );
   });
 
-  // ── I5: importAll ─────────────────────────────────────────────────────────
+  // ── I5: importIncremental ─────────────────────────────────────────────────
 
   group('workouts recorded by the companion watch', () {
     late HealthSyncService watchAwareService;
@@ -660,10 +674,10 @@ void main() {
       expect(result.map((w) => w.sourceId), ['w2']);
     });
 
-    test('are skipped by importAll', () async {
+    test('are skipped by an automatic import', () async {
       adapter.workouts = [makeWorkout('w1'), makeWorkout('w2')];
 
-      final result = await watchAwareService.importAll();
+      final result = await watchAwareService.importIncremental(profile, bounds);
 
       expect(result.imported, 1);
       expect(
@@ -686,11 +700,6 @@ void main() {
   });
 
   group('importIncremental', () {
-    final bounds = HealthImportBounds(
-      startInclusive: DateTime.utc(2025, 5, 31),
-      endExclusive: DateTime.utc(2025, 6, 2),
-    );
-
     test('reports when the first held workout stops being held', () async {
       adapter.workouts = [
         makeWorkout(
@@ -717,24 +726,19 @@ void main() {
       expect(result.imported, 1);
       expect(result.heldUntil, isNull);
     });
-  });
 
-  group('importAll', () {
-    test('always discovers only the default range', () async {
+    test('reads only its bounds, whatever range is listed', () async {
       adapter.workoutPages = [
         [makeWorkout('wide')],
         [makeWorkout('recent')],
       ];
       await service.loadAvailable(range: const HealthImportRange.lastYear());
 
-      final result = await service.importAll();
+      final result = await service.importIncremental(profile, bounds);
 
       expect(result.imported, 1);
       expect(adapter.readWindows, hasLength(2));
-      expect(
-        adapter.readWindows.last.end.difference(adapter.readWindows.last.start),
-        lessThanOrEqualTo(const Duration(days: 30)),
-      );
+      expect(adapter.readWindows.last.start, bounds.startInclusive);
       expect(
         await importStore.isImported(profileId: profile.id, sourceId: 'recent'),
         isTrue,
@@ -745,15 +749,14 @@ void main() {
       );
     });
 
-    test('imports all importable candidates from listImportable', () async {
+    test('imports every workout whose route is not withheld', () async {
       adapter.workouts = [
         makeWorkout('w1'),
         makeWorkout('w2', hasRoute: false),
         makeWorkout('w3', hasRoute: false, routeWithheld: true),
       ];
-      await _listImportable(service);
 
-      final result = await service.importAll();
+      final result = await service.importIncremental(profile, bounds);
 
       expect(result.imported, 2);
       expect(
@@ -770,39 +773,13 @@ void main() {
       );
     });
 
-    test('imports a workout held back from automatic imports', () async {
-      adapter.workouts = [heldWorkout('held')];
-
-      final result = await service.importAll();
-
-      expect(result.imported, 1);
-      expect(
-        await importStore.isImported(profileId: profile.id, sourceId: 'held'),
-        isTrue,
-      );
-    });
-
-    test('loads candidates before importing when no preview was run', () async {
-      adapter.workouts = [makeWorkout('w1'), makeWorkout('w2')];
-
-      final result = await service.importAll();
-
-      expect(result.imported, 2);
-      expect(adapter.readWorkoutsCallCount, 1);
-      expect(
-        await importStore.isImported(profileId: profile.id, sourceId: 'w1'),
-        isTrue,
-      );
-      expect(
-        await importStore.isImported(profileId: profile.id, sourceId: 'w2'),
-        isTrue,
-      );
-    });
-
-    test('returns zero when no importable workouts', () async {
+    test('imports nothing when there are no workouts', () async {
       adapter.workouts = [];
-      final result = await service.importAll();
+
+      final result = await service.importIncremental(profile, bounds);
+
       expect(result.imported, 0);
+      expect(result.failed, 0);
     });
   });
 
@@ -858,7 +835,7 @@ void main() {
         );
         adapter.workouts = [makeWorkout('w1')];
 
-        await scopedService.importAll();
+        await scopedService.importIncremental(activeProfile, bounds);
         activeProfile = const ConnectionProfile(
           id: 'profile-b',
           origin: 'https://same.example',
@@ -902,7 +879,7 @@ void main() {
       await makeSyncSettings().setConnected(profile.id, true);
       await makeSyncSettings().setAutoSyncEnabled(profile.id, true);
       adapter.workouts = [makeWorkout('w1')];
-      await service.importAll();
+      await service.importIncremental(profile, bounds);
 
       await service.disconnect();
 
@@ -918,7 +895,7 @@ void main() {
   group('imported history', () {
     test('joins imported rows to local activity status', () async {
       adapter.workouts = [makeWorkout('w1')];
-      await service.importAll();
+      await service.importIncremental(profile, bounds);
 
       final page = await service.listImported();
 
@@ -933,7 +910,7 @@ void main() {
 
     test('restores only after the local activity is missing', () async {
       adapter.workouts = [makeWorkout('w1')];
-      await service.importAll();
+      await service.importIncremental(profile, bounds);
       final imported = (await service.listImported()).items.single;
 
       await expectLater(
@@ -975,7 +952,7 @@ void main() {
         now: () => DateTime.utc(2025, 6, 1, 11),
       );
       adapter.workouts = [makeWorkout('w1')];
-      await scopedService.importAll();
+      await scopedService.importIncremental(activeProfile, bounds);
       final imported = (await scopedService.listImported()).items.single;
       await localActivities.delete(imported.localActivityId);
 

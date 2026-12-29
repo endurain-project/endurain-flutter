@@ -42,11 +42,11 @@
 | `feature_boundary_guard_test.dart` | a feature imports another feature's store, or a store is used outside repositories, services and the root |
 | `feature_dependency_guard_test.dart` | a feature imports or exports another feature's file that the table does not list, or the table lists an unused file, misses a feature or could allow a circle |
 | `native_log_privacy_guard_test.dart` | a Swift log interpolates error text with `privacy: .public` |
-| `file_size_guard_test.dart` | a Dart, Kotlin or Swift source reaches 500 lines, or a capped legacy file grows |
+| `file_size_guard_test.dart` | a Dart, Kotlin or Swift source has more than 500 lines |
 | `design_system_migration_guard_test.dart` | core-SDK Material or Cupertino is imported, or the generated `localizationsDelegates` is used |
 | `android_manifest_test.dart` | Health Connect permissions, the network security config or backup exclusions drift |
 
-A file over the size limit is split by responsibility, not trimmed by squeezing lines; a cap only shrinks.
+A file over the size limit is split by responsibility, not trimmed by squeezing lines.
 
 ## Local storage
 
