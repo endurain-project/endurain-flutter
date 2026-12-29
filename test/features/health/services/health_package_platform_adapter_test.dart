@@ -253,6 +253,53 @@ void main() {
     });
   });
 
+  group('HealthPackagePlatformAdapter workout origin', () {
+    final start = DateTime.utc(2026, 7, 1, 9);
+    final end = DateTime.utc(2026, 7, 1, 10);
+
+    HealthDataPoint healthConnectWorkout(String uuid, String packageName) =>
+        _workoutPoint(
+          start: start,
+          end: end,
+          uuid: uuid,
+          platform: HealthPlatformType.googleHealthConnect,
+          sourceId: '',
+          sourceName: packageName,
+        );
+
+    test('names each Android app, asking for its name once', () async {
+      final asked = <String>[];
+      final adapter = HealthPackagePlatformAdapter(
+        health: _FakeHealth(
+          dataByType: {
+            HealthDataType.WORKOUT: [
+              healthConnectWorkout('own', 'com.endurain.endurain'),
+              healthConnectWorkout('a', 'com.sec.android.app.shealth'),
+              healthConnectWorkout('b', 'com.sec.android.app.shealth'),
+              healthConnectWorkout('c', 'com.example.hidden'),
+            ],
+          },
+        ),
+        targetPlatform: () => TargetPlatform.android,
+        androidAppName: (packageName) async {
+          asked.add(packageName);
+          return packageName == 'com.sec.android.app.shealth'
+              ? 'Samsung Health'
+              : null;
+        },
+      );
+
+      final workouts = await adapter.readWorkouts(start: start, end: end);
+
+      expect(workouts.map((w) => (w.sourceId, w.originApp, w.originName)), [
+        ('a', 'com.sec.android.app.shealth', 'Samsung Health'),
+        ('b', 'com.sec.android.app.shealth', 'Samsung Health'),
+        ('c', 'com.example.hidden', null),
+      ]);
+      expect(asked, ['com.sec.android.app.shealth', 'com.example.hidden']);
+    });
+  });
+
   group('HealthPackagePlatformAdapter — Health Connect history window', () {
     final now = DateTime.utc(2026, 7, 17, 12);
     DateTime daysAgo(int days) => now.subtract(Duration(days: days));
@@ -1281,7 +1328,9 @@ HealthDataPoint _workoutPoint({
   required DateTime start,
   required DateTime end,
   String uuid = 'workout-1',
+  HealthPlatformType platform = HealthPlatformType.appleHealth,
   String sourceId = 'source',
+  String sourceName = 'source',
 }) {
   return HealthDataPoint(
     uuid: uuid,
@@ -1292,10 +1341,10 @@ HealthDataPoint _workoutPoint({
     unit: HealthDataUnit.NO_UNIT,
     dateFrom: start,
     dateTo: end,
-    sourcePlatform: HealthPlatformType.appleHealth,
+    sourcePlatform: platform,
     sourceDeviceId: 'device',
     sourceId: sourceId,
-    sourceName: 'source',
+    sourceName: sourceName,
   );
 }
 

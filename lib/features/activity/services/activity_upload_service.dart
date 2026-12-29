@@ -113,7 +113,7 @@ class ActivityUploadService {
     late final http.Response response;
     try {
       response = await uploader(
-        config.endpoint,
+        config.endpointFor(request),
         request.filePath,
         config.fieldName,
         idempotencyKey: request.idempotencyKey,
@@ -389,6 +389,8 @@ class ActivityUploadService {
               idempotencyKey: updated.effectiveIdempotencyKey,
               expectedOrigin: updated.connectionOrigin,
               expectedProfileId: updated.connectionProfileId,
+              originApp: updated.originApp,
+              originName: updated.originName,
             ),
           );
         } finally {

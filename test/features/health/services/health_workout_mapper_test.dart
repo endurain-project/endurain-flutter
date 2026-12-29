@@ -465,6 +465,49 @@ void main() {
     });
   });
 
+  group('mapHealthWorkout origin', () {
+    HealthWorkout map(HealthDataPoint point, {String? androidAppName}) =>
+        mapHealthWorkout(
+          point: point,
+          locations: const [],
+          heartRate: HealthHeartRateIndex(const []),
+          routeWithheld: false,
+          androidAppName: androidAppName,
+        )!;
+
+    test('is the app HealthKit names', () {
+      final workout = map(
+        _workout(
+          'w',
+          t0,
+          t1,
+          sourceId: 'com.strava.stravaride',
+          sourceName: 'Strava',
+        ),
+      );
+
+      expect(workout.originApp, 'com.strava.stravaride');
+      expect(workout.originName, 'Strava');
+    });
+
+    test('is the package Health Connect names, with the name of the app', () {
+      final point = _healthConnectWorkout(
+        'w',
+        t0,
+        t1,
+        packageName: 'com.sec.android.app.shealth',
+      );
+
+      final named = map(point, androidAppName: 'Samsung Health');
+      expect(named.originApp, 'com.sec.android.app.shealth');
+      expect(named.originName, 'Samsung Health');
+
+      final unnamed = map(point);
+      expect(unnamed.originApp, 'com.sec.android.app.shealth');
+      expect(unnamed.originName, isNull);
+    });
+  });
+
   test('healthReadDiagnosticsDetails reports counts only', () {
     final workout = mapHealthWorkout(
       routeWithheld: false,

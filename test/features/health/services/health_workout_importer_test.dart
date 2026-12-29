@@ -97,6 +97,23 @@ void main() {
     expect(record.averageHeartRateBpm, inInclusiveRange(120, 140));
   });
 
+  test('keeps the app that recorded the workout for its upload', () async {
+    final record = await importedRecord(
+      HealthWorkout(
+        sourceId: 'w3',
+        type: ActivityType.run,
+        startedAt: start,
+        endedAt: end,
+        route: const [],
+        originApp: 'com.sec.android.app.shealth',
+        originName: 'Samsung Health',
+      ),
+    );
+
+    expect(record.originApp, 'com.sec.android.app.shealth');
+    expect(record.originName, 'Samsung Health');
+  });
+
   test('stores a workout with a route as a GPX activity', () async {
     final record = await importedRecord(
       HealthWorkout(

@@ -215,6 +215,9 @@ List<HealthHeartRateSample> heartRateSamplesFromReadings(
 /// workout (HealthKit); the workout then [HealthWorkout.routeMayArrive] unless
 /// the platform marks it indoor.
 ///
+/// [androidAppName] is the name of the app that wrote it, on Android (see
+/// [healthWorkoutOrigin]).
+///
 /// Returns `null` when the data point is not a workout type (should not
 /// happen in practice but guards against API changes).
 HealthWorkout? mapHealthWorkout({
@@ -223,6 +226,7 @@ HealthWorkout? mapHealthWorkout({
   required HealthHeartRateIndex heartRate,
   required bool routeWithheld,
   bool routeSavedLate = false,
+  String? androidAppName,
 }) {
   final value = point.value;
   if (value is! WorkoutHealthValue) return null;
@@ -249,6 +253,7 @@ HealthWorkout? mapHealthWorkout({
   final startedAt = point.dateFrom.toUtc();
   final endedAt = point.dateTo.toUtc();
   final duration = value.duration?.toDouble();
+  final origin = healthWorkoutOrigin(point, androidAppName: androidAppName);
   return HealthWorkout(
     sourceId: point.uuid,
     type: value.workoutActivityType.activityType,
@@ -260,6 +265,8 @@ HealthWorkout? mapHealthWorkout({
     activeDurationSeconds: duration != null && duration > 0 ? duration : null,
     routeWithheld: routeWithheld,
     routeMayArrive: routeSavedLate && value.indoorWorkout != true,
+    originApp: origin?.app,
+    originName: origin?.name,
   );
 }
 

@@ -55,6 +55,8 @@ class LocalActivityRecord {
     this.idempotencyKey,
     this.connectionOrigin,
     this.connectionProfileId,
+    this.originApp,
+    this.originName,
     this.pauses,
   });
 
@@ -72,6 +74,8 @@ class LocalActivityRecord {
     this.idempotencyKey,
     this.connectionOrigin,
     this.connectionProfileId,
+    this.originApp,
+    this.originName,
     this.pauses,
   }) : elapsedDurationSeconds = metrics.elapsedSeconds.floor(),
        movingDurationSeconds = metrics.movingDurationSeconds,
@@ -169,6 +173,14 @@ class LocalActivityRecord {
   final String? connectionOrigin;
   final String? connectionProfileId;
 
+  /// The bundle id or package name of the app that recorded the activity, sent
+  /// with every upload attempt. Null for Endurain's own recordings, and for an
+  /// import whose app is not known.
+  final String? originApp;
+
+  /// The name people know [originApp] by, or null when it is not known.
+  final String? originName;
+
   /// When the recording was paused, in time order. Null when it is not known:
   /// an activity stored before pauses were, or imported from Health.
   final List<TimeSpan>? pauses;
@@ -238,6 +250,8 @@ class LocalActivityRecord {
     Object? idempotencyKey = kUnset,
     Object? connectionOrigin = kUnset,
     Object? connectionProfileId = kUnset,
+    Object? originApp = kUnset,
+    Object? originName = kUnset,
     Object? pauses = kUnset,
   }) {
     return LocalActivityRecord(
@@ -303,6 +317,12 @@ class LocalActivityRecord {
       connectionProfileId: identical(connectionProfileId, kUnset)
           ? this.connectionProfileId
           : connectionProfileId as String?,
+      originApp: identical(originApp, kUnset)
+          ? this.originApp
+          : originApp as String?,
+      originName: identical(originName, kUnset)
+          ? this.originName
+          : originName as String?,
       pauses: identical(pauses, kUnset)
           ? this.pauses
           : pauses as List<TimeSpan>?,
@@ -350,6 +370,8 @@ class LocalActivityRecord {
       if (connectionOrigin != null) 'connectionOrigin': connectionOrigin,
       if (connectionProfileId != null)
         'connectionProfileId': connectionProfileId,
+      if (originApp != null) 'originApp': originApp,
+      if (originName != null) 'originName': originName,
       if (pauses case final pauses?) 'pauses': timeSpansToJson(pauses),
     };
   }
@@ -399,6 +421,8 @@ class LocalActivityRecord {
       idempotencyKey: jsonString(json['idempotencyKey']),
       connectionOrigin: jsonString(json['connectionOrigin']),
       connectionProfileId: jsonString(json['connectionProfileId']),
+      originApp: jsonString(json['originApp']),
+      originName: jsonString(json['originName']),
       pauses: timeSpansFromJson(json['pauses']),
     );
   }

@@ -12,6 +12,7 @@ import 'package:endurain/features/health/services/health_access_adapter.dart';
 import 'package:endurain/features/health/services/health_access_service.dart';
 import 'package:endurain/features/health/services/health_auto_sync_service.dart';
 import 'package:endurain/features/health/services/health_background_sync_adapter.dart';
+import 'package:endurain/features/health/services/health_connect_app_name_channel.dart';
 import 'package:endurain/features/health/services/health_package_access_adapter.dart';
 import 'package:endurain/features/health/services/health_package_platform_adapter.dart';
 import 'package:endurain/features/health/services/health_package_workout_save_adapter.dart';
@@ -192,6 +193,10 @@ class HealthModule {
         readableHistoryStart: isIos
             ? healthKitWorkouts.readableHistoryStart
             : null,
+        // Health Connect gives only the package name of an app.
+        androidAppName: isIos
+            ? null
+            : const HealthConnectAppNameChannel().nameOf,
       );
     }
     return const UnsupportedHealthPlatformAdapter();

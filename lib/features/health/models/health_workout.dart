@@ -43,6 +43,8 @@ class HealthWorkout {
     this.activeDurationSeconds,
     this.routeWithheld = false,
     this.routeMayArrive = false,
+    this.originApp,
+    this.originName,
   });
 
   /// Stable OS-assigned UUID that uniquely identifies this workout.
@@ -85,6 +87,13 @@ class HealthWorkout {
   /// Whether the platform may still save a route for this workout after the
   /// workout itself: HealthKit does, for a workout it does not mark indoor.
   final bool routeMayArrive;
+
+  /// The bundle id or package name of the app that recorded the workout, sent
+  /// with its upload. Null when the platform gives none the server accepts.
+  final String? originApp;
+
+  /// The name people know [originApp] by, or null when it is not known.
+  final String? originName;
 
   /// `true` when this workout has at least one GPS route point and is
   /// uploaded as GPX.

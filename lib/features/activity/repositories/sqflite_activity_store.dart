@@ -327,6 +327,8 @@ class SqfliteActivityStore implements LocalActivityStore {
       'idempotency_key': r.idempotencyKey,
       'connection_origin': r.connectionOrigin,
       'connection_profile_id': r.connectionProfileId,
+      'origin_app': r.originApp,
+      'origin_name': r.originName,
       'pauses': switch (r.pauses) {
         final pauses? => jsonEncode(timeSpansToJson(pauses)),
         null => null,
@@ -368,6 +370,8 @@ class SqfliteActivityStore implements LocalActivityStore {
       idempotencyKey: row['idempotency_key'] as String?,
       connectionOrigin: row['connection_origin'] as String?,
       connectionProfileId: row['connection_profile_id'] as String?,
+      originApp: row['origin_app'] as String?,
+      originName: row['origin_name'] as String?,
       pauses: switch (row['pauses']) {
         final String pauses => timeSpansFromJson(jsonDecode(pauses)),
         _ => null,

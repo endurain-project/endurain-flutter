@@ -451,7 +451,7 @@ void main() {
         await store.list();
 
         final db = await databaseFactoryFfi.openDatabase(dbPath);
-        expect(await db.getVersion(), 18);
+        expect(await db.getVersion(), 19);
         expect(
           await db.query(
             'sqlite_master',
@@ -708,6 +708,8 @@ void main() {
         'average_cadence_rpm',
         'pending_type_activity_id',
         'pauses',
+        'origin_app',
+        'origin_name',
       ]) {
         await db.execute('ALTER TABLE local_activity DROP COLUMN $column');
       }
@@ -740,6 +742,8 @@ void main() {
         'ALTER TABLE local_activity DROP COLUMN pending_type_activity_id',
       );
       await db.execute('ALTER TABLE local_activity DROP COLUMN pauses');
+      await db.execute('ALTER TABLE local_activity DROP COLUMN origin_app');
+      await db.execute('ALTER TABLE local_activity DROP COLUMN origin_name');
       await db.setVersion(15);
       await db.close();
 
@@ -767,6 +771,8 @@ void main() {
       final db = await databaseFactoryFfi.openDatabase(dbPath);
       await db.execute('DROP TABLE activity_laps');
       await db.execute('ALTER TABLE local_activity DROP COLUMN pauses');
+      await db.execute('ALTER TABLE local_activity DROP COLUMN origin_app');
+      await db.execute('ALTER TABLE local_activity DROP COLUMN origin_name');
       await db.setVersion(16);
       await db.close();
 
@@ -792,6 +798,8 @@ void main() {
       await seeded.close();
       final db = await databaseFactoryFfi.openDatabase(dbPath);
       await db.execute('ALTER TABLE local_activity DROP COLUMN pauses');
+      await db.execute('ALTER TABLE local_activity DROP COLUMN origin_app');
+      await db.execute('ALTER TABLE local_activity DROP COLUMN origin_name');
       await db.setVersion(17);
       await db.close();
 
@@ -812,6 +820,41 @@ void main() {
       // Known to have none, which is not the same as unknown.
       await store.upsert(migrated.copyWith(pauses: const <TimeSpan>[]));
       expect((await store.get('kept'))?.pauses, isEmpty);
+      await store.close();
+    });
+
+    test('v19 adds the app of an import, none for existing rows', () async {
+      final dbPath = '${tempDir.path}${Platform.pathSeparator}activity.db';
+      final seeded = SqfliteActivityStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: dbPath,
+      );
+      await seeded.upsert(_record(id: 'kept'));
+      await seeded.close();
+      final db = await databaseFactoryFfi.openDatabase(dbPath);
+      await db.execute('ALTER TABLE local_activity DROP COLUMN origin_app');
+      await db.execute('ALTER TABLE local_activity DROP COLUMN origin_name');
+      await db.setVersion(18);
+      await db.close();
+
+      final store = SqfliteActivityStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: dbPath,
+      );
+
+      final migrated = await store.get('kept');
+      expect(migrated, isNotNull);
+      expect(migrated?.originApp, isNull);
+      expect(migrated?.originName, isNull);
+      await store.upsert(
+        migrated!.copyWith(
+          originApp: 'com.sec.android.app.shealth',
+          originName: 'Samsung Health',
+        ),
+      );
+      final stored = await store.get('kept');
+      expect(stored?.originApp, 'com.sec.android.app.shealth');
+      expect(stored?.originName, 'Samsung Health');
       await store.close();
     });
 

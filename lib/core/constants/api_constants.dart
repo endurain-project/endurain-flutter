@@ -54,4 +54,9 @@ class ApiConstants {
   // Multipart field name for activity uploads. Endpoint paths live in
   // ApiEndpoints, which derives them from AppConfig.apiBasePath.
   static const String activityUploadFieldName = 'file';
+
+  /// Query parameters of an activity upload that name the app that recorded
+  /// the activity, when it is not Endurain.
+  static const String originAppParameter = 'origin_app';
+  static const String originNameParameter = 'origin_name';
 }

@@ -886,6 +886,88 @@ void main() {
       expect(keys, ['svc_idem']);
     });
 
+    test('sends the same app of an import on every retry', () async {
+      final record = (await _createRecord(repository, id: 'svc_origin'))
+          .copyWith(
+            originApp: 'com.example.run',
+            originName: 'Løb & Cykling + mere',
+          );
+      await repository.upsert(record);
+      final endpoints = <String>[];
+      ActivityUploadService service(int status) => ActivityUploadService(
+        fetchIngestionJob: succeededUploadJob,
+        pollPolicy: immediatePollPolicy,
+        config: const ActivityUploadConfig(
+          endpoint: '/upload',
+          fieldName: 'file',
+        ),
+        uploadFile:
+            (
+              endpoint,
+              _,
+              _, {
+              idempotencyKey,
+              expectedOrigin,
+              expectedProfileId,
+            }) async {
+              endpoints.add(endpoint);
+              return uploadResponse(status);
+            },
+      );
+
+      await expectLater(
+        service(503)
+            .performUploadAttempt(record: record, repository: repository),
+        throwsA(isA<AppException>()),
+      );
+      // The next attempt reads the record back, as after an app restart.
+      await service(202).performUploadAttempt(
+        record: (await repository.get(record.id))!,
+        repository: repository,
+      );
+
+      expect(endpoints, hasLength(2));
+      expect(endpoints.toSet(), hasLength(1));
+      final url = Uri.parse('https://example.test${endpoints.first}');
+      expect(url.path, '/upload');
+      expect(url.queryParameters, {
+        'origin_app': 'com.example.run',
+        'origin_name': 'Løb & Cykling + mere',
+      });
+    });
+
+    test('sends no app for an activity recorded in Endurain', () async {
+      final record = await _createRecord(repository, id: 'svc_no_origin');
+      final endpoints = <String>[];
+      final service = ActivityUploadService(
+        fetchIngestionJob: succeededUploadJob,
+        pollPolicy: immediatePollPolicy,
+        config: const ActivityUploadConfig(
+          endpoint: '/upload',
+          fieldName: 'file',
+        ),
+        uploadFile:
+            (
+              endpoint,
+              _,
+              _, {
+              idempotencyKey,
+              expectedOrigin,
+              expectedProfileId,
+            }) async {
+              endpoints.add(endpoint);
+              return uploadResponse(202);
+            },
+      );
+
+      await service.performUploadAttempt(
+        record: record,
+        repository: repository,
+      );
+
+      expect(endpoints, ['/upload']);
+    });
+
     test('5xx is not retried when maxAttempts is 1 (default)', () async {
       final record = await _createRecord(repository, id: 'svc_no_retry');
       final service = _serviceReturningStatus(500); // default: maxAttempts=1

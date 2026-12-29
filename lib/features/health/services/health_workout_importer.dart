@@ -145,6 +145,8 @@ class HealthWorkoutImporter {
           : 'health_${workout.sourceId}',
       connectionOrigin: profile.origin,
       connectionProfileId: profile.id,
+      originApp: workout.originApp,
+      originName: workout.originName,
     );
 
     await _localActivities.upsert(record);

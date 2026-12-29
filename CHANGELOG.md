@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - On Android, the app now connects to a server whose certificate comes from your own certificate authority, once you install that authority in Android's settings. Until now only certificates from public authorities worked. You can install it while the app is open, then go back and try again.
 - When you sign in with your username and password, the app now tells your server that it is Endurain Mobile, so the server can show which app a session and its activities came from. This needs Endurain server v2027.1 or later; older servers ignore it.
+- A workout imported from Apple Health or Health Connect now tells your server which app recorded it, for example Samsung Health. This also needs Endurain server v2027.1 or later. Workouts recorded by an Apple Watch or iPhone itself are sent only as "Apple Watch" or "iPhone", without the name you gave the device. Workouts imported before this update stay as they are.
 
 ### Fixed
 

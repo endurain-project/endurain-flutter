@@ -4,7 +4,7 @@ import 'package:sqflite/sqflite.dart';
 /// The schema of `activity.db`: its tables, its version and the migrations
 /// that build it.
 abstract final class ActivityDatabaseSchema {
-  static const int version = 18;
+  static const int version = 19;
 
   /// The table of local activity metadata.
   static const String activityTable = 'local_activity';
@@ -49,6 +49,7 @@ abstract final class ActivityDatabaseSchema {
       16: _migrateToV16,
       17: _migrateToV17,
       18: _migrateToV18,
+      19: _migrateToV19,
     },
   );
 
@@ -285,5 +286,14 @@ abstract final class ActivityDatabaseSchema {
   /// pauses are not known.
   static Future<void> _migrateToV18(Database db) async {
     await db.execute('ALTER TABLE $activityTable ADD COLUMN pauses TEXT');
+  }
+
+  /// Schema version 19: the id and the name of the app that recorded an
+  /// imported activity. Both are null for Endurain's own recordings and for
+  /// activities stored before this migration.
+  static Future<void> _migrateToV19(Database db) async {
+    for (final column in const ['origin_app', 'origin_name']) {
+      await db.execute('ALTER TABLE $activityTable ADD COLUMN $column TEXT');
+    }
   }
 }

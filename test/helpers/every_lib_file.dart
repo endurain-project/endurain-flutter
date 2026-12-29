@@ -278,6 +278,7 @@ export 'package:endurain/features/health/services/health_access_service.dart';
 export 'package:endurain/features/health/services/health_auto_sync_service.dart';
 export 'package:endurain/features/health/services/health_background_sync_adapter.dart';
 export 'package:endurain/features/health/services/health_connect_access_channel.dart';
+export 'package:endurain/features/health/services/health_connect_app_name_channel.dart';
 export 'package:endurain/features/health/services/health_data_types.dart';
 export 'package:endurain/features/health/services/health_discovery_cursor.dart';
 export 'package:endurain/features/health/services/health_heart_rate_index.dart';

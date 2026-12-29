@@ -40,6 +40,20 @@ class ActivityUploadConfig {
 
   String ingestionJobEndpoint(String jobId) => ingestionJobPath(jobId);
 
+  /// The [endpoint] with the app that recorded the activity of [request], when
+  /// it names one, as its query.
+  String endpointFor(ActivityUploadRequest request) {
+    final app = request.originApp;
+    if (app == null) return endpoint;
+    return Uri(
+      path: endpoint,
+      queryParameters: {
+        ApiConstants.originAppParameter: app,
+        ApiConstants.originNameParameter: ?request.originName,
+      },
+    ).toString();
+  }
+
   bool get isConfigured {
     return endpoint.trim().isNotEmpty && fieldName.trim().isNotEmpty;
   }
@@ -52,6 +66,8 @@ class ActivityUploadRequest {
     this.idempotencyKey,
     this.expectedOrigin,
     this.expectedProfileId,
+    this.originApp,
+    this.originName,
   });
 
   final String filePath;
@@ -61,4 +77,9 @@ class ActivityUploadRequest {
   final String? idempotencyKey;
   final String? expectedOrigin;
   final String? expectedProfileId;
+
+  /// The id and the name of the app that recorded the activity, when it is not
+  /// Endurain. The server refuses a name without an id.
+  final String? originApp;
+  final String? originName;
 }

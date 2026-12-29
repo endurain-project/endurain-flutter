@@ -70,6 +70,35 @@ void main() {
     });
   });
 
+  test('Android can see the health apps whose names it reads', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    final queries = RegExp(
+      '<queries>(.*?)</queries>',
+      dotAll: true,
+    ).firstMatch(manifest)!.group(1)!;
+    final intents = RegExp(
+      '<intent>(.*?)</intent>',
+      dotAll: true,
+    ).allMatches(queries).map((match) => match.group(1)!);
+
+    // Health Connect asks its apps for the first up to Android 13 and for the
+    // second since. An app that declares neither stays without a name.
+    expect(
+      intents,
+      contains(contains('androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE')),
+    );
+    expect(
+      intents,
+      contains(
+        allOf(
+          contains('android.intent.action.VIEW_PERMISSION_USAGE'),
+          contains('android.intent.category.HEALTH_PERMISSIONS'),
+        ),
+      ),
+    );
+  });
+
   test('Android leaves cleartext policy to the network security config', () {
     final manifest = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();

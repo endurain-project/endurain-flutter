@@ -15,15 +15,18 @@ class HealthChannels(
 ) {
     private val access = HealthConnectAccessChannel(context, launchAccessRequest)
     private val workoutSave = HealthWorkoutSaveChannel(context)
+    private val appName = HealthConnectAppNameChannel(context.packageManager)
 
     fun register(messenger: BinaryMessenger) {
         access.register(messenger)
         workoutSave.register(messenger)
+        appName.register(messenger)
     }
 
     fun unregister() {
         access.unregister()
         workoutSave.unregister()
+        appName.unregister()
     }
 
     /** Called on the main thread with the permission screen's answer. */

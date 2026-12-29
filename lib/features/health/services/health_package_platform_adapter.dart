@@ -11,6 +11,7 @@ import 'package:endurain/features/health/services/health_read_failure.dart';
 import 'package:endurain/features/health/services/health_read_window.dart';
 import 'package:endurain/features/health/services/health_workout_changes_reader.dart';
 import 'package:endurain/features/health/services/health_workout_mapper.dart';
+import 'package:endurain/features/health/services/health_workout_origin.dart';
 import 'package:endurain/features/health/services/heart_rate_series_reader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
@@ -31,6 +32,9 @@ import 'package:health/health.dart';
 ///
 /// `readableHistoryStart` (iOS) tells where the history the user lets the app
 /// read begins, which the plugin does not expose.
+///
+/// `androidAppName` (Android) gives the name of an app by its package name,
+/// the only thing Health Connect tells about the app that wrote a workout.
 class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   HealthPackagePlatformAdapter({
     Health? health,
@@ -40,18 +44,21 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     HeartRateSeriesReader? heartRateSeriesReader,
     HealthWorkoutChangesReader? workoutChangesReader,
     Future<DateTime?> Function()? readableHistoryStart,
+    Future<String?> Function(String packageName)? androidAppName,
   }) : _health = health ?? Health(),
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
        _targetPlatform = targetPlatform ?? (() => defaultTargetPlatform),
        _now = now ?? DateTime.now,
        _heartRateSeriesReader = heartRateSeriesReader,
        _injectedChangesReader = workoutChangesReader,
-       _readableHistoryStart = readableHistoryStart;
+       _readableHistoryStart = readableHistoryStart,
+       _androidAppName = androidAppName;
 
   final Health _health;
   final HeartRateSeriesReader? _heartRateSeriesReader;
   final HealthWorkoutChangesReader? _injectedChangesReader;
   final Future<DateTime?> Function()? _readableHistoryStart;
+  final Future<String?> Function(String packageName)? _androidAppName;
   late final HealthWorkoutChangesReader _changesReader =
       _injectedChangesReader ?? HealthConnectWorkoutChangesReader(_health);
   final DiagnosticsRecorder _diagnostics;
@@ -204,6 +211,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     final heartRateIndex = HealthHeartRateIndex(heartRate.samples);
 
     // Step 4 — Map each workout data point to a HealthWorkout.
+    final androidAppNames = await _fetchAndroidAppNames(workoutPoints);
     final workouts = workoutPoints
         .map(
           (pt) => mapHealthWorkout(
@@ -212,6 +220,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
             heartRate: heartRateIndex,
             routeWithheld: withheldWorkoutIds.contains(pt.uuid),
             routeSavedLate: _targetPlatform() == TargetPlatform.iOS,
+            androidAppName: androidAppNames[healthWritingAppId(pt)],
           ),
         )
         .whereType<HealthWorkout>()
@@ -351,6 +360,19 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     } catch (error) {
       throw healthReadFailed(error);
     }
+  }
+
+  /// The name of each app that wrote one of [workoutPoints], by package name.
+  /// Empty without a way to read them (iOS, where the points name their app).
+  Future<Map<String, String?>> _fetchAndroidAppNames(
+    List<HealthDataPoint> workoutPoints,
+  ) async {
+    final nameOf = _androidAppName;
+    if (nameOf == null) return const {};
+    return {
+      for (final packageName in workoutPoints.map(healthWritingAppId).toSet())
+        packageName: await nameOf(packageName),
+    };
   }
 
   /// Fetches heart rate readings for [workoutPoints], sorted by start.
