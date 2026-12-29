@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The app now requires Endurain server v2027.1 or newer. Signing in to an older server tells you to update it. If you are already signed in to one, a message says so, your recordings stay on the phone, and they upload once the server is updated. A server older than v0.22 must first be updated to v0.22, and finish the upgrade of its data, before it can go to v2027.1.
+
 ## [v0.15.2+33] - 2026-12-29
 
 ### Added

@@ -61,24 +61,24 @@ void main() {
   });
 
   test('an older server is reported and recorded', () async {
-    answers.add(() async => version('v0.21.0'));
+    answers.add(() async => version('v0.22.3'));
     final subject = controller();
     var notified = 0;
     subject.addListener(() => notified++);
 
     await subject.check();
 
-    expect(subject.unsupportedVersion, const ServerVersion(0, 21, 0));
+    expect(subject.unsupportedVersion, const ServerVersion(0, 22, 3));
     expect(notified, 1);
     expect(diagnostics.single(DiagnosticsEvents.serverVersionUnsupported), {
-      'version': '0.21.0',
+      'version': '0.22.3',
     });
   });
 
   test('the warning goes away once the server is updated', () async {
     answers
-      ..add(() async => version('v0.21.0'))
-      ..add(() async => version('v0.22.0'));
+      ..add(() async => version('v0.22.3'))
+      ..add(() async => version('v2027.1.0'));
     final subject = controller();
 
     await subject.check();
@@ -89,9 +89,9 @@ void main() {
 
   test('an update to a supported server resumes what was held', () async {
     answers
-      ..add(() async => version('v0.21.0'))
-      ..add(() async => version('v0.22.0'))
-      ..add(() async => version('v0.22.0'));
+      ..add(() async => version('v0.22.3'))
+      ..add(() async => version('v2027.1.0'))
+      ..add(() async => version('v2027.1.0'));
     var restored = 0;
     final subject = controller(onSupportRestored: () => restored++);
 
@@ -104,7 +104,7 @@ void main() {
   });
 
   test('nothing is resumed for a server that was always supported', () async {
-    answers.add(() async => version('v0.22.0'));
+    answers.add(() async => version('v2027.1.0'));
     var restored = 0;
     final subject = controller(onSupportRestored: () => restored++);
 
@@ -114,7 +114,7 @@ void main() {
   });
 
   test('logging out resumes nothing', () async {
-    answers.add(() async => version('v0.21.0'));
+    answers.add(() async => version('v0.22.3'));
     var restored = 0;
     final subject = controller(onSupportRestored: () => restored++);
     await subject.check();
@@ -126,14 +126,14 @@ void main() {
 
   test('a version that cannot be read keeps what was known', () async {
     answers
-      ..add(() async => version('v0.21.0'))
+      ..add(() async => version('v0.22.3'))
       ..add(() async => throw http.ClientException('offline'));
     final subject = controller();
 
     await subject.check();
     await subject.check();
 
-    expect(subject.unsupportedVersion, const ServerVersion(0, 21, 0));
+    expect(subject.unsupportedVersion, const ServerVersion(0, 22, 3));
     expect(
       diagnostics.events,
       contains(DiagnosticsEvents.serverVersionCheckFailed),
@@ -147,24 +147,24 @@ void main() {
 
     final first = subject.check();
     final second = subject.check();
-    answer.complete(version('v0.21.0'));
+    answer.complete(version('v0.22.3'));
     await Future.wait([first, second]);
 
     expect(requests, 1);
-    expect(subject.unsupportedVersion, const ServerVersion(0, 21, 0));
+    expect(subject.unsupportedVersion, const ServerVersion(0, 22, 3));
   });
 
   test('clear drops the warning and the answer of a check under way', () async {
     final answer = Completer<http.Response>();
     answers
-      ..add(() async => version('v0.21.0'))
+      ..add(() async => version('v0.22.3'))
       ..add(() => answer.future);
     final subject = controller();
     await subject.check();
 
     final pending = subject.check();
     subject.clear();
-    answer.complete(version('v0.21.0'));
+    answer.complete(version('v0.22.3'));
     await pending;
 
     expect(subject.unsupportedVersion, isNull);
@@ -172,7 +172,7 @@ void main() {
 
   group('ensureSupported', () {
     test('refuses while the server is older', () async {
-      answers.add(() async => version('v0.21.0'));
+      answers.add(() async => version('v0.22.3'));
 
       await expectLater(
         controller().ensureSupported(),
@@ -183,13 +183,13 @@ void main() {
                 'code',
                 AppErrorCode.serverVersionUnsupported,
               )
-              .having((error) => error.details, 'details', '0.21.0'),
+              .having((error) => error.details, 'details', '0.22.3'),
         ),
       );
     });
 
     test('passes for a supported server', () async {
-      answers.add(() async => version('v0.22.0'));
+      answers.add(() async => version('v2027.1.0'));
 
       await controller().ensureSupported();
     });

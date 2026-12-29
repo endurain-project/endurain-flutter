@@ -76,21 +76,21 @@ void main() {
 
     expect(find.text('home'), findsOneWidget);
     expect(
-      find.text(l10n.serverVersionUnsupportedBanner('0.22.0')),
+      find.text(l10n.serverVersionUnsupportedBanner('2027.1.0')),
       findsNothing,
     );
     expect(childTopPadding, 40);
   });
 
   testWidgets('warns above the app while the server is older', (tester) async {
-    versions.add('v0.21.0');
+    versions.add('v0.22.3');
     await pumpBanner(tester);
 
     await tester.runAsync(controller.check);
     await tester.pump();
 
     expect(
-      find.text(l10n.serverVersionUnsupportedBanner('0.22.0')),
+      find.text(l10n.serverVersionUnsupportedBanner('2027.1.0')),
       findsOneWidget,
     );
     expect(find.text('home'), findsOneWidget);
@@ -101,14 +101,14 @@ void main() {
 
   testWidgets('goes away once the server is updated', (tester) async {
     versions
-      ..add('v0.21.0')
-      ..add('v0.22.0');
+      ..add('v0.22.3')
+      ..add('v2027.1.0');
     await pumpBanner(tester);
 
     await tester.runAsync(controller.check);
     await tester.pump();
     expect(
-      find.text(l10n.serverVersionUnsupportedBanner('0.22.0')),
+      find.text(l10n.serverVersionUnsupportedBanner('2027.1.0')),
       findsOneWidget,
     );
 
@@ -116,7 +116,7 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text(l10n.serverVersionUnsupportedBanner('0.22.0')),
+      find.text(l10n.serverVersionUnsupportedBanner('2027.1.0')),
       findsNothing,
     );
     expect(childTopPadding, 40);
@@ -173,8 +173,8 @@ void main() {
     tester,
   ) async {
     versions
-      ..add('v0.21.0')
-      ..add('v0.22.0');
+      ..add('v0.22.3')
+      ..add('v2027.1.0');
     var created = 0;
     await tester.pumpWidget(
       TestMaterialApp(

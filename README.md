@@ -163,7 +163,7 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Dart SDK 3.14.0 or higher
 - Xcode (for iOS development)
 - Android Studio (for Android development)
-- A running Endurain server, v0.22 or newer
+- A running Endurain server, v2027.1 or newer
 
 ### Installation
 
@@ -314,7 +314,7 @@ The app signs in with SSO using PKCE, and the server sends the browser back to t
 com.endurain.endurain:/auth/sso/callback
 ```
 
-This is the reverse-DNS custom scheme form that RFC 8252 recommends, and it is the default `ALLOWED_REDIRECT_URIS` of an Endurain v0.22+ server. If your server overrides `ALLOWED_REDIRECT_URIS`, the list must include this exact URL. The app reads the server's allowed list before opening the browser and shows an error instead of starting a sign-in the server would reject.
+This is the reverse-DNS custom scheme form that RFC 8252 recommends, and it is the default `ALLOWED_REDIRECT_URIS` of an Endurain v2027.1+ server. If your server overrides `ALLOWED_REDIRECT_URIS`, the list must include this exact URL. The app reads the server's allowed list before opening the browser and shows an error instead of starting a sign-in the server would reject.
 
 A successful sign-in returns a `session_id` query parameter, which the app exchanges for tokens with its PKCE verifier:
 

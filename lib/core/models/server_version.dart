@@ -1,7 +1,7 @@
 /// The release of the Endurain server, as `GET /about` reports it.
 ///
-/// Only `major.minor.patch` is kept: a pre-release (`v0.22.0-beta1`) counts as
-/// its release, since the beta serves the release's API.
+/// Only `major.minor.patch` is kept: a pre-release (`v2027.1.0-beta1`) counts
+/// as its release, since the beta serves the release's API.
 class ServerVersion {
   const ServerVersion(this.major, this.minor, this.patch);
 
@@ -9,13 +9,13 @@ class ServerVersion {
   final int minor;
   final int patch;
 
-  /// The oldest server this app works with. v0.22 changed the upload
-  /// contract and computes the activity metrics the app shows.
-  static const ServerVersion minimumSupported = ServerVersion(0, 22, 0);
+  /// The oldest server this app works with. v2027.1 is the first with the data
+  /// sources, the day lists and the import the Health tab uses.
+  static const ServerVersion minimumSupported = ServerVersion(2027, 1, 0);
 
   static final RegExp _pattern = RegExp(r'^v?(\d+)\.(\d+)\.(\d+)');
 
-  /// Reads [value] (`v0.21.0`, `0.22.0-beta1`), or returns `null` when it is
+  /// Reads [value] (`v0.22.3`, `2027.1.0-beta1`), or returns `null` when it is
   /// not a version, including one with a part too large for an `int`.
   static ServerVersion? tryParse(Object? value) {
     if (value is! String) return null;
