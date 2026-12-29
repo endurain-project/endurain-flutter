@@ -8,10 +8,14 @@ const healthConnectHistoryWindow = Duration(days: 30);
 /// Health Connect checks it, so such a range counts as inside the window.
 const healthHistoryCutoffSafetyMargin = Duration(minutes: 5);
 
+/// One read of a [HealthReadPlan]. When `mayBeRefused` is set, the platform
+/// may refuse it although the app has access to the workouts.
+typedef HealthReadWindow = ({DateTime start, DateTime end, bool mayBeRefused});
+
 /// The reads that cover a requested range, and whether the platform may keep
 /// older workouts of it from the app.
 typedef HealthReadPlan = ({
-  List<({DateTime start, DateTime end})> windows,
+  List<HealthReadWindow> windows,
   HealthHistoryLimit historyLimit,
 });
 
@@ -36,7 +40,7 @@ Future<HealthReadPlan> planHealthRead({
   Future<DateTime?> Function()? readableHistoryStart,
 }) async {
   final wholeRange = (
-    windows: [(start: requestedStart, end: end)],
+    windows: [(start: requestedStart, end: end, mayBeRefused: false)],
     historyLimit: HealthHistoryLimit.none,
   );
   if (!isAndroid) {
@@ -46,7 +50,8 @@ Future<HealthReadPlan> planHealthRead({
     }
     return (
       windows: [
-        if (readableStart.isBefore(end)) (start: readableStart, end: end),
+        if (readableStart.isBefore(end))
+          (start: readableStart, end: end, mayBeRefused: false),
       ],
       historyLimit: HealthHistoryLimit.reached,
     );
@@ -64,8 +69,10 @@ Future<HealthReadPlan> planHealthRead({
       (
         start: requestedStart,
         end: end.isBefore(recentStart) ? end : recentStart,
+        mayBeRefused: true,
       ),
-      if (recentStart.isBefore(end)) (start: recentStart, end: end),
+      if (recentStart.isBefore(end))
+        (start: recentStart, end: end, mayBeRefused: false),
     ],
     historyLimit: reachesOlderData
         ? HealthHistoryLimit.possible

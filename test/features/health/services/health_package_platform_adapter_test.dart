@@ -320,10 +320,67 @@ void main() {
     test('keeps the last 30 days when Health Connect refuses the older part '
         'of the range', () async {
       final health = healthWith([10, 45], refuseReadsBefore: daysAgo(30));
+      final adapter = androidAdapter(health);
 
-      expect(await readIds(androidAdapter(health), daysAgo(50)), [
-        '10 days ago',
-      ]);
+      expect(await readIds(adapter, daysAgo(50)), ['10 days ago']);
+      expect(adapter.historyLimit, HealthHistoryLimit.possible);
+    });
+
+    test('tells that older workouts may be missing when Health Connect '
+        'refuses a range that is all older', () async {
+      final health = healthWith([45], refuseReadsBefore: daysAgo(30));
+      final adapter = androidAdapter(health);
+
+      expect(await readIds(adapter, daysAgo(60), daysAgo(40)), isEmpty);
+      expect(adapter.historyLimit, HealthHistoryLimit.possible);
+    });
+
+    for (final (what, health) in [
+      (
+        'the last 30 days are refused too',
+        healthWith([10], refuseReadsBefore: now),
+      ),
+      (
+        'the older part is refused with history access',
+        healthWith(
+          [10, 45],
+          historyAuthorized: true,
+          refuseReadsBefore: daysAgo(30),
+        ),
+      ),
+    ]) {
+      test('reports a permission denial when $what', () async {
+        await expectLater(
+          readIds(androidAdapter(health), daysAgo(50)),
+          throwsA(
+            isA<AppException>().having(
+              (error) => error.code,
+              'code',
+              AppErrorCode.healthPermissionDenied,
+            ),
+          ),
+        );
+      });
+    }
+
+    test('reports an older part that fails for another reason', () async {
+      final health = _FakeHealth(
+        readError: HealthPlatformException(
+          HealthDataType.WORKOUT,
+          PlatformException(code: 'RATE_LIMIT_EXCEEDED'),
+        ),
+      );
+
+      await expectLater(
+        readIds(androidAdapter(health), daysAgo(50), daysAgo(40)),
+        throwsA(
+          isA<AppException>().having(
+            (error) => error.code,
+            'code',
+            AppErrorCode.healthReadFailed,
+          ),
+        ),
+      );
     });
 
     test('lists a workout from the edge of the 30 days', () async {
@@ -873,6 +930,7 @@ void main() {
       final adapter = HealthPackagePlatformAdapter(
         health: _FakeHealth(readError: error),
         targetPlatform: () => TargetPlatform.android,
+        now: () => end,
       );
       try {
         await adapter.readWorkouts(start: start, end: end);
@@ -1117,8 +1175,8 @@ class _FakeHealth extends Health {
   /// Android 14 and later does without history access.
   final DateTime? readableFrom;
 
-  /// A workout read starting before this time returns nothing at all, as the
-  /// plugin reports a read Health Connect refuses.
+  /// A read starting before this time is refused as a whole, as Health Connect
+  /// before Android 14 may do without history access.
   final DateTime? refuseReadsBefore;
 
   /// Thrown by [configure] when set.
@@ -1199,7 +1257,13 @@ class _FakeHealth extends Health {
       }
     }
     if (refuseReadsBefore case final limit? when startTime.isBefore(limit)) {
-      return const [];
+      Error.throwWithStackTrace(
+        HealthPlatformException(
+          types.first,
+          PlatformException(code: 'PERMISSION_DENIED'),
+        ),
+        StackTrace.current,
+      );
     }
     return [
       for (final type in types)

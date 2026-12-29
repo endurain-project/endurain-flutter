@@ -524,11 +524,15 @@ void main() {
         readableStart: readable,
       );
 
-      expect(across.windows, [(start: readable, end: now)]);
+      expect(across.windows, [
+        (start: readable, end: now, mayBeRefused: false),
+      ]);
       expect(across.historyLimit, HealthHistoryLimit.reached);
       expect(before.windows, isEmpty);
       expect(before.historyLimit, HealthHistoryLimit.reached);
-      expect(inside.windows, [(start: daysAgo(30), end: now)]);
+      expect(inside.windows, [
+        (start: daysAgo(30), end: now, mayBeRefused: false),
+      ]);
       expect(inside.historyLimit, HealthHistoryLimit.none);
     });
 
@@ -538,7 +542,7 @@ void main() {
         (await plan(daysAgo(10)), daysAgo(10)),
         (await plan(daysAgo(90), history: true), daysAgo(90)),
       ]) {
-        expect(whole.windows, [(start: start, end: now)]);
+        expect(whole.windows, [(start: start, end: now, mayBeRefused: false)]);
         expect(whole.historyLimit, HealthHistoryLimit.none);
       }
     });
@@ -548,11 +552,13 @@ void main() {
       final before = await plan(daysAgo(90), end: daysAgo(60));
 
       expect(across.windows, [
-        (start: daysAgo(90), end: recentStart),
-        (start: recentStart, end: now),
+        (start: daysAgo(90), end: recentStart, mayBeRefused: true),
+        (start: recentStart, end: now, mayBeRefused: false),
       ]);
       expect(across.historyLimit, HealthHistoryLimit.possible);
-      expect(before.windows, [(start: daysAgo(90), end: daysAgo(60))]);
+      expect(before.windows, [
+        (start: daysAgo(90), end: daysAgo(60), mayBeRefused: true),
+      ]);
       expect(before.historyLimit, HealthHistoryLimit.possible);
     });
 

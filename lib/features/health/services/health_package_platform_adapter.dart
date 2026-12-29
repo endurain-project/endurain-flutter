@@ -132,11 +132,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
       _historyLimit = plan.historyLimit;
       return [
         for (final window in plan.windows)
-          ...await _readWindow(
-            start: window.start,
-            end: window.end,
-            exclude: exclude,
-          ),
+          ...await _readWindow(window, exclude: exclude),
       ];
     } on AppException {
       rethrow;
@@ -145,19 +141,34 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     }
   }
 
-  /// Reads the workouts of one window of a planned read, with their routes and
-  /// heart rate.
-  Future<List<HealthWorkout>> _readWindow({
-    required DateTime start,
-    required DateTime end,
+  /// Reads the workouts of one [window] of a planned read, with their routes
+  /// and heart rate.
+  Future<List<HealthWorkout>> _readWindow(
+    HealthReadWindow window, {
     required Future<bool> Function(String sourceId)? exclude,
   }) async {
+    final (:start, :end, :mayBeRefused) = window;
     // Step 1 — Fetch workout metadata.
-    final allWorkoutPoints = await _health.getHealthDataFromTypes(
-      types: [HealthDataType.WORKOUT],
-      startTime: start,
-      endTime: end,
-    );
+    final List<HealthDataPoint> allWorkoutPoints;
+    try {
+      allWorkoutPoints = await _health.getHealthDataFromTypes(
+        types: [HealthDataType.WORKOUT],
+        startTime: start,
+        endTime: end,
+      );
+    } on HealthException catch (error) {
+      if (!mayBeRefused ||
+          error.errorCode != HealthErrorCode.permissionDenied) {
+        rethrow;
+      }
+      // Too old to read without access to past data, which [historyLimit]
+      // tells; the other windows are still readable.
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthReadWorkouts,
+        details: {'refused': true, 'history_limit': _historyLimit.name},
+      );
+      return const [];
+    }
     final partition = await partitionHealthWorkoutPoints(
       allWorkoutPoints,
       exclude: exclude,
