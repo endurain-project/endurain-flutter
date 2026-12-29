@@ -101,6 +101,15 @@
     <string name="heart_rate_none_value" translatable="false">--</string>
     <string name="calories_none" translatable="false">--</string>
     <string name="heart_rate_description" tools:ignore="PluralsCandidate">Heart rate %1$d beats per minute</string>
+    <!-- Read by TalkBack: the name of a value on the workout screens, then the value, such as "Pace, 5:12 /km". -->
+    <string name="metric_description" translatable="false">%1$s, %2$s</string>
+    <string name="elapsed_time">Elapsed time</string>
+    <string name="lap_time">Lap time</string>
+    <string name="pace">Pace</string>
+    <string name="speed">Speed</string>
+    <string name="distance">Distance</string>
+    <string name="calories">Calories</string>
+    <string name="not_available">Not available</string>
     <string name="workout_alert_channel">Workout alerts</string>
     <string name="workout_interrupted_title">Workout interrupted</string>
     <string name="workout_interrupted_text">Tap to return to it</string>

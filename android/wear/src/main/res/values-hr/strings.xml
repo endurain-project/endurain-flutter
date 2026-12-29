@@ -92,6 +92,13 @@
     <string name="complication_label">Zadnja vježba</string>
     <string name="complication_to_sync">Za sink.</string>
     <string name="heart_rate_description">Puls %1$d otkucaja u minuti</string>
+    <string name="elapsed_time">Proteklo vrijeme</string>
+    <string name="lap_time">Vrijeme kruga</string>
+    <string name="pace">Tempo</string>
+    <string name="speed">Brzina</string>
+    <string name="distance">Udaljenost</string>
+    <string name="calories">Kalorije</string>
+    <string name="not_available">Nije dostupno</string>
     <string name="workout_alert_channel">Upozorenja o vježbi</string>
     <string name="workout_interrupted_title">Vježba je prekinuta</string>
     <string name="workout_interrupted_text">Dodirnite za povratak na nju</string>

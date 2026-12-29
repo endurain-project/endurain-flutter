@@ -92,6 +92,13 @@
     <string name="complication_label">Paskutinė treniruotė</string>
     <string name="complication_to_sync">Sinchr.</string>
     <string name="heart_rate_description">Pulsas: %1$d dūžių per minutę</string>
+    <string name="elapsed_time">Praėjęs laikas</string>
+    <string name="lap_time">Rato laikas</string>
+    <string name="pace">Tempas</string>
+    <string name="speed">Greitis</string>
+    <string name="distance">Atstumas</string>
+    <string name="calories">Kalorijos</string>
+    <string name="not_available">Nepasiekiama</string>
     <string name="workout_alert_channel">Treniruočių įspėjimai</string>
     <string name="workout_interrupted_title">Treniruotė nutraukta</string>
     <string name="workout_interrupted_text">Palieskite, kad grįžtumėte prie jos</string>

@@ -92,6 +92,13 @@
     <string name="complication_label">Poslední trénink</string>
     <string name="complication_to_sync">K synchr.</string>
     <string name="heart_rate_description">Tepová frekvence %1$d tepů za minutu</string>
+    <string name="elapsed_time">Uplynulý čas</string>
+    <string name="lap_time">Čas okruhu</string>
+    <string name="pace">Tempo</string>
+    <string name="speed">Rychlost</string>
+    <string name="distance">Vzdálenost</string>
+    <string name="calories">Kalorie</string>
+    <string name="not_available">Není k dispozici</string>
     <string name="workout_alert_channel">Upozornění na trénink</string>
     <string name="workout_interrupted_title">Trénink byl přerušen</string>
     <string name="workout_interrupted_text">Klepnutím se k němu vrátíte</string>

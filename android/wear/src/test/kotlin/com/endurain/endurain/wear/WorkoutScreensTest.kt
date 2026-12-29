@@ -45,6 +45,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -386,6 +387,71 @@ class WorkoutScreensTest {
         assertEquals(tops.sorted(), tops)
         assertEquals(tops.size, tops.toSet().size)
         compose.onNode(hasText(string(R.string.calories_kcal, "187"))).assertIsDisplayed()
+    }
+
+    /** The words of the Apple Watch's `SpokenDuration`: no unit that is zero, unless all are. */
+    @Test
+    fun aSpokenDurationLeavesOutTheUnitsThatAreZero() {
+        assertEquals("0 seconds", WorkoutFormat.spokenDuration(0, Locale.US))
+        assertEquals("1 minute", WorkoutFormat.spokenDuration(60_999, Locale.US))
+        assertEquals("1 hour, 5 seconds", WorkoutFormat.spokenDuration(3_605_000, Locale.US))
+        assertEquals("2 Minuten, 1 Sekunde", WorkoutFormat.spokenDuration(121_000, Locale.GERMANY))
+        assertEquals("0 seconds", WorkoutFormat.spokenDuration(-5_000, Locale.US))
+    }
+
+    @Test
+    fun aSpokenDistanceNamesItsUnit() {
+        assertEquals("1,50 Kilometer", WorkoutFormat.spokenDistance(1_500.0, imperial = false, locale = Locale.GERMANY))
+        assertEquals("1.00 miles", WorkoutFormat.spokenDistance(1_609.344, imperial = true, locale = Locale.US))
+        assertEquals("0.00 kilometers", WorkoutFormat.spokenDistance(null, imperial = false, locale = Locale.US))
+    }
+
+    /** What TalkBack reads for a value: its name first, as VoiceOver does on the Apple Watch. */
+    private fun assertRead(
+        label: Int,
+        value: String,
+    ) = compose.onNode(hasContentDescription("${string(label)}, $value")).assertExists()
+
+    @Test
+    fun talkBackNamesEveryMetric() {
+        val recording = WatchRecording("s", WatchActivityType.RUN, 0).paused(3_725_000, false)
+        showActive(activeState().copy(recording = recording))
+
+        assertRead(R.string.elapsed_time, "1 hour, 2 minutes, 5 seconds")
+        assertRead(R.string.pace, compose.activity.resources.paceOrSpeedMetric(WatchActivityType.RUN, 3.0, imperial()).text)
+        compose.onNode(hasContentDescription(string(R.string.heart_rate_description, 142))).assertExists()
+        assertRead(R.string.distance, "1.49 miles")
+        assertRead(R.string.calories, "187 kcal")
+    }
+
+    @Test
+    fun talkBackSaysWhichMetricIsNotKnownYet() {
+        showActive(activeState().copy(speed = null, heartRateBpm = null, caloriesKilocalories = null))
+
+        assertRead(R.string.pace, string(R.string.not_available))
+        compose.onNode(hasContentDescription(string(R.string.hr_unavailable))).assertExists()
+        assertRead(R.string.calories, string(R.string.not_available))
+    }
+
+    @Test
+    fun talkBackNamesTheSpeedOfARide() {
+        showActive(activeState().copy(activityType = WatchActivityType.RIDE))
+        assertRead(R.string.speed, "6.7 mph")
+    }
+
+    @Test
+    fun talkBackNamesTheValuesOfTheLap() {
+        val recording =
+            WatchRecording("s", WatchActivityType.RUN, 0)
+                .paused(225_000, false)
+                .copy(laps = listOf(LapMarkData("2027-01-15T08:02:05.000Z", 125, 400.0)))
+        showActive(activeState().copy(recording = recording, distanceMeters = 700.0))
+
+        compose.onRoot().performTouchInput { swipeLeft() }
+
+        assertRead(R.string.lap_time, "1 minute, 40 seconds")
+        assertRead(R.string.pace, compose.activity.resources.paceOrSpeedMetric(WatchActivityType.RUN, 3.0, imperial()).text)
+        assertRead(R.string.distance, "0.19 miles")
     }
 
     @Test

@@ -92,6 +92,13 @@
     <string name="complication_label">Utolsó edzés</string>
     <string name="complication_to_sync">Szinkr.</string>
     <string name="heart_rate_description">Pulzus: %1$d ütés percenként</string>
+    <string name="elapsed_time">Eltelt idő</string>
+    <string name="lap_time">Köridő</string>
+    <string name="pace">Tempó</string>
+    <string name="speed">Sebesség</string>
+    <string name="distance">Távolság</string>
+    <string name="calories">Kalória</string>
+    <string name="not_available">Nem érhető el</string>
     <string name="workout_alert_channel">Edzésértesítések</string>
     <string name="workout_interrupted_title">Az edzés megszakadt</string>
     <string name="workout_interrupted_text">Koppintson a visszatéréshez</string>

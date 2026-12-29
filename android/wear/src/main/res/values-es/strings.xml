@@ -92,6 +92,13 @@
     <string name="complication_label">Último entrenamiento</string>
     <string name="complication_to_sync">Pendientes</string>
     <string name="heart_rate_description">Frecuencia cardíaca: %1$d latidos por minuto</string>
+    <string name="elapsed_time">Tiempo transcurrido</string>
+    <string name="lap_time">Tiempo de vuelta</string>
+    <string name="pace">Ritmo</string>
+    <string name="speed">Velocidad</string>
+    <string name="distance">Distancia</string>
+    <string name="calories">Calorías</string>
+    <string name="not_available">No disponible</string>
     <string name="workout_alert_channel">Avisos de entrenamiento</string>
     <string name="workout_interrupted_title">Entrenamiento interrumpido</string>
     <string name="workout_interrupted_text">Toca para volver a él</string>

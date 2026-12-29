@@ -92,6 +92,13 @@
     <string name="complication_label">Pēdējais treniņš</string>
     <string name="complication_to_sync">Sinhr.</string>
     <string name="heart_rate_description">Pulss: %1$d sitieni minūtē</string>
+    <string name="elapsed_time">Pagājušais laiks</string>
+    <string name="lap_time">Apļa laiks</string>
+    <string name="pace">Temps</string>
+    <string name="speed">Ātrums</string>
+    <string name="distance">Attālums</string>
+    <string name="calories">Kalorijas</string>
+    <string name="not_available">Nav pieejams</string>
     <string name="workout_alert_channel">Treniņu brīdinājumi</string>
     <string name="workout_interrupted_title">Treniņš ir pārtraukts</string>
     <string name="workout_interrupted_text">Pieskarieties, lai atgrieztos pie tā</string>

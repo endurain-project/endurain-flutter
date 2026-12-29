@@ -92,6 +92,13 @@
     <string name="complication_label">Останнє тренування</string>
     <string name="complication_to_sync">До синхр.</string>
     <string name="heart_rate_description">Пульс %1$d ударів на хвилину</string>
+    <string name="elapsed_time">Минулий час</string>
+    <string name="lap_time">Час кола</string>
+    <string name="pace">Темп</string>
+    <string name="speed">Швидкість</string>
+    <string name="distance">Відстань</string>
+    <string name="calories">Калорії</string>
+    <string name="not_available">Недоступно</string>
     <string name="workout_alert_channel">Сповіщення про тренування</string>
     <string name="workout_interrupted_title">Тренування перервано</string>
     <string name="workout_interrupted_text">Торкніться, щоб повернутися до нього</string>
