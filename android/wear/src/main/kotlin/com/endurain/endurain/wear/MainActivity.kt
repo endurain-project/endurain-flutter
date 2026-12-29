@@ -62,6 +62,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        (application as EndurainWearApplication).recorder.onAppShown()
+    }
+
     /**
      * The watch's spare button, where it has one free for apps, marks a lap
      * while a workout runs; a held press counts once.

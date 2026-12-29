@@ -246,6 +246,32 @@ class WorkoutRecorderTest {
         }
 
     @Test
+    fun openingTheAppDuringAWorkoutStartsItsServiceAgain() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
+            recorder.onAppShown()
+            assertEquals(0, platform.services)
+
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            assertEquals(WorkoutPhase.Active(paused = false), recorder.state.value.phase)
+            // Android refused the start made while the app was in the background.
+            val before = platform.services
+
+            recorder.onAppShown()
+
+            assertEquals(before + 1, platform.services)
+            assertEquals(false, platform.lastStatus!!.paused)
+
+            recorder.end()
+            advanceUntilIdle()
+            val afterEnd = platform.services
+            recorder.onAppShown()
+            assertEquals(afterEnd, platform.services)
+        }
+
+    @Test
     fun restoreFinishesARecordingWhoseExerciseIsGone() =
         runTest {
             saveRecording()

@@ -61,6 +61,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A phone recording that comes back paused after a problem, for example because the location updates stopped or the app was closed by the system, no longer says "Auto-paused" when it was auto-paused before. It waited for you to move, but nothing was tracking movement any more; it now waits for you to tap Resume. Its pause is also saved from the moment it began.
 - On the iPhone, a power loss or a crash of the phone during a recording can no longer leave the app unable to read it. The file that describes the recording is now written fully to storage each time, as on Android.
 - Apple Watch no longer loses GPS points around a pause: points the watch delivers late are kept, in the part of the track they belong to, and those taken during a pause are left out, as on Wear OS.
+- Opening Endurain on a Wear OS watch during a workout now brings back its indicator on the watch face, and keeps Android from closing the app, when Android had not allowed that while the app was closed. The workout itself went on, but showed no sign of it outside the app.
 - Ending an Apple Watch workout just as it pauses no longer says that something else stopped it.
 
 ## [v0.15.1+32] - 2026-12-23

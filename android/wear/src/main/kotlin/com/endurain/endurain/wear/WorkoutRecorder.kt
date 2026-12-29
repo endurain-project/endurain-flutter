@@ -196,6 +196,15 @@ class WorkoutRecorder(
      */
     fun restoreUnfinishedRecording() = restorer.restore()
 
+    /**
+     * Called when the app comes on screen: starts the foreground service of a
+     * running workout again. Android can refuse that start while the app is in
+     * the background, as after the process died, and allows it now.
+     */
+    fun onAppShown() {
+        if (state.value.phase is WorkoutPhase.Active) session.updateServiceStatus()
+    }
+
     // MARK: - Exercise updates
 
     /**
