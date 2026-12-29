@@ -910,6 +910,28 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel =>
+      'Ritm cardiac din Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Înregistrează ritmul cardiac de la dispozitive precum AirPods Pro 3. Pornirea unei înregistrări încheie atunci antrenamentul în curs din altă aplicație. Nu se folosește cât timp este conectat un senzor de ritm cardiac Bluetooth.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Folosești ritmul cardiac din Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Astfel se înregistrează ritmul cardiac de la dispozitive precum AirPods Pro 3. iOS permite acest lucru doar cât timp Endurain rulează un antrenament, ceea ce încheie orice antrenament în curs din altă aplicație. Poți schimba mai târziu în Setări > Senzori.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Folosește';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Nu folosi';
+
+  @override
   String get activityAutoPausedIndicator => 'În pauză automată';
 
   @override

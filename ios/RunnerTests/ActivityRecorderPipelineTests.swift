@@ -170,6 +170,27 @@ final class ActivityRecorderPipelineTests: XCTestCase {
     XCTAssertEqual(events.count, 1)
   }
 
+  /// The choice is stored, so a pause or a relaunch does not take the
+  /// workout session back from the other app.
+  func testAnotherAppsWorkoutTurnsHealthHeartRateOffForTheRecording() async throws {
+    let store = ActiveActivityStore(activeDirectory: makeDirectory())
+    try await store.saveSession(recordingSession().copyWith(healthHeartRateEnabled: true))
+    let monitor = HealthKitHeartRateMonitor()
+    let (recorder, _) = makeRecorder(
+      store, source: FakeLiveLocationSource(), heartRateMonitor: monitor
+    ) { _ in }
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
+
+    monitor.onTakenOver?()
+    await recorder.pipeline.settle()
+
+    let session = await store.loadSession()
+    XCTAssertEqual(session?.healthHeartRateEnabled, false)
+    XCTAssertEqual(session?.status, ActiveActivitySessionData.statusRecording)
+    XCTAssertTrue(recorder.isCollecting)
+  }
+
   private func updateAutoPause(
     enabled: Bool,
     delaySeconds: Int = 1,

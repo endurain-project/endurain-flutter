@@ -69,6 +69,7 @@ class AppServices {
     queueHealthSave: (record) => _health.saveQueue.enqueue(record),
     isFileStillNeeded: (recordId) => _health.saveQueue.isPending(recordId),
     onRecordingStored: () => _health.saveQueue.drainAskingForAccess(),
+    canSaveWorkouts: () => _health.accessService.canSave(),
   );
   late final HealthModule _health = HealthModule(
     infra: _infra,

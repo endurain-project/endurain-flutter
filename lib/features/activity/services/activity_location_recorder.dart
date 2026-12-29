@@ -186,6 +186,7 @@ class ActivityRecorderStartRequest {
     this.powerDeviceId,
     this.cadenceDeviceId,
     this.autoPauseConfig = const MovementAutoPauseConfig(),
+    this.healthHeartRateEnabled = false,
   });
 
   final String localSessionId;
@@ -219,6 +220,11 @@ class ActivityRecorderStartRequest {
   /// `AutoPauseSettingsRepository`). Recorders that support auto-pause use
   /// this to drive their movement detector; others ignore it.
   final MovementAutoPauseConfig autoPauseConfig;
+
+  /// Whether an iPhone reads heart rate from Apple Health during the
+  /// recording, which ends a workout running in another app (see
+  /// `HealthHeartRatePolicy`). Other recorders ignore it.
+  final bool healthHeartRateEnabled;
 }
 
 /// Abstraction over the platform mechanism that collects and persists location

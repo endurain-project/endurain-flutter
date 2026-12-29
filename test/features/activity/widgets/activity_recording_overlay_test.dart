@@ -12,6 +12,7 @@ import 'package:endurain/features/activity/models/split_settings.dart';
 import 'package:endurain/features/activity/repositories/start_countdown_settings_repository.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
 import 'package:endurain/features/activity/widgets/activity_recording_overlay.dart';
+import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,6 +21,7 @@ import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/fake_start_countdown_platform.dart';
 import '../../../helpers/finished_recording_fakes.dart';
 import '../../../helpers/geolocator_activity_location_recorder.dart';
+import '../../../helpers/health_heart_rate_factory.dart';
 import '../../../helpers/in_memory_active_activity_store.dart';
 import '../../../helpers/recording_controller_factory.dart';
 import '../../../helpers/widget_test_app.dart';
@@ -69,6 +71,7 @@ void main() {
               preferences: FakePreferencesStore(),
             ),
             platform: FakeStartCountdownPlatform(),
+            healthHeartRate: createTestHealthHeartRate(),
           ),
           readAudioAnnouncementSettings: AudioAnnouncementSettings.defaults,
           readSplitSettings: () => const SplitSettings(),
@@ -92,4 +95,71 @@ void main() {
     expect(find.text('Uploading'), findsNothing);
     expect(find.text('Uploaded'), findsOneWidget);
   });
+
+  for (final accepts in [true, false]) {
+    testWidgets('the first start asks about heart rate from Apple Health, '
+        'answered with $accepts', (tester) async {
+      final l10n = AppLocalizationsEn();
+      final location = FakeLocationPlatformAdapter();
+      addTearDown(location.close);
+      final countdownSettings = StartCountdownSettingsRepository(
+        preferences: FakePreferencesStore(),
+      );
+      await countdownSettings.setSeconds(0);
+      final heartRate = createTestHealthHeartRate(
+        canReadLive: () async => true,
+      );
+      final controller = createTestRecordingController(
+        recordingService: ActivityRecordingService(
+          locationService: LocationService(platformAdapter: location),
+          recorder: GeolocatorActivityLocationRecorder(
+            store: InMemoryActiveActivityStore(),
+            positions: location.positions,
+          ),
+        ),
+        healthHeartRate: heartRate,
+      );
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        TestScaffoldApp(
+          child: ActivityRecordingOverlay(
+            controller: controller,
+            createStartController: () => RecordingStartController(
+              recording: controller,
+              countdownSettings: countdownSettings,
+              platform: FakeStartCountdownPlatform(),
+              healthHeartRate: heartRate,
+            ),
+            readAudioAnnouncementSettings: AudioAnnouncementSettings.defaults,
+            readSplitSettings: () => const SplitSettings(),
+            readFavoriteActivityTypes: () =>
+                FavoriteActivityTypes.defaults.types,
+            historyBuilder: (_) => const SizedBox(),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('activityStartButton')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(l10n.activityHealthHeartRateQuestionMessage),
+        findsOneWidget,
+      );
+      expect(controller.state.status, ActivityRecordingStatus.idle);
+
+      await tester.tap(
+        find.text(
+          accepts
+              ? l10n.activityHealthHeartRateQuestionAccept
+              : l10n.activityHealthHeartRateQuestionDecline,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(await heartRate.needsChoice(), isFalse);
+      expect(await heartRate.isEnabled(), accepts);
+      expect(controller.state.status, ActivityRecordingStatus.recording);
+    });
+  }
 }

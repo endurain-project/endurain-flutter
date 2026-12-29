@@ -46,6 +46,7 @@
 		2A0000000000000000000002 /* RecorderSessionCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A0000000000000000000001 /* RecorderSessionCommands.swift */; };
 		AA00000000000000000000E2 /* LiveLocationSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000E1 /* LiveLocationSource.swift */; };
 		AA00000000000000000000F6 /* CoreLocationActivityRecorder+AutoPause.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000F5 /* CoreLocationActivityRecorder+AutoPause.swift */; };
+		AA00000000000000000000F8 /* CoreLocationActivityRecorder+HeartRate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000F7 /* CoreLocationActivityRecorder+HeartRate.swift */; };
 		AA00000000000000000000BD /* AnnouncementDistanceFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AD /* AnnouncementDistanceFilterTests.swift */; };
 		AA00000000000000000000BE /* AnnouncementThresholdCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AE /* AnnouncementThresholdCalculatorTests.swift */; };
 		AA00000000000000000000BF /* AnnouncementSpeechBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AF /* AnnouncementSpeechBuilderTests.swift */; };
@@ -326,6 +327,7 @@
 		2A0000000000000000000001 /* RecorderSessionCommands.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/RecorderSessionCommands.swift; sourceTree = "<group>"; };
 		AA00000000000000000000E1 /* LiveLocationSource.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/LiveLocationSource.swift; sourceTree = "<group>"; };
 		AA00000000000000000000F5 /* CoreLocationActivityRecorder+AutoPause.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Activity/CoreLocationActivityRecorder+AutoPause.swift"; sourceTree = "<group>"; };
+		AA00000000000000000000F7 /* CoreLocationActivityRecorder+HeartRate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Activity/CoreLocationActivityRecorder+HeartRate.swift"; sourceTree = "<group>"; };
 		AA00000000000000000000AD /* AnnouncementDistanceFilterTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementDistanceFilterTests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000AE /* AnnouncementThresholdCalculatorTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementThresholdCalculatorTests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000AF /* AnnouncementSpeechBuilderTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementSpeechBuilderTests.swift; sourceTree = "<group>"; };
@@ -599,6 +601,7 @@
 				1C0000000000000000000013 /* CoreLocationActivityRecorder+Authorization.swift */,
 				1C0000000000000000000011 /* ActivityRecorderPipeline.swift */,
 				AA00000000000000000000F5 /* CoreLocationActivityRecorder+AutoPause.swift */,
+				AA00000000000000000000F7 /* CoreLocationActivityRecorder+HeartRate.swift */,
 				AA00000000000000000000C5 /* AnnouncementStateCache.swift */,
 				AA00000000000000000000CD /* HealthKitHeartRateMonitor.swift */,
 				AA00000000000000000000F1 /* HeartRateSeriesChannel.swift */,
@@ -1097,6 +1100,7 @@
 				1C0000000000000000000014 /* CoreLocationActivityRecorder+Authorization.swift in Sources */,
 				1C0000000000000000000012 /* ActivityRecorderPipeline.swift in Sources */,
 				AA00000000000000000000F6 /* CoreLocationActivityRecorder+AutoPause.swift in Sources */,
+				AA00000000000000000000F8 /* CoreLocationActivityRecorder+HeartRate.swift in Sources */,
 				AA00000000000000000000C4 /* AnnouncementStateCache.swift in Sources */,
 				AA00000000000000000000CC /* HealthKitHeartRateMonitor.swift in Sources */,
 				AA00000000000000000000F2 /* HeartRateSeriesChannel.swift in Sources */,

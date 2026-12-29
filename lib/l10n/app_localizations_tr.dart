@@ -887,6 +887,27 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel => 'Apple Sağlık\'tan nabız';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'AirPods Pro 3 gibi aygıtlardan nabzı kaydeder. Bu durumda kayıt başlatmak, başka bir uygulamada devam eden antrenmanı bitirir. Bluetooth nabız sensörü bağlıyken kullanılmaz.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Apple Sağlık\'taki nabız kullanılsın mı?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Böylece AirPods Pro 3 gibi aygıtlardan nabız kaydedilir. iOS buna yalnızca Endurain bir antrenman yürütürken izin verir ve bu, başka bir uygulamada devam eden antrenmanı bitirir. Bunu daha sonra Ayarlar > Sensörler bölümünden değiştirebilirsiniz.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Nabzı kullan';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Kullanma';
+
+  @override
   String get activityAutoPausedIndicator => 'Otomatik duraklatıldı';
 
   @override

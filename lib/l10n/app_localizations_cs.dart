@@ -902,6 +902,27 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel => 'Tep z Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Zaznamenává tep ze zařízení, jako jsou AirPods Pro 3. Spuštění záznamu pak ukončí trénink běžící v jiné aplikaci. Nepoužívá se, když je připojený snímač tepu Bluetooth.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Používat tep z Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Zaznamená se tak tep ze zařízení, jako jsou AirPods Pro 3. iOS to dovoluje jen tehdy, když v Endurainu běží trénink, čímž se ukončí trénink běžící v jiné aplikaci. Později to můžete změnit v Nastavení > Senzory.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Používat tep';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Nepoužívat';
+
+  @override
   String get activityAutoPausedIndicator => 'Automatická pauza';
 
   @override

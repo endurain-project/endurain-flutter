@@ -167,6 +167,17 @@ class _ActivityRecordingOverlayState extends State<ActivityRecordingOverlay> {
     }
   }
 
+  Future<bool?> _askHealthHeartRate() {
+    final l10n = AppLocalizations.of(context)!;
+    return DialogUtils.showChoiceDialog(
+      context,
+      title: l10n.activityHealthHeartRateQuestionTitle,
+      message: l10n.activityHealthHeartRateQuestionMessage,
+      confirmText: l10n.activityHealthHeartRateQuestionAccept,
+      cancelText: l10n.activityHealthHeartRateQuestionDecline,
+    );
+  }
+
   Future<void> _startActivity(ActivityType type) async {
     final l10n = AppLocalizations.of(context)!;
     final measurementSystem = context.currentMeasurementSystem;
@@ -192,6 +203,7 @@ class _ActivityRecordingOverlayState extends State<ActivityRecordingOverlay> {
           now: widget.countdownClock,
           onCue: onCue,
         ),
+        askHealthHeartRate: _askHealthHeartRate,
       );
     } on AppException catch (error) {
       if (mounted) {

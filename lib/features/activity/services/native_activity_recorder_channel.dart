@@ -167,6 +167,7 @@ class NativeActivityRecorderChannel
         },
         'autoPauseEnabled': request.autoPauseConfig.enabled,
         'autoPauseDelaySeconds': request.autoPauseConfig.pauseDelay.inSeconds,
+        'healthHeartRateEnabled': request.healthHeartRateEnabled,
         if (request.audioAnnouncementConfig != null)
           'audioAnnouncements': request.audioAnnouncementConfig!.toChannelMap(),
       },

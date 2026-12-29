@@ -897,6 +897,27 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel => 'Pulss no Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Ieraksta pulsu no tādām ierīcēm kā AirPods Pro 3. Sākot ierakstu, tiek pabeigts citā lietotnē notiekošais treniņš. Netiek izmantots, kamēr ir pievienots Bluetooth pulsa sensors.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Vai izmantot pulsu no Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Tā tiek ierakstīts pulss no tādām ierīcēm kā AirPods Pro 3. iOS to atļauj tikai tad, kad Endurain notiek treniņš, un tas pabeidz citā lietotnē notiekošo treniņu. Vēlāk to varat mainīt šeit: Iestatījumi > Sensori.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Izmantot pulsu';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Neizmantot';
+
+  @override
   String get activityAutoPausedIndicator => 'Automātiski pauzēts';
 
   @override

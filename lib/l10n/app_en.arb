@@ -1127,6 +1127,30 @@
       }
     }
   },
+  "activityHealthHeartRateToggleLabel": "Heart rate from Apple Health",
+  "@activityHealthHeartRateToggleLabel": {
+    "description": "Switch that lets recordings read heart rate from Apple Health - Used in: health_heart_rate_setting.dart"
+  },
+  "activityHealthHeartRateToggleDescription": "Records heart rate from devices such as AirPods Pro 3. Starting a recording then ends a workout running in another app. Not used while a Bluetooth heart rate sensor is connected.",
+  "@activityHealthHeartRateToggleDescription": {
+    "description": "Description of the switch for heart rate from Apple Health; the devices are ones that only share heart rate through Apple Health - Used in: health_heart_rate_setting.dart"
+  },
+  "activityHealthHeartRateQuestionTitle": "Use heart rate from Apple Health?",
+  "@activityHealthHeartRateQuestionTitle": {
+    "description": "Title of the one-time question before the first recording that could use heart rate from Apple Health - Used in: activity_recording_overlay.dart"
+  },
+  "activityHealthHeartRateQuestionMessage": "This records heart rate from devices such as AirPods Pro 3. iOS only allows it while Endurain runs a workout, which ends any workout running in another app. You can change this later in Settings > Sensors.",
+  "@activityHealthHeartRateQuestionMessage": {
+    "description": "Text of the one-time question about heart rate from Apple Health; the path at the end names settingsTab and sensorsTitle - Used in: activity_recording_overlay.dart"
+  },
+  "activityHealthHeartRateQuestionAccept": "Use heart rate",
+  "@activityHealthHeartRateQuestionAccept": {
+    "description": "Button that turns on heart rate from Apple Health - Used in: activity_recording_overlay.dart"
+  },
+  "activityHealthHeartRateQuestionDecline": "Don't use",
+  "@activityHealthHeartRateQuestionDecline": {
+    "description": "Button that leaves heart rate from Apple Health off - Used in: activity_recording_overlay.dart"
+  },
   "activityAutoPausedIndicator": "Auto-paused",
   "@activityAutoPausedIndicator": {
     "description": "Indicator shown on the recording screen while auto-paused - Used in: activity_recording_controls.dart"

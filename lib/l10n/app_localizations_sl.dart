@@ -903,6 +903,28 @@ class AppLocalizationsSl extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel =>
+      'Srčni utrip iz Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Snema srčni utrip iz naprav, kot so AirPods Pro 3. Začetek snemanja nato konča trening, ki poteka v drugi aplikaciji. Ne uporablja se, dokler je povezan senzor srčnega utripa Bluetooth.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Želite uporabiti srčni utrip iz Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Tako se snema srčni utrip iz naprav, kot so AirPods Pro 3. iOS to dovoli samo, ko v Endurainu poteka trening, to pa konča trening, ki poteka v drugi aplikaciji. To lahko pozneje spremenite v Nastavitve > Senzorji.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Uporabi srčni utrip';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Ne uporabi';
+
+  @override
   String get activityAutoPausedIndicator => 'Samodejno prekinjeno';
 
   @override

@@ -11,6 +11,7 @@ import 'package:endurain/features/activity/services/activity_finalizer.dart';
 import 'package:endurain/features/activity/services/activity_gpx_builder.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
+import 'package:endurain/features/activity/services/health_heart_rate_policy.dart';
 import 'package:endurain/features/activity/services/local_activity_summary_builder.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_publisher.dart';
 
@@ -27,6 +28,7 @@ ActivityRecordingController createTestRecordingController({
   ActivityRetentionSettingsRepository? retentionSettingsRepository,
   AutoPauseSettingsRepository? autoPauseSettingsRepository,
   RecordingScreenSettingsRepository? recordingScreenSettings,
+  HealthHeartRatePolicy? healthHeartRate,
   Future<bool> Function()? isUploadAuthorized,
   Future<ConnectionProfile?> Function()? activeConnectionProfile,
   DiagnosticsRecorder? diagnostics,
@@ -55,6 +57,7 @@ ActivityRecordingController createTestRecordingController({
     ),
     autoPauseSettingsRepository: autoPauseSettingsRepository,
     recordingScreenSettings: recordingScreenSettings,
+    healthHeartRate: healthHeartRate,
     activeConnectionProfile: activeConnectionProfile,
     localActivityIdProvider: localActivityIdProvider,
     liveActivity: liveActivity,

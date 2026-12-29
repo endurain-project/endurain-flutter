@@ -15,6 +15,7 @@ import 'package:endurain/features/activity/models/split_settings.dart';
 import 'package:endurain/features/activity/repositories/start_countdown_settings_repository.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
+import 'package:endurain/features/activity/services/health_heart_rate_policy.dart';
 import 'package:endurain/features/activity/services/start_countdown.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +24,7 @@ import '../../../helpers/fake_location_platform_adapter.dart';
 import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/fake_start_countdown_platform.dart';
 import '../../../helpers/geolocator_activity_location_recorder.dart';
+import '../../../helpers/health_heart_rate_factory.dart';
 import '../../../helpers/in_memory_active_activity_store.dart';
 import '../../../helpers/recording_controller_factory.dart';
 
@@ -90,10 +92,13 @@ void main() {
     bool voice = true,
     LocationAccess permission = LocationAccess.whileInUse,
     bool Function()? accountReadable,
+    HealthHeartRatePolicy? healthHeartRate,
   }) async {
     final location = FakeLocationPlatformAdapter(permission: permission);
     recorder = _Recorder(location);
+    final heartRate = healthHeartRate ?? createTestHealthHeartRate();
     recording = createTestRecordingController(
+      healthHeartRate: heartRate,
       recordingService: ActivityRecordingService(
         locationService: LocationService(platformAdapter: location),
         recorder: recorder,
@@ -112,6 +117,7 @@ void main() {
       recording: recording,
       countdownSettings: settings,
       platform: platform,
+      healthHeartRate: heartRate,
     );
     addTearDown(() async {
       if (recording.state.isActive) await recording.discard();
@@ -123,12 +129,14 @@ void main() {
 
   Future<void> start(
     RecordingStartController controller,
-    _Countdown countdown,
-  ) => controller.start(
+    _Countdown countdown, {
+    HealthHeartRateQuestion? askHealthHeartRate,
+  }) => controller.start(
     ActivityType.ride,
     announcements: _announcements,
     startedMessage: _startedMessage,
     showCountdown: countdown.show,
+    askHealthHeartRate: askHealthHeartRate ?? () => fail('Nothing to ask'),
   );
 
   group('RecordingStartController', () {
@@ -316,6 +324,102 @@ void main() {
 
       expect(recorder.request, isNull);
       expect(platform.warmUpsEnded, 1);
+    });
+
+    group('heart rate from Apple Health', () {
+      for (final choice in [true, false]) {
+        test(
+          'is asked about once and then follows the answer $choice',
+          () async {
+            final preferences = FakePreferencesStore();
+            final platform = FakeStartCountdownPlatform();
+            final controller = await build(
+              platform,
+              countdown: false,
+              healthHeartRate: createTestHealthHeartRate(
+                preferences: preferences,
+                canReadLive: () async => true,
+              ),
+            );
+            addTearDown(controller.dispose);
+            var questions = 0;
+            Future<bool?> ask() async {
+              questions++;
+              // Settled before the permission prompt and the recording.
+              expect(platform.notificationRequests, 0);
+              expect(recorder.request, isNull);
+              return choice;
+            }
+
+            await start(controller, _Countdown(), askHealthHeartRate: ask);
+
+            expect(questions, 1);
+            expect(recorder.request?.healthHeartRateEnabled, choice);
+
+            await recording.discard();
+            await start(controller, _Countdown());
+            expect(recorder.request?.healthHeartRateEnabled, choice);
+          },
+        );
+      }
+
+      test('stays off and is asked again when the question was left '
+          'unanswered or the answer could not be saved', () async {
+        final preferences = FakePreferencesStore();
+        final controller = await build(
+          FakeStartCountdownPlatform(),
+          countdown: false,
+          healthHeartRate: createTestHealthHeartRate(
+            preferences: preferences,
+            canReadLive: () async => true,
+          ),
+        );
+        addTearDown(controller.dispose);
+
+        await start(
+          controller,
+          _Countdown(),
+          askHealthHeartRate: () async => null,
+        );
+        expect(recording.state.status, ActivityRecordingStatus.recording);
+        expect(recorder.request?.healthHeartRateEnabled, isFalse);
+        await recording.discard();
+
+        preferences.failWrites = true;
+        var questions = 0;
+        await start(
+          controller,
+          _Countdown(),
+          askHealthHeartRate: () async {
+            questions++;
+            return true;
+          },
+        );
+        expect(questions, 1);
+        expect(recording.state.status, ActivityRecordingStatus.recording);
+        expect(recorder.request?.healthHeartRateEnabled, isFalse);
+      });
+
+      test('does not record once disposed during the question', () async {
+        final controller = await build(
+          FakeStartCountdownPlatform(),
+          countdown: false,
+          healthHeartRate: createTestHealthHeartRate(
+            canReadLive: () async => true,
+          ),
+        );
+
+        await start(
+          controller,
+          _Countdown(),
+          askHealthHeartRate: () async {
+            controller.dispose();
+            return true;
+          },
+        );
+
+        expect(recorder.request, isNull);
+      });
     });
   });
 }

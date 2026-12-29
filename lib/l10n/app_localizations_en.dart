@@ -887,6 +887,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel =>
+      'Heart rate from Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Records heart rate from devices such as AirPods Pro 3. Starting a recording then ends a workout running in another app. Not used while a Bluetooth heart rate sensor is connected.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Use heart rate from Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'This records heart rate from devices such as AirPods Pro 3. iOS only allows it while Endurain runs a workout, which ends any workout running in another app. You can change this later in Settings > Sensors.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Use heart rate';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Don\'t use';
+
+  @override
   String get activityAutoPausedIndicator => 'Auto-paused';
 
   @override

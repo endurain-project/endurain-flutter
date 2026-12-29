@@ -1,5 +1,6 @@
 import 'package:endurain/app/app_services.dart';
 import 'package:endurain/features/activity/controllers/auto_pause_settings_controller.dart';
+import 'package:endurain/features/activity/controllers/health_heart_rate_settings_controller.dart';
 import 'package:endurain/features/activity/controllers/recording_screen_settings_controller.dart';
 import 'package:endurain/features/activity/controllers/recording_start_controller.dart';
 import 'package:endurain/features/activity/controllers/start_countdown_settings_controller.dart';
@@ -12,6 +13,7 @@ import 'package:endurain/features/activity/screens/recording_screen_settings_scr
 import 'package:endurain/features/activity/screens/split_settings_screen.dart';
 import 'package:endurain/features/activity/screens/start_countdown_settings_screen.dart';
 import 'package:endurain/features/activity/widgets/activity_recording_overlay.dart';
+import 'package:endurain/features/activity/widgets/health_heart_rate_setting.dart';
 import 'package:endurain/features/auth/controllers/account_deletion_controller.dart';
 import 'package:endurain/features/auth/controllers/auth_session_controller.dart';
 import 'package:endurain/features/auth/controllers/login_controller.dart';
@@ -77,6 +79,7 @@ class AppScreens {
               recording: controller,
               countdownSettings: activity.startCountdownSettings,
               platform: activity.startCountdownPlatform,
+              healthHeartRate: activity.healthHeartRate,
             ),
             readAudioAnnouncementSettings: () =>
                 activity.audioAnnouncementSettingsController.settings,
@@ -279,6 +282,11 @@ class AppScreens {
         powerService: sensors.power,
         cadenceService: sensors.cadence,
         openAppSettings: infra.location.openAppSettings,
+        heartRateSetting: HealthHeartRateSetting(
+          createController: () => HealthHeartRateSettingsController(
+            policy: activity.healthHeartRate,
+          ),
+        ),
       ),
       health: healthAccess,
       healthSync: healthSync,

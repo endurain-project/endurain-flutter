@@ -41,6 +41,7 @@ import '../../../helpers/fake_location_platform_adapter.dart';
 import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/fake_start_countdown_platform.dart';
 import '../../../helpers/geolocator_activity_location_recorder.dart';
+import '../../../helpers/health_heart_rate_factory.dart';
 import '../../../helpers/in_memory_active_activity_store.dart';
 import '../../../helpers/recording_controller_factory.dart';
 import '../../../helpers/widget_test_app.dart';
@@ -774,6 +775,7 @@ void main() {
                     recording: controller,
                     countdownSettings: countdownSettings,
                     platform: countdownPlatform,
+                    healthHeartRate: createTestHealthHeartRate(),
                   ),
                   readAudioAnnouncementSettings:
                       AudioAnnouncementSettings.defaults,
@@ -864,6 +866,7 @@ void main() {
                       recording: controller,
                       countdownSettings: countdownSettings,
                       platform: countdownPlatform,
+                      healthHeartRate: createTestHealthHeartRate(),
                     ),
                     readAudioAnnouncementSettings:
                         AudioAnnouncementSettings.defaults,
@@ -932,6 +935,7 @@ void main() {
                     recording: controller,
                     countdownSettings: countdownSettings,
                     platform: countdownPlatform,
+                    healthHeartRate: createTestHealthHeartRate(),
                   ),
                   readAudioAnnouncementSettings:
                       AudioAnnouncementSettings.defaults,
@@ -1008,6 +1012,7 @@ void main() {
                             recording: controller,
                             countdownSettings: countdownSettings,
                             platform: countdownPlatform,
+                            healthHeartRate: createTestHealthHeartRate(),
                           ),
                           readAudioAnnouncementSettings:
                               AudioAnnouncementSettings.defaults,
@@ -1072,6 +1077,7 @@ void main() {
                     recording: controller,
                     countdownSettings: countdownSettings,
                     platform: countdownPlatform,
+                    healthHeartRate: createTestHealthHeartRate(),
                   ),
                   readAudioAnnouncementSettings:
                       AudioAnnouncementSettings.defaults,
@@ -1431,6 +1437,7 @@ Widget _defaultOverlay(
         preferences: FakePreferencesStore(),
       ),
       platform: FakeStartCountdownPlatform(),
+      healthHeartRate: createTestHealthHeartRate(),
     ),
     readAudioAnnouncementSettings: AudioAnnouncementSettings.defaults,
     readSplitSettings: _defaultSplitSettings,

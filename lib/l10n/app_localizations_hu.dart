@@ -904,6 +904,27 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel => 'Pulzus az Apple Healthből';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Olyan eszközök pulzusadatait rögzíti, mint az AirPods Pro 3. A rögzítés indítása ilyenkor befejezi a más alkalmazásban futó edzést. Nem használja, amíg Bluetooth-pulzusérzékelő csatlakozik.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Használja az Apple Health pulzusadatait?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Így olyan eszközök pulzusadatai rögzíthetők, mint az AirPods Pro 3. Az iOS ezt csak akkor engedi, amikor az Endurainben edzés fut, ez pedig befejezi a más alkalmazásban futó edzést. Később itt módosítható: Beállítások > Érzékelők.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Pulzus használata';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Ne használja';
+
+  @override
   String get activityAutoPausedIndicator => 'Automatikusan szüneteltetve';
 
   @override

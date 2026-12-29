@@ -892,6 +892,27 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel => 'Puls fra Apple Helse';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Tar opp puls fra enheter som AirPods Pro 3. Når du starter et opptak, avsluttes en økt som er i gang i en annen app. Brukes ikke mens en Bluetooth-pulsmåler er tilkoblet.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Vil du bruke puls fra Apple Helse?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Da tas pulsen opp fra enheter som AirPods Pro 3. iOS tillater det bare mens Endurain kjører en økt, og det avslutter en økt som er i gang i en annen app. Du kan endre dette senere i Innstillinger > Sensorer.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Bruk puls';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Ikke bruk';
+
+  @override
   String get activityAutoPausedIndicator => 'Automatisk pause';
 
   @override

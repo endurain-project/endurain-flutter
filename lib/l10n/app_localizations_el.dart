@@ -913,6 +913,28 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel =>
+      'Καρδιακός ρυθμός από το Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Καταγράφει τον καρδιακό ρυθμό από συσκευές όπως τα AirPods Pro 3. Η έναρξη μιας καταγραφής τερματίζει τότε την προπόνηση που εκτελείται σε άλλη εφαρμογή. Δεν χρησιμοποιείται όσο είναι συνδεδεμένος αισθητήρας καρδιακών παλμών Bluetooth.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Χρήση καρδιακού ρυθμού από το Apple Health;';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Έτσι καταγράφεται ο καρδιακός ρυθμός από συσκευές όπως τα AirPods Pro 3. Το iOS το επιτρέπει μόνο όσο το Endurain εκτελεί μια προπόνηση, κάτι που τερματίζει κάθε προπόνηση που εκτελείται σε άλλη εφαρμογή. Μπορείτε να το αλλάξετε αργότερα στις Ρυθμίσεις > Αισθητήρες.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Χρήση καρδιακού ρυθμού';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Να μη χρησιμοποιηθεί';
+
+  @override
   String get activityAutoPausedIndicator => 'Αυτόματη παύση';
 
   @override

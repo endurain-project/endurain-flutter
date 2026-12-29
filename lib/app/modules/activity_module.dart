@@ -23,6 +23,7 @@ import 'package:endurain/features/activity/repositories/activity_retention_setti
 import 'package:endurain/features/activity/repositories/audio_announcement_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/favorite_activity_types_repository.dart';
+import 'package:endurain/features/activity/repositories/health_heart_rate_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/repositories/recording_screen_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/split_settings_repository.dart';
@@ -35,6 +36,7 @@ import 'package:endurain/features/activity/services/activity_upload_file.dart';
 import 'package:endurain/features/activity/services/activity_upload_queue.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
 import 'package:endurain/features/activity/services/audio_announcement_preview_adapter.dart';
+import 'package:endurain/features/activity/services/health_heart_rate_policy.dart';
 import 'package:endurain/features/activity/services/local_activity_file_storage.dart';
 import 'package:endurain/features/activity/services/local_activity_summary_builder.dart';
 import 'package:endurain/features/activity/services/native_activity_recorder_channel.dart';
@@ -63,13 +65,15 @@ class ActivityModule {
     Future<void> Function(LocalActivityRecord record)? queueHealthSave,
     Future<bool> Function(String recordId)? isFileStillNeeded,
     Future<void> Function()? onRecordingStored,
+    required Future<bool> Function() canSaveWorkouts,
   }) : _infra = infra,
        _auth = auth,
        _sensors = sensors,
        _reconcileProfile = reconcileProfile,
        _queueHealthSave = queueHealthSave,
        _isFileStillNeeded = isFileStillNeeded,
-       _onRecordingStored = onRecordingStored;
+       _onRecordingStored = onRecordingStored,
+       _canSaveWorkouts = canSaveWorkouts;
 
   final AppInfrastructure _infra;
   final AuthModule _auth;
@@ -86,6 +90,10 @@ class ActivityModule {
   final Future<void> Function(LocalActivityRecord record)? _queueHealthSave;
   final Future<bool> Function(String recordId)? _isFileStillNeeded;
   final Future<void> Function()? _onRecordingStored;
+
+  /// Whether the health feature may save workouts, the access a workout
+  /// session on the iPhone needs too.
+  final Future<bool> Function() _canSaveWorkouts;
 
   Future<Map<String, dynamic>> _fetchServerActivity(
     String activityId, {
@@ -207,6 +215,18 @@ class ActivityModule {
   late final AutoPauseSettingsRepository autoPauseSettings =
       AutoPauseSettingsRepository(preferences: _infra.preferences);
 
+  /// Whether recordings on this iPhone read heart rate from Apple Health.
+  late final HealthHeartRatePolicy healthHeartRate = HealthHeartRatePolicy(
+    settings: HealthHeartRateSettingsRepository(
+      preferences: _infra.preferences,
+    ),
+    canReadLive: () async =>
+        defaultTargetPlatform == TargetPlatform.iOS &&
+        await _infra.deviceInfo.iosMajorVersion() >= 26 &&
+        await _canSaveWorkouts(),
+    isSensorConnected: () => _sensors.heartRate.isConnected,
+  );
+
   late final StartCountdownSettingsRepository startCountdownSettings =
       StartCountdownSettingsRepository(preferences: _infra.preferences);
 
@@ -251,6 +271,7 @@ class ActivityModule {
       ),
       autoPauseSettingsRepository: autoPauseSettings,
       recordingScreenSettings: recordingScreenSettings,
+      healthHeartRate: healthHeartRate,
       activeConnectionProfile: _auth.session.getConnectionProfile,
       liveActivity: RecordingLiveActivityPublisher(
         // The native recorders show it: iOS on its Live Activity, Android in

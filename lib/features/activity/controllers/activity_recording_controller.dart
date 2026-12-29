@@ -13,6 +13,7 @@ import 'package:endurain/features/activity/models/recording_screen_view.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/recording_screen_settings_repository.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
+import 'package:endurain/features/activity/services/health_heart_rate_policy.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_adapter.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_publisher.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
@@ -25,6 +26,7 @@ class ActivityRecordingController extends SafeNotifier {
     required this.finished,
     this._autoPauseSettingsRepository,
     this._recordingScreenSettings,
+    this._healthHeartRate,
     Future<ConnectionProfile?> Function()? activeConnectionProfile,
     String Function()? localActivityIdProvider,
     RecordingLiveActivityPublisher? liveActivity,
@@ -48,6 +50,7 @@ class ActivityRecordingController extends SafeNotifier {
   final FinishedRecordingController finished;
   final AutoPauseSettingsRepository? _autoPauseSettingsRepository;
   final RecordingScreenSettingsRepository? _recordingScreenSettings;
+  final HealthHeartRatePolicy? _healthHeartRate;
   final Future<ConnectionProfile?> Function() _activeConnectionProfile;
   final String Function() _localActivityIdProvider;
   final RecordingLiveActivityPublisher _liveActivity;
@@ -130,6 +133,9 @@ class ActivityRecordingController extends SafeNotifier {
         await autoPauseRepository.getConfigOrDefault(),
       );
     }
+    _recordingService.configureHealthHeartRate(
+      enabled: await _healthHeartRate?.isUsed() ?? false,
+    );
     _screenView = await _preferredScreenView();
     await _recordingService.start(
       activityType: _selectedActivityType,

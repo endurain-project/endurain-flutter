@@ -111,6 +111,7 @@ export 'package:endurain/features/activity/controllers/audio_announcement_settin
 export 'package:endurain/features/activity/controllers/auto_pause_settings_controller.dart';
 export 'package:endurain/features/activity/controllers/favorite_activity_types_controller.dart';
 export 'package:endurain/features/activity/controllers/finished_recording_controller.dart';
+export 'package:endurain/features/activity/controllers/health_heart_rate_settings_controller.dart';
 export 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 export 'package:endurain/features/activity/controllers/recording_screen_settings_controller.dart';
 export 'package:endurain/features/activity/controllers/recording_start_controller.dart';
@@ -144,6 +145,7 @@ export 'package:endurain/features/activity/repositories/activity_retention_setti
 export 'package:endurain/features/activity/repositories/audio_announcement_settings_repository.dart';
 export 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
 export 'package:endurain/features/activity/repositories/favorite_activity_types_repository.dart';
+export 'package:endurain/features/activity/repositories/health_heart_rate_settings_repository.dart';
 export 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 export 'package:endurain/features/activity/repositories/local_activity_store.dart';
 export 'package:endurain/features/activity/repositories/recording_screen_settings_repository.dart';
@@ -177,6 +179,7 @@ export 'package:endurain/features/activity/services/audio_announcement_preview_a
 export 'package:endurain/features/activity/services/geo_distance.dart';
 export 'package:endurain/features/activity/services/gpx_route_parser.dart';
 export 'package:endurain/features/activity/services/gpx_track_cleaner.dart';
+export 'package:endurain/features/activity/services/health_heart_rate_policy.dart';
 export 'package:endurain/features/activity/services/ingestion_job_poller.dart';
 export 'package:endurain/features/activity/services/live_recording_session.dart';
 export 'package:endurain/features/activity/services/local_activity_file_storage.dart';
@@ -220,6 +223,7 @@ export 'package:endurain/features/activity/widgets/activity_stop_confirmation_di
 export 'package:endurain/features/activity/widgets/activity_type_label.dart';
 export 'package:endurain/features/activity/widgets/activity_type_picker.dart';
 export 'package:endurain/features/activity/widgets/activity_upload_status_panel.dart';
+export 'package:endurain/features/activity/widgets/health_heart_rate_setting.dart';
 export 'package:endurain/features/activity/widgets/local_activity_delete_dialog.dart';
 export 'package:endurain/features/activity/widgets/recording_stats_view.dart';
 export 'package:endurain/features/activity/widgets/start_countdown_dialog.dart';

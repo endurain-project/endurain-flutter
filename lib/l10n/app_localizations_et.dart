@@ -895,6 +895,27 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel => 'Pulss Apple Healthist';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Salvestab pulsi seadmetest nagu AirPods Pro 3. Salvestamise alustamine lõpetab siis teises rakenduses käiva treeningu. Ei kasutata, kui Bluetooth-pulsiandur on ühendatud.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Kas kasutada Apple Healthi pulssi?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Nii salvestatakse pulss seadmetest nagu AirPods Pro 3. iOS lubab seda ainult siis, kui Endurainis käib treening, ja see lõpetab teises rakenduses käiva treeningu. Saad seda hiljem muuta: Sätted > Andurid.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Kasuta pulssi';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Ära kasuta';
+
+  @override
   String get activityAutoPausedIndicator => 'Automaatselt peatatud';
 
   @override

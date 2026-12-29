@@ -905,6 +905,28 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel =>
+      'Puls iz aplikacije Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Snima puls s uređaja kao što su AirPods Pro 3. Pokretanje snimanja tada završava trening koji je u tijeku u drugoj aplikaciji. Ne koristi se dok je povezan Bluetooth senzor pulsa.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Koristiti puls iz aplikacije Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Tako se snima puls s uređaja kao što su AirPods Pro 3. iOS to dopušta samo dok je u Endurainu trening u tijeku, a to završava trening u drugoj aplikaciji. To kasnije možete promijeniti u Postavke > Senzori.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Koristi puls';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Ne koristi';
+
+  @override
   String get activityAutoPausedIndicator => 'Automatski pauzirano';
 
   @override

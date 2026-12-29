@@ -45,7 +45,7 @@ final class CoreLocationActivityRecorder:
     let manager: CLLocationManager
     private let locationSource: LiveLocationSource
     let announcements: ActivityAnnouncementController
-    private let heartRateMonitor: HealthKitHeartRateMonitor
+    let heartRateMonitor: HealthKitHeartRateMonitor
 
     var store: ActiveActivityStore {
         return pipeline.store
@@ -98,38 +98,8 @@ final class CoreLocationActivityRecorder:
         self.stationaryAutoPause = PipelineTimer(pipeline: pipeline)
         super.init()
         announcements.isCollecting = { [weak self] in self?.isCollecting ?? false }
-        // HealthKit readings join the sensor log, so Dart matches the nearest
-        // reading to each point, and go to Dart as they arrive, so it shows
-        // them live while standing still.
-        self.heartRateMonitor.onSample = { [weak self] bpm, date in
-            self?.pipeline.enqueue { [weak self] in
-                await self?.storeHeartRate(bpm, at: date)
-            }
-        }
+        observeHeartRateMonitor()
         manager.delegate = self
-    }
-
-    /// Stores a HealthKit reading and reports it. A write that fails stops
-    /// the recording, as it does for a point or a BLE reading.
-    private func storeHeartRate(_ bpm: Int, at date: Date) async {
-        guard isCollecting, let sessionId = await store.loadSession()?.localSessionId else {
-            return
-        }
-        let sample = RecordedSensorSampleData(
-            kind: "heartRate",
-            timestamp: IsoTime.format(date),
-            value: bpm
-        )
-        do {
-            try await store.appendSensorSample(sample, localSessionId: sessionId)
-        } catch ActiveActivityStore.SensorError.invalidSession {
-            // Paused: the reading belongs to no point.
-            return
-        } catch {
-            await stopAfterPersistenceFailure()
-            return
-        }
-        pipeline.events.emitSensorReading(sample, localSessionId: sessionId)
     }
 
     /// Starts (or resumes) location collection. Restores the last persisted
@@ -179,7 +149,9 @@ final class CoreLocationActivityRecorder:
         autoPauseDetector?.reset(movementAtMillis: nowMillis)
         markCollectionStarted(atMillis: nowMillis)
         nextPointOffset = snapshot.pointCount
-        heartRateMonitor.start(activityType: session?.activityType ?? "other")
+        if let session, session.healthHeartRateEnabled {
+            heartRateMonitor.start(activityType: session.activityType)
+        }
         isCollecting = true
     }
 

@@ -819,6 +819,26 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel => '来自 Apple 健康的心率';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      '记录 AirPods Pro 3 等设备的心率。此时开始记录会结束其他应用中正在进行的体能训练。连接蓝牙心率传感器时不使用。';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle => '要使用 Apple 健康中的心率吗？';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      '这样会记录 AirPods Pro 3 等设备的心率。iOS 仅在 Endurain 运行体能训练时允许这样做，而这会结束其他应用中正在进行的体能训练。你可以稍后在“设置”>“传感器”中更改。';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => '使用心率';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => '不使用';
+
+  @override
   String get activityAutoPausedIndicator => '自动暂停中';
 
   @override
@@ -2624,6 +2644,26 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds 秒';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel => '來自 Apple 健康的心率';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      '記錄 AirPods Pro 3 等裝置的心率。此時開始記錄會結束其他應用程式中正在進行的體能訓練。連接藍牙心率感測器時不使用。';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle => '要使用 Apple 健康中的心率嗎？';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      '這樣會記錄 AirPods Pro 3 等裝置的心率。iOS 只在 Endurain 執行體能訓練時允許這樣做，而這會結束其他應用程式中正在進行的體能訓練。你可以稍後在「設定」>「感測器」中更改。';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => '使用心率';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => '不使用';
 
   @override
   String get activityAutoPausedIndicator => '自動暫停中';

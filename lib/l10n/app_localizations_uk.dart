@@ -896,6 +896,27 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel => 'Пульс з Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Записує пульс із таких пристроїв, як AirPods Pro 3. Тоді початок запису завершує тренування, що триває в іншому застосунку. Не використовується, поки під\'єднано Bluetooth-датчик пульсу.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Використовувати пульс з Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Так записується пульс із таких пристроїв, як AirPods Pro 3. iOS дозволяє це лише тоді, коли в Endurain триває тренування, а це завершує тренування в іншому застосунку. Це можна змінити пізніше: Налаштування > Датчики.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Використовувати пульс';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Не використовувати';
+
+  @override
   String get activityAutoPausedIndicator => 'Автоматично призупинено';
 
   @override

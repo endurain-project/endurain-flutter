@@ -898,6 +898,27 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel => 'Syke Apple Healthista';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Tallentaa sykkeen esimerkiksi AirPods Pro 3 -kuulokkeista. Tallennuksen aloittaminen päättää silloin toisessa sovelluksessa käynnissä olevan treenin. Ei käytössä, kun Bluetooth-sykeanturi on yhdistetty.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Käytetäänkö Apple Healthin sykettä?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Näin tallennetaan syke esimerkiksi AirPods Pro 3 -kuulokkeista. iOS sallii sen vain, kun Endurainissa on treeni käynnissä, ja se päättää toisessa sovelluksessa käynnissä olevan treenin. Voit muuttaa tätä myöhemmin kohdassa Asetukset > Anturit.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Käytä sykettä';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Älä käytä';
+
+  @override
   String get activityAutoPausedIndicator => 'Automaattisesti keskeytetty';
 
   @override

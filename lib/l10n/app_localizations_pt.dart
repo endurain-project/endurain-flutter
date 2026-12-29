@@ -903,6 +903,28 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel =>
+      'Frequência cardíaca do Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Grava a frequência cardíaca de dispositivos como os AirPods Pro 3. Iniciar uma gravação termina então o treino em curso noutra app. Não é usada enquanto estiver ligado um sensor de frequência cardíaca Bluetooth.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Usar a frequência cardíaca do Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Assim é gravada a frequência cardíaca de dispositivos como os AirPods Pro 3. O iOS só o permite enquanto o Endurain executa um treino, o que termina qualquer treino em curso noutra app. Pode alterar esta escolha mais tarde em Configurações > Sensores.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Usar';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Não usar';
+
+  @override
   String get activityAutoPausedIndicator => 'Em pausa automática';
 
   @override

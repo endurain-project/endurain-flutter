@@ -57,6 +57,9 @@ class RecordingStartSequence {
   /// When the recorder pauses and resumes on its own.
   MovementAutoPauseConfig autoPause = const MovementAutoPauseConfig();
 
+  /// Whether an iPhone reads heart rate from Apple Health.
+  bool healthHeartRateEnabled = false;
+
   /// Starts recording [activityType] as [sessionId]. A start that fails shows
   /// in the session's state.
   Future<void> run({
@@ -96,6 +99,7 @@ class RecordingStartSequence {
         powerDeviceId: sensorDeviceIds[RecordedSensorKind.power],
         cadenceDeviceId: sensorDeviceIds[RecordedSensorKind.cadence],
         autoPauseConfig: autoPause,
+        healthHeartRateEnabled: healthHeartRateEnabled,
       ),
     );
   }

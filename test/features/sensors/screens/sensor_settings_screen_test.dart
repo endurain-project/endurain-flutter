@@ -12,6 +12,7 @@ import 'package:endurain/features/sensors/services/sensor_connection_adapter.dar
 import 'package:endurain/features/sensors/services/sensor_service.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_preferences_store.dart';
@@ -94,6 +95,7 @@ void main() {
           controller: controller,
           powerController: powerController,
           cadenceController: cadenceController,
+          heartRateSetting: const Text('Heart rate setting'),
         ),
       ),
     );
@@ -107,6 +109,7 @@ void main() {
     await pumpScreen(tester);
 
     expect(find.text(l10n.sensorsHeartRateHelp), findsOneWidget);
+    expect(find.text('Heart rate setting'), findsOneWidget);
     expect(find.text(l10n.sensorsScan), findsOneWidget);
   });
 

@@ -901,6 +901,27 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel => 'Tętno z Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Nagrywa tętno z urządzeń takich jak AirPods Pro 3. Rozpoczęcie nagrywania kończy wtedy trening trwający w innej aplikacji. Nieużywane, gdy połączony jest czujnik tętna Bluetooth.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Używać tętna z Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'W ten sposób nagrywane jest tętno z urządzeń takich jak AirPods Pro 3. iOS pozwala na to tylko wtedy, gdy w Endurain trwa trening, a to kończy trening trwający w innej aplikacji. Możesz to później zmienić w Ustawienia > Czujniki.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Używaj tętna';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Nie używaj';
+
+  @override
   String get activityAutoPausedIndicator => 'Automatycznie wstrzymano';
 
   @override

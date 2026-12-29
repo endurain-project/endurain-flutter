@@ -148,6 +148,12 @@ class ActivityRecordingService {
     _startSequence.autoPause = config;
   }
 
+  /// Supplies whether the next recording reads heart rate from Apple Health
+  /// (see `HealthHeartRatePolicy`).
+  void configureHealthHeartRate({required bool enabled}) {
+    _startSequence.healthHeartRateEnabled = enabled;
+  }
+
   /// Supplies the localized spoken-announcement configuration used by the
   /// native recorder for the next `start` call. Rebuilt on every UI frame by
   /// the caller (locale/unit/settings may change), so this is a cheap setter,

@@ -1662,6 +1662,42 @@ abstract class AppLocalizations {
   /// **'{seconds} seconds'**
   String activityAutoPauseDelayOptionLabel(int seconds);
 
+  /// Switch that lets recordings read heart rate from Apple Health - Used in: health_heart_rate_setting.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate from Apple Health'**
+  String get activityHealthHeartRateToggleLabel;
+
+  /// Description of the switch for heart rate from Apple Health; the devices are ones that only share heart rate through Apple Health - Used in: health_heart_rate_setting.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Records heart rate from devices such as AirPods Pro 3. Starting a recording then ends a workout running in another app. Not used while a Bluetooth heart rate sensor is connected.'**
+  String get activityHealthHeartRateToggleDescription;
+
+  /// Title of the one-time question before the first recording that could use heart rate from Apple Health - Used in: activity_recording_overlay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Use heart rate from Apple Health?'**
+  String get activityHealthHeartRateQuestionTitle;
+
+  /// Text of the one-time question about heart rate from Apple Health; the path at the end names settingsTab and sensorsTitle - Used in: activity_recording_overlay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This records heart rate from devices such as AirPods Pro 3. iOS only allows it while Endurain runs a workout, which ends any workout running in another app. You can change this later in Settings > Sensors.'**
+  String get activityHealthHeartRateQuestionMessage;
+
+  /// Button that turns on heart rate from Apple Health - Used in: activity_recording_overlay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Use heart rate'**
+  String get activityHealthHeartRateQuestionAccept;
+
+  /// Button that leaves heart rate from Apple Health off - Used in: activity_recording_overlay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t use'**
+  String get activityHealthHeartRateQuestionDecline;
+
   /// Indicator shown on the recording screen while auto-paused - Used in: activity_recording_controls.dart
   ///
   /// In en, this message translates to:

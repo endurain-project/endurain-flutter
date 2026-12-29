@@ -5,6 +5,7 @@ import 'package:endurain/features/activity/models/activity_recording_state.dart'
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/repositories/start_countdown_settings_repository.dart';
+import 'package:endurain/features/activity/services/health_heart_rate_policy.dart';
 import 'package:endurain/features/activity/services/start_countdown.dart';
 import 'package:endurain/features/activity/services/start_countdown_platform_adapter.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
@@ -16,9 +17,13 @@ typedef StartCountdownPresenter = Future<StartCountdownOutcome> Function({
   void Function(int secondsLeft)? onCue,
 });
 
-/// Takes a recording from the tap on Start to the first point: the
-/// notification permission, the optional countdown with its warm-up and spoken
-/// cues, and the start itself.
+/// Asks whether recordings may use heart rate from Apple Health, which ends a
+/// workout running in another app. Null when it was dismissed unanswered.
+typedef HealthHeartRateQuestion = Future<bool?> Function();
+
+/// Takes a recording from the tap on Start to the first point: the question
+/// about heart rate from Apple Health, the notification permission, the
+/// optional countdown with its warm-up and spoken cues, and the start itself.
 ///
 /// Owned by the recording UI. Disposing it ends a start that is under way, so
 /// nothing records after the user has left the screen.
@@ -27,11 +32,13 @@ class RecordingStartController extends SafeNotifier {
     required this._recording,
     required this._countdownSettings,
     required this._platform,
+    required this._healthHeartRate,
   });
 
   final ActivityRecordingController _recording;
   final StartCountdownSettingsRepository _countdownSettings;
   final StartCountdownPlatformAdapter _platform;
+  final HealthHeartRatePolicy _healthHeartRate;
 
   /// Set for the whole start, from before its first await, so a second tap
   /// cannot begin a second one.
@@ -39,6 +46,9 @@ class RecordingStartController extends SafeNotifier {
 
   /// Starts recording [type], after a countdown shown with [showCountdown]
   /// when the user turned it on. Does nothing while a start is under way.
+  ///
+  /// [askHealthHeartRate] runs before the first recording that could use heart
+  /// rate from Apple Health, and again only while it is left unanswered.
   ///
   /// [announcements] applies to the recording, and its voice options to the
   /// countdown's cues; [startedMessage] is spoken once a countdown has led to a
@@ -52,15 +62,33 @@ class RecordingStartController extends SafeNotifier {
     required AudioAnnouncementConfig announcements,
     required String startedMessage,
     required StartCountdownPresenter showCountdown,
+    required HealthHeartRateQuestion askHealthHeartRate,
   }) async {
     if (_isStarting) {
       return;
     }
     _isStarting = true;
     try {
+      await _settleHealthHeartRate(askHealthHeartRate);
+      if (isDisposed) {
+        return;
+      }
       await _start(type, announcements, startedMessage, showCountdown);
     } finally {
       _isStarting = false;
+    }
+  }
+
+  /// Asks about heart rate from Apple Health when it was never decided. An
+  /// answer that cannot be stored never blocks recording: the recording goes
+  /// without that heart rate, and the next one asks again.
+  Future<void> _settleHealthHeartRate(HealthHeartRateQuestion ask) async {
+    if (!await _healthHeartRate.needsChoice() || isDisposed) {
+      return;
+    }
+    final choice = await ask();
+    if (choice != null) {
+      await _bestEffort(() => _healthHeartRate.setEnabled(choice));
     }
   }
 
@@ -140,8 +168,8 @@ class RecordingStartController extends SafeNotifier {
     return _recording.start(type);
   }
 
-  /// Runs a native call that only supports the start: a missing speech engine
-  /// or warm-up must never block a recording.
+  /// Runs a call that only supports the start: a missing speech engine or
+  /// warm-up must never block a recording.
   Future<void> _bestEffort(Future<void> Function() call) async {
     try {
       await call();

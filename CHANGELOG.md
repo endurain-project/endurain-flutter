@@ -67,6 +67,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Ending an Apple Watch workout just as it pauses no longer says that something else stopped it.
 - Auto-pause no longer pauses a phone or Apple Watch recording while you are moving, when GPS is inaccurate or does not report your speed. Time in which the app cannot tell whether you move no longer counts as standing still, so a stop where GPS stays very inaccurate is not paused either. ([#121](https://github.com/endurain-project/endurain-flutter/issues/121))
 - Changing the auto-pause settings now applies to the phone recording in progress, and turning auto-pause off resumes a recording it had paused. The change only applied to the next recording, without a word. A watch workout in progress keeps the settings it started with, and the settings now say so. ([#121](https://github.com/endurain-project/endurain-flutter/issues/121))
+- On the iPhone with iOS 26 or later, starting a recording no longer ends a workout running in another app unless you agree. Before the first recording that could use heart rate from Apple Health, such as from AirPods Pro 3, the app asks whether to use it, because iOS then ends the other app's workout. You can change this in Settings > Sensors. It is never used while a Bluetooth heart rate sensor is connected when you start. ([#122](https://github.com/endurain-project/endurain-flutter/issues/122))
+- On the iPhone, when another app starts a workout during a recording, Endurain now leaves the heart rate to it for the rest of that recording. It ended the other workout to get the heart rate back. The recording itself goes on. ([#122](https://github.com/endurain-project/endurain-flutter/issues/122))
 
 ## [v0.15.1+32] - 2026-12-23
 

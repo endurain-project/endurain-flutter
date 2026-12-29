@@ -69,6 +69,13 @@ final class HealthKitHeartRateMonitorTests: XCTestCase {
     XCTAssertFalse(HealthKitHeartRateMonitor.canStartSession(.sharingDenied))
   }
 
+  /// Restarting after another app's workout took over would end that workout.
+  func testOnlyAnotherAppsWorkoutCountsAsATakeover() {
+    XCTAssertTrue(HealthKitHeartRateMonitor.isTakeover(HKError(.errorAnotherWorkoutSessionStarted)))
+    XCTAssertFalse(HealthKitHeartRateMonitor.isTakeover(HKError(.errorHealthDataUnavailable)))
+    XCTAssertFalse(HealthKitHeartRateMonitor.isTakeover(nil))
+  }
+
   /// Late callbacks after `stop()` must not resurrect state or start sessions.
   func testStopWithoutSessionIsSafeAndDropsSamples() {
     let monitor = HealthKitHeartRateMonitor()

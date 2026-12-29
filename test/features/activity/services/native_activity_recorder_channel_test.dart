@@ -170,6 +170,22 @@ void main() {
       });
     });
 
+    test('says whether to read heart rate from Apple Health', () async {
+      for (final enabled in [true, false]) {
+        await channel.start(
+          ActivityRecorderStartRequest(
+            localSessionId: 'session_1',
+            activityType: ActivityType.run,
+            startedAt: DateTime.utc(2026, 6, 3, 9),
+            healthHeartRateEnabled: enabled,
+          ),
+        );
+
+        final args = calls.last.arguments as Map;
+        expect(args['healthHeartRateEnabled'], enabled);
+      }
+    });
+
     test('defaults to a disabled auto-pause configuration', () async {
       await channel.start(
         ActivityRecorderStartRequest(

@@ -68,6 +68,7 @@ final class RecorderSessionCommands {
         // Default conservatively (disabled) if omitted by an older Dart build.
         let autoPauseEnabled = (arguments?["autoPauseEnabled"] as? Bool) ?? false
         let autoPauseDelaySeconds = JsonScalar.int(arguments?["autoPauseDelaySeconds"]) ?? 5
+        let healthHeartRateEnabled = (arguments?["healthHeartRateEnabled"] as? Bool) ?? false
         let audioAnnouncements = arguments?["audioAnnouncements"] as? [String: Any]
 
         let session = ActiveActivitySessionData(
@@ -83,6 +84,7 @@ final class RecorderSessionCommands {
             currentSegmentIndex: 0,
             autoPauseEnabled: autoPauseEnabled,
             autoPauseDelaySeconds: autoPauseDelaySeconds,
+            healthHeartRateEnabled: healthHeartRateEnabled,
             pauses: []
         )
         guard await persistSession(session, result: result) else {

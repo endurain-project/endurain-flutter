@@ -24,6 +24,11 @@ struct ActiveActivitySessionData {
     let autoPauseEnabled: Bool
     let autoPauseDelaySeconds: Int
     let pausedAutomatically: Bool
+    /// Whether this recording reads heart rate from Apple Health. That runs a
+    /// workout session, which ends a workout running in another app, so it is
+    /// false unless the user agreed to it, and becomes false for the rest of
+    /// the recording once another app starts a workout.
+    let healthHeartRateEnabled: Bool
     /// The Lap presses so far, oldest first. Sessions persisted before
     /// schema version 4 have none.
     let laps: [LapMarkData]
@@ -51,6 +56,7 @@ struct ActiveActivitySessionData {
         autoPauseEnabled: Bool = false,
         autoPauseDelaySeconds: Int = ActiveActivitySessionData.defaultAutoPauseDelaySeconds,
         pausedAutomatically: Bool = false,
+        healthHeartRateEnabled: Bool = false,
         laps: [LapMarkData] = [],
         pauses: [RecordingPauseData]? = nil,
         schemaVersion: Int = ActiveActivitySessionData.schemaVersionValue
@@ -72,6 +78,7 @@ struct ActiveActivitySessionData {
         self.autoPauseEnabled = autoPauseEnabled
         self.autoPauseDelaySeconds = autoPauseDelaySeconds
         self.pausedAutomatically = pausedAutomatically
+        self.healthHeartRateEnabled = healthHeartRateEnabled
         self.laps = laps
         self.pauses = pauses
         self.schemaVersion = schemaVersion
@@ -109,6 +116,7 @@ struct ActiveActivitySessionData {
         map["autoPauseEnabled"] = autoPauseEnabled
         map["autoPauseDelaySeconds"] = autoPauseDelaySeconds
         map["pausedAutomatically"] = pausedAutomatically
+        map["healthHeartRateEnabled"] = healthHeartRateEnabled
         map["laps"] = laps.map { $0.toMap() }
         if let pauses = pauses { map["pauses"] = pauses.map { $0.toMap() } }
         return map
@@ -134,6 +142,7 @@ struct ActiveActivitySessionData {
         autoPauseEnabled: Bool? = nil,
         autoPauseDelaySeconds: Int? = nil,
         pausedAutomatically: Bool? = nil,
+        healthHeartRateEnabled: Bool? = nil,
         laps: [LapMarkData]? = nil,
         pauses: [RecordingPauseData]? = nil
     ) -> ActiveActivitySessionData {
@@ -155,6 +164,7 @@ struct ActiveActivitySessionData {
             autoPauseEnabled: autoPauseEnabled ?? self.autoPauseEnabled,
             autoPauseDelaySeconds: autoPauseDelaySeconds ?? self.autoPauseDelaySeconds,
             pausedAutomatically: pausedAutomatically ?? self.pausedAutomatically,
+            healthHeartRateEnabled: healthHeartRateEnabled ?? self.healthHeartRateEnabled,
             laps: laps ?? self.laps,
             pauses: pauses ?? self.pauses,
             schemaVersion: schemaVersion
@@ -192,6 +202,7 @@ struct ActiveActivitySessionData {
             autoPauseEnabled: (json["autoPauseEnabled"] as? Bool) ?? false,
             autoPauseDelaySeconds: JsonScalar.int(json["autoPauseDelaySeconds"]) ?? defaultAutoPauseDelaySeconds,
             pausedAutomatically: (json["pausedAutomatically"] as? Bool) ?? false,
+            healthHeartRateEnabled: (json["healthHeartRateEnabled"] as? Bool) ?? false,
             laps: LapMarkData.list(from: json["laps"]),
             pauses: RecordingPauseData.list(from: json["pauses"]),
             schemaVersion: JsonScalar.int(json["schemaVersion"]) ?? schemaVersionValue

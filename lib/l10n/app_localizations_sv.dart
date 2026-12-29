@@ -898,6 +898,27 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel => 'Puls från Apple Hälsa';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Spelar in puls från enheter som AirPods Pro 3. När du startar en inspelning avslutas ett pågående träningspass i en annan app. Används inte medan en Bluetooth-pulssensor är ansluten.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Vill du använda puls från Apple Hälsa?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Då spelas pulsen in från enheter som AirPods Pro 3. iOS tillåter det bara medan Endurain kör ett träningspass, och det avslutar ett pågående träningspass i en annan app. Du kan ändra detta senare i Inställningar > Sensorer.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Använd puls';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Använd inte';
+
+  @override
   String get activityAutoPausedIndicator => 'Automatiskt pausad';
 
   @override

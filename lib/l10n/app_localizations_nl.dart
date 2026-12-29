@@ -898,6 +898,27 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel => 'Hartslag uit Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Neemt de hartslag op van apparaten zoals AirPods Pro 3. Als je een opname start, eindigt een training die in een andere app loopt. Wordt niet gebruikt zolang er een bluetooth-hartslagsensor is verbonden.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Hartslag uit Apple Health gebruiken?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Zo wordt de hartslag van apparaten zoals AirPods Pro 3 opgenomen. iOS staat dit alleen toe terwijl er in Endurain een training loopt, en dat beëindigt een training in een andere app. Je kunt dit later wijzigen in Instellingen > Sensoren.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Hartslag gebruiken';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Niet gebruiken';
+
+  @override
   String get activityAutoPausedIndicator => 'Automatisch gepauzeerd';
 
   @override

@@ -29,6 +29,7 @@ class SensorSettingsScreen extends StatefulWidget {
     this.powerService,
     this.cadenceService,
     required this.openAppSettings,
+    this.heartRateSetting,
   }) : assert(
          controller != null || heartRateService != null,
          'Pass a heart-rate controller or its service.',
@@ -62,6 +63,10 @@ class SensorSettingsScreen extends StatefulWidget {
   /// granted. Supplied by the composition root (the same opener the Device
   /// access screen uses).
   final Future<bool> Function() openAppSettings;
+
+  /// Shown at the end of the heart-rate section. Supplied by the composition
+  /// root: the recording's other heart rate source belongs to another feature.
+  final Widget? heartRateSetting;
 
   @override
   State<SensorSettingsScreen> createState() => _SensorSettingsScreenState();
@@ -157,6 +162,7 @@ class _SensorSettingsScreenState extends State<SensorSettingsScreen> {
         formatValue: (value) => l10n.sensorsBpm('$value'),
         scanningDisabled: anyScanning && !_heartRate.isScanning,
       ),
+      ?widget.heartRateSetting,
       const SizedBox(height: UIConstants.paddingLarge),
       ..._buildSection(
         context,

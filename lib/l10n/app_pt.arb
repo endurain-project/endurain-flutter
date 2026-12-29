@@ -1070,6 +1070,30 @@
   "activityAutoPauseWearOsNote": "A app para Wear OS também usa esta definição. Coloca em pausa assim que para, sem o atraso. A pausa automática só funciona nas atividades que o relógio suporta. Um treino já em curso no relógio mantém a definição com que começou.",
   "activityAutoPauseAppleWatchNote": "A app para Apple Watch também usa estas definições. Um treino já em curso no relógio mantém a definição com que começou.",
   "activityAutoPauseDelayOptionLabel": "{seconds} segundos",
+  "activityHealthHeartRateToggleLabel": "Frequência cardíaca do Apple Health",
+  "@activityHealthHeartRateToggleLabel": {
+    "description": "Switch that lets recordings read heart rate from Apple Health - Used in: health_heart_rate_setting.dart"
+  },
+  "activityHealthHeartRateToggleDescription": "Grava a frequência cardíaca de dispositivos como os AirPods Pro 3. Iniciar uma gravação termina então o treino em curso noutra app. Não é usada enquanto estiver ligado um sensor de frequência cardíaca Bluetooth.",
+  "@activityHealthHeartRateToggleDescription": {
+    "description": "Description of the switch for heart rate from Apple Health; the devices are ones that only share heart rate through Apple Health - Used in: health_heart_rate_setting.dart"
+  },
+  "activityHealthHeartRateQuestionTitle": "Usar a frequência cardíaca do Apple Health?",
+  "@activityHealthHeartRateQuestionTitle": {
+    "description": "Title of the one-time question before the first recording that could use heart rate from Apple Health - Used in: activity_recording_overlay.dart"
+  },
+  "activityHealthHeartRateQuestionMessage": "Assim é gravada a frequência cardíaca de dispositivos como os AirPods Pro 3. O iOS só o permite enquanto o Endurain executa um treino, o que termina qualquer treino em curso noutra app. Pode alterar esta escolha mais tarde em Configurações > Sensores.",
+  "@activityHealthHeartRateQuestionMessage": {
+    "description": "Text of the one-time question about heart rate from Apple Health; the path at the end names settingsTab and sensorsTitle - Used in: activity_recording_overlay.dart"
+  },
+  "activityHealthHeartRateQuestionAccept": "Usar",
+  "@activityHealthHeartRateQuestionAccept": {
+    "description": "Button that turns on heart rate from Apple Health - Used in: activity_recording_overlay.dart"
+  },
+  "activityHealthHeartRateQuestionDecline": "Não usar",
+  "@activityHealthHeartRateQuestionDecline": {
+    "description": "Button that leaves heart rate from Apple Health off - Used in: activity_recording_overlay.dart"
+  },
   "activityAutoPausedIndicator": "Em pausa automática",
   "activityPausedIndicator": "Em pausa",
   "activityLiveActivityStale": "Abra o Endurain para continuar a gravação",
