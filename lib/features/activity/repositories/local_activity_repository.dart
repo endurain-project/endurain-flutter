@@ -53,9 +53,6 @@ class LocalActivityRepository {
   Future<String> readActivityFilePath(LocalActivityRecord record) =>
       _fileStorage.readFilePath(record.activityFileName);
 
-  Future<String> readActivityFileContents(LocalActivityRecord record) =>
-      _fileStorage.read(record.activityFileName);
-
   Future<bool> hasActivityFile(LocalActivityRecord record) =>
       _fileStorage.exists(record.activityFileName);
 

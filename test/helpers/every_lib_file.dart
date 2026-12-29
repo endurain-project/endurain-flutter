@@ -130,6 +130,7 @@ export 'package:endurain/features/activity/models/append_only_list.dart';
 export 'package:endurain/features/activity/models/audio_announcement_config.dart';
 export 'package:endurain/features/activity/models/audio_announcement_settings.dart';
 export 'package:endurain/features/activity/models/favorite_activity_types.dart';
+export 'package:endurain/features/activity/models/gpx_route.dart';
 export 'package:endurain/features/activity/models/local_activity_record.dart';
 export 'package:endurain/features/activity/models/recorded_activity_point.dart';
 export 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
@@ -178,7 +179,7 @@ export 'package:endurain/features/activity/services/activity_upload_retry_policy
 export 'package:endurain/features/activity/services/activity_upload_service.dart';
 export 'package:endurain/features/activity/services/audio_announcement_preview_adapter.dart';
 export 'package:endurain/features/activity/services/geo_distance.dart';
-export 'package:endurain/features/activity/services/gpx_route_parser.dart';
+export 'package:endurain/features/activity/services/gpx_route_reader.dart';
 export 'package:endurain/features/activity/services/gpx_track_cleaner.dart';
 export 'package:endurain/features/activity/services/health_heart_rate_policy.dart';
 export 'package:endurain/features/activity/services/ingestion_job_poller.dart';

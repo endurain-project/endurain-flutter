@@ -421,7 +421,7 @@ void main() {
       expect(controller.records, isEmpty);
     });
 
-    test('loadRoute parses the stored GPX into a route', () async {
+    test('loadRoute reads the route of the stored GPX', () async {
       final gpx = buildGpxDocument(
         name: 'run',
         type: 'run',
@@ -512,42 +512,6 @@ void main() {
       addTearDown(controller.dispose);
 
       expect(await controller.loadRoute(record), isNull);
-    });
-
-    test('loadRoute parses a large GPX on an isolate', () async {
-      final points = [
-        for (var i = 0; i < 3000; i++)
-          GpxTrackPoint(
-            latitude: 41 + i * 1e-5,
-            longitude: -8.6 + i * 1e-5,
-            time: DateTime.utc(2026).add(Duration(seconds: i)),
-          ),
-      ];
-      final gpx = buildGpxDocument(
-        name: 'long',
-        type: 'run',
-        segments: [points],
-      );
-      expect(gpx.length, greaterThan(gpxIsolateParseThreshold));
-      final fileName = await repository.writeActivityFile(
-        id: 'big',
-        format: ActivityFileFormat.gpx,
-        contents: gpx,
-      );
-      final record = _recordWithGpx(id: 'big', activityFileName: fileName);
-      await repository.upsert(record);
-      final controller = LocalActivityHistoryController(
-        activeConnectionProfile: _signedIn,
-        accountChanges: ChangeNotifier(),
-        repository: repository,
-        uploadService: _uploadServiceReturning(202),
-        shareService: FakeShareService(),
-      );
-      addTearDown(controller.dispose);
-
-      final route = await controller.loadRoute(record);
-
-      expect(route!.points, hasLength(3000));
     });
 
     test(
@@ -1249,7 +1213,7 @@ class _UnreadableGpxRepository extends LocalActivityRepository {
   Future<bool> hasActivityFile(LocalActivityRecord record) async => true;
 
   @override
-  Future<String> readActivityFileContents(LocalActivityRecord record) async =>
+  Future<String> readActivityFilePath(LocalActivityRecord record) async =>
       throw const FileSystemException('unreadable');
 }
 

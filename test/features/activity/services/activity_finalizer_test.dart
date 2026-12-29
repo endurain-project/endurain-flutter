@@ -13,6 +13,7 @@ import 'package:endurain/features/activity/services/activity_finalizer.dart';
 import 'package:endurain/features/activity/services/local_activity_summary_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../helpers/local_activity_listing.dart';
 import '../../../helpers/recorded_track_builders.dart';
 import '../../../helpers/server_track_metrics_vectors.dart';
 import '../../../helpers/sqlite_local_activity_repository.dart';

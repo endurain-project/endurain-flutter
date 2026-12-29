@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:isolate';
 import 'dart:math';
 import 'dart:ui';
 
@@ -8,21 +7,16 @@ import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/services/platform/share_service.dart';
+import 'package:endurain/features/activity/models/gpx_route.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
-import 'package:endurain/features/activity/services/gpx_route_parser.dart';
+import 'package:endurain/features/activity/services/gpx_route_reader.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
 import 'package:endurain/shared/state/saved_setting.dart';
 import 'package:flutter/foundation.dart';
-
-/// GPX documents larger than this (in UTF-16 code units) are parsed on a
-/// background isolate; smaller ones parse faster inline than an isolate spawn.
-const int gpxIsolateParseThreshold = 64 * 1024;
-
-GpxRoute? _parseGpxRoute(String gpx) => const GpxRouteParser().parse(gpx);
 
 class LocalActivityHistoryController extends SafeNotifier {
   LocalActivityHistoryController({
@@ -127,11 +121,11 @@ class LocalActivityHistoryController extends SafeNotifier {
     return _repository.hasActivityFile(record);
   }
 
-  /// Loads and parses the GPS route for [record] so a map can be drawn from the
+  /// Loads the GPS route for [record] so a map can be drawn from the
   /// retained GPX file. Returns `null` when the activity is not a GPX one (a
-  /// TCX file has no route), the file is missing (e.g. deleted after upload)
-  /// or contains no track points, so callers can hide the map without
-  /// special-casing errors.
+  /// TCX file has no route), or the file is missing (e.g. deleted after
+  /// upload), damaged or without track points, so callers can hide the map
+  /// without special-casing errors.
   Future<GpxRoute?> loadRoute(LocalActivityRecord record) async {
     if (record.fileFormat != ActivityFileFormat.gpx) {
       return null;
@@ -140,11 +134,7 @@ class LocalActivityHistoryController extends SafeNotifier {
       if (!await hasActivityFile(record)) {
         return null;
       }
-      final gpx = await _repository.readActivityFileContents(record);
-      // A long activity's GPX is megabytes of text: parse it off the UI thread.
-      return gpx.length > gpxIsolateParseThreshold
-          ? await Isolate.run(() => _parseGpxRoute(gpx))
-          : _parseGpxRoute(gpx);
+      return await readGpxRoute(await _repository.readActivityFilePath(record));
     } catch (error) {
       // The caller still gets null (no map), but the failure is no longer
       // invisible in the diagnostics report.

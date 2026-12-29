@@ -12,6 +12,7 @@ import 'package:endurain/features/watch/services/watch_session_ingestion_service
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_preferences_store.dart';
+import '../../../helpers/local_activity_listing.dart';
 import '../../../helpers/recording_controller_factory.dart';
 import '../../../helpers/sqlite_local_activity_repository.dart';
 
