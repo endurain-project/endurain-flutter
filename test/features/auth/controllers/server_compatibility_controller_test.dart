@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:endurain/core/auth/secure_storage_service.dart';
 import 'package:endurain/core/auth/server_version_service.dart';
+import 'package:endurain/core/config/app_config.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/server_version.dart';
+import 'package:endurain/core/network/base_http_client.dart';
+import 'package:endurain/core/utils/server_url_resolver.dart';
 import 'package:endurain/features/auth/controllers/server_compatibility_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -36,11 +39,16 @@ void main() {
     final controller = ServerCompatibilityController(
       onSupportRestored: onSupportRestored,
       serverVersionService: ServerVersionService(
-        storage: SecureStorageService(),
-        httpClient: MockClient((request) {
-          requests++;
-          return answers.removeAt(0)();
-        }),
+        urlResolver: ServerUrlResolver(
+          storage: SecureStorageService(),
+          config: AppConfig.defaults,
+        ),
+        client: BaseHttpClient(
+          httpClient: MockClient((request) {
+            requests++;
+            return answers.removeAt(0)();
+          }),
+        ),
       ),
       diagnostics: diagnostics,
     );

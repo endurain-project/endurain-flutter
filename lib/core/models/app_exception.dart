@@ -168,6 +168,11 @@ class AppException implements Exception {
     this.retryAfter,
   });
 
+  /// [error] itself when it already is an [AppException], otherwise one of
+  /// code [fallback] caused by it.
+  factory AppException.from(Object error, {required AppErrorCode fallback}) =>
+      error is AppException ? error : AppException(fallback, cause: error);
+
   final AppErrorCode code;
   final String? details;
   final Object? cause;

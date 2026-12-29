@@ -1,6 +1,9 @@
 import 'package:endurain/core/auth/auth_service.dart';
 import 'package:endurain/core/auth/secure_storage_service.dart';
 import 'package:endurain/core/auth/server_version_service.dart';
+import 'package:endurain/core/config/app_config.dart';
+import 'package:endurain/core/network/base_http_client.dart';
+import 'package:endurain/core/utils/server_url_resolver.dart';
 import 'package:endurain/features/auth/controllers/auth_session_controller.dart';
 import 'package:endurain/features/auth/controllers/server_compatibility_controller.dart';
 import 'package:endurain/features/auth/widgets/server_banner.dart';
@@ -27,10 +30,15 @@ void main() {
     versions = [];
     controller = ServerCompatibilityController(
       serverVersionService: ServerVersionService(
-        storage: SecureStorageService(),
-        httpClient: MockClient(
-          (request) async =>
-              http.Response('{"version":"${versions.removeAt(0)}"}', 200),
+        urlResolver: ServerUrlResolver(
+          storage: SecureStorageService(),
+          config: AppConfig.defaults,
+        ),
+        client: BaseHttpClient(
+          httpClient: MockClient(
+            (request) async =>
+                http.Response('{"version":"${versions.removeAt(0)}"}', 200),
+          ),
         ),
       ),
     );

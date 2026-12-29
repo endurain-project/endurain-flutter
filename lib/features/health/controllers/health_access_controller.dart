@@ -103,7 +103,6 @@ class HealthAccessController extends SafeNotifier {
     }
   }
 
-  AppException _asAppException(Object error) => error is AppException
-      ? error
-      : AppException(AppErrorCode.healthUnavailable, cause: error);
+  AppException _asAppException(Object error) =>
+      AppException.from(error, fallback: AppErrorCode.healthUnavailable);
 }

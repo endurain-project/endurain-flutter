@@ -95,9 +95,10 @@ class FinishedRecordingController extends SafeNotifier {
       _record = null;
       _setUploadState(
         ActivityUploadStatus.failed,
-        error: error is AppException
-            ? error
-            : AppException(AppErrorCode.activityLocalSaveFailed, cause: error),
+        error: AppException.from(
+          error,
+          fallback: AppErrorCode.activityLocalSaveFailed,
+        ),
       );
       return ActivityRecordingError.localSaveFailed;
     }
@@ -171,9 +172,10 @@ class FinishedRecordingController extends SafeNotifier {
     } catch (error) {
       _setUploadState(
         ActivityUploadStatus.failed,
-        error: error is AppException
-            ? error
-            : AppException(AppErrorCode.activityUploadFailed, cause: error),
+        error: AppException.from(
+          error,
+          fallback: AppErrorCode.activityUploadFailed,
+        ),
       );
     }
   }

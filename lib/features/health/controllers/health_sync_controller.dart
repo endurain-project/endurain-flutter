@@ -468,11 +468,8 @@ class HealthSyncController extends SafeNotifier {
     notify();
   }
 
-  AppException _asAppException(Object error) {
-    return error is AppException
-        ? error
-        : AppException(AppErrorCode.healthImportFailed, cause: error);
-  }
+  AppException _asAppException(Object error) =>
+      AppException.from(error, fallback: AppErrorCode.healthImportFailed);
 
   @override
   void dispose() {

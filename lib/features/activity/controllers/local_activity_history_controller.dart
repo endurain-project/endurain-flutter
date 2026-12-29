@@ -405,11 +405,6 @@ class LocalActivityHistoryController extends SafeNotifier {
     notify();
   }
 
-  /// Normalizes any caught error into a typed [AppException] so the controller
-  /// only ever exposes a typed error the UI can localize.
-  AppException _asAppException(Object error) {
-    return error is AppException
-        ? error
-        : AppException(AppErrorCode.activityLocalLoadFailed, cause: error);
-  }
+  AppException _asAppException(Object error) =>
+      AppException.from(error, fallback: AppErrorCode.activityLocalLoadFailed);
 }

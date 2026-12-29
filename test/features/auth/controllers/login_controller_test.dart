@@ -16,6 +16,7 @@ import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/identity_provider.dart' as core;
 import 'package:endurain/core/network/base_http_client.dart';
 import 'package:endurain/core/services/map_settings_repository.dart';
+import 'package:endurain/core/utils/server_url_resolver.dart';
 import 'package:endurain/features/auth/controllers/login_controller.dart';
 import 'package:endurain/features/auth/services/auth_coordinator.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -1369,13 +1370,21 @@ AuthCoordinator _repository({
       ),
     ),
     serverSettingsService: ServerSettingsService(
-      storage: storage,
-      httpClient: client,
+      urlResolver: ServerUrlResolver(
+        storage: storage,
+        config: AppConfig.defaults,
+      ),
+      client: BaseHttpClient(httpClient: client),
     ),
     serverVersionService: ServerVersionService(
-      storage: storage,
-      httpClient: MockClient(
-        (request) async => http.Response('{"version":"$serverVersion"}', 200),
+      urlResolver: ServerUrlResolver(
+        storage: storage,
+        config: AppConfig.defaults,
+      ),
+      client: BaseHttpClient(
+        httpClient: MockClient(
+          (request) async => http.Response('{"version":"$serverVersion"}', 200),
+        ),
       ),
     ),
   );
