@@ -3,12 +3,13 @@ import 'package:endurain/core/models/app_exception.dart';
 /// Signs out and deletes what the app stored on this device for the people
 /// who used it, so whoever uses the device next does not see their tracks.
 ///
-/// Deleted: the local activities, their activity files and the files built
-/// for uploads, the health-import records and every profile's Health Sync
-/// settings, the sessions waiting in the companion-watch inbox and the ledger
-/// of those already received, the pre-v0.21 profile aliases, and the
-/// diagnostics report.
-/// Kept: device settings (language, units, map tiles, sensor pairings,
+/// Deleted: the local activities, their activity files, the files built for
+/// uploads and the copies of shared ones, the cached map tiles, the
+/// health-import records and every profile's Health Sync settings, the
+/// sessions waiting in the companion-watch inbox and the ledger of those
+/// already received, the pre-v0.21 profile aliases, and the diagnostics
+/// report.
+/// Kept: device settings (language, units, tile server, sensor pairings,
 /// recording preferences) and the server URL.
 ///
 /// The steps span the activity, health, watch and account-migration features,
@@ -22,6 +23,8 @@ class LocalDataDeletion {
     required this._deleteHealthData,
     required this._deleteActivities,
     required this._deleteUploadFiles,
+    required this._deleteSharedFiles,
+    required this._deleteMapTiles,
     required this._clearWatchLedger,
     required this._clearLegacyProfileAliases,
     required this._clearDiagnostics,
@@ -38,6 +41,8 @@ class LocalDataDeletion {
   final Future<void> Function() _deleteHealthData;
   final Future<void> Function() _deleteActivities;
   final Future<void> Function() _deleteUploadFiles;
+  final Future<void> Function() _deleteSharedFiles;
+  final Future<void> Function() _deleteMapTiles;
   final Future<void> Function() _clearWatchLedger;
   final Future<void> Function() _clearLegacyProfileAliases;
   final Future<void> Function() _clearDiagnostics;
@@ -70,6 +75,8 @@ class LocalDataDeletion {
       _deleteHealthData,
       _deleteActivities,
       _deleteUploadFiles,
+      _deleteSharedFiles,
+      _deleteMapTiles,
       _clearWatchLedger,
       _clearLegacyProfileAliases,
       _clearDiagnostics,

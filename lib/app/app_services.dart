@@ -12,6 +12,7 @@ import 'package:endurain/core/services/map_settings_repository.dart';
 import 'package:endurain/features/account_migration/repositories/legacy_profile_alias_repository.dart';
 import 'package:endurain/features/account_migration/services/legacy_profile_adoption_service.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
+import 'package:endurain/shared/map/map_tile_cache.dart';
 import 'package:flutter/foundation.dart';
 
 /// The application's composition root.
@@ -168,6 +169,8 @@ class AppServices {
     },
     deleteActivities: _activity.localActivities.deleteAll,
     deleteUploadFiles: _activity.uploadFiles.deleteAll,
+    deleteSharedFiles: _infra.share.deleteSharedFiles,
+    deleteMapTiles: deleteMapTileCache,
     clearWatchLedger: _watch.ledger.clear,
     clearLegacyProfileAliases: _legacyProfileAliases.clear,
     clearDiagnostics: _infra.diagnostics.clearReport,

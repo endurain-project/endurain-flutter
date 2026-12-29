@@ -415,6 +415,7 @@ export 'package:endurain/shared/adaptive/adaptive_text_form_field.dart';
 export 'package:endurain/shared/layout/lazy_list_section.dart';
 export 'package:endurain/shared/layout/pane_divider.dart';
 export 'package:endurain/shared/layout/readable_content.dart';
+export 'package:endurain/shared/map/map_tile_cache.dart';
 export 'package:endurain/shared/map/map_tile_layer.dart';
 export 'package:endurain/shared/state/measurement_system_scope.dart';
 export 'package:endurain/shared/state/owned_controllers.dart';
