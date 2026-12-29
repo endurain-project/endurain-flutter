@@ -46,6 +46,10 @@ class AppPreferencesStore {
   /// fresh preference store is how a reinstall is told apart from an upgrade.
   static const String _installMarkerKey = 'endurain.install_marker';
 
+  /// Value of [_installMarkerKey] between [markInstallStarted] and
+  /// [markInstalled].
+  static const String _installStarted = 'started';
+
   final AppPreferencesBackend _backend;
   final Future<Directory> Function() _supportDirectoryProvider;
 
@@ -111,20 +115,30 @@ class AppPreferencesStore {
   /// Whether this launch is the first of a new install rather than an
   /// upgrade, judged before anything else touches the store.
   ///
-  /// `false` when the install marker exists. Without it, an existing install
+  /// `true` when an earlier launch started handling the new install and did
+  /// not finish ([markInstallStarted]), and `false` when it did
+  /// ([markInstalled]). Without either marker, an existing install
   /// still shows other state: every version since 0.3 records the legacy
   /// import flag on its first preference access, and older ones left the
   /// legacy JSON file behind. Only a store with none of these is fresh.
-  /// Does not write anything; call [markInstalled] once the decision has been
-  /// acted on.
+  /// Does not write anything; call [markInstallStarted] before acting on the
+  /// decision and [markInstalled] once that is done.
   Future<bool> isFreshInstall() async {
-    if (await _backend.read(_installMarkerKey) != null) {
-      return false;
+    final marker = await _backend.read(_installMarkerKey);
+    if (marker != null) {
+      return marker == _installStarted;
     }
     if (await _backend.read(_migrationKey) != null) {
       return false;
     }
     return (await _loadLegacyValues()).isEmpty;
+  }
+
+  /// Records that this launch handles a new install, so a later one still sees
+  /// a fresh install when it does not finish: any other use of the store
+  /// would make it look like an upgrade.
+  Future<void> markInstallStarted() async {
+    await _backend.write(_installMarkerKey, _installStarted);
   }
 
   /// Records that this install has been seen, so later launches never treat
