@@ -74,6 +74,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - When your server asks the app to wait before the next upload, for example because it is busy, the app now waits that long, up to six hours, before it uploads anything to it on its own. It forgot any wait of more than a minute. You can still upload an activity yourself from the history.
 - While your server is down or your connection fails, the app no longer tries to upload every waiting activity, one after the other. It stops at the first and sends them all once that one works again.
 - Turning off saving to Apple Health or Health Connect, or deleting the local data, now stops at once when several recordings are waiting to be saved. The app went on through the ones it had already read. Only a recording being saved at that moment still goes through.
+- On Android, a Bluetooth heart rate, power or cadence sensor that is lost during a recording is now looked for until the recording ends, as on the iPhone. After eight failed tries in a row the app gave up on it, and the rest of the recording had no readings from it until you paused and resumed.
 
 ## [v0.15.1+32] - 2026-12-23
 

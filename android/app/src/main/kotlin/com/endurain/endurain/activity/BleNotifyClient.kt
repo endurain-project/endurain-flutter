@@ -31,7 +31,7 @@ fun bluetoothUuid(short: Int): UUID =
  *
  * A link that fails outright (a non-success GATT status, failed discovery or a
  * rejected descriptor write) leaves the [BluetoothGatt] unusable, so it is
- * closed and rebuilt after a bounded backoff, see [GattReconnectController].
+ * closed and rebuilt after a growing delay, see [GattReconnectController].
  *
  * Turning Bluetooth off ends every link for good, and no backoff outlasts it:
  * the owner reports it with [onBluetoothOff] and [onBluetoothOn].
@@ -191,7 +191,7 @@ abstract class BleNotifyClient internal constructor(
         onLinkLost()
     }
 
-    /** Bluetooth was turned on: connects to the sensor again, with a full budget of attempts. */
+    /** Bluetooth was turned on: connects to the sensor again. */
     fun onBluetoothOn() {
         reconnect.cancel()
         reconnectNow()
@@ -232,8 +232,8 @@ abstract class BleNotifyClient internal constructor(
             close(failedGatt)
         }
         onLinkLost()
-        if (deviceId != null && !reconnect.onFailure()) {
-            Log.w(logTag, "Giving up on the sensor after repeated failures")
+        if (deviceId != null) {
+            reconnect.onFailure()
         }
     }
 
