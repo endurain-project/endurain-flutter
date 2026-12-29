@@ -60,7 +60,8 @@ PRs that are too large to review efficiently will be asked to be split before th
 ## Testing and Quality Checks
 
 Before opening a PR, run the same checks as CI. A PR that only changes `.md`
-files skips the jobs that build and test the app.
+files skips the jobs that build and test the app. So does a push that only
+changes `.md` files, if the commit before it passed.
 
 Flutter version (the `Version pins` job; fails when a workflow or the CI
 image names another version than `.flutter-version`):

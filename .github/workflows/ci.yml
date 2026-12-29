@@ -21,40 +21,13 @@ permissions:
   packages: read
 
 jobs:
-  # A pull request that only touches documentation skips the jobs below that
-  # build and test the app. They are skipped one by one rather than with a path
-  # filter on the workflow: a skipped job counts as passed for a required
-  # check, while a workflow that never starts leaves the check waiting.
+  # Skips the jobs below that build and test the app when only documentation
+  # changed.
   changes:
-    name: Changed files
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      docs-only: ${{ steps.filter.outputs.docs-only }}
-    steps:
-      # The merge commit and its parents; the first parent is the base branch.
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-
-      - name: Look for changes outside the documentation
-        id: filter
-        shell: bash
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          set -euo pipefail
-          docs_only=false
-          if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            changed="$(git diff --name-only HEAD^1 HEAD)"
-            echo "$changed"
-            if [[ -n "$changed" ]] && ! grep --quiet --invert-match '\.md$' <<< "$changed"; then
-              docs_only=true
-            fi
-          fi
-          echo "docs-only=$docs_only" >> "$GITHUB_OUTPUT"
+    uses: ./.github/workflows/changed-files.yml
+    permissions:
+      actions: read
+      contents: read
 
   versions:
     name: Version pins

@@ -18,6 +18,8 @@ on:
       - ".github/workflows/integration.yml"
       - ".github/actions/**"
       - ".github/scripts/run_device_tests.sh"
+      - ".github/scripts/check_docs_only.sh"
+      - ".github/workflows/changed-files.yml"
 
 env:
   # Source of truth: .flutter-version (checked by ci.yml).
@@ -33,8 +35,19 @@ permissions:
   packages: read
 
 jobs:
+  # Skips the jobs below when a push only changed documentation. The path filter
+  # above compares the whole pull request, so it cannot.
+  changes:
+    uses: ./.github/workflows/changed-files.yml
+    permissions:
+      actions: read
+      contents: read
+
   android-integration:
     name: Android emulator smoke test
+    needs: changes
+    # Runs too when the changed files could not be read.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:

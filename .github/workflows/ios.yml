@@ -22,6 +22,8 @@ on:
       - .github/actions/setup-flutter/**
       - .github/scripts/create_simulator.sh
       - .github/scripts/run_device_tests.sh
+      - .github/scripts/check_docs_only.sh
+      - .github/workflows/changed-files.yml
   workflow_dispatch:
 
 env:
@@ -54,8 +56,19 @@ permissions:
 # from April 2027, and the iOS 27.1+ SDK lets the app use the whole iPhone Duo
 # display. The macos-26 image only has Xcode 26.
 jobs:
+  # Skips the jobs below when a push only changed documentation. The path filter
+  # above compares the whole pull request, so it cannot.
+  changes:
+    uses: ./.github/workflows/changed-files.yml
+    permissions:
+      actions: read
+      contents: read
+
   ios-test:
     name: iOS build and unit tests
+    needs: changes
+    # Runs too when the changed files could not be read.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
@@ -113,6 +126,9 @@ jobs:
   # the app itself, into build/ios, so it cannot reuse the XCTests' build.
   integration-test:
     name: iOS integration tests
+    needs: changes
+    # Runs too when the changed files could not be read.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: xcode-27
     timeout-minutes: 40
     steps:
@@ -156,6 +172,9 @@ jobs:
 
   watchos-test:
     name: watchOS unit tests
+    needs: changes
+    # Runs too when the changed files could not be read.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: xcode-27
     timeout-minutes: 40
     steps:
