@@ -27,27 +27,41 @@ enum MovementAutoPauseTransition {
 /// `test/fixtures/movement_auto_pause_vectors.json`; extend that file when
 /// changing the algorithm.
 ///
-/// The detector combines two signals to decide whether a sample counts as
-/// "moving", per the task's "reliable speed and accuracy-filtered
-/// displacement" requirement:
-///  1. The fix's own reported speed, when its horizontal accuracy is good.
-///  2. Otherwise, the displacement-derived speed between this fix and the
-///     last reliable fix, only when both fixes have good accuracy.
-/// A fix with poor accuracy and no usable previous fix is never treated as
-/// movement, so noisy fixes cannot mask genuine stillness.
+/// Each fix is one of three things:
+///  * moving: its reported speed reaches the threshold or, without a reported
+///    speed, it is further from an earlier accurate fix (the anchor) than both
+///    fixes' accuracy explains;
+///  * still: its reported speed is below the threshold or, without a reported
+///    speed, somebody walking would have left the anchor's accuracy radius by
+///    now and this fix has not;
+///  * unknown: its accuracy is poor, or it has no speed and it is too early
+///    for its distance from the anchor to tell.
+///
+/// Only time known to be still counts towards the pause delay, so poor GPS
+/// alone never pauses a recording: unknown time moves the start of the
+/// stillness forward. It is given back when a later fix shows that the user
+/// stayed near the anchor all along. A gap between accurate fixes is not
+/// stillness either when the user moved away during it.
 class MovementAutoPauseDetector {
   MovementAutoPauseDetector({required this.config});
 
   final MovementAutoPauseConfig config;
 
-  RecordedActivityPoint? _lastReliablePoint;
-  DateTime? _lastMovementAt;
+  /// The accurate fix later ones are compared with.
+  RecordedActivityPoint? _anchor;
+  DateTime? _stillSince;
+
+  /// The time stillness was last timed to.
+  DateTime? _timedTo;
+
+  /// How far unknown fixes moved [_stillSince] since [_anchor].
+  Duration _unknownSinceAnchor = Duration.zero;
   int _consecutiveMovingSamples = 0;
 
-  /// When movement was last observed (or the timer was anchored). Callers use
-  /// it to back-date an auto-pause so the stillness delay is not counted as
-  /// recorded time.
-  DateTime? get lastMovementAt => _lastMovementAt;
+  /// When the current stillness started: the last movement, moved forward by
+  /// the time nothing is known about. Callers back-date an auto-pause to it so
+  /// the stillness delay is not counted as recorded time.
+  DateTime? get stillSince => _stillSince;
 
   /// Resets all tracked history.
   ///
@@ -55,99 +69,129 @@ class MovementAutoPauseDetector {
   /// manual and auto pause/resume, so stale movement history from before the
   /// reset can never trigger a spurious transition afterward.
   void reset({DateTime? movementAt}) {
-    _lastReliablePoint = null;
-    _lastMovementAt = movementAt;
+    _anchor = null;
+    _stillSince = movementAt;
+    _timedTo = movementAt;
+    _unknownSinceAnchor = Duration.zero;
     _consecutiveMovingSamples = 0;
   }
 
   /// Feeds [point] while the recording is actively collecting (not paused).
   ///
-  /// Returns [MovementAutoPauseTransition.autoPause] once stillness has
-  /// persisted for at least [MovementAutoPauseConfig.pauseDelay]; otherwise
+  /// Returns [MovementAutoPauseTransition.autoPause] on a still fix once
+  /// stillness has persisted for at least
+  /// [MovementAutoPauseConfig.pauseDelay]; otherwise
   /// [MovementAutoPauseTransition.none]. No-ops (always returns `none`) when
   /// auto-pause is disabled.
   MovementAutoPauseTransition onActivePoint(RecordedActivityPoint point) {
     if (!config.enabled) {
       return MovementAutoPauseTransition.none;
     }
-    final isMoving = _isReliableMovement(point);
-    _rememberIfReliable(point);
-    if (isMoving) {
-      _lastMovementAt = point.timestamp;
-      return MovementAutoPauseTransition.none;
+    final now = point.timestamp;
+    switch (_evidence(point)) {
+      case _Evidence.moving:
+        _stillSince = now;
+        _timedTo = now;
+        return MovementAutoPauseTransition.none;
+      case _Evidence.unknown:
+        final unknown = _sinceTimed(now);
+        _stillSince = (_stillSince ?? now).add(unknown);
+        _unknownSinceAnchor += unknown;
+        _timedTo = now;
+        return MovementAutoPauseTransition.none;
+      case _Evidence.still:
+        final since = _stillSince ??= now;
+        _timedTo = now;
+        return now.difference(since) >= config.pauseDelay
+            ? MovementAutoPauseTransition.autoPause
+            : MovementAutoPauseTransition.none;
     }
-    // `??=` on a nullable field has a nullable static type even after the
-    // assignment, so read back through `!` rather than binding its result.
-    _lastMovementAt ??= point.timestamp;
-    final stillFor = point.timestamp.difference(_lastMovementAt!);
-    if (stillFor >= config.pauseDelay) {
-      return MovementAutoPauseTransition.autoPause;
-    }
-    return MovementAutoPauseTransition.none;
   }
 
   /// Feeds [point] while the recording is auto-paused (monitoring continues
   /// so movement can be detected without user interaction).
   ///
   /// Returns [MovementAutoPauseTransition.autoResume] once
-  /// [MovementAutoPauseConfig.consecutiveMovingSamplesToResume] consecutive
-  /// reliable samples show movement; otherwise
+  /// [MovementAutoPauseConfig.consecutiveMovingSamplesToResume] fixes showed
+  /// movement with no still one between them; otherwise
   /// [MovementAutoPauseTransition.none].
   MovementAutoPauseTransition onAutoPausedPoint(RecordedActivityPoint point) {
-    final isMoving = _isReliableMovement(point);
-    _rememberIfReliable(point);
-    _consecutiveMovingSamples = isMoving ? _consecutiveMovingSamples + 1 : 0;
+    switch (_evidence(point)) {
+      case _Evidence.moving:
+        _consecutiveMovingSamples++;
+      case _Evidence.unknown:
+        break;
+      case _Evidence.still:
+        _consecutiveMovingSamples = 0;
+    }
     if (_consecutiveMovingSamples >= config.consecutiveMovingSamplesToResume) {
       _consecutiveMovingSamples = 0;
-      _lastMovementAt = point.timestamp;
+      _stillSince = point.timestamp;
+      _timedTo = point.timestamp;
       return MovementAutoPauseTransition.autoResume;
     }
     return MovementAutoPauseTransition.none;
   }
 
-  void _rememberIfReliable(RecordedActivityPoint point) {
-    if (_hasReliableAccuracy(point)) {
-      _lastReliablePoint = point;
-    }
+  Duration _sinceTimed(DateTime now) {
+    final elapsed = now.difference(_timedTo ?? now);
+    return elapsed.isNegative ? Duration.zero : elapsed;
   }
 
-  bool _hasReliableAccuracy(RecordedActivityPoint point) {
-    final accuracy = point.horizontalAccuracyMeters;
-    return accuracy == null || accuracy <= config.maxAccuracyMeters;
-  }
-
-  bool _isReliableMovement(RecordedActivityPoint point) {
-    if (!_hasReliableAccuracy(point)) {
-      return false;
+  /// What [point] says about movement; a fix that settles it becomes the
+  /// anchor for the next ones.
+  _Evidence _evidence(RecordedActivityPoint point) {
+    final accuracy = point.horizontalAccuracyMeters ?? 0;
+    if (accuracy > config.maxAccuracyMeters) {
+      return _Evidence.unknown;
     }
-    final reportedSpeed = point.speedMetersPerSecond;
-    if (reportedSpeed != null) {
-      return reportedSpeed >= config.movingSpeedThresholdMetersPerSecond;
+    final threshold = config.movingSpeedThresholdMetersPerSecond;
+    final speed = point.speedMetersPerSecond;
+    final anchor = _anchor;
+    if (anchor == null) {
+      _moveAnchor(point);
+      if (speed == null) {
+        return _Evidence.unknown;
+      }
+      return speed >= threshold ? _Evidence.moving : _Evidence.still;
     }
-    final previous = _lastReliablePoint;
-    if (previous == null || identical(previous, point)) {
-      return false;
-    }
-    final seconds =
-        point.timestamp.difference(previous.timestamp).inMicroseconds /
-        Duration.microsecondsPerSecond;
-    if (seconds <= 0) {
-      return false;
-    }
+    final sinceAnchor = point.timestamp.difference(anchor.timestamp);
+    final seconds = sinceAnchor.inMicroseconds / Duration.microsecondsPerSecond;
     final meters = geoDistanceMeters(
-      previous.latitude,
-      previous.longitude,
+      anchor.latitude,
+      anchor.longitude,
       point.latitude,
       point.longitude,
     );
     // Displacement inside the combined uncertainty radius is jitter, not
     // movement.
-    final uncertainty =
-        (previous.horizontalAccuracyMeters ?? 0) +
-        (point.horizontalAccuracyMeters ?? 0);
-    if (meters <= uncertainty) {
-      return false;
+    final uncertainty = (anchor.horizontalAccuracyMeters ?? 0) + accuracy;
+    final walkedMeters = threshold * seconds;
+    final movedAway =
+        seconds > 0 && meters > uncertainty && meters >= walkedMeters;
+    final stayed = !movedAway && walkedMeters > uncertainty;
+
+    final bool moving;
+    if (speed != null) {
+      moving =
+          speed >= threshold || (movedAway && sinceAnchor >= config.pauseDelay);
+    } else if (movedAway || stayed) {
+      moving = movedAway;
+    } else {
+      return _Evidence.unknown;
     }
-    return (meters / seconds) >= config.movingSpeedThresholdMetersPerSecond;
+    if (stayed && !moving) {
+      _stillSince = _stillSince?.subtract(_unknownSinceAnchor);
+    }
+    _moveAnchor(point);
+    return moving ? _Evidence.moving : _Evidence.still;
+  }
+
+  void _moveAnchor(RecordedActivityPoint point) {
+    _anchor = point;
+    _unknownSinceAnchor = Duration.zero;
   }
 }
+
+/// What one fix says about movement (see [MovementAutoPauseDetector]).
+enum _Evidence { moving, still, unknown }

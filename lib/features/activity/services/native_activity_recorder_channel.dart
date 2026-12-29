@@ -5,6 +5,7 @@ import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
 import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
+import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:flutter/services.dart';
 
 /// Channel names and method/event identifiers shared with the native Android
@@ -14,7 +15,7 @@ class NativeActivityRecorderChannelContract {
 
   /// Schema version for method arguments and event payloads. Native code
   /// rejects a call carrying another version (`unsupported_version`).
-  static const int payloadVersion = 11;
+  static const int payloadVersion = 12;
 
   static const String methodChannelName = 'endurain/activity_recorder/methods';
   static const String eventChannelName = 'endurain/activity_recorder/events';
@@ -34,6 +35,9 @@ class NativeActivityRecorderChannelContract {
 
   /// Records a Lap press in the durable session; replies with the session.
   static const String markLap = 'markLap';
+
+  /// Applies a changed auto-pause setting to the active recording.
+  static const String updateAutoPause = 'updateAutoPause';
 
   /// Speaks one sample announcement. Independent of the recorder lifecycle:
   /// the native handler never touches the durable session store.
@@ -197,6 +201,18 @@ class NativeActivityRecorderChannel
       throw const FormatException('Missing session after a lap mark.');
     }
     return ActiveActivitySession.fromJson(result);
+  }
+
+  @override
+  Future<void> updateAutoPause(MovementAutoPauseConfig config) {
+    return _methodChannel.invokeMethod<void>(
+      NativeActivityRecorderChannelContract.updateAutoPause,
+      {
+        'version': NativeActivityRecorderChannelContract.payloadVersion,
+        'autoPauseEnabled': config.enabled,
+        'autoPauseDelaySeconds': config.pauseDelay.inSeconds,
+      },
+    );
   }
 
   @override

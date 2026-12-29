@@ -807,10 +807,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Wear OS 应用也使用此设置。你一停下就会暂停，没有延迟。自动暂停仅适用于手表支持的活动。';
+      'Wear OS 应用也使用此设置。你一停下就会暂停，没有延迟。自动暂停仅适用于手表支持的活动。手表上已在进行的体能训练会保持开始时的设置。';
 
   @override
-  String get activityAutoPauseAppleWatchNote => 'Apple Watch 应用也使用这些设置。';
+  String get activityAutoPauseAppleWatchNote =>
+      'Apple Watch 应用也使用这些设置。手表上已在进行的体能训练会保持开始时的设置。';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
@@ -2613,10 +2614,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Wear OS 應用程式也使用此設定。你一停下就會暫停，沒有延遲。自動暫停僅適用於手錶支援的活動。';
+      'Wear OS 應用程式也使用此設定。你一停下就會暫停，沒有延遲。自動暫停僅適用於手錶支援的活動。手錶上已在進行的體能訓練會保持開始時的設定。';
 
   @override
-  String get activityAutoPauseAppleWatchNote => 'Apple Watch 應用程式也使用這些設定。';
+  String get activityAutoPauseAppleWatchNote =>
+      'Apple Watch 應用程式也使用這些設定。手錶上已在進行的體能訓練會保持開始時的設定。';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {

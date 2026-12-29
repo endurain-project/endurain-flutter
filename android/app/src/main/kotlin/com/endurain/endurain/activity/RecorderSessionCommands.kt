@@ -151,15 +151,7 @@ internal class RecorderSessionCommands(
             return
         }
         val nowMillis = System.currentTimeMillis()
-        val updated = store.updateSession { current ->
-            current.copy(
-                status = ActiveActivitySessionData.STATUS_RECORDING,
-                resumedAt = IsoTime.format(Date(nowMillis)),
-                pausedAt = null,
-                pausedAutomatically = false,
-                pauses = SessionTiming.pausesEndedAt(current, nowMillis),
-            )
-        }
+        val updated = store.updateSession { current -> resumedAt(current, nowMillis) }
         if (updated == null) {
             result.error(ActivityRecorderChannel.ERROR_STATE, "No active session", null)
             return
@@ -182,6 +174,15 @@ internal class RecorderSessionCommands(
         )
         result.success(null)
     }
+
+    /** The paused [session] recording again from [nowMillis]. */
+    private fun resumedAt(session: ActiveActivitySessionData, nowMillis: Long) = session.copy(
+        status = ActiveActivitySessionData.STATUS_RECORDING,
+        resumedAt = IsoTime.format(Date(nowMillis)),
+        pausedAt = null,
+        pausedAutomatically = false,
+        pauses = SessionTiming.pausesEndedAt(session, nowMillis),
+    )
 
     /**
      * Completes the session, stops the service and replies with the session
@@ -245,6 +246,50 @@ internal class RecorderSessionCommands(
         }
         ActivityRecorderService.announceLap(marked.laps.size, marked.laps.last().elapsedSeconds)
         result.success(marked.toMap())
+    }
+
+    /**
+     * Applies the auto-pause setting the user changed during the recording.
+     * Turning it off while the recording is auto-paused resumes it: nothing
+     * watches for movement any more.
+     */
+    fun updateAutoPause(call: MethodCall, result: MethodChannel.Result) {
+        if (!ActivityRecorderChannel.isSupportedVersion(call)) {
+            result.error(ActivityRecorderChannel.ERROR_VERSION, "Unsupported payload version", null)
+            return
+        }
+        val enabled = call.argument<Boolean>("autoPauseEnabled")
+        val delaySeconds = call.argument<Int>("autoPauseDelaySeconds")
+        if (enabled == null || delaySeconds == null) {
+            result.error(ActivityRecorderChannel.ERROR_ARGS, "Invalid auto-pause setting", null)
+            return
+        }
+        val nowMillis = System.currentTimeMillis()
+        var resumes = false
+        val updated = try {
+            // Atomic against the recorder thread's own session rewrites.
+            store.updateSession { session ->
+                if (!session.isActive) {
+                    return@updateSession null
+                }
+                val changed = session.copy(autoPauseEnabled = enabled, autoPauseDelaySeconds = delaySeconds)
+                resumes = !enabled && session.status == ActiveActivitySessionData.STATUS_PAUSED &&
+                    session.pausedAutomatically
+                if (resumes) resumedAt(changed, nowMillis) else changed
+            }
+        } catch (_: Exception) {
+            result.error(ActivityRecorderChannel.ERROR_STORE_WRITE, "Unable to persist the auto-pause setting", null)
+            return
+        }
+        if (updated == null) {
+            result.error(ActivityRecorderChannel.ERROR_STATE, "No active session", null)
+            return
+        }
+        ActivityRecorderService.autoPauseChanged(resumes)
+        if (resumes) {
+            ActivityRecorderCoordinator.emitSession(ActivityRecorderCoordinator.TYPE_AUTO_RESUMED, updated)
+        }
+        result.success(null)
     }
 
     /** Stops the service and deletes the stored recording. */

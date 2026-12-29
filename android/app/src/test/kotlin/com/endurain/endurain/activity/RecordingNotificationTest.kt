@@ -195,7 +195,7 @@ class RecordingNotificationTest {
 
         val startMillis = System.currentTimeMillis()
         for (second in 0..6) {
-            fix(startMillis + second * 1_000L)
+            fix(startMillis + second * 1_000L, speed = 0f)
         }
 
         assertTrue(store.loadSession()!!.pausedAutomatically)

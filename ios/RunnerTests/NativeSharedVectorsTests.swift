@@ -478,6 +478,7 @@ final class NativeSharedVectorsTests: XCTestCase {
         ActivityRecorderChannel.methodEndStartWarmUp,
         ActivityRecorderChannel.methodUpdateLiveActivity,
         ActivityRecorderChannel.methodMarkLap,
+        ActivityRecorderChannel.methodUpdateAutoPause,
         ActivityRecorderChannel.methodRequestNotificationPermission,
       ]),
       try iosEntries(contract, "methods"))

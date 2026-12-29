@@ -4,10 +4,9 @@ import 'package:endurain/shared/state/saved_setting.dart';
 
 /// Route-owned controller for the auto-pause settings screen.
 ///
-/// Auto-pause only affects the *next* recording (the active config is
-/// snapshotted onto the session at start), so unlike the app-lifetime
-/// `MeasurementSystemController`-style controllers, this one only needs to
-/// exist for the lifetime of the settings screen.
+/// The recorders read the setting from the repository, so unlike the
+/// app-lifetime `MeasurementSystemController`-style controllers, this one only
+/// needs to exist for the lifetime of the settings screen.
 class AutoPauseSettingsController extends SafeNotifier {
   AutoPauseSettingsController({
     required AutoPauseSettingsRepository repository,
@@ -17,7 +16,8 @@ class AutoPauseSettingsController extends SafeNotifier {
 
   final AutoPauseSettingsRepository _repository;
 
-  /// Runs after a setting is saved, so the watch apps get the new choice.
+  /// Runs after a setting is saved, so the recording in progress and the watch
+  /// apps get the new choice.
   final Future<void> Function() _onSaved;
 
   late final SavedSetting<bool> _enabled = SavedSetting(

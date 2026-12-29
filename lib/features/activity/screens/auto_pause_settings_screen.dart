@@ -12,10 +12,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Lets the user enable/disable auto-pause and choose the stillness delay.
 ///
-/// The change only affects the *next* recording: the active configuration is
-/// read once and snapshotted onto the session when a recording starts (see
-/// `ActiveActivitySession.autoPauseEnabled`/`autoPauseDelaySeconds`), so a
-/// change made here never alters a recording already in progress.
+/// A change applies at once to a recording in progress on this phone. A watch
+/// keeps the setting its workout started with, which the note says.
 class AutoPauseSettingsScreen extends StatefulWidget {
   const AutoPauseSettingsScreen({
     super.key,

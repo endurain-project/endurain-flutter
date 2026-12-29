@@ -894,11 +894,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'L\'app Wear OS utilise aussi ce réglage. Elle se met en pause dès que vous vous arrêtez, sans le délai. La pause automatique ne fonctionne que pour les activités prises en charge par la montre.';
+      'L\'app Wear OS utilise aussi ce réglage. Elle se met en pause dès que vous vous arrêtez, sans le délai. La pause automatique ne fonctionne que pour les activités prises en charge par la montre. Un entraînement déjà en cours sur la montre garde le réglage avec lequel il a commencé.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'L\'app Apple Watch utilise aussi ces réglages.';
+      'L\'app Apple Watch utilise aussi ces réglages. Un entraînement déjà en cours sur la montre garde le réglage avec lequel il a commencé.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {

@@ -85,6 +85,7 @@ class ActivityRecorderChannel(
             METHOD_DRAIN -> offMain(result) { session.drain(call, it) }
             METHOD_RECOVER -> offMain(result, session::recover)
             METHOD_MARK_LAP -> offMain(result) { session.markLap(call, it) }
+            METHOD_UPDATE_AUTO_PAUSE -> offMain(result) { session.updateAutoPause(call, it) }
             METHOD_SPEAK_PREVIEW -> speech.speakPreview(call, result)
             METHOD_SPEAK_CUE -> speech.speakCue(call, result)
             METHOD_BEGIN_START_WARM_UP -> offMain(result) { handleBeginStartWarmUp(call, it) }
@@ -193,7 +194,7 @@ class ActivityRecorderChannel(
     }
 
     companion object {
-        const val PAYLOAD_VERSION = 11
+        const val PAYLOAD_VERSION = 12
 
         const val METHOD_CHANNEL = "endurain/activity_recorder/methods"
         const val EVENT_CHANNEL = "endurain/activity_recorder/events"
@@ -212,6 +213,7 @@ class ActivityRecorderChannel(
         const val METHOD_REQUEST_NOTIFICATION_PERMISSION = "requestNotificationPermission"
         const val METHOD_UPDATE_LIVE_ACTIVITY = "updateLiveActivity"
         const val METHOD_MARK_LAP = "markLap"
+        const val METHOD_UPDATE_AUTO_PAUSE = "updateAutoPause"
 
         private const val ARG_COUNTDOWN_SECONDS = "countdownSeconds"
 

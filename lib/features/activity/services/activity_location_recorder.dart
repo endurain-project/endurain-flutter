@@ -215,7 +215,7 @@ class ActivityRecorderStartRequest {
   /// cadence capture connect to this device; others ignore it.
   final String? cadenceDeviceId;
 
-  /// Auto-pause configuration snapshotted at recording start (see
+  /// Auto-pause configuration the recording starts with (see
   /// `AutoPauseSettingsRepository`). Recorders that support auto-pause use
   /// this to drive their movement detector; others ignore it.
   final MovementAutoPauseConfig autoPauseConfig;
@@ -256,6 +256,11 @@ abstract class ActivityLocationRecorder {
   /// its laps. A press within a second of the previous mark, or adding no
   /// moving time to it, is ignored and returns the session unchanged.
   Future<ActiveActivitySession> markLap();
+
+  /// Follows [config] for the rest of the active session. Turning auto-pause
+  /// off while the recording is auto-paused resumes it, reported as
+  /// [ActivityRecorderEventType.autoResumed].
+  Future<void> updateAutoPause(MovementAutoPauseConfig config);
 
   /// Cancels collection and clears the active session and its points.
   Future<void> discard();

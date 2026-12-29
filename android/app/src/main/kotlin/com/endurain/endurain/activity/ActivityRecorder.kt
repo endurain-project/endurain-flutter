@@ -214,6 +214,26 @@ internal class ActivityRecorder(
     /** Speaks lap [lap], closed at [elapsedSeconds] (see [RecorderAnnouncementDriver.onLap]). */
     fun announceLap(lap: Int, elapsedSeconds: Int) = announcements.onLap(lap, elapsedSeconds)
 
+    /**
+     * Collects with the stored session's auto-pause setting after the user
+     * changed it; [resumed] when turning it off ended an automatic pause.
+     * Nothing to do while collection is stopped: the next one reads it.
+     */
+    fun autoPauseChanged(resumed: Boolean) {
+        if (!collection.isCollecting) {
+            return
+        }
+        if (resumed) {
+            fixProcessor.resumedFromPause = true
+            liveNotification.refresh(store.loadSession())
+        }
+        // Again from the start: auto-pause needs every fix, and a recording
+        // without it asks for fewer.
+        if (!beginCollection()) {
+            stopAfterCollectionFailure()
+        }
+    }
+
     /** Shows [metrics] in the recording's notification. */
     fun showMetrics(metrics: RecordingNotificationMetrics) = liveNotification.show(metrics)
 

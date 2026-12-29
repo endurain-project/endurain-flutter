@@ -8,6 +8,7 @@ import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
+import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/active_activity_session_x.dart';
@@ -365,6 +366,9 @@ class _StoreBackedRecorder implements ActivityLocationRecorder {
 
   @override
   Future<ActiveActivitySession> markLap() async => _session!;
+
+  @override
+  Future<void> updateAutoPause(MovementAutoPauseConfig config) async {}
 
   @override
   Future<void> discard() async {

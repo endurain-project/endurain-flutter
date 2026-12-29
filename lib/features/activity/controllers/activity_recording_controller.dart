@@ -190,6 +190,17 @@ class ActivityRecordingController extends SafeNotifier {
   /// See [ActivityRecordingService.markLap]; the new lap arrives as state.
   Future<void> markLap() => _recordingService.markLap();
 
+  /// Applies the saved auto-pause setting to the recording in progress, if
+  /// there is one. Called after the user changes it.
+  Future<void> applyAutoPauseSettings() async {
+    final repository = _autoPauseSettingsRepository;
+    if (repository != null) {
+      await _recordingService.updateAutoPause(
+        await repository.getConfigOrDefault(),
+      );
+    }
+  }
+
   Future<void> stop() async {
     await _recordingService.stop();
     final completedState = _recordingService.state;

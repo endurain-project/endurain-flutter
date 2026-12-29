@@ -65,6 +65,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The map now shows your location once you turn on location or allow it in the system settings and come back to the app or the map, or finish a recording. It stayed without your location until you restarted the app.
 - The map no longer uses GPS while you are on another tab or on a page that covers it, which saves battery. A recording is not affected.
 - Ending an Apple Watch workout just as it pauses no longer says that something else stopped it.
+- Auto-pause no longer pauses a phone or Apple Watch recording while you are moving, when GPS is inaccurate or does not report your speed. Time in which the app cannot tell whether you move no longer counts as standing still, so a stop where GPS stays very inaccurate is not paused either. ([#121](https://github.com/endurain-project/endurain-flutter/issues/121))
+- Changing the auto-pause settings now applies to the phone recording in progress, and turning auto-pause off resumes a recording it had paused. The change only applied to the next recording, without a word. A watch workout in progress keeps the settings it started with, and the settings now say so. ([#121](https://github.com/endurain-project/endurain-flutter/issues/121))
 
 ## [v0.15.1+32] - 2026-12-23
 

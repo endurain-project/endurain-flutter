@@ -886,11 +886,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Myös Wear OS -sovellus käyttää tätä asetusta. Se keskeyttää heti, kun pysähdyt, ilman viivettä. Automaattinen tauko toimii vain aktiviteeteissa, joita kello tukee.';
+      'Myös Wear OS -sovellus käyttää tätä asetusta. Se keskeyttää heti, kun pysähdyt, ilman viivettä. Automaattinen tauko toimii vain aktiviteeteissa, joita kello tukee. Kellossa jo käynnissä oleva treeni säilyttää asetuksen, jolla se alkoi.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Myös Apple Watch -sovellus käyttää näitä asetuksia.';
+      'Myös Apple Watch -sovellus käyttää näitä asetuksia. Kellossa jo käynnissä oleva treeni säilyttää asetuksen, jolla se alkoi.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {

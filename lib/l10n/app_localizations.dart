@@ -1644,16 +1644,16 @@ abstract class AppLocalizations {
   /// **'Choose how long to wait without movement before pausing.'**
   String get activityAutoPauseDelayHelperText;
 
-  /// Note that the Wear OS app follows the auto-pause setting, without the delay and only for the activities the watch supports - Used in: auto_pause_settings_screen.dart
+  /// Note that the Wear OS app follows the auto-pause setting, without the delay and only for the activities the watch supports, and that a workout in progress keeps the setting it started with - Used in: auto_pause_settings_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'The Wear OS app uses this setting too. It pauses as soon as you stop, without the delay. Auto-pause only works for activities the watch supports.'**
+  /// **'The Wear OS app uses this setting too. It pauses as soon as you stop, without the delay. Auto-pause only works for activities the watch supports. A workout already running on the watch keeps the setting it started with.'**
   String get activityAutoPauseWearOsNote;
 
-  /// Note that the Apple Watch app follows the auto-pause settings - Used in: auto_pause_settings_screen.dart
+  /// Note that the Apple Watch app follows the auto-pause settings, and that a workout in progress keeps the setting it started with - Used in: auto_pause_settings_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'The Apple Watch app uses these settings too.'**
+  /// **'The Apple Watch app uses these settings too. A workout already running on the watch keeps the setting it started with.'**
   String get activityAutoPauseAppleWatchNote;
 
   /// Auto-pause delay option label - Used in: auto_pause_settings_screen.dart

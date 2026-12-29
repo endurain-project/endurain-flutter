@@ -154,6 +154,22 @@ void main() {
       expect(args['autoPauseDelaySeconds'], 20);
     });
 
+    test('sends a changed auto-pause configuration', () async {
+      await channel.updateAutoPause(
+        const MovementAutoPauseConfig(
+          enabled: true,
+          pauseDelay: Duration(seconds: 20),
+        ),
+      );
+
+      expect(calls.single.method, 'updateAutoPause');
+      expect(calls.single.arguments, {
+        'version': NativeActivityRecorderChannelContract.payloadVersion,
+        'autoPauseEnabled': true,
+        'autoPauseDelaySeconds': 20,
+      });
+    });
+
     test('defaults to a disabled auto-pause configuration', () async {
       await channel.start(
         ActivityRecorderStartRequest(

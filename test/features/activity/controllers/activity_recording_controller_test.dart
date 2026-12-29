@@ -216,6 +216,36 @@ void main() {
       },
     );
 
+    test('applies a changed auto-pause setting to the recording', () async {
+      final store = InMemoryActiveActivityStore();
+      final settings = AutoPauseSettingsRepository(
+        preferences: FakePreferencesStore(),
+      );
+      await settings.setEnabled(false);
+      final controller = createTestRecordingController(
+        recordingService: _recordingService(
+          adapter: RecordingLocationPlatformAdapter(),
+          store: store,
+        ),
+        autoPauseSettingsRepository: settings,
+      );
+      addTearDown(controller.dispose);
+
+      // Nothing to change without a recording.
+      await controller.applyAutoPauseSettings();
+      expect(controller.state.status, ActivityRecordingStatus.idle);
+
+      await controller.start(ActivityType.run);
+      expect(store.session?.autoPauseEnabled, isFalse);
+      await settings.setEnabled(true);
+      await settings.setDelaySeconds(30);
+      await controller.applyAutoPauseSettings();
+
+      expect(store.session?.autoPauseEnabled, isTrue);
+      expect(store.session?.autoPauseDelaySeconds, 30);
+      expect(controller.state.status, ActivityRecordingStatus.recording);
+    });
+
     group('active recording recovery', () {
       test('returns false when no active session exists', () async {
         final store = InMemoryActiveActivityStore();
@@ -1722,6 +1752,9 @@ class _InertActivityLocationRecorder implements ActivityLocationRecorder {
   @override
   Future<ActiveActivitySession> markLap() =>
       throw StateError('The inert recorder holds no session.');
+
+  @override
+  Future<void> updateAutoPause(MovementAutoPauseConfig config) async {}
 
   @override
   Future<void> discard() async {}

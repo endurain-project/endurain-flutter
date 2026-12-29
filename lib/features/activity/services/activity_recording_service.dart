@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/location/location_service.dart';
 import 'package:endurain/core/location/location_settings.dart';
-import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/core/utils/id_generation.dart';
 import 'package:endurain/core/utils/serial_task_queue.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';
@@ -24,6 +23,7 @@ import 'package:endurain/features/activity/services/recording_point_batcher.dart
 import 'package:endurain/features/activity/services/recording_sensor_session.dart';
 import 'package:endurain/features/activity/services/recording_session_recovery.dart';
 import 'package:endurain/features/activity/services/recording_start_sequence.dart';
+import 'package:endurain/features/activity/services/recording_stop_sequence.dart';
 
 class ActivityRecordingService {
   ActivityRecordingService({
@@ -110,6 +110,15 @@ class ActivityRecordingService {
 
   late final RecordingStartSequence _startSequence;
 
+  late final RecordingStopSequence _stopSequence = RecordingStopSequence(
+    session: _session,
+    sensors: _sensors,
+    recovery: _recovery,
+    recorder: _recorder,
+    runRecorderCommand: _runRecorderCommand,
+    now: _now,
+  );
+
   StreamSubscription<RecordedSensorSample>? _sensorSubscription;
   StreamSubscription<ActivityRecorderEvent>? _recorderSubscription;
 
@@ -132,9 +141,9 @@ class ActivityRecordingService {
     _startSequence.background = config;
   }
 
-  /// Supplies the auto-pause configuration to snapshot into the next
-  /// recording's session. Called by the controller before [start] with the
-  /// current value of `AutoPauseSettingsRepository.getConfig()`.
+  /// Supplies the auto-pause configuration the next recording starts with.
+  /// Called by the controller before [start] with the current value of
+  /// `AutoPauseSettingsRepository.getConfig()`.
   void configureAutoPause(MovementAutoPauseConfig config) {
     _startSequence.autoPause = config;
   }
@@ -291,6 +300,15 @@ class ActivityRecordingService {
     }
   }
 
+  /// Follows [config] for the rest of the active recording, if there is one.
+  /// The recorder reports the resume when that ends an automatic pause.
+  Future<void> updateAutoPause(MovementAutoPauseConfig config) =>
+      _inTurn(() async {
+        if (_session.state.isActive) {
+          await _runRecorderCommand(() => _recorder.updateAutoPause(config));
+        }
+      });
+
   Future<void> stop() => _inTurn(_stop);
 
   Future<void> _stop() async {
@@ -301,65 +319,7 @@ class ActivityRecordingService {
       return;
     }
 
-    _sensors.stopCapture();
-    final elapsedDurationSeconds = _session.clock.freeze();
-
-    _session.emit(
-      _session.state.copyWith(
-        status: ActivityRecordingStatus.stopping,
-        elapsedDurationSeconds: elapsedDurationSeconds,
-      ),
-    );
-    if (!await _sensors.flush()) {
-      return;
-    }
-    List<TimeSpan>? pauses;
-    final stopped = await _runRecorderCommand(
-      () async => pauses = (await _recorder.stop())?.pauses,
-    );
-    if (!stopped) {
-      return;
-    }
-
-    final state = _session.state.copyWith(pauses: pauses);
-    if (!await _recovery.rebuildForCompletion(state)) {
-      _session.emit(
-        _session.state.copyWith(
-          status: ActivityRecordingStatus.failed,
-          endedAt: _now(),
-          lastError: ActivityRecordingError.localSaveFailed,
-          elapsedDurationSeconds: elapsedDurationSeconds,
-        ),
-      );
-      return;
-    }
-    if (_session.state.track.pointCount == 0) {
-      _session.recordBreadcrumb(
-        DiagnosticsEvents.activityStopFailed,
-        details: {
-          'reason': ActivityRecordingError.emptyRecording.name,
-          'elapsedSeconds': elapsedDurationSeconds,
-        },
-      );
-      _session.emit(
-        _session.state.copyWith(
-          status: ActivityRecordingStatus.failed,
-          endedAt: _now(),
-          lastError: ActivityRecordingError.emptyRecording,
-          elapsedDurationSeconds: elapsedDurationSeconds,
-        ),
-      );
-      await _recorder.discard();
-      return;
-    }
-
-    _session.recordProgress(DiagnosticsEvents.activityStopped);
-    _session.emit(
-      _session.state.copyWith(
-        status: ActivityRecordingStatus.completed,
-        endedAt: _now(),
-      ),
-    );
+    await _stopSequence.run();
   }
 
   Future<void> discard() => _inTurn(_discard);

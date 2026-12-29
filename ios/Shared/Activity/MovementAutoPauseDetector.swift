@@ -12,10 +12,10 @@ struct MovementAutoPauseConfig {
     var pauseDelayMillis: Int64 = 5_000
     /// Speed at or above which a sample counts as moving (about 2.2 km/h).
     let movingSpeedThresholdMetersPerSecond = 0.6
-    /// Horizontal accuracy (meters) worse than this is never counted as
+    /// Horizontal accuracy (meters) worse than this says nothing about
     /// movement, so coarse fixes cannot drive a pause or resume.
     let maxAccuracyMeters = 30.0
-    /// Consecutive moving samples needed to auto-resume.
+    /// Moving samples, with no still one between them, needed to auto-resume.
     let consecutiveMovingSamplesToResume = 3
 }
 
@@ -56,20 +56,40 @@ struct MovementSample {
 /// geolocator fallback recorder implements the same algorithm) and the
 /// Android `MovementAutoPauseDetector.kt`; keep all three in sync.
 ///
-/// The detector combines two signals to decide whether a sample counts as
-/// "moving": the fix's own reported speed (when its horizontal accuracy is
-/// good), or otherwise the displacement-derived speed between this fix and the
-/// last reliable fix (only when both fixes have good accuracy). A fix with poor
-/// accuracy and no usable previous fix is never treated as movement, so noisy
-/// fixes cannot mask genuine stillness.
+/// Each fix is one of three things:
+///  - moving: its reported speed reaches the threshold or, without a reported
+///    speed, it is further from an earlier accurate fix (the anchor) than both
+///    fixes' accuracy explains;
+///  - still: its reported speed is below the threshold or, without a reported
+///    speed, somebody walking would have left the anchor's accuracy radius by
+///    now and this fix has not;
+///  - unknown: its accuracy is poor, or it has no speed and it is too early
+///    for its distance from the anchor to tell.
+///
+/// Only time known to be still counts towards the pause delay, so poor GPS
+/// alone never pauses a recording: unknown time moves the start of the
+/// stillness forward. It is given back when a later fix shows that the user
+/// stayed near the anchor all along. A gap between accurate fixes is not
+/// stillness either when the user moved away during it.
 final class MovementAutoPauseDetector {
+    private enum Evidence {
+        case moving, still, unknown
+    }
+
     private let config: MovementAutoPauseConfig
 
-    private var lastReliableSample: MovementSample?
-    /// When movement was last observed (or the timer was anchored). Callers use
-    /// it to back-date an auto-pause so the stillness delay is not counted as
-    /// recorded time.
-    private(set) var lastMovementAtMillis: Int64?
+    /// The accurate fix later ones are compared with.
+    private var anchor: MovementSample?
+    /// When the current stillness started: the last movement, moved forward
+    /// by the time nothing is known about. Callers back-date an auto-pause to
+    /// it so the stillness delay is not counted as recorded time.
+    private(set) var stillSinceMillis: Int64?
+    /// Whether the newest fix fed to `onActivePoint` showed no movement.
+    private(set) var isStill = false
+    /// The time stillness was last timed to.
+    private var timedToMillis: Int64?
+    /// How far unknown fixes moved `stillSinceMillis` since `anchor`.
+    private var unknownMillisSinceAnchor: Int64 = 0
     private var consecutiveMovingSamples = 0
 
     init(config: MovementAutoPauseConfig) {
@@ -81,26 +101,39 @@ final class MovementAutoPauseDetector {
     /// history from before the reset can never trigger a spurious transition
     /// afterward.
     func reset(movementAtMillis: Int64? = nil) {
-        lastReliableSample = nil
-        lastMovementAtMillis = movementAtMillis
+        anchor = nil
+        stillSinceMillis = movementAtMillis
+        isStill = false
+        timedToMillis = movementAtMillis
+        unknownMillisSinceAnchor = 0
         consecutiveMovingSamples = 0
     }
 
     /// Feeds `sample` while the recording is actively collecting (not paused).
-    /// Returns `.autoPause` once stillness has persisted for at least
-    /// `config.pauseDelayMillis`. No-ops (always returns `.none`) when
+    /// Returns `.autoPause` on a still fix once stillness has persisted for at
+    /// least `config.pauseDelayMillis`. No-ops (always returns `.none`) when
     /// auto-pause is disabled.
     func onActivePoint(_ sample: MovementSample) -> MovementAutoPauseTransition {
         guard config.enabled else {
             return .none
         }
-        let isMoving = isReliableMovement(sample)
-        rememberIfReliable(sample)
-        if isMoving {
-            lastMovementAtMillis = sample.timestampMillis
+        let nowMillis = sample.timestampMillis
+        let evidence = self.evidence(of: sample)
+        isStill = evidence == .still
+        switch evidence {
+        case .moving:
+            stillSinceMillis = nowMillis
+            timedToMillis = nowMillis
             return .none
+        case .unknown:
+            let unknownMillis = max(0, nowMillis - (timedToMillis ?? nowMillis))
+            stillSinceMillis = (stillSinceMillis ?? nowMillis) + unknownMillis
+            unknownMillisSinceAnchor += unknownMillis
+            timedToMillis = nowMillis
+            return .none
+        case .still:
+            return stillness(atMillis: nowMillis)
         }
-        return stillness(atMillis: sample.timestampMillis)
     }
 
     /// Advances stillness timing to `millis` without a fix, while the
@@ -115,79 +148,89 @@ final class MovementAutoPauseDetector {
         return stillness(atMillis: millis)
     }
 
-    /// When the stillness that started at `lastMovementAtMillis` reaches the
+    /// When the stillness that started at `stillSinceMillis` reaches the
     /// pause delay, or nil when auto-pause is disabled.
     var autoPauseDueAtMillis: Int64? {
-        guard config.enabled, let since = lastMovementAtMillis else {
+        guard config.enabled, let since = stillSinceMillis else {
             return nil
         }
         return since + config.pauseDelayMillis
     }
 
     private func stillness(atMillis millis: Int64) -> MovementAutoPauseTransition {
-        let since = lastMovementAtMillis ?? millis
-        lastMovementAtMillis = since
-        let stillForMillis = millis - since
-        return stillForMillis >= config.pauseDelayMillis ? .autoPause : .none
+        let since = stillSinceMillis ?? millis
+        stillSinceMillis = since
+        timedToMillis = millis
+        return millis - since >= config.pauseDelayMillis ? .autoPause : .none
     }
 
     /// Feeds `sample` while the recording is auto-paused (monitoring continues
     /// so movement can be detected without user interaction). Returns
-    /// `.autoResume` once `config.consecutiveMovingSamplesToResume` consecutive
-    /// reliable samples show movement.
+    /// `.autoResume` once `config.consecutiveMovingSamplesToResume` fixes
+    /// showed movement with no still one between them.
     func onAutoPausedPoint(_ sample: MovementSample) -> MovementAutoPauseTransition {
-        let isMoving = isReliableMovement(sample)
-        rememberIfReliable(sample)
-        consecutiveMovingSamples = isMoving ? consecutiveMovingSamples + 1 : 0
-        if consecutiveMovingSamples >= config.consecutiveMovingSamplesToResume {
-            consecutiveMovingSamples = 0
-            lastMovementAtMillis = sample.timestampMillis
-            return .autoResume
+        switch evidence(of: sample) {
+        case .moving: consecutiveMovingSamples += 1
+        case .unknown: break
+        case .still: consecutiveMovingSamples = 0
         }
-        return .none
+        guard consecutiveMovingSamples >= config.consecutiveMovingSamplesToResume else {
+            return .none
+        }
+        consecutiveMovingSamples = 0
+        stillSinceMillis = sample.timestampMillis
+        timedToMillis = sample.timestampMillis
+        isStill = false
+        return .autoResume
     }
 
-    private func rememberIfReliable(_ sample: MovementSample) {
-        if hasReliableAccuracy(sample) {
-            lastReliableSample = sample
+    /// What `sample` says about movement; a fix that settles it becomes the
+    /// anchor for the next ones.
+    private func evidence(of sample: MovementSample) -> Evidence {
+        let accuracy = sample.horizontalAccuracyMeters ?? 0
+        guard accuracy <= config.maxAccuracyMeters else {
+            return .unknown
         }
-    }
-
-    private func hasReliableAccuracy(_ sample: MovementSample) -> Bool {
-        guard let accuracy = sample.horizontalAccuracyMeters else {
-            return true
+        let threshold = config.movingSpeedThresholdMetersPerSecond
+        let speed = sample.speedMetersPerSecond
+        guard let from = anchor else {
+            moveAnchor(to: sample)
+            guard let speed else { return .unknown }
+            return speed >= threshold ? .moving : .still
         }
-        return accuracy <= config.maxAccuracyMeters
-    }
-
-    private func isReliableMovement(_ sample: MovementSample) -> Bool {
-        guard hasReliableAccuracy(sample) else {
-            return false
-        }
-        if let reportedSpeed = sample.speedMetersPerSecond {
-            return reportedSpeed >= config.movingSpeedThresholdMetersPerSecond
-        }
-        guard let previous = lastReliableSample else {
-            return false
-        }
-        let seconds = Double(sample.timestampMillis - previous.timestampMillis) / 1000.0
-        guard seconds > 0 else {
-            return false
-        }
-        let meters = MovementAutoPauseDetector.haversineMeters(
-            previous.latitude,
-            previous.longitude,
+        let sinceAnchorMillis = sample.timestampMillis - from.timestampMillis
+        let meters = Self.haversineMeters(
+            from.latitude,
+            from.longitude,
             sample.latitude,
             sample.longitude
         )
         // Displacement inside the combined uncertainty radius is jitter, not
         // movement.
-        let uncertainty = (previous.horizontalAccuracyMeters ?? 0)
-            + (sample.horizontalAccuracyMeters ?? 0)
-        if meters <= uncertainty {
-            return false
+        let uncertainty = (from.horizontalAccuracyMeters ?? 0) + accuracy
+        let walkedMeters = threshold * Double(sinceAnchorMillis) / 1000
+        let movedAway = sinceAnchorMillis > 0 && meters > uncertainty && meters >= walkedMeters
+        let stayed = !movedAway && walkedMeters > uncertainty
+
+        let moving: Bool
+        if let speed {
+            moving = speed >= threshold
+                || (movedAway && sinceAnchorMillis >= config.pauseDelayMillis)
+        } else if movedAway || stayed {
+            moving = movedAway
+        } else {
+            return .unknown
         }
-        return (meters / seconds) >= config.movingSpeedThresholdMetersPerSecond
+        if stayed && !moving {
+            stillSinceMillis = stillSinceMillis.map { $0 - unknownMillisSinceAnchor }
+        }
+        moveAnchor(to: sample)
+        return moving ? .moving : .still
+    }
+
+    private func moveAnchor(to sample: MovementSample) {
+        anchor = sample
+        unknownMillisSinceAnchor = 0
     }
 
     private static let earthRadiusMeters = 6_371_000.0

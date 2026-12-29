@@ -254,7 +254,10 @@ class AppScreens {
       autoPause: (context) => AutoPauseSettingsScreen(
         createController: () => AutoPauseSettingsController(
           repository: activity.autoPauseSettings,
-          onSaved: _services.watch.companion.publishSettings,
+          onSaved: () async {
+            await activity.recordingController.applyAutoPauseSettings();
+            await _services.watch.companion.publishSettings();
+          },
         ),
       ),
       recordingScreen: (context) => RecordingScreenSettingsScreen(

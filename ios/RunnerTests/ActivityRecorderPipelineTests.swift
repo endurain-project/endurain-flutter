@@ -28,12 +28,14 @@ final class ActivityRecorderPipelineTests: XCTestCase {
     )
   }
 
-  private func fix(_ timestamp: Date, latitude: Double) -> CLLocation {
+  private func fix(_ timestamp: Date, latitude: Double, speed: Double = -1) -> CLLocation {
     CLLocation(
       coordinate: CLLocationCoordinate2D(latitude: latitude, longitude: -8),
       altitude: 100,
       horizontalAccuracy: 5,
       verticalAccuracy: 5,
+      course: -1,
+      speed: speed,
       timestamp: timestamp
     )
   }
@@ -166,6 +168,77 @@ final class ActivityRecorderPipelineTests: XCTestCase {
     monitor.onSample?(150, date)
     await recorder.pipeline.settle()
     XCTAssertEqual(events.count, 1)
+  }
+
+  private func updateAutoPause(
+    enabled: Bool,
+    delaySeconds: Int = 1,
+    version: Int = ActivityRecorderChannel.payloadVersion,
+    on channel: ActivityRecorderChannel,
+    of recorder: CoreLocationActivityRecorder
+  ) async -> Any? {
+    var reply: Any?
+    channel.handle(FlutterMethodCall(
+      methodName: ActivityRecorderChannel.methodUpdateAutoPause,
+      arguments: [
+        "version": version,
+        "autoPauseEnabled": enabled,
+        "autoPauseDelaySeconds": delaySeconds,
+      ])) { reply = $0 }
+    await recorder.pipeline.settle()
+    return reply
+  }
+
+  func testAutoPauseTurnedOnAndOffAppliesToTheRunningRecording() async throws {
+    let store = ActiveActivityStore(activeDirectory: makeDirectory())
+    try await store.saveSession(recordingSession().copyWith(pauses: []))
+    let source = FakeLiveLocationSource()
+    var events: [String] = []
+    let (recorder, channel) = makeRecorder(store, source: source) { event in
+      events.append(event["type"] as? String ?? "")
+    }
+    let started = await recorder.startCollection()
+    XCTAssertTrue(started)
+
+    var reply = await updateAutoPause(enabled: true, on: channel, of: recorder)
+    XCTAssertNil(reply)
+    let now = Date()
+    await source.deliver(
+      (0...4).map { fix(now.addingTimeInterval(Double($0)), latitude: 41.1, speed: 0) }, to: recorder)
+    let paused = await store.loadSession()
+    XCTAssertEqual(paused?.pausedAutomatically, true)
+
+    reply = await updateAutoPause(enabled: false, on: channel, of: recorder)
+    XCTAssertNil(reply)
+    let stored = await store.loadSession()
+    let resumed = try XCTUnwrap(stored)
+    XCTAssertEqual(resumed.status, ActiveActivitySessionData.statusRecording)
+    XCTAssertFalse(resumed.autoPauseEnabled)
+    XCTAssertFalse(resumed.pausedAutomatically)
+    XCTAssertEqual(resumed.pauses?.count, 1)
+    XCTAssertEqual(events.last, ActivityRecorderCoordinator.eventAutoResumed)
+
+    await source.deliver(
+      (5...9).map { fix(now.addingTimeInterval(Double($0)), latitude: 41.1, speed: 0) }, to: recorder)
+    let status = await store.loadSession()?.status
+    XCTAssertEqual(status, ActiveActivitySessionData.statusRecording)
+  }
+
+  func testAutoPauseChangeLeavesAManualPauseAloneAndNeedsASession() async throws {
+    let store = ActiveActivityStore(activeDirectory: makeDirectory())
+    let (recorder, channel) = makeRecorder(store, source: FakeLiveLocationSource()) { _ in }
+    let missing = await updateAutoPause(enabled: false, on: channel, of: recorder)
+    XCTAssertEqual((missing as? FlutterError)?.code, ActivityRecorderChannel.errorState)
+
+    try await store.saveSession(recordingSession(status: ActiveActivitySessionData.statusPaused))
+    let outdated = await updateAutoPause(
+      enabled: false, version: ActivityRecorderChannel.payloadVersion - 1, on: channel, of: recorder)
+    XCTAssertEqual((outdated as? FlutterError)?.code, ActivityRecorderChannel.errorVersion)
+    let reply = await updateAutoPause(enabled: false, on: channel, of: recorder)
+    XCTAssertNil(reply)
+    let status = await store.loadSession()?.status
+    XCTAssertEqual(status, ActiveActivitySessionData.statusPaused)
+    XCTAssertFalse(recorder.isCollecting)
   }
 
   /// A full disk refuses the failed session too, so the session still reads

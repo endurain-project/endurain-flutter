@@ -154,6 +154,16 @@ final class RecorderSessionCommands {
             ))
             return
         }
+        await resume(session, event: ActivityRecorderCoordinator.eventResumed, result: result)
+    }
+
+    /// Resumes [session] and reports it as [event]. It goes back to the store
+    /// as it was when collection may not start.
+    private func resume(
+        _ session: ActiveActivitySessionData,
+        event: String,
+        result: @escaping FlutterResult
+    ) async {
         let nowMillis = Int64(Date().timeIntervalSince1970 * 1000)
         let updated = session.copyWith(
             status: ActiveActivitySessionData.statusRecording,
@@ -179,10 +189,7 @@ final class RecorderSessionCommands {
             ))
             return
         }
-        pipeline.events.emitSession(
-            type: ActivityRecorderCoordinator.eventResumed,
-            session: updated
-        )
+        pipeline.events.emitSession(type: event, session: updated)
         result(nil)
     }
 
@@ -238,6 +245,48 @@ final class RecorderSessionCommands {
         }
         result(marked.toMap())
         await recorder.announcements.announceLap(session: marked)
+    }
+
+    /// Applies the auto-pause setting the user changed during the recording.
+    /// Turning it off while the recording is auto-paused resumes it: nothing
+    /// watches for movement any more.
+    func updateAutoPause(_ call: FlutterMethodCall, result: @escaping FlutterResult) async {
+        let arguments = call.arguments as? [String: Any]
+        guard ActivityRecorderChannel.isSupportedVersion(arguments) else {
+            result(FlutterError(
+                code: ActivityRecorderChannel.errorVersion,
+                message: "Unsupported payload version",
+                details: nil
+            ))
+            return
+        }
+        guard let enabled = arguments?["autoPauseEnabled"] as? Bool,
+              let delaySeconds = JsonScalar.int(arguments?["autoPauseDelaySeconds"]) else {
+            result(FlutterError(
+                code: ActivityRecorderChannel.errorArgs,
+                message: "Invalid auto-pause setting",
+                details: nil
+            ))
+            return
+        }
+        guard let session = await store.loadSession(), session.isActive else {
+            result(FlutterError(code: ActivityRecorderChannel.errorState, message: "No active session", details: nil))
+            return
+        }
+        let updated = session.copyWith(autoPauseEnabled: enabled, autoPauseDelaySeconds: delaySeconds)
+        guard await persistSession(updated, result: result) else {
+            return
+        }
+        await recorder.changeAutoPauseSetting(updated)
+        guard !enabled, session.status == ActiveActivitySessionData.statusPaused, session.pausedAutomatically else {
+            result(nil)
+            return
+        }
+        await resume(
+            updated.copyWith(pausedAutomatically: false),
+            event: ActivityRecorderCoordinator.eventAutoResumed,
+            result: result
+        )
     }
 
     private func persistSession(

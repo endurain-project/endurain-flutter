@@ -886,11 +886,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'De Wear OS-app gebruikt deze instelling ook. Die pauzeert zodra je stilstaat, zonder de vertraging. Automatisch pauzeren werkt alleen bij activiteiten die het horloge ondersteunt.';
+      'De Wear OS-app gebruikt deze instelling ook. Die pauzeert zodra je stilstaat, zonder de vertraging. Automatisch pauzeren werkt alleen bij activiteiten die het horloge ondersteunt. Een training die al op het horloge loopt, houdt de instelling waarmee die begon.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'De Apple Watch-app gebruikt deze instellingen ook.';
+      'De Apple Watch-app gebruikt deze instellingen ook. Een training die al op het horloge loopt, houdt de instelling waarmee die begon.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {

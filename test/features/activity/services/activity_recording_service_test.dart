@@ -1209,6 +1209,34 @@ void main() {
         },
       );
 
+      test('a changed setting reaches the recorder only while a recording is '
+          'active', () async {
+        const config = MovementAutoPauseConfig(
+          enabled: true,
+          pauseDelay: Duration(seconds: 30),
+        );
+        final recorder = _ControllableRecorder();
+        final service = _buildService(recorder: recorder);
+        addTearDown(service.dispose);
+
+        await service.updateAutoPause(config);
+        expect(recorder.autoPauseUpdates, isEmpty);
+
+        await service.start(activityType: ActivityType.run);
+        await service.updateAutoPause(config);
+        await service.pause();
+        await service.updateAutoPause(const MovementAutoPauseConfig());
+
+        expect(recorder.autoPauseUpdates.map((update) => update.enabled), [
+          true,
+          false,
+        ]);
+        expect(
+          recorder.autoPauseUpdates.first.pauseDelay,
+          const Duration(seconds: 30),
+        );
+      });
+
       test('an auto-resume event resumes recording, clears the indicator, and '
           'starts a new segment', () async {
         final startedAt = DateTime.utc(2026, 6, 3, 9);
@@ -2838,6 +2866,9 @@ class _ControllableRecorder implements ActivityLocationRecorder {
   Object? markLapError;
   int markLapCount = 0;
 
+  /// The settings `updateAutoPause` was called with, in order.
+  final List<MovementAutoPauseConfig> autoPauseUpdates = [];
+
   @override
   Stream<ActivityRecorderEvent> get events => _controller.stream;
 
@@ -2887,6 +2918,11 @@ class _ControllableRecorder implements ActivityLocationRecorder {
           startedAt: request.startedAt,
         );
     return session.copyWith(laps: List.of(lapMarks));
+  }
+
+  @override
+  Future<void> updateAutoPause(MovementAutoPauseConfig config) async {
+    autoPauseUpdates.add(config);
   }
 
   @override

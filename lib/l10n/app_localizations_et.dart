@@ -883,11 +883,11 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Wear OS-i rakendus kasutab samuti seda seadet. See peatub kohe, kui seisma jääd, ilma viivituseta. Automaatne paus töötab ainult tegevustega, mida kell toetab.';
+      'Wear OS-i rakendus kasutab samuti seda seadet. See peatub kohe, kui seisma jääd, ilma viivituseta. Automaatne paus töötab ainult tegevustega, mida kell toetab. Kellas juba käiv treening säilitab seade, millega see algas.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Apple Watchi rakendus kasutab samuti neid seadeid.';
+      'Apple Watchi rakendus kasutab samuti neid seadeid. Kellas juba käiv treening säilitab seade, millega see algas.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {

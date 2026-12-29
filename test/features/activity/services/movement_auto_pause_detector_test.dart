@@ -87,7 +87,7 @@ void main() {
         );
       });
 
-      test('unreliable accuracy is never counted as movement', () {
+      test('unreliable accuracy is neither movement nor stillness', () {
         final detector = MovementAutoPauseDetector(
           config: const MovementAutoPauseConfig(
             enabled: true,
@@ -96,10 +96,16 @@ void main() {
           ),
         )..reset(movementAt: base);
 
-        // A fast-looking but inaccurate fix must not reset the stillness timer.
-        detector.onActivePoint(point(second: 1, speed: 10, accuracy: 500));
+        // An inaccurate fix must not reset the stillness timer, however fast
+        // it looks, and the second it took must not count as stillness.
+        detector.onActivePoint(point(second: 2, speed: 0));
+        detector.onActivePoint(point(second: 3, speed: 10, accuracy: 500));
         expect(
           detector.onActivePoint(point(second: 5, speed: 0)),
+          MovementAutoPauseTransition.none,
+        );
+        expect(
+          detector.onActivePoint(point(second: 6, speed: 0)),
           MovementAutoPauseTransition.autoPause,
         );
       });
@@ -123,11 +129,14 @@ void main() {
             detector.onActivePoint(point(second: 1, latitude: 38.7009)),
             MovementAutoPauseTransition.none,
           );
-          // Two stationary (displacement ~0) fixes after that should reach the
-          // configured delay and auto-pause.
-          detector.onActivePoint(point(second: 2, latitude: 38.7009));
+          // Fixes in the same place after that auto-pause once somebody
+          // walking would have left the combined 5 m + 5 m accuracy radius.
           expect(
             detector.onActivePoint(point(second: 6, latitude: 38.7009)),
+            MovementAutoPauseTransition.none,
+          );
+          expect(
+            detector.onActivePoint(point(second: 18, latitude: 38.7009)),
             MovementAutoPauseTransition.autoPause,
           );
         },
@@ -147,7 +156,7 @@ void main() {
         detector.onActivePoint(point(second: 1, latitude: 38.70003));
         detector.onActivePoint(point(second: 2, latitude: 38.7));
         expect(
-          detector.onActivePoint(point(second: 5, latitude: 38.70003)),
+          detector.onActivePoint(point(second: 17, latitude: 38.70003)),
           MovementAutoPauseTransition.autoPause,
         );
       });
@@ -256,6 +265,13 @@ void main() {
                 ? detector.onAutoPausedPoint(sample)
                 : detector.onActivePoint(sample);
             expect(actual.name, step['expect'], reason: 't=${step['t']}');
+            if (step['stillSince'] case final int stillSince) {
+              expect(
+                detector.stillSince,
+                base.add(Duration(seconds: stillSince)),
+                reason: 'still since at t=${step['t']}',
+              );
+            }
           }
         });
       }

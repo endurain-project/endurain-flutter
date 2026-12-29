@@ -89,17 +89,16 @@ class ActiveActivitySession {
   final int elapsedDurationSeconds;
   final int currentSegmentIndex;
 
-  /// Snapshot of the auto-pause preference in effect when this recording
-  /// started (see `AutoPauseSettingsRepository`), so a recovered recording
-  /// keeps behaving the way it did when it started even if the user later
-  /// changes the app preference. `false` (and a schema version below 3) means
+  /// The auto-pause setting this recording follows (see
+  /// `AutoPauseSettingsRepository`): the one it started with, or the one the
+  /// user changed it to since. `false` (and a schema version below 3) means
   /// a session persisted before auto-pause existed — treated as disabled
   /// rather than defaulting to the current preference, so an in-flight
   /// recording's behavior never silently changes underneath an app update.
   final bool autoPauseEnabled;
 
-  /// Snapshot of the configured stillness delay (seconds) in effect when this
-  /// recording started. Only meaningful when [autoPauseEnabled] is `true`.
+  /// The stillness delay (seconds) this recording follows. Only meaningful
+  /// when [autoPauseEnabled] is `true`.
   final int autoPauseDelaySeconds;
 
   /// Whether the current [ActiveActivityStatus.paused] session was paused

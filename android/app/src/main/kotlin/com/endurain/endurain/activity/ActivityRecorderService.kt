@@ -142,6 +142,14 @@ class ActivityRecorderService : Service() {
             activeInstance?.let { service -> service.worker.run { service.recorder.announceLap(lap, elapsedSeconds) } }
         }
 
+        /**
+         * Applies the stored auto-pause setting in the running recording, if
+         * any (see [ActivityRecorder.autoPauseChanged]).
+         */
+        internal fun autoPauseChanged(resumed: Boolean) {
+            activeInstance?.let { service -> service.worker.run { service.recorder.autoPauseChanged(resumed) } }
+        }
+
         /** Shows [metrics] in the notification of the running recording, if any. */
         internal fun showMetrics(metrics: RecordingNotificationMetrics) {
             activeInstance?.let { service -> service.worker.run { service.recorder.showMetrics(metrics) } }

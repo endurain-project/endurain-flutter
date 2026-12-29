@@ -875,11 +875,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Wear OS uygulaması da bu ayarı kullanır. Durduğunuz anda, gecikme olmadan duraklatır. Otomatik duraklatma yalnızca saatin desteklediği etkinliklerde çalışır.';
+      'Wear OS uygulaması da bu ayarı kullanır. Durduğunuz anda, gecikme olmadan duraklatır. Otomatik duraklatma yalnızca saatin desteklediği etkinliklerde çalışır. Saatte zaten devam eden bir antrenman, başladığı ayarı korur.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Apple Watch uygulaması da bu ayarları kullanır.';
+      'Apple Watch uygulaması da bu ayarları kullanır. Saatte zaten devam eden bir antrenman, başladığı ayarı korur.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {

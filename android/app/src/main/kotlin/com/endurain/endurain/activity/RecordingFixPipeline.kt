@@ -74,9 +74,8 @@ internal class RecordingFixPipeline(
 
     private fun onActiveLocationFix(session: ActiveActivitySessionData, fix: LocationFix) {
         // Feed the auto-pause detector before the accuracy/speed gates in
-        // [fixProcessor], so stillness timing advances from wall-clock
-        // progress on every fix (including noisy ones the detector itself
-        // discounts as movement evidence), matching the iOS recorder.
+        // [fixProcessor], so it also sees the noisy fixes whose time must not
+        // count as stillness, matching the iOS recorder.
         val transition = autoPauseDetector?.onActivePoint(fix.toMovementSample())
             ?: MovementAutoPauseTransition.NONE
         if (transition == MovementAutoPauseTransition.AUTO_PAUSE) {
@@ -165,11 +164,11 @@ internal class RecordingFixPipeline(
             if (session.status != ActiveActivitySessionData.STATUS_RECORDING) {
                 return@updateSession null
             }
-            // Back-date the pause to when movement last stopped so the
+            // Back-date the pause to when the stillness started so the
             // stillness delay is not counted as recorded time, but not into
             // the pause before it.
             val anchorMillis = IsoTime.toEpochMillisExact(session.resumedAt ?: session.startedAt)
-            val pausedAtMillis = (autoPauseDetector?.lastMovementAtMillis ?: nowMillis)
+            val pausedAtMillis = (autoPauseDetector?.stillSinceMillis ?: nowMillis)
                 .coerceAtLeast(anchorMillis ?: Long.MIN_VALUE)
                 .coerceAtMost(nowMillis)
             session.copy(

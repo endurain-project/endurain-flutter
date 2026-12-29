@@ -891,11 +891,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Aplicația Wear OS folosește și ea această setare. Pune pauză imediat ce te oprești, fără întârziere. Pauza automată funcționează doar pentru activitățile acceptate de ceas.';
+      'Aplicația Wear OS folosește și ea această setare. Pune pauză imediat ce te oprești, fără întârziere. Pauza automată funcționează doar pentru activitățile acceptate de ceas. Un antrenament deja în curs pe ceas păstrează setarea cu care a început.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Aplicația Apple Watch folosește și ea aceste setări.';
+      'Aplicația Apple Watch folosește și ea aceste setări. Un antrenament deja în curs pe ceas păstrează setarea cu care a început.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {

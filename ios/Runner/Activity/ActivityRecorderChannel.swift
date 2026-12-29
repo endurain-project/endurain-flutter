@@ -107,6 +107,8 @@ final class ActivityRecorderChannel:
             pipeline.enqueue { await self.session.drainSensorSamples(call, result: result) }
         case ActivityRecorderChannel.methodMarkLap:
             pipeline.enqueue { await self.session.markLap(call, result: result) }
+        case ActivityRecorderChannel.methodUpdateAutoPause:
+            pipeline.enqueue { await self.session.updateAutoPause(call, result: result) }
         case ActivityRecorderChannel.methodRecover:
             pipeline.enqueue { await self.session.recover(result: result) }
         case ActivityRecorderChannel.methodSpeakPreview:
@@ -157,7 +159,7 @@ final class ActivityRecorderChannel:
         }
     }
 
-    static let payloadVersion = 11
+    static let payloadVersion = 12
 
     static let methodChannelName = "endurain/activity_recorder/methods"
     static let eventChannelName = "endurain/activity_recorder/events"
@@ -177,6 +179,7 @@ final class ActivityRecorderChannel:
     static let methodEndStartWarmUp = "endStartWarmUp"
     static let methodUpdateLiveActivity = "updateLiveActivity"
     static let methodMarkLap = "markLap"
+    static let methodUpdateAutoPause = "updateAutoPause"
     static let methodRequestNotificationPermission = "requestNotificationPermission"
 
     static let errorArgs = "invalid_arguments"

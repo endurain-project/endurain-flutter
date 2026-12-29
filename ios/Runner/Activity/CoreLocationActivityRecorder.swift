@@ -68,7 +68,7 @@ final class CoreLocationActivityRecorder:
     private var isStationary = false
     /// Whether fixes closer than `LocationFixPolicy.distanceFilterMeters` to
     /// the last stored one are dropped (auto-pause off).
-    private var usesDistanceFilter = true
+    var usesDistanceFilter = true
     /// The fix of the last point stored in this collection, for the distance
     /// filter.
     private var lastStoredLocation: CLLocation?
@@ -169,14 +169,10 @@ final class CoreLocationActivityRecorder:
         announcements.restore(snapshot.announcementState)
         segmenter.lastPointEpochMillis = IsoTime.toEpochMillis(snapshot.lastPoint?.timestamp)
         let session = snapshot.session
-        usesDistanceFilter = session?.autoPauseEnabled != true
+        applyAutoPauseSetting(session)
         lastStoredLocation = nil
         isStationary = false
         let nowMillis = LocationFixPolicy.nowMillis()
-        autoPauseDetector = MovementAutoPauseDetector(config: MovementAutoPauseConfig(
-            enabled: session?.autoPauseEnabled ?? false,
-            pauseDelayMillis: Int64((session?.autoPauseDelaySeconds ?? ActiveActivitySessionData.defaultAutoPauseDelaySeconds)) * 1000
-        ))
         // Anchor stillness to this collection (re)start, not the last stored
         // point: that point can predate a manual pause, which would let the
         // first slow fix auto-pause immediately.
@@ -321,14 +317,19 @@ final class CoreLocationActivityRecorder:
         guard isCollecting else {
             return await startCollection()
         }
+        markCollectionStarted(atMillis: nowMillis)
+        await restartStillness(nowMillis: nowMillis)
+        await announcements.scheduleNextTimeAnnouncement()
+        return true
+    }
+
+    /// Times stillness from [nowMillis] with no movement history.
+    func restartStillness(nowMillis: Int64) async {
         stationaryAutoPause.cancel()
         autoPauseDetector?.reset(movementAtMillis: nowMillis)
-        markCollectionStarted(atMillis: nowMillis)
         if isStationary {
             await scheduleStationaryAutoPause()
         }
-        await announcements.scheduleNextTimeAnnouncement()
-        return true
     }
 
     private func markCollectionStarted(atMillis millis: Int64) {
@@ -399,9 +400,8 @@ final class CoreLocationActivityRecorder:
         let effectiveMillis = LocationFixPolicy.effectiveMillis(location)
 
         // Feed the auto-pause detector before the accuracy/speed gates below,
-        // so stillness timing advances from wall-clock progress on every fix
-        // (including noisy ones the detector itself discounts as movement
-        // evidence), matching the Android/Dart recorders.
+        // so it also sees the noisy fixes whose time must not count as
+        // stillness, matching the Android recorder.
         let sample = MovementSample(location, millis: effectiveMillis)
         let transition: MovementAutoPauseTransition
         if let detector = autoPauseDetector {

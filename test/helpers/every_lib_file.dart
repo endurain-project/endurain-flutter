@@ -193,6 +193,7 @@ export 'package:endurain/features/activity/services/recording_point_batcher.dart
 export 'package:endurain/features/activity/services/recording_sensor_session.dart';
 export 'package:endurain/features/activity/services/recording_session_recovery.dart';
 export 'package:endurain/features/activity/services/recording_start_sequence.dart';
+export 'package:endurain/features/activity/services/recording_stop_sequence.dart';
 export 'package:endurain/features/activity/services/sensor_reading_buffer.dart';
 export 'package:endurain/features/activity/services/split_threshold_calculator.dart';
 export 'package:endurain/features/activity/services/split_tracker.dart';

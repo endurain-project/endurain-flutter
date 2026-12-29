@@ -76,10 +76,11 @@ class ActivityRecorderServiceTest {
             controllers.add(it)
         }
 
-    private fun fix(latitude: Double, timeMillis: Long = System.currentTimeMillis()) {
+    private fun fix(latitude: Double, timeMillis: Long = System.currentTimeMillis(), speed: Float? = null) {
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
         shadowOf(locations).simulateLocation(Location(LocationManager.GPS_PROVIDER).apply {
             this.latitude = latitude
+            speed?.let { this.speed = it }
             longitude = -8.0
             time = timeMillis
             accuracy = 5f
@@ -635,19 +636,55 @@ class ActivityRecorderServiceTest {
         )
         send(service(), ActivityRecorderService.ACTION_START)
         for (second in 0..6) {
-            fix(41.1, startMillis + second * 1_000L)
+            fix(41.1, startMillis + second * 1_000L, speed = 0f)
         }
         val paused = store.loadSession()!!
         assertTrue(paused.pausedAutomatically)
         assertEquals(emptyList<RecordingPauseData>(), paused.pauses)
 
         for (second in 7..16) {
-            fix(41.1 + (second - 6) * 0.0001, startMillis + second * 1_000L)
+            fix(41.1 + (second - 6) * 0.0001, startMillis + second * 1_000L, speed = 11f)
         }
 
         val resumed = store.loadSession()!!
         assertEquals(ActiveActivitySessionData.STATUS_RECORDING, resumed.status)
         assertEquals(listOf(RecordingPauseData(paused.pausedAt!!, resumed.resumedAt!!)), resumed.pauses)
+    }
+
+    @Test
+    fun turningAutoPauseOnAppliesToTheRunningRecording() {
+        val startMillis = System.currentTimeMillis()
+        store.saveSession(session().copy(startedAt = IsoTime.format(Date(startMillis))))
+        send(service(), ActivityRecorderService.ACTION_START)
+
+        store.updateSession { it.copy(autoPauseEnabled = true, autoPauseDelaySeconds = 2) }
+        ActivityRecorderService.autoPauseChanged(resumed = false)
+        for (second in 0..6) {
+            fix(41.1, startMillis + second * 1_000L, speed = 0f)
+        }
+
+        assertTrue(store.loadSession()!!.pausedAutomatically)
+    }
+
+    @Test
+    fun turningAutoPauseOffKeepsTheRunningRecordingGoingWhileStill() {
+        val startMillis = System.currentTimeMillis()
+        store.saveSession(
+            session().copy(
+                startedAt = IsoTime.format(Date(startMillis)),
+                autoPauseEnabled = true,
+                autoPauseDelaySeconds = 2,
+            ),
+        )
+        send(service(), ActivityRecorderService.ACTION_START)
+
+        store.updateSession { it.copy(autoPauseEnabled = false) }
+        ActivityRecorderService.autoPauseChanged(resumed = false)
+        for (second in 0..6) {
+            fix(41.1, startMillis + second * 1_000L, speed = 0f)
+        }
+
+        assertEquals(ActiveActivitySessionData.STATUS_RECORDING, store.loadSession()!!.status)
     }
 
     @Test

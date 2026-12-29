@@ -50,23 +50,42 @@ data class MovementSample(
  * reference implementation) and the iOS MovementAutoPauseDetector.swift; keep
  * them in sync via the shared movement_auto_pause_vectors.json.
  *
- * The detector combines two signals to decide whether a sample counts as
- * "moving": the fix's own reported speed (when its horizontal accuracy is
- * good), or otherwise the displacement-derived speed between this fix and the
- * last reliable fix (only when both fixes have good accuracy). A fix with poor
- * accuracy and no usable previous fix is never treated as movement, so noisy
- * fixes cannot mask genuine stillness.
+ * Each fix is one of three things:
+ *  - moving: its reported speed reaches the threshold or, without a reported
+ *    speed, it is further from an earlier accurate fix (the anchor) than both
+ *    fixes' accuracy explains;
+ *  - still: its reported speed is below the threshold or, without a reported
+ *    speed, somebody walking would have left the anchor's accuracy radius by
+ *    now and this fix has not;
+ *  - unknown: its accuracy is poor, or it has no speed and it is too early
+ *    for its distance from the anchor to tell.
+ *
+ * Only time known to be still counts towards the pause delay, so poor GPS
+ * alone never pauses a recording: unknown time moves the start of the
+ * stillness forward. It is given back when a later fix shows that the user
+ * stayed near the anchor all along. A gap between accurate fixes is not
+ * stillness either when the user moved away during it.
  */
 class MovementAutoPauseDetector(private val config: MovementAutoPauseConfig) {
 
-    private var lastReliableSample: MovementSample? = null
+    private enum class Evidence { MOVING, STILL, UNKNOWN }
+
+    /** The accurate fix later ones are compared with. */
+    private var anchor: MovementSample? = null
+
     /**
-     * When movement was last observed (or the timer was anchored). Callers use
-     * it to back-date an auto-pause so the stillness delay is not counted as
-     * recorded time.
+     * When the current stillness started: the last movement, moved forward by
+     * the time nothing is known about. Callers back-date an auto-pause to it
+     * so the stillness delay is not counted as recorded time.
      */
-    var lastMovementAtMillis: Long? = null
+    var stillSinceMillis: Long? = null
         private set
+
+    /** The time stillness was last timed to. */
+    private var timedToMillis: Long? = null
+
+    /** How far unknown fixes moved [stillSinceMillis] since [anchor]. */
+    private var unknownMillisSinceAnchor = 0L
     private var consecutiveMovingSamples = 0
 
     /**
@@ -76,96 +95,115 @@ class MovementAutoPauseDetector(private val config: MovementAutoPauseConfig) {
      * afterward.
      */
     fun reset(movementAtMillis: Long? = null) {
-        lastReliableSample = null
-        lastMovementAtMillis = movementAtMillis
+        anchor = null
+        stillSinceMillis = movementAtMillis
+        timedToMillis = movementAtMillis
+        unknownMillisSinceAnchor = 0L
         consecutiveMovingSamples = 0
     }
 
     /**
      * Feeds [sample] while the recording is actively collecting (not paused).
-     * Returns [MovementAutoPauseTransition.AUTO_PAUSE] once stillness has
-     * persisted for at least [MovementAutoPauseConfig.pauseDelayMillis].
-     * No-ops (always returns `NONE`) when auto-pause is disabled.
+     * Returns [MovementAutoPauseTransition.AUTO_PAUSE] on a still fix once
+     * stillness has persisted for at least
+     * [MovementAutoPauseConfig.pauseDelayMillis]. No-ops (always returns
+     * `NONE`) when auto-pause is disabled.
      */
     fun onActivePoint(sample: MovementSample): MovementAutoPauseTransition {
         if (!config.enabled) {
             return MovementAutoPauseTransition.NONE
         }
-        val isMoving = isReliableMovement(sample)
-        rememberIfReliable(sample)
-        if (isMoving) {
-            lastMovementAtMillis = sample.timestampMillis
-            return MovementAutoPauseTransition.NONE
+        val nowMillis = sample.timestampMillis
+        val evidence = evidence(sample)
+        val unknownMillis = maxOf(0L, nowMillis - (timedToMillis ?: nowMillis))
+        timedToMillis = nowMillis
+        when (evidence) {
+            Evidence.MOVING -> stillSinceMillis = nowMillis
+            Evidence.UNKNOWN -> {
+                stillSinceMillis = (stillSinceMillis ?: nowMillis) + unknownMillis
+                unknownMillisSinceAnchor += unknownMillis
+            }
+            Evidence.STILL -> {
+                val since = stillSinceMillis ?: nowMillis.also { stillSinceMillis = it }
+                if (nowMillis - since >= config.pauseDelayMillis) {
+                    return MovementAutoPauseTransition.AUTO_PAUSE
+                }
+            }
         }
-        val since = lastMovementAtMillis ?: sample.timestampMillis.also {
-            lastMovementAtMillis = it
-        }
-        val stillForMillis = sample.timestampMillis - since
-        return if (stillForMillis >= config.pauseDelayMillis) {
-            MovementAutoPauseTransition.AUTO_PAUSE
-        } else {
-            MovementAutoPauseTransition.NONE
-        }
+        return MovementAutoPauseTransition.NONE
     }
 
     /**
      * Feeds [sample] while the recording is auto-paused (monitoring continues
      * so movement can be detected without user interaction). Returns
      * [MovementAutoPauseTransition.AUTO_RESUME] once
-     * [CONSECUTIVE_MOVING_SAMPLES_TO_RESUME] consecutive
-     * reliable samples show movement.
+     * [CONSECUTIVE_MOVING_SAMPLES_TO_RESUME] fixes showed movement with no
+     * still one between them.
      */
     fun onAutoPausedPoint(sample: MovementSample): MovementAutoPauseTransition {
-        val isMoving = isReliableMovement(sample)
-        rememberIfReliable(sample)
-        consecutiveMovingSamples = if (isMoving) consecutiveMovingSamples + 1 else 0
-        return if (consecutiveMovingSamples >= CONSECUTIVE_MOVING_SAMPLES_TO_RESUME) {
-            consecutiveMovingSamples = 0
-            lastMovementAtMillis = sample.timestampMillis
-            MovementAutoPauseTransition.AUTO_RESUME
-        } else {
-            MovementAutoPauseTransition.NONE
+        when (evidence(sample)) {
+            Evidence.MOVING -> consecutiveMovingSamples += 1
+            Evidence.UNKNOWN -> Unit
+            Evidence.STILL -> consecutiveMovingSamples = 0
         }
+        if (consecutiveMovingSamples < CONSECUTIVE_MOVING_SAMPLES_TO_RESUME) {
+            return MovementAutoPauseTransition.NONE
+        }
+        consecutiveMovingSamples = 0
+        stillSinceMillis = sample.timestampMillis
+        timedToMillis = sample.timestampMillis
+        return MovementAutoPauseTransition.AUTO_RESUME
     }
 
-    private fun rememberIfReliable(sample: MovementSample) {
-        if (hasReliableAccuracy(sample)) {
-            lastReliableSample = sample
+    /**
+     * What [sample] says about movement; a fix that settles it becomes the
+     * anchor for the next ones.
+     */
+    private fun evidence(sample: MovementSample): Evidence {
+        val accuracy = sample.horizontalAccuracyMeters ?: 0.0
+        if (accuracy > MAX_ACCURACY_METERS) {
+            return Evidence.UNKNOWN
         }
-    }
-
-    private fun hasReliableAccuracy(sample: MovementSample): Boolean {
-        val accuracy = sample.horizontalAccuracyMeters ?: return true
-        return accuracy <= MAX_ACCURACY_METERS
-    }
-
-    private fun isReliableMovement(sample: MovementSample): Boolean {
-        if (!hasReliableAccuracy(sample)) {
-            return false
+        val speed = sample.speedMetersPerSecond
+        val from = anchor
+        if (from == null) {
+            moveAnchor(sample)
+            return when {
+                speed == null -> Evidence.UNKNOWN
+                speed >= MOVING_SPEED_THRESHOLD_METERS_PER_SECOND -> Evidence.MOVING
+                else -> Evidence.STILL
+            }
         }
-        val reportedSpeed = sample.speedMetersPerSecond
-        if (reportedSpeed != null) {
-            return reportedSpeed >= MOVING_SPEED_THRESHOLD_METERS_PER_SECOND
-        }
-        val previous = lastReliableSample ?: return false
-        val seconds = (sample.timestampMillis - previous.timestampMillis) / 1000.0
-        if (seconds <= 0) {
-            return false
-        }
+        val sinceAnchorMillis = sample.timestampMillis - from.timestampMillis
         val meters = GeoDistance.haversineMeters(
-            previous.latitude,
-            previous.longitude,
+            from.latitude,
+            from.longitude,
             sample.latitude,
             sample.longitude,
         )
         // Displacement inside the combined uncertainty radius is jitter, not
         // movement.
-        val uncertainty = (previous.horizontalAccuracyMeters ?: 0.0) +
-            (sample.horizontalAccuracyMeters ?: 0.0)
-        if (meters <= uncertainty) {
-            return false
+        val uncertainty = (from.horizontalAccuracyMeters ?: 0.0) + accuracy
+        val walkedMeters = MOVING_SPEED_THRESHOLD_METERS_PER_SECOND * sinceAnchorMillis / 1000.0
+        val movedAway = sinceAnchorMillis > 0 && meters > uncertainty && meters >= walkedMeters
+        val stayed = !movedAway && walkedMeters > uncertainty
+
+        val moving = when {
+            speed != null -> speed >= MOVING_SPEED_THRESHOLD_METERS_PER_SECOND ||
+                (movedAway && sinceAnchorMillis >= config.pauseDelayMillis)
+            movedAway || stayed -> movedAway
+            else -> return Evidence.UNKNOWN
         }
-        return (meters / seconds) >= MOVING_SPEED_THRESHOLD_METERS_PER_SECOND
+        if (stayed && !moving) {
+            stillSinceMillis = stillSinceMillis?.minus(unknownMillisSinceAnchor)
+        }
+        moveAnchor(sample)
+        return if (moving) Evidence.MOVING else Evidence.STILL
+    }
+
+    private fun moveAnchor(sample: MovementSample) {
+        anchor = sample
+        unknownMillisSinceAnchor = 0L
     }
 
     companion object {
@@ -173,12 +211,12 @@ class MovementAutoPauseDetector(private val config: MovementAutoPauseConfig) {
         const val MOVING_SPEED_THRESHOLD_METERS_PER_SECOND = 0.6
 
         /**
-         * Horizontal accuracy (meters) worse than this is never counted as
+         * Horizontal accuracy (meters) worse than this says nothing about
          * movement, so coarse fixes cannot drive a pause or resume.
          */
         const val MAX_ACCURACY_METERS = 30.0
 
-        /** Consecutive moving samples needed to auto-resume. */
+        /** Moving samples, with no still one between them, needed to auto-resume. */
         const val CONSECUTIVE_MOVING_SAMPLES_TO_RESUME = 3
     }
 }
