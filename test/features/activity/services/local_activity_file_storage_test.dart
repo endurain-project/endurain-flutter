@@ -25,6 +25,9 @@ void main() {
       }
     });
 
+    Future<String> contentsOf(String fileName) async =>
+        File(await storage.readFilePath(fileName)).readAsString();
+
     test('writes GPX files with stable private file names', () async {
       final fileName = await storage.write(
         id: 'activity_1',
@@ -81,7 +84,7 @@ void main() {
           dir.listSync().map((e) => e.path.split(Platform.pathSeparator).last),
           ['activity_1.gpx'],
         );
-        expect(await storage.read(fileName), '<gpx>new</gpx>');
+        expect(await contentsOf(fileName), '<gpx>new</gpx>');
       },
     );
 
@@ -116,12 +119,12 @@ void main() {
         contents: '<gpx>route</gpx>',
       );
 
-      expect(await storage.read(fileName), '<gpx>route</gpx>');
+      expect(await contentsOf(fileName), '<gpx>route</gpx>');
     });
 
     test('reading a missing file throws activityLocalGpxMissing', () async {
       expect(
-        () => storage.read('missing.gpx'),
+        () => storage.readFilePath('missing.gpx'),
         throwsA(
           isA<AppException>().having(
             (exception) => exception.code,
@@ -141,7 +144,7 @@ void main() {
 
       expect(fileName, 'activity_1.tcx');
       expect(await storage.exists(fileName), isTrue);
-      expect(await storage.read(fileName), '<TrainingCenterDatabase />');
+      expect(await contentsOf(fileName), '<TrainingCenterDatabase />');
       expect(File(await storage.readFilePath(fileName)).existsSync(), isTrue);
 
       await storage.delete(fileName);
@@ -161,8 +164,8 @@ void main() {
         contents: '<tcx />',
       );
 
-      expect(await storage.read(gpx), '<gpx />');
-      expect(await storage.read(tcx), '<tcx />');
+      expect(await contentsOf(gpx), '<gpx />');
+      expect(await contentsOf(tcx), '<tcx />');
     });
 
     test('rejects file names with any other extension', () async {
@@ -244,7 +247,7 @@ void main() {
         contents: '<gpx />',
       );
 
-      expect(await storage.read(fileName), '<gpx />');
+      expect(await contentsOf(fileName), '<gpx />');
     });
   });
 }

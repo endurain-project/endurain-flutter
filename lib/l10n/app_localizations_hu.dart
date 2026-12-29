@@ -288,6 +288,9 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem lehet írni a biztonságos tárolóba. Előfordulhat, hogy az eszköz tárhelye nem érhető el.';
 
   @override
+  String get errorSettingSaveFailed => 'Nem sikerült menteni ezt a beállítást';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'A kiszolgáló váratlan választ adott';
 
@@ -889,16 +892,37 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'A Wear OS-alkalmazás is ezt a beállítást használja. Azonnal szünetel, amint megállsz, késleltetés nélkül.';
+      'A Wear OS-alkalmazás is ezt a beállítást használja. Azonnal szünetel, amint megáll, késleltetés nélkül. Az automatikus szüneteltetés csak az óra által támogatott tevékenységeknél működik. Az órán már futó edzés megtartja azt a beállítást, amellyel elindult.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Az Apple Watch-alkalmazás is ezeket a beállításokat használja.';
+      'Az Apple Watch-alkalmazás is ezeket a beállításokat használja. Az órán már futó edzés megtartja azt a beállítást, amellyel elindult.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds másodperc';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel => 'Pulzus az Apple Healthből';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Olyan eszközök pulzusadatait rögzíti, mint az AirPods Pro 3. A rögzítés indítása ilyenkor befejezi a más alkalmazásban futó edzést. Nem használja, amíg Bluetooth-pulzusérzékelő csatlakozik.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Használja az Apple Health pulzusadatait?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Így olyan eszközök pulzusadatai rögzíthetők, mint az AirPods Pro 3. Az iOS ezt csak akkor engedi, amikor az Endurainben edzés fut, ez pedig befejezi a más alkalmazásban futó edzést. Később itt módosítható: Beállítások > Érzékelők.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Pulzus használata';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Ne használja';
 
   @override
   String get activityAutoPausedIndicator => 'Automatikusan szüneteltetve';
@@ -980,8 +1004,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Helyi tevékenységek';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1224,7 +1248,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get serverProtocol => 'Protokoll';
 
   @override
-  String get serverUrlHint => 'https://pelda.com';
+  String get serverUrlHint => 'pelda.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1236,7 +1260,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get warnHttpServerUrlMessage =>
-      'Ez a kiszolgáló URL-címe egyszerű HTTP-t használ. A bejelentkezési adatait és adatait titkosítás nélkül továbbítja. Csak akkor folytassa, ha megérti és elfogadja a kockázatot.';
+      'Ennek a kiszolgálónak az URL-címe egyszerű HTTP-t használ. A bejelentkezési adatait és adatait titkosítás nélkül továbbítja. Csak akkor folytassa, ha megérti és elfogadja a kockázatot.';
 
   @override
   String get warnHttpServerUrlConfirm => 'Folytatás mindenképp';
@@ -1437,7 +1461,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get healthAccessBlockedTitle =>
-      'Engedélyezd a hozzáférést a Health Connectben';
+      'Engedélyezze a hozzáférést a Health Connectben';
 
   @override
   String get healthAccessBlockedMessage =>
@@ -1500,7 +1524,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'A régebbi edzések nem jelennek meg, mert a Health Connectben nincs engedélyezve a korábbi adatokhoz való hozzáférés. Az importálásukhoz engedélyezze a „Hozzáférés a korábbi adatokhoz” lehetőséget az Endurain számára a Health Connectben.';
+      'Előfordulhat, hogy néhány régebbi edzés hiányzik. Ha nem engedélyezi a „Hozzáférés a korábbi adatokhoz” lehetőséget, a Health Connect csak azokat az edzéseket osztja meg, amelyek legfeljebb 30 nappal az Endurain első hozzáférése előttiek.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1822,7 +1846,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String audioAnnouncementsIntervalTime(String minutes) {
-    return 'Minden $minutes perc';
+    return '$minutes percenként';
   }
 
   @override
@@ -1935,6 +1959,16 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Nincs tempó';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value kilométerenként';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value mérföldenként';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

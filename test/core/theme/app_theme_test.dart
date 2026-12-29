@@ -1,9 +1,14 @@
+import 'dart:async';
+
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/theme/app_theme.dart';
 import 'package:endurain/core/theme/app_theme_tokens.dart';
 import 'package:endurain/core/theme/brand_colors.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../helpers/contrast.dart';
 
 void main() {
   group('AppTheme Material', () {
@@ -87,6 +92,52 @@ void main() {
         AppTheme.cupertinoDarkTheme.primaryColor,
         AppThemeTokens.brandDarkForeground,
       );
+    });
+
+    test('content on a primary button is readable in both themes', () {
+      for (final theme in [
+        AppTheme.cupertinoLightTheme,
+        AppTheme.cupertinoDarkTheme,
+      ]) {
+        expect(
+          contrastRatio(theme.primaryContrastingColor, theme.primaryColor),
+          greaterThanOrEqualTo(minTextContrast),
+          reason: '${theme.brightness}',
+        );
+      }
+    });
+
+    testWidgets('animate a title into the back button of the next screen', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        CupertinoApp(
+          theme: AppTheme.cupertinoLightTheme,
+          home: const CupertinoPageScaffold(
+            navigationBar: CupertinoNavigationBar(middle: Text('Settings')),
+            child: SizedBox.shrink(),
+          ),
+        ),
+      );
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+
+      unawaited(
+        navigator.push(
+          CupertinoPageRoute<void>(
+            title: 'Server',
+            builder: (_) => const CupertinoPageScaffold(
+              navigationBar: CupertinoNavigationBar(
+                previousPageTitle: 'Settings',
+              ),
+              child: SizedBox.shrink(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Server'), findsOneWidget);
     });
 
     test('text roles match the shared sizes and weights', () {

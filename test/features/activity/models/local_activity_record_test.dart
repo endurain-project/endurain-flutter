@@ -100,6 +100,23 @@ void main() {
       );
     });
 
+    test('round trips the app that recorded an imported workout', () {
+      final record = _record().copyWith(
+        originApp: 'com.sec.android.app.shealth',
+        originName: 'Samsung Health',
+      );
+      final parsed = LocalActivityRecord.fromJson(record.toJson());
+
+      expect(parsed.originApp, 'com.sec.android.app.shealth');
+      expect(parsed.originName, 'Samsung Health');
+      expect(record.copyWith(pointCount: 4).originName, 'Samsung Health');
+      expect(record.copyWith(originName: null).originName, isNull);
+      expect(
+        LocalActivityRecord.fromJson(_record().toJson()).originApp,
+        isNull,
+      );
+    });
+
     test('round trips max speed and elevation gain', () {
       final parsed = LocalActivityRecord.fromJson(
         _record()

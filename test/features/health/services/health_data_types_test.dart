@@ -74,6 +74,13 @@ void main() {
       );
     });
 
+    test('shows the status of every type the app saves', () {
+      expect(
+        healthKitKindTypes.values.expand((types) => types).toSet(),
+        healthKitShareTypes.toSet(),
+      );
+    });
+
     test('asks for every type once, reading and sharing together', () {
       final request = healthKitAccessRequest();
       final read = strings(healthKit['read']);

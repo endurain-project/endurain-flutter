@@ -22,6 +22,12 @@ void main() {
         autoPauseEnabled: true,
         autoPauseDelaySeconds: 15,
         pausedAutomatically: true,
+        pauses: [
+          (
+            start: startedAt.add(const Duration(minutes: 3)),
+            end: startedAt.add(const Duration(minutes: 5)),
+          ),
+        ],
       );
 
       final restored = ActiveActivitySession.fromJson(session.toJson());
@@ -38,6 +44,7 @@ void main() {
       expect(restored.autoPauseEnabled, isTrue);
       expect(restored.autoPauseDelaySeconds, 15);
       expect(restored.pausedAutomatically, isTrue);
+      expect(restored.pauses, session.pauses);
       expect(
         restored.schemaVersion,
         ActiveActivitySession.currentSchemaVersion,
@@ -67,6 +74,7 @@ void main() {
       expect(restored.pausedAt, isNull);
       expect(restored.endedAt, isNull);
       expect(restored.elapsedDurationSeconds, 0);
+      expect(restored.pauses, isNull);
       expect(restored.currentSegmentIndex, 0);
       expect(
         restored.schemaVersion,

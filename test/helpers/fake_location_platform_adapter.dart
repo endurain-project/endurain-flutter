@@ -38,8 +38,8 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
 
   final Position currentPosition;
   final bool completeCurrentPosition;
-  final bool serviceEnabled;
-  final LocationAccess permission;
+  bool serviceEnabled;
+  LocationAccess permission;
   final LocationAccess requestedPermission;
 
   /// The accuracy granted now, and after a request for precise location.
@@ -50,6 +50,7 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
   /// PlatformException from the native channel).
   final PlatformException? platformError;
   int openAppSettingsCallCount = 0;
+  int requestPermissionCallCount = 0;
   final _positionController = StreamController<Position>.broadcast();
   final _currentPositionCompleter = Completer<Position>();
 
@@ -126,6 +127,7 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
 
   @override
   Future<LocationAccess> requestPermission() async {
+    requestPermissionCallCount += 1;
     _throwIfConfigured();
     return requestedPermission;
   }

@@ -286,6 +286,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile scrivere nell\'archivio sicuro. L\'archivio del dispositivo potrebbe non essere disponibile.';
 
   @override
+  String get errorSettingSaveFailed =>
+      'Impossibile salvare questa impostazione';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Il server ha restituito una risposta imprevista';
 
@@ -886,16 +890,38 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Anche l\'app per Wear OS usa questa impostazione. Si mette in pausa appena ti fermi, senza il ritardo.';
+      'Anche l\'app per Wear OS usa questa impostazione. Si mette in pausa appena ti fermi, senza il ritardo. La pausa automatica funziona solo per le attività supportate dall\'orologio. Un allenamento già in corso sull\'orologio mantiene l\'impostazione con cui è iniziato.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Anche l\'app per Apple Watch usa queste impostazioni.';
+      'Anche l\'app per Apple Watch usa queste impostazioni. Un allenamento già in corso sull\'orologio mantiene l\'impostazione con cui è iniziato.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds secondi';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel =>
+      'Frequenza cardiaca da Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Registra la frequenza cardiaca da dispositivi come AirPods Pro 3. L\'avvio di una registrazione termina quindi l\'allenamento in corso in un\'altra app. Non usata mentre è collegato un sensore di frequenza cardiaca Bluetooth.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Usare la frequenza cardiaca da Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Così viene registrata la frequenza cardiaca da dispositivi come AirPods Pro 3. iOS lo consente solo mentre in Endurain è in corso un allenamento, il che termina qualsiasi allenamento in corso in un\'altra app. Puoi cambiare questa scelta in Impostazioni > Sensori.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Usa';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Non usare';
 
   @override
   String get activityAutoPausedIndicator => 'In pausa automatica';
@@ -978,8 +1004,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Attività locali';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1225,7 +1251,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get serverProtocol => 'Protocollo';
 
   @override
-  String get serverUrlHint => 'https://esempio.com';
+  String get serverUrlHint => 'esempio.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1508,7 +1534,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Gli allenamenti meno recenti non vengono mostrati perché non è stato concesso l\'accesso ai dati passati in Health Connect. Consenti «Accesso ai dati passati» per Endurain in Health Connect per importarli.';
+      'Alcuni allenamenti meno recenti potrebbero mancare. Se non consenti «Accesso ai dati passati», Health Connect condivide solo gli allenamenti a partire da 30 giorni prima della prima volta in cui hai dato accesso a Endurain.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1947,6 +1973,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Nessun ritmo';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value al chilometro';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value al miglio';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

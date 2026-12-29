@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
 
 import 'package:endurain/features/watch/models/watch_link_status.dart';
 import 'package:endurain/features/watch/models/watch_session_handoff.dart';
@@ -28,8 +30,16 @@ class WatchTransportChannelContract {
 
   // Method names.
   static const String linkStatus = 'linkStatus';
-  static const String drainHandoffs = 'drainHandoffs';
+
+  /// Returns the paths of the files in the inbox, oldest first. Dart reads
+  /// them itself: a session can be too large for the native side to parse and
+  /// send in the memory Android gives an app.
+  static const String pendingHandoffs = 'pendingHandoffs';
   static const String acknowledgeHandoff = 'acknowledgeHandoff';
+
+  /// Empties the inbox, whether or not this app version can read a session
+  /// in it, and acknowledges each to the watch.
+  static const String discardHandoffs = 'discardHandoffs';
   static const String publishSettings = 'publishSettings';
 
   // Method argument keys.
@@ -77,7 +87,7 @@ class WatchTransportChannelContract {
   /// The native side rejected [payloadVersion].
   static const String errorUnsupportedVersion = 'unsupported_version';
 
-  /// The pending-handoff store could not be read.
+  /// The inbox could not be read.
   static const String errorStoreReadFailed = 'store_read_failed';
 }
 
@@ -179,39 +189,33 @@ class MethodChannelWatchTransport implements WatchTransportAdapter {
   }
 
   @override
-  Future<List<WatchSessionHandoff>> drainPendingHandoffs() async {
-    final result = await _invokeDrain();
-    if (result == null) {
-      return const <WatchSessionHandoff>[];
+  Future<List<String>> pendingHandoffs() async {
+    try {
+      return await _methodChannel.invokeListMethod<String>(
+            WatchTransportChannelContract.pendingHandoffs,
+            {
+              WatchTransportChannelContract.argVersion:
+                  WatchTransportChannelContract.payloadVersion,
+            },
+          ) ??
+          const [];
+    } on MissingPluginException {
+      return const [];
     }
-
-    final handoffs = <WatchSessionHandoff>[];
-    for (final entry in result) {
-      if (entry is! Map) {
-        continue;
-      }
-      try {
-        handoffs.add(WatchSessionHandoff.fromJson(entry));
-      } on FormatException {
-        // Skip an unreadable envelope: the native side keeps it queued (it is
-        // never acknowledged), so a later app version can still ingest it.
-        continue;
-      }
-    }
-    return handoffs;
   }
 
-  /// Returns `null` when the native transport is absent or returned nothing.
-  Future<List<Object?>?> _invokeDrain() async {
+  // In the background: parsing hours of points would freeze the screen.
+  @override
+  Future<WatchSessionHandoff?> readHandoff(String path) =>
+      Isolate.run(() => _parseHandoff(path));
+
+  static WatchSessionHandoff? _parseHandoff(String path) {
+    final bytes = File(path).readAsBytesSync();
     try {
-      return await _methodChannel.invokeMethod<List<Object?>>(
-        WatchTransportChannelContract.drainHandoffs,
-        {
-          WatchTransportChannelContract.argVersion:
-              WatchTransportChannelContract.payloadVersion,
-        },
-      );
-    } on MissingPluginException {
+      // Fused, so the text is never held as a string of its own.
+      final json = utf8.decoder.fuse(const JsonDecoder()).convert(bytes);
+      return json is Map ? WatchSessionHandoff.fromJson(json) : null;
+    } on FormatException {
       return null;
     }
   }
@@ -225,6 +229,21 @@ class MethodChannelWatchTransport implements WatchTransportAdapter {
           WatchTransportChannelContract.argVersion:
               WatchTransportChannelContract.payloadVersion,
           WatchTransportChannelContract.argSessionId: sessionId,
+        },
+      );
+    } on MissingPluginException {
+      return;
+    }
+  }
+
+  @override
+  Future<void> discardHandoffs() async {
+    try {
+      await _methodChannel.invokeMethod<void>(
+        WatchTransportChannelContract.discardHandoffs,
+        {
+          WatchTransportChannelContract.argVersion:
+              WatchTransportChannelContract.payloadVersion,
         },
       );
     } on MissingPluginException {

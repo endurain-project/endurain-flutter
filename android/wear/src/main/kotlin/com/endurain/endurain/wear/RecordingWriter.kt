@@ -40,6 +40,17 @@ internal class RecordingWriter(
     /** Runs [block] after every earlier operation and returns its result; a failure is rethrown. */
     suspend fun <T> submit(block: () -> T): T = mutex.withLock { withContext(ioDispatcher) { block() } }
 
+    /**
+     * Starts [recording] on disk in place of any earlier one, dropping points
+     * and readings of that one still waiting to be saved; a failure is rethrown.
+     */
+    suspend fun begin(recording: WatchRecording) =
+        submit {
+            unwritten.clear()
+            unwrittenHeartRate.clear()
+            store.begin(recording)
+        }
+
     /** Runs [block] in the background after every earlier operation, logging its failure. */
     fun post(
         what: String,

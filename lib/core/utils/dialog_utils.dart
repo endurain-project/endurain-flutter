@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/diagnostics/diagnostics_scope.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/error_localizations.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/l10n/app_localizations.dart';
@@ -100,6 +101,21 @@ class DialogUtils {
       content: SelectableText(localizedErrorMessage(message, l10n)),
       choices: [DialogChoice(label: l10n.ok, value: null)],
     );
+  }
+
+  /// Waits for [operation] and shows its [AppException] when it fails, unless
+  /// the user has left the screen of [context] by then.
+  static Future<void> showErrorOnFailure(
+    BuildContext context,
+    Future<void> operation,
+  ) async {
+    try {
+      await operation;
+    } on AppException catch (error) {
+      if (context.mounted) {
+        await showErrorDialog(context, error);
+      }
+    }
   }
 
   /// Show a success dialog with platform-adaptive UI

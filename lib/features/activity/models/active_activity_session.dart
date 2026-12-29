@@ -2,6 +2,7 @@
 // the durable session model survives app restarts; the ephemeral state model
 // drives the live UI.
 
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/core/utils/json_parsing.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/recording_lap.dart';
@@ -60,10 +61,11 @@ class ActiveActivitySession {
     this.autoPauseDelaySeconds = 5,
     this.pausedAutomatically = false,
     this.laps = const [],
+    this.pauses,
     this.schemaVersion = currentSchemaVersion,
   });
 
-  static const int currentSchemaVersion = 4;
+  static const int currentSchemaVersion = 5;
 
   final String localSessionId;
   final ActivityType activityType;
@@ -87,17 +89,16 @@ class ActiveActivitySession {
   final int elapsedDurationSeconds;
   final int currentSegmentIndex;
 
-  /// Snapshot of the auto-pause preference in effect when this recording
-  /// started (see `AutoPauseSettingsRepository`), so a recovered recording
-  /// keeps behaving the way it did when it started even if the user later
-  /// changes the app preference. `false` (and a schema version below 3) means
+  /// The auto-pause setting this recording follows (see
+  /// `AutoPauseSettingsRepository`): the one it started with, or the one the
+  /// user changed it to since. `false` (and a schema version below 3) means
   /// a session persisted before auto-pause existed — treated as disabled
   /// rather than defaulting to the current preference, so an in-flight
   /// recording's behavior never silently changes underneath an app update.
   final bool autoPauseEnabled;
 
-  /// Snapshot of the configured stillness delay (seconds) in effect when this
-  /// recording started. Only meaningful when [autoPauseEnabled] is `true`.
+  /// The stillness delay (seconds) this recording follows. Only meaningful
+  /// when [autoPauseEnabled] is `true`.
   final int autoPauseDelaySeconds;
 
   /// Whether the current [ActiveActivityStatus.paused] session was paused
@@ -114,6 +115,14 @@ class ActiveActivitySession {
   /// The Lap presses so far, oldest first. Absent on sessions persisted
   /// before schema version 4, which read as no laps.
   final List<RecordingLapMark> laps;
+
+  /// The pauses that ended, oldest first: manual and automatic ones, and the
+  /// time the recorder was not running. A pause still open starts at
+  /// [pausedAt].
+  ///
+  /// Null when they are unknown: a recording started before schema version 5,
+  /// or a watch session, whose handoff carries them beside the session.
+  final List<TimeSpan>? pauses;
 
   final int schemaVersion;
 
@@ -141,6 +150,7 @@ class ActiveActivitySession {
       'pausedAutomatically': pausedAutomatically,
       // Absent means no laps, as in a session without a Lap press.
       if (laps.isNotEmpty) 'laps': [for (final lap in laps) lap.toJson()],
+      if (pauses case final pauses?) 'pauses': timeSpansToJson(pauses),
     };
   }
 
@@ -179,6 +189,7 @@ class ActiveActivitySession {
       autoPauseDelaySeconds: jsonInt(json['autoPauseDelaySeconds']) ?? 5,
       pausedAutomatically: jsonBool(json['pausedAutomatically']) ?? false,
       laps: RecordingLapMark.listFromJson(json['laps']),
+      pauses: timeSpansFromJson(json['pauses']),
       schemaVersion: jsonInt(json['schemaVersion']) ?? currentSchemaVersion,
     );
   }

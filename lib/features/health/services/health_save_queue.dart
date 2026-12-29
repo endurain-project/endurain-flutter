@@ -1,12 +1,9 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
-import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/retry_backoff.dart';
 import 'package:endurain/core/utils/single_flight.dart';
-import 'package:endurain/core/utils/tcx_document_parser.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
-import 'package:endurain/features/activity/services/gpx_route_parser.dart';
 import 'package:endurain/features/health/models/health_pending_save.dart';
 import 'package:endurain/features/health/models/health_workout_save.dart';
 import 'package:endurain/features/health/repositories/health_save_settings_repository.dart';
@@ -21,9 +18,10 @@ import 'package:endurain/features/health/services/health_workout_save_builder.da
 /// retried with a growing wait, up to `maxAttempts` attempts. While a save is
 /// pending its activity file stays on the device ([isPending]).
 ///
-/// Access is asked for once, after the first recording
-/// ([saveAfterRecording]). Saves wait while it was never asked for, and are
-/// dropped once it was refused or saving is turned off.
+/// Access is asked for once, when a save is waiting and the app is on screen
+/// ([drainAskingForAccess]). Saves wait while it was never asked for, and are
+/// dropped once it was refused, saving is turned off or the device has no
+/// Health store.
 class HealthSaveQueue {
   HealthSaveQueue({
     required HealthSaveStore store,
@@ -31,8 +29,8 @@ class HealthSaveQueue {
     required HealthWorkoutSaveAdapter adapter,
     required Future<void> Function() requestAccess,
     required Future<bool> Function() canSave,
+    required bool Function() isAppOnScreen,
     required LocalActivityRepository localActivities,
-    GpxRouteParser parser = const GpxRouteParser(),
     HealthWorkoutSaveBuilder builder = const HealthWorkoutSaveBuilder(),
     RetryBackoff backoff = const RetryBackoff(),
     int maxAttempts = 8,
@@ -44,8 +42,8 @@ class HealthSaveQueue {
        _adapter = adapter,
        _requestAccess = requestAccess,
        _canSave = canSave,
+       _isAppOnScreen = isAppOnScreen,
        _localActivities = localActivities,
-       _parser = parser,
        _builder = builder,
        _backoff = backoff,
        _maxAttempts = maxAttempts,
@@ -62,8 +60,10 @@ class HealthSaveQueue {
 
   /// Whether the app may save workouts, which is all a save needs.
   final Future<bool> Function() _canSave;
+
+  /// Whether the user has the app open, so an access request can show.
+  final bool Function() _isAppOnScreen;
   final LocalActivityRepository _localActivities;
-  final GpxRouteParser _parser;
   final HealthWorkoutSaveBuilder _builder;
   final RetryBackoff _backoff;
   final int _maxAttempts;
@@ -80,7 +80,7 @@ class HealthSaveQueue {
   /// recording is stored whether or not it can be queued.
   Future<void> enqueue(LocalActivityRecord record) async {
     try {
-      if (!_adapter.isSupported || !await _settings.isEnabled()) return;
+      if (!await _settings.isEnabled() || await _hasNoHealthStore()) return;
       await _store.add(record.id);
     } catch (error) {
       _diagnostics.recordBreadcrumbSync(
@@ -97,14 +97,15 @@ class HealthSaveQueue {
   /// Saves the pending recordings without asking for access. Never throws.
   Future<void> drain() => _flight.run();
 
-  /// Saves the pending recordings after a recording finished, asking for
-  /// access first when it was never asked for. Never throws.
-  Future<void> saveAfterRecording() async {
+  /// Saves the pending recordings, asking for access first when it was never
+  /// asked for and the app is on screen. Never throws.
+  Future<void> drainAskingForAccess() async {
     try {
-      if (_adapter.isSupported &&
+      if (_isAppOnScreen() &&
           await _settings.isEnabled() &&
           !await _settings.isAccessRequested() &&
-          (await _store.list()).isNotEmpty) {
+          (await _store.list()).isNotEmpty &&
+          !await _hasNoHealthStore()) {
         await _requestAccess();
       }
     } catch (error) {
@@ -116,27 +117,36 @@ class HealthSaveQueue {
     return drain();
   }
 
-  /// Drops every pending save.
-  Future<void> clear() => _store.deleteAll();
+  /// Drops every pending save, and waits for the one under way, which cannot
+  /// be called back.
+  Future<void> clear() async {
+    await _store.deleteAll();
+    // Joins a running pass, which finds its other saves gone and ends.
+    await drain();
+  }
 
   Future<void> _pass() async {
     try {
-      if (!_adapter.isSupported) return;
       final pending = await _store.list();
       if (pending.isEmpty) return;
-      if (!await _settings.isEnabled()) {
+      if (!await _settings.isEnabled() || await _hasNoHealthStore()) {
         await _dropAll();
         return;
       }
+      // Read before the access: a request that completes in between would
+      // otherwise make the access read before it look refused.
+      final accessRequested = await _settings.isAccessRequested();
       if (!await _canSave()) {
-        if (await _settings.isAccessRequested()) {
-          await _dropAll();
-        }
+        if (accessRequested) await _dropAll();
         return;
       }
       var settled = false;
       for (final save in pending) {
         if (save.nextAttemptAt?.isAfter(_now()) ?? false) continue;
+        // Both can have changed since this pass read them. Turning saving off
+        // asks for another pass, which drops what is left.
+        if (!await _settings.isEnabled()) break;
+        if (!await _store.contains(save.activityId)) continue;
         settled = await _attempt(save) || settled;
       }
       if (settled) await _onSavesSettled?.call();
@@ -145,6 +155,20 @@ class HealthSaveQueue {
         DiagnosticsEvents.healthSaveQueueFailed,
         details: diagnosticErrorDetails(error),
       );
+    }
+  }
+
+  /// Whether this device is known to have no Health store. False when that
+  /// cannot be told, so no save is lost to a failed check.
+  Future<bool> _hasNoHealthStore() async {
+    try {
+      return !await _adapter.isAvailable();
+    } catch (error) {
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthSaveQueueFailed,
+        details: diagnosticErrorDetails(error),
+      );
+      return false;
     }
   }
 
@@ -192,16 +216,10 @@ class HealthSaveQueue {
       error.code == AppErrorCode.healthPermissionDenied;
 
   Future<HealthWorkoutSave> _workoutOf(LocalActivityRecord record) async {
-    final contents = await _localActivities.readActivityFileContents(record);
-    final workout = record.fileFormat == ActivityFileFormat.tcx
-        ? _builder.buildWithoutRoute(
-            record: record,
-            tracks: parseTcxTracks(contents),
-          )
-        : _builder.build(
-            record: record,
-            segments: _parser.parseTrack(contents),
-          );
+    final workout = await _builder.buildFromFile(
+      record: record,
+      path: await _localActivities.readActivityFilePath(record),
+    );
     if (workout.heartRate.isEmpty || !await _healthHasHeartRate(workout)) {
       return workout;
     }

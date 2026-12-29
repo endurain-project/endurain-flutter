@@ -168,7 +168,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get errorHealthSaveFailed =>
-      'Treninga ni bilo mogoče shraniti v zdravje';
+      'Vadbe ni bilo mogoče shraniti med zdravstvene podatke';
 
   @override
   String get errorLoginError => 'Prijava ni mogoča';
@@ -279,6 +279,9 @@ class AppLocalizationsSl extends AppLocalizations {
   @override
   String get errorSecureStorageWriteFailed =>
       'V varno shrambo ni mogoče pisati. Shramba naprave morda ni na voljo.';
+
+  @override
+  String get errorSettingSaveFailed => 'Te nastavitve ni bilo mogoče shraniti';
 
   @override
   String get errorUnexpectedResponseFormat =>
@@ -865,14 +868,14 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get activityAutoPauseSubtitle =>
-      'Samodejno prekine, ko se prenehate premikati';
+      'Samodejno začasno ustavi, ko se prenehate premikati';
 
   @override
-  String get activityAutoPauseToggleLabel => 'Samodejno prekini';
+  String get activityAutoPauseToggleLabel => 'Samodejno začasno ustavi';
 
   @override
   String get activityAutoPauseToggleDescription =>
-      'Snemanje se samodejno prekine, ko se prenehate premikati, in nadaljuje, ko se znova začnete premikati.';
+      'Snemanje se samodejno začasno ustavi, ko se prenehate premikati, in nadaljuje, ko se znova začnete premikati.';
 
   @override
   String get activityAutoPauseDelayHelperText =>
@@ -880,11 +883,11 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Tudi aplikacija za Wear OS uporablja to nastavitev. Začasno ustavi takoj, ko se ustavite, brez zamika.';
+      'Tudi aplikacija za Wear OS uporablja to nastavitev. Začasno ustavi takoj, ko se ustavite, brez zamika. Samodejni premor deluje le pri aktivnostih, ki jih ura podpira. Trening, ki na uri že poteka, ohrani nastavitev, s katero se je začel.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Tudi aplikacija za Apple Watch uporablja te nastavitve.';
+      'Tudi aplikacija za Apple Watch uporablja te nastavitve. Trening, ki na uri že poteka, ohrani nastavitev, s katero se je začel.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
@@ -900,10 +903,32 @@ class AppLocalizationsSl extends AppLocalizations {
   }
 
   @override
-  String get activityAutoPausedIndicator => 'Samodejno prekinjeno';
+  String get activityHealthHeartRateToggleLabel =>
+      'Srčni utrip iz Apple Health';
 
   @override
-  String get activityPausedIndicator => 'Prekinjeno';
+  String get activityHealthHeartRateToggleDescription =>
+      'Snema srčni utrip iz naprav, kot so AirPods Pro 3. Začetek snemanja nato konča trening, ki poteka v drugi aplikaciji. Ne uporablja se, dokler je povezan senzor srčnega utripa Bluetooth.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Želite uporabiti srčni utrip iz Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Tako se snema srčni utrip iz naprav, kot so AirPods Pro 3. iOS to dovoli samo, ko v Endurainu poteka trening, to pa konča trening, ki poteka v drugi aplikaciji. To lahko pozneje spremenite v Nastavitve > Senzorji.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Uporabi srčni utrip';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Ne uporabi';
+
+  @override
+  String get activityAutoPausedIndicator => 'Samodejni premor';
+
+  @override
+  String get activityPausedIndicator => 'Začasno ustavljeno';
 
   @override
   String get activityLiveActivityStale =>
@@ -987,8 +1012,8 @@ class AppLocalizationsSl extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Lokalne aktivnosti';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1229,7 +1254,7 @@ class AppLocalizationsSl extends AppLocalizations {
   String get serverProtocol => 'Protokol';
 
   @override
-  String get serverUrlHint => 'https://primer.com';
+  String get serverUrlHint => 'primer.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1512,7 +1537,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Starejše vadbe niso prikazane, ker v Health Connect ni bil odobren dostop do preteklih podatkov. Če jih želite uvoziti, v Health Connect za Endurain dovolite »Dostop do preteklih podatkov«.';
+      'Nekatere starejše vadbe morda manjkajo. Če ne dovolite možnosti »Dostop do preteklih podatkov«, Health Connect deli samo vadbe od 30 dni pred tem, ko ste Endurainu prvič dovolili dostop.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1708,7 +1733,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get diagnosticsRemoteEnableSubtitle =>
-      'Pošiljaj poročila o zrušitvah in napakah na diagnostični strežnik. To je ločeno od lokalne diagnostike; omogočiš lahko oboje, eno ali nič.';
+      'Pošiljaj poročila o zrušitvah in napakah na diagnostični strežnik. To je ločeno od lokalne diagnostike; omogočite lahko oboje, eno ali nič.';
 
   @override
   String get diagnosticsRemoteActive => 'Poročila o zrušitvah se pošiljajo';
@@ -1946,6 +1971,16 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Ni tempa';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value na kilometer';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value na miljo';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

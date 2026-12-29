@@ -8,8 +8,9 @@ internal fun interface ReconnectScheduler {
     fun schedule(delayMillis: Long, task: Runnable): () -> Unit
 }
 
-internal class MainLooperReconnectScheduler : ReconnectScheduler {
-    private val handler = Handler(Looper.getMainLooper())
+/** Runs the tasks on the thread of [looper]. */
+internal class LooperReconnectScheduler(looper: Looper) : ReconnectScheduler {
+    private val handler = Handler(looper)
 
     override fun schedule(delayMillis: Long, task: Runnable): () -> Unit {
         handler.postDelayed(task, delayMillis)
@@ -19,32 +20,27 @@ internal class MainLooperReconnectScheduler : ReconnectScheduler {
 
 /**
  * Decides when a failed GATT link is rebuilt: exponential backoff (1 s, 2 s,
- * 4 s ... capped at [maxDelayMillis]) for at most [maxAttempts] consecutive
- * failures, so a sensor that is gone for good does not keep the radio busy for
- * the rest of the recording.
+ * 4 s ... capped at [maxDelayMillis]). It never gives up, as the app's own
+ * sensor connection on the iPhone does not: a sensor can come back at any time
+ * of a long recording, and one try per [maxDelayMillis] costs little until then.
  *
  * [onReconnect] runs on the scheduler's thread once the delay has elapsed. A
- * successful link calls [reset] so the budget applies per outage, not per
- * recording.
+ * successful link calls [reset], so each outage starts from the short delays.
  */
 internal class GattReconnectController(
     private val scheduler: ReconnectScheduler,
     private val onReconnect: () -> Unit,
     private val initialDelayMillis: Long = INITIAL_DELAY_MILLIS,
     private val maxDelayMillis: Long = MAX_DELAY_MILLIS,
-    private val maxAttempts: Int = MAX_ATTEMPTS,
 ) {
     private var attempts = 0
     private var cancelPending: (() -> Unit)? = null
 
-    /**
-     * Schedules a reconnect. Returns `false` (and schedules nothing) when the
-     * attempt budget is spent or a reconnect is already pending.
-     */
+    /** Schedules a reconnect, unless one is already pending. */
     @Synchronized
-    fun onFailure(): Boolean {
-        if (cancelPending != null || attempts >= maxAttempts) {
-            return false
+    fun onFailure() {
+        if (cancelPending != null) {
+            return
         }
         val delay = delayForAttempt(attempts)
         attempts++
@@ -52,7 +48,6 @@ internal class GattReconnectController(
             synchronized(this) { cancelPending = null }
             onReconnect()
         }
-        return true
     }
 
     /** Clears the failure count after a link that completed setup. */
@@ -77,7 +72,6 @@ internal class GattReconnectController(
     companion object {
         const val INITIAL_DELAY_MILLIS = 1_000L
         const val MAX_DELAY_MILLIS = 30_000L
-        const val MAX_ATTEMPTS = 8
         private const val MAX_SHIFT = 20
     }
 }

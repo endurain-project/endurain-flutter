@@ -31,24 +31,35 @@ class ActivityUploadStatusPanel extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          _statusText(l10n),
-          style: Theme.of(context).textTheme.bodyMedium,
-          textAlign: TextAlign.center,
-        ),
-        if ((status == ActivityUploadStatus.failed ||
-                status == ActivityUploadStatus.cleanupFailed) &&
-            error != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            localizedErrorMessage(error!, l10n),
-            style: Theme.of(context).textTheme.bodySmall,
-            textAlign: TextAlign.center,
+        // Announced as it changes, as the upload goes on without the user; as
+        // one text, so a failure comes with its reason. Idle only shows until
+        // the upload starts by itself, so it is not worth saying.
+        Semantics(
+          container: true,
+          liveRegion: status != ActivityUploadStatus.idle,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _statusText(l10n),
+                style: Theme.of(context).textTheme.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+              if ((status == ActivityUploadStatus.failed ||
+                      status == ActivityUploadStatus.cleanupFailed) &&
+                  error != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  localizedErrorMessage(error!, l10n),
+                  style: Theme.of(context).textTheme.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ],
           ),
-        ],
-        // The activity is saved durably before this panel shows, and the
-        // upload queue keeps retrying it, so every settled state can be
-        // dismissed. Only an upload in flight hides the actions.
+        ),
+        // The upload queue keeps retrying a saved activity, so every settled
+        // state can be dismissed. Only an upload in flight hides the actions.
         if (status != ActivityUploadStatus.uploading) ...[
           const SizedBox(height: 8),
           Wrap(

@@ -1,9 +1,10 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 
-/// Captures breadcrumbs in memory so tests can assert what was recorded.
+/// Captures breadcrumbs and errors in memory so tests can assert what was recorded.
 class RecordingDiagnostics implements DiagnosticsRecorder {
   final List<String> events = [];
   final List<Map<String, Object?>> details = [];
+  final List<Object> errors = [];
 
   /// The details of the only breadcrumb recorded as [event].
   Map<String, Object?> single(String event) {
@@ -31,5 +32,7 @@ class RecordingDiagnostics implements DiagnosticsRecorder {
     Object error,
     StackTrace stackTrace, {
     String source = DiagnosticsSources.uncaught,
-  }) {}
+  }) {
+    errors.add(error);
+  }
 }

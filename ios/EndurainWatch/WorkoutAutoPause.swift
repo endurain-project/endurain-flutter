@@ -18,22 +18,14 @@ final class WorkoutAutoPause {
         var transition: MovementAutoPauseTransition = .none
     }
 
-    private let config: MovementAutoPauseConfig
     private let detector: MovementAutoPauseDetector
-
-    /// Whether the newest fix of a running workout was an accurate one
-    /// showing no movement. Only then does a gap in the fixes mean the user
-    /// stands still; after a moving fix it is more likely a GPS outage, which
-    /// must not pause the workout.
-    private var stillSinceLastMovement = false
 
     /// Starts timing stillness at [now].
     init(settings: WatchAutoPauseSettings, now: Date) {
-        config = MovementAutoPauseConfig(
+        detector = MovementAutoPauseDetector(config: MovementAutoPauseConfig(
             enabled: settings.enabled,
             pauseDelayMillis: Int64(settings.delaySeconds) * 1000
-        )
-        detector = MovementAutoPauseDetector(config: config)
+        ))
         restart(at: now)
     }
 
@@ -42,7 +34,6 @@ final class WorkoutAutoPause {
     /// again at once.
     func restart(at date: Date) {
         detector.reset(movementAtMillis: Self.millis(date))
-        stillSinceLastMovement = false
     }
 
     /// Feeds [locations], received while [recording] runs or is paused.
@@ -56,7 +47,6 @@ final class WorkoutAutoPause {
         for location in locations {
             let transition = detector.onAutoPausedPoint(Self.sample(location))
             if case .autoResume = transition {
-                stillSinceLastMovement = false
                 return Outcome(fixesToRecord: [location], transition: transition)
             }
         }
@@ -64,27 +54,28 @@ final class WorkoutAutoPause {
     }
 
     /// When stillness reaches the pause delay if no movement arrives first,
-    /// or nil with auto-pause off or no still fix since the last movement.
-    /// Core Location can stop delivering fixes while the watch stands still,
+    /// or nil with auto-pause off or unless the newest fix showed no movement:
+    /// after a moving or a poor one, a gap in the fixes is more likely a GPS
+    /// outage, which must not pause the workout. Core Location can stop delivering fixes while the watch stands still,
     /// so the workout schedules [stationary] for this time instead of
     /// waiting for a fix.
     var pauseDueDate: Date? {
-        guard stillSinceLastMovement else { return nil }
+        guard detector.isStill else { return nil }
         return detector.autoPauseDueAtMillis.map(Self.date(fromMillis:))
     }
 
     /// Times stillness to [date] without a fix; `.autoPause` once it reached
-    /// the delay, and only after a still fix (see [stillSinceLastMovement]).
+    /// the delay, and only after a still fix (see [pauseDueDate]).
     func stationary(at date: Date) -> MovementAutoPauseTransition {
-        guard stillSinceLastMovement else { return .none }
+        guard detector.isStill else { return .none }
         return detector.onStationary(atMillis: Self.millis(date))
     }
 
-    /// When an automatic pause reported at [date] starts: when movement
-    /// last stopped, so the stillness delay is not counted as active time,
+    /// When an automatic pause reported at [date] starts: when the
+    /// stillness started, so the stillness delay is not counted as active time,
     /// but not before the current run of the clock, [runStartedAt].
     func pauseDate(at date: Date, runStartedAt: Date?) -> Date {
-        var pausedAt = min(detector.lastMovementAtMillis.map(Self.date(fromMillis:)) ?? date, date)
+        var pausedAt = min(detector.stillSinceMillis.map(Self.date(fromMillis:)) ?? date, date)
         if let runStartedAt {
             pausedAt = max(pausedAt, min(runStartedAt, date))
         }
@@ -94,15 +85,7 @@ final class WorkoutAutoPause {
     private func running(_ locations: [CLLocation]) -> Outcome {
         var outcome = Outcome()
         for location in locations {
-            let sample = Self.sample(location)
-            let transition = detector.onActivePoint(sample)
-            // A moving fix moves the detector's last movement to its own time.
-            let moved = detector.lastMovementAtMillis == sample.timestampMillis
-            if moved {
-                stillSinceLastMovement = false
-            } else if isAccurate(location) {
-                stillSinceLastMovement = true
-            }
+            let transition = detector.onActivePoint(Self.sample(location))
             if case .autoPause = transition {
                 outcome.transition = transition
                 return outcome
@@ -110,11 +93,6 @@ final class WorkoutAutoPause {
             outcome.fixesToRecord.append(location)
         }
         return outcome
-    }
-
-    /// Accurate enough for the detector to trust the fix's speed.
-    private func isAccurate(_ location: CLLocation) -> Bool {
-        return location.horizontalAccuracy >= 0 && location.horizontalAccuracy <= config.maxAccuracyMeters
     }
 
     private static func sample(_ location: CLLocation) -> MovementSample {

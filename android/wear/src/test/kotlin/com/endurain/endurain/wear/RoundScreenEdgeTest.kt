@@ -167,7 +167,7 @@ open class RoundScreenEdgeTest {
     }
 
     private fun showStart(waitingCount: Int = 0) =
-        show { StartScreen(true, waitingCount, 5, longestTypes(it), onStart = {}, onCycleCountdown = {}) }
+        show { StartScreen(true, waitingWorkouts(waitingCount), 5, longestTypes(it), onStart = {}, onCycleCountdown = {}, onDelete = {}) }
 
     private fun click(text: String) {
         compose.shownList().performScrollToNode(hasText(text))
@@ -235,6 +235,21 @@ open class RoundScreenEdgeTest {
     }
 
     @Test
+    fun theWaitingWorkouts() {
+        showStart(waitingCount = 12)
+        click(languages.first().getString(R.string.waiting_for_phone, 12))
+        assertNothingIsCutOff()
+    }
+
+    @Test
+    fun theQuestionBeforeDeletingAWaitingWorkout() {
+        showStart(waitingCount = 1)
+        click(languages.first().getString(R.string.waiting_for_phone, 1))
+        click(compose.activity.queuedTime(waitingWorkouts(1).first()))
+        assertNothingIsCutOff()
+    }
+
+    @Test
     fun theCountdown() {
         val endsAt = System.currentTimeMillis() + 10_000_000
         show {
@@ -253,6 +268,14 @@ open class RoundScreenEdgeTest {
     @Test
     fun theMetricsPageWithALongNote() {
         showActive(type = 1) { it.copy(missingMetrics = setOf(WorkoutMetric.SPEED)) }
+        assertNothingIsCutOff()
+    }
+
+    @Test
+    fun theMetricsPageWithoutAutoPause() {
+        showActive(type = 1) {
+            it.copy(recording = it.recording!!.copy(autoPauseUnavailable = true), locationStatus = SensorStatus.AVAILABLE)
+        }
         assertNothingIsCutOff()
     }
 
@@ -297,6 +320,24 @@ open class RoundScreenEdgeTest {
     @Test
     fun theMessage() {
         show { MessageScreen(it.getString(R.string.restore_failed)) {} }
+        assertNothingIsCutOff()
+    }
+
+    @Test
+    fun theMessageOfAWorkoutAnotherAppEnded() {
+        show { MessageScreen(it.getString(R.string.workout_ended_by_other_app)) {} }
+        assertNothingIsCutOff()
+    }
+
+    @Test
+    fun theMessageOfAWorkoutThatLostAPermission() {
+        show { MessageScreen(it.getString(R.string.workout_ended_permission_lost)) {} }
+        assertNothingIsCutOff()
+    }
+
+    @Test
+    fun theMessageOfAWorkoutPausedForTooLong() {
+        show { MessageScreen(it.getString(R.string.workout_ended_paused_too_long)) {} }
         assertNothingIsCutOff()
     }
 

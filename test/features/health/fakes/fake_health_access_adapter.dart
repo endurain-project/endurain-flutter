@@ -59,6 +59,9 @@ class FakeHealthAccessAdapter implements HealthAccessAdapter {
   /// Awaited by [grants] when set, to hold a caller mid-check.
   Future<void>? grantsGate;
 
+  /// Awaited by [request] when set, to hold it while its dialog shows.
+  Future<void>? requestGate;
+
   /// Thrown by [request] when set.
   AppException? requestError;
 
@@ -78,6 +81,7 @@ class FakeHealthAccessAdapter implements HealthAccessAdapter {
   @override
   Future<void> request() async {
     requestCount++;
+    if (requestGate case final gate?) await gate;
     if (requestError case final error?) throw error;
     if (grantsAfterRequest case final after?) {
       read = after.read;

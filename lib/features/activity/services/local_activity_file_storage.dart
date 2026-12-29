@@ -111,18 +111,6 @@ class LocalActivityFileStorage {
     return file.path;
   }
 
-  Future<String> read(String fileName) async {
-    final safeFileName = _safeFileName(fileName);
-    final directory = await _directory();
-    final file = File(
-      '${directory.path}${Platform.pathSeparator}$safeFileName',
-    );
-    if (!await file.exists()) {
-      throw const AppException(AppErrorCode.activityLocalGpxMissing);
-    }
-    return file.readAsString();
-  }
-
   Future<bool> exists(String fileName) async {
     final safeFileName = _safeFileName(fileName);
     final directory = await _directory();

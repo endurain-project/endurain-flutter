@@ -1,7 +1,7 @@
 import 'package:endurain/core/utils/tcx_document_builder.dart';
+import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -12,7 +12,7 @@ void main() {
     test('constructs with route — hasRoute is true', () {
       final workout = HealthWorkout(
         sourceId: 'uuid-1',
-        type: HealthWorkoutType.run,
+        type: ActivityType.run,
         startedAt: start,
         endedAt: end,
         route: [
@@ -25,14 +25,14 @@ void main() {
       );
       expect(workout.hasRoute, isTrue);
       expect(workout.sourceId, 'uuid-1');
-      expect(workout.type, HealthWorkoutType.run);
+      expect(workout.type, ActivityType.run);
       expect(workout.distanceMeters, isNull);
     });
 
     test('constructs without route — hasRoute is false', () {
       final workout = HealthWorkout(
         sourceId: 'uuid-2',
-        type: HealthWorkoutType.other,
+        type: ActivityType.other,
         startedAt: start,
         endedAt: end,
         route: const [],
@@ -43,7 +43,7 @@ void main() {
     test('optional fields are stored', () {
       final workout = HealthWorkout(
         sourceId: 'uuid-3',
-        type: HealthWorkoutType.ride,
+        type: ActivityType.ride,
         startedAt: start,
         endedAt: end,
         route: const [],
@@ -57,7 +57,7 @@ void main() {
       bool routeWithheld = false,
     }) => HealthWorkout(
       sourceId: 'uuid-4',
-      type: HealthWorkoutType.run,
+      type: ActivityType.run,
       startedAt: start,
       endedAt: end,
       route: const [],
@@ -85,7 +85,7 @@ void main() {
     test('moving time keeps the fraction of the elapsed time', () {
       final workout = HealthWorkout(
         sourceId: 'uuid-5',
-        type: HealthWorkoutType.run,
+        type: ActivityType.run,
         startedAt: start,
         endedAt: start.add(const Duration(milliseconds: 1500)),
         route: const [],
@@ -96,7 +96,7 @@ void main() {
     test('heart rate readings are stored', () {
       final workout = HealthWorkout(
         sourceId: 'uuid-6',
-        type: HealthWorkoutType.run,
+        type: ActivityType.run,
         startedAt: start,
         endedAt: end,
         route: const [],
@@ -112,7 +112,7 @@ void main() {
         List<HealthRoutePoint> route = const [],
       }) => HealthWorkout(
         sourceId: 'uuid-7',
-        type: HealthWorkoutType.run,
+        type: ActivityType.run,
         startedAt: start,
         endedAt: end,
         route: route,

@@ -19,6 +19,7 @@ import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:endurain/shared/layout/pane_divider.dart';
 import 'package:endurain/shared/map/map_tile_layer.dart';
 import 'package:endurain/shared/state/owned_controllers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -104,13 +105,15 @@ class _MapScreenState extends State<MapScreen>
   bool _builtIsActive = false;
   bool _builtShowsStats = true;
 
-  List<Polyline> _routePolylines = const [];
-  Object? _polylinesSource;
+  List<Widget> _routeLayers = const [];
+  Object? _routeLayersSource;
 
-  /// One polyline per route chunk, reused while the chunk is unchanged: a new
-  /// GPS point only replaces the last chunk, so the map never rebuilds or
-  /// re-projects the rest of a long route.
-  final Expando<Polyline> _polylineCache = Expando<Polyline>();
+  /// The layer of every route chunk but the last, and the chunks it draws. A
+  /// layer projects all its lines again whenever its widget changes, so this
+  /// one is kept while its chunks are the same: a new GPS point only replaces
+  /// the layer of the last chunk, however long the route is.
+  List<List<LatLng>> _finishedChunks = const [];
+  Widget? _finishedLayer;
 
   @override
   void initState() {
@@ -157,6 +160,13 @@ class _MapScreenState extends State<MapScreen>
     // controllers; the MapController is owned directly here, so dispose it too.
     _mapController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Off on a hidden tab and under a full-screen page.
+    _controller.setMapVisible(TickerMode.valuesOf(context).enabled);
   }
 
   @override
@@ -281,15 +291,13 @@ class _MapScreenState extends State<MapScreen>
 
   /// Build map layers (tile + marker)
   List<Widget> _buildMapLayers(BuildContext context) {
-    final routePolylines = _polylines();
-
     return [
       ...buildMapTileLayers(
         tileServerUrl: _controller.tileServerUrl,
         attribution: _controller.tileAttribution,
         urlLauncher: widget.urlLauncher,
       ),
-      if (routePolylines.isNotEmpty) PolylineLayer(polylines: routePolylines),
+      ..._buildRouteLayers(),
       if (_shouldShowLocationMarker)
         MarkerLayer(
           markers: [
@@ -305,21 +313,35 @@ class _MapScreenState extends State<MapScreen>
     ];
   }
 
-  List<Polyline> _polylines() {
+  List<Widget> _buildRouteLayers() {
     final route = _activityController.state.track.route;
-    if (identical(route, _polylinesSource)) {
-      return _routePolylines;
+    if (identical(route, _routeLayersSource)) {
+      return _routeLayers;
     }
-    _polylinesSource = route;
-    return _routePolylines = [
-      for (final chunk in route)
+    _routeLayersSource = route;
+    final finished = [if (route.isNotEmpty) ...route.take(route.length - 1)];
+    if (!listEquals(finished, _finishedChunks)) {
+      _finishedChunks = finished;
+      _finishedLayer = _routeLayer(finished);
+    }
+    return _routeLayers = [
+      ?_finishedLayer,
+      ?_routeLayer(route.skip(finished.length)),
+    ];
+  }
+
+  /// A layer drawing [chunks], or `null` when none has a line to draw yet.
+  Widget? _routeLayer(Iterable<List<LatLng>> chunks) {
+    final polylines = [
+      for (final chunk in chunks)
         if (chunk.length > 1)
-          _polylineCache[chunk] ??= Polyline(
+          Polyline(
             points: chunk,
             strokeWidth: ActivityRouteConstants.strokeWidth,
             color: LocationMarkerConstants.activityBlue,
           ),
     ];
+    return polylines.isEmpty ? null : PolylineLayer(polylines: polylines);
   }
 
   bool get _shouldShowLocationMarker {

@@ -12,6 +12,7 @@ import 'package:endurain/features/sensors/services/sensor_connection_adapter.dar
 import 'package:endurain/features/sensors/services/sensor_service.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_preferences_store.dart';
@@ -94,6 +95,7 @@ void main() {
           controller: controller,
           powerController: powerController,
           cadenceController: cadenceController,
+          heartRateSetting: const Text('Heart rate setting'),
         ),
       ),
     );
@@ -107,6 +109,7 @@ void main() {
     await pumpScreen(tester);
 
     expect(find.text(l10n.sensorsHeartRateHelp), findsOneWidget);
+    expect(find.text('Heart rate setting'), findsOneWidget);
     expect(find.text(l10n.sensorsScan), findsOneWidget);
   });
 
@@ -211,6 +214,30 @@ void main() {
     // Release the held connect so the pending future resolves before teardown.
     adapter.connectGate!.complete();
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+  });
+
+  testWidgets('leaves scanning available while looking for the saved sensor', (
+    tester,
+  ) async {
+    const device = BleSensorDevice(id: '1', name: 'Polar H10');
+    await preferences.saveRemembered(
+      key: SensorPreferencesRepository.rememberedHeartRateSensorKey,
+      device: device,
+    );
+    adapter.connectGate = Completer<void>();
+    unawaited(service.tryReconnectRemembered());
+
+    await pumpScreen(tester);
+    expect(find.text(l10n.sensorsConnecting), findsOneWidget);
+    expect(find.text(l10n.sensorsForget), findsOneWidget);
+
+    await tester.tap(find.text(l10n.sensorsScan));
+    await tester.pump();
+    await tester.pump();
+    expect(adapter.scanCalls, 1);
+
+    adapter.connectGate!.complete();
     await tester.pump();
   });
 

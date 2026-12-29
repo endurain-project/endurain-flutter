@@ -307,19 +307,40 @@ void main() {
       });
     }
 
-    test('does not poll for a non-202 success', () async {
-      var fetches = 0;
-      final service = _service(
-        uploadStatus: 200,
-        uploadBody: {'id': 'job-1'},
-        jobs: const [],
-        onFetch: (_) => fetches++,
-      );
+    // The server accepts an upload only with a 202, so any other success came
+    // from something in between, such as a Wi-Fi login page.
+    for (final (status, body) in [
+      (200, '<html>Sign in to the Wi-Fi</html>'),
+      (200, jsonEncode({'id': 'job-1'})),
+      (201, ''),
+      (204, ''),
+    ]) {
+      test('fails a $status with "$body" for now', () async {
+        var fetches = 0;
+        final service = _service(
+          uploadStatus: status,
+          uploadRawBody: body,
+          jobs: const [],
+          onFetch: (_) => fetches++,
+        );
 
-      await service.uploadActivityFile(_request());
+        await expectLater(
+          service.uploadActivityFile(_request()),
+          throwsA(
+            isA<AppException>()
+                .having(
+                  (e) => e.code,
+                  'code',
+                  AppErrorCode.unexpectedResponseFormat,
+                )
+                .having((e) => e.statusCode, 'statusCode', status)
+                .having(ActivityUploadFailures.isTransient, 'transient', true),
+          ),
+        );
+        expect(fetches, 0);
+      });
+    }
 
-      expect(fetches, 0);
-    });
     test(
       'polls the Content-Location of the 202 when it is a job path',
       () async {

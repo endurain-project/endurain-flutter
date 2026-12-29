@@ -15,11 +15,12 @@ import 'package:endurain/features/activity/repositories/local_activity_repositor
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
 
 import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/fake_share_service.dart';
+import '../../../helpers/fake_upload_job.dart';
 import '../../../helpers/local_activity_listing.dart';
+import '../../../helpers/setting_save_failure.dart';
 import '../../../helpers/sqlite_local_activity_repository.dart';
 
 void main() {
@@ -46,7 +47,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: repo,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: FakeShareService(),
         );
         addTearDown(controller.dispose);
@@ -170,6 +171,75 @@ void main() {
       });
     });
 
+    group('when the upload queue finishes', () {
+      late StreamController<void> uploads;
+      late LocalActivityHistoryController controller;
+
+      setUp(() {
+        uploads = StreamController<void>.broadcast();
+        addTearDown(uploads.close);
+        controller = LocalActivityHistoryController(
+          activeConnectionProfile: _signedIn,
+          accountChanges: ChangeNotifier(),
+          repository: repository,
+          uploadService: _uploadServiceReturning(202),
+          shareService: FakeShareService(),
+          uploadCompletedSignal: uploads.stream,
+        );
+      });
+
+      /// Marks [record] uploaded in storage, as the queue does, and announces
+      /// it.
+      Future<void> finishUpload(LocalActivityRecord record) async {
+        await repository.upsert(
+          record.copyWith(uploadStatus: LocalActivityUploadStatus.uploaded),
+        );
+        uploads.add(null);
+        await _untilLoaded(controller);
+      }
+
+      test('shows the new status and keeps the loaded pages', () async {
+        addTearDown(controller.dispose);
+        await _seedRecords(repository, 45);
+        final record = await _createRecord(repository, id: 'waiting');
+        await controller.load();
+        await controller.loadMore();
+        await controller.loadMore();
+        expect(controller.records, hasLength(46));
+
+        await finishUpload(record);
+
+        expect(controller.records, hasLength(46));
+        expect(
+          controller.recordById('waiting')!.uploadStatus,
+          LocalActivityUploadStatus.uploaded,
+        );
+      });
+
+      test('reloads only the record a details route shows', () async {
+        addTearDown(controller.dispose);
+        await _seedRecords(repository, 3);
+        final record = await _createRecord(repository, id: 'waiting');
+        await controller.loadRecord('waiting');
+
+        await finishUpload(record);
+
+        expect(controller.records.map((r) => r.id), ['waiting']);
+        expect(
+          controller.records.single.uploadStatus,
+          LocalActivityUploadStatus.uploaded,
+        );
+      });
+
+      test('stops listening once disposed', () {
+        expect(uploads.hasListener, isTrue);
+
+        controller.dispose();
+
+        expect(uploads.hasListener, isFalse);
+      });
+    });
+
     group('another account', () {
       const mine = ConnectionProfile(
         id: 'https://a.test#me',
@@ -188,7 +258,7 @@ void main() {
           activeConnectionProfile: () async => profile,
           accountChanges: ChangeNotifier(),
           repository: repository,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: FakeShareService(),
         );
         addTearDown(controller.dispose);
@@ -239,7 +309,7 @@ void main() {
             activeConnectionProfile: () async => profile,
             accountChanges: accountChanges,
             repository: repository,
-            uploadService: _uploadServiceReturning(201),
+            uploadService: _uploadServiceReturning(202),
             shareService: FakeShareService(),
           );
           addTearDown(controller.dispose);
@@ -309,6 +379,8 @@ void main() {
           accountChanges: ChangeNotifier(),
           repository: repository,
           uploadService: ActivityUploadService(
+            fetchIngestionJob: succeededUploadJob,
+            pollPolicy: immediatePollPolicy,
             config: const ActivityUploadConfig(
               endpoint: '/upload',
               fieldName: 'file',
@@ -316,7 +388,7 @@ void main() {
             uploadFile:
                 (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) {
                   profile = null;
-                  return Future.value(http.Response('', 201));
+                  return Future.value(uploadResponse(202));
                 },
           ),
           shareService: FakeShareService(),
@@ -337,7 +409,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
       );
       addTearDown(controller.dispose);
@@ -349,7 +421,7 @@ void main() {
       expect(controller.records, isEmpty);
     });
 
-    test('loadRoute parses the stored GPX into a route', () async {
+    test('loadRoute reads the route of the stored GPX', () async {
       final gpx = buildGpxDocument(
         name: 'run',
         type: 'run',
@@ -379,7 +451,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
       );
       addTearDown(controller.dispose);
@@ -420,7 +492,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
       );
       addTearDown(controller.dispose);
@@ -434,48 +506,12 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
       );
       addTearDown(controller.dispose);
 
       expect(await controller.loadRoute(record), isNull);
-    });
-
-    test('loadRoute parses a large GPX on an isolate', () async {
-      final points = [
-        for (var i = 0; i < 3000; i++)
-          GpxTrackPoint(
-            latitude: 41 + i * 1e-5,
-            longitude: -8.6 + i * 1e-5,
-            time: DateTime.utc(2026).add(Duration(seconds: i)),
-          ),
-      ];
-      final gpx = buildGpxDocument(
-        name: 'long',
-        type: 'run',
-        segments: [points],
-      );
-      expect(gpx.length, greaterThan(gpxIsolateParseThreshold));
-      final fileName = await repository.writeActivityFile(
-        id: 'big',
-        format: ActivityFileFormat.gpx,
-        contents: gpx,
-      );
-      final record = _recordWithGpx(id: 'big', activityFileName: fileName);
-      await repository.upsert(record);
-      final controller = LocalActivityHistoryController(
-        activeConnectionProfile: _signedIn,
-        accountChanges: ChangeNotifier(),
-        repository: repository,
-        uploadService: _uploadServiceReturning(201),
-        shareService: FakeShareService(),
-      );
-      addTearDown(controller.dispose);
-
-      final route = await controller.loadRoute(record);
-
-      expect(route!.points, hasLength(3000));
     });
 
     test(
@@ -486,7 +522,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: _UnreadableGpxRepository(tempDirectory),
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: FakeShareService(),
           diagnostics: diagnostics,
         );
@@ -522,7 +558,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
       );
       addTearDown(controller.dispose);
@@ -539,7 +575,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: _UnreadableLapsRepository(tempDirectory),
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
         diagnostics: diagnostics,
       );
@@ -560,7 +596,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
       );
       addTearDown(controller.dispose);
@@ -579,7 +615,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: repository,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: FakeShareService(),
         );
         addTearDown(controller.dispose);
@@ -597,7 +633,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
       );
       addTearDown(controller.dispose);
@@ -654,7 +690,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: repository,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: FakeShareService(),
         );
         addTearDown(controller.dispose);
@@ -682,7 +718,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
         removeImportProvenance: (id) async {
           removedProvenanceIds.add(id);
@@ -706,7 +742,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: repository,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: shareService,
         );
         addTearDown(controller.dispose);
@@ -732,7 +768,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: repository,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: shareService,
         );
         addTearDown(controller.dispose);
@@ -752,7 +788,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: repository,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: shareService,
         );
         addTearDown(controller.dispose);
@@ -794,7 +830,7 @@ void main() {
           activeConnectionProfile: _signedIn,
           accountChanges: ChangeNotifier(),
           repository: repository,
-          uploadService: _uploadServiceReturning(201),
+          uploadService: _uploadServiceReturning(202),
           shareService: shareService,
         );
         addTearDown(controller.dispose);
@@ -838,7 +874,7 @@ void main() {
         activeConnectionProfile: _signedIn,
         accountChanges: ChangeNotifier(),
         repository: repository,
-        uploadService: _uploadServiceReturning(201),
+        uploadService: _uploadServiceReturning(202),
         shareService: FakeShareService(),
         retentionSettingsRepository: retention,
       );
@@ -891,7 +927,10 @@ void main() {
       final controller = buildController(_ThrowingRetentionSettings());
       await controller.load();
 
-      await controller.setRetainUploadedFiles(false);
+      await expectLater(
+        controller.setRetainUploadedFiles(false),
+        throwsSettingSaveFailed,
+      );
 
       // The switch must not keep showing a value that was never stored.
       expect(controller.retainUploadedFiles, isTrue);
@@ -935,7 +974,10 @@ void main() {
 
       // The rollback baseline matches storage too: a failed save reverts to
       // the value that was actually written.
-      final failing = controller.setRetainUploadedFiles(true);
+      final failing = expectLater(
+        controller.setRetainUploadedFiles(true),
+        throwsSettingSaveFailed,
+      );
       await pumpEventQueue();
       retention.writes.last.completeError(StateError('write failed'));
       await failing;
@@ -972,7 +1014,10 @@ void main() {
       final controller = buildController(retention);
 
       final first = controller.setRetainUploadedFiles(false);
-      final second = controller.setRetainUploadedFiles(true);
+      final second = expectLater(
+        controller.setRetainUploadedFiles(true),
+        throwsSettingSaveFailed,
+      );
       await pumpEventQueue();
       retention.writes[0].complete();
       await pumpEventQueue();
@@ -1005,6 +1050,22 @@ Future<void> _seedRecords(LocalActivityRepository repository, int count) async {
       ),
     );
   }
+}
+
+/// Completes when the reload an event starts has ended.
+Future<void> _untilLoaded(LocalActivityHistoryController controller) {
+  final done = Completer<void>();
+  var started = false;
+  void check() {
+    if (controller.isLoading) {
+      started = true;
+    } else if (started && !done.isCompleted) {
+      done.complete();
+    }
+  }
+
+  controller.addListener(check);
+  return done.future.whenComplete(() => controller.removeListener(check));
 }
 
 Future<LocalActivityRecord> _createRecord(
@@ -1059,10 +1120,12 @@ LocalActivityRecord _recordWithGpx({
 
 ActivityUploadService _uploadServiceReturning(int statusCode) {
   return ActivityUploadService(
+    fetchIngestionJob: succeededUploadJob,
+    pollPolicy: immediatePollPolicy,
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
-          return http.Response('', statusCode);
+          return uploadResponse(statusCode);
         },
   );
 }
@@ -1150,7 +1213,7 @@ class _UnreadableGpxRepository extends LocalActivityRepository {
   Future<bool> hasActivityFile(LocalActivityRecord record) async => true;
 
   @override
-  Future<String> readActivityFileContents(LocalActivityRecord record) async =>
+  Future<String> readActivityFilePath(LocalActivityRecord record) async =>
       throw const FileSystemException('unreadable');
 }
 

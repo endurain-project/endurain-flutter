@@ -26,16 +26,21 @@ class FreshInstallSessionGuard {
   final TargetPlatform? _platform;
 
   /// Wipes secure storage on the first launch of a fresh iOS install, then
-  /// records the install. Returns whether the wipe happened.
+  /// records the install. A wipe that fails, or that the app does not live to
+  /// finish, is tried again at the next launch. Returns whether the wipe
+  /// happened.
   Future<bool> run() async {
     if ((_platform ?? defaultTargetPlatform) != TargetPlatform.iOS) {
       return false;
     }
     var wiped = false;
     if (await _preferences.isFreshInstall()) {
-      // When the wipe fails the error propagates and the marker is not
-      // written, so the next launch tries again.
-      await _secureStorage.resetAll();
+      try {
+        await _preferences.markInstallStarted();
+      } finally {
+        // Preferences that cannot be written must not keep the old session.
+        await _secureStorage.resetAll();
+      }
       wiped = true;
     }
     await _preferences.markInstalled();

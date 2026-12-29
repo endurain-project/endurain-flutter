@@ -1,5 +1,8 @@
 import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/audio_announcement_config.dart';
+import 'package:endurain/features/activity/models/recording_metrics_format.dart';
+import 'package:endurain/features/activity/services/activity_track_outlier_filter.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -176,6 +179,37 @@ class ActivityStatsFormatter {
     return showsPace(activityType)
         ? formatPace(metersPerSecond)
         : formatSpeed(metersPerSecond, locale: locale);
+  }
+
+  /// The rules of [formatDistance] and [formatPaceOrSpeed] for a recording of
+  /// [activityType], for the native recorder to apply.
+  RecordingMetricsFormat metricsFormat(
+    ActivityType? activityType, {
+    required String locale,
+  }) {
+    const value = AudioAnnouncementConfig.valuePlaceholder;
+    final symbols = NumberFormat.decimalPattern(locale).symbols;
+    final pace = showsPace(activityType);
+    return RecordingMetricsFormat(
+      maxSpeedMetersPerSecond:
+          ActivityTrackOutlierFilter.maxSpeedMetersPerSecond(activityType),
+      showsPace: pace,
+      useImperialUnits: _isImperial,
+      decimalSeparator: symbols.DECIMAL_SEP,
+      groupingSeparator: symbols.GROUP_SEP,
+      shortDistanceTemplate: _isImperial
+          ? labels.foot(value)
+          : labels.meter(value),
+      longDistanceTemplate: _isImperial
+          ? labels.mile(value)
+          : labels.kilometer(value),
+      speedTemplate: switch ((pace, _isImperial)) {
+        (true, true) => labels.minutesPerMile(value),
+        (true, false) => labels.minutesPerKilometer(value),
+        (false, true) => labels.milesPerHour(value),
+        (false, false) => labels.kilometersPerHour(value),
+      },
+    );
   }
 
   String formatHeartRate(int? bpm) {

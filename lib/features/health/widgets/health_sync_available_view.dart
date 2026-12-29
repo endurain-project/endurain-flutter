@@ -5,9 +5,10 @@ import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/features/activity/widgets/activity_stats_formatter_scope.dart';
 import 'package:endurain/features/activity/widgets/activity_type_label.dart';
 import 'package:endurain/features/health/controllers/health_sync_controller.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_sync_state.dart';
-import 'package:endurain/features/health/models/health_workout.dart';
+import 'package:endurain/features/health/models/health_workout_summary.dart';
 import 'package:endurain/features/health/widgets/health_sync_inline_error.dart';
 import 'package:endurain/features/health/widgets/health_workout_row.dart';
 import 'package:endurain/l10n/app_localizations.dart';
@@ -15,7 +16,6 @@ import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:endurain/shared/layout/lazy_list_section.dart';
 import 'package:endurain/shared/layout/readable_content.dart';
 import 'package:flutter/foundation.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The "Available" tab: import range, auto-sync toggle and stopping the
@@ -26,10 +26,14 @@ class HealthSyncAvailableView extends StatelessWidget {
     super.key,
     required this.controller,
     required this.state,
+    required this.onOpenHealthConnect,
   });
 
   final HealthSyncController controller;
   final HealthSyncState state;
+
+  /// Opens Endurain's access in Health Connect.
+  final VoidCallback onOpenHealthConnect;
 
   @override
   Widget build(BuildContext context) {
@@ -88,8 +92,8 @@ class HealthSyncAvailableView extends StatelessWidget {
                 if (defaultTargetPlatform == TargetPlatform.iOS &&
                     state.hasOutdoorWorkoutWithoutRoute)
                   _buildNoRouteHint(context, l10n),
-                if (state.olderWorkoutsUnavailable)
-                  _buildHistoryAccessNotice(context, l10n),
+                if (state.historyLimit == HealthHistoryLimit.reached)
+                  _buildHistoryReachedNotice(context, l10n),
                 if (state.error != null)
                   HealthSyncInlineError(error: state.error!),
                 _buildToolbar(context, l10n, state),
@@ -104,6 +108,8 @@ class HealthSyncAvailableView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (state.historyLimit == HealthHistoryLimit.possible)
+                  _buildHistoryAccessPrompt(context, l10n, state),
                 if (state.availableHasMore) ...[
                   const SizedBox(height: UIConstants.paddingStandard),
                   Center(
@@ -228,7 +234,6 @@ class HealthSyncAvailableView extends StatelessWidget {
     AppLocalizations l10n,
     HealthImportRange range,
   ) {
-    final locale = Localizations.localeOf(context).toLanguageTag();
     return switch (range.preset) {
       HealthImportRangePreset.last30Days => l10n.healthSyncRange30Days,
       HealthImportRangePreset.last3Months => l10n.healthSyncRange3Months,
@@ -236,8 +241,8 @@ class HealthSyncAvailableView extends StatelessWidget {
       HealthImportRangePreset.lastYear => l10n.healthSyncRangeYear,
       HealthImportRangePreset.allHistory => l10n.healthSyncRangeAll,
       HealthImportRangePreset.custom =>
-        '${DateFormat.yMd(locale).format(range.customStartDate!)} - '
-            '${DateFormat.yMd(locale).format(range.customEndDate!)}',
+        '${formatLocalDate(context, range.customStartDate!)} - '
+            '${formatLocalDate(context, range.customEndDate!)}',
     };
   }
 
@@ -280,19 +285,49 @@ class HealthSyncAvailableView extends StatelessWidget {
     );
   }
 
-  /// Explains why paging stopped early: on Android, workouts older than the
-  /// default window need Health Connect's history permission, which the user
-  /// declined.
-  Widget _buildHistoryAccessNotice(
+  /// Tells iOS 27 users why the list ends where it does, and how to let the
+  /// app read all their Health history.
+  Widget _buildHistoryReachedNotice(
     BuildContext context,
     AppLocalizations l10n,
   ) {
     return _buildNotice(
       context,
-      defaultTargetPlatform == TargetPlatform.iOS
-          ? l10n.healthSyncHistoryAccessGuidanceIos
-          : l10n.healthSyncHistoryAccessGuidance,
+      l10n.healthSyncHistoryAccessGuidanceIos,
       Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+  }
+
+  /// Explains why Health Connect may leave out older workouts and offers
+  /// access to past data: its own question first, then its settings, as it
+  /// stops asking after two denials.
+  Widget _buildHistoryAccessPrompt(
+    BuildContext context,
+    AppLocalizations l10n,
+    HealthSyncState state,
+  ) {
+    return Column(
+      children: [
+        _buildNotice(
+          context,
+          l10n.healthSyncHistoryAccessGuidance,
+          Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        if (state.historyAccessDeclined)
+          AdaptiveButton(
+            label: l10n.healthAccessOpenHealthConnect,
+            variant: AdaptiveButtonVariant.secondary,
+            onPressed: onOpenHealthConnect,
+          )
+        else
+          AdaptiveButton(
+            label: l10n.healthAccessAllow,
+            variant: AdaptiveButtonVariant.secondary,
+            onPressed: state.isRequestingHistoryAccess
+                ? null
+                : controller.requestHistoryAccess,
+          ),
+      ],
     );
   }
 
@@ -387,15 +422,15 @@ class HealthSyncAvailableView extends StatelessWidget {
   String _formatTitle(
     BuildContext context,
     AppLocalizations l10n,
-    HealthWorkout workout,
+    HealthWorkoutSummary workout,
   ) {
-    final typeLabel = workout.type.toActivityType().localizedLabel(l10n);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final dateStr = DateFormat.yMd(locale).format(workout.startedAt.toLocal());
-    return '$typeLabel · $dateStr';
+    return l10n.activityHistoryEntryTitle(
+      workout.type.localizedLabel(l10n),
+      formatLocalDate(context, workout.startedAt),
+    );
   }
 
-  String? _formatSubtitle(BuildContext context, HealthWorkout workout) {
+  String? _formatSubtitle(BuildContext context, HealthWorkoutSummary workout) {
     final formatter = context.statsFormatter;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final parts = <String>[

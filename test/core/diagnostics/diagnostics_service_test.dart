@@ -4,7 +4,10 @@ import 'dart:io';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/setting_save_failure.dart';
 
 void main() {
   group('DiagnosticsService', () {
@@ -55,9 +58,7 @@ void main() {
         },
       );
       service.recordErrorSync(
-        StateError(
-          'Bearer abc123 at /Users/person/project with 41.12345, -8.67890',
-        ),
+        StateError('boom'),
         StackTrace.fromString('/private/var/containers/example/file.dart:12'),
       );
 
@@ -65,11 +66,9 @@ void main() {
 
       expect(report, isNotNull);
       expect(report, contains(DiagnosticsEvents.activityStarted));
-      expect(report, contains('Bearer <redacted>'));
       expect(report, contains('<coordinates>'));
       expect(report, contains('<path>'));
       expect(report, isNot(contains('secret-token')));
-      expect(report, isNot(contains('/Users/person')));
       expect(report, isNot(contains('/private/var/containers')));
 
       final parsedReport = await service.readReport();
@@ -81,6 +80,110 @@ void main() {
         DiagnosticsEvents.activityStarted,
       );
       expect(parsedReport.errors.single.type, 'StateError');
+    });
+
+    test('stores an error without its message', () async {
+      final service = createService(now: () => DateTime.utc(2026, 6));
+      await service.initialize();
+      await service.setEnabled(true);
+
+      service
+        ..recordErrorSync(
+          const AppException(
+            AppErrorCode.tokenExchangeFailed,
+            details: 'User jane_doe is inactive',
+            statusCode: 403,
+            cause: FormatException('Unexpected', '<p>Welcome Jane Doe</p>'),
+          ),
+          StackTrace.fromString('#0 main (package:endurain/main.dart:1:1)'),
+          source: DiagnosticsSources.rootZone,
+        )
+        ..recordErrorSync(
+          PlatformException(
+            code: 'store_write_failed',
+            message: 'Could not save Morning run',
+            details: 'Harbour Street',
+          ),
+          StackTrace.empty,
+        );
+
+      final errors =
+          (jsonDecode((await service.readReportText())!)
+                  as Map<String, dynamic>)['errors']
+              as List<dynamic>;
+      expect(errors, [
+        {
+          'at': '2026-06-01T00:00:00.000Z',
+          'source': DiagnosticsSources.rootZone,
+          'type': 'AppException',
+          'code': 'tokenExchangeFailed',
+          'status': 403,
+          'cause': 'FormatException',
+          'stack': '#0 main (package:endurain/main.dart:1:1)',
+        },
+        {
+          'at': '2026-06-01T00:00:00.000Z',
+          'source': DiagnosticsSources.uncaught,
+          'type': 'PlatformException',
+          'code': 'store_write_failed',
+          'stack': '',
+        },
+      ]);
+
+      final entry = (await service.readReport())!.errors.first;
+      expect(entry.code, 'tokenExchangeFailed');
+      expect(entry.status, 403);
+      expect(entry.cause, 'FormatException');
+    });
+
+    test('removes the error messages an earlier version stored', () async {
+      final file = File('${privateDirectory().path}/endurain_diagnostics.json');
+      privateDirectory().createSync(recursive: true);
+      file.writeAsStringSync(
+        jsonEncode({
+          'schemaVersion': 2,
+          'app': 'Endurain',
+          'enabled': true,
+          'context': {'appVersion': '0.15.1+32'},
+          'lastUpdatedAt': '2026-06-01T00:00:00.000Z',
+          'breadcrumbs': [
+            {'at': '2026-06-01T00:00:00.000Z', 'event': 'kept.event'},
+          ],
+          'errors': [
+            {
+              'at': '2026-06-01T00:00:00.000Z',
+              'source': DiagnosticsSources.uncaught,
+              'type': 'AppException',
+              'message': 'User jane_doe is inactive',
+              'stack': 'stack',
+            },
+          ],
+        }),
+      );
+
+      final service = createService();
+      await service.initialize();
+
+      // Off the device's storage at once, not only out of the next report.
+      expect(jsonDecode(file.readAsStringSync()), {
+        'schemaVersion': 3,
+        'app': 'Endurain',
+        'enabled': true,
+        'context': {'appVersion': '0.15.1+32'},
+        'lastUpdatedAt': '2026-06-01T00:00:00.000Z',
+        'breadcrumbs': [
+          {'at': '2026-06-01T00:00:00.000Z', 'event': 'kept.event'},
+        ],
+        'errors': [
+          {
+            'at': '2026-06-01T00:00:00.000Z',
+            'source': DiagnosticsSources.uncaught,
+            'type': 'AppException',
+            'stack': 'stack',
+          },
+        ],
+      });
+      expect(await service.readReportText(), isNot(contains('jane_doe')));
     });
 
     test('keeps breadcrumbs bounded', () async {
@@ -237,6 +340,44 @@ void main() {
       expect(second.isEnabled, isTrue);
       second.recordBreadcrumbSync('captured-after-restart');
       expect(await second.readReport(), isNotNull);
+    });
+
+    test('stays off and throws when turning it on cannot be stored', () async {
+      final service = createService();
+      await service.initialize();
+      // A directory in its place makes the write of the report fail.
+      Directory('${privateDirectory().path}/endurain_diagnostics.json.sync.tmp')
+          .createSync();
+
+      await expectLater(service.setEnabled(true), throwsSettingSaveFailed);
+
+      expect(service.isEnabled, isFalse);
+      service.recordBreadcrumbSync(DiagnosticsEvents.activityStarted);
+      expect(await service.readReport(), isNull);
+    });
+
+    test('stays on and throws when the report cannot be deleted', () async {
+      final first = createService();
+      await first.initialize();
+      await first.setEnabled(true);
+      first.recordBreadcrumbSync(DiagnosticsEvents.activityStarted);
+      await first.flush();
+      final service = createService();
+      await IOOverrides.runZoned(
+        service.initialize,
+        createFile: (path) => path.endsWith('endurain_diagnostics.json')
+            ? _UndeletableFile(path)
+            : Zone.root.run(() => File(path)),
+      );
+
+      await expectLater(service.setEnabled(false), throwsSettingSaveFailed);
+
+      expect(service.isEnabled, isTrue);
+      final report = await service.readReport();
+      expect(
+        report?.breadcrumbs.single.event,
+        DiagnosticsEvents.activityStarted,
+      );
     });
 
     test('buffers breadcrumbs and persists them to disk on flush', () async {
@@ -499,10 +640,10 @@ void main() {
 
       expect(report.context['appVersion'], '1.2.3+4');
       expect(report.context['osVersion'], isNot(contains('/Users/person')));
-      expect(report.schemaVersion, 2);
+      expect(report.schemaVersion, 3);
     });
 
-    test('error details carry the code, status and cause type only', () {
+    test('error details carry the type, codes and cause type only', () {
       expect(
         diagnosticErrorDetails(
           const AppException(
@@ -522,6 +663,12 @@ void main() {
       expect(diagnosticErrorDetails(StateError('boom')), {
         'type': 'StateError',
       });
+      expect(
+        diagnosticErrorDetails(
+          PlatformException(code: 'store_write_failed', message: 'text'),
+        ),
+        {'type': 'PlatformException', 'code': 'store_write_failed'},
+      );
     });
 
     test('flush is a safe no-op while disabled', () async {
@@ -546,4 +693,25 @@ class _RedactionCase {
   final String input;
   final List<String> mustNotContain;
   final String mustContain;
+}
+
+/// The report file on a device that refuses to delete it.
+class _UndeletableFile extends Fake implements File {
+  _UndeletableFile(this.path) : _file = Zone.root.run(() => File(path));
+
+  final File _file;
+
+  @override
+  final String path;
+
+  @override
+  bool existsSync() => _file.existsSync();
+
+  @override
+  String readAsStringSync({Encoding encoding = utf8}) =>
+      _file.readAsStringSync(encoding: encoding);
+
+  @override
+  void deleteSync({bool recursive = false}) =>
+      throw FileSystemException('Cannot delete file', path);
 }

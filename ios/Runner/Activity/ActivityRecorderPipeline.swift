@@ -27,6 +27,9 @@ final class ActivityRecorderPipeline {
     /// it from this one place.
     var onSessionChange: ((ActiveActivitySessionData?) -> Void)?
 
+    /// Called with each point after it was stored.
+    var onPointStored: ((RecordedActivityPointData) -> Void)?
+
     private var lastOperation: Task<Void, Never>?
 
     init(store: ActiveActivityStore) {

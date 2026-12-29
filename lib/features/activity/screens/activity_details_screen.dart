@@ -5,9 +5,9 @@ import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
+import 'package:endurain/features/activity/models/gpx_route.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recording_lap.dart';
-import 'package:endurain/features/activity/services/gpx_route_parser.dart';
 import 'package:endurain/features/activity/widgets/activity_details_laps.dart';
 import 'package:endurain/features/activity/widgets/activity_details_summary.dart';
 import 'package:endurain/features/activity/widgets/activity_route_map.dart';
@@ -70,6 +70,8 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
   String? _routeMapKey;
   Future<List<RecordingLap>>? _lapsFuture;
   String? _lapsRecordId;
+  Future<bool>? _hasFileFuture;
+  LocalActivityRecord? _hasFileRecord;
 
   @override
   void initState() {
@@ -145,7 +147,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
         }
 
         final details = [
-          ActivityDetailsSummary(record: record, controller: _controller),
+          ActivityDetailsSummary(record: record, hasFile: _hasFileFor(record)),
           const SizedBox(height: UIConstants.paddingStandard),
           FutureBuilder<List<RecordingLap>>(
             future: _lapsFor(record),
@@ -163,7 +165,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
             },
           ),
           FutureBuilder<bool>(
-            future: _controller.hasActivityFile(record),
+            future: _hasFileFor(record),
             builder: (context, snapshot) {
               return _ActionsSection(
                 record: record,
@@ -285,6 +287,16 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
       _lapsFuture = _controller.loadLaps(record);
     }
     return _lapsFuture!;
+  }
+
+  /// Whether the activity file is on the phone, looked up once each time
+  /// [record] is read: it may be deleted after the upload.
+  Future<bool> _hasFileFor(LocalActivityRecord record) {
+    if (!identical(_hasFileRecord, record) || _hasFileFuture == null) {
+      _hasFileRecord = record;
+      _hasFileFuture = _controller.hasActivityFile(record);
+    }
+    return _hasFileFuture!;
   }
 
   Future<_ActivityRouteMapData?> _loadRouteMap(

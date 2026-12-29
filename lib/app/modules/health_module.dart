@@ -12,6 +12,7 @@ import 'package:endurain/features/health/services/health_access_adapter.dart';
 import 'package:endurain/features/health/services/health_access_service.dart';
 import 'package:endurain/features/health/services/health_auto_sync_service.dart';
 import 'package:endurain/features/health/services/health_background_sync_adapter.dart';
+import 'package:endurain/features/health/services/health_connect_app_name_channel.dart';
 import 'package:endurain/features/health/services/health_package_access_adapter.dart';
 import 'package:endurain/features/health/services/health_package_platform_adapter.dart';
 import 'package:endurain/features/health/services/health_package_workout_save_adapter.dart';
@@ -23,6 +24,7 @@ import 'package:endurain/features/health/services/health_workout_file_builder.da
 import 'package:endurain/features/health/services/health_workout_save_adapter.dart';
 import 'package:endurain/features/health/services/heart_rate_series_reader.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:health/health.dart';
 
 /// Wires the Health platform sync feature (Apple HealthKit / Android Health
@@ -121,6 +123,8 @@ class HealthModule {
     adapter: _workoutSaveAdapter,
     requestAccess: accessService.requestAccess,
     canSave: accessService.canSave,
+    isAppOnScreen: () =>
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
     localActivities: _activity.localActivities,
     onSavesSettled: _activity.uploadQueue.drain,
     diagnostics: _infra.diagnostics,
@@ -139,7 +143,7 @@ class HealthModule {
   );
 
   late final HealthAccessAdapter _accessAdapter = isMobilePlatform
-      ? HealthPackageAccessAdapter()
+      ? HealthPackageAccessAdapter(deviceInfo: _infra.deviceInfo)
       : const UnsupportedHealthAccessAdapter();
 
   /// Creates a route-owned controller of the Health access screen.
@@ -189,6 +193,10 @@ class HealthModule {
         readableHistoryStart: isIos
             ? healthKitWorkouts.readableHistoryStart
             : null,
+        // Health Connect gives only the package name of an app.
+        androidAppName: isIos
+            ? null
+            : const HealthConnectAppNameChannel().nameOf,
       );
     }
     return const UnsupportedHealthPlatformAdapter();

@@ -15,9 +15,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 private const val ORIGIN = "https://endurain.example.test"
+private const val REQUEST_COMPLICATION_UPDATE =
+    "android.support.wearable.complications.ACTION_REQUEST_UPDATE_ALL"
 private const val PROFILE_ID = "https://endurain.example.test#0b7f1c2e-4d5a-4e6b-8c9d-1f2a3b4c5d6e"
 
 @RunWith(RobolectricTestRunner::class)
@@ -167,5 +170,35 @@ class PhoneSettingsTest {
         assertTrue(WorkoutFormat.imperial(phoneChoice = null, locale = ULocale.US))
         assertTrue(WorkoutFormat.imperial(phoneChoice = null, locale = ULocale.UK))
         assertFalse(WorkoutFormat.imperial(phoneChoice = null, locale = ULocale.GERMANY))
+    }
+
+    /** How often the watch face was asked for a new complication; the tile is asked with it. */
+    private fun glanceUpdates(): Int =
+        shadowOf(RuntimeEnvironment.getApplication()).broadcastIntents.count { it.action == REQUEST_COMPLICATION_UPDATE }
+
+    // The tile and the complication are never polled, so they would show the
+    // old units until the next workout.
+    @Test
+    fun changedUnitsAskForANewTileAndComplication() {
+        val store = WatchSettingsPreferences(RuntimeEnvironment.getApplication())
+
+        store.save(PhoneSettings(autoPauseEnabled = true, imperialUnits = true))
+        assertEquals(1, glanceUpdates())
+
+        store.save(PhoneSettings(autoPauseEnabled = true, imperialUnits = false))
+        assertEquals(2, glanceUpdates())
+    }
+
+    @Test
+    fun settingsThatKeepTheUnitsAskForNoNewTileOrComplication() {
+        val store = WatchSettingsPreferences(RuntimeEnvironment.getApplication())
+        store.save(PhoneSettings(autoPauseEnabled = true, imperialUnits = true))
+        val updates = glanceUpdates()
+
+        store.save(PhoneSettings(autoPauseEnabled = false, imperialUnits = true, splitIntervals = "{}"))
+        // A phone app released before the units were shared sends none.
+        store.save(PhoneSettings(autoPauseEnabled = true, imperialUnits = null))
+
+        assertEquals(updates, glanceUpdates())
     }
 }

@@ -18,6 +18,17 @@ runs:
           git config --global --add safe.directory /opt/flutter
         fi
 
+    # The CI builder image runs by digest, whatever tag stands next to it, so a
+    # digest left behind by a version change would build with the old Flutter.
+    - name: Check the installed Flutter version
+      shell: bash
+      run: |
+        installed="$(flutter --version --machine)"
+        if [[ "$installed" != *"\"frameworkVersion\": \"$FLUTTER_VERSION\""* ]]; then
+          echo "::error::Expected Flutter $FLUTTER_VERSION, found: $installed" >&2
+          exit 1
+        fi
+
     - name: Restore pub cache
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:

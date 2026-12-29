@@ -13,7 +13,7 @@ extension ActivityRecorderChannel {
     /// durable store, so a preview cannot disturb an in-progress recording.
     func handleSpeakPreview(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let arguments = call.arguments as? [String: Any]
-        if !isSupportedVersion(arguments) {
+        if !Self.isSupportedVersion(arguments) {
             result(FlutterError(code: Self.errorVersion, message: "Unsupported payload version", details: nil))
             return
         }
@@ -36,7 +36,7 @@ extension ActivityRecorderChannel {
     /// touches the durable store.
     func handleSpeakCue(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let arguments = call.arguments as? [String: Any]
-        if !isSupportedVersion(arguments) {
+        if !Self.isSupportedVersion(arguments) {
             result(FlutterError(code: Self.errorVersion, message: "Unsupported payload version", details: nil))
             return
         }

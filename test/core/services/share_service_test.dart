@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:endurain/core/services/platform/share_service.dart';
@@ -56,6 +57,31 @@ void main() {
         throwsA(isA<StateError>()),
       );
     });
+
+    test(
+      'deletes the copy share_plus keeps of the last shared files',
+      () async {
+        final cache = await Directory.systemTemp.createTemp(
+          'share_service_test',
+        );
+        addTearDown(() => cache.delete(recursive: true));
+        final copy = File('${cache.path}/share_plus/activity.gpx');
+        await copy.create(recursive: true);
+        final other = File('${cache.path}/other.txt');
+        await other.create();
+        final service = ShareService(
+          adapter: _FakeShareAdapter(),
+          temporaryDirectoryProvider: () async => cache,
+        );
+
+        await service.deleteSharedFiles();
+
+        expect(copy.existsSync(), isFalse);
+        expect(other.existsSync(), isTrue);
+        // Nothing was shared since, or this is an iPhone, which keeps no copy.
+        await service.deleteSharedFiles();
+      },
+    );
   });
 }
 

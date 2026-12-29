@@ -2,6 +2,7 @@ package com.endurain.endurain.wear
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.StringRes
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecordingStore
 import kotlinx.coroutines.CoroutineDispatcher
@@ -91,7 +92,9 @@ class WorkoutRecorder(
 
                 override fun onRegistrationFailed(error: Throwable) {
                     Log.w(TAG, "Could not receive exercise updates", error)
-                    stopAfterLostUpdates()
+                    // Without its updates no fix, pause or end reaches the
+                    // recorder, so it would show a workout that records nothing.
+                    stopEarly(R.string.workout_stopped)
                 }
             },
         )
@@ -110,7 +113,7 @@ class WorkoutRecorder(
     private val starter =
         WorkoutStarter(
             session = session,
-            store = store,
+            finisher = finisher,
             gateway = gateway,
             platform = platform,
             subscription = subscription,
@@ -193,33 +196,50 @@ class WorkoutRecorder(
      */
     fun restoreUnfinishedRecording() = restorer.restore()
 
+    /**
+     * Called when the app comes on screen: starts the foreground service of a
+     * running workout again. Android can refuse that start while the app is in
+     * the background, as after the process died, and allows it now.
+     */
+    fun onAppShown() {
+        if (state.value.phase is WorkoutPhase.Active) session.updateServiceStatus()
+    }
+
     // MARK: - Exercise updates
 
     /**
-     * Stops the workout once Health Services cannot send its updates: without
-     * them no fix, pause or end reaches the recorder, so it would show a
-     * workout that records nothing. The Apple Watch app stops its workout the
-     * same way when its session fails.
+     * Stops the countdown or the workout, which cannot go on, and tells the
+     * user [why]. The Apple Watch app stops its workout the same way when its
+     * session fails.
      */
-    private fun stopAfterLostUpdates() {
+    private fun stopEarly(
+        @StringRes why: Int,
+    ) {
         when (mutableState.value.phase) {
             is WorkoutPhase.CountingDown -> {
                 starter.cancelCountdown()
-                session.fail(R.string.workout_stopped)
+                session.fail(why)
             }
-            // The start is still running: stop the workout it begins.
+            // The start is still running: stop the countdown or workout it begins.
             WorkoutPhase.Starting ->
                 scope.launch {
                     mutableState.first { it.phase != WorkoutPhase.Starting }
-                    finisher.endAfterLostUpdates()
+                    stopEarly(why)
                 }
-            is WorkoutPhase.Active, WorkoutPhase.Ending -> finisher.endAfterLostUpdates()
+            is WorkoutPhase.Active, WorkoutPhase.Ending -> finisher.endUnreported(why)
             WorkoutPhase.Idle, WorkoutPhase.ConfirmingTakeover, is WorkoutPhase.Finished -> Unit
         }
     }
 
     /** Applies a Health Services update; runs on the main thread, writes go through the session's writer. */
     private fun handle(snapshot: ExerciseSnapshot) {
+        val phase = mutableState.value.phase
+        if (snapshot.state == GatewayExerciseState.ENDED && phase !is WorkoutPhase.Active && phase != WorkoutPhase.Ending) {
+            // The exercise ended before the workout runs. This app's own
+            // request can only be about an earlier countdown.
+            if (snapshot.endReason != GatewayEndReason.USER) stopEarly(message(snapshot.endReason))
+            return
+        }
         val current = session.recording ?: return
 
         var flushNeeded = false
@@ -241,21 +261,29 @@ class WorkoutRecorder(
         }
         snapshot.activeDurationMillis?.let { session.noteActiveDuration(it, snapshot.activeDurationAtMillis) }
 
+        if (session.track.add(snapshot.locations, current)) flushNeeded = true
+
         val now = platform.nowMillis()
         if (!current.isPaused && snapshot.state == GatewayExerciseState.ACTIVE) {
-            if (session.track.add(snapshot.locations, current)) flushNeeded = true
             session.trackSplits(now)?.let { showCard(WorkoutCard.Split(it)) }
         }
         if (flushNeeded) session.flushPoints()
 
         val pausing = snapshot.state == GatewayExerciseState.PAUSED || snapshot.state == GatewayExerciseState.AUTO_PAUSED
+        // A pause or resume reported while the workout ends still counts for
+        // its clock, but the workout stays ending: the user asked for the end.
         when {
-            snapshot.state == GatewayExerciseState.ENDED -> scope.launch { finisher.finish() }
+            snapshot.state == GatewayExerciseState.ENDED ->
+                scope.launch {
+                    // Ending means the user asked for it; otherwise something else ended it.
+                    if (phase == WorkoutPhase.Ending) finisher.finish() else finisher.finishEndedEarly(message(snapshot.endReason))
+                }
             pausing && !current.isPaused -> {
                 val automatically = snapshot.state == GatewayExerciseState.AUTO_PAUSED
                 resumeRequested = false
                 session.flushPoints()
                 session.setRecording(current.paused(now, automatically))
+                if (phase == WorkoutPhase.Ending) return
                 mutableState.update { it.copy(phase = WorkoutPhase.Active(paused = true)) }
                 session.updateServiceStatus()
                 if (automatically) platform.vibrateAutoPause()
@@ -264,6 +292,7 @@ class WorkoutRecorder(
                 val automatically = current.pausedAutomatically && !resumeRequested
                 resumeRequested = false
                 session.setRecording(current.resumed(now))
+                if (phase == WorkoutPhase.Ending) return
                 mutableState.update { it.copy(phase = WorkoutPhase.Active(paused = false)) }
                 session.updateServiceStatus()
                 if (automatically) platform.vibrateStart()
@@ -272,6 +301,16 @@ class WorkoutRecorder(
             else -> session.updateServiceMetrics()
         }
     }
+
+    /** What to tell the user about an exercise that ended for [reason], which they did not ask for. */
+    @StringRes
+    private fun message(reason: GatewayEndReason?): Int =
+        when (reason) {
+            GatewayEndReason.OTHER_APP -> R.string.workout_ended_by_other_app
+            GatewayEndReason.PERMISSION_LOST -> R.string.workout_ended_permission_lost
+            GatewayEndReason.PAUSED_TOO_LONG -> R.string.workout_ended_paused_too_long
+            GatewayEndReason.USER, GatewayEndReason.OTHER, null -> R.string.workout_stopped
+        }
 
     /**
      * Marks a lap at this moment, when the workout runs. Vibrates and shows

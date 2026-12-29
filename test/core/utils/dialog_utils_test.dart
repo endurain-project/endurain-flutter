@@ -22,6 +22,41 @@ void main() {
   tearDown(PlatformUtils.debugResetOverrides);
 
   group('DialogUtils', () {
+    testWidgets('shows the error of a failed operation only', (tester) async {
+      await tester.pumpWidget(
+        _DialogTestApp(
+          builder: (context) => Column(
+            children: [
+              ElevatedButton(
+                onPressed: () => DialogUtils.showErrorOnFailure(
+                  context,
+                  Future<void>.value(),
+                ),
+                child: const Text('Works'),
+              ),
+              ElevatedButton(
+                onPressed: () => DialogUtils.showErrorOnFailure(
+                  context,
+                  Future<void>.error(
+                    const AppException(AppErrorCode.settingSaveFailed),
+                  ),
+                ),
+                child: const Text('Fails'),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Works'));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.ok), findsNothing);
+
+      await tester.tap(find.text('Fails'));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.errorSettingSaveFailed), findsOneWidget);
+    });
+
     testWidgets('records every error it shows, never the message text', (
       tester,
     ) async {

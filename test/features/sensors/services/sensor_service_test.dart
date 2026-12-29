@@ -6,6 +6,7 @@ import 'package:endurain/features/sensors/models/sensor_connection_status.dart';
 import 'package:endurain/features/sensors/models/sensor_measurement.dart';
 import 'package:endurain/features/sensors/repositories/sensor_preferences_repository.dart';
 import 'package:endurain/features/sensors/services/sensor_service.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_preferences_store.dart';
@@ -35,6 +36,39 @@ void main() {
     tearDown(() async {
       await service.dispose();
     });
+
+    /// Runs [body] on a fake clock with a sensor that is already remembered.
+    /// Everything is created on that clock, so none of it waits on real time.
+    void withRememberedSensor(
+      void Function(
+        FakeAsync async,
+        SensorService service,
+        FakeSensorConnectionAdapter adapter,
+      )
+      body, {
+      bool Function()? canAutoReconnect,
+    }) {
+      fakeAsync((async) {
+        final adapter = FakeSensorConnectionAdapter();
+        final preferences = SensorPreferencesRepository(
+          preferences: FakePreferencesStore(),
+        );
+        final service = SensorService(
+          adapter: adapter,
+          preferences: preferences,
+          rememberedKey: key,
+          canAutoReconnect: canAutoReconnect,
+        );
+        unawaited(preferences.saveRemembered(key: key, device: device));
+        async.flushMicrotasks();
+
+        body(async, service, adapter);
+
+        unawaited(service.dispose());
+        async.flushMicrotasks();
+        expect(async.pendingTimers, isEmpty);
+      });
+    }
 
     test('connect sets the device, status, and remembers it', () async {
       await service.connect(device);
@@ -171,27 +205,17 @@ void main() {
       expect(adapter.connectCalls, isEmpty);
     });
 
-    test('autoConnectRemembered retries until the sensor connects', () async {
-      final retryAdapter = FakeSensorConnectionAdapter()
-        ..bluetoothStateValue = SensorBluetoothState.ready
-        ..connectFailuresBeforeSuccess = 2;
-      final retryPreferences = SensorPreferencesRepository(
-        preferences: FakePreferencesStore(),
-      );
-      await retryPreferences.saveRemembered(key: key, device: device);
-      final retryService = SensorService(
-        adapter: retryAdapter,
-        preferences: retryPreferences,
-        rememberedKey: key,
-        autoReconnectRetryDelay: Duration.zero,
-      );
-      addTearDown(retryService.dispose);
+    test('autoConnectRemembered retries until the sensor connects', () {
+      withRememberedSensor((async, service, adapter) {
+        adapter.connectFailuresBeforeSuccess = 2;
 
-      await retryService.autoConnectRemembered();
+        unawaited(service.autoConnectRemembered());
+        async.elapse(const Duration(minutes: 1));
 
-      // The first two attempts fail; a later one connects, no user interaction.
-      expect(retryAdapter.connectCalls.length, greaterThanOrEqualTo(3));
-      expect(retryService.isConnected, isTrue);
+        // The first two attempts fail; the third connects, no user interaction.
+        expect(adapter.connectCalls, [device, device, device]);
+        expect(service.isConnected, isTrue);
+      });
     });
 
     test('concurrent tryReconnectRemembered calls share one attempt', () async {
@@ -229,95 +253,287 @@ void main() {
       expect(service.isConnected, isTrue);
     });
 
-    group('after an unexpected link loss', () {
-      late SensorService backoffService;
+    group('looking for the remembered sensor', () {
+      const other = BleSensorDevice(id: 'P2', name: 'Other Power Meter');
 
-      setUp(() {
-        backoffService = SensorService(
-          adapter: adapter,
-          preferences: preferences,
-          rememberedKey: key,
-          linkLossRetryDelays: const [
-            Duration(milliseconds: 10),
-            Duration(milliseconds: 20),
-          ],
-        );
-        adapter.bluetoothStateValue = SensorBluetoothState.ready;
+      test('goes on until the sensor is switched on', () {
+        withRememberedSensor((async, service, adapter) {
+          adapter.connectShouldFail = true;
+          unawaited(service.autoConnectRemembered());
+          async.elapse(const Duration(minutes: 5));
+          expect(service.isConnected, isFalse);
+
+          adapter.connectShouldFail = false;
+          async.elapse(const Duration(seconds: 30));
+
+          expect(service.isConnected, isTrue);
+          final calls = adapter.connectCalls.length;
+          async.elapse(const Duration(minutes: 5));
+          expect(adapter.connectCalls.length, calls);
+        });
       });
 
-      tearDown(() => backoffService.dispose());
+      for (final (name, end)
+          in <(String, Future<void> Function(SensorService))>[
+            ('disconnects', (service) => service.disconnect()),
+            ('forgets it', (service) => service.forget()),
+          ]) {
+        test('ends when the user $name', () {
+          withRememberedSensor((async, service, adapter) {
+            adapter.connectShouldFail = true;
+            unawaited(service.tryReconnectRemembered());
+            async.elapse(const Duration(minutes: 1));
+            final calls = adapter.connectCalls.length;
+            expect(calls, greaterThan(1));
 
-      test('reconnects the remembered sensor', () async {
-        await backoffService.connect(device);
+            unawaited(end(service));
+            async.elapse(const Duration(minutes: 5));
 
-        adapter.emitStatus(SensorConnectionStatus.disconnected);
-        expect(backoffService.isConnected, isFalse);
-        await Future<void>.delayed(const Duration(milliseconds: 50));
+            expect(adapter.connectCalls.length, calls);
+            expect(service.status, SensorConnectionStatus.disconnected);
+          });
+        });
+      }
 
-        expect(adapter.connectCalls, [device, device]);
-        expect(backoffService.isConnected, isTrue);
+      test('pauses while Bluetooth is off', () {
+        withRememberedSensor((async, service, adapter) {
+          adapter
+            ..connectShouldFail = true
+            ..emitBluetoothState(SensorBluetoothState.ready);
+          async.elapse(const Duration(minutes: 1));
+          expect(adapter.connectCalls.length, greaterThan(1));
+
+          adapter
+            ..bluetoothStateValue = SensorBluetoothState.off
+            ..emitBluetoothState(SensorBluetoothState.off);
+          final calls = adapter.connectCalls.length;
+          async.elapse(const Duration(minutes: 5));
+          expect(adapter.connectCalls.length, calls);
+          expect(async.pendingTimers, isEmpty);
+
+          adapter
+            ..connectShouldFail = false
+            ..bluetoothStateValue = SensorBluetoothState.ready
+            ..emitBluetoothState(SensorBluetoothState.ready);
+          async.flushMicrotasks();
+          expect(service.isConnected, isTrue);
+        });
       });
 
-      test('keeps retrying with backoff until the sensor is back', () async {
-        await backoffService.connect(device);
+      test('notices Bluetooth becoming ready while it checks the state', () {
+        withRememberedSensor((async, service, adapter) {
+          adapter.bluetoothStateValue = SensorBluetoothState.unknown;
+          final attempt = service.tryReconnectRemembered();
+          adapter.emitBluetoothState(SensorBluetoothState.ready);
+          unawaited(attempt);
+          async.flushMicrotasks();
+
+          expect(service.isConnected, isTrue);
+        });
+      });
+
+      test('reports one steady state across its attempts', () {
+        withRememberedSensor((async, service, adapter) {
+          final statuses = <SensorConnectionStatus>{};
+          final subscription = service.connectionStatus.listen(statuses.add);
+          adapter.connectShouldFail = true;
+
+          unawaited(service.autoConnectRemembered());
+          async.elapse(const Duration(minutes: 1));
+
+          expect(adapter.connectCalls.length, greaterThan(1));
+          expect(statuses, {SensorConnectionStatus.reconnecting});
+          unawaited(subscription.cancel());
+        });
+      });
+
+      test('goes on after the user fails to connect another sensor', () {
+        withRememberedSensor((async, service, adapter) {
+          adapter.connectShouldFail = true;
+          unawaited(service.tryReconnectRemembered());
+          async.flushMicrotasks();
+
+          unawaited(service.connect(other).catchError((Object _) {}));
+          async.elapse(const Duration(minutes: 1));
+          // The failure the user caused stays visible meanwhile.
+          expect(service.status, SensorConnectionStatus.failed);
+          expect(adapter.connectCalls[1], other);
+          expect(adapter.connectCalls.last, device);
+
+          adapter.connectShouldFail = false;
+          async.elapse(const Duration(seconds: 30));
+          expect(service.isConnected, isTrue);
+          expect(service.connectedDevice, device);
+        });
+      });
+
+      test('joins an attempt that is already connecting', () {
+        withRememberedSensor((async, service, adapter) {
+          final gate = adapter.connectGate = Completer<void>();
+          unawaited(service.tryReconnectRemembered());
+          async.elapse(const Duration(seconds: 5));
+
+          unawaited(service.tryReconnectRemembered());
+          unawaited(service.autoConnectRemembered());
+          async.elapse(const Duration(seconds: 5));
+          expect(adapter.connectCalls, [device]);
+
+          gate.complete();
+          async.flushMicrotasks();
+          expect(service.isConnected, isTrue);
+        });
+      });
+
+      test('tries at once when asked during a pause', () {
+        withRememberedSensor((async, service, adapter) {
+          adapter.connectShouldFail = true;
+          unawaited(service.tryReconnectRemembered());
+          // Past the 2, 5 and 10 second pauses, into a 30 second one.
+          async.elapse(const Duration(seconds: 20));
+          final calls = adapter.connectCalls.length;
+
+          adapter.connectShouldFail = false;
+          unawaited(service.tryReconnectRemembered());
+          async.flushMicrotasks();
+
+          expect(adapter.connectCalls.length, calls + 1);
+          expect(service.isConnected, isTrue);
+        });
+      });
+
+      test('gives way to a sensor the user connects', () {
+        withRememberedSensor((async, service, adapter) {
+          final automatic = Completer<void>();
+          adapter.connectGate = automatic;
+          unawaited(service.tryReconnectRemembered());
+          async.flushMicrotasks();
+
+          adapter.connectGate = null;
+          unawaited(service.connect(other));
+          async.flushMicrotasks();
+          automatic.complete();
+          async.elapse(const Duration(minutes: 5));
+
+          expect(adapter.connectCalls, [device, other]);
+          expect(service.isConnected, isTrue);
+          expect(service.connectedDevice, other);
+        });
+      });
+
+      test('does not connect once disconnected while it was starting', () {
+        withRememberedSensor((async, service, adapter) {
+          unawaited(service.tryReconnectRemembered());
+          unawaited(service.disconnect());
+          async.elapse(const Duration(minutes: 5));
+
+          expect(adapter.connectCalls, isEmpty);
+        });
+      });
+    });
+
+    test('does not retry a sensor that was never paired', () {
+      fakeAsync((async) {
         adapter.connectShouldFail = true;
-
-        adapter.emitStatus(SensorConnectionStatus.disconnected);
-        await Future<void>.delayed(const Duration(milliseconds: 80));
-        final failedAttempts = adapter.connectCalls.length - 1;
-        expect(failedAttempts, greaterThanOrEqualTo(2));
-
-        adapter.connectShouldFail = false;
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-
-        expect(backoffService.isConnected, isTrue);
-        // Connected again: no further attempts.
-        final calls = adapter.connectCalls.length;
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-        expect(adapter.connectCalls.length, calls);
-      });
-
-      test('does not reconnect after the user disconnects', () async {
-        await backoffService.connect(device);
-
-        await backoffService.disconnect();
-        await Future<void>.delayed(const Duration(milliseconds: 50));
+        unawaited(service.connect(device).catchError((Object _) {}));
+        async.elapse(const Duration(minutes: 5));
 
         expect(adapter.connectCalls, [device]);
-        expect(backoffService.isConnected, isFalse);
+        expect(service.status, SensorConnectionStatus.failed);
+      });
+    });
+
+    group('after an unexpected link loss', () {
+      test('reconnects the remembered sensor', () {
+        withRememberedSensor((async, service, adapter) {
+          unawaited(service.connect(device));
+          async.flushMicrotasks();
+
+          adapter.emitStatus(SensorConnectionStatus.disconnected);
+          expect(service.isConnected, isFalse);
+          async.elapse(const Duration(minutes: 1));
+
+          expect(adapter.connectCalls, [device, device]);
+          expect(service.isConnected, isTrue);
+        });
       });
 
-      test('stops retrying once the sensor is forgotten', () async {
-        await backoffService.connect(device);
-        adapter.connectShouldFail = true;
-        adapter.emitStatus(SensorConnectionStatus.disconnected);
-        await Future<void>.delayed(const Duration(milliseconds: 15));
+      test('keeps retrying with backoff until the sensor is back', () {
+        withRememberedSensor((async, service, adapter) {
+          unawaited(service.connect(device));
+          async.flushMicrotasks();
+          adapter
+            ..connectShouldFail = true
+            ..emitStatus(SensorConnectionStatus.disconnected);
 
-        await backoffService.forget();
-        final calls = adapter.connectCalls.length;
-        await Future<void>.delayed(const Duration(milliseconds: 60));
+          // Attempts after 2, 5 and 10 seconds, then every 30 seconds.
+          for (final (seconds, attempts) in [
+            (1, 0),
+            (1, 1),
+            (4, 1),
+            (1, 2),
+            (9, 2),
+            (1, 3),
+            (29, 3),
+            (1, 4),
+            (30, 5),
+          ]) {
+            async.elapse(Duration(seconds: seconds));
+            expect(adapter.connectCalls.length - 1, attempts);
+          }
 
-        expect(adapter.connectCalls.length, calls);
+          adapter.connectShouldFail = false;
+          async.elapse(const Duration(seconds: 30));
+          expect(service.isConnected, isTrue);
+
+          // Connected again: no further attempts.
+          final calls = adapter.connectCalls.length;
+          async.elapse(const Duration(minutes: 5));
+          expect(adapter.connectCalls.length, calls);
+        });
       });
 
-      test('does not reconnect while suppressed by canAutoReconnect', () async {
+      test('does not reconnect after the user disconnects', () {
+        withRememberedSensor((async, service, adapter) {
+          unawaited(service.connect(device));
+          async.flushMicrotasks();
+
+          unawaited(service.disconnect());
+          async.elapse(const Duration(minutes: 5));
+
+          expect(adapter.connectCalls, [device]);
+          expect(service.isConnected, isFalse);
+        });
+      });
+
+      test('stops retrying once the sensor is forgotten', () {
+        withRememberedSensor((async, service, adapter) {
+          unawaited(service.connect(device));
+          async.flushMicrotasks();
+          adapter
+            ..connectShouldFail = true
+            ..emitStatus(SensorConnectionStatus.disconnected);
+          async.elapse(const Duration(seconds: 3));
+          expect(adapter.connectCalls, [device, device]);
+
+          unawaited(service.forget());
+          async.elapse(const Duration(minutes: 5));
+
+          expect(adapter.connectCalls, [device, device]);
+        });
+      });
+
+      test('does not reconnect while suppressed by canAutoReconnect', () {
         var allowed = true;
-        final gated = SensorService(
-          adapter: adapter,
-          preferences: preferences,
-          rememberedKey: key,
-          canAutoReconnect: () => allowed,
-          linkLossRetryDelays: const [Duration(milliseconds: 10)],
-        );
-        addTearDown(gated.dispose);
-        await gated.connect(device);
-        final calls = adapter.connectCalls.length;
+        withRememberedSensor((async, service, adapter) {
+          unawaited(service.connect(device));
+          async.flushMicrotasks();
 
-        allowed = false;
-        adapter.emitStatus(SensorConnectionStatus.disconnected);
-        await Future<void>.delayed(const Duration(milliseconds: 40));
+          allowed = false;
+          adapter.emitStatus(SensorConnectionStatus.disconnected);
+          async.elapse(const Duration(minutes: 5));
 
-        expect(adapter.connectCalls.length, calls);
+          expect(adapter.connectCalls, [device]);
+        }, canAutoReconnect: () => allowed);
       });
     });
 

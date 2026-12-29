@@ -48,10 +48,14 @@ class _DiagnosticsScreenState extends State<DiagnosticsScreen>
     unawaited(_controller.load());
   }
 
-  Future<void> _setEnabled(bool value) => _controller.setEnabled(value);
+  Future<void> _setEnabled(bool value) =>
+      DialogUtils.showErrorOnFailure(context, _controller.setEnabled(value));
 
   Future<void> _setCrashReportingEnabled(bool value) =>
-      _controller.setCrashReportingEnabled(value);
+      DialogUtils.showErrorOnFailure(
+        context,
+        _controller.setCrashReportingEnabled(value),
+      );
 
   Future<void> _copyReport(DiagnosticsReport report) async {
     final l10n = AppLocalizations.of(context)!;
@@ -260,8 +264,13 @@ class _DiagnosticsErrorsSection extends StatelessWidget {
       parts.add(formatLocalDateTime(context, at, includeSeconds: true));
     }
     parts.add(error.source);
-    if (error.message.isNotEmpty) {
-      parts.add(error.message);
+    final details = {
+      'code': ?error.code,
+      'status': ?error.status,
+      'cause': ?error.cause,
+    };
+    if (details.isNotEmpty) {
+      parts.add(_formatDetails(details));
     }
     return parts.join('\n');
   }

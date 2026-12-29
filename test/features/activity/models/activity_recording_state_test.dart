@@ -261,6 +261,23 @@ void main() {
       expect(updated.lastError, isNull);
     });
 
+    test('tells one occurrence of an error from the next', () {
+      const error = ActivityRecordingError.locationServiceDisabled;
+      final first = ActivityRecordingState(lastError: error);
+
+      expect(first.errorOccurrence, isNotNull);
+      expect(
+        first.copyWith(elapsedDurationSeconds: 5).errorOccurrence,
+        same(first.errorOccurrence),
+      );
+      expect(
+        first.copyWith(lastError: error).errorOccurrence,
+        isNot(same(first.errorOccurrence)),
+      );
+      expect(first.copyWith(lastError: null).errorOccurrence, isNull);
+      expect(ActivityRecordingState().errorOccurrence, isNull);
+    });
+
     test('does not expose a mutable route', () {
       final state = ActivityRecordingState(track: trackOfPoints([_point()]));
 

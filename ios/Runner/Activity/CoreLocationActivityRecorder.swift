@@ -45,7 +45,7 @@ final class CoreLocationActivityRecorder:
     let manager: CLLocationManager
     private let locationSource: LiveLocationSource
     let announcements: ActivityAnnouncementController
-    private let heartRateMonitor: HealthKitHeartRateMonitor
+    let heartRateMonitor: HealthKitHeartRateMonitor
 
     var store: ActiveActivityStore {
         return pipeline.store
@@ -68,12 +68,20 @@ final class CoreLocationActivityRecorder:
     private var isStationary = false
     /// Whether fixes closer than `LocationFixPolicy.distanceFilterMeters` to
     /// the last stored one are dropped (auto-pause off).
-    private var usesDistanceFilter = true
+    var usesDistanceFilter = true
     /// The fix of the last point stored in this collection, for the distance
     /// filter.
     private var lastStoredLocation: CLLocation?
     private var nextPointOffset = 0
     var didRequestFullAccuracy = false
+
+    /// Called when a running recording ended without the user asking for it,
+    /// after its failure was reported to Flutter.
+    var onInterrupted: (() -> Void)?
+
+    /// Called with the stored session once `resumeAfterRelaunch` is done with
+    /// it, before `onSessionChange` reports it. Points queue behind it.
+    var onRelaunched: ((ActiveActivitySessionData?) async -> Void)?
 
     /// Key of the purpose string under
     /// `NSLocationTemporaryUsageDescriptionDictionary` in Info.plist.
@@ -94,33 +102,8 @@ final class CoreLocationActivityRecorder:
         self.stationaryAutoPause = PipelineTimer(pipeline: pipeline)
         super.init()
         announcements.isCollecting = { [weak self] in self?.isCollecting ?? false }
-        // HealthKit readings join the sensor log, so Dart matches the nearest
-        // reading to each point, and go to Dart as they arrive, so it shows
-        // them live while standing still.
-        self.heartRateMonitor.onSample = { [weak self] bpm, date in
-            self?.pipeline.enqueue { [weak self] in
-                await self?.storeHeartRate(bpm, at: date)
-            }
-        }
+        observeHeartRateMonitor()
         manager.delegate = self
-    }
-
-    private func storeHeartRate(_ bpm: Int, at date: Date) async {
-        guard let sessionId = await store.loadSession()?.localSessionId else {
-            return
-        }
-        let sample = RecordedSensorSampleData(
-            kind: "heartRate",
-            timestamp: IsoTime.format(date),
-            value: bpm
-        )
-        do {
-            // Refuses the sample unless the session is recording.
-            try await store.appendSensorSample(sample, localSessionId: sessionId)
-        } catch {
-            return
-        }
-        pipeline.events.emitSensorReading(sample, localSessionId: sessionId)
     }
 
     /// Starts (or resumes) location collection. Restores the last persisted
@@ -160,21 +143,19 @@ final class CoreLocationActivityRecorder:
         announcements.restore(snapshot.announcementState)
         segmenter.lastPointEpochMillis = IsoTime.toEpochMillis(snapshot.lastPoint?.timestamp)
         let session = snapshot.session
-        usesDistanceFilter = session?.autoPauseEnabled != true
+        applyAutoPauseSetting(session)
         lastStoredLocation = nil
         isStationary = false
         let nowMillis = LocationFixPolicy.nowMillis()
-        autoPauseDetector = MovementAutoPauseDetector(config: MovementAutoPauseConfig(
-            enabled: session?.autoPauseEnabled ?? false,
-            pauseDelayMillis: Int64((session?.autoPauseDelaySeconds ?? ActiveActivitySessionData.defaultAutoPauseDelaySeconds)) * 1000
-        ))
         // Anchor stillness to this collection (re)start, not the last stored
         // point: that point can predate a manual pause, which would let the
         // first slow fix auto-pause immediately.
         autoPauseDetector?.reset(movementAtMillis: nowMillis)
         markCollectionStarted(atMillis: nowMillis)
         nextPointOffset = snapshot.pointCount
-        heartRateMonitor.start(activityType: session?.activityType ?? "other")
+        if let session, session.healthHeartRateEnabled {
+            heartRateMonitor.start(activityType: session.activityType)
+        }
         isCollecting = true
     }
 
@@ -195,15 +176,22 @@ final class CoreLocationActivityRecorder:
     /// commands and timers queue behind this operation, so none sees a half
     /// recovered recording. A no-op without such a session or while already
     /// collecting; a later Dart `recover` then reports the live session
-    /// without restarting it.
+    /// without restarting it. A recording that cannot continue is reported
+    /// through `onInterrupted`: no Flutter engine may be there to show it.
     @discardableResult
     func resumeAfterRelaunch() -> Task<Void, Never> {
         return pipeline.enqueue { [self] in
             let snapshot = await store.collectionSnapshot()
-            if !isCollecting, snapshot.session?.requiresLocationMonitoring == true {
+            let needsResume = !isCollecting && snapshot.session?.requiresLocationMonitoring == true
+            if needsResume {
                 _ = await recover(snapshot)
             }
-            pipeline.onSessionChange?(await store.loadSession())
+            let session = await store.loadSession()
+            await onRelaunched?(session)
+            pipeline.onSessionChange?(session)
+            if needsResume, !isCollecting {
+                onInterrupted?()
+            }
         }
     }
 
@@ -218,8 +206,10 @@ final class CoreLocationActivityRecorder:
         if session.status == ActiveActivitySessionData.statusFailed {
             let paused = session.copyWith(
                 status: ActiveActivitySessionData.statusPaused,
-                pausedAt: .some(IsoTime.nowUtc()),
-                endedAt: .some(nil)
+                pausedAt: .some(SessionTiming.pauseStart(session, nowMillis: LocationFixPolicy.nowMillis())),
+                endedAt: .some(nil),
+                // Nothing watches for movement any more.
+                pausedAutomatically: false
             )
             guard await pipeline.saveSession(paused) else {
                 return session
@@ -232,7 +222,7 @@ final class CoreLocationActivityRecorder:
         }
         let recovered = SessionTiming.afterInterruption(
             session,
-            lastPointMillis: IsoTime.toEpochMillis(snapshot.lastPoint?.timestamp),
+            lastPointMillis: IsoTime.toEpochMillisExact(snapshot.lastPoint?.timestamp),
             nowMillis: LocationFixPolicy.nowMillis()
         )
         guard await pipeline.saveSession(recovered) else {
@@ -243,7 +233,8 @@ final class CoreLocationActivityRecorder:
         guard mayCollect() else {
             let paused = recovered.copyWith(
                 status: ActiveActivitySessionData.statusPaused,
-                pausedAt: .some(IsoTime.nowUtc())
+                pausedAt: .some(SessionTiming.pauseStart(recovered, nowMillis: LocationFixPolicy.nowMillis())),
+                pausedAutomatically: false
             )
             await pipeline.saveSession(paused)
             return paused
@@ -304,14 +295,19 @@ final class CoreLocationActivityRecorder:
         guard isCollecting else {
             return await startCollection()
         }
+        markCollectionStarted(atMillis: nowMillis)
+        await restartStillness(nowMillis: nowMillis)
+        await announcements.scheduleNextTimeAnnouncement()
+        return true
+    }
+
+    /// Times stillness from [nowMillis] with no movement history.
+    func restartStillness(nowMillis: Int64) async {
         stationaryAutoPause.cancel()
         autoPauseDetector?.reset(movementAtMillis: nowMillis)
-        markCollectionStarted(atMillis: nowMillis)
         if isStationary {
             await scheduleStationaryAutoPause()
         }
-        await announcements.scheduleNextTimeAnnouncement()
-        return true
     }
 
     private func markCollectionStarted(atMillis millis: Int64) {
@@ -382,9 +378,8 @@ final class CoreLocationActivityRecorder:
         let effectiveMillis = LocationFixPolicy.effectiveMillis(location)
 
         // Feed the auto-pause detector before the accuracy/speed gates below,
-        // so stillness timing advances from wall-clock progress on every fix
-        // (including noisy ones the detector itself discounts as movement
-        // evidence), matching the Android/Dart recorders.
+        // so it also sees the noisy fixes whose time must not count as
+        // stillness, matching the Android recorder.
         let sample = MovementSample(location, millis: effectiveMillis)
         let transition: MovementAutoPauseTransition
         if let detector = autoPauseDetector {
@@ -425,7 +420,7 @@ final class CoreLocationActivityRecorder:
         // cleanly.
         if isNewSegment {
             guard await pipeline.saveSession(session.copyWith(currentSegmentIndex: segmentIndex)) else {
-                await stopCollection()
+                await stopAfterPersistenceFailure()
                 return
             }
         }
@@ -445,6 +440,7 @@ final class CoreLocationActivityRecorder:
             pointOffset: nextPointOffset
         )
         nextPointOffset += 1
+        pipeline.onPointStored?(point)
         await announcements.announce(
             point, atMillis: effectiveMillis, isNewSegment: isNewSegment, session: session
         )

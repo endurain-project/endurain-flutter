@@ -3,6 +3,7 @@ package com.endurain.endurain.activity
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCharacteristic
 import android.content.Context
+import android.os.Looper
 import android.os.SystemClock
 import java.util.UUID
 
@@ -19,8 +20,8 @@ import java.util.UUID
  * between consecutive notifications, so that state is kept here; running cadence
  * is reported directly.
  */
-class CadenceGattClient(context: Context, onReading: (Int) -> Unit) :
-    BleNotifyClient(context, "CadenceGatt") {
+class CadenceGattClient(context: Context, looper: Looper, onReading: (Int) -> Unit) :
+    BleNotifyClient(context, "CadenceGatt", looper) {
     private val reading = FreshReading(onUpdate = onReading)
 
     /**

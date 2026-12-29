@@ -117,10 +117,12 @@ class AppLocalizationsLt extends AppLocalizations {
   String get errorActivityLocalLoadFailed => 'Nepavyko įkelti vietinių veiklų';
 
   @override
-  String get errorActivityLocalRecordInvalid => 'Nepavyko įrašyti šios veiklos';
+  String get errorActivityLocalRecordInvalid =>
+      'Nepavyko išsaugoti šios veiklos';
 
   @override
-  String get errorActivityLocalSaveFailed => 'Nepavyko įrašyti veiklos vietoje';
+  String get errorActivityLocalSaveFailed =>
+      'Nepavyko išsaugoti veiklos vietoje';
 
   @override
   String get errorFetchProvidersFailed =>
@@ -165,7 +167,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get errorHealthSaveFailed =>
-      'Nepavyko įrašyti treniruotės į sveikatos duomenis';
+      'Nepavyko išsaugoti treniruotės sveikatos duomenyse';
 
   @override
   String get errorLoginError => 'Nepavyko prisijungti';
@@ -276,6 +278,9 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get errorSecureStorageWriteFailed =>
       'Nepavyksta įrašyti į saugią saugyklą. Įrenginio saugykla gali būti nepasiekiama.';
+
+  @override
+  String get errorSettingSaveFailed => 'Nepavyko įrašyti šio nustatymo';
 
   @override
   String get errorUnexpectedResponseFormat =>
@@ -612,7 +617,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get activityLocalSaveFailed =>
-      'Nepavyko įrašyti šios veiklos šiame įrenginyje.';
+      'Nepavyko išsaugoti šios veiklos šiame įrenginyje.';
 
   @override
   String get activityOpenSettings => 'Atidaryti nustatymus';
@@ -707,7 +712,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get activityStop => 'Sustabdyti';
 
   @override
-  String get activityStopAndSave => 'Sustabdyti ir įrašyti';
+  String get activityStopAndSave => 'Sustabdyti ir išsaugoti';
 
   @override
   String get activityStopConfirmMessage =>
@@ -877,16 +882,37 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Wear OS programa taip pat naudoja šį nustatymą. Ji pristabdo vos sustojus, be delsos.';
+      'Wear OS programa taip pat naudoja šį nustatymą. Ji pristabdo vos sustojus, be delsos. Automatinė pauzė veikia tik su veiklomis, kurias palaiko laikrodis. Laikrodyje jau vykstanti treniruotė išlaiko nustatymą, su kuriuo prasidėjo.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Apple Watch programa taip pat naudoja šiuos nustatymus.';
+      'Apple Watch programa taip pat naudoja šiuos nustatymus. Laikrodyje jau vykstanti treniruotė išlaiko nustatymą, su kuriuo prasidėjo.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds sek.';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel => 'Pulsas iš Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Įrašo pulsą iš tokių įrenginių kaip AirPods Pro 3. Pradėjus įrašymą, užbaigiama kitoje programoje vykstanti treniruotė. Nenaudojama, kol prijungtas Bluetooth pulso jutiklis.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Naudoti pulsą iš Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Taip įrašomas pulsas iš tokių įrenginių kaip AirPods Pro 3. iOS tai leidžia tik tada, kai Endurain vyksta treniruotė, o tai užbaigia kitoje programoje vykstančią treniruotę. Vėliau tai galite pakeisti: Nustatymai > Jutikliai.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Naudoti pulsą';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Nenaudoti';
 
   @override
   String get activityAutoPausedIndicator => 'Automatiškai pristabdyta';
@@ -967,8 +993,8 @@ class AppLocalizationsLt extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Vietinės veiklos';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1207,7 +1233,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get serverProtocol => 'Protokolas';
 
   @override
-  String get serverUrlHint => 'https://pavyzdys.com';
+  String get serverUrlHint => 'pavyzdys.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1368,10 +1394,10 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get healthAccessSettingsSubtitle =>
-      'Įrašyti treniruotes ir importuoti treniruotes';
+      'Išsaugoti įrašus ir importuoti treniruotes';
 
   @override
-  String get healthAccessSaveSection => 'Įrašymas';
+  String get healthAccessSaveSection => 'Išsaugojimas';
 
   @override
   String get healthAccessImportSection => 'Importavimas';
@@ -1389,7 +1415,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get healthAccessHowToChangeIos =>
-      'Atidarykite programą „Sveikata“, bakstelėkite savo profilio nuotrauką, tada „Programos ir paslaugos“ ir pasirinkite Endurain. Įjunkite, ką Endurain gali bendrinti, kad įrašytų jūsų treniruotes, ir ką gali skaityti, kad importuotų jūsų treniruotes.';
+      'Atidarykite programą „Sveikata“, bakstelėkite savo profilio nuotrauką, tada „Programos ir paslaugos“ ir pasirinkite Endurain. Įjunkite, ką Endurain gali bendrinti, kad išsaugotų jūsų treniruotes, ir ką gali skaityti, kad importuotų jūsų treniruotes.';
 
   @override
   String get healthAccessAllow => 'Leisti prieigą';
@@ -1423,7 +1449,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get healthAccessBlockedMessage =>
-      '„Health Connect“ nustoja klausti, kai prieiga atmetama du kartus. Atidarykite „Health Connect“ ir leiskite Endurain įrašyti bei skaityti treniruotes, maršrutus, atstumą ir pulsą.';
+      '„Health Connect“ nustoja klausti, kai prieiga atmetama du kartus. Atidarykite „Health Connect“ ir leiskite Endurain išsaugoti bei skaityti treniruotes, maršrutus, atstumą ir pulsą.';
 
   @override
   String get healthAccessOpenHealthConnect => 'Atidaryti „Health Connect“';
@@ -1450,7 +1476,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String healthSyncImportSelected(int count) {
-    return 'Importuoti pasirinktus ($count)';
+    return 'Importuoti pasirinktas ($count)';
   }
 
   @override
@@ -1482,7 +1508,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Senesnės treniruotės nerodomos, nes „Health Connect“ nesuteikta prieiga prie ankstesnių duomenų. Kad jas importuotumėte, „Health Connect“ įjunkite Endurain leidimą „Prieiga prie ankstesnių duomenų“.';
+      'Kai kurių senesnių treniruočių gali trūkti. Jei neleisite „Prieiga prie ankstesnių duomenų“, „Health Connect“ bendrins tik treniruotes nuo 30 dienų iki tada, kai pirmą kartą suteikėte Endurain prieigą.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1513,11 +1539,11 @@ class AppLocalizationsLt extends AppLocalizations {
   String get healthSyncBadgeNonImportable => 'Negalima importuoti';
 
   @override
-  String get healthSaveToggleLabel => 'Įrašyti treniruotes';
+  String get healthSaveToggleLabel => 'Išsaugoti įrašus';
 
   @override
   String get healthSaveToggleDescriptionIos =>
-      'Kiekviena šiuo iPhone įrašyta treniruotė pridedama į Apple Health su maršrutu, atstumu ir pulsu. Apple Watch savo treniruotes įrašo pats.';
+      'Kiekviena šiuo iPhone įrašyta treniruotė pridedama į Apple Health su maršrutu, atstumu ir pulsu. Apple Watch savo treniruotes išsaugo pats.';
 
   @override
   String get healthSaveToggleDescriptionAndroid =>
@@ -1525,7 +1551,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get healthSaveAccessMissing =>
-      'Endurain neleidžiama įrašyti treniruočių.';
+      'Endurain neleidžiama išsaugoti treniruočių.';
 
   @override
   String get healthSyncViewAvailable => 'Galimos';
@@ -1828,10 +1854,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get recordingViewStats => 'Statistika';
 
   @override
-  String get activitySplitCurrent => 'Dabartinis tarpas';
+  String get activitySplitCurrent => 'Dabartinė atkarpa';
 
   @override
-  String get activitySplitLast => 'Paskutinis tarpas';
+  String get activitySplitLast => 'Paskutinė atkarpa';
 
   @override
   String get activityLap => 'Ratas';
@@ -1872,14 +1898,14 @@ class AppLocalizationsLt extends AppLocalizations {
       'Pasirinkite rodinį, kuriuo prasideda naujas įrašas. Bet kada galite perjungti statistiką ir žemėlapį; perjungimas šio nustatymo nekeičia.';
 
   @override
-  String get splitSettingsTitle => 'Tarpai';
+  String get splitSettingsTitle => 'Atkarpos';
 
   @override
-  String get splitSettingsSubtitle => 'Tarpo ilgis kiekvienai veiklai';
+  String get splitSettingsSubtitle => 'Atkarpos ilgis kiekvienai veiklai';
 
   @override
   String get splitSettingsDescription =>
-      'Tarpai rodomi įrašymo metu, o pranešimai ištariami kiekvieno tarpo pabaigoje.';
+      'Atkarpos rodomos įrašymo metu, o pranešimai ištariami kiekvienos atkarpos pabaigoje.';
 
   @override
   String get favoriteActivitiesSettingsTitle => 'Mėgstamos veiklos';
@@ -1898,7 +1924,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get audioAnnouncementsSplitNote =>
-      'Pranešimai ištariami kiekvieno tarpo pabaigoje. Tarpo ilgį nustatykite skiltyje Tarpai.';
+      'Pranešimai ištariami kiekvienos atkarpos pabaigoje. Atkarpos ilgį nustatykite skiltyje Atkarpos.';
 
   @override
   String get recordingViewMap => 'Žemėlapis';
@@ -1915,6 +1941,16 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Nėra tempo';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value vienam kilometrui';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value vienai myliai';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

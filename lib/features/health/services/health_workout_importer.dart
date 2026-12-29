@@ -112,21 +112,20 @@ class HealthWorkoutImporter {
     }
     final samples = TrackSamples();
     final file = _fileBuilder.build(workout, samples: samples);
-    final activityType = workout.type.toActivityType();
 
     final record = LocalActivityRecord.measured(
       id: localId,
-      activityType: activityType,
+      activityType: workout.type,
       startedAt: workout.startedAt,
       endedAt: workout.endedAt,
       metrics: switch (file.format) {
         ActivityFileFormat.gpx => _metricsCalculator.calculate(
           samples,
-          activityType,
+          workout.type,
         ),
         ActivityFileFormat.tcx => _metricsCalculator.calculateWithoutRoute(
           samples,
-          activityType,
+          workout.type,
           movingSeconds: workout.movingSeconds,
           distanceMeters: workout.distanceMeters,
         ),
@@ -146,6 +145,8 @@ class HealthWorkoutImporter {
           : 'health_${workout.sourceId}',
       connectionOrigin: profile.origin,
       connectionProfileId: profile.id,
+      originApp: workout.originApp,
+      originName: workout.originName,
     );
 
     await _localActivities.upsert(record);

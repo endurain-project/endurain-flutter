@@ -54,31 +54,7 @@ void main() {
     });
 
     test('reports the iOS version and model, never the name or identifier', () {
-      final summary = DeviceInfoService.iosSummary(
-        IosDeviceInfo.setMockInitialValues(
-          name: "Jane's iPhone",
-          systemName: 'iOS',
-          systemVersion: '26.1',
-          model: 'iPhone',
-          modelName: 'iPhone 15 Pro',
-          localizedModel: 'iPhone',
-          freeDiskSize: 1,
-          totalDiskSize: 2,
-          identifierForVendor: 'VENDOR-ID-1234',
-          isPhysicalDevice: true,
-          isiOSAppOnMac: false,
-          isiOSAppOnVision: false,
-          physicalRamSize: 8,
-          availableRamSize: 4,
-          utsname: IosUtsname.setMockInitialValues(
-            sysname: 'Darwin',
-            nodename: 'Janes-iPhone',
-            release: '25.0.0',
-            version: 'Darwin Kernel',
-            machine: 'iPhone16,1',
-          ),
-        ),
-      );
+      final summary = DeviceInfoService.iosSummary(_iosInfo('26.1'));
 
       expect(summary, {
         'osVersion': 'iOS 26.1',
@@ -87,5 +63,54 @@ void main() {
         'physicalDevice': true,
       });
     });
+
+    test('tells the major version of iOS', () async {
+      for (final (version, major) in [
+        ('17.5.1', 17),
+        ('18.0', 18),
+        ('26', 26),
+      ]) {
+        final service = DeviceInfoService(plugin: _FakePlugin(version));
+
+        expect(await service.iosMajorVersion(), major);
+      }
+    });
   });
+}
+
+IosDeviceInfo _iosInfo(String systemVersion) =>
+    IosDeviceInfo.setMockInitialValues(
+      name: "Jane's iPhone",
+      systemName: 'iOS',
+      systemVersion: systemVersion,
+      model: 'iPhone',
+      modelName: 'iPhone 15 Pro',
+      localizedModel: 'iPhone',
+      freeDiskSize: 1,
+      totalDiskSize: 2,
+      identifierForVendor: 'VENDOR-ID-1234',
+      isPhysicalDevice: true,
+      isiOSAppOnMac: false,
+      isiOSAppOnVision: false,
+      physicalRamSize: 8,
+      availableRamSize: 4,
+      utsname: IosUtsname.setMockInitialValues(
+        sysname: 'Darwin',
+        nodename: 'Janes-iPhone',
+        release: '25.0.0',
+        version: 'Darwin Kernel',
+        machine: 'iPhone16,1',
+      ),
+    );
+
+class _FakePlugin implements DeviceInfoPlugin {
+  _FakePlugin(this.systemVersion);
+
+  final String systemVersion;
+
+  @override
+  Future<IosDeviceInfo> get iosInfo async => _iosInfo(systemVersion);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

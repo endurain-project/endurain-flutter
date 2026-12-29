@@ -4,7 +4,94 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [v0.15.2+33] - 2026-12-29
+
+### Added
+
+- On Android, the app now connects to a server whose certificate comes from your own certificate authority, once you install that authority in Android's settings. Until now only certificates from public authorities worked. You can install it while the app is open, then go back and try again.
+- When you sign in with your username and password, the app now tells your server that it is Endurain Mobile, so the server can show which app a session and its activities came from. This needs Endurain server v2027.1 or later; older servers ignore it.
+- A workout imported from Apple Health or Health Connect now tells your server which app recorded it, for example Samsung Health. This also needs Endurain server v2027.1 or later. Workouts recorded by an Apple Watch or iPhone itself are sent only as "Apple Watch" or "iPhone", without the name you gave the device. Workouts imported before this update stay as they are.
+
+### Fixed
+
+- A phone recording that stops by itself while the app is not on screen, for example because location was turned off or the storage is full, now sends a "Recording interrupted" notification. Before, Android only removed the recording notification and the iPhone showed the recording as paused. The iPhone app asks for permission to send notifications before your first recording; recording works whatever you answer.
+- The Android recording notification keeps updating its distance and pace or speed after you swipe the app away. They stayed at their last values, although the recording went on.
+- On Android, the Health import no longer offers or imports the recordings Endurain itself saved to Health Connect. They could be uploaded a second time.
+- Automatic import from Health Connect now also works while the app is closed. On Android it only ran while the app was open.
+- A Wear OS workout no longer loses GPS points around a pause or at its end: points the watch delivers late are kept, in the part of the track they belong to.
+- A Wear OS or Apple Watch workout that could not be queued for the phone, for example because the watch's storage was full, is no longer erased when you start another one. The watch queues it first, and does not start the new workout while that still fails.
+- On Apple Watch, starting a workout with the Action button or Siri no longer erases an earlier workout that the watch could not check after the app restarted. Tap OK on the message to try again first.
+- Starting a recording on the phone now shows an error when the device's secure storage cannot be read. Before, the Start button did nothing.
+- An upload answered by something other than the Endurain server, such as a Wi-Fi login page, is no longer marked as uploaded, and its file is no longer deleted when you do not keep uploaded files. It is tried again later.
+- Recordings waiting to be saved to Apple Health or Health Connect are no longer dropped when the access request fails, or while it is still showing. The app asks again the next time you open it.
+- On Android, a Wear OS workout now makes the app ask for access to Health Connect, right away if the app is open and otherwise the next time you open it. Such workouts waited unsaved until you made a recording on the phone.
+- On an Android phone without Health Connect, recordings no longer pile up waiting to be saved to it, which kept their files on the phone even when you do not keep uploaded files.
+- The Health access screen shows an error and a "Try again" button when it cannot read the access, instead of loading forever.
+- "Logout and delete local data" now also deletes watch workouts the app cannot read, a file left behind by an interrupted upload, and the Health import settings of every account used on the phone.
+- On an Android phone without Wear OS support, "Logout and delete local data" no longer reports that some data could not be deleted when everything was.
+- An iPhone recording now stops with an error when a heart rate reading from Apple Health cannot be stored, for example because the storage is full, as it already did for a Bluetooth sensor. Before, the readings were lost without a word.
+- Importing older workouts from Health Connect no longer hides workouts the app may read when you do not give access to past data. The app now lists everything Health Connect shares and asks for that access only when you tap "Allow access", on a notice that says why older workouts may be missing. Before, it asked as soon as you loaded workouts from more than 30 days ago, and stopped there if you declined.
+- On the iPhone, the location updates that run during the start countdown now always end, at most a minute after the countdown. If starting the recording got stuck, they could go on in the background until the app was closed. Android already had this limit.
+- On the iPhone in dark mode, the icons on the green buttons of the map and recording screens (start, your location, and the switch between map and stats) are now dark, as on the other green buttons. They were white, which was hard to see.
+- When iOS asks whether Endurain may find devices on your local network, it now says why: to connect to a server on it, such as your Endurain server at home.
+- On the iPhone, the Health access screen now shows Distance as allowed only when Endurain may save the distance of every sport. It looked only at walking, running and cycling, so it could say "Allowed" while the distance of your swims, skiing, rowing, paddling or skating was not saved.
+- The diagnostics report and the crash reports, both off unless you turn them on, no longer contain the text of an error, which could include an answer from your server or your own data. They now give its type, code, HTTP status and place in the app's code. Error texts already in the report on your phone are removed when you open the updated app.
+- If the app's first attempt to connect to Apple Health or Health Connect fails, it now tries again the next time it needs it. Importing workouts and asking for access could keep failing until you restarted the app, and a recording could be saved without its heart rate.
+- The activity history, and the details of an activity opened from it, now update when an upload finishes while you are looking at them. They could keep showing the old upload status until you reloaded the list or came back to the app.
+- Saving a long recording to Apple Health or Health Connect no longer makes the app stutter: its file is now read in the background.
+- Screen readers now say which option is chosen in the auto-pause and start countdown settings, in the pop-ups for the activity type and the Health import date range and, on Android, also in the language, units and default recording view settings and in the full list of activity types. TalkBack read the chosen one there as not selected.
+- In the auto-pause and start countdown settings on the iPhone, the options you have not chosen no longer show an arrow, as if they opened another page.
+- When a choice in the language, units, audio announcements, splits, favorite activities, default recording view, auto-pause, start countdown or saving to Apple Health or Health Connect settings, or whether to keep uploaded files, cannot be saved, for example because the storage is full, the app now says so and shows the choice that still applies. Most of them kept showing the new choice until you restarted the app, and the watches got units, splits and favorites that were never saved. The others went back without a word, and after two quick changes auto-pause and the Health switch could still show a choice that was never saved.
+- The diagnostics report and crash report switches also say so when they cannot be saved, and stay as they were. After turning crash reports off failed, the app could show them as off until a restart turned them on again.
+- A workout that runs past midnight now shows the same date, the day it started, in both lists of the Health import. Once imported it showed the day it ended.
+- Rowing, surfing, open water swims, skiing, snowboarding, snowshoeing and ice skating workouts imported from Apple Health or Health Connect now keep their type instead of becoming "Other". Some still become "Other" because the type does not say which sport it was: any skiing on Android, skating on the iPhone, and paddle sports.
+- Starting a recording while the app is still restoring a finished one, for example right after it was closed while saving, no longer turns off the spoken announcements of the new recording.
+- When Apple Watch stops a workout during the start countdown, for example because another app started one, the countdown now ends and the watch tells you. It went on counting down, although the workout could no longer start.
+- When something other than you ends a Wear OS workout, the watch now says why (another app started a workout, a permission was turned off, or it was paused for too long) and sends a "Workout ended early" notification. It showed the summary as if you had ended the workout yourself.
+- On Wear OS, when another app starts a workout during the start countdown, the countdown now ends and the watch tells you. It went on and ended the other app's workout without asking.
+- When another app starts a workout and ends the one on your Apple Watch, the watch now says so, and it sends a "Workout ended early" notification whenever a running workout ends without you ending it. The message only said that the session stopped unexpectedly, and you could miss it while the other app was open.
+- On Android, a Bluetooth heart rate, power or cadence sensor now reconnects when Bluetooth is turned off and on again during a recording, or turned on after it started. The rest of the recording had no readings from it until you paused and resumed.
+- A saved Bluetooth heart rate, power or cadence sensor now connects whenever you switch it on, also during an iPhone recording. The app stopped looking for it about a minute and a half after it was opened. While it looks, you can still scan for another sensor in the sensor settings.
+- The Wear OS tile and complication now switch between kilometres and miles when you change the units on the phone. They kept the old units until your next workout.
+- When auto-pause is on but your Wear OS watch cannot auto-pause the activity you started, the workout now says so, and the auto-pause settings on the phone mention it. The clock went on while you stood still, without a word.
+- Many hours of watch workouts waiting to reach the phone, such as those of a multi-day hike, no longer crash the Android app each time you open it. The phone now takes them in one at a time, on Android and iPhone.
+- Wear OS and Apple Watch no longer delete a workout the phone has not confirmed after 90 days. It was gone without a warning, even when it had never reached the phone. To remove one the phone will never take, tap "Waiting for Endurain on your phone" on the watch's start screen, then the workout, and confirm.
+- TalkBack and VoiceOver now read a recording error as soon as it appears, for example when the location updates stop, and again when another try fails for the same reason. You had to find the message on the screen yourself. On Wear OS, TalkBack now also reads the message of a workout that could not start or stopped.
+- TalkBack and VoiceOver now also read how the upload of a finished recording goes: that it is uploading, that it is uploaded or waits for you to sign in, or that it failed and why.
+- Tapping Done, or starting another recording, while a long recording is still being saved no longer cuts its end off. Done and Delete now wait until the recording is on the phone, and if it cannot be saved it stays there so you can try again.
+- On the iPhone, a recording now gets its GPS points when you lock the phone during the start countdown. iOS stopped its location updates in the background, because the recording only asked for them once the phone was locked.
+- Apple Health and Health Connect now get the pauses you or auto-pause made in a phone recording. Losing GPS, for example in a tunnel, or standing still with auto-pause off was saved as a pause too. Recordings made before this update are saved as before.
+- A phone recording that comes back paused after a problem, for example because the location updates stopped or the app was closed by the system, no longer says "Auto-paused" when it was auto-paused before. It waited for you to move, but nothing was tracking movement any more; it now waits for you to tap Resume. Its pause is also saved from the moment it began.
+- On the iPhone, a power loss or a crash of the phone during a recording can no longer leave the app unable to read it. The file that describes the recording is now written fully to storage each time, as on Android.
+- Apple Watch no longer loses GPS points around a pause: points the watch delivers late are kept, in the part of the track they belong to, and those taken during a pause are left out, as on Wear OS.
+- Opening Endurain on a Wear OS watch during a workout now brings back its indicator on the watch face, and keeps Android from closing the app, when Android had not allowed that while the app was closed. The workout itself went on, but showed no sign of it outside the app.
+- The map now shows your location once you turn on location or allow it in the system settings and come back to the app or the map, or finish a recording. It stayed without your location until you restarted the app.
+- The map no longer uses GPS while you are on another tab or on a page that covers it, which saves battery. A recording is not affected.
+- Ending an Apple Watch workout just as it pauses no longer says that something else stopped it.
+- Auto-pause no longer pauses a phone or Apple Watch recording while you are moving, when GPS is inaccurate or does not report your speed. Time in which the app cannot tell whether you move no longer counts as standing still, so a stop where GPS stays very inaccurate is not paused either. ([#121](https://github.com/endurain-project/endurain-flutter/issues/121))
+- Changing the auto-pause settings now applies to the phone recording in progress, and turning auto-pause off resumes a recording it had paused. The change only applied to the next recording, without a word. A watch workout in progress keeps the settings it started with, and the settings now say so. ([#121](https://github.com/endurain-project/endurain-flutter/issues/121))
+- On the iPhone with iOS 26 or later, starting a recording no longer ends a workout running in another app unless you agree. Before the first recording that could use heart rate from Apple Health, such as from AirPods Pro 3, the app asks whether to use it, because iOS then ends the other app's workout. You can change this in Settings > Sensors. It is never used while a Bluetooth heart rate sensor is connected when you start. ([#122](https://github.com/endurain-project/endurain-flutter/issues/122))
+- On the iPhone, when another app starts a workout during a recording, Endurain now leaves the heart rate to it for the rest of that recording. It ended the other workout to get the heart rate back. The recording itself goes on. ([#122](https://github.com/endurain-project/endurain-flutter/issues/122))
+- Spoken announcements now say times and paces in words, such as "45 minutes, 10 seconds" and "5 minutes, 30 seconds per kilometer". Some voices read "45:10" as 45 hours and 10 minutes. ([#120](https://github.com/endurain-project/endurain-flutter/issues/120))
+- Opening the app while automatic Health import runs in the background can no longer sign you out. Both could renew your sign-in at the same moment, and the server can end a sign-in that is renewed twice. Now one waits for the other.
+- When your server asks the app to wait before the next upload, for example because it is busy, the app now waits that long, up to six hours, before it uploads anything to it on its own. It forgot any wait of more than a minute. You can still upload an activity yourself from the history.
+- While your server is down or your connection fails, the app no longer tries to upload every waiting activity, one after the other. It stops at the first and sends them all once that one works again.
+- Turning off saving to Apple Health or Health Connect, or deleting the local data, now stops at once when several recordings are waiting to be saved. The app went on through the ones it had already read. Only a recording being saved at that moment still goes through.
+- On Android, a Bluetooth heart rate, power or cadence sensor that is lost during a recording is now looked for until the recording ends, as on the iPhone. After eight failed tries in a row the app gave up on it, and the rest of the recording had no readings from it until you paused and resumed.
+- On Wear OS, TalkBack now names the time, pace or speed, distance and calories of a workout and of the running lap, and reads times and distances in words, as VoiceOver does on Apple Watch. It read bare numbers.
+- When iOS restarts the app in the background during a recording, the Lock Screen and Dynamic Island now keep updating the distance and pace or speed. They showed the old values until you opened the app, although the recording went on.
+- Apple Watch now shows the distance of snowshoeing, sailing, surfing, windsurfing and "Other" workouts, measured with GPS, and saves it to Apple Health. It stayed at zero, so their distance splits never alerted either.
+- On Wear OS watches that support it, the watch itself now tells the app when a split ends. The app looked for the end of a split only when new measurements arrived, which can take minutes while the screen is off, so an alert could come late.
+- "Logout and delete local data" now also deletes the map tiles saved on the phone and, on Android, the copy of the last track you shared. Both could show where you had been.
+- On iPhone, if signing you out of the previous account fails after you reinstall the app, the app now tries again the next time it starts. It tried only once and then kept the old account signed in.
+- When the app cannot read the map settings after you switch servers, the map now uses OpenStreetMap. It kept loading tiles from the previous server, which could see the area you were looking at.
+- Backups no longer include the last workout shown on the watch face of your Apple Watch. Moving to a new Wear OS watch no longer copies any of the app's data; the phone sends its settings again.
+- Recording for many hours no longer makes the map slower with every new GPS point.
+- Importing workouts from Apple Health or Health Connect no longer keeps the full route of every listed workout in memory, which adds up when you list years of history. A workout you deleted from Health after listing it is now reported as failed instead of imported.
+- On Android, a Bluetooth sensor that turns out not to offer the heart rate, power or cadence it was added for is no longer kept connected during a recording, so another device can use it.
+- Corrected wrong and mixed wording in all 29 translations. Among others, Finnish said "download" where it meant upload, the Stop button in Estonian had the same label as Pause, Ukrainian called a track run a treadmill run, French said "ignore" for discarding a recording, and Portuguese mixed in Brazilian terms. German, Catalan, Romanian, Estonian, Hungarian, Turkish and Chinese now address you the same way everywhere. The example server address no longer starts with "https://", because you choose that separately.
+- With large text, the Settings list no longer disappears behind the version and trademark notice at the bottom of the screen. The notice is now at the end of the list.
+- On iPhone with large text, the sign-in screen shows "HTTPS" and "HTTP" in full. Both were cut to the same letters.
 
 ## [v0.15.1+32] - 2026-12-23
 
@@ -91,7 +178,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [v0.13.0+27] - 2026-12-16
 
-This release includes changes on v0.13.0+26 plus the bellow.
+This release includes changes on v0.13.0+26 plus the below.
 
 ### Changed
 

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:endurain/core/utils/tcx_document_builder.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/services/activity_track_outlier_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -104,10 +105,37 @@ void main() {
 
         expect(type.name, vector['dart'], reason: '$apiValue');
         expect(type.group.name, vector['group'], reason: '$apiValue');
+        expect(
+          ActivityTrackOutlierFilter.maxSpeedMetersPerSecond(type),
+          vector['maxSpeedMetersPerSecond'],
+          reason: '$apiValue',
+        );
         if (vector['watch'] != null) {
           expect(type.apiValue, apiValue, reason: '$apiValue');
         }
       }
+    });
+
+    /// The Android phone app saves a recording to Health Connect by the
+    /// type's API value, so only these vectors show it a type it has not
+    /// mapped (HealthWorkoutSaveTest.kt).
+    test('the shared vectors cover every type', () {
+      final json = jsonDecode(
+        File('test/fixtures/activity_type_vectors.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final covered = {
+        for (final vector
+            in (json['types'] as List).cast<Map<String, dynamic>>())
+          vector['apiValue'],
+      };
+
+      expect(
+        ActivityType.values
+            .map((type) => type.apiValue)
+            .toSet()
+            .difference(covered),
+        isEmpty,
+      );
     });
   });
 }

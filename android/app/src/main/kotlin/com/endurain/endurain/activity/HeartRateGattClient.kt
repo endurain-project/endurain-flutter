@@ -3,6 +3,7 @@ package com.endurain.endurain.activity
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCharacteristic
 import android.content.Context
+import android.os.Looper
 import java.util.UUID
 
 /**
@@ -16,8 +17,8 @@ import java.util.UUID
  * uses `autoConnect = true` so the OS restores the link if the strap briefly
  * drops out of range mid-activity.
  */
-class HeartRateGattClient(context: Context, onReading: (Int) -> Unit) :
-    BleNotifyClient(context, "HeartRateGatt") {
+class HeartRateGattClient(context: Context, looper: Looper, onReading: (Int) -> Unit) :
+    BleNotifyClient(context, "HeartRateGatt", looper) {
     private val reading = FreshReading(onUpdate = onReading)
 
     /**

@@ -52,11 +52,11 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get errorActivityIngestionProcessingFailed =>
-      'Tegevuse importimisel läks midagi valesti. Proovi uuesti.';
+      'Tegevuse importimisel läks midagi valesti. Proovige uuesti.';
 
   @override
   String get errorActivityIngestionProviderUnavailable =>
-      'Tegevuste pakkuja ei ole praegu saadaval. Proovi hiljem uuesti.';
+      'Tegevuste pakkuja ei ole praegu saadaval. Proovige hiljem uuesti.';
 
   @override
   String get errorActivityUploadNotConfigured =>
@@ -84,7 +84,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get errorLocalDataDeleteRecordingInProgress =>
-      'Lõpeta või loobu praegusest salvestusest enne kohalike andmete kustutamist';
+      'Lõpetage praegune salvestus või loobuge sellest enne kohalike andmete kustutamist';
 
   @override
   String get errorLocalDataFromNewerAppVersion =>
@@ -96,15 +96,15 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get errorAccountDeletionFailed =>
-      'Kontot ei õnnestunud kustutada. Proovi uuesti';
+      'Kontot ei õnnestunud kustutada. Proovige uuesti';
 
   @override
   String get errorAccountDeletionLastAdministrator =>
-      'Sa oled selle serveri ainus administraator. Määra enne konto kustutamist mõni teine kasutaja administraatoriks';
+      'Te olete selle serveri ainus administraator. Määrake enne konto kustutamist mõni teine kasutaja administraatoriks';
 
   @override
   String get errorAccountDeletionLoadFailed =>
-      'Sinu konto andmeid ei õnnestunud laadida. Proovi uuesti';
+      'Teie konto andmeid ei õnnestunud laadida. Proovige uuesti';
 
   @override
   String get errorAccountDeletionStepUpFailed => 'Parool või kood on vale';
@@ -282,6 +282,9 @@ class AppLocalizationsEt extends AppLocalizations {
       'Turvamällu ei saa kirjutada. Seadme mälu ei pruugi olla saadaval.';
 
   @override
+  String get errorSettingSaveFailed => 'Seda sätet ei õnnestunud salvestada';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Server tagastas ootamatu vastuse';
 
@@ -448,24 +451,24 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'See kustutab jäädavalt sinu Endurain konto ja kõik, mida server selle kohta hoiab: tegevused, terviseandmed, varustuse ja seaded. Kustutatakse ka sellesse seadmesse salvestatud tegevused ja terviseimpordid.';
+      'See kustutab jäädavalt teie Enduraini konto ja kõik, mida server selle kohta hoiab: tegevused, terviseandmed, varustus ja seaded. Kustutatakse ka sellesse seadmesse salvestatud tegevused ja terviseimpordid.';
 
   @override
   String get deleteAccountInWebApp =>
-      'Sinu konto logib sisse identiteediteenuse pakkuja kaudu, seega kinnitatakse kustutamine uue sisselogimisega Endurain veebirakenduses. Ava veebirakendus ja kustuta konto selle turvaseadetes. Seejärel kasuta siin valikut „Logi välja ja kustuta kohalikud andmed“, et eemaldada see, mida see seade hoiab.';
+      'Teie konto logib sisse identiteediteenuse pakkuja kaudu, seega kinnitatakse kustutamine uue sisselogimisega Enduraini veebirakenduses. Avage veebirakendus ja kustutage konto selle turvaseadetes. Seejärel kasutage siin valikut „Logi välja ja kustuta kohalikud andmed“, et eemaldada see, mida see seade hoiab.';
 
   @override
   String get deleteAccountOpenWebApp => 'Ava veebirakendus';
 
   @override
-  String get deleteAccountConfirmTitle => 'Kas kustutada sinu konto?';
+  String get deleteAccountConfirmTitle => 'Kas kustutada teie konto?';
 
   @override
   String get deleteAccountConfirmMessage =>
-      'Sinu konto ja kõik selle andmed kustutatakse jäädavalt. Seda ei saa tagasi võtta.';
+      'Teie konto ja kõik selle andmed kustutatakse jäädavalt. Seda ei saa tagasi võtta.';
 
   @override
-  String get deleteAccountDone => 'Sinu konto kustutati.';
+  String get deleteAccountDone => 'Teie konto kustutati.';
 
   @override
   String get ssoBrowserLaunchFailed =>
@@ -705,10 +708,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get activityStatAvgCadence => 'Keskm. kadents';
 
   @override
-  String get activityStop => 'Peata';
+  String get activityStop => 'Lõpeta';
 
   @override
-  String get activityStopAndSave => 'Peata ja salvesta';
+  String get activityStopAndSave => 'Lõpeta ja salvesta';
 
   @override
   String get activityStopConfirmMessage =>
@@ -718,7 +721,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get activityStopConfirmTitle => 'Kas lõpetada tegevus?';
 
   @override
-  String get activityStopping => 'Peatamine';
+  String get activityStopping => 'Lõpetamine';
 
   @override
   String get activityTypeHike => 'Matk';
@@ -880,16 +883,37 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Wear OS-i rakendus kasutab samuti seda seadet. See peatub kohe, kui seisma jääd, ilma viivituseta.';
+      'Wear OS-i rakendus kasutab samuti seda sätet. See peatub kohe, kui seisma jääte, ilma viivituseta. Automaatne paus töötab ainult tegevustega, mida kell toetab. Kellas juba käiv treening säilitab sätte, millega see algas.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Apple Watchi rakendus kasutab samuti neid seadeid.';
+      'Apple Watchi rakendus kasutab samuti neid sätteid. Kellas juba käiv treening säilitab sätte, millega see algas.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds sekundit';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel => 'Pulss Apple Healthist';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Salvestab pulsi seadmetest nagu AirPods Pro 3. Salvestamise alustamine lõpetab siis teises rakenduses käiva treeningu. Ei kasutata, kui Bluetooth-pulsiandur on ühendatud.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Kas kasutada Apple Healthi pulssi?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Nii salvestatakse pulss seadmetest nagu AirPods Pro 3. iOS lubab seda ainult siis, kui Endurainis käib treening, ja see lõpetab teises rakenduses käiva treeningu. Saate seda hiljem muuta: Sätted > Andurid.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Kasuta pulssi';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Ära kasuta';
 
   @override
   String get activityAutoPausedIndicator => 'Automaatselt peatatud';
@@ -917,7 +941,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get startCountdownDurationHelperText =>
-      'Vali, kui kaua loendus kestab.';
+      'Valige, kui kaua loendus kestab.';
 
   @override
   String startCountdownDurationOptionLabel(int seconds) {
@@ -971,8 +995,8 @@ class AppLocalizationsEt extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Kohalikud tegevused';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1050,7 +1074,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get mapSemanticsLabel =>
-      'Kaart sinu asukoha ja salvestatud teekonnaga';
+      'Kaart teie asukoha ja salvestatud teekonnaga';
 
   @override
   String get settingsTab => 'Sätted';
@@ -1212,7 +1236,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get serverProtocol => 'Protokoll';
 
   @override
-  String get serverUrlHint => 'https://naide.com';
+  String get serverUrlHint => 'naide.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1279,7 +1303,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get privacyPolicy => 'Privaatsuspoliitika';
 
   @override
-  String get privacyPolicySubtitle => 'Kuidas Endurain sinu andmeid käsitleb';
+  String get privacyPolicySubtitle => 'Kuidas Endurain teie andmeid käsitleb';
 
   @override
   String get openLinkFailed => 'Lingi avamine ebaõnnestus';
@@ -1299,7 +1323,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get diagnosticsDisabled =>
-      'Diagnostika kogumine on välja lülitatud. Lülita see sisse, et hakata salvestama rakenduse sündmusi ja vigu sellesse seadmesse.';
+      'Diagnostika kogumine on välja lülitatud. Lülitage see sisse, et hakata salvestama rakenduse sündmusi ja vigu sellesse seadmesse.';
 
   @override
   String get diagnosticsEmpty => 'Diagnostikaandmeid pole veel jäädvustatud.';
@@ -1493,7 +1517,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Vanemaid treeninguid ei kuvata, sest Health Connectis pole varasematele andmetele juurdepääsu antud. Nende importimiseks lubage Health Connectis Endurainile „Juurdepääs varasematele andmetele“.';
+      'Mõned vanemad treeningud võivad puududa. Kui te ei luba valikut „Juurdepääs varasematele andmetele“, jagab Health Connect ainult treeninguid alates 30 päevast enne seda, kui andsite Endurainile esimest korda juurdepääsu.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1588,11 +1612,11 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get sensorsHeartRateHelp =>
-      'Ühenda Bluetooth-pulsimõõdik, et näha oma pulssi reaalajas.';
+      'Ühendage Bluetooth-pulsimõõdik, et näha oma pulssi reaalajas.';
 
   @override
   String get sensorsBluetoothOff =>
-      'Bluetooth on väljas. Lülita see sisse anduri ühendamiseks.';
+      'Bluetooth on väljas. Lülitage see sisse anduri ühendamiseks.';
 
   @override
   String get sensorsBluetoothUnauthorized =>
@@ -1637,7 +1661,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get sensorsConnectionFailed =>
-      'Ühendamine ebaõnnestus. Proovi uuesti.';
+      'Ühendamine ebaõnnestus. Proovige uuesti.';
 
   @override
   String get sensorsPermissionRequired =>
@@ -1656,7 +1680,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get sensorsPowerHelp =>
-      'Ühenda Bluetooth-võimsusmõõdik, et näha oma võimsust reaalajas.';
+      'Ühendage Bluetooth-võimsusmõõdik, et näha oma võimsust reaalajas.';
 
   @override
   String get sensorsNoPowerDevices => 'Võimsusmõõdikuid pole veel leitud.';
@@ -1671,7 +1695,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get sensorsCadenceHelp =>
-      'Ühenda Bluetooth-kadentsiandur, et näha oma kadentsi reaalajas.';
+      'Ühendage Bluetooth-kadentsiandur, et näha oma kadentsi reaalajas.';
 
   @override
   String get sensorsNoCadenceDevices => 'Kadentsiandureid pole veel leitud.';
@@ -1879,7 +1903,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get recordingScreenSettingsDescription =>
-      'Vali vaade, millega uus salvestus algab. Statistika ja kaardi vahel saad igal ajal vahetada; vahetamine ei muuda seda seadet.';
+      'Valige vaade, millega uus salvestus algab. Statistika ja kaardi vahel saate igal ajal vahetada; vahetamine ei muuda seda sätet.';
 
   @override
   String get splitSettingsTitle => 'Lõigud';
@@ -1900,7 +1924,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get favoriteActivitiesSettingsDescription =>
-      'Need neli tegevust kuvatakse esimesena, kui valid tegevust, rakenduses ja kellas. Ülejäänud leiad jaotisest Rohkem tegevusi.';
+      'Need neli tegevust kuvatakse esimesena, kui valite tegevust, rakenduses ja kellas. Ülejäänud leiate jaotisest Rohkem tegevusi.';
 
   @override
   String favoriteActivitiesSlot(int position) {
@@ -1909,7 +1933,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get audioAnnouncementsSplitNote =>
-      'Teated öeldakse iga lõigu lõpus. Lõigu pikkuse saad määrata jaotises Lõigud.';
+      'Teated öeldakse iga lõigu lõpus. Lõigu pikkuse saate määrata jaotises Lõigud.';
 
   @override
   String get recordingViewMap => 'Kaart';
@@ -1926,6 +1950,16 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Tempo puudub';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value kilomeetri kohta';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value miili kohta';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

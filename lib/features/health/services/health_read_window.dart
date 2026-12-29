@@ -1,63 +1,81 @@
-/// Health Connect only grants access to the last 30 days unless the app holds
-/// `READ_HEALTH_DATA_HISTORY`.
+import 'package:endurain/features/health/models/health_history_limit.dart';
+
+/// Health Connect always lets an app that may read a type read its last 30
+/// days, whenever access was given.
 const healthConnectHistoryWindow = Duration(days: 30);
 
-/// Absorbs the small skew between when a caller computes a read window and when
-/// the adapter actually reaches Health Connect. Reading exactly the last 30
-/// days must never depend on (or prompt for) the history permission, and the
-/// native read rejects the whole window if its start slips a moment past the
-/// rolling cutoff. Trimming the oldest few minutes of an unauthorized window is
-/// negligible next to guaranteeing recent workouts still load.
+/// Absorbs the time between when a caller computes a 30-day range and when
+/// Health Connect checks it, so such a range counts as inside the window.
 const healthHistoryCutoffSafetyMargin = Duration(minutes: 5);
 
-/// The start an import read can actually use, and whether history access
-/// forced it later than requested.
-typedef HealthReadWindow = ({DateTime start, bool historyClamped});
+/// One read of a [HealthReadPlan]. When `mayBeRefused` is set, the platform
+/// may refuse it although the app has access to the workouts.
+typedef HealthReadWindow = ({DateTime start, DateTime end, bool mayBeRefused});
 
-/// Resolves the widest start Endurain can actually read for [requestedStart].
+/// The reads that cover a requested range, and whether the platform may keep
+/// older workouts of it from the app.
+typedef HealthReadPlan = ({
+  List<HealthReadWindow> windows,
+  HealthHistoryLimit historyLimit,
+});
+
+/// Plans the reads for the workouts from [requestedStart] to [end].
 ///
-/// Reading a window that begins before the rolling 30-day cutoff without the
-/// history permission makes Health Connect reject the whole request (the
-/// plugin then returns an empty list), so recent workouts would silently
-/// vanish too. [hasHistoryAccess] is asked (and may prompt) only when a window
-/// genuinely reaches older data; the result clamps to the safe recent start
-/// when that access is unavailable or declined, never throwing, so the
-/// readable window always loads.
+/// Without access to past data, Health Connect shares workouts from 30 days
+/// before the user first gave the app access, a date it never tells. Android
+/// 14 and later leave out what is older; earlier versions may refuse the whole
+/// read. So the part older than the last 30 days is read on its own, where a
+/// refusal cannot take recent workouts with it. [hasHistoryAccess] is only
+/// asked for such a range and must not prompt.
 ///
 /// On iOS 27 the user can let the app read only recent history: HealthKit
 /// then returns nothing older than [readableHistoryStart], so the read starts
-/// there and reports the older part as unreadable.
-Future<HealthReadWindow> resolveHealthReadWindow({
+/// there.
+Future<HealthReadPlan> planHealthRead({
   required DateTime requestedStart,
+  required DateTime end,
   required DateTime now,
   required bool isAndroid,
   required Future<bool> Function() hasHistoryAccess,
   Future<DateTime?> Function()? readableHistoryStart,
 }) async {
+  final wholeRange = (
+    windows: [(start: requestedStart, end: end, mayBeRefused: false)],
+    historyLimit: HealthHistoryLimit.none,
+  );
   if (!isAndroid) {
     final readableStart = await readableHistoryStart?.call();
-    if (readableStart != null && requestedStart.isBefore(readableStart)) {
-      return (start: readableStart, historyClamped: true);
+    if (readableStart == null || !requestedStart.isBefore(readableStart)) {
+      return wholeRange;
     }
-    return (start: requestedStart, historyClamped: false);
+    return (
+      windows: [
+        if (readableStart.isBefore(end))
+          (start: readableStart, end: end, mayBeRefused: false),
+      ],
+      historyLimit: HealthHistoryLimit.reached,
+    );
   }
   final cutoff = now.toUtc().subtract(healthConnectHistoryWindow);
-  final safeRecentStart = cutoff.add(healthHistoryCutoffSafetyMargin);
-  // Comfortably inside the always-readable 30-day window: never touch (or
-  // prompt for) the history permission.
-  if (!requestedStart.isBefore(safeRecentStart)) {
-    return (start: requestedStart, historyClamped: false);
+  final recentStart = cutoff.add(healthHistoryCutoffSafetyMargin);
+  if (!requestedStart.isBefore(recentStart) || await hasHistoryAccess()) {
+    return wholeRange;
   }
-  // Wants data meaningfully older than the cutoff (beyond clock skew): Health
-  // Connect needs the history permission to return it.
-  final wantsHistory = requestedStart.isBefore(
+  final reachesOlderData = requestedStart.isBefore(
     cutoff.subtract(healthHistoryCutoffSafetyMargin),
   );
-  if (wantsHistory && await hasHistoryAccess()) {
-    return (start: requestedStart, historyClamped: false);
-  }
-  // Either history is needed but unavailable/declined, or the requested start
-  // straddles the boundary where skew could push the native read just outside
-  // the window. Clamp so the readable recent workouts still load.
-  return (start: safeRecentStart, historyClamped: wantsHistory);
+  return (
+    windows: [
+      (
+        start: requestedStart,
+        end: end.isBefore(recentStart) ? end : recentStart,
+        mayBeRefused: true,
+      ),
+      if (recentStart.isBefore(end))
+        (start: recentStart, end: end, mayBeRefused: false),
+    ],
+    historyLimit: reachesOlderData
+        ? HealthHistoryLimit.possible
+        : HealthHistoryLimit.none,
+  );
 }

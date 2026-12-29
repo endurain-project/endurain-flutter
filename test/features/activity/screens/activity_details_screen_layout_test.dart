@@ -1,12 +1,12 @@
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/gpx_route.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/screens/activity_details_screen.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
-import 'package:endurain/features/activity/services/gpx_route_parser.dart';
 import 'package:endurain/features/activity/widgets/activity_details_summary.dart';
 import 'package:endurain/features/activity/widgets/activity_route_map.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';

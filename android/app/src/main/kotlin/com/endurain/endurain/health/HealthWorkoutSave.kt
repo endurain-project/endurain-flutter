@@ -42,7 +42,8 @@ object HealthConnectExerciseType {
 /**
  * A recording the phone saves to Health Connect, as Dart sends it. Mirrors
  * `HealthWorkoutSaveChannelContract` in
- * `lib/features/health/services/health_package_workout_save_adapter.dart`.
+ * `lib/features/health/services/health_package_workout_save_adapter.dart`,
+ * pinned by `test/fixtures/health_workout_save.json`.
  *
  * [pauses] is flat `[startMs, endMs, ...]`, [route] flat
  * `[timeMs, latitude, longitude, elevation, ...]` with NaN for a missing

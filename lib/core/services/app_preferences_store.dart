@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:endurain/core/utils/private_storage_paths.dart';
+import 'package:endurain/core/utils/scoped_storage_key.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -44,6 +45,10 @@ class AppPreferencesStore {
   /// uninstalled but keychain items are not, so a missing marker next to a
   /// fresh preference store is how a reinstall is told apart from an upgrade.
   static const String _installMarkerKey = 'endurain.install_marker';
+
+  /// Value of [_installMarkerKey] between [markInstallStarted] and
+  /// [markInstalled].
+  static const String _installStarted = 'started';
 
   final AppPreferencesBackend _backend;
   final Future<Directory> Function() _supportDirectoryProvider;
@@ -110,20 +115,30 @@ class AppPreferencesStore {
   /// Whether this launch is the first of a new install rather than an
   /// upgrade, judged before anything else touches the store.
   ///
-  /// `false` when the install marker exists. Without it, an existing install
+  /// `true` when an earlier launch started handling the new install and did
+  /// not finish ([markInstallStarted]), and `false` when it did
+  /// ([markInstalled]). Without either marker, an existing install
   /// still shows other state: every version since 0.3 records the legacy
   /// import flag on its first preference access, and older ones left the
   /// legacy JSON file behind. Only a store with none of these is fresh.
-  /// Does not write anything; call [markInstalled] once the decision has been
-  /// acted on.
+  /// Does not write anything; call [markInstallStarted] before acting on the
+  /// decision and [markInstalled] once that is done.
   Future<bool> isFreshInstall() async {
-    if (await _backend.read(_installMarkerKey) != null) {
-      return false;
+    final marker = await _backend.read(_installMarkerKey);
+    if (marker != null) {
+      return marker == _installStarted;
     }
     if (await _backend.read(_migrationKey) != null) {
       return false;
     }
     return (await _loadLegacyValues()).isEmpty;
+  }
+
+  /// Records that this launch handles a new install, so a later one still sees
+  /// a fresh install when it does not finish: any other use of the store
+  /// would make it look like an upgrade.
+  Future<void> markInstallStarted() async {
+    await _backend.write(_installMarkerKey, _installStarted);
   }
 
   /// Records that this install has been seen, so later launches never treat
@@ -136,6 +151,13 @@ class AppPreferencesStore {
   Future<void> delete({required String key}) async {
     await _ensureMigrated();
     await _backend.delete(key);
+  }
+
+  /// Removes the values stored under [prefix] for every scope (see
+  /// [scopedStorageKey]).
+  Future<void> deleteAllScoped({required String prefix}) async {
+    await _ensureMigrated();
+    await _backend.deleteWhere((key) => isScopedStorageKeyOf(prefix, key));
   }
 
   Future<void> _migrateLegacyPreferences() async {
@@ -185,6 +207,9 @@ abstract interface class AppPreferencesBackend {
   Future<void> write(String key, String value);
 
   Future<void> delete(String key);
+
+  /// Removes every key that passes [test].
+  Future<void> deleteWhere(bool Function(String key) test);
 }
 
 /// [AppPreferencesBackend] keeping every preference in one JSON file in the
@@ -234,6 +259,11 @@ final class PrivateFilePreferencesBackend implements AppPreferencesBackend {
 
   @override
   Future<void> delete(String key) => _update((values) => values.remove(key));
+
+  @override
+  Future<void> deleteWhere(bool Function(String key) test) {
+    return _update((values) => values.removeWhere((key, _) => test(key)));
+  }
 
   Future<Map<String, String>> _load() {
     return _values ??= _loadAndMovePlatformValues().catchError((

@@ -1,7 +1,10 @@
 import 'package:endurain/core/auth/secure_storage_service.dart';
 import 'package:endurain/core/auth/server_settings_service.dart';
 import 'package:endurain/core/config/api_endpoints.dart';
+import 'package:endurain/core/config/app_config.dart';
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/network/base_http_client.dart';
+import 'package:endurain/core/utils/server_url_resolver.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -20,20 +23,25 @@ void main() {
       () async {
         final storage = SecureStorageService();
         final service = ServerSettingsService(
-          storage: storage,
-          httpClient: MockClient((request) async {
-            expect(
-              request.url.path,
-              ApiEndpoints.defaults.serverSettingsEndpoint,
-            );
-            return http.Response(
-              '{"sso_enabled":true,"local_login_enabled":false,'
-              '"tileserver_url":"https://tiles.test/{z}/{x}/{y}.png",'
-              '"tileserver_attribution":"OpenStreetMap",'
-              '"map_background_color":"#102030"}',
-              200,
-            );
-          }),
+          urlResolver: ServerUrlResolver(
+            storage: storage,
+            config: AppConfig.defaults,
+          ),
+          client: BaseHttpClient(
+            httpClient: MockClient((request) async {
+              expect(
+                request.url.path,
+                ApiEndpoints.defaults.serverSettingsEndpoint,
+              );
+              return http.Response(
+                '{"sso_enabled":true,"local_login_enabled":false,'
+                '"tileserver_url":"https://tiles.test/{z}/{x}/{y}.png",'
+                '"tileserver_attribution":"OpenStreetMap",'
+                '"map_background_color":"#102030"}',
+                200,
+              );
+            }),
+          ),
         );
 
         final settings = await service.getServerSettings(
@@ -57,11 +65,16 @@ void main() {
       final storage = SecureStorageService();
       await storage.setServerUrl('https://stored.test');
       final service = ServerSettingsService(
-        storage: storage,
-        httpClient: MockClient((request) async {
-          expect(request.url.origin, 'https://stored.test');
-          return http.Response('{"sso_enabled":false}', 200);
-        }),
+        urlResolver: ServerUrlResolver(
+          storage: storage,
+          config: AppConfig.defaults,
+        ),
+        client: BaseHttpClient(
+          httpClient: MockClient((request) async {
+            expect(request.url.origin, 'https://stored.test');
+            return http.Response('{"sso_enabled":false}', 200);
+          }),
+        ),
       );
 
       final settings = await service.getServerSettings();
@@ -71,10 +84,15 @@ void main() {
 
     test('throws when no server URL is configured', () async {
       final service = ServerSettingsService(
-        storage: SecureStorageService(),
-        httpClient: MockClient((request) async {
-          fail('No request should be made without a server URL.');
-        }),
+        urlResolver: ServerUrlResolver(
+          storage: SecureStorageService(),
+          config: AppConfig.defaults,
+        ),
+        client: BaseHttpClient(
+          httpClient: MockClient((request) async {
+            fail('No request should be made without a server URL.');
+          }),
+        ),
       );
 
       await expectLater(
@@ -91,10 +109,15 @@ void main() {
 
     test('maps non-success responses to typed failures', () async {
       final service = ServerSettingsService(
-        storage: SecureStorageService(),
-        httpClient: MockClient((request) async {
-          return http.Response('{"detail":"unavailable"}', 503);
-        }),
+        urlResolver: ServerUrlResolver(
+          storage: SecureStorageService(),
+          config: AppConfig.defaults,
+        ),
+        client: BaseHttpClient(
+          httpClient: MockClient((request) async {
+            return http.Response('{"detail":"unavailable"}', 503);
+          }),
+        ),
       );
 
       await expectLater(
@@ -117,10 +140,15 @@ void main() {
 
     test('wraps transport errors as typed failures', () async {
       final service = ServerSettingsService(
-        storage: SecureStorageService(),
-        httpClient: MockClient((request) async {
-          throw http.ClientException('network down');
-        }),
+        urlResolver: ServerUrlResolver(
+          storage: SecureStorageService(),
+          config: AppConfig.defaults,
+        ),
+        client: BaseHttpClient(
+          httpClient: MockClient((request) async {
+            throw http.ClientException('network down');
+          }),
+        ),
       );
 
       await expectLater(

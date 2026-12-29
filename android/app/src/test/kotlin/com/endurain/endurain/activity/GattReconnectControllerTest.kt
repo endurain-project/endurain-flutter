@@ -1,8 +1,6 @@
 package com.endurain.endurain.activity
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GattReconnectControllerTest {
@@ -26,57 +24,55 @@ class GattReconnectControllerTest {
     private fun controller(
         scheduler: FakeScheduler,
         onReconnect: () -> Unit = {},
-        maxAttempts: Int = 4,
     ) = GattReconnectController(
         scheduler,
         onReconnect,
         initialDelayMillis = 1_000,
         maxDelayMillis = 5_000,
-        maxAttempts = maxAttempts,
     )
 
     @Test
     fun backsOffExponentiallyUpToTheCap() {
         val scheduler = FakeScheduler()
-        val controller = controller(scheduler, maxAttempts = 5)
+        val controller = controller(scheduler)
         repeat(5) {
-            assertTrue(controller.onFailure())
+            controller.onFailure()
             scheduler.fire()
         }
         assertEquals(listOf(1_000L, 2_000L, 4_000L, 5_000L, 5_000L), scheduler.delays)
     }
 
+    /** As the iPhone app does: a sensor back in range hours later still reconnects. */
     @Test
-    fun givesUpAfterTheAttemptBudget() {
+    fun keepsTryingAtTheCapForAsLongAsTheSensorIsGone() {
         val scheduler = FakeScheduler()
         var reconnects = 0
-        val controller = controller(scheduler, { reconnects++ }, maxAttempts = 2)
-        assertTrue(controller.onFailure())
-        scheduler.fire()
-        assertTrue(controller.onFailure())
-        scheduler.fire()
-        assertFalse(controller.onFailure())
-        assertEquals(2, reconnects)
+        val controller = controller(scheduler, { reconnects++ })
+        repeat(1_000) {
+            controller.onFailure()
+            scheduler.fire()
+        }
+        assertEquals(1_000, reconnects)
+        assertEquals(5_000L, scheduler.delays.last())
     }
 
     @Test
     fun ignoresAFailureWhileOneReconnectIsPending() {
         val scheduler = FakeScheduler()
         val controller = controller(scheduler)
-        assertTrue(controller.onFailure())
-        assertFalse(controller.onFailure())
+        controller.onFailure()
+        controller.onFailure()
         assertEquals(1, scheduler.delays.size)
     }
 
     @Test
-    fun resetRestoresTheBudgetAndTheInitialDelay() {
+    fun resetRestoresTheInitialDelay() {
         val scheduler = FakeScheduler()
-        val controller = controller(scheduler, maxAttempts = 1)
-        assertTrue(controller.onFailure())
+        val controller = controller(scheduler)
+        controller.onFailure()
         scheduler.fire()
-        assertFalse(controller.onFailure())
         controller.reset()
-        assertTrue(controller.onFailure())
+        controller.onFailure()
         assertEquals(listOf(1_000L, 1_000L), scheduler.delays)
     }
 
@@ -89,6 +85,8 @@ class GattReconnectControllerTest {
         controller.cancel()
         scheduler.fire()
         assertEquals(0, reconnects)
-        assertTrue(controller.onFailure())
+        controller.onFailure()
+        scheduler.fire()
+        assertEquals(1, reconnects)
     }
 }

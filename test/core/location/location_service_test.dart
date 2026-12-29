@@ -32,6 +32,20 @@ void main() {
       },
     );
 
+    test('does not request permission when it may not', () async {
+      final adapter = _FakeLocationPlatformAdapter(
+        permission: LocationAccess.denied,
+        requestedPermission: LocationAccess.whileInUse,
+      );
+      final service = LocationService(platformAdapter: adapter);
+
+      expect(
+        await service.getCurrentPosition(mayRequestPermission: false),
+        isNull,
+      );
+      expect(adapter.requestPermissionCalled, isFalse);
+    });
+
     test('returns null when permission is denied forever', () async {
       final adapter = _FakeLocationPlatformAdapter(
         permission: LocationAccess.deniedForever,

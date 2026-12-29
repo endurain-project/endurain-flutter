@@ -128,11 +128,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get errorFetchProvidersFailed =>
-      'Não foi possível carregar os provedores de login';
+      'Não foi possível carregar os fornecedores de início de sessão';
 
   @override
   String errorFetchProvidersFailedWithDetails(String details) {
-    return 'Não foi possível carregar os provedores de login: $details';
+    return 'Não foi possível carregar os fornecedores de início de sessão: $details';
   }
 
   @override
@@ -286,6 +286,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível escrever no armazenamento seguro. O armazenamento do seu dispositivo pode estar indisponível.';
 
   @override
+  String get errorSettingSaveFailed =>
+      'Não foi possível guardar esta definição';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'O servidor devolveu uma resposta inesperada';
 
@@ -337,7 +341,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get logoutConfirmTitle => 'Sair';
 
   @override
-  String get logoutConfirmMessage => 'Tem certeza que deseja sair?';
+  String get logoutConfirmMessage => 'Tem a certeza de que deseja sair?';
 
   @override
   String get legacyDataTitle =>
@@ -486,7 +490,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ssoOrDivider => 'OU';
 
   @override
-  String get next => 'Próximo';
+  String get next => 'Seguinte';
 
   @override
   String get username => 'Nome de utilizador';
@@ -501,7 +505,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get passwordHint => 'Insira a sua palavra-passe';
 
   @override
-  String get showPassword => 'Mostrar senha';
+  String get showPassword => 'Mostrar palavra-passe';
 
   @override
   String get mfaTitle => 'Autenticação de Dois Fatores';
@@ -872,14 +876,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get activityAutoPauseSubtitle =>
-      'Coloca em pausa automaticamente quando pára de se mover';
+      'Coloca em pausa automaticamente quando para de se mover';
 
   @override
   String get activityAutoPauseToggleLabel => 'Pausar automaticamente';
 
   @override
   String get activityAutoPauseToggleDescription =>
-      'Coloca a gravação em pausa quando pára de se mover e retoma assim que voltar a mover-se.';
+      'Coloca a gravação em pausa quando para de se mover e retoma assim que voltar a mover-se.';
 
   @override
   String get activityAutoPauseDelayHelperText =>
@@ -887,16 +891,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'A app para Wear OS também usa esta definição. Coloca em pausa assim que para, sem o atraso.';
+      'A app para Wear OS também usa esta definição. Coloca em pausa assim que para, sem o atraso. A pausa automática só funciona nas atividades que o relógio suporta. Um treino já em curso no relógio mantém a definição com que começou.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'A app para Apple Watch também usa estas definições.';
+      'A app para Apple Watch também usa estas definições. Um treino já em curso no relógio mantém a definição com que começou.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds segundos';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel =>
+      'Frequência cardíaca do Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Grava a frequência cardíaca de dispositivos como os AirPods Pro 3. Iniciar uma gravação termina então o treino em curso noutra app. Não é usada enquanto estiver ligado um sensor de frequência cardíaca Bluetooth.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Usar a frequência cardíaca do Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Assim é gravada a frequência cardíaca de dispositivos como os AirPods Pro 3. O iOS só o permite enquanto o Endurain executa um treino, o que termina qualquer treino em curso noutra app. Pode alterar esta escolha mais tarde em Definições > Sensores.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Usar';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Não usar';
 
   @override
   String get activityAutoPausedIndicator => 'Em pausa automática';
@@ -978,8 +1004,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Atividades locais';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1060,14 +1086,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mapa da sua localização e do percurso gravado';
 
   @override
-  String get settingsTab => 'Configurações';
+  String get settingsTab => 'Definições';
 
   @override
   String get endurainTrademarkNotice =>
       'Endurain® é uma marca registada de João Vitória Silva';
 
   @override
-  String get settingsScreen => 'Configurações';
+  String get settingsScreen => 'Definições';
 
   @override
   String get settingsSectionAccount => 'Conta';
@@ -1092,7 +1118,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deviceAccessSubtitle =>
-      'Gerencie o acesso à localização e aos dados de saúde';
+      'Gerir o acesso à localização e aos dados de saúde';
 
   @override
   String get deviceAccessLocationSection => 'Localização';
@@ -1117,7 +1143,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deviceAccessBluetoothBlocked =>
-      'Bloqueado nas configurações do sistema';
+      'Bloqueado nas definições do sistema';
 
   @override
   String get deviceAccessBluetoothNotAllowed => 'Não permitido';
@@ -1127,7 +1153,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não disponível neste dispositivo';
 
   @override
-  String get deviceAccessChecking => 'Verificando o acesso…';
+  String get deviceAccessChecking => 'A verificar o acesso…';
 
   @override
   String get deviceAccessLocationServicesOff =>
@@ -1137,7 +1163,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deviceAccessLocationAlways => 'Permitido o tempo todo';
 
   @override
-  String get deviceAccessLocationWhileUsing => 'Permitido ao usar o aplicativo';
+  String get deviceAccessLocationWhileUsing => 'Permitido ao usar a aplicação';
 
   @override
   String get deviceAccessLocationApproximate =>
@@ -1145,7 +1171,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deviceAccessLocationBlocked =>
-      'Bloqueado nas configurações do sistema';
+      'Bloqueado nas definições do sistema';
 
   @override
   String get deviceAccessLocationNotAllowed => 'Não permitido';
@@ -1158,7 +1184,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deviceAccessHealthRequired => 'O Health Connect é necessário';
 
   @override
-  String get deviceAccessHealthSetUp => 'Acesso à saúde configurado';
+  String get deviceAccessHealthSetUp => 'Acesso aos dados de saúde configurado';
 
   @override
   String get deviceAccessHealthNeedsAttention => 'O acesso precisa de atenção';
@@ -1264,11 +1290,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tileServerHostWarningTitle =>
-      'Host do servidor de tiles diferente';
+      'Host do servidor de mosaicos diferente';
 
   @override
   String get tileServerHostWarningMessage =>
-      'O host do servidor de tiles é diferente do host do servidor Endurain. Os tiles serão carregados de um servidor externo. Deseja continuar?';
+      'O host do servidor de mosaicos é diferente do host do servidor Endurain. Os mosaicos serão carregados de um servidor externo. Deseja continuar?';
 
   @override
   String get savedSuccessfully => 'Definições guardadas com sucesso';
@@ -1378,7 +1404,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthSyncScreenTitle => 'Sincronização de saúde';
 
   @override
-  String get healthAccessScreenTitle => 'Acesso à saúde';
+  String get healthAccessScreenTitle => 'Acesso aos dados de saúde';
 
   @override
   String get healthAccessSettingsSubtitle =>
@@ -1469,7 +1495,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String healthSyncImportedCount(int count) {
-    return '$count treino(s) importado(s).';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count treinos importados.',
+      one: '$count treino importado.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1496,7 +1528,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Os treinos mais antigos não são apresentados porque não foi concedido acesso aos dados anteriores no Health Connect. Permita \"Acesso a dados anteriores\" para o Endurain no Health Connect para os importar.';
+      'Podem faltar alguns treinos mais antigos. Se não permitir \"Acesso a dados anteriores\", o Health Connect só partilha treinos a partir de 30 dias antes de ter dado acesso ao Endurain pela primeira vez.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1936,6 +1968,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Sem ritmo';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value por quilómetro';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value por milha';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

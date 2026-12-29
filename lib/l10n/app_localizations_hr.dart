@@ -88,7 +88,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get errorLocalDataFromNewerAppVersion =>
-      'Ove je podatke spremila novija verzija Endurain-a. Ažurirajte aplikaciju da biste ih otvorili.';
+      'Ove je podatke spremila novija verzija Enduraina. Ažurirajte aplikaciju da biste ih otvorili.';
 
   @override
   String get errorAccountDeletionAlreadyPending => 'Ovaj se račun već briše';
@@ -168,7 +168,8 @@ class AppLocalizationsHr extends AppLocalizations {
       'Nije moguće pročitati zdravstvene podatke';
 
   @override
-  String get errorHealthSaveFailed => 'Trening nije moguće spremiti u zdravlje';
+  String get errorHealthSaveFailed =>
+      'Trening nije moguće spremiti u zdravstvene podatke';
 
   @override
   String get errorLoginError => 'Prijava nije uspjela';
@@ -282,6 +283,9 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get errorSecureStorageWriteFailed =>
       'Nije moguće pisati u sigurnu pohranu. Pohrana uređaja možda nije dostupna.';
+
+  @override
+  String get errorSettingSaveFailed => 'Ovu postavku nije moguće spremiti';
 
   @override
   String get errorUnexpectedResponseFormat =>
@@ -883,11 +887,11 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Aplikacija za Wear OS također koristi ovu postavku. Pauzira čim stanete, bez odgode.';
+      'Aplikacija za Wear OS također koristi ovu postavku. Pauzira čim stanete, bez odgode. Automatska pauza radi samo za aktivnosti koje sat podržava. Trening koji je već u tijeku na satu zadržava postavku s kojom je započeo.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Aplikacija za Apple Watch također koristi ove postavke.';
+      'Aplikacija za Apple Watch također koristi ove postavke. Trening koji je već u tijeku na satu zadržava postavku s kojom je započeo.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
@@ -900,6 +904,28 @@ class AppLocalizationsHr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel =>
+      'Puls iz aplikacije Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Snima puls s uređaja kao što su AirPods Pro 3. Pokretanje snimanja tada završava trening koji je u tijeku u drugoj aplikaciji. Ne koristi se dok je povezan Bluetooth senzor pulsa.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Koristiti puls iz aplikacije Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Tako se snima puls s uređaja kao što su AirPods Pro 3. iOS to dopušta samo dok je u Endurainu trening u tijeku, a to završava trening u drugoj aplikaciji. To kasnije možete promijeniti u Postavke > Senzori.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Koristi puls';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Ne koristi';
 
   @override
   String get activityAutoPausedIndicator => 'Automatski pauzirano';
@@ -988,8 +1014,8 @@ class AppLocalizationsHr extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Lokalne aktivnosti';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1228,7 +1254,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get serverProtocol => 'Protokol';
 
   @override
-  String get serverUrlHint => 'https://primjer.com';
+  String get serverUrlHint => 'primjer.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1505,11 +1531,11 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get healthSyncNoRouteHintIos =>
-      'Treninzi na otvorenom bez GPS rute učitavaju se bez karte. Ako aplikacija Zdravlje prikazuje rutu za neki od njih, u aplikaciji Zdravlje otvorite svoj profil, zatim Aplikacije i usluge, odaberite Endurain i uključite Rute treninga.';
+      'Treninzi na otvorenom bez GPS rute prenose se bez karte. Ako aplikacija Zdravlje prikazuje rutu za neki od njih, u aplikaciji Zdravlje otvorite svoj profil, zatim Aplikacije i usluge, odaberite Endurain i uključite Rute treninga.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Stariji treninzi nisu prikazani jer u Health Connectu nije odobren pristup prošlim podacima. Dopustite „Pristup prošlim podacima” za Endurain u Health Connectu da biste ih uvezli.';
+      'Neki stariji treninzi možda nedostaju. Ako ne dopustite „Pristup prošlim podacima”, Health Connect dijeli samo treninge od 30 dana prije nego što ste Endurainu prvi put dali pristup.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1703,7 +1729,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get diagnosticsRemoteEnableSubtitle =>
-      'Šalji izvješća o rušenjima i pogreškama na dijagnostički poslužitelj. Neovisno je o lokalnoj dijagnostici; možeš uključiti oboje, jedno ili ništa.';
+      'Šalji izvješća o rušenjima i pogreškama na dijagnostički poslužitelj. Neovisno je o lokalnoj dijagnostici; možete uključiti oboje, jedno ili ništa.';
 
   @override
   String get diagnosticsRemoteActive => 'Izvješća o rušenju se šalju';
@@ -1940,6 +1966,16 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Nema tempa';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value po kilometru';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value po milji';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

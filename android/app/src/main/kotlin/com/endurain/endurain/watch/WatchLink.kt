@@ -26,6 +26,13 @@ interface WatchLink {
      */
     fun pullPendingHandoffs(inbox: HandoffFileStore)
 
+    /**
+     * Every session the watch still publishes, whether or not this app can
+     * store it. Null when this phone has no Wear service, and so no watch to
+     * tell anything.
+     */
+    fun publishedSessionIds(): List<String>?
+
     /** Tells the watch it may delete its copy of [sessionId]. */
     fun acknowledge(sessionId: String)
 

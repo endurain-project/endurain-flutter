@@ -13,6 +13,7 @@ import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/activity_recording_controller.dart';
 import 'package:endurain/features/activity/controllers/audio_announcement_settings_controller.dart';
 import 'package:endurain/features/activity/controllers/favorite_activity_types_controller.dart';
+import 'package:endurain/features/activity/controllers/finished_recording_controller.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:endurain/features/activity/controllers/split_settings_controller.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
@@ -22,6 +23,7 @@ import 'package:endurain/features/activity/repositories/activity_retention_setti
 import 'package:endurain/features/activity/repositories/audio_announcement_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/favorite_activity_types_repository.dart';
+import 'package:endurain/features/activity/repositories/health_heart_rate_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/repositories/recording_screen_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/split_settings_repository.dart';
@@ -30,14 +32,17 @@ import 'package:endurain/features/activity/repositories/start_countdown_settings
 import 'package:endurain/features/activity/services/activity_finalizer.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
+import 'package:endurain/features/activity/services/activity_upload_file.dart';
 import 'package:endurain/features/activity/services/activity_upload_queue.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
 import 'package:endurain/features/activity/services/audio_announcement_preview_adapter.dart';
+import 'package:endurain/features/activity/services/health_heart_rate_policy.dart';
 import 'package:endurain/features/activity/services/local_activity_file_storage.dart';
 import 'package:endurain/features/activity/services/local_activity_summary_builder.dart';
 import 'package:endurain/features/activity/services/native_activity_recorder_channel.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_adapter.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_publisher.dart';
+import 'package:endurain/features/activity/services/recording_sensor_handoff.dart';
 import 'package:endurain/features/activity/services/start_countdown_platform_adapter.dart';
 import 'package:endurain/features/activity/services/uploaded_activity_metrics_service.dart';
 import 'package:endurain/features/activity/services/uploaded_activity_type_service.dart';
@@ -48,10 +53,9 @@ import 'package:flutter/foundation.dart';
 /// upload queue, the app-lifetime recording controller, and the platform
 /// recorder.
 ///
-/// Also owns the bridge to the sensors feature: it fans the per-kind sensor
-/// streams into the recording pipeline, hands sensors off to the native
-/// recorder on Android, and reconnects them once a recording releases the
-/// handoff. Depends on [AppInfrastructure], [AuthModule], and [SensorsModule].
+/// Also connects the sensors feature to it: maps the per-kind sensor streams
+/// and device ids to the recording pipeline's own kinds, and gives
+/// [sensorHandoff] the sensors to reconnect. Depends on [AppInfrastructure], [AuthModule], and [SensorsModule].
 class ActivityModule {
   ActivityModule({
     required AppInfrastructure infra,
@@ -61,13 +65,15 @@ class ActivityModule {
     Future<void> Function(LocalActivityRecord record)? queueHealthSave,
     Future<bool> Function(String recordId)? isFileStillNeeded,
     Future<void> Function()? onRecordingStored,
+    required Future<bool> Function() canSaveWorkouts,
   }) : _infra = infra,
        _auth = auth,
        _sensors = sensors,
        _reconcileProfile = reconcileProfile,
        _queueHealthSave = queueHealthSave,
        _isFileStillNeeded = isFileStillNeeded,
-       _onRecordingStored = onRecordingStored;
+       _onRecordingStored = onRecordingStored,
+       _canSaveWorkouts = canSaveWorkouts;
 
   final AppInfrastructure _infra;
   final AuthModule _auth;
@@ -85,6 +91,10 @@ class ActivityModule {
   final Future<bool> Function(String recordId)? _isFileStillNeeded;
   final Future<void> Function()? _onRecordingStored;
 
+  /// Whether the health feature may save workouts, the access a workout
+  /// session on the iPhone needs too.
+  final Future<bool> Function() _canSaveWorkouts;
+
   Future<Map<String, dynamic>> _fetchServerActivity(
     String activityId, {
     String? expectedOrigin,
@@ -96,7 +106,11 @@ class ActivityModule {
     expectedProfileId: expectedProfileId,
   );
 
+  /// The files built for uploads, in the temporary directory.
+  late final ActivityUploadFiles uploadFiles = ActivityUploadFiles();
+
   late final ActivityUploadService upload = ActivityUploadService(
+    uploadFiles: uploadFiles,
     uploadFile: _auth.apiClient.uploadFile,
     config: ActivityUploadConfig.fromEndpoints(_infra.endpoints),
     retryPolicy: const ActivityUploadRetryPolicy(maxAttempts: 3),
@@ -201,6 +215,18 @@ class ActivityModule {
   late final AutoPauseSettingsRepository autoPauseSettings =
       AutoPauseSettingsRepository(preferences: _infra.preferences);
 
+  /// Whether recordings on this iPhone read heart rate from Apple Health.
+  late final HealthHeartRatePolicy healthHeartRate = HealthHeartRatePolicy(
+    settings: HealthHeartRateSettingsRepository(
+      preferences: _infra.preferences,
+    ),
+    canReadLive: () async =>
+        defaultTargetPlatform == TargetPlatform.iOS &&
+        await _infra.deviceInfo.iosMajorVersion() >= 26 &&
+        await _canSaveWorkouts(),
+    isSensorConnected: () => _sensors.heartRate.isConnected,
+  );
+
   late final StartCountdownSettingsRepository startCountdownSettings =
       StartCountdownSettingsRepository(preferences: _infra.preferences);
 
@@ -225,6 +251,13 @@ class ActivityModule {
     connectivitySignal: _infra.connectivity.onOnlineChanged,
   );
 
+  /// Decides who holds the sensor links during a recording. Its
+  /// `canReconnectSensors` is the gate of the [SensorsModule].
+  late final RecordingSensorHandoff sensorHandoff = RecordingSensorHandoff(
+    platform: defaultTargetPlatform,
+    reconnectSensors: _sensors.reconnectRemembered,
+  );
+
   /// App-lifetime controller for the active recording session. Owned here so it
   /// survives tab navigation and can be used by non-map screens. Consumers
   /// obtain it from the app scope and must NOT dispose it.
@@ -234,15 +267,19 @@ class ActivityModule {
   ActivityRecordingController _buildRecordingController() {
     final controller = ActivityRecordingController(
       recordingService: createRecordingService(),
-      uploadService: upload,
-      localActivityRepository: localActivities,
-      finalizer: finalizer,
-      retentionSettingsRepository: retentionSettings,
+      finished: FinishedRecordingController(
+        uploadService: upload,
+        repository: localActivities,
+        finalizer: finalizer,
+        retentionSettingsRepository: retentionSettings,
+        isUploadAuthorized: _auth.service.isAuthenticated,
+        onStored: _onRecordingStored,
+        diagnostics: _infra.diagnostics,
+      ),
       autoPauseSettingsRepository: autoPauseSettings,
       recordingScreenSettings: recordingScreenSettings,
-      isUploadAuthorized: _auth.service.isAuthenticated,
+      healthHeartRate: healthHeartRate,
       activeConnectionProfile: _auth.session.getConnectionProfile,
-      diagnostics: _infra.diagnostics,
       liveActivity: RecordingLiveActivityPublisher(
         // The native recorders show it: iOS on its Live Activity, Android in
         // the recording notification.
@@ -251,13 +288,9 @@ class ActivityModule {
             : const UnsupportedRecordingLiveActivityAdapter(),
         diagnostics: _infra.diagnostics,
       ),
-      onRecordingStored: _onRecordingStored,
     );
-    // When a recording ends, the native recorder releases the sensor handoff;
-    // bring the Dart-side sensor links back so they are ready again without the
-    // user reconnecting on the Sensors screen.
     controller.addListener(
-      () => _handleRecordingStatusForSensors(controller.state.status),
+      () => sensorHandoff.onRecordingStatus(controller.state.status),
     );
     return controller;
   }
@@ -288,6 +321,7 @@ class ActivityModule {
           retentionSettingsRepository ?? retentionSettings,
       diagnostics: _infra.diagnostics,
       removeImportProvenance: removeImportProvenance,
+      uploadCompletedSignal: uploadQueue.onDrainCompleted,
     );
   }
 
@@ -314,28 +348,19 @@ class ActivityModule {
     LocationService? locationService,
   }) {
     final loc = locationService ?? _infra.location;
-    final usesNativeHeartRate = usesNativeHeartRateHandoff(
-      defaultTargetPlatform,
-    );
+    final recorderOwnsSensors = sensorHandoff.recorderOwnsSensors;
     final recorder = createLocationRecorder(locationService: loc);
     return ActivityRecordingService(
       diagnostics: _infra.diagnostics,
       locationService: loc,
       recorder: recorder,
       sensorRecorder: switch (recorder) {
-        final ActivitySensorRecorder sensorRecorder when !usesNativeHeartRate =>
+        final ActivitySensorRecorder sensorRecorder when !recorderOwnsSensors =>
           sensorRecorder,
         _ => null,
       },
-      // Only Android hands the sensors off to the native foreground service,
-      // whose FOREGROUND_SERVICE_CONNECTED_DEVICE model must own the single GATT
-      // links. iOS keeps the Dart (universal_ble) connections — alive in the
-      // background during an active recording via the bluetooth-central mode —
-      // and feeds their live streams into the recording pipeline, so the
-      // sensors stay connected and their values are shown live and stamped onto
-      // points.
-      sensorReadings: usesNativeHeartRate ? null : _mergedSensorReadings(),
-      prepareSensorSources: usesNativeHeartRate
+      sensorReadings: recorderOwnsSensors ? null : _mergedSensorReadings(),
+      prepareSensorSources: recorderOwnsSensors
           ? _nativeSensorSourcePreparers()
           : const {},
     );
@@ -376,23 +401,6 @@ class ActivityModule {
     };
   }
 
-  /// Whether the external sensor services may auto-reconnect right now.
-  ///
-  /// Only Android hands sensors off: while a recording is active (or stopping)
-  /// the native recorder owns the BLE links, so reconnecting the Dart side then
-  /// would fight those connections and is suppressed until the recording
-  /// finishes. On iOS and elsewhere the Dart links stay connected throughout, so
-  /// reconnection is always allowed. Passed to [SensorsModule] as its gate.
-  bool canAutoReconnectSensors() {
-    if (!usesNativeHeartRateHandoff(defaultTargetPlatform)) {
-      return true;
-    }
-    final status = recordingController.state.status;
-    return status != ActivityRecordingStatus.recording &&
-        status != ActivityRecordingStatus.paused &&
-        status != ActivityRecordingStatus.stopping;
-  }
-
   /// Whether a recording is active, stopping, or failed and recoverable, so
   /// deleting the local data now would miss the track it is about to store.
   bool hasRecordingInProgress() {
@@ -400,51 +408,5 @@ class ActivityModule {
     return state.isActive ||
         state.status == ActivityRecordingStatus.stopping ||
         state.canRecover;
-  }
-
-  ActivityRecordingStatus? _previousRecordingStatus;
-
-  /// Reconnects the remembered external sensors when a recording leaves the
-  /// phase that owns them (recording/paused/stopping) for a terminal one
-  /// (completed/failed/idle). By this point the native recorder has released the
-  /// BLE links, so the Dart side can reclaim them. No-ops on the non-native
-  /// path, where the links were never handed off.
-  void _handleRecordingStatusForSensors(ActivityRecordingStatus status) {
-    final previous = _previousRecordingStatus;
-    _previousRecordingStatus = status;
-    if (heartRateHandoffReleased(previous, status)) {
-      unawaited(_sensors.reconnectRemembered());
-    }
-  }
-
-  /// Whether [platform] hands the paired sensors off to the native recorder for
-  /// the duration of a recording.
-  ///
-  /// Only Android needs this: its foreground-service model
-  /// (`FOREGROUND_SERVICE_CONNECTED_DEVICE`) owns the single GATT connection, so
-  /// the Dart-side links are released and the native service captures readings.
-  /// iOS and every other platform keep the Dart (universal_ble) connections and
-  /// feed their live streams into the recording pipeline instead.
-  @visibleForTesting
-  static bool usesNativeHeartRateHandoff(TargetPlatform platform) =>
-      platform == TargetPlatform.android;
-
-  /// Whether a recording status transition from [previous] to [current] means
-  /// the native sensor handoff has just been released (the recording left the
-  /// recording/paused/stopping phase for a terminal one).
-  @visibleForTesting
-  static bool heartRateHandoffReleased(
-    ActivityRecordingStatus? previous,
-    ActivityRecordingStatus current,
-  ) {
-    if (previous == null) {
-      return false;
-    }
-    const owningSensor = {
-      ActivityRecordingStatus.recording,
-      ActivityRecordingStatus.paused,
-      ActivityRecordingStatus.stopping,
-    };
-    return owningSensor.contains(previous) && !owningSensor.contains(current);
   }
 }

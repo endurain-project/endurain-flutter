@@ -4,7 +4,9 @@ import android.content.Context
 import android.util.Log
 import com.endurain.endurain.watchlink.HandoffFileStore
 import com.endurain.endurain.watchlink.WatchProtocol
+import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.DataClient
@@ -73,6 +75,15 @@ class DataLayerWatchLink(private val context: Context) : WatchLink {
             storeHandoff(context, published.getValue(sessionId), inbox, rejected)
         }
     }
+
+    override fun publishedSessionIds(): List<String>? =
+        try {
+            items(WatchProtocol.HANDOFF_PATH_PREFIX)
+                .mapNotNull { WatchProtocol.sessionIdFromPath(it.uri.path, WatchProtocol.HANDOFF_PATH_PREFIX) }
+        } catch (error: Exception) {
+            if (!isWearServiceMissing(error)) throw error
+            null
+        }
 
     override fun acknowledge(sessionId: String) {
         val request =
@@ -171,6 +182,25 @@ class DataLayerWatchLink(private val context: Context) : WatchLink {
         }
 
         fun <T> await(task: com.google.android.gms.tasks.Task<T>): T = Tasks.await(task, TIMEOUT_SECONDS, TimeUnit.SECONDS)
+
+        /**
+         * Whether [error] says this phone has no Wear service: no usable Play
+         * Services, or no Wear OS companion app. A service that is only
+         * updating or slow is there, and may still hold sessions.
+         */
+        fun isWearServiceMissing(error: Exception): Boolean {
+            val status = (unwrap(error) as? ApiException)?.status ?: return false
+            return status.statusCode == CommonStatusCodes.API_NOT_CONNECTED &&
+                status.connectionResult?.errorCode in MISSING_SERVICE_ERRORS
+        }
+
+        private val MISSING_SERVICE_ERRORS =
+            setOf(
+                ConnectionResult.API_UNAVAILABLE,
+                ConnectionResult.SERVICE_MISSING,
+                ConnectionResult.SERVICE_DISABLED,
+                ConnectionResult.SERVICE_INVALID,
+            )
 
         private fun unwrap(error: Throwable): Throwable =
             if (error is ExecutionException || error is TimeoutException) error.cause ?: error else error

@@ -79,6 +79,23 @@ final class HandoffFileStore: Sendable {
     func entries() throws -> [Entry] {
         lock.lock()
         defer { lock.unlock() }
+        return try storedEntries()
+    }
+
+    /// Deletes every file, those that name no session included, and returns
+    /// the ids of the sessions that were stored.
+    func removeAll() throws -> [String] {
+        lock.lock()
+        defer { lock.unlock() }
+        let sessionIds = try storedEntries().map { $0.sessionId }
+        if fileManager.fileExists(atPath: directory.path) {
+            try fileManager.removeItem(at: directory)
+        }
+        return sessionIds
+    }
+
+    /// Called with [lock] held.
+    private func storedEntries() throws -> [Entry] {
         guard fileManager.fileExists(atPath: directory.path) else {
             return []
         }
@@ -166,8 +183,7 @@ final class HandoffFileStore: Sendable {
     /// is safe because the phone stores one copy per session and Dart
     /// ignores a session it already has. A file the phone can never accept
     /// would otherwise be resent forever at a fixed rate, so the wait doubles
-    /// with every unacknowledged delivery, up to [maxDelay]. Only
-    /// [pruneSavedBefore] ever drops an unacknowledged workout.
+    /// with every unacknowledged delivery, up to [maxDelay].
     func entriesToTransfer(
         at now: Date = Date(),
         baseDelay: TimeInterval,
@@ -194,16 +210,6 @@ final class HandoffFileStore: Sendable {
     ) -> TimeInterval {
         let doublings = min(max(attempts - 1, 0), 30)
         return min(baseDelay * Double(1 << doublings), maxDelay)
-    }
-
-    /// Drops the entries saved before [date], delivered or not, and returns
-    /// their session ids.
-    func pruneSavedBefore(_ date: Date) -> [String] {
-        let stale = ((try? entries()) ?? []).filter { $0.savedAt < date }
-        for entry in stale {
-            remove(entry.sessionId)
-        }
-        return stale.map { $0.sessionId }
     }
 
     func remove(_ sessionId: String) {

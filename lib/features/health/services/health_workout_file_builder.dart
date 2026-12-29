@@ -46,7 +46,7 @@ class HealthWorkoutFileBuilder {
   }
 
   String _buildGpx(HealthWorkout workout, TrackSamples samples) {
-    final trackType = workout.type.toActivityType().apiValue;
+    final trackType = workout.type.apiValue;
     final points = workout.route.map(_toGpxPoint).toList(growable: false);
     points.forEach(samples.addPoint);
     return buildGpxDocument(
@@ -68,7 +68,7 @@ class HealthWorkoutFileBuilder {
       track.forEach(samples.addTimedPoint);
     }
     return buildTcxDocument(
-      sport: workout.type.toActivityType().tcxSport,
+      sport: workout.type.tcxSport,
       startedAt: workout.startedAt,
       totalTimeSeconds: workout.movingSeconds,
       distanceMeters: workout.distanceMeters ?? 0,

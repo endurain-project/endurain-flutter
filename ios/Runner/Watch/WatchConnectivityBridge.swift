@@ -101,6 +101,14 @@ final class WatchConnectivityBridge: NSObject, WCSessionDelegate, Sendable {
         flushAcknowledgements()
     }
 
+    /// Empties the inbox, sessions Dart cannot read included, and tells the
+    /// watch it may delete its copies.
+    func discardInbox() throws {
+        for sessionId in try inbox.removeAll() {
+            acknowledge(sessionId: sessionId)
+        }
+    }
+
     func pendingAcknowledgements() -> [String] {
         return defaults.stringArray(forKey: Self.pendingAcknowledgementsKey) ?? []
     }

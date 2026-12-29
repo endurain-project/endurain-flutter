@@ -1,3 +1,4 @@
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/core/utils/copy_with.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
@@ -32,9 +33,12 @@ class ActivityRecordingState {
     this.sensorReadings = const {},
     this.isAutoPaused = false,
     this.laps = const [],
+    this.pauses,
+    Object? errorOccurrence,
     RecordedTrack? track,
     int? lastPointElapsedSeconds,
-  }) : track = track ?? RecordedTrack(activityType: activityType),
+  }) : errorOccurrence = lastError == null ? null : errorOccurrence ?? Object(),
+       track = track ?? RecordedTrack(activityType: activityType),
        lastPointElapsedSeconds =
            lastPointElapsedSeconds ?? elapsedDurationSeconds;
 
@@ -50,6 +54,12 @@ class ActivityRecordingState {
   final DateTime? endedAt;
   final String? localActivityId;
   final ActivityRecordingError? lastError;
+
+  /// Tells this occurrence of [lastError] from the next one of the same
+  /// error, so a screen reader hears that trying again failed too. Compared
+  /// by identity: setting an error makes a new one, and [copyWith] calls that
+  /// do not set one keep it.
+  final Object? errorOccurrence;
   final int elapsedDurationSeconds;
 
   /// The newest reading streamed in from each connected sensor, with the
@@ -68,6 +78,10 @@ class ActivityRecordingState {
   /// The Lap presses so far, oldest first; [track] captures its distance at
   /// each of them.
   final List<RecordingLapMark> laps;
+
+  /// When a completed recording was paused, in time order; null when the
+  /// recorder does not tell, and until the recording is completed.
+  final List<TimeSpan>? pauses;
 
   /// The recorded track. The same instance is kept for as long as the track
   /// is unchanged, also across [copyWith] calls that do not replace it, so
@@ -153,6 +167,7 @@ class ActivityRecordingState {
     Map<RecordedSensorKind, ({int value, int elapsedSeconds})>? sensorReadings,
     bool? isAutoPaused,
     List<RecordingLapMark>? laps,
+    List<TimeSpan>? pauses,
     RecordedTrack? track,
     int? lastPointElapsedSeconds,
   }) {
@@ -171,11 +186,13 @@ class ActivityRecordingState {
       lastError: identical(lastError, kUnset)
           ? this.lastError
           : lastError as ActivityRecordingError?,
+      errorOccurrence: identical(lastError, kUnset) ? errorOccurrence : null,
       elapsedDurationSeconds:
           elapsedDurationSeconds ?? this.elapsedDurationSeconds,
       sensorReadings: sensorReadings ?? this.sensorReadings,
       isAutoPaused: isAutoPaused ?? this.isAutoPaused,
       laps: laps ?? this.laps,
+      pauses: pauses ?? this.pauses,
       track: track ?? this.track,
       lastPointElapsedSeconds:
           lastPointElapsedSeconds ?? this.lastPointElapsedSeconds,

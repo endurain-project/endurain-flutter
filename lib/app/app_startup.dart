@@ -85,6 +85,10 @@ class AppStartup {
         details: {'version': context['appVersion']},
       );
 
+    // Before anything reaches a server, which may need one of them. It never
+    // throws.
+    await infra.userCertificates.trustInstalled();
+
     // Before anything reaches the server: a v0.21 server refuses the tokens
     // of a session stored before its upgrade, and the app then clears it.
     // Remember which pre-v0.21 account it was so its local data can follow
@@ -166,10 +170,13 @@ class AppStartup {
     // Reconnect any remembered heart-rate, power, and cadence sensors so they
     // are ready before the user starts recording. Touching each coordinator
     // also starts it listening for Bluetooth becoming ready.
-    unawaited(_services.sensors.reconnectRemembered(withRetries: true));
+    unawaited(_services.sensors.reconnectRemembered(activateBluetooth: true));
     // Run the automatic health imports the platform starts in the background
     // while the app is running on this engine, instead of on a headless one.
     unawaited(_services.health.listenForBackgroundSync());
+    // Save recordings whose save to Health is still pending, asking for access
+    // once if one waits for it: app resume alone would miss a cold launch.
+    unawaited(_services.health.saveQueue.drainAskingForAccess());
     // Pull any workout a paired companion watch finished while the app was
     // not running. Touching the coordinator also starts it listening for
     // watch push events; app resume alone would miss a cold launch.
@@ -184,6 +191,7 @@ class AppStartup {
   Future<void> runHealthBackgroundSync() async {
     final diagnostics = _services.infra.diagnostics;
     await _bestEffort(diagnostics.initialize, _stepTimeout);
+    await _services.infra.userCertificates.trustInstalled();
     final succeeded = await _services.health.runBackgroundSync();
     await _bestEffort(diagnostics.flush, _stepTimeout);
     await _services.health.reportBackgroundSyncFinished(succeeded: succeeded);

@@ -6,6 +6,7 @@ import 'package:endurain/features/activity/screens/audio_announcement_settings_s
 import 'package:endurain/features/activity/screens/auto_pause_settings_screen.dart';
 import 'package:endurain/features/activity/screens/start_countdown_settings_screen.dart';
 import 'package:endurain/features/activity/widgets/activity_recording_overlay.dart';
+import 'package:endurain/features/activity/widgets/health_heart_rate_setting.dart';
 import 'package:endurain/features/auth/screens/login_screen.dart';
 import 'package:endurain/features/health/screens/health_access_screen.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
@@ -81,6 +82,8 @@ void main() {
       services.activity.splitSettingsController.settings,
     );
     expect(overlay.historyBuilder(context), isA<ActivityHistoryScreen>());
+    final startController = overlay.createStartController();
+    addTearDown(startController.dispose);
   });
 
   testWidgets('the login route builds its controller from the auth module', (
@@ -125,7 +128,10 @@ void main() {
       destinations.audioAnnouncements(context),
       isA<AudioAnnouncementSettingsScreen>(),
     );
-    expect(destinations.sensors(context), isA<SensorSettingsScreen>());
+    final sensors = destinations.sensors(context) as SensorSettingsScreen;
+    final heartRate = sensors.heartRateSetting! as HealthHeartRateSetting;
+    final heartRateController = heartRate.createController();
+    addTearDown(heartRateController.dispose);
     expect(destinations.activityHistory(context), isA<ActivityHistoryScreen>());
     expect(destinations.diagnostics(context), isA<DiagnosticsScreen>());
 

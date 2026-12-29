@@ -1,6 +1,9 @@
 package com.endurain.endurain.activity
 
-/** Sizing of the start-countdown warm-up's safety timeout. */
+/**
+ * Sizing of the start-countdown warm-up's safety timeout, mirrored by the
+ * iPhone's `StartCountdownWarmUp`.
+ */
 internal object WarmUpPolicy {
     /**
      * Leak guard for a warm-up nobody ended (Dart died mid-countdown), used

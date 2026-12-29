@@ -121,6 +121,13 @@ struct WatchRecording: Codable, Equatable {
         return !pauses.contains { $0.start <= date && date < $0.end }
     }
 
+    /// The segment the clock was in at [date], or nil when it did not run
+    /// then: each pause that ended later had not yet started its new segment.
+    func segmentIndex(at date: Date) -> Int? {
+        guard isRunning(at: date) else { return nil }
+        return segmentIndex - pauses.filter { date < $0.end }.count
+    }
+
     mutating func noteDistance(_ meters: Double) {
         distanceMeters = meters
     }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:endurain/app/app_services.dart';
@@ -6,6 +7,7 @@ import 'package:endurain/core/config/app_config.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/services/platform/device_info_service.dart';
 import 'package:endurain/core/services/platform/package_info_service.dart';
+import 'package:endurain/core/services/platform/user_certificate_service.dart';
 import 'package:endurain/features/health/services/health_background_sync_adapter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -118,6 +120,34 @@ void main() {
 
     await expectLater(AppStartup(services).prepare(), completes);
     expect(services.infra.diagnostics.isEnabled, isFalse);
+  });
+
+  test('prepare trusts the installed certificates first', () async {
+    // Crash reporting, which may connect to a server, starts together with
+    // the preferences, one of which asks for the device's units.
+    final calls = <String>[];
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    for (final name in [
+      UserCertificateService.channelName,
+      'endurain/device_settings',
+    ]) {
+      final channel = MethodChannel(name);
+      messenger.setMockMethodCallHandler(channel, (_) async {
+        calls.add(name);
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    }
+
+    await AppStartup(
+      AppServices(config: const AppConfig(healthSyncEnabled: false)),
+    ).prepare();
+
+    expect(calls, [
+      UserCertificateService.channelName,
+      'endurain/device_settings',
+    ]);
   });
 
   test('recordUncaughtError records a root-zone error', () async {
@@ -234,6 +264,45 @@ void main() {
           .argSucceeded],
       isA<bool>(),
     );
+  });
+
+  test('runHealthBackgroundSync trusts the installed certificates '
+      'before the sync', () async {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const certificates = MethodChannel(UserCertificateService.channelName);
+    const backgroundSync = MethodChannel(
+      HealthBackgroundSyncChannelContract.channelName,
+    );
+    final asked = Completer<void>();
+    final answer = Completer<Object?>();
+    var reports = 0;
+    messenger
+      ..setMockMethodCallHandler(certificates, (_) {
+        asked.complete();
+        return answer.future;
+      })
+      ..setMockMethodCallHandler(backgroundSync, (call) async {
+        if (call.method == HealthBackgroundSyncChannelContract.reportFinished) {
+          reports++;
+        }
+        return null;
+      });
+    addTearDown(() {
+      messenger
+        ..setMockMethodCallHandler(certificates, null)
+        ..setMockMethodCallHandler(backgroundSync, null);
+    });
+    final services = await servicesWithDiagnostics();
+
+    final run = AppStartup(services).runHealthBackgroundSync();
+    await asked.future.timeout(const Duration(seconds: 2));
+    await pumpEventQueue();
+    expect(reports, 0);
+
+    answer.complete(<String>[]);
+    await run;
+    expect(reports, 1);
   });
 }
 

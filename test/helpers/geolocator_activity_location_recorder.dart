@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/location/location_settings.dart';
+import 'package:endurain/core/models/time_span.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
@@ -135,6 +136,7 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
       status: ActiveActivityStatus.recording,
       resumedAt: resumedAt,
       pausedAt: null,
+      pauses: _pausesEndedAt(session, resumedAt),
       pausedAutomatically: false,
     );
     _session = resumed;
@@ -175,11 +177,45 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
     return marked;
   }
 
+  /// Mirrors the native recorders: the changed setting applies from the next
+  /// fix on, and turning auto-pause off ends an automatic pause.
   @override
-  Future<void> stop() async {
+  Future<void> updateAutoPause(MovementAutoPauseConfig config) async {
+    await _waitForPendingPositions();
+    final session = _session;
+    if (session == null || !session.isActive) {
+      throw StateError('No active session to change auto-pause in.');
+    }
+    final now = _now();
+    final resumes = !config.enabled && session.pausedAutomatically;
+    var updated = session.copyWith(
+      autoPauseEnabled: config.enabled,
+      autoPauseDelaySeconds: config.pauseDelay.inSeconds,
+    );
+    if (resumes) {
+      updated = updated.copyWith(
+        status: ActiveActivityStatus.recording,
+        resumedAt: now,
+        pausedAt: null,
+        pauses: _pausesEndedAt(session, now),
+        pausedAutomatically: false,
+      );
+      _resumedFromPause = true;
+    }
+    _session = updated;
+    _autoPauseDetector = MovementAutoPauseDetector(config: config)
+      ..reset(movementAt: now);
+    await _store.saveSession(updated);
+    if (resumes) {
+      _emit(ActivityRecorderEvent.autoResumed(updated));
+    }
+  }
+
+  @override
+  Future<ActiveActivitySession?> stop() async {
     final session = _session;
     if (session == null) {
-      return;
+      return null;
     }
     await _cancelStream();
     await _waitForPendingPositions();
@@ -188,6 +224,7 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
       status: ActiveActivityStatus.completed,
       elapsedDurationSeconds: _elapsedDurationSeconds(session, endedAt),
       endedAt: endedAt,
+      pauses: _pausesEndedAt(session, endedAt),
     );
     _session = completed;
     await _store.complete(completed);
@@ -196,6 +233,7 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
       DiagnosticsEvents.activityRecorderStopped,
       details: {'segmentCount': completed.currentSegmentIndex + 1},
     );
+    return completed;
   }
 
   @override
@@ -446,6 +484,7 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
       status: ActiveActivityStatus.recording,
       resumedAt: resumedAt,
       pausedAt: null,
+      pauses: _pausesEndedAt(session, resumedAt),
       pausedAutomatically: false,
     );
     _session = resumed;
@@ -469,7 +508,7 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
     // Back-date the pause to when movement last stopped so the stillness delay
     // is not counted as recorded time.
     final anchor = session.resumedAt ?? session.startedAt;
-    var pausedAt = _autoPauseDetector?.lastMovementAt ?? at;
+    var pausedAt = _autoPauseDetector?.stillSince ?? at;
     if (pausedAt.isAfter(at)) {
       pausedAt = at;
     } else if (pausedAt.isBefore(anchor)) {
@@ -553,6 +592,18 @@ class GeolocatorActivityLocationRecorder implements ActivityLocationRecorder {
       ActivitySegmentBreakReason.none ||
       ActivitySegmentBreakReason.pauseResume => false,
     };
+  }
+
+  /// Mirrors the native `SessionTiming.pausesEndedAt`.
+  List<TimeSpan>? _pausesEndedAt(ActiveActivitySession session, DateTime at) {
+    final pausedAt = session.pausedAt;
+    return [
+      ...?session.pauses,
+      if (session.status == ActiveActivityStatus.paused &&
+          pausedAt != null &&
+          at.isAfter(pausedAt))
+        (start: pausedAt, end: at),
+    ];
   }
 
   int _elapsedDurationSeconds(

@@ -288,6 +288,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schreiben in den sicheren Speicher nicht möglich. Der Gerätespeicher ist möglicherweise nicht verfügbar.';
 
   @override
+  String get errorSettingSaveFailed =>
+      'Diese Einstellung konnte nicht gespeichert werden';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Der Server hat eine unerwartete Antwort zurückgegeben';
 
@@ -892,16 +896,38 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Die Wear OS-App nutzt diese Einstellung ebenfalls. Sie pausiert, sobald du stehen bleibst, ohne die Wartezeit.';
+      'Die Wear OS-App nutzt diese Einstellung ebenfalls. Sie pausiert, sobald du stehen bleibst, ohne die Wartezeit. Die automatische Pause funktioniert nur bei Aktivitäten, die die Uhr unterstützt. Ein Training, das auf der Uhr schon läuft, behält die Einstellung, mit der es begonnen hat.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Die Apple Watch-App nutzt diese Einstellungen ebenfalls.';
+      'Die Apple Watch-App nutzt diese Einstellungen ebenfalls. Ein Training, das auf der Uhr schon läuft, behält die Einstellung, mit der es begonnen hat.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds Sekunden';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel =>
+      'Herzfrequenz aus Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Zeichnet die Herzfrequenz von Geräten wie den AirPods Pro 3 auf. Der Start einer Aufzeichnung beendet dann ein laufendes Training in einer anderen App. Wird nicht genutzt, solange ein Bluetooth-Herzfrequenzsensor verbunden ist.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Herzfrequenz aus Apple Health nutzen?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Damit wird die Herzfrequenz von Geräten wie den AirPods Pro 3 aufgezeichnet. iOS erlaubt das nur, während in Endurain ein Training läuft. Das beendet ein laufendes Training in einer anderen App. Du kannst das später unter Einstellungen > Sensoren ändern.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Herzfrequenz nutzen';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Nicht nutzen';
 
   @override
   String get activityAutoPausedIndicator => 'Automatisch pausiert';
@@ -983,8 +1009,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Lokale Aktivitäten';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1229,7 +1255,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get serverProtocol => 'Protokoll';
 
   @override
-  String get serverUrlHint => 'https://beispiel.com';
+  String get serverUrlHint => 'beispiel.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1509,7 +1535,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Ältere Trainings werden nicht angezeigt, weil der Zugriff auf frühere Daten in Health Connect nicht erlaubt wurde. Erlaube „Zugriff auf frühere Daten“ für Endurain in Health Connect, um sie zu importieren.';
+      'Möglicherweise fehlen einige ältere Trainings. Ohne „Zugriff auf frühere Daten“ gibt Health Connect nur Trainings ab 30 Tage vor dem Zeitpunkt frei, an dem du Endurain zum ersten Mal Zugriff gegeben hast.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1572,7 +1598,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get healthSyncRange6Months => 'Letzte 6 Monate';
 
   @override
-  String get healthSyncRangeYear => 'Letztes Jahr';
+  String get healthSyncRangeYear => 'Letzte 12 Monate';
 
   @override
   String get healthSyncRangeAll => 'Gesamter Verlauf';
@@ -1945,6 +1971,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Kein Tempo';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value pro Kilometer';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value pro Meile';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

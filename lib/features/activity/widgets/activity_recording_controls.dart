@@ -108,10 +108,16 @@ class ActivityRecordingControls extends StatelessWidget {
 
     final errorWidgets = <Widget>[
       if (errorMessage != null) ...[
-        Text(
-          errorMessage,
-          style: Theme.of(context).textTheme.bodySmall,
-          textAlign: TextAlign.center,
+        // Announced when it appears: a recording can fail on its own. The key
+        // makes the same error a new node, and so announced, when it returns.
+        Semantics(
+          key: ObjectKey(state.errorOccurrence),
+          liveRegion: true,
+          child: Text(
+            errorMessage,
+            style: Theme.of(context).textTheme.bodySmall,
+            textAlign: TextAlign.center,
+          ),
         ),
         // Only the system settings can grant these.
         if (state.lastError ==
@@ -199,8 +205,9 @@ class ActivityRecordingControls extends StatelessWidget {
             status: uploadStatus,
             error: uploadError,
             onRetry: onRetryUpload,
-            onDone: onDone,
-            onDelete: onDelete,
+            // Both let go of the recorded points, which the save still reads.
+            onDone: completedRecord == null ? null : onDone,
+            onDelete: completedRecord == null ? null : onDelete,
             onViewHistory: onViewHistory,
           ),
           const SizedBox(height: 8),

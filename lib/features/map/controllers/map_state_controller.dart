@@ -20,6 +20,14 @@ class MapStateController extends SafeNotifier {
   bool _initialized = false;
   bool _recordingActive = false;
   bool _appInForeground = true;
+  bool _mapVisible = true;
+
+  /// Whether the map needed positions of its own at the last
+  /// [_syncPositionStream].
+  bool _needsPositions = true;
+
+  /// Whether a [_locateUser] is under way.
+  bool _isLocating = false;
 
   /// Bumped by each [_loadSettings], so a slower earlier read cannot
   /// overwrite the result of a later one.
@@ -67,14 +75,16 @@ class MapStateController extends SafeNotifier {
 
   Future<void> _loadSettings() async {
     final generation = ++_settingsGeneration;
-    final String tileServerUrl;
-    final String? tileAttribution;
+    String tileServerUrl;
+    String? tileAttribution;
     try {
       tileServerUrl = await _mapSettingsRepository.getTileServerUrl();
       tileAttribution = await _mapSettingsRepository.getTileAttribution();
     } catch (_) {
-      // Storage unavailable: keep drawing with the URL already in use.
-      return;
+      // Which server is connected may be unknown too, so the URL in use can
+      // belong to the previous one, which must not see where the user is.
+      tileServerUrl = MapConstants.defaultTileServerUrl;
+      tileAttribution = null;
     }
     if (isDisposed || generation != _settingsGeneration) {
       return;
@@ -87,14 +97,21 @@ class MapStateController extends SafeNotifier {
   Future<void> _loadUserLocation() async {
     _isLoadingLocation = true;
     notify();
+    await _locateUser(mayRequestPermission: true);
+  }
 
+  Future<void> _locateUser({required bool mayRequestPermission}) async {
+    _isLocating = true;
     LocationFix? position;
     try {
-      position = await _locationService.getCurrentPosition();
+      position = await _locationService.getCurrentPosition(
+        mayRequestPermission: mayRequestPermission,
+      );
     } catch (_) {
       // Treated like "no location": the map keeps its default centre.
       position = null;
     } finally {
+      _isLocating = false;
       _isLoadingLocation = false;
     }
 
@@ -117,16 +134,26 @@ class MapStateController extends SafeNotifier {
 
   /// Keeps the position subscription in step with the state that decides
   /// whether it should exist: permission granted, no recording (the native
-  /// recorder owns the durable stream then) and the app in the foreground
-  /// (nothing is drawn in the background, so the GPS would only burn battery).
+  /// recorder owns the durable stream then) and the map on screen (nothing is
+  /// drawn otherwise, so the GPS would only burn battery).
+  ///
+  /// A map that needs positions again but has no location looks for it: the
+  /// user may have allowed or turned on location meanwhile. That never asks
+  /// for permission, which only the first look does.
   void _syncPositionStream() {
     if (isDisposed) {
       return;
     }
-    final shouldRun =
-        _hasLocationPermission && !_recordingActive && _appInForeground;
-    if (!shouldRun) {
+    final neededPositions = _needsPositions;
+    _needsPositions = !_recordingActive && _appInForeground && _mapVisible;
+    if (!_needsPositions) {
       _cancelPositionStream();
+      return;
+    }
+    if (!_hasLocationPermission) {
+      if (!neededPositions && !_isLocating) {
+        unawaited(_locateUser(mayRequestPermission: false));
+      }
       return;
     }
     if (_positionSubscription != null) {
@@ -155,6 +182,8 @@ class MapStateController extends SafeNotifier {
     notify();
   }
 
+  /// Shows no location until the next position. The subscription stays, as the
+  /// platform can deliver again, for example once location is back on.
   void _handlePositionError(Object error, StackTrace stackTrace) {
     _hasLocationPermission = false;
     _isLoadingLocation = false;
@@ -196,6 +225,13 @@ class MapStateController extends SafeNotifier {
   /// when it returns to the foreground (unless a recording is active).
   void setAppInForeground(bool inForeground) {
     _appInForeground = inForeground;
+    _syncPositionStream();
+  }
+
+  /// Pauses the position stream while the map is hidden, by another tab or a
+  /// page over it, and resumes it when the map is back on screen.
+  void setMapVisible(bool visible) {
+    _mapVisible = visible;
     _syncPositionStream();
   }
 

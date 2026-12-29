@@ -12,7 +12,17 @@ final class WorkoutLiveActivityTests: XCTestCase {
     speedLabel: "Pace",
     speedValue: "5:12 /km",
     pausedLabel: "Paused",
-    staleLabel: "Open Endurain to keep recording"
+    staleLabel: "Open Endurain to keep recording",
+    format: WorkoutActivityAttributes.MetricsFormat(
+      maxSpeedMetersPerSecond: 12,
+      showsPace: true,
+      useImperialUnits: false,
+      decimalSeparator: ".",
+      groupingSeparator: ",",
+      shortDistanceTemplate: "{value} m",
+      longDistanceTemplate: "{value} km",
+      speedTemplate: "{value} /km"
+    )
   )
 
   private func session(
@@ -130,7 +140,18 @@ final class WorkoutLiveActivityTests: XCTestCase {
   }
 
   func testMetricsReadEveryChannelArgumentAndRejectAMissingOne() {
+    let format: [String: Any] = [
+      "maxSpeedMetersPerSecond": 12.0,
+      "showsPace": true,
+      "useImperialUnits": false,
+      "decimalSeparator": ".",
+      "groupingSeparator": ",",
+      "shortDistanceTemplate": "{value} m",
+      "longDistanceTemplate": "{value} km",
+      "speedTemplate": "{value} /km",
+    ]
     let arguments: [String: Any] = [
+      "metricsFormat": format,
       "title": "Run",
       "distanceLabel": "Distance",
       "distanceValue": "5.20 km",
@@ -145,6 +166,25 @@ final class WorkoutLiveActivityTests: XCTestCase {
       incomplete.removeValue(forKey: key)
       XCTAssertNil(WorkoutActivityAttributes.Metrics(channelArguments: incomplete), key)
     }
+    for key in format.keys {
+      var incomplete = arguments
+      incomplete["metricsFormat"] = format.filter { $0.key != key }
+      XCTAssertNil(WorkoutActivityAttributes.Metrics(channelArguments: incomplete), key)
+    }
+  }
+
+  /// After an app update, iOS still holds the activity the earlier version
+  /// started, which must stay readable to be updated and ended.
+  func testAnActivityStartedWithoutAFormatIsStillRead() throws {
+    let encoded = try JSONEncoder().encode(metrics)
+    var json = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+    XCTAssertNotNil(json.removeValue(forKey: "format"))
+
+    let decoded = try JSONDecoder().decode(
+      WorkoutActivityAttributes.Metrics.self, from: JSONSerialization.data(withJSONObject: json))
+
+    XCTAssertNil(decoded.format)
+    XCTAssertEqual(decoded.title, "Run")
   }
 
   func testChannelRejectsInvalidLiveActivityArguments() {

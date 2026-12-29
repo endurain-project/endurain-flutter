@@ -287,6 +287,9 @@ class AppLocalizationsGl extends AppLocalizations {
       'Non se pode escribir no almacenamento seguro. É posible que o almacenamento do dispositivo non estea dispoñible.';
 
   @override
+  String get errorSettingSaveFailed => 'Non se puido gardar esta configuración';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'O servidor devolveu unha resposta inesperada';
 
@@ -887,16 +890,38 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'A app de Wear OS tamén usa este axuste. Ponse en pausa en canto te detés, sen a espera.';
+      'A app de Wear OS tamén usa este axuste. Ponse en pausa en canto te detés, sen a espera. A pausa automática só funciona coas actividades que admite o reloxo. Un adestramento que xa está en marcha no reloxo mantén o axuste co que comezou.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'A app do Apple Watch tamén usa estes axustes.';
+      'A app do Apple Watch tamén usa estes axustes. Un adestramento que xa está en marcha no reloxo mantén o axuste co que comezou.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds segundos';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel =>
+      'Frecuencia cardíaca de Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Grava a frecuencia cardíaca de dispositivos como os AirPods Pro 3. Ao iniciar unha gravación, remata o adestramento en marcha noutra app. Non se usa mentres haxa conectado un sensor de frecuencia cardíaca Bluetooth.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Usar a frecuencia cardíaca de Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Así grávase a frecuencia cardíaca de dispositivos como os AirPods Pro 3. iOS só o permite mentres Endurain executa un adestramento, e iso remata calquera adestramento en marcha noutra app. Podes cambialo máis adiante en Configuración > Sensores.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Usar';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Non usar';
 
   @override
   String get activityAutoPausedIndicator => 'En pausa automática';
@@ -977,8 +1002,8 @@ class AppLocalizationsGl extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Actividades locais';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1220,7 +1245,7 @@ class AppLocalizationsGl extends AppLocalizations {
   String get serverProtocol => 'Protocolo';
 
   @override
-  String get serverUrlHint => 'https://exemplo.com';
+  String get serverUrlHint => 'exemplo.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1501,7 +1526,7 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Non se amosan os adestramentos máis antigos porque non se concedeu acceso aos datos anteriores en Health Connect. Permite «Acceso a datos anteriores» para Endurain en Health Connect para importalos.';
+      'É posible que falten algúns adestramentos máis antigos. Se non permites «Acceso a datos anteriores», Health Connect só comparte os adestramentos a partir de 30 días antes de que lle deses acceso a Endurain por primeira vez.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1941,6 +1966,16 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Sen ritmo';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value por quilómetro';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value por milla';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

@@ -31,7 +31,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain benötigt Ihren genauen Standort, um eine präzise Route Ihres Trainings aufzuzeichnen."
+            "value" : "Endurain benötigt deinen genauen Standort, um eine präzise Route deines Trainings aufzuzeichnen."
           }
         },
         "el" : {
@@ -55,7 +55,7 @@
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain vajab sinu täpset asukohta, et salvestada sinu treeningu täpne marsruut."
+            "value" : "Endurain vajab teie täpset asukohta, et salvestada teie treeningu täpne marsruut."
           }
         },
         "fi" : {
@@ -85,7 +85,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az Endurainnek szüksége van a pontos tartózkodási helyedre, hogy pontosan rögzíthesse az edzésed útvonalát."
+            "value" : "Az Endurainnek szüksége van a pontos tartózkodási helyére, hogy pontosan rögzíthesse az edzése útvonalát."
           }
         },
         "it" : {
@@ -139,7 +139,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain are nevoie de locația ta precisă pentru a înregistra un traseu exact al antrenamentului tău."
+            "value" : "Endurain are nevoie de locația dvs. precisă pentru a înregistra un traseu exact al antrenamentului dvs."
           }
         },
         "sk" : {
@@ -222,7 +222,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain liest Ihre Trainings und deren Routen, um sie zu importieren, Ihre Herzfrequenz während einer Aufzeichnung, ohne sie doppelt zu speichern, sowie Distanz und verbrannte Energie, um sie live auf der Apple Watch anzuzeigen."
+            "value" : "Endurain liest deine Trainings und deren Routen, um sie zu importieren, deine Herzfrequenz während einer Aufzeichnung, ohne sie doppelt zu speichern, sowie Distanz und verbrannte Energie, um sie live auf der Apple Watch anzuzeigen."
           }
         },
         "el" : {
@@ -413,7 +413,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain speichert Ihre aufgezeichneten Trainings mit Route, Distanz, Herzfrequenz und verbrannter Energie in Health."
+            "value" : "Endurain speichert deine aufgezeichneten Trainings mit Route, Distanz, Herzfrequenz und verbrannter Energie in Health."
           }
         },
         "el" : {
@@ -437,7 +437,7 @@
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain salvestab teie salvestatud treeningud rakendusse Tervis koos marsruudi, vahemaa, pulsi ja kulutatud energiaga."
+            "value" : "Endurain salvestab teie salvestatud treeningud rakendusse Health koos marsruudi, vahemaa, pulsi ja kulutatud energiaga."
           }
         },
         "fi" : {
@@ -521,7 +521,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain salvează în Sănătate antrenamentele pe care le înregistrezi, cu traseul, distanța, pulsul și energia consumată."
+            "value" : "Endurain salvează în Sănătate antrenamentele pe care le înregistrați, cu traseul, distanța, pulsul și energia consumată."
           }
         },
         "sk" : {
@@ -604,7 +604,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain zeichnet Ihre Route bei Trainings im Freien auf, damit sie auf Ihren Endurain-Server hochgeladen werden kann."
+            "value" : "Endurain zeichnet deine Route bei Trainings im Freien auf, damit sie auf deinen Endurain-Server hochgeladen werden kann."
           }
         },
         "el" : {

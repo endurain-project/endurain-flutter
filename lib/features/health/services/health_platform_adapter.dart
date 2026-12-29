@@ -1,4 +1,5 @@
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_changes.dart';
@@ -20,14 +21,9 @@ abstract class HealthPlatformAdapter {
   /// [HealthWorkout.routeWithheld].
   int get routeConsentDeniedCount;
 
-  /// Whether the last read could not reach data older than the platform's
-  /// always-readable history window, because access to that history is
-  /// unavailable or was declined (Health Connect without
-  /// `READ_HEALTH_DATA_HISTORY`).
-  ///
-  /// When `true`, windows further back return nothing, so callers stop paging
-  /// back rather than prompting again for every older page.
-  bool get historyAccessDeclined;
+  /// Whether the platform kept older workouts from the last read. Once it is
+  /// [HealthHistoryLimit.reached], windows further back return nothing.
+  HealthHistoryLimit get historyLimit;
 
   /// Returns the current availability of the health platform SDK.
   ///
@@ -46,7 +42,8 @@ abstract class HealthPlatformAdapter {
   ///
   /// [start] and [end] are inclusive UTC timestamps defining the lookback
   /// window. Returns an empty list when no workouts are found or when health
-  /// sync is unavailable.
+  /// sync is unavailable. Never asks the user for access; [historyLimit] tells
+  /// whether older workouts may be missing.
   ///
   /// Route data (GPS track points) is fetched and merged into each
   /// [HealthWorkout.route] where available, and each workout keeps its heart
@@ -93,6 +90,19 @@ abstract class HealthPlatformAdapter {
   /// Throws [AppException] with [AppErrorCode.healthUnavailable] when the
   /// health platform is missing.
   Future<bool> requestBackgroundReadAccess();
+
+  /// Whether Health Connect lets the app read past data
+  /// (`READ_HEALTH_DATA_HISTORY`), without asking the user anything.
+  ///
+  /// HealthKit has no such permission.
+  Future<bool> hasHistoryAccess();
+
+  /// Like [hasHistoryAccess], but asks the user for access to past data when
+  /// it can be granted and is not yet.
+  ///
+  /// Throws [AppException] with [AppErrorCode.healthUnavailable] when the
+  /// health platform is missing.
+  Future<bool> requestHistoryAccess();
 }
 
 /// [HealthPlatformAdapter] implementation for platforms where health sync is
@@ -108,7 +118,7 @@ class UnsupportedHealthPlatformAdapter implements HealthPlatformAdapter {
   int get routeConsentDeniedCount => 0;
 
   @override
-  bool get historyAccessDeclined => false;
+  HealthHistoryLimit get historyLimit => HealthHistoryLimit.none;
 
   @override
   Future<HealthSdkStatus> getSdkStatus() async => HealthSdkStatus.unsupported;
@@ -136,4 +146,10 @@ class UnsupportedHealthPlatformAdapter implements HealthPlatformAdapter {
 
   @override
   Future<bool> requestBackgroundReadAccess() async => false;
+
+  @override
+  Future<bool> hasHistoryAccess() async => false;
+
+  @override
+  Future<bool> requestHistoryAccess() async => false;
 }

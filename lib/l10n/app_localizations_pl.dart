@@ -169,7 +169,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get errorHealthSaveFailed =>
-      'Nie udało się zapisać treningu w zdrowiu';
+      'Nie udało się zapisać treningu w danych zdrowotnych';
 
   @override
   String get errorLoginError => 'Nie udało się zalogować';
@@ -283,6 +283,9 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get errorSecureStorageWriteFailed =>
       'Nie można zapisać w bezpiecznym magazynie. Magazyn urządzenia może być niedostępny.';
+
+  @override
+  String get errorSettingSaveFailed => 'Nie udało się zapisać tego ustawienia';
 
   @override
   String get errorUnexpectedResponseFormat =>
@@ -886,16 +889,37 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Aplikacja na Wear OS też korzysta z tego ustawienia. Wstrzymuje się, gdy tylko się zatrzymasz, bez opóźnienia.';
+      'Aplikacja na Wear OS też korzysta z tego ustawienia. Wstrzymuje się, gdy tylko się zatrzymasz, bez opóźnienia. Automatyczna pauza działa tylko w aktywnościach obsługiwanych przez zegarek. Trening, który już trwa na zegarku, zachowuje ustawienie, z którym się rozpoczął.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Aplikacja na Apple Watch też korzysta z tych ustawień.';
+      'Aplikacja na Apple Watch też korzysta z tych ustawień. Trening, który już trwa na zegarku, zachowuje ustawienie, z którym się rozpoczął.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds s';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel => 'Tętno z Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Nagrywa tętno z urządzeń takich jak AirPods Pro 3. Rozpoczęcie nagrywania kończy wtedy trening trwający w innej aplikacji. Nieużywane, gdy połączony jest czujnik tętna Bluetooth.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Używać tętna z Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'W ten sposób nagrywane jest tętno z urządzeń takich jak AirPods Pro 3. iOS pozwala na to tylko wtedy, gdy w Endurain trwa trening, a to kończy trening trwający w innej aplikacji. Możesz to później zmienić w Ustawienia > Czujniki.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Używaj tętna';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Nie używaj';
 
   @override
   String get activityAutoPausedIndicator => 'Automatycznie wstrzymano';
@@ -977,8 +1001,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Lokalne aktywności';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1222,7 +1246,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get serverProtocol => 'Protokół';
 
   @override
-  String get serverUrlHint => 'https://przyklad.com';
+  String get serverUrlHint => 'przyklad.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1505,7 +1529,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Starsze treningi nie są wyświetlane, ponieważ nie przyznano dostępu do wcześniejszych danych w Health Connect. Aby je zaimportować, zezwól aplikacji Endurain na „Dostęp do wcześniejszych danych” w Health Connect.';
+      'Może brakować niektórych starszych treningów. Jeśli nie zezwolisz na „Dostęp do wcześniejszych danych”, Health Connect udostępnia tylko treningi od 30 dni przed pierwszym przyznaniem dostępu aplikacji Endurain.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1943,6 +1967,16 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Brak tempa';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value na kilometr';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value na milę';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

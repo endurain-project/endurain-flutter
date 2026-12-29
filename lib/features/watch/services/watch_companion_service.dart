@@ -114,9 +114,9 @@ class WatchCompanionService {
   /// more pass once it finishes; the returned summary covers both passes.
   Future<WatchSyncSummary> syncPendingSessions() => _syncFlight.run();
 
-  /// Acknowledges every pending handoff without storing it, so neither the
-  /// phone nor the watch keeps those sessions. Used when the user deletes the
-  /// local data at sign-out.
+  /// Discards every pending handoff without storing it, those this app
+  /// version cannot read included, so neither the phone nor the watch keeps
+  /// those sessions. Used when the user deletes the local data at sign-out.
   ///
   /// Runs after a sync pass in progress, so whatever that pass stored is
   /// already in the local activities the caller deletes next. A watch out of
@@ -125,12 +125,7 @@ class WatchCompanionService {
   /// Unlike [syncPendingSessions], a transport failure is thrown, so the
   /// caller can report that some sessions were not discarded.
   Future<void> discardPendingSessions() {
-    return _inboxWork.run(() async {
-      final handoffs = await _transport.drainPendingHandoffs();
-      for (final handoff in handoffs) {
-        await _transport.acknowledgeHandoff(handoff.sessionId);
-      }
-    });
+    return _inboxWork.run(_transport.discardHandoffs);
   }
 
   Future<WatchSyncSummary> _runSync() async {
@@ -138,16 +133,16 @@ class WatchCompanionService {
       return const WatchSyncSummary();
     }
 
-    final handoffs = await _drainHandoffs();
+    final paths = await _pendingHandoffs();
     // Nothing pending (which includes every build and platform without a
     // watch transport): stay silent so each app resume does not add empty
     // breadcrumbs to diagnostics and crash reports.
-    if (handoffs == null || handoffs.isEmpty) {
+    if (paths == null || paths.isEmpty) {
       return const WatchSyncSummary();
     }
     _diagnostics.recordBreadcrumbSync(
       DiagnosticsEvents.watchSyncStarted,
-      details: {'pending': handoffs.length},
+      details: {'pending': paths.length},
     );
 
     var ingested = 0;
@@ -155,7 +150,21 @@ class WatchCompanionService {
     var skipped = 0;
     var deferred = 0;
     var failed = 0;
-    for (final handoff in handoffs) {
+    // One session is stored before the next is read: the waiting ones together
+    // may not fit in memory.
+    for (final path in paths) {
+      final WatchSessionHandoff? handoff;
+      try {
+        handoff = await _transport.readHandoff(path);
+      } catch (error) {
+        _recordFailure(error);
+        failed++;
+        continue;
+      }
+      if (handoff == null) {
+        deferred++;
+        continue;
+      }
       final result = await _ingestionService.ingest(handoff);
       switch (result.outcome) {
         case WatchIngestionOutcome.ingested:
@@ -243,9 +252,9 @@ class WatchCompanionService {
 
   /// Returns `null` when the transport could not be read, so the caller can
   /// leave every handoff queued for the next pass.
-  Future<List<WatchSessionHandoff>?> _drainHandoffs() async {
+  Future<List<String>?> _pendingHandoffs() async {
     try {
-      return await _transport.drainPendingHandoffs();
+      return await _transport.pendingHandoffs();
     } catch (error) {
       _recordFailure(error);
       return null;

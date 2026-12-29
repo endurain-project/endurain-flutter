@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Güvenli depolamadan silinemiyor. Cihaz depolamanız kullanılamıyor olabilir.",
   "errorSecureStorageReadFailed": "Güvenli depolamadan okunamıyor. Cihaz depolamanız kullanılamıyor olabilir.",
   "errorSecureStorageWriteFailed": "Güvenli depolamaya yazılamıyor. Cihaz depolamanız kullanılamıyor olabilir.",
+  "errorSettingSaveFailed": "Bu ayar kaydedilemedi",
   "errorUnexpectedResponseFormat": "Sunucu beklenmeyen bir yanıt döndürdü",
   "errorUnsupportedHttpMethod": "Desteklenmeyen HTTP yöntemi",
   "errorUnsupportedHttpMethodWithDetails": "Desteklenmeyen HTTP yöntemi: {details}",
@@ -207,7 +208,7 @@
   "activityTypeWindsurf": "Rüzgâr sörfü",
   "activityTypeOpenWaterSwimming": "Açık su yüzme",
   "activityTypeAlpineSki": "Alp kayağı",
-  "activityTypeNordicSki": "Kayakla kros",
+  "activityTypeNordicSki": "Kayaklı koşu",
   "activityTypeSnowboard": "Snowboard",
   "activityTypeIceSkate": "Buz pateni",
   "activityTypeInlineSkating": "Paten",
@@ -235,9 +236,15 @@
   "activityAutoPauseToggleLabel": "Otomatik duraklat",
   "activityAutoPauseToggleDescription": "Hareket etmeyi bıraktığınızda kayıt otomatik olarak duraklatılır ve tekrar hareket etmeye başladığınızda devam eder.",
   "activityAutoPauseDelayHelperText": "Duraklatmadan önce hareketsiz geçecek süreyi seçin.",
-  "activityAutoPauseWearOsNote": "Wear OS uygulaması da bu ayarı kullanır. Durduğunuz anda, gecikme olmadan duraklatır.",
-  "activityAutoPauseAppleWatchNote": "Apple Watch uygulaması da bu ayarları kullanır.",
+  "activityAutoPauseWearOsNote": "Wear OS uygulaması da bu ayarı kullanır. Durduğunuz anda, gecikme olmadan duraklatır. Otomatik duraklatma yalnızca saatin desteklediği etkinliklerde çalışır. Saatte zaten devam eden bir antrenman, başladığı ayarı korur.",
+  "activityAutoPauseAppleWatchNote": "Apple Watch uygulaması da bu ayarları kullanır. Saatte zaten devam eden bir antrenman, başladığı ayarı korur.",
   "activityAutoPauseDelayOptionLabel": "{seconds} saniye",
+  "activityHealthHeartRateToggleLabel": "Apple Sağlık'tan nabız",
+  "activityHealthHeartRateToggleDescription": "AirPods Pro 3 gibi aygıtlardan nabzı kaydeder. Bu durumda kayıt başlatmak, başka bir uygulamada devam eden antrenmanı bitirir. Bluetooth nabız sensörü bağlıyken kullanılmaz.",
+  "activityHealthHeartRateQuestionTitle": "Apple Sağlık'taki nabız kullanılsın mı?",
+  "activityHealthHeartRateQuestionMessage": "Böylece AirPods Pro 3 gibi aygıtlardan nabız kaydedilir. iOS buna yalnızca Endurain bir antrenman yürütürken izin verir ve bu, başka bir uygulamada devam eden antrenmanı bitirir. Bunu daha sonra Ayarlar > Sensörler bölümünden değiştirebilirsiniz.",
+  "activityHealthHeartRateQuestionAccept": "Nabzı kullan",
+  "activityHealthHeartRateQuestionDecline": "Kullanma",
   "activityAutoPausedIndicator": "Otomatik duraklatıldı",
   "activityPausedIndicator": "Duraklatıldı",
   "activityLiveActivityStale": "Kayda devam etmek için Endurain'i açın",
@@ -260,7 +267,7 @@
   "activityHistoryLoadFailed": "Yerel etkinlikler yüklenemedi.",
   "activityHistoryRefresh": "Yenile",
   "activityHistoryLocalActivities": "Yerel etkinlikler",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Süre: {duration}",
   "activityHistoryDistance": "Mesafe: {distance}",
   "activityHistoryUploadStatus": "Yükleme: {status}",
@@ -307,7 +314,7 @@
   "notConfigured": "Yapılandırılmadı",
   "notLoggedIn": "Oturum açılmadı",
   "serverUrl": "Sunucu URL'si",
-  "serverUrlHint": "https://ornek.com",
+  "serverUrlHint": "ornek.com",
   "loginDiscoveredServer": "{url} adresinde oturum açılıyor",
   "warnHttpServerUrlTitle": "Güvenli olmayan bağlantı",
   "warnHttpServerUrlMessage": "Bu sunucu URL'si düz HTTP kullanıyor. Oturum açma bilgileriniz ve verileriniz şifrelenmeden iletilecek. Yalnızca riski anlıyor ve kabul ediyorsanız devam edin.",
@@ -356,7 +363,7 @@
   "errorHealthPermissionDenied": "Sağlık verilerine erişim reddedildi",
   "errorHealthUnavailable": "Sağlık verileri bu cihazda kullanılamıyor",
   "errorHealthReadFailed": "Sağlık verileri okunamadı",
-  "errorHealthSaveFailed": "Antrenman sağlığa kaydedilemedi",
+  "errorHealthSaveFailed": "Antrenman Sağlık verilerine kaydedilemedi",
   "healthSyncSettingsTitle": "Sağlık senkronizasyonu",
   "healthSyncSettingsSubtitle": "Sağlık platformunuzdan antrenmanları içe aktarın",
   "healthSyncScreenTitle": "Sağlık senkronizasyonu",
@@ -380,8 +387,8 @@
   "healthSyncStopImportingMessage": "Otomatik içe aktarma kapanır ve bu telefon bu sunucu için hangi antrenmanları içe aktardığını unutur. İçe aktarılan etkinlikler geçmişinizde kalır ve Endurain sağlık verilerine erişimini korur.",
   "healthSyncBadgeNonImportable": "İçe aktarılamaz",
   "healthSaveToggleLabel": "Kayıtları kaydet",
-  "healthSaveToggleDescriptionIos": "Bu iPhone'da kaydettiğin her antrenman rotası, mesafesi ve nabzıyla birlikte Apple Sağlık'a eklenir. Apple Watch kendi antrenmanlarını kendisi kaydeder.",
-  "healthSaveToggleDescriptionAndroid": "Bu telefonda veya Wear OS saatinde kaydettiğin her antrenman rotası, mesafesi ve nabzıyla birlikte Health Connect'e eklenir.",
+  "healthSaveToggleDescriptionIos": "Bu iPhone'da kaydettiğiniz her antrenman rotası, mesafesi ve nabzıyla birlikte Apple Sağlık'a eklenir. Apple Watch kendi antrenmanlarını kendisi kaydeder.",
+  "healthSaveToggleDescriptionAndroid": "Bu telefonda veya Wear OS saatinizde kaydettiğiniz her antrenman rotası, mesafesi ve nabzıyla birlikte Health Connect'e eklenir.",
   "healthSaveAccessMissing": "Endurain'in antrenman kaydetme izni yok.",
   "deviceAccessTitle": "Cihaz erişimi",
   "deviceAccessSubtitle": "Konum ve sağlık verilerine erişimi yönetin",
@@ -430,7 +437,7 @@
   "healthAccessBlockedMessage": "Erişim iki kez reddedildikten sonra Health Connect sormayı bırakır. Endurain'in antrenmanları, rotaları, mesafeyi ve nabzı kaydetmesine ve okumasına izin vermek için Health Connect'i açın.",
   "healthAccessOpenHealthConnect": "Health Connect'i aç",
   "healthSyncNoRouteHintIos": "GPS rotası olmayan açık hava antrenmanları haritasız yüklenir. Sağlık uygulaması bunlardan biri için bir rota gösteriyorsa Sağlık uygulamasında profilinizi açın, ardından Uygulamalar ve Hizmetler'e gidin, Endurain'i seçin ve Antrenman Rotaları'nı açın.",
-  "healthSyncHistoryAccessGuidance": "Health Connect'te geçmiş verilere erişim izni verilmediği için eski antrenmanlar gösterilmiyor. İçe aktarmak için Health Connect'te Endurain'e \"Geçmiş verilere erişim\" izni verin.",
+  "healthSyncHistoryAccessGuidance": "Bazı eski antrenmanlar eksik olabilir. \"Geçmiş verilere erişim\" izni vermezseniz Health Connect yalnızca Endurain'e ilk kez erişim verdiğiniz tarihten 30 gün öncesinden itibaren olan antrenmanları paylaşır.",
   "healthSyncHistoryAccessGuidanceIos": "Endurain yalnızca Sağlık'taki yakın geçmişinizi okuyabildiği için eski antrenmanlar gösterilmiyor. Bunları içe aktarmak için Sağlık uygulamasını açın, profil resminize, ardından Uygulamalar ve Hizmetler'e dokunun, Endurain'i seçin ve tüm geçmişinizi okumasına izin verin.",
   "healthSyncReviewAccess": "Erişimi incele",
   "healthSyncViewAvailable": "Mevcut",
@@ -622,7 +629,7 @@
   "@audioAnnouncementsSubtitle": {
     "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
   },
-  "audioAnnouncementsMasterSwitch": "Aktivite ilerlemesini duyur",
+  "audioAnnouncementsMasterSwitch": "Etkinlik ilerlemesini duyur",
   "@audioAnnouncementsMasterSwitch": {
     "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
   },
@@ -686,7 +693,7 @@
   "@audioAnnouncementsPreview": {
     "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsPreviewUnavailable": "Anons önizlemesi bu cihazda kullanılamıyor",
+  "audioAnnouncementsPreviewUnavailable": "Duyuru önizlemesi bu cihazda kullanılamıyor",
   "@audioAnnouncementsPreviewUnavailable": {
     "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
   },
@@ -738,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Tempo yok",
+  "audioAnnouncementsPacePerKilometer": "kilometre başına {value}",
+  "audioAnnouncementsPacePerMile": "mil başına {value}",
   "audioAnnouncementsSpokenLap": "Tur {lap}. Süre {duration}. Mesafe {distance}. {lapMetric}."
 }

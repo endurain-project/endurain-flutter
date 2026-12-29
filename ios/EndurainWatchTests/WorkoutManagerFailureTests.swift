@@ -27,6 +27,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
     /// How many times the user was told a workout ended early.
     private var endedEarlyNotices = 0
 
+    private var locationManager = FakeLocationManager()
     private var directory: URL!
     private var outbox: HandoffFileStore!
     private var defaults: UserDefaults!
@@ -51,12 +52,13 @@ final class WorkoutManagerFailureTests: XCTestCase {
     }
 
     private func makeManager(endTimeout: Duration) -> WorkoutManager {
-        let glance = WorkoutGlanceStore(defaults: defaults) {}
+        let glance = WorkoutGlanceStore(defaults: defaults, directory: directory.appendingPathComponent("glance")) {}
         store = WatchRecordingStore(directory: directory.appendingPathComponent("recording", isDirectory: true))
         return WorkoutManager(
             store: store,
             glance: glance,
             phoneLink: PhoneLink(outbox: outbox, defaults: defaults, glance: glance),
+            location: WorkoutLocationSource(manager: locationManager),
             endTimeout: endTimeout,
             saveInterrupted: { [unowned self] recording, _, _ in
                 // The iPhone's copy is safe before HealthKit is asked.
@@ -114,6 +116,91 @@ final class WorkoutManagerFailureTests: XCTestCase {
         while Date() < deadline {
             if case .finished = manager.phase { return }
             try? await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
+    private func fix(at date: Date, speed: CLLocationSpeed = 3) -> CLLocation {
+        return CLLocation(
+            coordinate: CLLocationCoordinate2D(latitude: 41, longitude: -8.6),
+            altitude: 0,
+            horizontalAccuracy: 5,
+            verticalAccuracy: -1,
+            course: 0,
+            speed: speed,
+            timestamp: date
+        )
+    }
+
+    // As on Wear OS (`aFixCountsByWhenItWasTakenNotWhenItArrived`).
+    func testAFixFromBeforeAPauseIsKeptWhenItArrivesDuringThePause() throws {
+        try attachSession(phase: .running)
+        let start = try XCTUnwrap(manager.recording).startedAt
+        func at(_ second: TimeInterval) -> Date { start.addingTimeInterval(second) }
+
+        manager.record([fix(at: at(10))])
+        manager.handle(state: .paused, date: at(20), from: sessionId)
+        manager.record([fix(at: at(15)), fix(at: at(25))])
+        manager.handle(state: .running, date: at(30), from: sessionId)
+        manager.record([fix(at: at(28)), fix(at: at(35))])
+
+        XCTAssertEqual(manager.route.points.map { $0.timestamp }, [at(10), at(15), at(35)])
+        XCTAssertEqual(manager.route.points.map { $0.segmentIndex }, [0, 0, 1])
+    }
+
+    /// HealthKit reports the resume a moment after the fix that caused it.
+    func testAnAutomaticResumeStartsAtTheFixThatShowedTheMovement() throws {
+        try attachSession(phase: .running)
+        let start = try XCTUnwrap(manager.recording).startedAt
+        func at(_ second: TimeInterval) -> Date { start.addingTimeInterval(second) }
+        manager.autoPause = WorkoutAutoPause(
+            settings: WatchAutoPauseSettings(enabled: true, delaySeconds: 5),
+            now: start
+        )
+        manager.record([fix(at: at(10))])
+        manager.awaitingAutomaticTransition = true
+        manager.handle(state: .paused, date: at(20), from: sessionId)
+        XCTAssertEqual(manager.recording?.pausedAutomatically, true)
+
+        manager.record([fix(at: at(30)), fix(at: at(31)), fix(at: at(32))])
+        XCTAssertTrue(manager.awaitingAutomaticTransition)
+        manager.handle(state: .running, date: at(32.6), from: sessionId)
+
+        XCTAssertEqual(manager.route.points.map { $0.timestamp }, [at(10), at(32)])
+        XCTAssertEqual(manager.route.points.map { $0.segmentIndex }, [0, 1])
+        let pause = try XCTUnwrap(manager.recording?.pauses.first)
+        // The detector times stillness in whole milliseconds.
+        XCTAssertEqual(pause.start.timeIntervalSince(at(10)), 0, accuracy: 0.001)
+        XCTAssertEqual(pause.end, at(32))
+    }
+
+    func testAPauseReportedWhileEndingDoesNotReopenTheWorkout() async throws {
+        try attachSession(phase: .ending)
+
+        manager.handle(state: .paused, date: Date(), from: sessionId)
+
+        XCTAssertEqual(manager.phase, .ending)
+        // The clock still stops where HealthKit paused it.
+        XCTAssertEqual(manager.recording?.isPaused, true)
+
+        manager.handle(state: .ended, date: Date(), from: sessionId)
+        await waitForFinished()
+
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertNil(manager.errorMessage)
+        XCTAssertEqual(endedEarlyNotices, 0)
+    }
+
+    func testAPauseOrEndWhileCollectionBeginsStands() throws {
+        for (phase, expected) in [
+            (WorkoutManager.Phase.starting, WorkoutManager.Phase.running),
+            (.paused, .paused),
+            (.ending, .ending)
+        ] {
+            try attachSession(phase: phase)
+
+            manager.collectionBegan(at: Date())
+
+            XCTAssertEqual(manager.phase, expected)
         }
     }
 
@@ -204,6 +291,87 @@ final class WorkoutManagerFailureTests: XCTestCase {
         XCTAssertEqual(queuedCount(), 1)
     }
 
+    private static let stopped = String(localized: "The workout session stopped unexpectedly.")
+    private static let endedByAnotherApp = String(localized: "Another app started a workout, which ended this one.")
+
+    func testAWorkoutAnotherAppEndsSaysSoAndNotifies() async throws {
+        try attachSession(phase: .running)
+
+        await manager.handleSessionFailure(HKError(.errorAnotherWorkoutSessionStarted), from: sessionId)
+
+        guard case .finished = manager.phase else {
+            return XCTFail("expected a finished workout, got \(manager.phase)")
+        }
+        XCTAssertEqual(manager.errorMessage, Self.endedByAnotherApp)
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertEqual(endedEarlyNotices, 1)
+    }
+
+    func testAnotherAppsWorkoutDuringTheCountdownSaysSo() async throws {
+        let session = try manager.preparation.prepare(.run).session
+        manager.phase = .countingDown(endsAt: Date().addingTimeInterval(10))
+
+        await manager.handleSessionFailure(
+            HKError(.errorAnotherWorkoutSessionStarted),
+            from: ObjectIdentifier(session)
+        )
+
+        XCTAssertEqual(manager.phase, .idle)
+        XCTAssertEqual(manager.errorMessage, Self.endedByAnotherApp)
+        // Nothing was saved.
+        XCTAssertEqual(endedEarlyNotices, 0)
+    }
+
+    func testAFailedSessionNotifiesOnceItsEndIsReportedToo() async throws {
+        try attachSession(phase: .running)
+
+        // HealthKit reports the failure first and then the end.
+        let manager = try XCTUnwrap(manager)
+        let id = try XCTUnwrap(sessionId)
+        let failure = Task { await manager.handleSessionFailure(SessionFailure(), from: id) }
+        let end = Task { manager.handle(state: .ended, date: Date(), from: id) }
+        await failure.value
+        await end.value
+        await waitForFinished()
+
+        XCTAssertEqual(manager.errorMessage, Self.stopped)
+        manager.dismissError()
+        XCTAssertNil(manager.errorMessage, "told more than once")
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertEqual(endedEarlyNotices, 1)
+    }
+
+    func testASessionThatEndsWithoutAnErrorIsAnnounced() async throws {
+        try attachSession(phase: .paused)
+
+        manager.handle(state: .ended, date: Date(), from: sessionId)
+        await waitForFinished()
+
+        XCTAssertEqual(manager.errorMessage, Self.stopped)
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertEqual(endedEarlyNotices, 1)
+    }
+
+    func testAWorkoutTheUserEndsIsNotAnnounced() async throws {
+        try attachSession(phase: .ending)
+
+        manager.handle(state: .ended, date: Date(), from: sessionId)
+        await waitForFinished()
+
+        XCTAssertNil(manager.errorMessage)
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertEqual(endedEarlyNotices, 0)
+    }
+
+    func testAFailedSessionThatCannotBeQueuedIsNotAnnouncedAsSaved() async throws {
+        try attachSession(phase: .running)
+        try blockOutbox()
+
+        await manager.handleSessionFailure(SessionFailure(), from: sessionId)
+
+        XCTAssertEqual(endedEarlyNotices, 0)
+    }
+
     func testALateEndedAfterAFailureChangesNothing() async throws {
         try attachSession(phase: .running)
         await manager.handleSessionFailure(SessionFailure(), from: sessionId)
@@ -215,6 +383,15 @@ final class WorkoutManagerFailureTests: XCTestCase {
 
         XCTAssertEqual(manager.phase, finished)
         XCTAssertEqual(queuedCount(), 1)
+    }
+
+    func testAFinishedWorkoutIsTheLastOneTheWidgetsShow() async throws {
+        try attachSession(phase: .running)
+        XCTAssertNil(manager.glance.load().lastWorkout)
+
+        await manager.finish(at: Date())
+
+        XCTAssertEqual(manager.glance.load().lastWorkout?.activityType, .run)
     }
 
     func testTwoFinishesAtOnceQueueTheWorkoutOnce() async throws {
@@ -260,28 +437,26 @@ final class WorkoutManagerFailureTests: XCTestCase {
     }
 
     func testAFailureDuringTheCountdownCleansUp() async throws {
-        let session = try makeSession()
-        manager.startingSession = session
+        let session = try manager.preparation.prepare(.run).session
         manager.phase = .countingDown(endsAt: Date().addingTimeInterval(10))
 
         await manager.handleSessionFailure(SessionFailure(), from: ObjectIdentifier(session))
 
         XCTAssertEqual(manager.phase, .idle)
-        XCTAssertNil(manager.startingSession)
+        XCTAssertNil(manager.preparation.current)
         XCTAssertNil(manager.activityType)
         XCTAssertNotNil(manager.errorMessage)
         XCTAssertEqual(queuedCount(), 0)
     }
 
     func testAFailureOfTheSessionBeingStartedCleansUp() async throws {
-        let session = try makeSession()
-        manager.startingSession = session
+        let session = try manager.preparation.prepare(.run).session
         manager.phase = .starting
 
         await manager.handleSessionFailure(SessionFailure(), from: ObjectIdentifier(session))
 
         XCTAssertEqual(manager.phase, .idle)
-        XCTAssertNil(manager.startingSession)
+        XCTAssertNil(manager.preparation.current)
         XCTAssertNotNil(manager.errorMessage)
     }
 
@@ -375,9 +550,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
 
     func testAnInterruptedWorkoutThatCannotBeQueuedIsNotAnnouncedAsSaved() async throws {
         let workout = try interruptedWorkout()
-        // A file where the outbox folder goes makes the write fail.
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try Data().write(to: directory.appendingPathComponent("outbox"))
+        try blockOutbox()
 
         await manager.finishInterrupted(workout.recording, points: workout.points, heartRates: [])
 
@@ -389,6 +562,78 @@ final class WorkoutManagerFailureTests: XCTestCase {
         XCTAssertEqual(endedEarlyNotices, 0)
         let kept = await manager.writer.load()
         XCTAssertEqual(kept?.recording.sessionId, "session-1")
+    }
+
+    // MARK: - A workout that could not be queued
+
+    /// Puts a file where the outbox folder goes, which makes every save fail.
+    private func blockOutbox() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try Data().write(to: directory.appendingPathComponent("outbox"))
+    }
+
+    private func unblockOutbox() throws {
+        try FileManager.default.removeItem(at: directory.appendingPathComponent("outbox"))
+    }
+
+    func testAWorkoutThatStillCannotBeQueuedKeepsTheNextOneFromReplacingIt() async throws {
+        try attachSession(phase: .running)
+        try blockOutbox()
+        await manager.finish(at: Date())
+        manager.dismissError()
+        manager.dismissSummary()
+
+        // In a task: a start that is not held back waits for Health access.
+        let start = Task { await manager.start(.ride) }
+        await waitUntil { self.manager.errorMessage != nil }
+
+        XCTAssertEqual(
+            manager.errorMessage,
+            String(localized: "The workout could not be queued for your iPhone. It will be retried.")
+        )
+        XCTAssertEqual(manager.phase, .idle)
+        let kept = await manager.writer.load()
+        XCTAssertEqual(kept?.recording.sessionId, "session-1")
+        start.cancel()
+    }
+
+    func testAKeptWorkoutIsQueuedAsItEnded() async throws {
+        try attachSession(phase: .running)
+        let endedAt = Date()
+        try blockOutbox()
+        await manager.finish(at: endedAt)
+        XCTAssertEqual(queuedCount(), 0)
+
+        try unblockOutbox()
+        let isQueued = await manager.queueKeptWorkout()
+
+        XCTAssertTrue(isQueued)
+        XCTAssertNil(manager.keptHandoff)
+        XCTAssertEqual(try queuedSession()["endedAt"] as? String, WatchProtocol.timestamp(endedAt))
+        // The user ended it, so nothing tells them it ended early.
+        XCTAssertEqual(endedEarlyNotices, 0)
+        XCTAssertEqual(savedInterrupted, [])
+        let left = await manager.writer.load()
+        XCTAssertNil(left)
+    }
+
+    func testAKeptInterruptedWorkoutIsAnnouncedAndSavedToHealthOnceQueued() async throws {
+        _ = try interruptedWorkout()
+        recoveryAnswers = [.success(nil)]
+        try blockOutbox()
+        manager.restoreUnfinishedRecording()
+        await waitUntil { self.manager.errorMessage != nil && self.manager.phase == .idle }
+        XCTAssertEqual(manager.phase, .idle)
+        XCTAssertEqual(endedEarlyNotices, 0)
+
+        try unblockOutbox()
+        let isQueued = await manager.queueKeptWorkout()
+        await waitUntil { self.savedInterrupted == ["session-1"] }
+
+        XCTAssertTrue(isQueued)
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertEqual(savedInterrupted, ["session-1"])
+        XCTAssertEqual(endedEarlyNotices, 1)
     }
 
     func testAnInterruptedWorkoutHealthRefusesKeepsAnEarlierNotice() async throws {
@@ -453,6 +698,32 @@ final class WorkoutManagerFailureTests: XCTestCase {
 
         XCTAssertEqual(queuedCount(), 1)
         XCTAssertNil(manager.errorMessage)
+    }
+
+    /// The Action button and Siri start a workout without the start screen,
+    /// which the notice of the failed restore covers.
+    func testAStartKeepsTheRecordingOfAFailedRestore() async throws {
+        _ = try interruptedWorkout()
+        recoveryAnswers = []
+        manager.restoreUnfinishedRecording()
+        await waitUntil { self.manager.errorMessage != nil }
+
+        var hasReturned = false
+        // In a task: a start that is not held back waits for Health access.
+        let start = Task {
+            await manager.start(.ride)
+            hasReturned = true
+        }
+        await waitUntil { hasReturned }
+
+        XCTAssertTrue(hasReturned)
+        XCTAssertEqual(manager.phase, .idle)
+        let kept = await manager.writer.load()
+        XCTAssertEqual(kept?.recording.sessionId, "session-1")
+        // The notice still offers another try.
+        XCTAssertTrue(manager.restoreFailed)
+        XCTAssertEqual(manager.errorMessage, WorkoutManager.restoreFailedMessage)
+        start.cancel()
     }
 
     func testAnEmptyInterruptedWorkoutIsDropped() async throws {
@@ -588,8 +859,16 @@ final class WorkoutManagerFailureTests: XCTestCase {
     }
 
     func testAWorkoutDoesNotStartWithoutPreciseLocation() async {
-        for access in [WorkoutLocationAccess.notAsked, .denied, .approximate] {
-            manager.locationAccess = access
+        for (access, status, accuracy) in [
+            (WorkoutLocationAccess.notAsked, CLAuthorizationStatus.notDetermined, CLAccuracyAuthorization.fullAccuracy),
+            (.denied, .denied, .fullAccuracy),
+            (.approximate, .authorizedWhenInUse, .reducedAccuracy)
+        ] {
+            locationManager = FakeLocationManager()
+            locationManager.status = status
+            locationManager.accuracy = accuracy
+            manager = makeManager(endTimeout: .seconds(60))
+            XCTAssertEqual(manager.locationAccess, access)
 
             await manager.start(.run)
 

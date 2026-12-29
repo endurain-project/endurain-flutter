@@ -8,6 +8,7 @@ import 'package:endurain/core/auth/sign_in_flow.dart';
 import 'package:endurain/core/auth/sso_service.dart';
 import 'package:endurain/core/network/api_client.dart';
 import 'package:endurain/core/network/base_http_client.dart';
+import 'package:endurain/core/utils/server_url_resolver.dart';
 import 'package:endurain/features/auth/controllers/server_compatibility_controller.dart';
 import 'package:endurain/features/auth/services/account_deletion_service.dart';
 import 'package:flutter/foundation.dart';
@@ -79,20 +80,23 @@ class AuthModule {
     diagnostics: _infra.diagnostics,
   );
 
-  /// Public server-settings discovery (local-login/SSO availability).
-  late final ServerSettingsService serverSettings = ServerSettingsService(
+  late final ServerUrlResolver _serverUrl = ServerUrlResolver(
     storage: _infra.secureStorage,
     config: _infra.config,
+  );
+
+  /// Public server-settings discovery (local-login/SSO availability).
+  late final ServerSettingsService serverSettings = ServerSettingsService(
+    urlResolver: _serverUrl,
+    client: http,
     endpoints: _infra.endpoints,
-    baseClient: http,
   );
 
   /// Reads the server's release, to refuse one this app does not support.
   late final ServerVersionService serverVersion = ServerVersionService(
-    storage: _infra.secureStorage,
-    config: _infra.config,
+    urlResolver: _serverUrl,
+    client: http,
     endpoints: _infra.endpoints,
-    baseClient: http,
   );
 
   /// Whether the signed-in server is supported; app-lifetime, so the banner

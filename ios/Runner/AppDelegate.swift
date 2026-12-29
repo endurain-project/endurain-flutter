@@ -70,7 +70,15 @@ import os
     activityRecorder = recorder
     recorder.pipeline.onSessionChange = { [weak liveActivity] session in
       liveActivity?.sessionDidChange(session)
+      RecordingNotices.sessionDidChange(session)
     }
+    recorder.pipeline.onPointStored = { [weak liveActivity] point in
+      liveActivity?.pointStored(point)
+    }
+    recorder.onRelaunched = { [weak liveActivity] session in
+      await liveActivity?.countAfterRelaunch(session, store: .shared)
+    }
+    recorder.onInterrupted = RecordingNotices.postInterrupted
     recorder.resumeAfterRelaunch()
     // Activated before the engine so sessions the watch queued while the app
     // was closed land in the durable inbox as soon as they are delivered.

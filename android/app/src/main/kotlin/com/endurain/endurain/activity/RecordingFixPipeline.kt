@@ -12,8 +12,8 @@ import java.util.Date
  * ([autoPauseDetector], [nextPointOffset]). Session rewrites go through
  * [ActiveActivityStore.updateSession] so a pause or stop issued from another
  * thread meanwhile is never overwritten. A failed point append calls
- * [onPersistenceFailure]; an automatic pause or resume calls
- * [onSessionChanged] with the session it stored.
+ * [onPersistenceFailure] and a stored one [onPointStored]; an automatic pause
+ * or resume calls [onSessionChanged] with the session it stored.
  */
 internal class RecordingFixPipeline(
     private val store: ActiveActivityStore,
@@ -23,6 +23,7 @@ internal class RecordingFixPipeline(
     private val wakeLock: RecordingWakeLock,
     private val onPersistenceFailure: () -> Unit,
     private val onSessionChanged: (ActiveActivitySessionData) -> Unit,
+    private val onPointStored: (RecordedActivityPointData) -> Unit,
 ) {
     private var autoPauseDetector: MovementAutoPauseDetector? = null
     private var nextPointOffset = 0
@@ -73,9 +74,8 @@ internal class RecordingFixPipeline(
 
     private fun onActiveLocationFix(session: ActiveActivitySessionData, fix: LocationFix) {
         // Feed the auto-pause detector before the accuracy/speed gates in
-        // [fixProcessor], so stillness timing advances from wall-clock
-        // progress on every fix (including noisy ones the detector itself
-        // discounts as movement evidence), matching the iOS recorder.
+        // [fixProcessor], so it also sees the noisy fixes whose time must not
+        // count as stillness, matching the iOS recorder.
         val transition = autoPauseDetector?.onActivePoint(fix.toMovementSample())
             ?: MovementAutoPauseTransition.NONE
         if (transition == MovementAutoPauseTransition.AUTO_PAUSE) {
@@ -111,6 +111,7 @@ internal class RecordingFixPipeline(
             nextPointOffset,
         )
         nextPointOffset += 1
+        onPointStored(point)
         announcements.onFix(fix.timeMillis, fix.latitude, fix.longitude, outcome.isNewSegment)
     }
 
@@ -139,6 +140,7 @@ internal class RecordingFixPipeline(
                 resumedAt = IsoTime.format(Date(fix.timeMillis)),
                 pausedAt = null,
                 pausedAutomatically = false,
+                pauses = SessionTiming.pausesEndedAt(current, fix.timeMillis),
             )
         } ?: return
         fixProcessor.resumedFromPause = true
@@ -162,10 +164,11 @@ internal class RecordingFixPipeline(
             if (session.status != ActiveActivitySessionData.STATUS_RECORDING) {
                 return@updateSession null
             }
-            // Back-date the pause to when movement last stopped so the
-            // stillness delay is not counted as recorded time.
-            val anchorMillis = IsoTime.toEpochMillis(session.resumedAt ?: session.startedAt)
-            val pausedAtMillis = (autoPauseDetector?.lastMovementAtMillis ?: nowMillis)
+            // Back-date the pause to when the stillness started so the
+            // stillness delay is not counted as recorded time, but not into
+            // the pause before it.
+            val anchorMillis = IsoTime.toEpochMillisExact(session.resumedAt ?: session.startedAt)
+            val pausedAtMillis = (autoPauseDetector?.stillSinceMillis ?: nowMillis)
                 .coerceAtLeast(anchorMillis ?: Long.MIN_VALUE)
                 .coerceAtMost(nowMillis)
             session.copy(

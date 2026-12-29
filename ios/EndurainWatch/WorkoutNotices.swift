@@ -16,8 +16,8 @@ enum WorkoutNotices {
         }
     }
 
-    /// Tells the user a workout HealthKit no longer ran was queued for the
-    /// iPhone, since they may not be looking at the watch.
+    /// Tells the user a workout they did not end was queued for the iPhone,
+    /// since they may not be looking at the watch.
     static func postEndedEarly() {
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Workout ended early")

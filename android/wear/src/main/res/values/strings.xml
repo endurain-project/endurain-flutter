@@ -45,11 +45,18 @@
     <string name="summary_uploads">Endurain on your phone uploads it the next time it opens.</string>
     <string name="summary_no_route">No GPS route was recorded. Endurain on your phone uploads it without a map the next time it opens.</string>
     <string name="waiting_for_phone">Waiting for Endurain on your phone: %1$d</string>
+    <string name="waiting_workouts">Waiting workouts</string>
+    <string name="waiting_workouts_note">The watch keeps these until Endurain on your phone has them. Tap one to delete it.</string>
+    <string name="delete_workout_confirm">Delete this workout? Your phone hasn\'t confirmed it, so it may be lost for good.</string>
+    <string name="delete">Delete</string>
     <string name="permissions_needed">Endurain needs precise location to record a workout.</string>
     <string name="permissions_blocked">Location is off for Endurain. Turn it on in Settings to record a workout.</string>
     <string name="open_settings">Open settings</string>
     <string name="start_failed">The workout could not be started.</string>
     <string name="workout_stopped">The workout session stopped unexpectedly.</string>
+    <string name="workout_ended_by_other_app">Another app started a workout, which ended this one.</string>
+    <string name="workout_ended_permission_lost">The workout ended because a permission it needs was turned off.</string>
+    <string name="workout_ended_paused_too_long">The workout ended because it was paused for too long.</string>
     <string name="exercise_unsupported">This watch can\'t record this activity.</string>
     <string name="queue_failed">The workout could not be queued for your phone. It will be retried.</string>
     <string name="notification_channel">Workout</string>
@@ -75,6 +82,7 @@
     <string name="gps_lost">GPS signal lost</string>
     <string name="hr_unavailable">Heart rate unavailable</string>
     <string name="auto_paused">Auto-paused</string>
+    <string name="auto_pause_unavailable">Auto-pause not available for this activity</string>
     <string name="hr_not_recorded">Heart rate not recorded: no permission</string>
     <string name="distance_not_recorded">Distance and speed not recorded: no permission</string>
     <string name="restore_failed">Couldn\'t check your workout. Tap OK to try again.</string>
@@ -93,6 +101,15 @@
     <string name="heart_rate_none_value" translatable="false">--</string>
     <string name="calories_none" translatable="false">--</string>
     <string name="heart_rate_description" tools:ignore="PluralsCandidate">Heart rate %1$d beats per minute</string>
+    <!-- Read by TalkBack: the name of a value on the workout screens, then the value, such as "Pace, 5:12 /km". -->
+    <string name="metric_description" translatable="false">%1$s, %2$s</string>
+    <string name="elapsed_time">Elapsed time</string>
+    <string name="lap_time">Lap time</string>
+    <string name="pace">Pace</string>
+    <string name="speed">Speed</string>
+    <string name="distance">Distance</string>
+    <string name="calories">Calories</string>
+    <string name="not_available">Not available</string>
     <string name="workout_alert_channel">Workout alerts</string>
     <string name="workout_interrupted_title">Workout interrupted</string>
     <string name="workout_interrupted_text">Tap to return to it</string>

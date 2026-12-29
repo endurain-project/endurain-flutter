@@ -1,6 +1,7 @@
 import 'package:endurain/features/activity/models/recording_screen_view.dart';
 import 'package:endurain/features/activity/repositories/recording_screen_settings_repository.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
+import 'package:endurain/shared/state/saved_setting.dart';
 
 /// Route-owned state for the recording-screen settings page.
 ///
@@ -13,22 +14,20 @@ class RecordingScreenSettingsController extends SafeNotifier {
 
   final RecordingScreenSettingsRepository _repository;
 
-  RecordingScreenView _view = RecordingScreenView.stats;
+  late final SavedSetting<RecordingScreenView> _view = SavedSetting(
+    initial: RecordingScreenView.stats,
+    read: _repository.getView,
+    write: _repository.setView,
+    onChanged: notify,
+  );
 
-  RecordingScreenView get view => _view;
+  RecordingScreenView get view => _view.value;
 
   Future<void> load() async {
-    _view = await _repository.getView();
+    await _view.load();
     notify();
   }
 
-  /// Shows [view] at once and saves it.
-  Future<void> select(RecordingScreenView view) async {
-    if (_view == view) {
-      return;
-    }
-    _view = view;
-    notify();
-    await _repository.setView(view);
-  }
+  /// Shows [view] at once and stores it ([SavedSetting.save]).
+  Future<void> select(RecordingScreenView view) => _view.save(view);
 }

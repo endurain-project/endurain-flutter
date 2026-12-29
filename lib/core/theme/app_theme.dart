@@ -240,10 +240,12 @@ class AppTheme {
 
   // Cupertino themes for iOS/macOS. Navigation chrome stays native, but the
   // brand color and the shared type roles match the Material side so content
-  // looks consistent across platforms.
+  // looks consistent across platforms. `primaryContrastingColor` is what goes
+  // on a button filled with the primary color, as `onPrimary` is in Material.
   static CupertinoThemeData get cupertinoLightTheme {
     return CupertinoThemeData(
       primaryColor: AppThemeTokens.brandMid,
+      primaryContrastingColor: CupertinoColors.white,
       brightness: Brightness.light,
       scaffoldBackgroundColor: AppThemeTokens.lightBackground,
       barBackgroundColor: AppThemeTokens.lightCard,
@@ -254,6 +256,7 @@ class AppTheme {
   static CupertinoThemeData get cupertinoDarkTheme {
     return CupertinoThemeData(
       primaryColor: AppThemeTokens.brandDarkForeground,
+      primaryContrastingColor: AppThemeTokens.brandDarkSurface,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppThemeTokens.darkBackground,
       barBackgroundColor: AppThemeTokens.darkCard,
@@ -262,6 +265,9 @@ class AppTheme {
   }
 
   static CupertinoTextThemeData _cupertinoTextTheme(Color foreground) {
+    // The titles extend Flutter's own styles: a title animates into the next
+    // screen's back button, and only complete styles can be interpolated.
+    const defaults = CupertinoTextThemeData();
     return CupertinoTextThemeData(
       primaryColor: foreground,
       textStyle: TextStyle(
@@ -269,12 +275,12 @@ class AppTheme {
         fontWeight: FontWeight.w400,
         color: foreground,
       ),
-      navTitleTextStyle: TextStyle(
+      navTitleTextStyle: defaults.navTitleTextStyle.copyWith(
         fontSize: AppThemeTokens.fontSizeSection,
         fontWeight: FontWeight.w500,
         color: foreground,
       ),
-      navLargeTitleTextStyle: TextStyle(
+      navLargeTitleTextStyle: defaults.navLargeTitleTextStyle.copyWith(
         fontSize: AppThemeTokens.fontSizePageTitle,
         fontWeight: FontWeight.w500,
         color: foreground,

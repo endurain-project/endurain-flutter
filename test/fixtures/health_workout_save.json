@@ -1,0 +1,89 @@
+{
+  "description": "The call that saves a recording to Apple Health or Health Connect: what Dart sends (HealthWorkoutSaveChannelContract) and what Kotlin (HealthWorkoutSavePayload, HealthWorkoutSaveChannel) and Swift (the same two types) read. Each of workouts is a recording and the exact arguments Dart sends for it: Dart must encode the workout to them, and Kotlin and Swift must save what the workout says from them, which also catches two values of a flat list read in the wrong order. Times are milliseconds since the epoch. In arguments, pauses is sent as 64-bit integers ([startMs, endMs, ...]), and route ([timeMs, latitude, longitude, elevation, ...]) and heartRate ([timeMs, bpm, ...]) as 64-bit floats; a null in route stands for NaN, the value sent for a missing elevation. Each of malformed changes the arguments of the first workout: set replaces values as plain JSON (so a list in it is not a typed one) and remove drops keys; Kotlin and Swift must refuse them all. Dart tells permissionDenied and notSupported apart and treats any other error code as a failed save; iOS also replies DEVICE_LOCKED. Read by health_package_workout_save_adapter_test.dart, HealthWorkoutSaveTest.kt and NativeSharedVectorsTests.swift.",
+  "channel": "endurain/health_workout_save",
+  "method": "saveWorkout",
+  "payloadVersion": 1,
+  "errorCodes": {
+    "permissionDenied": "PERMISSION_DENIED",
+    "notSupported": "NOT_SUPPORTED",
+    "healthError": "HEALTH_ERROR",
+    "invalidArgument": "INVALID_ARGUMENT"
+  },
+  "workouts": [
+    {
+      "name": "ride with everything",
+      "workout": {
+        "id": "local-1",
+        "activityType": "ride",
+        "startMs": 1800000000000,
+        "endMs": 1800000600000,
+        "distanceMeters": 2345.5,
+        "pauses": [
+          { "startMs": 1800000060000, "endMs": 1800000090000 },
+          { "startMs": 1800000300000, "endMs": 1800000330500 }
+        ],
+        "route": [
+          { "timeMs": 1800000000000, "latitude": 41.1, "longitude": -8.6, "elevation": 12.5 },
+          { "timeMs": 1800000001000, "latitude": 41.2, "longitude": -8.5, "elevation": null },
+          { "timeMs": 1800000599250, "latitude": -33.9, "longitude": 151.2, "elevation": -3.25 }
+        ],
+        "heartRate": [
+          { "timeMs": 1800000000500, "bpm": 120 },
+          { "timeMs": 1800000599000, "bpm": 165 }
+        ]
+      },
+      "arguments": {
+        "version": 1,
+        "id": "local-1",
+        "activityType": "ride",
+        "startMs": 1800000000000,
+        "endMs": 1800000600000,
+        "distanceMeters": 2345.5,
+        "pauses": [1800000060000, 1800000090000, 1800000300000, 1800000330500],
+        "route": [
+          1800000000000, 41.1, -8.6, 12.5,
+          1800000001000, 41.2, -8.5, null,
+          1800000599250, -33.9, 151.2, -3.25
+        ],
+        "heartRate": [1800000000500, 120, 1800000599000, 165]
+      }
+    },
+    {
+      "name": "walk without distance, pauses, route or heart rate",
+      "workout": {
+        "id": "local-2",
+        "activityType": "walk",
+        "startMs": 1800000000000,
+        "endMs": 1800000120000,
+        "distanceMeters": null,
+        "pauses": [],
+        "route": [],
+        "heartRate": []
+      },
+      "arguments": {
+        "version": 1,
+        "id": "local-2",
+        "activityType": "walk",
+        "startMs": 1800000000000,
+        "endMs": 1800000120000,
+        "distanceMeters": null,
+        "pauses": [],
+        "route": [],
+        "heartRate": []
+      }
+    }
+  ],
+  "malformed": [
+    { "name": "newer version", "set": { "version": 2 }, "remove": [] },
+    { "name": "no version", "set": {}, "remove": ["version"] },
+    { "name": "no id", "set": {}, "remove": ["id"] },
+    { "name": "no activity type", "set": {}, "remove": ["activityType"] },
+    { "name": "no start", "set": {}, "remove": ["startMs"] },
+    { "name": "no end", "set": {}, "remove": ["endMs"] },
+    { "name": "no pauses", "set": {}, "remove": ["pauses"] },
+    { "name": "no route", "set": {}, "remove": ["route"] },
+    { "name": "no heart rate", "set": {}, "remove": ["heartRate"] },
+    { "name": "plain list as route", "set": { "route": [1800000000000, 41.1, -8.6, 12.5] }, "remove": [] },
+    { "name": "end before start", "set": { "endMs": 1799999999999 }, "remove": [] }
+  ]
+}

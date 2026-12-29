@@ -1,4 +1,5 @@
 import 'package:endurain/core/models/measurement_system.dart';
+import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/features/settings/controllers/measurement_system_controller.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
@@ -42,19 +43,17 @@ class UnitsSettingsScreen extends StatelessWidget {
                     title: l10n.unitsSystemDefault,
                     subtitle: _labelFor(deviceDefault, l10n),
                     selected: selected == null,
-                    onTap: () => measurement.setPreference(null),
+                    onTap: () => _select(context, null),
                   ),
                   AdaptiveSelectableListTile(
                     title: l10n.unitsMetric,
                     selected: selected == MeasurementSystem.metric,
-                    onTap: () =>
-                        measurement.setPreference(MeasurementSystem.metric),
+                    onTap: () => _select(context, MeasurementSystem.metric),
                   ),
                   AdaptiveSelectableListTile(
                     title: l10n.unitsImperial,
                     selected: selected == MeasurementSystem.imperial,
-                    onTap: () =>
-                        measurement.setPreference(MeasurementSystem.imperial),
+                    onTap: () => _select(context, MeasurementSystem.imperial),
                   ),
                 ],
               ),
@@ -64,6 +63,9 @@ class UnitsSettingsScreen extends StatelessWidget {
       ),
     );
   }
+
+  Future<void> _select(BuildContext context, MeasurementSystem? system) =>
+      DialogUtils.showErrorOnFailure(context, controller.setPreference(system));
 
   static String _labelFor(MeasurementSystem system, AppLocalizations l10n) {
     return switch (system) {

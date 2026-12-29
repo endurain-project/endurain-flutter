@@ -6,14 +6,8 @@ import 'package:health/health.dart';
 // request (WorkoutHealthKit.swift) and the Health Connect request
 // (HealthConnectAccess.kt).
 
-/// What the iPhone and Apple Watch apps read from HealthKit: workouts and
-/// their routes for the import, heart rate to avoid saving it twice and live
-/// during a recording, and the distance of every sport the watch records and
-/// energy, which the watch shows live.
-const List<HealthDataType> healthKitReadTypes = [
-  HealthDataType.WORKOUT,
-  HealthDataType.WORKOUT_ROUTE,
-  HealthDataType.HEART_RATE,
+/// The distance type of every sport the iPhone and Apple Watch apps save.
+const List<HealthDataType> _healthKitDistanceTypes = [
   HealthDataType.DISTANCE_WALKING_RUNNING,
   HealthDataType.DISTANCE_CYCLING,
   HealthDataType.DISTANCE_SWIMMING,
@@ -22,6 +16,27 @@ const List<HealthDataType> healthKitReadTypes = [
   HealthDataType.DISTANCE_PADDLE_SPORTS,
   HealthDataType.DISTANCE_CROSS_COUNTRY_SKIING,
   HealthDataType.DISTANCE_SKATING_SPORTS,
+];
+
+/// The types HealthKit has only since iOS 18. An earlier iOS saves the distance
+/// of these sports as walking and running distance (HealthWorkoutWriter.swift),
+/// and the `health` plugin reports such a type as not allowed there.
+const Set<HealthDataType> healthKitTypesSinceIos18 = {
+  HealthDataType.DISTANCE_ROWING,
+  HealthDataType.DISTANCE_PADDLE_SPORTS,
+  HealthDataType.DISTANCE_CROSS_COUNTRY_SKIING,
+  HealthDataType.DISTANCE_SKATING_SPORTS,
+};
+
+/// What the iPhone and Apple Watch apps read from HealthKit: workouts and
+/// their routes for the import, heart rate to avoid saving it twice and live
+/// during a recording, and the distance of every sport the watch records and
+/// energy, which the watch shows live.
+const List<HealthDataType> healthKitReadTypes = [
+  HealthDataType.WORKOUT,
+  HealthDataType.WORKOUT_ROUTE,
+  HealthDataType.HEART_RATE,
+  ..._healthKitDistanceTypes,
   HealthDataType.ACTIVE_ENERGY_BURNED,
   HealthDataType.BASAL_ENERGY_BURNED,
 ];
@@ -32,14 +47,7 @@ const List<HealthDataType> healthKitShareTypes = [
   HealthDataType.WORKOUT,
   HealthDataType.WORKOUT_ROUTE,
   HealthDataType.HEART_RATE,
-  HealthDataType.DISTANCE_WALKING_RUNNING,
-  HealthDataType.DISTANCE_CYCLING,
-  HealthDataType.DISTANCE_SWIMMING,
-  HealthDataType.DISTANCE_DOWNHILL_SNOW_SPORTS,
-  HealthDataType.DISTANCE_ROWING,
-  HealthDataType.DISTANCE_PADDLE_SPORTS,
-  HealthDataType.DISTANCE_CROSS_COUNTRY_SKIING,
-  HealthDataType.DISTANCE_SKATING_SPORTS,
+  ..._healthKitDistanceTypes,
   HealthDataType.ACTIVE_ENERGY_BURNED,
 ];
 
@@ -48,10 +56,7 @@ const Map<HealthDataKind, List<HealthDataType>> healthKitKindTypes = {
   HealthDataKind.workouts: [HealthDataType.WORKOUT],
   HealthDataKind.workoutRoutes: [HealthDataType.WORKOUT_ROUTE],
   HealthDataKind.heartRate: [HealthDataType.HEART_RATE],
-  HealthDataKind.distance: [
-    HealthDataType.DISTANCE_WALKING_RUNNING,
-    HealthDataType.DISTANCE_CYCLING,
-  ],
+  HealthDataKind.distance: _healthKitDistanceTypes,
   HealthDataKind.energy: [HealthDataType.ACTIVE_ENERGY_BURNED],
 };
 

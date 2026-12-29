@@ -19,9 +19,40 @@ void main() {
 
   tearDown(PlatformUtils.debugResetOverrides);
 
-  LocaleController buildController() => LocaleController(
-    repository: LocaleSettingsRepository(preferences: FakePreferencesStore()),
-  );
+  LocaleController buildController([FakePreferencesStore? preferences]) =>
+      LocaleController(
+        repository: LocaleSettingsRepository(
+          preferences: preferences ?? FakePreferencesStore(),
+        ),
+      );
+
+  /// Opens the screen from a host page, as Settings does.
+  Future<void> openScreen(
+    WidgetTester tester,
+    LocaleController controller,
+  ) async {
+    await tester.pumpWidget(
+      AdaptiveApp(
+        title: 'Test',
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      LanguageSettingsScreen(localeController: controller),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+  }
 
   testWidgets('lists the system default and every supported language', (
     tester,
@@ -105,28 +136,7 @@ void main() {
   ) async {
     final controller = buildController();
     addTearDown(controller.dispose);
-
-    await tester.pumpWidget(
-      AdaptiveApp(
-        title: 'Test',
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) =>
-                      LanguageSettingsScreen(localeController: controller),
-                ),
-              ),
-              child: const Text('open'),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
+    await openScreen(tester, controller);
 
     await tester.drag(find.byType(ListView), const Offset(0, -700));
     await tester.pumpAndSettle();
@@ -137,6 +147,22 @@ void main() {
     expect(controller.locale?.countryCode, 'PT');
     // The picker popped back to the host route.
     expect(find.text('Português'), findsNothing);
+  });
+
+  testWidgets('says on the page behind it when the language is not saved', (
+    tester,
+  ) async {
+    final preferences = FakePreferencesStore()..failWrites = true;
+    final controller = buildController(preferences);
+    addTearDown(controller.dispose);
+    await openScreen(tester, controller);
+
+    await tester.tap(find.text('Deutsch'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Deutsch'), findsNothing);
+    expect(find.text(l10n.errorSettingSaveFailed), findsOneWidget);
+    expect(controller.locale, isNull);
   });
 
   test('languageDisplayName returns autonyms and falls back to the tag', () {

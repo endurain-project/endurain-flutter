@@ -1,5 +1,11 @@
 /// API endpoint constants
 class ApiConstants {
+  /// Names this app to the server at password sign-in, so the session and what
+  /// it uploads can be shown as coming from Endurain Mobile. It is the bundle
+  /// id and package name of the phone app; the ids of its watch apps extend it
+  /// (`com.endurain.endurain.watchkitapp`).
+  static const String appId = 'com.endurain.endurain';
+
   // Headers
   static const String clientTypeHeader = 'X-Client-Type';
   static const String clientTypeValue = 'mobile';
@@ -48,4 +54,9 @@ class ApiConstants {
   // Multipart field name for activity uploads. Endpoint paths live in
   // ApiEndpoints, which derives them from AppConfig.apiBasePath.
   static const String activityUploadFieldName = 'file';
+
+  /// Query parameters of an activity upload that name the app that recorded
+  /// the activity, when it is not Endurain.
+  static const String originAppParameter = 'origin_app';
+  static const String originNameParameter = 'origin_name';
 }

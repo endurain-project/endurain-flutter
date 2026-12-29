@@ -1,11 +1,11 @@
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/gpx_route.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/screens/activity_details_screen.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
-import 'package:endurain/features/activity/services/gpx_route_parser.dart';
 import 'package:endurain/features/activity/widgets/activity_route_map.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
@@ -208,6 +208,30 @@ void main() {
       await _pumpDetails(tester, controller);
 
       expect(find.text(_l10n.activityHistoryFileMissing), findsOneWidget);
+    });
+
+    testWidgets('looks for the file once each time the record is read', (
+      tester,
+    ) async {
+      final controller = _FileCheckController(record: _baseRecord);
+      addTearDown(controller.dispose);
+      await _pumpDetails(tester, controller);
+      expect(controller.fileChecks, 1);
+
+      controller.notifyListeners();
+      await tester.pumpAndSettle();
+      expect(controller.fileChecks, 1);
+
+      // Read again after its file was deleted, with nothing else changed.
+      controller
+        ..hasFile = false
+        ..current = _baseRecord.copyWith()
+        ..notifyListeners();
+      await tester.pumpAndSettle();
+
+      expect(controller.fileChecks, 2);
+      expect(find.text(_l10n.activityHistoryFileMissing), findsOneWidget);
+      expect(find.text(_l10n.activityExportFile), findsNothing);
     });
 
     testWidgets('shows max speed and elevation gain when present', (
@@ -570,6 +594,23 @@ class _LoadedController extends LocalActivityHistoryController {
 
   @override
   Future<void> load() async {}
+}
+
+class _FileCheckController extends _LoadedController {
+  _FileCheckController({required super.record}) : current = record;
+
+  LocalActivityRecord current;
+  bool hasFile = true;
+  int fileChecks = 0;
+
+  @override
+  LocalActivityRecord? recordById(String id) => current;
+
+  @override
+  Future<bool> hasActivityFile(LocalActivityRecord r) async {
+    fileChecks++;
+    return hasFile;
+  }
 }
 
 class _DeletableController extends _LoadedController {

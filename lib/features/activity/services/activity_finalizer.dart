@@ -18,7 +18,7 @@ import 'package:endurain/features/activity/services/track_samples.dart';
 /// writes the GPX (or, for a recording without a route, the TCX), builds the
 /// summary and persists the record.
 ///
-/// Shared by the phone recorder (`ActivityRecordingController`) and the watch
+/// Shared by the phone recorder (`FinishedRecordingController`) and the watch
 /// ingestion so both finalise activities identically.
 ///
 /// A stored recording is handed to the `queueHealthSave` callback unless it
@@ -129,9 +129,9 @@ class ActivityFinalizer {
   ///
   /// The file spans [ActivityRecordingState.startedAt] to
   /// [ActivityRecordingState.endedAt] with one track for each stretch between
-  /// the [pauses] (which are clamped to that span, merged where they overlap
-  /// and dropped when empty); readings taken in a pause are left out. Its
-  /// moving time is [ActivityRecordingState.elapsedDurationSeconds].
+  /// the [ActivityRecordingState.pauses] (which are clamped to that span,
+  /// merged where they overlap and dropped when empty); readings taken in a
+  /// pause are left out. Its moving time is [ActivityRecordingState.elapsedDurationSeconds].
   /// [distanceMeters] is the distance the device measured, if any.
   ///
   /// The recording's [ActivityRecordingState.laps] become the laps of the
@@ -147,7 +147,6 @@ class ActivityFinalizer {
   Future<LocalActivityRecord> finalizeWithoutRoute({
     required ActivityRecordingState state,
     required List<TcxTrackPoint> heartRate,
-    required List<TimeSpan> pauses,
     required String id,
     double? distanceMeters,
     String? connectionOrigin,
@@ -164,6 +163,7 @@ class ActivityFinalizer {
       endedAt = startedAt;
     }
     final type = state.activityType ?? ActivityType.other;
+    final pauses = state.pauses ?? const <TimeSpan>[];
     final spans = _activeSpans((start: startedAt, end: endedAt), pauses);
     final tracks = tcxTracksSpanning(spans: spans, readings: heartRate);
     final samples = TrackSamples();

@@ -12,6 +12,7 @@ import 'package:endurain/core/services/platform/package_info_service.dart';
 import 'package:endurain/core/services/platform/sentry_crash_reporter.dart';
 import 'package:endurain/core/services/platform/share_service.dart';
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
+import 'package:endurain/core/services/platform/user_certificate_service.dart';
 import 'package:endurain/features/settings/controllers/locale_controller.dart';
 import 'package:endurain/features/settings/controllers/measurement_system_controller.dart';
 import 'package:endurain/features/settings/repositories/crash_reporting_settings_repository.dart';
@@ -62,6 +63,12 @@ class AppInfrastructure {
 
   /// Device facts (OS version, model) for the diagnostics report header.
   late final DeviceInfoService deviceInfo = DeviceInfoService();
+
+  /// Makes the app's connections trust the certificate authorities the user
+  /// installed on the device.
+  late final UserCertificateService userCertificates = UserCertificateService(
+    diagnostics: diagnostics,
+  );
 
   /// App-wide selected language, persisted as a BCP 47 tag. A `null` locale
   /// follows the system. Owned here so the root `App` can rebuild the localized

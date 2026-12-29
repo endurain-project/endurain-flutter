@@ -167,7 +167,6 @@ private fun MetricsPage(
     ending: Boolean,
 ) {
     val now = rememberNow(ambient)
-    val elapsed = WorkoutFormat.duration(state.recording?.elapsedMillis(now) ?: 0)
     val resources = LocalResources.current
     val imperial = imperialUnits()
     ScrollingScreen { spec ->
@@ -183,7 +182,7 @@ private fun MetricsPage(
         }
         item {
             MetricLine(
-                MetricText(elapsed, elapsed),
+                resources.durationMetric(R.string.elapsed_time, state.recording?.elapsedMillis(now) ?: 0),
                 Modifier.transformedListItem(this, spec),
                 style = MaterialTheme.typography.numeralSmall,
                 color =
@@ -209,19 +208,7 @@ private fun MetricsPage(
             }
         }
         if (WorkoutMetric.HEART_RATE !in missing) {
-            val bpm = state.heartRateBpm
-            item {
-                MetricLine(
-                    resources.heartRateMetric(bpm),
-                    Modifier.transformedListItem(this, spec),
-                    description =
-                        if (bpm != null) {
-                            stringResource(R.string.heart_rate_description, bpm)
-                        } else {
-                            stringResource(R.string.hr_unavailable)
-                        },
-                )
-            }
+            item { MetricLine(resources.heartRateMetric(state.heartRateBpm), Modifier.transformedListItem(this, spec)) }
         }
         if (WorkoutMetric.DISTANCE !in missing) {
             item { MetricLine(resources.distanceMetric(state.distanceMeters, imperial), Modifier.transformedListItem(this, spec)) }
@@ -261,10 +248,9 @@ private fun LapsPage(
                 modifier = Modifier.transformedListItem(this, spec),
             )
         }
-        val time = WorkoutFormat.duration(lap.seconds * 1000L)
         item {
             MetricLine(
-                MetricText(time, time),
+                resources.durationMetric(R.string.lap_time, lap.seconds * 1000L),
                 Modifier.transformedListItem(this, spec),
                 style = MaterialTheme.typography.numeralSmall,
             )
@@ -349,6 +335,7 @@ private fun CardLayout(
 /**
  * One metric on a single line: the number in [style], with tabular figures
  * so it does not shift as it changes, and the unit around it smaller.
+ * TalkBack reads its description, which names it.
  */
 @Composable
 private fun MetricLine(
@@ -356,7 +343,6 @@ private fun MetricLine(
     modifier: Modifier,
     style: TextStyle = MaterialTheme.typography.numeralExtraSmall,
     color: Color = MaterialTheme.colorScheme.onSurface,
-    description: String? = null,
 ) {
     val unit = SpanStyle(fontSize = MaterialTheme.typography.labelMedium.fontSize)
     val text =
@@ -374,7 +360,7 @@ private fun MetricLine(
         style = style,
         color = color,
         maxLines = 1,
-        modifier = if (description != null) modifier.semantics { contentDescription = description } else modifier,
+        modifier = modifier.semantics { contentDescription = metric.description },
     )
 }
 
@@ -411,7 +397,9 @@ private val WorkoutUiState.isRouteMetricMissing: Boolean
  * saving, an automatic pause, distance and speed left out for a missing
  * permission, then, only while the workout runs (the sensors stop while
  * paused, so their state says nothing then), the GPS signal, no heart rate
- * for a missing permission, and a heart-rate sensor that fails.
+ * for a missing permission, and a heart-rate sensor that fails. Last comes a
+ * note the Apple Watch has no use for, as it finds the pauses itself: that
+ * this watch cannot auto-pause the activity.
  */
 @StringRes
 internal fun workoutNote(
@@ -427,6 +415,7 @@ internal fun workoutNote(
         state.locationStatus == SensorStatus.UNAVAILABLE -> R.string.gps_lost
         WorkoutMetric.HEART_RATE in state.missingMetrics -> R.string.hr_not_recorded
         state.heartRateStatus == SensorStatus.UNAVAILABLE -> R.string.hr_unavailable
+        state.recording?.autoPauseUnavailable == true -> R.string.auto_pause_unavailable
         else -> null
     }
 

@@ -148,7 +148,6 @@ final class SharedConstantsTests: XCTestCase {
             WorkoutRouteRecorder.maxHorizontalAccuracyMeters, try number("watchMaxHorizontalAccuracyMeters"))
         XCTAssertEqual(WorkoutRouteRecorder.heartRateFreshness, try number("watchHeartRateFreshnessSeconds"))
         XCTAssertEqual(Double(WorkoutRouteRecorder.pointFlushThreshold), try number("watchPointFlushThreshold"))
-        XCTAssertEqual(PhoneLink.retention, try number("watchHandoffRetentionDays") * 24 * 60 * 60)
         XCTAssertEqual(
             Double(WatchAutoPauseSettings.defaultDelaySeconds), try number("autoPauseDefaultDelaySeconds"))
         XCTAssertEqual(Double(WatchProtocol.sessionSchemaVersion), try number("sessionSchemaVersion"))

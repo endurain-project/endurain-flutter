@@ -54,6 +54,7 @@ class FakeSensorConnectionAdapter implements SensorConnectionAdapter {
   int ensurePermissionsCalls = 0;
   bool _permissionRequested = false;
   bool disposed = false;
+  int _connection = 0;
 
   void emitStatus(SensorConnectionStatus status) =>
       _statusController.add(status);
@@ -106,6 +107,7 @@ class FakeSensorConnectionAdapter implements SensorConnectionAdapter {
   @override
   Future<void> connect(BleSensorDevice device) async {
     connectCalls.add(device);
+    final connection = ++_connection;
     if (connectShouldFail ||
         connectCalls.length <= connectFailuresBeforeSuccess) {
       _statusController.add(SensorConnectionStatus.failed);
@@ -115,6 +117,9 @@ class FakeSensorConnectionAdapter implements SensorConnectionAdapter {
     if (gate != null) {
       _statusController.add(SensorConnectionStatus.connecting);
       await gate.future;
+      if (connection != _connection) {
+        throw StateError('superseded');
+      }
     }
     _statusController.add(SensorConnectionStatus.connected);
   }
@@ -122,6 +127,7 @@ class FakeSensorConnectionAdapter implements SensorConnectionAdapter {
   @override
   Future<void> disconnect() async {
     disconnectCalls++;
+    _connection++;
     _statusController.add(SensorConnectionStatus.disconnected);
   }
 

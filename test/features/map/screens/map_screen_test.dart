@@ -1,20 +1,25 @@
+import 'dart:async';
+
 import 'package:endurain/core/constants/map_constants.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/location/location_service.dart';
 import 'package:endurain/core/location/location_types.dart';
+import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/services/map_settings_repository.dart';
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/activity_recording_controller.dart';
+import 'package:endurain/features/activity/controllers/recording_start_controller.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
 import 'package:endurain/features/activity/models/favorite_activity_types.dart';
+import 'package:endurain/features/activity/models/recorded_track.dart';
 import 'package:endurain/features/activity/models/split_settings.dart';
 import 'package:endurain/features/activity/repositories/start_countdown_settings_repository.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
-import 'package:endurain/features/activity/services/start_countdown_platform_adapter.dart';
 import 'package:endurain/features/activity/widgets/activity_recording_overlay.dart';
 import 'package:endurain/features/map/controllers/map_sensor_controller.dart';
 import 'package:endurain/features/map/controllers/map_state_controller.dart';
@@ -35,7 +40,9 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 
 import '../../../helpers/fake_location_platform_adapter.dart';
 import '../../../helpers/fake_preferences_store.dart';
+import '../../../helpers/fake_start_countdown_platform.dart';
 import '../../../helpers/geolocator_activity_location_recorder.dart';
+import '../../../helpers/health_heart_rate_factory.dart';
 import '../../../helpers/in_memory_active_activity_store.dart';
 import '../../../helpers/recording_controller_factory.dart';
 import '../../../helpers/widget_test_app.dart';
@@ -479,6 +486,83 @@ void main() {
       await platform.close();
     });
 
+    testWidgets('pauses the map position stream under a full-screen page', (
+      tester,
+    ) async {
+      final platform = FakeLocationPlatformAdapter(
+        currentPosition: testPosition(latitude: 41.1579, longitude: -8.6291),
+      );
+      final mapController = await _mapController(platform);
+      final activityController = _activityController(platform);
+
+      await tester.pumpWidget(
+        _MapTestApp(
+          child: MapScreen(
+            urlLauncher: const UrlLauncherService(),
+            recordingOverlayBuilder: _defaultOverlay,
+            controller: mapController,
+            activityController: activityController,
+          ),
+        ),
+      );
+      await _pumpMapFrame(tester);
+
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      platform.addPosition(testPosition(latitude: 50.0, longitude: 10.0));
+      await _pumpMapFrame(tester);
+      expect(mapController.currentLocation.latitude, closeTo(41.1579, 1e-6));
+
+      navigator.pop();
+      await tester.pumpAndSettle();
+      platform.addPosition(testPosition(latitude: 51.0, longitude: 11.0));
+      await _pumpMapFrame(tester);
+      expect(mapController.currentLocation.latitude, closeTo(51.0, 1e-6));
+
+      activityController.dispose();
+      mapController.dispose();
+      await platform.close();
+    });
+
+    testWidgets('shows your location once location is turned on', (
+      tester,
+    ) async {
+      final platform = FakeLocationPlatformAdapter(
+        currentPosition: testPosition(latitude: 41.1579, longitude: -8.6291),
+        serviceEnabled: false,
+      );
+      final mapController = await _mapController(platform);
+      final activityController = _activityController(platform);
+
+      await tester.pumpWidget(
+        _MapTestApp(
+          child: MapScreen(
+            urlLauncher: const UrlLauncherService(),
+            recordingOverlayBuilder: _defaultOverlay,
+            controller: mapController,
+            activityController: activityController,
+          ),
+        ),
+      );
+      await _pumpMapFrame(tester);
+      expect(find.byType(LocationMarker), findsNothing);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      platform.serviceEnabled = true;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _pumpMapFrame(tester);
+      expect(find.byType(LocationMarker), findsOneWidget);
+
+      activityController.dispose();
+      mapController.dispose();
+      await platform.close();
+    });
+
     testWidgets('renders separate polylines without bridging a paused gap', (
       tester,
     ) async {
@@ -515,12 +599,68 @@ void main() {
       platform.addPosition(testPosition(latitude: 41.31, longitude: -8.81));
       await tester.pump();
 
-      final layer = tester.widget<PolylineLayer>(find.byType(PolylineLayer));
+      final polylines = [
+        for (final layer in _routeLayers(tester)) ...layer.polylines,
+      ];
       // Two separate segments render as two polylines; the paused gap is never
       // bridged with a fake straight line.
-      expect(layer.polylines, hasLength(2));
-      expect(layer.polylines.first.points, hasLength(2));
-      expect(layer.polylines.last.points, hasLength(2));
+      expect(polylines, hasLength(2));
+      expect(polylines.first.points, hasLength(2));
+      expect(polylines.last.points, hasLength(2));
+
+      activityController.dispose();
+      mapController.dispose();
+      await platform.close();
+    });
+
+    testWidgets('a new point redraws only the open end of the route', (
+      tester,
+    ) async {
+      final platform = FakeLocationPlatformAdapter(
+        currentPosition: testPosition(latitude: 41.1579, longitude: -8.6291),
+      );
+      final mapController = await _mapController(platform);
+      final activityController = _activityController(platform);
+
+      await tester.pumpWidget(
+        _MapTestApp(
+          child: MapScreen(
+            urlLauncher: const UrlLauncherService(),
+            recordingOverlayBuilder: _defaultOverlay,
+            controller: mapController,
+            activityController: activityController,
+          ),
+        ),
+      );
+      await _pumpMapFrame(tester);
+
+      await activityController.start(ActivityType.run);
+      // One full chunk, then two points of the next one.
+      for (var i = 0; i < RecordedTrack.routeChunkLength + 1; i++) {
+        platform.addPosition(
+          testPosition(latitude: 41.1 + i * 0.0001, longitude: -8.6),
+        );
+      }
+      await tester.pump();
+      await tester.pump();
+
+      final before = _routeLayers(tester);
+      expect(before, hasLength(2));
+      expect(
+        before.first.polylines.single.points,
+        hasLength(RecordedTrack.routeChunkLength),
+      );
+      expect(before.last.polylines.single.points, hasLength(2));
+
+      platform.addPosition(testPosition(latitude: 41.2, longitude: -8.6));
+      await tester.pump();
+      await tester.pump();
+
+      final after = _routeLayers(tester);
+      // flutter_map projects every line of a layer again when its widget
+      // changes, so the finished part must keep the same widget.
+      expect(after.first, same(before.first));
+      expect(after.last.polylines.single.points, hasLength(3));
 
       activityController.dispose();
       mapController.dispose();
@@ -612,6 +752,55 @@ void main() {
       await platform.close();
     });
 
+    testWidgets('says why a recording did not start when the account cannot be '
+        'read, and starts on the next try', (tester) async {
+      final platform = FakeLocationPlatformAdapter(
+        currentPosition: testPosition(latitude: 41.1579, longitude: -8.6291),
+      );
+      final mapController = await _mapController(platform);
+      var storageAvailable = false;
+      final activityController = _activityController(
+        platform,
+        activeConnectionProfile: () async => storageAvailable
+            ? null
+            : throw const AppException(AppErrorCode.secureStorageReadFailed),
+      );
+
+      await tester.pumpWidget(
+        _MapTestApp(
+          child: MapScreen(
+            urlLauncher: const UrlLauncherService(),
+            recordingOverlayBuilder: _defaultOverlay,
+            controller: mapController,
+            activityController: activityController,
+          ),
+        ),
+      );
+      await _pumpMapFrame(tester);
+
+      await tester.tap(_startButton);
+      final message = find.text(l10n.errorSecureStorageReadFailed);
+      await _pumpUntil(tester, () => message.evaluate().isNotEmpty);
+
+      expect(activityController.state.status, ActivityRecordingStatus.idle);
+
+      await tester.tap(find.text(l10n.ok));
+      await _pumpUntil(tester, () => message.evaluate().isEmpty);
+      storageAvailable = true;
+      await tester.tap(_startButton);
+      await _pumpUntil(
+        tester,
+        () =>
+            activityController.state.status ==
+            ActivityRecordingStatus.recording,
+      );
+
+      await _completeRecorderCommand(tester, activityController.discard);
+      activityController.dispose();
+      mapController.dispose();
+      await platform.close();
+    });
+
     testWidgets('counts down before recording when the countdown is on', (
       tester,
     ) async {
@@ -620,7 +809,7 @@ void main() {
       );
       final mapController = await _mapController(platform);
       final activityController = _activityController(platform);
-      final countdownPlatform = _RecordingCountdownPlatform();
+      final countdownPlatform = FakeStartCountdownPlatform();
       final countdownSettings = await _countdownSettings(seconds: 3);
 
       await tester.pumpWidget(
@@ -639,8 +828,12 @@ void main() {
                   controller: controller,
                   trailingReservedWidth: trailingReservedWidth,
                   docked: docked,
-                  startCountdownSettings: countdownSettings,
-                  startCountdownPlatform: countdownPlatform,
+                  createStartController: () => RecordingStartController(
+                    recording: controller,
+                    countdownSettings: countdownSettings,
+                    platform: countdownPlatform,
+                    healthHeartRate: createTestHealthHeartRate(),
+                  ),
                   readAudioAnnouncementSettings:
                       AudioAnnouncementSettings.defaults,
                   readSplitSettings: _defaultSplitSettings,
@@ -707,7 +900,7 @@ void main() {
         );
         final mapController = await _mapController(platform);
         final activityController = _activityController(platform);
-        final countdownPlatform = _RecordingCountdownPlatform();
+        final countdownPlatform = FakeStartCountdownPlatform();
         final countdownSettings = await _countdownSettings(seconds: 10);
 
         await tester.pumpWidget(
@@ -726,8 +919,12 @@ void main() {
                     controller: controller,
                     trailingReservedWidth: trailingReservedWidth,
                     docked: docked,
-                    startCountdownSettings: countdownSettings,
-                    startCountdownPlatform: countdownPlatform,
+                    createStartController: () => RecordingStartController(
+                      recording: controller,
+                      countdownSettings: countdownSettings,
+                      platform: countdownPlatform,
+                      healthHeartRate: createTestHealthHeartRate(),
+                    ),
                     readAudioAnnouncementSettings:
                         AudioAnnouncementSettings.defaults,
                     readSplitSettings: _defaultSplitSettings,
@@ -772,7 +969,7 @@ void main() {
       );
       final mapController = await _mapController(platform);
       final activityController = _activityController(platform);
-      final countdownPlatform = _RecordingCountdownPlatform();
+      final countdownPlatform = FakeStartCountdownPlatform();
       final countdownSettings = await _countdownSettings(seconds: 10);
 
       await tester.pumpWidget(
@@ -791,8 +988,12 @@ void main() {
                   controller: controller,
                   trailingReservedWidth: trailingReservedWidth,
                   docked: docked,
-                  startCountdownSettings: countdownSettings,
-                  startCountdownPlatform: countdownPlatform,
+                  createStartController: () => RecordingStartController(
+                    recording: controller,
+                    countdownSettings: countdownSettings,
+                    platform: countdownPlatform,
+                    healthHeartRate: createTestHealthHeartRate(),
+                  ),
                   readAudioAnnouncementSettings:
                       AudioAnnouncementSettings.defaults,
                   readSplitSettings: _defaultSplitSettings,
@@ -831,6 +1032,76 @@ void main() {
       await platform.close();
     });
 
+    testWidgets('closing the map during the countdown does not record', (
+      tester,
+    ) async {
+      final platform = FakeLocationPlatformAdapter(
+        currentPosition: testPosition(latitude: 41.1579, longitude: -8.6291),
+      );
+      final mapController = await _mapController(platform);
+      final activityController = _activityController(platform);
+      final countdownPlatform = FakeStartCountdownPlatform();
+      final countdownSettings = await _countdownSettings(seconds: 10);
+      final showsMap = ValueNotifier(true);
+      addTearDown(showsMap.dispose);
+
+      await tester.pumpWidget(
+        _MapTestApp(
+          child: ValueListenableBuilder(
+            valueListenable: showsMap,
+            builder: (context, shown, _) => !shown
+                ? const SizedBox()
+                : MapScreen(
+                    urlLauncher: const UrlLauncherService(),
+                    controller: mapController,
+                    activityController: activityController,
+                    recordingOverlayBuilder:
+                        (
+                          context,
+                          controller, {
+                          required trailingReservedWidth,
+                          required docked,
+                        }) => ActivityRecordingOverlay(
+                          controller: controller,
+                          trailingReservedWidth: trailingReservedWidth,
+                          docked: docked,
+                          createStartController: () => RecordingStartController(
+                            recording: controller,
+                            countdownSettings: countdownSettings,
+                            platform: countdownPlatform,
+                            healthHeartRate: createTestHealthHeartRate(),
+                          ),
+                          readAudioAnnouncementSettings:
+                              AudioAnnouncementSettings.defaults,
+                          readSplitSettings: _defaultSplitSettings,
+                          readFavoriteActivityTypes: () =>
+                              FavoriteActivityTypes.defaults.types,
+                          historyBuilder: _noHistory,
+                          countdownClock: tester.binding.clock.now,
+                        ),
+                  ),
+          ),
+        ),
+      );
+      await _pumpMapFrame(tester);
+      await tester.tap(_startButton);
+      final startNow = find.byKey(const ValueKey('startCountdownStartNow'));
+      await _pumpUntil(tester, () => startNow.evaluate().isNotEmpty);
+      await tester.pump(const Duration(milliseconds: 500));
+
+      showsMap.value = false;
+      await tester.pump();
+      await tester.tap(startNow);
+      await _pumpUntil(tester, () => countdownPlatform.warmUpsEnded == 1);
+      await tester.pumpAndSettle();
+
+      expect(activityController.state.status, ActivityRecordingStatus.idle);
+
+      activityController.dispose();
+      mapController.dispose();
+      await platform.close();
+    });
+
     testWidgets('skips the countdown when location is not permitted', (
       tester,
     ) async {
@@ -840,7 +1111,7 @@ void main() {
       );
       final mapController = await _mapController(platform);
       final activityController = _activityController(platform);
-      final countdownPlatform = _RecordingCountdownPlatform();
+      final countdownPlatform = FakeStartCountdownPlatform();
       final countdownSettings = await _countdownSettings(seconds: 10);
 
       await tester.pumpWidget(
@@ -859,8 +1130,12 @@ void main() {
                   controller: controller,
                   trailingReservedWidth: trailingReservedWidth,
                   docked: docked,
-                  startCountdownSettings: countdownSettings,
-                  startCountdownPlatform: countdownPlatform,
+                  createStartController: () => RecordingStartController(
+                    recording: controller,
+                    countdownSettings: countdownSettings,
+                    platform: countdownPlatform,
+                    healthHeartRate: createTestHealthHeartRate(),
+                  ),
                   readAudioAnnouncementSettings:
                       AudioAnnouncementSettings.defaults,
                   readSplitSettings: _defaultSplitSettings,
@@ -1155,34 +1430,6 @@ Future<StartCountdownSettingsRepository> _countdownSettings({
   return repository;
 }
 
-class _RecordingCountdownPlatform implements StartCountdownPlatformAdapter {
-  final List<String> cues = [];
-  int warmUpsStarted = 0;
-  final List<int> warmUpCountdownSeconds = [];
-  int warmUpsEnded = 0;
-
-  @override
-  Future<void> speakCue(
-    String text, {
-    required bool duckOtherAudio,
-    required String languageTag,
-  }) async {
-    cues.add(text);
-  }
-
-  @override
-  Future<void> beginWarmUp({required int countdownSeconds}) async {
-    warmUpsStarted++;
-    warmUpCountdownSeconds.add(countdownSeconds);
-  }
-
-  @override
-  Future<void> endWarmUp() async => warmUpsEnded++;
-
-  @override
-  Future<bool> requestNotificationPermission() async => true;
-}
-
 /// Pumps frames, letting real async work run, until [condition] holds.
 Future<void> _pumpUntil(WidgetTester tester, bool Function() condition) async {
   for (var frame = 0; frame < 40 && !condition(); frame++) {
@@ -1209,8 +1456,9 @@ Future<MapStateController> _mapController(
 }
 
 ActivityRecordingController _activityController(
-  FakeLocationPlatformAdapter platform,
-) {
+  FakeLocationPlatformAdapter platform, {
+  Future<ConnectionProfile?> Function()? activeConnectionProfile,
+}) {
   final locationService = LocationService(platformAdapter: platform);
   return createTestRecordingController(
     recordingService: ActivityRecordingService(
@@ -1223,6 +1471,7 @@ ActivityRecordingController _activityController(
     uploadService: ActivityUploadService(
       config: const ActivityUploadConfig(endpoint: '', fieldName: ''),
     ),
+    activeConnectionProfile: activeConnectionProfile,
     ownsService: true,
   );
 }
@@ -1239,10 +1488,14 @@ Widget _defaultOverlay(
     controller: controller,
     trailingReservedWidth: trailingReservedWidth,
     docked: docked,
-    startCountdownSettings: StartCountdownSettingsRepository(
-      preferences: FakePreferencesStore(),
+    createStartController: () => RecordingStartController(
+      recording: controller,
+      countdownSettings: StartCountdownSettingsRepository(
+        preferences: FakePreferencesStore(),
+      ),
+      platform: FakeStartCountdownPlatform(),
+      healthHeartRate: createTestHealthHeartRate(),
     ),
-    startCountdownPlatform: _RecordingCountdownPlatform(),
     readAudioAnnouncementSettings: AudioAnnouncementSettings.defaults,
     readSplitSettings: _defaultSplitSettings,
     readFavoriteActivityTypes: () => FavoriteActivityTypes.defaults.types,
@@ -1271,6 +1524,10 @@ class _MapTestApp extends TestMaterialApp {
   );
   return (service: service, adapter: adapter);
 }
+
+/// The route's layers, in drawing order.
+List<PolylineLayer> _routeLayers(WidgetTester tester) =>
+    tester.widgetList<PolylineLayer>(find.byType(PolylineLayer)).toList();
 
 Future<void> _pumpMapFrame(WidgetTester tester) async {
   await tester.pump();

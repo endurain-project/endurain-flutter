@@ -1,9 +1,11 @@
 import 'package:endurain/core/localization/app_locales.dart';
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/utils/error_localizations.dart';
 import 'package:endurain/features/activity/models/activity_upload_state.dart';
 import 'package:endurain/features/activity/widgets/activity_upload_status_panel.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,6 +28,64 @@ void main() {
       expect(find.text(AppLocalizationsEn().activityRetryUpload), findsNothing);
       expect(find.text(AppLocalizationsEn().activityDone), findsNothing);
       expect(find.text(AppLocalizationsEn().activityDeleteLocal), findsNothing);
+    });
+
+    testWidgets('announces each step of the upload, with why it failed', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final l10n = AppLocalizationsEn();
+      Future<SemanticsNode> show(
+        ActivityUploadStatus status,
+        String text, [
+        AppException? error,
+      ]) async {
+        await tester.pumpWidget(
+          _TestApp(
+            child: ActivityUploadStatusPanel(
+              status: status,
+              error: error,
+              onRetry: () {},
+              onDone: () {},
+              onDelete: () {},
+            ),
+          ),
+        );
+        return tester.getSemantics(find.text(text));
+      }
+
+      // Shown only until the upload starts on its own.
+      expect(
+        await show(ActivityUploadStatus.idle, l10n.activityUploadReady),
+        matchesSemantics(label: l10n.activityUploadReady),
+      );
+      for (final (status, text) in [
+        (ActivityUploadStatus.uploading, l10n.activityUploading),
+        (ActivityUploadStatus.uploaded, l10n.activityUploaded),
+        (
+          ActivityUploadStatus.awaitingSignIn,
+          l10n.activityUploadAwaitingSignIn,
+        ),
+      ]) {
+        expect(
+          await show(status, text),
+          matchesSemantics(label: text, isLiveRegion: true),
+        );
+      }
+      const error = AppException(AppErrorCode.activityUploadFailed);
+      for (final (status, text) in [
+        (ActivityUploadStatus.failed, l10n.activityUploadFailed),
+        (ActivityUploadStatus.cleanupFailed, l10n.activityUploadCleanupFailed),
+      ]) {
+        expect(
+          await show(status, text, error),
+          matchesSemantics(
+            label: '$text\n${localizedErrorMessage(error, l10n)}',
+            isLiveRegion: true,
+          ),
+        );
+      }
+      handle.dispose();
     });
 
     testWidgets('shows uploaded state with non-destructive done action', (

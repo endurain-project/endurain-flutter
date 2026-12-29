@@ -65,13 +65,15 @@ class _HealthSyncScreenState extends State<HealthSyncScreen>
     super.dispose();
   }
 
-  /// Reading workouts is allowed in Health Connect, so a refused import is
-  /// checked again on return.
+  /// Reading workouts and past data is allowed in Health Connect, so a refused
+  /// import and missing older workouts are checked again on return.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed &&
-        _controller.state.authStatus == HealthAuthorizationStatus.denied) {
+    if (state != AppLifecycleState.resumed) return;
+    if (_controller.state.authStatus == HealthAuthorizationStatus.denied) {
       unawaited(_controller.loadStatus());
+    } else {
+      unawaited(_controller.refreshHistoryAccess());
     }
   }
 
@@ -261,7 +263,11 @@ class _HealthSyncScreenState extends State<HealthSyncScreen>
           const AdaptiveProgressBar(),
         Expanded(
           child: state.selectedView == HealthSyncView.available
-              ? HealthSyncAvailableView(controller: _controller, state: state)
+              ? HealthSyncAvailableView(
+                  controller: _controller,
+                  state: state,
+                  onOpenHealthConnect: widget.settingsService.openPermissions,
+                )
               : HealthSyncImportedView(
                   controller: _controller,
                   state: state,

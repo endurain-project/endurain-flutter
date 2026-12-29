@@ -59,7 +59,16 @@ PRs that are too large to review efficiently will be asked to be split before th
 
 ## Testing and Quality Checks
 
-Before opening a PR, run the same checks as CI.
+Before opening a PR, run the same checks as CI. A PR that only changes `.md`
+files skips the jobs that build and test the app. So does a push that only
+changes `.md` files, if the commit before it passed.
+
+Flutter version (the `Version pins` job; fails when a workflow or the CI
+image names another version than `.flutter-version`):
+
+```bash
+.github/scripts/check_flutter_version.sh
+```
 
 Dart (the `Format`, `Analyze` and `Test` jobs):
 
@@ -91,6 +100,10 @@ flutter build apk --config-only
 flutter build apk --debug --target-platform android-arm64
 ```
 
+The `Android build` job builds the minified release APKs with a signing key it
+makes for that run. To do the same locally, see "Building from Source" in the
+README.
+
 iOS and watchOS (the `iOS` workflow runs them in two jobs, one per simulator,
 on macOS runners for pull requests that touch `ios/**`, `lib/**`, the pubspec
 files, `.flutter-version`, `test/fixtures/**` or `integration_test/**`, and on
@@ -108,11 +121,13 @@ xcodebuild test -workspace ios/Runner.xcworkspace -scheme EndurainWatch \
 
 On-device smoke tests (the `Integration` workflow runs them on an Android
 emulator for changes to `lib/`, `android/` or `integration_test/`; the iOS ones
-run in the iOS workflow). Start an emulator or simulator,
-then:
+run in the iOS workflow). The script gives the app location access and moves the
+device, which the recording tests need. The tests erase the app's data on that
+device and uninstall the app. Start an emulator or simulator, then:
 
 ```bash
-flutter test integration_test
+.github/scripts/run_device_tests.sh android <emulator id from `adb devices`>
+.github/scripts/run_device_tests.sh ios <simulator UDID from `xcrun simctl list devices booted`>
 ```
 
 ## Getting Started

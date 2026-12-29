@@ -17,12 +17,23 @@ beyond any full-disk encryption the OS or device provides.
   from device-to-device transfer, which some Android 12+ devices still run for
   such an app. The activity storage directories are excluded from iOS backups,
   so a backup should not contain them.
+- The Wear OS app leaves all its data out of backups and device-to-device
+  transfer. The Apple Watch app leaves out its recordings, the workouts waiting
+  for the iPhone and the last workout its widgets show. Its settings, which
+  include the server address and the account ID, can be in a backup.
 - No auth tokens or credentials are stored alongside the GPX files; those are
   kept separately in the platform keychain/secure storage.
 
 **Network and diagnostics:**
 - Self-hosted servers may be reached over plain `http://`. The app allows it,
   warns in the login flow, and shows a "Not secure (HTTP)" indicator.
+- The app trusts the certificate authorities you install on the device as well
+  as the public ones, so that a server can use a certificate from your own
+  authority. Whoever controls an authority installed there can read and change
+  the app's traffic, including your sign-in. Install only authorities you
+  trust, and remove those you no longer need; on Android, restart the app after
+  you remove one. See
+  [Private Certificate Authorities](README.md#private-certificate-authorities).
 - Remote crash reporting is opt-in and off by default; local diagnostics are
   never uploaded automatically.
 

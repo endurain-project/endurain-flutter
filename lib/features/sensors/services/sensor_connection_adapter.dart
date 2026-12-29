@@ -45,6 +45,9 @@ abstract class SensorConnectionAdapter {
 
   /// Connects to [device], discovers which supported profile it exposes, and
   /// begins streaming its measurements.
+  ///
+  /// Throws when that fails. An attempt replaced by a later [connect] or
+  /// [disconnect] throws too, without reporting a status.
   Future<void> connect(BleSensorDevice device);
 
   /// Disconnects the active device, if any.

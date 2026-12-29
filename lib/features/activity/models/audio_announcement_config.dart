@@ -70,6 +70,9 @@ class AudioAnnouncementConfig {
   final AudioAnnouncementMetric metric;
   final String languageTag;
   final String distanceUnitTemplate;
+
+  /// The unit of a pace, whose value the native side writes out as a duration
+  /// ("5 minutes, 30 seconds"), or of a speed.
   final String metricUnitTemplate;
   final String metricLabel;
   final String messageTemplate;
@@ -119,12 +122,10 @@ class AudioAnnouncementConfig {
           ? l10n.unitMile(valuePlaceholder)
           : l10n.unitKilometer(valuePlaceholder),
       metricUnitTemplate: switch ((metric, isImperial)) {
-        (AudioAnnouncementMetric.pace, true) => l10n.unitMinutesPerMile(
-          valuePlaceholder,
-        ),
-        (AudioAnnouncementMetric.pace, false) => l10n.unitMinutesPerKilometer(
-          valuePlaceholder,
-        ),
+        (AudioAnnouncementMetric.pace, true) =>
+          l10n.audioAnnouncementsPacePerMile(valuePlaceholder),
+        (AudioAnnouncementMetric.pace, false) =>
+          l10n.audioAnnouncementsPacePerKilometer(valuePlaceholder),
         (AudioAnnouncementMetric.speed, true) => l10n.unitMilesPerHour(
           valuePlaceholder,
         ),

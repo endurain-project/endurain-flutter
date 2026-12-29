@@ -1,28 +1,32 @@
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_sync_state.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
+import 'package:endurain/features/health/models/health_workout_summary.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final start = DateTime.utc(2025, 6, 1, 9, 0);
   final end = DateTime.utc(2025, 6, 1, 10, 0);
 
-  HealthWorkout makeWorkout(String id) => HealthWorkout(
-    sourceId: id,
-    type: HealthWorkoutType.run,
-    startedAt: start,
-    endedAt: end,
-    route: [
-      HealthRoutePoint(
-        latitude: 38.0,
-        longitude: -9.0,
-        time: DateTime.utc(2025, 6, 1, 9, 0),
-      ),
-    ],
+  HealthWorkoutSummary makeWorkout(String id) => HealthWorkoutSummary.of(
+    HealthWorkout(
+      sourceId: id,
+      type: ActivityType.run,
+      startedAt: start,
+      endedAt: end,
+      route: [
+        HealthRoutePoint(
+          latitude: 38.0,
+          longitude: -9.0,
+          time: DateTime.utc(2025, 6, 1, 9, 0),
+        ),
+      ],
+    ),
   );
 
   group('HealthSyncState', () {
@@ -37,7 +41,9 @@ void main() {
       expect(state.lastSyncAt, isNull);
       expect(state.importedCount, 0);
       expect(state.routeConsentDeniedCount, 0);
-      expect(state.olderWorkoutsUnavailable, isFalse);
+      expect(state.historyLimit, HealthHistoryLimit.none);
+      expect(state.isRequestingHistoryAccess, isFalse);
+      expect(state.historyAccessDeclined, isFalse);
       expect(state.error, isNull);
     });
 
@@ -50,7 +56,9 @@ void main() {
         lastSyncAt: DateTime.utc(2025, 6, 1),
         importedCount: 2,
         routeConsentDeniedCount: 1,
-        olderWorkoutsUnavailable: true,
+        historyLimit: HealthHistoryLimit.possible,
+        isRequestingHistoryAccess: true,
+        historyAccessDeclined: true,
       );
 
       final copy = state.copyWith(isLoadingWorkouts: true);
@@ -62,9 +70,11 @@ void main() {
       expect(copy.lastSyncAt, DateTime.utc(2025, 6, 1));
       expect(copy.importedCount, 2);
       expect(copy.routeConsentDeniedCount, 1);
-      expect(copy.olderWorkoutsUnavailable, isTrue);
+      expect(copy.historyLimit, HealthHistoryLimit.possible);
+      expect(copy.isRequestingHistoryAccess, isTrue);
+      expect(copy.historyAccessDeclined, isTrue);
       expect(
-        copy.copyWith(olderWorkoutsUnavailable: false).olderWorkoutsUnavailable,
+        copy.copyWith(historyAccessDeclined: false).historyAccessDeclined,
         isFalse,
       );
     });
@@ -97,14 +107,17 @@ void main() {
 
     test('hasOutdoorWorkoutWithoutRoute needs a route-less workout that may '
         'get one', () {
-      HealthWorkout bare({required bool mayArrive}) => HealthWorkout(
-        sourceId: 'b',
-        type: HealthWorkoutType.run,
-        startedAt: start,
-        endedAt: end,
-        route: const [],
-        routeMayArrive: mayArrive,
-      );
+      HealthWorkoutSummary bare({required bool mayArrive}) =>
+          HealthWorkoutSummary.of(
+            HealthWorkout(
+              sourceId: 'b',
+              type: ActivityType.run,
+              startedAt: start,
+              endedAt: end,
+              route: const [],
+              routeMayArrive: mayArrive,
+            ),
+          );
 
       expect(const HealthSyncState().hasOutdoorWorkoutWithoutRoute, isFalse);
       expect(

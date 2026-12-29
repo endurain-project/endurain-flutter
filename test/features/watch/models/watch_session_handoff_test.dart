@@ -158,10 +158,10 @@ void main() {
       );
 
       expect(handoff.heartRate, isEmpty);
-      expect(handoff.pauses, isEmpty);
+      expect(handoff.pauses, isNull);
       expect(handoff.distanceMeters, isNull);
       expect(handoff.toJson()['heartRate'], isEmpty);
-      expect(handoff.toJson()['pauses'], isEmpty);
+      expect(handoff.toJson(), isNot(contains('pauses')));
       expect(handoff.toJson(), isNot(contains('distanceMeters')));
     });
 
@@ -194,11 +194,11 @@ void main() {
           ],
       );
 
-      expect(handoff.pauses.map((pause) => pause.start), [
+      expect(handoff.pauses!.map((pause) => pause.start), [
         DateTime.utc(2026, 6, 3, 9, 5),
         DateTime.utc(2026, 6, 3, 9, 10),
       ]);
-      expect(handoff.pauses.first.end, DateTime.utc(2026, 6, 3, 9, 6));
+      expect(handoff.pauses!.first.end, DateTime.utc(2026, 6, 3, 9, 6));
       expect(handoff.toJson()['pauses'], [
         {
           'start': '2026-06-03T09:05:00.000Z',
@@ -238,7 +238,7 @@ void main() {
         validPayload()..['pauses'] = 'none',
       );
 
-      expect(handoff.pauses, isEmpty);
+      expect(handoff.pauses, isNull);
     });
 
     test('takes a distance that is not above zero as absent', () {

@@ -1,8 +1,11 @@
 import 'package:endurain/core/auth/secure_storage_service.dart';
 import 'package:endurain/core/auth/server_version_service.dart';
 import 'package:endurain/core/config/api_endpoints.dart';
+import 'package:endurain/core/config/app_config.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/server_version.dart';
+import 'package:endurain/core/network/base_http_client.dart';
+import 'package:endurain/core/utils/server_url_resolver.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -17,11 +20,16 @@ void main() {
 
   ServerVersionService serviceAnswering(http.Response response) {
     return ServerVersionService(
-      storage: SecureStorageService(),
-      httpClient: MockClient((request) async {
-        expect(request.url.path, ApiEndpoints.defaults.aboutEndpoint);
-        return response;
-      }),
+      urlResolver: ServerUrlResolver(
+        storage: SecureStorageService(),
+        config: AppConfig.defaults,
+      ),
+      client: BaseHttpClient(
+        httpClient: MockClient((request) async {
+          expect(request.url.path, ApiEndpoints.defaults.aboutEndpoint);
+          return response;
+        }),
+      ),
     );
   }
 
@@ -46,11 +54,16 @@ void main() {
       final storage = SecureStorageService();
       await storage.setServerUrl('https://stored.test');
       final service = ServerVersionService(
-        storage: storage,
-        httpClient: MockClient((request) async {
-          expect(request.url.origin, 'https://stored.test');
-          return http.Response('{"version":"v0.21.0"}', 200);
-        }),
+        urlResolver: ServerUrlResolver(
+          storage: storage,
+          config: AppConfig.defaults,
+        ),
+        client: BaseHttpClient(
+          httpClient: MockClient((request) async {
+            expect(request.url.origin, 'https://stored.test');
+            return http.Response('{"version":"v0.21.0"}', 200);
+          }),
+        ),
       );
 
       expect(await service.getServerVersion(), const ServerVersion(0, 21, 0));

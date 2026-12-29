@@ -167,7 +167,8 @@ class AppLocalizationsSk extends AppLocalizations {
   String get errorHealthReadFailed => 'Nepodarilo sa prečítať zdravotné údaje';
 
   @override
-  String get errorHealthSaveFailed => 'Tréning sa nepodarilo uložiť do zdravia';
+  String get errorHealthSaveFailed =>
+      'Tréning sa nepodarilo uložiť do zdravotných údajov';
 
   @override
   String get errorLoginError => 'Nepodarilo sa prihlásiť';
@@ -281,6 +282,9 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get errorSecureStorageWriteFailed =>
       'Do zabezpečeného úložiska nie je možné zapisovať. Úložisko zariadenia nemusí byť dostupné.';
+
+  @override
+  String get errorSettingSaveFailed => 'Toto nastavenie sa nepodarilo uložiť';
 
   @override
   String get errorUnexpectedResponseFormat =>
@@ -872,7 +876,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get activityAutoPauseToggleDescription =>
-      'Nahrávanie sa automaticky pozastaví, keď sa prestanete pohybovať, a obnoví sa, keď sa znova začnete pohybovať.';
+      'Záznam sa automaticky pozastaví, keď sa prestanete pohybovať, a obnoví sa, keď sa znova začnete pohybovať.';
 
   @override
   String get activityAutoPauseDelayHelperText =>
@@ -880,11 +884,11 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Aplikácia pre Wear OS toto nastavenie používa tiež. Pozastaví sa hneď, ako zastavíte, bez oneskorenia.';
+      'Aplikácia pre Wear OS toto nastavenie používa tiež. Pozastaví sa hneď, ako zastavíte, bez oneskorenia. Automatická pauza funguje len pri aktivitách, ktoré hodinky podporujú. Tréning, ktorý už na hodinkách prebieha, si ponechá nastavenie, s ktorým sa začal.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Aplikácia pre Apple Watch tieto nastavenia používa tiež.';
+      'Aplikácia pre Apple Watch tieto nastavenia používa tiež. Tréning, ktorý už na hodinkách prebieha, si ponechá nastavenie, s ktorým sa začal.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
@@ -900,6 +904,27 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
+  String get activityHealthHeartRateToggleLabel => 'Tep z Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Zaznamenáva tep zo zariadení, ako sú AirPods Pro 3. Spustenie záznamu potom ukončí tréning prebiehajúci v inej aplikácii. Nepoužíva sa, kým je pripojený snímač tepu Bluetooth.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Používať tep z Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Zaznamená sa tak tep zo zariadení, ako sú AirPods Pro 3. iOS to dovoľuje len vtedy, keď v Enduraine prebieha tréning, čím sa ukončí tréning prebiehajúci v inej aplikácii. Neskôr to môžete zmeniť v Nastavenia > Senzory.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Používať tep';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Nepoužívať';
+
+  @override
   String get activityAutoPausedIndicator => 'Automaticky pozastavené';
 
   @override
@@ -907,21 +932,21 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get activityLiveActivityStale =>
-      'Otvorte Endurain a pokračujte v nahrávaní';
+      'Otvorte Endurain a pokračujte v zázname';
 
   @override
   String get startCountdownSettingsTitle => 'Odpočítavanie pred štartom';
 
   @override
   String get startCountdownSettingsSubtitle =>
-      'Odpočítavať pred začatím nahrávania';
+      'Odpočítavať pred začatím záznamu';
 
   @override
   String get startCountdownToggleLabel => 'Odpočítavať pred štartom';
 
   @override
   String get startCountdownToggleDescription =>
-      'Dá vám čas odložiť telefón, kým sa začne nahrávanie.';
+      'Dá vám čas odložiť telefón, kým sa začne záznam.';
 
   @override
   String get startCountdownDurationHelperText =>
@@ -945,10 +970,10 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get startCountdownVoiceDescription =>
-      'Prečíta nahlas posledné sekundy a oznámi, kedy sa nahrávanie začalo.';
+      'Prečíta nahlas posledné sekundy a oznámi, kedy sa záznam začal.';
 
   @override
-  String get activityStartCountdownTitle => 'Nahrávanie sa začne o';
+  String get activityStartCountdownTitle => 'Záznam sa začne o';
 
   @override
   String activityStartCountdownRemaining(int seconds) {
@@ -964,13 +989,13 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get audioAnnouncementsRecordingStarted => 'Nahrávanie spustené';
+  String get audioAnnouncementsRecordingStarted => 'Záznam spustený';
 
   @override
-  String get audioAnnouncementsAutoPaused => 'Nahrávanie pozastavené';
+  String get audioAnnouncementsAutoPaused => 'Záznam pozastavený';
 
   @override
-  String get audioAnnouncementsAutoResumed => 'Nahrávanie obnovené';
+  String get audioAnnouncementsAutoResumed => 'Záznam obnovený';
 
   @override
   String get activityHistoryEmpty =>
@@ -987,8 +1012,8 @@ class AppLocalizationsSk extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Miestne aktivity';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1232,7 +1257,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get serverProtocol => 'Protokol';
 
   @override
-  String get serverUrlHint => 'https://priklad.com';
+  String get serverUrlHint => 'priklad.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1507,7 +1532,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Staršie tréningy sa nezobrazujú, pretože nebol udelený prístup k minulým údajom v Health Connect. Ak ich chcete importovať, povoľte pre Endurain v Health Connect „Prístup k minulým údajom“.';
+      'Niektoré staršie tréningy môžu chýbať. Ak nepovolíte „Prístup k minulým údajom“, Health Connect zdieľa iba tréningy od 30 dní pred tým, ako ste aplikácii Endurain prvýkrát udelili prístup.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1803,7 +1828,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get audioAnnouncementsMasterSwitchSubtitle =>
-      'Počas nahrávania nahlas oznamuje vzdialenosť, čas, tempo alebo rýchlosť';
+      'Počas záznamu nahlas oznamuje vzdialenosť, čas, tempo alebo rýchlosť';
 
   @override
   String get audioAnnouncementsDuckSwitch =>
@@ -1942,6 +1967,16 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Bez tempa';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value na kilometer';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value na míľu';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

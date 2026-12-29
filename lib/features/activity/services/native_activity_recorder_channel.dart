@@ -5,6 +5,7 @@ import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
 import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
+import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:flutter/services.dart';
 
 /// Channel names and method/event identifiers shared with the native Android
@@ -14,7 +15,7 @@ class NativeActivityRecorderChannelContract {
 
   /// Schema version for method arguments and event payloads. Native code
   /// rejects a call carrying another version (`unsupported_version`).
-  static const int payloadVersion = 9;
+  static const int payloadVersion = 12;
 
   static const String methodChannelName = 'endurain/activity_recorder/methods';
   static const String eventChannelName = 'endurain/activity_recorder/events';
@@ -23,6 +24,8 @@ class NativeActivityRecorderChannelContract {
   static const String start = 'start';
   static const String pause = 'pause';
   static const String resume = 'resume';
+
+  /// Completes the durable session; replies with it.
   static const String stop = 'stop';
   static const String discard = 'discard';
   static const String drain = 'drain';
@@ -32,6 +35,9 @@ class NativeActivityRecorderChannelContract {
 
   /// Records a Lap press in the durable session; replies with the session.
   static const String markLap = 'markLap';
+
+  /// Applies a changed auto-pause setting to the active recording.
+  static const String updateAutoPause = 'updateAutoPause';
 
   /// Speaks one sample announcement. Independent of the recorder lifecycle:
   /// the native handler never touches the durable session store.
@@ -46,10 +52,10 @@ class NativeActivityRecorderChannelContract {
   static const String beginStartWarmUp = 'beginStartWarmUp';
   static const String endStartWarmUp = 'endStartWarmUp';
 
-  /// Android only: asks for the notification permission (API 33+) that keeps
-  /// the recorder's foreground notification visible. Replies whether it is
-  /// granted; recording never depends on the answer. iOS does not implement
-  /// it, so callers treat a missing implementation as granted.
+  /// Asks for the notification permission: Android (API 33+) needs it to show
+  /// the recorder's foreground notification, and both platforms to report a
+  /// recording that was interrupted. Replies whether it is granted; recording
+  /// never depends on the answer.
   static const String requestNotificationPermission =
       'requestNotificationPermission';
 
@@ -161,6 +167,7 @@ class NativeActivityRecorderChannel
         },
         'autoPauseEnabled': request.autoPauseConfig.enabled,
         'autoPauseDelaySeconds': request.autoPauseConfig.pauseDelay.inSeconds,
+        'healthHeartRateEnabled': request.healthHeartRateEnabled,
         if (request.audioAnnouncementConfig != null)
           'audioAnnouncements': request.audioAnnouncementConfig!.toChannelMap(),
       },
@@ -182,11 +189,8 @@ class NativeActivityRecorderChannel
   }
 
   @override
-  Future<void> stop() {
-    return _methodChannel.invokeMethod<void>(
-      NativeActivityRecorderChannelContract.stop,
-    );
-  }
+  Future<ActiveActivitySession?> stop() =>
+      _invokeForSession(NativeActivityRecorderChannelContract.stop);
 
   @override
   Future<ActiveActivitySession> markLap() async {
@@ -198,6 +202,18 @@ class NativeActivityRecorderChannel
       throw const FormatException('Missing session after a lap mark.');
     }
     return ActiveActivitySession.fromJson(result);
+  }
+
+  @override
+  Future<void> updateAutoPause(MovementAutoPauseConfig config) {
+    return _methodChannel.invokeMethod<void>(
+      NativeActivityRecorderChannelContract.updateAutoPause,
+      {
+        'version': NativeActivityRecorderChannelContract.payloadVersion,
+        'autoPauseEnabled': config.enabled,
+        'autoPauseDelaySeconds': config.pauseDelay.inSeconds,
+      },
+    );
   }
 
   @override
@@ -257,9 +273,14 @@ class NativeActivityRecorderChannel
   }
 
   @override
-  Future<ActiveActivitySession?> recoverActiveSession() async {
+  Future<ActiveActivitySession?> recoverActiveSession() =>
+      _invokeForSession(NativeActivityRecorderChannelContract.recover);
+
+  /// The session [method] replies with; null when it has none to give, or one
+  /// that cannot be read.
+  Future<ActiveActivitySession?> _invokeForSession(String method) async {
     final result = await _methodChannel.invokeMethod<Map<Object?, Object?>>(
-      NativeActivityRecorderChannelContract.recover,
+      method,
     );
     if (result == null) {
       return null;

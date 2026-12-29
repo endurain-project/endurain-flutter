@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:endurain/core/diagnostics/crash_reporter.dart';
+import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/utils/diagnostics_redaction.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:sentry/sentry.dart';
@@ -15,9 +16,10 @@ import 'package:sentry/sentry.dart';
 /// tests inject a fake.
 ///
 /// Privacy: reporting only ever transmits errors the app explicitly forwards.
-/// Exception values are run through [redactDiagnosticText] in `beforeSend`, PII
-/// collection is disabled, and breadcrumbs are dropped, so nothing sensitive
-/// leaves the device even though the transport is remote.
+/// `beforeSend` replaces the text of each error with its codes (see
+/// [diagnosticErrorDetails]), PII collection is disabled, and breadcrumbs are
+/// dropped, so nothing sensitive leaves the device even though the transport
+/// is remote.
 class SentryCrashReporter implements CrashReporter {
   SentryCrashReporter();
 
@@ -96,25 +98,19 @@ class SentryCrashReporter implements CrashReporter {
     }
   }
 
-  /// Redacts sensitive substrings from every free-text field of the event
-  /// before it is sent, using the same rules as the local diagnostics recorder.
+  /// Leaves in the event only what the local diagnostics report would store.
   ///
-  /// Request data, user, extras and non-allow-listed contexts are dropped
-  /// outright; the remaining strings are redacted.
+  /// An exception keeps its type and stack trace, and its value, which the SDK
+  /// fills with the error's text, becomes the error's codes. Messages, request
+  /// data, user, extras and non-allow-listed contexts are dropped outright;
+  /// tags are redacted.
   @visibleForTesting
   FutureOr<SentryEvent?> scrubEvent(SentryEvent event, Hint hint) {
-    String? redact(String? value) =>
-        value == null ? null : redactDiagnosticText(value, maxLength: 800);
-
     for (final exception in event.exceptions ?? const <SentryException>[]) {
-      exception.value = redact(exception.value);
+      final error = exception.throwable as Object?;
+      exception.value = error == null ? null : _errorCodes(error);
     }
-    final message = event.message;
-    if (message != null) {
-      message.formatted = redact(message.formatted) ?? '';
-      message.template = redact(message.template);
-      message.params = null;
-    }
+    event.message = null;
     event.request = null;
     event.user = null;
     // ignore: deprecated_member_use
@@ -126,6 +122,18 @@ class SentryCrashReporter implements CrashReporter {
         entry.key: redactDiagnosticText(entry.value, maxLength: 200),
     };
     return event;
+  }
+
+  /// The codes of [error] as `code: x, status: 403`, or null when it has none.
+  /// The type is left out: the event carries it separately.
+  static String? _errorCodes(Object error) {
+    final codes = diagnosticErrorDetails(error)..remove('type');
+    if (codes.isEmpty) {
+      return null;
+    }
+    return redactDiagnosticText(
+      codes.entries.map((entry) => '${entry.key}: ${entry.value}').join(', '),
+    );
   }
 
   static const _allowedContexts = {'device', 'os', 'app', 'runtimes'};

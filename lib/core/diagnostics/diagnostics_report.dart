@@ -93,23 +93,32 @@ class DiagnosticsErrorEntry {
     required this.at,
     required this.source,
     required this.type,
-    required this.message,
-    required this.stack,
+    required this.code,
+    required this.status,
+    required this.cause,
   });
 
   final DateTime? at;
   final String source;
   final String type;
-  final String message;
-  final String stack;
+
+  /// The app's or the platform's error code, when the error carries one.
+  final String? code;
+
+  /// The HTTP status of the response that caused the error.
+  final int? status;
+
+  /// The type of the underlying error.
+  final String? cause;
 
   factory DiagnosticsErrorEntry.fromJson(Map<dynamic, dynamic> json) {
     return DiagnosticsErrorEntry(
       at: _dateTimeValue(json['at']),
       source: _stringValue(json['source']) ?? DiagnosticsSources.uncaught,
       type: _stringValue(json['type']) ?? 'Error',
-      message: _stringValue(json['message']) ?? '',
-      stack: _stringValue(json['stack']) ?? '',
+      code: _stringValue(json['code']),
+      status: _intValue(json['status']),
+      cause: _stringValue(json['cause']),
     );
   }
 }

@@ -1,3 +1,4 @@
+@preconcurrency import Flutter
 import Foundation
 import XCTest
 
@@ -191,42 +192,39 @@ final class HandoffFileStoreTests: XCTestCase {
         XCTAssertTrue(leftovers.isEmpty)
     }
 
-    func testPruneDropsWhatWasSavedBeforeTheCutoff() throws {
-        let cutoff = Date().addingTimeInterval(-60 * 60)
-        try store.save(Data("old".utf8), sessionId: "old")
-        try store.save(Data("old".utf8), sessionId: "old-delivered")
-        try store.save(Data("new".utf8), sessionId: "new")
-        for id in ["old", "old-delivered"] {
-            try FileManager.default.setAttributes(
-                [.creationDate: cutoff.addingTimeInterval(-1)],
-                ofItemAtPath: try XCTUnwrap(entry(id)).url.path
-            )
-        }
-        // A later delivery does not make an old workout new.
-        store.markDelivered("old-delivered", at: cutoff.addingTimeInterval(60))
-
-        XCTAssertEqual(Set(store.pruneSavedBefore(cutoff)), ["old", "old-delivered"])
-        XCTAssertEqual(try store.entries().map { $0.sessionId }, ["new"])
-        XCTAssertTrue(store.pruneSavedBefore(cutoff).isEmpty)
-    }
-
-    func testSavingAgainRestartsTheSavedClock() throws {
-        let cutoff = Date().addingTimeInterval(-60 * 60)
+    func testADeliveryKeepsWhenAWorkoutWasSavedAndSavingAgainRenewsIt() throws {
+        let saved = Date(timeIntervalSince1970: 1_800_000_000)
         try store.save(Data("a".utf8), sessionId: "s")
         try FileManager.default.setAttributes(
-            [.creationDate: cutoff.addingTimeInterval(-1)],
+            [.creationDate: saved],
             ofItemAtPath: try XCTUnwrap(entry("s")).url.path
         )
 
-        try store.save(Data("b".utf8), sessionId: "s")
+        store.markDelivered("s", at: saved.addingTimeInterval(60))
+        XCTAssertEqual(try XCTUnwrap(entry("s")).savedAt, saved)
 
-        XCTAssertTrue(store.pruneSavedBefore(cutoff).isEmpty)
+        try store.save(Data("b".utf8), sessionId: "s")
+        XCTAssertNotEqual(try XCTUnwrap(entry("s")).savedAt, saved)
         XCTAssertEqual(storedData("s"), Data("b".utf8))
     }
 
     func testMarkDeliveredIgnoresAnUnknownSession() throws {
         store.markDelivered("missing")
         XCTAssertTrue(store.isEmpty)
+    }
+
+    func testRemoveAllDeletesEveryFileAndNamesTheSessions() throws {
+        try store.save(Data("{broken".utf8), sessionId: "broken")
+        try store.save(Data(), sessionId: "s")
+        // No session id in the name.
+        try Data().write(to: directory.appendingPathComponent("zz.json"))
+
+        XCTAssertEqual(Set(try store.removeAll()), ["broken", "s"])
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
+        XCTAssertEqual(try store.removeAll(), [])
+        try store.save(Data(), sessionId: "next")
+        XCTAssertEqual(try store.entries().map { $0.sessionId }, ["next"])
     }
 
     func testIgnoresForeignFiles() throws {
@@ -473,7 +471,7 @@ final class WatchHandoffBuilderTests: XCTestCase {
         XCTAssertEqual(envelope["source"] as? String, "appleWatch")
         XCTAssertEqual(envelope["healthWorkoutId"] as? String, "HK-UUID")
         let session = try XCTUnwrap(envelope["session"] as? [String: Any])
-        XCTAssertEqual(session["schemaVersion"] as? Int, 4)
+        XCTAssertEqual(session["schemaVersion"] as? Int, 5)
         XCTAssertEqual(session["localSessionId"] as? String, "B7E2")
         XCTAssertEqual(session["activityType"] as? String, "ride")
         XCTAssertEqual(session["status"] as? String, "completed")
@@ -681,17 +679,44 @@ final class WatchConnectivityBridgeTests: XCTestCase {
         XCTAssertEqual(bridge.pendingAcknowledgements(), ["s"])
     }
 
-    func testReadInboxReturnsReadableEnvelopesOnly() throws {
+    @MainActor
+    func testDiscardEmptiesTheInboxAndLetsTheWatchDropItsCopies() async throws {
         try bridge.inbox.save(envelope(sessionId: "good"), sessionId: "good")
         try bridge.inbox.save(Data("{broken".utf8), sessionId: "broken")
+        let channel = WatchTransportChannel(bridge: bridge)
 
-        let handoffs = try WatchTransportChannel.readInbox(bridge.inbox).get()
+        let reply = await withCheckedContinuation { continuation in
+            channel.handle(FlutterMethodCall(
+                methodName: "discardHandoffs",
+                arguments: ["version": WatchProtocol.payloadVersion]
+            )) { continuation.resume(returning: $0 == nil) }
+        }
 
-        XCTAssertEqual(handoffs.count, 1)
-        let session = try XCTUnwrap(handoffs.first?["session"] as? [String: Any])
-        XCTAssertEqual(session["localSessionId"] as? String, "good")
-        // The unreadable one stays for a later app version.
-        XCTAssertEqual(try bridge.inbox.entries().count, 2)
+        XCTAssertTrue(reply)
+        XCTAssertTrue(bridge.inbox.isEmpty)
+        XCTAssertEqual(Set(bridge.pendingAcknowledgements()), ["good", "broken"])
+    }
+
+    @MainActor
+    func testListsTheFilesOfTheWaitingSessions() async throws {
+        let good = envelope(sessionId: "good")
+        try bridge.inbox.save(good, sessionId: "good")
+        // Dart decides what it can read, so this one is listed too.
+        try bridge.inbox.save(Data("{broken".utf8), sessionId: "broken")
+        let channel = WatchTransportChannel(bridge: bridge)
+
+        let paths = await withCheckedContinuation { continuation in
+            channel.handle(FlutterMethodCall(
+                methodName: "pendingHandoffs",
+                arguments: ["version": WatchProtocol.payloadVersion]
+            )) { continuation.resume(returning: $0 as? [String]) }
+        }
+
+        XCTAssertEqual(paths, try bridge.inbox.entries().map { $0.url.path })
+        XCTAssertEqual(
+            Set(try XCTUnwrap(paths).map { try Data(contentsOf: URL(fileURLWithPath: $0)) }),
+            [good, Data("{broken".utf8)]
+        )
     }
 
     func testLeavesASessionFromANewerWatchAppUnprocessedAndUnacknowledged() throws {
@@ -712,16 +737,6 @@ final class WatchConnectivityBridgeTests: XCTestCase {
 
         XCTAssertEqual(bridge.storeReceivedHandoff(fileURL: file, metadata: nil), .deferred)
         XCTAssertTrue(bridge.inbox.isEmpty)
-    }
-
-    func testDrainSkipsAStoredSessionFromANewerWatchApp() throws {
-        try bridge.inbox.save(
-            envelope(sessionId: "newer", version: WatchProtocol.payloadVersion + 1),
-            sessionId: "newer"
-        )
-
-        XCTAssertTrue(try WatchTransportChannel.readInbox(bridge.inbox).get().isEmpty)
-        XCTAssertEqual(try bridge.inbox.entries().count, 1)
     }
 
     func testAcceptsOlderAndUnversionedPayloads() {

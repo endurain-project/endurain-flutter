@@ -3,20 +3,7 @@ import 'package:endurain/features/activity/repositories/start_countdown_settings
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_preferences_store.dart';
-
-class _FailingWritesRepository extends StartCountdownSettingsRepository {
-  _FailingWritesRepository() : super(preferences: FakePreferencesStore());
-
-  @override
-  Future<void> setEnabled(bool enabled) async => throw Exception('disk full');
-
-  @override
-  Future<void> setSeconds(int seconds) async => throw Exception('disk full');
-
-  @override
-  Future<void> setVoiceEnabled(bool enabled) async =>
-      throw Exception('disk full');
-}
+import '../../../helpers/setting_save_failure.dart';
 
 /// Saves or fails each length write in the order given by [outcomes].
 class _ScriptedSecondsRepository extends StartCountdownSettingsRepository {
@@ -82,7 +69,10 @@ void main() {
     // 15 fails, then 30 fails: storage still holds the default 10.
     repository.outcomes.addAll([false, false]);
     final first = controller.setSeconds(15);
-    final second = controller.setSeconds(30);
+    final second = expectLater(
+      controller.setSeconds(30),
+      throwsSettingSaveFailed,
+    );
     expect(controller.seconds, 30);
     await Future.wait([first, second]);
     expect(controller.seconds, 10);
@@ -96,21 +86,28 @@ void main() {
 
     // 5 succeeds, then 15 fails: back to 5, which is what storage holds.
     repository.outcomes.addAll([true, false]);
-    await Future.wait([controller.setSeconds(5), controller.setSeconds(15)]);
+    await Future.wait([
+      controller.setSeconds(5),
+      expectLater(controller.setSeconds(15), throwsSettingSaveFailed),
+    ]);
     expect(controller.seconds, 5);
     expect(await repository.getSeconds(), 5);
   });
 
-  test('rolls back when saving fails', () async {
+  test('rolls back and throws when saving fails', () async {
+    final preferences = FakePreferencesStore()..failWrites = true;
     final controller = StartCountdownSettingsController(
-      repository: _FailingWritesRepository(),
+      repository: StartCountdownSettingsRepository(preferences: preferences),
     );
     addTearDown(controller.dispose);
     await controller.load();
 
-    await controller.setEnabled(true);
-    await controller.setSeconds(30);
-    await controller.setVoiceEnabled(false);
+    await expectLater(controller.setEnabled(true), throwsSettingSaveFailed);
+    await expectLater(controller.setSeconds(30), throwsSettingSaveFailed);
+    await expectLater(
+      controller.setVoiceEnabled(false),
+      throwsSettingSaveFailed,
+    );
 
     expect(controller.enabled, isFalse);
     expect(controller.seconds, 10);

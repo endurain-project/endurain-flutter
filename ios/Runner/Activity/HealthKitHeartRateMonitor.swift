@@ -15,6 +15,12 @@ import os
 /// authorization, and a narrower request can cost access to workouts and
 /// routes. HealthKit shows nothing once the set was asked for.
 ///
+/// iOS runs one workout session at a time, so starting this one ends the
+/// workout of another app without a way to check for it first. The monitor
+/// therefore only runs for a recording whose user agreed to that, and when
+/// another app starts a workout it never takes the session back
+/// (`onTakenOver`).
+///
 /// Best effort by design: on iOS < 26, without HealthKit, or without workout
 /// sharing access, the monitor stays idle and points keep a nil heart rate. A
 /// connected BLE sensor still wins, because the Dart layer overlays its
@@ -26,7 +32,7 @@ final class HealthKitHeartRateMonitor: NSObject {
     static let freshnessSeconds: TimeInterval = 10
     /// Samples kept for nearest-reading matching of batched location fixes.
     static let maxSamples = 120
-    /// Consecutive failed or lost sessions tolerated before giving up.
+    /// Consecutive failed sessions tolerated before giving up.
     static let maxRestarts = 3
 
     typealias Sample = (bpm: Int, date: Date)
@@ -39,6 +45,10 @@ final class HealthKitHeartRateMonitor: NSObject {
     /// Called on the main actor for every accepted sample, so the owner can
     /// persist it to the sensor log.
     var onSample: ((Int, Date) -> Void)?
+
+    /// Called on the main actor when another app's workout ended the session,
+    /// so the owner can keep it from starting again.
+    var onTakenOver: (() -> Void)?
 
     private let healthStore = HKHealthStore()
     /// A `LiveWorkout`; typed loosely because it only exists on iOS 26+.
@@ -191,27 +201,39 @@ final class HealthKitHeartRateMonitor: NSObject {
                 return
             }
             let message = error?.localizedDescription ?? "unknown error"
+            let isTakenOver = Self.isTakeover(error)
             Task { @MainActor in
                 Self.log.error("beginCollection failed: \(message, privacy: .private)")
                 guard let self, self.generation == startGeneration else {
                     return
                 }
-                self.handleSessionLost(builderId: builderId)
+                self.handleSessionLost(builderId: builderId, isTakenOver: isTakenOver)
             }
         }
     }
 
-    /// Drops the current session (e.g. taken over by another app, or failed
-    /// to start) and starts a fresh one, up to `maxRestarts` times.
+    /// Whether [error] says that another app's workout runs instead.
+    nonisolated static func isTakeover(_ error: Error?) -> Bool {
+        return (error as? HKError)?.code == .errorAnotherWorkoutSessionStarted
+    }
+
+    /// Drops the current session. One that failed starts again, up to
+    /// `maxRestarts` times; one another app took over does not, since that
+    /// would end the other app's workout.
     @available(iOS 26.0, *)
-    private func handleSessionLost(builderId: ObjectIdentifier) {
+    private func handleSessionLost(builderId: ObjectIdentifier, isTakenOver: Bool) {
         guard let workout = liveWorkout as? LiveWorkout,
               ObjectIdentifier(workout.builder) == builderId else {
             return
         }
         liveWorkout = nil
         workout.end()
-        scheduleRestart()
+        if isTakenOver {
+            Self.log.info("another app started a workout; recording without its heart rate")
+            onTakenOver?()
+        } else {
+            scheduleRestart()
+        }
     }
 
     private func scheduleRestart() {
@@ -242,13 +264,12 @@ final class HealthKitHeartRateMonitor: NSObject {
     }
 
     @available(iOS 26.0, *)
-    fileprivate func sessionEnded(sessionId: ObjectIdentifier) {
+    fileprivate func sessionEnded(sessionId: ObjectIdentifier, isTakenOver: Bool) {
         guard let workout = liveWorkout as? LiveWorkout,
               ObjectIdentifier(workout.session) == sessionId else {
             return
         }
-        Self.log.info("workout session ended externally; restarting")
-        handleSessionLost(builderId: ObjectIdentifier(workout.builder))
+        handleSessionLost(builderId: ObjectIdentifier(workout.builder), isTakenOver: isTakenOver)
     }
 }
 
@@ -279,9 +300,12 @@ extension HealthKitHeartRateMonitor: HKWorkoutSessionDelegate {
         guard toState == .ended || toState == .stopped else {
             return
         }
+        // An error comes before the state it leads to, so the session is
+        // already dropped after one. Without one, something other than this
+        // app ended it.
         let sessionId = ObjectIdentifier(workoutSession)
         Task { @MainActor [weak self] in
-            self?.sessionEnded(sessionId: sessionId)
+            self?.sessionEnded(sessionId: sessionId, isTakenOver: true)
         }
     }
 
@@ -291,9 +315,10 @@ extension HealthKitHeartRateMonitor: HKWorkoutSessionDelegate {
     ) {
         let sessionId = ObjectIdentifier(workoutSession)
         let message = error.localizedDescription
+        let isTakenOver = Self.isTakeover(error)
         Task { @MainActor [weak self] in
             Self.log.error("workout session failed: \(message, privacy: .private)")
-            self?.sessionEnded(sessionId: sessionId)
+            self?.sessionEnded(sessionId: sessionId, isTakenOver: isTakenOver)
         }
     }
 }

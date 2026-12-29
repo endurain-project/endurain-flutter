@@ -277,6 +277,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to write to secure storage. Your device storage may be unavailable.';
 
   @override
+  String get errorSettingSaveFailed => 'Could not save this setting';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'The server returned an unexpected response';
 
@@ -872,16 +875,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'The Wear OS app uses this setting too. It pauses as soon as you stop, without the delay.';
+      'The Wear OS app uses this setting too. It pauses as soon as you stop, without the delay. Auto-pause only works for activities the watch supports. A workout already running on the watch keeps the setting it started with.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'The Apple Watch app uses these settings too.';
+      'The Apple Watch app uses these settings too. A workout already running on the watch keeps the setting it started with.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds seconds';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel =>
+      'Heart rate from Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Records heart rate from devices such as AirPods Pro 3. Starting a recording then ends a workout running in another app. Not used while a Bluetooth heart rate sensor is connected.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Use heart rate from Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'This records heart rate from devices such as AirPods Pro 3. iOS only allows it while Endurain runs a workout, which ends any workout running in another app. You can change this later in Settings > Sensors.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Use heart rate';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Don\'t use';
 
   @override
   String get activityAutoPausedIndicator => 'Auto-paused';
@@ -961,8 +986,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Local activities';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1471,7 +1496,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Older workouts aren\'t shown because Health Connect access to past data wasn\'t granted. Allow \"Access past data\" for Endurain in Health Connect to import them.';
+      'Some older workouts may be missing. Unless you allow \"Access past data\", Health Connect only shares workouts from 30 days before you first gave Endurain access.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1904,6 +1929,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'No pace';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value per kilometer';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value per mile';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

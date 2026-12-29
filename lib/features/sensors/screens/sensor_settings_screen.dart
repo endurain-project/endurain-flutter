@@ -29,6 +29,7 @@ class SensorSettingsScreen extends StatefulWidget {
     this.powerService,
     this.cadenceService,
     required this.openAppSettings,
+    this.heartRateSetting,
   }) : assert(
          controller != null || heartRateService != null,
          'Pass a heart-rate controller or its service.',
@@ -62,6 +63,10 @@ class SensorSettingsScreen extends StatefulWidget {
   /// granted. Supplied by the composition root (the same opener the Device
   /// access screen uses).
   final Future<bool> Function() openAppSettings;
+
+  /// Shown at the end of the heart-rate section. Supplied by the composition
+  /// root: the recording's other heart rate source belongs to another feature.
+  final Widget? heartRateSetting;
 
   @override
   State<SensorSettingsScreen> createState() => _SensorSettingsScreenState();
@@ -157,6 +162,7 @@ class _SensorSettingsScreenState extends State<SensorSettingsScreen> {
         formatValue: (value) => l10n.sensorsBpm('$value'),
         scanningDisabled: anyScanning && !_heartRate.isScanning,
       ),
+      ?widget.heartRateSetting,
       const SizedBox(height: UIConstants.paddingLarge),
       ..._buildSection(
         context,
@@ -264,9 +270,7 @@ class _SensorSettingsScreenState extends State<SensorSettingsScreen> {
     required bool scanningDisabled,
   }) {
     final status = view.connectionStatus;
-    final isBusy =
-        status == SensorConnectionStatus.connecting ||
-        status == SensorConnectionStatus.reconnecting;
+    final isBusy = status == SensorConnectionStatus.connecting;
 
     if (status == SensorConnectionStatus.connected) {
       return [
@@ -433,7 +437,10 @@ class _SensorSettingsScreenState extends State<SensorSettingsScreen> {
         cupertinoIcon: CupertinoIcons.device_phone_portrait,
       ),
       title: _deviceName(device, l10n),
-      subtitle: isBusy ? l10n.sensorsConnecting : null,
+      subtitle:
+          isBusy || view.connectionStatus == SensorConnectionStatus.reconnecting
+          ? l10n.sensorsConnecting
+          : null,
       trailing: isBusy
           ? const SizedBox(
               width: 18,
@@ -457,14 +464,10 @@ class _SensorSettingsScreenState extends State<SensorSettingsScreen> {
     required IconData cupertinoIcon,
   }) {
     final status = view.connectionStatus;
-    final isBusy =
-        status == SensorConnectionStatus.connecting ||
-        status == SensorConnectionStatus.reconnecting;
+    final isBusy = status == SensorConnectionStatus.connecting;
     // The service marks the in-flight device as the connected device as soon as
     // a connect starts, so a spinner can be shown on the exact tapped sensor.
-    final isConnecting =
-        status == SensorConnectionStatus.connecting &&
-        view.connectedDevice?.id == device.id;
+    final isConnecting = isBusy && view.connectedDevice?.id == device.id;
     return AdaptiveListTile(
       leading: AdaptiveIcon(
         materialIcon: materialIcon,

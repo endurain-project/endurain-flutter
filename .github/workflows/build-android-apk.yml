@@ -38,7 +38,7 @@ jobs:
       contents: read
       packages: read
     container:
-      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3
+      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3@sha256:613888f257ae1ef2f0f8f30f0706f048e3d7f6c17cea682aaf090d2f16bbd4f3 # 3.50.3
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

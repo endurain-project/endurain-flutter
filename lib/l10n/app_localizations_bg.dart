@@ -285,6 +285,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'Не може да се записва в защитеното хранилище. Хранилището на устройството може да не е налично.';
 
   @override
+  String get errorSettingSaveFailed =>
+      'Тази настройка не можа да бъде записана';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Сървърът върна неочакван отговор';
 
@@ -872,7 +876,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get activityAutoPauseSubtitle =>
-      'Пауза автоматично, когато спрете да се движите';
+      'Автоматична пауза, когато спрете да се движите';
 
   @override
   String get activityAutoPauseToggleLabel => 'Автоматична пауза';
@@ -887,16 +891,37 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Приложението за Wear OS също използва тази настройка. То прави пауза веднага щом спрете, без забавянето.';
+      'Приложението за Wear OS също използва тази настройка. То прави пауза веднага щом спрете, без забавянето. Автоматичната пауза работи само за дейности, които часовникът поддържа. Тренировка, която вече е започнала на часовника, запазва настройката, с която е стартирана.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Приложението за Apple Watch също използва тези настройки.';
+      'Приложението за Apple Watch също използва тези настройки. Тренировка, която вече е започнала на часовника, запазва настройката, с която е стартирана.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds секунди';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel => 'Пулс от Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Записва пулса от устройства като AirPods Pro 3. Тогава стартирането на запис прекратява тренировка в друго приложение. Не се използва, докато е свързан Bluetooth сензор за пулс.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Да се използва ли пулсът от Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Така се записва пулсът от устройства като AirPods Pro 3. iOS го позволява само докато Endurain изпълнява тренировка, което прекратява тренировка в друго приложение. Можете да промените това по-късно в Настройки > Сензори.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Използване на пулса';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Да не се използва';
 
   @override
   String get activityAutoPausedIndicator => 'Автоматична пауза';
@@ -978,8 +1003,8 @@ class AppLocalizationsBg extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Локални дейности';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1220,7 +1245,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get serverProtocol => 'Протокол';
 
   @override
-  String get serverUrlHint => 'https://primer.com';
+  String get serverUrlHint => 'primer.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1501,7 +1526,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'По-старите тренировки не се показват, защото не е разрешен достъп до минали данни в Health Connect. Разрешете „Достъп до минали данни“ за Endurain в Health Connect, за да ги импортирате.';
+      'Възможно е някои по-стари тренировки да липсват. Ако не разрешите „Достъп до минали данни“, Health Connect споделя само тренировки от 30 дни преди първия път, когато сте дали достъп на Endurain, насам.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1940,6 +1965,16 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Няма темпо';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value на километър';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value на миля';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

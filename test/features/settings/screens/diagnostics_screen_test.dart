@@ -1,23 +1,30 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
+import 'package:endurain/features/settings/repositories/crash_reporting_settings_repository.dart';
 import 'package:endurain/features/settings/screens/diagnostics_screen.dart';
+import 'package:endurain/features/settings/services/crash_reporting_service.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/fake_preferences_store.dart';
 import '../../../helpers/inert_crash_reporting.dart';
 
 /// Wraps [DiagnosticsScreen] with an injected diagnostics store and an inert
 /// crash-reporting service, so these tests render the screen without needing the
 /// app's service graph.
-Widget _diagnosticsApp(DiagnosticsStore diagnostics) {
+Widget _diagnosticsApp(
+  DiagnosticsStore diagnostics, {
+  CrashReportingService? crashReporting,
+}) {
   return AdaptiveApp(
     title: 'Test',
     home: DiagnosticsScreen(
       diagnostics: diagnostics,
-      crashReporting: inertCrashReportingService(),
+      crashReporting: crashReporting ?? inertCrashReportingService(),
     ),
   );
 }
@@ -71,6 +78,37 @@ void main() {
     expect(find.text(l10n.diagnosticsEmpty), findsOneWidget);
   });
 
+  testWidgets('DiagnosticsScreen says when a switch could not be saved', (
+    tester,
+  ) async {
+    PlatformUtils.debugIsApplePlatformOverride = false;
+    addTearDown(PlatformUtils.debugResetOverrides);
+    await tester.pumpWidget(
+      _diagnosticsApp(
+        _FakeDiagnosticsStore(failSaves: true),
+        crashReporting: CrashReportingService(
+          reporter: const NoopCrashReporter(),
+          settings: CrashReportingSettingsRepository(
+            preferences: FakePreferencesStore()..failWrites = true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(Switch), findsNWidgets(2));
+
+    for (final index in [0, 1]) {
+      final toggle = find.byType(Switch).at(index);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.errorSettingSaveFailed), findsOneWidget);
+      await tester.tap(find.text(l10n.ok));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(toggle).value, isFalse);
+    }
+  });
+
   testWidgets('DiagnosticsScreen empty state is visible on iOS dark mode', (
     tester,
   ) async {
@@ -103,8 +141,10 @@ void main() {
         {
           'at': '2026-06-01T12:30:00Z',
           'source': DiagnosticsSources.flutter,
-          'type': 'StateError',
-          'message': 'Something failed',
+          'type': 'AppException',
+          'code': 'tokenExchangeFailed',
+          'status': 403,
+          'cause': 'FormatException',
           'stack': 'stack',
         },
       ],
@@ -123,7 +163,16 @@ void main() {
       find.text(l10n.diagnosticsEventTitle(DiagnosticsEvents.activityStarted)),
       findsOneWidget,
     );
-    expect(find.text(l10n.diagnosticsErrorTitle('StateError')), findsOneWidget);
+    expect(
+      find.text(l10n.diagnosticsErrorTitle('AppException')),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        'code: tokenExchangeFailed, status: 403, cause: FormatException',
+      ),
+      findsOneWidget,
+    );
     await _scrollToDiagnosticsActions(tester, l10n);
     expect(find.text(l10n.diagnosticsCopy), findsOneWidget);
     expect(find.text(l10n.diagnosticsClear), findsOneWidget);
@@ -239,7 +288,13 @@ void _expectBrightCupertinoText(WidgetTester tester, String text) {
 }
 
 class _FakeDiagnosticsStore implements DiagnosticsStore {
-  _FakeDiagnosticsStore({this.report, this._enabled = false});
+  _FakeDiagnosticsStore({
+    this.report,
+    this._enabled = false,
+    this.failSaves = false,
+  });
+
+  final bool failSaves;
 
   final DiagnosticsReport? report;
   bool _enabled;
@@ -250,6 +305,9 @@ class _FakeDiagnosticsStore implements DiagnosticsStore {
 
   @override
   Future<void> setEnabled(bool enabled) async {
+    if (failSaves) {
+      throw const AppException(AppErrorCode.settingSaveFailed);
+    }
     _enabled = enabled;
   }
 

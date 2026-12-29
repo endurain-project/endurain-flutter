@@ -1,4 +1,5 @@
 import 'package:endurain/core/constants/ui_constants.dart';
+import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/features/activity/controllers/favorite_activity_types_controller.dart';
 import 'package:endurain/features/activity/widgets/activity_type_label.dart';
 import 'package:endurain/features/activity/widgets/activity_type_picker.dart';
@@ -56,8 +57,11 @@ class FavoriteActivityTypesSettingsScreen extends StatelessWidget {
                           context,
                           selected: type,
                         );
-                        if (selected != null) {
-                          await controller.setTypeAt(index, selected);
+                        if (selected != null && context.mounted) {
+                          await DialogUtils.showErrorOnFailure(
+                            context,
+                            controller.setTypeAt(index, selected),
+                          );
                         }
                       },
                     ),

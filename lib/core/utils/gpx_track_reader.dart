@@ -1,8 +1,17 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:endurain/core/utils/gpx_document_builder.dart';
 
 /// A track point of a GPX document and the index, from 0, of the `<trkseg>`
 /// it is in.
 typedef GpxSegmentPoint = ({int segment, GpxTrackPoint point});
+
+/// Reads the track points of the GPX file at [path] a piece at a time (see
+/// [readGpxTrackPoints]).
+Stream<GpxSegmentPoint> readGpxFile(String path) => readGpxTrackPoints(
+  File(path).openRead().transform(utf8.decoder).transform(const LineSplitter()),
+);
 
 /// Reads the track points of a GPX document written by [GpxDocumentWriter],
 /// given as its [lines], in order and without holding the document in memory.

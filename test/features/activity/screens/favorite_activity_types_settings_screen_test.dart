@@ -12,14 +12,14 @@ import '../../../helpers/fake_preferences_store.dart';
 
 void main() {
   final l10n = AppLocalizationsEn();
+  late FakePreferencesStore preferences;
   late FavoriteActivityTypesRepository repository;
   late FavoriteActivityTypesController controller;
 
   setUp(() {
     PlatformUtils.debugIsApplePlatformOverride = false;
-    repository = FavoriteActivityTypesRepository(
-      preferences: FakePreferencesStore(),
-    );
+    preferences = FakePreferencesStore();
+    repository = FavoriteActivityTypesRepository(preferences: preferences);
     controller = FavoriteActivityTypesController(repository: repository);
   });
 
@@ -87,6 +87,19 @@ void main() {
     expect(controller.favorites.types[1], ActivityType.rowing);
     expect(find.text(l10n.activityTypeRowing), findsOneWidget);
     expect((await repository.getFavorites()).types[1], ActivityType.rowing);
+  });
+
+  testWidgets('says when a favorite could not be saved', (tester) async {
+    await pumpScreen(tester);
+    preferences.failWrites = true;
+
+    await tester.tap(find.text(l10n.favoriteActivitiesSlot(1)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.activityTypeTrailRun));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.errorSettingSaveFailed), findsOneWidget);
+    expect(controller.favorites.types.first, ActivityType.run);
   });
 
   testWidgets('leaves the favorites when the list is dismissed', (

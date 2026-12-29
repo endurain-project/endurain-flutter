@@ -1,14 +1,17 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_changes.dart';
 import 'package:endurain/features/health/services/health_heart_rate_index.dart';
 import 'package:endurain/features/health/services/health_platform_adapter.dart';
+import 'package:endurain/features/health/services/health_plugin_setup.dart';
 import 'package:endurain/features/health/services/health_read_failure.dart';
 import 'package:endurain/features/health/services/health_read_window.dart';
 import 'package:endurain/features/health/services/health_workout_changes_reader.dart';
 import 'package:endurain/features/health/services/health_workout_mapper.dart';
+import 'package:endurain/features/health/services/health_workout_origin.dart';
 import 'package:endurain/features/health/services/heart_rate_series_reader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
@@ -29,6 +32,9 @@ import 'package:health/health.dart';
 ///
 /// `readableHistoryStart` (iOS) tells where the history the user lets the app
 /// read begins, which the plugin does not expose.
+///
+/// `androidAppName` (Android) gives the name of an app by its package name,
+/// the only thing Health Connect tells about the app that wrote a workout.
 class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   HealthPackagePlatformAdapter({
     Health? health,
@@ -38,47 +44,42 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     HeartRateSeriesReader? heartRateSeriesReader,
     HealthWorkoutChangesReader? workoutChangesReader,
     Future<DateTime?> Function()? readableHistoryStart,
+    Future<String?> Function(String packageName)? androidAppName,
   }) : _health = health ?? Health(),
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
        _targetPlatform = targetPlatform ?? (() => defaultTargetPlatform),
        _now = now ?? DateTime.now,
        _heartRateSeriesReader = heartRateSeriesReader,
        _injectedChangesReader = workoutChangesReader,
-       _readableHistoryStart = readableHistoryStart;
+       _readableHistoryStart = readableHistoryStart,
+       _androidAppName = androidAppName;
 
   final Health _health;
   final HeartRateSeriesReader? _heartRateSeriesReader;
   final HealthWorkoutChangesReader? _injectedChangesReader;
   final Future<DateTime?> Function()? _readableHistoryStart;
+  final Future<String?> Function(String packageName)? _androidAppName;
   late final HealthWorkoutChangesReader _changesReader =
       _injectedChangesReader ?? HealthConnectWorkoutChangesReader(_health);
   final DiagnosticsRecorder _diagnostics;
   final TargetPlatform Function() _targetPlatform;
   final DateTime Function() _now;
   int _routeConsentDeniedCount = 0;
-  bool _historyAccessDeclined = false;
-  Future<void>? _configureOnce;
+  HealthHistoryLimit _historyLimit = HealthHistoryLimit.none;
+  late final HealthPluginSetup _setup = HealthPluginSetup(_health);
 
   @override
   int get routeConsentDeniedCount => _routeConsentDeniedCount;
 
   @override
-  bool get historyAccessDeclined => _historyAccessDeclined;
-
-  /// The `health` plugin requires [Health.configure] to be called exactly once
-  /// before any other call. Without it, iOS HealthKit calls fail before a
-  /// permission prompt can be shown. The future is cached so configuration
-  /// runs only once for the lifetime of this adapter.
-  Future<void> _ensureConfigured() {
-    return _configureOnce ??= _health.configure();
-  }
+  HealthHistoryLimit get historyLimit => _historyLimit;
 
   // ── Status ──────────────────────────────────────────────
 
   @override
   Future<HealthSdkStatus> getSdkStatus() async {
     try {
-      await _ensureConfigured();
+      await _setup.ensureConfigured();
       if (_targetPlatform() == TargetPlatform.iOS) {
         return HealthSdkStatus.available;
       }
@@ -124,92 +125,22 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     // Reset per-read state first, so an early return or a failure never
     // leaves the previous read's values behind.
     _routeConsentDeniedCount = 0;
-    _historyAccessDeclined = false;
+    _historyLimit = HealthHistoryLimit.none;
     try {
-      await _ensureConfigured();
-      final window = await resolveHealthReadWindow(
+      await _setup.ensureConfigured();
+      final plan = await planHealthRead(
         requestedStart: start,
+        end: end,
         now: _now(),
         isAndroid: _targetPlatform() == TargetPlatform.android,
-        hasHistoryAccess: _hasHistoryAccess,
+        hasHistoryAccess: hasHistoryAccess,
         readableHistoryStart: _readableHistoryStart,
       );
-      _historyAccessDeclined = window.historyClamped;
-      final effectiveStart = window.start;
-      // An unauthorized historical page can clamp its start past [end]; reading
-      // an inverted window would only return an empty list, so skip it.
-      if (!effectiveStart.isBefore(end)) return const [];
-      // Step 1 — Fetch workout metadata.
-      final allWorkoutPoints = await _health.getHealthDataFromTypes(
-        types: [HealthDataType.WORKOUT],
-        startTime: effectiveStart,
-        endTime: end,
-      );
-      final partition = await partitionHealthWorkoutPoints(
-        allWorkoutPoints,
-        exclude: exclude,
-      );
-      final workoutPoints = partition.importable;
-      if (workoutPoints.isEmpty) {
-        _diagnostics.recordBreadcrumbSync(
-          DiagnosticsEvents.healthReadWorkouts,
-          details: healthReadDiagnosticsDetails(
-            partition: partition,
-            historyClamped: window.historyClamped,
-          ),
-        );
-        return const [];
-      }
-
-      // Step 2 — Fetch GPS routes for the same window and give each one to
-      // the single workout that owns it. Every workout in the window takes
-      // part, including skipped ones, so a skipped workout's route is never
-      // handed to a neighbour.
-      final (:routes, :withheldWorkoutIds) = await _fetchRoutes(
-        start: effectiveStart,
-        end: end,
-        workoutCount: workoutPoints.length,
-      );
-      final routesByWorkout = assignHealthRoutes(
-        routes: routes,
-        workoutPoints: allWorkoutPoints,
-      );
-
-      // Step 3 — Fetch heart rate readings for the remaining workouts only.
-      final heartRate = await _fetchHeartRate(workoutPoints: workoutPoints);
-      final heartRateIndex = HealthHeartRateIndex(heartRate.samples);
-
-      // Step 4 — Map each workout data point to a HealthWorkout.
-      final workouts = workoutPoints
-          .map(
-            (pt) => mapHealthWorkout(
-              point: pt,
-              locations: routesByWorkout[pt.uuid] ?? const [],
-              heartRate: heartRateIndex,
-              routeWithheld: withheldWorkoutIds.contains(pt.uuid),
-              routeSavedLate: _targetPlatform() == TargetPlatform.iOS,
-            ),
-          )
-          .whereType<HealthWorkout>()
-          .toList();
-      _routeConsentDeniedCount = workouts.where((w) => w.routeWithheld).length;
-
-      // Sanitized observability (counts only, never coordinates/PII): lets the
-      // Diagnostics screen show where route correlation may be failing.
-      _diagnostics.recordBreadcrumbSync(
-        DiagnosticsEvents.healthReadWorkouts,
-        details: healthReadDiagnosticsDetails(
-          workouts: workouts,
-          routes: routes,
-          routeConsentDenied: _routeConsentDeniedCount,
-          historyClamped: window.historyClamped,
-          partition: partition,
-          heartRateReadings: heartRate.samples.length,
-          heartRateSource: heartRate.source,
-        ),
-      );
-
-      return workouts;
+      _historyLimit = plan.historyLimit;
+      return [
+        for (final window in plan.windows)
+          ...await _readWindow(window, exclude: exclude),
+      ];
     } on AppException {
       rethrow;
     } catch (e) {
@@ -217,12 +148,110 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     }
   }
 
+  /// Reads the workouts of one [window] of a planned read, with their routes
+  /// and heart rate.
+  Future<List<HealthWorkout>> _readWindow(
+    HealthReadWindow window, {
+    required Future<bool> Function(String sourceId)? exclude,
+  }) async {
+    final (:start, :end, :mayBeRefused) = window;
+    // Step 1 — Fetch workout metadata.
+    final List<HealthDataPoint> allWorkoutPoints;
+    try {
+      allWorkoutPoints = await _health.getHealthDataFromTypes(
+        types: [HealthDataType.WORKOUT],
+        startTime: start,
+        endTime: end,
+      );
+    } on HealthException catch (error) {
+      if (!mayBeRefused ||
+          error.errorCode != HealthErrorCode.permissionDenied) {
+        rethrow;
+      }
+      // Too old to read without access to past data, which [historyLimit]
+      // tells; the other windows are still readable.
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthReadWorkouts,
+        details: {'refused': true, 'history_limit': _historyLimit.name},
+      );
+      return const [];
+    }
+    final partition = await partitionHealthWorkoutPoints(
+      allWorkoutPoints,
+      exclude: exclude,
+    );
+    final workoutPoints = partition.importable;
+    if (workoutPoints.isEmpty) {
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthReadWorkouts,
+        details: healthReadDiagnosticsDetails(
+          partition: partition,
+          historyLimit: _historyLimit,
+        ),
+      );
+      return const [];
+    }
+
+    // Step 2 — Fetch GPS routes for the same window and give each one to
+    // the single workout that owns it. Every workout in the window takes
+    // part, including skipped ones, so a skipped workout's route is never
+    // handed to a neighbour.
+    final (:routes, :withheldWorkoutIds) = await _fetchRoutes(
+      start: start,
+      end: end,
+      workoutCount: workoutPoints.length,
+    );
+    final routesByWorkout = assignHealthRoutes(
+      routes: routes,
+      workoutPoints: allWorkoutPoints,
+    );
+
+    // Step 3 — Fetch heart rate readings for the remaining workouts only.
+    final heartRate = await _fetchHeartRate(workoutPoints: workoutPoints);
+    final heartRateIndex = HealthHeartRateIndex(heartRate.samples);
+
+    // Step 4 — Map each workout data point to a HealthWorkout.
+    final androidAppNames = await _fetchAndroidAppNames(workoutPoints);
+    final workouts = workoutPoints
+        .map(
+          (pt) => mapHealthWorkout(
+            point: pt,
+            locations: routesByWorkout[pt.uuid] ?? const [],
+            heartRate: heartRateIndex,
+            routeWithheld: withheldWorkoutIds.contains(pt.uuid),
+            routeSavedLate: _targetPlatform() == TargetPlatform.iOS,
+            androidAppName: androidAppNames[healthWritingAppId(pt)],
+          ),
+        )
+        .whereType<HealthWorkout>()
+        .toList();
+    final routesWithheld = workouts.where((w) => w.routeWithheld).length;
+    _routeConsentDeniedCount += routesWithheld;
+
+    // Sanitized observability (counts only, never coordinates/PII): lets the
+    // Diagnostics screen show where route correlation may be failing.
+    _diagnostics.recordBreadcrumbSync(
+      DiagnosticsEvents.healthReadWorkouts,
+      details: healthReadDiagnosticsDetails(
+        workouts: workouts,
+        routes: routes,
+        routeConsentDenied: routesWithheld,
+        historyLimit: _historyLimit,
+        partition: partition,
+        heartRateReadings: heartRate.samples.length,
+        heartRateSource: heartRate.source,
+      ),
+    );
+
+    return workouts;
+  }
+
   // ── Change tracking & background access ─────────────────────────────────
 
   @override
   Future<String> workoutChangesToken() async {
     try {
-      await _ensureConfigured();
+      await _setup.ensureConfigured();
       return await _changesReader.currentToken();
     } catch (error) {
       throw healthReadFailed(error);
@@ -232,7 +261,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   @override
   Future<HealthWorkoutChanges> workoutChangesSince(String token) async {
     try {
-      await _ensureConfigured();
+      await _setup.ensureConfigured();
       return await _changesReader.changesSince(token);
     } catch (error) {
       throw healthReadFailed(error);
@@ -240,46 +269,67 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
   }
 
   @override
-  Future<bool> hasBackgroundReadAccess() async {
+  Future<bool> hasBackgroundReadAccess() => _hasOptInAccess(
+    isAvailable: _health.isHealthDataInBackgroundAvailable,
+    isAuthorized: _health.isHealthDataInBackgroundAuthorized,
+  );
+
+  @override
+  Future<bool> requestBackgroundReadAccess() => _requestOptInAccess(
+    isAvailable: _health.isHealthDataInBackgroundAvailable,
+    isAuthorized: _health.isHealthDataInBackgroundAuthorized,
+    request: _health.requestHealthDataInBackgroundAuthorization,
+  );
+
+  @override
+  Future<bool> hasHistoryAccess() => _hasOptInAccess(
+    isAvailable: _health.isHealthDataHistoryAvailable,
+    isAuthorized: _health.isHealthDataHistoryAuthorized,
+  );
+
+  @override
+  Future<bool> requestHistoryAccess() => _requestOptInAccess(
+    isAvailable: _health.isHealthDataHistoryAvailable,
+    isAuthorized: _health.isHealthDataHistoryAuthorized,
+    request: _health.requestHealthDataHistoryAuthorization,
+  );
+
+  /// Whether an access Health Connect grants on its own, outside the app's one
+  /// access request, is held. HealthKit has no such access.
+  Future<bool> _hasOptInAccess({
+    required Future<bool> Function() isAvailable,
+    required Future<bool> Function() isAuthorized,
+  }) async {
     if (_targetPlatform() == TargetPlatform.iOS) return true;
     if (_targetPlatform() != TargetPlatform.android) return false;
     try {
-      await _ensureConfigured();
-      return await _health.isHealthDataInBackgroundAvailable() &&
-          await _health.isHealthDataInBackgroundAuthorized();
+      await _setup.ensureConfigured();
+      return await isAvailable() && await isAuthorized();
     } catch (error) {
       throw healthReadFailed(error);
     }
   }
 
-  @override
-  Future<bool> requestBackgroundReadAccess() async {
+  /// Like [_hasOptInAccess], but asks the user for the access when it is
+  /// missing. An older Health Connect without the feature cannot grant it.
+  Future<bool> _requestOptInAccess({
+    required Future<bool> Function() isAvailable,
+    required Future<bool> Function() isAuthorized,
+    required Future<bool> Function() request,
+  }) async {
     if (_targetPlatform() == TargetPlatform.iOS) return true;
     if (_targetPlatform() != TargetPlatform.android) return false;
     try {
-      await _ensureConfigured();
-      // Without the feature (an older Health Connect), reads only work while
-      // the app is in the foreground.
-      if (!await _health.isHealthDataInBackgroundAvailable()) return false;
-      if (await _health.isHealthDataInBackgroundAuthorized()) return true;
-      return await _health.requestHealthDataInBackgroundAuthorization();
+      await _setup.ensureConfigured();
+      if (!await isAvailable()) return false;
+      if (await isAuthorized()) return true;
+      return await request();
     } catch (error) {
       if (isHealthPlatformUnavailable(error)) {
         throw AppException(AppErrorCode.healthUnavailable, cause: error);
       }
       throw AppException(AppErrorCode.healthPermissionDenied, cause: error);
     }
-  }
-
-  /// Whether Endurain can read Health Connect data older than the 30-day window.
-  ///
-  /// Devices without the history feature do not enforce the window, so older
-  /// data is already readable. Otherwise the permission must be held, requesting
-  /// it when it has not yet been granted.
-  Future<bool> _hasHistoryAccess() async {
-    if (!await _health.isHealthDataHistoryAvailable()) return true;
-    if (await _health.isHealthDataHistoryAuthorized()) return true;
-    return _health.requestHealthDataHistoryAuthorization();
   }
 
   // ── Private helpers ─────────────────────────────────────────────────────
@@ -310,6 +360,19 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     } catch (error) {
       throw healthReadFailed(error);
     }
+  }
+
+  /// The name of each app that wrote one of [workoutPoints], by package name.
+  /// Empty without a way to read them (iOS, where the points name their app).
+  Future<Map<String, String?>> _fetchAndroidAppNames(
+    List<HealthDataPoint> workoutPoints,
+  ) async {
+    final nameOf = _androidAppName;
+    if (nameOf == null) return const {};
+    return {
+      for (final packageName in workoutPoints.map(healthWritingAppId).toSet())
+        packageName: await nameOf(packageName),
+    };
   }
 
   /// Fetches heart rate readings for [workoutPoints], sorted by start.

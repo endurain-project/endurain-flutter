@@ -14,6 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +27,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
+import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
@@ -37,28 +39,32 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
+import com.endurain.endurain.watchlink.HandoffFileStore
 import com.endurain.endurain.watchlink.WatchActivityType
 
 /**
  * The start of a workout: the user's [favorites] and the countdown, with a
- * "More activities" button that opens the list of every type. Swiping that
- * list away, or going back, returns here; a type picked from it starts the
- * same way a favorite does.
+ * "More activities" button that opens the list of every type; a type picked
+ * from it starts the same way a favorite does. While workouts are [waiting]
+ * for the phone, a button opens their list, where [onDelete] drops one by
+ * its session id. Swiping a page away, or going back, returns to the one
+ * before it ([StartPage]).
  */
 @Composable
 internal fun StartScreen(
     enabled: Boolean,
-    waitingCount: Int,
+    waiting: List<HandoffFileStore.Entry>,
     countdownSeconds: Int,
     favorites: List<WatchActivityType>,
     onStart: (WatchActivityType) -> Unit,
     onCycleCountdown: () -> Unit,
+    onDelete: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val activity = LocalActivity.current
     var pendingType by remember { mutableStateOf<WatchActivityType?>(null) }
     var locationDenial by remember { mutableStateOf<LocationDenial?>(null) }
-    var showingAll by remember { mutableStateOf(false) }
+    var page by remember { mutableStateOf<StartPage>(StartPage.Start) }
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
             val type = pendingType
@@ -88,26 +94,60 @@ internal fun StartScreen(
     }
     // Back on the start list first, where a declined location shows its message.
     val start: (WatchActivityType) -> Unit = { type ->
-        showingAll = false
+        page = StartPage.Start
         pendingType = type
         launcher.launch(ExercisePermissions.requestedAtStart(Build.VERSION.SDK_INT))
     }
-    BackHandler(enabled = showingAll) { showingAll = false }
-    SwipeToDismissBox(onDismissed = { showingAll = false }, userSwipeEnabled = showingAll) { isBackground ->
-        if (showingAll && !isBackground) {
-            AllActivitiesList(enabled = enabled, onPick = start)
-        } else {
-            StartList(
-                enabled = enabled,
-                waitingCount = waitingCount,
-                countdownSeconds = countdownSeconds,
-                favorites = favorites,
-                locationDenial = locationDenial,
-                onPick = start,
-                onShowAll = { showingAll = true },
-                onCycleCountdown = onCycleCountdown,
-            )
+    // The last waiting workout was deleted, or the phone confirmed it.
+    LaunchedEffect(waiting.isEmpty()) {
+        if (waiting.isEmpty() && (page == StartPage.Waiting || page is StartPage.ConfirmDelete)) page = StartPage.Start
+    }
+    BackHandler(enabled = page != StartPage.Start) { page = page.previous }
+    SwipeToDismissBox(
+        onDismissed = { page = page.previous },
+        userSwipeEnabled = page != StartPage.Start,
+    ) { isBackground ->
+        when (val shown = if (isBackground) page.previous else page) {
+            StartPage.Start ->
+                StartList(
+                    enabled = enabled,
+                    waitingCount = waiting.size,
+                    countdownSeconds = countdownSeconds,
+                    favorites = favorites,
+                    locationDenial = locationDenial,
+                    onPick = start,
+                    onShowAll = { page = StartPage.AllActivities },
+                    onCycleCountdown = onCycleCountdown,
+                    onShowWaiting = { page = StartPage.Waiting },
+                )
+            StartPage.AllActivities -> AllActivitiesList(enabled = enabled, onPick = start)
+            StartPage.Waiting -> WaitingWorkoutsList(waiting) { page = StartPage.ConfirmDelete(it) }
+            is StartPage.ConfirmDelete ->
+                ConfirmScreen(
+                    message = context.queuedTime(shown.workout) + "\n" + stringResource(R.string.delete_workout_confirm),
+                    confirmLabel = stringResource(R.string.delete),
+                    onConfirm = {
+                        onDelete(shown.workout.sessionId)
+                        page = StartPage.Waiting
+                    },
+                    onCancel = { page = StartPage.Waiting },
+                )
         }
+    }
+}
+
+/** A page of the [StartScreen]; going back from it leads to [previous]. */
+private sealed interface StartPage {
+    val previous: StartPage get() = Start
+
+    data object Start : StartPage
+
+    data object AllActivities : StartPage
+
+    data object Waiting : StartPage
+
+    data class ConfirmDelete(val workout: HandoffFileStore.Entry) : StartPage {
+        override val previous: StartPage get() = Waiting
     }
 }
 
@@ -121,6 +161,7 @@ private fun StartList(
     onPick: (WatchActivityType) -> Unit,
     onShowAll: () -> Unit,
     onCycleCountdown: () -> Unit,
+    onShowWaiting: () -> Unit,
 ) {
     val context = LocalContext.current
     val listState = rememberTransformingLazyColumnState()
@@ -189,7 +230,14 @@ private fun StartList(
             }
             if (waitingCount > 0) {
                 item {
-                    FootnoteText(stringResource(R.string.waiting_for_phone, waitingCount), transformationSpec)
+                    Button(
+                        onClick = onShowWaiting,
+                        enabled = enabled,
+                        colors = ButtonDefaults.filledTonalButtonColors(),
+                        modifier = Modifier.listButton(this, transformationSpec),
+                        transformation = SurfaceTransformation(transformationSpec),
+                        label = { ButtonLabel(stringResource(R.string.waiting_for_phone, waitingCount)) },
+                    )
                 }
             }
         }
@@ -221,6 +269,33 @@ private fun AllActivitiesList(
                     item { ActivityTypeButton(type, enabled, transformationSpec, onPick) }
                 }
             }
+        }
+    }
+}
+
+/** The workouts [waiting] for the phone, by when they were queued, with a note on what that means. */
+@Composable
+private fun WaitingWorkoutsList(
+    waiting: List<HandoffFileStore.Entry>,
+    onPick: (HandoffFileStore.Entry) -> Unit,
+) {
+    val context = LocalContext.current
+    ScrollingScreen { transformationSpec ->
+        item {
+            ListHeader(
+                modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                transformation = SurfaceTransformation(transformationSpec),
+            ) { Text(stringResource(R.string.waiting_workouts)) }
+        }
+        item { FootnoteText(stringResource(R.string.waiting_workouts_note), transformationSpec) }
+        items(waiting) { workout ->
+            Button(
+                onClick = { onPick(workout) },
+                colors = ButtonDefaults.filledTonalButtonColors(),
+                modifier = Modifier.listButton(this, transformationSpec),
+                transformation = SurfaceTransformation(transformationSpec),
+                label = { ButtonLabel(context.queuedTime(workout)) },
+            )
         }
     }
 }

@@ -1,7 +1,8 @@
 import 'package:endurain/core/diagnostics/diagnostics_sanitizer.dart';
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/services/health_heart_rate_index.dart';
 import 'package:endurain/features/health/services/health_read_failure.dart';
 import 'package:endurain/features/health/services/health_read_window.dart';
@@ -16,7 +17,9 @@ HealthDataPoint _point({
   required DateTime start,
   required DateTime end,
   String uuid = 'uuid',
+  HealthPlatformType platform = HealthPlatformType.appleHealth,
   String sourceId = 'source',
+  String sourceName = 'source',
   Map<String, dynamic>? metadata,
 }) {
   return HealthDataPoint(
@@ -26,10 +29,10 @@ HealthDataPoint _point({
     unit: HealthDataUnit.NO_UNIT,
     dateFrom: start,
     dateTo: end,
-    sourcePlatform: HealthPlatformType.googleHealthConnect,
+    sourcePlatform: platform,
     sourceDeviceId: 'device',
     sourceId: sourceId,
-    sourceName: 'source',
+    sourceName: sourceName,
     metadata: metadata,
   );
 }
@@ -38,7 +41,9 @@ HealthDataPoint _workout(
   String uuid,
   DateTime start,
   DateTime end, {
+  HealthPlatformType platform = HealthPlatformType.appleHealth,
   String sourceId = 'source',
+  String sourceName = 'source',
   int? distance,
   HealthDataUnit? unit,
   num? duration,
@@ -56,7 +61,27 @@ HealthDataPoint _workout(
     start: start,
     end: end,
     uuid: uuid,
+    platform: platform,
     sourceId: sourceId,
+    sourceName: sourceName,
+  );
+}
+
+/// A Health Connect workout as the plugin sends it: without a source id, and
+/// with the package name of the app that wrote it as the source name.
+HealthDataPoint _healthConnectWorkout(
+  String uuid,
+  DateTime start,
+  DateTime end, {
+  required String packageName,
+}) {
+  return _workout(
+    uuid,
+    start,
+    end,
+    platform: HealthPlatformType.googleHealthConnect,
+    sourceId: '',
+    sourceName: packageName,
   );
 }
 
@@ -126,6 +151,27 @@ void main() {
         'com.endurain.endurain',
         'com.endurain.endurain.watchkitapp',
       });
+    });
+
+    test('skips the workouts Endurain saved to Health Connect', () async {
+      final result = await partitionHealthWorkoutPoints([
+        _healthConnectWorkout(
+          'own',
+          t0,
+          t1,
+          packageName: 'com.endurain.endurain',
+        ),
+        _healthConnectWorkout(
+          'samsung',
+          t0,
+          t1,
+          packageName: 'com.sec.android.app.shealth',
+        ),
+      ]);
+
+      expect(result.importable.map((p) => p.uuid), ['samsung']);
+      expect(result.companionSkipped, 1);
+      expect(result.companionSourceIds, {'com.endurain.endurain'});
     });
 
     test('keeps everything without an exclude callback', () async {
@@ -319,7 +365,7 @@ void main() {
       expect(meters.distanceMeters, 500);
       expect(unknown.distanceMeters, 700);
       expect(none.distanceMeters, isNull);
-      expect(none.type, HealthWorkoutType.fromPlatformValue('RUNNING'));
+      expect(none.type, ActivityType.run);
     });
 
     group('routeMayArrive', () {
@@ -419,6 +465,49 @@ void main() {
     });
   });
 
+  group('mapHealthWorkout origin', () {
+    HealthWorkout map(HealthDataPoint point, {String? androidAppName}) =>
+        mapHealthWorkout(
+          point: point,
+          locations: const [],
+          heartRate: HealthHeartRateIndex(const []),
+          routeWithheld: false,
+          androidAppName: androidAppName,
+        )!;
+
+    test('is the app HealthKit names', () {
+      final workout = map(
+        _workout(
+          'w',
+          t0,
+          t1,
+          sourceId: 'com.strava.stravaride',
+          sourceName: 'Strava',
+        ),
+      );
+
+      expect(workout.originApp, 'com.strava.stravaride');
+      expect(workout.originName, 'Strava');
+    });
+
+    test('is the package Health Connect names, with the name of the app', () {
+      final point = _healthConnectWorkout(
+        'w',
+        t0,
+        t1,
+        packageName: 'com.sec.android.app.shealth',
+      );
+
+      final named = map(point, androidAppName: 'Samsung Health');
+      expect(named.originApp, 'com.sec.android.app.shealth');
+      expect(named.originName, 'Samsung Health');
+
+      final unnamed = map(point);
+      expect(unnamed.originApp, 'com.sec.android.app.shealth');
+      expect(unnamed.originName, isNull);
+    });
+  });
+
   test('healthReadDiagnosticsDetails reports counts only', () {
     final workout = mapHealthWorkout(
       routeWithheld: false,
@@ -450,7 +539,7 @@ void main() {
         ),
       ],
       routeConsentDenied: 2,
-      historyClamped: true,
+      historyLimit: HealthHistoryLimit.possible,
       partition: const HealthWorkoutPartition(
         importable: [],
         companionSkipped: 3,
@@ -469,7 +558,7 @@ void main() {
       'workouts_with_route': 1,
       'routes_withheld': 1,
       'route_read_failed': true,
-      'history_clamped': true,
+      'history_limit': 'possible',
       'companion_watch_skipped': 3,
       'companion_watch_sources': 'com.endurain.endurain',
       'already_handled_skipped': 4,
@@ -481,105 +570,94 @@ void main() {
     expect(DiagnosticsSanitizer.details(details), details);
   });
 
-  group('resolveHealthReadWindow', () {
+  group('planHealthRead', () {
     final now = DateTime.utc(2026, 6, 30, 12);
+    final recentStart = now
+        .subtract(healthConnectHistoryWindow)
+        .add(healthHistoryCutoffSafetyMargin);
+    DateTime daysAgo(int days) => now.subtract(Duration(days: days));
 
-    Future<HealthReadWindow> resolve(
+    Future<HealthReadPlan> plan(
       DateTime start, {
+      DateTime? end,
       bool android = true,
       bool history = false,
-      List<int>? asked,
       DateTime? readableStart,
-    }) {
-      return resolveHealthReadWindow(
-        requestedStart: start,
-        now: now,
-        isAndroid: android,
-        hasHistoryAccess: () async {
-          asked?.add(1);
-          return history;
-        },
-        readableHistoryStart: () async => readableStart,
-      );
-    }
-
-    test('starts iOS reads where limited history access begins', () async {
-      final readable = now.subtract(const Duration(days: 90));
-
-      final older = await resolve(
-        now.subtract(const Duration(days: 400)),
-        android: false,
-        readableStart: readable,
-      );
-      final inside = await resolve(
-        now.subtract(const Duration(days: 30)),
-        android: false,
-        readableStart: readable,
-      );
-
-      expect(older.start, readable);
-      expect(older.historyClamped, isTrue);
-      expect(inside.start, now.subtract(const Duration(days: 30)));
-      expect(inside.historyClamped, isFalse);
-    });
-
-    test('does not clamp or ask off Android', () async {
-      final asked = <int>[];
-      final start = now.subtract(const Duration(days: 400));
-
-      final window = await resolve(start, android: false, asked: asked);
-
-      expect(window.start, start);
-      expect(window.historyClamped, isFalse);
-      expect(asked, isEmpty);
-    });
-
-    test(
-      'keeps a start inside the safe recent window without asking',
-      () async {
-        final asked = <int>[];
-        final start = now.subtract(const Duration(days: 10));
-
-        final window = await resolve(start, asked: asked);
-
-        expect(window.start, start);
-        expect(window.historyClamped, isFalse);
-        expect(asked, isEmpty);
-      },
+    }) => planHealthRead(
+      requestedStart: start,
+      end: end ?? now,
+      now: now,
+      isAndroid: android,
+      hasHistoryAccess: () async => history,
+      readableHistoryStart: () async => readableStart,
     );
 
-    test('keeps an older start when history access is held', () async {
-      final start = now.subtract(const Duration(days: 90));
+    test('starts iOS reads where limited history access begins', () async {
+      final readable = daysAgo(90);
 
-      final window = await resolve(start, history: true);
-
-      expect(window.start, start);
-      expect(window.historyClamped, isFalse);
-    });
-
-    test('clamps an older start when history access is declined', () async {
-      final window = await resolve(now.subtract(const Duration(days: 90)));
-
-      expect(
-        window.start,
-        now
-            .subtract(healthConnectHistoryWindow)
-            .add(healthHistoryCutoffSafetyMargin),
+      final across = await plan(
+        daysAgo(400),
+        android: false,
+        readableStart: readable,
       );
-      expect(window.historyClamped, isTrue);
+      final before = await plan(
+        daysAgo(400),
+        end: daysAgo(370),
+        android: false,
+        readableStart: readable,
+      );
+      final inside = await plan(
+        daysAgo(30),
+        android: false,
+        readableStart: readable,
+      );
+
+      expect(across.windows, [
+        (start: readable, end: now, mayBeRefused: false),
+      ]);
+      expect(across.historyLimit, HealthHistoryLimit.reached);
+      expect(before.windows, isEmpty);
+      expect(before.historyLimit, HealthHistoryLimit.reached);
+      expect(inside.windows, [
+        (start: daysAgo(30), end: now, mayBeRefused: false),
+      ]);
+      expect(inside.historyLimit, HealthHistoryLimit.none);
     });
 
-    test('clamps silently when only clock skew straddles the cutoff', () async {
-      final asked = <int>[];
-      final start = now
-          .subtract(healthConnectHistoryWindow)
-          .subtract(const Duration(minutes: 1));
+    test('reads the whole range at once when all of it is readable', () async {
+      for (final (whole, start) in [
+        (await plan(daysAgo(400), android: false), daysAgo(400)),
+        (await plan(daysAgo(10)), daysAgo(10)),
+        (await plan(daysAgo(90), history: true), daysAgo(90)),
+      ]) {
+        expect(whole.windows, [(start: start, end: now, mayBeRefused: false)]);
+        expect(whole.historyLimit, HealthHistoryLimit.none);
+      }
+    });
 
-      final window = await resolve(start, asked: asked);
+    test('reads the part before the last 30 days on its own', () async {
+      final across = await plan(daysAgo(90));
+      final before = await plan(daysAgo(90), end: daysAgo(60));
 
-      expect(window.historyClamped, isFalse);
-      expect(window.start.isAfter(start), isTrue);
-      expect(asked, isEmpty);
+      expect(across.windows, [
+        (start: daysAgo(90), end: recentStart, mayBeRefused: true),
+        (start: recentStart, end: now, mayBeRefused: false),
+      ]);
+      expect(across.historyLimit, HealthHistoryLimit.possible);
+      expect(before.windows, [
+        (start: daysAgo(90), end: daysAgo(60), mayBeRefused: true),
+      ]);
+      expect(before.historyLimit, HealthHistoryLimit.possible);
+    });
+
+    test('does not count the last 30 days as older workouts', () async {
+      // The range was computed a moment before the read.
+      final start = daysAgo(30).subtract(const Duration(minutes: 1));
+
+      final recent = await plan(start);
+
+      expect(recent.windows.first.start, start);
+      expect(recent.historyLimit, HealthHistoryLimit.none);
     });
   });
 

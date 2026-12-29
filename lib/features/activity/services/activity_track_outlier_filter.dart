@@ -58,7 +58,16 @@ class ActivityTrackOutlierFilter {
       ActivityType.rowing ||
       ActivityType.kayaking ||
       ActivityType.standUpPaddling => 10,
-      _ => 50,
+      ActivityType.sailing ||
+      ActivityType.surf ||
+      ActivityType.windsurf ||
+      ActivityType.alpineSki ||
+      ActivityType.nordicSki ||
+      ActivityType.snowboard ||
+      ActivityType.iceSkate ||
+      ActivityType.inlineSkating ||
+      ActivityType.other ||
+      null => 50,
     };
   }
 

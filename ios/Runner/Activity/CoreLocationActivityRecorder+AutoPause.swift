@@ -4,6 +4,30 @@ import CoreLocation
 /// Automatic pause and resume of a recording, driven by the fixes
 /// `CoreLocationActivityRecorder` receives.
 extension CoreLocationActivityRecorder {
+    /// Follows the auto-pause setting of [session] from the next fix on, with
+    /// no movement history. Fixes are only thinned out by distance with
+    /// auto-pause off: it needs every one to tell when the user stands still.
+    func applyAutoPauseSetting(_ session: ActiveActivitySessionData?) {
+        usesDistanceFilter = session?.autoPauseEnabled != true
+        autoPauseDetector = MovementAutoPauseDetector(config: MovementAutoPauseConfig(
+            enabled: session?.autoPauseEnabled ?? false,
+            pauseDelayMillis: Int64(
+                session?.autoPauseDelaySeconds ?? ActiveActivitySessionData.defaultAutoPauseDelaySeconds
+            ) * 1000
+        ))
+    }
+
+    /// Follows the auto-pause setting the user changed during the recording,
+    /// now [session]'s. While collection is stopped there is nothing to do:
+    /// the next one starts with the stored setting.
+    func changeAutoPauseSetting(_ session: ActiveActivitySessionData) async {
+        guard isCollecting else {
+            return
+        }
+        applyAutoPauseSetting(session)
+        await restartStillness(nowMillis: LocationFixPolicy.nowMillis())
+    }
+
     /// Feeds a fix received while auto-paused. Core Location keeps running
     /// (never stopped for an automatic pause) so movement can resume the
     /// recording without user interaction, but no point is persisted until
@@ -26,7 +50,8 @@ extension CoreLocationActivityRecorder {
             status: ActiveActivitySessionData.statusRecording,
             resumedAt: .some(IsoTime.format(Date(timeIntervalSince1970: Double(effectiveMillis) / 1000))),
             pausedAt: .some(nil),
-            pausedAutomatically: false
+            pausedAutomatically: false,
+            pauses: SessionTiming.pausesEnded(session, atMillis: effectiveMillis)
         )
         guard await pipeline.saveSession(resumed) else {
             await stopAfterPersistenceFailure()
@@ -82,7 +107,7 @@ extension CoreLocationActivityRecorder {
         await autoPauseWhileStationary(atMillis: millis)
     }
 
-    /// Auto-pauses, back-dated to the last movement, when the stillness
+    /// Auto-pauses, back-dated to the start of the stillness, when the stillness
     /// reached the pause delay by [millis].
     private func autoPauseWhileStationary(atMillis millis: Int64) async {
         guard let detector = autoPauseDetector,
@@ -97,10 +122,11 @@ extension CoreLocationActivityRecorder {
 
     func transitionToAutoPaused(_ session: ActiveActivitySessionData, nowMillis: Int64) async {
         stationaryAutoPause.cancel()
-        // Back-date the pause to when movement last stopped so the stillness
-        // delay is not counted as recorded time.
-        let anchorMillis = IsoTime.toEpochMillis(session.resumedAt ?? session.startedAt)
-        var pausedAtMillis = min(autoPauseDetector?.lastMovementAtMillis ?? nowMillis, nowMillis)
+        // Back-date the pause to when the stillness started so the stillness
+        // delay is not counted as recorded time, but not into the pause before
+        // it.
+        let anchorMillis = IsoTime.toEpochMillisExact(session.resumedAt ?? session.startedAt)
+        var pausedAtMillis = min(autoPauseDetector?.stillSinceMillis ?? nowMillis, nowMillis)
         if let anchorMillis = anchorMillis {
             pausedAtMillis = max(pausedAtMillis, min(anchorMillis, nowMillis))
         }

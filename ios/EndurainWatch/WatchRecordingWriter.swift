@@ -103,8 +103,8 @@ final class WatchRecordingWriter: @unchecked Sendable {
     /// Runs [handOff] in the background after every earlier operation and,
     /// when it succeeds, forgets the saved workout in the same step, so a
     /// recording begun after this call is never the one forgotten. On
-    /// failure the workout stays for the next launch. [completion] gets the
-    /// outcome, on the writer's queue.
+    /// failure the workout stays for the next start or launch. [completion]
+    /// gets the outcome, on the writer's queue.
     func postHandOff(
         _ handOff: @escaping @Sendable () throws -> Void,
         completion: @escaping @Sendable (Result<Void, Error>) -> Void

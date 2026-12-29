@@ -517,6 +517,92 @@ class ActivityRecorderChannelTest {
         assertEquals(120, stopped.elapsedDurationSeconds)
     }
 
+    private fun secondsAgo(seconds: Int): String =
+        IsoTime.format(Date(System.currentTimeMillis() - seconds * 1_000L))
+
+    private fun call(method: String): Any? {
+        val result = CapturingResult()
+        channel().callAndWait(MethodCall(method, null), result)
+        assertTrue(method, result.done)
+        assertNull(method, result.errorCode)
+        return result.value
+    }
+
+    @Test
+    fun aNewRecordingHasNoPauses() {
+        channel().callAndWait(MethodCall("start", startArguments()), CapturingResult())
+
+        assertEquals(emptyList<RecordingPauseData>(), store.loadSession()?.pauses)
+    }
+
+    @Test
+    fun resumingStoresThePauseThatEnds() {
+        val pausedAt = secondsAgo(30)
+        store.saveSession(pausedSession().copy(pausedAt = pausedAt, pauses = emptyList()))
+
+        call("resume")
+
+        val resumed = store.loadSession()!!
+        assertEquals(listOf(RecordingPauseData(pausedAt, resumed.resumedAt!!)), resumed.pauses)
+        assertNull(resumed.pausedAt)
+    }
+
+    @Test
+    fun stoppingWhilePausedStoresThePauseAndRepliesWithTheSession() {
+        val earlier = RecordingPauseData(secondsAgo(50), secondsAgo(40))
+        // Paused by auto-pause, then by hand: one pause, from its first start.
+        val pausedAt = secondsAgo(30)
+        store.saveSession(
+            pausedSession().copy(pausedAt = pausedAt, pausedAutomatically = true, pauses = listOf(earlier)),
+        )
+
+        call("pause")
+        assertEquals(pausedAt, store.loadSession()?.pausedAt)
+        val reply = call("stop")
+
+        val stopped = store.loadSession()!!
+        assertEquals(listOf(earlier, RecordingPauseData(pausedAt, stopped.endedAt!!)), stopped.pauses)
+        assertEquals(stopped.toMap(), reply)
+        // A stop that is asked for again has no pause to add.
+        call("stop")
+        assertEquals(stopped.pauses, store.loadSession()?.pauses)
+    }
+
+    @Test
+    fun aFailureWhilePausedAndItsRecoveryKeepTheStartOfThePause() {
+        val pausedAt = secondsAgo(30)
+        store.saveSession(
+            pausedSession().copy(pausedAt = pausedAt, pausedAutomatically = true, pauses = emptyList()),
+        )
+
+        SessionRecovery.persistFailure(store)
+        assertEquals(ActiveActivitySessionData.STATUS_FAILED, store.loadSession()?.status)
+        assertEquals(pausedAt, store.loadSession()?.pausedAt)
+        val recovered = SessionRecovery.recover(application)
+
+        assertEquals(ActiveActivitySessionData.STATUS_PAUSED, recovered?.status)
+        assertEquals(pausedAt, recovered?.pausedAt)
+        // Nothing watches for movement any more, so it is not an auto-pause.
+        assertEquals(false, recovered?.pausedAutomatically)
+        assertEquals(recovered, store.loadSession())
+    }
+
+    @Test
+    fun anAutomaticPauseThatCannotReconnectBecomesAManualOneFromItsFirstStart() {
+        val pausedAt = secondsAgo(30)
+        store.saveSession(
+            pausedSession().copy(pausedAt = pausedAt, pausedAutomatically = true, pauses = emptyList()),
+        )
+        denyLocation()
+
+        val recovered = SessionRecovery.recover(application)
+
+        assertEquals(ActiveActivitySessionData.STATUS_PAUSED, recovered?.status)
+        assertEquals(pausedAt, recovered?.pausedAt)
+        assertEquals(false, recovered?.pausedAutomatically)
+        assertEquals(recovered, store.loadSession())
+    }
+
     @Test
     fun pauseWithoutASessionRepliesWithAnInvalidStateError() {
         val result = CapturingResult()
@@ -616,6 +702,80 @@ class ActivityRecorderChannelTest {
             controller.destroy()
             AudioAnnouncer.shutdown()
         }
+    }
+
+    private fun updateAutoPause(
+        enabled: Boolean,
+        delaySeconds: Int = 20,
+        version: Int = ActivityRecorderChannel.PAYLOAD_VERSION,
+        channel: ActivityRecorderChannel = channel(),
+    ): CapturingResult = CapturingResult().also {
+        val arguments = mapOf(
+            "version" to version,
+            "autoPauseEnabled" to enabled,
+            "autoPauseDelaySeconds" to delaySeconds,
+        )
+        channel.callAndWait(MethodCall("updateAutoPause", arguments), it)
+    }
+
+    @Test
+    fun updateAutoPauseStoresTheSettingWithTheRunningRecording() {
+        val session = recordingSession()
+        store.saveSession(session)
+
+        val result = updateAutoPause(enabled = true)
+
+        assertNull(result.errorCode)
+        assertEquals(
+            session.copy(autoPauseEnabled = true, autoPauseDelaySeconds = 20),
+            store.loadSession(),
+        )
+    }
+
+    @Test
+    fun turningAutoPauseOffWhileAutoPausedResumesTheRecording() {
+        val paused = pausedSession().copy(
+            autoPauseEnabled = true, pausedAutomatically = true, pauses = emptyList(),
+        )
+        store.saveSession(paused)
+        val channel = channel()
+        val events = listen(channel)
+
+        updateAutoPause(enabled = false, channel = channel)
+
+        val resumed = store.loadSession()!!
+        assertEquals(ActiveActivitySessionData.STATUS_RECORDING, resumed.status)
+        assertFalse(resumed.autoPauseEnabled)
+        assertFalse(resumed.pausedAutomatically)
+        assertEquals(
+            listOf(RecordingPauseData(paused.pausedAt!!, resumed.resumedAt!!)), resumed.pauses,
+        )
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf("autoResumed"), events.events.map { (it as Map<*, *>)["type"] })
+    }
+
+    @Test
+    fun turningAutoPauseOffLeavesAManualPauseAlone() {
+        val paused = pausedSession().copy(autoPauseEnabled = true)
+        store.saveSession(paused)
+
+        updateAutoPause(enabled = false)
+
+        assertEquals(
+            paused.copy(autoPauseEnabled = false, autoPauseDelaySeconds = 20), store.loadSession(),
+        )
+    }
+
+    @Test
+    fun updateAutoPauseRejectsAMissingSessionAndAnOtherPayloadVersion() {
+        assertEquals("invalid_state", updateAutoPause(enabled = true).errorCode)
+
+        val session = recordingSession()
+        store.saveSession(session)
+
+        val oldVersion = ActivityRecorderChannel.PAYLOAD_VERSION - 1
+        assertEquals("unsupported_version", updateAutoPause(true, version = oldVersion).errorCode)
+        assertEquals(session, store.loadSession())
     }
 
     private class RecordingSink : EventChannel.EventSink {

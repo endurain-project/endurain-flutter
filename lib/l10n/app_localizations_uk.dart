@@ -169,7 +169,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get errorHealthSaveFailed =>
-      'Не вдалося зберегти тренування в здоров\'я';
+      'Не вдалося зберегти тренування в даних про здоров\'я';
 
   @override
   String get errorLoginError => 'Не вдалося увійти';
@@ -280,6 +280,9 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get errorSecureStorageWriteFailed =>
       'Не вдалося записати в безпечне сховище. Сховище пристрою може бути недоступним.';
+
+  @override
+  String get errorSettingSaveFailed => 'Не вдалося зберегти це налаштування';
 
   @override
   String get errorUnexpectedResponseFormat =>
@@ -673,7 +676,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityStatDuration => 'Час';
 
   @override
-  String get activityStatElapsedTime => 'Минулий час';
+  String get activityStatElapsedTime => 'Загальний час';
 
   @override
   String get activityStatSpeed => 'Швидкість';
@@ -743,7 +746,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityTypeTrailRun => 'Трейловий біг';
 
   @override
-  String get activityTypeTrackRun => 'Біг на доріжці';
+  String get activityTypeTrackRun => 'Біг на стадіоні';
 
   @override
   String get activityTypeGravelRide => 'Гравійний велосипед';
@@ -881,16 +884,37 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Застосунок для Wear OS також використовує це налаштування. Він ставить на паузу, щойно ви зупинитеся, без затримки.';
+      'Застосунок для Wear OS також використовує це налаштування. Він ставить на паузу, щойно ви зупинитеся, без затримки. Автоматична пауза працює лише для активностей, які підтримує годинник. Тренування, яке вже триває на годиннику, зберігає налаштування, з яким почалося.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Застосунок для Apple Watch також використовує ці налаштування.';
+      'Застосунок для Apple Watch також використовує ці налаштування. Тренування, яке вже триває на годиннику, зберігає налаштування, з яким почалося.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds с';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel => 'Пульс з Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Записує пульс із таких пристроїв, як AirPods Pro 3. Тоді початок запису завершує тренування, що триває в іншому застосунку. Не використовується, поки під\'єднано Bluetooth-датчик пульсу.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Використовувати пульс з Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Так записується пульс із таких пристроїв, як AirPods Pro 3. iOS дозволяє це лише тоді, коли в Endurain триває тренування, а це завершує тренування в іншому застосунку. Це можна змінити пізніше: Налаштування > Датчики.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Використовувати пульс';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Не використовувати';
 
   @override
   String get activityAutoPausedIndicator => 'Автоматично призупинено';
@@ -971,8 +995,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Локальні активності';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1213,7 +1237,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get serverProtocol => 'Протокол';
 
   @override
-  String get serverUrlHint => 'https://example.com';
+  String get serverUrlHint => 'example.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1486,7 +1510,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Старіші тренування не показано, оскільки в Health Connect не надано доступ до попередніх даних. Щоб імпортувати їх, дозвольте Endurain «Доступ до попередніх даних» у Health Connect.';
+      'Деяких старіших тренувань може бракувати. Якщо не дозволити «Доступ до попередніх даних», Health Connect ділиться лише тренуваннями, починаючи з 30 днів до того, як ви вперше надали доступ Endurain.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1656,7 +1680,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String sensorsWatts(String watts) {
-    return '$watts W';
+    return '$watts Вт';
   }
 
   @override
@@ -1682,7 +1706,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get diagnosticsRemoteEnableSubtitle =>
-      'Надсилайте звіти про збої та помилки на діагностичний сервер. Це незалежно від локальної діагностики; можна ввімкнути обидва, одне або жодного.';
+      'Надсилайте звіти про збої та помилки на діагностичний сервер. Це незалежно від локальної діагностики; можна ввімкнути обидва варіанти, один із них або жодного.';
 
   @override
   String get diagnosticsRemoteActive => 'Звіти про збої надсилаються';
@@ -1738,7 +1762,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String unitWatt(String value) {
-    return '$value W';
+    return '$value Вт';
   }
 
   @override
@@ -1907,7 +1931,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'Оголошення озвучуються наприкінці кожного відрізка. Задайте довжину в розділі Відрізки.';
 
   @override
-  String get recordingViewMap => 'Мапа';
+  String get recordingViewMap => 'Карта';
 
   @override
   String audioAnnouncementsSpokenMessage(
@@ -1921,6 +1945,16 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Немає темпу';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value на кілометр';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value на милю';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

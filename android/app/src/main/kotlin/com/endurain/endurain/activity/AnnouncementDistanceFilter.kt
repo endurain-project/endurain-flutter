@@ -77,8 +77,8 @@ sealed interface AnnouncementFilterEvent {
 /**
  * Drops fixes that imply a speed the activity cannot reach, the way the Dart
  * `ActivityTrackOutlierFilter` cleans the track the screen measures, so the
- * announcer counts the same distance. Pinned with it by
- * test/fixtures/track_outlier_filter_vectors.json.
+ * announcer, and [RecordingTrackMeter], count the same distance. Pinned with
+ * it by test/fixtures/track_outlier_filter_vectors.json.
  *
  * A bad first fix of a segment is judged against the two fixes after it, so
  * the head of a segment is held back until those arrive. The track never

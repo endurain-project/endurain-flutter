@@ -12,7 +12,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "maxSpeedMetersPerSecond": 12.0
@@ -94,7 +94,7 @@
           "elapsedSeconds": 360,
           "isNewSegment": false,
           "expectAnnouncements": [
-            "D[1.0 km] T[5:00] L[Pace 5:00 min/km] O[Pace 5:00 min/km]"
+            "D[1.0 km] T[5 minutes] L[Pace 5 minutes per kilometer] O[Pace 5 minutes per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 1198.906554,
@@ -130,7 +130,7 @@
           "elapsedSeconds": 630,
           "isNewSegment": false,
           "expectAnnouncements": [
-            "D[2.0 km] T[10:00] L[Pace 5:00 min/km] O[Pace 5:00 min/km]"
+            "D[2.0 km] T[10 minutes] L[Pace 5 minutes per kilometer] O[Pace 5 minutes per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 2098.087926,
@@ -171,7 +171,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "maxSpeedMetersPerSecond": 12.0
@@ -219,7 +219,7 @@
           "elapsedSeconds": 700,
           "isNewSegment": false,
           "expectAnnouncements": [
-            "D[3.0 km] T[11:35] L[Pace 3:52 min/km] O[Pace 3:52 min/km]"
+            "D[3.0 km] T[11 minutes, 35 seconds] L[Pace 3 minutes, 52 seconds per kilometer] O[Pace 3 minutes, 52 seconds per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 3019.472603,
@@ -243,7 +243,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "maxSpeedMetersPerSecond": 12.0
@@ -342,7 +342,7 @@
           "elapsedSeconds": 1080,
           "isNewSegment": false,
           "expectAnnouncements": [
-            "D[1.0 km] T[17:20] L[Pace 17:20 min/km] O[Pace 17:20 min/km]"
+            "D[1.0 km] T[17 minutes, 20 seconds] L[Pace 17 minutes, 20 seconds per kilometer] O[Pace 17 minutes, 20 seconds per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 1198.918632,
@@ -383,7 +383,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "maxSpeedMetersPerSecond": 12.0
@@ -449,7 +449,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "maxSpeedMetersPerSecond": 12.0
@@ -515,7 +515,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "maxSpeedMetersPerSecond": 12.0
@@ -572,7 +572,7 @@
           "type": "elapsed",
           "elapsedSeconds": 300,
           "expectAnnouncements": [
-            "D[0.3 km] T[5:00] L[Pace 16:41 min/km] O[Pace 16:41 min/km]"
+            "D[0.3 km] T[5 minutes] L[Pace 16 minutes, 41 seconds per kilometer] O[Pace 16 minutes, 41 seconds per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 299.72643,
@@ -600,7 +600,7 @@
           "type": "elapsed",
           "elapsedSeconds": 650,
           "expectAnnouncements": [
-            "D[0.3 km] T[10:00] L[Pace] O[Pace 33:22 min/km]"
+            "D[0.3 km] T[10 minutes] L[Pace] O[Pace 33 minutes, 22 seconds per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 299.72643,
@@ -615,7 +615,7 @@
           "type": "elapsed",
           "elapsedSeconds": 900,
           "expectAnnouncements": [
-            "D[0.3 km] T[15:00] L[Pace] O[Pace 50:03 min/km]"
+            "D[0.3 km] T[15 minutes] L[Pace] O[Pace 50 minutes, 3 seconds per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 299.72643,
@@ -652,7 +652,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "maxSpeedMetersPerSecond": 12.0
@@ -700,7 +700,7 @@
           "elapsedSeconds": 350,
           "isNewSegment": false,
           "expectAnnouncements": [
-            "D[0.9 km] T[5:00] L[Pace 5:34 min/km] O[Pace 5:34 min/km]"
+            "D[0.9 km] T[5 minutes] L[Pace 5 minutes, 34 seconds per kilometer] O[Pace 5 minutes, 34 seconds per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 1198.906554,
@@ -736,7 +736,7 @@
           "elapsedSeconds": 620,
           "isNewSegment": false,
           "expectAnnouncements": [
-            "D[1.9 km] T[10:00] L[Pace 5:00 min/km] O[Pace 5:16 min/km]"
+            "D[1.9 km] T[10 minutes] L[Pace 5 minutes per kilometer] O[Pace 5 minutes, 16 seconds per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 2098.087926,
@@ -760,7 +760,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "maxSpeedMetersPerSecond": 12.0
@@ -791,7 +791,7 @@
           "elapsedSeconds": 400,
           "isNewSegment": false,
           "expectAnnouncements": [
-            "D[0.2 km] T[5:00] L[Pace 22:15 min/km] O[Pace 22:15 min/km]"
+            "D[0.2 km] T[5 minutes] L[Pace 22 minutes, 15 seconds per kilometer] O[Pace 22 minutes, 15 seconds per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 299.72643,
@@ -836,7 +836,7 @@
           "type": "elapsed",
           "elapsedSeconds": 600,
           "expectAnnouncements": [
-            "D[0.6 km] T[10:00] L[Pace 13:21 min/km] O[Pace 16:41 min/km]"
+            "D[0.6 km] T[10 minutes] L[Pace 13 minutes, 21 seconds per kilometer] O[Pace 16 minutes, 41 seconds per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 599.452999,
@@ -908,7 +908,7 @@
           "elapsedSeconds": 360,
           "isNewSegment": false,
           "expectAnnouncements": [
-            "D[1.0 mi] T[5:22] L[Pace 11.2 mph] O[Pace 11.2 mph]"
+            "D[1.0 mi] T[5 minutes, 22 seconds] L[Pace 11.2 mph] O[Pace 11.2 mph]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 1798.360663,
@@ -927,7 +927,7 @@
           "elapsedSeconds": 700,
           "isNewSegment": false,
           "expectAnnouncements": [
-            "D[2.0 mi] T[11:22] L[Pace 10.0 mph] O[Pace 10.6 mph]"
+            "D[2.0 mi] T[11 minutes, 22 seconds] L[Pace 10.0 mph] O[Pace 10.6 mph]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 3296.998366,
@@ -958,7 +958,7 @@
       ]
     },
     {
-      "name": "German decimals in announcements",
+      "name": "comma decimals in announcements",
       "config": {
         "enabled": true,
         "intervalUnit": "distance",
@@ -966,9 +966,9 @@
         "timeIntervalSeconds": 300,
         "useImperialUnits": false,
         "metric": "pace",
-        "languageTag": "de-DE",
+        "languageTag": "es-ES",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "maxSpeedMetersPerSecond": 12.0
@@ -1016,7 +1016,7 @@
           "elapsedSeconds": 140,
           "isNewSegment": false,
           "expectAnnouncements": [
-            "D[0,5 km] T[1:57] L[Pace 3:54 min/km] O[Pace 3:54 min/km]"
+            "D[0,5 km] T[1 minuto y 57 segundos] L[Pace 3 minutos y 54 segundos per kilometer] O[Pace 3 minutos y 54 segundos per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 599.452999,
@@ -1057,7 +1057,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "maxSpeedMetersPerSecond": 12.0
@@ -1088,7 +1088,7 @@
           "elapsedSeconds": 720,
           "isNewSegment": false,
           "expectAnnouncements": [
-            "D[3.0 km] T[11:58] L[Pace 3:58 min/km] O[Pace 3:59 min/km]"
+            "D[3.0 km] T[11 minutes, 58 seconds] L[Pace 3 minutes, 58 seconds per kilometer] O[Pace 3 minutes, 59 seconds per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 3009.180123,
@@ -1148,7 +1148,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "maxSpeedMetersPerSecond": 12.0
@@ -1158,7 +1158,7 @@
           "type": "elapsed",
           "elapsedSeconds": 1000,
           "expectAnnouncements": [
-            "D[3.5 km] T[15:00] L[Pace 4:00 min/km] O[Pace 4:17 min/km]"
+            "D[3.5 km] T[15 minutes] L[Pace 4 minutes per kilometer] O[Pace 4 minutes, 17 seconds per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 3500.0,
@@ -1186,7 +1186,7 @@
           "type": "elapsed",
           "elapsedSeconds": 1200,
           "expectAnnouncements": [
-            "D[3.5 km] T[20:00] L[Pace] O[Pace 5:43 min/km]"
+            "D[3.5 km] T[20 minutes] L[Pace] O[Pace 5 minutes, 43 seconds per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 3500.0,
@@ -1217,7 +1217,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "maxSpeedMetersPerSecond": 12.0
@@ -1270,7 +1270,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "maxSpeedMetersPerSecond": 12.0
@@ -1352,7 +1352,7 @@
           "elapsedSeconds": 300,
           "isNewSegment": false,
           "expectAnnouncements": [
-            "D[1.0 km] T[4:57] L[Pace 4:57 min/km] O[Pace 4:57 min/km]"
+            "D[1.0 km] T[4 minutes, 57 seconds] L[Pace 4 minutes, 57 seconds per kilometer] O[Pace 4 minutes, 57 seconds per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 1010.189634,
@@ -1393,7 +1393,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "maxSpeedMetersPerSecond": 12.0
@@ -1492,7 +1492,7 @@
           "elapsedSeconds": 1000,
           "isNewSegment": false,
           "expectAnnouncements": [
-            "D[1.0 km] T[16:26] L[Pace 16:26 min/km] O[Pace 16:26 min/km]"
+            "D[1.0 km] T[16 minutes, 26 seconds] L[Pace 16 minutes, 26 seconds per kilometer] O[Pace 16 minutes, 26 seconds per kilometer]"
           ],
           "expectState": {
             "cumulativeDistanceMeters": 1027.951207,

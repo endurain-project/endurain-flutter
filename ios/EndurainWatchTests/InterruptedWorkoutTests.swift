@@ -150,7 +150,7 @@ final class InterruptedWorkoutTests: XCTestCase {
             point(at: 120, latitude: 41.010, segment: 1), point(at: 150, latitude: 41.011, segment: 1),
         ]
 
-        let samples = InterruptedWorkout.distanceSamples(of: makeRecording(), points: points)
+        let samples = WorkoutTrackDistance.samples(of: makeRecording(), points: points)
 
         XCTAssertEqual(samples.map(\.startDate), [at(0), at(120)])
         XCTAssertEqual(samples.map(\.endDate), [at(60), at(150)])
@@ -174,7 +174,7 @@ final class InterruptedWorkoutTests: XCTestCase {
             point(at: 80, latitude: 41.003, segment: 1),
         ]
 
-        let samples = InterruptedWorkout.distanceSamples(of: recording, points: points)
+        let samples = WorkoutTrackDistance.samples(of: recording, points: points)
 
         XCTAssertEqual(samples.map(\.endDate), [at(20), at(80)])
         XCTAssertEqual(samples[0].quantity.doubleValue(for: .meter()), 111, accuracy: 1)
@@ -189,7 +189,7 @@ final class InterruptedWorkoutTests: XCTestCase {
             point(at: 40, latitude: 41.0015),
         ]
 
-        let samples = InterruptedWorkout.distanceSamples(of: recording, points: points)
+        let samples = WorkoutTrackDistance.samples(of: recording, points: points)
 
         XCTAssertEqual(samples.map(\.endDate), [at(20)])
     }
@@ -200,16 +200,16 @@ final class InterruptedWorkoutTests: XCTestCase {
             point(at: 60, latitude: 41.1, segment: 1), point(at: 90, latitude: 41.1, segment: 1),
         ]
 
-        XCTAssertEqual(InterruptedWorkout.distanceSamples(of: makeRecording(), points: points), [])
+        XCTAssertEqual(WorkoutTrackDistance.samples(of: makeRecording(), points: points), [])
     }
 
     func testARideIsCyclingDistance() {
         let points = [point(at: 0, latitude: 41), point(at: 30, latitude: 41.001)]
 
-        let ride = InterruptedWorkout.distanceSamples(of: makeRecording(.ride), points: points)
-        let mountainBike = InterruptedWorkout.distanceSamples(of: makeRecording(.mtbRide), points: points)
-        let walk = InterruptedWorkout.distanceSamples(of: makeRecording(.walk), points: points)
-        let swim = InterruptedWorkout.distanceSamples(of: makeRecording(.openWaterSwimming), points: points)
+        let ride = WorkoutTrackDistance.samples(of: makeRecording(.ride), points: points)
+        let mountainBike = WorkoutTrackDistance.samples(of: makeRecording(.mtbRide), points: points)
+        let walk = WorkoutTrackDistance.samples(of: makeRecording(.walk), points: points)
+        let swim = WorkoutTrackDistance.samples(of: makeRecording(.openWaterSwimming), points: points)
 
         XCTAssertEqual(ride.map(\.quantityType), [HKQuantityType(.distanceCycling)])
         XCTAssertEqual(mountainBike.map(\.quantityType), [HKQuantityType(.distanceCycling)])

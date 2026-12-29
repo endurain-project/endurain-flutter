@@ -71,11 +71,13 @@ extension CoreLocationActivityRecorder {
         await stopAndFail(reason)
     }
 
-    /// Stops collecting, keeps the session failed and reports [reason].
+    /// Stops collecting, keeps the session failed, and reports [reason] to
+    /// Flutter and the interruption to `onInterrupted`.
     func stopAndFail(_ reason: String) async {
         await stopCollection()
         await persistFailure()
         pipeline.events.emitFailed(reason)
+        onInterrupted?()
     }
 
     /// Persists `statusFailed` so recovery requires explicit user action even
@@ -87,7 +89,7 @@ extension CoreLocationActivityRecorder {
         let nowMillis = LocationFixPolicy.nowMillis()
         await pipeline.saveSession(session.copyWith(
             status: ActiveActivitySessionData.statusFailed,
-            pausedAt: .some(IsoTime.nowUtc()),
+            pausedAt: .some(SessionTiming.pauseStart(session, nowMillis: nowMillis)),
             elapsedDurationSeconds: SessionTiming.elapsedSeconds(session, referenceMillis: nowMillis)
         ))
     }

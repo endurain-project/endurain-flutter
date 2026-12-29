@@ -133,11 +133,11 @@
   "@errorActivityLocalSaveFailed": {
     "description": "Erro ao guardar atividade local sem expor caminhos de ficheiros - Usado em: error_localizations.dart"
   },
-  "errorFetchProvidersFailed": "Não foi possível carregar os provedores de login",
+  "errorFetchProvidersFailed": "Não foi possível carregar os fornecedores de início de sessão",
   "@errorFetchProvidersFailed": {
     "description": "Erro genérico ao carregar provedores de login - Usado em: error_localizations.dart"
   },
-  "errorFetchProvidersFailedWithDetails": "Não foi possível carregar os provedores de login: {details}",
+  "errorFetchProvidersFailedWithDetails": "Não foi possível carregar os fornecedores de início de sessão: {details}",
   "@errorFetchProvidersFailedWithDetails": {
     "description": "Erro ao carregar provedores de login com detalhes do servidor - Usado em: error_localizations.dart",
     "placeholders": {
@@ -346,6 +346,10 @@
   "@errorSecureStorageWriteFailed": {
     "description": "Error shown when the platform keychain or secure storage fails to write - Used in: error_localizations.dart"
   },
+  "errorSettingSaveFailed": "Não foi possível guardar esta definição",
+  "@errorSettingSaveFailed": {
+    "description": "Error shown when a choice in the settings could not be stored on the device, so the previous one still applies - Used in: error_localizations.dart"
+  },
   "errorUnexpectedResponseFormat": "O servidor devolveu uma resposta inesperada",
   "@errorUnexpectedResponseFormat": {
     "description": "Erro para formato de resposta de API não suportado - Usado em: error_localizations.dart"
@@ -415,7 +419,7 @@
   "@logoutConfirmTitle": {
     "description": "Título do diálogo de confirmação de logout - Usado em: dialog_utils.dart (via server_settings_screen)"
   },
-  "logoutConfirmMessage": "Tem certeza que deseja sair?",
+  "logoutConfirmMessage": "Tem a certeza de que deseja sair?",
   "@logoutConfirmMessage": {
     "description": "Mensagem do diálogo de confirmação de logout - Usado em: server_settings_screen.dart"
   },
@@ -593,7 +597,7 @@
   "@ssoOrDivider": {
     "description": "Texto divisor entre SSO e login tradicional - Usado em: login_screen.dart"
   },
-  "next": "Próximo",
+  "next": "Seguinte",
   "@next": {
     "description": "Rótulo do botão próximo para fluxos de várias etapas - Usado em: login_screen.dart"
   },
@@ -613,7 +617,7 @@
   "@passwordHint": {
     "description": "Texto de dica do campo de palavra-passe"
   },
-  "showPassword": "Mostrar senha",
+  "showPassword": "Mostrar palavra-passe",
   "@showPassword": {
     "description": "Rótulo da alternância de mostrar/ocultar palavra-passe"
   },
@@ -1059,13 +1063,37 @@
     "description": "Subtítulo que explica a retenção privada local de ficheiros de atividade - Usado em: activity_history_screen.dart"
   },
   "activityAutoPauseTitle": "Pausa automática",
-  "activityAutoPauseSubtitle": "Coloca em pausa automaticamente quando pára de se mover",
+  "activityAutoPauseSubtitle": "Coloca em pausa automaticamente quando para de se mover",
   "activityAutoPauseToggleLabel": "Pausar automaticamente",
-  "activityAutoPauseToggleDescription": "Coloca a gravação em pausa quando pára de se mover e retoma assim que voltar a mover-se.",
+  "activityAutoPauseToggleDescription": "Coloca a gravação em pausa quando para de se mover e retoma assim que voltar a mover-se.",
   "activityAutoPauseDelayHelperText": "Escolha quanto tempo sem movimento esperar antes de pausar.",
-  "activityAutoPauseWearOsNote": "A app para Wear OS também usa esta definição. Coloca em pausa assim que para, sem o atraso.",
-  "activityAutoPauseAppleWatchNote": "A app para Apple Watch também usa estas definições.",
+  "activityAutoPauseWearOsNote": "A app para Wear OS também usa esta definição. Coloca em pausa assim que para, sem o atraso. A pausa automática só funciona nas atividades que o relógio suporta. Um treino já em curso no relógio mantém a definição com que começou.",
+  "activityAutoPauseAppleWatchNote": "A app para Apple Watch também usa estas definições. Um treino já em curso no relógio mantém a definição com que começou.",
   "activityAutoPauseDelayOptionLabel": "{seconds} segundos",
+  "activityHealthHeartRateToggleLabel": "Frequência cardíaca do Apple Health",
+  "@activityHealthHeartRateToggleLabel": {
+    "description": "Switch that lets recordings read heart rate from Apple Health - Used in: health_heart_rate_setting.dart"
+  },
+  "activityHealthHeartRateToggleDescription": "Grava a frequência cardíaca de dispositivos como os AirPods Pro 3. Iniciar uma gravação termina então o treino em curso noutra app. Não é usada enquanto estiver ligado um sensor de frequência cardíaca Bluetooth.",
+  "@activityHealthHeartRateToggleDescription": {
+    "description": "Description of the switch for heart rate from Apple Health; the devices are ones that only share heart rate through Apple Health - Used in: health_heart_rate_setting.dart"
+  },
+  "activityHealthHeartRateQuestionTitle": "Usar a frequência cardíaca do Apple Health?",
+  "@activityHealthHeartRateQuestionTitle": {
+    "description": "Title of the one-time question before the first recording that could use heart rate from Apple Health - Used in: activity_recording_overlay.dart"
+  },
+  "activityHealthHeartRateQuestionMessage": "Assim é gravada a frequência cardíaca de dispositivos como os AirPods Pro 3. O iOS só o permite enquanto o Endurain executa um treino, o que termina qualquer treino em curso noutra app. Pode alterar esta escolha mais tarde em Definições > Sensores.",
+  "@activityHealthHeartRateQuestionMessage": {
+    "description": "Text of the one-time question about heart rate from Apple Health; the path at the end names settingsTab and sensorsTitle - Used in: activity_recording_overlay.dart"
+  },
+  "activityHealthHeartRateQuestionAccept": "Usar",
+  "@activityHealthHeartRateQuestionAccept": {
+    "description": "Button that turns on heart rate from Apple Health - Used in: activity_recording_overlay.dart"
+  },
+  "activityHealthHeartRateQuestionDecline": "Não usar",
+  "@activityHealthHeartRateQuestionDecline": {
+    "description": "Button that leaves heart rate from Apple Health off - Used in: activity_recording_overlay.dart"
+  },
   "activityAutoPausedIndicator": "Em pausa automática",
   "activityPausedIndicator": "Em pausa",
   "activityLiveActivityStale": "Abra o Endurain para continuar a gravação",
@@ -1160,15 +1188,15 @@
   "@activityHistoryLocalActivities": {
     "description": "Cabeçalho da lista de atividades locais retidas - Usado em: activity_history_screen.dart"
   },
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "@activityHistoryEntryTitle": {
-    "description": "Título do item de atividade local - Usado em: activity_history_screen.dart",
+    "description": "Title of an activity or Health workout in a list: its type and date - Used in: activity_record_tile.dart, health_sync_available_view.dart, health_sync_imported_view.dart",
     "placeholders": {
       "activityType": {
         "type": "String",
         "example": "Corrida"
       },
-      "endedAt": {
+      "date": {
         "type": "String",
         "example": "2026-06-02 14:30"
       }
@@ -1286,7 +1314,7 @@
     "description": "Rótulo do leitor de ecrã para o mapa no ecrã do mapa - Usado em: map_screen.dart"
   },
   "@sectionSettings": "=== CONFIGURAÇÕES (features/settings/) ===",
-  "settingsTab": "Configurações",
+  "settingsTab": "Definições",
   "@settingsTab": {
     "description": "Rótulo da aba de configurações - Usado em: app_bottom_nav.dart"
   },
@@ -1294,7 +1322,7 @@
   "@endurainTrademarkNotice": {
     "description": "Atribuição da marca registada apresentada no rodapé das configurações - Usado em: settings_screen.dart"
   },
-  "settingsScreen": "Configurações",
+  "settingsScreen": "Definições",
   "@settingsScreen": {
     "description": "Título do ecrã de configurações - Usado em: settings_screen.dart"
   },
@@ -1326,7 +1354,7 @@
   "@deviceAccessTitle": {
     "description": "Settings entry and screen title for mobile permissions - Used in: settings_screen.dart, device_access_screen.dart"
   },
-  "deviceAccessSubtitle": "Gerencie o acesso à localização e aos dados de saúde",
+  "deviceAccessSubtitle": "Gerir o acesso à localização e aos dados de saúde",
   "@deviceAccessSubtitle": {
     "description": "Subtitle for the device access settings entry - Used in: settings_screen.dart"
   },
@@ -1358,7 +1386,7 @@
   "@deviceAccessBluetoothOff": {
     "description": "Bluetooth row status when Bluetooth is turned off - Used in: device_access_screen.dart"
   },
-  "deviceAccessBluetoothBlocked": "Bloqueado nas configurações do sistema",
+  "deviceAccessBluetoothBlocked": "Bloqueado nas definições do sistema",
   "@deviceAccessBluetoothBlocked": {
     "description": "Bluetooth row status when access is blocked in system settings - Used in: device_access_screen.dart"
   },
@@ -1370,7 +1398,7 @@
   "@deviceAccessBluetoothUnavailable": {
     "description": "Bluetooth row status when the device has no Bluetooth Low Energy support - Used in: device_access_screen.dart"
   },
-  "deviceAccessChecking": "Verificando o acesso…",
+  "deviceAccessChecking": "A verificar o acesso…",
   "@deviceAccessChecking": {
     "description": "Temporary status while device permissions are checked - Used in: device_access_screen.dart"
   },
@@ -1382,7 +1410,7 @@
   "@deviceAccessLocationAlways": {
     "description": "Location permission status - Used in: device_access_screen.dart"
   },
-  "deviceAccessLocationWhileUsing": "Permitido ao usar o aplicativo",
+  "deviceAccessLocationWhileUsing": "Permitido ao usar a aplicação",
   "@deviceAccessLocationWhileUsing": {
     "description": "Location permission status - Used in: device_access_screen.dart"
   },
@@ -1390,7 +1418,7 @@
   "@deviceAccessLocationApproximate": {
     "description": "Estado da permissão de localização quando o acesso é apenas aproximado - Usado em: device_access_screen.dart"
   },
-  "deviceAccessLocationBlocked": "Bloqueado nas configurações do sistema",
+  "deviceAccessLocationBlocked": "Bloqueado nas definições do sistema",
   "@deviceAccessLocationBlocked": {
     "description": "Location permission status - Used in: device_access_screen.dart"
   },
@@ -1406,7 +1434,7 @@
   "@deviceAccessHealthRequired": {
     "description": "Health platform status when provider is absent - Used in: device_access_screen.dart"
   },
-  "deviceAccessHealthSetUp": "Acesso à saúde configurado",
+  "deviceAccessHealthSetUp": "Acesso aos dados de saúde configurado",
   "@deviceAccessHealthSetUp": {
     "description": "Estado sem afirmar permissões de leitura individuais - Usado em: device_access_screen.dart"
   },
@@ -1545,11 +1573,11 @@
   "@tileServerUrlHint": {
     "description": "Texto de dica do campo de URL do servidor de mapas"
   },
-  "tileServerHostWarningTitle": "Host do servidor de tiles diferente",
+  "tileServerHostWarningTitle": "Host do servidor de mosaicos diferente",
   "@tileServerHostWarningTitle": {
     "description": "Title for tile server host mismatch warning dialog - Used in: tile_server_settings_screen.dart"
   },
-  "tileServerHostWarningMessage": "O host do servidor de tiles é diferente do host do servidor Endurain. Os tiles serão carregados de um servidor externo. Deseja continuar?",
+  "tileServerHostWarningMessage": "O host do servidor de mosaicos é diferente do host do servidor Endurain. Os mosaicos serão carregados de um servidor externo. Deseja continuar?",
   "@tileServerHostWarningMessage": {
     "description": "Body of tile server host mismatch warning dialog - Used in: tile_server_settings_screen.dart"
   },
@@ -1685,7 +1713,7 @@
   "@healthSyncScreenTitle": {
     "description": "Título do ecrã de sincronização de saúde - Usado em: health_sync_screen.dart"
   },
-  "healthAccessScreenTitle": "Acesso à saúde",
+  "healthAccessScreenTitle": "Acesso aos dados de saúde",
   "@healthAccessScreenTitle": {
     "description": "Título dos detalhes de permissões de saúde - Usado em: health_access_screen.dart"
   },
@@ -1719,7 +1747,7 @@
   },
   "healthAccessAllow": "Permitir acesso",
   "@healthAccessAllow": {
-    "description": "Button that asks for health access, for saving and importing - Used in: health_access_screen.dart"
+    "description": "Button that asks for health access, for saving and importing, or for access to past data - Used in: health_access_screen.dart, health_sync_available_view.dart"
   },
   "healthAccessWorkouts": "Treinos",
   "@healthAccessWorkouts": {
@@ -1763,7 +1791,7 @@
   },
   "healthAccessOpenHealthConnect": "Abrir o Health Connect",
   "@healthAccessOpenHealthConnect": {
-    "description": "Botão de confirmação que abre o ecrã de permissões do Health Connect - Usado em: health_access_screen.dart"
+    "description": "Botão que abre o ecrã de permissões do Health Connect - Usado em: health_access_screen.dart, health_sync_screen.dart, health_sync_available_view.dart"
   },
   "healthSyncAuthorize": "Começar a importar",
   "@healthSyncAuthorize": {
@@ -1798,7 +1826,7 @@
       }
     }
   },
-  "healthSyncImportedCount": "{count} treino(s) importado(s).",
+  "healthSyncImportedCount": "{count, plural, one{{count} treino importado.} other{{count} treinos importados.}}",
   "@healthSyncImportedCount": {
     "description": "Mensagem de resultado após importação bem-sucedida - Usado em: health_sync_screen.dart",
     "placeholders": {
@@ -1831,9 +1859,9 @@
   "@healthSyncNoRouteHintIos": {
     "description": "Sugestão mostrada no iOS quando um treino ao ar livre listado não tem rota GPS e o acesso de leitura a Rotas de treino pode estar desativado - Usado em: health_sync_available_view.dart"
   },
-  "healthSyncHistoryAccessGuidance": "Os treinos mais antigos não são apresentados porque não foi concedido acesso aos dados anteriores no Health Connect. Permita \"Acesso a dados anteriores\" para o Endurain no Health Connect para os importar.",
+  "healthSyncHistoryAccessGuidance": "Podem faltar alguns treinos mais antigos. Se não permitir \"Acesso a dados anteriores\", o Health Connect só partilha treinos a partir de 30 dias antes de ter dado acesso ao Endurain pela primeira vez.",
   "@healthSyncHistoryAccessGuidance": {
-    "description": "Orientação mostrada no Android quando os treinos mais antigos ficam ocultos porque o acesso ao histórico do Health Connect foi recusado - Usado em: health_sync_available_view.dart"
+    "description": "Orientação mostrada no Android por cima do botão que permite o acesso a dados anteriores, quando o Health Connect pode ter omitido treinos mais antigos - Usado em: health_sync_available_view.dart"
   },
   "healthSyncHistoryAccessGuidanceIos": "Os treinos mais antigos não são apresentados porque o Endurain só pode ler o seu histórico recente da app Saúde. Para os importar, abra a app Saúde, toque na sua fotografia de perfil, depois em Apps e Serviços, selecione Endurain e permita que leia todo o seu histórico.",
   "@healthSyncHistoryAccessGuidanceIos": {
@@ -2329,6 +2357,24 @@
   "audioAnnouncementsNoPace": "Sem ritmo",
   "@audioAnnouncementsNoPace": {
     "description": "Spoken in place of the lap or overall pace in audioAnnouncementsSpokenMessage when it is slower than the slowest pace the app shows (standing still) - Used in: audio_announcement_config.dart"
+  },
+  "audioAnnouncementsPacePerKilometer": "{value} por quilómetro",
+  "@audioAnnouncementsPacePerKilometer": {
+    "description": "Spoken pace; value is a duration in words, such as \"5 minutes, 30 seconds\" per kilometer - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "audioAnnouncementsPacePerMile": "{value} por milha",
+  "@audioAnnouncementsPacePerMile": {
+    "description": "Spoken pace; value is a duration in words, such as \"5 minutes, 30 seconds\" per mile - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
   },
   "audioAnnouncementsSpokenLap": "Volta {lap}. Tempo {duration}. Distância {distance}. {lapMetric}.",
   "@audioAnnouncementsSpokenLap": {

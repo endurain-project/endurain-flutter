@@ -70,6 +70,35 @@ void main() {
     });
   });
 
+  test('Android can see the health apps whose names it reads', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    final queries = RegExp(
+      '<queries>(.*?)</queries>',
+      dotAll: true,
+    ).firstMatch(manifest)!.group(1)!;
+    final intents = RegExp(
+      '<intent>(.*?)</intent>',
+      dotAll: true,
+    ).allMatches(queries).map((match) => match.group(1)!);
+
+    // Health Connect asks its apps for the first up to Android 13 and for the
+    // second since. An app that declares neither stays without a name.
+    expect(
+      intents,
+      contains(contains('androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE')),
+    );
+    expect(
+      intents,
+      contains(
+        allOf(
+          contains('android.intent.action.VIEW_PERMISSION_USAGE'),
+          contains('android.intent.category.HEALTH_PERMISSIONS'),
+        ),
+      ),
+    );
+  });
+
   test('Android leaves cleartext policy to the network security config', () {
     final manifest = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();
@@ -236,6 +265,42 @@ void main() {
         ),
       );
       expect(rules, isNot(contains('path="app_support"')));
+    }
+  });
+
+  test('Wear OS leaves everything out of backups and device transfer', () {
+    // Turning backup off does not stop device-to-device transfer on Android
+    // 12 and later. The watch keeps the last workout, the server address and
+    // the account id in its preferences.
+    final manifest = File('android/wear/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(manifest, contains('android:allowBackup="false"'));
+    expect(
+      manifest,
+      contains('android:dataExtractionRules="@xml/data_extraction_rules"'),
+    );
+
+    final rules = File(
+      'android/wear/src/main/res/xml/data_extraction_rules.xml',
+    ).readAsStringSync();
+    for (final section in const ['cloud-backup', 'device-transfer']) {
+      final content = RegExp(
+        '<$section>(.*?)</$section>',
+        dotAll: true,
+      ).firstMatch(rules)!.group(1);
+      for (final domain in const [
+        'root',
+        'file',
+        'database',
+        'sharedpref',
+        'external',
+      ]) {
+        expect(
+          content,
+          contains('<exclude domain="$domain" path="." />'),
+          reason: section,
+        );
+      }
     }
   });
 

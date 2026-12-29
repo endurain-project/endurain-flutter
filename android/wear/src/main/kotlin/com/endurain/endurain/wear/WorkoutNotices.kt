@@ -18,8 +18,8 @@ import androidx.core.content.ContextCompat
  * "Interrupted" is posted when [ExerciseService] cannot return to the
  * foreground for a saved workout: Health Services may still run it, and
  * opening the app returns to it. When the restore finds the exercise gone,
- * it clears that notice, and posts "Ended early" when it sent what was
- * recorded to the phone.
+ * it clears that notice. "Ended early" is posted when a workout the user did
+ * not end was sent to the phone, by the restore or while it was recording.
  */
 internal class WorkoutNotices(context: Context) {
     private val context = context.applicationContext

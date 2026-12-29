@@ -12,8 +12,8 @@
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
-		<!-- WorkoutGlanceStore reads the last workout and the waiting count from
-		     the App Group shared with the watch app. -->
+		<!-- WorkoutGlanceStore reads the waiting count and the units from the
+		     App Group shared with the watch app. -->
 		<dict>
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>

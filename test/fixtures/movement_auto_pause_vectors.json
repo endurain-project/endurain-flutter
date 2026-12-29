@@ -1,5 +1,5 @@
 {
-  "description": "Shared MovementAutoPauseDetector vectors. Loaded by the Dart, Kotlin and Swift detector tests so the three implementations cannot drift. Times are seconds from the reset anchor (t=0); a step omits lat/lon/speed/accuracy to use 38.7 / -9.1 / no speed / 5 m.",
+  "description": "Shared MovementAutoPauseDetector vectors. Loaded by the Dart, Kotlin and Swift detector tests so the three implementations cannot drift. Times are seconds from the reset anchor (t=0); a step omits lat/lon/speed/accuracy to use 38.7 / -9.1 / no speed / 5 m. A step with 'stillSince' also checks when the stillness started, which is where an auto-pause is back-dated to.",
   "cases": [
     {
       "name": "disabled config never auto-pauses",
@@ -30,11 +30,51 @@
       ]
     },
     {
-      "name": "unreliable accuracy is never counted as movement",
+      "name": "time with unreliable accuracy counts neither as movement nor as stillness",
       "config": { "enabled": true, "pauseDelaySeconds": 5 },
       "steps": [
-        { "mode": "active", "t": 1, "speed": 10, "accuracy": 500, "expect": "none" },
-        { "mode": "active", "t": 5, "speed": 0, "expect": "autoPause" }
+        { "mode": "active", "t": 2, "speed": 0, "expect": "none", "stillSince": 0 },
+        { "mode": "active", "t": 3, "speed": 10, "accuracy": 500, "expect": "none", "stillSince": 1 },
+        { "mode": "active", "t": 5, "speed": 0, "expect": "none", "stillSince": 1 },
+        { "mode": "active", "t": 6, "speed": 0, "expect": "autoPause", "stillSince": 1 }
+      ]
+    },
+    {
+      "name": "running with unreliable accuracy never auto-pauses",
+      "config": { "enabled": true, "pauseDelaySeconds": 5 },
+      "steps": [
+        { "mode": "active", "t": 1, "speed": 2.6, "expect": "none" },
+        { "mode": "active", "t": 2, "speed": 2.6, "accuracy": 35, "expect": "none" },
+        { "mode": "active", "t": 7, "speed": 2.6, "accuracy": 35, "expect": "none" },
+        { "mode": "active", "t": 60, "speed": 2.6, "accuracy": 35, "expect": "none", "stillSince": 60 }
+      ]
+    },
+    {
+      "name": "a stop right after unreliable accuracy leaves the time before it recorded",
+      "config": { "enabled": true, "pauseDelaySeconds": 5 },
+      "steps": [
+        { "mode": "active", "t": 1, "speed": 2.6, "expect": "none" },
+        { "mode": "active", "t": 60, "lat": 38.701, "speed": 2.6, "accuracy": 35, "expect": "none" },
+        { "mode": "active", "t": 61, "lat": 38.701, "speed": 0, "expect": "none", "stillSince": 61 },
+        { "mode": "active", "t": 65, "lat": 38.701, "speed": 0, "expect": "none" },
+        { "mode": "active", "t": 66, "lat": 38.701, "speed": 0, "expect": "autoPause", "stillSince": 61 }
+      ]
+    },
+    {
+      "name": "having moved away during a gap without fixes is not stillness",
+      "config": { "enabled": true, "pauseDelaySeconds": 5 },
+      "steps": [
+        { "mode": "active", "t": 1, "speed": 2.6, "expect": "none" },
+        { "mode": "active", "t": 60, "lat": 38.701, "speed": 0, "expect": "none", "stillSince": 60 },
+        { "mode": "active", "t": 65, "lat": 38.701, "speed": 0, "expect": "autoPause", "stillSince": 60 }
+      ]
+    },
+    {
+      "name": "a gap without fixes spent in one place is stillness",
+      "config": { "enabled": true, "pauseDelaySeconds": 5 },
+      "steps": [
+        { "mode": "active", "t": 1, "speed": 2.6, "expect": "none" },
+        { "mode": "active", "t": 60, "speed": 0, "expect": "autoPause", "stillSince": 1 }
       ]
     },
     {
@@ -44,17 +84,32 @@
         { "mode": "active", "t": 0, "lat": 38.7, "expect": "none" },
         { "mode": "active", "t": 1, "lat": 38.7009, "expect": "none" },
         { "mode": "active", "t": 2, "lat": 38.7009, "expect": "none" },
-        { "mode": "active", "t": 6, "lat": 38.7009, "expect": "autoPause" }
+        { "mode": "active", "t": 6, "lat": 38.7009, "expect": "none" },
+        { "mode": "active", "t": 18, "lat": 38.7009, "expect": "autoPause", "stillSince": 1 }
       ]
     },
     {
-      "name": "speedless jitter within the accuracy radius is not movement",
+      "name": "running without a reported speed is measured from an older fix",
+      "config": { "enabled": true, "pauseDelaySeconds": 5 },
+      "steps": [
+        { "mode": "active", "t": 1, "lat": 38.700027, "expect": "none", "stillSince": 1 },
+        { "mode": "active", "t": 3, "lat": 38.700081, "expect": "none", "stillSince": 3 },
+        { "mode": "active", "t": 5, "lat": 38.700135, "expect": "none", "stillSince": 5 },
+        { "mode": "active", "t": 7, "lat": 38.700189, "expect": "none", "stillSince": 7 },
+        { "mode": "active", "t": 9, "lat": 38.700243, "expect": "none", "stillSince": 9 },
+        { "mode": "active", "t": 11, "lat": 38.700297, "expect": "none", "stillSince": 11 }
+      ]
+    },
+    {
+      "name": "speedless jitter is stillness once walking would have left the accuracy radius",
       "config": { "enabled": true, "pauseDelaySeconds": 5 },
       "steps": [
         { "mode": "active", "t": 0, "lat": 38.7, "expect": "none" },
         { "mode": "active", "t": 1, "lat": 38.70003, "expect": "none" },
         { "mode": "active", "t": 2, "lat": 38.7, "expect": "none" },
-        { "mode": "active", "t": 5, "lat": 38.70003, "expect": "autoPause" }
+        { "mode": "active", "t": 5, "lat": 38.70003, "expect": "none" },
+        { "mode": "active", "t": 16, "lat": 38.7, "expect": "none" },
+        { "mode": "active", "t": 17, "lat": 38.70003, "expect": "autoPause", "stillSince": 0 }
       ]
     },
     {
@@ -86,6 +141,29 @@
         { "mode": "paused", "t": 2, "speed": 5, "accuracy": 500, "expect": "none" },
         { "mode": "paused", "t": 3, "speed": 5, "accuracy": 500, "expect": "none" },
         { "mode": "paused", "t": 4, "speed": 5, "accuracy": 500, "expect": "none" }
+      ]
+    },
+    {
+      "name": "an unreliable sample does not undo the movement seen before it",
+      "config": { "enabled": true, "pauseDelaySeconds": 5, "consecutiveMovingSamplesToResume": 3 },
+      "steps": [
+        { "mode": "paused", "t": 1, "speed": 2, "expect": "none" },
+        { "mode": "paused", "t": 2, "speed": 2, "expect": "none" },
+        { "mode": "paused", "t": 3, "speed": 2, "accuracy": 35, "expect": "none" },
+        { "mode": "paused", "t": 4, "speed": 2, "expect": "autoResume", "stillSince": 4 }
+      ]
+    },
+    {
+      "name": "running without a reported speed auto-resumes",
+      "config": { "enabled": true, "pauseDelaySeconds": 5, "consecutiveMovingSamplesToResume": 3 },
+      "steps": [
+        { "mode": "paused", "t": 0, "lat": 38.7, "expect": "none" },
+        { "mode": "paused", "t": 2, "lat": 38.700054, "expect": "none" },
+        { "mode": "paused", "t": 4, "lat": 38.700108, "expect": "none" },
+        { "mode": "paused", "t": 6, "lat": 38.700162, "expect": "none" },
+        { "mode": "paused", "t": 8, "lat": 38.700216, "expect": "none" },
+        { "mode": "paused", "t": 10, "lat": 38.70027, "expect": "none" },
+        { "mode": "paused", "t": 12, "lat": 38.700324, "expect": "autoResume", "stillSince": 12 }
       ]
     }
   ]

@@ -1,4 +1,5 @@
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/services/platform/device_info_service.dart';
 import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_data_kind.dart';
 import 'package:endurain/features/health/services/health_connect_access_channel.dart';
@@ -17,12 +18,15 @@ void main() {
       throwsA(isA<AppException>().having((e) => e.code, 'code', code));
 
   group('iOS', () {
-    HealthPackageAccessAdapter adapterFor(_FakeHealth health) =>
-        HealthPackageAccessAdapter(
-          health: health,
-          healthConnect: _FakeHealthConnect(),
-          targetPlatform: () => TargetPlatform.iOS,
-        );
+    HealthPackageAccessAdapter adapterFor(
+      _FakeHealth health, {
+      int iosVersion = 27,
+    }) => HealthPackageAccessAdapter(
+      health: health,
+      healthConnect: _FakeHealthConnect(),
+      deviceInfo: _FakeDeviceInfo(iosVersion),
+      targetPlatform: () => TargetPlatform.iOS,
+    );
 
     test('asks for the whole HealthKit set in one request', () async {
       final health = _FakeHealth();
@@ -33,6 +37,20 @@ void main() {
       expect(health.requestedTypes, expected.types);
       expect(health.requestedAccess, expected.permissions);
       expect(health.configureCount, 1);
+    });
+
+    test('asks again after a failed plugin setup', () async {
+      final health = _FakeHealth()..configureError = StateError('no device');
+      final adapter = adapterFor(health);
+      await expectLater(
+        adapter.request(),
+        throwsCode(AppErrorCode.healthReadFailed),
+      );
+
+      health.configureError = null;
+      await adapter.request();
+
+      expect(health.requestedTypes, healthKitAccessRequest().types);
     });
 
     test('needs a request while HealthKit would show its sheet', () async {
@@ -79,6 +97,42 @@ void main() {
       expect(health.checkedAccess.expand((access) => access).toSet(), {
         HealthDataAccess.WRITE,
       });
+    });
+
+    test('needs the distance of every sport the app saves', () async {
+      for (final type in healthKitShareTypes) {
+        final grants = await adapterFor(_FakeHealth(deniedWrites: {type}))
+            .grants();
+
+        expect(
+          grants.write.allowed,
+          hasLength(HealthDataKind.values.length - 1),
+          reason: type.name,
+        );
+      }
+    });
+
+    test('leaves out the distances iOS 17 does not have', () async {
+      // The plugin reports a type this iOS version lacks as not allowed.
+      final allowed = await adapterFor(
+        _FakeHealth(deniedWrites: healthKitTypesSinceIos18),
+        iosVersion: 17,
+      ).grants();
+      final denied = await adapterFor(
+        _FakeHealth(
+          deniedWrites: {
+            ...healthKitTypesSinceIos18,
+            HealthDataType.DISTANCE_SWIMMING,
+          },
+        ),
+        iosVersion: 17,
+      ).grants();
+
+      expect(allowed.write.hasKnownMissing, isFalse);
+      expect(
+        denied.write.statusOf(HealthDataKind.distance),
+        HealthDataAccessStatus.needsAttention,
+      );
     });
 
     test('a missing platform is unavailable', () async {
@@ -159,6 +213,15 @@ void main() {
   });
 }
 
+class _FakeDeviceInfo extends DeviceInfoService {
+  _FakeDeviceInfo(this.version);
+
+  final int version;
+
+  @override
+  Future<int> iosMajorVersion() async => version;
+}
+
 class _FakeHealthConnect extends HealthConnectAccessChannel {
   _FakeHealthConnect({this.requested = const {}, this.granted = const {}});
 
@@ -188,6 +251,8 @@ class _FakeHealth extends Health {
   /// Types whose write HealthKit reports as not allowed.
   final Set<HealthDataType> deniedWrites;
 
+  /// Thrown by [configure] when set.
+  Object? configureError;
   int configureCount = 0;
   List<HealthDataType>? requestedTypes;
   List<HealthDataAccess>? requestedAccess;
@@ -201,7 +266,12 @@ class _FakeHealth extends Health {
   }
 
   @override
-  Future<void> configure() async => configureCount++;
+  Future<void> configure() async {
+    configureCount++;
+    if (configureError case final error?) {
+      Error.throwWithStackTrace(error, StackTrace.current);
+    }
+  }
 
   @override
   Future<bool> requestAuthorization(

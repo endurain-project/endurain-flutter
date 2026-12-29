@@ -9,10 +9,9 @@ import androidx.health.connect.client.PermissionController
 import com.endurain.endurain.activity.ActivityRecorderChannel
 import com.endurain.endurain.activity.NotificationPermissionGate
 import com.endurain.endurain.health.HealthBackgroundSyncChannel
-import com.endurain.endurain.health.HealthConnectAccessChannel
-import com.endurain.endurain.health.HealthWorkoutSaveChannel
 import com.endurain.endurain.health.HealthBackgroundSyncRunner
 import com.endurain.endurain.health.HealthBackgroundSyncWorker
+import com.endurain.endurain.health.HealthChannels
 import com.endurain.endurain.watch.WatchInbox
 import com.endurain.endurain.watch.WatchLinkFactory
 import com.endurain.endurain.watch.WatchTransportChannel
@@ -22,11 +21,11 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterFragmentActivity() {
     private var recorderChannel: ActivityRecorderChannel? = null
     private var deviceMeasurementSystemChannel: DeviceMeasurementSystemChannel? = null
+    private var userCertificatesChannel: UserCertificatesChannel? = null
     private var healthConnectSettingsChannel: HealthConnectSettingsChannel? = null
-    private var healthConnectAccessChannel: HealthConnectAccessChannel? = null
+    private var healthChannels: HealthChannels? = null
     private var watchTransportChannel: WatchTransportChannel? = null
     private var healthBackgroundSyncChannel: HealthBackgroundSyncChannel? = null
-    private var healthWorkoutSaveChannel: HealthWorkoutSaveChannel? = null
 
     /**
      * Asks for the Android 13+ notification permission when Dart requests it
@@ -56,7 +55,7 @@ class MainActivity : FlutterFragmentActivity() {
     // channel re-reads the grants itself, so the answer set is not needed.
     private val healthConnectAccessLauncher: ActivityResultLauncher<Set<String>> =
         registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
-            healthConnectAccessChannel?.onRequestFinished()
+            healthChannels?.onAccessRequestFinished()
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,16 +73,16 @@ class MainActivity : FlutterFragmentActivity() {
         deviceMeasurementSystemChannel = DeviceMeasurementSystemChannel().also {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
         }
+        userCertificatesChannel = UserCertificatesChannel().also {
+            it.register(flutterEngine.dartExecutor.binaryMessenger)
+        }
         healthConnectSettingsChannel = HealthConnectSettingsChannel(this).also {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
         }
-        healthConnectAccessChannel = HealthConnectAccessChannel(
+        healthChannels = HealthChannels(
             applicationContext,
-            launchRequest = healthConnectAccessLauncher::launch,
+            launchAccessRequest = healthConnectAccessLauncher::launch,
         ).also {
-            it.register(flutterEngine.dartExecutor.binaryMessenger)
-        }
-        healthWorkoutSaveChannel = HealthWorkoutSaveChannel(applicationContext).also {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
         }
         recorderChannel = ActivityRecorderChannel(
@@ -112,12 +111,12 @@ class MainActivity : FlutterFragmentActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         deviceMeasurementSystemChannel?.unregister()
         deviceMeasurementSystemChannel = null
+        userCertificatesChannel?.unregister()
+        userCertificatesChannel = null
         healthConnectSettingsChannel?.unregister()
         healthConnectSettingsChannel = null
-        healthConnectAccessChannel?.unregister()
-        healthConnectAccessChannel = null
-        healthWorkoutSaveChannel?.unregister()
-        healthWorkoutSaveChannel = null
+        healthChannels?.unregister()
+        healthChannels = null
         recorderChannel?.unregister()
         recorderChannel = null
         // Dart can no longer receive the answer; do not leave its call hanging.

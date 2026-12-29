@@ -4,6 +4,7 @@ import 'package:endurain/features/activity/models/audio_announcement_settings.da
 import 'package:endurain/features/activity/repositories/audio_announcement_settings_repository.dart';
 import 'package:endurain/features/activity/services/audio_announcement_preview_adapter.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
+import 'package:endurain/shared/state/saved_setting.dart';
 
 /// App-lifetime controller for the audio-announcement preferences.
 ///
@@ -22,46 +23,41 @@ class AudioAnnouncementSettingsController extends SafeNotifier {
   final AudioAnnouncementSettingsRepository _repository;
   final AudioAnnouncementPreviewAdapter _previewAdapter;
 
-  AudioAnnouncementSettings _settings = AudioAnnouncementSettings.defaults();
+  late final SavedSetting<AudioAnnouncementSettings> _settings = SavedSetting(
+    initial: AudioAnnouncementSettings.defaults(),
+    read: _repository.getSettings,
+    write: _repository.setSettings,
+    onChanged: notify,
+  );
 
-  AudioAnnouncementSettings get settings => _settings;
+  AudioAnnouncementSettings get settings => _settings.value;
 
   /// Loads the persisted preference. On any read error the app falls back to
   /// [AudioAnnouncementSettings.defaults].
   Future<void> load() async {
-    try {
-      _settings = await _repository.getSettings();
-    } catch (_) {
-      _settings = AudioAnnouncementSettings.defaults();
-    }
+    await _settings.load();
     notify();
   }
 
   Future<void> setMasterEnabled(bool enabled) async {
-    if (_settings.masterEnabled == enabled) {
+    if (settings.masterEnabled == enabled) {
       return;
     }
-    _settings = _settings.copyWith(masterEnabled: enabled);
-    notify();
-    await _repository.setSettings(_settings);
+    await _settings.save(settings.copyWith(masterEnabled: enabled));
   }
 
   Future<void> setDuckOtherAudio(bool duck) async {
-    if (_settings.duckOtherAudio == duck) {
+    if (settings.duckOtherAudio == duck) {
       return;
     }
-    _settings = _settings.copyWith(duckOtherAudio: duck);
-    notify();
-    await _repository.setSettings(_settings);
+    await _settings.save(settings.copyWith(duckOtherAudio: duck));
   }
 
   Future<void> setEnabledFor(ActivityType type, bool enabled) async {
-    if (_settings.enabledFor(type) == enabled) {
+    if (settings.enabledFor(type) == enabled) {
       return;
     }
-    _settings = _settings.withEnabled(type, enabled);
-    notify();
-    await _repository.setSettings(_settings);
+    await _settings.save(settings.withEnabled(type, enabled));
   }
 
   /// Speaks one sample announcement built from [config].

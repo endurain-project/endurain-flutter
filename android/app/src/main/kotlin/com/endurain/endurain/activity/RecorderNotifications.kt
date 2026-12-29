@@ -1,6 +1,7 @@
 package com.endurain.endurain.activity
 
 import android.Manifest
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -18,8 +19,8 @@ import com.endurain.endurain.R
 
 /**
  * Notifications of the recording foreground service: the ongoing recording
- * notification plus the alert posted when a recording was interrupted while no
- * Flutter engine was around to report it.
+ * notification plus the alert posted when a recording was interrupted while
+ * the app was not on screen to show it.
  */
 internal class RecorderNotifications(private val context: Context) {
     fun defaultTitle(): String = context.getString(R.string.activity_recording_notification_title)
@@ -32,11 +33,14 @@ internal class RecorderNotifications(private val context: Context) {
     fun build(title: String, text: String): Notification = builder(title, text).build()
 
     /**
-     * The notification of [session] with Flutter's [metrics]: a counter of the
+     * Shows the notification of [session] with its [metrics]: a counter of the
      * recorded time while it records, or the paused label and the time
      * recorded while it is paused.
      */
-    fun buildLive(metrics: RecordingNotificationMetrics, session: ActiveActivitySessionData): Notification {
+    fun showLive(metrics: RecordingNotificationMetrics, session: ActiveActivitySessionData) =
+        show(buildLive(metrics, session))
+
+    private fun buildLive(metrics: RecordingNotificationMetrics, session: ActiveActivitySessionData): Notification {
         val text = context.getString(
             R.string.activity_recording_notification_metrics,
             metrics.distanceLabel,
@@ -66,7 +70,7 @@ internal class RecorderNotifications(private val context: Context) {
      * Replaces the shown recording notification. Without the Android 13+
      * notification permission it is not shown, so there is nothing to update.
      */
-    fun show(notification: Notification) {
+    private fun show(notification: Notification) {
         if (!hasNotificationPermission()) {
             return
         }
@@ -75,6 +79,13 @@ internal class RecorderNotifications(private val context: Context) {
         } catch (_: SecurityException) {
             // The permission was revoked since the check.
         }
+    }
+
+    /** False while only the recording service keeps the app running. */
+    private fun isAppOnScreen(): Boolean {
+        val process = ActivityManager.RunningAppProcessInfo()
+        ActivityManager.getMyMemoryState(process)
+        return process.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
     }
 
     private fun hasNotificationPermission(): Boolean =
@@ -121,11 +132,11 @@ internal class RecorderNotifications(private val context: Context) {
     }
 
     /**
-     * Tells the user a recording stopped while the app was in the background.
-     * Tapping it opens the app, whose recovery offers to resume.
+     * Tells the user a recording stopped, unless the app is on screen and
+     * shows the error itself. Tapping it opens the app to resume.
      */
     fun postInterrupted() {
-        if (!hasNotificationPermission()) {
+        if (isAppOnScreen() || !hasNotificationPermission()) {
             return
         }
         val manager =
@@ -184,6 +195,6 @@ internal class RecorderNotifications(private val context: Context) {
         private const val CHANNEL_ID = "activity_recording"
         const val NOTIFICATION_ID = 4711
         private const val ALERT_CHANNEL_ID = "activity_recording_alerts"
-        private const val INTERRUPTED_NOTIFICATION_ID = 4712
+        const val INTERRUPTED_NOTIFICATION_ID = 4712
     }
 }

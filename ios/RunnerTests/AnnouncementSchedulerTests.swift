@@ -265,7 +265,7 @@ final class AnnouncementSchedulerTests: XCTestCase {
     XCTAssertEqual(result.state.cumulativeDistanceMeters, 750)
     XCTAssertEqual(result.state.lastAnnouncementDistanceMeters, 750)
     XCTAssertEqual(result.state.lastAnnouncementElapsedSeconds, 300)
-    XCTAssertTrue(result.announcements[0].contains("5:00"))
+    XCTAssertTrue(result.announcements[0].contains("5 minutes"))
   }
 
   func testLocationFixDoesNotRepeatATimerAnnouncement() {
@@ -341,7 +341,7 @@ final class AnnouncementSchedulerTests: XCTestCase {
     XCTAssertEqual(result.announcements.count, 1)
     XCTAssertEqual(result.state.lastAnnouncedTimeIndex, 4)
     XCTAssertEqual(result.state.lastAnnouncementElapsedSeconds, 1200)
-    XCTAssertTrue(result.announcements[0].contains("20:00"))
+    XCTAssertTrue(result.announcements[0].contains("20 minutes"))
     XCTAssertTrue(
       AnnouncementScheduler.onElapsedTime(
         state: result.state,

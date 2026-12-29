@@ -87,9 +87,7 @@ class AdaptiveButton extends StatelessWidget {
     }
 
     if (variant == AdaptiveButtonVariant.primary) {
-      return CupertinoTheme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF04342C)
-          : CupertinoColors.white;
+      return CupertinoTheme.of(context).primaryContrastingColor;
     }
 
     if (destructive) {

@@ -280,6 +280,9 @@ class AppLocalizationsLv extends AppLocalizations {
       'Nevar ierakstīt drošajā krātuvē. Ierīces krātuve, iespējams, nav pieejama.';
 
   @override
+  String get errorSettingSaveFailed => 'Neizdevās saglabāt šo iestatījumu';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Serveris atgrieza negaidītu atbildi';
 
@@ -867,14 +870,14 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get activityAutoPauseSubtitle =>
-      'Automātiski aptur, kad pārstājat kustēties';
+      'Automātiski pauzē, kad pārstājat kustēties';
 
   @override
   String get activityAutoPauseToggleLabel => 'Automātiski pauzēt';
 
   @override
   String get activityAutoPauseToggleDescription =>
-      'Ierakstīšana automātiski tiek apturēta, kad pārstājat kustēties, un atsākta, tiklīdz atkal sākat kustēties.';
+      'Ierakstīšana automātiski tiek pauzēta, kad pārstājat kustēties, un atsākta, tiklīdz atkal sākat kustēties.';
 
   @override
   String get activityAutoPauseDelayHelperText =>
@@ -882,16 +885,37 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Arī Wear OS lietotne izmanto šo iestatījumu. Tā pauzē, tiklīdz apstājaties, bez aizkaves.';
+      'Arī Wear OS lietotne izmanto šo iestatījumu. Tā pauzē, tiklīdz apstājaties, bez aizkaves. Automātiskā pauze darbojas tikai aktivitātēm, ko pulkstenis atbalsta. Treniņš, kas pulkstenī jau notiek, saglabā iestatījumu, ar kuru tas sākās.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Arī Apple Watch lietotne izmanto šos iestatījumus.';
+      'Arī Apple Watch lietotne izmanto šos iestatījumus. Treniņš, kas pulkstenī jau notiek, saglabā iestatījumu, ar kuru tas sākās.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds sekundes';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel => 'Pulss no Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Ieraksta pulsu no tādām ierīcēm kā AirPods Pro 3. Sākot ierakstu, tiek pabeigts citā lietotnē notiekošais treniņš. Netiek izmantots, kamēr ir pievienots Bluetooth pulsa sensors.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Vai izmantot pulsu no Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Tā tiek ierakstīts pulss no tādām ierīcēm kā AirPods Pro 3. iOS to atļauj tikai tad, kad Endurain notiek treniņš, un tas pabeidz citā lietotnē notiekošo treniņu. Vēlāk to varat mainīt šeit: Iestatījumi > Sensori.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Izmantot pulsu';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Neizmantot';
 
   @override
   String get activityAutoPausedIndicator => 'Automātiski pauzēts';
@@ -973,8 +997,8 @@ class AppLocalizationsLv extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Lokālās aktivitātes';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1213,7 +1237,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get serverProtocol => 'Protokols';
 
   @override
-  String get serverUrlHint => 'https://piemers.com';
+  String get serverUrlHint => 'piemers.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1495,7 +1519,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Vecāki treniņi netiek rādīti, jo Health Connect nav piešķirta piekļuve iepriekšējiem datiem. Lai tos importētu, Health Connect atļaujiet Endurain “Piekļuve iepriekšējiem datiem”.';
+      'Dažu vecāku treniņu var trūkt. Ja neatļausiet “Piekļuve iepriekšējiem datiem”, Health Connect kopīgos tikai treniņus, sākot no 30 dienām pirms brīža, kad pirmo reizi piešķīrāt Endurain piekļuvi.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1928,6 +1952,16 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Nav tempa';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value uz kilometru';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value uz jūdzi';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

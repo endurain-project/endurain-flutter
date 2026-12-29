@@ -570,6 +570,12 @@ abstract class AppLocalizations {
   /// **'Unable to write to secure storage. Your device storage may be unavailable.'**
   String get errorSecureStorageWriteFailed;
 
+  /// Error shown when a choice in the settings could not be stored on the device, so the previous one still applies - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this setting'**
+  String get errorSettingSaveFailed;
+
   /// Error for unsupported API response shape - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
@@ -1638,16 +1644,16 @@ abstract class AppLocalizations {
   /// **'Choose how long to wait without movement before pausing.'**
   String get activityAutoPauseDelayHelperText;
 
-  /// Note that the Wear OS app follows the auto-pause setting, without the delay - Used in: auto_pause_settings_screen.dart
+  /// Note that the Wear OS app follows the auto-pause setting, without the delay and only for the activities the watch supports, and that a workout in progress keeps the setting it started with - Used in: auto_pause_settings_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'The Wear OS app uses this setting too. It pauses as soon as you stop, without the delay.'**
+  /// **'The Wear OS app uses this setting too. It pauses as soon as you stop, without the delay. Auto-pause only works for activities the watch supports. A workout already running on the watch keeps the setting it started with.'**
   String get activityAutoPauseWearOsNote;
 
-  /// Note that the Apple Watch app follows the auto-pause settings - Used in: auto_pause_settings_screen.dart
+  /// Note that the Apple Watch app follows the auto-pause settings, and that a workout in progress keeps the setting it started with - Used in: auto_pause_settings_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'The Apple Watch app uses these settings too.'**
+  /// **'The Apple Watch app uses these settings too. A workout already running on the watch keeps the setting it started with.'**
   String get activityAutoPauseAppleWatchNote;
 
   /// Auto-pause delay option label - Used in: auto_pause_settings_screen.dart
@@ -1655,6 +1661,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{seconds} seconds'**
   String activityAutoPauseDelayOptionLabel(int seconds);
+
+  /// Switch that lets recordings read heart rate from Apple Health - Used in: health_heart_rate_setting.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate from Apple Health'**
+  String get activityHealthHeartRateToggleLabel;
+
+  /// Description of the switch for heart rate from Apple Health; the devices are ones that only share heart rate through Apple Health - Used in: health_heart_rate_setting.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Records heart rate from devices such as AirPods Pro 3. Starting a recording then ends a workout running in another app. Not used while a Bluetooth heart rate sensor is connected.'**
+  String get activityHealthHeartRateToggleDescription;
+
+  /// Title of the one-time question before the first recording that could use heart rate from Apple Health - Used in: activity_recording_overlay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Use heart rate from Apple Health?'**
+  String get activityHealthHeartRateQuestionTitle;
+
+  /// Text of the one-time question about heart rate from Apple Health; the path at the end names settingsTab and sensorsTitle - Used in: activity_recording_overlay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This records heart rate from devices such as AirPods Pro 3. iOS only allows it while Endurain runs a workout, which ends any workout running in another app. You can change this later in Settings > Sensors.'**
+  String get activityHealthHeartRateQuestionMessage;
+
+  /// Button that turns on heart rate from Apple Health - Used in: activity_recording_overlay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Use heart rate'**
+  String get activityHealthHeartRateQuestionAccept;
+
+  /// Button that leaves heart rate from Apple Health off - Used in: activity_recording_overlay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t use'**
+  String get activityHealthHeartRateQuestionDecline;
 
   /// Indicator shown on the recording screen while auto-paused - Used in: activity_recording_controls.dart
   ///
@@ -1788,11 +1830,11 @@ abstract class AppLocalizations {
   /// **'Local activities'**
   String get activityHistoryLocalActivities;
 
-  /// Local activity list item title - Used in: activity_history_screen.dart
+  /// Title of an activity or Health workout in a list: its type and date - Used in: activity_record_tile.dart, health_sync_available_view.dart, health_sync_imported_view.dart
   ///
   /// In en, this message translates to:
-  /// **'{activityType} • {endedAt}'**
-  String activityHistoryEntryTitle(String activityType, String endedAt);
+  /// **'{activityType} • {date}'**
+  String activityHistoryEntryTitle(String activityType, String date);
 
   /// Local activity list duration line - Used in: activity_history_screen.dart
   ///
@@ -2550,7 +2592,7 @@ abstract class AppLocalizations {
   /// **'Open the Health app, tap your profile picture, then Apps and Services, and select Endurain. Turn on what Endurain may share to save your recordings, and what it may read to import your workouts.'**
   String get healthAccessHowToChangeIos;
 
-  /// Button that asks for health access, for saving and importing - Used in: health_access_screen.dart
+  /// Button that asks for health access, for saving and importing, or for access to past data - Used in: health_access_screen.dart, health_sync_available_view.dart
   ///
   /// In en, this message translates to:
   /// **'Allow access'**
@@ -2616,7 +2658,7 @@ abstract class AppLocalizations {
   /// **'Health Connect stops asking after access has been declined twice. Open Health Connect to allow Endurain to save and read workouts, routes, distance and heart rate.'**
   String get healthAccessBlockedMessage;
 
-  /// Confirm button that opens the Health Connect permission screen - Used in: health_access_screen.dart
+  /// Button that opens the Health Connect permission screen - Used in: health_access_screen.dart, health_sync_screen.dart, health_sync_available_view.dart
   ///
   /// In en, this message translates to:
   /// **'Open Health Connect'**
@@ -2706,10 +2748,10 @@ abstract class AppLocalizations {
   /// **'Outdoor workouts without a GPS route upload without a map. If Apple Health shows a route for one, open your profile in the Health app, then Apps and Services, select Endurain, and turn on Workout Routes.'**
   String get healthSyncNoRouteHintIos;
 
-  /// Guidance shown on Android when older workouts are hidden because Health Connect history access was declined - Used in: health_sync_available_view.dart
+  /// Guidance shown on Android above the button that allows access to past data, when Health Connect may have left out older workouts - Used in: health_sync_available_view.dart
   ///
   /// In en, this message translates to:
-  /// **'Older workouts aren\'t shown because Health Connect access to past data wasn\'t granted. Allow \"Access past data\" for Endurain in Health Connect to import them.'**
+  /// **'Some older workouts may be missing. Unless you allow \"Access past data\", Health Connect only shares workouts from 30 days before you first gave Endurain access.'**
   String get healthSyncHistoryAccessGuidance;
 
   /// Guidance shown on iOS when older workouts are hidden because the user lets Endurain read only recent Health history (iOS 27) - Used in: health_sync_available_view.dart
@@ -3416,6 +3458,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No pace'**
   String get audioAnnouncementsNoPace;
+
+  /// Spoken pace; value is a duration in words, such as "5 minutes, 30 seconds" per kilometer - Used in: audio_announcement_config.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{value} per kilometer'**
+  String audioAnnouncementsPacePerKilometer(String value);
+
+  /// Spoken pace; value is a duration in words, such as "5 minutes, 30 seconds" per mile - Used in: audio_announcement_config.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{value} per mile'**
+  String audioAnnouncementsPacePerMile(String value);
 
   /// Spoken sentence template read aloud by the native recorder when the Lap button closes a lap; {lap} is the lap number and {duration}/{distance}/{lapMetric} are replaced with the lap's already-formatted, localized time, distance and pace or speed before speech - Used in: audio_announcement_config.dart
   ///

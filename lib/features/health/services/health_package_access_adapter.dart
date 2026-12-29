@@ -1,9 +1,11 @@
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/services/platform/device_info_service.dart';
 import 'package:endurain/features/health/models/health_data_access_details.dart';
 import 'package:endurain/features/health/models/health_data_kind.dart';
 import 'package:endurain/features/health/services/health_access_adapter.dart';
 import 'package:endurain/features/health/services/health_connect_access_channel.dart';
 import 'package:endurain/features/health/services/health_data_types.dart';
+import 'package:endurain/features/health/services/health_plugin_setup.dart';
 import 'package:endurain/features/health/services/health_read_failure.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
@@ -15,20 +17,20 @@ class HealthPackageAccessAdapter implements HealthAccessAdapter {
     Health? health,
     HealthConnectAccessChannel healthConnect =
         const HealthConnectAccessChannel(),
+    DeviceInfoService? deviceInfo,
     TargetPlatform Function()? targetPlatform,
   }) : _health = health ?? Health(),
        _healthConnect = healthConnect,
+       _deviceInfo = deviceInfo ?? DeviceInfoService(),
        _targetPlatform = targetPlatform ?? (() => defaultTargetPlatform);
 
   final Health _health;
   final HealthConnectAccessChannel _healthConnect;
+  final DeviceInfoService _deviceInfo;
   final TargetPlatform Function() _targetPlatform;
-  Future<void>? _configureOnce;
+  late final HealthPluginSetup _setup = HealthPluginSetup(_health);
 
   bool get _isAndroid => _targetPlatform() == TargetPlatform.android;
-
-  /// The `health` package needs [Health.configure] once before other calls.
-  Future<void> _ensureConfigured() => _configureOnce ??= _health.configure();
 
   @override
   Future<HealthAccessGrants> grants() async {
@@ -46,7 +48,7 @@ class HealthPackageAccessAdapter implements HealthAccessAdapter {
         final status = await _healthConnect.status();
         return !status.granted.containsAll(status.requested);
       }
-      await _ensureConfigured();
+      await _setup.ensureConfigured();
       final request = healthKitAccessRequest();
       final status = await _health.getRequestStatusForAuthorization(
         request.types,
@@ -66,7 +68,7 @@ class HealthPackageAccessAdapter implements HealthAccessAdapter {
       return;
     }
     try {
-      await _ensureConfigured();
+      await _setup.ensureConfigured();
       final request = healthKitAccessRequest();
       await _health.requestAuthorization(
         request.types,
@@ -81,12 +83,17 @@ class HealthPackageAccessAdapter implements HealthAccessAdapter {
   }
 
   /// HealthKit reports writing per type; a kind is allowed when all of its
-  /// types are.
+  /// types that this iOS version has are.
   Future<HealthDataAccessDetails> _healthKitWrites() async {
-    await _ensureConfigured();
+    await _setup.ensureConfigured();
+    final hasIos18Types = await _deviceInfo.iosMajorVersion() >= 18;
     final allowed = <HealthDataKind>{};
-    for (final MapEntry(key: kind, value: types)
+    for (final MapEntry(key: kind, value: kindTypes)
         in healthKitKindTypes.entries) {
+      final types = [
+        for (final type in kindTypes)
+          if (hasIos18Types || !healthKitTypesSinceIos18.contains(type)) type,
+      ];
       final granted = await _health.hasPermissions(
         types,
         permissions: List.filled(types.length, HealthDataAccess.WRITE),

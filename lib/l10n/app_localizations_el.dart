@@ -172,7 +172,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get errorHealthSaveFailed =>
-      'Δεν ήταν δυνατή η αποθήκευση της προπόνησης στην υγεία';
+      'Δεν ήταν δυνατή η αποθήκευση της προπόνησης στα δεδομένα υγείας';
 
   @override
   String get errorLoginError => 'Δεν ήταν δυνατή η σύνδεση';
@@ -286,6 +286,10 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get errorSecureStorageWriteFailed =>
       'Δεν είναι δυνατή η εγγραφή στον ασφαλή χώρο αποθήκευσης. Ο χώρος αποθήκευσης της συσκευής ενδέχεται να μην είναι διαθέσιμος.';
+
+  @override
+  String get errorSettingSaveFailed =>
+      'Δεν ήταν δυνατή η αποθήκευση αυτής της ρύθμισης';
 
   @override
   String get errorUnexpectedResponseFormat =>
@@ -882,7 +886,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get activityAutoPauseSubtitle =>
-      'Παύση αυτόματα όταν σταματήσετε να κινείστε';
+      'Αυτόματη παύση όταν σταματήσετε να κινείστε';
 
   @override
   String get activityAutoPauseToggleLabel => 'Αυτόματη παύση';
@@ -897,16 +901,38 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Η εφαρμογή Wear OS χρησιμοποιεί επίσης αυτή τη ρύθμιση. Κάνει παύση μόλις σταματήσετε, χωρίς την καθυστέρηση.';
+      'Η εφαρμογή Wear OS χρησιμοποιεί επίσης αυτή τη ρύθμιση. Κάνει παύση μόλις σταματήσετε, χωρίς την καθυστέρηση. Η αυτόματη παύση λειτουργεί μόνο για δραστηριότητες που υποστηρίζει το ρολόι. Μια προπόνηση που εκτελείται ήδη στο ρολόι διατηρεί τη ρύθμιση με την οποία ξεκίνησε.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Η εφαρμογή Apple Watch χρησιμοποιεί επίσης αυτές τις ρυθμίσεις.';
+      'Η εφαρμογή Apple Watch χρησιμοποιεί επίσης αυτές τις ρυθμίσεις. Μια προπόνηση που εκτελείται ήδη στο ρολόι διατηρεί τη ρύθμιση με την οποία ξεκίνησε.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds δευτερόλεπτα';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel =>
+      'Καρδιακός ρυθμός από το Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Καταγράφει τον καρδιακό ρυθμό από συσκευές όπως τα AirPods Pro 3. Η έναρξη μιας καταγραφής τερματίζει τότε την προπόνηση που εκτελείται σε άλλη εφαρμογή. Δεν χρησιμοποιείται όσο είναι συνδεδεμένος αισθητήρας καρδιακών παλμών Bluetooth.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Χρήση καρδιακού ρυθμού από το Apple Health;';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Έτσι καταγράφεται ο καρδιακός ρυθμός από συσκευές όπως τα AirPods Pro 3. Το iOS το επιτρέπει μόνο όσο το Endurain εκτελεί μια προπόνηση, κάτι που τερματίζει κάθε προπόνηση που εκτελείται σε άλλη εφαρμογή. Μπορείτε να το αλλάξετε αργότερα στις Ρυθμίσεις > Αισθητήρες.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Χρήση καρδιακού ρυθμού';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Να μη χρησιμοποιηθεί';
 
   @override
   String get activityAutoPausedIndicator => 'Αυτόματη παύση';
@@ -988,8 +1014,8 @@ class AppLocalizationsEl extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Τοπικές δραστηριότητες';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1235,7 +1261,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get serverProtocol => 'Πρωτόκολλο';
 
   @override
-  String get serverUrlHint => 'https://example.com';
+  String get serverUrlHint => 'example.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1519,7 +1545,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Οι παλαιότερες προπονήσεις δεν εμφανίζονται, επειδή δεν δόθηκε πρόσβαση σε προηγούμενα δεδομένα στο Health Connect. Επιτρέψτε την «Πρόσβαση σε προηγούμενα δεδομένα» για το Endurain στο Health Connect για να τις εισαγάγετε.';
+      'Μπορεί να λείπουν ορισμένες παλαιότερες προπονήσεις. Αν δεν επιτρέψετε την «Πρόσβαση σε προηγούμενα δεδομένα», το Health Connect κοινοποιεί μόνο προπονήσεις από 30 ημέρες πριν δώσετε για πρώτη φορά πρόσβαση στο Endurain και μετά.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1716,7 +1742,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get diagnosticsRemoteEnableSubtitle =>
-      'Στείλτε αναφορές κατάρρευσης και σφαλμάτων σε έναν διακομιστή διαγνωστικών. Είναι ανεξάρτητο από τα τοπικά διαγνωστικά; μπορείτε να ενεργοποιήσετε και τα δύο, ένα ή κανένα.';
+      'Στείλτε αναφορές κατάρρευσης και σφαλμάτων σε έναν διακομιστή διαγνωστικών. Είναι ανεξάρτητο από τα τοπικά διαγνωστικά· μπορείτε να ενεργοποιήσετε και τα δύο, ένα ή κανένα.';
 
   @override
   String get diagnosticsRemoteActive => 'Οι αναφορές κατάρρευσης αποστέλλονται';
@@ -1816,7 +1842,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get audioAnnouncementsMasterSwitchSubtitle =>
-      'Εκφωνεί την απόσταση, τον χρόνο, τον ρυθμό ή την ταχύτητά σας κατά την εγγραφή';
+      'Εκφωνεί την απόσταση, τον χρόνο, τον ρυθμό ή την ταχύτητά σας κατά την καταγραφή';
 
   @override
   String get audioAnnouncementsDuckSwitch =>
@@ -1957,6 +1983,16 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Χωρίς ρυθμό';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value ανά χιλιόμετρο';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value ανά μίλι';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

@@ -40,6 +40,10 @@ class UniversalBleSensorConnectionAdapter implements SensorConnectionAdapter {
   StreamSubscription<bool>? _connectionSubscription;
   StreamSubscription<Uint8List>? _valueSubscription;
 
+  /// Identifies the latest [connect] or [disconnect], so an attempt it replaced
+  /// neither reports a status nor ends the newer connection when it finishes.
+  int _request = 0;
+
   @override
   Stream<SensorConnectionStatus> get connectionStatus =>
       _statusController.stream;
@@ -157,7 +161,9 @@ class UniversalBleSensorConnectionAdapter implements SensorConnectionAdapter {
 
   @override
   Future<void> connect(BleSensorDevice device) async {
+    final request = ++_request;
     await _teardownConnection();
+    _checkCurrent(request);
     final deviceId = device.id;
     _deviceId = deviceId;
     _emitStatus(SensorConnectionStatus.connecting);
@@ -173,30 +179,45 @@ class UniversalBleSensorConnectionAdapter implements SensorConnectionAdapter {
 
     try {
       await UniversalBle.connect(deviceId, timeout: _connectTimeout);
-      await _subscribeToMeasurements(deviceId);
+      _checkCurrent(request);
+      await _subscribeToMeasurements(deviceId, request);
+      _checkCurrent(request);
       _emitStatus(SensorConnectionStatus.connected);
     } catch (error) {
-      _emitStatus(SensorConnectionStatus.failed);
-      await _teardownConnection();
+      if (request == _request) {
+        _emitStatus(SensorConnectionStatus.failed);
+        await _teardownConnection();
+      }
       rethrow;
+    }
+  }
+
+  void _checkCurrent(int request) {
+    if (request != _request) {
+      throw StateError('Replaced by a newer connect or disconnect');
     }
   }
 
   @override
   Future<void> disconnect() async {
+    final request = ++_request;
     await _teardownConnection();
-    _emitStatus(SensorConnectionStatus.disconnected);
+    if (request == _request) {
+      _emitStatus(SensorConnectionStatus.disconnected);
+    }
   }
 
   @override
   Future<void> dispose() async {
+    _request++;
     await _teardownConnection();
     await _statusController.close();
     await _measurementController.close();
   }
 
-  Future<void> _subscribeToMeasurements(String deviceId) async {
+  Future<void> _subscribeToMeasurements(String deviceId, int request) async {
     final services = await UniversalBle.discoverServices(deviceId);
+    _checkCurrent(request);
 
     // Pick the first supported profile the device actually exposes (a cadence
     // adapter may support both CSC and RSC; a device advertises one of them).

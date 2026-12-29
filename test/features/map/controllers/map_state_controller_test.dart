@@ -1,5 +1,7 @@
 import 'package:endurain/core/constants/map_constants.dart';
 import 'package:endurain/core/location/location_service.dart';
+import 'package:endurain/core/location/location_types.dart';
+import 'package:endurain/core/models/server_settings.dart';
 import 'package:endurain/core/services/map_settings_repository.dart';
 import 'package:endurain/features/map/controllers/map_state_controller.dart';
 import 'package:flutter/services.dart';
@@ -108,6 +110,43 @@ void main() {
       await pumpEventQueue();
 
       expect(controller.tileServerUrl, MapConstants.defaultTileServerUrl);
+    });
+
+    test('leaves the previous tile server when the settings of the new '
+        'connection cannot be read', () async {
+      final changes = TileServerUrlChanges();
+      addTearDown(changes.dispose);
+      var readable = true;
+      final settings = MapSettingsRepository(
+        preferences: FakePreferencesStore(),
+        activeConnectionOrigin: () async => readable
+            ? 'https://endurain.example.test'
+            : throw StateError('Storage unavailable'),
+        changes: changes,
+      );
+      await settings.saveFromServerSettings(
+        ServerSettings.fromJson({
+          'tileserver_url': 'https://tiles.example.test/{z}/{x}/{y}.png',
+          'tileserver_attribution': 'Example tiles',
+        }),
+        origin: 'https://endurain.example.test',
+      );
+      final controller = MapStateController(
+        locationService: LocationService(
+          platformAdapter: FakeLocationPlatformAdapter(),
+        ),
+        mapSettingsRepository: settings,
+      );
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      expect(controller.tileAttribution, 'Example tiles');
+
+      readable = false;
+      changes.notifyChanged();
+      await pumpEventQueue();
+
+      expect(controller.tileServerUrl, MapConstants.defaultTileServerUrl);
+      expect(controller.tileAttribution, isNull);
     });
 
     test('stops listening for tile URL changes once disposed', () async {
@@ -272,6 +311,123 @@ void main() {
       },
     );
 
+    group('a map without a location', () {
+      Future<(MapStateController, FakeLocationPlatformAdapter)> make({
+        bool serviceEnabled = true,
+        LocationAccess permission = LocationAccess.whileInUse,
+      }) async {
+        final platform = FakeLocationPlatformAdapter(
+          currentPosition: testPosition(latitude: 41.1, longitude: -8.6),
+          serviceEnabled: serviceEnabled,
+          permission: permission,
+          requestedPermission: permission,
+        );
+        final controller = MapStateController(
+          locationService: LocationService(platformAdapter: platform),
+          mapSettingsRepository: makeSettings(),
+        );
+        await controller.initialize();
+        addTearDown(() async {
+          controller.dispose();
+          await platform.close();
+        });
+        return (controller, platform);
+      }
+
+      test('finds it once location is on and the app is back', () async {
+        final (controller, platform) = await make(serviceEnabled: false);
+        expect(controller.hasLocationPermission, isFalse);
+
+        controller.setAppInForeground(false);
+        platform.serviceEnabled = true;
+        await pumpEventQueue();
+        expect(controller.hasLocationPermission, isFalse);
+
+        controller.setAppInForeground(true);
+        await pumpEventQueue();
+
+        expect(controller.hasLocationPermission, isTrue);
+        expect(controller.currentLocation.latitude, closeTo(41.1, 0.001));
+        platform.addPosition(testPosition(latitude: 52.0, longitude: 13.0));
+        await pumpEventQueue();
+        expect(controller.currentLocation.latitude, closeTo(52.0, 0.001));
+      });
+
+      test('looks again after a recording', () async {
+        final (controller, platform) = await make(serviceEnabled: false);
+
+        controller.setRecordingActive(true);
+        platform.serviceEnabled = true;
+        controller.setRecordingActive(false);
+        await pumpEventQueue();
+
+        expect(controller.hasLocationPermission, isTrue);
+      });
+
+      test('looks again when the map is back on screen', () async {
+        final (controller, platform) = await make(serviceEnabled: false);
+
+        controller.setMapVisible(false);
+        platform.serviceEnabled = true;
+        await pumpEventQueue();
+        expect(controller.hasLocationPermission, isFalse);
+
+        controller.setMapVisible(true);
+        await pumpEventQueue();
+
+        expect(controller.hasLocationPermission, isTrue);
+      });
+
+      test('asks for permission only at the start', () async {
+        final (controller, platform) = await make(
+          permission: LocationAccess.denied,
+        );
+        expect(platform.requestPermissionCallCount, 1);
+
+        controller.setAppInForeground(false);
+        controller.setAppInForeground(true);
+        await pumpEventQueue();
+        expect(platform.requestPermissionCallCount, 1);
+        expect(controller.hasLocationPermission, isFalse);
+
+        // Allowed in the system settings.
+        controller.setAppInForeground(false);
+        platform.permission = LocationAccess.whileInUse;
+        controller.setAppInForeground(true);
+        await pumpEventQueue();
+        expect(platform.requestPermissionCallCount, 1);
+        expect(controller.hasLocationPermission, isTrue);
+      });
+
+      test('looks again after the position stream failed', () async {
+        final (controller, platform) = await make();
+        platform.addPositionError(StateError('location turned off'));
+        await pumpEventQueue();
+        expect(controller.hasLocationPermission, isFalse);
+
+        controller.setAppInForeground(false);
+        controller.setAppInForeground(true);
+        await pumpEventQueue();
+
+        expect(controller.hasLocationPermission, isTrue);
+      });
+
+      test('takes the next position after the stream failed', () async {
+        final (controller, platform) = await make();
+        // As the map screen does on every change.
+        controller.addListener(() => controller.setRecordingActive(false));
+        platform.addPositionError(StateError('location turned off'));
+        await pumpEventQueue();
+        expect(controller.hasLocationPermission, isFalse);
+
+        platform.addPosition(testPosition(latitude: 52.0, longitude: 13.0));
+        await pumpEventQueue();
+
+        expect(controller.hasLocationPermission, isTrue);
+        expect(controller.currentLocation.latitude, closeTo(52.0, 0.001));
+      });
+    });
+
     group('app lifecycle', () {
       Future<(MapStateController, FakeLocationPlatformAdapter)> make() async {
         final platform = FakeLocationPlatformAdapter(
@@ -307,6 +463,27 @@ void main() {
         platform.addPosition(testPosition(latitude: 52.0, longitude: 13.0));
         await pumpEventQueue();
 
+        expect(controller.currentLocation.latitude, closeTo(52.0, 0.001));
+      });
+
+      test('a hidden map takes no positions until it is back', () async {
+        final (controller, platform) = await make();
+
+        controller.setMapVisible(false);
+        platform.addPosition(testPosition(latitude: 99.0, longitude: 0.0));
+        await pumpEventQueue();
+        expect(controller.currentLocation.latitude, closeTo(41.1, 0.001));
+
+        // Returning to the app on another tab does not start it either.
+        controller.setAppInForeground(false);
+        controller.setAppInForeground(true);
+        platform.addPosition(testPosition(latitude: 99.0, longitude: 0.0));
+        await pumpEventQueue();
+        expect(controller.currentLocation.latitude, closeTo(41.1, 0.001));
+
+        controller.setMapVisible(true);
+        platform.addPosition(testPosition(latitude: 52.0, longitude: 13.0));
+        await pumpEventQueue();
         expect(controller.currentLocation.latitude, closeTo(52.0, 0.001));
       });
 

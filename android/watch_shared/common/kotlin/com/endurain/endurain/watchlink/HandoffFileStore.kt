@@ -59,14 +59,19 @@ class HandoffFileStore(val directory: File) {
         }
     }
 
-    /** Drops entries saved before [epochMillis] and returns their ids. */
-    fun pruneSavedBefore(epochMillis: Long): List<String> {
-        val stale = entries().filter { it.savedAtMillis < epochMillis }
+    /**
+     * Deletes every file, those that name no session included, and returns
+     * the ids of the sessions that were stored.
+     */
+    @Throws(IOException::class)
+    fun clear(): List<String> =
         synchronized(lock) {
-            stale.forEach { it.file.delete() }
+            val sessionIds = entries().map { it.sessionId }
+            if (!directory.deleteRecursively()) {
+                throw IOException("Could not empty ${directory.name}")
+            }
+            sessionIds
         }
-        return stale.map { it.sessionId }
-    }
 
     companion object {
         private const val EXTENSION = "json"

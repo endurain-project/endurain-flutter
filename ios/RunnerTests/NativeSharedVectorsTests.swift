@@ -1,10 +1,12 @@
+@preconcurrency import Flutter
+import HealthKit
 import XCTest
 
 @testable import Runner
 
 /// Runs the cross-platform vectors in test/fixtures (geo_distance,
-/// announcement_*, session_timing, active_points_log, location_fix and the
-/// recorder channel contract). The Kotlin tests run the same files, so the
+/// announcement_*, session_timing, active_points_log, location_fix, and the
+/// recorder channel and Health save contracts). The Kotlin tests run the same files, so the
 /// duplicated native logic cannot drift. Located relative to this source file
 /// so the fixtures need no Xcode resource wiring.
 final class NativeSharedVectorsTests: XCTestCase {
@@ -196,7 +198,8 @@ final class NativeSharedVectorsTests: XCTestCase {
       resumedAt: optionalString(spec["resumedAt"]),
       pausedAt: optionalString(spec["pausedAt"]),
       endedAt: optionalString(spec["endedAt"]),
-      elapsedDurationSeconds: int(spec["elapsedDurationSeconds"]))
+      elapsedDurationSeconds: int(spec["elapsedDurationSeconds"]),
+      pauses: RecordingPauseData.list(from: spec["pauses"]))
   }
 
   func testSessionTimingElapsedVectors() throws {
@@ -227,6 +230,21 @@ final class NativeSharedVectorsTests: XCTestCase {
       XCTAssertEqual(actual.endedAt, optionalString(expect["endedAt"]), name)
       XCTAssertEqual(
         actual.elapsedDurationSeconds, int(expect["elapsedDurationSeconds"]), name)
+      XCTAssertEqual(actual.pauses, RecordingPauseData.list(from: expect["pauses"]), name)
+    }
+  }
+
+  func testSessionTimingPauseVectors() throws {
+    let json = try load("session_timing_vectors.json")
+    for spec in try array(json, "pauseCases") {
+      let name = spec["name"] as? String ?? "?"
+      let paused = session(try XCTUnwrap(spec["session"] as? [String: Any], name))
+      let nowMillis = Int64(int(spec["nowMillis"]))
+      XCTAssertEqual(
+        SessionTiming.pauseStart(paused, nowMillis: nowMillis), spec["pauseStart"] as? String, name)
+      XCTAssertEqual(
+        SessionTiming.pausesEnded(paused, atMillis: nowMillis),
+        RecordingPauseData.list(from: spec["pausesEnded"]), name)
     }
   }
 
@@ -414,6 +432,96 @@ final class NativeSharedVectorsTests: XCTestCase {
     XCTAssertEqual(events, [expected as NSDictionary])
   }
 
+  func testTheLiveActivityUpdateOfTheContractIsRead() throws {
+    let contract = try load("recorder_channel_contract.json")
+    let update = try XCTUnwrap(contract["liveActivityUpdate"] as? [String: Any])
+
+    let metrics = try XCTUnwrap(WorkoutActivityAttributes.Metrics(channelArguments: update))
+
+    XCTAssertEqual(metrics.title, "Run")
+    XCTAssertEqual(metrics.distanceValue, "5.20 km")
+    XCTAssertEqual(metrics.speedValue, "5:12 min/km")
+    let format = try XCTUnwrap(metrics.format)
+    XCTAssertEqual(format.distance(5_200), metrics.distanceValue)
+    XCTAssertEqual(format.paceOrSpeed(1_000.0 / 312), metrics.speedValue)
+  }
+
+  private func metricsFormat(
+    imperial: Bool,
+    showsPace: Bool = true,
+    decimalSeparator: String = ".",
+    groupingSeparator: String = ","
+  ) -> WorkoutActivityAttributes.MetricsFormat {
+    return WorkoutActivityAttributes.MetricsFormat(
+      maxSpeedMetersPerSecond: 12,
+      showsPace: showsPace,
+      useImperialUnits: imperial,
+      decimalSeparator: decimalSeparator,
+      groupingSeparator: groupingSeparator,
+      shortDistanceTemplate: imperial ? "{value} ft" : "{value} m",
+      longDistanceTemplate: imperial ? "{value} mi" : "{value} km",
+      speedTemplate: "{value}"
+    )
+  }
+
+  func testRecordingTrackMeterVectors() throws {
+    let vectors = try load("recording_notification_vectors.json")
+    let tolerance = double(vectors["tolerance"])
+    for vector in try array(vectors, "track") {
+      var meter = RecordingTrackMeter(maxSpeedMetersPerSecond: double(vector["maxSpeedMetersPerSecond"]))
+      XCTAssertNil(meter.speedMetersPerSecond)
+      for (index, fix) in try array(vector, "fixes").enumerated() {
+        let name = "\(vector["name"] ?? ""), fix \(index)"
+        meter.add(
+          latitude: double(fix["latitude"]),
+          longitude: double(fix["longitude"]),
+          timeMillis: try XCTUnwrap(fix["timeMillis"] as? NSNumber).int64Value,
+          segmentIndex: int(fix["segmentIndex"])
+        )
+        XCTAssertEqual(meter.distanceMeters, double(fix["distanceMeters"]), accuracy: tolerance, name)
+        let speed = try XCTUnwrap(meter.speedMetersPerSecond, name)
+        XCTAssertEqual(speed, double(fix["speedMetersPerSecond"]), accuracy: tolerance, name)
+      }
+    }
+  }
+
+  func testRecordingDistanceFormatVectors() throws {
+    for vector in try array(try load("recording_notification_vectors.json"), "distance") {
+      let format = metricsFormat(
+        imperial: try XCTUnwrap(vector["useImperialUnits"] as? Bool),
+        decimalSeparator: try XCTUnwrap(vector["decimalSeparator"] as? String),
+        groupingSeparator: try XCTUnwrap(vector["groupingSeparator"] as? String)
+      )
+      XCTAssertEqual(
+        format.distance(double(vector["meters"])), vector["expected"] as? String, "\(vector["name"] ?? "")")
+    }
+  }
+
+  func testRecordingPaceAndSpeedFormatVectors() throws {
+    let vectors = try load("pace_speed_vectors.json")
+    for key in ["pace", "speed"] {
+      for vector in try array(vectors, key) {
+        let format = metricsFormat(
+          imperial: try XCTUnwrap(vector["imperial"] as? Bool), showsPace: key == "pace")
+        XCTAssertEqual(
+          format.paceOrSpeed(optionalDouble(vector["metersPerSecond"])),
+          optionalString(vector["expected"]) ?? "-",
+          "\(key): \(vector["name"] ?? "")"
+        )
+      }
+    }
+  }
+
+  @MainActor
+  func testStartWarmUpTimeoutVectors() throws {
+    for vector in try array(try load("start_countdown_vectors.json"), "warmUpTimeouts") {
+      let countdown = (vector["countdownSeconds"] as? NSNumber)?.intValue
+      XCTAssertEqual(
+        StartCountdownWarmUp.timeoutSeconds(countdownSeconds: countdown),
+        int(vector["expected"]), "\(String(describing: countdown))")
+    }
+  }
+
   @MainActor
   func testRecorderChannelConstantsMatchTheContract() throws {
     let contract = try load("recorder_channel_contract.json")
@@ -439,6 +547,8 @@ final class NativeSharedVectorsTests: XCTestCase {
         ActivityRecorderChannel.methodEndStartWarmUp,
         ActivityRecorderChannel.methodUpdateLiveActivity,
         ActivityRecorderChannel.methodMarkLap,
+        ActivityRecorderChannel.methodUpdateAutoPause,
+        ActivityRecorderChannel.methodRequestNotificationPermission,
       ]),
       try iosEntries(contract, "methods"))
     XCTAssertEqual(
@@ -509,5 +619,112 @@ final class NativeSharedVectorsTests: XCTestCase {
     XCTAssertEqual(WatchProtocol.maxPayloadBytes, int(constants["watchHandoffMaxPayloadBytes"]))
     XCTAssertEqual(
       HandoffFileStore.maxSessionIdBytes, int(constants["watchHandoffMaxSessionIdBytes"]))
+  }
+
+  // MARK: - Health save (health_workout_save.json)
+
+  /// The fixture's `arguments` as the Flutter codec hands them over.
+  private func channelArguments(_ json: [String: Any]) throws -> [String: Any] {
+    var arguments = json
+    let pauses = try XCTUnwrap(json["pauses"] as? [NSNumber]).map(\.int64Value)
+    arguments["pauses"] = FlutterStandardTypedData(
+      int64: pauses.withUnsafeBufferPointer { Data(buffer: $0) })
+    for key in ["route", "heartRate"] {
+      let values = try XCTUnwrap(json[key] as? [Any]).map { double($0) }
+      arguments[key] = FlutterStandardTypedData(
+        float64: values.withUnsafeBufferPointer { Data(buffer: $0) })
+    }
+    return arguments
+  }
+
+  private func milliseconds(_ date: Date) -> Int {
+    return Int((date.timeIntervalSince1970 * 1000).rounded())
+  }
+
+  @MainActor
+  func testTheHealthSaveChannelMatchesTheContract() throws {
+    let contract = try load("health_workout_save.json")
+    let errorCodes = try XCTUnwrap(contract["errorCodes"] as? [String: String])
+
+    XCTAssertEqual(HealthWorkoutSaveChannel.channelName, optionalString(contract["channel"]))
+    XCTAssertEqual(HealthWorkoutSaveChannel.saveMethod, optionalString(contract["method"]))
+    XCTAssertEqual(HealthWorkoutSavePayload.payloadVersion, int(contract["payloadVersion"]))
+    XCTAssertEqual(
+      HealthWorkoutSaveChannel.errorPermissionDenied, errorCodes["permissionDenied"])
+    XCTAssertEqual(HealthWorkoutSaveChannel.errorNotSupported, errorCodes["notSupported"])
+    XCTAssertEqual(HealthWorkoutSaveChannel.errorInvalidArgument, errorCodes["invalidArgument"])
+    XCTAssertEqual(
+      HealthKitErrorCode.code(for: CocoaError(.fileNoSuchFile)), errorCodes["healthError"])
+  }
+
+  @MainActor
+  func testSavesTheHealthWorkoutsOfTheContract() throws {
+    let beatsPerMinute = HKUnit.count().unitDivided(by: .minute())
+    for vector in try array(load("health_workout_save.json"), "workouts") {
+      let name = try XCTUnwrap(vector["name"] as? String)
+      let workout = try XCTUnwrap(vector["workout"] as? [String: Any], name)
+      let pauses = try XCTUnwrap(workout["pauses"] as? [[String: Any]], name)
+      let route = try XCTUnwrap(workout["route"] as? [[String: Any]], name)
+      let heartRate = try XCTUnwrap(workout["heartRate"] as? [[String: Any]], name)
+      let arguments = try channelArguments(XCTUnwrap(vector["arguments"] as? [String: Any], name))
+
+      let content = try XCTUnwrap(HealthWorkoutSaveChannel.decode(arguments), name).content()
+
+      XCTAssertEqual(content.syncIdentifier, workout["id"] as? String, name)
+      XCTAssertEqual(
+        content.configuration.activityType,
+        WatchActivityType.healthKitActivityType(
+          forApiValue: try XCTUnwrap(workout["activityType"] as? String, name)),
+        name)
+      XCTAssertEqual(milliseconds(content.start), int(workout["startMs"]), name)
+      XCTAssertEqual(milliseconds(content.end), int(workout["endMs"]), name)
+      XCTAssertEqual(
+        content.events.map { milliseconds($0.dateInterval.start) },
+        pauses.flatMap { [int($0["startMs"]), int($0["endMs"])] }, name)
+      XCTAssertEqual(
+        content.events.map(\.type), pauses.flatMap { _ in [.pause, .resume] }, name)
+
+      XCTAssertEqual(content.route.count, route.count, name)
+      for (location, point) in zip(content.route, route) {
+        XCTAssertEqual(milliseconds(location.timestamp), int(point["timeMs"]), name)
+        XCTAssertEqual(location.coordinate.latitude, double(point["latitude"]), name)
+        XCTAssertEqual(location.coordinate.longitude, double(point["longitude"]), name)
+        // A negative accuracy marks an altitude nobody measured.
+        XCTAssertEqual(
+          location.verticalAccuracy < 0 ? nil : location.altitude,
+          optionalDouble(point["elevation"]), name)
+      }
+
+      let readings = content.samples.filter { $0.quantityType == HKQuantityType(.heartRate) }
+      XCTAssertEqual(
+        readings.map { milliseconds($0.startDate) }, heartRate.map { int($0["timeMs"]) }, name)
+      XCTAssertEqual(
+        readings.map { $0.quantity.doubleValue(for: beatsPerMinute) },
+        heartRate.map { double($0["bpm"]) }, name)
+      let distances = content.samples.filter { $0.quantityType != HKQuantityType(.heartRate) }
+      XCTAssertEqual(
+        distances.map { $0.quantity.doubleValue(for: .meter()) },
+        optionalDouble(workout["distanceMeters"]).map { [$0] } ?? [], name)
+    }
+  }
+
+  @MainActor
+  func testRejectsTheMalformedHealthWorkoutsOfTheContract() throws {
+    let contract = try load("health_workout_save.json")
+    let first = try XCTUnwrap(try array(contract, "workouts").first)
+    let valid = try channelArguments(XCTUnwrap(first["arguments"] as? [String: Any]))
+    for vector in try array(contract, "malformed") {
+      let name = try XCTUnwrap(vector["name"] as? String)
+      var arguments = valid
+      for (key, value) in try XCTUnwrap(vector["set"] as? [String: Any], name) {
+        arguments[key] = value
+      }
+      for key in try XCTUnwrap(vector["remove"] as? [String], name) {
+        arguments[key] = nil
+      }
+
+      XCTAssertNil(HealthWorkoutSaveChannel.decode(arguments), name)
+    }
+    XCTAssertNil(HealthWorkoutSaveChannel.decode("not a map"))
   }
 }

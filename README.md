@@ -22,6 +22,7 @@
 - [Getting Started](#getting-started)
 - [Health Platform Permissions](#health-platform-permissions)
 - [SSO/OAuth Callback](#ssooauth-callback)
+- [Private Certificate Authorities](#private-certificate-authorities)
 - [Local Diagnostics](#local-diagnostics)
 - [Manual QA Checklists](#manual-qa-checklists)
 - [Development Workflow](#development-workflow)
@@ -36,7 +37,7 @@
 
 Endurain mobile app is the official companion app for [Endurain](https://github.com/endurain-project/endurain), a self-hosted fitness tracking service. Built with Flutter, it provides a native mobile experience for tracking your fitness activities while maintaining full control over your data.
 
-The app is designed with privacy in mind, connecting directly to your self-hosted Endurain server without any third-party services or analytics.
+The app is designed with privacy in mind, connecting directly to your self-hosted Endurain server. It has no analytics or advertising. Map images come from the tile server your Endurain server or you have set, and from OpenStreetMap by default. Crash reports are sent to Endurain only if you turn them on.
 
 ## Current Features
 
@@ -66,7 +67,8 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Recordings saved to Apple Health (iPhone) or Health Connect (Android) with their route, distance, pauses and heart rate, including Wear OS workouts that reach the phone; turned on or off under "Save to health" in Settings. Failed saves are retried with a growing wait, and heart rate is added only when Health has none for the workout's time
 - Metric or imperial units, chosen in Settings
 - GPS track capture with elapsed-time tracking across pauses and resumes
-- Background location tracking while a recording is active, including Android foreground-service notification support (the Android 13+ notification permission is requested right before the first recording or start countdown, not at launch) and, on iOS, a background activity session that needs only While Using location access
+- Background location tracking while a recording is active, including Android foreground-service notification support and, on iOS, a background activity session that needs only While Using location access
+- A notification when a recording is interrupted while the app is not on screen (the notification permission of Android 13+ and iOS is requested right before the first recording or start countdown, not at launch)
 - Location permission and disabled-location error handling, including app settings shortcut
 - Stop confirmation flow with discard option
 - GPX 1.1 generation from completed tracks
@@ -74,7 +76,7 @@ The app is designed with privacy in mind, connecting directly to your self-hoste
 - Completed activity retention in private app storage (SQLite metadata store + GPX or TCX files), including local summary metadata, activity file availability, and upload state
 - Non-destructive post-upload flow with `Done`, `View history`, retry, and explicit delete actions
 - Richer local post-recording summary shown on the map when a recording completes, before or after upload: activity type, start time, moving time, elapsed time when it differs, distance, average pace/speed, max speed, elevation gain, average heart rate, power and cadence when recorded, and GPS point count. The values match the ones the server computes from the uploaded GPX, are persisted, and all but the sensor averages are also shown on the saved activity details screen
-- Durable upload recovery: a finished activity is always saved locally first. Transient network, timeout, and server failures remain eligible for automatic recovery by an app-lifetime upload queue on app resume or restored connectivity. Validation, authentication, configuration, and missing-file failures stay available for explicit manual retry instead of looping on every resume. The retry state is persisted: after each transient failure the next attempt waits 1 minute, doubling up to 6 hours, and survives app restarts. While the app is open, a timer set for the earliest due retry runs it without waiting for a resume or a connectivity change. Drain requests received during an active run trigger a follow-up scan so newly imported activities are not stranded
+- Durable upload recovery: a finished activity is always saved locally first. Transient network, timeout, and server failures remain eligible for automatic recovery by an app-lifetime upload queue on app resume or restored connectivity. Validation, authentication, configuration, and missing-file failures stay available for explicit manual retry instead of looping on every resume. The retry state is persisted: after each transient failure the next attempt waits 1 minute, doubling up to 6 hours, or as long as the server's `Retry-After` asks when that is longer (also up to 6 hours), and survives app restarts. Until a `Retry-After` has passed the queue sends that server nothing else either. A failure every upload would share, such as an unreachable server, ends the uploads of that run, and the other activities stay pending without counting a failure. While the app is open, a timer set for the earliest due retry runs it without waiting for a resume or a connectivity change. Drain requests received during an active run trigger a follow-up scan so newly imported activities are not stranded
 - Server values after an upload: the app reads the activity back (`GET /activities/{activity_id}`) and stores its metrics in the local record. A failed read keeps the values computed on the device
 - Upload de-duplication: each upload carries the local activity id as a quoted `Idempotency-Key` request header, so the server recognizes an automatically retried upload instead of importing the activity twice
 - Local activity history and details screens for completed recordings saved on the device, with incremental pagination
@@ -228,7 +230,7 @@ On iOS, the Runner target requires the HealthKit capability
 (`com.apple.developer.healthkit.background-delivery`, which the App ID's
 provisioning profile must include), `NSHealthShareUsageDescription`, and
 `NSHealthUpdateUsageDescription` (the iPhone and the Apple Watch app both
-request share access, see below). Background delivery lets HealthKit wake the
+request write access, see below). Background delivery lets HealthKit wake the
 app when a workout or workout route is saved, so automatic import runs without
 the app being opened. HealthKit may save an outdoor workout's route after the
 workout itself, so automatic import leaves a workout without a route that
@@ -237,27 +239,33 @@ by then, a later pass imports it as TCX. To run that pass without the app being
 opened, the Runner lists the `fetch` background mode and the
 `com.endurain.endurain.health-import` task in `BGTaskSchedulerPermittedIdentifiers`:
 a background app refresh is requested for when the hold ends, and iOS decides
-when it actually runs. For Health sync, Endurain requests read access
-to:
+when it actually runs. For Health sync, Endurain reads:
 
 - Workouts, to discover activity sessions and their start/end times.
 - Workout routes, to build the GPX track of a workout that has one.
 - Heart rate, to attach available samples to GPX track points, or to the TCX of a workout without a route.
 
-Three other features request HealthKit share access, outside Health sync:
+Three other features use HealthKit, outside Health sync:
 
-- On iOS 26 and newer, the iPhone requests share access for workouts to run a
-  temporary `HKWorkoutSession` that receives live heart rate (for example from
-  AirPods Pro 3) during a recording. The session is always discarded, never
-  saved to Health.
-- The Apple Watch app saves each recorded workout and its route to Health, and
-  requests share access for workouts, routes, distance and active energy. It
-  also requests read access for the heart rate, distance and active and
-  resting energy its workout screens show.
+- On iOS 26 and newer, the iPhone runs a temporary `HKWorkoutSession` that
+  receives live heart rate (for example from AirPods Pro 3) during a recording.
+  This needs write access for workouts, but the session is always discarded,
+  never saved to Health.
+- The Apple Watch app saves each recorded workout to Health with its route,
+  distance, heart rate and active energy. It also reads the heart rate,
+  distance and active and resting energy its workout screens show.
 - "Save to health" saves each recording made on the iPhone to Health with its
-  route, distance and heart rate, and requests share access for workouts,
-  routes, walking/running and cycling distance, and heart rate once, after the
-  first recording.
+  route, distance and heart rate. When access was never asked for, it asks
+  after the first recording.
+
+The iPhone and Apple Watch apps share one HealthKit authorization, so every
+feature makes the same request, for everything the two apps use:
+
+- Read and write: workouts, workout routes, heart rate, active energy, and
+  distance for walking and running, cycling, swimming and downhill snow sports.
+  On iOS 18 and watchOS 11 or newer, also distance for rowing, paddle sports,
+  cross-country skiing and skating.
+- Read only: resting energy.
 
 HealthKit intentionally does not reveal individual read-grant status, so users
 manage those choices in the Health app or iOS Settings.
@@ -270,9 +278,10 @@ On Android, the manifest declares these Health Connect permissions:
 - `READ_EXERCISE_ROUTES`, to retrieve the GPS route. Health Connect may require
   separate user consent for routes written by another app; until it is granted,
   such a workout is not importable, because its route would be lost for good.
-- `READ_HEALTH_DATA_HISTORY`, to read beyond Health Connect's standard 30-day
-  window. Endurain requests this only when the selected range reaches older
-  data and falls back to the readable recent window if the user declines.
+- `READ_HEALTH_DATA_HISTORY`, to read workouts from more than 30 days before the
+  user first gave Endurain access. Endurain requests it only when the user taps
+  "Allow access" on the notice that older workouts may be missing. Without it,
+  Endurain imports what Health Connect still shares.
 - `READ_HEALTH_DATA_IN_BACKGROUND`, for automatic import while the app is not
   in the foreground (periodic WorkManager work). Endurain requests it only when
   the user turns automatic import on. Without it, automatic import runs only
@@ -280,7 +289,8 @@ On Android, the manifest declares these Health Connect permissions:
 - `WRITE_EXERCISE`, `WRITE_EXERCISE_ROUTE`, `WRITE_DISTANCE` and
   `WRITE_HEART_RATE`, to save the workouts recorded in Endurain (and on Wear OS)
   with their route, distance and heart rate. Endurain asks for them once, after
-  the first recording, and saves whatever subset the user allows.
+  the first recording on the phone or Wear OS, and saves whatever subset the
+  user allows.
 
 Endurain does not request `READ_STEPS` or `READ_TOTAL_CALORIES_BURNED`:
 nothing in the app uses step counts or calories, and Google Play rejects Health
@@ -325,15 +335,26 @@ For production deployments that control a public domain, verified HTTPS callback
 - Serve the Apple App Site Association file from `https://<your-domain>/.well-known/apple-app-site-association`.
 - Add the HTTPS callback URL to the Endurain server and identity-provider allowed redirect/callback URL configuration.
 
+## Private Certificate Authorities
+
+A server can use a certificate from your own certificate authority instead of a public one. Install the authority's certificate (not the server's) on the phone:
+
+- **Android:** in the system settings, open **Security & privacy > More security & privacy > Encryption & credentials > Install a certificate > CA certificate**. The names vary by device; searching the settings for "CA certificate" also finds it. The app reads the installed authorities when it starts and each time you return to it.
+- **iPhone:** install the certificate's profile, then turn on full trust for it under **Settings > General > About > Certificate Trust Settings**.
+
+The app still checks everything else, so the certificate must be valid and name the host in the server URL.
+
+An installed authority can vouch for any server, not only yours. Whoever holds its key, such as an employer that manages the phone, can read the app's traffic if it passes through their network. Install only an authority you trust. After removing one on Android, restart the app so that it stops trusting it.
+
 ## Local Diagnostics
 
 The app keeps a local diagnostics report to help investigate field issues when a tethered Flutter or Xcode console is not available. Open **Settings > Diagnostics** after relaunching the app to review recent events, captured Flutter/Dart errors, and the raw privacy-filtered report.
 
 Diagnostics are stored only in the app's private support directory and are never uploaded automatically. The report starts with a header naming the app version, build mode, platform, OS version, and device model. It then keeps up to 150 high-level breadcrumbs: app startup and lifecycle (consecutive changes are folded into one entry), screen changes and router redirects, session changes with their reason, token refreshes that failed, failed HTTP requests, single sign-on steps, errors shown to the user, activity recording start/pause/resume/stop, uploads, health sync, point-count milestones, and catchable Flutter/Dart errors.
 
-The report is built to be safe to share. It never records GPS coordinates, the device's name or identifiers, server addresses, or message text from the server. Hosts and IP addresses in socket errors, email addresses, and the credentials in `Authorization` values (`Bearer`, `Basic`, `Digest`) are scrubbed too. An HTTP request is recorded by endpoint template only (`/api/v1/auth/sessions/:id/tokens`), a route outside the app's own as `unmatched`, and an error by its type, code, and HTTP status. Token-like values, home/container paths, and coordinate-looking strings are also scrubbed before saving. The report is written atomically, so closing the app mid-write cannot corrupt it or turn collection off.
+The report is built to be safe to share. It never records GPS coordinates, the device's name or identifiers, server addresses, or the message of an error, which can hold text from the server or your data. Hosts and IP addresses in socket errors, email addresses, and the credentials in `Authorization` values (`Bearer`, `Basic`, `Digest`) are scrubbed too. An HTTP request is recorded by endpoint template only (`/api/v1/auth/sessions/:id/tokens`), a route outside the app's own as `unmatched`, and an error by its type, code, HTTP status, the type of its cause, and, when nothing handled it or the recorder failed, its stack trace. Token-like values, home/container paths, and coordinate-looking strings are also scrubbed before saving. The report is written atomically, so closing the app mid-write cannot corrupt it or turn collection off.
 
-Separately, **opt-in remote crash reporting** can forward captured Flutter/Dart errors to Endurain's managed diagnostics service. It is off by default and fully independent of local diagnostics — the user may enable neither, either, or both. Reporting uses the Sentry protocol and always targets the managed Endurain diagnostics endpoint (`diagnostics.endurain.com`); there is no user-configurable DSN. The same privacy redaction applied to local diagnostics scrubs error payloads before they leave the device, and nothing is transmitted until the user opts in and the managed endpoint is configured in the build.
+Separately, **opt-in remote crash reporting** can forward captured Flutter/Dart errors to Endurain's managed diagnostics service. It is off by default and fully independent of local diagnostics — the user may enable neither, either, or both. Reporting uses the Sentry protocol and always targets the managed Endurain diagnostics endpoint (`diagnostics.endurain.com`); there is no user-configurable DSN. A crash report describes the error as the local report does, by its type, codes, and stack trace and never its message, and nothing is transmitted until the user opts in and the managed endpoint is configured in the build.
 
 iOS `.ips` crash reports remain separate system-generated native crash reports. The local diagnostics report complements them by preserving app-side context from before the crash.
 
@@ -393,7 +414,7 @@ when a public declaration in `lib/` is referenced nowhere in `lib/`; justified
 exceptions go in `.github/dead-code-allowlist.txt` with a reason), the Dart
 test suite with a coverage threshold (80% overall and 60%
 per file), the Kotlin unit tests, Android lint (`:app:lintDebug`) for the phone
-app, and a debug Android build. It also builds, tests and lints the Wear OS app
+app, and the minified release APKs, signed with a key made for that run. It also builds, tests and lints the Wear OS app
 (a separate Gradle build, see [Wear OS app](#wear-os-app)). The `Integration`
 workflow runs the `integration_test/` smoke tests on an Android emulator for
 changes to `lib/`, `android/` or `integration_test/`. Two more checks run on
@@ -450,7 +471,7 @@ Text the operating system shows outside Flutter is translated separately, in the
 
 - Android phone app (notifications, the Health Connect rationale): `android/app/src/main/res/values-*/strings.xml`. The build generates the Android 13+ per-app language list from these folders (`generateLocaleConfig`).
 - Wear OS app: `android/wear/src/main/res/values-*/strings.xml`.
-- iPhone permission prompts: `ios/Runner/InfoPlist.xcstrings`.
+- iPhone app: `ios/Runner/Localizable.xcstrings` (its notification) and `ios/Runner/InfoPlist.xcstrings` (its permission prompts).
 - Apple Watch app: `ios/EndurainWatch/Localizable.xcstrings` (its screens) and `ios/EndurainWatch/InfoPlist.xcstrings` (its permission prompts).
 
 The native text follows the device language (or, on Android 13+ and iOS, the per-app language set in system settings); the in-app language picker does not change it.
@@ -483,7 +504,7 @@ Connect requires a unique, increasing build number.
 ### Apple Watch app
 
 The iOS app embeds a watchOS companion app (`ios/EndurainWatch`, SwiftUI,
-watchOS 10 or newer). It records outdoor runs, rides, walks and hikes with an
+watchOS 10 or newer). It records every activity type the phone does with an
 `HKWorkoutSession`, saves each workout and its route to Health, and hands the
 finished session to the iPhone over WatchConnectivity. The iPhone keeps it in
 a durable inbox (`ios/Runner/Watch`) until Endurain has stored it as a local
@@ -506,8 +527,9 @@ are in `ios/Shared/Platform`.
   and distance. The watch keeps every workout until the phone confirms it, and sends a
   delivered workout again if the phone has not confirmed it, the next time
   the watch syncs (the phone ignores duplicates). The first resend waits 10
-  minutes and each later one twice as long, up to 24 hours. Workouts the phone
-  never confirms are dropped from the watch after 90 days, as on Wear OS.
+  minutes and each later one twice as long, up to 24 hours. A workout the phone
+  never confirms stays on the watch until you delete it from the list behind
+  "Waiting for Endurain on your iPhone" on the start screen, as on Wear OS.
 - Health Sync skips every workout the watch app saved to Health, so a watch
   workout is never imported twice.
 
@@ -564,7 +586,7 @@ also needs the Wear OS app's bundle; see
 ### Wear OS app
 
 The Wear OS app (`android/wear`, Kotlin, Compose for Wear OS, Wear OS 3 or
-newer) records outdoor runs, rides, walks and hikes with Health Services
+newer) records every activity type the phone does with Health Services
 (GPS, heart rate, distance, calories) and hands each finished session to the
 phone over the Wearable Data Layer. The phone app keeps it in a durable inbox
 until Endurain has stored it as a local activity, which then uploads like
@@ -577,7 +599,8 @@ watch uses (the recording model and the handoff builder) is in
 A "Start workout" tile opens the app. While a workout runs, its ongoing
 activity shows the elapsed time and whether it is paused. Starting a workout
 while another app is recording one asks for confirmation first, because Health
-Services ends the other app's exercise.
+Services ends the other app's exercise. A type the watch's Health Services
+does not support is still listed; starting it shows a message instead.
 
 It is a standalone Gradle build, so `flutter build apk` never compiles it.
 Build it with the phone build's Gradle wrapper (generated by any Flutter
@@ -609,8 +632,9 @@ cd android
   watch app from GitHub cannot connect to it. Install both apps from GitHub,
   or both from Play.
 - Workouts without a GPS route are uploaded by the phone as TCX files with the
-  watch's heart rate and distance. Workouts the phone
-  never confirms are dropped from the watch after 90 days.
+  watch's heart rate and distance. A workout the phone never confirms stays on
+  the watch until you delete it from the list behind "Waiting for Endurain on
+  your phone" on the start screen.
 - Because it is its own Gradle root (`android/wear`), it does not read
   `android/local.properties` or Flutter's JDK setting. If Gradle cannot find
   the Android SDK or a JDK 17, set `ANDROID_HOME` (the `sdk.dir` from
@@ -756,13 +780,13 @@ Activity metadata lives in a SQLite database (`activity.db`, schema v17) under `
 | `local_activity`       | One row per activity, all metadata columns.              |
 | `activity_laps`        | The manual laps of a recording, one row per lap.         |
 
-Each `local_activity` row contains: `id`, `activity_type`, `started_at`, `ended_at`, `elapsed_duration_seconds`, `moving_duration_seconds`, `distance_meters`, `average_speed_meters_per_second`, `max_speed_meters_per_second`, `elevation_gain_meters`, `average_heart_rate_bpm`, `average_power_watts`, `average_cadence_rpm`, `point_count`, `gpx_file_name` (a GPX or TCX file name), `upload_status`, `idempotency_key`, `connection_origin`, `connection_profile_id`, `auto_retry_eligible`, `gpx_cleanup_pending`, `created_at`, `updated_at`, `uploaded_at`, `last_upload_attempt_at`, `last_upload_error_code`, `attempt_count`, `next_attempt_at` (the persisted retry state of the upload queue), and `pending_type_activity_id` (the server activity of an uploaded TCX walk or hike whose type is still to be set). Each `activity_laps` row holds `record_id`, `lap_index`, `started_at`, `duration_seconds` and `distance_meters`; a recording without a Lap press has none. A recording with laps is stored as GPX and uploaded as a TCX built from it with one lap per row; a watch workout without a route is stored as a TCX that already holds one lap per row and is uploaded as it is. GPX and TCX files live on disk under `gpx/` — only the metadata is stored in the database. Health-imported activities are additionally tracked for provenance and de-duplication in a separate `health_import.db` (schema v3). Recordings waiting to be saved to Apple Health or Health Connect are listed in `health_save.db` (schema v1): one `pending_saves` row (`activity_id`, `attempt_count`, `next_attempt_at`, `created_at`) per recording, deleted once it is saved or dropped.
+Each `local_activity` row contains: `id`, `activity_type`, `started_at`, `ended_at`, `elapsed_duration_seconds`, `moving_duration_seconds`, `distance_meters`, `average_speed_meters_per_second`, `max_speed_meters_per_second`, `elevation_gain_meters`, `average_heart_rate_bpm`, `average_power_watts`, `average_cadence_rpm`, `point_count`, `gpx_file_name` (a GPX or TCX file name), `upload_status`, `idempotency_key`, `connection_origin`, `connection_profile_id`, `origin_app` and `origin_name` (the app that recorded an imported workout, null for Endurain's own recordings), `auto_retry_eligible`, `gpx_cleanup_pending`, `created_at`, `updated_at`, `uploaded_at`, `last_upload_attempt_at`, `last_upload_error_code`, `attempt_count`, `next_attempt_at` (the persisted retry state of the upload queue), `pending_type_activity_id` (the server activity of an uploaded TCX walk or hike whose type is still to be set), and `pauses` (a JSON list of when the recording was paused, null when that is not known). Each `activity_laps` row holds `record_id`, `lap_index`, `started_at`, `duration_seconds` and `distance_meters`; a recording without a Lap press has none. A recording with laps is stored as GPX and uploaded as a TCX built from it with one lap per row; a watch workout without a route is stored as a TCX that already holds one lap per row and is uploaded as it is. GPX and TCX files live on disk under `gpx/` — only the metadata is stored in the database. Health-imported activities are additionally tracked for provenance and de-duplication in a separate `health_import.db` (schema v3). Recordings waiting to be saved to Apple Health or Health Connect are listed in `health_save.db` (schema v1): one `pending_saves` row (`activity_id`, `attempt_count`, `next_attempt_at`, `created_at`) per recording, deleted once it is saved or dropped.
 
 ### Active Recording Recovery Contract
 
-The native recorder owns collection and the private active-session log. Flutter recovery attaches without pausing a live recorder. A stopped recorder restarts only sessions marked `recording`; explicitly paused and failed sessions stay paused until user action. Only a session marked completed or stopping by an explicit Stop is finalized on recovery, preserving interrupted save/upload retries.
+The native recorder owns collection and the private active-session log. Flutter recovery attaches without pausing a live recorder. A stopped recorder restarts only sessions marked `recording`; explicitly paused and failed sessions stay paused until user action. A recording that fails, or that a restart cannot resume, while the app is not on screen posts a "Recording interrupted" notification, removed once the recording runs again, is finished or is discarded. Only a session marked completed or stopping by an explicit Stop is finalized on recovery, preserving interrupted save/upload retries.
 
-Point events carry the local session ID and an offset into the valid persisted-point log. Flutter subscribes before recovery, buffers events during the initial drain, skips replayed offsets, and drains a missing range before accepting later batches. Events from another session are ignored. A sensor the native recorder reads itself (the BLE sensors on Android, HealthKit heart rate on iOS) also reports each reading as it arrives, for live display only: the recording takes its values from the points and the iOS sensor log. Flutter reads the log in pages (`drain` with a `limit`) and keeps only a summary of the track (stats, route, first and last point), so memory grows only by the route's coordinates; both native logs index the file so a page is read without parsing what precedes it. The channel payload version (currently 9) ships together on Dart, Android, and iOS. The session (schema 4) lists the Lap presses as `laps`, each with its time and the moving seconds then, so a recovered recording keeps its laps.
+Point events carry the local session ID and an offset into the valid persisted-point log. Flutter subscribes before recovery, buffers events during the initial drain, skips replayed offsets, and drains a missing range before accepting later batches. Events from another session are ignored. A sensor the native recorder reads itself (the BLE sensors on Android, HealthKit heart rate on iOS) also reports each reading as it arrives, for live display only: the recording takes its values from the points and the iOS sensor log. Flutter reads the log in pages (`drain` with a `limit`) and keeps only a summary of the track (stats, route, first and last point), so memory grows only by the route's coordinates; both native logs index the file so a page is read without parsing what precedes it. While Flutter runs it also sends the formatted distance and pace or speed for the Live Activity and the Android notification. When its engine ends on Android, for example because the app was swiped away, the recorder counts the stored points itself and goes on with the units and labels Flutter last sent, until Flutter is back. The iPhone does the same for the Live Activity after iOS relaunched the app in the background, with the units and labels the activity still holds. The channel payload version (`payloadVersion` in `native_activity_recorder_channel.dart`) ships together on Dart, Android, and iOS. The session (schema 4) lists the Lap presses as `laps`, each with its time and the moving seconds then, so a recovered recording keeps its laps.
 
 On iOS, Dart-owned BLE readings are durably appended to `sensors.jsonl` in the same private active-session directory before being exposed as live values. The log is scoped to the recording ID, restored before rebuilding GPS points, and removed with the recording. Pause, stop, and discard wait for accepted sensor writes; write or read failures retain a recoverable error state instead of reporting success. This preserves readings captured before process termination, but cannot reconstruct measurements never delivered while the app was terminated. Older recordings without a sensor log remain recoverable.
 

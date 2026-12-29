@@ -1,5 +1,5 @@
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
-import 'package:endurain/features/activity/services/gpx_route_parser.dart';
+import 'package:endurain/features/activity/models/gpx_route.dart';
 import 'package:endurain/features/activity/widgets/activity_route_map.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -98,6 +98,10 @@ enum AppErrorCode {
   serverVersionUnsupported,
   sessionExpired,
 
+  /// A choice in the app's settings could not be stored on the device, so the
+  /// previous one still applies. [AppException.cause] holds the storage error.
+  settingSaveFailed,
+
   /// A sign-up was refused. [AppException.statusCode] says why: `403`
   /// sign-up is off, `409` the username is taken, `429` rate limited;
   /// otherwise the server's detail.
@@ -163,6 +167,11 @@ class AppException implements Exception {
     this.isTransient = false,
     this.retryAfter,
   });
+
+  /// [error] itself when it already is an [AppException], otherwise one of
+  /// code [fallback] caused by it.
+  factory AppException.from(Object error, {required AppErrorCode fallback}) =>
+      error is AppException ? error : AppException(fallback, cause: error);
 
   final AppErrorCode code;
   final String? details;

@@ -112,6 +112,10 @@ class RecordingLiveActivityPublisher {
       ),
       pausedLabel: state.isAutoPaused ? labels.autoPaused : labels.paused,
       staleLabel: labels.stale,
+      metricsFormat: formatter.metricsFormat(
+        state.activityType,
+        locale: labels.numberLocale,
+      ),
     );
     if (content == _lastSent) {
       return;

@@ -1,7 +1,10 @@
 package com.endurain.endurain.activity
 
 import android.Manifest
+import android.app.ActivityManager
 import android.app.Application
+import android.app.Notification
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.location.Location
@@ -73,15 +76,53 @@ class ActivityRecorderServiceTest {
             controllers.add(it)
         }
 
-    private fun fix(latitude: Double, timeMillis: Long = System.currentTimeMillis()) {
+    private fun fix(latitude: Double, timeMillis: Long = System.currentTimeMillis(), speed: Float? = null) {
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
         shadowOf(locations).simulateLocation(Location(LocationManager.GPS_PROVIDER).apply {
             this.latitude = latitude
+            speed?.let { this.speed = it }
             longitude = -8.0
             time = timeMillis
             accuracy = 5f
             elapsedRealtimeNanos = android.os.SystemClock.elapsedRealtimeNanos()
         })
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    /** Whether the app is on screen, or only its recording service runs. */
+    private fun setAppOnScreen(onScreen: Boolean) {
+        val process = ActivityManager.RunningAppProcessInfo(
+            application.packageName, android.os.Process.myPid(), arrayOf(application.packageName),
+        ).apply {
+            importance = if (onScreen) {
+                ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+            } else {
+                ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND_SERVICE
+            }
+        }
+        shadowOf(application.getSystemService(ActivityManager::class.java)).setProcesses(listOf(process))
+    }
+
+    private fun interruptedAlert(): Notification? =
+        shadowOf(application.getSystemService(NotificationManager::class.java))
+            .getNotification(RecorderNotifications.INTERRUPTED_NOTIFICATION_ID)
+
+    /** A service recording the stored session, allowed to post notifications. */
+    private fun recordingService(): ServiceController<ActivityRecorderService> {
+        shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        store.saveSession(session())
+        return service().also { send(it, ActivityRecorderService.ACTION_START) }
+    }
+
+    private fun send(controller: ServiceController<ActivityRecorderService>, action: String) {
+        controller.get().onStartCommand(
+            Intent(application, ActivityRecorderService::class.java).setAction(action), 0, 1,
+        )
+    }
+
+    private fun turnLocationOff() {
+        shadowOf(locations).setProviderEnabled(LocationManager.GPS_PROVIDER, false)
+        shadowOf(locations).setProviderEnabled(LocationManager.NETWORK_PROVIDER, false)
         shadowOf(Looper.getMainLooper()).idle()
     }
 
@@ -140,11 +181,13 @@ class ActivityRecorderServiceTest {
 
     @Test
     fun warmUpTimeoutIsTheCountdownPlusAMinuteClampedToOneToElevenMinutes() {
-        assertEquals(90_000L, WarmUpPolicy.timeoutMillis(30))
-        assertEquals(60_000L, WarmUpPolicy.timeoutMillis(0))
-        assertEquals(60_000L, WarmUpPolicy.timeoutMillis(-5))
-        assertEquals(11 * 60_000L, WarmUpPolicy.timeoutMillis(600))
-        assertEquals(11 * 60_000L, WarmUpPolicy.timeoutMillis(3_600))
+        val vectors = SharedFixtures.load("start_countdown_vectors.json").getJSONArray("warmUpTimeouts")
+        assertTrue(vectors.length() > 0)
+        for (index in 0 until vectors.length()) {
+            val vector = vectors.getJSONObject(index)
+            val countdown = if (vector.isNull("countdownSeconds")) null else vector.getLong("countdownSeconds")
+            assertEquals("$countdown", vector.getLong("expected") * 1_000, WarmUpPolicy.timeoutMillis(countdown))
+        }
         assertEquals(11 * 60_000L, WarmUpPolicy.timeoutMillis(Long.MAX_VALUE))
         assertEquals(60_000L, WarmUpPolicy.timeoutMillis(Long.MIN_VALUE))
         assertEquals(
@@ -255,6 +298,7 @@ class ActivityRecorderServiceTest {
 
     @Test
     fun aFailedStickyRestartDoesNotCountTheDeadGapAndTellsTheUser() {
+        setAppOnScreen(false)
         shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         val startedMillis = System.currentTimeMillis() - 600_000
         store.saveSession(session().copy(startedAt = IsoTime.format(Date(startedMillis))))
@@ -279,6 +323,61 @@ class ActivityRecorderServiceTest {
         assertTrue(shadowOf(controller.get()).isStoppedBySelf)
         val notifications = application.getSystemService(android.app.NotificationManager::class.java)
         assertEquals(1, shadowOf(notifications).allNotifications.size)
+    }
+
+    @Test
+    fun turningLocationOffInTheBackgroundTellsTheUser() {
+        val controller = recordingService()
+        setAppOnScreen(false)
+
+        turnLocationOff()
+
+        assertEquals(ActiveActivitySessionData.STATUS_FAILED, store.loadSession()?.status)
+        assertTrue(shadowOf(controller.get()).isStoppedBySelf)
+        assertNotNull(interruptedAlert())
+    }
+
+    @Test
+    fun aFailedWriteInTheBackgroundTellsTheUser() {
+        val controller = recordingService()
+        setAppOnScreen(false)
+        // A directory where the points log belongs refuses every append. The
+        // store is bound to the first test's files dir, so ask it for the file.
+        val pointsFile = ActiveActivityStore::class.java.getDeclaredField("pointsFile")
+            .apply { isAccessible = true }.get(store) as java.io.File
+        assertTrue(pointsFile.mkdirs())
+
+        fix(41.1)
+
+        assertTrue(shadowOf(controller.get()).isStoppedBySelf)
+        assertNotNull(interruptedAlert())
+    }
+
+    @Test
+    fun aFailureWithTheAppOnScreenPostsNoAlert() {
+        val controller = recordingService()
+        setAppOnScreen(true)
+
+        turnLocationOff()
+
+        assertTrue(shadowOf(controller.get()).isStoppedBySelf)
+        assertNull(interruptedAlert())
+    }
+
+    @Test
+    fun resumingOrStoppingTheRecordingRemovesTheAlert() {
+        for (action in listOf(ActivityRecorderService.ACTION_RESUME, ActivityRecorderService.ACTION_STOP)) {
+            shadowOf(locations).setProviderEnabled(LocationManager.GPS_PROVIDER, true)
+            recordingService()
+            setAppOnScreen(false)
+            turnLocationOff()
+            assertNotNull(action, interruptedAlert())
+
+            shadowOf(locations).setProviderEnabled(LocationManager.GPS_PROVIDER, true)
+            send(service(), action)
+
+            assertNull(action, interruptedAlert())
+        }
     }
 
     @Test
@@ -308,6 +407,7 @@ class ActivityRecorderServiceTest {
 
     @Test
     fun aStickyRestartRefusedTheForegroundIsRebasedBeforeFailing() {
+        setAppOnScreen(false)
         shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         val startedMillis = System.currentTimeMillis() - 600_000
         store.saveSession(session().copy(startedAt = IsoTime.format(Date(startedMillis))))
@@ -521,6 +621,70 @@ class ActivityRecorderServiceTest {
             ActiveActivitySessionData.STATUS_PAUSED,
             SessionRecovery.recover(application)?.status,
         )
+    }
+
+    @Test
+    fun anAutomaticPauseIsStoredOnceMovementEndsIt() {
+        val startMillis = System.currentTimeMillis()
+        store.saveSession(
+            session().copy(
+                startedAt = IsoTime.format(Date(startMillis)),
+                autoPauseEnabled = true,
+                autoPauseDelaySeconds = 2,
+                pauses = emptyList(),
+            ),
+        )
+        send(service(), ActivityRecorderService.ACTION_START)
+        for (second in 0..6) {
+            fix(41.1, startMillis + second * 1_000L, speed = 0f)
+        }
+        val paused = store.loadSession()!!
+        assertTrue(paused.pausedAutomatically)
+        assertEquals(emptyList<RecordingPauseData>(), paused.pauses)
+
+        for (second in 7..16) {
+            fix(41.1 + (second - 6) * 0.0001, startMillis + second * 1_000L, speed = 11f)
+        }
+
+        val resumed = store.loadSession()!!
+        assertEquals(ActiveActivitySessionData.STATUS_RECORDING, resumed.status)
+        assertEquals(listOf(RecordingPauseData(paused.pausedAt!!, resumed.resumedAt!!)), resumed.pauses)
+    }
+
+    @Test
+    fun turningAutoPauseOnAppliesToTheRunningRecording() {
+        val startMillis = System.currentTimeMillis()
+        store.saveSession(session().copy(startedAt = IsoTime.format(Date(startMillis))))
+        send(service(), ActivityRecorderService.ACTION_START)
+
+        store.updateSession { it.copy(autoPauseEnabled = true, autoPauseDelaySeconds = 2) }
+        ActivityRecorderService.autoPauseChanged(resumed = false)
+        for (second in 0..6) {
+            fix(41.1, startMillis + second * 1_000L, speed = 0f)
+        }
+
+        assertTrue(store.loadSession()!!.pausedAutomatically)
+    }
+
+    @Test
+    fun turningAutoPauseOffKeepsTheRunningRecordingGoingWhileStill() {
+        val startMillis = System.currentTimeMillis()
+        store.saveSession(
+            session().copy(
+                startedAt = IsoTime.format(Date(startMillis)),
+                autoPauseEnabled = true,
+                autoPauseDelaySeconds = 2,
+            ),
+        )
+        send(service(), ActivityRecorderService.ACTION_START)
+
+        store.updateSession { it.copy(autoPauseEnabled = false) }
+        ActivityRecorderService.autoPauseChanged(resumed = false)
+        for (second in 0..6) {
+            fix(41.1, startMillis + second * 1_000L, speed = 0f)
+        }
+
+        assertEquals(ActiveActivitySessionData.STATUS_RECORDING, store.loadSession()!!.status)
     }
 
     @Test

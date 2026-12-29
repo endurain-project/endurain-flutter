@@ -163,7 +163,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get errorHealthUnavailable =>
-      'Hälsodata är inte tillgänglig på den här enheten';
+      'Hälsodata är inte tillgängliga på den här enheten';
 
   @override
   String get errorHealthReadFailed => 'Kunde inte läsa hälsodata';
@@ -283,6 +283,10 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get errorSecureStorageWriteFailed =>
       'Det går inte att skriva till säker lagring. Enhetens lagring kanske inte är tillgänglig.';
+
+  @override
+  String get errorSettingSaveFailed =>
+      'Det gick inte att spara den här inställningen';
 
   @override
   String get errorUnexpectedResponseFormat =>
@@ -882,16 +886,37 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Wear OS-appen använder också den här inställningen. Den pausar så fort du stannar, utan fördröjningen.';
+      'Wear OS-appen använder också den här inställningen. Den pausar så fort du stannar, utan fördröjningen. Automatisk paus fungerar bara för aktiviteter som klockan stöder. Ett träningspass som redan pågår på klockan behåller inställningen det startade med.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Apple Watch-appen använder också de här inställningarna.';
+      'Apple Watch-appen använder också de här inställningarna. Ett träningspass som redan pågår på klockan behåller inställningen det startade med.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds sekunder';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel => 'Puls från Apple Hälsa';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Spelar in puls från enheter som AirPods Pro 3. När du startar en inspelning avslutas ett pågående träningspass i en annan app. Används inte medan en Bluetooth-pulssensor är ansluten.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Vill du använda puls från Apple Hälsa?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Då spelas pulsen in från enheter som AirPods Pro 3. iOS tillåter det bara medan Endurain kör ett träningspass, och det avslutar ett pågående träningspass i en annan app. Du kan ändra detta senare i Inställningar > Sensorer.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Använd puls';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Använd inte';
 
   @override
   String get activityAutoPausedIndicator => 'Automatiskt pausad';
@@ -973,8 +998,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Lokala aktiviteter';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1214,7 +1239,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get serverProtocol => 'Protokoll';
 
   @override
-  String get serverUrlHint => 'https://exempel.com';
+  String get serverUrlHint => 'exempel.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1232,18 +1257,18 @@ class AppLocalizationsSv extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Fortsätt ändå';
 
   @override
-  String get tileServerUrl => 'URL till kartruteserver';
+  String get tileServerUrl => 'URL till kartrutserver';
 
   @override
   String get mapTilesSettingsTitle => 'Kartrutor';
 
   @override
   String get mapTilesSettingsSubtitle =>
-      'Ruteserver som används för att rita kartor';
+      'Kartrutserver som används för att rita kartor';
 
   @override
   String get mapTilesSettingsNote =>
-      'Gäller medan du är ansluten till den här servern. När du loggar in igen ersätts den av serverns ruteinställning, om den har någon.';
+      'Gäller medan du är ansluten till den här servern. När du loggar in igen ersätts den av serverns inställning för kartrutor, om den har någon.';
 
   @override
   String get mapTilesSettingsLoadFailed =>
@@ -1256,11 +1281,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
 
   @override
-  String get tileServerHostWarningTitle => 'Annan värd för kartruteserver';
+  String get tileServerHostWarningTitle => 'Annan värd för kartrutserver';
 
   @override
   String get tileServerHostWarningMessage =>
-      'Värden för kartruteservern skiljer sig från din Endurain-servers värd. Rutorna läses in från en tredjepartsserver. Vill du fortsätta?';
+      'Värden för kartrutservern skiljer sig från din Endurain-servers värd. Rutorna läses in från en tredjepartsserver. Vill du fortsätta?';
 
   @override
   String get savedSuccessfully => 'Inställningarna har sparats';
@@ -1488,7 +1513,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Äldre träningspass visas inte eftersom åtkomst till tidigare data i Health Connect inte har beviljats. Tillåt ”Åtkomst till tidigare data” för Endurain i Health Connect för att importera dem.';
+      'Vissa äldre träningspass kan saknas. Om du inte tillåter ”Åtkomst till tidigare data” delar Health Connect bara träningspass från 30 dagar innan du först gav Endurain åtkomst och framåt.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1922,6 +1947,16 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Inget tempo';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value per kilometer';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value per engelsk mil';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

@@ -1,10 +1,9 @@
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
-import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_changes.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/services/health_package_platform_adapter.dart';
 import 'package:endurain/features/health/services/health_platform_adapter.dart';
 import 'package:endurain/features/health/services/health_workout_changes_reader.dart';
@@ -16,7 +15,7 @@ import 'package:health/health.dart';
 import '../../../helpers/recording_diagnostics.dart';
 
 // These tests verify the adapter contract using the
-// UnsupportedHealthPlatformAdapter and the HealthWorkoutType mapping logic.
+// UnsupportedHealthPlatformAdapter.
 // The concrete HealthPackagePlatformAdapter can only be exercised in
 // integration tests with a real native platform.
 
@@ -36,34 +35,6 @@ void main() {
         end: DateTime.utc(2025, 6, 2),
       );
       expect(workouts, isA<List<HealthWorkout>>());
-    });
-  });
-
-  group('HealthWorkoutType mapping — platform value round-trip', () {
-    test('RUNNING maps to run -> ActivityType.run', () {
-      final type = HealthWorkoutType.fromPlatformValue('RUNNING');
-      expect(type.toActivityType(), ActivityType.run);
-    });
-
-    test('CYCLING maps to ride -> ActivityType.ride', () {
-      final type = HealthWorkoutType.fromPlatformValue('CYCLING');
-      expect(type.toActivityType(), ActivityType.ride);
-    });
-
-    test('WALKING maps to walk -> ActivityType.walk', () {
-      final type = HealthWorkoutType.fromPlatformValue('WALKING');
-      expect(type.toActivityType(), ActivityType.walk);
-    });
-
-    test('HIKING maps to hike -> ActivityType.hike', () {
-      final type = HealthWorkoutType.fromPlatformValue('HIKING');
-      expect(type.toActivityType(), ActivityType.hike);
-    });
-
-    test('unknown type maps to other -> ActivityType.other', () {
-      final type = HealthWorkoutType.fromPlatformValue('TENNIS');
-      expect(type, HealthWorkoutType.other);
-      expect(type.toActivityType(), ActivityType.other);
     });
   });
 
@@ -282,225 +253,269 @@ void main() {
     });
   });
 
+  group('HealthPackagePlatformAdapter workout origin', () {
+    final start = DateTime.utc(2026, 7, 1, 9);
+    final end = DateTime.utc(2026, 7, 1, 10);
+
+    HealthDataPoint healthConnectWorkout(String uuid, String packageName) =>
+        _workoutPoint(
+          start: start,
+          end: end,
+          uuid: uuid,
+          platform: HealthPlatformType.googleHealthConnect,
+          sourceId: '',
+          sourceName: packageName,
+        );
+
+    test('names each Android app, asking for its name once', () async {
+      final asked = <String>[];
+      final adapter = HealthPackagePlatformAdapter(
+        health: _FakeHealth(
+          dataByType: {
+            HealthDataType.WORKOUT: [
+              healthConnectWorkout('own', 'com.endurain.endurain'),
+              healthConnectWorkout('a', 'com.sec.android.app.shealth'),
+              healthConnectWorkout('b', 'com.sec.android.app.shealth'),
+              healthConnectWorkout('c', 'com.example.hidden'),
+            ],
+          },
+        ),
+        targetPlatform: () => TargetPlatform.android,
+        androidAppName: (packageName) async {
+          asked.add(packageName);
+          return packageName == 'com.sec.android.app.shealth'
+              ? 'Samsung Health'
+              : null;
+        },
+      );
+
+      final workouts = await adapter.readWorkouts(start: start, end: end);
+
+      expect(workouts.map((w) => (w.sourceId, w.originApp, w.originName)), [
+        ('a', 'com.sec.android.app.shealth', 'Samsung Health'),
+        ('b', 'com.sec.android.app.shealth', 'Samsung Health'),
+        ('c', 'com.example.hidden', null),
+      ]);
+      expect(asked, ['com.sec.android.app.shealth', 'com.example.hidden']);
+    });
+  });
+
   group('HealthPackagePlatformAdapter — Health Connect history window', () {
     final now = DateTime.utc(2026, 7, 17, 12);
-    final cutoff = now.subtract(const Duration(days: 30));
-    final safeRecentStart = cutoff.add(const Duration(minutes: 5));
+    DateTime daysAgo(int days) => now.subtract(Duration(days: days));
 
-    _FakeHealth fakeWith({
-      required DateTime workoutStart,
-      bool historyAvailable = false,
+    /// Health Connect holding a one-hour workout from each of [workoutDays]
+    /// days ago, named after it.
+    _FakeHealth healthWith(
+      List<int> workoutDays, {
+      bool historyAvailable = true,
       bool historyAuthorized = false,
       bool requestHistoryResult = false,
-    }) {
-      return _FakeHealth(
-        historyAvailable: historyAvailable,
-        historyAuthorized: historyAuthorized,
-        requestHistoryResult: requestHistoryResult,
-        dataByType: {
-          HealthDataType.WORKOUT: [
+      DateTime? readableFrom,
+      DateTime? refuseReadsBefore,
+    }) => _FakeHealth(
+      historyAvailable: historyAvailable,
+      historyAuthorized: historyAuthorized,
+      requestHistoryResult: requestHistoryResult,
+      readableFrom: readableFrom,
+      refuseReadsBefore: refuseReadsBefore,
+      dataByType: {
+        HealthDataType.WORKOUT: [
+          for (final days in workoutDays)
             _workoutPoint(
-              start: workoutStart,
-              end: workoutStart.add(const Duration(hours: 1)),
+              start: daysAgo(days),
+              end: daysAgo(days).add(const Duration(hours: 1)),
+              uuid: '$days days ago',
             ),
-          ],
-        },
-      );
+        ],
+      },
+    );
+
+    HealthPackagePlatformAdapter androidAdapter(_FakeHealth health) =>
+        HealthPackagePlatformAdapter(
+          health: health,
+          targetPlatform: () => TargetPlatform.android,
+          now: () => now,
+        );
+
+    Future<List<String>> readIds(
+      HealthPackagePlatformAdapter adapter,
+      DateTime start, [
+      DateTime? end,
+    ]) async => [
+      for (final workout in await adapter.readWorkouts(
+        start: start,
+        end: end ?? now,
+      ))
+        workout.sourceId,
+    ]..sort();
+
+    test('reads what Health Connect shares beyond 30 days without history '
+        'access, and never asks for it', () async {
+      // Access was first given 60 days ago, so 90 days back are readable.
+      final health = healthWith([10, 45, 100], readableFrom: daysAgo(90));
+      final adapter = androidAdapter(health);
+
+      expect(await readIds(adapter, daysAgo(120)), [
+        '10 days ago',
+        '45 days ago',
+      ]);
+      expect(await readIds(adapter, daysAgo(60), daysAgo(30)), ['45 days ago']);
+      expect(health.requestHistoryCallCount, 0);
+    });
+
+    test('keeps the last 30 days when Health Connect refuses the older part '
+        'of the range', () async {
+      final health = healthWith([10, 45], refuseReadsBefore: daysAgo(30));
+      final adapter = androidAdapter(health);
+
+      expect(await readIds(adapter, daysAgo(50)), ['10 days ago']);
+      expect(adapter.historyLimit, HealthHistoryLimit.possible);
+    });
+
+    test('tells that older workouts may be missing when Health Connect '
+        'refuses a range that is all older', () async {
+      final health = healthWith([45], refuseReadsBefore: daysAgo(30));
+      final adapter = androidAdapter(health);
+
+      expect(await readIds(adapter, daysAgo(60), daysAgo(40)), isEmpty);
+      expect(adapter.historyLimit, HealthHistoryLimit.possible);
+    });
+
+    for (final (what, health) in [
+      (
+        'the last 30 days are refused too',
+        healthWith([10], refuseReadsBefore: now),
+      ),
+      (
+        'the older part is refused with history access',
+        healthWith(
+          [10, 45],
+          historyAuthorized: true,
+          refuseReadsBefore: daysAgo(30),
+        ),
+      ),
+    ]) {
+      test('reports a permission denial when $what', () async {
+        await expectLater(
+          readIds(androidAdapter(health), daysAgo(50)),
+          throwsA(
+            isA<AppException>().having(
+              (error) => error.code,
+              'code',
+              AppErrorCode.healthPermissionDenied,
+            ),
+          ),
+        );
+      });
     }
 
-    test('recent window reads as-is without touching history', () async {
-      final requestedStart = now.subtract(const Duration(days: 10));
-      final health = fakeWith(workoutStart: requestedStart);
-      final adapter = HealthPackagePlatformAdapter(
-        health: health,
-        targetPlatform: () => TargetPlatform.android,
-        now: () => now,
-      );
-
-      final workouts = await adapter.readWorkouts(
-        start: requestedStart,
-        end: now,
-      );
-
-      expect(workouts, hasLength(1));
-      expect(health.lastWorkoutReadStart, requestedStart);
-      expect(health.historyAvailableCallCount, 0);
-      expect(health.requestHistoryCallCount, 0);
-    });
-
-    test(
-      'historical window reads full range when already authorized',
-      () async {
-        final requestedStart = now.subtract(const Duration(days: 90));
-        final health = fakeWith(
-          workoutStart: requestedStart,
-          historyAvailable: true,
-          historyAuthorized: true,
-        );
-        final adapter = HealthPackagePlatformAdapter(
-          health: health,
-          targetPlatform: () => TargetPlatform.android,
-          now: () => now,
-        );
-
-        final workouts = await adapter.readWorkouts(
-          start: requestedStart,
-          end: now,
-        );
-
-        expect(workouts, hasLength(1));
-        expect(health.lastWorkoutReadStart, requestedStart);
-        expect(health.requestHistoryCallCount, 0);
-      },
-    );
-
-    test('historical window requests history and reads full range when '
-        'granted', () async {
-      final requestedStart = now.subtract(const Duration(days: 90));
-      final health = fakeWith(
-        workoutStart: requestedStart,
-        historyAvailable: true,
-        requestHistoryResult: true,
-      );
-      final adapter = HealthPackagePlatformAdapter(
-        health: health,
-        targetPlatform: () => TargetPlatform.android,
-        now: () => now,
-      );
-
-      final workouts = await adapter.readWorkouts(
-        start: requestedStart,
-        end: now,
-      );
-
-      expect(workouts, hasLength(1));
-      expect(health.requestHistoryCallCount, 1);
-      expect(health.lastWorkoutReadStart, requestedStart);
-    });
-
-    test(
-      'clamps to the recent window when history is declined (no throw)',
-      () async {
-        final requestedStart = now.subtract(const Duration(days: 90));
-        final health = fakeWith(
-          workoutStart: now.subtract(const Duration(days: 10)),
-          historyAvailable: true,
-          requestHistoryResult: false,
-        );
-        final adapter = HealthPackagePlatformAdapter(
-          health: health,
-          targetPlatform: () => TargetPlatform.android,
-          now: () => now,
-        );
-
-        final workouts = await adapter.readWorkouts(
-          start: requestedStart,
-          end: now,
-        );
-
-        expect(workouts, hasLength(1));
-        expect(health.requestHistoryCallCount, 1);
-        expect(health.lastWorkoutReadStart, safeRecentStart);
-      },
-    );
-
-    test('reads full range when the history feature is unavailable', () async {
-      final requestedStart = now.subtract(const Duration(days: 90));
-      final health = fakeWith(workoutStart: requestedStart);
-      final adapter = HealthPackagePlatformAdapter(
-        health: health,
-        targetPlatform: () => TargetPlatform.android,
-        now: () => now,
-      );
-
-      final workouts = await adapter.readWorkouts(
-        start: requestedStart,
-        end: now,
-      );
-
-      expect(workouts, hasLength(1));
-      expect(health.lastWorkoutReadStart, requestedStart);
-      expect(health.requestHistoryCallCount, 0);
-    });
-
-    test(
-      'older-than-window page skips the read when history is declined',
-      () async {
-        final requestedStart = now.subtract(const Duration(days: 90));
-        final pageEnd = now.subtract(const Duration(days: 40));
-        final health = fakeWith(
-          workoutStart: requestedStart,
-          historyAvailable: true,
-          requestHistoryResult: false,
-        );
-        final adapter = HealthPackagePlatformAdapter(
-          health: health,
-          targetPlatform: () => TargetPlatform.android,
-          now: () => now,
-        );
-
-        final workouts = await adapter.readWorkouts(
-          start: requestedStart,
-          end: pageEnd,
-        );
-
-        expect(workouts, isEmpty);
-        expect(health.lastWorkoutReadStart, isNull);
-      },
-    );
-
-    test('reports declined history so callers stop paging back', () async {
+    test('reports an older part that fails for another reason', () async {
       final health = _FakeHealth(
-        historyAvailable: true,
-        requestHistoryResult: false,
+        readError: HealthPlatformException(
+          HealthDataType.WORKOUT,
+          PlatformException(code: 'RATE_LIMIT_EXCEEDED'),
+        ),
+      );
+
+      await expectLater(
+        readIds(androidAdapter(health), daysAgo(50), daysAgo(40)),
+        throwsA(
+          isA<AppException>().having(
+            (error) => error.code,
+            'code',
+            AppErrorCode.healthReadFailed,
+          ),
+        ),
+      );
+    });
+
+    test('lists a workout from the edge of the 30 days', () async {
+      final health = healthWith([30], readableFrom: daysAgo(30));
+
+      expect(await readIds(androidAdapter(health), daysAgo(30)), [
+        '30 days ago',
+      ]);
+    });
+
+    test('reads everything with history access', () async {
+      final health = healthWith([10, 45, 100], historyAuthorized: true);
+
+      expect(await readIds(androidAdapter(health), daysAgo(120)), [
+        '10 days ago',
+        '100 days ago',
+        '45 days ago',
+      ]);
+      expect(health.requestHistoryCallCount, 0);
+    });
+
+    test('tells that older workouts may be missing only for a range beyond '
+        '30 days', () async {
+      final health = healthWith([10], readableFrom: daysAgo(30));
+      final adapter = androidAdapter(health);
+
+      await readIds(adapter, daysAgo(60));
+      expect(adapter.historyLimit, HealthHistoryLimit.possible);
+
+      await readIds(adapter, daysAgo(30));
+      expect(adapter.historyLimit, HealthHistoryLimit.none);
+    });
+
+    test('counts withheld routes on both sides of the 30 days', () async {
+      final health = _FakeHealth(
         dataByType: {
           HealthDataType.WORKOUT: [
-            _workoutPoint(
-              start: now.subtract(const Duration(days: 10)),
-              end: now.subtract(const Duration(days: 10, hours: -1)),
-            ),
+            for (final days in [10, 45])
+              _workoutPoint(
+                start: daysAgo(days),
+                end: daysAgo(days).add(const Duration(hours: 1)),
+                uuid: '$days days ago',
+              ),
           ],
           HealthDataType.WORKOUT_ROUTE: [
-            _routePoint(
-              start: now.subtract(const Duration(days: 10)),
-              end: now.subtract(const Duration(days: 10, hours: -1)),
-              metadata: const {
-                'workout_uuid': 'workout-1',
-                'route_requires_consent': true,
-              },
-            ),
+            for (final days in [10, 45])
+              _routePoint(
+                start: daysAgo(days),
+                end: daysAgo(days).add(const Duration(hours: 1)),
+                metadata: {
+                  'workout_uuid': '$days days ago',
+                  'route_requires_consent': true,
+                },
+              ),
           ],
         },
       );
-      final adapter = HealthPackagePlatformAdapter(
-        health: health,
-        targetPlatform: () => TargetPlatform.android,
-        now: () => now,
-      );
+      final adapter = androidAdapter(health);
 
-      await adapter.readWorkouts(
-        start: now.subtract(const Duration(days: 30)),
-        end: now,
-      );
-      expect(adapter.historyAccessDeclined, isFalse);
-      expect(adapter.routeConsentDeniedCount, 1);
+      await readIds(adapter, daysAgo(60));
 
-      // An older page: history is declined and the read returns early.
-      final older = await adapter.readWorkouts(
-        start: now.subtract(const Duration(days: 60)),
-        end: now.subtract(const Duration(days: 30)),
-      );
-      expect(older, isEmpty);
-      expect(adapter.historyAccessDeclined, isTrue);
-      expect(adapter.routeConsentDeniedCount, 0);
+      expect(adapter.routeConsentDeniedCount, 2);
+    });
+
+    test('asks for access to past data only when it is missing', () async {
+      final missing = healthWith([], requestHistoryResult: true);
+      final held = healthWith([], historyAuthorized: true);
+      final declined = healthWith([]);
+
+      expect(await androidAdapter(missing).hasHistoryAccess(), isFalse);
+      expect(missing.requestHistoryCallCount, 0);
+      expect(await androidAdapter(missing).requestHistoryAccess(), isTrue);
+      expect(await androidAdapter(held).requestHistoryAccess(), isTrue);
+      expect(held.requestHistoryCallCount, 0);
+      expect(await androidAdapter(declined).requestHistoryAccess(), isFalse);
+    });
+
+    test('cannot give access to past data on an older Health Connect without '
+        'the feature', () async {
+      final health = healthWith([], historyAvailable: false);
+
+      expect(await androidAdapter(health).requestHistoryAccess(), isFalse);
+      expect(health.requestHistoryCallCount, 0);
     });
 
     test('non-Android platforms ignore the 30-day window', () async {
       final requestedStart = now.subtract(const Duration(days: 365));
-      final health = fakeWith(
-        workoutStart: requestedStart,
-        historyAvailable: true,
-      );
+      final health = healthWith([365]);
       final adapter = HealthPackagePlatformAdapter(
         health: health,
         targetPlatform: () => TargetPlatform.iOS,
@@ -521,7 +536,7 @@ void main() {
     test('iOS reads only from where limited history access begins', () async {
       final requestedStart = now.subtract(const Duration(days: 365));
       final readableStart = now.subtract(const Duration(days: 90));
-      final health = fakeWith(workoutStart: readableStart);
+      final health = healthWith([90]);
       final adapter = HealthPackagePlatformAdapter(
         health: health,
         targetPlatform: () => TargetPlatform.iOS,
@@ -532,12 +547,12 @@ void main() {
       await adapter.readWorkouts(start: requestedStart, end: now);
 
       expect(health.lastWorkoutReadStart, readableStart);
-      expect(adapter.historyAccessDeclined, isTrue);
+      expect(adapter.historyLimit, HealthHistoryLimit.reached);
     });
 
     test('iOS reads the whole window inside the readable history', () async {
       final requestedStart = now.subtract(const Duration(days: 30));
-      final health = fakeWith(workoutStart: requestedStart);
+      final health = healthWith([30]);
       final adapter = HealthPackagePlatformAdapter(
         health: health,
         targetPlatform: () => TargetPlatform.iOS,
@@ -549,7 +564,7 @@ void main() {
       await adapter.readWorkouts(start: requestedStart, end: now);
 
       expect(health.lastWorkoutReadStart, requestedStart);
-      expect(adapter.historyAccessDeclined, isFalse);
+      expect(adapter.historyLimit, HealthHistoryLimit.none);
     });
   });
 
@@ -962,6 +977,7 @@ void main() {
       final adapter = HealthPackagePlatformAdapter(
         health: _FakeHealth(readError: error),
         targetPlatform: () => TargetPlatform.android,
+        now: () => end,
       );
       try {
         await adapter.readWorkouts(start: start, end: end);
@@ -1103,6 +1119,28 @@ void main() {
       expect(health.configureCallCount, 1);
     });
 
+    test('reads changes again after a failed plugin setup', () async {
+      final health = _FakeHealth()..configureError = StateError('no device');
+      final adapter = HealthPackagePlatformAdapter(
+        health: health,
+        workoutChangesReader: _FakeChangesReader(),
+      );
+      await expectLater(
+        adapter.workoutChangesToken(),
+        throwsA(
+          isA<AppException>().having(
+            (error) => error.code,
+            'code',
+            AppErrorCode.healthReadFailed,
+          ),
+        ),
+      );
+
+      health.configureError = null;
+
+      expect(await adapter.workoutChangesToken(), 'anchors');
+    });
+
     test('maps a failed read to healthReadFailed', () async {
       final adapter = HealthPackagePlatformAdapter(
         health: _FakeHealth(),
@@ -1151,6 +1189,8 @@ class _FakeHealth extends Health {
     this.historyAvailable = false,
     this.historyAuthorized = false,
     this.requestHistoryResult = false,
+    this.readableFrom,
+    this.refuseReadsBefore,
     this.readError,
     this.errorByType = const {},
     this.backgroundAvailable = false,
@@ -1177,6 +1217,17 @@ class _FakeHealth extends Health {
   final bool historyAvailable;
   final bool historyAuthorized;
   final bool requestHistoryResult;
+
+  /// Workouts from before this time are left out, as Health Connect on
+  /// Android 14 and later does without history access.
+  final DateTime? readableFrom;
+
+  /// A read starting before this time is refused as a whole, as Health Connect
+  /// before Android 14 may do without history access.
+  final DateTime? refuseReadsBefore;
+
+  /// Thrown by [configure] when set.
+  Object? configureError;
   int configureCallCount = 0;
   int heartRateReadCount = 0;
   int historyAvailableCallCount = 0;
@@ -1187,6 +1238,9 @@ class _FakeHealth extends Health {
   @override
   Future<void> configure() async {
     configureCallCount++;
+    if (configureError case final error?) {
+      Error.throwWithStackTrace(error, StackTrace.current);
+    }
   }
 
   @override
@@ -1249,7 +1303,24 @@ class _FakeHealth extends Health {
         Error.throwWithStackTrace(typeError, StackTrace.current);
       }
     }
-    return [for (final type in types) ...?dataByType[type]];
+    if (refuseReadsBefore case final limit? when startTime.isBefore(limit)) {
+      Error.throwWithStackTrace(
+        HealthPlatformException(
+          types.first,
+          PlatformException(code: 'PERMISSION_DENIED'),
+        ),
+        StackTrace.current,
+      );
+    }
+    return [
+      for (final type in types)
+        for (final point in dataByType[type] ?? const <HealthDataPoint>[])
+          if (type != HealthDataType.WORKOUT ||
+              !point.dateFrom.isBefore(startTime) &&
+                  point.dateFrom.isBefore(endTime) &&
+                  !point.dateFrom.isBefore(readableFrom ?? startTime))
+            point,
+    ];
   }
 }
 
@@ -1257,7 +1328,9 @@ HealthDataPoint _workoutPoint({
   required DateTime start,
   required DateTime end,
   String uuid = 'workout-1',
+  HealthPlatformType platform = HealthPlatformType.appleHealth,
   String sourceId = 'source',
+  String sourceName = 'source',
 }) {
   return HealthDataPoint(
     uuid: uuid,
@@ -1268,10 +1341,10 @@ HealthDataPoint _workoutPoint({
     unit: HealthDataUnit.NO_UNIT,
     dateFrom: start,
     dateTo: end,
-    sourcePlatform: HealthPlatformType.googleHealthConnect,
+    sourcePlatform: platform,
     sourceDeviceId: 'device',
     sourceId: sourceId,
-    sourceName: 'source',
+    sourceName: sourceName,
   );
 }
 

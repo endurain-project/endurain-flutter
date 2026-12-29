@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:endurain/core/constants/ui_constants.dart';
+import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/auto_pause_settings_controller.dart';
 import 'package:endurain/l10n/app_localizations.dart';
@@ -11,10 +12,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Lets the user enable/disable auto-pause and choose the stillness delay.
 ///
-/// The change only affects the *next* recording: the active configuration is
-/// read once and snapshotted onto the session when a recording starts (see
-/// `ActiveActivitySession.autoPauseEnabled`/`autoPauseDelaySeconds`), so a
-/// change made here never alters a recording already in progress.
+/// A change applies at once to a recording in progress on this phone. A watch
+/// keeps the setting its workout started with, which the note says.
 class AutoPauseSettingsScreen extends StatefulWidget {
   const AutoPauseSettingsScreen({
     super.key,
@@ -58,6 +57,9 @@ class _AutoPauseSettingsScreenState extends State<AutoPauseSettingsScreen>
     }
   }
 
+  Future<void> _save(Future<void> change) =>
+      DialogUtils.showErrorOnFailure(context, change);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -73,7 +75,9 @@ class _AutoPauseSettingsScreenState extends State<AutoPauseSettingsScreen>
                 title: l10n.activityAutoPauseToggleLabel,
                 subtitle: l10n.activityAutoPauseToggleDescription,
                 value: _controller.enabled,
-                onChanged: _controller.isLoaded ? _controller.setEnabled : null,
+                onChanged: _controller.isLoaded
+                    ? (enabled) => _save(_controller.setEnabled(enabled))
+                    : null,
               ),
             ],
           ),
@@ -92,39 +96,16 @@ class _AutoPauseSettingsScreenState extends State<AutoPauseSettingsScreen>
               header: l10n.activityAutoPauseDelayHelperText,
               children: [
                 for (final seconds in _delayPresetsSeconds)
-                  _DelayOptionTile(
+                  AdaptiveSelectableListTile(
                     title: l10n.activityAutoPauseDelayOptionLabel(seconds),
-                    isSelected: _controller.delaySeconds == seconds,
-                    onTap: () => _controller.setDelaySeconds(seconds),
+                    selected: _controller.delaySeconds == seconds,
+                    onTap: () => _save(_controller.setDelaySeconds(seconds)),
                   ),
               ],
             ),
           ],
         ],
       ),
-    );
-  }
-}
-
-class _DelayOptionTile extends StatelessWidget {
-  const _DelayOptionTile({
-    required this.title,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final String title;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return AdaptiveListTile(
-      title: title,
-      onTap: onTap,
-      trailing: isSelected
-          ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
-          : null,
     );
   }
 }

@@ -65,6 +65,7 @@
   "errorSecureStorageDeleteFailed": "Kan ikke slette fra sikker lagring. Enhetens lagring er kanskje ikke tilgjengelig.",
   "errorSecureStorageReadFailed": "Kan ikke lese fra sikker lagring. Enhetens lagring er kanskje ikke tilgjengelig.",
   "errorSecureStorageWriteFailed": "Kan ikke skrive til sikker lagring. Enhetens lagring er kanskje ikke tilgjengelig.",
+  "errorSettingSaveFailed": "Kunne ikke lagre denne innstillingen",
   "errorUnexpectedResponseFormat": "Serveren returnerte et uventet svar",
   "errorUnsupportedHttpMethod": "HTTP-metoden støttes ikke",
   "errorUnsupportedHttpMethodWithDetails": "HTTP-metoden støttes ikke: {details}",
@@ -235,9 +236,15 @@
   "activityAutoPauseToggleLabel": "Sett automatisk pause",
   "activityAutoPauseToggleDescription": "Setter opptaket på pause når du slutter å bevege deg, og gjenopptar det når du beveger deg igjen.",
   "activityAutoPauseDelayHelperText": "Velg hvor lenge uten bevegelse det skal gå før pause.",
-  "activityAutoPauseWearOsNote": "Wear OS-appen bruker også denne innstillingen. Den setter på pause så snart du stopper, uten forsinkelsen.",
-  "activityAutoPauseAppleWatchNote": "Apple Watch-appen bruker også disse innstillingene.",
+  "activityAutoPauseWearOsNote": "Wear OS-appen bruker også denne innstillingen. Den setter på pause så snart du stopper, uten forsinkelsen. Automatisk pause fungerer bare for aktiviteter klokken støtter. En økt som allerede er i gang på klokken, beholder innstillingen den startet med.",
+  "activityAutoPauseAppleWatchNote": "Apple Watch-appen bruker også disse innstillingene. En økt som allerede er i gang på klokken, beholder innstillingen den startet med.",
   "activityAutoPauseDelayOptionLabel": "{seconds} sekunder",
+  "activityHealthHeartRateToggleLabel": "Puls fra Apple Helse",
+  "activityHealthHeartRateToggleDescription": "Tar opp puls fra enheter som AirPods Pro 3. Når du starter et opptak, avsluttes en økt som er i gang i en annen app. Brukes ikke mens en Bluetooth-pulsmåler er tilkoblet.",
+  "activityHealthHeartRateQuestionTitle": "Vil du bruke puls fra Apple Helse?",
+  "activityHealthHeartRateQuestionMessage": "Da tas pulsen opp fra enheter som AirPods Pro 3. iOS tillater det bare mens Endurain kjører en økt, og det avslutter en økt som er i gang i en annen app. Du kan endre dette senere i Innstillinger > Sensorer.",
+  "activityHealthHeartRateQuestionAccept": "Bruk puls",
+  "activityHealthHeartRateQuestionDecline": "Ikke bruk",
   "activityAutoPausedIndicator": "Automatisk pause",
   "activityPausedIndicator": "Satt på pause",
   "activityLiveActivityStale": "Åpne Endurain for å fortsette opptaket",
@@ -260,7 +267,7 @@
   "activityHistoryLoadFailed": "Kunne ikke laste inn lokale aktiviteter.",
   "activityHistoryRefresh": "Oppdater",
   "activityHistoryLocalActivities": "Lokale aktiviteter",
-  "activityHistoryEntryTitle": "{activityType} • {endedAt}",
+  "activityHistoryEntryTitle": "{activityType} • {date}",
   "activityHistoryDuration": "Varighet: {duration}",
   "activityHistoryDistance": "Distanse: {distance}",
   "activityHistoryUploadStatus": "Opplasting: {status}",
@@ -307,7 +314,7 @@
   "notConfigured": "Ikke konfigurert",
   "notLoggedIn": "Ikke pålogget",
   "serverUrl": "Server-URL",
-  "serverUrlHint": "https://eksempel.com",
+  "serverUrlHint": "eksempel.com",
   "loginDiscoveredServer": "Logger på {url}",
   "warnHttpServerUrlTitle": "Usikker tilkobling",
   "warnHttpServerUrlMessage": "Denne server-URL-en bruker vanlig HTTP. Påloggingsinformasjonen og dataene dine overføres uten kryptering. Fortsett bare hvis du forstår og godtar risikoen.",
@@ -430,7 +437,7 @@
   "healthAccessBlockedMessage": "Health Connect slutter å spørre etter at tilgang er avslått to ganger. Åpne Health Connect for å la Endurain lagre og lese treningsøkter, ruter, distanse og puls.",
   "healthAccessOpenHealthConnect": "Åpne Health Connect",
   "healthSyncNoRouteHintIos": "Utendørs treningsøkter uten GPS-rute lastes opp uten kart. Hvis Helse-appen viser en rute for en av dem, åpner du profilen din i Helse-appen, deretter Apper og tjenester, velger Endurain og slår på Treningsruter.",
-  "healthSyncHistoryAccessGuidance": "Eldre økter vises ikke fordi tilgang til tidligere data i Health Connect ikke er gitt. Tillat «Tilgang til tidligere data» for Endurain i Health Connect for å importere dem.",
+  "healthSyncHistoryAccessGuidance": "Noen eldre økter kan mangle. Hvis du ikke tillater «Tilgang til tidligere data», deler Health Connect bare økter fra 30 dager før du første gang ga Endurain tilgang, og fremover.",
   "healthSyncHistoryAccessGuidanceIos": "Eldre treningsøkter vises ikke fordi Endurain bare får lese den nyeste historikken din i Helse. For å importere dem åpner du Helse-appen, trykker på profilbildet ditt, deretter Apper og tjenester, velger Endurain og lar den lese hele historikken din.",
   "healthSyncReviewAccess": "Gjennomgå tilgang",
   "healthSyncViewAvailable": "Tilgjengelige",
@@ -622,7 +629,7 @@
   "@audioAnnouncementsSubtitle": {
     "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
   },
-  "audioAnnouncementsMasterSwitch": "Annonser aktivitetsfremgang",
+  "audioAnnouncementsMasterSwitch": "Les opp aktivitetsfremgang",
   "@audioAnnouncementsMasterSwitch": {
     "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
   },
@@ -650,7 +657,7 @@
   "@audioAnnouncementsByTime": {
     "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalDistance": "Hvert {value} {unit}",
+  "audioAnnouncementsIntervalDistance": "Hver {value} {unit}",
   "@audioAnnouncementsIntervalDistance": {
     "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
     "placeholders": {
@@ -738,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Intet tempo",
+  "audioAnnouncementsPacePerKilometer": "{value} per kilometer",
+  "audioAnnouncementsPacePerMile": "{value} per engelsk mil",
   "audioAnnouncementsSpokenLap": "Runde {lap}. Tid {duration}. Distanse {distance}. {lapMetric}."
 }

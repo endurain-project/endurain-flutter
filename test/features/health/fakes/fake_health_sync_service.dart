@@ -1,10 +1,12 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_page.dart';
+import 'package:endurain/features/health/models/health_workout_summary.dart';
 import 'package:endurain/features/health/services/health_sync_service.dart';
 
 /// In-memory fake [HealthSyncService] for controller tests.
@@ -13,7 +15,7 @@ class FakeHealthSyncService implements HealthSyncService {
   HealthAuthorizationStatus authStatus;
   List<HealthWorkout> workouts;
   int routeConsentDeniedCountValue;
-  bool olderWorkoutsUnavailableValue = false;
+  HealthHistoryLimit historyLimitValue = HealthHistoryLimit.none;
   DateTime? lastSyncAtValue;
   List<HealthImportedWorkout> importedWorkouts = const [];
   bool availableHasMore = false;
@@ -21,7 +23,6 @@ class FakeHealthSyncService implements HealthSyncService {
 
   int listImportableCallCount = 0;
   int importWorkoutsCallCount = 0;
-  int importAllCallCount = 0;
   int disconnectCallCount = 0;
   int loadAvailableCallCount = 0;
   int loadMoreAvailableCallCount = 0;
@@ -44,7 +45,7 @@ class FakeHealthSyncService implements HealthSyncService {
   int get routeConsentDeniedCount => routeConsentDeniedCountValue;
 
   @override
-  bool get olderWorkoutsUnavailable => olderWorkoutsUnavailableValue;
+  HealthHistoryLimit get historyLimit => historyLimitValue;
 
   @override
   Future<HealthSdkStatus> status() async {
@@ -58,6 +59,9 @@ class FakeHealthSyncService implements HealthSyncService {
     return authStatus;
   }
 
+  List<HealthWorkoutSummary> get _summaries =>
+      workouts.map(HealthWorkoutSummary.of).toList();
+
   @override
   Future<HealthWorkoutPage> loadAvailable({
     HealthImportRange range = HealthImportRange.defaultRange,
@@ -66,17 +70,14 @@ class FakeHealthSyncService implements HealthSyncService {
     loadAvailableCallCount++;
     listImportableCallCount++;
     lastRange = range;
-    return HealthWorkoutPage(
-      items: List.of(workouts),
-      hasMore: availableHasMore,
-    );
+    return HealthWorkoutPage(items: _summaries, hasMore: availableHasMore);
   }
 
   @override
   Future<HealthWorkoutPage> loadMoreAvailable() async {
     _maybeThrow();
     loadMoreAvailableCallCount++;
-    return HealthWorkoutPage(items: List.of(workouts), hasMore: false);
+    return HealthWorkoutPage(items: _summaries, hasMore: false);
   }
 
   @override
@@ -112,15 +113,6 @@ class FakeHealthSyncService implements HealthSyncService {
         .where((w) => ids.contains(w.sourceId) && w.isImportable)
         .length;
     workouts = workouts.where((w) => !ids.contains(w.sourceId)).toList();
-    return (imported: imported, failed: 0);
-  }
-
-  @override
-  Future<({int failed, int imported})> importAll() async {
-    _maybeThrow();
-    importAllCallCount++;
-    final imported = workouts.where((w) => w.isImportable).length;
-    workouts = workouts.where((w) => !w.isImportable).toList();
     return (imported: imported, failed: 0);
   }
 

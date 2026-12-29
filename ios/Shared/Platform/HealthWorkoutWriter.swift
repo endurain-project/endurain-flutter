@@ -40,9 +40,7 @@ enum HealthWorkoutWriter {
         if !content.events.isEmpty {
             try await builder.addWorkoutEvents(content.events)
         }
-        let samples = content.samples.filter {
-            healthStore.authorizationStatus(for: $0.quantityType) == .sharingAuthorized
-        }
+        let samples = allowed(content.samples, in: healthStore)
         if !samples.isEmpty {
             try await builder.addSamples(samples)
         }
@@ -51,6 +49,13 @@ enum HealthWorkoutWriter {
         }
         try await builder.endCollection(at: content.end)
         _ = try await builder.finishWorkout()
+    }
+
+    /// The [samples] of the types the user lets Endurain save.
+    static func allowed(_ samples: [HKQuantitySample], in healthStore: HKHealthStore) -> [HKQuantitySample] {
+        return samples.filter {
+            healthStore.authorizationStatus(for: $0.quantityType) == .sharingAuthorized
+        }
     }
 
     /// The pause and resume events of [pauses].

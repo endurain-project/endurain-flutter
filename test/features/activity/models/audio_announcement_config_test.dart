@@ -38,7 +38,8 @@ void main() {
         config.distanceUnitTemplate,
         contains(AudioAnnouncementConfig.valuePlaceholder),
       );
-      expect(config.metricUnitTemplate, contains('min/km'));
+      // The value is a duration in words, not a clock time.
+      expect(config.metricUnitTemplate, '{value} per kilometer');
       expect(config.metricLabel, l10n.activityStatPace);
     });
 

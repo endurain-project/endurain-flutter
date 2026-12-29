@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Fails when a Flutter version pin drifts from .flutter-version, the single
-# source of truth. GitHub workflow `env:` cannot read files, so the pins stay
+# source of truth, or a workflow uses the CI builder image without the shared
+# digest. GitHub workflow `env:` cannot read files, so the pins stay
 # where they are and this check keeps them equal (run by ci.yml).
 set -euo pipefail
 
@@ -33,5 +34,21 @@ check docker/flutter-build/Dockerfile '^ARG FLUTTER_(VERSION|ARCHIVE)=' 'Dockerf
 for wf in ci integration build-android-apk; do
   check ".github/workflows/$wf.yml" 'image: ghcr.io/endurain-project/endurain-flutter-ci' 'CI image'
 done
+
+# Every image build overwrites the tag, so each use must also name the digest,
+# and the same one everywhere.
+image='ghcr.io/endurain-project/endurain-flutter-ci'
+pin_hint='pin it with .github/scripts/pin_ci_image_digest.sh (see README.md)'
+uses="$(grep -nE "${image}[:@]" .github/workflows/*.yml || true)"
+unpinned="$(grep -vE "${image}:${want//./\\.}@sha256:[0-9a-f]{64} # ${want//./\\.}$" <<< "$uses" || true)"
+if [[ -n "$unpinned" ]]; then
+  echo "::error::CI image without a $want digest; $pin_hint:" >&2
+  echo "$unpinned" >&2
+  status=1
+fi
+if (( $(grep -oE '@sha256:[0-9a-f]+' <<< "$uses" | sort -u | wc -l) > 1 )); then
+  echo "::error::The workflows use different CI image digests; $pin_hint" >&2
+  status=1
+fi
 
 exit "$status"

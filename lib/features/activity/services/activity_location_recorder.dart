@@ -186,6 +186,7 @@ class ActivityRecorderStartRequest {
     this.powerDeviceId,
     this.cadenceDeviceId,
     this.autoPauseConfig = const MovementAutoPauseConfig(),
+    this.healthHeartRateEnabled = false,
   });
 
   final String localSessionId;
@@ -215,10 +216,15 @@ class ActivityRecorderStartRequest {
   /// cadence capture connect to this device; others ignore it.
   final String? cadenceDeviceId;
 
-  /// Auto-pause configuration snapshotted at recording start (see
+  /// Auto-pause configuration the recording starts with (see
   /// `AutoPauseSettingsRepository`). Recorders that support auto-pause use
   /// this to drive their movement detector; others ignore it.
   final MovementAutoPauseConfig autoPauseConfig;
+
+  /// Whether an iPhone reads heart rate from Apple Health during the
+  /// recording, which ends a workout running in another app (see
+  /// `HealthHeartRatePolicy`). Other recorders ignore it.
+  final bool healthHeartRateEnabled;
 }
 
 /// Abstraction over the platform mechanism that collects and persists location
@@ -248,13 +254,19 @@ abstract class ActivityLocationRecorder {
   /// Resumes collection, starting a new track segment.
   Future<void> resume();
 
-  /// Stops collection and marks the active session as completed.
-  Future<void> stop();
+  /// Stops collection and marks the active session as completed. Returns the
+  /// completed session, or null when there is none.
+  Future<ActiveActivitySession?> stop();
 
   /// Records a Lap press in the active session and returns the session with
   /// its laps. A press within a second of the previous mark, or adding no
   /// moving time to it, is ignored and returns the session unchanged.
   Future<ActiveActivitySession> markLap();
+
+  /// Follows [config] for the rest of the active session. Turning auto-pause
+  /// off while the recording is auto-paused resumes it, reported as
+  /// [ActivityRecorderEventType.autoResumed].
+  Future<void> updateAutoPause(MovementAutoPauseConfig config);
 
   /// Cancels collection and clears the active session and its points.
   Future<void> discard();

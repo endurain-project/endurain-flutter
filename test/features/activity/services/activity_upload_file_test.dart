@@ -159,4 +159,15 @@ void main() {
       expect(built.listSync(), isEmpty);
     },
   );
+
+  test('deletes the files an interrupted upload left behind', () async {
+    // Never released, as when the app closes during the upload.
+    final left = await files.prepare(await stored(laps: laps), repository);
+    expect(File(left.path).existsSync(), isTrue);
+
+    await files.deleteAll();
+
+    expect(temporaryDirectory.listSync(), isEmpty);
+    await files.deleteAll();
+  });
 }

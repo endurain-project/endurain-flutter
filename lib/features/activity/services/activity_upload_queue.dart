@@ -82,15 +82,23 @@ class ActivityUploadQueue {
     };
   }
 
-  /// Whether [record] failed transiently and its persisted backoff has not
-  /// elapsed. Only uploads wait: finishing an uploaded record is not paced by
-  /// an upload backoff.
+  /// Whether the upload of [record] still has to wait. Only uploads wait:
+  /// finishing an uploaded record is not paced by an upload backoff.
   /// A manual retry calls the upload service directly and so ignores it.
   bool _isBackingOff(LocalActivityRecord record) {
-    final next = record.nextUploadAttemptAt;
+    final next = _nextAttemptAt(record);
     return record.uploadStatus != LocalActivityUploadStatus.uploaded &&
         next != null &&
         next.isAfter(_now());
+  }
+
+  /// The later of the end of [record]'s persisted backoff after a transient
+  /// failure and of the wait its server asked for; null without either.
+  DateTime? _nextAttemptAt(LocalActivityRecord record) {
+    final own = record.nextUploadAttemptAt;
+    final server = _uploadService.serverWaitUntil(record.connectionOrigin);
+    if (own == null || server == null) return own ?? server;
+    return server.isAfter(own) ? server : own;
   }
 
   final LocalActivityRepository _repository;
@@ -122,8 +130,10 @@ class ActivityUploadQueue {
   Stream<void> get onDrainCompleted => _drainCompletedController.stream;
 
   /// Re-attempts every locally-stored activity whose upload has not yet
-  /// succeeded. Best-effort: a failure on one record does not stop the others,
-  /// and each record keeps its persisted `failed` status for the UI.
+  /// succeeded. Best-effort: a failure that may concern only that record does
+  /// not stop the others, and each record keeps its persisted `failed` status
+  /// for the UI. A failure every other upload would share ends the uploads of
+  /// this drain.
   ///
   /// Single-flight: a concurrent call returns the in-progress future.
   Future<void> drain() => _drainFlight.run();
@@ -215,10 +225,12 @@ class ActivityUploadQueue {
           DiagnosticsEvents.activityUploadQueueRecordFailed,
           details: {'id': record.id, ...diagnosticErrorDetails(error)},
         );
-        // A lost session or an older server fails every remaining upload the
-        // same way; those records stay retryable and drain after the next
-        // sign-in or server update.
-        if (ActivityUploadFailures.blocksEveryUpload(error)) {
+        // A lost session, an older server or one that is down fails every
+        // remaining upload the same way; those records stay retryable and
+        // drain after the next sign-in, the server update or the retry of
+        // this record.
+        if (ActivityUploadFailures.blocksEveryUpload(error) ||
+            ActivityUploadFailures.isServerWide(error)) {
           uploadsBlocked = true;
         }
       }
@@ -237,8 +249,8 @@ class ActivityUploadQueue {
     );
   }
 
-  /// Arms the single retry timer for the earliest future `next_attempt_at`
-  /// among the active profile's [records] that are waiting out a backoff.
+  /// Arms the single retry timer for the earliest future [_nextAttemptAt]
+  /// among the active profile's [records] whose upload has to wait.
   /// Only reached after the configuration, authorization and profile gates of
   /// [_drain] passed, so a signed-out app never schedules a retry.
   void _scheduleRetry(
@@ -255,7 +267,7 @@ class ActivityUploadQueue {
     final now = _now();
     DateTime? earliest;
     for (final record in scoped) {
-      final next = record.nextUploadAttemptAt;
+      final next = _nextAttemptAt(record);
       final waiting =
           record.uploadStatus != LocalActivityUploadStatus.uploaded &&
           next != null &&

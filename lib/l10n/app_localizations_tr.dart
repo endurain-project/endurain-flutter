@@ -160,7 +160,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorHealthReadFailed => 'Sağlık verileri okunamadı';
 
   @override
-  String get errorHealthSaveFailed => 'Antrenman sağlığa kaydedilemedi';
+  String get errorHealthSaveFailed =>
+      'Antrenman Sağlık verilerine kaydedilemedi';
 
   @override
   String get errorLoginError => 'Oturum açılamadı';
@@ -271,6 +272,9 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get errorSecureStorageWriteFailed =>
       'Güvenli depolamaya yazılamıyor. Cihaz depolamanız kullanılamıyor olabilir.';
+
+  @override
+  String get errorSettingSaveFailed => 'Bu ayar kaydedilemedi';
 
   @override
   String get errorUnexpectedResponseFormat =>
@@ -779,7 +783,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get activityTypeAlpineSki => 'Alp kayağı';
 
   @override
-  String get activityTypeNordicSki => 'Kayakla kros';
+  String get activityTypeNordicSki => 'Kayaklı koşu';
 
   @override
   String get activityTypeSnowboard => 'Snowboard';
@@ -872,16 +876,37 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Wear OS uygulaması da bu ayarı kullanır. Durduğunuz anda, gecikme olmadan duraklatır.';
+      'Wear OS uygulaması da bu ayarı kullanır. Durduğunuz anda, gecikme olmadan duraklatır. Otomatik duraklatma yalnızca saatin desteklediği etkinliklerde çalışır. Saatte zaten devam eden bir antrenman, başladığı ayarı korur.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Apple Watch uygulaması da bu ayarları kullanır.';
+      'Apple Watch uygulaması da bu ayarları kullanır. Saatte zaten devam eden bir antrenman, başladığı ayarı korur.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds saniye';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel => 'Apple Sağlık\'tan nabız';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'AirPods Pro 3 gibi aygıtlardan nabzı kaydeder. Bu durumda kayıt başlatmak, başka bir uygulamada devam eden antrenmanı bitirir. Bluetooth nabız sensörü bağlıyken kullanılmaz.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Apple Sağlık\'taki nabız kullanılsın mı?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Böylece AirPods Pro 3 gibi aygıtlardan nabız kaydedilir. iOS buna yalnızca Endurain bir antrenman yürütürken izin verir ve bu, başka bir uygulamada devam eden antrenmanı bitirir. Bunu daha sonra Ayarlar > Sensörler bölümünden değiştirebilirsiniz.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Nabzı kullan';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Kullanma';
 
   @override
   String get activityAutoPausedIndicator => 'Otomatik duraklatıldı';
@@ -961,8 +986,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Yerel etkinlikler';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1200,7 +1225,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get serverProtocol => 'Protokol';
 
   @override
-  String get serverUrlHint => 'https://ornek.com';
+  String get serverUrlHint => 'ornek.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1474,7 +1499,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Health Connect\'te geçmiş verilere erişim izni verilmediği için eski antrenmanlar gösterilmiyor. İçe aktarmak için Health Connect\'te Endurain\'e \"Geçmiş verilere erişim\" izni verin.';
+      'Bazı eski antrenmanlar eksik olabilir. \"Geçmiş verilere erişim\" izni vermezseniz Health Connect yalnızca Endurain\'e ilk kez erişim verdiğiniz tarihten 30 gün öncesinden itibaren olan antrenmanları paylaşır.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1509,11 +1534,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthSaveToggleDescriptionIos =>
-      'Bu iPhone\'da kaydettiğin her antrenman rotası, mesafesi ve nabzıyla birlikte Apple Sağlık\'a eklenir. Apple Watch kendi antrenmanlarını kendisi kaydeder.';
+      'Bu iPhone\'da kaydettiğiniz her antrenman rotası, mesafesi ve nabzıyla birlikte Apple Sağlık\'a eklenir. Apple Watch kendi antrenmanlarını kendisi kaydeder.';
 
   @override
   String get healthSaveToggleDescriptionAndroid =>
-      'Bu telefonda veya Wear OS saatinde kaydettiğin her antrenman rotası, mesafesi ve nabzıyla birlikte Health Connect\'e eklenir.';
+      'Bu telefonda veya Wear OS saatinizde kaydettiğiniz her antrenman rotası, mesafesi ve nabzıyla birlikte Health Connect\'e eklenir.';
 
   @override
   String get healthSaveAccessMissing =>
@@ -1765,7 +1790,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Mesafe, süre, tempo veya hız hakkında sesli güncellemeler';
 
   @override
-  String get audioAnnouncementsMasterSwitch => 'Aktivite ilerlemesini duyur';
+  String get audioAnnouncementsMasterSwitch => 'Etkinlik ilerlemesini duyur';
 
   @override
   String get audioAnnouncementsMasterSwitchSubtitle =>
@@ -1808,7 +1833,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get audioAnnouncementsPreviewUnavailable =>
-      'Anons önizlemesi bu cihazda kullanılamıyor';
+      'Duyuru önizlemesi bu cihazda kullanılamıyor';
 
   @override
   String get audioAnnouncementsAppliesNextRecording =>
@@ -1906,6 +1931,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Tempo yok';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return 'kilometre başına $value';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return 'mil başına $value';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

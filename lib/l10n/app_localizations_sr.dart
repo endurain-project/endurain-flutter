@@ -282,6 +282,9 @@ class AppLocalizationsSr extends AppLocalizations {
       'Није могуће уписивати у безбедно складиште. Складиште уређаја можда није доступно.';
 
   @override
+  String get errorSettingSaveFailed => 'Није могуће сачувати ово подешавање';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Сервер је вратио неочекивани одговор';
 
@@ -674,7 +677,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get activityStatDuration => 'Време';
 
   @override
-  String get activityStatElapsedTime => 'Proteklo vreme';
+  String get activityStatElapsedTime => 'Протекло време';
 
   @override
   String get activityStatSpeed => 'Брзина';
@@ -882,11 +885,11 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Апликација за Wear OS такође користи ово подешавање. Паузира чим станете, без одлагања.';
+      'Апликација за Wear OS такође користи ово подешавање. Паузира чим станете, без одлагања. Аутоматска пауза ради само за активности које сат подржава. Тренинг који је већ у току на сату задржава подешавање са којим је почео.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Апликација за Apple Watch такође користи ова подешавања.';
+      'Апликација за Apple Watch такође користи ова подешавања. Тренинг који је већ у току на сату задржава подешавање са којим је почео.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
@@ -899,6 +902,27 @@ class AppLocalizationsSr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel => 'Пулс из Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Снима пулс са уређаја као што су AirPods Pro 3. Покретање снимања тада завршава тренинг који је у току у другој апликацији. Не користи се док је повезан Bluetooth сензор пулса.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Користити пулс из Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Тако се снима пулс са уређаја као што су AirPods Pro 3. iOS то дозвољава само док је у Endurain-у тренинг у току, а то завршава тренинг у другој апликацији. Касније то можете променити у Подешавања > Сензори.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Користи пулс';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Не користи';
 
   @override
   String get activityAutoPausedIndicator => 'Аутоматски паузирано';
@@ -986,8 +1010,8 @@ class AppLocalizationsSr extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Локалне активности';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1227,7 +1251,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get serverProtocol => 'Протокол';
 
   @override
-  String get serverUrlHint => 'https://primer.com';
+  String get serverUrlHint => 'primer.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1508,7 +1532,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Старији тренинзи се не приказују јер у Health Connect-у није одобрен приступ претходним подацима. Да бисте их увезли, дозволите „Приступ претходним подацима” за Endurain у Health Connect-у.';
+      'Неки старији тренинзи можда недостају. Ако не дозволите „Приступ претходним подацима”, Health Connect дели само тренинге од 30 дана пре него што сте Endurain-у први пут дали приступ.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1702,7 +1726,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get diagnosticsRemoteEnableSubtitle =>
-      'Шаљи извештаје о падовима и грешкама на дијагностички сервер. Независно је од локалне дијагностике; можеш укључити обоје, једно или ништа.';
+      'Шаљи извештаје о падовима и грешкама на дијагностички сервер. Независно је од локалне дијагностике; можете укључити обоје, једно или ништа.';
 
   @override
   String get diagnosticsRemoteActive => 'Извештаји о падовима се шаљу';
@@ -1940,6 +1964,16 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Нема темпа';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value по километру';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value по миљи';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

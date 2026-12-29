@@ -117,6 +117,8 @@ class SignInFlow {
           'password': password,
           'code_challenge': pkce.challenge,
           'code_challenge_method': 'S256',
+          // Only this step takes it; the later ones refuse unknown fields.
+          'app_id': ApiConstants.appId,
         },
         failureCode: AppErrorCode.loginFailed,
       );

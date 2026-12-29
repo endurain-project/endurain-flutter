@@ -82,6 +82,48 @@ void main() {
     expect(find.text(l10n.endurainTrademarkNotice), findsOneWidget);
   });
 
+  testWidgets('SettingsScreen keeps its entries reachable with large text', (
+    tester,
+  ) async {
+    // What the signed-out banner leaves of an iPhone screen at the largest
+    // text size.
+    await tester.binding.setSurfaceSize(const Size(402, 260));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final localeController = buildLocaleController();
+    addTearDown(localeController.dispose);
+
+    await tester.pumpWidget(
+      AdaptiveApp(
+        title: 'Test',
+        home: SettingsScreen(
+          destinations: placeholderSettingsDestinations(),
+          healthSyncEnabled: true,
+          isGuest: true,
+          controller: buildSettingsController(),
+          localeController: localeController,
+          urlLauncherService: FakeUrlLauncherService(launched: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final signIn = find.text(l10n.signInConnectServer);
+    await tester.ensureVisible(signIn);
+    await tester.pump();
+    expect(signIn.hitTestable(), findsOneWidget);
+    // Far past the end, where the notice is.
+    await tester.drag(find.byType(ListView), const Offset(0, -20000));
+    await tester.pumpAndSettle();
+    // Taller than the screen at this size; its last line is what counts.
+    expect(
+      tester.getBottomLeft(find.text(l10n.endurainTrademarkNotice)).dy,
+      lessThanOrEqualTo(260),
+    );
+  });
+
   testWidgets('SettingsScreen flags a plain HTTP server as not secure', (
     tester,
   ) async {

@@ -8,8 +8,10 @@ import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
+import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../helpers/active_activity_session_x.dart';
 import '../../../helpers/geolocator_activity_location_recorder.dart';
 import '../../../helpers/in_memory_active_activity_store.dart';
 import '../../../helpers/recording_location_platform_adapter.dart';
@@ -168,7 +170,12 @@ void main() {
       });
 
       test('recovers a completed session for durable finalization', () async {
-        store.session = storedSession(ActiveActivityStatus.completed);
+        final pause = (
+          start: DateTime.utc(2026, 6, 3, 9, 1),
+          end: DateTime.utc(2026, 6, 3, 9, 2),
+        );
+        store.session = storedSession(ActiveActivityStatus.completed)
+            .copyWith(pauses: [pause]);
         await store.appendPoints([_point(segmentIndex: 0, latitude: 41.0)]);
         final service = buildService();
         addTearDown(service.dispose);
@@ -176,6 +183,7 @@ void main() {
         expect(await service.recoverActiveSession(), isTrue);
         expect(service.state.status, ActivityRecordingStatus.completed);
         expect(service.localSessionId, 'session_1');
+        expect(service.state.pauses, [pause]);
         expect(service.state.track.pointCount, 1);
         expect(store.session, isNotNull);
       });
@@ -351,12 +359,16 @@ class _StoreBackedRecorder implements ActivityLocationRecorder {
   Future<void> resume() async {}
 
   @override
-  Future<void> stop() async {
+  Future<ActiveActivitySession?> stop() async {
     stopCount += 1;
+    return _session;
   }
 
   @override
   Future<ActiveActivitySession> markLap() async => _session!;
+
+  @override
+  Future<void> updateAutoPause(MovementAutoPauseConfig config) async {}
 
   @override
   Future<void> discard() async {

@@ -88,7 +88,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get errorLocalDataFromNewerAppVersion =>
-      'Aquestes dades les ha desat una versió més nova d\'Endurain. Actualitza l\'aplicació per obrir-les.';
+      'Aquestes dades les ha desat una versió més nova d\'Endurain. Actualitzeu l\'aplicació per obrir-les.';
 
   @override
   String get errorAccountDeletionAlreadyPending =>
@@ -212,7 +212,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get errorMfaSessionMissing =>
-      'S\'ha perdut la sessió d\'inici de sessió. Torna a iniciar la sessió.';
+      'S\'ha perdut la sessió d\'inici de sessió. Torneu a iniciar la sessió.';
 
   @override
   String get errorSsoCallbackFailed =>
@@ -287,6 +287,10 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get errorSecureStorageWriteFailed =>
       'No es pot escriure a l\'emmagatzematge segur. És possible que l\'emmagatzematge del dispositiu no estigui disponible.';
+
+  @override
+  String get errorSettingSaveFailed =>
+      'No s\'ha pogut desar aquesta configuració';
 
   @override
   String get errorUnexpectedResponseFormat =>
@@ -893,16 +897,38 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'L\'app de Wear OS també fa servir aquest ajust. Es posa en pausa tan bon punt t\'atures, sense l\'espera.';
+      'L\'app de Wear OS també fa servir aquest ajust. Es posa en pausa tan bon punt us atureu, sense l\'espera. La pausa automàtica només funciona amb les activitats que el rellotge admet. Un entrenament ja iniciat al rellotge manté l\'ajust amb què va començar.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'L\'app de l\'Apple Watch també fa servir aquests ajustos.';
+      'L\'app de l\'Apple Watch també fa servir aquests ajustos. Un entrenament ja iniciat al rellotge manté l\'ajust amb què va començar.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds segons';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel =>
+      'Freqüència cardíaca d\'Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Enregistra la freqüència cardíaca de dispositius com els AirPods Pro 3. En iniciar un enregistrament s\'acaba l\'entrenament en curs en una altra app. No s\'utilitza mentre hi ha connectat un sensor de freqüència cardíaca Bluetooth.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Voleu fer servir la freqüència cardíaca d\'Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Això enregistra la freqüència cardíaca de dispositius com els AirPods Pro 3. iOS només ho permet mentre Endurain executa un entrenament, cosa que acaba qualsevol entrenament en curs en una altra app. Ho podeu canviar més endavant a Configuració > Sensors.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Fes-la servir';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'No la facis servir';
 
   @override
   String get activityAutoPausedIndicator => 'En pausa automàtica';
@@ -985,8 +1011,8 @@ class AppLocalizationsCa extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Activitats locals';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1230,7 +1256,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get serverProtocol => 'Protocol del servidor';
 
   @override
-  String get serverUrlHint => 'https://exemple.com';
+  String get serverUrlHint => 'exemple.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1297,7 +1323,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get privacyPolicy => 'Política de privadesa';
 
   @override
-  String get privacyPolicySubtitle => 'Com gestiona Endurain les teves dades';
+  String get privacyPolicySubtitle => 'Com gestiona Endurain les vostres dades';
 
   @override
   String get openLinkFailed => 'No s\'ha pogut obrir l\'enllaç';
@@ -1511,7 +1537,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'No es mostren els entrenaments més antics perquè no s\'ha concedit l\'accés a les dades anteriors a Health Connect. Permeteu «Accés a dades anteriors» per a Endurain a Health Connect per importar-los.';
+      'És possible que faltin alguns entrenaments més antics. Si no permeteu «Accés a dades anteriors», Health Connect només comparteix els entrenaments a partir de 30 dies abans de donar accés a l\'Endurain per primera vegada.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1546,11 +1572,11 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get healthSaveToggleDescriptionIos =>
-      'Cada entrenament que enregistres en aquest iPhone s\'afegeix a Apple Health, amb la ruta, la distància i la freqüència cardíaca. L\'Apple Watch desa els seus propis entrenaments.';
+      'Cada entrenament que enregistreu en aquest iPhone s\'afegeix a Apple Health, amb la ruta, la distància i la freqüència cardíaca. L\'Apple Watch desa els seus propis entrenaments.';
 
   @override
   String get healthSaveToggleDescriptionAndroid =>
-      'Cada entrenament que enregistres en aquest telèfon o al rellotge Wear OS s\'afegeix a Health Connect, amb la ruta, la distància i la freqüència cardíaca.';
+      'Cada entrenament que enregistreu en aquest telèfon o al rellotge Wear OS s\'afegeix a Health Connect, amb la ruta, la distància i la freqüència cardíaca.';
 
   @override
   String get healthSaveAccessMissing =>
@@ -1796,7 +1822,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get errorTooManyRedirects =>
-      'El servidor ha redirigit massa vegades. Comprova l\'adreça del servidor.';
+      'El servidor ha redirigit massa vegades. Comproveu l\'adreça del servidor.';
 
   @override
   String get audioAnnouncementsTitle => 'Anuncis de veu';
@@ -1904,7 +1930,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get recordingScreenSettingsDescription =>
-      'Tria la vista amb què comença una gravació nova. Pots canviar entre les estadístiques i el mapa en qualsevol moment; canviar no modifica aquest ajust.';
+      'Trieu la vista amb què comença un enregistrament nou. Podeu canviar entre les estadístiques i el mapa en qualsevol moment; canviar no modifica aquest ajust.';
 
   @override
   String get splitSettingsTitle => 'Parcials';
@@ -1914,7 +1940,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get splitSettingsDescription =>
-      'Els parcials es mostren mentre graves i els anuncis es diuen al final de cadascun.';
+      'Els parcials es mostren mentre enregistreu i els anuncis es diuen al final de cadascun.';
 
   @override
   String get favoriteActivitiesSettingsTitle => 'Activitats preferides';
@@ -1925,7 +1951,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get favoriteActivitiesSettingsDescription =>
-      'Aquestes quatre activitats es mostren primer quan tries una activitat, a l\'aplicació i al rellotge. Les altres són a Més activitats.';
+      'Aquestes quatre activitats es mostren primer quan trieu una activitat, a l\'aplicació i al rellotge. Les altres són a Més activitats.';
 
   @override
   String favoriteActivitiesSlot(int position) {
@@ -1934,7 +1960,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get audioAnnouncementsSplitNote =>
-      'Els anuncis es diuen al final de cada parcial. Defineix-ne la durada a Parcials.';
+      'Els anuncis es diuen al final de cada parcial. Definiu-ne la durada a Parcials.';
 
   @override
   String get recordingViewMap => 'Mapa';
@@ -1951,6 +1977,16 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Sense ritme';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value per quilòmetre';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value per milla';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

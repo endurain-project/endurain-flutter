@@ -286,6 +286,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'écrire dans le stockage sécurisé. Le stockage de l\'appareil est peut-être indisponible.';
 
   @override
+  String get errorSettingSaveFailed => 'Impossible d\'enregistrer ce réglage';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Le serveur a renvoyé une réponse inattendue';
 
@@ -587,14 +590,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Si cette adresse attend sa vérification, un nouvel e-mail est en route.';
 
   @override
-  String get activityDiscard => 'Ignorer';
+  String get activityDiscard => 'Supprimer';
 
   @override
   String get activityDiscardConfirmMessage =>
       'Cela supprimera les points enregistrés de cette activité.';
 
   @override
-  String get activityDiscardConfirmTitle => 'Ignorer l\'activité ?';
+  String get activityDiscardConfirmTitle => 'Supprimer l\'activité ?';
 
   @override
   String get activityLocationPermissionDenied =>
@@ -723,7 +726,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get activityStopConfirmMessage =>
-      'Choisissez de conserver cet enregistrement ou de l\'ignorer.';
+      'Choisissez de conserver cet enregistrement ou de le supprimer.';
 
   @override
   String get activityStopConfirmTitle => 'Terminer l\'activité ?';
@@ -891,16 +894,38 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'L\'app Wear OS utilise aussi ce réglage. Elle se met en pause dès que vous vous arrêtez, sans le délai.';
+      'L\'app Wear OS utilise aussi ce réglage. Elle se met en pause dès que vous vous arrêtez, sans le délai. La pause automatique ne fonctionne que pour les activités prises en charge par la montre. Un entraînement déjà en cours sur la montre garde le réglage avec lequel il a commencé.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'L\'app Apple Watch utilise aussi ces réglages.';
+      'L\'app Apple Watch utilise aussi ces réglages. Un entraînement déjà en cours sur la montre garde le réglage avec lequel il a commencé.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds secondes';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel =>
+      'Fréquence cardiaque d\'Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Enregistre la fréquence cardiaque d\'appareils comme les AirPods Pro 3. Démarrer un enregistrement met alors fin à l\'entraînement en cours dans une autre app. Non utilisée tant qu\'un capteur de fréquence cardiaque Bluetooth est connecté.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Utiliser la fréquence cardiaque d\'Apple Health ?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'La fréquence cardiaque d\'appareils comme les AirPods Pro 3 est alors enregistrée. iOS ne le permet que pendant un entraînement dans Endurain, ce qui met fin à tout entraînement en cours dans une autre app. Vous pourrez changer ce choix dans Réglages > Capteurs.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Utiliser';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Ne pas utiliser';
 
   @override
   String get activityAutoPausedIndicator => 'En pause automatique';
@@ -982,8 +1007,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Activités locales';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1226,7 +1251,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get serverProtocol => 'Protocole';
 
   @override
-  String get serverUrlHint => 'https://exemple.com';
+  String get serverUrlHint => 'exemple.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1508,7 +1533,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Les entraînements plus anciens ne s\'affichent pas, car l\'accès aux données passées n\'a pas été accordé dans Health Connect. Autorisez « Accès aux données passées » pour Endurain dans Health Connect pour les importer.';
+      'Certains entraînements plus anciens peuvent manquer. Si vous n\'autorisez pas « Accès aux données passées », Health Connect ne partage que les entraînements à partir de 30 jours avant votre première autorisation d\'accès pour Endurain.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1707,7 +1732,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diagnosticsRemoteEnableSubtitle =>
-      'Envoyer les rapports de plantage et d\'erreur à un serveur de diagnostic. C\'est indépendant des diagnostics locaux; vous pouvez activer les deux, l\'un ou aucun.';
+      'Envoyer les rapports de plantage et d\'erreur à un serveur de diagnostic. C\'est indépendant des diagnostics locaux ; vous pouvez activer les deux, l\'un ou aucun.';
 
   @override
   String get diagnosticsRemoteActive => 'Les rapports de plantage sont envoyés';
@@ -1829,7 +1854,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String audioAnnouncementsIntervalDistance(String value, String unit) {
-    return 'Toutes les $value $unit';
+    return 'Tous les $value $unit';
   }
 
   @override
@@ -1948,6 +1973,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Pas d\'allure';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value par kilomètre';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value par mile';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

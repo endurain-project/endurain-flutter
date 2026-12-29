@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_crash_reporter.dart';
 import '../../../helpers/fake_preferences_store.dart';
+import '../../../helpers/setting_save_failure.dart';
 
 void main() {
   const managedDsn = 'https://managed-key@diagnostics.endurain.com/1';
@@ -101,6 +102,33 @@ void main() {
       expect(subject.isEnabled, isFalse);
       expect(subject.isActive, isFalse);
       expect(reporter.stopCount, greaterThanOrEqualTo(1));
+    });
+
+    test('keeps reporting and throws when turning it off fails', () async {
+      final prefs = FakePreferencesStore();
+      final reporter = FakeCrashReporter();
+      final subject = service(reporter, prefs: prefs, defaultDsn: managedDsn);
+      await subject.setEnabled(true);
+      prefs.failWrites = true;
+
+      await expectLater(subject.setEnabled(false), throwsSettingSaveFailed);
+
+      // It would be on again after a restart, so it must not look off.
+      expect(subject.isEnabled, isTrue);
+      expect(subject.isActive, isTrue);
+    });
+
+    test('stays off and throws when turning it on fails', () async {
+      final prefs = FakePreferencesStore()..failWrites = true;
+      final reporter = FakeCrashReporter();
+      final subject = service(reporter, prefs: prefs, defaultDsn: managedDsn);
+
+      await expectLater(subject.setEnabled(true), throwsSettingSaveFailed);
+      await subject.recordError(StateError('boom'), StackTrace.current);
+
+      expect(subject.isEnabled, isFalse);
+      expect(reporter.starts, isEmpty);
+      expect(reporter.captures, isEmpty);
     });
 
     test('persists the opt-in across instances', () async {

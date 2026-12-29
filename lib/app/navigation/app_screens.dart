@@ -1,6 +1,8 @@
 import 'package:endurain/app/app_services.dart';
 import 'package:endurain/features/activity/controllers/auto_pause_settings_controller.dart';
+import 'package:endurain/features/activity/controllers/health_heart_rate_settings_controller.dart';
 import 'package:endurain/features/activity/controllers/recording_screen_settings_controller.dart';
+import 'package:endurain/features/activity/controllers/recording_start_controller.dart';
 import 'package:endurain/features/activity/controllers/start_countdown_settings_controller.dart';
 import 'package:endurain/features/activity/screens/activity_details_screen.dart';
 import 'package:endurain/features/activity/screens/activity_history_screen.dart';
@@ -11,6 +13,7 @@ import 'package:endurain/features/activity/screens/recording_screen_settings_scr
 import 'package:endurain/features/activity/screens/split_settings_screen.dart';
 import 'package:endurain/features/activity/screens/start_countdown_settings_screen.dart';
 import 'package:endurain/features/activity/widgets/activity_recording_overlay.dart';
+import 'package:endurain/features/activity/widgets/health_heart_rate_setting.dart';
 import 'package:endurain/features/auth/controllers/account_deletion_controller.dart';
 import 'package:endurain/features/auth/controllers/auth_session_controller.dart';
 import 'package:endurain/features/auth/controllers/login_controller.dart';
@@ -72,8 +75,12 @@ class AppScreens {
             controller: controller,
             trailingReservedWidth: trailingReservedWidth,
             docked: docked,
-            startCountdownSettings: activity.startCountdownSettings,
-            startCountdownPlatform: activity.startCountdownPlatform,
+            createStartController: () => RecordingStartController(
+              recording: controller,
+              countdownSettings: activity.startCountdownSettings,
+              platform: activity.startCountdownPlatform,
+              healthHeartRate: activity.healthHeartRate,
+            ),
             readAudioAnnouncementSettings: () =>
                 activity.audioAnnouncementSettingsController.settings,
             readSplitSettings: () => activity.splitSettingsController.settings,
@@ -165,7 +172,6 @@ class AppScreens {
     return ActivityHistoryScreen(
       urlLauncher: _services.infra.urlLauncher,
       createController: _services.createLocalActivityHistoryController,
-      uploadQueue: _services.activity.uploadQueue,
       mapSettingsRepository: _services.createMapSettingsRepository(),
     );
   }
@@ -251,7 +257,10 @@ class AppScreens {
       autoPause: (context) => AutoPauseSettingsScreen(
         createController: () => AutoPauseSettingsController(
           repository: activity.autoPauseSettings,
-          onSaved: _services.watch.companion.publishSettings,
+          onSaved: () async {
+            await activity.recordingController.applyAutoPauseSettings();
+            await _services.watch.companion.publishSettings();
+          },
         ),
       ),
       recordingScreen: (context) => RecordingScreenSettingsScreen(
@@ -273,6 +282,11 @@ class AppScreens {
         powerService: sensors.power,
         cadenceService: sensors.cadence,
         openAppSettings: infra.location.openAppSettings,
+        heartRateSetting: HealthHeartRateSetting(
+          createController: () => HealthHeartRateSettingsController(
+            policy: activity.healthHeartRate,
+          ),
+        ),
       ),
       health: healthAccess,
       healthSync: healthSync,

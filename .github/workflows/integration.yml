@@ -17,6 +17,9 @@ on:
       - "pubspec.lock"
       - ".github/workflows/integration.yml"
       - ".github/actions/**"
+      - ".github/scripts/run_device_tests.sh"
+      - ".github/scripts/check_docs_only.sh"
+      - ".github/workflows/changed-files.yml"
 
 env:
   # Source of truth: .flutter-version (checked by ci.yml).
@@ -32,8 +35,19 @@ permissions:
   packages: read
 
 jobs:
+  # Skips the jobs below when a push only changed documentation. The path filter
+  # above compares the whole pull request, so it cannot.
+  changes:
+    uses: ./.github/workflows/changed-files.yml
+    permissions:
+      actions: read
+      contents: read
+
   android-integration:
     name: Android emulator smoke test
+    needs: changes
+    # Runs too when the changed files could not be read.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -41,7 +55,7 @@ jobs:
       # defines ANDROID_SDK_ROOT, which leaves the emulator path "undefined".
       ANDROID_HOME: /opt/android-sdk
     container:
-      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3
+      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3@sha256:613888f257ae1ef2f0f8f30f0706f048e3d7f6c17cea682aaf090d2f16bbd4f3 # 3.50.3
       options: --device /dev/kvm
     steps:
       - name: Checkout code
@@ -79,4 +93,4 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: flutter test integration_test
+          script: .github/scripts/run_device_tests.sh android emulator-5554

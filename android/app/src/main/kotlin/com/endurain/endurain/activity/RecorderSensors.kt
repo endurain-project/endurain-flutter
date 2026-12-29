@@ -1,6 +1,11 @@
 package com.endurain.endurain.activity
 
+import android.bluetooth.BluetoothAdapter
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
 import java.util.Date
 
 /**
@@ -8,8 +13,9 @@ import java.util.Date
  * active session, so their latest readings can be stamped onto points inside
  * the same foreground service that owns GPS. Each reading also goes to Flutter
  * as it arrives, so the live values keep up while no point is stored (e.g.
- * while standing still). Started and stopped from the recorder thread; the
- * readings themselves are `@Volatile` in the clients.
+ * while standing still). Started and stopped from the recorder thread, which
+ * also tells the clients when Bluetooth is turned off or on; the readings
+ * themselves are `@Volatile` in the clients.
  */
 internal class RecorderSensors(
     private val context: Context,
@@ -19,6 +25,21 @@ internal class RecorderSensors(
     private var heartRateClient: HeartRateGattClient? = null
     private var powerClient: CyclingPowerGattClient? = null
     private var cadenceClient: CadenceGattClient? = null
+
+    private val clients: List<BleNotifyClient>
+        get() = listOfNotNull(heartRateClient, powerClient, cadenceClient)
+
+    private val bluetoothReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)) {
+                BluetoothAdapter.STATE_TURNING_OFF,
+                BluetoothAdapter.STATE_OFF,
+                -> clients.forEach { it.onBluetoothOff() }
+                BluetoothAdapter.STATE_ON -> clients.forEach { it.onBluetoothOn() }
+            }
+        }
+    }
+    private var isFollowingBluetooth = false
 
     val heartRateBpm: Int?
         get() = heartRateClient?.latestBpm
@@ -32,20 +53,36 @@ internal class RecorderSensors(
     /** (Re)connects to the sensors bound in [session], if any. */
     fun start(session: ActiveActivitySessionData?) {
         stop()
-        if (session == null) return
+        if (session == null || !session.hasAnySensorBinding()) return
+        // Before connecting, so no change falls between the two.
+        followBluetooth()
         fun reporter(kind: String): (Int) -> Unit = { report(session.localSessionId, kind, it) }
         session.heartRateDeviceId?.takeIf { it.isNotEmpty() }?.let { deviceId ->
-            heartRateClient = HeartRateGattClient(context, reporter(RecordedSensorSampleData.KIND_HEART_RATE))
+            heartRateClient = HeartRateGattClient(context, worker.looper, reporter(RecordedSensorSampleData.KIND_HEART_RATE))
                 .also { it.start(deviceId) }
         }
         session.powerDeviceId?.takeIf { it.isNotEmpty() }?.let { deviceId ->
-            powerClient = CyclingPowerGattClient(context, reporter(RecordedSensorSampleData.KIND_POWER))
+            powerClient = CyclingPowerGattClient(context, worker.looper, reporter(RecordedSensorSampleData.KIND_POWER))
                 .also { it.start(deviceId) }
         }
         session.cadenceDeviceId?.takeIf { it.isNotEmpty() }?.let { deviceId ->
-            cadenceClient = CadenceGattClient(context, reporter(RecordedSensorSampleData.KIND_CADENCE))
+            cadenceClient = CadenceGattClient(context, worker.looper, reporter(RecordedSensorSampleData.KIND_CADENCE))
                 .also { it.start(deviceId) }
         }
+    }
+
+    private fun followBluetooth() {
+        // Exported, because Bluetooth runs under its own user id and would not
+        // reach the receiver otherwise; only the system may send this action.
+        ContextCompat.registerReceiver(
+            context,
+            bluetoothReceiver,
+            IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED),
+            null,
+            worker.handler,
+            ContextCompat.RECEIVER_EXPORTED,
+        )
+        isFollowingBluetooth = true
     }
 
     /**
@@ -66,11 +103,13 @@ internal class RecorderSensors(
     }
 
     fun stop() {
-        heartRateClient?.stop()
+        if (isFollowingBluetooth) {
+            context.unregisterReceiver(bluetoothReceiver)
+            isFollowingBluetooth = false
+        }
+        clients.forEach { it.stop() }
         heartRateClient = null
-        powerClient?.stop()
         powerClient = null
-        cadenceClient?.stop()
         cadenceClient = null
     }
 }

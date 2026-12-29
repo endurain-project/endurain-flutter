@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
@@ -153,6 +154,38 @@ void main() {
       expect(args['autoPauseDelaySeconds'], 20);
     });
 
+    test('sends a changed auto-pause configuration', () async {
+      await channel.updateAutoPause(
+        const MovementAutoPauseConfig(
+          enabled: true,
+          pauseDelay: Duration(seconds: 20),
+        ),
+      );
+
+      expect(calls.single.method, 'updateAutoPause');
+      expect(calls.single.arguments, {
+        'version': NativeActivityRecorderChannelContract.payloadVersion,
+        'autoPauseEnabled': true,
+        'autoPauseDelaySeconds': 20,
+      });
+    });
+
+    test('says whether to read heart rate from Apple Health', () async {
+      for (final enabled in [true, false]) {
+        await channel.start(
+          ActivityRecorderStartRequest(
+            localSessionId: 'session_1',
+            activityType: ActivityType.run,
+            startedAt: DateTime.utc(2026, 6, 3, 9),
+            healthHeartRateEnabled: enabled,
+          ),
+        );
+
+        final args = calls.last.arguments as Map;
+        expect(args['healthHeartRateEnabled'], enabled);
+      }
+    });
+
     test('defaults to a disabled auto-pause configuration', () async {
       await channel.start(
         ActivityRecorderStartRequest(
@@ -179,7 +212,7 @@ void main() {
         metric: AudioAnnouncementMetric.pace,
         languageTag: 'en-US',
         distanceUnitTemplate: '{value} km',
-        metricUnitTemplate: '{value} min/km',
+        metricUnitTemplate: '{value} per kilometer',
         metricLabel: 'Pace',
         messageTemplate:
             'Distance {distance}. Time {duration}. '
@@ -235,6 +268,36 @@ void main() {
         NativeActivityRecorderChannelContract.resume,
         NativeActivityRecorderChannelContract.stop,
         NativeActivityRecorderChannelContract.discard,
+      ]);
+    });
+
+    test('returns the session a stop completed, with its pauses', () async {
+      messenger.setMockMethodCallHandler(methodChannel, (call) async {
+        expect(call.method, 'stop');
+        return {
+          'schemaVersion': 5,
+          'localSessionId': 'session_1',
+          'activityType': 'run',
+          'status': 'completed',
+          'startedAt': '2026-06-03T09:00:00.000Z',
+          'endedAt': '2026-06-03T10:00:00.000Z',
+          'pauses': [
+            {
+              'start': '2026-06-03T09:10:00.000Z',
+              'end': '2026-06-03T09:12:00.000Z',
+            },
+          ],
+        };
+      });
+
+      final session = await channel.stop();
+
+      expect(session?.status, ActiveActivityStatus.completed);
+      expect(session?.pauses, [
+        (
+          start: DateTime.utc(2026, 6, 3, 9, 10),
+          end: DateTime.utc(2026, 6, 3, 9, 12),
+        ),
       ]);
     });
 

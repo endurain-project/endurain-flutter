@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:isolate';
 import 'dart:math';
 import 'dart:ui';
 
@@ -8,20 +7,16 @@ import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/services/platform/share_service.dart';
+import 'package:endurain/features/activity/models/gpx_route.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
-import 'package:endurain/features/activity/services/gpx_route_parser.dart';
+import 'package:endurain/features/activity/services/gpx_route_reader.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
+import 'package:endurain/shared/state/saved_setting.dart';
 import 'package:flutter/foundation.dart';
-
-/// GPX documents larger than this (in UTF-16 code units) are parsed on a
-/// background isolate; smaller ones parse faster inline than an isolate spawn.
-const int gpxIsolateParseThreshold = 64 * 1024;
-
-GpxRoute? _parseGpxRoute(String gpx) => const GpxRouteParser().parse(gpx);
 
 class LocalActivityHistoryController extends SafeNotifier {
   LocalActivityHistoryController({
@@ -34,6 +29,7 @@ class LocalActivityHistoryController extends SafeNotifier {
     DateTime Function()? now,
     DiagnosticsRecorder? diagnostics,
     Future<void> Function(String localActivityId)? removeImportProvenance,
+    Stream<void>? uploadCompletedSignal,
   }) : _uploadService = uploadService,
        _now = now ?? DateTime.now,
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder(),
@@ -41,6 +37,9 @@ class LocalActivityHistoryController extends SafeNotifier {
     // A sign-out can leave the history open: both session modes stay on
     // home, which this screen is pushed over.
     _accountChanges.addListener(_reloadForAccount);
+    _uploadCompletedSubscription = uploadCompletedSignal?.listen(
+      (_) => unawaited(_reloadShown(_loadedExtent)),
+    );
   }
 
   static const int _pageSize = 20;
@@ -60,6 +59,10 @@ class LocalActivityHistoryController extends SafeNotifier {
   final DiagnosticsRecorder _diagnostics;
   final Future<void> Function(String localActivityId)? _removeImportProvenance;
 
+  /// Fires when a pass over the upload queue ended, which may have changed the
+  /// upload status of the records shown.
+  StreamSubscription<void>? _uploadCompletedSubscription;
+
   List<LocalActivityRecord> _records = const [];
 
   /// The record [loadRecord] shows, or `null` while the paged list is shown.
@@ -74,19 +77,19 @@ class LocalActivityHistoryController extends SafeNotifier {
   int _listGeneration = 0;
   AppException? _error;
   bool _hasMore = true;
-  bool _retainUploadedFiles = true;
 
-  /// The last retention value known to be in storage (read or written).
-  bool _storedRetainUploadedFiles = true;
-
-  /// Bumped by every save, so a read or a failed write that a newer save
-  /// superseded never overwrites what the switch shows.
-  int _retainSaveGeneration = 0;
-
-  /// Retention writes run one at a time, in call order, so storage always ends
-  /// on the last successful write. Reads wait behind it too, so a refresh
-  /// during a pending write sees the written value.
-  Future<void> _retainWriteQueue = Future<void>.value();
+  /// Whether an activity file is kept on device after its upload; `null` when
+  /// no repository was provided to store it.
+  late final SavedSetting<bool>? _retainUploadedFiles =
+      switch (_retentionSettingsRepository) {
+        null => null,
+        final repository => SavedSetting(
+          initial: true,
+          read: repository.isRetainUploadedFilesEnabled,
+          write: repository.setRetainUploadedFilesEnabled,
+          onChanged: notify,
+        ),
+      };
 
   List<LocalActivityRecord> get records => List.unmodifiable(_records);
 
@@ -100,10 +103,10 @@ class LocalActivityHistoryController extends SafeNotifier {
 
   /// Whether the file retention switch can be shown. It is hidden when no
   /// retention repository was provided, since the value could not be saved.
-  bool get canConfigureFileRetention => _retentionSettingsRepository != null;
+  bool get canConfigureFileRetention => _retainUploadedFiles != null;
 
   /// Whether an activity file is kept on device after a successful upload.
-  bool get retainUploadedFiles => _retainUploadedFiles;
+  bool get retainUploadedFiles => _retainUploadedFiles?.value ?? true;
 
   LocalActivityRecord? recordById(String id) {
     for (final record in _records) {
@@ -118,11 +121,11 @@ class LocalActivityHistoryController extends SafeNotifier {
     return _repository.hasActivityFile(record);
   }
 
-  /// Loads and parses the GPS route for [record] so a map can be drawn from the
+  /// Loads the GPS route for [record] so a map can be drawn from the
   /// retained GPX file. Returns `null` when the activity is not a GPX one (a
-  /// TCX file has no route), the file is missing (e.g. deleted after upload)
-  /// or contains no track points, so callers can hide the map without
-  /// special-casing errors.
+  /// TCX file has no route), or the file is missing (e.g. deleted after
+  /// upload), damaged or without track points, so callers can hide the map
+  /// without special-casing errors.
   Future<GpxRoute?> loadRoute(LocalActivityRecord record) async {
     if (record.fileFormat != ActivityFileFormat.gpx) {
       return null;
@@ -131,11 +134,7 @@ class LocalActivityHistoryController extends SafeNotifier {
       if (!await hasActivityFile(record)) {
         return null;
       }
-      final gpx = await _repository.readActivityFileContents(record);
-      // A long activity's GPX is megabytes of text: parse it off the UI thread.
-      return gpx.length > gpxIsolateParseThreshold
-          ? await Isolate.run(() => _parseGpxRoute(gpx))
-          : _parseGpxRoute(gpx);
+      return await readGpxRoute(await _repository.readActivityFilePath(record));
     } catch (error) {
       // The caller still gets null (no map), but the failure is no longer
       // invisible in the diagnostics report.
@@ -176,7 +175,7 @@ class LocalActivityHistoryController extends SafeNotifier {
   /// one query, so a refresh keeps the user's place in a long list.
   Future<void> refresh() async {
     await Future.wait([
-      _reloadFromStart(max(_records.length, _pageSize)),
+      _reloadFromStart(_loadedExtent),
       _loadRetainUploadedFiles(),
     ]);
   }
@@ -259,15 +258,22 @@ class LocalActivityHistoryController extends SafeNotifier {
     if (isDisposed) {
       return;
     }
-    final extent = max(_records.length, _pageSize);
+    final extent = _loadedExtent;
     // Hidden at once, not when the reload ends: it may fail and keep them.
     // The reload notifies as it starts.
     _records = const [];
-    unawaited(switch (_recordId) {
-      final id? => loadRecord(id),
-      null => _reloadFromStart(extent),
-    });
+    unawaited(_reloadShown(extent));
   }
+
+  /// The rows a reload asks for: those already loaded, at least one page.
+  int get _loadedExtent => max(_records.length, _pageSize);
+
+  /// Re-reads the one record [loadRecord] shows, or the list's first [extent]
+  /// rows.
+  Future<void> _reloadShown(int extent) => switch (_recordId) {
+    final id? => loadRecord(id),
+    null => _reloadFromStart(extent),
+  };
 
   void _beginLoad({bool clearError = true}) {
     _activeLoads += 1;
@@ -283,57 +289,14 @@ class LocalActivityHistoryController extends SafeNotifier {
   }
 
   Future<void> _loadRetainUploadedFiles() async {
-    final repository = _retentionSettingsRepository;
-    if (repository == null) {
-      return;
-    }
-    final generation = _retainSaveGeneration;
-    try {
-      // Read behind any pending write, so the result reflects it. Queued
-      // writes never fail (they handle their own errors), so the read always
-      // runs.
-      final stored = await _retainWriteQueue.then(
-        (_) => repository.isRetainUploadedFilesEnabled(),
-      );
-      if (generation != _retainSaveGeneration) {
-        // A save started while this read was in flight; it owns the value.
-        return;
-      }
-      _retainUploadedFiles = stored;
-      _storedRetainUploadedFiles = stored;
-      notify();
-    } catch (_) {
-      // Keep the safe default (retain) when the preference cannot be read.
-    }
+    await _retainUploadedFiles?.load();
+    notify();
   }
 
-  /// Persists the uploaded-files retention preference.
-  ///
-  /// Applied optimistically so the switch responds immediately. Writes are
-  /// queued in call order; if the latest one fails, the switch reverts to the
-  /// last value known to be stored. An earlier write that fails while a newer
-  /// one is queued leaves the switch alone, since the newer write decides.
-  Future<void> setRetainUploadedFiles(bool value) {
-    final repository = _retentionSettingsRepository;
-    if (repository == null) {
-      return Future<void>.value();
-    }
-    final generation = ++_retainSaveGeneration;
-    _retainUploadedFiles = value;
-    notify();
-    final write = _retainWriteQueue.then((_) async {
-      try {
-        await repository.setRetainUploadedFilesEnabled(value);
-        _storedRetainUploadedFiles = value;
-      } catch (_) {
-        if (generation == _retainSaveGeneration) {
-          _retainUploadedFiles = _storedRetainUploadedFiles;
-          notify();
-        }
-      }
-    });
-    _retainWriteQueue = write;
-    return write;
+  /// Chooses whether an activity file is kept on device after its upload, and
+  /// stores the choice ([SavedSetting.save]).
+  Future<void> setRetainUploadedFiles(bool value) async {
+    await _retainUploadedFiles?.save(value);
   }
 
   /// Shares the activity file of the record with [id], with the MIME type of
@@ -427,6 +390,7 @@ class LocalActivityHistoryController extends SafeNotifier {
   @override
   void dispose() {
     _accountChanges.removeListener(_reloadForAccount);
+    unawaited(_uploadCompletedSubscription?.cancel());
     super.dispose();
   }
 
@@ -441,11 +405,6 @@ class LocalActivityHistoryController extends SafeNotifier {
     notify();
   }
 
-  /// Normalizes any caught error into a typed [AppException] so the controller
-  /// only ever exposes a typed error the UI can localize.
-  AppException _asAppException(Object error) {
-    return error is AppException
-        ? error
-        : AppException(AppErrorCode.activityLocalLoadFailed, cause: error);
-  }
+  AppException _asAppException(Object error) =>
+      AppException.from(error, fallback: AppErrorCode.activityLocalLoadFailed);
 }

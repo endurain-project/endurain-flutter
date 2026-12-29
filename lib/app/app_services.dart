@@ -12,6 +12,7 @@ import 'package:endurain/core/services/map_settings_repository.dart';
 import 'package:endurain/features/account_migration/repositories/legacy_profile_alias_repository.dart';
 import 'package:endurain/features/account_migration/services/legacy_profile_adoption_service.dart';
 import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
+import 'package:endurain/shared/map/map_tile_cache.dart';
 import 'package:flutter/foundation.dart';
 
 /// The application's composition root.
@@ -29,7 +30,7 @@ import 'package:flutter/foundation.dart';
 /// a contributor changing one feature does not touch the others. The two
 /// cross-feature back-edges are resolved here rather than inside a module:
 /// - sensors ↔ activity: [SensorsModule] receives a `canAutoReconnect` gate
-///   backed by [ActivityModule.canAutoReconnectSensors]; the closure is lazy,
+///   backed by [ActivityModule.sensorHandoff]; the closure is lazy,
 ///   so either module can be built first.
 /// - activity → health: the local-history controller's default health-import
 ///   cleanup is injected here (see [createLocalActivityHistoryController]).
@@ -56,7 +57,7 @@ class AppServices {
   // in either order without a cycle.
   late final SensorsModule _sensors = SensorsModule(
     infra: _infra,
-    canAutoReconnect: () => _activity.canAutoReconnectSensors(),
+    canAutoReconnect: () => _activity.sensorHandoff.canReconnectSensors,
   );
   late final ActivityModule _activity = ActivityModule(
     infra: _infra,
@@ -68,7 +69,8 @@ class AppServices {
     // Lazy for the same reason: the health module depends on this one.
     queueHealthSave: (record) => _health.saveQueue.enqueue(record),
     isFileStillNeeded: (recordId) => _health.saveQueue.isPending(recordId),
-    onRecordingStored: () => _health.saveQueue.saveAfterRecording(),
+    onRecordingStored: () => _health.saveQueue.drainAskingForAccess(),
+    canSaveWorkouts: () => _health.accessService.canSave(),
   );
   late final HealthModule _health = HealthModule(
     infra: _infra,
@@ -83,7 +85,7 @@ class AppServices {
     activity: _activity,
     readAccount: _auth.session.getConnectionProfile,
     accountChanges: _connectionChanges,
-    saveToHealth: () => _health.saveQueue.drain(),
+    saveToHealth: () => _health.saveQueue.drainAskingForAccess(),
   );
 
   // ── Session ────────────────────────────────────────────────────────────────
@@ -159,16 +161,16 @@ class AppServices {
   /// is wired here.
   late final LocalDataDeletion localDataDeletion = LocalDataDeletion(
     isRecordingInProgress: _activity.hasRecordingInProgress,
-    readActiveProfile: _auth.session.getConnectionProfile,
     signOut: _auth.service.logout,
     discardWatchSessions: _watch.companion.discardPendingSessions,
-    deleteHealthData: (profileId) async {
-      await _health.autoSyncService.deleteLocalData(
-        signedOutProfileId: profileId,
-      );
+    deleteHealthData: () async {
       await _health.saveQueue.clear();
+      await _health.autoSyncService.deleteLocalData();
     },
     deleteActivities: _activity.localActivities.deleteAll,
+    deleteUploadFiles: _activity.uploadFiles.deleteAll,
+    deleteSharedFiles: _infra.share.deleteSharedFiles,
+    deleteMapTiles: deleteMapTileCache,
     clearWatchLedger: _watch.ledger.clear,
     clearLegacyProfileAliases: _legacyProfileAliases.clear,
     clearDiagnostics: _infra.diagnostics.clearReport,

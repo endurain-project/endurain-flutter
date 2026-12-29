@@ -108,15 +108,20 @@ final class MovementAutoPauseDetectorTests: XCTestCase {
     }
   }
 
-  func testUnreliableAccuracyIsNeverCountedAsMovement() {
+  func testUnreliableAccuracyIsNeitherMovementNorStillness() {
     let detector = MovementAutoPauseDetector(
       config: MovementAutoPauseConfig(
         enabled: true, pauseDelayMillis: 5_000))
     detector.reset(movementAtMillis: baseMillis)
 
-    // A fast-looking but inaccurate fix must not reset the stillness timer.
-    _ = detector.onActivePoint(sample(1, speed: 10.0, accuracy: 500.0))
-    guard case .autoPause = detector.onActivePoint(sample(5, speed: 0.0)) else {
+    // An inaccurate fix must not reset the stillness timer, however fast it
+    // looks, and the second it took must not count as stillness.
+    _ = detector.onActivePoint(sample(2, speed: 0.0))
+    _ = detector.onActivePoint(sample(3, speed: 10.0, accuracy: 500.0))
+    guard case .none = detector.onActivePoint(sample(5, speed: 0.0)) else {
+      return XCTFail("expected .none")
+    }
+    guard case .autoPause = detector.onActivePoint(sample(6, speed: 0.0)) else {
       return XCTFail("expected .autoPause")
     }
   }
@@ -135,11 +140,15 @@ final class MovementAutoPauseDetectorTests: XCTestCase {
     else {
       return XCTFail("expected .none")
     }
-    // Two stationary (displacement ~0) fixes after that should reach the
-    // configured delay and auto-pause.
-    _ = detector.onActivePoint(sample(2, lat: 38.7009, speed: nil))
+    // Fixes in the same place after that auto-pause once somebody walking
+    // would have left the combined 5 m + 5 m accuracy radius.
     guard
-      case .autoPause = detector.onActivePoint(sample(6, lat: 38.7009, speed: nil))
+      case .none = detector.onActivePoint(sample(6, lat: 38.7009, speed: nil))
+    else {
+      return XCTFail("expected .none")
+    }
+    guard
+      case .autoPause = detector.onActivePoint(sample(18, lat: 38.7009, speed: nil))
     else {
       return XCTFail("expected .autoPause")
     }
@@ -156,7 +165,7 @@ final class MovementAutoPauseDetectorTests: XCTestCase {
     _ = detector.onActivePoint(sample(1, lat: 38.70003, speed: nil))
     _ = detector.onActivePoint(sample(2, lat: 38.7, speed: nil))
     guard
-      case .autoPause = detector.onActivePoint(sample(5, lat: 38.70003, speed: nil))
+      case .autoPause = detector.onActivePoint(sample(17, lat: 38.70003, speed: nil))
     else {
       return XCTFail("expected .autoPause")
     }
@@ -279,6 +288,11 @@ final class MovementAutoPauseDetectorTests: XCTestCase {
         }
         XCTAssertEqual(
           label, step["expect"] as? String, "\(name): step at t=\(t)")
+        if let stillSince = step["stillSince"] as? Int {
+          XCTAssertEqual(
+            detector.stillSinceMillis, baseMillis + Int64(stillSince) * 1000,
+            "\(name): still since at t=\(t)")
+        }
       }
     }
   }

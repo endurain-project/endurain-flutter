@@ -1,10 +1,14 @@
+import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
+import 'package:endurain/features/activity/services/live_recording_session.dart';
 import 'package:endurain/features/activity/services/native_activity_recorder_channel.dart';
 import 'package:endurain/features/activity/services/recording_sensor_session.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../helpers/recording_diagnostics.dart';
 
 class _FakeSensorRecorder implements ActivitySensorRecorder {
   final appended = <RecordedSensorSample>[];
@@ -42,29 +46,36 @@ void main() {
   final point = ActivityTrackPoint(latitude: 1, longitude: 1, timestamp: t0);
 
   late _FakeSensorRecorder recorder;
-  late String? activeSessionId;
-  late bool recording;
-  late bool disposed;
+  late LiveRecordingSession live;
   late List<Object> failures;
   late List<RecordedSensorSample> recorded;
   late List<Duration> ages;
   late RecordingSensorSession session;
 
+  void adopt(String id) =>
+      live.adopt(id: id, connectionOrigin: null, connectionProfileId: null);
+
+  void setRecording(bool recording) => live.emit(
+    ActivityRecordingState(
+      status: recording
+          ? ActivityRecordingStatus.recording
+          : ActivityRecordingStatus.paused,
+    ),
+  );
+
   setUp(() {
     recorder = _FakeSensorRecorder();
-    activeSessionId = 's1';
-    recording = true;
-    disposed = false;
-    failures = [];
+    final diagnostics = RecordingDiagnostics();
+    failures = diagnostics.errors;
+    live = LiveRecordingSession(now: () => t0, diagnostics: diagnostics);
+    adopt('s1');
+    setRecording(true);
     recorded = [];
     ages = [];
     session = RecordingSensorSession(
+      session: live,
       recorder: recorder,
       freshness: const Duration(seconds: 5),
-      activeSessionId: () => activeSessionId,
-      isRecording: () => recording,
-      isDisposed: () => disposed,
-      onWriteFailed: (error, _) => failures.add(error),
       onSampleRecorded: (sample, age) {
         recorded.add(sample);
         ages.add(age);
@@ -87,7 +98,7 @@ void main() {
     () async {
       session.onReading(hr(0, 140));
       session.startCapture('s1');
-      recording = false;
+      setRecording(false);
       session.onReading(hr(1, 141));
 
       await session.flush();
@@ -108,7 +119,7 @@ void main() {
   test('drops a reading whose session is no longer active', () async {
     session.startCapture('s1');
     session.onReading(hr(0, 140));
-    activeSessionId = 's2';
+    adopt('s2');
 
     await session.flush();
     expect(recorder.appended, isEmpty);
@@ -119,7 +130,7 @@ void main() {
     session.startCapture('s1');
     session.onReading(hr(0, 140));
     // The recording paused before the queued write got its turn.
-    recording = false;
+    setRecording(false);
 
     expect(await session.flush(), isTrue);
     expect(recorder.appended, isEmpty);
@@ -209,10 +220,10 @@ void main() {
     });
 
     test('are ignored while not recording or from another session', () {
-      recording = false;
+      setRecording(false);
       session.onRecorderReading(reading(0, 140));
-      recording = true;
-      activeSessionId = 's2';
+      setRecording(true);
+      adopt('s2');
       session.onRecorderReading(reading(1, 141));
 
       expect(recorded, isEmpty);
@@ -239,6 +250,7 @@ void main() {
     await session.flush();
 
     session.reset();
+    setRecording(true);
     recorder.failAppend = false;
     session.startCapture('s1');
     session.onReading(hr(1, 141));
@@ -249,7 +261,7 @@ void main() {
   });
 
   test('flush returns false once disposed', () async {
-    disposed = true;
+    live.dispose();
     expect(await session.flush(), isFalse);
   });
 
@@ -265,7 +277,7 @@ void main() {
   });
 
   test('restore is a no-op without a recorder or active session', () async {
-    activeSessionId = null;
+    live.release();
     recorder.stored = [hr(0, 140)];
     await session.restore();
     expect(session.overlay(point, t0).heartRateBpm, isNull);

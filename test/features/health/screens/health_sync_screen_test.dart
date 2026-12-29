@@ -11,13 +11,13 @@ import 'package:endurain/features/activity/screens/activity_details_screen.dart'
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
 import 'package:endurain/features/health/controllers/health_sync_controller.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
+import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_sync_state.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
@@ -39,13 +39,15 @@ void main() {
     bool hasRoute = true,
     bool routeWithheld = false,
     bool routeMayArrive = false,
+    DateTime? startedAt,
+    DateTime? endedAt,
   }) => HealthWorkout(
     sourceId: id,
     routeWithheld: routeWithheld,
     routeMayArrive: routeMayArrive,
-    type: HealthWorkoutType.run,
-    startedAt: start,
-    endedAt: end,
+    type: ActivityType.run,
+    startedAt: startedAt ?? start,
+    endedAt: endedAt ?? end,
     distanceMeters: 5000,
     route: hasRoute
         ? [HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start)]
@@ -55,11 +57,13 @@ void main() {
   LocalActivityRecord makeActivity(
     String id, {
     LocalActivityUploadStatus uploadStatus = LocalActivityUploadStatus.pending,
+    DateTime? startedAt,
+    DateTime? endedAt,
   }) => LocalActivityRecord(
     id: id,
     activityType: ActivityType.run,
-    startedAt: start,
-    endedAt: end,
+    startedAt: startedAt ?? start,
+    endedAt: endedAt ?? end,
     elapsedDurationSeconds: end.difference(start).inSeconds,
     distanceMeters: 5000,
     pointCount: 1,
@@ -485,18 +489,39 @@ void main() {
       addTearDown(controller.dispose);
     }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
-    testWidgets('explains hidden older workouts when history access was '
+    testWidgets('offers access to past data, then Health Connect itself once '
         'declined', (tester) async {
       service = FakeHealthSyncService(
         sdkStatus: HealthSdkStatus.available,
         authStatus: HealthAuthorizationStatus.granted,
         workouts: [makeWorkout('w1')],
-      )..olderWorkoutsUnavailableValue = true;
-      await pumpScreen(tester);
+      )..historyLimitValue = HealthHistoryLimit.possible;
+      final settings = _FakeSettings();
+      await pumpScreen(tester, settingsService: settings);
+      addTearDown(controller.dispose);
       final l10n = l10nOf(tester);
 
       expect(find.text(l10n.healthSyncHistoryAccessGuidance), findsOneWidget);
-      addTearDown(controller.dispose);
+      expect(find.text(l10n.healthAccessOpenHealthConnect), findsNothing);
+      await tester.tap(find.text(l10n.healthAccessAllow));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.healthAccessAllow), findsNothing);
+      await tester.tap(find.text(l10n.healthAccessOpenHealthConnect));
+      await tester.pumpAndSettle();
+      expect(settings.openCalls, 1);
+
+      // Allowed there: the list is read again on return.
+      access.historyAccess = true;
+      service
+        ..historyLimitValue = HealthHistoryLimit.none
+        ..workouts = [makeWorkout('w1'), makeWorkout('w2')];
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.healthSyncHistoryAccessGuidance), findsNothing);
+      expect(controller.state.importableWorkouts, hasLength(2));
     }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
     testWidgets('points to the Health app for history iOS limits', (
@@ -506,7 +531,7 @@ void main() {
         sdkStatus: HealthSdkStatus.available,
         authStatus: HealthAuthorizationStatus.granted,
         workouts: [makeWorkout('w1')],
-      )..olderWorkoutsUnavailableValue = true;
+      )..historyLimitValue = HealthHistoryLimit.reached;
       await pumpScreen(tester);
       final l10n = l10nOf(tester);
 
@@ -560,12 +585,19 @@ void main() {
           makeWorkout('run'),
           HealthWorkout(
             sourceId: 'ride',
-            type: HealthWorkoutType.ride,
+            type: ActivityType.ride,
             startedAt: start,
             endedAt: end,
             route: [
               HealthRoutePoint(latitude: 38.0, longitude: -9.0, time: start),
             ],
+          ),
+          HealthWorkout(
+            sourceId: 'row',
+            type: ActivityType.rowing,
+            startedAt: start,
+            endedAt: end,
+            route: const [],
           ),
         ],
       );
@@ -574,6 +606,7 @@ void main() {
 
       expect(find.byIcon(Icons.directions_run), findsOneWidget);
       expect(find.byIcon(Icons.directions_bike), findsOneWidget);
+      expect(find.byIcon(Icons.rowing), findsOneWidget);
       expect(find.byIcon(CupertinoIcons.flame), findsNothing);
       expect(find.byIcon(CupertinoIcons.bolt), findsNothing);
       addTearDown(controller.dispose);
@@ -618,7 +651,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(service.importWorkoutsCallCount, 1);
-      expect(service.importAllCallCount, 0);
       addTearDown(controller.dispose);
     });
 
@@ -645,6 +677,26 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(service.loadMoreAvailableCallCount, 1);
+      addTearDown(controller.dispose);
+    });
+
+    testWidgets('names the days of a custom range', (tester) async {
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+        workouts: [makeWorkout('w1')],
+      );
+      await pumpScreen(tester);
+
+      await controller.setRange(
+        HealthImportRange.custom(
+          startDate: DateTime(2025, 6),
+          endDate: DateTime(2025, 6, 30),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('6/1/2025 - 6/30/2025'), findsOneWidget);
       addTearDown(controller.dispose);
     });
 
@@ -682,6 +734,37 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.byType(ActivityDetailsScreen), findsOneWidget);
+      addTearDown(controller.dispose);
+    });
+
+    testWidgets('both lists date a workout past midnight by its start', (
+      tester,
+    ) async {
+      final lateStart = DateTime(2025, 6, 1, 23, 30).toUtc();
+      final lateEnd = DateTime(2025, 6, 2, 0, 30).toUtc();
+      final activity = makeActivity(
+        'local-late',
+        startedAt: lateStart,
+        endedAt: lateEnd,
+      );
+      service = FakeHealthSyncService(
+        sdkStatus: HealthSdkStatus.available,
+        authStatus: HealthAuthorizationStatus.granted,
+        workouts: [makeWorkout('late', startedAt: lateStart, endedAt: lateEnd)],
+      )..importedWorkouts = [makeImported('local-late', activity: activity)];
+      await pumpScreen(tester);
+      final l10n = l10nOf(tester);
+      final title = l10n.activityHistoryEntryTitle(
+        l10n.activityTypeRun,
+        '6/1/2025',
+      );
+
+      expect(find.text(title), findsOneWidget);
+
+      await tester.tap(find.text(l10n.healthSyncViewImported));
+      await tester.pumpAndSettle();
+
+      expect(find.text(title), findsOneWidget);
       addTearDown(controller.dispose);
     });
 

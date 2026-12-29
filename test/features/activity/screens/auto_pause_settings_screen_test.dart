@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoListTileChevron;
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/activity/controllers/auto_pause_settings_controller.dart';
 import 'package:endurain/features/activity/repositories/auto_pause_settings_repository.dart';
@@ -30,13 +31,13 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final l10n = AppLocalizationsEn();
+  late FakePreferencesStore preferences;
   late AutoPauseSettingsRepository repository;
   late AutoPauseSettingsController controller;
 
   setUp(() {
-    repository = AutoPauseSettingsRepository(
-      preferences: FakePreferencesStore(),
-    );
+    preferences = FakePreferencesStore();
+    repository = AutoPauseSettingsRepository(preferences: preferences);
     controller = AutoPauseSettingsController(
       repository: repository,
       onSaved: () async {},
@@ -57,6 +58,30 @@ void main() {
       ),
     );
   }
+
+  testWidgets('says when a choice could not be saved', (tester) async {
+    await pumpScreen(tester);
+    await tester.pumpAndSettle();
+    preferences.failWrites = true;
+
+    for (final label in [
+      l10n.activityAutoPauseToggleLabel,
+      l10n.activityAutoPauseDelayOptionLabel(30),
+    ]) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.errorSettingSaveFailed), findsOneWidget);
+      await tester.tap(find.text(l10n.ok));
+      await tester.pumpAndSettle();
+    }
+
+    expect(controller.enabled, isTrue);
+    expect(
+      controller.delaySeconds,
+      AutoPauseSettingsRepository.defaultDelaySeconds,
+    );
+  });
 
   testWidgets('says the Wear OS app follows the setting without the delay', (
     tester,
@@ -155,6 +180,7 @@ void main() {
   });
 
   testWidgets('selecting a delay preset persists it', (tester) async {
+    PlatformUtils.debugIsApplePlatformOverride = false;
     await pumpScreen(tester);
     await tester.pumpAndSettle();
 
@@ -165,4 +191,31 @@ void main() {
     expect(await repository.getDelaySeconds(), 30);
     expect(find.byIcon(Icons.check), findsOneWidget);
   });
+
+  for (final isApple in [false, true]) {
+    testWidgets('tells screen readers which option is chosen '
+        '(${isApple ? 'iPhone' : 'Android'})', (tester) async {
+      PlatformUtils.debugIsApplePlatformOverride = isApple;
+      final handle = tester.ensureSemantics();
+      await repository.setDelaySeconds(30);
+      await pumpScreen(tester);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getSemantics(
+          find.text(l10n.activityAutoPauseDelayOptionLabel(30)),
+        ),
+        isSemantics(isSelected: true, hasSelectedState: true),
+      );
+      expect(
+        tester.getSemantics(
+          find.text(l10n.activityAutoPauseDelayOptionLabel(5)),
+        ),
+        isSemantics(isSelected: false, hasSelectedState: true),
+      );
+      // A chevron would say the other options open a page.
+      expect(find.byType(CupertinoListTileChevron), findsNothing);
+      handle.dispose();
+    });
+  }
 }

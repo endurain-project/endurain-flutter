@@ -95,6 +95,28 @@ void main() {
     });
   });
 
+  for (final isApple in [false, true]) {
+    testWidgets('tells screen readers which entry is chosen '
+        '(${isApple ? 'iPhone' : 'Android'})', (tester) async {
+      PlatformUtils.debugIsApplePlatformOverride = isApple;
+      final handle = tester.ensureSemantics();
+      await open(tester);
+
+      for (final (label, isSelected) in [('Alpha', false), ('Beta', true)]) {
+        expect(
+          tester.getSemantics(find.text(label)),
+          isSemantics(
+            label: label,
+            isSelected: isSelected,
+            hasSelectedState: true,
+            hasTapAction: true,
+          ),
+        );
+      }
+      handle.dispose();
+    });
+  }
+
   group('sections', () {
     Future<void> openSectioned(WidgetTester tester) async {
       await tester.pumpWidget(

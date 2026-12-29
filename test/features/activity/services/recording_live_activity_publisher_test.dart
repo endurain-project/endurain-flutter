@@ -3,6 +3,7 @@ import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
+import 'package:endurain/features/activity/models/recording_metrics_format.dart';
 import 'package:endurain/features/activity/services/activity_stats_formatter.dart';
 import 'package:endurain/features/activity/services/recording_live_activity_publisher.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
@@ -100,6 +101,57 @@ void main() {
     expect(content.title, 'Ride');
     expect(content.speedLabel, 'Speed');
     expect(content.speedValue, '40.0 km/h');
+  });
+
+  test('tells the recorder how to go on without the app', () async {
+    publisher
+      ..configure(
+        RecordingLiveActivityLabels(
+          formatter: ActivityStatsFormatter.of(
+            l10n,
+            system: MeasurementSystem.imperial,
+          ),
+          numberLocale: 'de',
+          activityTypes: labels.activityTypes,
+          distance: labels.distance,
+          pace: labels.pace,
+          speed: labels.speed,
+          paused: labels.paused,
+          autoPaused: labels.autoPaused,
+          stale: labels.stale,
+        ),
+      )
+      ..update(recording(ActivityType.ride), localSessionId: 'session')
+      ..configure(labels)
+      ..update(recording(ActivityType.run), localSessionId: 'session');
+    await pumpEventQueue();
+
+    expect(
+      adapter.updates.first.metricsFormat,
+      const RecordingMetricsFormat(
+        maxSpeedMetersPerSecond: 35,
+        showsPace: false,
+        useImperialUnits: true,
+        decimalSeparator: ',',
+        groupingSeparator: '.',
+        shortDistanceTemplate: '{value} ft',
+        longDistanceTemplate: '{value} mi',
+        speedTemplate: '{value} mph',
+      ),
+    );
+    expect(
+      adapter.updates.last.metricsFormat,
+      const RecordingMetricsFormat(
+        maxSpeedMetersPerSecond: 12,
+        showsPace: true,
+        useImperialUnits: false,
+        decimalSeparator: '.',
+        groupingSeparator: ',',
+        shortDistanceTemplate: '{value} m',
+        longDistanceTemplate: '{value} km',
+        speedTemplate: '{value} min/km',
+      ),
+    );
   });
 
   test('follows the unit preference when the labels change', () async {

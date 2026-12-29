@@ -246,6 +246,32 @@ class WorkoutRecorderTest {
         }
 
     @Test
+    fun openingTheAppDuringAWorkoutStartsItsServiceAgain() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
+            recorder.onAppShown()
+            assertEquals(0, platform.services)
+
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            assertEquals(WorkoutPhase.Active(paused = false), recorder.state.value.phase)
+            // Android refused the start made while the app was in the background.
+            val before = platform.services
+
+            recorder.onAppShown()
+
+            assertEquals(before + 1, platform.services)
+            assertEquals(false, platform.lastStatus!!.paused)
+
+            recorder.end()
+            advanceUntilIdle()
+            val afterEnd = platform.services
+            recorder.onAppShown()
+            assertEquals(afterEnd, platform.services)
+        }
+
+    @Test
     fun restoreFinishesARecordingWhoseExerciseIsGone() =
         runTest {
             saveRecording()
@@ -845,6 +871,37 @@ class WorkoutRecorderTest {
             )
         }
 
+    // Health Services delivers fixes in batches, so an update can bring fixes
+    // from before the pause or end it reports.
+    @Test
+    fun aFixCountsByWhenItWasTakenNotWhenItArrived() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform, HandoffSink { data, _ -> sent += data })
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            advanceTimeBy(10_000)
+            // Taken before the pause, delivered with it and while paused.
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED, locations = fixes(4, 5)))
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.PAUSED, locations = fixes(6, 12)))
+            advanceTimeBy(10_000)
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE))
+            // Taken before, during and after the pause, delivered after the resume.
+            advanceTimeBy(10_000)
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ACTIVE, locations = fixes(7, 15, 25)))
+            // Delivered with the end.
+            gateway.registered!!.onUpdate(ExerciseSnapshot(GatewayExerciseState.ENDED, locations = fixes(28)))
+            runCurrent()
+
+            val points = JSONObject(sent.single().toString(Charsets.UTF_8)).getJSONArray("points")
+            assertEquals(
+                listOf(4 to 0, 5 to 0, 6 to 0, 7 to 0, 25 to 1, 28 to 1),
+                (0 until points.length()).map { points.getJSONObject(it) }.map {
+                    ((WatchProtocol.parseTimestamp(it.getString("t"))!! - BASE_TIME) / 1000).toInt() to it.getInt("seg")
+                },
+            )
+        }
+
     @Test
     fun theWorkoutEnvelopeListsItsPausesAndClosesAnOpenOne() =
         runTest {
@@ -950,6 +1007,109 @@ class WorkoutRecorderTest {
         }
 
     @Test
+    fun aWorkoutThatCouldNotBeQueuedIsQueuedBeforeTheNextOneStarts() =
+        runTest {
+            var full = true
+            val recorder =
+                recorder(
+                    this,
+                    sink = HandoffSink { data, sessionId ->
+                        if (full) throw IOException("full")
+                        handoffs += sessionId
+                        sent += data
+                    },
+                )
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            val first = store.load()!!.recording.sessionId
+            advanceTimeBy(60_000)
+            recorder.end()
+            runCurrent()
+            val summary = (recorder.state.value.phase as WorkoutPhase.Finished).summary
+            recorder.dismissError()
+            recorder.dismissSummary()
+            advanceTimeBy(600_000)
+
+            full = false
+            recorder.start(WatchActivityType.RIDE)
+            runCurrent()
+
+            assertEquals(listOf(first), handoffs)
+            // The workout as it ended, not as the retry found it.
+            val session = JSONObject(String(sent.single())).getJSONObject("session")
+            assertEquals(WatchProtocol.timestamp(summary.endedAtMillis), session.getString("endedAt"))
+            assertEquals(listOf(summary), lastWorkouts)
+            assertEquals(WorkoutPhase.Active(paused = false), recorder.state.value.phase)
+            assertEquals(WatchActivityType.RIDE, store.load()!!.recording.activityType)
+        }
+
+    @Test
+    fun aWorkoutThatStillCannotBeQueuedKeepsTheNextOneFromReplacingIt() =
+        runTest {
+            val recorder = recorder(this, sink = HandoffSink { _, _ -> throw IOException("full") })
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            val first = store.load()!!.recording.sessionId
+            recorder.end()
+            runCurrent()
+            recorder.dismissError()
+            recorder.dismissSummary()
+
+            recorder.start(WatchActivityType.RIDE)
+            runCurrent()
+
+            assertEquals(WorkoutPhase.Idle, recorder.state.value.phase)
+            assertEquals(R.string.queue_failed, recorder.state.value.errorMessage)
+            assertEquals(1, gateway.started)
+            assertEquals(first, store.load()!!.recording.sessionId)
+        }
+
+    @Test
+    fun anInterruptedWorkoutThatCouldNotBeQueuedIsQueuedBeforeTheNextOneStarts() =
+        runTest {
+            saveRecording()
+            gateway.ownership += Result.success(false)
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            var full = true
+            val recorder =
+                recorder(
+                    this,
+                    platform,
+                    HandoffSink { _, sessionId ->
+                        if (full) throw IOException("full")
+                        handoffs += sessionId
+                    },
+                )
+            recorder.restoreUnfinishedRecording()
+            runCurrent()
+            recorder.dismissError()
+
+            full = false
+            recorder.start(WatchActivityType.RIDE)
+            runCurrent()
+
+            assertEquals(listOf("saved"), handoffs)
+            assertEquals(1, platform.endedEarlyNotices)
+            assertEquals(WorkoutPhase.Active(paused = false), recorder.state.value.phase)
+            assertEquals(WatchActivityType.RIDE, store.load()!!.recording.activityType)
+        }
+
+    @Test
+    fun aNewRecordingTakesNoUnsavedPointsOfAnEarlierOne() =
+        runTest {
+            val writer = RecordingWriter(store, this, StandardTestDispatcher(testScheduler))
+            val point = WatchRecordedPoint(BASE_TIME, 38.7, -9.1, segmentIndex = 0)
+            // A folder in place of the points file makes the append fail.
+            File(directory, "points.jsonl").mkdirs()
+            assertFalse(writer.submit { writer.appendInOrder(listOf(point)) })
+
+            writer.begin(WatchRecording("new", WatchActivityType.RUN, BASE_TIME))
+            writer.submit { writer.appendInOrder(listOf(point.copy(timestampMillis = BASE_TIME + 1_000))) }
+
+            assertEquals(listOf(BASE_TIME + 1_000), store.load()!!.points.map { it.timestampMillis })
+        }
+
+    @Test
     fun speedReachesTheState() =
         runTest {
             val recorder = recorder(this)
@@ -1023,6 +1183,20 @@ class WorkoutRecorderTest {
 
             assertEquals(false, gateway.startedAutoPause)
             assertEquals(false, store.load()!!.recording.autoPauseEnabled)
+            assertEquals(R.string.auto_pause_unavailable, workoutNote(recorder.state.value, ending = false))
+        }
+
+    @Test
+    fun anAutoPauseTheUserDidNotTurnOnIsNotReportedAsUnavailable() =
+        runTest {
+            phoneSettings.autoPauseEnabled = false
+            gateway.autoPauseSupported = false
+            val recorder = recorder(this)
+
+            recorder.start(WatchActivityType.RIDE)
+            runCurrent()
+
+            assertEquals(null, workoutNote(recorder.state.value, ending = false))
         }
 
     @Test

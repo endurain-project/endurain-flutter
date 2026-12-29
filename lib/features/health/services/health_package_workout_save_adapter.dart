@@ -1,5 +1,6 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health/models/health_workout_save.dart';
+import 'package:endurain/features/health/services/health_plugin_setup.dart';
 import 'package:endurain/features/health/services/health_workout_save_adapter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -7,7 +8,8 @@ import 'package:health/health.dart';
 
 /// The method channel that saves a workout natively. Mirrored by
 /// `HealthWorkoutSaveChannel.swift` (`ios/Runner/Health`) and
-/// `HealthWorkoutSaveChannel.kt` (`android/app`).
+/// `HealthWorkoutSaveChannel.kt` (`android/app`), and pinned by
+/// test/fixtures/health_workout_save.json.
 abstract final class HealthWorkoutSaveChannelContract {
   static const String channelName = 'endurain/health_workout_save';
   static const String saveMethod = 'saveWorkout';
@@ -70,19 +72,25 @@ class HealthPackageWorkoutSaveAdapter implements HealthWorkoutSaveAdapter {
 
   final Health _health;
   final MethodChannel _channel;
-  Future<void>? _configureOnce;
-
-  Future<void> _ensureConfigured() => _configureOnce ??= _health.configure();
+  late final HealthPluginSetup _setup = HealthPluginSetup(_health);
 
   @override
-  bool get isSupported => true;
+  Future<bool> isAvailable() async {
+    if (defaultTargetPlatform == TargetPlatform.iOS) return true;
+    final status = await _health.getHealthConnectSdkStatus();
+    // The plugin replies null when the check itself failed.
+    if (status == null) {
+      throw const AppException(AppErrorCode.healthUnavailable);
+    }
+    return status == HealthConnectSdkStatus.sdkAvailable;
+  }
 
   @override
   Future<bool> hasHeartRate({
     required DateTime start,
     required DateTime end,
   }) async {
-    await _ensureConfigured();
+    await _setup.ensureConfigured();
     final readings = await _health.getHealthDataFromTypes(
       types: const [HealthDataType.HEART_RATE],
       startTime: start,

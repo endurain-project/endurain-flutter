@@ -113,15 +113,7 @@ enum WorkoutFormat {
 
     /// Elapsed time as words for VoiceOver (for example "1 hour, 2 minutes").
     static func spokenDuration(_ seconds: TimeInterval) -> String {
-        let total = max(0, Int(seconds))
-        // Zero units are hidden, which would leave nothing to read at 0:00.
-        return Duration.seconds(total).formatted(
-            .units(
-                allowed: [.hours, .minutes, .seconds],
-                width: .wide,
-                zeroValueUnits: total == 0 ? .show(length: 1) : .hide
-            )
-        )
+        return SpokenDuration.text(Int(seconds))
     }
 
     /// Distance as words for VoiceOver (for example "1.25 kilometers").

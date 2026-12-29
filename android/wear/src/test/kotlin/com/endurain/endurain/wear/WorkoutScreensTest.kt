@@ -1,7 +1,10 @@
 package com.endurain.endurain.wear
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Application
 import android.os.Build
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +45,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -95,7 +99,32 @@ class WorkoutScreensTest {
         favorites: List<WatchActivityType> = WatchFavoriteActivityTypes.DEFAULTS,
         onStart: (WatchActivityType) -> Unit = {},
         onCycleCountdown: () -> Unit = {},
-    ) = show { StartScreen(enabled, waitingCount, countdownSeconds, favorites, onStart, onCycleCountdown) }
+    ) = show {
+        StartScreen(enabled, waitingWorkouts(waitingCount), countdownSeconds, favorites, onStart, onCycleCountdown, onDelete = {})
+    }
+
+    private fun click(text: String) {
+        scrollTo(text)
+        compose.onNode(hasText(text)).performClick()
+    }
+
+    /** Opens the list of [count] waiting workouts, where deleting one takes it off; returns the deleted ids. */
+    private fun showWaiting(count: Int): List<String> {
+        var waiting by mutableStateOf(waitingWorkouts(count))
+        val deleted = mutableListOf<String>()
+        show {
+            StartScreen(true, waiting, 0, WatchFavoriteActivityTypes.DEFAULTS, onStart = {}, onCycleCountdown = {}) { id ->
+                deleted += id
+                waiting = waiting.filter { it.sessionId != id }
+            }
+        }
+        click(string(R.string.waiting_for_phone, count))
+        return deleted
+    }
+
+    private fun queuedTime(index: Int) = compose.activity.queuedTime(waitingWorkouts(index + 1)[index])
+
+    private fun deleteQuestion(index: Int) = hasText(queuedTime(index) + "\n" + string(R.string.delete_workout_confirm))
 
     /** Location and the rest already allowed, so a start button starts at once. */
     private fun grantStartPermissions() {
@@ -211,6 +240,76 @@ class WorkoutScreensTest {
     }
 
     @Test
+    fun aWaitingWorkoutIsDeletedOnlyAfterConfirming() {
+        val deleted = showWaiting(2)
+        compose.onNode(hasText(string(R.string.waiting_workouts_note))).assertExists()
+
+        click(queuedTime(0))
+        compose.onNode(deleteQuestion(0)).assertExists()
+        compose.onNode(hasContentDescription(string(R.string.cancel))).performClick()
+        assertEquals(emptyList<String>(), deleted)
+
+        click(queuedTime(0))
+        click(string(R.string.delete))
+        assertEquals(listOf("w0"), deleted)
+        compose.onNode(hasText(queuedTime(0))).assertDoesNotExist()
+        scrollTo(queuedTime(1))
+    }
+
+    @Test
+    fun deletingTheLastWaitingWorkoutReturnsToTheStartList() {
+        showWaiting(1)
+
+        click(queuedTime(0))
+        click(string(R.string.delete))
+
+        compose.onNode(hasText(string(R.string.app_name))).assertExists()
+        compose.onNode(hasText(string(R.string.waiting_workouts))).assertDoesNotExist()
+    }
+
+    @Test
+    fun swipingTheDeleteQuestionAwayReturnsToTheListAndThenToTheStartList() {
+        val deleted = showWaiting(1)
+        click(queuedTime(0))
+
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNode(deleteQuestion(0)).assertDoesNotExist()
+        compose.onNode(hasText(string(R.string.waiting_workouts))).assertExists()
+
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNode(hasText(string(R.string.waiting_workouts))).assertDoesNotExist()
+        compose.onNode(hasText(string(R.string.app_name))).assertExists()
+        assertEquals(emptyList<String>(), deleted)
+    }
+
+    // The message takes the place of a screen; without a new pane, TalkBack
+    // would not say that anything changed.
+    @Test
+    fun anErrorIsAnnouncedEachTimeItsScreenAppears() {
+        val manager = shadowOf(compose.activity.getSystemService(AccessibilityManager::class.java))
+        manager.setEnabled(true)
+        manager.setTouchExplorationEnabled(true)
+        manager.setEnabledAccessibilityServiceList(listOf(AccessibilityServiceInfo()))
+        val message = string(R.string.start_failed)
+        var shown by mutableStateOf(false)
+        show { if (shown) MessageScreen(message) { shown = false } else StartScreen(true, emptyList(), 0, emptyList(), {}, {}, {}) }
+        val announced = {
+            compose.waitForIdle()
+            manager.sentAccessibilityEvents.count {
+                it.contentChangeTypes and AccessibilityEvent.CONTENT_CHANGE_TYPE_PANE_APPEARED != 0 && message in it.text
+            }
+        }
+        assertEquals(0, announced())
+
+        shown = true
+        assertEquals(1, announced())
+        compose.onNode(hasText(string(R.string.ok))).performClick()
+        compose.onNode(hasText(string(R.string.app_name))).assertExists()
+        shown = true
+        assertEquals(2, announced())
+    }
+
+    @Test
     fun theCountdownButtonCyclesTheSetting() {
         var cycles = 0
         showStart(countdownSeconds = 5, onCycleCountdown = { cycles++ })
@@ -288,6 +387,71 @@ class WorkoutScreensTest {
         assertEquals(tops.sorted(), tops)
         assertEquals(tops.size, tops.toSet().size)
         compose.onNode(hasText(string(R.string.calories_kcal, "187"))).assertIsDisplayed()
+    }
+
+    /** The words of the Apple Watch's `SpokenDuration`: no unit that is zero, unless all are. */
+    @Test
+    fun aSpokenDurationLeavesOutTheUnitsThatAreZero() {
+        assertEquals("0 seconds", WorkoutFormat.spokenDuration(0, Locale.US))
+        assertEquals("1 minute", WorkoutFormat.spokenDuration(60_999, Locale.US))
+        assertEquals("1 hour, 5 seconds", WorkoutFormat.spokenDuration(3_605_000, Locale.US))
+        assertEquals("2 Minuten, 1 Sekunde", WorkoutFormat.spokenDuration(121_000, Locale.GERMANY))
+        assertEquals("0 seconds", WorkoutFormat.spokenDuration(-5_000, Locale.US))
+    }
+
+    @Test
+    fun aSpokenDistanceNamesItsUnit() {
+        assertEquals("1,50 Kilometer", WorkoutFormat.spokenDistance(1_500.0, imperial = false, locale = Locale.GERMANY))
+        assertEquals("1.00 miles", WorkoutFormat.spokenDistance(1_609.344, imperial = true, locale = Locale.US))
+        assertEquals("0.00 kilometers", WorkoutFormat.spokenDistance(null, imperial = false, locale = Locale.US))
+    }
+
+    /** What TalkBack reads for a value: its name first, as VoiceOver does on the Apple Watch. */
+    private fun assertRead(
+        label: Int,
+        value: String,
+    ) = compose.onNode(hasContentDescription("${string(label)}, $value")).assertExists()
+
+    @Test
+    fun talkBackNamesEveryMetric() {
+        val recording = WatchRecording("s", WatchActivityType.RUN, 0).paused(3_725_000, false)
+        showActive(activeState().copy(recording = recording))
+
+        assertRead(R.string.elapsed_time, "1 hour, 2 minutes, 5 seconds")
+        assertRead(R.string.pace, compose.activity.resources.paceOrSpeedMetric(WatchActivityType.RUN, 3.0, imperial()).text)
+        compose.onNode(hasContentDescription(string(R.string.heart_rate_description, 142))).assertExists()
+        assertRead(R.string.distance, "1.49 miles")
+        assertRead(R.string.calories, "187 kcal")
+    }
+
+    @Test
+    fun talkBackSaysWhichMetricIsNotKnownYet() {
+        showActive(activeState().copy(speed = null, heartRateBpm = null, caloriesKilocalories = null))
+
+        assertRead(R.string.pace, string(R.string.not_available))
+        compose.onNode(hasContentDescription(string(R.string.hr_unavailable))).assertExists()
+        assertRead(R.string.calories, string(R.string.not_available))
+    }
+
+    @Test
+    fun talkBackNamesTheSpeedOfARide() {
+        showActive(activeState().copy(activityType = WatchActivityType.RIDE))
+        assertRead(R.string.speed, "6.7 mph")
+    }
+
+    @Test
+    fun talkBackNamesTheValuesOfTheLap() {
+        val recording =
+            WatchRecording("s", WatchActivityType.RUN, 0)
+                .paused(225_000, false)
+                .copy(laps = listOf(LapMarkData("2027-01-15T08:02:05.000Z", 125, 400.0)))
+        showActive(activeState().copy(recording = recording, distanceMeters = 700.0))
+
+        compose.onRoot().performTouchInput { swipeLeft() }
+
+        assertRead(R.string.lap_time, "1 minute, 40 seconds")
+        assertRead(R.string.pace, compose.activity.resources.paceOrSpeedMetric(WatchActivityType.RUN, 3.0, imperial()).text)
+        assertRead(R.string.distance, "0.19 miles")
     }
 
     @Test
@@ -380,6 +544,20 @@ class WorkoutScreensTest {
             workoutNote(activeState().copy(heartRateStatus = SensorStatus.UNAVAILABLE), ending = false),
         )
         assertEquals(null, workoutNote(activeState(), ending = false))
+    }
+
+    @Test
+    fun anUnavailableAutoPauseShowsOnlyWithoutAMorePressingNote() {
+        val state = activeState().let { it.copy(recording = it.recording!!.copy(autoPauseUnavailable = true)) }
+        showActive(state)
+        compose.onNode(hasText(string(R.string.auto_pause_unavailable))).assertExists()
+
+        assertEquals(
+            R.string.hr_unavailable,
+            workoutNote(state.copy(heartRateStatus = SensorStatus.UNAVAILABLE), ending = false),
+        )
+        val pausedByTheUser = state.copy(recording = state.recording!!.paused(System.currentTimeMillis()))
+        assertEquals(null, workoutNote(pausedByTheUser.copy(phase = WorkoutPhase.Active(paused = true)), ending = false))
     }
 
     @Test

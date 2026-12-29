@@ -60,6 +60,16 @@ class WatchRecordingTest {
         assertEquals(false, WatchRecording.fromJson(older)?.autoPauseEnabled)
     }
 
+    // A workout the app returns to after a restart still says so.
+    @Test
+    fun anUnavailableAutoPauseRoundTripsAndOlderRecordingsLackIt() {
+        val recording = WatchRecording("s", WatchActivityType.RIDE, START, autoPauseUnavailable = true)
+        assertEquals(recording, WatchRecording.fromJson(JSONObject(recording.toJson().toString())))
+
+        val older = JSONObject().put("sessionId", "s").put("activityType", "ride").put("startedAt", START)
+        assertEquals(false, WatchRecording.fromJson(older)?.autoPauseUnavailable)
+    }
+
     @Test
     fun anAutomaticPauseIsKeptUntilTheResume() {
         val paused = WatchRecording("s", WatchActivityType.RUN, START).paused(START + 5_000, automatically = true)
@@ -238,6 +248,35 @@ class WatchRecordingTest {
         assertFalse(loaded.isRunningAt(START + 40_000))
         assertTrue(loaded.isRunningAt(START + 10_000))
         assertEquals(listOf(WatchPause(START + 30_000, START + 90_000)), loaded.pausesEndingAt(START + 90_000))
+    }
+
+    /**
+     * test/fixtures/watch_segment_vectors.json: the Apple Watch tests read the
+     * same cases, so both watches put a late fix in the same segment.
+     */
+    @Test
+    fun theSegmentIsTheOneTheClockWasInThen() {
+        val vectors = SharedFixtures.load("watch_segment_vectors.json")
+        val startedAt = WatchProtocol.parseTimestamp(vectors.getString("startedAt"))!!
+        fun at(seconds: Int) = startedAt + seconds * 1000L
+        for (vector in vectors.objects("cases")) {
+            var recording = WatchRecording("s", WatchActivityType.RUN, startedAt)
+            for (pause in vector.objects("pauses")) {
+                recording =
+                    recording.paused(at(pause.getInt("startSeconds"))).resumed(at(pause.getInt("endSeconds")))
+            }
+            if (!vector.isNull("pausedAtSeconds")) {
+                recording = recording.paused(at(vector.getInt("pausedAtSeconds")))
+            }
+            for (fix in vector.objects("fixes")) {
+                val seconds = fix.getInt("atSeconds")
+                assertEquals(
+                    "${vector.getString("name")}, at $seconds",
+                    if (fix.isNull("expectedSegment")) null else fix.getInt("expectedSegment"),
+                    recording.segmentIndexAt(at(seconds)),
+                )
+            }
+        }
     }
 
     @Test
@@ -618,7 +657,7 @@ class WatchHandoffBuilderTest {
         assertEquals("wearOs", envelope.getString("source"))
         assertFalse(envelope.has("healthWorkoutId"))
         val session = envelope.getJSONObject("session")
-        assertEquals(4, session.getInt("schemaVersion"))
+        assertEquals(5, session.getInt("schemaVersion"))
         assertEquals("B7E2", session.getString("localSessionId"))
         assertEquals("ride", session.getString("activityType"))
         assertEquals("completed", session.getString("status"))

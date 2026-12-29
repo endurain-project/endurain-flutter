@@ -2,6 +2,7 @@ import 'package:endurain/core/auth/secure_storage_service.dart';
 import 'package:endurain/core/auth/server_settings_service.dart';
 import 'package:endurain/core/config/app_config.dart';
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/core/network/base_http_client.dart';
 import 'package:endurain/core/utils/server_url_resolver.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,7 +35,7 @@ void main() {
         const config = AppConfig(cloudBaseUrl: 'https://app.endurain.test');
         final service = ServerSettingsService(
           urlResolver: ServerUrlResolver(storage: storage, config: config),
-          httpClient: _AssertNoCallHttpClient(),
+          client: BaseHttpClient(httpClient: _AssertNoCallHttpClient()),
         );
 
         await expectLater(

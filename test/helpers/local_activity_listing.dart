@@ -1,8 +1,10 @@
+import 'dart:io';
+
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_store.dart';
 
-/// Test-only listing helpers; production code pages through `listPage` or uses
+/// Test-only listing and reading helpers; production code pages through `listPage` or uses
 /// the upload-queue query.
 extension LocalActivityStoreListing on LocalActivityStore {
   /// Every record of every account, newest-first.
@@ -19,6 +21,10 @@ extension LocalActivityStoreListing on LocalActivityStore {
 }
 
 extension LocalActivityRepositoryListing on LocalActivityRepository {
+  /// The text of [record]'s stored activity file.
+  Future<String> readActivityFileContents(LocalActivityRecord record) async =>
+      File(await readActivityFilePath(record)).readAsString();
+
   /// Every record of every account, newest-first.
   Future<List<LocalActivityRecord>> list() => listAll();
 

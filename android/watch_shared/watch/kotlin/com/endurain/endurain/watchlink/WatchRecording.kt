@@ -54,6 +54,8 @@ data class WatchRecording(
     val lastDistanceMeters: Double? = null,
     /** Whether Health Services pauses and resumes this workout on its own. */
     val autoPauseEnabled: Boolean = false,
+    /** Whether the phone has auto-pause on but this watch cannot auto-pause the activity, which the watch tells the user. */
+    val autoPauseUnavailable: Boolean = false,
     /** Whether the current pause was made by auto-pause rather than the user. */
     val pausedAutomatically: Boolean = false,
     /** The pauses that ended, in time order. */
@@ -90,6 +92,13 @@ data class WatchRecording(
         if (currentPauseStartedAtMillis?.let { atMillis >= it } == true) return false
         return pauses.none { atMillis >= it.startMillis && atMillis < it.endMillis }
     }
+
+    /**
+     * The segment the clock was in at [atMillis], or null when it did not run
+     * then: each pause that ended later had not yet started its new segment.
+     */
+    fun segmentIndexAt(atMillis: Long): Int? =
+        if (isRunningAt(atMillis)) segmentIndex - pauses.count { atMillis < it.endMillis } else null
 
     /** Stops the clock at [atMillis]; [automatically] says auto-pause made the pause. */
     fun paused(
@@ -164,6 +173,7 @@ data class WatchRecording(
             currentRunStartedAtMillis?.let { put("currentRunStartedAt", it) }
             lastDistanceMeters?.let { put("lastDistanceMeters", it) }
             put("autoPauseEnabled", autoPauseEnabled)
+            put("autoPauseUnavailable", autoPauseUnavailable)
             put("pausedAutomatically", pausedAutomatically)
             put("pauses", JSONArray().apply { pauses.forEach { put(it.toJson()) } })
             currentPauseStartedAtMillis?.let { put("currentPauseStartedAt", it) }
@@ -193,6 +203,7 @@ data class WatchRecording(
                     json.optDouble("lastDistanceMeters", Double.NaN).takeIf { it.isFinite() },
                 // Recordings saved before auto-pause existed ran without it.
                 autoPauseEnabled = json.optBoolean("autoPauseEnabled", false),
+                autoPauseUnavailable = json.optBoolean("autoPauseUnavailable", false),
                 pausedAutomatically = json.optBoolean("pausedAutomatically", false),
                 // Recordings saved before the pauses were kept have no history.
                 pauses = json.optJSONArray("pauses").pauseList(),

@@ -2,22 +2,19 @@
 // channel callback this file receives runs on the platform (main) thread.
 @preconcurrency import Flutter
 import Foundation
-import os
 
 /// Serves the Dart `WatchTransportChannelContract` from
 /// [WatchConnectivityBridge].
 ///
-/// Methods: `linkStatus`, `drainHandoffs`, `acknowledgeHandoff` and
-/// `publishSettings`, each with a `version` argument that must match
-/// [WatchProtocol.payloadVersion].
+/// Methods: `linkStatus`, `pendingHandoffs`, `acknowledgeHandoff`,
+/// `discardHandoffs` and `publishSettings`, each with a `version` argument
+/// that must match [WatchProtocol.payloadVersion].
 /// Events: `linkStatusChanged` and `handoffAvailable`.
 ///
 /// Main-actor isolated like the Flutter channels it serves; inbox reads,
 /// acknowledgements and settings run off the main actor.
 @MainActor
 final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandler {
-    nonisolated private static let log = AppLogger.make(category: "WatchTransportChannel")
-
     static let methodChannelName = "endurain/watch_transport/methods"
     static let eventChannelName = "endurain/watch_transport/events"
 
@@ -65,7 +62,9 @@ final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandle
 
     func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let arguments = call.arguments as? [String: Any]
-        let knownMethods = ["linkStatus", "drainHandoffs", "acknowledgeHandoff", "publishSettings"]
+        let knownMethods = [
+            "linkStatus", "pendingHandoffs", "acknowledgeHandoff", "discardHandoffs", "publishSettings",
+        ]
         guard knownMethods.contains(call.method) else {
             result(FlutterMethodNotImplemented)
             return
@@ -82,16 +81,29 @@ final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandle
         switch call.method {
         case "linkStatus":
             result(bridge.linkStatus)
-        case "drainHandoffs":
+        case "pendingHandoffs":
             let inbox = bridge.inbox
             Task {
-                switch await Self.readInboxInBackground(inbox) {
-                case .success(let handoffs):
-                    result(handoffs)
-                case .failure:
+                do {
+                    result(try await Self.pendingPathsInBackground(inbox))
+                } catch {
                     result(FlutterError(
                         code: Self.errorStoreReadFailed,
                         message: "Could not read the watch inbox",
+                        details: nil
+                    ))
+                }
+            }
+        case "discardHandoffs":
+            let bridge = bridge
+            Task {
+                do {
+                    try await Self.discardInBackground(bridge)
+                    result(nil)
+                } catch {
+                    result(FlutterError(
+                        code: Self.errorStoreReadFailed,
+                        message: "Could not empty the watch inbox",
                         details: nil
                     ))
                 }
@@ -127,11 +139,13 @@ final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandle
         }
     }
 
+    /// The files in [inbox], oldest first. Dart reads them itself, one at a
+    /// time.
     @concurrent
-    nonisolated private static func readInboxInBackground(
+    nonisolated private static func pendingPathsInBackground(
         _ inbox: HandoffFileStore
-    ) async -> sending Result<[[String: Any]], Error> {
-        return readInbox(inbox)
+    ) async throws -> [String] {
+        return try inbox.entries().map { $0.url.path }
     }
 
     @concurrent
@@ -143,38 +157,18 @@ final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandle
     }
 
     @concurrent
+    nonisolated private static func discardInBackground(
+        _ bridge: WatchConnectivityBridge
+    ) async throws {
+        try bridge.discardInbox()
+    }
+
+    @concurrent
     nonisolated private static func publishInBackground(
         _ bridge: WatchConnectivityBridge,
         settings: WatchSettings
     ) async {
         bridge.publishSettings(settings)
-    }
-
-    /// Every readable envelope in [inbox]. An unreadable file, or one from a
-    /// newer watch app, is left in place (and skipped) so a later app version
-    /// can still read it.
-    nonisolated static func readInbox(_ inbox: HandoffFileStore) -> Result<[[String: Any]], Error> {
-        let entries: [HandoffFileStore.Entry]
-        do {
-            entries = try inbox.entries()
-        } catch {
-            return .failure(error)
-        }
-        var handoffs: [[String: Any]] = []
-        for entry in entries {
-            guard let data = try? Data(contentsOf: entry.url),
-                  let object = try? JSONSerialization.jsonObject(with: data),
-                  let envelope = object as? [String: Any]
-            else {
-                continue
-            }
-            guard WatchProtocol.isSupported(version: envelope[WatchProtocol.keyVersion]) else {
-                Self.log.notice("Skipped a session from a newer watch app")
-                continue
-            }
-            handoffs.append(envelope)
-        }
-        return .success(handoffs)
     }
 
     // MARK: - FlutterStreamHandler

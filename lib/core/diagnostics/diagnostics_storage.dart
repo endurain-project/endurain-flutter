@@ -95,13 +95,16 @@ class DiagnosticsStorage {
   ///
   /// Used for errors, which must survive a hard crash, and for the opt-in and
   /// clear transitions, where a durable write is both cheap and expected.
-  void writeSync(String content) {
+  /// Returns whether [content] was stored.
+  bool writeSync(String content) {
     try {
       _staging(syncStagingSuffix)
         ..writeAsStringSync(content, flush: true)
         ..renameSync(_file.path);
+      return true;
     } catch (_) {
       // Best-effort: diagnostics must never surface I/O errors to the app.
+      return false;
     }
   }
 
@@ -126,7 +129,8 @@ class DiagnosticsStorage {
   }
 
   /// Deletes the report and any staging file a killed write left behind.
-  void deleteAll() {
+  /// Returns whether the report is gone.
+  bool deleteAll() {
     for (final target in [
       _file,
       _staging(syncStagingSuffix),
@@ -140,6 +144,7 @@ class DiagnosticsStorage {
         // Best-effort: deletion failure must not surface to the app.
       }
     }
+    return !_file.existsSync();
   }
 
   File _staging(String suffix) => File('${_file.path}$suffix');

@@ -90,32 +90,16 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       details: {'state': state.name},
     );
     if (state == AppLifecycleState.resumed) {
-      unawaited(_sessionController.revalidate());
-      // The server may have been updated (or rolled back) meanwhile.
-      _syncServerCompatibility();
-      // Durably retry any activity uploads that did not reach the server
-      // (e.g. recorded with no connectivity). Best-effort; errors are handled
-      // and recorded inside the queue.
-      unawaited(_services.activity.uploadQueue.drain());
-      // If the user enabled auto-sync, import any new workouts from the health
-      // platform silently, and keep its background trigger in line with the
-      // setting and permissions. Best-effort failures are contained and
-      // recorded without depending on mutable Health Sync screen state.
-      if (_services.config.healthSyncEnabled) {
-        unawaited(_autoSyncHealthOnResume());
-      }
-      // Save recordings whose save to Health is still pending. Never asks
-      // for access and never throws.
-      unawaited(_services.health.saveQueue.drain());
+      unawaited(_reachServerOnResume());
+      // Save recordings whose save to Health is still pending, asking for
+      // access once if one waits for it: a watch workout may have arrived
+      // while the app was in the background. Never throws.
+      unawaited(_services.health.saveQueue.drainAskingForAccess());
       // Reconnect any remembered heart-rate, power, and cadence sensors that
       // may have dropped while backgrounded. Best-effort and self-guarded: each
       // no-ops when none is paired, Bluetooth is off, or a recording currently
       // owns the sensor.
       unawaited(_services.sensors.reconnectRemembered());
-      // Pull any workout a paired companion watch finished while the phone app
-      // was backgrounded. Inert (and cheap) on builds and platforms without a
-      // watch transport; ingested sessions trigger the upload queue themselves.
-      unawaited(_services.watch.companion.syncPendingSessions());
     }
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
@@ -123,6 +107,34 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       // backgrounded process. Best-effort; a no-op when diagnostics is off.
       unawaited(_services.infra.diagnostics.flush());
     }
+  }
+
+  /// The work of a resume that needs the server. It first trusts the
+  /// certificate authorities installed meanwhile, so a user who left to install
+  /// the one of their server can go on without restarting the app.
+  Future<void> _reachServerOnResume() async {
+    await _services.infra.userCertificates.trustInstalled();
+    if (!mounted) {
+      return;
+    }
+    unawaited(_sessionController.revalidate());
+    // The server may have been updated (or rolled back) meanwhile.
+    _syncServerCompatibility();
+    // Durably retry any activity uploads that did not reach the server
+    // (e.g. recorded with no connectivity). Best-effort; errors are handled
+    // and recorded inside the queue.
+    unawaited(_services.activity.uploadQueue.drain());
+    // If the user enabled auto-sync, import any new workouts from the health
+    // platform silently, and keep its background trigger in line with the
+    // setting and permissions. Best-effort failures are contained and
+    // recorded without depending on mutable Health Sync screen state.
+    if (_services.config.healthSyncEnabled) {
+      unawaited(_autoSyncHealthOnResume());
+    }
+    // Pull any workout a paired companion watch finished while the phone app
+    // was backgrounded. Inert (and cheap) on builds and platforms without a
+    // watch transport; ingested sessions trigger the upload queue themselves.
+    unawaited(_services.watch.companion.syncPendingSessions());
   }
 
   /// Checks the signed-in server's version, or forgets it once signed out.

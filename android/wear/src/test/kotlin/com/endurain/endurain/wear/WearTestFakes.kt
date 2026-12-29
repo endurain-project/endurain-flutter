@@ -1,9 +1,14 @@
 package com.endurain.endurain.wear
 
+import com.endurain.endurain.watchlink.HandoffFileStore
 import com.endurain.endurain.watchlink.WatchAccount
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchFavoriteActivityTypes
+import com.endurain.endurain.watchlink.WatchSplitInterval
+import com.endurain.endurain.watchlink.WatchSplitUnit
 import kotlinx.coroutines.flow.MutableStateFlow
+import java.io.File
+import java.util.concurrent.TimeUnit
 
 // Fakes of the recorder's collaborators, shared by the JVM tests.
 
@@ -17,6 +22,9 @@ internal class FakeGateway : ExerciseGateway {
     var ended = 0
     var startFailure: Exception? = null
     var registrationFailureOnStart: Exception? = null
+    /** What the exercise reports while [prepare] or [start] runs. */
+    var updateOnPrepare: ExerciseSnapshot? = null
+    var updateOnStart: ExerciseSnapshot? = null
     var endFailure: Exception? = null
     var endReportsEnded = true
     var otherApp = false
@@ -28,11 +36,16 @@ internal class FakeGateway : ExerciseGateway {
     var autoPauseSupported = true
     var startedAutoPause: Boolean? = null
 
-    override suspend fun support(type: WatchActivityType) = supported?.let { ExerciseSupport(it, autoPauseSupported) }
+    var splitMilestones: Set<WatchSplitUnit> = WatchSplitUnit.entries.toSet()
+    val addedMilestones = mutableListOf<WatchSplitInterval>()
+    var milestoneFailure: Exception? = null
+
+    override suspend fun support(type: WatchActivityType) = supported?.let { ExerciseSupport(it, autoPauseSupported, splitMilestones) }
 
     override suspend fun prepare(type: WatchActivityType, metrics: Set<WorkoutMetric>) {
         registeredBeforePrepare = registered != null
         prepared++
+        updateOnPrepare?.let { registered?.onUpdate(it) }
     }
 
     override suspend fun start(
@@ -45,6 +58,12 @@ internal class FakeGateway : ExerciseGateway {
         started++
         startedMetrics = metrics
         startedAutoPause = autoPause
+        updateOnStart?.let { registered?.onUpdate(it) }
+    }
+
+    override suspend fun addSplitMilestone(interval: WatchSplitInterval) {
+        milestoneFailure?.let { throw it }
+        addedMilestones += interval
     }
 
     override suspend fun pause() {
@@ -56,7 +75,7 @@ internal class FakeGateway : ExerciseGateway {
     override suspend fun end() {
         ended++
         endFailure?.let { throw it }
-        if (endReportsEnded) registered?.onUpdate(ExerciseSnapshot(GatewayExerciseState.ENDED))
+        if (endReportsEnded) registered?.onUpdate(ExerciseSnapshot(GatewayExerciseState.ENDED, GatewayEndReason.USER))
     }
 
     override suspend fun ownsRunningExercise(): Boolean {
@@ -167,3 +186,7 @@ internal class FakeWatchSettingsStore(
         account = settings.account
     }
 }
+
+/** [count] workouts waiting for the phone, queued a day apart from the start of 2027 on. */
+internal fun waitingWorkouts(count: Int): List<HandoffFileStore.Entry> =
+    (0 until count).map { HandoffFileStore.Entry("w$it", File("w$it"), 1_800_000_000_000L + TimeUnit.DAYS.toMillis(it.toLong())) }

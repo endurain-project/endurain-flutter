@@ -1,55 +1,46 @@
 import 'dart:async';
 
-import 'package:endurain/features/activity/models/activity_recording_state.dart';
+import 'package:endurain/core/diagnostics/diagnostics_service.dart';
+import 'package:endurain/features/activity/models/activity_recording_error.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
+import 'package:endurain/features/activity/services/live_recording_session.dart';
 import 'package:endurain/features/activity/services/recorded_track_reader.dart';
 
-/// Folds the recorder's point batches into the live [ActivityRecordingState],
+/// Folds the recorder's point batches into the [LiveRecordingSession],
 /// reconciling them with the recorder's stored-entry offsets so that no point
 /// is applied twice and gaps (batches missed while backgrounded) are drained.
 class RecordingPointBatcher {
   RecordingPointBatcher({
-    required RecordedTrackReader reader,
-    required ActivityTrackPoint Function(RecordedActivityPoint) toTrackPoint,
-    required ActivityRecordingState Function() readState,
-    required void Function(ActivityRecordingState) emit,
-    required bool Function(String? sessionId) isCurrentSession,
-    required void Function(Object error, StackTrace stackTrace) onSaveFailed,
-    required void Function() onSaveGap,
-    required void Function(int pointCount) onApplied,
-  }) : _reader = reader,
-       _toTrackPoint = toTrackPoint,
-       _readState = readState,
-       _emit = emit,
-       _isCurrentSession = isCurrentSession,
-       _onSaveFailed = onSaveFailed,
-       _onSaveGap = onSaveGap,
-       _onApplied = onApplied;
+    required this._session,
+    required this._reader,
+    required this._toTrackPoint,
+  });
 
+  /// Points between two progress breadcrumbs.
+  static const int _milestonePoints = 25;
+
+  final LiveRecordingSession _session;
   final RecordedTrackReader _reader;
   final ActivityTrackPoint Function(RecordedActivityPoint) _toTrackPoint;
-  final ActivityRecordingState Function() _readState;
-  final void Function(ActivityRecordingState) _emit;
-  final bool Function(String? sessionId) _isCurrentSession;
-  final void Function(Object error, StackTrace stackTrace) _onSaveFailed;
-  final void Function() _onSaveGap;
-  final void Function(int pointCount) _onApplied;
 
   Future<void> _queue = Future<void>.value();
   int _nextPointOffset = 0;
+  int _lastMilestone = 0;
   TrackRunSplitter _splitter = TrackRunSplitter();
 
   /// Forgets all offsets, for a new or discarded recording.
   void reset() {
     _nextPointOffset = 0;
+    _lastMilestone = 0;
     _splitter = TrackRunSplitter();
   }
 
   /// Resumes from a recovered recording rebuilt from [stored].
   void restore(StoredTrack stored) {
     _nextPointOffset = stored.storedCount;
+    _lastMilestone = stored.track.pointCount;
     _splitter = TrackRunSplitter(lastSegmentIndex: stored.lastSegmentIndex);
   }
 
@@ -81,25 +72,27 @@ class RecordingPointBatcher {
       if (pointOffset <= _nextPointOffset) {
         _apply(event.points, pointOffset: pointOffset);
       } else {
-        _onSaveGap();
+        _session.fail(ActivityRecordingError.localSaveFailed);
       }
     } catch (error, stackTrace) {
-      if (_isCurrentSession(sessionId)) {
-        _onSaveFailed(error, stackTrace);
+      if (_session.isCurrent(sessionId)) {
+        _session.failWith(
+          error,
+          stackTrace,
+          ActivityRecordingError.localSaveFailed,
+        );
       }
     }
   }
 
   bool _isLiveFor(String? sessionId) =>
-      _isCurrentSession(sessionId) &&
-      _readState().status == ActivityRecordingStatus.recording;
+      _session.isCurrent(sessionId) && _session.isRecording;
 
   void _apply(List<RecordedActivityPoint> points, {required int pointOffset}) {
     // Offsets count the recorder's stored entries, which can exceed the
     // parsed points when a malformed entry was skipped.
     final sourceCount = RecordedActivityPointBatch.sourceCountOf(points);
-    final state = _readState();
-    if (state.status != ActivityRecordingStatus.recording || sourceCount == 0) {
+    if (!_session.isRecording || sourceCount == 0) {
       return;
     }
     final skipCount = _nextPointOffset - pointOffset;
@@ -121,6 +114,7 @@ class RecordingPointBatcher {
     // Apply the whole batch with a single state emission: a background drain
     // can deliver hundreds of points at once. Appending costs time
     // proportional to the batch, not to the whole track.
+    final state = _session.state;
     final updated = state.appendTrackRuns(
       _splitter.split(
         newPoints,
@@ -128,7 +122,14 @@ class RecordingPointBatcher {
         toTrackPoint: _toTrackPoint,
       ),
     );
-    _emit(updated);
-    _onApplied(updated.track.pointCount);
+    _session.emit(updated);
+    _recordMilestone(updated.track.pointCount);
+  }
+
+  void _recordMilestone(int pointCount) {
+    if (pointCount == 1 || pointCount - _lastMilestone >= _milestonePoints) {
+      _lastMilestone = pointCount;
+      _session.recordProgress(DiagnosticsEvents.activityPointMilestone);
+    }
   }
 }

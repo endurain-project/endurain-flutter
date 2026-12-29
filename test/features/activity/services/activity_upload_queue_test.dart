@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:endurain/core/constants/api_constants.dart';
 import 'package:endurain/core/diagnostics/diagnostics_events.dart';
 import 'package:endurain/core/models/activity_file_format.dart';
 import 'package:endurain/core/models/app_exception.dart';
@@ -8,6 +9,7 @@ import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/utils/retry_backoff.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
+import 'package:endurain/features/activity/repositories/activity_retention_settings_repository.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/services/activity_upload_queue.dart';
 import 'package:endurain/features/activity/services/activity_upload_service.dart';
@@ -15,6 +17,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../helpers/fake_upload_job.dart';
 import '../../../helpers/local_activity_listing.dart';
 import '../../../helpers/recording_diagnostics.dart';
 import '../../../helpers/sqlite_local_activity_repository.dart';
@@ -58,7 +61,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
       );
 
       await queue.drain();
@@ -158,9 +161,64 @@ void main() {
       final retriedKeys = <String?>[];
       await ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(retriedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(retriedKeys, status: 202),
       ).drain();
       expect(retriedKeys.toSet(), {'q_auth_a', 'q_auth_b'});
+    });
+
+    test('stops while the server is down and keeps the backlog', () async {
+      for (final minute in [30, 31, 32]) {
+        await _createRecord(
+          repository,
+          id: 'q_$minute',
+          status: LocalActivityUploadStatus.pending,
+          endedAt: DateTime.utc(2026, 6, 2, 10, minute),
+        );
+      }
+      final attemptedKeys = <String?>[];
+      var status = 503;
+      var now = DateTime.utc(2026, 6, 3, 8);
+      final queue = ActivityUploadQueue(
+        repository: repository,
+        uploadService: ActivityUploadService(
+          fetchIngestionJob: succeededUploadJob,
+          pollPolicy: immediatePollPolicy,
+          config: const ActivityUploadConfig(
+            endpoint: '/upload',
+            fieldName: 'file',
+          ),
+          backoff: RetryBackoff(random: () => 0),
+          uploadFile:
+              (
+                _,
+                _,
+                _, {
+                idempotencyKey,
+                expectedOrigin,
+                expectedProfileId,
+              }) async {
+                attemptedKeys.add(idempotencyKey);
+                return uploadResponse(status);
+              },
+        ),
+        now: () => now,
+      );
+      addTearDown(queue.dispose);
+
+      await queue.drain();
+      expect(attemptedKeys, ['q_30']);
+      for (final id in ['q_31', 'q_32']) {
+        final record = (await repository.get(id))!;
+        expect(record.uploadStatus, LocalActivityUploadStatus.pending);
+        expect(record.uploadAttemptCount, 0);
+        expect(record.nextUploadAttemptAt, isNull);
+      }
+
+      // The first one's retry finds the server back, so all of them go.
+      now = now.add(const Duration(minutes: 1));
+      status = 202;
+      await queue.drain();
+      expect(attemptedKeys, ['q_30', 'q_30', 'q_31', 'q_32']);
     });
 
     test('stops at an older server and uploads once it is updated', () async {
@@ -180,7 +238,7 @@ void main() {
         repository: repository,
         uploadService: _uploadServiceCapturing(
           attemptedKeys,
-          status: 201,
+          status: 202,
           ensureServerSupported: () async {
             versionChecks++;
             throw const AppException(AppErrorCode.serverVersionUnsupported);
@@ -202,7 +260,7 @@ void main() {
       final retriedKeys = <String?>[];
       await ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(retriedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(retriedKeys, status: 202),
       ).drain();
       expect(retriedKeys.toSet(), {'q_old_a', 'q_old_b'});
     });
@@ -227,7 +285,7 @@ void main() {
           repository: repository,
           uploadService: _uploadServiceCapturing(
             attemptedKeys,
-            status: 201,
+            status: 202,
             ensureServerSupported: () async =>
                 throw const AppException(AppErrorCode.serverVersionUnsupported),
           ),
@@ -258,7 +316,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
       );
 
       await queue.drain();
@@ -280,6 +338,8 @@ void main() {
       final queue = ActivityUploadQueue(
         repository: repository,
         uploadService: ActivityUploadService(
+          fetchIngestionJob: succeededUploadJob,
+          pollPolicy: immediatePollPolicy,
           uploadFile:
               (
                 _,
@@ -290,7 +350,7 @@ void main() {
                 expectedProfileId,
               }) async {
                 calls++;
-                return http.Response('', 201);
+                return uploadResponse(202);
               },
         ),
       );
@@ -309,7 +369,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
         isUploadAuthorized: () async => false,
       );
 
@@ -330,7 +390,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
         isUploadAuthorized: () async => authorized,
       );
 
@@ -360,7 +420,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
         activeConnectionProfile: () async => const ConnectionProfile(
           id: 'profile-active',
           origin: 'https://active.example',
@@ -392,7 +452,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
         activeConnectionProfile: () async => const ConnectionProfile(
           id: 'profile-active',
           origin: 'https://active.example',
@@ -428,7 +488,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
         activeConnectionProfile: () async => profile,
         reconcileProfile: (active) async {
           reconciled.add(active.id);
@@ -461,6 +521,8 @@ void main() {
       final queue = ActivityUploadQueue(
         repository: repository,
         uploadService: ActivityUploadService(
+          fetchIngestionJob: succeededUploadJob,
+          pollPolicy: immediatePollPolicy,
           config: const ActivityUploadConfig(
             endpoint: '/upload',
             fieldName: 'file',
@@ -476,7 +538,7 @@ void main() {
               }) async {
                 calls++;
                 await Future<void>.delayed(Duration.zero);
-                return http.Response('', 201);
+                return uploadResponse(202);
               },
         ),
       );
@@ -499,6 +561,8 @@ void main() {
       final queue = ActivityUploadQueue(
         repository: repository,
         uploadService: ActivityUploadService(
+          fetchIngestionJob: succeededUploadJob,
+          pollPolicy: immediatePollPolicy,
           config: const ActivityUploadConfig(
             endpoint: '/upload',
             fieldName: 'file',
@@ -517,7 +581,7 @@ void main() {
                   uploadStarted.complete();
                   await releaseUpload.future;
                 }
-                return http.Response('', 201);
+                return uploadResponse(202);
               },
         ),
       );
@@ -546,7 +610,7 @@ void main() {
       final attemptedKeys = <String?>[];
       final queue = ActivityUploadQueue(
         repository: repository,
-        uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+        uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
         connectivitySignal: controller.stream,
       );
       addTearDown(queue.dispose);
@@ -605,7 +669,7 @@ void main() {
         var now = DateTime.utc(2026, 6, 3, 8, 59);
         final queue = ActivityUploadQueue(
           repository: repository,
-          uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+          uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
           now: () => now,
         );
 
@@ -646,6 +710,125 @@ void main() {
         expect(record.nextUploadAttemptAt, now.add(const Duration(minutes: 2)));
       });
 
+      group('after the server asked to wait', () {
+        late DateTime now;
+        late List<String?> attemptedKeys;
+        late http.Response answer;
+
+        setUp(() {
+          now = failedAt;
+          attemptedKeys = [];
+          answer = _retryLater(const Duration(hours: 1));
+        });
+
+        ActivityUploadQueue queue() => ActivityUploadQueue(
+          repository: repository,
+          uploadService: ActivityUploadService(
+            fetchIngestionJob: succeededUploadJob,
+            pollPolicy: immediatePollPolicy,
+            config: const ActivityUploadConfig(
+              endpoint: '/upload',
+              fieldName: 'file',
+            ),
+            backoff: RetryBackoff(random: () => 0),
+            uploadFile:
+                (
+                  _,
+                  _,
+                  _, {
+                  idempotencyKey,
+                  expectedOrigin,
+                  expectedProfileId,
+                }) async {
+                  attemptedKeys.add(idempotencyKey);
+                  return answer;
+                },
+          ),
+          now: () => now,
+        );
+
+        Future<void> pending(String id, {int minute = 30, String? origin}) =>
+            _createRecord(
+              repository,
+              id: id,
+              status: LocalActivityUploadStatus.pending,
+              endedAt: DateTime.utc(2026, 6, 2, 10, minute),
+              connectionOrigin: origin ?? 'https://example.test',
+            );
+
+        test('nothing is sent to it before then', () async {
+          await pending('q_first');
+          await pending('q_second', minute: 31);
+          final uploads = queue();
+          addTearDown(uploads.dispose);
+
+          await uploads.drain();
+          now = failedAt.add(const Duration(minutes: 59));
+          await uploads.drain();
+          expect(attemptedKeys, ['q_first']);
+          final waiting = (await repository.get('q_second'))!;
+          expect(waiting.uploadStatus, LocalActivityUploadStatus.pending);
+          expect(waiting.uploadAttemptCount, 0);
+
+          now = failedAt.add(const Duration(hours: 1));
+          answer = uploadResponse(202);
+          await uploads.drain();
+          expect(attemptedKeys, ['q_first', 'q_first', 'q_second']);
+        });
+
+        test('the wait survives a restart of the app', () async {
+          await pending('q_restart');
+          final uploads = queue();
+          await uploads.drain();
+          uploads.dispose();
+
+          expect(
+            (await repository.get('q_restart'))!.nextUploadAttemptAt,
+            failedAt.add(const Duration(hours: 1)),
+          );
+        });
+
+        test('a wait shorter than the backoff does not shorten it', () async {
+          answer = _retryLater(const Duration(seconds: 5));
+          await pending('q_short');
+          final uploads = queue();
+          addTearDown(uploads.dispose);
+
+          await uploads.drain();
+
+          expect(
+            (await repository.get('q_short'))!.nextUploadAttemptAt,
+            failedAt.add(const Duration(minutes: 1)),
+          );
+        });
+
+        test('a wait of days is cut to six hours', () async {
+          answer = _retryLater(const Duration(days: 30));
+          await pending('q_days');
+          final uploads = queue();
+          addTearDown(uploads.dispose);
+
+          await uploads.drain();
+
+          expect(
+            (await repository.get('q_days'))!.nextUploadAttemptAt,
+            failedAt.add(const Duration(hours: 6)),
+          );
+        });
+
+        test('uploads to another server go on', () async {
+          await pending('q_here');
+          final uploads = queue();
+          addTearDown(uploads.dispose);
+          await uploads.drain();
+
+          await pending('q_there', minute: 31, origin: 'https://b.example');
+          await uploads.drain();
+
+          expect(attemptedKeys, ['q_here', 'q_there']);
+        });
+      });
+
       test('an auth failure does not back off', () async {
         await _createRecord(
           repository,
@@ -674,7 +857,7 @@ void main() {
           nextUploadAttemptAt: DateTime.utc(2099),
           uploadAttemptCount: 5,
         );
-        final service = _uploadServiceCapturing([], status: 201);
+        final service = _uploadServiceCapturing([], status: 202);
 
         final result = await service.performUploadAttempt(
           record: record,
@@ -697,7 +880,7 @@ void main() {
         final attemptedKeys = <String?>[];
         final queue = ActivityUploadQueue(
           repository: repository,
-          uploadService: _uploadServiceCapturing(attemptedKeys, status: 201),
+          uploadService: _uploadServiceCapturing(attemptedKeys, status: 202),
           retentionSettingsRepository: null,
           now: () => failedAt,
         );
@@ -719,7 +902,7 @@ void main() {
         final diagnostics = RecordingDiagnostics();
         final queue = ActivityUploadQueue(
           repository: repository,
-          uploadService: _uploadServiceCapturing([], status: 201),
+          uploadService: _uploadServiceCapturing([], status: 202),
           activeConnectionProfile: () async => throw StateError('profile gone'),
           diagnostics: diagnostics,
         );
@@ -740,14 +923,22 @@ ActivityUploadService _failingUploadService(
   RetryBackoff backoff = const RetryBackoff(),
 }) {
   return ActivityUploadService(
+    fetchIngestionJob: succeededUploadJob,
+    pollPolicy: immediatePollPolicy,
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
     backoff: backoff,
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
-          return http.Response('', status);
+          return uploadResponse(status);
         },
   );
 }
+
+/// A refusal of a server that asks to try again after [wait].
+http.Response _retryLater(Duration wait) => uploadResponse(
+  429,
+  headers: {ApiConstants.retryAfterHeader: '${wait.inSeconds}'},
+);
 
 /// An upload service whose session expired: the API client throws once a
 /// `401` survives the session refresh. Each attempt's key lands in [keys].
@@ -768,12 +959,14 @@ ActivityUploadService _uploadServiceCapturing(
   Future<void> Function()? ensureServerSupported,
 }) {
   return ActivityUploadService(
+    fetchIngestionJob: succeededUploadJob,
+    pollPolicy: immediatePollPolicy,
     config: const ActivityUploadConfig(endpoint: '/upload', fieldName: 'file'),
     ensureServerSupported: ensureServerSupported,
     uploadFile:
         (_, _, _, {idempotencyKey, expectedOrigin, expectedProfileId}) async {
           keys.add(idempotencyKey);
-          return http.Response('', status);
+          return uploadResponse(status);
         },
   );
 }
@@ -832,6 +1025,48 @@ class _ScriptedCandidatesRepository extends LocalActivityRepository {
     return responses[index];
   }
 }
+
+/// An upload service whose every server asked to wait until [until].
+class _HeldUploadService extends ActivityUploadService {
+  _HeldUploadService(this.until)
+    : super(
+        config: const ActivityUploadConfig(
+          endpoint: '/upload',
+          fieldName: 'file',
+        ),
+        uploadFile: (
+          _,
+          _,
+          _, {
+          idempotencyKey,
+          expectedOrigin,
+          expectedProfileId,
+        }) => throw UnimplementedError(),
+      );
+
+  final DateTime until;
+  int attempts = 0;
+
+  @override
+  DateTime? serverWaitUntil(String? origin) => until;
+
+  @override
+  Future<LocalActivityRecord> performUploadAttempt({
+    required LocalActivityRecord record,
+    required LocalActivityRepository repository,
+    ActivityRetentionSettingsRepository? retentionRepository,
+    DateTime Function()? now,
+  }) async {
+    attempts++;
+    return record;
+  }
+}
+
+LocalActivityRecord _pendingRecord(String id) =>
+    _backingOffRecord(id, DateTime.utc(2026)).copyWith(
+      uploadStatus: LocalActivityUploadStatus.pending,
+      nextUploadAttemptAt: null,
+    );
 
 LocalActivityRecord _backingOffRecord(String id, DateTime next) {
   return LocalActivityRecord(
@@ -925,6 +1160,35 @@ void retryTimerTests() {
 
         async.elapse(const Duration(minutes: 24));
         expect(repository.reads, 3);
+        queue.dispose();
+      });
+    });
+
+    test('re-drains once the wait the server asked for is over', () {
+      fakeAsync((async) {
+        final repository = _ScriptedCandidatesRepository([
+          [_pendingRecord('waiting')],
+          const [],
+        ]);
+        final service = _HeldUploadService(
+          start.add(const Duration(minutes: 20)),
+        );
+        final queue = ActivityUploadQueue(
+          repository: repository,
+          uploadService: service,
+          now: () => async.getClock(start).now(),
+        );
+
+        unawaited(queue.drain());
+        async.flushMicrotasks();
+        expect(service.attempts, 0);
+        expect(repository.reads, 1);
+
+        async.elapse(const Duration(minutes: 19, seconds: 59));
+        expect(repository.reads, 1);
+
+        async.elapse(const Duration(seconds: 1));
+        expect(repository.reads, 2);
         queue.dispose();
       });
     });

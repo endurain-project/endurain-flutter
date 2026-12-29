@@ -91,7 +91,7 @@ class MovementAutoPauseDetectorTest {
     }
 
     @Test
-    fun unreliableAccuracyIsNeverCountedAsMovement() {
+    fun unreliableAccuracyIsNeitherMovementNorStillness() {
         val detector = MovementAutoPauseDetector(
             MovementAutoPauseConfig(
                 enabled = true,
@@ -100,11 +100,17 @@ class MovementAutoPauseDetectorTest {
         )
         detector.reset(baseMillis)
 
-        // A fast-looking but inaccurate fix must not reset the stillness timer.
-        detector.onActivePoint(sample(1, speed = 10.0, accuracy = 500.0))
+        // An inaccurate fix must not reset the stillness timer, however fast it
+        // looks, and the second it took must not count as stillness.
+        detector.onActivePoint(sample(2, speed = 0.0))
+        detector.onActivePoint(sample(3, speed = 10.0, accuracy = 500.0))
+        assertEquals(
+            MovementAutoPauseTransition.NONE,
+            detector.onActivePoint(sample(5, speed = 0.0)),
+        )
         assertEquals(
             MovementAutoPauseTransition.AUTO_PAUSE,
-            detector.onActivePoint(sample(5, speed = 0.0)),
+            detector.onActivePoint(sample(6, speed = 0.0)),
         )
     }
 
@@ -125,12 +131,15 @@ class MovementAutoPauseDetectorTest {
             MovementAutoPauseTransition.NONE,
             detector.onActivePoint(sample(1, lat = 38.7009, speed = null)),
         )
-        // Two stationary (displacement ~0) fixes after that should reach the
-        // configured delay and auto-pause.
-        detector.onActivePoint(sample(2, lat = 38.7009, speed = null))
+        // Fixes in the same place after that auto-pause once somebody walking
+        // would have left the combined 5 m + 5 m accuracy radius.
+        assertEquals(
+            MovementAutoPauseTransition.NONE,
+            detector.onActivePoint(sample(6, lat = 38.7009, speed = null)),
+        )
         assertEquals(
             MovementAutoPauseTransition.AUTO_PAUSE,
-            detector.onActivePoint(sample(6, lat = 38.7009, speed = null)),
+            detector.onActivePoint(sample(18, lat = 38.7009, speed = null)),
         )
     }
 
@@ -148,7 +157,7 @@ class MovementAutoPauseDetectorTest {
         detector.onActivePoint(sample(2, lat = 38.7, speed = null))
         assertEquals(
             MovementAutoPauseTransition.AUTO_PAUSE,
-            detector.onActivePoint(sample(5, lat = 38.70003, speed = null)),
+            detector.onActivePoint(sample(17, lat = 38.70003, speed = null)),
         )
     }
 
@@ -272,6 +281,13 @@ class MovementAutoPauseDetectorTest {
                     else -> MovementAutoPauseTransition.NONE
                 }
                 assertEquals("$name: step at t=${step.getInt("t")}", expected, actual)
+                if (step.has("stillSince")) {
+                    assertEquals(
+                        "$name: still since at t=${step.getInt("t")}",
+                        baseMillis + step.getLong("stillSince") * 1_000L,
+                        detector.stillSinceMillis,
+                    )
+                }
             }
         }
     }

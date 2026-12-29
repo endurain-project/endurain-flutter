@@ -50,6 +50,7 @@ void main() {
       _Contract.requestNotificationPermission,
       _Contract.updateLiveActivity,
       _Contract.markLap,
+      _Contract.updateAutoPause,
     }, _allPlatforms(contract, 'methods'));
   });
 

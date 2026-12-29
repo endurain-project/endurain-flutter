@@ -25,8 +25,9 @@ class AdaptiveChoice<T> {
 ///
 /// Renders a Cupertino action sheet on Apple platforms and a Material
 /// [SimpleDialog] elsewhere. The entry equal to [selected] is marked with a
-/// check mark. Resolves to the picked value, or `null` when dismissed or when
-/// the cancel button of the action sheet is used.
+/// check mark and read as selected by screen readers. Resolves to the picked
+/// value, or `null` when dismissed or when the cancel button of the action
+/// sheet is used.
 ///
 /// When the entries carry a [AdaptiveChoice.sectionTitle], a long list is
 /// shown instead as a sheet of titled sections that scrolls: a bottom sheet
@@ -68,15 +69,18 @@ Future<T?> showAdaptiveChoicePicker<T>({
           for (final choice in choices)
             CupertinoActionSheetAction(
               onPressed: () => Navigator.pop(context, choice.value),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (choice.value == selected) ...[
-                    const Icon(CupertinoIcons.check_mark, size: 18),
-                    const SizedBox(width: UIConstants.paddingCompact),
+              child: Semantics(
+                selected: choice.value == selected,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (choice.value == selected) ...[
+                      const Icon(CupertinoIcons.check_mark, size: 18),
+                      const SizedBox(width: UIConstants.paddingCompact),
+                    ],
+                    Flexible(child: Text(choice.label)),
                   ],
-                  Flexible(child: Text(choice.label)),
-                ],
+                ),
               ),
             ),
         ],
@@ -95,11 +99,15 @@ Future<T?> showAdaptiveChoicePicker<T>({
         for (final choice in choices)
           SimpleDialogOption(
             onPressed: () => Navigator.pop(context, choice.value),
-            child: Row(
-              children: [
-                Expanded(child: Text(choice.label)),
-                if (choice.value == selected) const Icon(Icons.check, size: 18),
-              ],
+            child: Semantics(
+              selected: choice.value == selected,
+              child: Row(
+                children: [
+                  Expanded(child: Text(choice.label)),
+                  if (choice.value == selected)
+                    const Icon(Icons.check, size: 18),
+                ],
+              ),
             ),
           ),
       ],

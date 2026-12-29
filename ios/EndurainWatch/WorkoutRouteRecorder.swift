@@ -114,25 +114,31 @@ final class WorkoutRouteRecorder {
         }
     }
 
-    /// Adds the usable fixes of a running [recording] to the track.
-    func record(_ locations: [CLLocation], for recording: WatchRecording) {
-        let accepted = locations.filter { location in
-            Self.isUsable(location) && location.timestamp >= recording.startedAt
+    /// Adds the usable fixes taken while [recording] ran to the track. A fix
+    /// counts by when it was taken, not when it arrived, as on Wear OS: one
+    /// from before a pause can arrive during or after it, and belongs to the
+    /// segment before it. Returns the points added.
+    func record(_ locations: [CLLocation], for recording: WatchRecording) -> [WatchRecordedPoint] {
+        let accepted = locations.compactMap { location in
+            Self.isUsable(location)
+                ? recording.segmentIndex(at: location.timestamp).map { (location: location, segmentIndex: $0) }
+                : nil
         }
-        guard !accepted.isEmpty else { return }
-        let newPoints = accepted.map { location in
+        guard !accepted.isEmpty else { return [] }
+        let newPoints = accepted.map { fix in
             Self.point(
-                from: location,
-                segmentIndex: recording.segmentIndex,
-                heartRateBpm: freshHeartRate(at: location.timestamp)
+                from: fix.location,
+                segmentIndex: fix.segmentIndex,
+                heartRateBpm: freshHeartRate(at: fix.location.timestamp)
             )
         }
         points.append(contentsOf: newPoints)
         unsavedPoints.append(contentsOf: newPoints)
-        insertIntoRoute(accepted)
+        insertIntoRoute(accepted.map(\.location))
         if unsavedPoints.count >= Self.pointFlushThreshold {
             flush()
         }
+        return newPoints
     }
 
     /// Hands the points and readings not yet saved to the writer, which keeps

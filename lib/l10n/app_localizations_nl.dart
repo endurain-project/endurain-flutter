@@ -282,6 +282,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kan niet schrijven naar beveiligde opslag. De opslag van je apparaat is mogelijk niet beschikbaar.';
 
   @override
+  String get errorSettingSaveFailed => 'Kan deze instelling niet opslaan';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'De server gaf een onverwacht antwoord';
 
@@ -565,10 +568,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get signUpAwaitApproval =>
-      'Je account is aangemaakt. Een beheerder moet het goedkeuren voordat je kunt aanmelden.';
+      'Je account is aangemaakt. Een beheerder moet het goedkeuren voordat je je kunt aanmelden.';
 
   @override
-  String get signUpReady => 'Je account is aangemaakt. Je kunt nu aanmelden.';
+  String get signUpReady =>
+      'Je account is aangemaakt. Je kunt je nu aanmelden.';
 
   @override
   String get signUpBackToLogin => 'Terug naar aanmelden';
@@ -883,16 +887,37 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'De Wear OS-app gebruikt deze instelling ook. Die pauzeert zodra je stilstaat, zonder de vertraging.';
+      'De Wear OS-app gebruikt deze instelling ook. Die pauzeert zodra je stilstaat, zonder de vertraging. Automatisch pauzeren werkt alleen bij activiteiten die het horloge ondersteunt. Een training die al op het horloge loopt, houdt de instelling waarmee die begon.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'De Apple Watch-app gebruikt deze instellingen ook.';
+      'De Apple Watch-app gebruikt deze instellingen ook. Een training die al op het horloge loopt, houdt de instelling waarmee die begon.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds seconden';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel => 'Hartslag uit Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Neemt de hartslag op van apparaten zoals AirPods Pro 3. Als je een opname start, eindigt een training die in een andere app loopt. Wordt niet gebruikt zolang er een bluetooth-hartslagsensor is verbonden.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Hartslag uit Apple Health gebruiken?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Zo wordt de hartslag van apparaten zoals AirPods Pro 3 opgenomen. iOS staat dit alleen toe terwijl er in Endurain een training loopt, en dat beëindigt een training in een andere app. Je kunt dit later wijzigen in Instellingen > Sensoren.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Hartslag gebruiken';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Niet gebruiken';
 
   @override
   String get activityAutoPausedIndicator => 'Automatisch gepauzeerd';
@@ -973,8 +998,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Lokale activiteiten';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1218,7 +1243,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get serverProtocol => 'Serverprotocol';
 
   @override
-  String get serverUrlHint => 'https://voorbeeld.com';
+  String get serverUrlHint => 'voorbeeld.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1499,7 +1524,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Oudere trainingen worden niet getoond omdat geen toegang tot eerdere gegevens in Health Connect is verleend. Sta \'Toegang tot eerdere gegevens\' toe voor Endurain in Health Connect om ze te importeren.';
+      'Sommige oudere trainingen ontbreken mogelijk. Als je \'Toegang tot eerdere gegevens\' niet toestaat, deelt Health Connect alleen trainingen vanaf 30 dagen voordat je Endurain voor het eerst toegang gaf.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1935,6 +1960,16 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Geen tempo';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value per kilometer';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value per mijl';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

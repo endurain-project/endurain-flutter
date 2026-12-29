@@ -1,0 +1,44 @@
+name: Changed files
+
+# Tells the calling workflow whether it can skip the jobs that build and test
+# the app, because only documentation changed. Those jobs are skipped one by one
+# rather than with a path filter on the workflow: GitHub compares the whole pull
+# request for that filter, not the latest push, and a workflow that never starts
+# leaves a required check waiting, while a skipped job counts as passed.
+on:
+  workflow_call:
+    outputs:
+      docs-only:
+        description: "'true' when only documentation changed since the last run that passed"
+        value: ${{ jobs.changes.outputs.docs-only }}
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  changes:
+    name: Changed files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs-only: ${{ steps.filter.outputs.docs-only }}
+    steps:
+      # The merge commit and its parents; the first parent is the base branch.
+      - name: Checkout code
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Look for changes outside the documentation
+        id: filter
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          REPOSITORY: ${{ github.repository }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/check_docs_only.sh >> "$GITHUB_OUTPUT"

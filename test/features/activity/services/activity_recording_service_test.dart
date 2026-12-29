@@ -5,19 +5,24 @@ import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/location/location_service.dart';
 import 'package:endurain/core/location/location_settings.dart';
 import 'package:endurain/core/location/location_types.dart';
+import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/features/activity/models/active_activity_session.dart';
 import 'package:endurain/features/activity/models/activity_recording_error.dart';
 import 'package:endurain/features/activity/models/activity_recording_state.dart';
 import 'package:endurain/features/activity/models/activity_track_point.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
+import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
 import 'package:endurain/features/activity/models/recorded_activity_point.dart';
 import 'package:endurain/features/activity/models/recorded_sensor_sample.dart';
 import 'package:endurain/features/activity/models/recording_lap.dart';
 import 'package:endurain/features/activity/models/split_interval.dart';
+import 'package:endurain/features/activity/models/split_settings.dart';
 import 'package:endurain/features/activity/services/activity_location_recorder.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
+import 'package:endurain/features/activity/services/movement_auto_pause_config.dart';
 import 'package:endurain/features/activity/services/native_activity_recorder_channel.dart';
+import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show PlatformException;
@@ -525,10 +530,8 @@ void main() {
         notificationTitle: 'Recording activity',
         notificationText: 'Tracking your location.',
       );
-      await service.start(
-        activityType: ActivityType.run,
-        backgroundConfig: config,
-      );
+      service.configureBackgroundTracking(config);
+      await service.start(activityType: ActivityType.run);
 
       expect(recorder.lastStartRequest?.backgroundConfig, same(config));
     });
@@ -549,16 +552,14 @@ void main() {
         metric: AudioAnnouncementMetric.pace,
         languageTag: 'en-US',
         distanceUnitTemplate: '{value} km',
-        metricUnitTemplate: '{value} min/km',
+        metricUnitTemplate: '{value} per kilometer',
         metricLabel: 'Pace',
         messageTemplate:
             'Distance {distance}. Time {duration}. '
             'Lap {lapMetric}. Overall {overallMetric}.',
       );
-      await service.start(
-        activityType: ActivityType.run,
-        audioAnnouncementConfig: config,
-      );
+      service.configureAudioAnnouncements(config);
+      await service.start(activityType: ActivityType.run);
 
       expect(recorder.lastStartRequest?.audioAnnouncementConfig, same(config));
     });
@@ -579,7 +580,7 @@ void main() {
         metric: AudioAnnouncementMetric.pace,
         languageTag: 'fr-FR',
         distanceUnitTemplate: '{value} mi',
-        metricUnitTemplate: '{value} min/mi',
+        metricUnitTemplate: '{value} per mile',
         metricLabel: 'Allure',
         messageTemplate:
             'Distance {distance}. Temps {duration}. '
@@ -615,6 +616,30 @@ void main() {
       expect(recorder.lastStartRequest?.backgroundConfig, isNotNull);
     });
 
+    test('a discard keeps the setup for the next recording', () async {
+      final recorder = _ControllableRecorder();
+      final service = _buildService(recorder: recorder);
+      addTearDown(service.dispose);
+      final announcements = _announcements();
+      const background = BackgroundLocationConfig(
+        notificationTitle: 'Recording activity',
+        notificationText: 'Tracking your location.',
+      );
+      const autoPause = MovementAutoPauseConfig(enabled: true);
+      service
+        ..configureAudioAnnouncements(announcements)
+        ..configureBackgroundTracking(background)
+        ..configureAutoPause(autoPause);
+
+      await service.discard();
+      await service.start(activityType: ActivityType.run);
+
+      final request = recorder.lastStartRequest;
+      expect(request?.audioAnnouncementConfig, same(announcements));
+      expect(request?.backgroundConfig, same(background));
+      expect(request?.autoPauseConfig, same(autoPause));
+    });
+
     test('records in the background on iOS with while-in-use access', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
@@ -626,13 +651,13 @@ void main() {
       );
       addTearDown(service.dispose);
 
-      await service.start(
-        activityType: ActivityType.run,
-        backgroundConfig: const BackgroundLocationConfig(
+      service.configureBackgroundTracking(
+        const BackgroundLocationConfig(
           notificationTitle: 'Recording activity',
           notificationText: 'Tracking your location.',
         ),
       );
+      await service.start(activityType: ActivityType.run);
 
       expect(service.state.status, ActivityRecordingStatus.recording);
       expect(recorder.startCount, 1);
@@ -829,6 +854,28 @@ void main() {
         ActivityRecordingError.locationPrecisionRequired,
       );
       expect(recorder.resumeCount, 0);
+    });
+
+    test('a resume refused again reports its error anew', () async {
+      final adapter = RecordingLocationPlatformAdapter(
+        requestedAccuracy: LocationPrecision.reduced,
+      );
+      final service = _buildService(
+        recorder: _ControllableRecorder(),
+        locationService: LocationService(platformAdapter: adapter),
+      );
+      addTearDown(service.dispose);
+      await service.start(activityType: ActivityType.run);
+      await service.pause();
+      adapter.accuracy = LocationPrecision.reduced;
+
+      await service.resume();
+      final first = service.state;
+      await service.resume();
+
+      expect(first.lastError, ActivityRecordingError.locationPrecisionRequired);
+      expect(service.state.lastError, first.lastError);
+      expect(service.state.errorOccurrence, isNot(same(first.errorOccurrence)));
     });
 
     test('records recorder point batches as track points', () async {
@@ -1161,6 +1208,34 @@ void main() {
           expect(recorder.pauseCount, 0);
         },
       );
+
+      test('a changed setting reaches the recorder only while a recording is '
+          'active', () async {
+        const config = MovementAutoPauseConfig(
+          enabled: true,
+          pauseDelay: Duration(seconds: 30),
+        );
+        final recorder = _ControllableRecorder();
+        final service = _buildService(recorder: recorder);
+        addTearDown(service.dispose);
+
+        await service.updateAutoPause(config);
+        expect(recorder.autoPauseUpdates, isEmpty);
+
+        await service.start(activityType: ActivityType.run);
+        await service.updateAutoPause(config);
+        await service.pause();
+        await service.updateAutoPause(const MovementAutoPauseConfig());
+
+        expect(recorder.autoPauseUpdates.map((update) => update.enabled), [
+          true,
+          false,
+        ]);
+        expect(
+          recorder.autoPauseUpdates.first.pauseDelay,
+          const Duration(seconds: 30),
+        );
+      });
 
       test('an auto-resume event resumes recording, clears the indicator, and '
           'starts a new segment', () async {
@@ -1657,6 +1732,35 @@ void main() {
       expect(recorder.stopCount, 1);
     });
 
+    test('stop completes with the pauses the recorder stored', () async {
+      final pause = (
+        start: DateTime.utc(2026, 5, 30, 10, 10),
+        end: DateTime.utc(2026, 5, 30, 10, 12),
+      );
+      final recorder = _ControllableRecorder()
+        ..stoppedSession = ActiveActivitySession(
+          localSessionId: 'session_1',
+          activityType: ActivityType.walk,
+          status: ActiveActivityStatus.completed,
+          startedAt: DateTime.utc(2026, 5, 30, 10),
+          pauses: [pause],
+        );
+      final service = _buildService(recorder: recorder);
+      addTearDown(service.dispose);
+
+      await service.start(activityType: ActivityType.walk);
+      recorder.emitPoints([_point(latitude: 41.1, longitude: -8.6)]);
+      await pumpEventQueue();
+      await service.stop();
+
+      expect(service.state.status, ActivityRecordingStatus.completed);
+      expect(service.state.pauses, [pause]);
+
+      // The next recording has none of them.
+      await service.start(activityType: ActivityType.walk);
+      expect(service.state.pauses, isNull);
+    });
+
     test('empty stop fails safely without completing', () async {
       final recorder = _ControllableRecorder();
       final service = _buildService(recorder: recorder);
@@ -1857,6 +1961,153 @@ void main() {
         expect(details?.containsKey('secondsSinceLastPoint'), isFalse);
       },
     );
+
+    test('a start after a lost recording begins from scratch', () async {
+      final time = DateTime.utc(2026, 5, 30, 10);
+      final heartRate =
+          StreamController<({DateTime timestamp, int bpm})>.broadcast();
+      addTearDown(heartRate.close);
+      final recorder = _ControllableRecorder();
+      final service = _buildService(
+        recorder: recorder,
+        heartRateReadings: heartRate.stream,
+      );
+      addTearDown(service.dispose);
+      await service.start(activityType: ActivityType.run);
+      heartRate.add((timestamp: time, bpm: 142));
+      await pumpEventQueue();
+      recorder.emitPoints(_walk(3));
+      await pumpEventQueue();
+      expect(service.state.track.pointCount, 3);
+      recorder.emitFailure(ActivityRecorderFailureReason.locationStreamFailed);
+      await pumpEventQueue();
+      // The recorder holds nothing to recover.
+      recorder._drained.clear();
+
+      await service.start(activityType: ActivityType.walk);
+      recorder.emitPoints([
+        _point(latitude: 41.1, longitude: -8.6, timestamp: time),
+      ]);
+      await pumpEventQueue();
+
+      expect(service.state.status, ActivityRecordingStatus.recording);
+      expect(_onlyPoint(service.state).latitude, 41.1);
+      expect(_onlyPoint(service.state).heartRateBpm, isNull);
+    });
+
+    test('starts without a sensor that cannot be handed over', () async {
+      final recorder = _ControllableRecorder();
+      final service = _buildService(
+        recorder: recorder,
+        prepareHeartRateSource: () async => throw StateError('disconnected'),
+        preparePowerSource: () async => 'power-1',
+      );
+      addTearDown(service.dispose);
+
+      await service.start(activityType: ActivityType.ride);
+
+      expect(service.state.status, ActivityRecordingStatus.recording);
+      expect(recorder.lastStartRequest?.heartRateDeviceId, isNull);
+      expect(recorder.lastStartRequest?.powerDeviceId, 'power-1');
+    });
+
+    group('point milestones', () {
+      Iterable<Object?> milestones(_FakeDiagnosticsRecorder diagnostics) => [
+        for (final (index, event) in diagnostics.events.indexed)
+          if (event == DiagnosticsEvents.activityPointMilestone)
+            diagnostics.breadcrumbDetails[index]['pointCount'],
+      ];
+
+      test('are counted anew for each recording', () async {
+        final recorder = _ControllableRecorder();
+        final diagnostics = _FakeDiagnosticsRecorder();
+        final service = _buildService(
+          recorder: recorder,
+          diagnostics: diagnostics,
+        );
+        addTearDown(service.dispose);
+
+        for (var recording = 0; recording < 2; recording++) {
+          await service.start(activityType: ActivityType.run);
+          recorder.emitPoints(_walk(26));
+          await pumpEventQueue();
+          await service.discard();
+        }
+
+        expect(milestones(diagnostics), [26, 26]);
+      });
+
+      test('go on from the points of a recovered recording', () async {
+        final recorder = _ControllableRecorder()
+          ..recoveredSession = ActiveActivitySession(
+            localSessionId: 'existing_session',
+            activityType: ActivityType.run,
+            status: ActiveActivityStatus.recording,
+            startedAt: DateTime.utc(2026, 5, 30, 10),
+          );
+        recorder._drained.addAll(_walk(30));
+        final diagnostics = _FakeDiagnosticsRecorder();
+        final service = _buildService(
+          recorder: recorder,
+          diagnostics: diagnostics,
+        );
+        addTearDown(service.dispose);
+        await service.recoverActiveSession();
+
+        recorder.emitPoints(_walk(24, startIndex: 30));
+        await pumpEventQueue();
+        expect(milestones(diagnostics), isEmpty);
+        recorder.emitPoints(_walk(1, startIndex: 54));
+        await pumpEventQueue();
+
+        expect(milestones(diagnostics), [55]);
+      });
+    });
+
+    test('fails when points the recorder announced are missing', () async {
+      final recorder = _ControllableRecorder();
+      final service = _buildService(recorder: recorder);
+      addTearDown(service.dispose);
+      await service.start(activityType: ActivityType.run);
+
+      recorder._controller.add(
+        ActivityRecorderEvent.pointBatchAvailable(
+          _walk(1, startIndex: 5),
+          localSessionId: recorder.lastStartRequest!.localSessionId,
+          pointOffset: 5,
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(service.state.status, ActivityRecordingStatus.failed);
+      expect(service.state.lastError, ActivityRecordingError.localSaveFailed);
+    });
+
+    for (final (name, letGo) in [
+      ('discard', (ActivityRecordingService service) => service.discard()),
+      (
+        'acknowledging a saved recording',
+        (ActivityRecordingService service) => service.acknowledgeFinalized(),
+      ),
+    ]) {
+      test('$name forgets the session', () async {
+        final service = _buildService(recorder: _ControllableRecorder());
+        addTearDown(service.dispose);
+        await service.start(
+          activityType: ActivityType.run,
+          localSessionId: 'session',
+          connectionOrigin: 'https://example.com',
+          connectionProfileId: 'profile',
+        );
+        expect(service.localSessionId, 'session');
+
+        await letGo(service);
+
+        expect(service.localSessionId, isNull);
+        expect(service.connectionOrigin, isNull);
+        expect(service.connectionProfileId, isNull);
+      });
+    }
 
     group('heart rate stamping', () {
       final pointTime = DateTime.utc(2026, 5, 30, 10, 0, 30);
@@ -2566,6 +2817,18 @@ ActivityTrackPoint _onlyPoint(ActivityRecordingState state) {
 ///
 /// Lets tests drive recorder events (point batches, failures, stream errors)
 /// and durable drains independently of any platform location stream.
+AudioAnnouncementConfig _announcements() => AudioAnnouncementConfig.build(
+  l10n: AppLocalizationsEn(),
+  settings: AudioAnnouncementSettings.defaults(),
+  interval: const SplitSettings().intervalFor(
+    ActivityType.run,
+    measurementSystem: MeasurementSystem.metric,
+  ),
+  activityType: ActivityType.run,
+  measurementSystem: MeasurementSystem.metric,
+  languageTag: 'en',
+);
+
 class _ControllableRecorder implements ActivityLocationRecorder {
   _ControllableRecorder({this._pointsPersistedOnStop = const []});
 
@@ -2576,6 +2839,9 @@ class _ControllableRecorder implements ActivityLocationRecorder {
   ActivityRecorderStartRequest? lastStartRequest;
   ActiveActivitySession? recoveredSession;
   Future<List<RecordedActivityPoint>> Function(int)? drainOverride;
+
+  /// The session `stop` returns.
+  ActiveActivitySession? stoppedSession;
 
   /// When set, `stop` waits for it before persisting the stop.
   Future<void>? stopGate;
@@ -2599,6 +2865,9 @@ class _ControllableRecorder implements ActivityLocationRecorder {
   /// Thrown by `markLap` when set.
   Object? markLapError;
   int markLapCount = 0;
+
+  /// The settings `updateAutoPause` was called with, in order.
+  final List<MovementAutoPauseConfig> autoPauseUpdates = [];
 
   @override
   Stream<ActivityRecorderEvent> get events => _controller.stream;
@@ -2626,10 +2895,11 @@ class _ControllableRecorder implements ActivityLocationRecorder {
   }
 
   @override
-  Future<void> stop() async {
+  Future<ActiveActivitySession?> stop() async {
     stopCount += 1;
     await stopGate;
     _drained.addAll(_pointsPersistedOnStop);
+    return stoppedSession;
   }
 
   @override
@@ -2648,6 +2918,11 @@ class _ControllableRecorder implements ActivityLocationRecorder {
           startedAt: request.startedAt,
         );
     return session.copyWith(laps: List.of(lapMarks));
+  }
+
+  @override
+  Future<void> updateAutoPause(MovementAutoPauseConfig config) async {
+    autoPauseUpdates.add(config);
   }
 
   @override

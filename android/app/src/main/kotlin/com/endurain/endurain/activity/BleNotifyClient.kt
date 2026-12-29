@@ -11,6 +11,7 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothStatusCodes
 import android.content.Context
+import android.os.Looper
 import android.util.Log
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
@@ -30,18 +31,24 @@ fun bluetoothUuid(short: Int): UUID =
  *
  * A link that fails outright (a non-success GATT status, failed discovery or a
  * rejected descriptor write) leaves the [BluetoothGatt] unusable, so it is
- * closed and rebuilt after a bounded backoff, see [GattReconnectController].
+ * closed and rebuilt after a growing delay, see [GattReconnectController]. The
+ * link to a sensor that does not offer the characteristic is closed for good.
+ *
+ * Turning Bluetooth off ends every link for good, and no backoff outlasts it:
+ * the owner reports it with [onBluetoothOff] and [onBluetoothOn].
+ *
+ * The owner calls it from one thread, whose looper also runs the reconnects.
  */
 abstract class BleNotifyClient internal constructor(
     private val context: Context,
     private val logTag: String,
     scheduler: ReconnectScheduler,
 ) {
-    constructor(context: Context, logTag: String) :
-        this(context, logTag, MainLooperReconnectScheduler())
+    constructor(context: Context, logTag: String, looper: Looper) :
+        this(context, logTag, LooperReconnectScheduler(looper))
 
     /**
-     * The link in use. Start, stop and reconnect run on the main thread, while
+     * The link in use. Start, stop and reconnect run on the owner's thread, while
      * GATT callbacks report failures on a binder thread; each change is a
      * single atomic step, so a failure of a link that was just replaced can
      * never close its replacement.
@@ -102,9 +109,13 @@ abstract class BleNotifyClient internal constructor(
                 return
             }
             // A sensor without the profile will not grow it by reconnecting.
-            val characteristic = selectCharacteristic(discoveredGatt) ?: return
+            val characteristic = selectCharacteristic(discoveredGatt)
+            val cccd = characteristic?.getDescriptor(CLIENT_CHARACTERISTIC_CONFIG)
+            if (cccd == null) {
+                drop(discoveredGatt, "the sensor does not offer the expected readings")
+                return
+            }
             discoveredGatt.setCharacteristicNotification(characteristic, true)
-            val cccd = characteristic.getDescriptor(CLIENT_CHARACTERISTIC_CONFIG) ?: return
             try {
                 val started = if (android.os.Build.VERSION.SDK_INT >=
                     android.os.Build.VERSION_CODES.TIRAMISU
@@ -178,6 +189,19 @@ abstract class BleNotifyClient internal constructor(
         onLinkLost()
     }
 
+    /** Bluetooth was turned off: closes the link, which cannot come back, and waits for [onBluetoothOn]. */
+    fun onBluetoothOff() {
+        reconnect.cancel()
+        release()
+        onLinkLost()
+    }
+
+    /** Bluetooth was turned on: connects to the sensor again. */
+    fun onBluetoothOn() {
+        reconnect.cancel()
+        reconnectNow()
+    }
+
     @SuppressLint("MissingPermission")
     private fun connect(deviceId: String) {
         try {
@@ -186,6 +210,7 @@ abstract class BleNotifyClient internal constructor(
                     ?: return
             val adapter: BluetoothAdapter = manager.adapter ?: return
             if (!adapter.isEnabled) {
+                // [onBluetoothOn] connects.
                 return
             }
             gatt.set(
@@ -206,15 +231,21 @@ abstract class BleNotifyClient internal constructor(
         connect(id)
     }
 
+    /** Closes a link that failed and rebuilds it later. */
     private fun fail(failedGatt: BluetoothGatt, reason: String, error: Exception? = null) {
+        drop(failedGatt, reason, error)
+        if (deviceId != null) {
+            reconnect.onFailure()
+        }
+    }
+
+    /** Closes a link that is of no more use. */
+    private fun drop(uselessGatt: BluetoothGatt, reason: String, error: Exception? = null) {
         Log.w(logTag, reason, error)
-        if (gatt.compareAndSet(failedGatt, null)) {
-            close(failedGatt)
+        if (gatt.compareAndSet(uselessGatt, null)) {
+            close(uselessGatt)
         }
         onLinkLost()
-        if (deviceId != null && !reconnect.onFailure()) {
-            Log.w(logTag, "Giving up on the sensor after repeated failures")
-        }
     }
 
     private fun release() {

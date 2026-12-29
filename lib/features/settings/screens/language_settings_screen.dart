@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/localization/app_locales.dart';
+import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/features/settings/controllers/locale_controller.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
@@ -174,9 +175,15 @@ class LanguageSettingsScreen extends StatelessWidget {
     LocaleController controller,
     Locale? locale,
   ) {
-    // Notifies synchronously (updating the whole app); the write is durable but
-    // does not need to block dismissing the picker.
-    unawaited(controller.setLocale(locale));
-    Navigator.of(context).pop();
+    // The whole app follows the choice at once, so the picker closes without
+    // waiting for the save; a failure shows on the page behind it.
+    final navigator = Navigator.of(context);
+    unawaited(
+      DialogUtils.showErrorOnFailure(
+        navigator.context,
+        controller.setLocale(locale),
+      ),
+    );
+    navigator.pop();
   }
 }

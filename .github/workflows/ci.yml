@@ -21,6 +21,14 @@ permissions:
   packages: read
 
 jobs:
+  # Skips the jobs below that build and test the app when only documentation
+  # changed.
+  changes:
+    uses: ./.github/workflows/changed-files.yml
+    permissions:
+      actions: read
+      contents: read
+
   versions:
     name: Version pins
     runs-on: ubuntu-latest
@@ -37,10 +45,13 @@ jobs:
 
   format:
     name: Format
+    needs: changes
+    # Also runs when the changed files could not be read.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     container:
-      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3
+      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3@sha256:613888f257ae1ef2f0f8f30f0706f048e3d7f6c17cea682aaf090d2f16bbd4f3 # 3.50.3
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,10 +67,13 @@ jobs:
 
   analyze:
     name: Analyze
+    needs: changes
+    # Also runs when the changed files could not be read.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container:
-      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3
+      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3@sha256:613888f257ae1ef2f0f8f30f0706f048e3d7f6c17cea682aaf090d2f16bbd4f3 # 3.50.3
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -80,10 +94,13 @@ jobs:
 
   test:
     name: Test
+    needs: changes
+    # Also runs when the changed files could not be read.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
-      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3
+      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3@sha256:613888f257ae1ef2f0f8f30f0706f048e3d7f6c17cea682aaf090d2f16bbd4f3 # 3.50.3
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -115,10 +132,13 @@ jobs:
 
   android-unit-test:
     name: Android unit tests
+    needs: changes
+    # Also runs when the changed files could not be read.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     container:
-      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3
+      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3@sha256:613888f257ae1ef2f0f8f30f0706f048e3d7f6c17cea682aaf090d2f16bbd4f3 # 3.50.3
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -192,10 +212,27 @@ jobs:
 
   android-build:
     name: Android build
+    needs: changes
+    # Also runs when the changed files could not be read.
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    # The memory limits of build-android-apk.yml: minifying needs more than the
+    # project's Gradle settings leave on a runner.
+    env:
+      GRADLE_OPTS: >-
+        -Xmx3072m
+        -XX:MaxMetaspaceSize=768m
+        -XX:ReservedCodeCacheSize=128m
+        -Dorg.gradle.daemon=false
+        -Dorg.gradle.workers.max=1
+        -Dkotlin.compiler.execution.strategy=in-process
+      JAVA_TOOL_OPTIONS: >-
+        -Xmx3072m
+        -XX:MaxMetaspaceSize=768m
+        -XX:ReservedCodeCacheSize=128m
     container:
-      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3
+      image: ghcr.io/endurain-project/endurain-flutter-ci:3.50.3@sha256:613888f257ae1ef2f0f8f30f0706f048e3d7f6c17cea682aaf090d2f16bbd4f3 # 3.50.3
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -211,7 +248,38 @@ jobs:
         with:
           name: android-build
 
-      # Debug signing keeps this gate safe for forks and pull requests.
-      - name: Build debug APK
+      # Release builds are minified and refuse to start without an upload key.
+      # The real key never reaches this workflow, which also runs for forks, so
+      # each run makes its own and throws it away.
+      - name: Create a throwaway signing key
         shell: bash
-        run: flutter build apk --debug --target-platform android-arm64
+        run: |
+          set -euo pipefail
+          keystore="$RUNNER_TEMP/throwaway.jks"
+          password="$(head -c 24 /dev/urandom | base64 | tr -d '/+=')"
+          echo "::add-mask::$password"
+          keytool -genkeypair -keystore "$keystore" -storetype PKCS12 \
+            -storepass "$password" -alias throwaway -dname "CN=Endurain CI" \
+            -keyalg RSA -keysize 2048 -validity 1
+          {
+            echo "ANDROID_KEYSTORE_PATH=$keystore"
+            echo "ANDROID_KEYSTORE_PASSWORD=$password"
+            echo "ANDROID_KEY_ALIAS=throwaway"
+            echo "ANDROID_KEY_PASSWORD=$password"
+          } >> "$GITHUB_ENV"
+
+      # The three APKs a release attaches (build-android-apk.yml), so what only
+      # minification breaks fails here and not while publishing.
+      - name: Build release APK
+        shell: bash
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Build release APK without Google Play Services
+        shell: bash
+        run: |
+          flutter build apk --release --target-platform android-arm64 \
+            --android-project-arg=endurain.wearable=false
+
+      - name: Build release Wear OS APK
+        shell: bash
+        run: cd android && ./gradlew -p wear assembleRelease --console=plain

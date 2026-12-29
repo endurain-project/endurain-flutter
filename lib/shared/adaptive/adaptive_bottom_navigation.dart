@@ -80,9 +80,12 @@ class _AdaptiveBottomNavigationState extends State<AdaptiveBottomNavigation> {
       body: IndexedStack(
         index: _currentIndex,
         children: [
-          for (final tab in widget.tabs)
-            KeyedSubtree(
+          for (final (index, tab) in widget.tabs.indexed)
+            // Pauses the animations of a hidden tab and tells it that it is
+            // hidden, as CupertinoTabScaffold does.
+            TickerMode(
               key: PageStorageKey(tab.routeName),
+              enabled: index == _currentIndex,
               child: tab.builder(context),
             ),
         ],

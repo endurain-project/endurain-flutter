@@ -5,6 +5,7 @@ import 'package:endurain/core/auth/secure_storage_service.dart';
 import 'package:endurain/core/diagnostics/diagnostics_service.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
+import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/repositories/local_activity_repository.dart';
 import 'package:endurain/features/activity/repositories/sqflite_activity_store.dart';
@@ -15,7 +16,6 @@ import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
 import 'package:endurain/features/health/models/health_workout_changes.dart';
-import 'package:endurain/features/health/models/health_workout_type.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
 import 'package:endurain/features/health/repositories/health_sync_settings_repository.dart';
 import 'package:endurain/features/health/services/health_auto_sync_service.dart';
@@ -102,7 +102,7 @@ void main() {
     final start = startedAt ?? DateTime.utc(2025, 6, 1, 9);
     return HealthWorkout(
       sourceId: id,
-      type: HealthWorkoutType.run,
+      type: ActivityType.run,
       startedAt: start,
       endedAt: start.add(length),
       routeWithheld: routeWithheld,
@@ -611,34 +611,28 @@ void main() {
       await enable();
       await settings.setConnected(profile.id, true);
       await settings.setWorkoutChangesToken(profile.id, 'token');
+      // An earlier account that never imported anything.
+      await settings.setAutoSyncEnabled('profile-3', true);
+      await settings.setConnected('profile-3', true);
+      await settings.setWorkoutChangesToken('profile-3', 'token');
       await settings.setAutoSyncEnabled(otherProfileId, true);
       await importStore.markImported(
         profileId: otherProfileId,
         sourceId: 'workout-1',
         localActivityId: 'local-1',
       );
-      // The wipe runs after sign-out, so the signed-out profile is passed in.
+      // The wipe runs after sign-out.
       activeProfile = null;
 
-      await service.deleteLocalData(signedOutProfileId: profile.id);
+      await service.deleteLocalData();
 
       expect(await settings.isAutoSyncEnabled(profile.id), isFalse);
       expect(await settings.isConnected(profile.id), isFalse);
       expect(await settings.workoutChangesToken(profile.id), isNull);
       expect(await settings.isAutoSyncEnabled(otherProfileId), isFalse);
-      expect(await importStore.listProfileIds(), isEmpty);
-      expect(background.scheduled, [false]);
-    });
-
-    test('runs with no signed-out profile', () async {
-      await importStore.markImported(
-        profileId: profile.id,
-        sourceId: 'workout-1',
-        localActivityId: 'local-1',
-      );
-
-      await service.deleteLocalData(signedOutProfileId: null);
-
+      expect(await settings.isAutoSyncEnabled('profile-3'), isFalse);
+      expect(await settings.isConnected('profile-3'), isFalse);
+      expect(await settings.workoutChangesToken('profile-3'), isNull);
       expect(await importStore.listProfileIds(), isEmpty);
       expect(background.scheduled, [false]);
     });
@@ -842,8 +836,7 @@ void main() {
 
       final stops = <String, void Function(HealthAutoSyncService)>{
         'turning automatic import off': (s) => unawaited(s.setEnabled(false)),
-        'a sign-out': (s) =>
-            unawaited(s.deleteLocalData(signedOutProfileId: profile.id)),
+        'a sign-out': (s) => unawaited(s.deleteLocalData()),
         'a pass that finds nobody signed in': (s) {
           activeProfile = null;
           unawaited(s.syncInBackground());

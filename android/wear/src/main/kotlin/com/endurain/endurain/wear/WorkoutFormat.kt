@@ -1,6 +1,10 @@
 package com.endurain.endurain.wear
 
+import android.icu.text.MeasureFormat
+import android.icu.text.NumberFormat
 import android.icu.util.LocaleData
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import android.icu.util.ULocale
 import com.endurain.endurain.watchlink.WatchActivityType
 import java.util.Locale
@@ -19,6 +23,41 @@ object WorkoutFormat {
         }
     }
 
+    /**
+     * A duration in words for TalkBack, such as "1 hour, 2 minutes", leaving
+     * out the units that are zero, as the Apple Watch's `SpokenDuration`.
+     */
+    fun spokenDuration(
+        millis: Long,
+        locale: Locale = Locale.getDefault(),
+    ): String {
+        val total = maxOf(0L, millis / 1000)
+        val units =
+            listOf(
+                Measure(total / 3600, MeasureUnit.HOUR),
+                Measure((total % 3600) / 60, MeasureUnit.MINUTE),
+                Measure(total % 60, MeasureUnit.SECOND),
+            )
+        // At zero there would be nothing left to say.
+        val spoken = units.filter { it.number != 0L }.ifEmpty { units.takeLast(1) }
+        return MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.WIDE).formatMeasures(*spoken.toTypedArray())
+    }
+
+    /** [distance] in words for TalkBack, such as "1.25 kilometers". */
+    fun spokenDistance(
+        meters: Double?,
+        imperial: Boolean,
+        locale: Locale = Locale.getDefault(),
+    ): String {
+        val numbers =
+            NumberFormat.getInstance(locale).apply {
+                minimumFractionDigits = 2
+                maximumFractionDigits = 2
+            }
+        val measure = Measure(distanceIn(meters, imperial), if (imperial) MeasureUnit.MILE else MeasureUnit.KILOMETER)
+        return MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.WIDE, numbers).formatMeasures(measure)
+    }
+
     /** A distance formatted without its unit, which the string resources add. */
     data class Distance(val value: String, val imperial: Boolean)
 
@@ -27,11 +66,12 @@ object WorkoutFormat {
         meters: Double?,
         imperial: Boolean,
         locale: Locale = Locale.getDefault(),
-    ): Distance {
-        val value = meters ?: 0.0
-        val converted = if (imperial) value / METERS_PER_MILE else value / 1000
-        return Distance(String.format(locale, "%.2f", converted), imperial)
-    }
+    ): Distance = Distance(String.format(locale, "%.2f", distanceIn(meters, imperial)), imperial)
+
+    private fun distanceIn(
+        meters: Double?,
+        imperial: Boolean,
+    ): Double = (meters ?: 0.0) / if (imperial) METERS_PER_MILE else 1000.0
 
     /**
      * Whether the watch shows miles: as the phone app does once it sent its

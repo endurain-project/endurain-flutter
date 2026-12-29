@@ -12,6 +12,7 @@ import 'package:endurain/core/models/server_settings.dart';
 import 'package:endurain/core/network/base_http_client.dart';
 import 'package:endurain/core/services/platform/url_launcher_service.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
+import 'package:endurain/core/utils/server_url_resolver.dart';
 import 'package:endurain/features/auth/controllers/login_controller.dart';
 import 'package:endurain/features/auth/controllers/sign_up_controller.dart';
 import 'package:endurain/features/auth/screens/login_screen.dart';
@@ -649,13 +650,21 @@ LoginController _controller({
         config: config,
       ),
       serverSettingsService: ServerSettingsService(
-        storage: storage,
-        httpClient: client,
+        urlResolver: ServerUrlResolver(
+          storage: storage,
+          config: AppConfig.defaults,
+        ),
+        client: BaseHttpClient(httpClient: client),
       ),
       serverVersionService: ServerVersionService(
-        storage: storage,
-        httpClient: MockClient(
-          (request) async => http.Response('{"version":"v0.22.0"}', 200),
+        urlResolver: ServerUrlResolver(
+          storage: storage,
+          config: AppConfig.defaults,
+        ),
+        client: BaseHttpClient(
+          httpClient: MockClient(
+            (request) async => http.Response('{"version":"v0.22.0"}', 200),
+          ),
         ),
       ),
     ),

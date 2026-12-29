@@ -12,6 +12,7 @@ import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/network/api_response.dart';
 import 'package:endurain/core/network/base_http_client.dart';
+import 'package:endurain/core/utils/process_lock.dart';
 import 'package:endurain/core/utils/server_url_resolver.dart';
 import 'package:http/http.dart' as http;
 
@@ -57,6 +58,11 @@ class AuthService {
   late final ApiEndpoints _endpoints;
   late final SignInFlow _signIn;
   final DiagnosticsRecorder _diagnostics;
+
+  /// A refresh is one request, bounded by its timeout, and quick storage
+  /// access around it.
+  static final Duration _refreshLockStaleAfter =
+      ApiConstants.defaultRequestTimeout + const Duration(seconds: 10);
 
   // Refreshes are single-flight per session revision. A replacement login may
   // refresh independently without joining a stale request from the old session.
@@ -106,7 +112,9 @@ class AuthService {
   /// future and only the first triggers a network round-trip. Because the
   /// server rotates the refresh token on every refresh, allowing parallel
   /// refreshes would let one rotation invalidate the token the others are
-  /// using and spuriously clear the session.
+  /// using and spuriously clear the session. The background Health import runs
+  /// on an engine of its own, so a [ProcessLock] keeps its refreshes apart
+  /// from the app's.
   ///
   /// Returns `false` when the refresh failed; the session is cleared only if
   /// the server rejected it. Throws [AppErrorCode.serverUpgradeInProgress],
@@ -122,11 +130,32 @@ class AuthService {
     if (existing != null) {
       return existing;
     }
-    final refresh = _refreshToken(session).whenComplete(() {
+    final refresh = _refreshUnlessDone(session).whenComplete(() {
       unawaited(_inFlightRefreshes.remove(session.revision));
     });
     _inFlightRefreshes[session.revision] = refresh;
     return refresh;
+  }
+
+  /// Refreshes [session], or uses the outcome of the other engine's refresh
+  /// of it when that ran first.
+  Future<bool> _refreshUnlessDone(AuthSession session) {
+    final lock = ProcessLock(
+      'auth_refresh_${session.revision}',
+      staleAfter: _refreshLockStaleAfter,
+    );
+    return lock.run(() async {
+      final current = await _sessionStore.readSession();
+      if (current == null) {
+        // The other engine's refresh was refused, which ended the session.
+        _sessionEnded.add(null);
+        return false;
+      }
+      if (current.revision != session.revision) {
+        return current.profileId == session.profileId;
+      }
+      return _refreshToken(session);
+    });
   }
 
   Future<bool> _refreshToken(AuthSession session) async {

@@ -51,6 +51,34 @@ final class SharedPlatformTests: XCTestCase {
         XCTAssertNotNil(dictionary[CoreLocationActivityRecorder.fullAccuracyPurposeKey])
     }
 
+    /// Flutter adds a developer text for the local network to a debug build
+    /// that has none, so each text is compared with the English translation.
+    func testEveryPermissionPromptIsTranslatedIntoEveryLanguageOfTheApp() throws {
+        let info = try XCTUnwrap(Bundle.main.infoDictionary)
+        let keys = info.keys.filter { $0.hasPrefix("NS") && $0.hasSuffix("UsageDescription") }
+        XCTAssertTrue(keys.contains("NSLocalNetworkUsageDescription"))
+        let languages = Bundle.main.localizations.filter { $0 != "en" && $0 != "Base" }
+        XCTAssertGreaterThanOrEqual(languages.count, 29)
+
+        for key in keys {
+            let english = try promptText(key, language: "en")
+            XCTAssertEqual(info[key] as? String, english, key)
+            for language in languages {
+                let text = try promptText(key, language: language)
+                XCTAssertNotNil(text, "\(language): \(key)")
+                XCTAssertNotEqual(text, english, "\(language): \(key)")
+            }
+        }
+    }
+
+    /// The text of [key] in the app's Info.plist translations, if it has one.
+    private func promptText(_ key: String, language: String) throws -> String? {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
+        let bundle = try XCTUnwrap(Bundle(path: path), language)
+        let text = bundle.localizedString(forKey: key, value: nil, table: "InfoPlist")
+        return text == key ? nil : text
+    }
+
     private func makeAtomicWriteDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)

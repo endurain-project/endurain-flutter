@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:endurain/core/services/app_preferences_store.dart';
+import 'package:endurain/core/utils/scoped_storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -57,6 +58,30 @@ void main() {
     await store.write(key: 'n', value: '30');
     expect(await read(), 30);
   });
+
+  test(
+    'deletes a prefix for every scope, and nothing else, for good',
+    () async {
+      AppPreferencesStore fileStore() =>
+          AppPreferencesStore(supportDirectoryProvider: () async => tempDir);
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      final first = scopedStorageKey('auto_sync', 'a');
+      final second = scopedStorageKey('auto_sync', 'b');
+      final other = scopedStorageKey('tile_url', 'a');
+      final stored = fileStore();
+      for (final key in [first, second, other]) {
+        await stored.write(key: key, value: 'x');
+      }
+
+      await stored.deleteAllScoped(prefix: 'auto_sync');
+
+      final reopened = fileStore();
+      expect(await reopened.read(key: first), isNull);
+      expect(await reopened.read(key: second), isNull);
+      expect(await reopened.read(key: other), 'x');
+    },
+  );
 
   test('writeOrDelete removes the key for null', () async {
     await store.writeOrDelete(key: 'k', value: 'v');
@@ -179,4 +204,8 @@ class _InMemoryPreferencesBackend implements AppPreferencesBackend {
   Future<void> delete(String key) async {
     _values.remove(key);
   }
+
+  @override
+  Future<void> deleteWhere(bool Function(String key) test) async =>
+      _values.removeWhere((key, _) => test(key));
 }

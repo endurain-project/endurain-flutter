@@ -13,8 +13,8 @@ import WatchConnectivity
 /// [redeliveryDelay] is sent again, because the phone may have failed to keep
 /// the file it received. A workout the phone never confirms is resent with an
 /// exponential backoff (doubling up to [maxRedeliveryDelay]) rather than at a
-/// fixed rate, and dropped [retention] after it was saved, as on Wear OS; by
-/// then the phone has long had its own copy.
+/// fixed rate. However long that takes, only the user removes it
+/// ([delete(_:)]), as on Wear OS: the phone may never have had a copy.
 ///
 /// The phone's auto-pause setting arrives as the application context, also
 /// while the app is not running, and is kept in `UserDefaults` for the next
@@ -43,12 +43,8 @@ final class PhoneLink: NSObject, WCSessionDelegate {
     /// becomes reachable.
     nonisolated static let retryDelay: TimeInterval = 60
 
-    /// How long an unconfirmed workout is kept (`RETENTION_MILLIS` in the
-    /// Wear OS `PhoneLink`).
-    nonisolated static let retention: TimeInterval = 90 * 24 * 60 * 60
-
-    /// Workouts not yet confirmed by the phone.
-    private(set) var waitingCount = 0
+    /// The workouts not yet confirmed by the phone, oldest first.
+    private(set) var waiting: [HandoffFileStore.Entry] = []
 
     /// The four activity types the start screen lists first: the phone's
     /// favorites as last received (`WatchProtocol.keyFavoriteActivityTypes`),
@@ -130,7 +126,7 @@ final class PhoneLink: NSObject, WCSessionDelegate {
     }
 
     func activate() {
-        refreshWaitingCount()
+        refreshWaiting()
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
         session.delegate = self
@@ -141,7 +137,7 @@ final class PhoneLink: NSObject, WCSessionDelegate {
     /// write runs where the caller is: the workout manager's writer queue.
     nonisolated func enqueue(_ data: Data, sessionId: String) throws {
         try outbox.save(data, sessionId: sessionId)
-        refreshWaitingCount()
+        refreshWaiting()
         sendPending()
     }
 
@@ -165,32 +161,30 @@ final class PhoneLink: NSObject, WCSessionDelegate {
                 metadata: WatchProtocol.handoffMetadata(sessionId: entry.sessionId)
             )
         }
-        refreshWaitingCount()
+        refreshWaiting()
     }
 
-    /// Drops the workouts saved more than [retention] before [now], and
-    /// stops any transfer of them still on its way. Called once the session
-    /// is active at launch, as Wear OS prunes its outbox at launch.
-    nonisolated func pruneExpired(now: Date = Date()) {
-        let expired = Set(outbox.pruneSavedBefore(now.addingTimeInterval(-Self.retention)))
-        guard !expired.isEmpty else { return }
+    /// The user gave up on a workout the phone has not confirmed: drops it for
+    /// good, and stops any transfer of it still on its way. Async so that it
+    /// runs off the main actor.
+    nonisolated func delete(_ sessionId: String) async {
+        outbox.remove(sessionId)
         if WCSession.isSupported(), WCSession.default.activationState == .activated {
-            for transfer in WCSession.default.outstandingFileTransfers {
-                if let sessionId = transfer.file.metadata?[WatchProtocol.keySessionId] as? String,
-                   expired.contains(sessionId) {
-                    transfer.cancel()
-                }
+            for transfer in WCSession.default.outstandingFileTransfers
+            where transfer.file.metadata?[WatchProtocol.keySessionId] as? String == sessionId {
+                transfer.cancel()
             }
         }
-        refreshWaitingCount()
+        refreshWaiting()
     }
 
-    nonisolated private func refreshWaitingCount() {
-        let count = ((try? outbox.entries()) ?? []).count
+    nonisolated private func refreshWaiting() {
+        // The store lists by last delivery; the user knows a workout by when it ended.
+        let entries = ((try? outbox.entries()) ?? []).sorted { $0.savedAt < $1.savedAt }
         Task { @MainActor [weak self] in
             guard let self else { return }
-            self.waitingCount = count
-            self.glance.saveWaitingCount(count)
+            self.waiting = entries
+            self.glance.saveWaitingCount(entries.count)
         }
     }
 
@@ -203,7 +197,6 @@ final class PhoneLink: NSObject, WCSessionDelegate {
     ) {
         // Picks up a context that arrived while this app was not running.
         receive(applicationContext: session.receivedApplicationContext)
-        pruneExpired()
         sendPending()
     }
 
@@ -224,7 +217,7 @@ final class PhoneLink: NSObject, WCSessionDelegate {
         }
         if error == nil {
             outbox.markDelivered(sessionId)
-            refreshWaitingCount()
+            refreshWaiting()
         } else {
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.retryDelay) { [weak self] in
                 self?.sendPending()
@@ -237,7 +230,7 @@ final class PhoneLink: NSObject, WCSessionDelegate {
             return
         }
         outbox.remove(sessionId)
-        refreshWaitingCount()
+        refreshWaiting()
     }
 
     nonisolated func sessionReachabilityDidChange(_ session: WCSession) {

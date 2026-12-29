@@ -13,8 +13,8 @@ import 'package:http/http.dart' as http;
 ///
 /// Between attempts it waits [retryDelay], or longer when the failed response
 /// carried a `Retry-After`. A `Retry-After` beyond [maxRetryAfter] is not
-/// waited out in-process: the attempt ends there and the record stays
-/// auto-retry-eligible for the next queue drain (resume, reconnect).
+/// waited out in-process: the attempt ends there and the record is uploaded by
+/// a queue drain once that time has passed.
 ///
 /// Inject a no-op [delay] in tests to avoid real sleeps.
 class ActivityUploadRetryPolicy {
@@ -44,7 +44,7 @@ class ActivityUploadRetryPolicy {
 
   /// The wait before the next attempt: [retryDelay], or the server's
   /// [retryAfter] when that is longer. Null when [retryAfter] exceeds
-  /// [maxRetryAfter]: the retry is left to the next queue drain.
+  /// [maxRetryAfter]: the retry is left to a later queue drain.
   Duration? waitFor(Duration? retryAfter) {
     if (retryAfter == null) return retryDelay;
     if (retryAfter > maxRetryAfter) return null;
@@ -52,11 +52,66 @@ class ActivityUploadRetryPolicy {
   }
 }
 
+/// Until when each server asked not to be sent uploads.
+///
+/// Kept in memory: the record whose upload the server refused stores the wait
+/// too, so after a restart at most one other upload is tried early.
+class ServerUploadWaits {
+  final Map<String, DateTime> _until = {};
+
+  /// Remembers the wait [error], a failed upload to [origin], asks for from
+  /// [at] on, when it concerns every upload to that server.
+  void note(String origin, Object error, {required DateTime at}) {
+    final wait = ActivityUploadFailures.serverWait(error);
+    if (wait == null || !ActivityUploadFailures.isServerWide(error)) return;
+    _until[origin] = at.add(wait);
+  }
+
+  /// When the wait of the server at [origin] ends, or null when it asked for
+  /// none. May be in the past.
+  DateTime? until(String? origin) => _until[origin];
+}
+
 /// Classifies upload failures for retry decisions.
 abstract final class ActivityUploadFailures {
   /// [AppException.details] of an upload refused at the server's cap on open
   /// uploads; such a record stays eligible for the next automatic retry.
   static const String uploadLimitDetails = 'upload_limit';
+
+  /// The longest `Retry-After` honored, so a misconfigured proxy cannot hold
+  /// uploads for days. As long as the longest backoff between retries.
+  static const Duration _maxServerWait = Duration(hours: 6);
+
+  /// How long the server asked to wait after the failure [error], or null
+  /// when it did not say.
+  static Duration? serverWait(Object error) {
+    final wait = error is AppException ? error.retryAfter : null;
+    return wait != null && wait > _maxServerWait ? _maxServerWait : wait;
+  }
+
+  /// Whether [error] concerns the server or the way to it, so any other
+  /// upload would fail too: it is unreachable, too slow, upgrading, over its
+  /// limits, or something else answers for it. A `500`, or an upload the
+  /// server is still processing, may concern the one file.
+  static bool isServerWide(Object error) {
+    if (error is! AppException) return false;
+    return switch (error.code) {
+      AppErrorCode.networkUnavailable ||
+      AppErrorCode.secureConnectionFailed ||
+      AppErrorCode.requestTimeout ||
+      AppErrorCode.serverUpgradeInProgress ||
+      AppErrorCode.transientAuthUnavailable => true,
+      AppErrorCode.unexpectedResponseFormat => error.isTransient,
+      AppErrorCode.activityUploadFailed => const {
+        408,
+        429,
+        502,
+        503,
+        504,
+      }.contains(error.statusCode),
+      _ => false,
+    };
+  }
 
   /// Whether [error] fails every upload the same way until the user acts:
   /// the stored session can no longer authorize one (sign in again), or the

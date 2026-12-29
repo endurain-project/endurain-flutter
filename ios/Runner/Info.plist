@@ -100,6 +100,8 @@
 	<string>Endurain reads your workouts and their routes to import them, your heart rate during recordings without saving it twice, and distance and energy burned to show them live on Apple Watch.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Endurain saves the workouts you record to Health, with their route, distance, heart rate and energy burned. During a recording it also starts a temporary workout session to receive live heart rate, which is not saved.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Endurain uses your local network to connect to a server on it, such as your Endurain server at home.</string>
 	<!-- Only When In Use is requested: the recorder's background activity
 	     session keeps a recording going in the background and with the
 	     screen locked. Declaring the Always key would make geolocator ask
@@ -141,7 +143,8 @@
 	<true/>
 	<!-- App Review justification for each mode:
 	     - location: GPS track capture continues while an activity is recorded
-	       with the screen off (see CoreLocationActivityRecorder.swift).
+	       with the screen off (see LiveLocationSource.swift), and so does the
+	       countdown before it starts (see StartCountdownWarmUp.swift).
 	     - bluetooth-central: keeps a paired heart-rate/power/cadence sensor
 	       connected for the duration of that same recording.
 	     - audio: plays spoken distance/time/pace milestone announcements

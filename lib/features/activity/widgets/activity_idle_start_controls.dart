@@ -92,7 +92,7 @@ class _StartActivityIconButton extends StatelessWidget {
               CupertinoIcons.play_arrow,
               color: onPressed == null
                   ? CupertinoColors.inactiveGray
-                  : CupertinoColors.white,
+                  : CupertinoTheme.of(context).primaryContrastingColor,
               size: 26,
               semanticLabel: label,
             ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:endurain/core/models/app_exception.dart';
@@ -78,6 +79,55 @@ void main() {
           ),
           isFalse,
         );
+      });
+    }
+  });
+
+  group('ActivityUploadFailures.isServerWide', () {
+    const serverWide = [
+      AppException(AppErrorCode.networkUnavailable),
+      AppException(AppErrorCode.secureConnectionFailed),
+      AppException(AppErrorCode.requestTimeout),
+      AppException(AppErrorCode.serverUpgradeInProgress),
+      AppException(AppErrorCode.transientAuthUnavailable),
+      // A Wi-Fi login page answered.
+      AppException(AppErrorCode.unexpectedResponseFormat, isTransient: true),
+      AppException(AppErrorCode.activityUploadFailed, statusCode: 408),
+      AppException(AppErrorCode.activityUploadFailed, statusCode: 429),
+      AppException(AppErrorCode.activityUploadFailed, statusCode: 502),
+      AppException(AppErrorCode.activityUploadFailed, statusCode: 503),
+      AppException(AppErrorCode.activityUploadFailed, statusCode: 504),
+    ];
+    for (final error in serverWide) {
+      test('${error.code.name} ${error.statusCode ?? ''} is', () {
+        expect(ActivityUploadFailures.isServerWide(error), isTrue);
+      });
+    }
+
+    final ofOneUpload = {
+      'a 500': const AppException(
+        AppErrorCode.activityUploadFailed,
+        statusCode: 500,
+      ),
+      'a file the server refuses': const AppException(
+        AppErrorCode.activityUploadFailed,
+        statusCode: 422,
+      ),
+      'a file the server is still processing': AppException(
+        AppErrorCode.activityUploadFailed,
+        cause: TimeoutException('Ingestion job did not finish'),
+      ),
+      'an earlier request with the same key': const AppException(
+        AppErrorCode.activityUploadFailed,
+        statusCode: 409,
+        isTransient: true,
+        retryAfter: Duration(seconds: 1),
+      ),
+      'a bug': StateError('bug'),
+    };
+    for (final MapEntry(key: name, value: error) in ofOneUpload.entries) {
+      test('$name is not', () {
+        expect(ActivityUploadFailures.isServerWide(error), isFalse);
       });
     }
   });

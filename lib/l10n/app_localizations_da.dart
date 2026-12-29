@@ -280,6 +280,9 @@ class AppLocalizationsDa extends AppLocalizations {
       'Kan ikke skrive til sikker lagring. Enhedens lagring er muligvis ikke tilgængelig.';
 
   @override
+  String get errorSettingSaveFailed => 'Denne indstilling kunne ikke gemmes';
+
+  @override
   String get errorUnexpectedResponseFormat =>
       'Serveren returnerede et uventet svar';
 
@@ -565,7 +568,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get signUpReady => 'Din konto er oprettet. Du kan logge ind nu.';
 
   @override
-  String get signUpBackToLogin => 'Tilbage til log ind';
+  String get signUpBackToLogin => 'Tilbage til login';
 
   @override
   String get signUpResendVerification => 'Send bekræftelsesmail igen';
@@ -877,16 +880,37 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Wear OS-appen bruger også denne indstilling. Den sætter på pause, så snart du stopper, uden forsinkelsen.';
+      'Wear OS-appen bruger også denne indstilling. Den sætter på pause, så snart du stopper, uden forsinkelsen. Automatisk pause virker kun for aktiviteter, som uret understøtter. En træning, der allerede er i gang på uret, beholder den indstilling, den startede med.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
-      'Apple Watch-appen bruger også disse indstillinger.';
+      'Apple Watch-appen bruger også disse indstillinger. En træning, der allerede er i gang på uret, beholder den indstilling, den startede med.';
 
   @override
   String activityAutoPauseDelayOptionLabel(int seconds) {
     return '$seconds sekunder';
   }
+
+  @override
+  String get activityHealthHeartRateToggleLabel => 'Puls fra Apple Health';
+
+  @override
+  String get activityHealthHeartRateToggleDescription =>
+      'Optager puls fra enheder som AirPods Pro 3. Når du starter en optagelse, afsluttes en træning, der er i gang i en anden app. Bruges ikke, mens en Bluetooth-pulsmåler er tilsluttet.';
+
+  @override
+  String get activityHealthHeartRateQuestionTitle =>
+      'Vil du bruge puls fra Apple Health?';
+
+  @override
+  String get activityHealthHeartRateQuestionMessage =>
+      'Så optages puls fra enheder som AirPods Pro 3. iOS tillader det kun, mens Endurain kører en træning, og det afslutter en træning, der er i gang i en anden app. Du kan ændre det senere i Indstillinger > Sensorer.';
+
+  @override
+  String get activityHealthHeartRateQuestionAccept => 'Brug puls';
+
+  @override
+  String get activityHealthHeartRateQuestionDecline => 'Brug ikke';
 
   @override
   String get activityAutoPausedIndicator => 'Automatisk pause';
@@ -968,8 +992,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get activityHistoryLocalActivities => 'Lokale aktiviteter';
 
   @override
-  String activityHistoryEntryTitle(String activityType, String endedAt) {
-    return '$activityType • $endedAt';
+  String activityHistoryEntryTitle(String activityType, String date) {
+    return '$activityType • $date';
   }
 
   @override
@@ -1207,7 +1231,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get serverProtocol => 'Protokol';
 
   @override
-  String get serverUrlHint => 'https://eksempel.com';
+  String get serverUrlHint => 'eksempel.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1483,7 +1507,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      'Ældre træninger vises ikke, fordi adgang til tidligere data i Health Connect ikke er givet. Tillad \"Adgang til tidligere data\" for Endurain i Health Connect for at importere dem.';
+      'Nogle ældre træninger mangler måske. Medmindre du tillader \"Adgang til tidligere data\", deler Health Connect kun træninger fra 30 dage før, du første gang gav Endurain adgang, og frem.';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
@@ -1798,7 +1822,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String audioAnnouncementsIntervalDistance(String value, String unit) {
-    return 'Hvert $value $unit';
+    return 'Hver $value $unit';
   }
 
   @override
@@ -1817,7 +1841,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get audioAnnouncementsPreviewUnavailable =>
-      'Eksempel på annoncering er ikke tilgængeligt på denne enhed';
+      'Eksempel på lydmeddelelse er ikke tilgængeligt på denne enhed';
 
   @override
   String get audioAnnouncementsAppliesNextRecording =>
@@ -1916,6 +1940,16 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get audioAnnouncementsNoPace => 'Intet tempo';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value per kilometer';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value per mile';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

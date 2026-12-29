@@ -24,9 +24,18 @@ struct ActiveActivitySessionData {
     let autoPauseEnabled: Bool
     let autoPauseDelaySeconds: Int
     let pausedAutomatically: Bool
+    /// Whether this recording reads heart rate from Apple Health. That runs a
+    /// workout session, which ends a workout running in another app, so it is
+    /// false unless the user agreed to it, and becomes false for the rest of
+    /// the recording once another app starts a workout.
+    let healthHeartRateEnabled: Bool
     /// The Lap presses so far, oldest first. Sessions persisted before
     /// schema version 4 have none.
     let laps: [LapMarkData]
+    /// The pauses that ended, oldest first (see `SessionTiming.pausesEnded`);
+    /// one still open starts at `pausedAt`. Nil when they are not known: the
+    /// session was started before schema version 5, or rebuilt from its points.
+    let pauses: [RecordingPauseData]?
     let schemaVersion: Int
 
     init(
@@ -47,7 +56,9 @@ struct ActiveActivitySessionData {
         autoPauseEnabled: Bool = false,
         autoPauseDelaySeconds: Int = ActiveActivitySessionData.defaultAutoPauseDelaySeconds,
         pausedAutomatically: Bool = false,
+        healthHeartRateEnabled: Bool = false,
         laps: [LapMarkData] = [],
+        pauses: [RecordingPauseData]? = nil,
         schemaVersion: Int = ActiveActivitySessionData.schemaVersionValue
     ) {
         self.localSessionId = localSessionId
@@ -67,7 +78,9 @@ struct ActiveActivitySessionData {
         self.autoPauseEnabled = autoPauseEnabled
         self.autoPauseDelaySeconds = autoPauseDelaySeconds
         self.pausedAutomatically = pausedAutomatically
+        self.healthHeartRateEnabled = healthHeartRateEnabled
         self.laps = laps
+        self.pauses = pauses
         self.schemaVersion = schemaVersion
     }
 
@@ -103,7 +116,9 @@ struct ActiveActivitySessionData {
         map["autoPauseEnabled"] = autoPauseEnabled
         map["autoPauseDelaySeconds"] = autoPauseDelaySeconds
         map["pausedAutomatically"] = pausedAutomatically
+        map["healthHeartRateEnabled"] = healthHeartRateEnabled
         map["laps"] = laps.map { $0.toMap() }
+        if let pauses = pauses { map["pauses"] = pauses.map { $0.toMap() } }
         return map
     }
 
@@ -124,8 +139,12 @@ struct ActiveActivitySessionData {
         endedAt: String?? = nil,
         elapsedDurationSeconds: Int? = nil,
         currentSegmentIndex: Int? = nil,
+        autoPauseEnabled: Bool? = nil,
+        autoPauseDelaySeconds: Int? = nil,
         pausedAutomatically: Bool? = nil,
-        laps: [LapMarkData]? = nil
+        healthHeartRateEnabled: Bool? = nil,
+        laps: [LapMarkData]? = nil,
+        pauses: [RecordingPauseData]? = nil
     ) -> ActiveActivitySessionData {
         return ActiveActivitySessionData(
             localSessionId: localSessionId,
@@ -142,10 +161,12 @@ struct ActiveActivitySessionData {
             endedAt: endedAt ?? self.endedAt,
             elapsedDurationSeconds: elapsedDurationSeconds ?? self.elapsedDurationSeconds,
             currentSegmentIndex: currentSegmentIndex ?? self.currentSegmentIndex,
-            autoPauseEnabled: autoPauseEnabled,
-            autoPauseDelaySeconds: autoPauseDelaySeconds,
+            autoPauseEnabled: autoPauseEnabled ?? self.autoPauseEnabled,
+            autoPauseDelaySeconds: autoPauseDelaySeconds ?? self.autoPauseDelaySeconds,
             pausedAutomatically: pausedAutomatically ?? self.pausedAutomatically,
+            healthHeartRateEnabled: healthHeartRateEnabled ?? self.healthHeartRateEnabled,
             laps: laps ?? self.laps,
+            pauses: pauses ?? self.pauses,
             schemaVersion: schemaVersion
         )
     }
@@ -181,12 +202,14 @@ struct ActiveActivitySessionData {
             autoPauseEnabled: (json["autoPauseEnabled"] as? Bool) ?? false,
             autoPauseDelaySeconds: JsonScalar.int(json["autoPauseDelaySeconds"]) ?? defaultAutoPauseDelaySeconds,
             pausedAutomatically: (json["pausedAutomatically"] as? Bool) ?? false,
+            healthHeartRateEnabled: (json["healthHeartRateEnabled"] as? Bool) ?? false,
             laps: LapMarkData.list(from: json["laps"]),
+            pauses: RecordingPauseData.list(from: json["pauses"]),
             schemaVersion: JsonScalar.int(json["schemaVersion"]) ?? schemaVersionValue
         )
     }
 
-    static let schemaVersionValue = 4
+    static let schemaVersionValue = 5
 
     /// The Dart `AutoPauseSettingsRepository.defaultDelaySeconds`.
     static let defaultAutoPauseDelaySeconds = 5
@@ -195,6 +218,33 @@ struct ActiveActivitySessionData {
     static let statusPaused = "paused"
     static let statusCompleted = "completed"
     static let statusFailed = "failed"
+}
+
+/// A pause of the recording that ended, both times ISO-8601 UTC.
+struct RecordingPauseData: Equatable {
+    let start: String
+    let end: String
+
+    func toMap() -> [String: Any] {
+        return ["start": start, "end": end]
+    }
+
+    /// The pauses in a session's `pauses` value: a value that is not a list is
+    /// unknown pauses (nil), and an entry without two valid times is skipped.
+    static func list(from value: Any?) -> [RecordingPauseData]? {
+        guard let entries = value as? [Any] else {
+            return nil
+        }
+        return entries.compactMap { entry in
+            guard let json = entry as? [String: Any],
+                  let start = json["start"] as? String, IsoTime.toEpochMillisExact(start) != nil,
+                  let end = json["end"] as? String, IsoTime.toEpochMillisExact(end) != nil
+            else {
+                return nil
+            }
+            return RecordingPauseData(start: start, end: end)
+        }
+    }
 }
 
 /// Native mirror of the Dart `RecordedActivityPoint` model.
@@ -352,28 +402,5 @@ struct RecordedSensorSampleData: Equatable {
             return nil
         }
         return RecordedSensorSampleData(kind: kind, timestamp: timestamp, value: value)
-    }
-}
-
-/// Lenient scalar parsing for values decoded by `JSONSerialization`, which can
-/// yield `NSNumber`, `Int`, or `Double` depending on the source.
-enum JsonScalar {
-    static func int(_ value: Any?) -> Int? {
-        if let intValue = value as? Int { return intValue }
-        if let number = value as? NSNumber { return number.intValue }
-        if let doubleValue = value as? Double { return Int(doubleValue) }
-        return nil
-    }
-
-    static func double(_ value: Any?) -> Double? {
-        if let doubleValue = value as? Double {
-            return doubleValue.isFinite ? doubleValue : nil
-        }
-        if let number = value as? NSNumber {
-            let doubleValue = number.doubleValue
-            return doubleValue.isFinite ? doubleValue : nil
-        }
-        if let intValue = value as? Int { return Double(intValue) }
-        return nil
     }
 }

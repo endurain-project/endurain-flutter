@@ -3,9 +3,9 @@ package com.endurain.endurain.wear
 import android.util.Log
 import com.endurain.endurain.watchlink.WatchActivityType
 import com.endurain.endurain.watchlink.WatchRecording
-import com.endurain.endurain.watchlink.WatchRecordingStore
 import com.endurain.endurain.watchlink.WatchSplitInterval
 import com.endurain.endurain.watchlink.WatchSplitTracker
+import com.endurain.endurain.watchlink.WatchSplitUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
@@ -14,13 +14,13 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 /**
- * Starts a workout: checks what the watch can record, asks before taking
- * over another app's workout, runs the optional countdown and begins the
- * exercise.
+ * Starts a workout: queues a finished one still waiting for that, checks
+ * what the watch can record, asks before taking over another app's workout,
+ * runs the optional countdown and begins the exercise.
  */
 internal class WorkoutStarter(
     private val session: WorkoutSession,
-    private val store: WatchRecordingStore,
+    private val finisher: WorkoutFinisher,
     private val gateway: ExerciseGateway,
     private val platform: WorkoutPlatform,
     private val subscription: ExerciseSubscription,
@@ -43,6 +43,8 @@ internal class WorkoutStarter(
         val type: WatchActivityType,
         val metrics: Set<WorkoutMetric>,
         val autoPauseSupported: Boolean,
+        /** The splits Health Services can report as they close. */
+        val splitMilestones: Set<WatchSplitUnit>,
     )
 
     private var pendingStart: PlannedStart? = null
@@ -55,6 +57,10 @@ internal class WorkoutStarter(
         exerciseNeedsEnding = false
         scope.launch {
             try {
+                if (!finisher.queueKeptWorkout()) {
+                    session.fail(R.string.queue_failed)
+                    return@launch
+                }
                 val support = gateway.support(type)
                 if (support == null) {
                     session.fail(R.string.exercise_unsupported)
@@ -69,7 +75,12 @@ internal class WorkoutStarter(
                         .filter { it in support.metrics }
                         .toSet()
                 session.noteMissingPermissions(support.metrics)
-                val plan = PlannedStart(type, metrics, support.autoPause)
+                // A distance split needs the distance itself.
+                val splitMilestones =
+                    support.splitMilestones
+                        .filter { it != WatchSplitUnit.DISTANCE || WorkoutMetric.DISTANCE in metrics }
+                        .toSet()
+                val plan = PlannedStart(type, metrics, support.autoPause, splitMilestones)
 
                 if (gateway.otherAppHasExerciseOrFalse()) {
                     // Starting would end that workout: ask first.
@@ -185,7 +196,8 @@ internal class WorkoutStarter(
     private suspend fun beginExercise(plan: PlannedStart) {
         // The phone's choice is read now, so one that arrived during the
         // countdown applies; until the phone shares one, auto-pause stays off.
-        val autoPause = plan.autoPauseSupported && phoneSettings.autoPauseEnabled() == true
+        val wantsAutoPause = phoneSettings.autoPauseEnabled() == true
+        val autoPause = wantsAutoPause && plan.autoPauseSupported
         // The split stays the one resolved here for the whole workout, in
         // the units the watch shows, and so does the account: one the phone
         // signs in or switches to mid-workout does not take it over.
@@ -197,10 +209,11 @@ internal class WorkoutStarter(
                 plan.type,
                 platform.nowMillis(),
                 autoPauseEnabled = autoPause,
+                autoPauseUnavailable = wantsAutoPause && !plan.autoPauseSupported,
                 splits = WatchSplitTracker(splitInterval),
                 account = phoneSettings.account(),
             )
-        session.writer.submit { store.begin(newRecording) }
+        session.writer.begin(newRecording)
         session.attach(newRecording, emptyList(), emptyList())
         subscription.register()
         gateway.start(plan.type, plan.metrics, autoPause)
@@ -212,6 +225,12 @@ internal class WorkoutStarter(
         session.updateServiceStatus()
         exerciseNeedsEnding = false
         session.state.update { it.copy(phase = WorkoutPhase.Active(paused = false)) }
+        if (splitInterval.unit in plan.splitMilestones) {
+            // Added once the workout runs, not with its start, which Health
+            // Services would refuse as a whole. Without the milestone a split
+            // alerts with the next update.
+            scope.launchLogged("follow the splits") { gateway.addSplitMilestone(splitInterval) }
+        }
     }
 
     private fun failStart(error: Exception) {

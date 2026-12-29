@@ -20,3 +20,7 @@ String scopedStorageKey(String prefix, String scope) {
   final digest = sha256.convert(utf8.encode(scope)).toString();
   return '${prefix}_$digest';
 }
+
+/// Whether [key] is a [scopedStorageKey] of [prefix], for whichever scope.
+bool isScopedStorageKeyOf(String prefix, String key) =>
+    key.startsWith('${prefix}_');

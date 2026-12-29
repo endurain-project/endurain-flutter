@@ -41,6 +41,28 @@ struct WorkoutActivityAttributes: ActivityAttributes {
         /// Shown in place of the elapsed time once the app stopped
         /// refreshing a recording's activity, for example after it was closed.
         var staleLabel: String
+        /// How the app keeps the values going without Flutter after iOS
+        /// relaunched it, when only the activity still holds the metrics. Nil
+        /// in an activity a version of the app without it started.
+        var format: MetricsFormat?
+    }
+
+    /// How Flutter counts and formats the distance and pace or speed. The unit
+    /// templates are localized and hold a `{value}` placeholder.
+    struct MetricsFormat: Codable, Hashable {
+        /// The speed limit the outlier filter applies to the track.
+        var maxSpeedMetersPerSecond: Double
+        /// Whether the recording shows a pace rather than a speed.
+        var showsPace: Bool
+        var useImperialUnits: Bool
+        var decimalSeparator: String
+        var groupingSeparator: String
+        /// Metres or feet, for a distance below a full kilometre or mile.
+        var shortDistanceTemplate: String
+        /// Kilometres or miles.
+        var longDistanceTemplate: String
+        /// The unit of the pace or speed.
+        var speedTemplate: String
     }
 
     /// The recording's local session ID.

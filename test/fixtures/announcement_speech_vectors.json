@@ -1,5 +1,5 @@
 {
-  "description": "Shared AnnouncementSpeechBuilder vectors. Loaded by the Kotlin and Swift tests. 'config' uses the field names of AnnouncementStateData; templates are literal here so only the structured parts are checked (rounding, units, clock format, decimal separator, label fallbacks), not translated wording. A case with 'preview': true runs buildPreview(config); otherwise build(config, distanceMeters, elapsedSeconds) with the lastAnnouncement* fields applied to the config. Below 0.25 m/s (minPaceMetersPerSecond in pace_speed_vectors.json) a pace fragment is the config's 'noPaceMessage' instead, or the metric label when that is empty; speed is unaffected. Decimals round the value's shortest decimal form with ties to even (Foundation's %.1f behaviour), so 1.25 is '1.2', 0.15 is '0.2' and 1.75 is '1.8'; Java's String.format rounds half up instead and was replaced in the Kotlin builder. 'lapCases' run buildLap(config, lap, distanceMeters, elapsedSeconds) for a manual lap press: 'lapMessageTemplate' gets the lap number for {lap}, the lap's distance for {distance}, its moving time for {duration} and its pace or speed for {lapMetric}, with the same units, rounding and pace cutoff as above.",
+  "description": "Shared AnnouncementSpeechBuilder vectors. Loaded by the Kotlin and Swift tests. 'config' uses the field names of AnnouncementStateData; templates are literal here so only the structured parts are checked (rounding, units, decimal separator, label fallbacks), not translated wording. Times and paces are durations in words from the system's own formatter for the config's language, without the units that are zero. How a language joins two units depends on the system's version (German joins them with a comma or with 'und'), so cases outside English use whole minutes, and each platform's own tests check the joined wording. A case with 'preview': true runs buildPreview(config); otherwise build(config, distanceMeters, elapsedSeconds) with the lastAnnouncement* fields applied to the config. Below 0.25 m/s (minPaceMetersPerSecond in pace_speed_vectors.json) a pace fragment is the config's 'noPaceMessage' instead, or the metric label when that is empty; speed is unaffected. Decimals round the value's shortest decimal form with ties to even (Foundation's %.1f behaviour), so 1.25 is '1.2', 0.15 is '0.2' and 1.75 is '1.8'; Java's String.format rounds half up instead and was replaced in the Kotlin builder. 'lapCases' run buildLap(config, lap, distanceMeters, elapsedSeconds) for a manual lap press: 'lapMessageTemplate' gets the lap number for {lap}, the lap's distance for {distance}, its moving time for {duration} and its pace or speed for {lapMetric}, with the same units, rounding and pace cutoff as above.",
   "cases": [
     {
       "name": "one kilometre in five minutes",
@@ -12,7 +12,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -20,7 +20,7 @@
       "elapsedSeconds": 300,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[1.0 km] T[5:00] L[Pace 5:00 min/km] O[Pace 5:00 min/km]"
+      "expect": "D[1.0 km] T[5 minutes] L[Pace 5 minutes per kilometer] O[Pace 5 minutes per kilometer]"
     },
     {
       "name": "lap metric uses the previous announcement",
@@ -33,7 +33,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -41,10 +41,10 @@
       "elapsedSeconds": 660,
       "lastAnnouncementDistanceMeters": 1000.0,
       "lastAnnouncementElapsedSeconds": 300,
-      "expect": "D[2.0 km] T[11:00] L[Pace 6:00 min/km] O[Pace 5:30 min/km]"
+      "expect": "D[2.0 km] T[11 minutes] L[Pace 6 minutes per kilometer] O[Pace 5 minutes, 30 seconds per kilometer]"
     },
     {
-      "name": "pace over an hour switches to H:MM:SS",
+      "name": "a time over an hour names its hours",
       "config": {
         "enabled": true,
         "intervalUnit": "distance",
@@ -54,7 +54,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -62,7 +62,7 @@
       "elapsedSeconds": 3725,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[10.0 km] T[1:02:05] L[Pace 6:13 min/km] O[Pace 6:13 min/km]"
+      "expect": "D[10.0 km] T[1 hour, 2 minutes, 5 seconds] L[Pace 6 minutes, 13 seconds per kilometer] O[Pace 6 minutes, 13 seconds per kilometer]"
     },
     {
       "name": "distance rounds to one decimal",
@@ -75,7 +75,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -83,7 +83,7 @@
       "elapsedSeconds": 400,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[1.2 km] T[6:40] L[Pace 5:24 min/km] O[Pace 5:24 min/km]"
+      "expect": "D[1.2 km] T[6 minutes, 40 seconds] L[Pace 5 minutes, 24 seconds per kilometer] O[Pace 5 minutes, 24 seconds per kilometer]"
     },
     {
       "name": "exact tie 1.25 km rounds half to even",
@@ -96,7 +96,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -104,7 +104,7 @@
       "elapsedSeconds": 400,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[1.2 km] T[6:40] L[Pace 5:20 min/km] O[Pace 5:20 min/km]"
+      "expect": "D[1.2 km] T[6 minutes, 40 seconds] L[Pace 5 minutes, 20 seconds per kilometer] O[Pace 5 minutes, 20 seconds per kilometer]"
     },
     {
       "name": "exact tie 1.75 km rounds half to even",
@@ -117,7 +117,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -125,7 +125,7 @@
       "elapsedSeconds": 500,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[1.8 km] T[8:20] L[Pace 4:46 min/km] O[Pace 4:46 min/km]"
+      "expect": "D[1.8 km] T[8 minutes, 20 seconds] L[Pace 4 minutes, 46 seconds per kilometer] O[Pace 4 minutes, 46 seconds per kilometer]"
     },
     {
       "name": "exact tie 0.25 km rounds half to even",
@@ -138,7 +138,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -146,7 +146,7 @@
       "elapsedSeconds": 80,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[0.2 km] T[1:20] L[Pace 5:20 min/km] O[Pace 5:20 min/km]"
+      "expect": "D[0.2 km] T[1 minute, 20 seconds] L[Pace 5 minutes, 20 seconds per kilometer] O[Pace 5 minutes, 20 seconds per kilometer]"
     },
     {
       "name": "0.15 km rounds on its shortest decimal form, ties to even",
@@ -159,7 +159,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -167,7 +167,7 @@
       "elapsedSeconds": 50,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[0.2 km] T[0:50] L[Pace 5:33 min/km] O[Pace 5:33 min/km]"
+      "expect": "D[0.2 km] T[50 seconds] L[Pace 5 minutes, 33 seconds per kilometer] O[Pace 5 minutes, 33 seconds per kilometer]"
     },
     {
       "name": "0.35 km rounds on its shortest decimal form, ties to even",
@@ -180,7 +180,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -188,7 +188,7 @@
       "elapsedSeconds": 100,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[0.4 km] T[1:40] L[Pace 4:46 min/km] O[Pace 4:46 min/km]"
+      "expect": "D[0.4 km] T[1 minute, 40 seconds] L[Pace 4 minutes, 46 seconds per kilometer] O[Pace 4 minutes, 46 seconds per kilometer]"
     },
     {
       "name": "decimal just below a tie rounds down",
@@ -201,7 +201,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -209,7 +209,7 @@
       "elapsedSeconds": 400,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[1.2 km] T[6:40] L[Pace 5:20 min/km] O[Pace 5:20 min/km]"
+      "expect": "D[1.2 km] T[6 minutes, 40 seconds] L[Pace 5 minutes, 20 seconds per kilometer] O[Pace 5 minutes, 20 seconds per kilometer]"
     },
     {
       "name": "German decimal separator",
@@ -222,15 +222,15 @@
         "metric": "pace",
         "languageTag": "de-DE",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
       "distanceMeters": 1500.0,
-      "elapsedSeconds": 450,
+      "elapsedSeconds": 540,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[1,5 km] T[7:30] L[Pace 5:00 min/km] O[Pace 5:00 min/km]"
+      "expect": "D[1,5 km] T[9 Minuten] L[Pace 6 Minuten per kilometer] O[Pace 6 Minuten per kilometer]"
     },
     {
       "name": "Portuguese decimal separator",
@@ -243,15 +243,15 @@
         "metric": "pace",
         "languageTag": "pt-PT",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
       "distanceMeters": 1500.0,
-      "elapsedSeconds": 450,
+      "elapsedSeconds": 540,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[1,5 km] T[7:30] L[Pace 5:00 min/km] O[Pace 5:00 min/km]"
+      "expect": "D[1,5 km] T[9 minutos] L[Pace 6 minutos per kilometer] O[Pace 6 minutos per kilometer]"
     },
     {
       "name": "blank language tag falls back to a point",
@@ -264,7 +264,7 @@
         "metric": "pace",
         "languageTag": "",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -272,7 +272,7 @@
       "elapsedSeconds": 450,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[1.5 km] T[7:30] L[Pace 5:00 min/km] O[Pace 5:00 min/km]"
+      "expect": "D[1.5 km] T[7 minutes, 30 seconds] L[Pace 5 minutes per kilometer] O[Pace 5 minutes per kilometer]"
     },
     {
       "name": "imperial distance and pace",
@@ -285,7 +285,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} mi",
-        "metricUnitTemplate": "{value} min/mi",
+        "metricUnitTemplate": "{value} per mile",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -293,7 +293,7 @@
       "elapsedSeconds": 540,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[1.0 mi] T[9:00] L[Pace 9:00 min/mi] O[Pace 9:00 min/mi]"
+      "expect": "D[1.0 mi] T[9 minutes] L[Pace 9 minutes per mile] O[Pace 9 minutes per mile]"
     },
     {
       "name": "speed metric in km/h",
@@ -314,7 +314,7 @@
       "elapsedSeconds": 1200,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[5.0 km] T[20:00] L[Pace 15.0 km/h] O[Pace 15.0 km/h]"
+      "expect": "D[5.0 km] T[20 minutes] L[Pace 15.0 km/h] O[Pace 15.0 km/h]"
     },
     {
       "name": "speed metric imperial with comma separator",
@@ -335,7 +335,7 @@
       "elapsedSeconds": 2400,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[5,0 km] T[40:00] L[Pace 7,5 mph] O[Pace 7,5 mph]"
+      "expect": "D[5,0 km] T[40 Minuten] L[Pace 7,5 mph] O[Pace 7,5 mph]"
     },
     {
       "name": "zero lap distance leaves only the metric label",
@@ -348,7 +348,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -356,7 +356,7 @@
       "elapsedSeconds": 300,
       "lastAnnouncementDistanceMeters": 1000.0,
       "lastAnnouncementElapsedSeconds": 300,
-      "expect": "D[1.0 km] T[5:00] L[Pace] O[Pace 5:00 min/km]"
+      "expect": "D[1.0 km] T[5 minutes] L[Pace] O[Pace 5 minutes per kilometer]"
     },
     {
       "name": "zero lap distance for speed leaves only the label",
@@ -369,7 +369,7 @@
         "metric": "speed",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -377,7 +377,7 @@
       "elapsedSeconds": 300,
       "lastAnnouncementDistanceMeters": 1000.0,
       "lastAnnouncementElapsedSeconds": 300,
-      "expect": "D[1.0 km] T[5:00] L[Pace] O[Pace 12.0 min/km]"
+      "expect": "D[1.0 km] T[5 minutes] L[Pace] O[Pace 12.0 per kilometer]"
     },
     {
       "name": "zero elapsed time speed leaves only the label",
@@ -390,7 +390,7 @@
         "metric": "speed",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -398,7 +398,7 @@
       "elapsedSeconds": 0,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[0.0 km] T[0:00] L[Pace] O[Pace]"
+      "expect": "D[0.0 km] T[0 seconds] L[Pace] O[Pace]"
     },
     {
       "name": "lap anchor ahead of the value is clamped to zero",
@@ -411,7 +411,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -419,7 +419,7 @@
       "elapsedSeconds": 100,
       "lastAnnouncementDistanceMeters": 900.0,
       "lastAnnouncementElapsedSeconds": 200,
-      "expect": "D[0.5 km] T[1:40] L[Pace] O[Pace 3:20 min/km]"
+      "expect": "D[0.5 km] T[1 minute, 40 seconds] L[Pace] O[Pace 3 minutes, 20 seconds per kilometer]"
     },
     {
       "name": "empty metric label is trimmed",
@@ -440,7 +440,7 @@
       "elapsedSeconds": 300,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[1.0 km] T[5:00] L[5:00] O[5:00]"
+      "expect": "D[1.0 km] T[5 minutes] L[5 minutes] O[5 minutes]"
     },
     {
       "name": "templates without placeholders pass through",
@@ -453,7 +453,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "x",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "Keep going"
       },
@@ -474,7 +474,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "{duration} {duration} {distance}"
       },
@@ -482,7 +482,7 @@
       "elapsedSeconds": 300,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "5:00 5:00 1.0 km"
+      "expect": "5 minutes 5 minutes 1.0 km"
     },
     {
       "name": "pace rounds to the nearest second",
@@ -495,7 +495,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -503,7 +503,7 @@
       "elapsedSeconds": 301,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[1.0 km] T[5:01] L[Pace 5:01 min/km] O[Pace 5:01 min/km]"
+      "expect": "D[1.0 km] T[5 minutes, 1 second] L[Pace 5 minutes, 1 second per kilometer] O[Pace 5 minutes, 1 second per kilometer]"
     },
     {
       "name": "pace with fractional seconds per unit rounds to nearest",
@@ -516,7 +516,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -524,7 +524,7 @@
       "elapsedSeconds": 901,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[3.0 km] T[15:01] L[Pace 5:00 min/km] O[Pace 5:00 min/km]"
+      "expect": "D[3.0 km] T[15 minutes, 1 second] L[Pace 5 minutes per kilometer] O[Pace 5 minutes per kilometer]"
     },
     {
       "name": "time of exactly one hour",
@@ -537,7 +537,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -545,10 +545,10 @@
       "elapsedSeconds": 3600,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[5.0 km] T[1:00:00] L[Pace 12:00 min/km] O[Pace 12:00 min/km]"
+      "expect": "D[5.0 km] T[1 hour] L[Pace 12 minutes per kilometer] O[Pace 12 minutes per kilometer]"
     },
     {
-      "name": "negative elapsed has no overall pace and clamps the clock",
+      "name": "negative elapsed has no overall pace and clamps the time",
       "config": {
         "enabled": true,
         "intervalUnit": "distance",
@@ -558,7 +558,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -566,7 +566,7 @@
       "elapsedSeconds": -5,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[1.0 km] T[0:00] L[Pace 0:00 min/km] O[Pace]"
+      "expect": "D[1.0 km] T[0 seconds] L[Pace 0 seconds per kilometer] O[Pace]"
     },
     {
       "name": "a lap slower than the pace cutoff speaks the no-pace phrase",
@@ -579,7 +579,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "noPaceMessage": "No pace"
@@ -588,7 +588,7 @@
       "elapsedSeconds": 360,
       "lastAnnouncementDistanceMeters": 1000.0,
       "lastAnnouncementElapsedSeconds": 300,
-      "expect": "D[1.0 km] T[6:00] L[No pace] O[Pace 5:56 min/km]"
+      "expect": "D[1.0 km] T[6 minutes] L[No pace] O[Pace 5 minutes, 56 seconds per kilometer]"
     },
     {
       "name": "an overall pace slower than the cutoff speaks the no-pace phrase",
@@ -601,7 +601,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "noPaceMessage": "No pace"
@@ -610,7 +610,7 @@
       "elapsedSeconds": 240,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[0.1 km] T[4:00] L[No pace] O[No pace]"
+      "expect": "D[0.1 km] T[4 minutes] L[No pace] O[No pace]"
     },
     {
       "name": "exactly the pace cutoff still speaks the pace",
@@ -623,7 +623,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "noPaceMessage": "No pace"
@@ -632,7 +632,7 @@
       "elapsedSeconds": 240,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[0.1 km] T[4:00] L[Pace 1:06:40 min/km] O[Pace 1:06:40 min/km]"
+      "expect": "D[0.1 km] T[4 minutes] L[Pace 1 hour, 6 minutes, 40 seconds per kilometer] O[Pace 1 hour, 6 minutes, 40 seconds per kilometer]"
     },
     {
       "name": "speed is spoken below the pace cutoff",
@@ -654,7 +654,7 @@
       "elapsedSeconds": 240,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[0.0 km] T[4:00] L[Pace 0.6 km/h] O[Pace 0.6 km/h]"
+      "expect": "D[0.0 km] T[4 minutes] L[Pace 0.6 km/h] O[Pace 0.6 km/h]"
     },
     {
       "name": "a state saved without the no-pace phrase leaves only the label",
@@ -667,7 +667,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
@@ -675,7 +675,7 @@
       "elapsedSeconds": 240,
       "lastAnnouncementDistanceMeters": 0.0,
       "lastAnnouncementElapsedSeconds": 0,
-      "expect": "D[0.1 km] T[4:00] L[Pace] O[Pace]"
+      "expect": "D[0.1 km] T[4 minutes] L[Pace] O[Pace]"
     },
     {
       "name": "distance based preview",
@@ -688,12 +688,12 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
       "preview": true,
-      "expect": "D[1.0 km] T[5:33] L[Pace 5:33 min/km] O[Pace 5:33 min/km]"
+      "expect": "D[1.0 km] T[5 minutes, 33 seconds] L[Pace 5 minutes, 33 seconds per kilometer] O[Pace 5 minutes, 33 seconds per kilometer]"
     },
     {
       "name": "time based preview",
@@ -706,12 +706,12 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
       "preview": true,
-      "expect": "D[1.8 km] T[10:00] L[Pace 5:33 min/km] O[Pace 5:33 min/km]"
+      "expect": "D[1.8 km] T[10 minutes] L[Pace 5 minutes, 33 seconds per kilometer] O[Pace 5 minutes, 33 seconds per kilometer]"
     },
     {
       "name": "imperial distance preview",
@@ -724,12 +724,12 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} mi",
-        "metricUnitTemplate": "{value} min/mi",
+        "metricUnitTemplate": "{value} per mile",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
       "preview": true,
-      "expect": "D[1.0 mi] T[8:56] L[Pace 8:56 min/mi] O[Pace 8:56 min/mi]"
+      "expect": "D[1.0 mi] T[8 minutes, 56 seconds] L[Pace 8 minutes, 56 seconds per mile] O[Pace 8 minutes, 56 seconds per mile]"
     },
     {
       "name": "speed preview",
@@ -747,7 +747,7 @@
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
       "preview": true,
-      "expect": "D[1.0 km] T[5:33] L[Pace 10.8 km/h] O[Pace 10.8 km/h]"
+      "expect": "D[1.0 km] T[5 minutes, 33 seconds] L[Pace 10.8 km/h] O[Pace 10.8 km/h]"
     },
     {
       "name": "short time preview",
@@ -760,12 +760,12 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]"
       },
       "preview": true,
-      "expect": "D[0.1 km] T[0:45] L[Pace 5:33 min/km] O[Pace 5:33 min/km]"
+      "expect": "D[0.1 km] T[45 seconds] L[Pace 5 minutes, 33 seconds per kilometer] O[Pace 5 minutes, 33 seconds per kilometer]"
     }
   ],
   "lapCases": [
@@ -780,7 +780,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "lapMessageTemplate": "N[{lap}] D[{distance}] T[{duration}] L[{lapMetric}]"
@@ -788,7 +788,7 @@
       "lap": 1,
       "distanceMeters": 1000.0,
       "elapsedSeconds": 300,
-      "expect": "N[1] D[1.0 km] T[5:00] L[Pace 5:00 min/km]"
+      "expect": "N[1] D[1.0 km] T[5 minutes] L[Pace 5 minutes per kilometer]"
     },
     {
       "name": "a short lap rounds its distance and pace",
@@ -801,7 +801,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "lapMessageTemplate": "N[{lap}] D[{distance}] T[{duration}] L[{lapMetric}]"
@@ -809,7 +809,7 @@
       "lap": 3,
       "distanceMeters": 640.0,
       "elapsedSeconds": 161,
-      "expect": "N[3] D[0.6 km] T[2:41] L[Pace 4:12 min/km]"
+      "expect": "N[3] D[0.6 km] T[2 minutes, 41 seconds] L[Pace 4 minutes, 12 seconds per kilometer]"
     },
     {
       "name": "imperial speed lap",
@@ -830,7 +830,7 @@
       "lap": 2,
       "distanceMeters": 8046.72,
       "elapsedSeconds": 1200,
-      "expect": "N[2] D[5.0 mi] T[20:00] L[Speed 15.0 mph]"
+      "expect": "N[2] D[5.0 mi] T[20 minutes] L[Speed 15.0 mph]"
     },
     {
       "name": "a lap standing still says there is no pace",
@@ -843,7 +843,7 @@
         "metric": "pace",
         "languageTag": "en-US",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "lapMessageTemplate": "N[{lap}] D[{distance}] T[{duration}] L[{lapMetric}]",
@@ -852,7 +852,7 @@
       "lap": 4,
       "distanceMeters": 2.0,
       "elapsedSeconds": 60,
-      "expect": "N[4] D[0.0 km] T[1:00] L[no pace]"
+      "expect": "N[4] D[0.0 km] T[1 minute] L[no pace]"
     },
     {
       "name": "lap distance uses the locale decimal separator",
@@ -865,15 +865,15 @@
         "metric": "pace",
         "languageTag": "de-DE",
         "distanceUnitTemplate": "{value} km",
-        "metricUnitTemplate": "{value} min/km",
+        "metricUnitTemplate": "{value} per kilometer",
         "metricLabel": "Pace",
         "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
         "lapMessageTemplate": "N[{lap}] D[{distance}] T[{duration}] L[{lapMetric}]"
       },
       "lap": 1,
       "distanceMeters": 1250.0,
-      "elapsedSeconds": 375,
-      "expect": "N[1] D[1,2 km] T[6:15] L[Pace 5:00 min/km]"
+      "elapsedSeconds": 300,
+      "expect": "N[1] D[1,2 km] T[5 Minuten] L[Pace 4 Minuten per kilometer]"
     }
   ]
 }

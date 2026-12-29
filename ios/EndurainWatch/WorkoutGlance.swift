@@ -25,35 +25,104 @@ struct WorkoutGlance: Codable, Equatable {
 /// Keeps the [WorkoutGlance] in the App Group the watch app shares with its
 /// widget extension: the app writes it, the widget reads it. Every change
 /// asks WidgetKit to reload the widget, so it is pushed rather than polled.
+///
+/// The last workout is health data, so it is a file of its own that device
+/// backups leave out, which settings cannot be. The rest is in the settings.
 final class WorkoutGlanceStore: @unchecked Sendable {
     /// The App Group of the watch app and the widget extension.
     static let appGroup = "group.com.endurain.endurain.watchkitapp"
 
     // Nil only for the name of the global domain.
-    static let shared = WorkoutGlanceStore(defaults: UserDefaults(suiteName: appGroup)!) {
+    static let shared = WorkoutGlanceStore(
+        defaults: UserDefaults(suiteName: appGroup)!,
+        directory: sharedDirectory.appendingPathComponent("workout_glance", isDirectory: true)
+    ) {
         WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// The App Group's directory. A build without the App Group entitlement
+    /// has none and cannot share the glance with its widget.
+    private static var sharedDirectory: URL {
+        return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)
+            ?? WatchStorage.applicationSupportDirectory
     }
 
     private static let key = "workoutGlance"
 
     // `UserDefaults` is documented as thread-safe but is not marked Sendable.
     private let defaults: UserDefaults
+    private let directory: URL
     private let onChange: @Sendable () -> Void
 
-    init(defaults: UserDefaults, onChange: @escaping @Sendable () -> Void) {
+    init(defaults: UserDefaults, directory: URL, onChange: @escaping @Sendable () -> Void) {
         self.defaults = defaults
+        self.directory = directory
         self.onChange = onChange
+    }
+
+    private var lastWorkoutFile: URL {
+        return directory.appendingPathComponent("last_workout.json")
     }
 
     /// The saved glance; empty before the first workout. One that cannot be
     /// read (from a newer app version) reads as empty too.
     func load() -> WorkoutGlance {
+        var glance = settings()
+        // Until the app has moved it, the settings hold the last workout of an
+        // earlier version.
+        glance.lastWorkout = storedLastWorkout() ?? glance.lastWorkout
+        return glance
+    }
+
+    /// `WorkoutGlance.usesMiles` alone, without reading the last workout's
+    /// file, for the screens that ask each time they draw.
+    var usesMiles: Bool? {
+        return settings().usesMiles
+    }
+
+    private func settings() -> WorkoutGlance {
         guard let data = defaults.data(forKey: Self.key) else { return WorkoutGlance() }
         return (try? JSONDecoder().decode(WorkoutGlance.self, from: data)) ?? WorkoutGlance()
     }
 
+    private func storedLastWorkout() -> WorkoutGlance.LastWorkout? {
+        guard let data = try? Data(contentsOf: lastWorkoutFile) else { return nil }
+        return try? JSONDecoder().decode(WorkoutGlance.LastWorkout.self, from: data)
+    }
+
+    /// Saves the last workout and reloads the widget when it changed. Writes
+    /// a file, so call it off the main thread.
     func saveLastWorkout(_ workout: WorkoutGlance.LastWorkout) {
-        update { $0.lastWorkout = workout }
+        guard workout != storedLastWorkout() else { return }
+        do {
+            try write(workout)
+        } catch {
+            Self.log.error("Could not save the last workout: \(error.localizedDescription, privacy: .private)")
+            return
+        }
+        onChange()
+    }
+
+    /// Moves the last workout an earlier version kept in the settings to its
+    /// file. One that cannot be written stays for the next launch. The app
+    /// calls it at launch, before anything else uses the glance; it writes
+    /// once per watch.
+    func moveLastWorkoutOutOfSettings() {
+        guard let workout = settings().lastWorkout else { return }
+        do {
+            // A workout saved since a move that failed is newer.
+            if storedLastWorkout() == nil { try write(workout) }
+        } catch {
+            Self.log.error("Could not move the last workout: \(error.localizedDescription, privacy: .private)")
+            return
+        }
+        update { $0.lastWorkout = nil }
+    }
+
+    private func write(_ workout: WorkoutGlance.LastWorkout) throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try WatchStorage.excludeFromBackup(directory)
+        try JSONEncoder().encode(workout).write(to: lastWorkoutFile, options: .atomic)
     }
 
     func saveWaitingCount(_ count: Int) {
@@ -64,10 +133,11 @@ final class WorkoutGlanceStore: @unchecked Sendable {
         update { $0.usesMiles = usesMiles }
     }
 
-    /// Saves and reloads the widget only when the glance changed. The app
-    /// writes from the main actor only, so two updates never interleave.
+    /// Saves the settings and reloads the widget only when they changed. The
+    /// app writes them from the main actor only, so two updates never
+    /// interleave.
     private func update(_ change: (inout WorkoutGlance) -> Void) {
-        let current = load()
+        let current = settings()
         var updated = current
         change(&updated)
         guard updated != current else { return }
