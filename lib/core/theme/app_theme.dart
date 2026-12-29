@@ -265,6 +265,9 @@ class AppTheme {
   }
 
   static CupertinoTextThemeData _cupertinoTextTheme(Color foreground) {
+    // The titles extend Flutter's own styles: a title animates into the next
+    // screen's back button, and only complete styles can be interpolated.
+    const defaults = CupertinoTextThemeData();
     return CupertinoTextThemeData(
       primaryColor: foreground,
       textStyle: TextStyle(
@@ -272,12 +275,12 @@ class AppTheme {
         fontWeight: FontWeight.w400,
         color: foreground,
       ),
-      navTitleTextStyle: TextStyle(
+      navTitleTextStyle: defaults.navTitleTextStyle.copyWith(
         fontSize: AppThemeTokens.fontSizeSection,
         fontWeight: FontWeight.w500,
         color: foreground,
       ),
-      navLargeTitleTextStyle: TextStyle(
+      navLargeTitleTextStyle: defaults.navLargeTitleTextStyle.copyWith(
         fontSize: AppThemeTokens.fontSizePageTitle,
         fontWeight: FontWeight.w500,
         color: foreground,
