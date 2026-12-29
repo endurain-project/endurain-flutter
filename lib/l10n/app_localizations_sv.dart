@@ -1949,6 +1949,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get audioAnnouncementsNoPace => 'Inget tempo';
 
   @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value per kilometer';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value per engelsk mil';
+  }
+
+  @override
   String audioAnnouncementsSpokenLap(
     String lap,
     String duration,

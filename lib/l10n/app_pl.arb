@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Brak tempa",
+  "audioAnnouncementsPacePerKilometer": "{value} na kilometr",
+  "audioAnnouncementsPacePerMile": "{value} na milę",
   "audioAnnouncementsSpokenLap": "Okrążenie {lap}. Czas {duration}. Dystans {distance}. {lapMetric}."
 }

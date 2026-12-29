@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Pas d'allure",
+  "audioAnnouncementsPacePerKilometer": "{value} par kilomètre",
+  "audioAnnouncementsPacePerMile": "{value} par mile",
   "audioAnnouncementsSpokenLap": "Tour {lap}. Temps {duration}. Distance {distance}. {lapMetric}."
 }

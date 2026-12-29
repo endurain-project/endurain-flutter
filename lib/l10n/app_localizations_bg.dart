@@ -1967,6 +1967,16 @@ class AppLocalizationsBg extends AppLocalizations {
   String get audioAnnouncementsNoPace => 'Няма темпо';
 
   @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value на километър';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value на миля';
+  }
+
+  @override
   String audioAnnouncementsSpokenLap(
     String lap,
     String duration,

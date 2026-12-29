@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Fără ritm",
+  "audioAnnouncementsPacePerKilometer": "{value} pe kilometru",
+  "audioAnnouncementsPacePerMile": "{value} pe milă",
   "audioAnnouncementsSpokenLap": "Tura {lap}. Timp {duration}. Distanță {distance}. {lapMetric}."
 }

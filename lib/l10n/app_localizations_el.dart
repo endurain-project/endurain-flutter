@@ -1985,6 +1985,16 @@ class AppLocalizationsEl extends AppLocalizations {
   String get audioAnnouncementsNoPace => 'Χωρίς ρυθμό';
 
   @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value ανά χιλιόμετρο';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value ανά μίλι';
+  }
+
+  @override
   String audioAnnouncementsSpokenLap(
     String lap,
     String duration,

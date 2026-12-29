@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Няма темпо",
+  "audioAnnouncementsPacePerKilometer": "{value} на километър",
+  "audioAnnouncementsPacePerMile": "{value} на миля",
   "audioAnnouncementsSpokenLap": "Обиколка {lap}. Време {duration}. Разстояние {distance}. {lapMetric}."
 }

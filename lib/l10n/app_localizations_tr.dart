@@ -1932,6 +1932,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get audioAnnouncementsNoPace => 'Tempo yok';
 
   @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return 'kilometre başına $value';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return 'mil başına $value';
+  }
+
+  @override
   String audioAnnouncementsSpokenLap(
     String lap,
     String duration,

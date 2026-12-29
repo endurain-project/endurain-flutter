@@ -1969,6 +1969,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get audioAnnouncementsNoPace => 'Sin ritmo';
 
   @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value por kilómetro';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value por milla';
+  }
+
+  @override
   String audioAnnouncementsSpokenLap(
     String lap,
     String duration,

@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Χωρίς ρυθμό",
+  "audioAnnouncementsPacePerKilometer": "{value} ανά χιλιόμετρο",
+  "audioAnnouncementsPacePerMile": "{value} ανά μίλι",
   "audioAnnouncementsSpokenLap": "Γύρος {lap}. Χρόνος {duration}. Απόσταση {distance}. {lapMetric}."
 }

@@ -552,7 +552,7 @@ void main() {
         metric: AudioAnnouncementMetric.pace,
         languageTag: 'en-US',
         distanceUnitTemplate: '{value} km',
-        metricUnitTemplate: '{value} min/km',
+        metricUnitTemplate: '{value} per kilometer',
         metricLabel: 'Pace',
         messageTemplate:
             'Distance {distance}. Time {duration}. '
@@ -580,7 +580,7 @@ void main() {
         metric: AudioAnnouncementMetric.pace,
         languageTag: 'fr-FR',
         distanceUnitTemplate: '{value} mi',
-        metricUnitTemplate: '{value} min/mi',
+        metricUnitTemplate: '{value} per mile',
         metricLabel: 'Allure',
         messageTemplate:
             'Distance {distance}. Temps {duration}. '

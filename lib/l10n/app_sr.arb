@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Нема темпа",
+  "audioAnnouncementsPacePerKilometer": "{value} по километру",
+  "audioAnnouncementsPacePerMile": "{value} по миљи",
   "audioAnnouncementsSpokenLap": "Круг {lap}. Време {duration}. Раздаљина {distance}. {lapMetric}."
 }

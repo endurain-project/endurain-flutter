@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Nessun ritmo",
+  "audioAnnouncementsPacePerKilometer": "{value} al chilometro",
+  "audioAnnouncementsPacePerMile": "{value} al miglio",
   "audioAnnouncementsSpokenLap": "Giro {lap}. Tempo {duration}. Distanza {distance}. {lapMetric}."
 }

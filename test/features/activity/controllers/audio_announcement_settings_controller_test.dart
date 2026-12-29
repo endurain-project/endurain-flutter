@@ -191,7 +191,7 @@ AudioAnnouncementConfig _config() => const AudioAnnouncementConfig(
   metric: AudioAnnouncementMetric.pace,
   languageTag: 'en-US',
   distanceUnitTemplate: '{value} km',
-  metricUnitTemplate: '{value} min/km',
+  metricUnitTemplate: '{value} per kilometer',
   metricLabel: 'Pace',
   messageTemplate: '{distance} {duration} {lapMetric} {overallMetric}',
 );

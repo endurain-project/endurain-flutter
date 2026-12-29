@@ -212,7 +212,7 @@ void main() {
         metric: AudioAnnouncementMetric.pace,
         languageTag: 'en-US',
         distanceUnitTemplate: '{value} km',
-        metricUnitTemplate: '{value} min/km',
+        metricUnitTemplate: '{value} per kilometer',
         metricLabel: 'Pace',
         messageTemplate:
             'Distance {distance}. Time {duration}. '

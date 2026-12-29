@@ -3459,6 +3459,18 @@ abstract class AppLocalizations {
   /// **'No pace'**
   String get audioAnnouncementsNoPace;
 
+  /// Spoken pace; value is a duration in words, such as "5 minutes, 30 seconds" per kilometer - Used in: audio_announcement_config.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{value} per kilometer'**
+  String audioAnnouncementsPacePerKilometer(String value);
+
+  /// Spoken pace; value is a duration in words, such as "5 minutes, 30 seconds" per mile - Used in: audio_announcement_config.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{value} per mile'**
+  String audioAnnouncementsPacePerMile(String value);
+
   /// Spoken sentence template read aloud by the native recorder when the Lap button closes a lap; {lap} is the lap number and {duration}/{distance}/{lapMetric} are replaced with the lap's already-formatted, localized time, distance and pace or speed before speech - Used in: audio_announcement_config.dart
   ///
   /// In en, this message translates to:

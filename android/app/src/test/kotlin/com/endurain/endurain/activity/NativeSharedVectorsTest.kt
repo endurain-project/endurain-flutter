@@ -7,12 +7,18 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Runs the cross-platform vectors in test/fixtures (geo_distance, announcement_*
  * and session_timing). The Swift tests in ios/RunnerTests/NativeSharedVectorsTests.swift
- * run the same files, so the duplicated native logic cannot drift.
+ * run the same files, so the duplicated native logic cannot drift. Runs on
+ * Robolectric for the system's duration formatter.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class NativeSharedVectorsTest {
 
     private fun JSONArray.objects(): List<JSONObject> =

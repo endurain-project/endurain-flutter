@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Geen tempo",
+  "audioAnnouncementsPacePerKilometer": "{value} per kilometer",
+  "audioAnnouncementsPacePerMile": "{value} per mijl",
   "audioAnnouncementsSpokenLap": "Ronde {lap}. Tijd {duration}. Afstand {distance}. {lapMetric}."
 }

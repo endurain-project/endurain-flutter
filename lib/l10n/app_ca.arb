@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Sense ritme",
+  "audioAnnouncementsPacePerKilometer": "{value} per quilòmetre",
+  "audioAnnouncementsPacePerMile": "{value} per milla",
   "audioAnnouncementsSpokenLap": "Volta {lap}. Temps {duration}. Distància {distance}. {lapMetric}."
 }

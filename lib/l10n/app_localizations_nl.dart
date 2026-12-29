@@ -1961,6 +1961,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get audioAnnouncementsNoPace => 'Geen tempo';
 
   @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value per kilometer';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value per mijl';
+  }
+
+  @override
   String audioAnnouncementsSpokenLap(
     String lap,
     String duration,

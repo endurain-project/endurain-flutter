@@ -4,9 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
- * JVM unit tests for [AnnouncementScheduler]: the sequencing that ties the
+ * Unit tests for [AnnouncementScheduler]: the sequencing that ties the
  * durable [AnnouncementStateData] to [AnnouncementThresholdCalculator] and
  * [AnnouncementSpeechBuilder] for GPS and elapsed-time callbacks. These tests
  * exercise the exact "durable, no duplicates, interpolated" contract the
@@ -17,7 +20,11 @@ import org.junit.Test
  *   covered;
  * - a fix [AnnouncementDistanceFilter] drops never counts as distance;
  * - distance- and time-based intervals both work.
+ *
+ * Runs on Robolectric for the system's duration formatter.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class AnnouncementSchedulerTest {
 
     private fun baseState(
@@ -268,7 +275,7 @@ class AnnouncementSchedulerTest {
         assertEquals(750.0, result.state.cumulativeDistanceMeters, 0.0)
         assertEquals(750.0, result.state.lastAnnouncementDistanceMeters, 0.0)
         assertEquals(300, result.state.lastAnnouncementElapsedSeconds)
-        assertTrue(result.announcements.single().contains("5:00"))
+        assertTrue(result.announcements.single().contains("5 minutes"))
     }
 
     @Test
@@ -344,7 +351,7 @@ class AnnouncementSchedulerTest {
         assertEquals(1, result.announcements.size)
         assertEquals(4, result.state.lastAnnouncedTimeIndex)
         assertEquals(1200, result.state.lastAnnouncementElapsedSeconds)
-        assertTrue(result.announcements.single().contains("20:00"))
+        assertTrue(result.announcements.single().contains("20 minutes"))
         assertTrue(
             AnnouncementScheduler.onElapsedTime(result.state, 1260).announcements.isEmpty(),
         )

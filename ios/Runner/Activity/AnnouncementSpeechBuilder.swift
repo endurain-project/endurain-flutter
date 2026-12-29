@@ -6,8 +6,8 @@ import Foundation
 ///
 /// Mirrors the Android `AnnouncementSpeechBuilder` object exactly — see its
 /// doc comment for why a literal substring replace on Dart-rendered templates
-/// is correct for every locale, and why only the decimal separator glyph of a
-/// number is localized.
+/// is correct for every locale, why only the decimal separator glyph of a
+/// number is localized, and why times and paces are written out in words.
 enum AnnouncementSpeechBuilder {
     private static let metersPerKilometer = 1000.0
     private static let metersPerMile = 1609.344
@@ -39,7 +39,7 @@ enum AnnouncementSpeechBuilder {
         elapsedSeconds: Int
     ) -> String {
         let distanceText = formatDistance(state, distanceMeters: distanceMeters)
-        let durationText = formatClock(elapsedSeconds)
+        let durationText = formatDuration(elapsedSeconds, languageTag: state.languageTag)
         let lapMetricText = buildMetricText(
             state,
             distanceMeters: max(0, distanceMeters - state.lastAnnouncementDistanceMeters),
@@ -77,7 +77,10 @@ enum AnnouncementSpeechBuilder {
                 of: placeholderDistance,
                 with: formatDistance(state, distanceMeters: distanceMeters)
             )
-            .replacingOccurrences(of: placeholderDuration, with: formatClock(elapsedSeconds))
+            .replacingOccurrences(
+                of: placeholderDuration,
+                with: formatDuration(elapsedSeconds, languageTag: state.languageTag)
+            )
             .replacingOccurrences(
                 of: placeholderLapMetric,
                 with: buildMetricText(state, distanceMeters: distanceMeters, elapsedSeconds: elapsedSeconds)
@@ -153,7 +156,7 @@ enum AnnouncementSpeechBuilder {
         guard secondsPerUnit.isFinite, secondsPerUnit >= 0 else {
             return nil
         }
-        return formatClock(Int(secondsPerUnit.rounded()))
+        return formatDuration(Int(secondsPerUnit.rounded()), languageTag: state.languageTag)
     }
 
     private static func formatSpeed(
@@ -182,16 +185,12 @@ enum AnnouncementSpeechBuilder {
         return text.replacingOccurrences(of: ".", with: separator)
     }
 
-    /// `H:MM:SS` once an hour has elapsed, otherwise `M:SS`.
-    private static func formatClock(_ totalSeconds: Int) -> String {
-        let safeSeconds = max(0, totalSeconds)
-        let hours = safeSeconds / 3600
-        let minutes = (safeSeconds % 3600) / 60
-        let seconds = safeSeconds % 60
-        let posix = Locale(identifier: "en_US_POSIX")
-        if hours > 0 {
-            return String(format: "%d:%02d:%02d", locale: posix, hours, minutes, seconds)
-        }
-        return String(format: "%d:%02d", locale: posix, minutes, seconds)
+    /// [totalSeconds] in words, in English when a state was saved without a
+    /// language.
+    private static func formatDuration(_ totalSeconds: Int, languageTag: String) -> String {
+        return SpokenDuration.text(
+            totalSeconds,
+            locale: Locale(identifier: languageTag.isEmpty ? "en-US" : languageTag)
+        )
     }
 }

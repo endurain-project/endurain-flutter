@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Немає темпу",
+  "audioAnnouncementsPacePerKilometer": "{value} на кілометр",
+  "audioAnnouncementsPacePerMile": "{value} на милю",
   "audioAnnouncementsSpokenLap": "Коло {lap}. Час {duration}. Відстань {distance}. {lapMetric}."
 }

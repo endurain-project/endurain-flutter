@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Tempo puudub",
+  "audioAnnouncementsPacePerKilometer": "{value} kilomeetri kohta",
+  "audioAnnouncementsPacePerMile": "{value} miili kohta",
   "audioAnnouncementsSpokenLap": "Ring {lap}. Aeg {duration}. Vahemaa {distance}. {lapMetric}."
 }

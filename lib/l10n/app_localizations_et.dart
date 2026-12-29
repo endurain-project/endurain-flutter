@@ -1952,6 +1952,16 @@ class AppLocalizationsEt extends AppLocalizations {
   String get audioAnnouncementsNoPace => 'Tempo puudub';
 
   @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value kilomeetri kohta';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value miili kohta';
+  }
+
+  @override
   String audioAnnouncementsSpokenLap(
     String lap,
     String duration,

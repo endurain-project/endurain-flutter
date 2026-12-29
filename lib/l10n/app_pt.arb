@@ -2358,6 +2358,24 @@
   "@audioAnnouncementsNoPace": {
     "description": "Spoken in place of the lap or overall pace in audioAnnouncementsSpokenMessage when it is slower than the slowest pace the app shows (standing still) - Used in: audio_announcement_config.dart"
   },
+  "audioAnnouncementsPacePerKilometer": "{value} por quilómetro",
+  "@audioAnnouncementsPacePerKilometer": {
+    "description": "Spoken pace; value is a duration in words, such as \"5 minutes, 30 seconds\" per kilometer - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "audioAnnouncementsPacePerMile": "{value} por milha",
+  "@audioAnnouncementsPacePerMile": {
+    "description": "Spoken pace; value is a duration in words, such as \"5 minutes, 30 seconds\" per mile - Used in: audio_announcement_config.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "audioAnnouncementsSpokenLap": "Volta {lap}. Tempo {duration}. Distância {distance}. {lapMetric}.",
   "@audioAnnouncementsSpokenLap": {
     "description": "Spoken sentence template read aloud by the native recorder when the Lap button closes a lap; {lap} is the lap number and {duration}/{distance}/{lapMetric} are replaced with the lap's already-formatted, localized time, distance and pace or speed before speech - Used in: audio_announcement_config.dart",

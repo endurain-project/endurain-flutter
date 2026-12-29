@@ -1820,6 +1820,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get audioAnnouncementsNoPace => '无配速';
 
   @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '每公里$value';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '每英里$value';
+  }
+
+  @override
   String audioAnnouncementsSpokenLap(
     String lap,
     String duration,
@@ -3645,6 +3655,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get audioAnnouncementsNoPace => '無配速';
+
+  @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '每公里$value';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '每英里$value';
+  }
 
   @override
   String audioAnnouncementsSpokenLap(

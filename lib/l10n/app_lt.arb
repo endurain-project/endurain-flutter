@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Nėra tempo",
+  "audioAnnouncementsPacePerKilometer": "{value} vienam kilometrui",
+  "audioAnnouncementsPacePerMile": "{value} vienai myliai",
   "audioAnnouncementsSpokenLap": "Ratas {lap}. Laikas {duration}. Atstumas {distance}. {lapMetric}."
 }

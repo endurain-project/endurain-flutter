@@ -1967,6 +1967,16 @@ class AppLocalizationsHr extends AppLocalizations {
   String get audioAnnouncementsNoPace => 'Nema tempa';
 
   @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value po kilometru';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value po milji';
+  }
+
+  @override
   String audioAnnouncementsSpokenLap(
     String lap,
     String duration,

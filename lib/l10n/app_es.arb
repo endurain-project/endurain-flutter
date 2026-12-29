@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Sin ritmo",
+  "audioAnnouncementsPacePerKilometer": "{value} por kilómetro",
+  "audioAnnouncementsPacePerMile": "{value} por milla",
   "audioAnnouncementsSpokenLap": "Vuelta {lap}. Tiempo {duration}. Distancia {distance}. {lapMetric}."
 }

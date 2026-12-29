@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Nincs tempó",
+  "audioAnnouncementsPacePerKilometer": "{value} kilométerenként",
+  "audioAnnouncementsPacePerMile": "{value} mérföldenként",
   "audioAnnouncementsSpokenLap": "{lap}. kör. Idő {duration}. Távolság {distance}. {lapMetric}."
 }

@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Tempo yok",
+  "audioAnnouncementsPacePerKilometer": "kilometre başına {value}",
+  "audioAnnouncementsPacePerMile": "mil başına {value}",
   "audioAnnouncementsSpokenLap": "Tur {lap}. Süre {duration}. Mesafe {distance}. {lapMetric}."
 }

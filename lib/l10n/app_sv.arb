@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Inget tempo",
+  "audioAnnouncementsPacePerKilometer": "{value} per kilometer",
+  "audioAnnouncementsPacePerMile": "{value} per engelsk mil",
   "audioAnnouncementsSpokenLap": "Varv {lap}. Tid {duration}. Distans {distance}. {lapMetric}."
 }

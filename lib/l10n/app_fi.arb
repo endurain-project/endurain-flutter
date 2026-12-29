@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Ei vauhtia",
+  "audioAnnouncementsPacePerKilometer": "{value} kilometriä kohden",
+  "audioAnnouncementsPacePerMile": "{value} mailia kohden",
   "audioAnnouncementsSpokenLap": "Kierros {lap}. Aika {duration}. Matka {distance}. {lapMetric}."
 }

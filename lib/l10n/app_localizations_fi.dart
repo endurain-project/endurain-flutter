@@ -1957,6 +1957,16 @@ class AppLocalizationsFi extends AppLocalizations {
   String get audioAnnouncementsNoPace => 'Ei vauhtia';
 
   @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value kilometriä kohden';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value mailia kohden';
+  }
+
+  @override
   String audioAnnouncementsSpokenLap(
     String lap,
     String duration,

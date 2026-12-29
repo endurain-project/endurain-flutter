@@ -114,6 +114,9 @@
 		AD00000000000000000000F3 /* HealthAccessTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD00000000000000000000F1 /* HealthAccessTypes.swift */; };
 		AB0000000000000000000013 /* LocationManagerConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000003 /* LocationManagerConfiguration.swift */; };
 		AB0000000000000000000023 /* LocationManagerConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000003 /* LocationManagerConfiguration.swift */; };
+		AB00000000000000000000A2 /* SpokenDuration.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000000A1 /* SpokenDuration.swift */; };
+		AB00000000000000000000A3 /* SpokenDuration.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000000A1 /* SpokenDuration.swift */; };
+		AB00000000000000000000A4 /* SpokenDuration.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000000A1 /* SpokenDuration.swift */; };
 		5A000000000000000000000D /* WorkoutNotices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A000000000000000000000C /* WorkoutNotices.swift */; };
 		AB0000000000000000000014 /* WorkoutManager+Recovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000004 /* WorkoutManager+Recovery.swift */; };
 		AB0000000000000000000015 /* WorkoutManager+Finishing.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000005 /* WorkoutManager+Finishing.swift */; };
@@ -272,6 +275,7 @@
 		AC00000000000000000000A4 /* HealthWorkoutSaveChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Health/HealthWorkoutSaveChannel.swift; sourceTree = "<group>"; };
 		AC00000000000000000000A6 /* HealthWorkoutSavePayloadTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HealthWorkoutSavePayloadTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000000003 /* LocationManagerConfiguration.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/LocationManagerConfiguration.swift; sourceTree = "<group>"; };
+		AB00000000000000000000A1 /* SpokenDuration.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/SpokenDuration.swift; sourceTree = "<group>"; };
 		5A000000000000000000000C /* WorkoutNotices.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutNotices.swift; sourceTree = "<group>"; };
 		AB0000000000000000000004 /* WorkoutManager+Recovery.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "WorkoutManager+Recovery.swift"; sourceTree = "<group>"; };
 		AB0000000000000000000005 /* WorkoutManager+Finishing.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "WorkoutManager+Finishing.swift"; sourceTree = "<group>"; };
@@ -681,6 +685,7 @@
 				AD00000000000000000000F1 /* HealthAccessTypes.swift */,
 				AC00000000000000000000A1 /* HealthWorkoutWriter.swift */,
 				AB0000000000000000000003 /* LocationManagerConfiguration.swift */,
+				AB00000000000000000000A1 /* SpokenDuration.swift */,
 				1A0000000000000000000002 /* WorkoutActivityAttributes.swift */,
 				AA00000000000000000000C8 /* MovementAutoPauseDetector.swift */,
 				AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */,
@@ -1124,6 +1129,7 @@
 				AC00000000000000000000A2 /* HealthWorkoutWriter.swift in Sources */,
 				AC00000000000000000000A5 /* HealthWorkoutSaveChannel.swift in Sources */,
 				AB0000000000000000000013 /* LocationManagerConfiguration.swift in Sources */,
+				AB00000000000000000000A2 /* SpokenDuration.swift in Sources */,
 				FF0000000000000000000102 /* ActivityAnnouncementController.swift in Sources */,
 				FF0000000000000000000101 /* LocationFixPolicy.swift in Sources */,
 				1A000000000000000000000B /* WorkoutLiveActivity.swift in Sources */,
@@ -1149,6 +1155,7 @@
 				AD00000000000000000000F3 /* HealthAccessTypes.swift in Sources */,
 				AC00000000000000000000A3 /* HealthWorkoutWriter.swift in Sources */,
 				AB0000000000000000000023 /* LocationManagerConfiguration.swift in Sources */,
+				AB00000000000000000000A3 /* SpokenDuration.swift in Sources */,
 				DD000000000000000000000C /* EndurainWatchApp.swift in Sources */,
 				DD000000000000000000000D /* WorkoutManager.swift in Sources */,
 				AB0000000000000000000014 /* WorkoutManager+Recovery.swift in Sources */,
@@ -1204,6 +1211,7 @@
 				7B0000000000000000000016 /* EndurainWatchWidgets.swift in Sources */,
 				7B0000000000000000000017 /* WorkoutGlance.swift in Sources */,
 				7B0000000000000000000018 /* WorkoutFormat.swift in Sources */,
+				AB00000000000000000000A4 /* SpokenDuration.swift in Sources */,
 				7B0000000000000000000019 /* WatchActivityType.swift in Sources */,
 				7B000000000000000000001B /* AppLogger.swift in Sources */,
 			);

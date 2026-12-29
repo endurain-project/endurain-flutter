@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Nema tempa",
+  "audioAnnouncementsPacePerKilometer": "{value} po kilometru",
+  "audioAnnouncementsPacePerMile": "{value} po milji",
   "audioAnnouncementsSpokenLap": "Krug {lap}. Vrijeme {duration}. Udaljenost {distance}. {lapMetric}."
 }

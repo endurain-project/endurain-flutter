@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Ni tempa",
+  "audioAnnouncementsPacePerKilometer": "{value} na kilometer",
+  "audioAnnouncementsPacePerMile": "{value} na miljo",
   "audioAnnouncementsSpokenLap": "Krog {lap}. Čas {duration}. Razdalja {distance}. {lapMetric}."
 }

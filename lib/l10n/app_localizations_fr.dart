@@ -1975,6 +1975,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get audioAnnouncementsNoPace => 'Pas d\'allure';
 
   @override
+  String audioAnnouncementsPacePerKilometer(String value) {
+    return '$value par kilomètre';
+  }
+
+  @override
+  String audioAnnouncementsPacePerMile(String value) {
+    return '$value par mile';
+  }
+
+  @override
   String audioAnnouncementsSpokenLap(
     String lap,
     String duration,

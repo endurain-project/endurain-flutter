@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Nav tempa",
+  "audioAnnouncementsPacePerKilometer": "{value} uz kilometru",
+  "audioAnnouncementsPacePerMile": "{value} uz jūdzi",
   "audioAnnouncementsSpokenLap": "Aplis {lap}. Laiks {duration}. Attālums {distance}. {lapMetric}."
 }

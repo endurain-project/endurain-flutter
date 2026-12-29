@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Bez tempa",
+  "audioAnnouncementsPacePerKilometer": "{value} na kilometer",
+  "audioAnnouncementsPacePerMile": "{value} na míľu",
   "audioAnnouncementsSpokenLap": "Okruh {lap}. Čas {duration}. Vzdialenosť {distance}. {lapMetric}."
 }

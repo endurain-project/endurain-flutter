@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "無配速",
+  "audioAnnouncementsPacePerKilometer": "每公里{value}",
+  "audioAnnouncementsPacePerMile": "每英里{value}",
   "audioAnnouncementsSpokenLap": "第{lap}圈。時間{duration}。距離{distance}。{lapMetric}。"
 }

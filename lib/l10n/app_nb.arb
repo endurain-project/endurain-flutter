@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Intet tempo",
+  "audioAnnouncementsPacePerKilometer": "{value} per kilometer",
+  "audioAnnouncementsPacePerMile": "{value} per engelsk mil",
   "audioAnnouncementsSpokenLap": "Runde {lap}. Tid {duration}. Distanse {distance}. {lapMetric}."
 }

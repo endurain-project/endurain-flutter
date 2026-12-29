@@ -10,7 +10,9 @@ final class AnnouncementSpeechBuilderTests: XCTestCase {
   private func metricState(
     messageTemplate: String =
       "Distance {distance}. Time {duration}. Lap {lapMetric}. Overall {overallMetric}.",
-    metricLabel: String = "Pace"
+    metricLabel: String = "Pace",
+    metricUnitTemplate: String = "{value} per kilometer",
+    languageTag: String = "en-US"
   ) -> AnnouncementStateData {
     return AnnouncementStateData(
       enabled: true,
@@ -20,9 +22,9 @@ final class AnnouncementSpeechBuilderTests: XCTestCase {
       timeIntervalSeconds: 300,
       useImperialUnits: false,
       metric: AnnouncementStateData.metricPace,
-      languageTag: "en-US",
+      languageTag: languageTag,
       distanceUnitTemplate: "{value} km",
-      metricUnitTemplate: "{value} min/km",
+      metricUnitTemplate: metricUnitTemplate,
       metricLabel: metricLabel,
       messageTemplate: messageTemplate
     )
@@ -37,8 +39,8 @@ final class AnnouncementSpeechBuilderTests: XCTestCase {
 
     XCTAssertEqual(
       text,
-      "Distance 1.0 km. Time 5:30. Lap Pace 5:30 min/km. "
-        + "Overall Pace 5:30 min/km."
+      "Distance 1.0 km. Time 5 minutes, 30 seconds. Lap Pace 5 minutes, 30 seconds per kilometer. "
+        + "Overall Pace 5 minutes, 30 seconds per kilometer."
     )
   }
 
@@ -49,7 +51,26 @@ final class AnnouncementSpeechBuilderTests: XCTestCase {
       elapsedSeconds: 3661
     )
 
-    XCTAssertTrue(text.contains("1:01:01"))
+    XCTAssertTrue(text.contains("1 hour, 1 minute, 1 second"))
+  }
+
+  /// The clock format "45:10" is read as 45 hours in some languages.
+  func testWritesTheTimeOutInTheGrammarOfEachLanguage() {
+    let expected = [
+      "en": "45 minutes, 10 seconds",
+      "de": "45 Minuten und 10 Sekunden",
+      "pl": "45 minut i 10 sekund",
+      "sr": "45 минута и 10 секунди",
+      "uk": "45 хвилин і 10 секунд",
+      "zh-Hant": "45分鐘10秒",
+    ]
+    for (languageTag, time) in expected {
+      let state = metricState(messageTemplate: "{duration}", languageTag: languageTag)
+
+      XCTAssertEqual(
+        AnnouncementSpeechBuilder.build(state: state, distanceMeters: 8000, elapsedSeconds: 2710),
+        time, languageTag)
+    }
   }
 
   func testConvertsToMilesWhenImperial() {
@@ -63,7 +84,7 @@ final class AnnouncementSpeechBuilderTests: XCTestCase {
       metric: AnnouncementStateData.metricPace,
       languageTag: "en-US",
       distanceUnitTemplate: "{value} mi",
-      metricUnitTemplate: "{value} min/mi",
+      metricUnitTemplate: "{value} per mile",
       metricLabel: "Pace",
       messageTemplate:
         "Distance {distance}. Time {duration}. Lap {lapMetric}. Overall {overallMetric}."
@@ -77,8 +98,8 @@ final class AnnouncementSpeechBuilderTests: XCTestCase {
 
     XCTAssertEqual(
       text,
-      "Distance 1.0 mi. Time 8:00. Lap Pace 8:00 min/mi. "
-        + "Overall Pace 8:00 min/mi."
+      "Distance 1.0 mi. Time 8 minutes. Lap Pace 8 minutes per mile. "
+        + "Overall Pace 8 minutes per mile."
     )
   }
 
@@ -89,14 +110,16 @@ final class AnnouncementSpeechBuilderTests: XCTestCase {
       elapsedSeconds: 60
     )
 
-    XCTAssertEqual(text, "Distance 0.0 km. Time 1:00. Lap Pace. Overall Pace.")
+    XCTAssertEqual(text, "Distance 0.0 km. Time 1 minute. Lap Pace. Overall Pace.")
   }
 
-  func testLeavesUnrelatedLocaleTextUntouched() {
+  func testSpeaksTheWholeSentenceInTheLanguageOfTheAnnouncements() {
     let state = metricState(
       messageTemplate:
         "Distância {distance}. Tempo {duration}. Volta {lapMetric}. Total {overallMetric}.",
-      metricLabel: "Ritmo"
+      metricLabel: "Ritmo",
+      metricUnitTemplate: "{value} por quilómetro",
+      languageTag: "pt-PT"
     )
 
     let text = AnnouncementSpeechBuilder.build(
@@ -107,8 +130,8 @@ final class AnnouncementSpeechBuilderTests: XCTestCase {
 
     XCTAssertEqual(
       text,
-      "Distância 2.0 km. Tempo 10:00. Volta Ritmo 5:00 min/km. "
-        + "Total Ritmo 5:00 min/km."
+      "Distância 2,0 km. Tempo 10 minutos. Volta Ritmo 5 minutos por quilómetro. "
+        + "Total Ritmo 5 minutos por quilómetro."
     )
   }
 
@@ -123,8 +146,8 @@ final class AnnouncementSpeechBuilderTests: XCTestCase {
       elapsedSeconds: 630
     )
 
-    XCTAssertTrue(text.contains("Lap Pace 5:00 min/km"))
-    XCTAssertTrue(text.contains("Overall Pace 5:15 min/km"))
+    XCTAssertTrue(text.contains("Lap Pace 5 minutes per kilometer"))
+    XCTAssertTrue(text.contains("Overall Pace 5 minutes, 15 seconds per kilometer"))
   }
 
   func testRidesUseLapAndOverallSpeed() {
@@ -181,7 +204,7 @@ final class AnnouncementSpeechBuilderTests: XCTestCase {
 
     XCTAssertEqual(
       text,
-      "Distanz 1,5 km. Zeit 5:00. Runde Geschwindigkeit 18,0 km/h. "
+      "Distanz 1,5 km. Zeit 5 Minuten. Runde Geschwindigkeit 18,0 km/h. "
         + "Gesamt Geschwindigkeit 18,0 km/h."
     )
   }
@@ -197,7 +220,7 @@ final class AnnouncementSpeechBuilderTests: XCTestCase {
       metric: AnnouncementStateData.metricPace,
       languageTag: "",
       distanceUnitTemplate: "{value} km",
-      metricUnitTemplate: "{value} min/km",
+      metricUnitTemplate: "{value} per kilometer",
       metricLabel: "Pace",
       messageTemplate:
         "Distance {distance}. Time {duration}. Lap {lapMetric}. Overall {overallMetric}."
@@ -223,7 +246,7 @@ final class AnnouncementSpeechBuilderTests: XCTestCase {
       metric: AnnouncementStateData.metricPace,
       languageTag: "en-US",
       distanceUnitTemplate: "{value} km",
-      metricUnitTemplate: "{value} min/km",
+      metricUnitTemplate: "{value} per kilometer",
       metricLabel: "Pace",
       messageTemplate:
         "Distance {distance}. Time {duration}. Lap {lapMetric}. Overall {overallMetric}."
@@ -234,8 +257,8 @@ final class AnnouncementSpeechBuilderTests: XCTestCase {
     // 2 km at the 3 m/s sample speed is 11:07, so 5:34 per km.
     XCTAssertEqual(
       text,
-      "Distance 2.0 km. Time 11:07. Lap Pace 5:34 min/km. "
-        + "Overall Pace 5:34 min/km."
+      "Distance 2.0 km. Time 11 minutes, 7 seconds. Lap Pace 5 minutes, 34 seconds per kilometer. "
+        + "Overall Pace 5 minutes, 34 seconds per kilometer."
     )
   }
 
@@ -250,7 +273,7 @@ final class AnnouncementSpeechBuilderTests: XCTestCase {
       metric: AnnouncementStateData.metricPace,
       languageTag: "en-US",
       distanceUnitTemplate: "{value} km",
-      metricUnitTemplate: "{value} min/km",
+      metricUnitTemplate: "{value} per kilometer",
       metricLabel: "Pace",
       messageTemplate:
         "Distance {distance}. Time {duration}. Lap {lapMetric}. Overall {overallMetric}."
@@ -258,7 +281,7 @@ final class AnnouncementSpeechBuilderTests: XCTestCase {
 
     let text = AnnouncementSpeechBuilder.buildPreview(state: state)
 
-    XCTAssertTrue(text.contains("Time 10:00"))
+    XCTAssertTrue(text.contains("Time 10 minutes"))
     XCTAssertTrue(text.contains("Distance 1.8 km"))
   }
 }

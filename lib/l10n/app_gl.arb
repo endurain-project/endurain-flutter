@@ -745,5 +745,7 @@
     }
   },
   "audioAnnouncementsNoPace": "Sen ritmo",
+  "audioAnnouncementsPacePerKilometer": "{value} por quilómetro",
+  "audioAnnouncementsPacePerMile": "{value} por milla",
   "audioAnnouncementsSpokenLap": "Volta {lap}. Tempo {duration}. Distancia {distance}. {lapMetric}."
 }

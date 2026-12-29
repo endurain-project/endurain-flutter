@@ -1,5 +1,8 @@
 package com.endurain.endurain.activity
 
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.DecimalFormatSymbols
@@ -23,6 +26,9 @@ import kotlin.math.roundToInt
  * fifteen kilometres. Only the separator glyph is localized — digits stay
  * ASCII and no grouping separator is ever inserted, since grouped digits are
  * another common source of engine misreadings.
+ *
+ * Times and paces are written out ("5 minutes, 30 seconds"): an engine reads
+ * `5:30` as a time of day or as hours and minutes, depending on its language.
  */
 object AnnouncementSpeechBuilder {
     internal const val METERS_PER_KILOMETER = 1000.0
@@ -51,7 +57,7 @@ object AnnouncementSpeechBuilder {
         elapsedSeconds: Int,
     ): String {
         val distanceText = formatDistance(state, distanceMeters)
-        val durationText = formatClock(elapsedSeconds)
+        val durationText = formatDuration(elapsedSeconds, state.languageTag)
         val lapMetricText = buildMetricText(
             state,
             maxOf(0.0, distanceMeters - state.lastAnnouncementDistanceMeters),
@@ -86,7 +92,7 @@ object AnnouncementSpeechBuilder {
         return state.lapMessageTemplate
             .replace(PLACEHOLDER_LAP, lap.toString())
             .replace(PLACEHOLDER_DISTANCE, formatDistance(state, distanceMeters))
-            .replace(PLACEHOLDER_DURATION, formatClock(elapsedSeconds))
+            .replace(PLACEHOLDER_DURATION, formatDuration(elapsedSeconds, state.languageTag))
             .replace(PLACEHOLDER_LAP_METRIC, buildMetricText(state, distanceMeters, elapsedSeconds))
     }
 
@@ -148,7 +154,7 @@ object AnnouncementSpeechBuilder {
         if (!secondsPerUnit.isFinite() || secondsPerUnit < 0) {
             return null
         }
-        return formatClock(secondsPerUnit.roundToInt())
+        return formatDuration(secondsPerUnit.roundToInt(), state.languageTag)
     }
 
     private fun formatSpeed(
@@ -182,12 +188,7 @@ object AnnouncementSpeechBuilder {
 
     /** One decimal place, using [languageTag]'s decimal separator. */
     private fun formatDecimal(value: Double, languageTag: String): String {
-        val locale = if (languageTag.isBlank()) {
-            Locale.US
-        } else {
-            Locale.forLanguageTag(languageTag)
-        }
-        val separator = DecimalFormatSymbols.getInstance(locale).decimalSeparator
+        val separator = DecimalFormatSymbols.getInstance(localeOf(languageTag)).decimalSeparator
         // Round the shortest decimal form with ties to even, as the Swift
         // builder's String(format:) does. String.format rounds half-up, which
         // would speak 1.25 km as "1.3" on Android only.
@@ -195,7 +196,26 @@ object AnnouncementSpeechBuilder {
             .replace('.', separator)
     }
 
-    /** `H:MM:SS` once an hour has elapsed, otherwise `M:SS`. */
+    /** English when a state was saved without a language. */
+    private fun localeOf(languageTag: String): Locale =
+        if (languageTag.isBlank()) Locale.US else Locale.forLanguageTag(languageTag)
+
+    /** [totalSeconds] in words, leaving out the units that are zero. */
+    private fun formatDuration(totalSeconds: Int, languageTag: String): String {
+        val safeSeconds = maxOf(0, totalSeconds)
+        val parts = listOf(
+            Measure(safeSeconds / 3600, MeasureUnit.HOUR),
+            Measure(safeSeconds % 3600 / 60, MeasureUnit.MINUTE),
+            Measure(safeSeconds % 60, MeasureUnit.SECOND),
+        ).filter { it.number.toInt() > 0 }.ifEmpty { listOf(Measure(0, MeasureUnit.SECOND)) }
+        return MeasureFormat.getInstance(localeOf(languageTag), MeasureFormat.FormatWidth.WIDE)
+            .formatMeasures(*parts.toTypedArray())
+    }
+
+    /**
+     * `H:MM:SS` once an hour has elapsed, otherwise `M:SS`. For text on
+     * screen only; announcements use [formatDuration].
+     */
     internal fun formatClock(totalSeconds: Int): String {
         val safeSeconds = maxOf(0, totalSeconds)
         val hours = safeSeconds / 3600
