@@ -96,6 +96,7 @@ class ActivityUploadService {
   /// app supports, so nothing is sent that the server would refuse.
   final Future<void> Function()? _ensureServerSupported;
   final Map<String, Future<LocalActivityRecord>> _inFlightAttempts = {};
+  final ServerUploadWaits _serverWaits = ServerUploadWaits();
 
   bool get isConfigured =>
       (_config?.isConfigured ?? false) && _uploadFile != null;
@@ -283,6 +284,10 @@ class ActivityUploadService {
     return attempt;
   }
 
+  /// When automatic uploads to the server at [origin] may go on, as far as it
+  /// asked to wait; see [ServerUploadWaits.until].
+  DateTime? serverWaitUntil(String? origin) => _serverWaits.until(origin);
+
   static bool _lacksConnection(LocalActivityRecord record) =>
       record.connectionOrigin == null && record.connectionProfileId == null;
 
@@ -434,8 +439,8 @@ class ActivityUploadService {
           nextWait = _retryPolicy.waitFor(
             error is AppException ? error.retryAfter : null,
           );
-          // A Retry-After too long to wait here ends the attempt; the
-          // transient failure keeps the record eligible for the next drain.
+          // A Retry-After too long to wait here ends the attempt; a drain
+          // retries the record after it.
           if (nextWait != null) continue;
         }
         final failedAt = clock().toUtc();
@@ -447,6 +452,7 @@ class ActivityUploadService {
             ActivityUploadFailures.isTransient(error) ||
             ActivityUploadFailures.isUploadLimit(error);
         final failureCount = updated.uploadAttemptCount + (backsOff ? 1 : 0);
+        _serverWaits.note(connectionOrigin, error, at: failedAt);
         final failedRecord = updated.copyWith(
           uploadStatus: LocalActivityUploadStatus.failed,
           updatedAt: failedAt,
@@ -459,7 +465,7 @@ class ActivityUploadService {
               backsOff || ActivityUploadFailures.blocksEveryUpload(error),
           uploadAttemptCount: failureCount,
           nextUploadAttemptAt: backsOff
-              ? failedAt.add(_backoff.delayAfter(failureCount))
+              ? failedAt.add(_waitAfter(error, failureCount))
               : null,
         );
         await repository.updateIfPresent(failedRecord);
@@ -473,6 +479,13 @@ class ActivityUploadService {
       repository: repository,
       now: clock,
     );
+  }
+
+  /// The longer of the backoff and the wait the server asked for.
+  Duration _waitAfter(Object error, int failureCount) {
+    final backoff = _backoff.delayAfter(failureCount);
+    final asked = ActivityUploadFailures.serverWait(error) ?? Duration.zero;
+    return asked > backoff ? asked : backoff;
   }
 
   /// Maps any exception to a typed [AppErrorCode] safe for persistence.

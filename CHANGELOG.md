@@ -71,6 +71,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - On the iPhone, when another app starts a workout during a recording, Endurain now leaves the heart rate to it for the rest of that recording. It ended the other workout to get the heart rate back. The recording itself goes on. ([#122](https://github.com/endurain-project/endurain-flutter/issues/122))
 - Spoken announcements now say times and paces in words, such as "45 minutes, 10 seconds" and "5 minutes, 30 seconds per kilometer". Some voices read "45:10" as 45 hours and 10 minutes. ([#120](https://github.com/endurain-project/endurain-flutter/issues/120))
 - Opening the app while automatic Health import runs in the background can no longer sign you out. Both could renew your sign-in at the same moment, and the server can end a sign-in that is renewed twice. Now one waits for the other.
+- When your server asks the app to wait before the next upload, for example because it is busy, the app now waits that long, up to six hours, before it uploads anything to it on its own. It forgot any wait of more than a minute. You can still upload an activity yourself from the history.
 
 ## [v0.15.1+32] - 2026-12-23
 

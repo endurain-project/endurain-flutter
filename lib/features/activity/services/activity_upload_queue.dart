@@ -82,15 +82,23 @@ class ActivityUploadQueue {
     };
   }
 
-  /// Whether [record] failed transiently and its persisted backoff has not
-  /// elapsed. Only uploads wait: finishing an uploaded record is not paced by
-  /// an upload backoff.
+  /// Whether the upload of [record] still has to wait. Only uploads wait:
+  /// finishing an uploaded record is not paced by an upload backoff.
   /// A manual retry calls the upload service directly and so ignores it.
   bool _isBackingOff(LocalActivityRecord record) {
-    final next = record.nextUploadAttemptAt;
+    final next = _nextAttemptAt(record);
     return record.uploadStatus != LocalActivityUploadStatus.uploaded &&
         next != null &&
         next.isAfter(_now());
+  }
+
+  /// The later of the end of [record]'s persisted backoff after a transient
+  /// failure and of the wait its server asked for; null without either.
+  DateTime? _nextAttemptAt(LocalActivityRecord record) {
+    final own = record.nextUploadAttemptAt;
+    final server = _uploadService.serverWaitUntil(record.connectionOrigin);
+    if (own == null || server == null) return own ?? server;
+    return server.isAfter(own) ? server : own;
   }
 
   final LocalActivityRepository _repository;
@@ -198,6 +206,8 @@ class ActivityUploadQueue {
               record.fileCleanupPending)) {
         continue;
       }
+      // An earlier upload of this drain may have been told to wait.
+      if (_isBackingOff(record)) continue;
       try {
         await _uploadService.performUploadAttempt(
           record: record,
@@ -237,8 +247,8 @@ class ActivityUploadQueue {
     );
   }
 
-  /// Arms the single retry timer for the earliest future `next_attempt_at`
-  /// among the active profile's [records] that are waiting out a backoff.
+  /// Arms the single retry timer for the earliest future [_nextAttemptAt]
+  /// among the active profile's [records] whose upload has to wait.
   /// Only reached after the configuration, authorization and profile gates of
   /// [_drain] passed, so a signed-out app never schedules a retry.
   void _scheduleRetry(
@@ -255,7 +265,7 @@ class ActivityUploadQueue {
     final now = _now();
     DateTime? earliest;
     for (final record in scoped) {
-      final next = record.nextUploadAttemptAt;
+      final next = _nextAttemptAt(record);
       final waiting =
           record.uploadStatus != LocalActivityUploadStatus.uploaded &&
           next != null &&
