@@ -88,6 +88,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Backups no longer include the last workout shown on the watch face of your Apple Watch. Moving to a new Wear OS watch no longer copies any of the app's data; the phone sends its settings again.
 - Recording for many hours no longer makes the map slower with every new GPS point.
 - Importing workouts from Apple Health or Health Connect no longer keeps the full route of every listed workout in memory, which adds up when you list years of history. A workout you deleted from Health after listing it is now reported as failed instead of imported.
+- On Android, a Bluetooth sensor that turns out not to offer the heart rate, power or cadence it was added for is no longer kept connected during a recording, so another device can use it.
 
 ## [v0.15.1+32] - 2026-12-23
 

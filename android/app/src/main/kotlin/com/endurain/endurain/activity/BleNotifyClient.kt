@@ -31,7 +31,8 @@ fun bluetoothUuid(short: Int): UUID =
  *
  * A link that fails outright (a non-success GATT status, failed discovery or a
  * rejected descriptor write) leaves the [BluetoothGatt] unusable, so it is
- * closed and rebuilt after a growing delay, see [GattReconnectController].
+ * closed and rebuilt after a growing delay, see [GattReconnectController]. The
+ * link to a sensor that does not offer the characteristic is closed for good.
  *
  * Turning Bluetooth off ends every link for good, and no backoff outlasts it:
  * the owner reports it with [onBluetoothOff] and [onBluetoothOn].
@@ -108,9 +109,13 @@ abstract class BleNotifyClient internal constructor(
                 return
             }
             // A sensor without the profile will not grow it by reconnecting.
-            val characteristic = selectCharacteristic(discoveredGatt) ?: return
+            val characteristic = selectCharacteristic(discoveredGatt)
+            val cccd = characteristic?.getDescriptor(CLIENT_CHARACTERISTIC_CONFIG)
+            if (cccd == null) {
+                drop(discoveredGatt, "the sensor does not offer the expected readings")
+                return
+            }
             discoveredGatt.setCharacteristicNotification(characteristic, true)
-            val cccd = characteristic.getDescriptor(CLIENT_CHARACTERISTIC_CONFIG) ?: return
             try {
                 val started = if (android.os.Build.VERSION.SDK_INT >=
                     android.os.Build.VERSION_CODES.TIRAMISU
@@ -226,15 +231,21 @@ abstract class BleNotifyClient internal constructor(
         connect(id)
     }
 
+    /** Closes a link that failed and rebuilds it later. */
     private fun fail(failedGatt: BluetoothGatt, reason: String, error: Exception? = null) {
-        Log.w(logTag, reason, error)
-        if (gatt.compareAndSet(failedGatt, null)) {
-            close(failedGatt)
-        }
-        onLinkLost()
+        drop(failedGatt, reason, error)
         if (deviceId != null) {
             reconnect.onFailure()
         }
+    }
+
+    /** Closes a link that is of no more use. */
+    private fun drop(uselessGatt: BluetoothGatt, reason: String, error: Exception? = null) {
+        Log.w(logTag, reason, error)
+        if (gatt.compareAndSet(uselessGatt, null)) {
+            close(uselessGatt)
+        }
+        onLinkLost()
     }
 
     private fun release() {

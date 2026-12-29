@@ -45,6 +45,9 @@ class BleNotifyClientTest {
     private fun BluetoothGatt.fail() =
         shadowOf(this).gattCallback.onConnectionStateChange(this, STATUS_GATT_ERROR, BluetoothProfile.STATE_DISCONNECTED)
 
+    private fun BluetoothGatt.reportServices() =
+        shadowOf(this).gattCallback.onServicesDiscovered(this, BluetoothGatt.GATT_SUCCESS)
+
     @Test
     fun aFailedLinkIsClosedAndRebuilt() {
         client.start(SENSOR_A)
@@ -74,6 +77,29 @@ class BleNotifyClientTest {
     }
 
     @Test
+    fun aSensorWithoutTheCharacteristicIsReleasedForGood() {
+        client.start(SENSOR_A)
+        val link = gatts(SENSOR_A).single()
+
+        link.reportServices()
+
+        assertTrue(link.isClosed())
+        assertTrue(reconnects.isEmpty())
+    }
+
+    @Test
+    fun aSensorThatCannotNotifyIsReleasedForGood() {
+        client.characteristic = BluetoothGattCharacteristic(bluetoothUuid(0x2A37), 0, 0)
+        client.start(SENSOR_A)
+        val link = gatts(SENSOR_A).single()
+
+        link.reportServices()
+
+        assertTrue(link.isClosed())
+        assertTrue(reconnects.isEmpty())
+    }
+
+    @Test
     fun stopClosesTheLinkAndDropsAPendingReconnect() {
         client.start(SENSOR_A)
         gatts(SENSOR_A).single().fail()
@@ -88,7 +114,10 @@ class BleNotifyClientTest {
 
     private class TestClient(context: Context, scheduler: ReconnectScheduler) :
         BleNotifyClient(context, "BleNotifyClientTest", scheduler) {
-        override fun selectCharacteristic(gatt: BluetoothGatt): BluetoothGattCharacteristic? = null
+        /** The characteristic the sensor offers, if any. */
+        var characteristic: BluetoothGattCharacteristic? = null
+
+        override fun selectCharacteristic(gatt: BluetoothGatt): BluetoothGattCharacteristic? = characteristic
 
         override fun onValue(uuid: UUID, value: ByteArray) = Unit
 
