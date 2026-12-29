@@ -34,9 +34,14 @@ class LocationService {
     return _platformAdapter.requestPreciseAccuracy();
   }
 
-  /// Get current position
-  /// Returns null if permission is denied or location service is disabled
-  Future<LocationFix?> getCurrentPosition() async {
+  /// The current position, or null without location permission or with the
+  /// location service off.
+  ///
+  /// Asks for permission that is not granted yet, unless
+  /// [mayRequestPermission] is false.
+  Future<LocationFix?> getCurrentPosition({
+    bool mayRequestPermission = true,
+  }) async {
     // Every platform call can throw (e.g. a PlatformException from the
     // permission or service channels), so the whole flow is guarded.
     try {
@@ -45,7 +50,7 @@ class LocationService {
       }
 
       var permission = await checkPermission();
-      if (permission == LocationAccess.denied) {
+      if (permission == LocationAccess.denied && mayRequestPermission) {
         permission = await requestPermission();
       }
       if (permission == LocationAccess.denied ||

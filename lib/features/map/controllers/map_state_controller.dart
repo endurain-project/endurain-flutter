@@ -21,6 +21,13 @@ class MapStateController extends SafeNotifier {
   bool _recordingActive = false;
   bool _appInForeground = true;
 
+  /// Whether the map needed positions of its own at the last
+  /// [_syncPositionStream].
+  bool _needsPositions = true;
+
+  /// Whether a [_locateUser] is under way.
+  bool _isLocating = false;
+
   /// Bumped by each [_loadSettings], so a slower earlier read cannot
   /// overwrite the result of a later one.
   int _settingsGeneration = 0;
@@ -87,14 +94,21 @@ class MapStateController extends SafeNotifier {
   Future<void> _loadUserLocation() async {
     _isLoadingLocation = true;
     notify();
+    await _locateUser(mayRequestPermission: true);
+  }
 
+  Future<void> _locateUser({required bool mayRequestPermission}) async {
+    _isLocating = true;
     LocationFix? position;
     try {
-      position = await _locationService.getCurrentPosition();
+      position = await _locationService.getCurrentPosition(
+        mayRequestPermission: mayRequestPermission,
+      );
     } catch (_) {
       // Treated like "no location": the map keeps its default centre.
       position = null;
     } finally {
+      _isLocating = false;
       _isLoadingLocation = false;
     }
 
@@ -119,14 +133,24 @@ class MapStateController extends SafeNotifier {
   /// whether it should exist: permission granted, no recording (the native
   /// recorder owns the durable stream then) and the app in the foreground
   /// (nothing is drawn in the background, so the GPS would only burn battery).
+  ///
+  /// A map that needs positions again but has no location looks for it: the
+  /// user may have allowed or turned on location meanwhile. That never asks
+  /// for permission, which only the first look does.
   void _syncPositionStream() {
     if (isDisposed) {
       return;
     }
-    final shouldRun =
-        _hasLocationPermission && !_recordingActive && _appInForeground;
-    if (!shouldRun) {
+    final neededPositions = _needsPositions;
+    _needsPositions = !_recordingActive && _appInForeground;
+    if (!_needsPositions) {
       _cancelPositionStream();
+      return;
+    }
+    if (!_hasLocationPermission) {
+      if (!neededPositions && !_isLocating) {
+        unawaited(_locateUser(mayRequestPermission: false));
+      }
       return;
     }
     if (_positionSubscription != null) {
@@ -155,6 +179,8 @@ class MapStateController extends SafeNotifier {
     notify();
   }
 
+  /// Shows no location until the next position. The subscription stays, as the
+  /// platform can deliver again, for example once location is back on.
   void _handlePositionError(Object error, StackTrace stackTrace) {
     _hasLocationPermission = false;
     _isLoadingLocation = false;

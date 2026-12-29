@@ -482,6 +482,40 @@ void main() {
       await platform.close();
     });
 
+    testWidgets('shows your location once location is turned on', (
+      tester,
+    ) async {
+      final platform = FakeLocationPlatformAdapter(
+        currentPosition: testPosition(latitude: 41.1579, longitude: -8.6291),
+        serviceEnabled: false,
+      );
+      final mapController = await _mapController(platform);
+      final activityController = _activityController(platform);
+
+      await tester.pumpWidget(
+        _MapTestApp(
+          child: MapScreen(
+            urlLauncher: const UrlLauncherService(),
+            recordingOverlayBuilder: _defaultOverlay,
+            controller: mapController,
+            activityController: activityController,
+          ),
+        ),
+      );
+      await _pumpMapFrame(tester);
+      expect(find.byType(LocationMarker), findsNothing);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      platform.serviceEnabled = true;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _pumpMapFrame(tester);
+      expect(find.byType(LocationMarker), findsOneWidget);
+
+      activityController.dispose();
+      mapController.dispose();
+      await platform.close();
+    });
+
     testWidgets('renders separate polylines without bridging a paused gap', (
       tester,
     ) async {

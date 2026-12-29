@@ -1,5 +1,6 @@
 import 'package:endurain/core/constants/map_constants.dart';
 import 'package:endurain/core/location/location_service.dart';
+import 'package:endurain/core/location/location_types.dart';
 import 'package:endurain/core/services/map_settings_repository.dart';
 import 'package:endurain/features/map/controllers/map_state_controller.dart';
 import 'package:flutter/services.dart';
@@ -271,6 +272,109 @@ void main() {
         await platform.close();
       },
     );
+
+    group('a map without a location', () {
+      Future<(MapStateController, FakeLocationPlatformAdapter)> make({
+        bool serviceEnabled = true,
+        LocationAccess permission = LocationAccess.whileInUse,
+      }) async {
+        final platform = FakeLocationPlatformAdapter(
+          currentPosition: testPosition(latitude: 41.1, longitude: -8.6),
+          serviceEnabled: serviceEnabled,
+          permission: permission,
+          requestedPermission: permission,
+        );
+        final controller = MapStateController(
+          locationService: LocationService(platformAdapter: platform),
+          mapSettingsRepository: makeSettings(),
+        );
+        await controller.initialize();
+        addTearDown(() async {
+          controller.dispose();
+          await platform.close();
+        });
+        return (controller, platform);
+      }
+
+      test('finds it once location is on and the app is back', () async {
+        final (controller, platform) = await make(serviceEnabled: false);
+        expect(controller.hasLocationPermission, isFalse);
+
+        controller.setAppInForeground(false);
+        platform.serviceEnabled = true;
+        await pumpEventQueue();
+        expect(controller.hasLocationPermission, isFalse);
+
+        controller.setAppInForeground(true);
+        await pumpEventQueue();
+
+        expect(controller.hasLocationPermission, isTrue);
+        expect(controller.currentLocation.latitude, closeTo(41.1, 0.001));
+        platform.addPosition(testPosition(latitude: 52.0, longitude: 13.0));
+        await pumpEventQueue();
+        expect(controller.currentLocation.latitude, closeTo(52.0, 0.001));
+      });
+
+      test('looks again after a recording', () async {
+        final (controller, platform) = await make(serviceEnabled: false);
+
+        controller.setRecordingActive(true);
+        platform.serviceEnabled = true;
+        controller.setRecordingActive(false);
+        await pumpEventQueue();
+
+        expect(controller.hasLocationPermission, isTrue);
+      });
+
+      test('asks for permission only at the start', () async {
+        final (controller, platform) = await make(
+          permission: LocationAccess.denied,
+        );
+        expect(platform.requestPermissionCallCount, 1);
+
+        controller.setAppInForeground(false);
+        controller.setAppInForeground(true);
+        await pumpEventQueue();
+        expect(platform.requestPermissionCallCount, 1);
+        expect(controller.hasLocationPermission, isFalse);
+
+        // Allowed in the system settings.
+        controller.setAppInForeground(false);
+        platform.permission = LocationAccess.whileInUse;
+        controller.setAppInForeground(true);
+        await pumpEventQueue();
+        expect(platform.requestPermissionCallCount, 1);
+        expect(controller.hasLocationPermission, isTrue);
+      });
+
+      test('looks again after the position stream failed', () async {
+        final (controller, platform) = await make();
+        platform.addPositionError(StateError('location turned off'));
+        await pumpEventQueue();
+        expect(controller.hasLocationPermission, isFalse);
+
+        controller.setAppInForeground(false);
+        controller.setAppInForeground(true);
+        await pumpEventQueue();
+
+        expect(controller.hasLocationPermission, isTrue);
+      });
+
+      test('takes the next position after the stream failed', () async {
+        final (controller, platform) = await make();
+        // As the map screen does on every change.
+        controller.addListener(() => controller.setRecordingActive(false));
+        platform.addPositionError(StateError('location turned off'));
+        await pumpEventQueue();
+        expect(controller.hasLocationPermission, isFalse);
+
+        platform.addPosition(testPosition(latitude: 52.0, longitude: 13.0));
+        await pumpEventQueue();
+
+        expect(controller.hasLocationPermission, isTrue);
+        expect(controller.currentLocation.latitude, closeTo(52.0, 0.001));
+      });
+    });
 
     group('app lifecycle', () {
       Future<(MapStateController, FakeLocationPlatformAdapter)> make() async {
