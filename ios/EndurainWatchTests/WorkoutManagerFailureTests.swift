@@ -52,7 +52,7 @@ final class WorkoutManagerFailureTests: XCTestCase {
     }
 
     private func makeManager(endTimeout: Duration) -> WorkoutManager {
-        let glance = WorkoutGlanceStore(defaults: defaults) {}
+        let glance = WorkoutGlanceStore(defaults: defaults, directory: directory.appendingPathComponent("glance")) {}
         store = WatchRecordingStore(directory: directory.appendingPathComponent("recording", isDirectory: true))
         return WorkoutManager(
             store: store,
@@ -383,6 +383,15 @@ final class WorkoutManagerFailureTests: XCTestCase {
 
         XCTAssertEqual(manager.phase, finished)
         XCTAssertEqual(queuedCount(), 1)
+    }
+
+    func testAFinishedWorkoutIsTheLastOneTheWidgetsShow() async throws {
+        try attachSession(phase: .running)
+        XCTAssertNil(manager.glance.load().lastWorkout)
+
+        await manager.finish(at: Date())
+
+        XCTAssertEqual(manager.glance.load().lastWorkout?.activityType, .run)
     }
 
     func testTwoFinishesAtOnceQueueTheWorkoutOnce() async throws {

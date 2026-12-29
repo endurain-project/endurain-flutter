@@ -236,7 +236,7 @@ struct MetricsView: View {
 
     var body: some View {
         // Read with the view, not on every tick of the timeline below.
-        let usesMiles = WorkoutFormat.usesMiles(phoneChoice: WorkoutGlanceStore.shared.load().usesMiles)
+        let usesMiles = WorkoutFormat.usesMiles(phoneChoice: WorkoutGlanceStore.shared.usesMiles)
         if !isLuminanceReduced, let alert = workout.splitAlerts.shown {
             AlertCardView(card: WorkoutAlertCard(alert, imperial: usesMiles))
         } else {
@@ -371,7 +371,7 @@ struct SummaryView: View {
                 if summary.distanceMeters != nil {
                     Text(WorkoutFormat.distance(
                         summary.distanceMeters,
-                        usesMiles: WorkoutFormat.usesMiles(phoneChoice: WorkoutGlanceStore.shared.load().usesMiles)
+                        usesMiles: WorkoutFormat.usesMiles(phoneChoice: WorkoutGlanceStore.shared.usesMiles)
                     ))
                         .font(.system(.title3, design: .rounded).monospacedDigit())
                 }

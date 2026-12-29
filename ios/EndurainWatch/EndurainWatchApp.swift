@@ -19,6 +19,7 @@ final class WatchAppDelegate: NSObject, WKApplicationDelegate, UNUserNotificatio
     func applicationDidFinishLaunching() {
         // Set before the restore, which may post a notice.
         UNUserNotificationCenter.current().delegate = self
+        WorkoutGlanceStore.shared.moveLastWorkoutOutOfSettings()
         PhoneLink.shared.activate()
         WorkoutManager.shared.restoreUnfinishedRecording()
     }

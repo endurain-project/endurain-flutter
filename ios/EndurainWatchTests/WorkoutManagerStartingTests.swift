@@ -34,7 +34,7 @@ final class WorkoutManagerStartingTests: XCTestCase {
             .appendingPathComponent("WorkoutManagerStartingTests-\(UUID().uuidString)", isDirectory: true)
         suiteName = "WorkoutManagerStartingTests-\(UUID().uuidString)"
         defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
-        let glance = WorkoutGlanceStore(defaults: defaults) {}
+        let glance = WorkoutGlanceStore(defaults: defaults, directory: directory.appendingPathComponent("glance")) {}
         let outbox = HandoffFileStore(directory: directory.appendingPathComponent("outbox", isDirectory: true))
         manager = WorkoutManager(
             store: WatchRecordingStore(directory: directory.appendingPathComponent("recording", isDirectory: true)),

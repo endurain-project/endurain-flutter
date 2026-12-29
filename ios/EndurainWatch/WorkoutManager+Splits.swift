@@ -64,7 +64,7 @@ extension WorkoutManager {
     /// The split a new workout of [type] alerts at: the phone's split for
     /// it, in the units the screens show.
     func splitInterval(for type: WatchActivityType) -> WatchSplitInterval {
-        let imperial = WorkoutFormat.usesMiles(phoneChoice: glance.load().usesMiles)
+        let imperial = WorkoutFormat.usesMiles(phoneChoice: glance.usesMiles)
         return .resolve(for: type, payload: phoneLink.splitIntervals, imperial: imperial)
     }
 

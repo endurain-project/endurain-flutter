@@ -172,6 +172,7 @@
 		7B0000000000000000000022 /* WatchActivityType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000F /* WatchActivityType.swift */; };
 		7B0000000000000000000023 /* WatchActivityType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000F /* WatchActivityType.swift */; };
 		7B000000000000000000001B /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000001 /* AppLogger.swift */; };
+		DD00000000000000000000A6 /* WatchStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000014 /* WatchStorage.swift */; };
 		7B000000000000000000001C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 7B0000000000000000000009 /* Localizable.xcstrings */; };
 		7B000000000000000000001D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000A /* PrivacyInfo.xcprivacy */; };
 		7B000000000000000000001E /* EndurainWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000B /* EndurainWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -1250,6 +1251,7 @@
 				AB00000000000000000000A4 /* SpokenDuration.swift in Sources */,
 				7B0000000000000000000019 /* WatchActivityType.swift in Sources */,
 				7B000000000000000000001B /* AppLogger.swift in Sources */,
+				DD00000000000000000000A6 /* WatchStorage.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

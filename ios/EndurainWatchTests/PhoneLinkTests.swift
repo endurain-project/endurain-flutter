@@ -27,7 +27,8 @@ final class PhoneLinkTests: XCTestCase {
     }
 
     private func makeLink() -> PhoneLink {
-        return PhoneLink(outbox: outbox, defaults: defaults, glance: WorkoutGlanceStore(defaults: defaults) {})
+        let glance = WorkoutGlanceStore(defaults: defaults, directory: directory.appendingPathComponent("glance")) {}
+        return PhoneLink(outbox: outbox, defaults: defaults, glance: glance)
     }
 
     private func storedData(_ sessionId: String) -> Data? {
@@ -99,7 +100,7 @@ final class PhoneLinkTests: XCTestCase {
     }
 
     func testDeletingRemovesOnlyThatWorkoutAndUpdatesTheList() async throws {
-        let glance = WorkoutGlanceStore(defaults: defaults) {}
+        let glance = WorkoutGlanceStore(defaults: defaults, directory: directory.appendingPathComponent("glance")) {}
         let link = PhoneLink(outbox: outbox, defaults: defaults, glance: glance)
         try outbox.save(Data("w".utf8), sessionId: "stuck")
         outbox.markDelivered("stuck")
@@ -193,7 +194,7 @@ final class PhoneLinkTests: XCTestCase {
         let toMiles = expectation(description: "miles saved")
         let toKilometers = expectation(description: "kilometres saved")
         nonisolated(unsafe) var changes = [toMiles, toKilometers]
-        let glance = WorkoutGlanceStore(defaults: defaults) { changes.removeFirst().fulfill() }
+        let glance = WorkoutGlanceStore(defaults: defaults, directory: directory.appendingPathComponent("glance")) { changes.removeFirst().fulfill() }
         let link = PhoneLink(outbox: outbox, defaults: defaults, glance: glance)
         XCTAssertNil(glance.load().usesMiles)
 
@@ -207,7 +208,7 @@ final class PhoneLinkTests: XCTestCase {
     // A phone app released before the units were shared sends none.
     func testAContextWithoutUnitsKeepsThePreviousOnes() async {
         let changed = expectation(description: "miles saved")
-        let glance = WorkoutGlanceStore(defaults: defaults) { changed.fulfill() }
+        let glance = WorkoutGlanceStore(defaults: defaults, directory: directory.appendingPathComponent("glance")) { changed.fulfill() }
         let link = PhoneLink(outbox: outbox, defaults: defaults, glance: glance)
         await receive("imperial", on: link, changed: changed)
 

@@ -166,6 +166,7 @@ extension WorkoutManager {
     func enqueueHandoff(_ handoff: FinishedHandoff) async -> Bool {
         let phoneLink = phoneLink
         let writer = writer
+        let glance = glance
         do {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
                 writer.postHandOff({
@@ -179,15 +180,15 @@ extension WorkoutManager {
                         healthWorkoutId: handoff.healthWorkoutId
                     )
                     try phoneLink.enqueue(data, sessionId: handoff.recording.sessionId)
+                    glance.saveLastWorkout(WorkoutGlance.LastWorkout(
+                        activityType: handoff.recording.activityType,
+                        endedAt: handoff.endedAt,
+                        elapsedSeconds: handoff.elapsedSeconds,
+                        distanceMeters: handoff.distanceMeters
+                    ))
                 }, completion: { continuation.resume(with: $0) })
             }
             keptHandoff = nil
-            glance.saveLastWorkout(WorkoutGlance.LastWorkout(
-                activityType: handoff.recording.activityType,
-                endedAt: handoff.endedAt,
-                elapsedSeconds: handoff.elapsedSeconds,
-                distanceMeters: handoff.distanceMeters
-            ))
             return true
         } catch {
             keptHandoff = handoff

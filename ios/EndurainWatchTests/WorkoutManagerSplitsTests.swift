@@ -24,7 +24,7 @@ final class WorkoutManagerSplitsTests: XCTestCase {
             .appendingPathComponent("WorkoutManagerSplitsTests-\(UUID().uuidString)", isDirectory: true)
         suiteName = "WorkoutManagerSplitsTests-\(UUID().uuidString)"
         defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
-        glance = WorkoutGlanceStore(defaults: defaults) {}
+        glance = WorkoutGlanceStore(defaults: defaults, directory: directory.appendingPathComponent("glance")) {}
         phoneLink = PhoneLink(
             outbox: HandoffFileStore(directory: directory.appendingPathComponent("outbox", isDirectory: true)),
             defaults: defaults,

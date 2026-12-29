@@ -82,6 +82,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - "Logout and delete local data" now also deletes the map tiles saved on the phone and, on Android, the copy of the last track you shared. Both could show where you had been.
 - On iPhone, if signing you out of the previous account fails after you reinstall the app, the app now tries again the next time it starts. It tried only once and then kept the old account signed in.
 - When the app cannot read the map settings after you switch servers, the map now uses OpenStreetMap. It kept loading tiles from the previous server, which could see the area you were looking at.
+- Backups no longer include the last workout shown on the watch face of your Apple Watch. Moving to a new Wear OS watch no longer copies any of the app's data; the phone sends its settings again.
 
 ## [v0.15.1+32] - 2026-12-23
 

@@ -33,7 +33,7 @@ struct LapsView: View {
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     var body: some View {
-        let usesMiles = WorkoutFormat.usesMiles(phoneChoice: WorkoutGlanceStore.shared.load().usesMiles)
+        let usesMiles = WorkoutFormat.usesMiles(phoneChoice: WorkoutGlanceStore.shared.usesMiles)
         TimelineView(.periodic(from: .now, by: isLuminanceReduced ? 60 : 1)) { context in
             if let type = workout.activityType,
                let display = WorkoutLapDisplay(laps: workout.laps(at: context.date), activityType: type, imperial: usesMiles) {
@@ -74,7 +74,7 @@ struct SummaryLapsView: View {
     let laps: [WorkoutLap]
 
     var body: some View {
-        let usesMiles = WorkoutFormat.usesMiles(phoneChoice: WorkoutGlanceStore.shared.load().usesMiles)
+        let usesMiles = WorkoutFormat.usesMiles(phoneChoice: WorkoutGlanceStore.shared.usesMiles)
         VStack(alignment: .leading, spacing: 4) {
             Text("Laps")
                 .font(.headline)
