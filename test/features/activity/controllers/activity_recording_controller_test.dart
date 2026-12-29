@@ -518,6 +518,7 @@ void main() {
           ActivityRecordingController controller,
           _GatedGpxRepository repository,
           RecordingLocationPlatformAdapter adapter,
+          InMemoryActiveActivityStore store,
         })
       >
       stoppedWithBlockedWrite() async {
@@ -527,9 +528,11 @@ void main() {
         addTearDown(() => directory.deleteSync(recursive: true));
         final repository = _GatedGpxRepository(directory);
         final adapter = RecordingLocationPlatformAdapter();
+        final store = InMemoryActiveActivityStore();
         final controller = createTestRecordingController(
-          recordingService: _recordingService(adapter: adapter),
+          recordingService: _recordingService(adapter: adapter, store: store),
           localActivityRepository: repository,
+          isUploadAuthorized: () async => false,
         );
         addTearDown(controller.dispose);
         await controller.start(ActivityType.run);
@@ -539,6 +542,7 @@ void main() {
           controller: controller,
           repository: repository,
           adapter: adapter,
+          store: store,
         );
       }
 
@@ -577,6 +581,92 @@ void main() {
         expect(await repository.list(), hasLength(1));
         expect(controller.state.status, ActivityRecordingStatus.completed);
       });
+
+      Future<String> savedGpx(LocalActivityRepository repository) async => File(
+        await repository.readActivityFilePath((await repository.list()).single),
+      ).readAsString();
+
+      test('dismissing during the save keeps the whole track', () async {
+        final fixture = await stoppedWithBlockedWrite();
+        final controller = fixture.controller;
+        final repository = fixture.repository;
+
+        final stopping = controller.stop();
+        await repository.writeStarted.future;
+        final dismissing = controller.clearCompleted();
+        await pumpEventQueue();
+        repository.gate.complete();
+        await Future.wait([stopping, dismissing]);
+
+        expect(await savedGpx(repository), contains('<trkpt'));
+        expect(controller.state.status, ActivityRecordingStatus.idle);
+        expect(controller.finished.record, isNull);
+      });
+
+      test('a new start during the save keeps the whole track', () async {
+        final fixture = await stoppedWithBlockedWrite();
+        final controller = fixture.controller;
+        final repository = fixture.repository;
+
+        final stopping = controller.stop();
+        await repository.writeStarted.future;
+        final starting = controller.start(ActivityType.ride);
+        await pumpEventQueue();
+        repository.gate.complete();
+        await Future.wait([stopping, starting]);
+
+        expect(await savedGpx(repository), contains('<trkpt'));
+        expect(controller.state.status, ActivityRecordingStatus.recording);
+        expect(controller.state.activityType, ActivityType.ride);
+      });
+
+      test('deleting during the save leaves nothing behind', () async {
+        final fixture = await stoppedWithBlockedWrite();
+        final controller = fixture.controller;
+        final repository = fixture.repository;
+
+        final stopping = controller.stop();
+        await repository.writeStarted.future;
+        final deleting = controller.discard();
+        await pumpEventQueue();
+        repository.gate.complete();
+        await Future.wait([stopping, deleting]);
+
+        expect(await repository.list(), isEmpty);
+        expect(fixture.store.points, isEmpty);
+        expect(controller.state.status, ActivityRecordingStatus.idle);
+      });
+
+      for (final (name, act)
+          in <(String, Future<void> Function(ActivityRecordingController))>[
+            ('dismissing', (controller) => controller.clearCompleted()),
+            (
+              'a new start',
+              (controller) => controller.start(ActivityType.ride),
+            ),
+          ]) {
+        test('$name during a save that fails keeps the recording', () async {
+          final fixture = await stoppedWithBlockedWrite();
+          final controller = fixture.controller;
+          final repository = fixture.repository;
+
+          final stopping = controller.stop();
+          await repository.writeStarted.future;
+          final acting = act(controller);
+          await pumpEventQueue();
+          repository.gate.completeError(
+            const AppException(AppErrorCode.activityLocalSaveFailed),
+          );
+          await Future.wait([stopping, acting]);
+
+          expect(fixture.store.points, isNotEmpty);
+          expect(controller.state.canRecover, isTrue);
+          expect(
+            controller.state.lastError,
+            ActivityRecordingError.localSaveFailed,
+          );
+        });
+      }
     });
 
     test('ignores type changes while active', () async {

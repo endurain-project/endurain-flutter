@@ -58,9 +58,8 @@ class ActivityUploadStatusPanel extends StatelessWidget {
             ],
           ),
         ),
-        // The activity is saved durably before this panel shows, and the
-        // upload queue keeps retrying it, so every settled state can be
-        // dismissed. Only an upload in flight hides the actions.
+        // The upload queue keeps retrying a saved activity, so every settled
+        // state can be dismissed. Only an upload in flight hides the actions.
         if (status != ActivityUploadStatus.uploading) ...[
           const SizedBox(height: 8),
           Wrap(

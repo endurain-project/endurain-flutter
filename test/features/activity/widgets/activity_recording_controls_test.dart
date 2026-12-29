@@ -15,6 +15,8 @@ import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/finished_recording_fakes.dart';
+
 void main() {
   group('ActivityRecordingControls', () {
     setUp(() {
@@ -519,6 +521,7 @@ void main() {
             state: ActivityRecordingState(
               status: ActivityRecordingStatus.completed,
             ),
+            completedRecord: savedRecord,
             selectedActivityType: ActivityType.run,
             readFavoriteActivityTypes: () =>
                 FavoriteActivityTypes.defaults.types,
@@ -540,7 +543,10 @@ void main() {
       );
 
       await tester.tap(find.text(AppLocalizationsEn().activityRetryUpload));
-      await tester.tap(find.text(AppLocalizationsEn().activityDeleteLocal));
+      // Below the record's summary, so the panel scrolls to it.
+      final delete = find.text(AppLocalizationsEn().activityDeleteLocal);
+      await tester.ensureVisible(delete);
+      await tester.tap(delete);
 
       expect(retried, isTrue);
       expect(deleted, isTrue);
@@ -550,6 +556,7 @@ void main() {
       tester,
     ) async {
       final l10n = AppLocalizationsEn();
+      var taps = 0;
       Future<void> pumpControls(LocalActivityRecord? completedRecord) =>
           tester.pumpWidget(
             _TestApp(
@@ -568,8 +575,8 @@ void main() {
                 onResume: null,
                 onStop: null,
                 uploadStatus: ActivityUploadStatus.uploaded,
-                onDone: () {},
-                onDelete: () {},
+                onDone: () => taps++,
+                onDelete: () => taps++,
               ),
             ),
           );
@@ -577,6 +584,10 @@ void main() {
       await pumpControls(null);
       expect(find.byType(ActivityStatsDisplay), findsOneWidget);
       expect(find.text(l10n.activityHistorySummary), findsNothing);
+      // Neither dismisses nor deletes a recording that is still being saved.
+      await tester.tap(find.text(l10n.activityDone));
+      await tester.tap(find.text(l10n.activityDeleteLocal));
+      expect(taps, 0);
 
       await pumpControls(
         LocalActivityRecord(
@@ -597,6 +608,8 @@ void main() {
       expect(find.byType(ActivityStatsDisplay), findsNothing);
       expect(find.text(l10n.activityHistorySummary), findsOneWidget);
       expect(find.text('20:00'), findsOneWidget);
+      await tester.tap(find.text(l10n.activityDone));
+      expect(taps, 1);
     });
   });
 }

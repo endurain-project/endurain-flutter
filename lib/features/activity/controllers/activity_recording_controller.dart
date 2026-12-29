@@ -108,14 +108,15 @@ class ActivityRecordingController extends SafeNotifier {
       return;
     }
     if (_state.status == ActivityRecordingStatus.completed) {
-      // A finished activity still on screen is already saved; starting a new
-      // one dismisses its summary instead of silently doing nothing. An
+      // Starting a new activity dismisses the summary of a finished one still
+      // on screen, once it is saved, instead of silently doing nothing. An
       // upload in flight keeps the summary, so its result is not lost.
+      await _activeFinalize;
       if (finished.uploadStatus == ActivityUploadStatus.uploading) {
         return;
       }
       await clearCompleted();
-      if (_state.status == ActivityRecordingStatus.completed) {
+      if (_state.status != ActivityRecordingStatus.idle) {
         return;
       }
     }
@@ -234,14 +235,27 @@ class ActivityRecordingController extends SafeNotifier {
   }
 
   /// Drops the recording, and deletes it from the phone when it was saved.
+  /// A save in flight ends first, so that its record is deleted too.
   Future<void> discard() async {
+    await _activeFinalize;
     if (await finished.delete()) {
-      await clearCompleted();
+      await _release();
     }
   }
 
   /// Dismisses the finished recording; what was saved stays on the phone.
+  ///
+  /// A save in flight ends first: it reads the points from the recorder's
+  /// store, which dismissing empties. When it fails, the recording is kept so
+  /// that the save can be tried again.
   Future<void> clearCompleted() async {
+    await _activeFinalize;
+    if (_state.status == ActivityRecordingStatus.completed) {
+      await _release();
+    }
+  }
+
+  Future<void> _release() async {
     await _recordingService.discard();
     _screenView = RecordingScreenView.map;
     // The state first: the summary reads the record while it is completed.

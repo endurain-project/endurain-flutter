@@ -205,8 +205,9 @@ class ActivityRecordingControls extends StatelessWidget {
             status: uploadStatus,
             error: uploadError,
             onRetry: onRetryUpload,
-            onDone: onDone,
-            onDelete: onDelete,
+            // Both let go of the recorded points, which the save still reads.
+            onDone: completedRecord == null ? null : onDone,
+            onDelete: completedRecord == null ? null : onDelete,
             onViewHistory: onViewHistory,
           ),
           const SizedBox(height: 8),
