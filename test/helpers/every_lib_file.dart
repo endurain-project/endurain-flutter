@@ -92,6 +92,7 @@ export 'package:endurain/core/utils/json_parsing.dart';
 export 'package:endurain/core/utils/pkce_utils.dart';
 export 'package:endurain/core/utils/platform_utils.dart';
 export 'package:endurain/core/utils/private_storage_paths.dart';
+export 'package:endurain/core/utils/process_lock.dart';
 export 'package:endurain/core/utils/retry_backoff.dart';
 export 'package:endurain/core/utils/rounding.dart';
 export 'package:endurain/core/utils/scoped_storage_key.dart';

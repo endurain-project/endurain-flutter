@@ -963,6 +963,87 @@ void main() {
       },
     );
 
+    group('a refresh on the background import\'s engine', () {
+      late SecureStorageService storage;
+      late Completer<http.Response> response;
+      late Completer<void> requestStarted;
+      late int requests;
+
+      /// Each engine has services of its own over the same secure storage.
+      AuthService engine() => AuthService(
+        storage: storage,
+        httpClient: MockClient((request) {
+          requests++;
+          if (!requestStarted.isCompleted) requestStarted.complete();
+          return response.future;
+        }),
+      );
+
+      setUp(() async {
+        storage = SecureStorageService();
+        response = Completer<http.Response>();
+        requestStarted = Completer<void>();
+        requests = 0;
+        await _seedSession(storage);
+      });
+
+      test('is waited for, and its tokens are used', () async {
+        final background = engine().refreshToken();
+        await requestStarted.future;
+        final app = engine().refreshToken();
+        await pumpEventQueue();
+        expect(requests, 1);
+
+        response.complete(
+          http.Response(
+            '{"access_token":"access-2","refresh_token":"refresh-2","session_id":"session-2","expires_in":3600}',
+            200,
+          ),
+        );
+
+        expect(await background, isTrue);
+        expect(await app, isTrue);
+        expect(requests, 1);
+        expect((await _readSession(storage))?.refreshToken, 'refresh-2');
+      });
+
+      test('that ended the session ends it here too', () async {
+        final appService = engine();
+        var ended = 0;
+        final subscription = appService.sessionEnded.listen((_) => ended++);
+        addTearDown(subscription.cancel);
+
+        final background = engine().refreshToken();
+        await requestStarted.future;
+        final app = appService.refreshToken();
+        await pumpEventQueue();
+        response.complete(http.Response('', 401));
+
+        expect(await background, isFalse);
+        expect(await app, isFalse);
+        await pumpEventQueue();
+        expect(requests, 1);
+        expect(ended, 1);
+      });
+
+      test('does not lend its session to another account', () async {
+        final background = engine().refreshToken();
+        await requestStarted.future;
+        final app = engine().refreshToken();
+        await pumpEventQueue();
+        await _seedSession(
+          storage,
+          origin: 'https://b.example',
+          accountId: '43',
+        );
+        response.complete(http.Response('', 503));
+
+        expect(await background, isFalse);
+        expect(await app, isFalse);
+        expect(requests, 1);
+      });
+    });
+
     test('stale refresh cannot overwrite a replacement login', () async {
       final storage = SecureStorageService();
       final store = AuthSessionStore(storage: storage);

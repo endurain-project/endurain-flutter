@@ -70,6 +70,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - On the iPhone with iOS 26 or later, starting a recording no longer ends a workout running in another app unless you agree. Before the first recording that could use heart rate from Apple Health, such as from AirPods Pro 3, the app asks whether to use it, because iOS then ends the other app's workout. You can change this in Settings > Sensors. It is never used while a Bluetooth heart rate sensor is connected when you start. ([#122](https://github.com/endurain-project/endurain-flutter/issues/122))
 - On the iPhone, when another app starts a workout during a recording, Endurain now leaves the heart rate to it for the rest of that recording. It ended the other workout to get the heart rate back. The recording itself goes on. ([#122](https://github.com/endurain-project/endurain-flutter/issues/122))
 - Spoken announcements now say times and paces in words, such as "45 minutes, 10 seconds" and "5 minutes, 30 seconds per kilometer". Some voices read "45:10" as 45 hours and 10 minutes. ([#120](https://github.com/endurain-project/endurain-flutter/issues/120))
+- Opening the app while automatic Health import runs in the background can no longer sign you out. Both could renew your sign-in at the same moment, and the server can end a sign-in that is renewed twice. Now one waits for the other.
 
 ## [v0.15.1+32] - 2026-12-23
 
