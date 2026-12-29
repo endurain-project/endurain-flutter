@@ -174,13 +174,21 @@ extension WorkoutManager {
             prepared.session.startActivity(with: start)
             try await prepared.builder.beginCollection(at: start)
             guard isCurrent(sessionId) else { return }
-            signals.expectHeartRate(from: start)
-            phase = .running
-            location.start()
+            collectionBegan(at: start)
         } catch {
             guard isCurrent(sessionId) else { return }
             failStart(error)
         }
+    }
+
+    /// Shows the workout HealthKit collects from [start] on. A pause or an end
+    /// that came while the collection began stands.
+    func collectionBegan(at start: Date) {
+        signals.expectHeartRate(from: start)
+        if phase == .starting {
+            phase = .running
+        }
+        location.start()
     }
 
     /// Ends the workout being started, forgets it and tells the user.

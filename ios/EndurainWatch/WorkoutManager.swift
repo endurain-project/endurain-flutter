@@ -353,7 +353,10 @@ final class WorkoutManager: NSObject {
             }
             awaitingAutomaticTransition = false
             isPausedAutomatically = recording?.pausedAutomatically ?? false
-            phase = .paused
+            // Reported late, after the user ended the workout: it stays ending.
+            if phase != .ending {
+                phase = .paused
+            }
         case .ended:
             Task {
                 // Ending means the user asked for it; otherwise something

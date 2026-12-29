@@ -143,6 +143,40 @@ class WorkoutEndedEarlyTest {
             assertEquals(0, platform.endedEarlyNotices)
         }
 
+    /** A pause or resume Health Services reports after the user ended the workout. */
+    private fun assertStaysEnding(late: List<GatewayExerciseState>) =
+        runTest {
+            gateway.endReportsEnded = false
+            val recorder = started()
+            recorder.end()
+            runCurrent()
+            val services = platform.services
+            val vibrations = platform.startVibrations
+
+            late.forEach { gateway.registered!!.onUpdate(ExerciseSnapshot(it)) }
+            runCurrent()
+
+            assertEquals(WorkoutPhase.Ending, recorder.state.value.phase)
+            assertEquals(services, platform.services)
+            assertEquals(0, platform.autoPauseVibrations)
+            assertEquals(vibrations, platform.startVibrations)
+
+            // The end is never reported: the timeout still finishes the workout.
+            advanceUntilIdle()
+
+            assertTrue(recorder.state.value.phase is WorkoutPhase.Finished)
+            assertNull(recorder.state.value.errorMessage)
+            assertEquals(1, handoffs.size)
+            assertEquals(0, platform.endedEarlyNotices)
+        }
+
+    @Test
+    fun aPauseReportedWhileEndingDoesNotReopenTheWorkout() = assertStaysEnding(listOf(GatewayExerciseState.AUTO_PAUSED))
+
+    @Test
+    fun aResumeReportedWhileEndingDoesNotReopenTheWorkout() =
+        assertStaysEnding(listOf(GatewayExerciseState.AUTO_PAUSED, GatewayExerciseState.ACTIVE))
+
     @Test
     fun aWorkoutThatCannotBeQueuedIsNotAnnouncedAsSaved() =
         runTest {

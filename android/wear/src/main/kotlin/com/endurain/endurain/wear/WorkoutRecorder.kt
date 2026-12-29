@@ -261,6 +261,8 @@ class WorkoutRecorder(
         if (flushNeeded) session.flushPoints()
 
         val pausing = snapshot.state == GatewayExerciseState.PAUSED || snapshot.state == GatewayExerciseState.AUTO_PAUSED
+        // A pause or resume reported while the workout ends still counts for
+        // its clock, but the workout stays ending: the user asked for the end.
         when {
             snapshot.state == GatewayExerciseState.ENDED ->
                 scope.launch {
@@ -272,6 +274,7 @@ class WorkoutRecorder(
                 resumeRequested = false
                 session.flushPoints()
                 session.setRecording(current.paused(now, automatically))
+                if (phase == WorkoutPhase.Ending) return
                 mutableState.update { it.copy(phase = WorkoutPhase.Active(paused = true)) }
                 session.updateServiceStatus()
                 if (automatically) platform.vibrateAutoPause()
@@ -280,6 +283,7 @@ class WorkoutRecorder(
                 val automatically = current.pausedAutomatically && !resumeRequested
                 resumeRequested = false
                 session.setRecording(current.resumed(now))
+                if (phase == WorkoutPhase.Ending) return
                 mutableState.update { it.copy(phase = WorkoutPhase.Active(paused = false)) }
                 session.updateServiceStatus()
                 if (automatically) platform.vibrateStart()

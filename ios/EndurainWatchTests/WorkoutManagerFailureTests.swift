@@ -119,6 +119,37 @@ final class WorkoutManagerFailureTests: XCTestCase {
         }
     }
 
+    func testAPauseReportedWhileEndingDoesNotReopenTheWorkout() async throws {
+        try attachSession(phase: .ending)
+
+        manager.handle(state: .paused, date: Date(), from: sessionId)
+
+        XCTAssertEqual(manager.phase, .ending)
+        // The clock still stops where HealthKit paused it.
+        XCTAssertEqual(manager.recording?.isPaused, true)
+
+        manager.handle(state: .ended, date: Date(), from: sessionId)
+        await waitForFinished()
+
+        XCTAssertEqual(queuedCount(), 1)
+        XCTAssertNil(manager.errorMessage)
+        XCTAssertEqual(endedEarlyNotices, 0)
+    }
+
+    func testAPauseOrEndWhileCollectionBeginsStands() throws {
+        for (phase, expected) in [
+            (WorkoutManager.Phase.starting, WorkoutManager.Phase.running),
+            (.paused, .paused),
+            (.ending, .ending)
+        ] {
+            try attachSession(phase: phase)
+
+            manager.collectionBegan(at: Date())
+
+            XCTAssertEqual(manager.phase, expected)
+        }
+    }
+
     func testAFailedSessionFinishesTheWorkoutAndQueuesItOnce() async throws {
         try attachSession(phase: .running)
         manager.caloriesKilocalories = 98.6
