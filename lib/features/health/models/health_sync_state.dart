@@ -4,7 +4,7 @@ import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_imported_workout.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
-import 'package:endurain/features/health/models/health_workout.dart';
+import 'package:endurain/features/health/models/health_workout_summary.dart';
 
 /// Sentinel used to distinguish "not provided" from an explicit `null` in
 /// [HealthSyncState.copyWith].
@@ -62,8 +62,8 @@ class HealthSyncState {
   /// Workouts available to import (not yet imported).
   ///
   /// A workout whose route Health Connect withholds also appears here but has
-  /// [HealthWorkout.isImportable] == `false`, meaning it cannot be selected.
-  final List<HealthWorkout> importableWorkouts;
+  /// [HealthWorkoutSummary.isImportable] == `false`, meaning it cannot be selected.
+  final List<HealthWorkoutSummary> importableWorkouts;
   final List<HealthImportedWorkout> importedWorkouts;
 
   /// Source IDs the user has selected for the next import.
@@ -129,7 +129,7 @@ class HealthSyncState {
     bool? isCheckingStatus,
     bool? isLoadingWorkouts,
     bool? isImporting,
-    List<HealthWorkout>? importableWorkouts,
+    List<HealthWorkoutSummary>? importableWorkouts,
     List<HealthImportedWorkout>? importedWorkouts,
     Set<String>? selectedSourceIds,
     HealthImportRange? selectedRange,

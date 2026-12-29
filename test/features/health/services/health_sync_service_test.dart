@@ -17,6 +17,7 @@ import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
+import 'package:endurain/features/health/models/health_workout_summary.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
 import 'package:endurain/features/health/repositories/health_sync_settings_repository.dart';
 import 'package:endurain/features/health/services/health_sync_service.dart';
@@ -44,8 +45,9 @@ class _FakeUploadQueue extends ActivityUploadQueue {
 }
 
 /// First page of importable workouts, discarding pagination metadata.
-Future<List<HealthWorkout>> _listImportable(HealthSyncService service) async =>
-    (await service.loadAvailable()).items;
+Future<List<HealthWorkoutSummary>> _listImportable(
+  HealthSyncService service,
+) async => (await service.loadAvailable()).items;
 
 void main() {
   const origin = 'https://example.test';
@@ -334,7 +336,7 @@ void main() {
       final result = await _listImportable(service);
       expect(result, hasLength(3));
       expect(result.where((w) => w.isImportable), hasLength(2));
-      expect(result.where((w) => w.routeWithheld), hasLength(1));
+      expect(result.singleWhere((w) => !w.isImportable).sourceId, 'w3');
     });
 
     test('exposes route consent denied count from adapter', () async {
@@ -618,6 +620,100 @@ void main() {
       final result = await service.importWorkouts(['w1', 'w2']);
 
       expect(result.imported, 2);
+    });
+
+    group('reads the selected workouts again', () {
+      setUp(() async {
+        adapter.workoutPages = [
+          [makeWorkout('recent'), makeWorkout('recent-2')],
+          [makeWorkout('older')],
+          [makeWorkout('oldest')],
+        ];
+        await service.loadAvailable(range: const HealthImportRange.lastYear());
+        await service.loadMoreAvailable();
+        await service.loadMoreAvailable();
+      });
+
+      test('only from the pages that listed them', () async {
+        final [firstPage, _, lastPage] = adapter.readWindows.toList();
+        adapter.readWindows.clear();
+        adapter.workoutPages = [
+          [makeWorkout('recent'), makeWorkout('recent-2')],
+          [makeWorkout('oldest')],
+        ];
+        adapter.excludedSourceIds.clear();
+
+        final result = await service.importWorkouts(['oldest', 'recent']);
+
+        expect(result, (imported: 2, failed: 0));
+        expect(adapter.readWindows, [firstPage, lastPage]);
+        // Left out before its heart rate is read.
+        expect(adapter.excludedSourceIds, ['recent-2']);
+        final pending = await localActivities.listByUploadStatus({
+          LocalActivityUploadStatus.pending,
+        });
+        expect(pending.map((record) => record.pointCount), [1, 1]);
+      });
+
+      test('and counts one deleted from Health since as failed', () async {
+        adapter.workoutPages = [
+          [makeWorkout('recent')],
+          [makeWorkout('older')],
+        ];
+
+        final result = await service.importWorkouts(['recent', 'recent-2']);
+
+        expect(result, (imported: 1, failed: 1));
+      });
+
+      test('and never imports one without the route it was listed '
+          'with', () async {
+        adapter.workoutPages = [
+          [
+            makeWorkout('recent', hasRoute: false),
+            makeWorkout('recent-2', hasRoute: false, routeWithheld: true),
+          ],
+        ];
+
+        final result = await service.importWorkouts(['recent', 'recent-2']);
+
+        expect(result, (imported: 0, failed: 2));
+        expect(await localActivities.count(), 0);
+      });
+
+      test('and imports the route that arrived since it was listed', () async {
+        adapter.workouts = [makeWorkout('late', hasRoute: false)];
+        adapter.workoutPages = const [];
+        await _listImportable(service);
+        adapter.workouts = [makeWorkout('late')];
+
+        final result = await service.importWorkouts(['late']);
+
+        expect(result, (imported: 1, failed: 0));
+        final pending = await localActivities.listByUploadStatus({
+          LocalActivityUploadStatus.pending,
+        });
+        expect(pending.single.pointCount, 1);
+      });
+
+      test('and imports the other pages when one cannot be read', () async {
+        adapter
+          ..readWorkoutsError = const AppException(
+            AppErrorCode.healthReadFailed,
+          )
+          ..readErrorsBefore = DateTime.utc(2025, 5, 20);
+
+        final result = await service.importWorkouts(['recent', 'older']);
+
+        expect(result, (imported: 1, failed: 1));
+        expect(
+          await importStore.isImported(
+            profileId: profile.id,
+            sourceId: 'recent',
+          ),
+          isTrue,
+        );
+      });
     });
 
     test('drain is called after successful imports', () async {

@@ -1,6 +1,10 @@
 import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
+import 'package:endurain/features/health/models/health_workout_summary.dart';
+
+/// The time one page of the importable list was read from.
+typedef HealthDiscoveryWindow = ({DateTime start, DateTime end});
 
 /// Route-scoped discovery/pagination state for the importable-workout list.
 ///
@@ -9,7 +13,11 @@ import 'package:endurain/features/health/models/health_workout.dart';
 /// on the service. `HealthSyncService.clearDiscoveryCache` resets it when the
 /// route is torn down.
 class HealthDiscoveryCursor {
-  List<HealthWorkout> candidates = const [];
+  /// The workouts of the pages read so far, newest first.
+  List<HealthWorkoutSummary> candidates = const [];
+
+  /// The page each candidate was read from, by source id.
+  final Map<String, HealthDiscoveryWindow> _windows = {};
   String? profileId;
   HealthImportRange? range;
   HealthImportBounds? bounds;
@@ -26,7 +34,7 @@ class HealthDiscoveryCursor {
     required HealthImportRange range,
     required HealthImportBounds bounds,
   }) {
-    candidates = const [];
+    _clearCandidates();
     this.profileId = profileId;
     this.range = range;
     this.bounds = bounds;
@@ -38,7 +46,7 @@ class HealthDiscoveryCursor {
 
   /// Drops all cursor state so no route-scoped candidates linger.
   void reset() {
-    candidates = const [];
+    _clearCandidates();
     profileId = null;
     range = null;
     bounds = null;
@@ -46,5 +54,38 @@ class HealthDiscoveryCursor {
     hasMore = false;
     routeConsentDeniedCount = 0;
     historyLimit = HealthHistoryLimit.none;
+  }
+
+  /// Adds the [workouts] read from [window] to the [candidates].
+  void addPage(HealthDiscoveryWindow window, List<HealthWorkout> workouts) {
+    final byId = {
+      for (final candidate in candidates) candidate.sourceId: candidate,
+      for (final workout in workouts)
+        workout.sourceId: HealthWorkoutSummary.of(workout),
+    };
+    candidates = byId.values.toList()
+      ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    for (final workout in workouts) {
+      _windows[workout.sourceId] = window;
+    }
+  }
+
+  /// The importable candidates among [sourceIds], by the page they were read
+  /// from.
+  Map<HealthDiscoveryWindow, List<HealthWorkoutSummary>> importableByWindow(
+    Set<String> sourceIds,
+  ) {
+    final byWindow = <HealthDiscoveryWindow, List<HealthWorkoutSummary>>{};
+    for (final candidate in candidates) {
+      if (sourceIds.contains(candidate.sourceId) && candidate.isImportable) {
+        (byWindow[_windows[candidate.sourceId]!] ??= []).add(candidate);
+      }
+    }
+    return byWindow;
+  }
+
+  void _clearCandidates() {
+    candidates = const [];
+    _windows.clear();
   }
 }

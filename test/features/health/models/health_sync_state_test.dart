@@ -6,24 +6,27 @@ import 'package:endurain/features/health/models/health_route_point.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_sync_state.dart';
 import 'package:endurain/features/health/models/health_workout.dart';
+import 'package:endurain/features/health/models/health_workout_summary.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final start = DateTime.utc(2025, 6, 1, 9, 0);
   final end = DateTime.utc(2025, 6, 1, 10, 0);
 
-  HealthWorkout makeWorkout(String id) => HealthWorkout(
-    sourceId: id,
-    type: ActivityType.run,
-    startedAt: start,
-    endedAt: end,
-    route: [
-      HealthRoutePoint(
-        latitude: 38.0,
-        longitude: -9.0,
-        time: DateTime.utc(2025, 6, 1, 9, 0),
-      ),
-    ],
+  HealthWorkoutSummary makeWorkout(String id) => HealthWorkoutSummary.of(
+    HealthWorkout(
+      sourceId: id,
+      type: ActivityType.run,
+      startedAt: start,
+      endedAt: end,
+      route: [
+        HealthRoutePoint(
+          latitude: 38.0,
+          longitude: -9.0,
+          time: DateTime.utc(2025, 6, 1, 9, 0),
+        ),
+      ],
+    ),
   );
 
   group('HealthSyncState', () {
@@ -104,14 +107,17 @@ void main() {
 
     test('hasOutdoorWorkoutWithoutRoute needs a route-less workout that may '
         'get one', () {
-      HealthWorkout bare({required bool mayArrive}) => HealthWorkout(
-        sourceId: 'b',
-        type: ActivityType.run,
-        startedAt: start,
-        endedAt: end,
-        route: const [],
-        routeMayArrive: mayArrive,
-      );
+      HealthWorkoutSummary bare({required bool mayArrive}) =>
+          HealthWorkoutSummary.of(
+            HealthWorkout(
+              sourceId: 'b',
+              type: ActivityType.run,
+              startedAt: start,
+              endedAt: end,
+              route: const [],
+              routeMayArrive: mayArrive,
+            ),
+          );
 
       expect(const HealthSyncState().hasOutdoorWorkoutWithoutRoute, isFalse);
       expect(

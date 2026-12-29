@@ -1,6 +1,6 @@
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/features/activity/models/activity_type.dart';
-import 'package:endurain/features/health/models/health_workout.dart';
+import 'package:endurain/features/health/models/health_workout_summary.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,7 +22,7 @@ class HealthWorkoutRow extends StatelessWidget {
     this.onChanged,
   });
 
-  final HealthWorkout workout;
+  final HealthWorkoutSummary workout;
   final String title;
   final String? subtitle;
   final bool isSelected;

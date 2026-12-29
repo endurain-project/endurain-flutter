@@ -17,6 +17,9 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
 
   HealthSdkStatus _sdkStatus;
   List<HealthWorkout> _workouts;
+
+  /// What each window read returns: the first window the first page, and so on.
+  /// Reading a window again returns its page again.
   List<List<HealthWorkout>> workoutPages = const [];
   int _routeConsentDeniedCount = 0;
 
@@ -26,6 +29,9 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
   DateTime? historyLimitedBefore;
   HealthHistoryLimit _historyLimit = HealthHistoryLimit.none;
   AppException? readWorkoutsError;
+
+  /// Thrown only by the reads whose end is before [readErrorsBefore].
+  DateTime? readErrorsBefore;
 
   /// Returned by [workoutChangesToken]; each call takes the next one.
   List<String> changesTokens = const ['token-1'];
@@ -96,13 +102,16 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
     _historyLimit = limitedBefore != null && start.isBefore(limitedBefore)
         ? limitOfOlderReads
         : HealthHistoryLimit.none;
-    if (readWorkoutsError case final error?) throw error;
+    if (readWorkoutsError case final error?
+        when readErrorsBefore == null || end.isBefore(readErrorsBefore!)) {
+      throw error;
+    }
     final List<HealthWorkout> page;
     if (workoutPages.isNotEmpty) {
-      final index = (readWorkoutsCallCount - 1).clamp(
-        0,
-        workoutPages.length - 1,
-      );
+      final windows = readWindows.toSet().toList();
+      final index = windows
+          .indexOf((start: start, end: end))
+          .clamp(0, workoutPages.length - 1);
       page = workoutPages[index];
     } else {
       page = _workouts;

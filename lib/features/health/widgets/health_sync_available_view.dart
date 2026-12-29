@@ -8,7 +8,7 @@ import 'package:endurain/features/health/controllers/health_sync_controller.dart
 import 'package:endurain/features/health/models/health_history_limit.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/models/health_sync_state.dart';
-import 'package:endurain/features/health/models/health_workout.dart';
+import 'package:endurain/features/health/models/health_workout_summary.dart';
 import 'package:endurain/features/health/widgets/health_sync_inline_error.dart';
 import 'package:endurain/features/health/widgets/health_workout_row.dart';
 import 'package:endurain/l10n/app_localizations.dart';
@@ -422,7 +422,7 @@ class HealthSyncAvailableView extends StatelessWidget {
   String _formatTitle(
     BuildContext context,
     AppLocalizations l10n,
-    HealthWorkout workout,
+    HealthWorkoutSummary workout,
   ) {
     return l10n.activityHistoryEntryTitle(
       workout.type.localizedLabel(l10n),
@@ -430,7 +430,7 @@ class HealthSyncAvailableView extends StatelessWidget {
     );
   }
 
-  String? _formatSubtitle(BuildContext context, HealthWorkout workout) {
+  String? _formatSubtitle(BuildContext context, HealthWorkoutSummary workout) {
     final formatter = context.statsFormatter;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final parts = <String>[
