@@ -6,11 +6,11 @@ import 'package:endurain/features/activity/controllers/split_settings_controller
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_config.dart';
 import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
-import 'package:endurain/features/activity/widgets/activity_stats_formatter_scope.dart';
 import 'package:endurain/features/activity/widgets/activity_type_label.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:endurain/shared/layout/readable_content.dart';
+import 'package:endurain/shared/state/measurement_system_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Lets the user turn spoken progress announcements on/off, choose whether

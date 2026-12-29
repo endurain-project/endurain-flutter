@@ -593,6 +593,13 @@
       }
     }
   },
+  "unitKilogram": "{value} kg",
+  "unitPound": "{value} lb",
+  "unitMilliliter": "{value} ml",
+  "unitFluidOunce": "{value} fl oz",
+  "durationHoursMinutes": "{hours} t {minutes} min",
+  "durationHours": "{hours} t",
+  "durationMinutes": "{minutes} min",
   "unitsTitle": "Ühikud",
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"

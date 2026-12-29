@@ -27,7 +27,7 @@ class MeasurementSystemScope
   /// correctly instead of throwing.
   ///
   /// The device locale is passed rather than read from [Localizations], which
-  /// resolves to a language-only locale (see the `ActivityStatsFormatterScope` extension).
+  /// resolves to a language-only locale (see [MeasurementSystemContext.deviceLocale]).
   ///
   /// Pass `listen: false` from event handlers, which need the current value
   /// but must not register a rebuild dependency.
@@ -42,4 +42,29 @@ class MeasurementSystemScope
     return scope?.notifier?.resolve(deviceLocale) ??
         MeasurementSystem.forLocale(deviceLocale);
   }
+}
+
+/// Reads the unit system from a [BuildContext].
+extension MeasurementSystemContext on BuildContext {
+  /// The device's locale, including its region subtag.
+  ///
+  /// Deliberately NOT `Localizations.localeOf`: that returns the app's
+  /// *resolved* locale, which is language-only (`en`, `pt`, ...) because the
+  /// supported-locale list carries no regions. Resolving `en-US` against it
+  /// yields plain `en`, so region-based defaults would never trigger. The
+  /// platform locale keeps the region the OS reported.
+  Locale get deviceLocale => View.of(this).platformDispatcher.locale;
+
+  /// The unit system to display: the user's explicit choice when set,
+  /// otherwise the operating-system setting with a device-region fallback.
+  ///
+  /// Falls back to the device-region default when there is no
+  /// [MeasurementSystemScope] ancestor, so a widget rendered in isolation
+  /// (previews, widget tests) still formats correctly instead of throwing.
+  MeasurementSystem get measurementSystem =>
+      MeasurementSystemScope.of(this, deviceLocale);
+
+  /// [measurementSystem] without a rebuild dependency, for event handlers.
+  MeasurementSystem get currentMeasurementSystem =>
+      MeasurementSystemScope.of(this, deviceLocale, listen: false);
 }

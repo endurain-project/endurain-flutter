@@ -1655,6 +1655,41 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String unitKilogram(String value) {
+    return '$value 公斤';
+  }
+
+  @override
+  String unitPound(String value) {
+    return '$value 磅';
+  }
+
+  @override
+  String unitMilliliter(String value) {
+    return '$value 毫升';
+  }
+
+  @override
+  String unitFluidOunce(String value) {
+    return '$value 液量盎司';
+  }
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '$hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String durationHours(String hours) {
+    return '$hours 小时';
+  }
+
+  @override
+  String durationMinutes(String minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
   String get unitsTitle => '单位';
 
   @override
@@ -3489,6 +3524,41 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String unitRpm(String value) {
     return '$value rpm';
+  }
+
+  @override
+  String unitKilogram(String value) {
+    return '$value 公斤';
+  }
+
+  @override
+  String unitPound(String value) {
+    return '$value 磅';
+  }
+
+  @override
+  String unitMilliliter(String value) {
+    return '$value 毫升';
+  }
+
+  @override
+  String unitFluidOunce(String value) {
+    return '$value 液量盎司';
+  }
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '$hours 小時 $minutes 分鐘';
+  }
+
+  @override
+  String durationHours(String hours) {
+    return '$hours 小時';
+  }
+
+  @override
+  String durationMinutes(String minutes) {
+    return '$minutes 分鐘';
   }
 
   @override

@@ -1760,6 +1760,41 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String unitKilogram(String value) {
+    return '$value kg';
+  }
+
+  @override
+  String unitPound(String value) {
+    return '$value lb';
+  }
+
+  @override
+  String unitMilliliter(String value) {
+    return '$value ml';
+  }
+
+  @override
+  String unitFluidOunce(String value) {
+    return '$value fl oz';
+  }
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '$hours sa $minutes dk';
+  }
+
+  @override
+  String durationHours(String hours) {
+    return '$hours sa';
+  }
+
+  @override
+  String durationMinutes(String minutes) {
+    return '$minutes dk';
+  }
+
+  @override
   String get unitsTitle => 'Birimler';
 
   @override

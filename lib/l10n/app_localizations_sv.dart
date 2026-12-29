@@ -1773,6 +1773,41 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String unitKilogram(String value) {
+    return '$value kg';
+  }
+
+  @override
+  String unitPound(String value) {
+    return '$value lb';
+  }
+
+  @override
+  String unitMilliliter(String value) {
+    return '$value ml';
+  }
+
+  @override
+  String unitFluidOunce(String value) {
+    return '$value fl oz';
+  }
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '$hours tim $minutes min';
+  }
+
+  @override
+  String durationHours(String hours) {
+    return '$hours tim';
+  }
+
+  @override
+  String durationMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
   String get unitsTitle => 'Enheter';
 
   @override

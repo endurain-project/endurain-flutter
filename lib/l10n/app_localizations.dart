@@ -3174,6 +3174,48 @@ abstract class AppLocalizations {
   /// **'{value} rpm'**
   String unitRpm(String value);
 
+  /// Mass in kilograms - Used in: health_value_formatter.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{value} kg'**
+  String unitKilogram(String value);
+
+  /// Mass in pounds - Used in: health_value_formatter.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{value} lb'**
+  String unitPound(String value);
+
+  /// Volume in millilitres - Used in: health_value_formatter.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{value} ml'**
+  String unitMilliliter(String value);
+
+  /// Volume in US fluid ounces - Used in: health_value_formatter.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{value} fl oz'**
+  String unitFluidOunce(String value);
+
+  /// Duration in hours and minutes - Used in: health_value_formatter.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String durationHoursMinutes(String hours, String minutes);
+
+  /// Duration in whole hours - Used in: health_value_formatter.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String durationHours(String hours);
+
+  /// Duration in minutes - Used in: health_value_formatter.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String durationMinutes(String minutes);
+
   /// Units settings entry title - Used in: settings_screen.dart
   ///
   /// In en, this message translates to:

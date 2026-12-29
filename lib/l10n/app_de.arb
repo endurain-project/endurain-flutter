@@ -593,6 +593,13 @@
       }
     }
   },
+  "unitKilogram": "{value} kg",
+  "unitPound": "{value} lb",
+  "unitMilliliter": "{value} ml",
+  "unitFluidOunce": "{value} fl oz",
+  "durationHoursMinutes": "{hours} Std. {minutes} Min.",
+  "durationHours": "{hours} Std.",
+  "durationMinutes": "{minutes} Min.",
   "unitsTitle": "Einheiten",
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"

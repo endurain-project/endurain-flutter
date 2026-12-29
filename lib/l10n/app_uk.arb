@@ -593,6 +593,13 @@
       }
     }
   },
+  "unitKilogram": "{value} кг",
+  "unitPound": "{value} фнт",
+  "unitMilliliter": "{value} мл",
+  "unitFluidOunce": "{value} fl oz",
+  "durationHoursMinutes": "{hours} год {minutes} хв",
+  "durationHours": "{hours} год",
+  "durationMinutes": "{minutes} хв",
   "unitsTitle": "Одиниці виміру",
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"

@@ -593,6 +593,13 @@
       }
     }
   },
+  "unitKilogram": "{value} kg",
+  "unitPound": "{value} lb",
+  "unitMilliliter": "{value} ml",
+  "unitFluidOunce": "{value} fl oz",
+  "durationHoursMinutes": "{hours} ώ. {minutes} λ.",
+  "durationHours": "{hours} ώ.",
+  "durationMinutes": "{minutes} λ.",
   "unitsTitle": "Μονάδες",
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"

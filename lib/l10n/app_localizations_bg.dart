@@ -1789,6 +1789,41 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
+  String unitKilogram(String value) {
+    return '$value кг';
+  }
+
+  @override
+  String unitPound(String value) {
+    return '$value фунта';
+  }
+
+  @override
+  String unitMilliliter(String value) {
+    return '$value мл';
+  }
+
+  @override
+  String unitFluidOunce(String value) {
+    return '$value fl oz';
+  }
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '$hours ч $minutes мин';
+  }
+
+  @override
+  String durationHours(String hours) {
+    return '$hours ч';
+  }
+
+  @override
+  String durationMinutes(String minutes) {
+    return '$minutes мин';
+  }
+
+  @override
   String get unitsTitle => 'Мерни единици';
 
   @override

@@ -78,4 +78,30 @@ void main() {
       );
     });
   });
+
+  group('UnitConversions of health units', () {
+    test('masses convert both ways', () {
+      expect(UnitConversions.kilogramsToPounds(0.45359237), closeTo(1, 1e-12));
+      expect(UnitConversions.poundsToKilograms(155.2), closeTo(70.3975, 1e-4));
+    });
+
+    test('volumes convert both ways', () {
+      expect(
+        UnitConversions.millilitersToFluidOunces(29.5735295625),
+        closeTo(1, 1e-12),
+      );
+      expect(
+        UnitConversions.fluidOuncesToMilliliters(8),
+        closeTo(236.588, 1e-3),
+      );
+    });
+
+    test('a temperature has an offset and a difference has none', () {
+      expect(UnitConversions.celsiusToFahrenheit(35), closeTo(95, 1e-9));
+      expect(
+        UnitConversions.celsiusDifferenceToFahrenheit(0.5),
+        closeTo(0.9, 1e-9),
+      );
+    });
+  });
 }

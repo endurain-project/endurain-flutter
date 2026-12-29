@@ -1771,6 +1771,41 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String unitKilogram(String value) {
+    return '$value кг';
+  }
+
+  @override
+  String unitPound(String value) {
+    return '$value фнт';
+  }
+
+  @override
+  String unitMilliliter(String value) {
+    return '$value мл';
+  }
+
+  @override
+  String unitFluidOunce(String value) {
+    return '$value fl oz';
+  }
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '$hours год $minutes хв';
+  }
+
+  @override
+  String durationHours(String hours) {
+    return '$hours год';
+  }
+
+  @override
+  String durationMinutes(String minutes) {
+    return '$minutes хв';
+  }
+
+  @override
   String get unitsTitle => 'Одиниці виміру';
 
   @override

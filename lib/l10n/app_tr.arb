@@ -593,6 +593,13 @@
       }
     }
   },
+  "unitKilogram": "{value} kg",
+  "unitPound": "{value} lb",
+  "unitMilliliter": "{value} ml",
+  "unitFluidOunce": "{value} fl oz",
+  "durationHoursMinutes": "{hours} sa {minutes} dk",
+  "durationHours": "{hours} sa",
+  "durationMinutes": "{minutes} dk",
   "unitsTitle": "Birimler",
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"

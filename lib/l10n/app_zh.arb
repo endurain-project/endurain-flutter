@@ -593,6 +593,13 @@
       }
     }
   },
+  "unitKilogram": "{value} 公斤",
+  "unitPound": "{value} 磅",
+  "unitMilliliter": "{value} 毫升",
+  "unitFluidOunce": "{value} 液量盎司",
+  "durationHoursMinutes": "{hours} 小时 {minutes} 分钟",
+  "durationHours": "{hours} 小时",
+  "durationMinutes": "{minutes} 分钟",
   "unitsTitle": "单位",
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"

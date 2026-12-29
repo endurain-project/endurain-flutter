@@ -2105,6 +2105,72 @@
       }
     }
   },
+  "unitKilogram": "{value} kg",
+  "@unitKilogram": {
+    "description": "Mass in kilograms - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitPound": "{value} lb",
+  "@unitPound": {
+    "description": "Mass in pounds - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitMilliliter": "{value} ml",
+  "@unitMilliliter": {
+    "description": "Volume in millilitres - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFluidOunce": "{value} fl oz",
+  "@unitFluidOunce": {
+    "description": "Volume in US fluid ounces - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} h {minutes} min",
+  "@durationHoursMinutes": {
+    "description": "Duration in hours and minutes - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{hours} h",
+  "@durationHours": {
+    "description": "Duration in whole hours - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "description": "Duration in minutes - Used in: health_value_formatter.dart",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "unitsTitle": "Unidades",
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
