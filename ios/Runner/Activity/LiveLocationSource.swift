@@ -37,7 +37,7 @@ protocol LiveLocationSource: AnyObject {
 
 /// `LiveLocationSource` backed by `CLLocationUpdate.liveUpdates(.fitness)`.
 ///
-/// Holds a `CLBackgroundActivitySession` while running, which keeps updates
+/// Holds the `RecordingBackgroundActivity` while running, which keeps updates
 /// coming after the app is backgrounded and shows the system location
 /// indicator. If iOS terminates the app while that session is active, it
 /// relaunches the app in the background when updates resume; `AppDelegate`
@@ -49,10 +49,14 @@ protocol LiveLocationSource: AnyObject {
 @MainActor
 final class CoreLocationLiveUpdates: LiveLocationSource {
     private var updatesTask: Task<Void, Never>?
-    private var backgroundSession: CLBackgroundActivitySession?
+    private let backgroundActivity: RecordingBackgroundActivity
     /// The iOS 18 `CLServiceSession`, held untyped because a stored property
     /// cannot be limited to an OS version.
     private var serviceSession: AnyObject?
+
+    init(backgroundActivity: RecordingBackgroundActivity = .shared) {
+        self.backgroundActivity = backgroundActivity
+    }
 
     var isRunning: Bool {
         return updatesTask != nil
@@ -65,7 +69,7 @@ final class CoreLocationLiveUpdates: LiveLocationSource {
         guard updatesTask == nil else {
             return
         }
-        backgroundSession = CLBackgroundActivitySession()
+        backgroundActivity.hold(for: .recording)
         if #available(iOS 18.0, *) {
             serviceSession = CLServiceSession(
                 authorization: .whenInUse,
@@ -107,8 +111,7 @@ final class CoreLocationLiveUpdates: LiveLocationSource {
     func stop() {
         updatesTask?.cancel()
         updatesTask = nil
-        backgroundSession?.invalidate()
-        backgroundSession = nil
+        backgroundActivity.release(for: .recording)
         if #available(iOS 18.0, *) {
             (serviceSession as? CLServiceSession)?.invalidate()
         }

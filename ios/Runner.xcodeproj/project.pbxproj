@@ -137,6 +137,7 @@
 		1C0000000000000000000012 /* ActivityRecorderPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0000000000000000000011 /* ActivityRecorderPipeline.swift */; };
 		1C0000000000000000000014 /* CoreLocationActivityRecorder+Authorization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0000000000000000000013 /* CoreLocationActivityRecorder+Authorization.swift */; };
 		1A0000000000000000000051 /* StartCountdownWarmUp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000050 /* StartCountdownWarmUp.swift */; };
+		1A0000000000000000000061 /* RecordingBackgroundActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000060 /* RecordingBackgroundActivity.swift */; };
 		5A0000000000000000000002 /* MovementAutoPauseDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C8 /* MovementAutoPauseDetector.swift */; };
 		5A0000000000000000000010 /* AnnouncementThresholdCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */; };
 		5A0000000000000000000003 /* MovementSample+Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0000000000000000000001 /* MovementSample+Location.swift */; };
@@ -387,6 +388,7 @@
 		1A0000000000000000000006 /* EndurainLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = EndurainLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A0000000000000000000040 /* WorkoutLiveActivityTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutLiveActivityTests.swift; sourceTree = "<group>"; };
 		1A0000000000000000000050 /* StartCountdownWarmUp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/StartCountdownWarmUp.swift; sourceTree = "<group>"; };
+		1A0000000000000000000060 /* RecordingBackgroundActivity.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/RecordingBackgroundActivity.swift; sourceTree = "<group>"; };
 		5A0000000000000000000001 /* MovementSample+Location.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Activity/MovementSample+Location.swift"; sourceTree = "<group>"; };
 		5A0000000000000000000005 /* WorkoutAutoPause.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutAutoPause.swift; sourceTree = "<group>"; };
 		5A0000000000000000000007 /* WorkoutAutoPauseTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutAutoPauseTests.swift; sourceTree = "<group>"; };
@@ -593,6 +595,7 @@
 				2A0000000000000000000001 /* RecorderSessionCommands.swift */,
 				AA00000000000000000000E1 /* LiveLocationSource.swift */,
 				1A0000000000000000000050 /* StartCountdownWarmUp.swift */,
+				1A0000000000000000000060 /* RecordingBackgroundActivity.swift */,
 				1C0000000000000000000013 /* CoreLocationActivityRecorder+Authorization.swift */,
 				1C0000000000000000000011 /* ActivityRecorderPipeline.swift */,
 				AA00000000000000000000F5 /* CoreLocationActivityRecorder+AutoPause.swift */,
@@ -1090,6 +1093,7 @@
 				2A0000000000000000000002 /* RecorderSessionCommands.swift in Sources */,
 				AA00000000000000000000E2 /* LiveLocationSource.swift in Sources */,
 				1A0000000000000000000051 /* StartCountdownWarmUp.swift in Sources */,
+				1A0000000000000000000061 /* RecordingBackgroundActivity.swift in Sources */,
 				1C0000000000000000000014 /* CoreLocationActivityRecorder+Authorization.swift in Sources */,
 				1C0000000000000000000012 /* ActivityRecorderPipeline.swift in Sources */,
 				AA00000000000000000000F6 /* CoreLocationActivityRecorder+AutoPause.swift in Sources */,

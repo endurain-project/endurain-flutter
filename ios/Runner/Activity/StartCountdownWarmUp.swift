@@ -16,6 +16,10 @@ import Foundation
 /// usually is, and the app can then be suspended mid-countdown. Automatic
 /// pausing is turned off here, so updates keep the app running.
 ///
+/// Holds the `RecordingBackgroundActivity` from the start, while the user is
+/// still looking at the app, so that the recording has an active session to go
+/// on with when the countdown ends on a locked phone.
+///
 /// A safety timeout ends a warm-up nobody ended, so it cannot keep location
 /// running in the background; see `timeoutSeconds`.
 @MainActor
@@ -26,15 +30,18 @@ final class StartCountdownWarmUp: NSObject, CLLocationManagerDelegate {
     private static let marginSeconds = 60
 
     private let manager: CLLocationManager
+    private let backgroundActivity: RecordingBackgroundActivity
     private let sleep: (Duration) async throws -> Void
     private var isRunning = false
     private var timeout: Task<Void, Never>?
 
     init(
         manager: CLLocationManager = CLLocationManager(),
+        backgroundActivity: RecordingBackgroundActivity = .shared,
         sleep: @escaping (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.manager = manager
+        self.backgroundActivity = backgroundActivity
         self.sleep = sleep
         super.init()
         manager.delegate = self
@@ -61,6 +68,7 @@ final class StartCountdownWarmUp: NSObject, CLLocationManagerDelegate {
         guard status == .authorizedAlways || status == .authorizedWhenInUse else {
             return
         }
+        backgroundActivity.hold(for: .warmUp)
         manager.applyFitnessConfiguration(distanceFilter: kCLDistanceFilterNone)
         manager.pausesLocationUpdatesAutomatically = false
         manager.allowsBackgroundLocationUpdates = true
@@ -88,6 +96,7 @@ final class StartCountdownWarmUp: NSObject, CLLocationManagerDelegate {
         timeout = nil
         manager.stopUpdatingLocation()
         manager.allowsBackgroundLocationUpdates = false
+        backgroundActivity.release(for: .warmUp)
     }
 
     nonisolated func locationManager(

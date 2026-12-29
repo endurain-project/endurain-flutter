@@ -9,12 +9,21 @@ import XCTest
 final class StartCountdownWarmUpTests: XCTestCase {
   private var manager: WarmUpLocationManager!
   private var clock: ManualSleep!
+  private var backgroundActivity: RecordingBackgroundActivity!
   private var warmUp: StartCountdownWarmUp!
+  /// How many background activity sessions began and ended.
+  private var sessionsBegun = 0
+  private var sessionsEnded = 0
 
   override func setUp() async throws {
     manager = WarmUpLocationManager()
     clock = ManualSleep()
-    warmUp = StartCountdownWarmUp(manager: manager, sleep: clock.sleep)
+    backgroundActivity = RecordingBackgroundActivity { [unowned self] in
+      self.sessionsBegun += 1
+      return { self.sessionsEnded += 1 }
+    }
+    warmUp = StartCountdownWarmUp(
+      manager: manager, backgroundActivity: backgroundActivity, sleep: clock.sleep)
   }
 
   override func tearDown() async throws {
@@ -68,6 +77,52 @@ final class StartCountdownWarmUpTests: XCTestCase {
     await fulfillment(of: [stopped], timeout: 5)
   }
 
+  /// A session begun when the countdown ends would not become active on a
+  /// locked phone.
+  func testTheRecordingGoesOnWithTheSessionOfTheWarmUp() {
+    warmUp.begin(countdownSeconds: 10)
+    XCTAssertEqual(sessionsBegun, 1)
+
+    backgroundActivity.hold(for: .recording)
+    warmUp.end()
+
+    XCTAssertEqual(sessionsBegun, 1)
+    XCTAssertEqual(sessionsEnded, 0)
+
+    backgroundActivity.release(for: .recording)
+    XCTAssertEqual(sessionsEnded, 1)
+  }
+
+  func testACancelledCountdownEndsItsSession() {
+    warmUp.begin(countdownSeconds: 10)
+
+    warmUp.end()
+    warmUp.end()
+
+    XCTAssertEqual(sessionsBegun, 1)
+    XCTAssertEqual(sessionsEnded, 1)
+  }
+
+  func testAWarmUpWithoutLocationAccessHoldsNoSession() {
+    manager.status = .notDetermined
+
+    warmUp.begin(countdownSeconds: 10)
+
+    XCTAssertFalse(manager.isUpdating)
+    XCTAssertEqual(sessionsBegun, 0)
+  }
+
+  func testARecordingWithoutACountdownBeginsItsOwnSession() {
+    backgroundActivity.hold(for: .recording)
+    XCTAssertEqual(sessionsBegun, 1)
+
+    backgroundActivity.release(for: .recording)
+    backgroundActivity.hold(for: .recording)
+
+    XCTAssertEqual(sessionsBegun, 2)
+    XCTAssertEqual(sessionsEnded, 1)
+  }
+
   func testTheChannelPassesTheCountdownLength() async {
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -90,9 +145,10 @@ final class StartCountdownWarmUpTests: XCTestCase {
 /// Records whether location updates run, without starting any.
 private final class WarmUpLocationManager: CLLocationManager {
   private(set) var isUpdating = false
+  var status = CLAuthorizationStatus.authorizedWhenInUse
   var onStop: (() -> Void)?
 
-  override var authorizationStatus: CLAuthorizationStatus { .authorizedWhenInUse }
+  override var authorizationStatus: CLAuthorizationStatus { status }
   override func startUpdatingLocation() { isUpdating = true }
   override func stopUpdatingLocation() {
     isUpdating = false
