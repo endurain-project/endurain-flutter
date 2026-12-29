@@ -1,7 +1,6 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/date_time_formatting.dart';
 import 'package:endurain/core/utils/error_localizations.dart';
-import 'package:endurain/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:endurain/features/activity/models/local_activity_record.dart';
 import 'package:endurain/features/activity/widgets/activity_average_pace_or_speed.dart';
 import 'package:endurain/features/activity/widgets/activity_stats_formatter_scope.dart';
@@ -16,11 +15,13 @@ class ActivityDetailsSummary extends StatelessWidget {
   const ActivityDetailsSummary({
     super.key,
     required this.record,
-    required this.controller,
+    required this.hasFile,
   });
 
   final LocalActivityRecord record;
-  final LocalActivityHistoryController controller;
+
+  /// Whether the activity file is on the phone.
+  final Future<bool> hasFile;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +92,7 @@ class ActivityDetailsSummary extends StatelessWidget {
           subtitle: _uploadStatusDetails(context, l10n, record),
         ),
         FutureBuilder<bool>(
-          future: controller.hasActivityFile(record),
+          future: hasFile,
           builder: (context, snapshot) {
             final hasActivityFile = snapshot.data ?? false;
             return AdaptiveListTile(

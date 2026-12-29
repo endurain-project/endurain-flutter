@@ -210,6 +210,30 @@ void main() {
       expect(find.text(_l10n.activityHistoryFileMissing), findsOneWidget);
     });
 
+    testWidgets('looks for the file once each time the record is read', (
+      tester,
+    ) async {
+      final controller = _FileCheckController(record: _baseRecord);
+      addTearDown(controller.dispose);
+      await _pumpDetails(tester, controller);
+      expect(controller.fileChecks, 1);
+
+      controller.notifyListeners();
+      await tester.pumpAndSettle();
+      expect(controller.fileChecks, 1);
+
+      // Read again after its file was deleted, with nothing else changed.
+      controller
+        ..hasFile = false
+        ..current = _baseRecord.copyWith()
+        ..notifyListeners();
+      await tester.pumpAndSettle();
+
+      expect(controller.fileChecks, 2);
+      expect(find.text(_l10n.activityHistoryFileMissing), findsOneWidget);
+      expect(find.text(_l10n.activityExportFile), findsNothing);
+    });
+
     testWidgets('shows max speed and elevation gain when present', (
       tester,
     ) async {
@@ -570,6 +594,23 @@ class _LoadedController extends LocalActivityHistoryController {
 
   @override
   Future<void> load() async {}
+}
+
+class _FileCheckController extends _LoadedController {
+  _FileCheckController({required super.record}) : current = record;
+
+  LocalActivityRecord current;
+  bool hasFile = true;
+  int fileChecks = 0;
+
+  @override
+  LocalActivityRecord? recordById(String id) => current;
+
+  @override
+  Future<bool> hasActivityFile(LocalActivityRecord r) async {
+    fileChecks++;
+    return hasFile;
+  }
 }
 
 class _DeletableController extends _LoadedController {
