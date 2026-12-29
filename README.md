@@ -230,7 +230,7 @@ On iOS, the Runner target requires the HealthKit capability
 (`com.apple.developer.healthkit.background-delivery`, which the App ID's
 provisioning profile must include), `NSHealthShareUsageDescription`, and
 `NSHealthUpdateUsageDescription` (the iPhone and the Apple Watch app both
-request share access, see below). Background delivery lets HealthKit wake the
+request write access, see below). Background delivery lets HealthKit wake the
 app when a workout or workout route is saved, so automatic import runs without
 the app being opened. HealthKit may save an outdoor workout's route after the
 workout itself, so automatic import leaves a workout without a route that
@@ -239,27 +239,33 @@ by then, a later pass imports it as TCX. To run that pass without the app being
 opened, the Runner lists the `fetch` background mode and the
 `com.endurain.endurain.health-import` task in `BGTaskSchedulerPermittedIdentifiers`:
 a background app refresh is requested for when the hold ends, and iOS decides
-when it actually runs. For Health sync, Endurain requests read access
-to:
+when it actually runs. For Health sync, Endurain reads:
 
 - Workouts, to discover activity sessions and their start/end times.
 - Workout routes, to build the GPX track of a workout that has one.
 - Heart rate, to attach available samples to GPX track points, or to the TCX of a workout without a route.
 
-Three other features request HealthKit share access, outside Health sync:
+Three other features use HealthKit, outside Health sync:
 
-- On iOS 26 and newer, the iPhone requests share access for workouts to run a
-  temporary `HKWorkoutSession` that receives live heart rate (for example from
-  AirPods Pro 3) during a recording. The session is always discarded, never
-  saved to Health.
-- The Apple Watch app saves each recorded workout and its route to Health, and
-  requests share access for workouts, routes, distance and active energy. It
-  also requests read access for the heart rate, distance and active and
-  resting energy its workout screens show.
+- On iOS 26 and newer, the iPhone runs a temporary `HKWorkoutSession` that
+  receives live heart rate (for example from AirPods Pro 3) during a recording.
+  This needs write access for workouts, but the session is always discarded,
+  never saved to Health.
+- The Apple Watch app saves each recorded workout to Health with its route,
+  distance, heart rate and active energy. It also reads the heart rate,
+  distance and active and resting energy its workout screens show.
 - "Save to health" saves each recording made on the iPhone to Health with its
-  route, distance and heart rate, and requests share access for workouts,
-  routes, walking/running and cycling distance, and heart rate once, after the
-  first recording.
+  route, distance and heart rate. When access was never asked for, it asks
+  after the first recording.
+
+The iPhone and Apple Watch apps share one HealthKit authorization, so every
+feature makes the same request, for everything the two apps use:
+
+- Read and write: workouts, workout routes, heart rate, active energy, and
+  distance for walking and running, cycling, swimming and downhill snow sports.
+  On iOS 18 and watchOS 11 or newer, also distance for rowing, paddle sports,
+  cross-country skiing and skating.
+- Read only: resting energy.
 
 HealthKit intentionally does not reveal individual read-grant status, so users
 manage those choices in the Health app or iOS Settings.
