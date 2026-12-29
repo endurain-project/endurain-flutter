@@ -39,5 +39,6 @@ A test asserts an outcome (state the controller exposes, rows read back, widgets
 flutter test test/features/<feature>          # one area
 flutter test test/architecture                # the guards
 flutter test --coverage && .github/scripts/check_coverage.sh
-flutter test integration_test                 # needs a running emulator or simulator
+# On a running emulator or simulator; erases the app's data there
+.github/scripts/run_device_tests.sh android <emulator id>   # or: ios <simulator UDID>
 ```

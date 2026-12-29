@@ -17,6 +17,7 @@ on:
       - "pubspec.lock"
       - ".github/workflows/integration.yml"
       - ".github/actions/**"
+      - ".github/scripts/run_device_tests.sh"
 
 env:
   # Source of truth: .flutter-version (checked by ci.yml).
@@ -79,4 +80,4 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: flutter test integration_test
+          script: .github/scripts/run_device_tests.sh android emulator-5554

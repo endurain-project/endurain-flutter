@@ -120,11 +120,13 @@ xcodebuild test -workspace ios/Runner.xcworkspace -scheme EndurainWatch \
 
 On-device smoke tests (the `Integration` workflow runs them on an Android
 emulator for changes to `lib/`, `android/` or `integration_test/`; the iOS ones
-run in the iOS workflow). Start an emulator or simulator,
-then:
+run in the iOS workflow). The script gives the app location access and moves the
+device, which the recording tests need. The tests erase the app's data on that
+device and uninstall the app. Start an emulator or simulator, then:
 
 ```bash
-flutter test integration_test
+.github/scripts/run_device_tests.sh android <emulator id from `adb devices`>
+.github/scripts/run_device_tests.sh ios <simulator UDID from `xcrun simctl list devices booted`>
 ```
 
 ## Getting Started
