@@ -195,6 +195,7 @@ export 'package:endurain/features/activity/services/recording_live_activity_adap
 export 'package:endurain/features/activity/services/recording_live_activity_publisher.dart';
 export 'package:endurain/features/activity/services/recording_permission_gate.dart';
 export 'package:endurain/features/activity/services/recording_point_batcher.dart';
+export 'package:endurain/features/activity/services/recording_sensor_handoff.dart';
 export 'package:endurain/features/activity/services/recording_sensor_session.dart';
 export 'package:endurain/features/activity/services/recording_session_recovery.dart';
 export 'package:endurain/features/activity/services/recording_start_sequence.dart';

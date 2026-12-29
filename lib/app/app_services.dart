@@ -30,7 +30,7 @@ import 'package:flutter/foundation.dart';
 /// a contributor changing one feature does not touch the others. The two
 /// cross-feature back-edges are resolved here rather than inside a module:
 /// - sensors ↔ activity: [SensorsModule] receives a `canAutoReconnect` gate
-///   backed by [ActivityModule.canAutoReconnectSensors]; the closure is lazy,
+///   backed by [ActivityModule.sensorHandoff]; the closure is lazy,
 ///   so either module can be built first.
 /// - activity → health: the local-history controller's default health-import
 ///   cleanup is injected here (see [createLocalActivityHistoryController]).
@@ -57,7 +57,7 @@ class AppServices {
   // in either order without a cycle.
   late final SensorsModule _sensors = SensorsModule(
     infra: _infra,
-    canAutoReconnect: () => _activity.canAutoReconnectSensors(),
+    canAutoReconnect: () => _activity.sensorHandoff.canReconnectSensors,
   );
   late final ActivityModule _activity = ActivityModule(
     infra: _infra,
