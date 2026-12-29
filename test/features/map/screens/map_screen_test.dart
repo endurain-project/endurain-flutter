@@ -15,6 +15,7 @@ import 'package:endurain/features/activity/models/activity_recording_state.dart'
 import 'package:endurain/features/activity/models/activity_type.dart';
 import 'package:endurain/features/activity/models/audio_announcement_settings.dart';
 import 'package:endurain/features/activity/models/favorite_activity_types.dart';
+import 'package:endurain/features/activity/models/recorded_track.dart';
 import 'package:endurain/features/activity/models/split_settings.dart';
 import 'package:endurain/features/activity/repositories/start_countdown_settings_repository.dart';
 import 'package:endurain/features/activity/services/activity_recording_service.dart';
@@ -598,12 +599,68 @@ void main() {
       platform.addPosition(testPosition(latitude: 41.31, longitude: -8.81));
       await tester.pump();
 
-      final layer = tester.widget<PolylineLayer>(find.byType(PolylineLayer));
+      final polylines = [
+        for (final layer in _routeLayers(tester)) ...layer.polylines,
+      ];
       // Two separate segments render as two polylines; the paused gap is never
       // bridged with a fake straight line.
-      expect(layer.polylines, hasLength(2));
-      expect(layer.polylines.first.points, hasLength(2));
-      expect(layer.polylines.last.points, hasLength(2));
+      expect(polylines, hasLength(2));
+      expect(polylines.first.points, hasLength(2));
+      expect(polylines.last.points, hasLength(2));
+
+      activityController.dispose();
+      mapController.dispose();
+      await platform.close();
+    });
+
+    testWidgets('a new point redraws only the open end of the route', (
+      tester,
+    ) async {
+      final platform = FakeLocationPlatformAdapter(
+        currentPosition: testPosition(latitude: 41.1579, longitude: -8.6291),
+      );
+      final mapController = await _mapController(platform);
+      final activityController = _activityController(platform);
+
+      await tester.pumpWidget(
+        _MapTestApp(
+          child: MapScreen(
+            urlLauncher: const UrlLauncherService(),
+            recordingOverlayBuilder: _defaultOverlay,
+            controller: mapController,
+            activityController: activityController,
+          ),
+        ),
+      );
+      await _pumpMapFrame(tester);
+
+      await activityController.start(ActivityType.run);
+      // One full chunk, then two points of the next one.
+      for (var i = 0; i < RecordedTrack.routeChunkLength + 1; i++) {
+        platform.addPosition(
+          testPosition(latitude: 41.1 + i * 0.0001, longitude: -8.6),
+        );
+      }
+      await tester.pump();
+      await tester.pump();
+
+      final before = _routeLayers(tester);
+      expect(before, hasLength(2));
+      expect(
+        before.first.polylines.single.points,
+        hasLength(RecordedTrack.routeChunkLength),
+      );
+      expect(before.last.polylines.single.points, hasLength(2));
+
+      platform.addPosition(testPosition(latitude: 41.2, longitude: -8.6));
+      await tester.pump();
+      await tester.pump();
+
+      final after = _routeLayers(tester);
+      // flutter_map projects every line of a layer again when its widget
+      // changes, so the finished part must keep the same widget.
+      expect(after.first, same(before.first));
+      expect(after.last.polylines.single.points, hasLength(3));
 
       activityController.dispose();
       mapController.dispose();
@@ -1467,6 +1524,10 @@ class _MapTestApp extends TestMaterialApp {
   );
   return (service: service, adapter: adapter);
 }
+
+/// The route's layers, in drawing order.
+List<PolylineLayer> _routeLayers(WidgetTester tester) =>
+    tester.widgetList<PolylineLayer>(find.byType(PolylineLayer)).toList();
 
 Future<void> _pumpMapFrame(WidgetTester tester) async {
   await tester.pump();
