@@ -308,6 +308,27 @@ final class ActivityRecorderChannelPersistenceTests: XCTestCase {
     XCTAssertEqual(secondEvents, [])
   }
 
+  func testTheSessionIsWrittenThroughTheFlushedTemporaryFile() async throws {
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent(UUID().uuidString, isDirectory: true)
+    addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+    // What a power loss during an earlier write leaves behind.
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    try Data("{".utf8).write(to: directory.appendingPathComponent("session.json.tmp"))
+    let store = ActiveActivityStore(activeDirectory: directory)
+
+    try await store.saveSession(ActiveActivitySessionData(
+      localSessionId: "flushed_session",
+      activityType: "run",
+      status: ActiveActivitySessionData.statusPaused,
+      startedAt: IsoTime.nowUtc()
+    ))
+
+    XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path), ["session.json"])
+    let stored = await ActiveActivityStore(activeDirectory: directory).loadSession()
+    XCTAssertEqual(stored?.localSessionId, "flushed_session")
+  }
+
   private func assertFailedWrite(method: String, initialStatus: String? = nil) async throws {
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)

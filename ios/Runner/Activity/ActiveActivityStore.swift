@@ -61,7 +61,7 @@ actor ActiveActivityStore {
             try FileManager.default.removeItem(at: url)
         },
         sessionWriter: @escaping @Sendable (Data, URL) throws -> Void = { data, url in
-            try data.write(to: url, options: .atomic)
+            try writeFileAtomically(data, to: url)
         }
     ) {
         let directory = activeDirectory
