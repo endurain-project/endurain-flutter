@@ -11,8 +11,9 @@ import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Runs test/fixtures/recording_notification_vectors.json, which the Android
-/// RecordingNotificationVectorsTest.kt also reads, so the notification shows
-/// the same distance and speed with and without Flutter.
+/// RecordingNotificationVectorsTest.kt and the iPhone
+/// NativeSharedVectorsTests.swift also read, so the notification and the Live
+/// Activity show the same distance and speed with and without Flutter.
 void main() {
   final json = jsonDecode(
     File('test/fixtures/recording_notification_vectors.json')

@@ -79,6 +79,10 @@ final class CoreLocationActivityRecorder:
     /// after its failure was reported to Flutter.
     var onInterrupted: (() -> Void)?
 
+    /// Called with the stored session once `resumeAfterRelaunch` is done with
+    /// it, before `onSessionChange` reports it. Points queue behind it.
+    var onRelaunched: ((ActiveActivitySessionData?) async -> Void)?
+
     /// Key of the purpose string under
     /// `NSLocationTemporaryUsageDescriptionDictionary` in Info.plist.
     static let fullAccuracyPurposeKey = "EndurainActivityRecording"
@@ -182,7 +186,9 @@ final class CoreLocationActivityRecorder:
             if needsResume {
                 _ = await recover(snapshot)
             }
-            pipeline.onSessionChange?(await store.loadSession())
+            let session = await store.loadSession()
+            await onRelaunched?(session)
+            pipeline.onSessionChange?(session)
             if needsResume, !isCollecting {
                 onInterrupted?()
             }
@@ -434,6 +440,7 @@ final class CoreLocationActivityRecorder:
             pointOffset: nextPointOffset
         )
         nextPointOffset += 1
+        pipeline.onPointStored?(point)
         await announcements.announce(
             point, atMillis: effectiveMillis, isNewSegment: isNewSegment, session: session
         )

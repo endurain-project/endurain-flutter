@@ -1,10 +1,11 @@
-/// What the Android recorder needs to go on counting and formatting the
-/// distance and pace or speed of a recording as the recording screen does,
-/// once the app was swiped away and Flutter no longer runs.
+/// What the native recorders need to go on counting and formatting the
+/// distance and pace or speed of a recording as the recording screen does
+/// while Flutter does not run: on Android once the app was swiped away, on the
+/// iPhone after iOS relaunched the app in the background.
 ///
 /// The unit templates are localized and still hold the value placeholder. The
 /// separators are sent instead of the locale, so the numbers do not depend on
-/// the locale data of the phone's Android version.
+/// the locale data of the phone's system version.
 class RecordingMetricsFormat {
   const RecordingMetricsFormat({
     required this.maxSpeedMetersPerSecond,

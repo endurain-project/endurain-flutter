@@ -39,8 +39,8 @@ class RecordingLiveActivityContent {
   /// app stopped refreshing it, for example after it was closed.
   final String staleLabel;
 
-  /// How the Android recorder keeps the distance and pace or speed going
-  /// without Flutter. The iPhone recorder stops with the app and ignores it.
+  /// How the native recorder keeps the distance and pace or speed going
+  /// without Flutter.
   final RecordingMetricsFormat metricsFormat;
 
   /// The `updateLiveActivity` method-channel arguments, without the payload

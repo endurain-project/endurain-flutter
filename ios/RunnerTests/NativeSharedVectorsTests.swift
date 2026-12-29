@@ -441,6 +441,75 @@ final class NativeSharedVectorsTests: XCTestCase {
     XCTAssertEqual(metrics.title, "Run")
     XCTAssertEqual(metrics.distanceValue, "5.20 km")
     XCTAssertEqual(metrics.speedValue, "5:12 min/km")
+    let format = try XCTUnwrap(metrics.format)
+    XCTAssertEqual(format.distance(5_200), metrics.distanceValue)
+    XCTAssertEqual(format.paceOrSpeed(1_000.0 / 312), metrics.speedValue)
+  }
+
+  private func metricsFormat(
+    imperial: Bool,
+    showsPace: Bool = true,
+    decimalSeparator: String = ".",
+    groupingSeparator: String = ","
+  ) -> WorkoutActivityAttributes.MetricsFormat {
+    return WorkoutActivityAttributes.MetricsFormat(
+      maxSpeedMetersPerSecond: 12,
+      showsPace: showsPace,
+      useImperialUnits: imperial,
+      decimalSeparator: decimalSeparator,
+      groupingSeparator: groupingSeparator,
+      shortDistanceTemplate: imperial ? "{value} ft" : "{value} m",
+      longDistanceTemplate: imperial ? "{value} mi" : "{value} km",
+      speedTemplate: "{value}"
+    )
+  }
+
+  func testRecordingTrackMeterVectors() throws {
+    let vectors = try load("recording_notification_vectors.json")
+    let tolerance = double(vectors["tolerance"])
+    for vector in try array(vectors, "track") {
+      var meter = RecordingTrackMeter(maxSpeedMetersPerSecond: double(vector["maxSpeedMetersPerSecond"]))
+      XCTAssertNil(meter.speedMetersPerSecond)
+      for (index, fix) in try array(vector, "fixes").enumerated() {
+        let name = "\(vector["name"] ?? ""), fix \(index)"
+        meter.add(
+          latitude: double(fix["latitude"]),
+          longitude: double(fix["longitude"]),
+          timeMillis: try XCTUnwrap(fix["timeMillis"] as? NSNumber).int64Value,
+          segmentIndex: int(fix["segmentIndex"])
+        )
+        XCTAssertEqual(meter.distanceMeters, double(fix["distanceMeters"]), accuracy: tolerance, name)
+        let speed = try XCTUnwrap(meter.speedMetersPerSecond, name)
+        XCTAssertEqual(speed, double(fix["speedMetersPerSecond"]), accuracy: tolerance, name)
+      }
+    }
+  }
+
+  func testRecordingDistanceFormatVectors() throws {
+    for vector in try array(try load("recording_notification_vectors.json"), "distance") {
+      let format = metricsFormat(
+        imperial: try XCTUnwrap(vector["useImperialUnits"] as? Bool),
+        decimalSeparator: try XCTUnwrap(vector["decimalSeparator"] as? String),
+        groupingSeparator: try XCTUnwrap(vector["groupingSeparator"] as? String)
+      )
+      XCTAssertEqual(
+        format.distance(double(vector["meters"])), vector["expected"] as? String, "\(vector["name"] ?? "")")
+    }
+  }
+
+  func testRecordingPaceAndSpeedFormatVectors() throws {
+    let vectors = try load("pace_speed_vectors.json")
+    for key in ["pace", "speed"] {
+      for vector in try array(vectors, key) {
+        let format = metricsFormat(
+          imperial: try XCTUnwrap(vector["imperial"] as? Bool), showsPace: key == "pace")
+        XCTAssertEqual(
+          format.paceOrSpeed(optionalDouble(vector["metersPerSecond"])),
+          optionalString(vector["expected"]) ?? "-",
+          "\(key): \(vector["name"] ?? "")"
+        )
+      }
+    }
   }
 
   @MainActor

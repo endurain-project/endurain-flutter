@@ -562,9 +562,17 @@ final class ActivityRecordingRecoveryTests: XCTestCase {
     let recorder = makeRecorder(store, source: source)
     var changes: [String?] = []
     recorder.pipeline.onSessionChange = { changes.append($0?.status) }
+    var changesBeforeRelaunched: Int?
+    recorder.onRelaunched = {
+      XCTAssertEqual($0?.localSessionId, "existing_session")
+      changesBeforeRelaunched = changes.count
+    }
 
     await recorder.resumeAfterRelaunch().value
 
+    // Before the stored session is reported, so the Live Activity counted the
+    // recording by then.
+    XCTAssertEqual(changesBeforeRelaunched, 1)
     XCTAssertTrue(source.isRunning)
     XCTAssertTrue(recorder.isCollecting)
     // The recovered session's save, then the stored session for the Live

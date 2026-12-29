@@ -122,6 +122,11 @@ final class ActivityRecorderPipelineTests: XCTestCase {
       let content = (try? String(contentsOf: pointsFile, encoding: .utf8)) ?? ""
       storedLinesAtEvent.append(content.split(separator: "\n").count)
     }
+    var storedLinesAtPoint: [Int] = []
+    recorder.pipeline.onPointStored = { _ in
+      let content = (try? String(contentsOf: pointsFile, encoding: .utf8)) ?? ""
+      storedLinesAtPoint.append(content.split(separator: "\n").count)
+    }
     let started = await recorder.startCollection()
     XCTAssertTrue(started)
     let now = Date()
@@ -134,6 +139,7 @@ final class ActivityRecorderPipelineTests: XCTestCase {
 
     XCTAssertEqual(offsets, [0, 1, 2])
     XCTAssertEqual(storedLinesAtEvent, [1, 2, 3])
+    XCTAssertEqual(storedLinesAtPoint, [1, 2, 3])
   }
 
   func testAHealthKitReadingIsReportedOnceStoredAndOnlyWhileRecording() async throws {

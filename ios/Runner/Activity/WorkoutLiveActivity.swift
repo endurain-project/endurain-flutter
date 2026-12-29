@@ -9,7 +9,8 @@ import os
 /// through `sessionDidChange`, so the elapsed time and the paused state stay right
 /// even while Flutter is not running. The distance and pace or speed come from
 /// Flutter (`updateMetrics`), already formatted the way the recording screen
-/// shows them. The activity starts with the first metrics of a recording,
+/// shows them, or from a `LiveActivityCounter` after a relaunch, until Flutter
+/// is back. The activity starts with the first metrics of a recording,
 /// which arrive while the app is in front, and ends when the recording is
 /// stopped or discarded.
 ///
@@ -28,6 +29,14 @@ final class WorkoutLiveActivity {
     /// The latest metrics Flutter sent, and the session they belong to.
     private var metrics: WorkoutActivityAttributes.Metrics?
     private var metricsSessionId: String?
+
+    /// Counts the recording after a relaunch; nil once Flutter sends its metrics.
+    private var counter: LiveActivityCounter?
+
+    /// The session last reported, and the update that clears the speed when no
+    /// point follows the last one; both only used with [counter].
+    private var lastSession: ActiveActivitySessionData?
+    private var speedTimeoutTask: Task<Void, Never>?
 
     /// The state this process last asked of each activity, by ID. A new
     /// state is compared with this rather than with the one shown, which lags
@@ -55,7 +64,48 @@ final class WorkoutLiveActivity {
         }
         self.metrics = metrics
         metricsSessionId = localSessionId
+        stopCounting()
         sessionDidChange(session)
+    }
+
+    /// Takes over from Flutter after a relaunch: goes on from the points of
+    /// [session] in [store], when an activity shows it.
+    func countAfterRelaunch(_ session: ActiveActivitySessionData?, store: ActiveActivityStore) async {
+        guard let session,
+              let shown = Activity<WorkoutActivityAttributes>.activities
+                  .first(where: { $0.attributes.localSessionId == session.localSessionId })
+        else {
+            return
+        }
+        let counter = LiveActivityCounter(
+            localSessionId: session.localSessionId,
+            sent: shown.content.state.metrics
+        )
+        await counter.countStoredPoints(in: store)
+        self.counter = counter
+    }
+
+    /// Counts [point], which was just stored, while Flutter does not.
+    func pointStored(_ point: RecordedActivityPointData) {
+        guard let counter, let session = lastSession else {
+            return
+        }
+        counter.pointStored(point, now: Date())
+        sessionDidChange(session)
+        speedTimeoutTask?.cancel()
+        speedTimeoutTask = Task { [weak self] in
+            guard (try? await Task.sleep(for: .seconds(LiveActivityCounter.speedTimeout))) != nil,
+                  let self, let session = self.lastSession else {
+                return
+            }
+            self.sessionDidChange(session)
+        }
+    }
+
+    private func stopCounting() {
+        counter = nil
+        speedTimeoutTask?.cancel()
+        speedTimeoutTask = nil
     }
 
     /// Brings the Live Activity in line with [session]: ends it when there is
@@ -64,6 +114,13 @@ final class WorkoutLiveActivity {
     /// any other recording.
     func sessionDidChange(_ session: ActiveActivitySessionData?) {
         defer { keepRefreshing() }
+        lastSession = session
+        if session?.localSessionId != counter?.localSessionId {
+            stopCounting()
+        }
+        if session?.status != ActiveActivitySessionData.statusRecording {
+            counter?.paused()
+        }
         let activities = Activity<WorkoutActivityAttributes>.activities
         guard let session, session.status != ActiveActivitySessionData.statusCompleted else {
             end(activities)
@@ -73,7 +130,7 @@ final class WorkoutLiveActivity {
         end(activities.filter { $0.id != current?.id })
         // After a relaunch only the activity itself still holds the metrics.
         let latestMetrics = metricsSessionId == session.localSessionId ? metrics : nil
-        guard let metrics = latestMetrics ?? current?.content.state.metrics else {
+        guard let metrics = latestMetrics ?? counter?.metrics(now: Date()) ?? current?.content.state.metrics else {
             return
         }
         let state = Self.contentState(
@@ -219,7 +276,10 @@ extension WorkoutActivityAttributes.Metrics {
             let speedLabel = arguments?["speedLabel"] as? String,
             let speedValue = arguments?["speedValue"] as? String,
             let pausedLabel = arguments?["pausedLabel"] as? String,
-            let staleLabel = arguments?["staleLabel"] as? String
+            let staleLabel = arguments?["staleLabel"] as? String,
+            let format = WorkoutActivityAttributes.MetricsFormat(
+                channelArguments: arguments?["metricsFormat"] as? [String: Any]
+            )
         else {
             return nil
         }
@@ -230,7 +290,8 @@ extension WorkoutActivityAttributes.Metrics {
             speedLabel: speedLabel,
             speedValue: speedValue,
             pausedLabel: pausedLabel,
-            staleLabel: staleLabel
+            staleLabel: staleLabel,
+            format: format
         )
     }
 }
