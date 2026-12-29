@@ -232,7 +232,7 @@
   "activityRetainUploadedFiles": "Διατήρηση μεταφορτωμένων αρχείων δραστηριότητας",
   "activityRetainUploadedFilesSubtitle": "Αποθηκεύει τα ολοκληρωμένα αρχεία δραστηριότητας στον ιδιωτικό χώρο αποθήκευσης της εφαρμογής μετά τη μεταφόρτωση.",
   "activityAutoPauseTitle": "Αυτόματη παύση",
-  "activityAutoPauseSubtitle": "Παύση αυτόματα όταν σταματήσετε να κινείστε",
+  "activityAutoPauseSubtitle": "Αυτόματη παύση όταν σταματήσετε να κινείστε",
   "activityAutoPauseToggleLabel": "Αυτόματη παύση",
   "activityAutoPauseToggleDescription": "Η καταγραφή τίθεται σε παύση αυτόματα όταν σταματήσετε να κινείστε και συνεχίζεται μόλις ξανακινηθείτε.",
   "activityAutoPauseDelayHelperText": "Επιλέξτε πόσο χρόνο χωρίς κίνηση θα περιμένει πριν από την παύση.",
@@ -314,7 +314,7 @@
   "notConfigured": "Δεν έχει ρυθμιστεί",
   "notLoggedIn": "Μη συνδεδεμένος",
   "serverUrl": "URL διακομιστή",
-  "serverUrlHint": "https://example.com",
+  "serverUrlHint": "example.com",
   "loginDiscoveredServer": "Σύνδεση στο {url}",
   "warnHttpServerUrlTitle": "Μη ασφαλής σύνδεση",
   "warnHttpServerUrlMessage": "Αυτό το URL διακομιστή χρησιμοποιεί απλό HTTP. Τα διαπιστευτήρια και τα δεδομένα σας θα μεταδοθούν χωρίς κρυπτογράφηση. Συνεχίστε μόνο αν κατανοείτε και αποδέχεστε τον κίνδυνο.",
@@ -363,7 +363,7 @@
   "errorHealthPermissionDenied": "Απορρίφθηκε η πρόσβαση στα δεδομένα υγείας",
   "errorHealthUnavailable": "Τα δεδομένα υγείας δεν είναι διαθέσιμα σε αυτή τη συσκευή",
   "errorHealthReadFailed": "Δεν ήταν δυνατή η ανάγνωση των δεδομένων υγείας",
-  "errorHealthSaveFailed": "Δεν ήταν δυνατή η αποθήκευση της προπόνησης στην υγεία",
+  "errorHealthSaveFailed": "Δεν ήταν δυνατή η αποθήκευση της προπόνησης στα δεδομένα υγείας",
   "healthSyncSettingsTitle": "Συγχρονισμός υγείας",
   "healthSyncSettingsSubtitle": "Εισαγάγετε προπονήσεις από την πλατφόρμα υγείας σας",
   "healthSyncScreenTitle": "Συγχρονισμός υγείας",
@@ -490,7 +490,7 @@
   "activityStatAvgCadence": "Μέση καντένς",
   "diagnosticsRemoteTitle": "Απομακρυσμένη αναφορά καταρρεύσεων",
   "diagnosticsRemoteEnable": "Αποστολή αναφορών κατάρρευσης",
-  "diagnosticsRemoteEnableSubtitle": "Στείλτε αναφορές κατάρρευσης και σφαλμάτων σε έναν διακομιστή διαγνωστικών. Είναι ανεξάρτητο από τα τοπικά διαγνωστικά; μπορείτε να ενεργοποιήσετε και τα δύο, ένα ή κανένα.",
+  "diagnosticsRemoteEnableSubtitle": "Στείλτε αναφορές κατάρρευσης και σφαλμάτων σε έναν διακομιστή διαγνωστικών. Είναι ανεξάρτητο από τα τοπικά διαγνωστικά· μπορείτε να ενεργοποιήσετε και τα δύο, ένα ή κανένα.",
   "diagnosticsRemoteActive": "Οι αναφορές κατάρρευσης αποστέλλονται",
   "diagnosticsRemoteNeedsServer": "Η απομακρυσμένη αναφορά καταρρεύσεων δεν είναι διαθέσιμη σε αυτήν την έκδοση.",
   "@sectionUnits": "=== UNITS (core/models/measurement_system.dart, features/activity/services/activity_stats_formatter.dart) ===",
@@ -633,7 +633,7 @@
   "@audioAnnouncementsMasterSwitch": {
     "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsMasterSwitchSubtitle": "Εκφωνεί την απόσταση, τον χρόνο, τον ρυθμό ή την ταχύτητά σας κατά την εγγραφή",
+  "audioAnnouncementsMasterSwitchSubtitle": "Εκφωνεί την απόσταση, τον χρόνο, τον ρυθμό ή την ταχύτητά σας κατά την καταγραφή",
   "@audioAnnouncementsMasterSwitchSubtitle": {
     "description": "Master on/off switch subtitle for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
   },

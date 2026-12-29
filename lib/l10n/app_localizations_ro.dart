@@ -289,7 +289,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get errorUnexpectedResponseFormat =>
-      'Serverul a returnat un răspuns neahteptat';
+      'Serverul a returnat un răspuns neașteptat';
 
   @override
   String get errorUnsupportedHttpMethod => 'Metodă HTTP neacceptată';
@@ -891,7 +891,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'Aplicația Wear OS folosește și ea această setare. Pune pauză imediat ce te oprești, fără întârziere. Pauza automată funcționează doar pentru activitățile acceptate de ceas. Un antrenament deja în curs pe ceas păstrează setarea cu care a început.';
+      'Aplicația Wear OS folosește și ea această setare. Pune pauză imediat ce vă opriți, fără întârziere. Pauza automată funcționează doar pentru activitățile acceptate de ceas. Un antrenament deja în curs pe ceas păstrează setarea cu care a început.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
@@ -919,11 +919,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get activityHealthHeartRateQuestionTitle =>
-      'Folosești ritmul cardiac din Apple Health?';
+      'Folosiți ritmul cardiac din Apple Health?';
 
   @override
   String get activityHealthHeartRateQuestionMessage =>
-      'Astfel se înregistrează ritmul cardiac de la dispozitive precum AirPods Pro 3. iOS permite acest lucru doar cât timp Endurain rulează un antrenament, ceea ce încheie orice antrenament în curs din altă aplicație. Poți schimba mai târziu în Setări > Senzori.';
+      'Astfel se înregistrează ritmul cardiac de la dispozitive precum AirPods Pro 3. iOS permite acest lucru doar cât timp Endurain rulează un antrenament, ceea ce încheie orice antrenament în curs din altă aplicație. Puteți schimba acest lucru mai târziu în Setări > Senzori.';
 
   @override
   String get activityHealthHeartRateQuestionAccept => 'Folosește';
@@ -999,7 +999,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get audioAnnouncementsRecordingStarted => 'Înregistrare pornită';
 
   @override
-  String get audioAnnouncementsAutoPaused => 'Înregistrare întreruptă';
+  String get audioAnnouncementsAutoPaused => 'Înregistrare în pauză';
 
   @override
   String get audioAnnouncementsAutoResumed => 'Înregistrare reluată';
@@ -1098,7 +1098,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get mapSemanticsLabel =>
-      'Harta locației tale și a traseului înregistrat';
+      'Harta locației dvs. și a traseului înregistrat';
 
   @override
   String get settingsTab => 'Setări';
@@ -1262,7 +1262,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get serverProtocol => 'Protocol de server';
 
   @override
-  String get serverUrlHint => 'https://exemplu.com';
+  String get serverUrlHint => 'exemplu.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1934,7 +1934,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get recordingScreenSettingsDescription =>
-      'Alege vizualizarea cu care începe o înregistrare nouă. Poți comuta oricând între statistici și hartă; comutarea nu modifică această setare.';
+      'Alegeți vizualizarea cu care începe o înregistrare nouă. Puteți comuta oricând între statistici și hartă; comutarea nu modifică această setare.';
 
   @override
   String get splitSettingsTitle => 'Segmente';
@@ -1956,7 +1956,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get favoriteActivitiesSettingsDescription =>
-      'Aceste patru activități sunt afișate primele când alegi o activitate, în aplicație și pe ceas. Celelalte sunt la Mai multe activități.';
+      'Aceste patru activități sunt afișate primele când alegeți o activitate, în aplicație și pe ceas. Celelalte sunt la Mai multe activități.';
 
   @override
   String favoriteActivitiesSlot(int position) {
@@ -1965,7 +1965,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get audioAnnouncementsSplitNote =>
-      'Anunțurile sunt rostite la finalul fiecărui segment. Setează lungimea în Segmente.';
+      'Anunțurile sunt rostite la finalul fiecărui segment. Setați lungimea în Segmente.';
 
   @override
   String get recordingViewMap => 'Hartă';

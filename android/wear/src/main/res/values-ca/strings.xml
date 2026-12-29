@@ -45,11 +45,11 @@
     <string name="summary_no_route">No s\'ha enregistrat cap ruta GPS. Endurain al telèfon el pujarà sense mapa la propera vegada que s\'obri.</string>
     <string name="waiting_for_phone">Esperant Endurain al telèfon: %1$d</string>
     <string name="waiting_workouts">Entrenaments pendents</string>
-    <string name="waiting_workouts_note">El rellotge els desa fins que Endurain els tingui al telèfon. Toca\'n un per suprimir-lo.</string>
-    <string name="delete_workout_confirm">Vols suprimir aquest entrenament? El telèfon no l\'ha confirmat i es podria perdre per sempre.</string>
+    <string name="waiting_workouts_note">El rellotge els desa fins que Endurain els tingui al telèfon. Toqueu-ne un per suprimir-lo.</string>
+    <string name="delete_workout_confirm">Voleu suprimir aquest entrenament? El telèfon no l\'ha confirmat i es podria perdre per sempre.</string>
     <string name="delete">Suprimeix</string>
     <string name="permissions_needed">Endurain necessita la ubicació precisa per enregistrar un entrenament.</string>
-    <string name="permissions_blocked">La ubicació està desactivada per a Endurain. Activa-la a Configuració per enregistrar entrenaments.</string>
+    <string name="permissions_blocked">La ubicació està desactivada per a Endurain. Activeu-la a Configuració per enregistrar entrenaments.</string>
     <string name="open_settings">Obre la configuració</string>
     <string name="start_failed">No s\'ha pogut iniciar l\'entrenament.</string>
     <string name="workout_stopped">La sessió d\'entrenament s\'ha aturat inesperadament.</string>
@@ -81,8 +81,8 @@
     <string name="auto_pause_unavailable">Pausa automàtica no disponible per a aquesta activitat</string>
     <string name="hr_not_recorded">No es registra la freqüència cardíaca: sense permís</string>
     <string name="distance_not_recorded">No es registren la distància ni la velocitat: sense permís</string>
-    <string name="restore_failed">No s\'ha pogut comprovar l\'entrenament. Toca D\'acord per tornar-ho a provar.</string>
-    <string name="takeover_confirm">Una altra aplicació està enregistrant un entrenament. Si l\'inicies aquí, finalitzarà.</string>
+    <string name="restore_failed">No s\'ha pogut comprovar l\'entrenament. Toqueu D\'acord per tornar-ho a provar.</string>
+    <string name="takeover_confirm">Una altra aplicació està enregistrant un entrenament. Si n\'inicieu un aquí, aquell finalitzarà.</string>
     <string name="takeover_start">Inicia igualment</string>
     <string name="notification_paused">Entrenament en pausa</string>
     <string name="tile_label">Inicia l\'entrenament</string>
@@ -101,7 +101,7 @@
     <string name="not_available">No disponible</string>
     <string name="workout_alert_channel">Alertes d\'entrenament</string>
     <string name="workout_interrupted_title">Entrenament interromput</string>
-    <string name="workout_interrupted_text">Toca per tornar-hi</string>
+    <string name="workout_interrupted_text">Toqueu per tornar-hi</string>
     <string name="workout_ended_early_title">L\'entrenament ha acabat abans d\'hora</string>
     <string name="workout_ended_early_text">S\'ha desat i s\'enviarà al telèfon.</string>
     <string name="split_title">Parcial %1$d</string>

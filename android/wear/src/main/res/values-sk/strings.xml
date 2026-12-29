@@ -64,7 +64,7 @@
     <string name="countdown_setting">Odpočítavanie: %1$s</string>
     <string name="countdown_off">Vypnuté</string>
     <string name="countdown_seconds">%1$d s</string>
-    <string name="countdown_starts_in">Nahrávanie sa začne o</string>
+    <string name="countdown_starts_in">Záznam sa začne o</string>
     <string name="countdown_seconds_left">Zostáva sekúnd: %1$d</string>
     <string name="countdown_start_now">Spustiť hneď</string>
     <string name="distance_km">%1$s km</string>

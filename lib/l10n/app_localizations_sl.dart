@@ -168,7 +168,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get errorHealthSaveFailed =>
-      'Treninga ni bilo mogoče shraniti v zdravje';
+      'Vadbe ni bilo mogoče shraniti med zdravstvene podatke';
 
   @override
   String get errorLoginError => 'Prijava ni mogoča';
@@ -868,14 +868,14 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get activityAutoPauseSubtitle =>
-      'Samodejno prekine, ko se prenehate premikati';
+      'Samodejno začasno ustavi, ko se prenehate premikati';
 
   @override
-  String get activityAutoPauseToggleLabel => 'Samodejno prekini';
+  String get activityAutoPauseToggleLabel => 'Samodejno začasno ustavi';
 
   @override
   String get activityAutoPauseToggleDescription =>
-      'Snemanje se samodejno prekine, ko se prenehate premikati, in nadaljuje, ko se znova začnete premikati.';
+      'Snemanje se samodejno začasno ustavi, ko se prenehate premikati, in nadaljuje, ko se znova začnete premikati.';
 
   @override
   String get activityAutoPauseDelayHelperText =>
@@ -925,10 +925,10 @@ class AppLocalizationsSl extends AppLocalizations {
   String get activityHealthHeartRateQuestionDecline => 'Ne uporabi';
 
   @override
-  String get activityAutoPausedIndicator => 'Samodejno prekinjeno';
+  String get activityAutoPausedIndicator => 'Samodejni premor';
 
   @override
-  String get activityPausedIndicator => 'Prekinjeno';
+  String get activityPausedIndicator => 'Začasno ustavljeno';
 
   @override
   String get activityLiveActivityStale =>
@@ -1254,7 +1254,7 @@ class AppLocalizationsSl extends AppLocalizations {
   String get serverProtocol => 'Protokol';
 
   @override
-  String get serverUrlHint => 'https://primer.com';
+  String get serverUrlHint => 'primer.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1733,7 +1733,7 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get diagnosticsRemoteEnableSubtitle =>
-      'Pošiljaj poročila o zrušitvah in napakah na diagnostični strežnik. To je ločeno od lokalne diagnostike; omogočiš lahko oboje, eno ali nič.';
+      'Pošiljaj poročila o zrušitvah in napakah na diagnostični strežnik. To je ločeno od lokalne diagnostike; omogočite lahko oboje, eno ali nič.';
 
   @override
   String get diagnosticsRemoteActive => 'Poročila o zrušitvah se pošiljajo';

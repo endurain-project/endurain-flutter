@@ -167,7 +167,8 @@ class AppLocalizationsCs extends AppLocalizations {
   String get errorHealthReadFailed => 'Nepodařilo se přečíst zdravotní údaje';
 
   @override
-  String get errorHealthSaveFailed => 'Trénink se nepodařilo uložit do zdraví';
+  String get errorHealthSaveFailed =>
+      'Trénink se nepodařilo uložit do zdravotních údajů';
 
   @override
   String get errorLoginError => 'Nepodařilo se přihlásit';
@@ -874,7 +875,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get activityAutoPauseToggleDescription =>
-      'Nahrávání se pozastaví, když se přestanete pohybovat, a obnoví se, jakmile se znovu začnete pohybovat.';
+      'Záznam se pozastaví, když se přestanete pohybovat, a obnoví se, jakmile se znovu začnete pohybovat.';
 
   @override
   String get activityAutoPauseDelayHelperText =>
@@ -930,21 +931,21 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get activityLiveActivityStale =>
-      'Otevřete Endurain a pokračujte v nahrávání';
+      'Otevřete Endurain a pokračujte v záznamu';
 
   @override
   String get startCountdownSettingsTitle => 'Odpočet před startem';
 
   @override
   String get startCountdownSettingsSubtitle =>
-      'Odpočítávat před zahájením nahrávání';
+      'Odpočítávat před zahájením záznamu';
 
   @override
   String get startCountdownToggleLabel => 'Odpočítávat před startem';
 
   @override
   String get startCountdownToggleDescription =>
-      'Dá vám čas schovat telefon, než začne nahrávání.';
+      'Dá vám čas schovat telefon, než začne záznam.';
 
   @override
   String get startCountdownDurationHelperText =>
@@ -968,10 +969,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get startCountdownVoiceDescription =>
-      'Přečte nahlas poslední sekundy a oznámí, kdy nahrávání začalo.';
+      'Přečte nahlas poslední sekundy a oznámí, kdy záznam začal.';
 
   @override
-  String get activityStartCountdownTitle => 'Nahrávání začne za';
+  String get activityStartCountdownTitle => 'Záznam začne za';
 
   @override
   String activityStartCountdownRemaining(int seconds) {
@@ -987,13 +988,13 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get audioAnnouncementsRecordingStarted => 'Nahrávání zahájeno';
+  String get audioAnnouncementsRecordingStarted => 'Záznam zahájen';
 
   @override
-  String get audioAnnouncementsAutoPaused => 'Nahrávání pozastaveno';
+  String get audioAnnouncementsAutoPaused => 'Záznam pozastaven';
 
   @override
-  String get audioAnnouncementsAutoResumed => 'Nahrávání obnoveno';
+  String get audioAnnouncementsAutoResumed => 'Záznam obnoven';
 
   @override
   String get activityHistoryEmpty =>
@@ -1251,7 +1252,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get serverProtocol => 'Protokol';
 
   @override
-  String get serverUrlHint => 'https://priklad.com';
+  String get serverUrlHint => 'priklad.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1821,7 +1822,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get audioAnnouncementsMasterSwitchSubtitle =>
-      'Během nahrávání nahlas oznamuje vzdálenost, čas, tempo nebo rychlost';
+      'Během záznamu nahlas oznamuje vzdálenost, čas, tempo nebo rychlost';
 
   @override
   String get audioAnnouncementsDuckSwitch =>

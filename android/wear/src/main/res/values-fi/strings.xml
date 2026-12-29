@@ -41,8 +41,8 @@
     <string name="ok">OK</string>
     <string name="saving">Tallennetaan…</string>
     <string name="workout_saved">Harjoitus tallennettu</string>
-    <string name="summary_uploads">Puhelimesi Endurain lataa sen, kun se avataan seuraavan kerran.</string>
-    <string name="summary_no_route">GPS-reittiä ei tallennettu. Puhelimesi Endurain lataa sen ilman karttaa, kun se avataan seuraavan kerran.</string>
+    <string name="summary_uploads">Puhelimesi Endurain lähettää sen palvelimelle, kun se avataan seuraavan kerran.</string>
+    <string name="summary_no_route">GPS-reittiä ei tallennettu. Puhelimesi Endurain lähettää sen palvelimelle ilman karttaa, kun se avataan seuraavan kerran.</string>
     <string name="waiting_for_phone">Odottaa puhelimen Endurainia: %1$d</string>
     <string name="waiting_workouts">Odottavat harjoitukset</string>
     <string name="waiting_workouts_note">Kello säilyttää nämä, kunnes puhelimen Endurain on saanut ne. Poista harjoitus napauttamalla sitä.</string>

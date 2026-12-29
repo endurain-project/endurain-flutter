@@ -31,11 +31,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get invalidUrl => 'Anna kelvollinen URL-osoite';
 
   @override
-  String get errorActivityUploadFailed => 'Aktiviteetin lataaminen epäonnistui';
+  String get errorActivityUploadFailed =>
+      'Aktiviteetin lähettäminen epäonnistui';
 
   @override
   String errorActivityUploadFailedWithDetails(String details) {
-    return 'Aktiviteetin lataaminen epäonnistui: $details';
+    return 'Aktiviteetin lähettäminen epäonnistui: $details';
   }
 
   @override
@@ -60,7 +61,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get errorActivityUploadNotConfigured =>
-      'Aktiviteettien lataamista ei ole vielä määritetty';
+      'Aktiviteettien lähettämistä ei ole vielä määritetty';
 
   @override
   String get errorActivityGpxCleanupFailed =>
@@ -68,7 +69,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get errorActivityGpxFileWriteFailed =>
-      'Aktiviteetin lataustiedostoa ei voitu valmistella';
+      'Aktiviteetin lähetystiedostoa ei voitu valmistella';
 
   @override
   String get errorActivityLocalActivityNotFound =>
@@ -359,7 +360,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get errorActivityUploadLimit =>
-      'Palvelimella on liian monta latausta käynnissä. Sovellus yrittää myöhemmin uudelleen.';
+      'Palvelimella on liian monta lähetystäsi käynnissä. Sovellus yrittää myöhemmin uudelleen.';
 
   @override
   String get errorPasswordChangeFailed => 'Salasanaa ei voitu vaihtaa';
@@ -636,7 +637,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activityResume => 'Jatka';
 
   @override
-  String get activityRetryUpload => 'Yritä latausta uudelleen';
+  String get activityRetryUpload => 'Yritä lähettää uudelleen';
 
   @override
   String get activityDone => 'Valmis';
@@ -823,30 +824,30 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activityTypeMore => 'Lisää aktiviteetteja';
 
   @override
-  String get activityUploadFailed => 'Lataus epäonnistui';
+  String get activityUploadFailed => 'Lähetys epäonnistui';
 
   @override
   String get activityUploadCleanupFailed =>
-      'Ladattu, mutta siivous epäonnistui';
+      'Lähetetty, mutta siivous epäonnistui';
 
   @override
-  String get activityUploadReady => 'Valmis ladattavaksi';
+  String get activityUploadReady => 'Valmis lähetettäväksi';
 
   @override
   String get activityUploadAwaitingSignIn =>
-      'Tallennettu tälle laitteelle. Se ladataan, kun kirjaudut sisään.';
+      'Tallennettu tälle laitteelle. Se lähetetään, kun kirjaudut sisään.';
 
   @override
-  String get activityUploaded => 'Ladattu';
+  String get activityUploaded => 'Lähetetty';
 
   @override
-  String get activityUploading => 'Ladataan';
+  String get activityUploading => 'Lähetetään';
 
   @override
   String get activityUploadStatusPending => 'Odottaa';
 
   @override
-  String get activityUploadStatusUploaded => 'Ladattu';
+  String get activityUploadStatusUploaded => 'Lähetetty';
 
   @override
   String get activityUploadStatusFailed => 'Epäonnistui';
@@ -860,11 +861,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get activityRetainUploadedFiles =>
-      'Säilytä ladatut aktiviteettitiedostot';
+      'Säilytä lähetetyt aktiviteettitiedostot';
 
   @override
   String get activityRetainUploadedFilesSubtitle =>
-      'Tallentaa valmiit aktiviteettitiedostot sovelluksen yksityiseen tallennustilaan latauksen jälkeen.';
+      'Tallentaa valmiit aktiviteettitiedostot sovelluksen yksityiseen tallennustilaan lähetyksen jälkeen.';
 
   @override
   String get activityAutoPauseTitle => 'Automaattinen tauko';
@@ -1014,7 +1015,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String activityHistoryUploadStatus(String status) {
-    return 'Lataus: $status';
+    return 'Lähetys: $status';
   }
 
   @override
@@ -1055,7 +1056,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activityHistoryPointCount => 'GPS-pisteet';
 
   @override
-  String get activityHistoryUploadStatusLabel => 'Lataus';
+  String get activityHistoryUploadStatusLabel => 'Lähetys';
 
   @override
   String get activityHistoryFileStatus => 'Aktiviteettitiedosto';
@@ -1216,12 +1217,12 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String serverVersionUnsupportedBanner(String minimumVersion) {
-    return 'Endurain-palvelimesi on päivitettävä versioon $minimumVersion tai uudempaan. Siihen asti suoritukset pysyvät tässä puhelimessa ja lähetetään päivityksen jälkeen.';
+    return 'Endurain-palvelimesi on päivitettävä versioon $minimumVersion tai uudempaan. Siihen asti aktiviteetit pysyvät tässä puhelimessa ja lähetetään päivityksen jälkeen.';
   }
 
   @override
   String get serverSignInHintBanner =>
-      'Suoritukset tallennetaan tähän puhelimeen. Kirjaudu Endurain-palvelimellesi lähettääksesi ne.';
+      'Aktiviteetit tallennetaan tähän puhelimeen. Kirjaudu Endurain-palvelimellesi lähettääksesi ne.';
 
   @override
   String get serverSignInHintDismiss => 'Piilota';
@@ -1239,7 +1240,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get serverProtocol => 'Protokolla';
 
   @override
-  String get serverUrlHint => 'https://esimerkki.com';
+  String get serverUrlHint => 'esimerkki.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1515,7 +1516,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get healthSyncNoRouteHintIos =>
-      'Ulkona tehdyt harjoitukset ilman GPS-reittiä ladataan ilman karttaa. Jos Terveys-sovellus näyttää reitin jollekin niistä, avaa Terveys-sovelluksessa profiilisi, sitten Sovellukset ja palvelut, valitse Endurain ja ota harjoitusreitit käyttöön.';
+      'Ulkona tehdyt harjoitukset ilman GPS-reittiä lähetetään ilman karttaa. Jos Terveys-sovellus näyttää reitin jollekin niistä, avaa Terveys-sovelluksessa profiilisi, sitten Sovellukset ja palvelut, valitse Endurain ja ota harjoitusreitit käyttöön.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1544,7 +1545,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get healthSyncStopImportingMessage =>
-      'Automaattinen tuonti poistetaan käytöstä, ja tämä puhelin unohtaa, mitkä harjoitukset se toi tälle palvelimelle. Tuodut suoritukset säilyvät historiassasi, ja Endurain säilyttää terveystietojen käyttöoikeutensa.';
+      'Automaattinen tuonti poistetaan käytöstä, ja tämä puhelin unohtaa, mitkä harjoitukset se toi tälle palvelimelle. Tuodut aktiviteetit säilyvät historiassasi, ja Endurain säilyttää terveystietojen käyttöoikeutensa.';
 
   @override
   String get healthSyncBadgeNonImportable => 'Ei tuotavissa';
@@ -1837,12 +1838,12 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String audioAnnouncementsIntervalDistance(String value, String unit) {
-    return 'Joka $value $unit';
+    return '$value $unit välein';
   }
 
   @override
   String audioAnnouncementsIntervalTime(String minutes) {
-    return 'Joka $minutes min';
+    return '$minutes min välein';
   }
 
   @override

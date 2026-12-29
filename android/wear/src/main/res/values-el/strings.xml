@@ -45,7 +45,7 @@
     <string name="summary_no_route">Δεν καταγράφηκε διαδρομή GPS. Το Endurain στο τηλέφωνό σας θα τη μεταφορτώσει χωρίς χάρτη την επόμενη φορά που θα ανοίξει.</string>
     <string name="waiting_for_phone">Αναμονή για το Endurain στο τηλέφωνο: %1$d</string>
     <string name="waiting_workouts">Προπονήσεις σε αναμονή</string>
-    <string name="waiting_workouts_note">Το ρολόι τις κρατά μέχρι να τις λάβει το Endurain στο τηλέφωνο. Πάτησε μία για να τη διαγράψεις.</string>
+    <string name="waiting_workouts_note">Το ρολόι τις κρατά μέχρι να τις λάβει το Endurain στο τηλέφωνο. Πατήστε μία για να τη διαγράψετε.</string>
     <string name="delete_workout_confirm">Διαγραφή αυτής της προπόνησης; Το τηλέφωνο δεν την έχει επιβεβαιώσει και ίσως χαθεί οριστικά.</string>
     <string name="delete">Διαγραφή</string>
     <string name="permissions_needed">Το Endurain χρειάζεται ακριβή τοποθεσία για να καταγράψει μια προπόνηση.</string>
@@ -82,7 +82,7 @@
     <string name="hr_not_recorded">Δεν καταγράφεται ο καρδιακός ρυθμός: χωρίς άδεια</string>
     <string name="distance_not_recorded">Δεν καταγράφονται απόσταση και ταχύτητα: χωρίς άδεια</string>
     <string name="restore_failed">Δεν ήταν δυνατός ο έλεγχος της προπόνησης. Πατήστε OK για νέα προσπάθεια.</string>
-    <string name="takeover_confirm">Μια άλλη εφαρμογή καταγράφει προπόνηση. Αν ξεκινήσεις εδώ, θα τερματιστεί.</string>
+    <string name="takeover_confirm">Μια άλλη εφαρμογή καταγράφει προπόνηση. Αν ξεκινήσετε εδώ, θα τερματιστεί.</string>
     <string name="takeover_start">Έναρξη ούτως ή άλλως</string>
     <string name="notification_paused">Η προπόνηση σε παύση</string>
     <string name="tile_label">Έναρξη προπόνησης</string>

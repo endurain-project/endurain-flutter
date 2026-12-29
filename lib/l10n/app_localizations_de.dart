@@ -1255,7 +1255,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get serverProtocol => 'Protokoll';
 
   @override
-  String get serverUrlHint => 'https://beispiel.com';
+  String get serverUrlHint => 'beispiel.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1598,7 +1598,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get healthSyncRange6Months => 'Letzte 6 Monate';
 
   @override
-  String get healthSyncRangeYear => 'Letztes Jahr';
+  String get healthSyncRangeYear => 'Letzte 12 Monate';
 
   @override
   String get healthSyncRangeAll => 'Gesamter Verlauf';

@@ -77,7 +77,7 @@
     <string name="gps_acquiring">Iskanje GPS…</string>
     <string name="gps_lost">Signal GPS izgubljen</string>
     <string name="hr_unavailable">Srčni utrip ni na voljo</string>
-    <string name="auto_paused">Samodejno prekinjeno</string>
+    <string name="auto_paused">Samodejni premor</string>
     <string name="auto_pause_unavailable">Samodejni premor za to aktivnost ni na voljo</string>
     <string name="hr_not_recorded">Srčni utrip se ne beleži: ni dovoljenja</string>
     <string name="distance_not_recorded">Razdalja in hitrost se ne beležita: ni dovoljenja</string>

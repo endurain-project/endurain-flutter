@@ -533,7 +533,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kayakla kros"
+            "value" : "Kayaklı koşu"
           }
         },
         "uk" : {
@@ -4316,7 +4316,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À synchr.: %lld"
+            "value" : "À synchr. : %lld"
           }
         },
         "gl" : {
@@ -4609,7 +4609,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Біг на доріжці"
+            "value" : "Біг на стадіоні"
           }
         },
         "zh-Hans" : {
@@ -5378,7 +5378,7 @@
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El teu darrer entrenament i els entrenaments que esperen el teu iPhone."
+            "value" : "El vostre darrer entrenament i els entrenaments que esperen el vostre iPhone."
           }
         },
         "cs" : {
@@ -5414,7 +5414,7 @@
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sinu viimane treening ja treeningud, mis ootavad sinu iPhone’i."
+            "value" : "Teie viimane treening ja treeningud, mis ootavad teie iPhone’i."
           }
         },
         "fi" : {
@@ -5498,7 +5498,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ultimul tău antrenament și antrenamentele care așteaptă iPhone-ul."
+            "value" : "Ultimul dvs. antrenament și antrenamentele care așteaptă iPhone-ul."
           }
         },
         "sk" : {

@@ -208,7 +208,7 @@
   "activityTypeWindsurf": "Rüzgâr sörfü",
   "activityTypeOpenWaterSwimming": "Açık su yüzme",
   "activityTypeAlpineSki": "Alp kayağı",
-  "activityTypeNordicSki": "Kayakla kros",
+  "activityTypeNordicSki": "Kayaklı koşu",
   "activityTypeSnowboard": "Snowboard",
   "activityTypeIceSkate": "Buz pateni",
   "activityTypeInlineSkating": "Paten",
@@ -314,7 +314,7 @@
   "notConfigured": "Yapılandırılmadı",
   "notLoggedIn": "Oturum açılmadı",
   "serverUrl": "Sunucu URL'si",
-  "serverUrlHint": "https://ornek.com",
+  "serverUrlHint": "ornek.com",
   "loginDiscoveredServer": "{url} adresinde oturum açılıyor",
   "warnHttpServerUrlTitle": "Güvenli olmayan bağlantı",
   "warnHttpServerUrlMessage": "Bu sunucu URL'si düz HTTP kullanıyor. Oturum açma bilgileriniz ve verileriniz şifrelenmeden iletilecek. Yalnızca riski anlıyor ve kabul ediyorsanız devam edin.",
@@ -363,7 +363,7 @@
   "errorHealthPermissionDenied": "Sağlık verilerine erişim reddedildi",
   "errorHealthUnavailable": "Sağlık verileri bu cihazda kullanılamıyor",
   "errorHealthReadFailed": "Sağlık verileri okunamadı",
-  "errorHealthSaveFailed": "Antrenman sağlığa kaydedilemedi",
+  "errorHealthSaveFailed": "Antrenman Sağlık verilerine kaydedilemedi",
   "healthSyncSettingsTitle": "Sağlık senkronizasyonu",
   "healthSyncSettingsSubtitle": "Sağlık platformunuzdan antrenmanları içe aktarın",
   "healthSyncScreenTitle": "Sağlık senkronizasyonu",
@@ -387,8 +387,8 @@
   "healthSyncStopImportingMessage": "Otomatik içe aktarma kapanır ve bu telefon bu sunucu için hangi antrenmanları içe aktardığını unutur. İçe aktarılan etkinlikler geçmişinizde kalır ve Endurain sağlık verilerine erişimini korur.",
   "healthSyncBadgeNonImportable": "İçe aktarılamaz",
   "healthSaveToggleLabel": "Kayıtları kaydet",
-  "healthSaveToggleDescriptionIos": "Bu iPhone'da kaydettiğin her antrenman rotası, mesafesi ve nabzıyla birlikte Apple Sağlık'a eklenir. Apple Watch kendi antrenmanlarını kendisi kaydeder.",
-  "healthSaveToggleDescriptionAndroid": "Bu telefonda veya Wear OS saatinde kaydettiğin her antrenman rotası, mesafesi ve nabzıyla birlikte Health Connect'e eklenir.",
+  "healthSaveToggleDescriptionIos": "Bu iPhone'da kaydettiğiniz her antrenman rotası, mesafesi ve nabzıyla birlikte Apple Sağlık'a eklenir. Apple Watch kendi antrenmanlarını kendisi kaydeder.",
+  "healthSaveToggleDescriptionAndroid": "Bu telefonda veya Wear OS saatinizde kaydettiğiniz her antrenman rotası, mesafesi ve nabzıyla birlikte Health Connect'e eklenir.",
   "healthSaveAccessMissing": "Endurain'in antrenman kaydetme izni yok.",
   "deviceAccessTitle": "Cihaz erişimi",
   "deviceAccessSubtitle": "Konum ve sağlık verilerine erişimi yönetin",
@@ -629,7 +629,7 @@
   "@audioAnnouncementsSubtitle": {
     "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
   },
-  "audioAnnouncementsMasterSwitch": "Aktivite ilerlemesini duyur",
+  "audioAnnouncementsMasterSwitch": "Etkinlik ilerlemesini duyur",
   "@audioAnnouncementsMasterSwitch": {
     "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
   },
@@ -693,7 +693,7 @@
   "@audioAnnouncementsPreview": {
     "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsPreviewUnavailable": "Anons önizlemesi bu cihazda kullanılamıyor",
+  "audioAnnouncementsPreviewUnavailable": "Duyuru önizlemesi bu cihazda kullanılamıyor",
   "@audioAnnouncementsPreviewUnavailable": {
     "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
   },

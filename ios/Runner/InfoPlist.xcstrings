@@ -31,7 +31,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain benötigt Ihren genauen Standort, um eine präzise Strecke Ihrer Aktivität aufzuzeichnen."
+            "value" : "Endurain benötigt deinen genauen Standort, um eine präzise Strecke deiner Aktivität aufzuzeichnen."
           }
         },
         "el" : {
@@ -55,13 +55,13 @@
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain vajab sinu täpset asukohta, et salvestada sinu tegevuse täpne rada."
+            "value" : "Endurain vajab teie täpset asukohta, et salvestada teie tegevuse täpne rada."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain tarvitsee tarkan sijaintisi tallentaakseen toiminnan reitin tarkasti."
+            "value" : "Endurain tarvitsee tarkan sijaintisi tallentaakseen aktiviteettisi reitin tarkasti."
           }
         },
         "fr" : {
@@ -85,7 +85,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az Endurainnek szüksége van a pontos tartózkodási helyedre, hogy pontosan rögzíthesse a tevékenységed nyomvonalát."
+            "value" : "Az Endurainnek szüksége van a pontos tartózkodási helyére, hogy pontosan rögzíthesse a tevékenysége nyomvonalát."
           }
         },
         "it" : {
@@ -139,7 +139,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain are nevoie de locația ta precisă pentru a înregistra un traseu exact al activității tale."
+            "value" : "Endurain are nevoie de locația dvs. precisă pentru a înregistra un traseu exact al activității dvs."
           }
         },
         "sk" : {
@@ -222,7 +222,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain verbindet sich mit Bluetooth-Herzfrequenzmessern und anderen Sensoren, um während Aktivitäten Ihre Live-Daten aufzuzeichnen."
+            "value" : "Endurain verbindet sich mit Bluetooth-Herzfrequenzmessern und anderen Sensoren, um während Aktivitäten deine Live-Daten aufzuzeichnen."
           }
         },
         "el" : {
@@ -246,7 +246,7 @@
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain ühendub Bluetoothi pulsikellade ja muude anduritega, et salvestada tegevuste ajal teie reaalajas andmeid."
+            "value" : "Endurain ühendub Bluetoothi pulsimõõdikute ja muude anduritega, et salvestada tegevuste ajal teie reaalajas andmeid."
           }
         },
         "fi" : {
@@ -413,7 +413,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain liest Ihre Trainings und deren Routen, um sie zu importieren, Ihre Herzfrequenz während einer Aufzeichnung, ohne sie doppelt zu speichern, sowie Distanz und verbrannte Energie, um sie live auf der Apple Watch anzuzeigen."
+            "value" : "Endurain liest deine Trainings und deren Routen, um sie zu importieren, deine Herzfrequenz während einer Aufzeichnung, ohne sie doppelt zu speichern, sowie Distanz und verbrannte Energie, um sie live auf der Apple Watch anzuzeigen."
           }
         },
         "el" : {
@@ -604,7 +604,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain speichert Ihre aufgezeichneten Trainings mit Route, Distanz, Herzfrequenz und verbrannter Energie in Health. Während einer Aufzeichnung startet es außerdem eine temporäre Trainingssitzung, um die Live-Herzfrequenz zu empfangen; diese wird nicht gesichert."
+            "value" : "Endurain speichert deine aufgezeichneten Trainings mit Route, Distanz, Herzfrequenz und verbrannter Energie in Health. Während einer Aufzeichnung startet es außerdem eine temporäre Trainingssitzung, um die Live-Herzfrequenz zu empfangen; diese wird nicht gesichert."
           }
         },
         "el" : {
@@ -628,7 +628,7 @@
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain salvestab teie salvestatud treeningud rakendusse Tervis koos marsruudi, vahemaa, pulsi ja kulutatud energiaga. Salvestamise ajal alustab see ka ajutise treeningseansi, et saada reaalajas pulssi; seda ei salvestata."
+            "value" : "Endurain salvestab teie salvestatud treeningud rakendusse Health koos marsruudi, vahemaa, pulsi ja kulutatud energiaga. Salvestamise ajal alustab see ka ajutise treeningseansi, et saada reaalajas pulssi; seda ei salvestata."
           }
         },
         "fi" : {
@@ -712,7 +712,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain salvează în Sănătate antrenamentele pe care le înregistrezi, cu traseul, distanța, pulsul și energia consumată. În timpul unei înregistrări pornește și o sesiune de antrenament temporară pentru a primi pulsul în timp real, care nu este salvată."
+            "value" : "Endurain salvează în Sănătate antrenamentele pe care le înregistrați, cu traseul, distanța, pulsul și energia consumată. În timpul unei înregistrări pornește și o sesiune de antrenament temporară pentru a primi pulsul în timp real, care nu este salvată."
           }
         },
         "sk" : {
@@ -795,7 +795,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain verwendet Ihr lokales Netzwerk, um sich mit einem Server darin zu verbinden, zum Beispiel mit Ihrem Endurain-Server zu Hause."
+            "value" : "Endurain verwendet dein lokales Netzwerk, um sich mit einem Server darin zu verbinden, zum Beispiel mit deinem Endurain-Server zu Hause."
           }
         },
         "el" : {
@@ -986,7 +986,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese App verwendet den Standort, um Ihre Position auf der Karte anzuzeigen und Aktivitäten aufzuzeichnen, auch wenn die App im Hintergrund läuft."
+            "value" : "Diese App verwendet den Standort, um deine Position auf der Karte anzuzeigen und Aktivitäten aufzuzeichnen, auch wenn die App im Hintergrund läuft."
           }
         },
         "el" : {

@@ -892,7 +892,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get activityAutoPauseWearOsNote =>
-      'A Wear OS-alkalmazás is ezt a beállítást használja. Azonnal szünetel, amint megállsz, késleltetés nélkül. Az automatikus szüneteltetés csak az óra által támogatott tevékenységeknél működik. Az órán már futó edzés megtartja azt a beállítást, amellyel elindult.';
+      'A Wear OS-alkalmazás is ezt a beállítást használja. Azonnal szünetel, amint megáll, késleltetés nélkül. Az automatikus szüneteltetés csak az óra által támogatott tevékenységeknél működik. Az órán már futó edzés megtartja azt a beállítást, amellyel elindult.';
 
   @override
   String get activityAutoPauseAppleWatchNote =>
@@ -1248,7 +1248,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get serverProtocol => 'Protokoll';
 
   @override
-  String get serverUrlHint => 'https://pelda.com';
+  String get serverUrlHint => 'pelda.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1260,7 +1260,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get warnHttpServerUrlMessage =>
-      'Ez a kiszolgáló URL-címe egyszerű HTTP-t használ. A bejelentkezési adatait és adatait titkosítás nélkül továbbítja. Csak akkor folytassa, ha megérti és elfogadja a kockázatot.';
+      'Ennek a kiszolgálónak az URL-címe egyszerű HTTP-t használ. A bejelentkezési adatait és adatait titkosítás nélkül továbbítja. Csak akkor folytassa, ha megérti és elfogadja a kockázatot.';
 
   @override
   String get warnHttpServerUrlConfirm => 'Folytatás mindenképp';
@@ -1461,7 +1461,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get healthAccessBlockedTitle =>
-      'Engedélyezd a hozzáférést a Health Connectben';
+      'Engedélyezze a hozzáférést a Health Connectben';
 
   @override
   String get healthAccessBlockedMessage =>
@@ -1846,7 +1846,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String audioAnnouncementsIntervalTime(String minutes) {
-    return 'Minden $minutes perc';
+    return '$minutes percenként';
   }
 
   @override

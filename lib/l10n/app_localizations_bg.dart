@@ -876,7 +876,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get activityAutoPauseSubtitle =>
-      'Пауза автоматично, когато спрете да се движите';
+      'Автоматична пауза, когато спрете да се движите';
 
   @override
   String get activityAutoPauseToggleLabel => 'Автоматична пауза';
@@ -921,7 +921,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get activityHealthHeartRateQuestionAccept => 'Използване на пулса';
 
   @override
-  String get activityHealthHeartRateQuestionDecline => 'Без пулс';
+  String get activityHealthHeartRateQuestionDecline => 'Да не се използва';
 
   @override
   String get activityAutoPausedIndicator => 'Автоматична пауза';
@@ -1245,7 +1245,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get serverProtocol => 'Протокол';
 
   @override
-  String get serverUrlHint => 'https://primer.com';
+  String get serverUrlHint => 'primer.com';
 
   @override
   String loginDiscoveredServer(String url) {

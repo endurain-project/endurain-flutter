@@ -870,14 +870,14 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get activityAutoPauseSubtitle =>
-      'Automātiski aptur, kad pārstājat kustēties';
+      'Automātiski pauzē, kad pārstājat kustēties';
 
   @override
   String get activityAutoPauseToggleLabel => 'Automātiski pauzēt';
 
   @override
   String get activityAutoPauseToggleDescription =>
-      'Ierakstīšana automātiski tiek apturēta, kad pārstājat kustēties, un atsākta, tiklīdz atkal sākat kustēties.';
+      'Ierakstīšana automātiski tiek pauzēta, kad pārstājat kustēties, un atsākta, tiklīdz atkal sākat kustēties.';
 
   @override
   String get activityAutoPauseDelayHelperText =>
@@ -1237,7 +1237,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get serverProtocol => 'Protokols';
 
   @override
-  String get serverUrlHint => 'https://piemers.com';
+  String get serverUrlHint => 'piemers.com';
 
   @override
   String loginDiscoveredServer(String url) {

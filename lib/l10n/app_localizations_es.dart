@@ -1245,7 +1245,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get serverProtocol => 'Protocolo';
 
   @override
-  String get serverUrlHint => 'https://ejemplo.com';
+  String get serverUrlHint => 'ejemplo.com';
 
   @override
   String loginDiscoveredServer(String url) {

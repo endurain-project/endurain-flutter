@@ -169,7 +169,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get errorHealthSaveFailed =>
-      'Не вдалося зберегти тренування в здоров\'я';
+      'Не вдалося зберегти тренування в даних про здоров\'я';
 
   @override
   String get errorLoginError => 'Не вдалося увійти';
@@ -676,7 +676,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityStatDuration => 'Час';
 
   @override
-  String get activityStatElapsedTime => 'Минулий час';
+  String get activityStatElapsedTime => 'Загальний час';
 
   @override
   String get activityStatSpeed => 'Швидкість';
@@ -746,7 +746,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityTypeTrailRun => 'Трейловий біг';
 
   @override
-  String get activityTypeTrackRun => 'Біг на доріжці';
+  String get activityTypeTrackRun => 'Біг на стадіоні';
 
   @override
   String get activityTypeGravelRide => 'Гравійний велосипед';
@@ -1237,7 +1237,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get serverProtocol => 'Протокол';
 
   @override
-  String get serverUrlHint => 'https://example.com';
+  String get serverUrlHint => 'example.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1680,7 +1680,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String sensorsWatts(String watts) {
-    return '$watts W';
+    return '$watts Вт';
   }
 
   @override
@@ -1706,7 +1706,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get diagnosticsRemoteEnableSubtitle =>
-      'Надсилайте звіти про збої та помилки на діагностичний сервер. Це незалежно від локальної діагностики; можна ввімкнути обидва, одне або жодного.';
+      'Надсилайте звіти про збої та помилки на діагностичний сервер. Це незалежно від локальної діагностики; можна ввімкнути обидва варіанти, один із них або жодного.';
 
   @override
   String get diagnosticsRemoteActive => 'Звіти про збої надсилаються';
@@ -1762,7 +1762,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String unitWatt(String value) {
-    return '$value W';
+    return '$value Вт';
   }
 
   @override
@@ -1931,7 +1931,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'Оголошення озвучуються наприкінці кожного відрізка. Задайте довжину в розділі Відрізки.';
 
   @override
-  String get recordingViewMap => 'Мапа';
+  String get recordingViewMap => 'Карта';
 
   @override
   String audioAnnouncementsSpokenMessage(

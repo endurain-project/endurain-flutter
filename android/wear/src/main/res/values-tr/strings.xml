@@ -20,7 +20,7 @@
     <string name="activity_windsurf">Rüzgâr sörfü</string>
     <string name="activity_open_water_swimming">Açık su yüzme</string>
     <string name="activity_alpine_ski">Alp kayağı</string>
-    <string name="activity_nordic_ski">Kayakla kros</string>
+    <string name="activity_nordic_ski">Kayaklı koşu</string>
     <string name="activity_snowboard">Snowboard</string>
     <string name="activity_ice_skate">Buz pateni</string>
     <string name="activity_inline_skating">Paten</string>
@@ -45,7 +45,7 @@
     <string name="summary_no_route">GPS rotası kaydedilmedi. Telefonunuzdaki Endurain bir sonraki açılışta haritasız olarak yükleyecek.</string>
     <string name="waiting_for_phone">Telefondaki Endurain bekleniyor: %1$d</string>
     <string name="waiting_workouts">Bekleyen antrenmanlar</string>
-    <string name="waiting_workouts_note">Telefondaki Endurain bunları alana kadar saat saklar. Silmek için birine dokun.</string>
+    <string name="waiting_workouts_note">Telefondaki Endurain bunları alana kadar saat saklar. Silmek için birine dokunun.</string>
     <string name="delete_workout_confirm">Bu antrenman silinsin mi? Telefon bunu onaylamadı, bu yüzden kalıcı olarak kaybolabilir.</string>
     <string name="delete">Sil</string>
     <string name="permissions_needed">Endurain\'in antrenman kaydetmek için tam konuma ihtiyacı var.</string>
@@ -82,7 +82,7 @@
     <string name="hr_not_recorded">Nabız kaydedilmiyor: izin yok</string>
     <string name="distance_not_recorded">Mesafe ve hız kaydedilmiyor: izin yok</string>
     <string name="restore_failed">Antrenman kontrol edilemedi. Tekrar denemek için Tamam\'a dokunun.</string>
-    <string name="takeover_confirm">Başka bir uygulama antrenman kaydediyor. Burada başlatırsan o sona erer.</string>
+    <string name="takeover_confirm">Başka bir uygulama antrenman kaydediyor. Burada başlatırsanız o sona erer.</string>
     <string name="takeover_start">Yine de başlat</string>
     <string name="notification_paused">Antrenman duraklatıldı</string>
     <string name="tile_label">Antrenmanı başlat</string>

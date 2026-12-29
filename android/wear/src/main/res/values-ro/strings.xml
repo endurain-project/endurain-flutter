@@ -45,11 +45,11 @@
     <string name="summary_no_route">Nu s-a înregistrat niciun traseu GPS. Endurain de pe telefon îl va încărca fără hartă la următoarea deschidere.</string>
     <string name="waiting_for_phone">Se așteaptă Endurain pe telefon: %1$d</string>
     <string name="waiting_workouts">Antrenamente în așteptare</string>
-    <string name="waiting_workouts_note">Ceasul le păstrează până când Endurain le are pe telefon. Atinge unul pentru a-l șterge.</string>
-    <string name="delete_workout_confirm">Ștergi acest antrenament? Telefonul nu l-a confirmat, așa că s-ar putea pierde definitiv.</string>
+    <string name="waiting_workouts_note">Ceasul le păstrează până când Endurain le are pe telefon. Atingeți unul pentru a-l șterge.</string>
+    <string name="delete_workout_confirm">Ștergeți acest antrenament? Telefonul nu l-a confirmat, așa că s-ar putea pierde definitiv.</string>
     <string name="delete">Șterge</string>
     <string name="permissions_needed">Endurain are nevoie de locația exactă pentru a înregistra un antrenament.</string>
-    <string name="permissions_blocked">Locația este dezactivată pentru Endurain. Activeaz-o în Setări pentru a înregistra antrenamente.</string>
+    <string name="permissions_blocked">Locația este dezactivată pentru Endurain. Activați-o în Setări pentru a înregistra antrenamente.</string>
     <string name="open_settings">Deschide setările</string>
     <string name="start_failed">Antrenamentul nu a putut fi pornit.</string>
     <string name="workout_stopped">Sesiunea de antrenament s-a oprit neașteptat.</string>
@@ -82,7 +82,7 @@
     <string name="hr_not_recorded">Pulsul nu se înregistrează: fără permisiune</string>
     <string name="distance_not_recorded">Distanța și viteza nu se înregistrează: fără permisiune</string>
     <string name="restore_failed">Antrenamentul nu a putut fi verificat. Atingeți OK pentru a încerca din nou.</string>
-    <string name="takeover_confirm">Altă aplicație înregistrează un antrenament. Dacă pornești aici, acesta se va încheia.</string>
+    <string name="takeover_confirm">Altă aplicație înregistrează un antrenament. Dacă porniți aici, acesta se va încheia.</string>
     <string name="takeover_start">Pornește oricum</string>
     <string name="notification_paused">Antrenament în pauză</string>
     <string name="tile_label">Pornește antrenamentul</string>

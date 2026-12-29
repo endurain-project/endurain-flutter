@@ -147,7 +147,7 @@
   "signUpCheckEmail": "Tjek din e-mail. Åbn linket, vi sendte til {email}, for at bekræfte adressen og vælge din adgangskode.",
   "signUpAwaitApproval": "Din konto er oprettet. En administrator skal godkende den, før du kan logge ind.",
   "signUpReady": "Din konto er oprettet. Du kan logge ind nu.",
-  "signUpBackToLogin": "Tilbage til log ind",
+  "signUpBackToLogin": "Tilbage til login",
   "signUpResendVerification": "Send bekræftelsesmail igen",
   "signUpResendSent": "Hvis denne adresse venter på bekræftelse, er en ny e-mail på vej.",
   "activityDiscard": "Kassér",
@@ -314,7 +314,7 @@
   "notConfigured": "Ikke konfigureret",
   "notLoggedIn": "Ikke logget ind",
   "serverUrl": "Server-URL",
-  "serverUrlHint": "https://eksempel.com",
+  "serverUrlHint": "eksempel.com",
   "loginDiscoveredServer": "Logger ind på {url}",
   "warnHttpServerUrlTitle": "Usikker forbindelse",
   "warnHttpServerUrlMessage": "Denne server-URL bruger almindelig HTTP. Dine loginoplysninger og data overføres uden kryptering. Fortsæt kun, hvis du forstår og accepterer risikoen.",
@@ -657,7 +657,7 @@
   "@audioAnnouncementsByTime": {
     "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalDistance": "Hvert {value} {unit}",
+  "audioAnnouncementsIntervalDistance": "Hver {value} {unit}",
   "@audioAnnouncementsIntervalDistance": {
     "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
     "placeholders": {
@@ -693,7 +693,7 @@
   "@audioAnnouncementsPreview": {
     "description": "Button that speaks one sample announcement so the user can confirm the device speech engine works - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsPreviewUnavailable": "Eksempel på annoncering er ikke tilgængeligt på denne enhed",
+  "audioAnnouncementsPreviewUnavailable": "Eksempel på lydmeddelelse er ikke tilgængeligt på denne enhed",
   "@audioAnnouncementsPreviewUnavailable": {
     "description": "Shown when the platform rejected the sample announcement request - Used in: audio_announcement_settings_screen.dart"
   },

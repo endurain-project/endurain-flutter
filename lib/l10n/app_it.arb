@@ -314,7 +314,7 @@
   "notConfigured": "Non configurato",
   "notLoggedIn": "Non connesso",
   "serverUrl": "URL del server",
-  "serverUrlHint": "https://esempio.com",
+  "serverUrlHint": "esempio.com",
   "loginDiscoveredServer": "Accesso a {url}",
   "warnHttpServerUrlTitle": "Connessione non sicura",
   "warnHttpServerUrlMessage": "Questo URL del server usa HTTP non cifrato. Le tue credenziali e i tuoi dati saranno trasmessi senza crittografia. Continua solo se comprendi e accetti il rischio.",

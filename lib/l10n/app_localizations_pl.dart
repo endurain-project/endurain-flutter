@@ -169,7 +169,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get errorHealthSaveFailed =>
-      'Nie udało się zapisać treningu w zdrowiu';
+      'Nie udało się zapisać treningu w danych zdrowotnych';
 
   @override
   String get errorLoginError => 'Nie udało się zalogować';
@@ -1246,7 +1246,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get serverProtocol => 'Protokół';
 
   @override
-  String get serverUrlHint => 'https://przyklad.com';
+  String get serverUrlHint => 'przyklad.com';
 
   @override
   String loginDiscoveredServer(String url) {

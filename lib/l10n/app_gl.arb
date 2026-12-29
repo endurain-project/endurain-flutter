@@ -314,7 +314,7 @@
   "notConfigured": "Non configurado",
   "notLoggedIn": "Sen iniciar sesión",
   "serverUrl": "URL do servidor",
-  "serverUrlHint": "https://exemplo.com",
+  "serverUrlHint": "exemplo.com",
   "loginDiscoveredServer": "Iniciando sesión en {url}",
   "warnHttpServerUrlTitle": "Conexión insegura",
   "warnHttpServerUrlMessage": "Este URL do servidor usa HTTP sen cifrar. As túas credenciais e datos transmitiranse sen cifrado. Continúa só se entendes e aceptas o risco.",

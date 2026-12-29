@@ -89,6 +89,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Recording for many hours no longer makes the map slower with every new GPS point.
 - Importing workouts from Apple Health or Health Connect no longer keeps the full route of every listed workout in memory, which adds up when you list years of history. A workout you deleted from Health after listing it is now reported as failed instead of imported.
 - On Android, a Bluetooth sensor that turns out not to offer the heart rate, power or cadence it was added for is no longer kept connected during a recording, so another device can use it.
+- Corrected wrong and mixed wording in all 29 translations. Among others, Finnish said "download" where it meant upload, the Stop button in Estonian had the same label as Pause, Ukrainian called a track run a treadmill run, French said "ignore" for discarding a recording, and Portuguese mixed in Brazilian terms. German, Catalan, Romanian, Estonian, Hungarian, Turkish and Chinese now address you the same way everywhere. The example server address no longer starts with "https://", because you choose that separately.
 
 ## [v0.15.1+32] - 2026-12-23
 

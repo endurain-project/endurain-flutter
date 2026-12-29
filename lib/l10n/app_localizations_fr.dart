@@ -590,14 +590,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Si cette adresse attend sa vérification, un nouvel e-mail est en route.';
 
   @override
-  String get activityDiscard => 'Ignorer';
+  String get activityDiscard => 'Supprimer';
 
   @override
   String get activityDiscardConfirmMessage =>
       'Cela supprimera les points enregistrés de cette activité.';
 
   @override
-  String get activityDiscardConfirmTitle => 'Ignorer l\'activité ?';
+  String get activityDiscardConfirmTitle => 'Supprimer l\'activité ?';
 
   @override
   String get activityLocationPermissionDenied =>
@@ -726,7 +726,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get activityStopConfirmMessage =>
-      'Choisissez de conserver cet enregistrement ou de l\'ignorer.';
+      'Choisissez de conserver cet enregistrement ou de le supprimer.';
 
   @override
   String get activityStopConfirmTitle => 'Terminer l\'activité ?';
@@ -1251,7 +1251,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get serverProtocol => 'Protocole';
 
   @override
-  String get serverUrlHint => 'https://exemple.com';
+  String get serverUrlHint => 'exemple.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1732,7 +1732,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diagnosticsRemoteEnableSubtitle =>
-      'Envoyer les rapports de plantage et d\'erreur à un serveur de diagnostic. C\'est indépendant des diagnostics locaux; vous pouvez activer les deux, l\'un ou aucun.';
+      'Envoyer les rapports de plantage et d\'erreur à un serveur de diagnostic. C\'est indépendant des diagnostics locaux ; vous pouvez activer les deux, l\'un ou aucun.';
 
   @override
   String get diagnosticsRemoteActive => 'Les rapports de plantage sont envoyés';
@@ -1854,7 +1854,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String audioAnnouncementsIntervalDistance(String value, String unit) {
-    return 'Toutes les $value $unit';
+    return 'Tous les $value $unit';
   }
 
   @override

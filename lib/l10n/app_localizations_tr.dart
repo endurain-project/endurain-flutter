@@ -160,7 +160,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorHealthReadFailed => 'Sağlık verileri okunamadı';
 
   @override
-  String get errorHealthSaveFailed => 'Antrenman sağlığa kaydedilemedi';
+  String get errorHealthSaveFailed =>
+      'Antrenman Sağlık verilerine kaydedilemedi';
 
   @override
   String get errorLoginError => 'Oturum açılamadı';
@@ -782,7 +783,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get activityTypeAlpineSki => 'Alp kayağı';
 
   @override
-  String get activityTypeNordicSki => 'Kayakla kros';
+  String get activityTypeNordicSki => 'Kayaklı koşu';
 
   @override
   String get activityTypeSnowboard => 'Snowboard';
@@ -1224,7 +1225,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get serverProtocol => 'Protokol';
 
   @override
-  String get serverUrlHint => 'https://ornek.com';
+  String get serverUrlHint => 'ornek.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1533,11 +1534,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthSaveToggleDescriptionIos =>
-      'Bu iPhone\'da kaydettiğin her antrenman rotası, mesafesi ve nabzıyla birlikte Apple Sağlık\'a eklenir. Apple Watch kendi antrenmanlarını kendisi kaydeder.';
+      'Bu iPhone\'da kaydettiğiniz her antrenman rotası, mesafesi ve nabzıyla birlikte Apple Sağlık\'a eklenir. Apple Watch kendi antrenmanlarını kendisi kaydeder.';
 
   @override
   String get healthSaveToggleDescriptionAndroid =>
-      'Bu telefonda veya Wear OS saatinde kaydettiğin her antrenman rotası, mesafesi ve nabzıyla birlikte Health Connect\'e eklenir.';
+      'Bu telefonda veya Wear OS saatinizde kaydettiğiniz her antrenman rotası, mesafesi ve nabzıyla birlikte Health Connect\'e eklenir.';
 
   @override
   String get healthSaveAccessMissing =>
@@ -1789,7 +1790,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Mesafe, süre, tempo veya hız hakkında sesli güncellemeler';
 
   @override
-  String get audioAnnouncementsMasterSwitch => 'Aktivite ilerlemesini duyur';
+  String get audioAnnouncementsMasterSwitch => 'Etkinlik ilerlemesini duyur';
 
   @override
   String get audioAnnouncementsMasterSwitchSubtitle =>
@@ -1832,7 +1833,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get audioAnnouncementsPreviewUnavailable =>
-      'Anons önizlemesi bu cihazda kullanılamıyor';
+      'Duyuru önizlemesi bu cihazda kullanılamıyor';
 
   @override
   String get audioAnnouncementsAppliesNextRecording =>

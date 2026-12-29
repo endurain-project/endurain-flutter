@@ -39,8 +39,8 @@
     <string name="cancel">Atšaukti</string>
     <string name="done">Atlikta</string>
     <string name="ok">Gerai</string>
-    <string name="saving">Įrašoma…</string>
-    <string name="workout_saved">Treniruotė įrašyta</string>
+    <string name="saving">Išsaugoma…</string>
+    <string name="workout_saved">Treniruotė išsaugota</string>
     <string name="summary_uploads">Endurain telefone ją įkels kitą kartą atidarius programą.</string>
     <string name="summary_no_route">GPS maršrutas neįrašytas. Endurain telefone ją įkels be žemėlapio kitą kartą atidarius programą.</string>
     <string name="waiting_for_phone">Laukiama Endurain telefone: %1$d</string>
@@ -104,7 +104,7 @@
     <string name="workout_interrupted_text">Palieskite, kad grįžtumėte prie jos</string>
     <string name="workout_ended_early_title">Treniruotė baigėsi anksčiau</string>
     <string name="workout_ended_early_text">Ji išsaugota ir bus išsiųsta į jūsų telefoną.</string>
-    <string name="split_title">Tarpas %1$d</string>
+    <string name="split_title">Atkarpa %1$d</string>
     <string name="lap">Ratas</string>
     <string name="lap_title">Ratas %1$d</string>
     <string name="mark_lap">Pažymėti ratą</string>

@@ -1629,7 +1629,7 @@
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Samodejno prekinjeno"
+            "value" : "Samodejni premor"
           }
         },
         "sr" : {
@@ -2237,7 +2237,7 @@
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No s'ha pogut comprovar l'entrenament. Toca D'acord per tornar-ho a provar."
+            "value" : "No s'ha pogut comprovar l'entrenament. Toqueu D'acord per tornar-ho a provar."
           }
         },
         "cs" : {
@@ -2273,7 +2273,7 @@
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Treeningut ei õnnestunud kontrollida. Proovimiseks puuduta OK."
+            "value" : "Treeningut ei õnnestunud kontrollida. Uuesti proovimiseks puudutage OK."
           }
         },
         "fi" : {
@@ -2399,7 +2399,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法检查您的锻炼。点按“确定”重试。"
+            "value" : "无法检查你的锻炼。点按“确定”重试。"
           }
         },
         "zh-Hant" : {
@@ -2757,7 +2757,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kayakla kros"
+            "value" : "Kayaklı koşu"
           }
         },
         "uk" : {
@@ -4243,7 +4243,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Минулий час"
+            "value" : "Загальний час"
           }
         },
         "zh-Hans" : {
@@ -5034,7 +5034,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain auf Ihrem iPhone lädt es beim nächsten Öffnen hoch."
+            "value" : "Endurain auf deinem iPhone lädt es beim nächsten Öffnen hoch."
           }
         },
         "el" : {
@@ -5058,7 +5058,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhonen Endurain lataa sen, kun se avataan seuraavan kerran."
+            "value" : "iPhonen Endurain lähettää sen palvelimelle, kun se avataan seuraavan kerran."
           }
         },
         "fr" : {
@@ -6699,7 +6699,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es wurde gespeichert und wird an Ihr iPhone gesendet."
+            "value" : "Es wurde gespeichert und wird an dein iPhone gesendet."
           }
         },
         "el" : {
@@ -7976,7 +7976,7 @@
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La ubicació està desactivada per a Endurain. Activa-la a Configuració per enregistrar entrenaments."
+            "value" : "La ubicació està desactivada per a Endurain. Activeu-la a Configuració per enregistrar entrenaments."
           }
         },
         "cs" : {
@@ -8012,7 +8012,7 @@
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endurain'i asukoht on välja lülitatud. Lülita see seadetes sisse, et treeninguid salvestada."
+            "value" : "Enduraini asukoht on välja lülitatud. Lülitage see seadetes sisse, et treeninguid salvestada."
           }
         },
         "fi" : {
@@ -8042,7 +8042,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A helyadatok ki vannak kapcsolva az Endurain számára. Kapcsold be a Beállításokban az edzések rögzítéséhez."
+            "value" : "A helyadatok ki vannak kapcsolva az Endurain számára. Kapcsolja be a Beállításokban az edzések rögzítéséhez."
           }
         },
         "it" : {
@@ -8096,7 +8096,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Locația este dezactivată pentru Endurain. Activeaz-o în Setări pentru a înregistra antrenamente."
+            "value" : "Locația este dezactivată pentru Endurain. Activați-o în Setări pentru a înregistra antrenamente."
           }
         },
         "sk" : {
@@ -8734,7 +8734,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es wurde keine GPS-Route aufgezeichnet. Endurain auf Ihrem iPhone lädt es ohne Karte beim nächsten Öffnen hoch."
+            "value" : "Es wurde keine GPS-Route aufgezeichnet. Endurain auf deinem iPhone lädt es ohne Karte beim nächsten Öffnen hoch."
           }
         },
         "el" : {
@@ -8758,7 +8758,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GPS-reittiä ei tallennettu. iPhonen Endurain lataa sen ilman karttaa, kun se avataan seuraavan kerran."
+            "value" : "GPS-reittiä ei tallennettu. iPhonen Endurain lähettää sen palvelimelle ilman karttaa, kun se avataan seuraavan kerran."
           }
         },
         "fr" : {
@@ -8895,13 +8895,13 @@
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Няма пулс: проверете достъпа до Health"
+            "value" : "Няма пулс: проверете достъпа до Здраве"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sense freqüència cardíaca: comprova l’accés a Salut"
+            "value" : "Sense freqüència cardíaca: comproveu l’accés a Salut"
           }
         },
         "cs" : {
@@ -8937,7 +8937,7 @@
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulssi pole: kontrolli Healthi juurdepääsu"
+            "value" : "Pulssi pole: kontrollige Healthi juurdepääsu"
           }
         },
         "fi" : {
@@ -9021,7 +9021,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fără puls: verifică accesul la Sănătate"
+            "value" : "Fără puls: verificați accesul la Sănătate"
           }
         },
         "sk" : {
@@ -9033,7 +9033,7 @@
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ni srčnega utripa: preverite dostop do Health"
+            "value" : "Ni srčnega utripa: preverite dostop do Zdravja"
           }
         },
         "sr" : {
@@ -9158,7 +9158,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessun percorso né passo: la posizione è disattivata"
+            "value" : "Nessun percorso né ritmo: la posizione è disattivata"
           }
         },
         "lt" : {
@@ -9230,7 +9230,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen rutt eller takt: plats är avstängt"
+            "value" : "Ingen rutt, inget tempo: plats är avstängd"
           }
         },
         "tr" : {
@@ -9450,13 +9450,13 @@
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не е запазена в Health. Проверете достъпа на Endurain до Health."
+            "value" : "Не е запазена в Здраве. Проверете достъпа на Endurain до Здраве."
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No s’ha desat a Salut. Comprova l’accés de l’Endurain a Salut."
+            "value" : "No s’ha desat a Salut. Comproveu l’accés de l’Endurain a Salut."
           }
         },
         "cs" : {
@@ -9492,7 +9492,7 @@
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pole rakendusse Health salvestatud. Kontrolli Enduraini juurdepääsu Healthile."
+            "value" : "Pole rakendusse Health salvestatud. Kontrollige Enduraini juurdepääsu Healthile."
           }
         },
         "fi" : {
@@ -9576,7 +9576,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nu a fost salvat în Sănătate. Verifică accesul Endurain la Sănătate."
+            "value" : "Nu a fost salvat în Sănătate. Verificați accesul Endurain la Sănătate."
           }
         },
         "sk" : {
@@ -9588,7 +9588,7 @@
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ni shranjeno v aplikaciji Health. Preverite dostop aplikacije Endurain do Health."
+            "value" : "Ni shranjeno v aplikaciji Zdravje. Preverite dostop aplikacije Endurain do Zdravja."
           }
         },
         "sr" : {
@@ -9779,7 +9779,7 @@
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OK"
+            "value" : "У реду"
           }
         },
         "sv" : {
@@ -13168,7 +13168,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delstrækning %lld"
+            "value" : "Split %lld"
           }
         },
         "de" : {
@@ -13198,7 +13198,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Osuus %lld"
+            "value" : "Jakso %lld"
           }
         },
         "fr" : {
@@ -13246,13 +13246,13 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etappe %lld"
+            "value" : "Delstrekning %lld"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etappe %lld"
+            "value" : "Split %lld"
           }
         },
         "pl" : {
@@ -14117,7 +14117,7 @@
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kell hoiab neid alles, kuni need on iPhone'is Endurainil olemas. Kustutamiseks puuduta treeningut."
+            "value" : "Kell hoiab neid alles, kuni need on iPhone'is Endurainil olemas. Kustutamiseks puudutage treeningut."
           }
         },
         "fi" : {
@@ -14284,7 +14284,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Training konnte nicht für Ihr iPhone vorgemerkt werden. Es wird erneut versucht."
+            "value" : "Das Training konnte nicht für dein iPhone vorgemerkt werden. Es wird erneut versucht."
           }
         },
         "el" : {
@@ -14445,7 +14445,7 @@
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тренировката не можа да бъде запазена в Health. Endurain все пак ще я получи."
+            "value" : "Тренировката не можа да бъде запазена в Здраве. Endurain все пак ще я получи."
           }
         },
         "ca" : {
@@ -14583,7 +14583,7 @@
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vadbe ni bilo mogoče shraniti v aplikacijo Health. Endurain jo bo vseeno prejel."
+            "value" : "Vadbe ni bilo mogoče shraniti v aplikacijo Zdravje. Endurain jo bo vseeno prejel."
           }
         },
         "sr" : {
@@ -15347,7 +15347,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Біг на доріжці"
+            "value" : "Біг на стадіоні"
           }
         },
         "zh-Hans" : {
@@ -15579,7 +15579,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warten auf Endurain auf Ihrem iPhone: %lld"
+            "value" : "Warten auf Endurain auf deinem iPhone: %lld"
           }
         },
         "el" : {

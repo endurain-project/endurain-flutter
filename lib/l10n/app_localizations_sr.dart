@@ -677,7 +677,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get activityStatDuration => 'Време';
 
   @override
-  String get activityStatElapsedTime => 'Proteklo vreme';
+  String get activityStatElapsedTime => 'Протекло време';
 
   @override
   String get activityStatSpeed => 'Брзина';
@@ -1251,7 +1251,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get serverProtocol => 'Протокол';
 
   @override
-  String get serverUrlHint => 'https://primer.com';
+  String get serverUrlHint => 'primer.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1726,7 +1726,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get diagnosticsRemoteEnableSubtitle =>
-      'Шаљи извештаје о падовима и грешкама на дијагностички сервер. Независно је од локалне дијагностике; можеш укључити обоје, једно или ништа.';
+      'Шаљи извештаје о падовима и грешкама на дијагностички сервер. Независно је од локалне дијагностике; можете укључити обоје, једно или ништа.';
 
   @override
   String get diagnosticsRemoteActive => 'Извештаји о падовима се шаљу';

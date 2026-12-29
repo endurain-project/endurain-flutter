@@ -84,7 +84,7 @@
     <string name="restore_failed">Neizdevās pārbaudīt treniņu. Pieskarieties Labi, lai mēģinātu vēlreiz.</string>
     <string name="takeover_confirm">Cita lietotne ieraksta treniņu. Sākot šeit, tas tiks beigts.</string>
     <string name="takeover_start">Tomēr sākt</string>
-    <string name="notification_paused">Treniņš ir apturēts</string>
+    <string name="notification_paused">Treniņš ir pauzēts</string>
     <string name="tile_label">Sākt treniņu</string>
     <string name="tile_start">Sākt</string>
     <string name="last_workout_none">Vēl nav treniņu</string>

@@ -163,7 +163,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get errorHealthUnavailable =>
-      'Hälsodata är inte tillgänglig på den här enheten';
+      'Hälsodata är inte tillgängliga på den här enheten';
 
   @override
   String get errorHealthReadFailed => 'Kunde inte läsa hälsodata';
@@ -1239,7 +1239,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get serverProtocol => 'Protokoll';
 
   @override
-  String get serverUrlHint => 'https://exempel.com';
+  String get serverUrlHint => 'exempel.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1257,18 +1257,18 @@ class AppLocalizationsSv extends AppLocalizations {
   String get warnHttpServerUrlConfirm => 'Fortsätt ändå';
 
   @override
-  String get tileServerUrl => 'URL till kartruteserver';
+  String get tileServerUrl => 'URL till kartrutserver';
 
   @override
   String get mapTilesSettingsTitle => 'Kartrutor';
 
   @override
   String get mapTilesSettingsSubtitle =>
-      'Ruteserver som används för att rita kartor';
+      'Kartrutserver som används för att rita kartor';
 
   @override
   String get mapTilesSettingsNote =>
-      'Gäller medan du är ansluten till den här servern. När du loggar in igen ersätts den av serverns ruteinställning, om den har någon.';
+      'Gäller medan du är ansluten till den här servern. När du loggar in igen ersätts den av serverns inställning för kartrutor, om den har någon.';
 
   @override
   String get mapTilesSettingsLoadFailed =>
@@ -1281,11 +1281,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
 
   @override
-  String get tileServerHostWarningTitle => 'Annan värd för kartruteserver';
+  String get tileServerHostWarningTitle => 'Annan värd för kartrutserver';
 
   @override
   String get tileServerHostWarningMessage =>
-      'Värden för kartruteservern skiljer sig från din Endurain-servers värd. Rutorna läses in från en tredjepartsserver. Vill du fortsätta?';
+      'Värden för kartrutservern skiljer sig från din Endurain-servers värd. Rutorna läses in från en tredjepartsserver. Vill du fortsätta?';
 
   @override
   String get savedSuccessfully => 'Inställningarna har sparats';

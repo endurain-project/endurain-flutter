@@ -568,7 +568,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get signUpReady => 'Din konto er oprettet. Du kan logge ind nu.';
 
   @override
-  String get signUpBackToLogin => 'Tilbage til log ind';
+  String get signUpBackToLogin => 'Tilbage til login';
 
   @override
   String get signUpResendVerification => 'Send bekræftelsesmail igen';
@@ -1231,7 +1231,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get serverProtocol => 'Protokol';
 
   @override
-  String get serverUrlHint => 'https://eksempel.com';
+  String get serverUrlHint => 'eksempel.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1822,7 +1822,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String audioAnnouncementsIntervalDistance(String value, String unit) {
-    return 'Hvert $value $unit';
+    return 'Hver $value $unit';
   }
 
   @override
@@ -1841,7 +1841,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get audioAnnouncementsPreviewUnavailable =>
-      'Eksempel på annoncering er ikke tilgængeligt på denne enhed';
+      'Eksempel på lydmeddelelse er ikke tilgængeligt på denne enhed';
 
   @override
   String get audioAnnouncementsAppliesNextRecording =>

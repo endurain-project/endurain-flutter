@@ -314,7 +314,7 @@
   "notConfigured": "Ikke konfigurert",
   "notLoggedIn": "Ikke pålogget",
   "serverUrl": "Server-URL",
-  "serverUrlHint": "https://eksempel.com",
+  "serverUrlHint": "eksempel.com",
   "loginDiscoveredServer": "Logger på {url}",
   "warnHttpServerUrlTitle": "Usikker tilkobling",
   "warnHttpServerUrlMessage": "Denne server-URL-en bruker vanlig HTTP. Påloggingsinformasjonen og dataene dine overføres uten kryptering. Fortsett bare hvis du forstår og godtar risikoen.",
@@ -629,7 +629,7 @@
   "@audioAnnouncementsSubtitle": {
     "description": "Settings entry subtitle for spoken progress announcements - Used in: settings_screen.dart"
   },
-  "audioAnnouncementsMasterSwitch": "Annonser aktivitetsfremgang",
+  "audioAnnouncementsMasterSwitch": "Les opp aktivitetsfremgang",
   "@audioAnnouncementsMasterSwitch": {
     "description": "Master on/off switch label for spoken progress announcements - Used in: audio_announcement_settings_screen.dart"
   },
@@ -657,7 +657,7 @@
   "@audioAnnouncementsByTime": {
     "description": "Segmented control option to announce by time interval - Used in: audio_announcement_settings_screen.dart"
   },
-  "audioAnnouncementsIntervalDistance": "Hvert {value} {unit}",
+  "audioAnnouncementsIntervalDistance": "Hver {value} {unit}",
   "@audioAnnouncementsIntervalDistance": {
     "description": "Subtitle showing the configured distance interval, e.g. \"Every 1.0 km\" - Used in: audio_announcement_settings_screen.dart",
     "placeholders": {

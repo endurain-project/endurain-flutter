@@ -88,7 +88,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get errorLocalDataFromNewerAppVersion =>
-      'Ove je podatke spremila novija verzija Endurain-a. Ažurirajte aplikaciju da biste ih otvorili.';
+      'Ove je podatke spremila novija verzija Enduraina. Ažurirajte aplikaciju da biste ih otvorili.';
 
   @override
   String get errorAccountDeletionAlreadyPending => 'Ovaj se račun već briše';
@@ -168,7 +168,8 @@ class AppLocalizationsHr extends AppLocalizations {
       'Nije moguće pročitati zdravstvene podatke';
 
   @override
-  String get errorHealthSaveFailed => 'Trening nije moguće spremiti u zdravlje';
+  String get errorHealthSaveFailed =>
+      'Trening nije moguće spremiti u zdravstvene podatke';
 
   @override
   String get errorLoginError => 'Prijava nije uspjela';
@@ -1253,7 +1254,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get serverProtocol => 'Protokol';
 
   @override
-  String get serverUrlHint => 'https://primjer.com';
+  String get serverUrlHint => 'primjer.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1530,7 +1531,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get healthSyncNoRouteHintIos =>
-      'Treninzi na otvorenom bez GPS rute učitavaju se bez karte. Ako aplikacija Zdravlje prikazuje rutu za neki od njih, u aplikaciji Zdravlje otvorite svoj profil, zatim Aplikacije i usluge, odaberite Endurain i uključite Rute treninga.';
+      'Treninzi na otvorenom bez GPS rute prenose se bez karte. Ako aplikacija Zdravlje prikazuje rutu za neki od njih, u aplikaciji Zdravlje otvorite svoj profil, zatim Aplikacije i usluge, odaberite Endurain i uključite Rute treninga.';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
@@ -1728,7 +1729,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get diagnosticsRemoteEnableSubtitle =>
-      'Šalji izvješća o rušenjima i pogreškama na dijagnostički poslužitelj. Neovisno je o lokalnoj dijagnostici; možeš uključiti oboje, jedno ili ništa.';
+      'Šalji izvješća o rušenjima i pogreškama na dijagnostički poslužitelj. Neovisno je o lokalnoj dijagnostici; možete uključiti oboje, jedno ili ništa.';
 
   @override
   String get diagnosticsRemoteActive => 'Izvješća o rušenju se šalju';

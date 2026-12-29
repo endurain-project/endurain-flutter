@@ -5,7 +5,7 @@
     <string name="activity_walk">Ходьба</string>
     <string name="activity_hike">Похід</string>
     <string name="activity_trail_run">Трейловий біг</string>
-    <string name="activity_track_run">Біг на доріжці</string>
+    <string name="activity_track_run">Біг на стадіоні</string>
     <string name="activity_gravel_ride">Гравійний велосипед</string>
     <string name="activity_mtb_ride">Гірський велосипед</string>
     <string name="activity_commuting_ride">Велопоїздка на роботу</string>
@@ -70,10 +70,10 @@
     <string name="distance_km">%1$s км</string>
     <string name="calories_kcal">%1$s ккал</string>
     <string name="distance_mi">%1$s ми</string>
-    <string name="pace_km">%1$s /km</string>
-    <string name="pace_mi">%1$s /mi</string>
-    <string name="speed_kmh">%1$s km/h</string>
-    <string name="speed_mph">%1$s mph</string>
+    <string name="pace_km">%1$s /км</string>
+    <string name="pace_mi">%1$s /ми</string>
+    <string name="speed_kmh">%1$s км/год</string>
+    <string name="speed_mph">%1$s ми/год</string>
     <string name="gps_acquiring">Пошук GPS…</string>
     <string name="gps_lost">Сигнал GPS втрачено</string>
     <string name="hr_unavailable">Пульс недоступний</string>
@@ -92,7 +92,7 @@
     <string name="complication_label">Останнє тренування</string>
     <string name="complication_to_sync">До синхр.</string>
     <string name="heart_rate_description">Пульс %1$d ударів на хвилину</string>
-    <string name="elapsed_time">Минулий час</string>
+    <string name="elapsed_time">Загальний час</string>
     <string name="lap_time">Час кола</string>
     <string name="pace">Темп</string>
     <string name="speed">Швидкість</string>

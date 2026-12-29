@@ -172,7 +172,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get errorHealthSaveFailed =>
-      'Δεν ήταν δυνατή η αποθήκευση της προπόνησης στην υγεία';
+      'Δεν ήταν δυνατή η αποθήκευση της προπόνησης στα δεδομένα υγείας';
 
   @override
   String get errorLoginError => 'Δεν ήταν δυνατή η σύνδεση';
@@ -886,7 +886,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get activityAutoPauseSubtitle =>
-      'Παύση αυτόματα όταν σταματήσετε να κινείστε';
+      'Αυτόματη παύση όταν σταματήσετε να κινείστε';
 
   @override
   String get activityAutoPauseToggleLabel => 'Αυτόματη παύση';
@@ -1261,7 +1261,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get serverProtocol => 'Πρωτόκολλο';
 
   @override
-  String get serverUrlHint => 'https://example.com';
+  String get serverUrlHint => 'example.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1742,7 +1742,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get diagnosticsRemoteEnableSubtitle =>
-      'Στείλτε αναφορές κατάρρευσης και σφαλμάτων σε έναν διακομιστή διαγνωστικών. Είναι ανεξάρτητο από τα τοπικά διαγνωστικά; μπορείτε να ενεργοποιήσετε και τα δύο, ένα ή κανένα.';
+      'Στείλτε αναφορές κατάρρευσης και σφαλμάτων σε έναν διακομιστή διαγνωστικών. Είναι ανεξάρτητο από τα τοπικά διαγνωστικά· μπορείτε να ενεργοποιήσετε και τα δύο, ένα ή κανένα.';
 
   @override
   String get diagnosticsRemoteActive => 'Οι αναφορές κατάρρευσης αποστέλλονται';
@@ -1842,7 +1842,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get audioAnnouncementsMasterSwitchSubtitle =>
-      'Εκφωνεί την απόσταση, τον χρόνο, τον ρυθμό ή την ταχύτητά σας κατά την εγγραφή';
+      'Εκφωνεί την απόσταση, τον χρόνο, τον ρυθμό ή την ταχύτητά σας κατά την καταγραφή';
 
   @override
   String get audioAnnouncementsDuckSwitch =>

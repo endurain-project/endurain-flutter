@@ -181,13 +181,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorNoSessionIdReceived => '未从服务器收到会话 ID';
 
   @override
-  String get errorMfaSessionMissing => '您的登录会话已丢失。请重新登录。';
+  String get errorMfaSessionMissing => '你的登录会话已丢失。请重新登录。';
 
   @override
   String get errorSsoCallbackFailed => '无法完成单点登录。请重试。';
 
   @override
-  String get errorNotAuthenticated => '您尚未登录';
+  String get errorNotAuthenticated => '你尚未登录';
 
   @override
   String get errorPkceVerifierMissingRestartLogin => '未找到登录验证器。请重新开始登录。';
@@ -199,7 +199,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorInsecureTransportNotAllowed => '此服务器需要安全（HTTPS）连接';
 
   @override
-  String get errorSessionExpired => '您的会话已过期。请重新登录。';
+  String get errorSessionExpired => '你的会话已过期。请重新登录。';
 
   @override
   String get errorSsoTokenExchangeError => '无法完成 SSO 登录';
@@ -218,10 +218,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get errorRequestTimeout => '请求超时。请检查您的连接并重试。';
+  String get errorRequestTimeout => '请求超时。请检查你的连接并重试。';
 
   @override
-  String get errorNetworkUnavailable => '无法连接到服务器。请检查您的连接和服务器地址';
+  String get errorNetworkUnavailable => '无法连接到服务器。请检查你的连接和服务器地址';
 
   @override
   String get errorSecureConnectionFailed =>
@@ -236,13 +236,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get errorSecureStorageDeleteFailed => '无法从安全存储中删除。您的设备存储可能不可用。';
+  String get errorSecureStorageDeleteFailed => '无法从安全存储中删除。你的设备存储可能不可用。';
 
   @override
-  String get errorSecureStorageReadFailed => '无法从安全存储中读取。您的设备存储可能不可用。';
+  String get errorSecureStorageReadFailed => '无法从安全存储中读取。你的设备存储可能不可用。';
 
   @override
-  String get errorSecureStorageWriteFailed => '无法写入安全存储。您的设备存储可能不可用。';
+  String get errorSecureStorageWriteFailed => '无法写入安全存储。你的设备存储可能不可用。';
 
   @override
   String get errorSettingSaveFailed => '无法保存此设置';
@@ -434,13 +434,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get username => '用户名';
 
   @override
-  String get usernameHint => '请输入您的用户名';
+  String get usernameHint => '请输入你的用户名';
 
   @override
   String get password => '密码';
 
   @override
-  String get passwordHint => '请输入您的密码';
+  String get passwordHint => '请输入你的密码';
 
   @override
   String get showPassword => '显示密码';
@@ -598,7 +598,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityTrackingNotificationTitle => '正在记录活动';
 
   @override
-  String get activityTrackingNotificationText => 'Endurain 正在跟踪您的位置以记录此活动。';
+  String get activityTrackingNotificationText => 'Endurain 正在跟踪你的位置以记录此活动。';
 
   @override
   String get activityStatDistance => '距离';
@@ -800,7 +800,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get activityAutoPauseToggleDescription =>
-      '当您停止移动时自动暂停记录,一旦您重新开始移动即恢复。';
+      '当你停止移动时自动暂停记录，一旦你重新开始移动即恢复。';
 
   @override
   String get activityAutoPauseDelayHelperText => '选择在暂停前等待多长时间没有移动。';
@@ -988,7 +988,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get myLocation => '我的位置';
 
   @override
-  String get mapSemanticsLabel => '显示您的位置和已记录路线的地图';
+  String get mapSemanticsLabel => '显示你的位置和已记录路线的地图';
 
   @override
   String get settingsTab => '设置';
@@ -1102,7 +1102,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signInConnectServer => '登录';
 
   @override
-  String get signInConnectServerSubtitle => '立即离线记录，稍后同步您的活动';
+  String get signInConnectServerSubtitle => '立即离线记录，稍后同步你的活动';
 
   @override
   String get serverSettingsTitle => '服务器设置';
@@ -1120,11 +1120,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String serverVersionUnsupportedBanner(String minimumVersion) {
-    return '您的 Endurain 服务器需要更新到 $minimumVersion 或更高版本。在此之前，活动会保留在这部手机上，并在更新后上传。';
+    return '你的 Endurain 服务器需要更新到 $minimumVersion 或更高版本。在此之前，活动会保留在这部手机上，并在更新后上传。';
   }
 
   @override
-  String get serverSignInHintBanner => '活动会保存在这部手机上。登录您的 Endurain 服务器即可上传。';
+  String get serverSignInHintBanner => '活动会保存在这部手机上。登录你的 Endurain 服务器即可上传。';
 
   @override
   String get serverSignInHintDismiss => '隐藏';
@@ -1142,7 +1142,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get serverProtocol => '协议';
 
   @override
-  String get serverUrlHint => 'https://example.com';
+  String get serverUrlHint => 'example.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1154,7 +1154,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get warnHttpServerUrlMessage =>
-      '此服务器网址使用普通 HTTP。您的登录凭据和数据将在不加密的情况下传输。仅在您了解并接受风险时才继续。';
+      '此服务器网址使用普通 HTTP。你的登录凭据和数据将在不加密的情况下传输。仅在你了解并接受风险时才继续。';
 
   @override
   String get warnHttpServerUrlConfirm => '仍然继续';
@@ -1185,7 +1185,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tileServerHostWarningMessage =>
-      '瓦片服务器主机与您的 Endurain 服务器主机不同。瓦片将从第三方服务器加载。是否要继续？';
+      '瓦片服务器主机与你的 Endurain 服务器主机不同。瓦片将从第三方服务器加载。是否要继续？';
 
   @override
   String get savedSuccessfully => '设置已成功保存';
@@ -1286,7 +1286,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthSyncSettingsTitle => '健康同步';
 
   @override
-  String get healthSyncSettingsSubtitle => '从您的健康平台导入锻炼数据';
+  String get healthSyncSettingsSubtitle => '从你的健康平台导入锻炼数据';
 
   @override
   String get healthSyncScreenTitle => '健康同步';
@@ -1315,7 +1315,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthAccessHowToChangeIos =>
-      '打开“健康”App，轻点您的个人资料图片，然后轻点“App 和服务”，并选择 Endurain。打开 Endurain 可以共享的项目以保存您的记录，以及可以读取的项目以导入您的体能训练。';
+      '打开“健康”App，轻点你的个人资料图片，然后轻点“App 和服务”，并选择 Endurain。打开 Endurain 可以共享的项目以保存你的记录，以及可以读取的项目以导入你的体能训练。';
 
   @override
   String get healthAccessAllow => '允许访问';
@@ -1402,15 +1402,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthSyncNoRouteHintIos =>
-      '没有 GPS 路线的户外锻炼将不带地图上传。如果“健康”App 为其中某项显示了路线，请在“健康”App 中打开您的个人资料，然后打开“App 和服务”，选择 Endurain，并开启“体能训练路线”。';
+      '没有 GPS 路线的户外锻炼将不带地图上传。如果“健康”App 为其中某项显示了路线，请在“健康”App 中打开你的个人资料，然后打开“App 和服务”，选择 Endurain，并开启“体能训练路线”。';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      '部分较早的锻炼可能缺失。如果不允许“访问过往数据”，Health Connect 只会分享从您首次授予 Endurain 访问权限前 30 天开始的锻炼。';
+      '部分较早的锻炼可能缺失。如果不允许“访问过往数据”，Health Connect 只会分享从你首次授予 Endurain 访问权限前 30 天开始的锻炼。';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
-      '未显示较早的体能训练，因为 Endurain 只能读取您在“健康”中的近期历史记录。要导入它们，请打开“健康”App，轻点您的个人资料图片，然后轻点“App 和服务”，选择 Endurain 并允许它读取您的全部历史记录。';
+      '未显示较早的体能训练，因为 Endurain 只能读取你在“健康”中的近期历史记录。要导入它们，请打开“健康”App，轻点你的个人资料图片，然后轻点“App 和服务”，选择 Endurain 并允许它读取你的全部历史记录。';
 
   @override
   String get healthSyncReviewAccess => '查看访问权限';
@@ -1429,7 +1429,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthSyncStopImportingMessage =>
-      '自动导入将关闭，此手机将忘记它为此服务器导入过哪些体能训练。已导入的活动仍保留在您的历史记录中，Endurain 也会保留其健康数据访问权限。';
+      '自动导入将关闭，此手机将忘记它为此服务器导入过哪些体能训练。已导入的活动仍保留在你的历史记录中，Endurain 也会保留其健康数据访问权限。';
 
   @override
   String get healthSyncBadgeNonImportable => '无法导入';
@@ -1496,7 +1496,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sensorsHeartRateSection => '心率';
 
   @override
-  String get sensorsHeartRateHelp => '配对蓝牙心率监测器以实时查看您的心率。';
+  String get sensorsHeartRateHelp => '配对蓝牙心率监测器以实时查看你的心率。';
 
   @override
   String get sensorsBluetoothOff => '蓝牙已关闭。请开启以连接传感器。';
@@ -1559,7 +1559,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sensorsPowerSection => '功率';
 
   @override
-  String get sensorsPowerHelp => '配对蓝牙功率计以实时查看您的功率。';
+  String get sensorsPowerHelp => '配对蓝牙功率计以实时查看你的功率。';
 
   @override
   String get sensorsNoPowerDevices => '尚未找到功率计。';
@@ -1573,7 +1573,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sensorsCadenceSection => '踏频';
 
   @override
-  String get sensorsCadenceHelp => '配对蓝牙踏频传感器以实时查看您的踏频。';
+  String get sensorsCadenceHelp => '配对蓝牙踏频传感器以实时查看你的踏频。';
 
   @override
   String get sensorsNoCadenceDevices => '尚未找到踏频传感器。';
@@ -1591,7 +1591,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diagnosticsRemoteEnableSubtitle =>
-      '将崩溃和错误报告发送到诊断服务器。这与本地诊断相互独立；您可以同时启用两者、其中之一或都不启用。';
+      '将崩溃和错误报告发送到诊断服务器。这与本地诊断相互独立；你可以同时启用两者、其中之一或都不启用。';
 
   @override
   String get diagnosticsRemoteActive => '正在发送崩溃报告';
@@ -1671,7 +1671,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorInsecureRedirectRejected =>
-      '服务器试图重定向到不安全的连接。为保护您的凭据，该请求已被拦截。';
+      '服务器试图重定向到不安全的连接。为保护你的凭据，该请求已被拦截。';
 
   @override
   String get errorTooManyRedirects => '服务器重定向次数过多。请检查服务器地址。';
@@ -1687,7 +1687,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get audioAnnouncementsMasterSwitchSubtitle =>
-      '在记录过程中语音播报您的距离、时间以及配速或速度';
+      '在记录过程中语音播报你的距离、时间以及配速或速度';
 
   @override
   String get audioAnnouncementsDuckSwitch => '播报时降低其他音频音量';
@@ -2016,13 +2016,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get errorNoSessionIdReceived => '未從伺服器收到工作階段 ID';
 
   @override
-  String get errorMfaSessionMissing => '您的登入工作階段已遺失。請重新登入。';
+  String get errorMfaSessionMissing => '你的登入工作階段已遺失。請重新登入。';
 
   @override
   String get errorSsoCallbackFailed => '無法完成單一登入。請重試。';
 
   @override
-  String get errorNotAuthenticated => '您尚未登入';
+  String get errorNotAuthenticated => '你尚未登入';
 
   @override
   String get errorPkceVerifierMissingRestartLogin => '找不到登入驗證器。請重新開始登入。';
@@ -2034,7 +2034,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get errorInsecureTransportNotAllowed => '此伺服器需要安全（HTTPS）連線';
 
   @override
-  String get errorSessionExpired => '您的工作階段已過期。請重新登入。';
+  String get errorSessionExpired => '你的工作階段已過期。請重新登入。';
 
   @override
   String get errorSsoTokenExchangeError => '無法完成 SSO 登入';
@@ -2053,10 +2053,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get errorRequestTimeout => '要求逾時。請檢查您的連線並重試。';
+  String get errorRequestTimeout => '要求逾時。請檢查你的連線並重試。';
 
   @override
-  String get errorNetworkUnavailable => '無法連線到伺服器。請檢查您的連線和伺服器位址';
+  String get errorNetworkUnavailable => '無法連線到伺服器。請檢查你的連線和伺服器位址';
 
   @override
   String get errorSecureConnectionFailed =>
@@ -2071,13 +2071,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get errorSecureStorageDeleteFailed => '無法從安全儲存空間刪除。您的裝置儲存空間可能無法使用。';
+  String get errorSecureStorageDeleteFailed => '無法從安全儲存空間刪除。你的裝置儲存空間可能無法使用。';
 
   @override
-  String get errorSecureStorageReadFailed => '無法從安全儲存空間讀取。您的裝置儲存空間可能無法使用。';
+  String get errorSecureStorageReadFailed => '無法從安全儲存空間讀取。你的裝置儲存空間可能無法使用。';
 
   @override
-  String get errorSecureStorageWriteFailed => '無法寫入安全儲存空間。您的裝置儲存空間可能無法使用。';
+  String get errorSecureStorageWriteFailed => '無法寫入安全儲存空間。你的裝置儲存空間可能無法使用。';
 
   @override
   String get errorSettingSaveFailed => '無法儲存此設定';
@@ -2270,13 +2270,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get username => '使用者名稱';
 
   @override
-  String get usernameHint => '請輸入您的使用者名稱';
+  String get usernameHint => '請輸入你的使用者名稱';
 
   @override
   String get password => '密碼';
 
   @override
-  String get passwordHint => '請輸入您的密碼';
+  String get passwordHint => '請輸入你的密碼';
 
   @override
   String get showPassword => '顯示密碼';
@@ -2434,7 +2434,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get activityTrackingNotificationTitle => '正在記錄活動';
 
   @override
-  String get activityTrackingNotificationText => 'Endurain 正在追蹤您的位置以記錄此活動。';
+  String get activityTrackingNotificationText => 'Endurain 正在追蹤你的位置以記錄此活動。';
 
   @override
   String get activityStatDistance => '距離';
@@ -2637,7 +2637,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get activityAutoPauseToggleDescription =>
-      '當您停止移動時自動暫停記錄，一旦您重新開始移動即恢復。';
+      '當你停止移動時自動暫停記錄，一旦你重新開始移動即恢復。';
 
   @override
   String get activityAutoPauseDelayHelperText => '選擇在暫停前等待多長時間沒有移動。';
@@ -2825,7 +2825,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get myLocation => '我的位置';
 
   @override
-  String get mapSemanticsLabel => '顯示您的位置與已記錄路線的地圖';
+  String get mapSemanticsLabel => '顯示你的位置與已記錄路線的地圖';
 
   @override
   String get settingsTab => '設定';
@@ -2939,7 +2939,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get signInConnectServer => '登入';
 
   @override
-  String get signInConnectServerSubtitle => '立即離線記錄，稍後同步您的活動';
+  String get signInConnectServerSubtitle => '立即離線記錄，稍後同步你的活動';
 
   @override
   String get serverSettingsTitle => '伺服器設定';
@@ -2957,11 +2957,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String serverVersionUnsupportedBanner(String minimumVersion) {
-    return '您的 Endurain 伺服器需要更新至 $minimumVersion 或更新版本。在此之前，活動會保留在這支手機上，並在更新後上傳。';
+    return '你的 Endurain 伺服器需要更新至 $minimumVersion 或更新版本。在此之前，活動會保留在這支手機上，並在更新後上傳。';
   }
 
   @override
-  String get serverSignInHintBanner => '活動會儲存在這支手機上。登入您的 Endurain 伺服器即可上傳。';
+  String get serverSignInHintBanner => '活動會儲存在這支手機上。登入你的 Endurain 伺服器即可上傳。';
 
   @override
   String get serverSignInHintDismiss => '隱藏';
@@ -2979,7 +2979,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get serverProtocol => '協定';
 
   @override
-  String get serverUrlHint => 'https://example.com';
+  String get serverUrlHint => 'example.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -2991,7 +2991,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get warnHttpServerUrlMessage =>
-      '此伺服器網址使用一般 HTTP。您的登入憑證和資料將在未加密的情況下傳輸。僅在您了解並接受風險時才繼續。';
+      '此伺服器網址使用一般 HTTP。你的登入憑證和資料將在未加密的情況下傳輸。僅在你了解並接受風險時才繼續。';
 
   @override
   String get warnHttpServerUrlConfirm => '仍要繼續';
@@ -3022,7 +3022,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get tileServerHostWarningMessage =>
-      '圖磚伺服器主機與您的 Endurain 伺服器主機不同。圖磚將從第三方伺服器載入。是否要繼續？';
+      '圖磚伺服器主機與你的 Endurain 伺服器主機不同。圖磚將從第三方伺服器載入。是否要繼續？';
 
   @override
   String get savedSuccessfully => '設定已成功儲存';
@@ -3123,7 +3123,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get healthSyncSettingsTitle => '健康同步';
 
   @override
-  String get healthSyncSettingsSubtitle => '從您的健康平台匯入運動';
+  String get healthSyncSettingsSubtitle => '從你的健康平台匯入運動';
 
   @override
   String get healthSyncScreenTitle => '健康同步';
@@ -3152,7 +3152,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get healthAccessHowToChangeIos =>
-      '開啟「健康」App，點一下您的個人資料照片，然後點一下「App 和服務」，並選擇 Endurain。開啟 Endurain 可以分享的項目以儲存您的記錄，以及可以讀取的項目以匯入您的體能訓練。';
+      '開啟「健康」App，點一下你的個人資料照片，然後點一下「App 和服務」，並選擇 Endurain。開啟 Endurain 可以分享的項目以儲存你的記錄，以及可以讀取的項目以匯入你的體能訓練。';
 
   @override
   String get healthAccessAllow => '允許存取';
@@ -3239,15 +3239,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get healthSyncNoRouteHintIos =>
-      '沒有 GPS 路線的戶外運動將不含地圖上傳。如果「健康」App 為其中某項顯示了路線，請在「健康」App 中開啟您的個人資料，然後開啟「App 和服務」，選擇 Endurain，並開啟「體能訓練路線」。';
+      '沒有 GPS 路線的戶外運動將不含地圖上傳。如果「健康」App 為其中某項顯示了路線，請在「健康」App 中開啟你的個人資料，然後開啟「App 和服務」，選擇 Endurain，並開啟「體能訓練路線」。';
 
   @override
   String get healthSyncHistoryAccessGuidance =>
-      '部分較早的運動可能缺少。如果不允許「存取過往資料」，Health Connect 只會分享從您首次授予 Endurain 存取權限前 30 天開始的運動。';
+      '部分較早的運動可能缺少。如果不允許「存取過往資料」，Health Connect 只會分享從你首次授予 Endurain 存取權限前 30 天開始的運動。';
 
   @override
   String get healthSyncHistoryAccessGuidanceIos =>
-      '未顯示較早的體能訓練，因為 Endurain 只能讀取您在「健康」中的近期歷史記錄。若要匯入，請開啟「健康」App，點一下您的個人資料照片，然後點一下「App 和服務」，選擇 Endurain 並允許它讀取您的全部歷史記錄。';
+      '未顯示較早的體能訓練，因為 Endurain 只能讀取你在「健康」中的近期歷史記錄。若要匯入，請開啟「健康」App，點一下你的個人資料照片，然後點一下「App 和服務」，選擇 Endurain 並允許它讀取你的全部歷史記錄。';
 
   @override
   String get healthSyncReviewAccess => '檢查存取權限';
@@ -3266,7 +3266,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get healthSyncStopImportingMessage =>
-      '自動匯入將關閉，此手機將忘記它為此伺服器匯入過哪些體能訓練。已匯入的活動仍保留在您的歷史記錄中，Endurain 也會保留其健康資料存取權限。';
+      '自動匯入將關閉，此手機將忘記它為此伺服器匯入過哪些體能訓練。已匯入的活動仍保留在你的歷史記錄中，Endurain 也會保留其健康資料存取權限。';
 
   @override
   String get healthSyncBadgeNonImportable => '無法匯入';
@@ -3333,7 +3333,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sensorsHeartRateSection => '心率';
 
   @override
-  String get sensorsHeartRateHelp => '配對藍牙心率監測器以即時查看您的心率。';
+  String get sensorsHeartRateHelp => '配對藍牙心率監測器以即時查看你的心率。';
 
   @override
   String get sensorsBluetoothOff => '藍牙已關閉。請開啟以連接感測器。';
@@ -3396,7 +3396,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sensorsPowerSection => '功率';
 
   @override
-  String get sensorsPowerHelp => '配對藍牙功率計以即時查看您的功率。';
+  String get sensorsPowerHelp => '配對藍牙功率計以即時查看你的功率。';
 
   @override
   String get sensorsNoPowerDevices => '尚未找到功率計。';
@@ -3410,7 +3410,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sensorsCadenceSection => '踏頻';
 
   @override
-  String get sensorsCadenceHelp => '配對藍牙踏頻感測器以即時查看您的踏頻。';
+  String get sensorsCadenceHelp => '配對藍牙踏頻感測器以即時查看你的踏頻。';
 
   @override
   String get sensorsNoCadenceDevices => '尚未找到踏頻感測器。';
@@ -3428,7 +3428,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get diagnosticsRemoteEnableSubtitle =>
-      '將當機和錯誤報告傳送到診斷伺服器。這與本機診斷相互獨立；您可以同時啟用兩者、其中之一或都不啟用。';
+      '將當機和錯誤報告傳送到診斷伺服器。這與本機診斷相互獨立；你可以同時啟用兩者、其中之一或都不啟用。';
 
   @override
   String get diagnosticsRemoteActive => '正在傳送當機報告';
@@ -3508,7 +3508,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get errorInsecureRedirectRejected =>
-      '伺服器嘗試重新導向至不安全的連線。為保護您的憑證，此請求已被封鎖。';
+      '伺服器嘗試重新導向至不安全的連線。為保護你的憑證，此請求已被封鎖。';
 
   @override
   String get errorTooManyRedirects => '伺服器重新導向次數過多。請檢查伺服器位址。';
@@ -3524,7 +3524,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get audioAnnouncementsMasterSwitchSubtitle =>
-      '在記錄過程中語音播報您的距離、時間以及配速或速度';
+      '在記錄過程中語音播報你的距離、時間以及配速或速度';
 
   @override
   String get audioAnnouncementsDuckSwitch => '播報時降低其他音訊音量';

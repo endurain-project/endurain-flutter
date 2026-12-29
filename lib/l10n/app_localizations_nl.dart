@@ -568,10 +568,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get signUpAwaitApproval =>
-      'Je account is aangemaakt. Een beheerder moet het goedkeuren voordat je kunt aanmelden.';
+      'Je account is aangemaakt. Een beheerder moet het goedkeuren voordat je je kunt aanmelden.';
 
   @override
-  String get signUpReady => 'Je account is aangemaakt. Je kunt nu aanmelden.';
+  String get signUpReady =>
+      'Je account is aangemaakt. Je kunt je nu aanmelden.';
 
   @override
   String get signUpBackToLogin => 'Terug naar aanmelden';
@@ -1242,7 +1243,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get serverProtocol => 'Serverprotocol';
 
   @override
-  String get serverUrlHint => 'https://voorbeeld.com';
+  String get serverUrlHint => 'voorbeeld.com';
 
   @override
   String loginDiscoveredServer(String url) {

@@ -1233,7 +1233,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get serverProtocol => 'Protokoll';
 
   @override
-  String get serverUrlHint => 'https://eksempel.com';
+  String get serverUrlHint => 'eksempel.com';
 
   @override
   String loginDiscoveredServer(String url) {
@@ -1804,7 +1804,7 @@ class AppLocalizationsNb extends AppLocalizations {
       'Talemeldinger om distanse, tid, tempo eller fart';
 
   @override
-  String get audioAnnouncementsMasterSwitch => 'Annonser aktivitetsfremgang';
+  String get audioAnnouncementsMasterSwitch => 'Les opp aktivitetsfremgang';
 
   @override
   String get audioAnnouncementsMasterSwitchSubtitle =>
@@ -1829,7 +1829,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String audioAnnouncementsIntervalDistance(String value, String unit) {
-    return 'Hvert $value $unit';
+    return 'Hver $value $unit';
   }
 
   @override
