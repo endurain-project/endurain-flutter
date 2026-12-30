@@ -177,6 +177,22 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att spara din ändring. Försök igen.';
 
   @override
+  String get errorHealthEntryChanged =>
+      'Det här har ändrats någon annanstans under tiden. Kontrollera och spara igen.';
+
+  @override
+  String get errorHealthEntryExists =>
+      'Du har redan en egen post för den här dagen. Spara igen för att ändra den.';
+
+  @override
+  String get errorHealthEntryInvalid =>
+      'Servern godtog inte de här värdena. Kontrollera dem och försök igen.';
+
+  @override
+  String get errorHealthFastOverlaps =>
+      'Fastan överlappar en annan, eller så pågår en annan fasta fortfarande.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Det gick inte att spara träningspasset i hälsa';
 
@@ -2031,6 +2047,283 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get healthStoolWhite => 'Vit';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return '$value hittills';
+  }
+
+  @override
+  String get healthAddComposition => 'Lägg till kroppssammansättning';
+
+  @override
+  String get healthAddStages => 'Lägg till sömnfaser';
+
+  @override
+  String get healthEnterTotal => 'Ange en totalmängd';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label ($unit)';
+  }
+
+  @override
+  String get healthTimeInFuture => 'Det här ligger i framtiden.';
+
+  @override
+  String get healthWaterTotal => 'Totalt för dagen';
+
+  @override
+  String get healthFastLength => 'Längd';
+
+  @override
+  String get healthOrderUnsavedTitle => 'Släng den nya ordningen?';
+
+  @override
+  String get healthOrderUnsavedMessage => 'Du har inte sparat den ännu.';
+
+  @override
+  String get healthLogTitle => 'Vad vill du logga?';
+
+  @override
+  String get healthLogEntry => 'Logga en post';
+
+  @override
+  String healthLogMetric(String metric) {
+    return 'Logga: $metric';
+  }
+
+  @override
+  String get healthEditEntry => 'Redigera post';
+
+  @override
+  String get healthDeleteEntry => 'Ta bort post';
+
+  @override
+  String get healthDeleteTitle => 'Vill du ta bort posten?';
+
+  @override
+  String get healthDeleteMessage =>
+      'Den tas bort från din server. Det går inte att ångra.';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return 'Den tas bort från din server, inte från $source. Det går inte att ångra.';
+  }
+
+  @override
+  String get healthDelete => 'Ta bort';
+
+  @override
+  String get healthDay => 'Dag';
+
+  @override
+  String get healthWokeUpOn => 'Vaknade den';
+
+  @override
+  String get healthEmptyMessage =>
+      'Logga din första post eller importera det som redan finns i telefonen.';
+
+  @override
+  String healthSaveValue(String value) {
+    return 'Spara $value';
+  }
+
+  @override
+  String get healthFieldRequired => 'Ange ett värde.';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return 'Ange ett värde från $lowest till $highest.';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return 'Sparas som din egen post. Endurain använder den då i stället för $source, om du inte sätter $source först i ordningen för dina källor.';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return '$value hittills, från $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => 'Kroppsvätska';
+
+  @override
+  String get healthMuscleMass => 'Muskelmassa';
+
+  @override
+  String get healthBoneMass => 'Benmassa';
+
+  @override
+  String get healthFellAsleep => 'Somnade';
+
+  @override
+  String get healthWokeUp => 'Vaknade';
+
+  @override
+  String get healthTimeAsleep => 'Sovtid';
+
+  @override
+  String get healthHours => 'Timmar';
+
+  @override
+  String get healthMinutes => 'Minuter';
+
+  @override
+  String get healthSleepTooLong => 'Det här är längre än natten.';
+
+  @override
+  String get healthStagesTooLong =>
+      'Djup sömn, lätt sömn och REM-sömn är tillsammans längre än sovtiden.';
+
+  @override
+  String get healthNotSet => 'Inte angett';
+
+  @override
+  String get healthDateTime => 'Datum och tid';
+
+  @override
+  String get healthStoolType => 'Bristol avföringstyp';
+
+  @override
+  String get healthBristol1 => '1. Separata hårda klumpar';
+
+  @override
+  String get healthBristol2 => '2. Klumpig korv';
+
+  @override
+  String get healthBristol3 => '3. Korv med sprickor';
+
+  @override
+  String get healthBristol4 => '4. Slät, mjuk korv';
+
+  @override
+  String get healthBristol5 => '5. Mjuka klumpar med tydliga kanter';
+
+  @override
+  String get healthBristol6 => '6. Grötig, med fransiga kanter';
+
+  @override
+  String get healthBristol7 => '7. Flytande';
+
+  @override
+  String get healthStoolColor => 'Färg';
+
+  @override
+  String get healthNotes => 'Anteckningar';
+
+  @override
+  String get healthStartFast => 'Starta fasta';
+
+  @override
+  String get healthEditFast => 'Redigera fasta';
+
+  @override
+  String get healthFastType => 'Typ av fasta';
+
+  @override
+  String get healthFastStart => 'Start';
+
+  @override
+  String get healthFastEnd => 'Slut';
+
+  @override
+  String get healthFastResult => 'Resultat';
+
+  @override
+  String get healthFastEndBeforeStart => 'Slutet måste vara efter starten.';
+
+  @override
+  String get healthCompleteFast => 'Slutför fastan';
+
+  @override
+  String get healthBreakFast => 'Avsluta i förtid';
+
+  @override
+  String get healthBreakFastTitle => 'Avsluta fastan i förtid?';
+
+  @override
+  String get healthBreakFastMessage =>
+      'Fastan avslutas nu och sparas som bruten.';
+
+  @override
+  String get healthCancelFast => 'Avbryt fastan';
+
+  @override
+  String get healthCancelFastTitle => 'Avbryta den här fastan?';
+
+  @override
+  String get healthCancelFastMessage =>
+      'Fastan avslutas nu och sparas som avbruten.';
+
+  @override
+  String get healthKeepFasting => 'Fortsätt fasta';
+
+  @override
+  String get healthSetTarget => 'Ange mål';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return 'Mål: $metric';
+  }
+
+  @override
+  String get healthTargetPerDay => 'Per dag';
+
+  @override
+  String get healthTargetHint => 'Lämna tomt för att inte ha något mål.';
+
+  @override
+  String get healthUsed => 'Används';
+
+  @override
+  String get healthDaySourcesNote =>
+      'Endurain använder den första källan i din ordning som har ett värde.';
+
+  @override
+  String get healthChangeOrder => 'Ändra källornas ordning';
+
+  @override
+  String get healthSources => 'Källor';
+
+  @override
+  String get healthSourcesSubtitle =>
+      'Var dina data kommer ifrån och vad som används först';
+
+  @override
+  String get healthSourcesOrderNote =>
+      'När en dag har flera värden används den första källan här som har ett. Det gäller även tidigare dagar.';
+
+  @override
+  String get healthSaveOrder => 'Spara ordningen';
+
+  @override
+  String get healthOrderSaved => 'Ordningen har sparats.';
+
+  @override
+  String get healthYourSources => 'Dina källor';
+
+  @override
+  String healthSourceSince(String date) {
+    return 'Sedan $date';
+  }
+
+  @override
+  String get healthRenameSource => 'Byt namn på källa';
+
+  @override
+  String get healthSourceName => 'Namn';
+
+  @override
+  String get healthSourceNameHint =>
+      'Lämna tomt för att använda appens eget namn.';
 
   @override
   String get sensorsTitle => 'Sensorer';

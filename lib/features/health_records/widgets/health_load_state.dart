@@ -18,7 +18,9 @@ class HealthLoadState extends StatelessWidget {
 
   /// `null` while loading.
   final AppException? error;
-  final VoidCallback onRetry;
+
+  /// Tries again after [error].
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {

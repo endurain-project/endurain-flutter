@@ -168,6 +168,22 @@ class AppLocalizationsTr extends AppLocalizations {
       'Değişikliğiniz kaydedilemedi. Lütfen tekrar deneyin.';
 
   @override
+  String get errorHealthEntryChanged =>
+      'Bu arada başka bir yerde değiştirildi. Kontrol edip tekrar kaydedin.';
+
+  @override
+  String get errorHealthEntryExists =>
+      'Bu gün için zaten kendinize ait bir kaydınız var. Onu değiştirmek için tekrar kaydedin.';
+
+  @override
+  String get errorHealthEntryInvalid =>
+      'Sunucu bu değerleri kabul etmedi. Değerleri kontrol edip tekrar deneyin.';
+
+  @override
+  String get errorHealthFastOverlaps =>
+      'Bu oruç başka bir oruçla çakışıyor ya da başka bir oruç hâlâ devam ediyor.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Antrenman Sağlık verilerine kaydedilemedi';
 
@@ -2014,6 +2030,283 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthStoolWhite => 'Beyaz';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return 'Şu ana kadar $value';
+  }
+
+  @override
+  String get healthAddComposition => 'Vücut kompozisyonu ekle';
+
+  @override
+  String get healthAddStages => 'Uyku evreleri ekle';
+
+  @override
+  String get healthEnterTotal => 'Toplam gir';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label ($unit)';
+  }
+
+  @override
+  String get healthTimeInFuture => 'Bu, gelecekte bir zaman.';
+
+  @override
+  String get healthWaterTotal => 'Günlük toplam';
+
+  @override
+  String get healthFastLength => 'Süre';
+
+  @override
+  String get healthOrderUnsavedTitle => 'Yeni sıra atılsın mı?';
+
+  @override
+  String get healthOrderUnsavedMessage => 'Henüz kaydetmediniz.';
+
+  @override
+  String get healthLogTitle => 'Ne kaydetmek istiyorsunuz?';
+
+  @override
+  String get healthLogEntry => 'Kayıt ekle';
+
+  @override
+  String healthLogMetric(String metric) {
+    return 'Kayıt ekle: $metric';
+  }
+
+  @override
+  String get healthEditEntry => 'Kaydı düzenle';
+
+  @override
+  String get healthDeleteEntry => 'Kaydı sil';
+
+  @override
+  String get healthDeleteTitle => 'Bu kayıt silinsin mi?';
+
+  @override
+  String get healthDeleteMessage =>
+      'Sunucunuzdan silinecek. Bu işlem geri alınamaz.';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return 'Sunucunuzdan silinecek, $source kaynağından silinmeyecek. Bu işlem geri alınamaz.';
+  }
+
+  @override
+  String get healthDelete => 'Sil';
+
+  @override
+  String get healthDay => 'Gün';
+
+  @override
+  String get healthWokeUpOn => 'Uyanılan gün';
+
+  @override
+  String get healthEmptyMessage =>
+      'İlk kaydınızı ekleyin veya telefonunuzda zaten olanları içe aktarın.';
+
+  @override
+  String healthSaveValue(String value) {
+    return '$value kaydet';
+  }
+
+  @override
+  String get healthFieldRequired => 'Bir değer girin.';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return '$lowest ile $highest arasında bir değer girin.';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return 'Kendi kaydınız olarak kaydedilecek. Kaynak sıranızda $source kaynağını ilk sıraya koymadığınız sürece Endurain, $source verisi yerine bunu kullanır.';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return 'Şu ana kadar $value, kaynak: $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => 'Vücut suyu';
+
+  @override
+  String get healthMuscleMass => 'Kas kütlesi';
+
+  @override
+  String get healthBoneMass => 'Kemik kütlesi';
+
+  @override
+  String get healthFellAsleep => 'Uykuya dalış';
+
+  @override
+  String get healthWokeUp => 'Uyanış';
+
+  @override
+  String get healthTimeAsleep => 'Uyku süresi';
+
+  @override
+  String get healthHours => 'Saat';
+
+  @override
+  String get healthMinutes => 'Dakika';
+
+  @override
+  String get healthSleepTooLong => 'Bu, gecenin süresinden uzun.';
+
+  @override
+  String get healthStagesTooLong =>
+      'Derin, hafif ve REM uykusunun toplamı uyku süresini aşıyor.';
+
+  @override
+  String get healthNotSet => 'Ayarlanmadı';
+
+  @override
+  String get healthDateTime => 'Tarih ve saat';
+
+  @override
+  String get healthStoolType => 'Bristol dışkı türü';
+
+  @override
+  String get healthBristol1 => '1. Ayrı ayrı sert topaklar';
+
+  @override
+  String get healthBristol2 => '2. Topaklı sosis şeklinde';
+
+  @override
+  String get healthBristol3 => '3. Çatlaklı sosis şeklinde';
+
+  @override
+  String get healthBristol4 => '4. Pürüzsüz, yumuşak sosis şeklinde';
+
+  @override
+  String get healthBristol5 => '5. Kenarları belirgin yumuşak parçalar';
+
+  @override
+  String get healthBristol6 => '6. Lapa kıvamında, kenarları düzensiz';
+
+  @override
+  String get healthBristol7 => '7. Sıvı';
+
+  @override
+  String get healthStoolColor => 'Renk';
+
+  @override
+  String get healthNotes => 'Notlar';
+
+  @override
+  String get healthStartFast => 'Oruca başla';
+
+  @override
+  String get healthEditFast => 'Orucu düzenle';
+
+  @override
+  String get healthFastType => 'Oruç türü';
+
+  @override
+  String get healthFastStart => 'Başlangıç';
+
+  @override
+  String get healthFastEnd => 'Bitiş';
+
+  @override
+  String get healthFastResult => 'Sonuç';
+
+  @override
+  String get healthFastEndBeforeStart => 'Bitiş, başlangıçtan sonra olmalıdır.';
+
+  @override
+  String get healthCompleteFast => 'Orucu tamamla';
+
+  @override
+  String get healthBreakFast => 'Erken bitir';
+
+  @override
+  String get healthBreakFastTitle => 'Bu oruç erken bitirilsin mi?';
+
+  @override
+  String get healthBreakFastMessage =>
+      'Oruç şimdi sona erer ve bozuldu olarak kaydedilir.';
+
+  @override
+  String get healthCancelFast => 'Orucu iptal et';
+
+  @override
+  String get healthCancelFastTitle => 'Bu oruç iptal edilsin mi?';
+
+  @override
+  String get healthCancelFastMessage =>
+      'Oruç şimdi sona erer ve iptal edildi olarak kaydedilir.';
+
+  @override
+  String get healthKeepFasting => 'Oruca devam et';
+
+  @override
+  String get healthSetTarget => 'Hedef belirle';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return 'Hedef: $metric';
+  }
+
+  @override
+  String get healthTargetPerDay => 'Günlük';
+
+  @override
+  String get healthTargetHint => 'Hedef istemiyorsanız boş bırakın.';
+
+  @override
+  String get healthUsed => 'Kullanılan';
+
+  @override
+  String get healthDaySourcesNote =>
+      'Endurain, sıralamanızda değeri olan ilk kaynağı kullanır.';
+
+  @override
+  String get healthChangeOrder => 'Kaynak sırasını değiştir';
+
+  @override
+  String get healthSources => 'Kaynaklar';
+
+  @override
+  String get healthSourcesSubtitle =>
+      'Verilerinizin nereden geldiği ve önce neyin kullanıldığı';
+
+  @override
+  String get healthSourcesOrderNote =>
+      'Bir günde birden fazla değer olduğunda, bu listede değeri olan ilk kaynak kullanılır. Bu, geçmiş günler için de geçerlidir.';
+
+  @override
+  String get healthSaveOrder => 'Sırayı kaydet';
+
+  @override
+  String get healthOrderSaved => 'Sıra kaydedildi.';
+
+  @override
+  String get healthYourSources => 'Kaynaklarınız';
+
+  @override
+  String healthSourceSince(String date) {
+    return '$date tarihinden beri';
+  }
+
+  @override
+  String get healthRenameSource => 'Kaynağı yeniden adlandır';
+
+  @override
+  String get healthSourceName => 'Ad';
+
+  @override
+  String get healthSourceNameHint =>
+      'Uygulamanın kendi adını kullanmak için boş bırakın.';
 
   @override
   String get sensorsTitle => 'Sensörler';

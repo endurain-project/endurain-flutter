@@ -175,6 +175,22 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je wijziging kon niet worden opgeslagen. Probeer het opnieuw.';
 
   @override
+  String get errorHealthEntryChanged =>
+      'Dit is intussen ergens anders gewijzigd. Controleer het en sla opnieuw op.';
+
+  @override
+  String get errorHealthEntryExists =>
+      'Je hebt al een eigen vermelding voor deze dag. Sla opnieuw op om die te wijzigen.';
+
+  @override
+  String get errorHealthEntryInvalid =>
+      'De server heeft deze waarden niet geaccepteerd. Controleer ze en probeer het opnieuw.';
+
+  @override
+  String get errorHealthFastOverlaps =>
+      'Deze vastenperiode overlapt met een andere, of er is nog een andere bezig.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Kan de training niet opslaan in gezondheid';
 
@@ -2042,6 +2058,283 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get healthStoolWhite => 'Wit';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return '$value tot nu toe';
+  }
+
+  @override
+  String get healthAddComposition => 'Lichaamssamenstelling toevoegen';
+
+  @override
+  String get healthAddStages => 'Slaapfasen toevoegen';
+
+  @override
+  String get healthEnterTotal => 'Totaal invoeren';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label ($unit)';
+  }
+
+  @override
+  String get healthTimeInFuture => 'Dit ligt in de toekomst.';
+
+  @override
+  String get healthWaterTotal => 'Totaal van de dag';
+
+  @override
+  String get healthFastLength => 'Duur';
+
+  @override
+  String get healthOrderUnsavedTitle => 'Nieuwe volgorde weggooien?';
+
+  @override
+  String get healthOrderUnsavedMessage => 'Je hebt die nog niet opgeslagen.';
+
+  @override
+  String get healthLogTitle => 'Wat wil je registreren?';
+
+  @override
+  String get healthLogEntry => 'Vermelding toevoegen';
+
+  @override
+  String healthLogMetric(String metric) {
+    return 'Registreren: $metric';
+  }
+
+  @override
+  String get healthEditEntry => 'Vermelding bewerken';
+
+  @override
+  String get healthDeleteEntry => 'Vermelding verwijderen';
+
+  @override
+  String get healthDeleteTitle => 'Deze vermelding verwijderen?';
+
+  @override
+  String get healthDeleteMessage =>
+      'Deze wordt van je server verwijderd. Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return 'Deze wordt van je server verwijderd, maar niet uit $source. Dit kan niet ongedaan worden gemaakt.';
+  }
+
+  @override
+  String get healthDelete => 'Verwijderen';
+
+  @override
+  String get healthDay => 'Dag';
+
+  @override
+  String get healthWokeUpOn => 'Wakker geworden op';
+
+  @override
+  String get healthEmptyMessage =>
+      'Voeg je eerste vermelding toe, of importeer wat al op je telefoon staat.';
+
+  @override
+  String healthSaveValue(String value) {
+    return '$value opslaan';
+  }
+
+  @override
+  String get healthFieldRequired => 'Voer een waarde in.';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return 'Voer een waarde in van $lowest tot en met $highest.';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return 'Wordt opgeslagen als je eigen vermelding. Endurain gebruikt die dan in plaats van $source, tenzij je $source bovenaan zet in de volgorde van je bronnen.';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return '$value tot nu toe, van $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => 'Lichaamswater';
+
+  @override
+  String get healthMuscleMass => 'Spiermassa';
+
+  @override
+  String get healthBoneMass => 'Botmassa';
+
+  @override
+  String get healthFellAsleep => 'In slaap gevallen';
+
+  @override
+  String get healthWokeUp => 'Wakker geworden';
+
+  @override
+  String get healthTimeAsleep => 'Slaaptijd';
+
+  @override
+  String get healthHours => 'Uren';
+
+  @override
+  String get healthMinutes => 'Minuten';
+
+  @override
+  String get healthSleepTooLong => 'Dit is langer dan de nacht.';
+
+  @override
+  String get healthStagesTooLong =>
+      'Diepe, lichte en REM-slaap zijn samen meer dan de slaaptijd.';
+
+  @override
+  String get healthNotSet => 'Niet ingesteld';
+
+  @override
+  String get healthDateTime => 'Datum en tijd';
+
+  @override
+  String get healthStoolType => 'Bristol-stoelgangstype';
+
+  @override
+  String get healthBristol1 => '1. Losse harde keutels';
+
+  @override
+  String get healthBristol2 => '2. Worstvormig en klonterig';
+
+  @override
+  String get healthBristol3 => '3. Worstvormig met barstjes';
+
+  @override
+  String get healthBristol4 => '4. Gladde, zachte worst';
+
+  @override
+  String get healthBristol5 => '5. Zachte stukjes met duidelijke randen';
+
+  @override
+  String get healthBristol6 => '6. Papperig, met rafelige randen';
+
+  @override
+  String get healthBristol7 => '7. Vloeibaar';
+
+  @override
+  String get healthStoolColor => 'Kleur';
+
+  @override
+  String get healthNotes => 'Notities';
+
+  @override
+  String get healthStartFast => 'Vasten starten';
+
+  @override
+  String get healthEditFast => 'Vastenperiode bewerken';
+
+  @override
+  String get healthFastType => 'Type vasten';
+
+  @override
+  String get healthFastStart => 'Begin';
+
+  @override
+  String get healthFastEnd => 'Einde';
+
+  @override
+  String get healthFastResult => 'Resultaat';
+
+  @override
+  String get healthFastEndBeforeStart => 'Het einde moet na het begin liggen.';
+
+  @override
+  String get healthCompleteFast => 'Vasten voltooien';
+
+  @override
+  String get healthBreakFast => 'Eerder stoppen';
+
+  @override
+  String get healthBreakFastTitle => 'Deze vastenperiode eerder stoppen?';
+
+  @override
+  String get healthBreakFastMessage =>
+      'Die eindigt nu en wordt opgeslagen als verbroken.';
+
+  @override
+  String get healthCancelFast => 'Vasten annuleren';
+
+  @override
+  String get healthCancelFastTitle => 'Deze vastenperiode annuleren?';
+
+  @override
+  String get healthCancelFastMessage =>
+      'Die eindigt nu en wordt opgeslagen als geannuleerd.';
+
+  @override
+  String get healthKeepFasting => 'Blijven vasten';
+
+  @override
+  String get healthSetTarget => 'Doel instellen';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return 'Doel: $metric';
+  }
+
+  @override
+  String get healthTargetPerDay => 'Per dag';
+
+  @override
+  String get healthTargetHint => 'Laat leeg voor geen doel.';
+
+  @override
+  String get healthUsed => 'Gebruikt';
+
+  @override
+  String get healthDaySourcesNote =>
+      'Endurain gebruikt de eerste bron in jouw volgorde die een waarde heeft.';
+
+  @override
+  String get healthChangeOrder => 'Volgorde van bronnen wijzigen';
+
+  @override
+  String get healthSources => 'Bronnen';
+
+  @override
+  String get healthSourcesSubtitle =>
+      'Waar je gegevens vandaan komen en wat eerst wordt gebruikt';
+
+  @override
+  String get healthSourcesOrderNote =>
+      'Als een dag meerdere waarden heeft, wordt de eerste bron hier gebruikt die er een heeft. Dit geldt ook voor eerdere dagen.';
+
+  @override
+  String get healthSaveOrder => 'Volgorde opslaan';
+
+  @override
+  String get healthOrderSaved => 'Volgorde opgeslagen.';
+
+  @override
+  String get healthYourSources => 'Je bronnen';
+
+  @override
+  String healthSourceSince(String date) {
+    return 'Sinds $date';
+  }
+
+  @override
+  String get healthRenameSource => 'Naam van bron wijzigen';
+
+  @override
+  String get healthSourceName => 'Naam';
+
+  @override
+  String get healthSourceNameHint =>
+      'Laat leeg om de naam van de app zelf te gebruiken.';
 
   @override
   String get sensorsTitle => 'Sensoren';

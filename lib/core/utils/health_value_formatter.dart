@@ -16,29 +16,56 @@ class HealthValueFormatter {
   bool get _isImperial => system == MeasurementSystem.imperial;
 
   /// A mass, such as `70.4 kg` or `155.2 lb`.
-  String weight(double kilograms) => _isImperial
-      ? _l10n.unitPound(decimal(UnitConversions.kilogramsToPounds(kilograms)))
-      : _l10n.unitKilogram(decimal(kilograms));
+  String weight(double kilograms) => _mass(decimal(massNumber(kilograms)));
+
+  /// The number of a mass in the user's unit.
+  double massNumber(double kilograms) =>
+      _isImperial ? UnitConversions.kilogramsToPounds(kilograms) : kilograms;
+
+  /// The kilograms of a mass in the user's unit.
+  double kilograms(double massNumber) =>
+      _isImperial ? UnitConversions.poundsToKilograms(massNumber) : massNumber;
+
+  /// The user's unit of mass, such as `kg`.
+  String get massUnit => _mass('').trim();
+
+  String _mass(String number) =>
+      _isImperial ? _l10n.unitPound(number) : _l10n.unitKilogram(number);
 
   /// The difference between two masses, with its sign: `−1.7 kg`.
-  String weightChange(double kilograms) => _isImperial
-      ? _l10n.unitPound(
-          _signed(UnitConversions.kilogramsToPounds(kilograms), decimal),
-        )
-      : _l10n.unitKilogram(_signed(kilograms, decimal));
+  String weightChange(double kilograms) =>
+      _mass(_signed(massNumber(kilograms), decimal));
 
   /// A volume, such as `1,250 ml` or `42.3 fl oz`.
-  String water(double milliliters) => _isImperial
-      ? _l10n.unitFluidOunce(
-          decimal(UnitConversions.millilitersToFluidOunces(milliliters)),
-        )
-      : _l10n.unitMilliliter(integer(milliliters.round()));
+  String water(double milliliters) {
+    final number = volumeNumber(milliliters);
+    return _volume(_isImperial ? decimal(number) : integer(number.round()));
+  }
+
+  /// The number of a volume in the user's unit.
+  double volumeNumber(double milliliters) => _isImperial
+      ? UnitConversions.millilitersToFluidOunces(milliliters)
+      : milliliters;
+
+  /// The millilitres of a volume in the user's unit.
+  double milliliters(double volumeNumber) => _isImperial
+      ? UnitConversions.fluidOuncesToMilliliters(volumeNumber)
+      : volumeNumber;
+
+  /// The user's unit of volume, such as `ml`.
+  String get volumeUnit => _volume('').trim();
+
+  String _volume(String number) =>
+      _isImperial ? _l10n.unitFluidOunce(number) : _l10n.unitMilliliter(number);
 
   /// A count of steps, such as `8,431`.
   String steps(int count) => integer(count);
 
   /// Heartbeats per minute, such as `52 bpm`.
   String heartRate(double bpm) => _l10n.unitBpm(integer(bpm.round()));
+
+  /// The unit of a heart rate, such as `bpm`.
+  String get heartRateUnit => _l10n.unitBpm('').trim();
 
   /// Heart rate variability, such as `64 ms`.
   String heartRateVariability(double milliseconds) =>
@@ -96,6 +123,14 @@ class HealthValueFormatter {
     locale: _l10n.localeName,
     decimalDigits: 1,
   ).format(value);
+
+  /// [value] as a text field takes it: with the language's decimal separator
+  /// and up to two decimals, and nothing between the thousands.
+  String editable(double value) =>
+      (NumberFormat.decimalPattern(_l10n.localeName)
+            ..turnOffGrouping()
+            ..maximumFractionDigits = 2)
+          .format(value);
 
   /// [format]s [value] with a plus or a minus, and with neither when it shows
   /// as zero.

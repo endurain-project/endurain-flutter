@@ -10,6 +10,7 @@ import 'package:endurain/features/health_records/widgets/health_metric_format.da
 import 'package:endurain/features/health_records/widgets/health_metric_label.dart';
 import 'package:endurain/features/health_records/widgets/health_progress_bar.dart';
 import 'package:endurain/features/health_records/widgets/health_sparkline.dart';
+import 'package:endurain/features/health_records/widgets/hrv_status_label.dart';
 import 'package:endurain/features/health_records/widgets/running_clock.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
@@ -22,6 +23,7 @@ class HealthOverviewCards extends StatelessWidget {
     super.key,
     required this.overview,
     required this.onOpen,
+    required this.onLog,
     this.selected,
   });
 
@@ -29,6 +31,16 @@ class HealthOverviewCards extends StatelessWidget {
 
   /// Opens a metric's page.
   final ValueChanged<HealthMetric> onOpen;
+
+  /// Logs an entry of a metric.
+  final ValueChanged<HealthMetric> onLog;
+
+  /// What people log by hand, which gets a button on its card.
+  static const Set<HealthMetric> _loggedOften = {
+    HealthMetric.weight,
+    HealthMetric.water,
+    HealthMetric.bowelMovements,
+  };
 
   /// The metric shown beside the cards, or `null`.
   final HealthMetric? selected;
@@ -103,6 +115,8 @@ class HealthOverviewCards extends StatelessWidget {
     contextBeside: contextBeside,
     selected: metric == selected,
     onTap: () => onOpen(metric),
+    onAdd: _loggedOften.contains(metric) ? () => onLog(metric) : null,
+    addLabel: l10n.healthLogMetric(metric.localizedLabel(l10n)),
   );
 
   /// The line of [metric] over [range], or `null` without enough for one.
@@ -140,11 +154,13 @@ class HealthOverviewCards extends StatelessWidget {
       l10n,
       metric,
       value: value == null ? null : format.value(value),
-      caption: value == null
-          ? l10n.healthNoDataToday
-          : target == null
-          ? null
-          : l10n.healthTarget(format.value(target)),
+      caption: switch (target) {
+        _ when value == null => l10n.healthNoDataToday,
+        final target? => l10n.healthTarget(format.value(target)),
+        null when metric == HealthMetric.overnightHrv =>
+          dashboard.hrvStatus?.localizedLabel(l10n),
+        null => null,
+      },
       context: _trend(l10n, metric),
     );
   }

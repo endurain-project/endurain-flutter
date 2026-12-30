@@ -2,14 +2,15 @@ import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health_records/models/fasting_session.dart';
 import 'package:endurain/features/health_records/models/health_page.dart';
 import 'package:endurain/features/health_records/models/health_targets.dart';
-import 'package:endurain/features/health_records/repositories/health_records_repository.dart';
+import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/shared/state/safe_notifier.dart';
 
 /// The user's fasts: the one in progress, what they add up to, and the list.
 class FastingController extends SafeNotifier {
-  FastingController({required this._repository});
+  FastingController({required this._repositories, this._now = DateTime.now});
 
-  final HealthRecordsRepository _repository;
+  final HealthRepositories _repositories;
+  final DateTime Function() _now;
 
   FastingSession? _active;
   FastingStats? _stats;
@@ -54,10 +55,10 @@ class FastingController extends SafeNotifier {
       late final HealthTargets targets;
       late final HealthPage<FastingSession> page;
       await Future.wait([
-        _repository.activeFast().then((read) => active = read),
-        _repository.fastingStats().then((read) => stats = read),
-        _repository.targets().then((read) => targets = read),
-        _repository.fasts().then((read) => page = read),
+        _repositories.records.activeFast().then((read) => active = read),
+        _repositories.records.fastingStats().then((read) => stats = read),
+        _repositories.records.targets().then((read) => targets = read),
+        _repositories.records.fasts().then((read) => page = read),
       ]);
       if (generation != _generation) return;
       _active = active;
@@ -77,6 +78,20 @@ class FastingController extends SafeNotifier {
     notify();
   }
 
+  /// Ends the fast in progress now, with [status]. Throws when the server
+  /// refuses it, after reading everything again when the fast was changed
+  /// since.
+  Future<void> end(FastingStatus status) async {
+    final active = _active;
+    if (active == null) return;
+    try {
+      await _repositories.log.endFast(active, status, endedAt: _now());
+    } on AppException catch (error) {
+      if (error.code == AppErrorCode.healthEntryChanged) await load();
+      rethrow;
+    }
+  }
+
   /// Adds the next page to [sessions]. Throws when it cannot be read.
   Future<void> loadMore() async {
     final page = _nextPage;
@@ -85,7 +100,7 @@ class FastingController extends SafeNotifier {
     _isLoadingMore = true;
     notify();
     try {
-      final result = await _repository.fasts(page: page);
+      final result = await _repositories.records.fasts(page: page);
       if (generation != _generation) return;
       _sessions = [..._sessions, ...result.items];
       _nextPage = result.next;

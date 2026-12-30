@@ -149,6 +149,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorHealthRecordsSaveFailed => '无法保存你的更改，请重试。';
 
   @override
+  String get errorHealthEntryChanged => '此内容在此期间已在其他地方被更改。请检查后重新保存。';
+
+  @override
+  String get errorHealthEntryExists => '你当天已有自己的记录。再次保存即可更改该记录。';
+
+  @override
+  String get errorHealthEntryInvalid => '服务器未接受这些数值。请检查后重试。';
+
+  @override
+  String get errorHealthFastOverlaps => '此次断食与另一次断食重叠，或另一次断食仍在进行中。';
+
+  @override
   String get errorHealthSaveFailed => '无法将体能训练保存到健康';
 
   @override
@@ -1911,6 +1923,274 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthStoolWhite => '白色';
 
   @override
+  String healthWaterOwnNow(String value) {
+    return '目前 $value';
+  }
+
+  @override
+  String get healthAddComposition => '添加身体成分';
+
+  @override
+  String get healthAddStages => '添加睡眠阶段';
+
+  @override
+  String get healthEnterTotal => '输入总量';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label（$unit）';
+  }
+
+  @override
+  String get healthTimeInFuture => '该时间在未来。';
+
+  @override
+  String get healthWaterTotal => '当日总量';
+
+  @override
+  String get healthFastLength => '时长';
+
+  @override
+  String get healthOrderUnsavedTitle => '放弃新顺序？';
+
+  @override
+  String get healthOrderUnsavedMessage => '你尚未保存该顺序。';
+
+  @override
+  String get healthLogTitle => '你想记录什么？';
+
+  @override
+  String get healthLogEntry => '添加记录';
+
+  @override
+  String healthLogMetric(String metric) {
+    return '记录：$metric';
+  }
+
+  @override
+  String get healthEditEntry => '编辑记录';
+
+  @override
+  String get healthDeleteEntry => '删除记录';
+
+  @override
+  String get healthDeleteTitle => '要删除此记录吗？';
+
+  @override
+  String get healthDeleteMessage => '该记录将从你的服务器中删除。此操作无法撤销。';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return '该记录将从你的服务器中删除，但不会从 $source 中删除。此操作无法撤销。';
+  }
+
+  @override
+  String get healthDelete => '删除';
+
+  @override
+  String get healthDay => '日期';
+
+  @override
+  String get healthWokeUpOn => '醒来日期';
+
+  @override
+  String get healthEmptyMessage => '添加第一条记录，或导入手机中已有的数据。';
+
+  @override
+  String healthSaveValue(String value) {
+    return '保存 $value';
+  }
+
+  @override
+  String get healthFieldRequired => '请输入数值。';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return '请输入 $lowest 到 $highest 之间的数值。';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return '将保存为你自己的记录。Endurain 将使用它来代替 $source 的数据，除非你在来源顺序中将 $source 排在首位。';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return '目前 $value，来自 $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => '体水分率';
+
+  @override
+  String get healthMuscleMass => '肌肉量';
+
+  @override
+  String get healthBoneMass => '骨量';
+
+  @override
+  String get healthFellAsleep => '入睡时间';
+
+  @override
+  String get healthWokeUp => '醒来时间';
+
+  @override
+  String get healthTimeAsleep => '睡眠时长';
+
+  @override
+  String get healthHours => '小时';
+
+  @override
+  String get healthMinutes => '分钟';
+
+  @override
+  String get healthSleepTooLong => '该时长超过了整晚的时长。';
+
+  @override
+  String get healthStagesTooLong => '深睡、浅睡和快速眼动睡眠的总和超过了睡眠时长。';
+
+  @override
+  String get healthNotSet => '未设置';
+
+  @override
+  String get healthDateTime => '日期和时间';
+
+  @override
+  String get healthStoolType => 'Bristol 粪便类型';
+
+  @override
+  String get healthBristol1 => '1. 分散的硬块';
+
+  @override
+  String get healthBristol2 => '2. 表面凹凸的香肠状';
+
+  @override
+  String get healthBristol3 => '3. 表面有裂痕的香肠状';
+
+  @override
+  String get healthBristol4 => '4. 光滑柔软的香肠状';
+
+  @override
+  String get healthBristol5 => '5. 边缘清晰的软团块';
+
+  @override
+  String get healthBristol6 => '6. 边缘毛糙的糊状';
+
+  @override
+  String get healthBristol7 => '7. 水样';
+
+  @override
+  String get healthStoolColor => '颜色';
+
+  @override
+  String get healthNotes => '备注';
+
+  @override
+  String get healthStartFast => '开始断食';
+
+  @override
+  String get healthEditFast => '编辑断食';
+
+  @override
+  String get healthFastType => '断食类型';
+
+  @override
+  String get healthFastStart => '开始';
+
+  @override
+  String get healthFastEnd => '结束';
+
+  @override
+  String get healthFastResult => '结果';
+
+  @override
+  String get healthFastEndBeforeStart => '结束时间必须晚于开始时间。';
+
+  @override
+  String get healthCompleteFast => '完成断食';
+
+  @override
+  String get healthBreakFast => '提前结束';
+
+  @override
+  String get healthBreakFastTitle => '要提前结束此次断食吗？';
+
+  @override
+  String get healthBreakFastMessage => '断食将立即结束，并保存为已中断。';
+
+  @override
+  String get healthCancelFast => '取消断食';
+
+  @override
+  String get healthCancelFastTitle => '要取消此次断食吗？';
+
+  @override
+  String get healthCancelFastMessage => '断食将立即结束，并保存为已取消。';
+
+  @override
+  String get healthKeepFasting => '继续断食';
+
+  @override
+  String get healthSetTarget => '设置目标';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return '目标：$metric';
+  }
+
+  @override
+  String get healthTargetPerDay => '每天';
+
+  @override
+  String get healthTargetHint => '留空表示不设目标。';
+
+  @override
+  String get healthUsed => '采用';
+
+  @override
+  String get healthDaySourcesNote => 'Endurain 会使用你的来源顺序中第一个有数值的来源。';
+
+  @override
+  String get healthChangeOrder => '更改来源顺序';
+
+  @override
+  String get healthSources => '数据来源';
+
+  @override
+  String get healthSourcesSubtitle => '你的数据来自哪里，以及优先使用哪些';
+
+  @override
+  String get healthSourcesOrderNote => '当某天有多个数值时，使用此列表中第一个有数值的来源。这也适用于过去的日期。';
+
+  @override
+  String get healthSaveOrder => '保存顺序';
+
+  @override
+  String get healthOrderSaved => '顺序已保存。';
+
+  @override
+  String get healthYourSources => '你的来源';
+
+  @override
+  String healthSourceSince(String date) {
+    return '自 $date 起';
+  }
+
+  @override
+  String get healthRenameSource => '重命名来源';
+
+  @override
+  String get healthSourceName => '名称';
+
+  @override
+  String get healthSourceNameHint => '留空则使用应用本身的名称。';
+
+  @override
   String get sensorsTitle => '传感器';
 
   @override
@@ -2461,6 +2741,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get errorHealthRecordsSaveFailed => '無法儲存你的變更，請重試。';
+
+  @override
+  String get errorHealthEntryChanged => '此內容在這段期間已在其他地方變更。請檢查後再儲存一次。';
+
+  @override
+  String get errorHealthEntryExists => '你當天已有自己的記錄。再次儲存即可變更該記錄。';
+
+  @override
+  String get errorHealthEntryInvalid => '伺服器未接受這些數值。請檢查後再試一次。';
+
+  @override
+  String get errorHealthFastOverlaps => '此次斷食與另一次斷食重疊，或另一次斷食仍在進行中。';
 
   @override
   String get errorHealthSaveFailed => '無法將體能訓練儲存到健康';
@@ -4225,6 +4517,274 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get healthStoolWhite => '白色';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return '目前 $value';
+  }
+
+  @override
+  String get healthAddComposition => '新增身體組成';
+
+  @override
+  String get healthAddStages => '新增睡眠階段';
+
+  @override
+  String get healthEnterTotal => '輸入總量';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label（$unit）';
+  }
+
+  @override
+  String get healthTimeInFuture => '此時間在未來。';
+
+  @override
+  String get healthWaterTotal => '當日總量';
+
+  @override
+  String get healthFastLength => '時長';
+
+  @override
+  String get healthOrderUnsavedTitle => '要捨棄新順序嗎？';
+
+  @override
+  String get healthOrderUnsavedMessage => '你尚未儲存此順序。';
+
+  @override
+  String get healthLogTitle => '你想記錄什麼？';
+
+  @override
+  String get healthLogEntry => '新增記錄';
+
+  @override
+  String healthLogMetric(String metric) {
+    return '記錄：$metric';
+  }
+
+  @override
+  String get healthEditEntry => '編輯記錄';
+
+  @override
+  String get healthDeleteEntry => '刪除記錄';
+
+  @override
+  String get healthDeleteTitle => '要刪除此記錄嗎？';
+
+  @override
+  String get healthDeleteMessage => '此記錄將從你的伺服器中刪除。此操作無法復原。';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return '此記錄將從你的伺服器中刪除，但不會從 $source 中刪除。此操作無法復原。';
+  }
+
+  @override
+  String get healthDelete => '刪除';
+
+  @override
+  String get healthDay => '日期';
+
+  @override
+  String get healthWokeUpOn => '醒來日期';
+
+  @override
+  String get healthEmptyMessage => '新增第一筆記錄，或匯入手機中已有的資料。';
+
+  @override
+  String healthSaveValue(String value) {
+    return '儲存 $value';
+  }
+
+  @override
+  String get healthFieldRequired => '請輸入數值。';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return '請輸入 $lowest 到 $highest 之間的數值。';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return '將儲存為你自己的記錄。Endurain 會使用它來取代 $source 的資料，除非你在來源順序中將 $source 排在第一位。';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return '目前 $value，來自 $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => '體水分';
+
+  @override
+  String get healthMuscleMass => '肌肉量';
+
+  @override
+  String get healthBoneMass => '骨量';
+
+  @override
+  String get healthFellAsleep => '入睡時間';
+
+  @override
+  String get healthWokeUp => '醒來時間';
+
+  @override
+  String get healthTimeAsleep => '睡眠時長';
+
+  @override
+  String get healthHours => '小時';
+
+  @override
+  String get healthMinutes => '分鐘';
+
+  @override
+  String get healthSleepTooLong => '此時長超過整晚的時長。';
+
+  @override
+  String get healthStagesTooLong => '深層睡眠、淺層睡眠與 REM 睡眠的總和超過了睡眠時長。';
+
+  @override
+  String get healthNotSet => '未設定';
+
+  @override
+  String get healthDateTime => '日期與時間';
+
+  @override
+  String get healthStoolType => '布里斯托大便分類';
+
+  @override
+  String get healthBristol1 => '1. 分散的硬塊';
+
+  @override
+  String get healthBristol2 => '2. 表面凹凸的香腸狀';
+
+  @override
+  String get healthBristol3 => '3. 表面有裂痕的香腸狀';
+
+  @override
+  String get healthBristol4 => '4. 光滑柔軟的香腸狀';
+
+  @override
+  String get healthBristol5 => '5. 邊緣分明的軟塊';
+
+  @override
+  String get healthBristol6 => '6. 邊緣毛糙的糊狀';
+
+  @override
+  String get healthBristol7 => '7. 水狀';
+
+  @override
+  String get healthStoolColor => '顏色';
+
+  @override
+  String get healthNotes => '備註';
+
+  @override
+  String get healthStartFast => '開始斷食';
+
+  @override
+  String get healthEditFast => '編輯斷食';
+
+  @override
+  String get healthFastType => '斷食類型';
+
+  @override
+  String get healthFastStart => '開始';
+
+  @override
+  String get healthFastEnd => '結束';
+
+  @override
+  String get healthFastResult => '結果';
+
+  @override
+  String get healthFastEndBeforeStart => '結束時間必須晚於開始時間。';
+
+  @override
+  String get healthCompleteFast => '完成斷食';
+
+  @override
+  String get healthBreakFast => '提前結束';
+
+  @override
+  String get healthBreakFastTitle => '要提前結束此次斷食嗎？';
+
+  @override
+  String get healthBreakFastMessage => '斷食將立即結束，並儲存為已中斷。';
+
+  @override
+  String get healthCancelFast => '取消斷食';
+
+  @override
+  String get healthCancelFastTitle => '要取消此次斷食嗎？';
+
+  @override
+  String get healthCancelFastMessage => '斷食將立即結束，並儲存為已取消。';
+
+  @override
+  String get healthKeepFasting => '繼續斷食';
+
+  @override
+  String get healthSetTarget => '設定目標';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return '目標：$metric';
+  }
+
+  @override
+  String get healthTargetPerDay => '每天';
+
+  @override
+  String get healthTargetHint => '留空表示不設目標。';
+
+  @override
+  String get healthUsed => '採用';
+
+  @override
+  String get healthDaySourcesNote => 'Endurain 會使用你的來源順序中第一個有數值的來源。';
+
+  @override
+  String get healthChangeOrder => '變更來源順序';
+
+  @override
+  String get healthSources => '資料來源';
+
+  @override
+  String get healthSourcesSubtitle => '你的資料來自哪裡，以及優先使用哪些';
+
+  @override
+  String get healthSourcesOrderNote => '當某天有多個數值時，會使用此清單中第一個有數值的來源。這也適用於過去的日期。';
+
+  @override
+  String get healthSaveOrder => '儲存順序';
+
+  @override
+  String get healthOrderSaved => '順序已儲存。';
+
+  @override
+  String get healthYourSources => '你的來源';
+
+  @override
+  String healthSourceSince(String date) {
+    return '自 $date 起';
+  }
+
+  @override
+  String get healthRenameSource => '重新命名來源';
+
+  @override
+  String get healthSourceName => '名稱';
+
+  @override
+  String get healthSourceNameHint => '留空則使用應用程式本身的名稱。';
 
   @override
   String get sensorsTitle => '感測器';

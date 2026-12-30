@@ -175,6 +175,22 @@ class AppLocalizationsCs extends AppLocalizations {
       'Změnu se nepodařilo uložit. Zkuste to znovu.';
 
   @override
+  String get errorHealthEntryChanged =>
+      'Údaj byl mezitím změněn jinde. Zkontrolujte ho a uložte znovu.';
+
+  @override
+  String get errorHealthEntryExists =>
+      'Pro tento den už máte vlastní záznam. Chcete-li ho změnit, uložte znovu.';
+
+  @override
+  String get errorHealthEntryInvalid =>
+      'Server tyto hodnoty nepřijal. Zkontrolujte je a zkuste to znovu.';
+
+  @override
+  String get errorHealthFastOverlaps =>
+      'Tento půst se překrývá s jiným, nebo jiný půst stále probíhá.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Trénink se nepodařilo uložit do zdravotních údajů';
 
@@ -2050,6 +2066,283 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get healthStoolWhite => 'Bílá';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return 'Zatím $value';
+  }
+
+  @override
+  String get healthAddComposition => 'Přidat složení těla';
+
+  @override
+  String get healthAddStages => 'Přidat fáze spánku';
+
+  @override
+  String get healthEnterTotal => 'Zadat celkové množství';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label ($unit)';
+  }
+
+  @override
+  String get healthTimeInFuture => 'Tento čas je v budoucnosti.';
+
+  @override
+  String get healthWaterTotal => 'Celkem za den';
+
+  @override
+  String get healthFastLength => 'Délka';
+
+  @override
+  String get healthOrderUnsavedTitle => 'Zahodit nové pořadí?';
+
+  @override
+  String get healthOrderUnsavedMessage => 'Zatím jste ho neuložili.';
+
+  @override
+  String get healthLogTitle => 'Co chcete zaznamenat?';
+
+  @override
+  String get healthLogEntry => 'Přidat záznam';
+
+  @override
+  String healthLogMetric(String metric) {
+    return 'Zaznamenat: $metric';
+  }
+
+  @override
+  String get healthEditEntry => 'Upravit záznam';
+
+  @override
+  String get healthDeleteEntry => 'Odstranit záznam';
+
+  @override
+  String get healthDeleteTitle => 'Odstranit tento záznam?';
+
+  @override
+  String get healthDeleteMessage =>
+      'Záznam se odstraní z vašeho serveru. Tuto akci nelze vrátit zpět.';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return 'Údaj se odstraní z vašeho serveru, ne však ze zdroje $source. Tuto akci nelze vrátit zpět.';
+  }
+
+  @override
+  String get healthDelete => 'Odstranit';
+
+  @override
+  String get healthDay => 'Den';
+
+  @override
+  String get healthWokeUpOn => 'Den probuzení';
+
+  @override
+  String get healthEmptyMessage =>
+      'Přidejte první záznam nebo importujte, co už máte v telefonu.';
+
+  @override
+  String healthSaveValue(String value) {
+    return 'Uložit $value';
+  }
+
+  @override
+  String get healthFieldRequired => 'Zadejte hodnotu.';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return 'Zadejte hodnotu od $lowest do $highest.';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return 'Uloží se jako váš vlastní záznam. Endurain ho pak použije místo zdroje $source, pokud v pořadí svých zdrojů nedáte zdroj $source na první místo.';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return 'Zatím $value, zdroj: $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => 'Tělesná voda';
+
+  @override
+  String get healthMuscleMass => 'Svalová hmota';
+
+  @override
+  String get healthBoneMass => 'Hmotnost kostí';
+
+  @override
+  String get healthFellAsleep => 'Usnutí';
+
+  @override
+  String get healthWokeUp => 'Probuzení';
+
+  @override
+  String get healthTimeAsleep => 'Doba spánku';
+
+  @override
+  String get healthHours => 'Hodiny';
+
+  @override
+  String get healthMinutes => 'Minuty';
+
+  @override
+  String get healthSleepTooLong => 'To je delší než celá noc.';
+
+  @override
+  String get healthStagesTooLong =>
+      'Hluboký, lehký a REM spánek dohromady přesahují dobu spánku.';
+
+  @override
+  String get healthNotSet => 'Nenastaveno';
+
+  @override
+  String get healthDateTime => 'Datum a čas';
+
+  @override
+  String get healthStoolType => 'Bristolský typ stolice';
+
+  @override
+  String get healthBristol1 => '1. Oddělené tvrdé hrudky';
+
+  @override
+  String get healthBristol2 => '2. Klobásovitá, hrudkovitá';
+
+  @override
+  String get healthBristol3 => '3. Klobásovitá s prasklinami';
+
+  @override
+  String get healthBristol4 => '4. Klobásovitá, hladká a měkká';
+
+  @override
+  String get healthBristol5 => '5. Měkké kousky s ostrými okraji';
+
+  @override
+  String get healthBristol6 => '6. Kašovitá, s roztřepenými okraji';
+
+  @override
+  String get healthBristol7 => '7. Tekutá';
+
+  @override
+  String get healthStoolColor => 'Barva';
+
+  @override
+  String get healthNotes => 'Poznámky';
+
+  @override
+  String get healthStartFast => 'Zahájit půst';
+
+  @override
+  String get healthEditFast => 'Upravit půst';
+
+  @override
+  String get healthFastType => 'Typ půstu';
+
+  @override
+  String get healthFastStart => 'Začátek';
+
+  @override
+  String get healthFastEnd => 'Konec';
+
+  @override
+  String get healthFastResult => 'Výsledek';
+
+  @override
+  String get healthFastEndBeforeStart => 'Konec musí být po začátku.';
+
+  @override
+  String get healthCompleteFast => 'Dokončit půst';
+
+  @override
+  String get healthBreakFast => 'Ukončit dříve';
+
+  @override
+  String get healthBreakFastTitle => 'Ukončit tento půst dříve?';
+
+  @override
+  String get healthBreakFastMessage =>
+      'Půst skončí teď a uloží se jako přerušený.';
+
+  @override
+  String get healthCancelFast => 'Zrušit půst';
+
+  @override
+  String get healthCancelFastTitle => 'Zrušit tento půst?';
+
+  @override
+  String get healthCancelFastMessage =>
+      'Půst skončí teď a uloží se jako zrušený.';
+
+  @override
+  String get healthKeepFasting => 'Pokračovat v půstu';
+
+  @override
+  String get healthSetTarget => 'Nastavit cíl';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return 'Cíl: $metric';
+  }
+
+  @override
+  String get healthTargetPerDay => 'Za den';
+
+  @override
+  String get healthTargetHint => 'Pokud nechcete cíl, nechte pole prázdné.';
+
+  @override
+  String get healthUsed => 'Používá se';
+
+  @override
+  String get healthDaySourcesNote =>
+      'Endurain použije první zdroj ve vašem pořadí, který má hodnotu.';
+
+  @override
+  String get healthChangeOrder => 'Změnit pořadí zdrojů';
+
+  @override
+  String get healthSources => 'Zdroje';
+
+  @override
+  String get healthSourcesSubtitle =>
+      'Odkud pocházejí vaše data a co se použije přednostně';
+
+  @override
+  String get healthSourcesOrderNote =>
+      'Když má den více hodnot, použije se první zdroj v tomto seznamu, který hodnotu má. Platí to i pro minulé dny.';
+
+  @override
+  String get healthSaveOrder => 'Uložit pořadí';
+
+  @override
+  String get healthOrderSaved => 'Pořadí uloženo.';
+
+  @override
+  String get healthYourSources => 'Vaše zdroje';
+
+  @override
+  String healthSourceSince(String date) {
+    return 'Od $date';
+  }
+
+  @override
+  String get healthRenameSource => 'Přejmenovat zdroj';
+
+  @override
+  String get healthSourceName => 'Název';
+
+  @override
+  String get healthSourceNameHint =>
+      'Pokud chcete použít vlastní název aplikace, nechte pole prázdné.';
 
   @override
   String get sensorsTitle => 'Senzory';

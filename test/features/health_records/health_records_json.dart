@@ -194,3 +194,18 @@ Map<String, dynamic> sourceJson({
   'updated_at': '2026-12-01T10:00:00Z',
   ...values,
 };
+
+/// The order of the sources for a metric.
+Map<String, dynamic> orderJson(List<String> sourceIds, {int version = 1}) => {
+  'metric': 'steps',
+  'data_source_ids': sourceIds,
+  'version': version,
+};
+
+/// Why the server refuses what clashes with something it has.
+Map<String, dynamic> conflictJson() => {
+  'type': 'urn:endurain:error:conflict',
+  'title': 'Conflict',
+  'status': 409,
+  'detail': 'Already exists',
+};

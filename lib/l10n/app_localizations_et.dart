@@ -175,6 +175,22 @@ class AppLocalizationsEt extends AppLocalizations {
       'Muudatust ei õnnestunud salvestada. Proovige uuesti.';
 
   @override
+  String get errorHealthEntryChanged =>
+      'Seda muudeti vahepeal mujal. Kontrollige üle ja salvestage uuesti.';
+
+  @override
+  String get errorHealthEntryExists =>
+      'Teil on selle päeva kohta juba oma kirje. Selle muutmiseks salvestage uuesti.';
+
+  @override
+  String get errorHealthEntryInvalid =>
+      'Server ei võtnud neid väärtusi vastu. Kontrollige need üle ja proovige uuesti.';
+
+  @override
+  String get errorHealthFastOverlaps =>
+      'See paast kattub teisega või mõni teine paast on veel käimas.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Treeningut ei õnnestunud terviseandmetesse salvestada';
 
@@ -2033,6 +2049,283 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get healthStoolWhite => 'Valge';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return 'Seni $value';
+  }
+
+  @override
+  String get healthAddComposition => 'Lisa keha koostis';
+
+  @override
+  String get healthAddStages => 'Lisa unefaasid';
+
+  @override
+  String get healthEnterTotal => 'Sisesta koguhulk';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label ($unit)';
+  }
+
+  @override
+  String get healthTimeInFuture => 'See aeg on tulevikus.';
+
+  @override
+  String get healthWaterTotal => 'Päeva koguhulk';
+
+  @override
+  String get healthFastLength => 'Kestus';
+
+  @override
+  String get healthOrderUnsavedTitle => 'Loobuda uuest järjekorrast?';
+
+  @override
+  String get healthOrderUnsavedMessage => 'Te pole seda veel salvestanud.';
+
+  @override
+  String get healthLogTitle => 'Mida soovite kirja panna?';
+
+  @override
+  String get healthLogEntry => 'Lisa kirje';
+
+  @override
+  String healthLogMetric(String metric) {
+    return 'Logi: $metric';
+  }
+
+  @override
+  String get healthEditEntry => 'Muuda kirjet';
+
+  @override
+  String get healthDeleteEntry => 'Kustuta kirje';
+
+  @override
+  String get healthDeleteTitle => 'Kustutada see kirje?';
+
+  @override
+  String get healthDeleteMessage =>
+      'See kustutatakse teie serverist. Seda ei saa tagasi võtta.';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return 'See kustutatakse teie serverist, kuid mitte allikast $source. Seda ei saa tagasi võtta.';
+  }
+
+  @override
+  String get healthDelete => 'Kustuta';
+
+  @override
+  String get healthDay => 'Päev';
+
+  @override
+  String get healthWokeUpOn => 'Ärkamise päev';
+
+  @override
+  String get healthEmptyMessage =>
+      'Lisage esimene kirje või importige see, mis teie telefonis juba olemas on.';
+
+  @override
+  String healthSaveValue(String value) {
+    return 'Salvesta $value';
+  }
+
+  @override
+  String get healthFieldRequired => 'Sisestage väärtus.';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return 'Sisestage väärtus vahemikus $lowest kuni $highest.';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return 'Salvestatakse teie enda kirjena. Siis kasutab Endurain seda allika $source asemel, välja arvatud juhul, kui tõstate allika $source allikate järjekorras esimeseks.';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return 'Seni $value, allikas: $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => 'Kehavesi';
+
+  @override
+  String get healthMuscleMass => 'Lihasmass';
+
+  @override
+  String get healthBoneMass => 'Luumass';
+
+  @override
+  String get healthFellAsleep => 'Uinumine';
+
+  @override
+  String get healthWokeUp => 'Ärkamine';
+
+  @override
+  String get healthTimeAsleep => 'Uneaeg';
+
+  @override
+  String get healthHours => 'Tunnid';
+
+  @override
+  String get healthMinutes => 'Minutid';
+
+  @override
+  String get healthSleepTooLong => 'See on pikem kui öö.';
+
+  @override
+  String get healthStagesTooLong =>
+      'Sügav, kerge ja REM-uni kokku on pikemad kui uneaeg.';
+
+  @override
+  String get healthNotSet => 'Määramata';
+
+  @override
+  String get healthDateTime => 'Kuupäev ja kellaaeg';
+
+  @override
+  String get healthStoolType => 'Bristoli väljaheite tüüp';
+
+  @override
+  String get healthBristol1 => '1. Eraldi kõvad tükid';
+
+  @override
+  String get healthBristol2 => '2. Vorstikujuline, klombiline';
+
+  @override
+  String get healthBristol3 => '3. Vorstikujuline, pragudega';
+
+  @override
+  String get healthBristol4 => '4. Vorstikujuline, sile ja pehme';
+
+  @override
+  String get healthBristol5 => '5. Pehmed selgete servadega tükid';
+
+  @override
+  String get healthBristol6 => '6. Pudrune, ebaühtlaste servadega';
+
+  @override
+  String get healthBristol7 => '7. Vedel';
+
+  @override
+  String get healthStoolColor => 'Värv';
+
+  @override
+  String get healthNotes => 'Märkmed';
+
+  @override
+  String get healthStartFast => 'Alusta paastu';
+
+  @override
+  String get healthEditFast => 'Muuda paastu';
+
+  @override
+  String get healthFastType => 'Paastu tüüp';
+
+  @override
+  String get healthFastStart => 'Algus';
+
+  @override
+  String get healthFastEnd => 'Lõpp';
+
+  @override
+  String get healthFastResult => 'Tulemus';
+
+  @override
+  String get healthFastEndBeforeStart => 'Lõpp peab olema pärast algust.';
+
+  @override
+  String get healthCompleteFast => 'Lõpeta paast';
+
+  @override
+  String get healthBreakFast => 'Lõpeta varem';
+
+  @override
+  String get healthBreakFastTitle => 'Lõpetada see paast varem?';
+
+  @override
+  String get healthBreakFastMessage =>
+      'See lõpeb nüüd ja salvestatakse katkestatuna.';
+
+  @override
+  String get healthCancelFast => 'Tühista paast';
+
+  @override
+  String get healthCancelFastTitle => 'Tühistada see paast?';
+
+  @override
+  String get healthCancelFastMessage =>
+      'See lõpeb nüüd ja salvestatakse tühistatuna.';
+
+  @override
+  String get healthKeepFasting => 'Jätka paastumist';
+
+  @override
+  String get healthSetTarget => 'Määra eesmärk';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return 'Eesmärk: $metric';
+  }
+
+  @override
+  String get healthTargetPerDay => 'Päevas';
+
+  @override
+  String get healthTargetHint => 'Kui eesmärki ei soovi, jätke tühjaks.';
+
+  @override
+  String get healthUsed => 'Kasutusel';
+
+  @override
+  String get healthDaySourcesNote =>
+      'Endurain kasutab teie järjekorras esimest allikat, millel on väärtus.';
+
+  @override
+  String get healthChangeOrder => 'Muuda allikate järjekorda';
+
+  @override
+  String get healthSources => 'Allikad';
+
+  @override
+  String get healthSourcesSubtitle =>
+      'Kust teie andmed pärinevad ja mida kasutatakse esimesena';
+
+  @override
+  String get healthSourcesOrderNote =>
+      'Kui päeval on mitu väärtust, kasutatakse siin esimest allikat, millel on väärtus. See kehtib ka möödunud päevade kohta.';
+
+  @override
+  String get healthSaveOrder => 'Salvesta järjekord';
+
+  @override
+  String get healthOrderSaved => 'Järjekord on salvestatud.';
+
+  @override
+  String get healthYourSources => 'Teie allikad';
+
+  @override
+  String healthSourceSince(String date) {
+    return 'Alates: $date';
+  }
+
+  @override
+  String get healthRenameSource => 'Nimeta allikas ümber';
+
+  @override
+  String get healthSourceName => 'Nimi';
+
+  @override
+  String get healthSourceNameHint =>
+      'Rakenduse enda nime kasutamiseks jätke tühjaks.';
 
   @override
   String get sensorsTitle => 'Andurid';

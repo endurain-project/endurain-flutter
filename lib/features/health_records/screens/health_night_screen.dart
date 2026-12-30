@@ -2,11 +2,15 @@ import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/models/calendar_day.dart';
 import 'package:endurain/features/health_records/controllers/health_night_controller.dart';
 import 'package:endurain/features/health_records/models/health_data_source.dart';
+import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/models/health_record.dart';
+import 'package:endurain/features/health_records/repositories/health_repositories.dart';
+import 'package:endurain/features/health_records/screens/health_sources_screen.dart';
 import 'package:endurain/features/health_records/widgets/health_day_label.dart';
 import 'package:endurain/features/health_records/widgets/health_load_state.dart';
 import 'package:endurain/features/health_records/widgets/health_night_measurements.dart';
 import 'package:endurain/features/health_records/widgets/health_overview_cards.dart';
+import 'package:endurain/features/health_records/widgets/health_sheets.dart';
 import 'package:endurain/features/health_records/widgets/health_source_label.dart';
 import 'package:endurain/features/health_records/widgets/health_value_text.dart';
 import 'package:endurain/features/health_records/widgets/reload_when_shown.dart';
@@ -25,15 +29,21 @@ class HealthNightScreen extends StatefulWidget {
   const HealthNightScreen({
     super.key,
     required this.createController,
-    required this.today,
+    required this.repositories,
     this.source,
+    this.otherSources = 0,
+    this.now = DateTime.now,
   });
 
   final HealthNightController Function() createController;
-  final CalendarDay today;
+  final HealthRepositories repositories;
 
   /// Where the night comes from, or `null` when that is not known.
   final HealthDataSource? source;
+
+  /// How many other sources have a record of the night.
+  final int otherSources;
+  final DateTime Function() now;
 
   @override
   State<HealthNightScreen> createState() => _HealthNightScreenState();
@@ -50,17 +60,36 @@ class _HealthNightScreenState extends State<HealthNightScreen>
   }
 
   @override
-  Future<void> reload() => _controller.load();
+  Listenable get changes => widget.repositories.changes;
+
+  @override
+  Future<void> reload() async {
+    await _controller.load();
+    if (_controller.isGone && mounted) Navigator.pop(context);
+  }
+
+  /// Shows the records of the night, where it can be changed and deleted.
+  Future<void> _openSources() =>
+      HealthSheets(widget.repositories, now: widget.now).showDay(
+        context,
+        HealthMetric.sleep,
+        _controller.night.day,
+        onOrderSources: () => HealthSourcesScreen.open(
+          context,
+          widget.repositories,
+          metric: HealthMetric.sleep,
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
-    final days = HealthDayLabels.of(context, widget.today);
+    final days = HealthDayLabels.of(context, CalendarDay.ofLocal(widget.now()));
     return ListenableBuilder(
       listenable: _controller,
       builder: (context, _) => AdaptiveScaffold(
         title: days.day(_controller.night.day),
         body: RefreshIndicator.adaptive(
-          onRefresh: _controller.load,
+          onRefresh: reload,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: readableContentPadding(context),
@@ -73,7 +102,6 @@ class _HealthNightScreenState extends State<HealthNightScreen>
 
   List<Widget> _content(BuildContext context, SleepRecord night) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context).textTheme;
     final source = widget.source;
     const gap = SizedBox(height: UIConstants.paddingMedium);
     return [
@@ -105,10 +133,18 @@ class _HealthNightScreenState extends State<HealthNightScreen>
         HealthGroupHeader(l10n.healthDuringTheNight),
         HealthNightMeasurements(night: night),
       ],
-      if (source != null) ...[
-        gap,
-        Text(source.localizedLabel(l10n), style: theme.bodySmall),
-      ],
+      gap,
+      AdaptiveListSection(
+        children: [
+          AdaptiveListTile(
+            title: source?.localizedLabel(l10n) ?? l10n.healthSources,
+            subtitle: widget.otherSources > 0
+                ? l10n.healthMoreSources(widget.otherSources)
+                : null,
+            onTap: _openSources,
+          ),
+        ],
+      ),
     ];
   }
 

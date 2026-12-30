@@ -11,6 +11,7 @@ import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/models/health_page.dart';
 import 'package:endurain/features/health_records/models/health_record.dart';
 import 'package:endurain/features/health_records/models/health_targets.dart';
+import 'package:endurain/features/health_records/repositories/health_metric_endpoint.dart';
 
 /// Reads the signed-in user's health records from the server.
 ///
@@ -41,19 +42,15 @@ class HealthRecordsRepository {
   /// Fasting has no chart.
   Future<HealthChartSeries> chart(HealthMetric metric, {CalendarDay? from}) =>
       _object(
-        _withQuery(switch (metric) {
-          HealthMetric.sleep => '${_endpoints.healthSleepEndpoint}/chart',
-          HealthMetric.restingHeartRate =>
-            '${_endpoints.healthSleepEndpoint}/chart/resting-heart-rate',
-          HealthMetric.overnightHrv =>
-            '${_endpoints.healthSleepEndpoint}/chart/overnight-hrv',
-          HealthMetric.weight => '${_endpoints.healthWeightEndpoint}/chart',
-          HealthMetric.steps => '${_endpoints.healthStepsEndpoint}/chart',
-          HealthMetric.water => '${_endpoints.healthWaterEndpoint}/chart',
-          HealthMetric.bowelMovements =>
-            '${_endpoints.healthBowelMovementsEndpoint}/chart',
-          HealthMetric.fasting => throw ArgumentError.value(metric, 'metric'),
-        }, _since(from)),
+        _withQuery(
+          '${metric.recordsEndpoint(_endpoints)}/chart${switch (metric) {
+            HealthMetric.restingHeartRate => '/resting-heart-rate',
+            HealthMetric.overnightHrv => '/overnight-hrv',
+            HealthMetric.fasting => throw ArgumentError.value(metric, 'metric'),
+            _ => '',
+          }}',
+          _since(from),
+        ),
         HealthChartSeries.fromJson,
       );
 
@@ -65,44 +62,51 @@ class HealthRecordsRepository {
     CalendarDay? from,
     int page = 1,
     int pageSize = pageSize,
+  }) => _days(
+    metric,
+    _since(from),
+    page: page,
+    pageSize: pageSize,
+    filter: switch (metric) {
+      HealthMetric.restingHeartRate => 'has_resting_heart_rate',
+      HealthMetric.overnightHrv => 'has_overnight_hrv',
+      _ => null,
+    },
+  );
+
+  /// Every source's record of [day], or `null` without any.
+  Future<HealthDay<HealthRecord>?> day(
+    HealthMetric metric,
+    CalendarDay day,
+  ) async {
+    final page = await _days(metric, {
+      'start_date': '$day',
+      'end_date': '$day',
+    }, pageSize: 1);
+    return page.items.firstOrNull;
+  }
+
+  Future<HealthPage<HealthDay<HealthRecord>>> _days(
+    HealthMetric metric,
+    Map<String, String> range, {
+    int page = 1,
+    required int pageSize,
+    String? filter,
   }) {
-    final (endpoint, parse, filter) = switch (metric) {
-      HealthMetric.sleep => (
-        _endpoints.healthSleepEndpoint,
-        SleepRecord.fromJson,
-        null,
-      ),
-      HealthMetric.restingHeartRate => (
-        _endpoints.healthSleepEndpoint,
-        SleepRecord.fromJson,
-        'has_resting_heart_rate',
-      ),
-      HealthMetric.overnightHrv => (
-        _endpoints.healthSleepEndpoint,
-        SleepRecord.fromJson,
-        'has_overnight_hrv',
-      ),
-      HealthMetric.weight => (
-        _endpoints.healthWeightEndpoint,
-        WeightRecord.fromJson,
-        null,
-      ),
-      HealthMetric.steps => (
-        _endpoints.healthStepsEndpoint,
-        StepsRecord.fromJson,
-        null,
-      ),
-      HealthMetric.water => (
-        _endpoints.healthWaterEndpoint,
-        WaterRecord.fromJson,
-        null,
-      ),
-      HealthMetric.fasting || HealthMetric.bowelMovements =>
-        throw ArgumentError.value(metric, 'metric'),
-    };
+    final HealthRecord Function(Map<String, dynamic> json) parse =
+        switch (metric) {
+          HealthMetric.sleep ||
+          HealthMetric.restingHeartRate ||
+          HealthMetric.overnightHrv => SleepRecord.fromJson,
+          HealthMetric.weight => WeightRecord.fromJson,
+          HealthMetric.steps => StepsRecord.fromJson,
+          HealthMetric.water => WaterRecord.fromJson,
+          HealthMetric.fasting || HealthMetric.bowelMovements =>
+            throw ArgumentError.value(metric, 'metric'),
+        };
     return _page(
-      '$endpoint/days',
-      from: from,
+      '${metric.recordsEndpoint(_endpoints)}/days',
+      range: range,
       page: page,
       pageSize: pageSize,
       filter: {?filter: 'true'},
@@ -122,6 +126,7 @@ class HealthRecordsRepository {
     int pageSize = pageSize,
   }) => _page(
     _endpoints.healthFastingEndpoint,
+    range: _since(null),
     page: page,
     pageSize: pageSize,
     parse: FastingSession.fromJson,
@@ -136,6 +141,12 @@ class HealthRecordsRepository {
     return json == null ? null : _parsed(json, FastingSession.fromJson);
   }
 
+  /// One fast.
+  Future<FastingSession> fast(String id) => _object(
+    '${_endpoints.healthFastingEndpoint}/${Uri.encodeComponent(id)}',
+    FastingSession.fromJson,
+  );
+
   /// What the user's fasts add up to.
   Future<FastingStats> fastingStats() => _object(
     '${_endpoints.healthFastingEndpoint}/stats',
@@ -149,10 +160,16 @@ class HealthRecordsRepository {
     int pageSize = pageSize,
   }) => _page(
     _endpoints.healthBowelMovementsEndpoint,
-    from: from,
+    range: _since(from),
     page: page,
     pageSize: pageSize,
     parse: BowelMovement.fromJson,
+  );
+
+  /// One bowel movement.
+  Future<BowelMovement> bowelMovement(String id) => _object(
+    '${_endpoints.healthBowelMovementsEndpoint}/${Uri.encodeComponent(id)}',
+    BowelMovement.fromJson,
   );
 
   /// How many days back the server shows the details of health records, or
@@ -171,14 +188,14 @@ class HealthRecordsRepository {
 
   Future<HealthPage<T>> _page<T>(
     String endpoint, {
-    CalendarDay? from,
+    required Map<String, String> range,
     required int page,
     required int pageSize,
     Map<String, String> filter = const {},
     required T Function(Map<String, dynamic> json) parse,
   }) => _object(
     _withQuery(endpoint, {
-      ..._since(from),
+      ...range,
       'page_number': '$page',
       'num_records': '$pageSize',
       ...filter,

@@ -2,7 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:endurain/core/network/api_client.dart';
+import 'package:endurain/features/health_records/repositories/health_log_repository.dart';
+import 'package:endurain/features/health_records/repositories/health_records_changes.dart';
 import 'package:endurain/features/health_records/repositories/health_records_repository.dart';
+import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/repositories/health_sources_repository.dart';
 import 'package:http/http.dart' as http;
 
@@ -24,8 +27,17 @@ class FakeHealthServer {
 
   HealthRecordsRepository get records =>
       HealthRecordsRepository(apiClient: api);
-  HealthSourcesRepository get sources =>
-      HealthSourcesRepository(apiClient: api);
+  HealthSourcesRepository get sources => repositories.sources;
+
+  /// Everything the screens take. One of it is kept, as the app does.
+  late final HealthRepositories repositories = HealthRepositories(
+    records: records,
+    sources: HealthSourcesRepository(apiClient: api, changes: _changes),
+    log: HealthLogRepository(apiClient: api, changes: _changes),
+    changes: _changes,
+  );
+
+  final HealthRecordsChanges _changes = HealthRecordsChanges();
 
   /// Every request, oldest first.
   final List<http.Request> requests = [];
@@ -54,6 +66,8 @@ class FakeHealthServer {
       'completion_rate': 0.0,
     },
     'GET /health/data-sources': pageJson([sourceJson()]),
+    for (final metric in ['steps', 'weight', 'water', 'sleep'])
+      'GET /health/data-sources/priorities/$metric': orderJson([]),
     'GET /profile/limits': {'health_detail_days': null},
   };
 
@@ -74,6 +88,12 @@ class FakeHealthServer {
 
   /// The JSON body of the last request.
   Object? get lastBody => jsonDecode(requests.last.body);
+
+  /// The requests that change something, as [log] has them.
+  List<String> get writes => [
+    for (final line in log)
+      if (!line.startsWith('GET ')) line,
+  ];
 
   static String _query(http.Request request) =>
       request.url.hasQuery ? '?${request.url.query}' : '';

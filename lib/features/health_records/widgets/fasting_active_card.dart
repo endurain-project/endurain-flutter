@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/utils/date_time_formatting.dart';
 import 'package:endurain/features/health_records/models/fasting_session.dart';
@@ -15,10 +16,20 @@ class FastingActiveCard extends StatelessWidget {
   const FastingActiveCard({
     super.key,
     required this.fast,
+    required this.onEdit,
+    required this.onEnd,
+    this.usualTargetSeconds,
     this.now = DateTime.now,
   });
 
   final FastingSession fast;
+
+  /// The user's target for any fast, for one without its own.
+  final int? usualTargetSeconds;
+  final VoidCallback onEdit;
+
+  /// Ends the fast with a result.
+  final ValueChanged<FastingStatus> onEnd;
   final DateTime Function() now;
 
   @override
@@ -27,7 +38,7 @@ class FastingActiveCard extends StatelessWidget {
     final theme = Theme.of(context).textTheme;
     final values = context.healthValues;
     final type = fast.type;
-    final target = fast.targetSeconds;
+    final target = fast.targetSeconds ?? usualTargetSeconds;
     return AdaptiveCard(
       child: Padding(
         padding: const EdgeInsets.all(UIConstants.paddingStandard),
@@ -40,12 +51,24 @@ class FastingActiveCard extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  [
-                    l10n.healthFastInProgress,
-                    ?type?.localizedLabel(l10n, values),
-                  ].join(' \u00b7 '),
-                  style: theme.bodyMedium,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        [
+                          l10n.healthFastInProgress,
+                          ?type?.localizedLabel(l10n, values),
+                        ].join(' \u00b7 '),
+                        style: theme.bodyMedium,
+                      ),
+                    ),
+                    AdaptiveBarButton(
+                      label: l10n.healthEditFast,
+                      materialIcon: Icons.edit_outlined,
+                      cupertinoIcon: CupertinoIcons.pencil,
+                      onPressed: onEdit,
+                    ),
+                  ],
                 ),
                 HealthValueText(
                   values.elapsed(seconds),
@@ -82,6 +105,25 @@ class FastingActiveCard extends StatelessWidget {
                           ),
                     style: theme.bodyMedium,
                   ),
+                const SizedBox(height: UIConstants.paddingStandard),
+                if (!hasTarget || seconds >= target)
+                  AdaptiveButton(
+                    label: l10n.healthCompleteFast,
+                    expand: true,
+                    onPressed: () => onEnd(FastingStatus.completed),
+                  )
+                else
+                  AdaptiveButton(
+                    label: l10n.healthBreakFast,
+                    expand: true,
+                    onPressed: () => onEnd(FastingStatus.broken),
+                  ),
+                AdaptiveButton(
+                  label: l10n.healthCancelFast,
+                  variant: AdaptiveButtonVariant.secondary,
+                  expand: true,
+                  onPressed: () => onEnd(FastingStatus.cancelled),
+                ),
               ],
             );
           },

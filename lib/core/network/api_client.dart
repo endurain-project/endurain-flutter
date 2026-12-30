@@ -27,7 +27,7 @@ import 'package:http/http.dart' as http;
 ///
 /// Two request families share this machinery:
 /// - authenticated JSON verbs ([getJsonObject], [getJson], [postJsonObject],
-///   [patchJsonObject])
+///   [patchJsonObject], [putJsonObject]) and [delete]
 ///   for the server-sync endpoints, and
 /// - multipart [uploadFile] for activity file uploads.
 ///
@@ -163,8 +163,7 @@ class ApiClient {
             headers: {
               ApiConstants.authorizationHeader: 'Bearer $accessToken',
               ApiConstants.clientTypeHeader: ApiConstants.clientTypeValue,
-              if (idempotencyKey != null && idempotencyKey.isNotEmpty)
-                ApiConstants.idempotencyKeyHeader: '"$idempotencyKey"',
+              ..._idempotencyHeader(idempotencyKey),
             },
             filePath: filePath,
             fieldName: fieldName,
@@ -258,9 +257,14 @@ class ApiClient {
 
   /// Sends an authenticated `POST` with an optional JSON [body] and returns the
   /// decoded JSON object.
+  ///
+  /// [idempotencyKey] is as in [uploadFile]: a request repeated with the same
+  /// key creates nothing twice. [ifMatch] is as in [patchJsonObject].
   Future<Map<String, dynamic>> postJsonObject(
     String endpoint, {
     Map<String, dynamic>? body,
+    String? idempotencyKey,
+    String? ifMatch,
     required AppErrorCode failureCode,
     String? expectedOrigin,
     String? expectedProfileId,
@@ -268,6 +272,10 @@ class ApiClient {
     'POST',
     endpoint,
     body: body,
+    extraHeaders: {
+      ..._idempotencyHeader(idempotencyKey),
+      ApiConstants.ifMatchHeader: ?ifMatch,
+    },
     failureCode: failureCode,
     expectedOrigin: expectedOrigin,
     expectedProfileId: expectedProfileId,
@@ -294,6 +302,42 @@ class ApiClient {
     expectedOrigin: expectedOrigin,
     expectedProfileId: expectedProfileId,
   );
+
+  /// Sends an authenticated `PUT` with a JSON [body] and returns the decoded
+  /// JSON object. [ifMatch] is as in [patchJsonObject].
+  Future<Map<String, dynamic>> putJsonObject(
+    String endpoint, {
+    required Map<String, dynamic> body,
+    required String ifMatch,
+    required AppErrorCode failureCode,
+  }) => _sendJsonForObject(
+    'PUT',
+    endpoint,
+    body: body,
+    extraHeaders: {ApiConstants.ifMatchHeader: ifMatch},
+    failureCode: failureCode,
+  );
+
+  /// Sends an authenticated `DELETE`. [ifMatch] is as in [patchJsonObject].
+  ///
+  /// Throws [AppException] with [failureCode] on a non-2xx response.
+  Future<void> delete(
+    String endpoint, {
+    required String ifMatch,
+    required AppErrorCode failureCode,
+  }) => _sendAndDecode<void>(
+    'DELETE',
+    endpoint,
+    extraHeaders: {ApiConstants.ifMatchHeader: ifMatch},
+    failureCode: failureCode,
+    decode: (_) {},
+  );
+
+  /// The header that names a request with [key], a quoted string.
+  static Map<String, String> _idempotencyHeader(String? key) =>
+      key == null || key.isEmpty
+      ? const {}
+      : {ApiConstants.idempotencyKeyHeader: '"$key"'};
 
   Future<Map<String, dynamic>> _sendJsonForObject(
     String method,

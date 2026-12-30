@@ -176,6 +176,22 @@ class AppLocalizationsRo extends AppLocalizations {
       'Modificarea nu a putut fi salvată. Încercați din nou.';
 
   @override
+  String get errorHealthEntryChanged =>
+      'Între timp, s-a modificat în altă parte. Verificați și salvați din nou.';
+
+  @override
+  String get errorHealthEntryExists =>
+      'Aveți deja o înregistrare proprie pentru această zi. Salvați din nou pentru a o modifica.';
+
+  @override
+  String get errorHealthEntryInvalid =>
+      'Serverul nu a acceptat aceste valori. Verificați-le și încercați din nou.';
+
+  @override
+  String get errorHealthFastOverlaps =>
+      'Acest post se suprapune cu altul sau un alt post este încă în desfășurare.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Antrenamentul nu a putut fi salvat în sănătate';
 
@@ -2068,6 +2084,284 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get healthStoolWhite => 'Alb';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return '$value până acum';
+  }
+
+  @override
+  String get healthAddComposition => 'Adaugă compoziția corporală';
+
+  @override
+  String get healthAddStages => 'Adaugă fazele somnului';
+
+  @override
+  String get healthEnterTotal => 'Introdu totalul';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label ($unit)';
+  }
+
+  @override
+  String get healthTimeInFuture => 'Acest moment este în viitor.';
+
+  @override
+  String get healthWaterTotal => 'Total pe zi';
+
+  @override
+  String get healthFastLength => 'Durată';
+
+  @override
+  String get healthOrderUnsavedTitle => 'Renunțați la noua ordine?';
+
+  @override
+  String get healthOrderUnsavedMessage => 'Încă nu ați salvat-o.';
+
+  @override
+  String get healthLogTitle => 'Ce doriți să înregistrați?';
+
+  @override
+  String get healthLogEntry => 'Adaugă o înregistrare';
+
+  @override
+  String healthLogMetric(String metric) {
+    return 'Înregistrează: $metric';
+  }
+
+  @override
+  String get healthEditEntry => 'Editează înregistrarea';
+
+  @override
+  String get healthDeleteEntry => 'Șterge înregistrarea';
+
+  @override
+  String get healthDeleteTitle => 'Ștergeți această înregistrare?';
+
+  @override
+  String get healthDeleteMessage =>
+      'Va fi ștearsă de pe serverul dvs. Această acțiune nu poate fi anulată.';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return 'Va fi ștearsă de pe serverul dvs., dar nu și din $source. Această acțiune nu poate fi anulată.';
+  }
+
+  @override
+  String get healthDelete => 'Șterge';
+
+  @override
+  String get healthDay => 'Ziua';
+
+  @override
+  String get healthWokeUpOn => 'Ziua trezirii';
+
+  @override
+  String get healthEmptyMessage =>
+      'Adăugați prima înregistrare sau importați ce are deja telefonul dvs.';
+
+  @override
+  String healthSaveValue(String value) {
+    return 'Salvează $value';
+  }
+
+  @override
+  String get healthFieldRequired => 'Introduceți o valoare.';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return 'Introduceți o valoare între $lowest și $highest.';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return 'Se salvează ca înregistrare proprie. Endurain o va folosi apoi în locul sursei $source, dacă nu puneți sursa $source pe primul loc în ordinea surselor.';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return '$value până acum, sursa: $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => 'Apă corporală';
+
+  @override
+  String get healthMuscleMass => 'Masă musculară';
+
+  @override
+  String get healthBoneMass => 'Masă osoasă';
+
+  @override
+  String get healthFellAsleep => 'Adormire';
+
+  @override
+  String get healthWokeUp => 'Trezire';
+
+  @override
+  String get healthTimeAsleep => 'Timp de somn';
+
+  @override
+  String get healthHours => 'Ore';
+
+  @override
+  String get healthMinutes => 'Minute';
+
+  @override
+  String get healthSleepTooLong => 'Este mai lung decât noaptea.';
+
+  @override
+  String get healthStagesTooLong =>
+      'Somnul profund, ușor și REM depășesc împreună timpul de somn.';
+
+  @override
+  String get healthNotSet => 'Nesetat';
+
+  @override
+  String get healthDateTime => 'Dată și oră';
+
+  @override
+  String get healthStoolType => 'Tip de scaun Bristol';
+
+  @override
+  String get healthBristol1 => '1. Bucăți tari separate';
+
+  @override
+  String get healthBristol2 => '2. Formă de cârnat, cu cocoloașe';
+
+  @override
+  String get healthBristol3 => '3. Formă de cârnat, cu fisuri';
+
+  @override
+  String get healthBristol4 => '4. Formă de cârnat, neted și moale';
+
+  @override
+  String get healthBristol5 => '5. Bucăți moi cu margini bine definite';
+
+  @override
+  String get healthBristol6 => '6. Păstos, cu margini zdrențuite';
+
+  @override
+  String get healthBristol7 => '7. Lichid';
+
+  @override
+  String get healthStoolColor => 'Culoare';
+
+  @override
+  String get healthNotes => 'Note';
+
+  @override
+  String get healthStartFast => 'Începe un post';
+
+  @override
+  String get healthEditFast => 'Editează postul';
+
+  @override
+  String get healthFastType => 'Tipul de post';
+
+  @override
+  String get healthFastStart => 'Început';
+
+  @override
+  String get healthFastEnd => 'Sfârșit';
+
+  @override
+  String get healthFastResult => 'Rezultat';
+
+  @override
+  String get healthFastEndBeforeStart =>
+      'Sfârșitul trebuie să fie după început.';
+
+  @override
+  String get healthCompleteFast => 'Finalizează postul';
+
+  @override
+  String get healthBreakFast => 'Încheie mai devreme';
+
+  @override
+  String get healthBreakFastTitle => 'Încheiați acest post mai devreme?';
+
+  @override
+  String get healthBreakFastMessage =>
+      'Se încheie acum și este salvat ca întrerupt.';
+
+  @override
+  String get healthCancelFast => 'Anulează postul';
+
+  @override
+  String get healthCancelFastTitle => 'Anulați acest post?';
+
+  @override
+  String get healthCancelFastMessage =>
+      'Se încheie acum și este salvat ca anulat.';
+
+  @override
+  String get healthKeepFasting => 'Continuă postul';
+
+  @override
+  String get healthSetTarget => 'Setează obiectivul';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return 'Obiectiv: $metric';
+  }
+
+  @override
+  String get healthTargetPerDay => 'Pe zi';
+
+  @override
+  String get healthTargetHint => 'Lăsați gol pentru a nu avea un obiectiv.';
+
+  @override
+  String get healthUsed => 'Folosită';
+
+  @override
+  String get healthDaySourcesNote =>
+      'Endurain folosește prima sursă din ordinea dvs. care are o valoare.';
+
+  @override
+  String get healthChangeOrder => 'Schimbă ordinea surselor';
+
+  @override
+  String get healthSources => 'Surse';
+
+  @override
+  String get healthSourcesSubtitle =>
+      'De unde provin datele dvs. și ce se folosește mai întâi';
+
+  @override
+  String get healthSourcesOrderNote =>
+      'Când o zi are mai multe valori, se folosește prima sursă de aici care are una. Acest lucru se aplică și zilelor trecute.';
+
+  @override
+  String get healthSaveOrder => 'Salvează ordinea';
+
+  @override
+  String get healthOrderSaved => 'Ordinea a fost salvată.';
+
+  @override
+  String get healthYourSources => 'Sursele dvs.';
+
+  @override
+  String healthSourceSince(String date) {
+    return 'Din $date';
+  }
+
+  @override
+  String get healthRenameSource => 'Redenumește sursa';
+
+  @override
+  String get healthSourceName => 'Nume';
+
+  @override
+  String get healthSourceNameHint =>
+      'Lăsați gol pentru a folosi numele aplicației.';
 
   @override
   String get sensorsTitle => 'Senzori';

@@ -4,6 +4,7 @@ import 'package:endurain/features/health_records/controllers/health_overview_con
 import 'package:endurain/features/health_records/screens/fasting_screen.dart';
 import 'package:endurain/features/health_records/screens/health_metric_screen.dart';
 import 'package:endurain/features/health_records/screens/health_records_screen.dart';
+import 'package:endurain/features/health_records/screens/health_sources_screen.dart';
 import 'package:endurain/features/health_records/services/health_overview_service.dart';
 import 'package:endurain/features/health_records/widgets/health_card.dart';
 import 'package:endurain/features/health_records/widgets/health_progress_bar.dart';
@@ -44,8 +45,7 @@ void main() {
         ).load,
         connectionChanges: connection,
       ),
-      records: server.records,
-      sources: server.sources,
+      repositories: server.repositories,
       isGuest: isGuest,
       onSignIn: onSignIn,
       unsupportedServerVersion: unsupported,
@@ -345,5 +345,69 @@ void main() {
 
     expect(find.text('6,238'), findsNothing);
     expect(find.text('12'), findsOne);
+  });
+
+  testWidgets('without any data the first entry can be logged', (tester) async {
+    await tester.pumpWidget(screen());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.healthLogEntry));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.healthLogTitle), findsOne);
+  });
+
+  testWidgets('a card logs its metric with a button of its own', (
+    tester,
+  ) async {
+    serveADay();
+    server.answers['POST /health/water'] = (_) {
+      server.answers['GET /health/stats/daily'] = dashboardJson({
+        'water': {'amount_ml': 250.0},
+      });
+      return <String, Object?>{};
+    };
+    await tester.pumpWidget(screen());
+    await tester.pumpAndSettle();
+    final add = find.byTooltip(l10n.healthLogMetric(l10n.healthMetricWater));
+    await tester.ensureVisible(add);
+    await tester.pumpAndSettle();
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('+250'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.healthSaveValue('250 ml')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HealthMetricScreen), findsNothing);
+    expect(find.text('250 ml'), findsOne);
+  });
+
+  testWidgets('the sources open from below the cards', (tester) async {
+    serveADay();
+    await tester.pumpWidget(screen());
+    await tester.pumpAndSettle();
+    final sources = find.text(l10n.healthSources);
+    await tester.ensureVisible(sources);
+    await tester.pumpAndSettle();
+    await tester.tap(sources);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HealthSourcesScreen), findsOne);
+  });
+
+  testWidgets('heart rate variability says how it compares', (tester) async {
+    server.answers['GET /health/stats/daily'] = dashboardJson({
+      'sleep': {
+        'total_sleep_seconds': 26880,
+        'resting_heart_rate': null,
+        'hrv_status': 'UNBALANCED',
+        'overnight_hrv_ms': 48.8,
+        'avg_skin_temp_deviation': null,
+      },
+    });
+    await tester.pumpWidget(screen());
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.healthHrvUnbalanced), findsOne);
   });
 }

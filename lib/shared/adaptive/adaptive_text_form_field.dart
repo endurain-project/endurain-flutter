@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AdaptiveTextFormField extends StatelessWidget {
@@ -19,6 +20,11 @@ class AdaptiveTextFormField extends StatelessWidget {
     this.autofillHints,
     this.autocorrect = true,
     this.enableSuggestions = true,
+    this.autofocus = false,
+    this.inputFormatters,
+    this.maxLines = 1,
+    this.helper,
+    this.onChanged,
   });
 
   final String label;
@@ -38,6 +44,13 @@ class AdaptiveTextFormField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final bool autocorrect;
   final bool enableSuggestions;
+  final bool autofocus;
+  final List<TextInputFormatter>? inputFormatters;
+  final int maxLines;
+
+  /// A line below the field.
+  final String? helper;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +97,10 @@ class AdaptiveTextFormField extends StatelessWidget {
                 autofillHints: autofillHints,
                 autocorrect: autocorrect,
                 enableSuggestions: enableSuggestions,
+                autofocus: autofocus,
+                inputFormatters: inputFormatters,
+                maxLines: maxLines,
+                onChanged: onChanged,
                 prefix: prefixIcon,
                 padding: const EdgeInsets.symmetric(
                   horizontal: UIConstants.paddingStandard,
@@ -92,6 +109,17 @@ class AdaptiveTextFormField extends StatelessWidget {
               ),
             ),
           ),
+          if (helper case final helper?)
+            Padding(
+              padding: const EdgeInsets.only(top: UIConstants.paddingSmall),
+              child: Text(
+                helper,
+                style: colorScheme.textTheme.textStyle.copyWith(
+                  color: labelColor,
+                  fontSize: 13,
+                ),
+              ),
+            ),
         ],
       );
     }
@@ -101,6 +129,8 @@ class AdaptiveTextFormField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         hintText: placeholder,
+        helperText: helper,
+        helperMaxLines: 3,
         border: const OutlineInputBorder(),
         prefixIcon: prefixIcon,
         suffixIcon: suffix,
@@ -113,6 +143,10 @@ class AdaptiveTextFormField extends StatelessWidget {
       autofillHints: autofillHints,
       autocorrect: autocorrect,
       enableSuggestions: enableSuggestions,
+      autofocus: autofocus,
+      inputFormatters: inputFormatters,
+      maxLines: maxLines,
+      onChanged: onChanged,
     );
   }
 }

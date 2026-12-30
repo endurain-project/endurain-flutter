@@ -4,12 +4,12 @@ import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A row of a health list: what it is about, and its value at the end.
+/// A row of a health list or form: what it is about, and its value at the end.
 class HealthValueTile extends StatelessWidget {
   const HealthValueTile({
     super.key,
     required this.title,
-    required this.value,
+    this.value,
     this.subtitle,
     this.leading,
     this.onTap,
@@ -18,7 +18,7 @@ class HealthValueTile extends StatelessWidget {
   final String title;
   final String? subtitle;
   final Widget? leading;
-  final String value;
+  final String? value;
   final VoidCallback? onTap;
 
   @override
@@ -32,7 +32,8 @@ class HealthValueTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: UIConstants.paddingCompact,
         children: [
-          Text(value, style: Theme.of(context).textTheme.titleSmall),
+          if (value case final value?)
+            Text(value, style: Theme.of(context).textTheme.titleSmall),
           if (onTap != null && PlatformUtils.isApplePlatform)
             const CupertinoListTileChevron(),
         ],

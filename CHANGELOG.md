@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - A new Health tab, between Record and Settings, shows the health data of your Endurain server: sleep, resting heart rate, heart rate variability, weight, steps, water, fasting and bowel movements. Each has a chart of the last 7, 30 or 90 days, the last year or everything, with your target, and a list of its days with the app each value came from. A night opens with its sleep stages and what was measured during it. On a tablet or an unfolded phone the metric opens beside the overview. Weight, water and temperatures follow the units chosen in Settings.
+- You can log weight, steps, water, sleep, fasts and bowel movements from the Health tab, for today or a past day, and change or delete what you logged. Water adds to the day's total with a tap. A running fast can be completed, ended early or cancelled.
+- Steps, water, sleep, fasting, weight and bowel movements can each have a target, set with the flag on the metric's page.
+- When several apps or devices have a value for the same day, tap the day to see each of them and which one is used. The new Sources page, below the Health tab's cards, sets which source comes first for steps, weight, water and sleep, and lets you name your sources.
 
 ### Changed
 

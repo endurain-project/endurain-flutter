@@ -63,4 +63,26 @@ void main() {
     expect(metric.percent(96.2, decimals: 1), '96.2%');
     expect(metric.percent(96, decimals: 1), '96%');
   });
+
+  test('numbers are typed in the chosen unit and sent in metric', () {
+    expect(metric.massNumber(70.4), 70.4);
+    expect(imperial.kilograms(imperial.massNumber(70.4)), closeTo(70.4, 1e-9));
+    expect(metric.milliliters(250), 250);
+    expect(imperial.milliliters(8), closeTo(236.588, 0.001));
+    expect(imperial.volumeNumber(236.588), closeTo(8, 0.001));
+  });
+
+  test('units stand alone beside a field', () {
+    expect(metric.massUnit, 'kg');
+    expect(imperial.massUnit, 'lb');
+    expect(metric.volumeUnit, 'ml');
+    expect(imperial.volumeUnit, 'fl oz');
+    expect(metric.heartRateUnit, 'bpm');
+  });
+
+  test('a field shows a number as it is typed, without grouping', () {
+    expect(metric.editable(1250), '1250');
+    expect(metric.editable(155.2055), '155.21');
+    expect(formatter(MeasurementSystem.metric, 'pt').editable(70.4), '70,4');
+  });
 }

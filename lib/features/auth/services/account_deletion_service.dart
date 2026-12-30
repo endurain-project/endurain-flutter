@@ -2,6 +2,7 @@ import 'package:endurain/core/config/api_endpoints.dart';
 import 'package:endurain/core/config/app_config.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/network/api_client.dart';
+import 'package:endurain/core/network/api_response.dart';
 import 'package:endurain/core/utils/server_url_resolver.dart';
 import 'package:endurain/features/auth/models/account_deletion_requirements.dart';
 
@@ -31,7 +32,6 @@ class AccountDeletionService {
   /// RFC 9457 problem types the deletion route answers with.
   static const _stepUpFailedType = 'urn:endurain:error:step-up-failed';
   static const _lastAdministratorType = 'urn:endurain:error:last-administrator';
-  static const _conflictType = 'urn:endurain:error:conflict';
 
   /// The web app's page that deletes the account.
   static const _webAccountSettingsPath = '/settings/security';
@@ -114,7 +114,7 @@ class AccountDeletionService {
     return switch (error.problemType) {
       _stepUpFailedType => AppErrorCode.accountDeletionStepUpFailed,
       _lastAdministratorType => AppErrorCode.accountDeletionLastAdministrator,
-      _conflictType => AppErrorCode.accountDeletionAlreadyPending,
+      ApiResponse.conflictType => AppErrorCode.accountDeletionAlreadyPending,
       _ => AppErrorCode.accountDeletionFailed,
     };
   }

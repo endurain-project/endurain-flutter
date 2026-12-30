@@ -176,6 +176,22 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się zapisać zmiany. Spróbuj ponownie.';
 
   @override
+  String get errorHealthEntryChanged =>
+      'W międzyczasie zmieniono to w innym miejscu. Sprawdź i zapisz ponownie.';
+
+  @override
+  String get errorHealthEntryExists =>
+      'Masz już własny wpis z tego dnia. Zapisz ponownie, aby go zmienić.';
+
+  @override
+  String get errorHealthEntryInvalid =>
+      'Serwer nie przyjął tych wartości. Sprawdź je i spróbuj ponownie.';
+
+  @override
+  String get errorHealthFastOverlaps =>
+      'Ten post nakłada się na inny albo inny post jeszcze trwa.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Nie udało się zapisać treningu w danych zdrowotnych';
 
@@ -2053,6 +2069,284 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get healthStoolWhite => 'Biały';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return 'Do tej pory: $value';
+  }
+
+  @override
+  String get healthAddComposition => 'Dodaj skład ciała';
+
+  @override
+  String get healthAddStages => 'Dodaj fazy snu';
+
+  @override
+  String get healthEnterTotal => 'Wpisz sumę';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label ($unit)';
+  }
+
+  @override
+  String get healthTimeInFuture => 'Ten czas jeszcze nie nadszedł.';
+
+  @override
+  String get healthWaterTotal => 'Suma z całego dnia';
+
+  @override
+  String get healthFastLength => 'Czas trwania';
+
+  @override
+  String get healthOrderUnsavedTitle => 'Odrzucić nową kolejność?';
+
+  @override
+  String get healthOrderUnsavedMessage => 'Nie została jeszcze zapisana.';
+
+  @override
+  String get healthLogTitle => 'Co chcesz zapisać?';
+
+  @override
+  String get healthLogEntry => 'Dodaj wpis';
+
+  @override
+  String healthLogMetric(String metric) {
+    return 'Zapisz: $metric';
+  }
+
+  @override
+  String get healthEditEntry => 'Edytuj wpis';
+
+  @override
+  String get healthDeleteEntry => 'Usuń wpis';
+
+  @override
+  String get healthDeleteTitle => 'Usunąć ten wpis?';
+
+  @override
+  String get healthDeleteMessage =>
+      'Wpis zostanie usunięty z Twojego serwera. Tej operacji nie można cofnąć.';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return 'Wpis zostanie usunięty z Twojego serwera, ale nie ze źródła „$source”. Tej operacji nie można cofnąć.';
+  }
+
+  @override
+  String get healthDelete => 'Usuń';
+
+  @override
+  String get healthDay => 'Dzień';
+
+  @override
+  String get healthWokeUpOn => 'Dzień pobudki';
+
+  @override
+  String get healthEmptyMessage =>
+      'Dodaj pierwszy wpis lub zaimportuj to, co już jest w Twoim telefonie.';
+
+  @override
+  String healthSaveValue(String value) {
+    return 'Zapisz $value';
+  }
+
+  @override
+  String get healthFieldRequired => 'Wpisz wartość.';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return 'Wpisz wartość od $lowest do $highest.';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return 'Zostanie zapisane jako Twój własny wpis. Endurain użyje go wtedy zamiast źródła „$source”, chyba że ustawisz źródło „$source” jako pierwsze w kolejności źródeł.';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return 'Do tej pory: $value, źródło: $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => 'Woda w organizmie';
+
+  @override
+  String get healthMuscleMass => 'Masa mięśniowa';
+
+  @override
+  String get healthBoneMass => 'Masa kostna';
+
+  @override
+  String get healthFellAsleep => 'Zaśnięcie';
+
+  @override
+  String get healthWokeUp => 'Pobudka';
+
+  @override
+  String get healthTimeAsleep => 'Czas snu';
+
+  @override
+  String get healthHours => 'Godziny';
+
+  @override
+  String get healthMinutes => 'Minuty';
+
+  @override
+  String get healthSleepTooLong => 'To więcej, niż trwała noc.';
+
+  @override
+  String get healthStagesTooLong =>
+      'Sen głęboki, lekki i REM trwają łącznie dłużej niż czas snu.';
+
+  @override
+  String get healthNotSet => 'Nie ustawiono';
+
+  @override
+  String get healthDateTime => 'Data i godzina';
+
+  @override
+  String get healthStoolType => 'Typ stolca w skali bristolskiej';
+
+  @override
+  String get healthBristol1 => '1. Oddzielne twarde grudki';
+
+  @override
+  String get healthBristol2 => '2. Kształt kiełbasy, grudkowaty';
+
+  @override
+  String get healthBristol3 => '3. Kształt kiełbasy z pęknięciami';
+
+  @override
+  String get healthBristol4 => '4. Kształt kiełbasy, gładki i miękki';
+
+  @override
+  String get healthBristol5 => '5. Miękkie kawałki o wyraźnych brzegach';
+
+  @override
+  String get healthBristol6 => '6. Papkowaty, o postrzępionych brzegach';
+
+  @override
+  String get healthBristol7 => '7. Płynny';
+
+  @override
+  String get healthStoolColor => 'Kolor';
+
+  @override
+  String get healthNotes => 'Notatki';
+
+  @override
+  String get healthStartFast => 'Rozpocznij post';
+
+  @override
+  String get healthEditFast => 'Edytuj post';
+
+  @override
+  String get healthFastType => 'Rodzaj postu';
+
+  @override
+  String get healthFastStart => 'Początek';
+
+  @override
+  String get healthFastEnd => 'Koniec';
+
+  @override
+  String get healthFastResult => 'Wynik';
+
+  @override
+  String get healthFastEndBeforeStart =>
+      'Koniec musi być później niż początek.';
+
+  @override
+  String get healthCompleteFast => 'Ukończ post';
+
+  @override
+  String get healthBreakFast => 'Zakończ wcześniej';
+
+  @override
+  String get healthBreakFastTitle => 'Zakończyć ten post wcześniej?';
+
+  @override
+  String get healthBreakFastMessage =>
+      'Post zakończy się teraz i zostanie zapisany jako przerwany.';
+
+  @override
+  String get healthCancelFast => 'Anuluj post';
+
+  @override
+  String get healthCancelFastTitle => 'Anulować ten post?';
+
+  @override
+  String get healthCancelFastMessage =>
+      'Post zakończy się teraz i zostanie zapisany jako anulowany.';
+
+  @override
+  String get healthKeepFasting => 'Kontynuuj post';
+
+  @override
+  String get healthSetTarget => 'Ustaw cel';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return 'Cel: $metric';
+  }
+
+  @override
+  String get healthTargetPerDay => 'Dziennie';
+
+  @override
+  String get healthTargetHint => 'Pozostaw puste, aby nie mieć celu.';
+
+  @override
+  String get healthUsed => 'Używana';
+
+  @override
+  String get healthDaySourcesNote =>
+      'Endurain używa pierwszego źródła w Twojej kolejności, które ma wartość.';
+
+  @override
+  String get healthChangeOrder => 'Zmień kolejność źródeł';
+
+  @override
+  String get healthSources => 'Źródła';
+
+  @override
+  String get healthSourcesSubtitle =>
+      'Skąd pochodzą Twoje dane i co jest używane w pierwszej kolejności';
+
+  @override
+  String get healthSourcesOrderNote =>
+      'Gdy dzień ma kilka wartości, używane jest pierwsze źródło z tej listy, które ma wartość. Dotyczy to również minionych dni.';
+
+  @override
+  String get healthSaveOrder => 'Zapisz kolejność';
+
+  @override
+  String get healthOrderSaved => 'Zapisano kolejność.';
+
+  @override
+  String get healthYourSources => 'Twoje źródła';
+
+  @override
+  String healthSourceSince(String date) {
+    return 'Od $date';
+  }
+
+  @override
+  String get healthRenameSource => 'Zmień nazwę źródła';
+
+  @override
+  String get healthSourceName => 'Nazwa';
+
+  @override
+  String get healthSourceNameHint =>
+      'Pozostaw puste, aby używać nazwy samej aplikacji.';
 
   @override
   String get sensorsTitle => 'Czujniki';

@@ -1,4 +1,3 @@
-import 'package:endurain/core/models/measurement_system.dart';
 import 'package:endurain/core/utils/health_value_formatter.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/models/health_record.dart';
@@ -13,8 +12,6 @@ class HealthMetricFormat {
 
   final HealthMetric metric;
   final HealthValueFormatter _values;
-
-  bool get _isImperial => _values.system == MeasurementSystem.imperial;
 
   /// Whether the metric adds up over a day. Such a metric is drawn as bars
   /// from zero and averaged per day; a measurement is drawn as a line.
@@ -49,10 +46,8 @@ class HealthMetricFormat {
   double toAxis(double value) => switch (metric) {
     HealthMetric.sleep ||
     HealthMetric.fasting => value / Duration.secondsPerHour,
-    HealthMetric.weight =>
-      _isImperial ? UnitConversions.kilogramsToPounds(value) : value,
-    HealthMetric.water =>
-      _isImperial ? UnitConversions.millilitersToFluidOunces(value) : value,
+    HealthMetric.weight => _values.massNumber(value),
+    HealthMetric.water => _values.volumeNumber(value),
     _ => value,
   };
 

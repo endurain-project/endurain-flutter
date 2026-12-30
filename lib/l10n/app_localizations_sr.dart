@@ -176,6 +176,22 @@ class AppLocalizationsSr extends AppLocalizations {
       'Није могуће сачувати вашу измену. Покушајте поново.';
 
   @override
+  String get errorHealthEntryChanged =>
+      'Ово је у међувремену измењено на другом месту. Проверите и сачувајте поново.';
+
+  @override
+  String get errorHealthEntryExists =>
+      'За овај дан већ имате свој унос. Сачувајте поново да бисте га изменили.';
+
+  @override
+  String get errorHealthEntryInvalid =>
+      'Сервер није прихватио ове вредности. Проверите их и покушајте поново.';
+
+  @override
+  String get errorHealthFastOverlaps =>
+      'Овај пост се преклапа са другим или је други пост још у току.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Тренинг није могуће сачувати у здравствене податке';
 
@@ -2053,6 +2069,283 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get healthStoolWhite => 'Бела';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return '$value досад';
+  }
+
+  @override
+  String get healthAddComposition => 'Додај телесни састав';
+
+  @override
+  String get healthAddStages => 'Додај фазе сна';
+
+  @override
+  String get healthEnterTotal => 'Унеси укупну количину';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label ($unit)';
+  }
+
+  @override
+  String get healthTimeInFuture => 'Ово је у будућности.';
+
+  @override
+  String get healthWaterTotal => 'Укупно за дан';
+
+  @override
+  String get healthFastLength => 'Трајање';
+
+  @override
+  String get healthOrderUnsavedTitle => 'Одбацити нови редослед?';
+
+  @override
+  String get healthOrderUnsavedMessage => 'Још га нисте сачували.';
+
+  @override
+  String get healthLogTitle => 'Шта желите да забележите?';
+
+  @override
+  String get healthLogEntry => 'Забележи унос';
+
+  @override
+  String healthLogMetric(String metric) {
+    return 'Забележи: $metric';
+  }
+
+  @override
+  String get healthEditEntry => 'Измени унос';
+
+  @override
+  String get healthDeleteEntry => 'Избриши унос';
+
+  @override
+  String get healthDeleteTitle => 'Избрисати овај унос?';
+
+  @override
+  String get healthDeleteMessage =>
+      'Унос ће бити избрисан са вашег сервера. Ово се не може опозвати.';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return 'Унос ће бити избрисан са вашег сервера, али не и из извора $source. Ово се не може опозвати.';
+  }
+
+  @override
+  String get healthDelete => 'Избриши';
+
+  @override
+  String get healthDay => 'Дан';
+
+  @override
+  String get healthWokeUpOn => 'Дан буђења';
+
+  @override
+  String get healthEmptyMessage =>
+      'Забележите први унос или увезите оно што ваш телефон већ има.';
+
+  @override
+  String healthSaveValue(String value) {
+    return 'Сачувај $value';
+  }
+
+  @override
+  String get healthFieldRequired => 'Унесите вредност.';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return 'Унесите вредност од $lowest до $highest.';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return 'Биће сачувано као ваш унос. Endurain га тада користи уместо података извора $source, осим ако извор $source не ставите на прво место у редоследу извора.';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return '$value досад, извор: $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => 'Телесна вода';
+
+  @override
+  String get healthMuscleMass => 'Мишићна маса';
+
+  @override
+  String get healthBoneMass => 'Маса костију';
+
+  @override
+  String get healthFellAsleep => 'Почетак сна';
+
+  @override
+  String get healthWokeUp => 'Буђење';
+
+  @override
+  String get healthTimeAsleep => 'Време спавања';
+
+  @override
+  String get healthHours => 'Сати';
+
+  @override
+  String get healthMinutes => 'Минути';
+
+  @override
+  String get healthSleepTooLong => 'Ово је дуже од ноћи.';
+
+  @override
+  String get healthStagesTooLong =>
+      'Дубок, лаган и REM сан заједно трају дуже од времена спавања.';
+
+  @override
+  String get healthNotSet => 'Није подешено';
+
+  @override
+  String get healthDateTime => 'Датум и време';
+
+  @override
+  String get healthStoolType => 'Бристол тип столице';
+
+  @override
+  String get healthBristol1 => '1. Одвојене тврде грудвице';
+
+  @override
+  String get healthBristol2 => '2. Грудваста кобасица';
+
+  @override
+  String get healthBristol3 => '3. Кобасица са пукотинама';
+
+  @override
+  String get healthBristol4 => '4. Глатка, мека кобасица';
+
+  @override
+  String get healthBristol5 => '5. Меки комадићи јасних ивица';
+
+  @override
+  String get healthBristol6 => '6. Кашаста, са неравним ивицама';
+
+  @override
+  String get healthBristol7 => '7. Течна';
+
+  @override
+  String get healthStoolColor => 'Боја';
+
+  @override
+  String get healthNotes => 'Белешке';
+
+  @override
+  String get healthStartFast => 'Започни пост';
+
+  @override
+  String get healthEditFast => 'Измени пост';
+
+  @override
+  String get healthFastType => 'Врста поста';
+
+  @override
+  String get healthFastStart => 'Почетак';
+
+  @override
+  String get healthFastEnd => 'Крај';
+
+  @override
+  String get healthFastResult => 'Резултат';
+
+  @override
+  String get healthFastEndBeforeStart => 'Крај мора бити после почетка.';
+
+  @override
+  String get healthCompleteFast => 'Заврши пост';
+
+  @override
+  String get healthBreakFast => 'Заврши раније';
+
+  @override
+  String get healthBreakFastTitle => 'Завршити овај пост раније?';
+
+  @override
+  String get healthBreakFastMessage =>
+      'Пост се завршава сада и чува се као прекинут.';
+
+  @override
+  String get healthCancelFast => 'Откажи пост';
+
+  @override
+  String get healthCancelFastTitle => 'Отказати овај пост?';
+
+  @override
+  String get healthCancelFastMessage =>
+      'Пост се завршава сада и чува се као отказан.';
+
+  @override
+  String get healthKeepFasting => 'Настави са постом';
+
+  @override
+  String get healthSetTarget => 'Постави циљ';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return 'Циљ: $metric';
+  }
+
+  @override
+  String get healthTargetPerDay => 'Дневно';
+
+  @override
+  String get healthTargetHint => 'Оставите празно ако не желите циљ.';
+
+  @override
+  String get healthUsed => 'Користи се';
+
+  @override
+  String get healthDaySourcesNote =>
+      'Endurain користи први извор у вашем редоследу који има вредност.';
+
+  @override
+  String get healthChangeOrder => 'Промени редослед извора';
+
+  @override
+  String get healthSources => 'Извори';
+
+  @override
+  String get healthSourcesSubtitle =>
+      'Одакле долазе ваши подаци и шта се користи прво';
+
+  @override
+  String get healthSourcesOrderNote =>
+      'Када дан има више вредности, користи се први извор на овом списку који има вредност. Ово важи и за прошле дане.';
+
+  @override
+  String get healthSaveOrder => 'Сачувај редослед';
+
+  @override
+  String get healthOrderSaved => 'Редослед је сачуван.';
+
+  @override
+  String get healthYourSources => 'Ваши извори';
+
+  @override
+  String healthSourceSince(String date) {
+    return 'Од $date';
+  }
+
+  @override
+  String get healthRenameSource => 'Преименуј извор';
+
+  @override
+  String get healthSourceName => 'Назив';
+
+  @override
+  String get healthSourceNameHint =>
+      'Оставите празно да би се користио назив апликације.';
 
   @override
   String get sensorsTitle => 'Сензори';

@@ -120,8 +120,7 @@ class AppScreens {
       listenable: compatibility,
       builder: (context, _) => HealthRecordsScreen(
         createController: healthRecords.createOverviewController,
-        records: healthRecords.records,
-        sources: healthRecords.sources,
+        repositories: healthRecords.repositories,
         isGuest: isGuest,
         onSignIn: onSignIn,
         unsupportedServerVersion: compatibility.unsupportedVersion,

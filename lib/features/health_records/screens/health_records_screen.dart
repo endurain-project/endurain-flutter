@@ -6,14 +6,15 @@ import 'package:endurain/core/models/server_version.dart';
 import 'package:endurain/features/health_records/controllers/health_overview_controller.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/models/health_overview.dart';
-import 'package:endurain/features/health_records/repositories/health_records_repository.dart';
-import 'package:endurain/features/health_records/repositories/health_sources_repository.dart';
+import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/screens/bowel_movements_screen.dart';
 import 'package:endurain/features/health_records/screens/fasting_screen.dart';
 import 'package:endurain/features/health_records/screens/health_metric_screen.dart';
+import 'package:endurain/features/health_records/screens/health_sources_screen.dart';
 import 'package:endurain/features/health_records/widgets/health_load_state.dart';
 import 'package:endurain/features/health_records/widgets/health_message.dart';
 import 'package:endurain/features/health_records/widgets/health_overview_cards.dart';
+import 'package:endurain/features/health_records/widgets/health_sheets.dart';
 import 'package:endurain/features/health_records/widgets/reload_when_shown.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
@@ -27,8 +28,7 @@ class HealthRecordsScreen extends StatefulWidget {
   const HealthRecordsScreen({
     super.key,
     required this.createController,
-    required this.records,
-    required this.sources,
+    required this.repositories,
     required this.isGuest,
     this.onSignIn,
     this.unsupportedServerVersion,
@@ -36,9 +36,8 @@ class HealthRecordsScreen extends StatefulWidget {
 
   final HealthOverviewController Function() createController;
 
-  /// What the page of each metric reads from.
-  final HealthRecordsRepository records;
-  final HealthSourcesRepository sources;
+  /// What the pages and sheets read from and write to.
+  final HealthRepositories repositories;
 
   /// Whether no server is signed in.
   final bool isGuest;
@@ -57,6 +56,7 @@ class HealthRecordsScreen extends StatefulWidget {
 class _HealthRecordsScreenState extends State<HealthRecordsScreen>
     with OwnedControllers, ReloadWhenShown {
   late final HealthOverviewController _controller;
+  late final HealthSheets _sheets = HealthSheets(widget.repositories);
 
   /// The metric shown beside the cards when there is room for both. Null
   /// shows the first card's.
@@ -90,6 +90,9 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen>
   }
 
   @override
+  Listenable get changes => widget.repositories.changes;
+
+  @override
   Future<void> reload() async {
     if (_canLoad) await _controller.load();
   }
@@ -110,20 +113,18 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen>
       switch (metric) {
         HealthMetric.fasting => FastingScreen(
           key: ValueKey(metric),
-          records: widget.records,
+          repositories: widget.repositories,
           embedded: embedded,
         ),
         HealthMetric.bowelMovements => BowelMovementsScreen(
           key: ValueKey(metric),
-          records: widget.records,
-          sources: widget.sources,
+          repositories: widget.repositories,
           embedded: embedded,
         ),
         _ => HealthMetricScreen(
           key: ValueKey(metric),
           metric: metric,
-          records: widget.records,
-          sources: widget.sources,
+          repositories: widget.repositories,
           embedded: embedded,
         ),
       };
@@ -131,11 +132,20 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return AdaptiveScaffold(
-      title: l10n.healthTab,
-      body: ListenableBuilder(
-        listenable: _controller,
-        builder: (context, _) => _body(l10n),
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) => AdaptiveScaffold(
+        title: l10n.healthTab,
+        actions: [
+          if (_canLoad && _controller.overview != null)
+            AdaptiveBarButton(
+              label: l10n.healthLogEntry,
+              materialIcon: Icons.add,
+              cupertinoIcon: CupertinoIcons.add,
+              onPressed: () => _sheets.logAny(context),
+            ),
+        ],
+        body: _body(l10n),
       ),
     );
   }
@@ -188,6 +198,14 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen>
               cupertinoIcon: CupertinoIcons.heart,
             ),
             title: l10n.healthEmptyTitle,
+            message: l10n.healthEmptyMessage,
+            actions: [
+              AdaptiveButton(
+                label: l10n.healthLogEntry,
+                expand: true,
+                onPressed: () => _sheets.logAny(context),
+              ),
+            ],
           ),
         ),
       );
@@ -260,6 +278,18 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen>
                       adaptivePush<void>(context, (_) => _metricScreen(metric)),
                     )
                   : (metric) => setState(() => _selected = metric),
+              onLog: (metric) => _sheets.log(context, metric),
+            ),
+            const SizedBox(height: UIConstants.paddingLarge),
+            AdaptiveListSection(
+              children: [
+                AdaptiveListTile(
+                  title: AppLocalizations.of(context)!.healthSources,
+                  subtitle: AppLocalizations.of(context)!.healthSourcesSubtitle,
+                  onTap: () =>
+                      HealthSourcesScreen.open(context, widget.repositories),
+                ),
+              ],
             ),
           ],
         ),

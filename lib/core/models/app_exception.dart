@@ -28,6 +28,19 @@ enum AppErrorCode {
   activityUploadNotConfigured,
   fetchProvidersFailed,
   fetchServerSettingsFailed,
+
+  /// Another device changed the health entry, the targets or the order of the
+  /// sources since the user opened them.
+  healthEntryChanged,
+
+  /// The user already has an entry for the day they wanted to add one to.
+  healthEntryExists,
+
+  /// The server does not accept the values of a health entry.
+  healthEntryInvalid,
+
+  /// The fast overlaps another one, or another one is still in progress.
+  healthFastOverlaps,
   healthGpxBuildFailed,
   healthImportFailed,
   healthPermissionDenied,

@@ -179,6 +179,22 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν ήταν δυνατή η αποθήκευση της αλλαγής σας. Δοκιμάστε ξανά.';
 
   @override
+  String get errorHealthEntryChanged =>
+      'Στο μεταξύ έγινε αλλαγή από αλλού. Ελέγξτε το και αποθηκεύστε ξανά.';
+
+  @override
+  String get errorHealthEntryExists =>
+      'Έχετε ήδη δική σας καταχώριση για αυτήν την ημέρα. Αποθηκεύστε ξανά για να την αλλάξετε.';
+
+  @override
+  String get errorHealthEntryInvalid =>
+      'Ο διακομιστής δεν δέχτηκε αυτές τις τιμές. Ελέγξτε τις και δοκιμάστε ξανά.';
+
+  @override
+  String get errorHealthFastOverlaps =>
+      'Αυτή η νηστεία επικαλύπτεται με άλλη ή μια άλλη νηστεία είναι ακόμη σε εξέλιξη.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Δεν ήταν δυνατή η αποθήκευση της προπόνησης στα δεδομένα υγείας';
 
@@ -2064,6 +2080,285 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get healthStoolWhite => 'Λευκό';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return '$value έως τώρα';
+  }
+
+  @override
+  String get healthAddComposition => 'Προσθήκη σύστασης σώματος';
+
+  @override
+  String get healthAddStages => 'Προσθήκη σταδίων ύπνου';
+
+  @override
+  String get healthEnterTotal => 'Εισαγωγή συνόλου';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label ($unit)';
+  }
+
+  @override
+  String get healthTimeInFuture => 'Αυτή η ώρα είναι στο μέλλον.';
+
+  @override
+  String get healthWaterTotal => 'Σύνολο ημέρας';
+
+  @override
+  String get healthFastLength => 'Διάρκεια';
+
+  @override
+  String get healthOrderUnsavedTitle => 'Απόρριψη της νέας σειράς;';
+
+  @override
+  String get healthOrderUnsavedMessage => 'Δεν την έχετε αποθηκεύσει ακόμη.';
+
+  @override
+  String get healthLogTitle => 'Τι θέλετε να καταγράψετε;';
+
+  @override
+  String get healthLogEntry => 'Προσθήκη καταχώρισης';
+
+  @override
+  String healthLogMetric(String metric) {
+    return 'Καταγραφή: $metric';
+  }
+
+  @override
+  String get healthEditEntry => 'Επεξεργασία καταχώρισης';
+
+  @override
+  String get healthDeleteEntry => 'Διαγραφή καταχώρισης';
+
+  @override
+  String get healthDeleteTitle => 'Διαγραφή αυτής της καταχώρισης;';
+
+  @override
+  String get healthDeleteMessage =>
+      'Θα διαγραφεί από τον διακομιστή σας. Αυτή η ενέργεια δεν αναιρείται.';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return 'Διαγράφεται από τον διακομιστή σας, όχι όμως από την πηγή «$source». Αυτή η ενέργεια δεν αναιρείται.';
+  }
+
+  @override
+  String get healthDelete => 'Διαγραφή';
+
+  @override
+  String get healthDay => 'Ημέρα';
+
+  @override
+  String get healthWokeUpOn => 'Ημέρα αφύπνισης';
+
+  @override
+  String get healthEmptyMessage =>
+      'Προσθέστε την πρώτη σας καταχώριση ή εισαγάγετε όσα υπάρχουν ήδη στο τηλέφωνό σας.';
+
+  @override
+  String healthSaveValue(String value) {
+    return 'Αποθήκευση $value';
+  }
+
+  @override
+  String get healthFieldRequired => 'Εισαγάγετε μια τιμή.';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return 'Εισαγάγετε μια τιμή από $lowest έως $highest.';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return 'Αποθηκεύεται ως δική σας καταχώριση. Το Endurain τη χρησιμοποιεί τότε αντί για την πηγή «$source», εκτός αν βάλετε την πηγή «$source» πρώτη στη σειρά των πηγών σας.';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return '$value έως τώρα, πηγή: $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => 'Σωματικό νερό';
+
+  @override
+  String get healthMuscleMass => 'Μυϊκή μάζα';
+
+  @override
+  String get healthBoneMass => 'Οστική μάζα';
+
+  @override
+  String get healthFellAsleep => 'Ώρα ύπνου';
+
+  @override
+  String get healthWokeUp => 'Ώρα αφύπνισης';
+
+  @override
+  String get healthTimeAsleep => 'Διάρκεια ύπνου';
+
+  @override
+  String get healthHours => 'Ώρες';
+
+  @override
+  String get healthMinutes => 'Λεπτά';
+
+  @override
+  String get healthSleepTooLong =>
+      'Αυτή η διάρκεια ξεπερνά τη διάρκεια της νύχτας.';
+
+  @override
+  String get healthStagesTooLong =>
+      'Ο βαθύς, ο ελαφρύς και ο ύπνος REM μαζί ξεπερνούν τη διάρκεια ύπνου.';
+
+  @override
+  String get healthNotSet => 'Δεν ορίστηκε';
+
+  @override
+  String get healthDateTime => 'Ημερομηνία και ώρα';
+
+  @override
+  String get healthStoolType => 'Τύπος κοπράνων Bristol';
+
+  @override
+  String get healthBristol1 => '1. Ξεχωριστοί σκληροί σβώλοι';
+
+  @override
+  String get healthBristol2 => '2. Σαν λουκάνικο με σβώλους';
+
+  @override
+  String get healthBristol3 => '3. Σαν λουκάνικο με ρωγμές';
+
+  @override
+  String get healthBristol4 => '4. Σαν λουκάνικο, λεία και μαλακά';
+
+  @override
+  String get healthBristol5 => '5. Μαλακά κομμάτια με σαφή όρια';
+
+  @override
+  String get healthBristol6 => '6. Πολτώδη, με ακανόνιστα όρια';
+
+  @override
+  String get healthBristol7 => '7. Υδαρή';
+
+  @override
+  String get healthStoolColor => 'Χρώμα';
+
+  @override
+  String get healthNotes => 'Σημειώσεις';
+
+  @override
+  String get healthStartFast => 'Έναρξη νηστείας';
+
+  @override
+  String get healthEditFast => 'Επεξεργασία νηστείας';
+
+  @override
+  String get healthFastType => 'Τύπος νηστείας';
+
+  @override
+  String get healthFastStart => 'Έναρξη';
+
+  @override
+  String get healthFastEnd => 'Λήξη';
+
+  @override
+  String get healthFastResult => 'Αποτέλεσμα';
+
+  @override
+  String get healthFastEndBeforeStart =>
+      'Η λήξη πρέπει να είναι μετά την έναρξη.';
+
+  @override
+  String get healthCompleteFast => 'Ολοκλήρωση νηστείας';
+
+  @override
+  String get healthBreakFast => 'Πρόωρος τερματισμός';
+
+  @override
+  String get healthBreakFastTitle => 'Πρόωρος τερματισμός αυτής της νηστείας;';
+
+  @override
+  String get healthBreakFastMessage =>
+      'Τερματίζεται τώρα και αποθηκεύεται ως νηστεία που διακόπηκε.';
+
+  @override
+  String get healthCancelFast => 'Ακύρωση νηστείας';
+
+  @override
+  String get healthCancelFastTitle => 'Ακύρωση αυτής της νηστείας;';
+
+  @override
+  String get healthCancelFastMessage =>
+      'Τερματίζεται τώρα και αποθηκεύεται ως ακυρωμένη νηστεία.';
+
+  @override
+  String get healthKeepFasting => 'Συνέχιση νηστείας';
+
+  @override
+  String get healthSetTarget => 'Ορισμός στόχου';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return 'Στόχος: $metric';
+  }
+
+  @override
+  String get healthTargetPerDay => 'Ανά ημέρα';
+
+  @override
+  String get healthTargetHint => 'Αφήστε το κενό για να μην υπάρχει στόχος.';
+
+  @override
+  String get healthUsed => 'Σε χρήση';
+
+  @override
+  String get healthDaySourcesNote =>
+      'Το Endurain χρησιμοποιεί την πρώτη πηγή στη σειρά σας που έχει τιμή.';
+
+  @override
+  String get healthChangeOrder => 'Αλλαγή σειράς των πηγών';
+
+  @override
+  String get healthSources => 'Πηγές';
+
+  @override
+  String get healthSourcesSubtitle =>
+      'Από πού προέρχονται τα δεδομένα σας και τι χρησιμοποιείται πρώτα';
+
+  @override
+  String get healthSourcesOrderNote =>
+      'Όταν μια ημέρα έχει πολλές τιμές, χρησιμοποιείται η πρώτη πηγή εδώ που έχει τιμή. Αυτό ισχύει και για προηγούμενες ημέρες.';
+
+  @override
+  String get healthSaveOrder => 'Αποθήκευση σειράς';
+
+  @override
+  String get healthOrderSaved => 'Η σειρά αποθηκεύτηκε.';
+
+  @override
+  String get healthYourSources => 'Οι πηγές σας';
+
+  @override
+  String healthSourceSince(String date) {
+    return 'Από: $date';
+  }
+
+  @override
+  String get healthRenameSource => 'Μετονομασία πηγής';
+
+  @override
+  String get healthSourceName => 'Όνομα';
+
+  @override
+  String get healthSourceNameHint =>
+      'Αφήστε το κενό για να χρησιμοποιηθεί το όνομα της ίδιας της εφαρμογής.';
 
   @override
   String get sensorsTitle => 'Αισθητήρες';

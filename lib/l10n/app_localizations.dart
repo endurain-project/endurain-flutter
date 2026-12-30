@@ -408,6 +408,30 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save your change. Please try again.'**
   String get errorHealthRecordsSaveFailed;
 
+  /// Error when another device changed an entry, a target or the order of the sources first - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This was changed somewhere else in the meantime. Check it and save again.'**
+  String get errorHealthEntryChanged;
+
+  /// Error when the user adds a second entry of their own to a day - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an entry of your own for this day. Save again to change it.'**
+  String get errorHealthEntryExists;
+
+  /// Error when the server refuses the values of a health entry - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept these values. Check them and try again.'**
+  String get errorHealthEntryInvalid;
+
+  /// Error when a fast cannot be saved because of another one - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This fast overlaps another one, or another fast is still in progress.'**
+  String get errorHealthFastOverlaps;
+
   /// Health save error - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
@@ -2940,7 +2964,7 @@ abstract class AppLocalizations {
   /// **'Sleep'**
   String get healthMetricSleep;
 
-  /// Name of the resting heart rate metric - Used in: health_metric_label.dart, health_night_measurements.dart
+  /// Name of the resting heart rate metric - Used in: health_metric_label.dart, health_night_measurements.dart, sleep_sheet.dart
   ///
   /// In en, this message translates to:
   /// **'Resting heart rate'**
@@ -2958,13 +2982,13 @@ abstract class AppLocalizations {
   /// **'Skin temperature'**
   String get healthMetricSkinTemperature;
 
-  /// Name of the body weight metric - Used in: health_metric_label.dart
+  /// Name of the body weight metric - Used in: health_metric_label.dart, health_values_sheet.dart
   ///
   /// In en, this message translates to:
   /// **'Weight'**
   String get healthMetricWeight;
 
-  /// Name of the steps metric - Used in: health_metric_label.dart
+  /// Name of the steps metric - Used in: health_metric_label.dart, health_values_sheet.dart
   ///
   /// In en, this message translates to:
   /// **'Steps'**
@@ -3168,7 +3192,7 @@ abstract class AppLocalizations {
   /// **'Change'**
   String get healthWeightChange;
 
-  /// Share of the body that is fat - Used in: health_metric_stats.dart
+  /// Share of the body that is fat - Used in: health_day_sheet.dart, health_metric_stats.dart, health_values_sheet.dart
   ///
   /// In en, this message translates to:
   /// **'Body fat'**
@@ -3198,7 +3222,7 @@ abstract class AppLocalizations {
   /// **'Fasts'**
   String get healthFasts;
 
-  /// Other sources with a value for the same day, after the name of the one used - Used in: health_metric_screen.dart
+  /// Other sources with a value for the same day, after the name of the one used - Used in: health_metric_screen.dart, health_night_screen.dart
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one {{count} more source} other {{count} more sources}}'**
@@ -3258,7 +3282,7 @@ abstract class AppLocalizations {
   /// **'{metric}, recent trend'**
   String healthTrendSummary(String metric);
 
-  /// A metric without data in the chosen range - Used in: health_metric_view.dart
+  /// A metric without data in the chosen range - Used in: health_day_sheet.dart, health_metric_view.dart, health_sources_screen.dart
   ///
   /// In en, this message translates to:
   /// **'No records in this period'**
@@ -3599,6 +3623,498 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'White'**
   String get healthStoolWhite;
+
+  /// The water of the day before what is being added, when the user entered it - Used in: water_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{value} so far'**
+  String healthWaterOwnNow(String value);
+
+  /// Shows more fields when logging weight: body fat, body water, muscle and bone mass - Used in: health_values_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Add body composition'**
+  String get healthAddComposition;
+
+  /// Shows more fields when logging sleep: deep, light and REM sleep, and time awake - Used in: sleep_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Add sleep stages'**
+  String get healthAddStages;
+
+  /// Opens a field to type all the water of a day, instead of adding to it - Used in: water_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a total'**
+  String get healthEnterTotal;
+
+  /// Label of a number field: what it is and its unit, such as "Weight (kg)" - Used in: health_input.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({unit})'**
+  String healthFieldUnit(String label, String unit);
+
+  /// Error below a time that has not come yet - Used in: sleep_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This is in the future.'**
+  String get healthTimeInFuture;
+
+  /// Label of the field with all the water of a day - Used in: water_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Total for the day'**
+  String get healthWaterTotal;
+
+  /// Label of how long a fast is to last - Used in: fast_sheet.dart, health_target_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get healthFastLength;
+
+  /// Title of the question when leaving the order of the sources without saving it - Used in: health_sources_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the new order?'**
+  String get healthOrderUnsavedTitle;
+
+  /// Text of the question when leaving the order of the sources without saving it - Used in: health_sources_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'You have not saved it yet.'**
+  String get healthOrderUnsavedMessage;
+
+  /// Title of the list of what can be logged - Used in: health_sheets.dart
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to log?'**
+  String get healthLogTitle;
+
+  /// Button that opens the list of what can be logged; also read by screen readers for the plus sign - Used in: health_records_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Log an entry'**
+  String get healthLogEntry;
+
+  /// What the plus sign on a card does, for screen readers, and the title of the sheet; metric is the name of the metric, such as Weight - Used in: health_day_sheet.dart, health_metric_actions.dart, health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Log: {metric}'**
+  String healthLogMetric(String metric);
+
+  /// Title of the sheet that changes an entry, and what the pencil does, for screen readers - Used in: health_day_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Edit entry'**
+  String get healthEditEntry;
+
+  /// Button that deletes an entry of the user, and what the bin does, for screen readers - Used in: health_day_sheet.dart, health_form_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Delete entry'**
+  String get healthDeleteEntry;
+
+  /// Title of the question before deleting - Used in: health_day_sheet.dart, health_form_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this entry?'**
+  String get healthDeleteTitle;
+
+  /// Text of the question before deleting an entry - Used in: health_day_sheet.dart, health_form_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'It is deleted from your server. This cannot be undone.'**
+  String get healthDeleteMessage;
+
+  /// Text of the question before deleting a value that an app or service recorded; source is its name - Used in: health_day_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'It is deleted from your server, not from {source}. This cannot be undone.'**
+  String healthDeleteImportedMessage(String source);
+
+  /// Button that confirms deleting - Used in: health_day_sheet.dart, health_form_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get healthDelete;
+
+  /// Label of the day an entry is for - Used in: health_day_form.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get healthDay;
+
+  /// Label of the day a night ended on, when logging sleep - Used in: sleep_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Woke up on'**
+  String get healthWokeUpOn;
+
+  /// Below the message that there is no health data yet - Used in: health_records_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Log your first entry, or import what your phone already has.'**
+  String get healthEmptyMessage;
+
+  /// Button that saves the shown amount, such as "Save 1,500 ml" - Used in: water_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Save {value}'**
+  String healthSaveValue(String value);
+
+  /// Error below an empty field - Used in: health_form_fields.dart, sleep_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value.'**
+  String get healthFieldRequired;
+
+  /// Error below a field whose value is out of range - Used in: health_form_fields.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value from {lowest} to {highest}.'**
+  String healthFieldRange(String lowest, String highest);
+
+  /// Below the form when another source already has a value for the day; source is its name - Used in: health_day_form.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This will be saved as your own entry. Endurain then uses it instead of {source}, unless you put {source} first in the order of your sources.'**
+  String healthOwnEntryNote(String source);
+
+  /// The water of the day before what is being added; source is an app or a service - Used in: water_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{value} so far, from {source}'**
+  String healthWaterNow(String value, String source);
+
+  /// Button that adds an amount of water; the unit is shown elsewhere - Used in: water_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount}'**
+  String healthAddAmount(String amount);
+
+  /// Share of the body that is water - Used in: health_day_sheet.dart, health_values_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Body water'**
+  String get healthBodyWater;
+
+  /// Mass of the muscles of the body - Used in: health_day_sheet.dart, health_values_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle mass'**
+  String get healthMuscleMass;
+
+  /// Mass of the bones of the body - Used in: health_day_sheet.dart, health_values_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Bone mass'**
+  String get healthBoneMass;
+
+  /// Label of the time a night began - Used in: sleep_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Fell asleep'**
+  String get healthFellAsleep;
+
+  /// Label of the time a night ended - Used in: sleep_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Woke up'**
+  String get healthWokeUp;
+
+  /// Label of how long the user slept - Used in: sleep_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Time asleep'**
+  String get healthTimeAsleep;
+
+  /// Label of the hours of a duration - Used in: health_form_fields.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get healthHours;
+
+  /// Label of the minutes of a duration - Used in: health_form_fields.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get healthMinutes;
+
+  /// Error when the time asleep is longer than from falling asleep to waking up - Used in: sleep_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This is longer than the night.'**
+  String get healthSleepTooLong;
+
+  /// Error below the time asleep - Used in: sleep_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Deep, light and REM sleep add up to more than the time asleep.'**
+  String get healthStagesTooLong;
+
+  /// In place of a value the user has not chosen - Used in: bowel_movement_sheet.dart, health_form_fields.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get healthNotSet;
+
+  /// Label of when something happened - Used in: bowel_movement_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Date and time'**
+  String get healthDateTime;
+
+  /// Label of the type of a bowel movement on the Bristol scale, 1 to 7 - Used in: bowel_movement_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Bristol stool type'**
+  String get healthStoolType;
+
+  /// Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'1. Separate hard lumps'**
+  String get healthBristol1;
+
+  /// Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'2. Lumpy sausage'**
+  String get healthBristol2;
+
+  /// Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'3. Sausage with cracks'**
+  String get healthBristol3;
+
+  /// Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'4. Smooth, soft sausage'**
+  String get healthBristol4;
+
+  /// Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'5. Soft blobs with clear edges'**
+  String get healthBristol5;
+
+  /// Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'6. Mushy, with ragged edges'**
+  String get healthBristol6;
+
+  /// Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'7. Liquid'**
+  String get healthBristol7;
+
+  /// Label of the color of a bowel movement - Used in: bowel_movement_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get healthStoolColor;
+
+  /// Label of free text - Used in: health_form_fields.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get healthNotes;
+
+  /// Button that starts a fast, and the title of its sheet - Used in: fast_sheet.dart, fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Start a fast'**
+  String get healthStartFast;
+
+  /// Title of the sheet that changes a fast - Used in: fast_sheet.dart, fasting_active_card.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Edit fast'**
+  String get healthEditFast;
+
+  /// Label of the fasting protocol, such as 16:8 - Used in: fast_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Type of fast'**
+  String get healthFastType;
+
+  /// Label of when a fast began - Used in: fast_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get healthFastStart;
+
+  /// Label of when a fast ended - Used in: fast_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get healthFastEnd;
+
+  /// Label of how a fast went: completed, broken or cancelled - Used in: fast_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get healthFastResult;
+
+  /// Error when a fast ends before it began - Used in: fast_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'The end must be after the start.'**
+  String get healthFastEndBeforeStart;
+
+  /// Button that ends a fast that has reached its target - Used in: fasting_active_card.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Complete fast'**
+  String get healthCompleteFast;
+
+  /// Button that ends a fast before its target; it is saved as broken - Used in: fasting_active_card.dart, fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'End early'**
+  String get healthBreakFast;
+
+  /// Title of the question before ending a fast early - Used in: fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'End this fast early?'**
+  String get healthBreakFastTitle;
+
+  /// Text of the question before ending a fast early - Used in: fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'It ends now and is saved as broken.'**
+  String get healthBreakFastMessage;
+
+  /// Button that ends a fast that is not to count - Used in: fasting_active_card.dart, fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel fast'**
+  String get healthCancelFast;
+
+  /// Title of the question before cancelling a fast - Used in: fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this fast?'**
+  String get healthCancelFastTitle;
+
+  /// Text of the question before cancelling a fast - Used in: fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'It ends now and is saved as cancelled.'**
+  String get healthCancelFastMessage;
+
+  /// Button that closes the question and lets the fast go on - Used in: fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Keep fasting'**
+  String get healthKeepFasting;
+
+  /// What the flag in the title bar does, for screen readers - Used in: health_metric_actions.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Set target'**
+  String get healthSetTarget;
+
+  /// Title of the sheet that sets a target; metric is the name of the metric, such as Weight - Used in: health_target_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {metric}'**
+  String healthTargetTitle(String metric);
+
+  /// Label of the field with a daily target - Used in: health_target_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Per day'**
+  String get healthTargetPerDay;
+
+  /// Below the field of a target - Used in: health_target_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for no target.'**
+  String get healthTargetHint;
+
+  /// Mark of the value Endurain uses for the day, when several sources have one; keep it short - Used in: health_day_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get healthUsed;
+
+  /// Below the values of one day from several sources - Used in: health_day_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Endurain uses the first source in your order that has a value.'**
+  String get healthDaySourcesNote;
+
+  /// Button that opens the order of the sources - Used in: health_day_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Change the order of sources'**
+  String get healthChangeOrder;
+
+  /// Title of the page with the sources of health data, and the entry that opens it - Used in: health_night_screen.dart, health_records_screen.dart, health_sources_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get healthSources;
+
+  /// Below the entry that opens the sources - Used in: health_records_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Where your data comes from, and what is used first'**
+  String get healthSourcesSubtitle;
+
+  /// Above the order of the sources - Used in: health_sources_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'When a day has several values, the first source here that has one is used. This applies to past days too.'**
+  String get healthSourcesOrderNote;
+
+  /// Button that saves the order of the sources - Used in: health_sources_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Save order'**
+  String get healthSaveOrder;
+
+  /// Short message after saving the order of the sources - Used in: health_sources_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Order saved.'**
+  String get healthOrderSaved;
+
+  /// Heading of the list of all sources - Used in: health_sources_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Your sources'**
+  String get healthYourSources;
+
+  /// When a source was first seen - Used in: health_sources_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}'**
+  String healthSourceSince(String date);
+
+  /// Title of the sheet with the name of a source, and what the pencil does, for screen readers - Used in: health_source_name_sheet.dart, health_sources_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Rename source'**
+  String get healthRenameSource;
+
+  /// Label of the name of a source - Used in: health_source_name_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get healthSourceName;
+
+  /// Below the field with the name of a source - Used in: health_source_name_sheet.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the app\'s own name.'**
+  String get healthSourceNameHint;
 
   /// Sensors screen title and settings tile - Used in: sensor_settings_screen.dart, settings_screen.dart
   ///

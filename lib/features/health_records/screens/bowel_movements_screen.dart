@@ -2,13 +2,14 @@ import 'package:endurain/core/models/calendar_day.dart';
 import 'package:endurain/features/health_records/controllers/health_metric_controller.dart';
 import 'package:endurain/features/health_records/models/bowel_movement.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
-import 'package:endurain/features/health_records/repositories/health_records_repository.dart';
-import 'package:endurain/features/health_records/repositories/health_sources_repository.dart';
+import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/widgets/bowel_movement_label.dart';
 import 'package:endurain/features/health_records/widgets/health_day_label.dart';
 import 'package:endurain/features/health_records/widgets/health_day_tile.dart';
+import 'package:endurain/features/health_records/widgets/health_metric_actions.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_view.dart';
 import 'package:endurain/features/health_records/widgets/health_screen_frame.dart';
+import 'package:endurain/features/health_records/widgets/health_sheets.dart';
 import 'package:endurain/features/health_records/widgets/reload_when_shown.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/state/owned_controllers.dart';
@@ -19,14 +20,12 @@ import 'package:intl/intl.dart';
 class BowelMovementsScreen extends StatefulWidget {
   const BowelMovementsScreen({
     super.key,
-    required this.records,
-    required this.sources,
+    required this.repositories,
     this.embedded = false,
     this.now = DateTime.now,
   });
 
-  final HealthRecordsRepository records;
-  final HealthSourcesRepository sources;
+  final HealthRepositories repositories;
 
   /// Whether the screen is shown beside the Health tab.
   final bool embedded;
@@ -39,6 +38,10 @@ class BowelMovementsScreen extends StatefulWidget {
 class _BowelMovementsScreenState extends State<BowelMovementsScreen>
     with OwnedControllers, ReloadWhenShown {
   late final HealthMetricController<BowelMovement> _controller;
+  late final HealthSheets _sheets = HealthSheets(
+    widget.repositories,
+    now: widget.now,
+  );
 
   @override
   void initState() {
@@ -47,14 +50,17 @@ class _BowelMovementsScreenState extends State<BowelMovementsScreen>
       null,
       () => HealthMetricController(
         metric: HealthMetric.bowelMovements,
-        repository: widget.records,
-        sources: widget.sources,
+        repository: widget.repositories.records,
+        sources: widget.repositories.sources,
         readPage: ({from, page = 1}) =>
-            widget.records.bowelMovements(from: from, page: page),
+            widget.repositories.records.bowelMovements(from: from, page: page),
         now: widget.now,
       ),
     );
   }
+
+  @override
+  Listenable get changes => widget.repositories.changes;
 
   @override
   Future<void> reload() => _controller.load();
@@ -65,6 +71,11 @@ class _BowelMovementsScreenState extends State<BowelMovementsScreen>
     return HealthScreenFrame(
       title: l10n.healthMetricBowelMovements,
       embedded: widget.embedded,
+      actions: healthMetricActions(
+        context,
+        _sheets,
+        HealthMetric.bowelMovements,
+      ),
       child: HealthMetricView(
         controller: _controller,
         listHeader: l10n.healthEntries,
@@ -83,6 +94,7 @@ class _BowelMovementsScreenState extends State<BowelMovementsScreen>
       title: days.day(CalendarDay.ofLocal(entry.occurredAt)),
       subtitle: entry.localizedDetails(l10n),
       value: DateFormat.jm(l10n.localeName).format(entry.occurredAt.toLocal()),
+      onTap: () => _sheets.editBowelMovement(context, entry),
     );
   }
 }

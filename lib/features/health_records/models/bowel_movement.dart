@@ -1,4 +1,5 @@
 import 'package:endurain/core/utils/json_parsing.dart';
+import 'package:endurain/features/health_records/models/health_entry.dart';
 
 /// The colors a bowel movement can be logged with.
 enum StoolColor {
@@ -21,7 +22,7 @@ enum StoolColor {
 }
 
 /// One bowel movement, as the user logged it.
-class BowelMovement {
+class BowelMovement implements HealthEntry {
   const BowelMovement({
     required this.id,
     required this.version,
@@ -55,9 +56,9 @@ class BowelMovement {
   /// The server's name of the Bristol type [number].
   static String bristolWireName(int number) => '$_bristolPrefix$number';
 
+  @override
   final String id;
-
-  /// The version an edit is checked against.
+  @override
   final int version;
   final DateTime occurredAt;
 

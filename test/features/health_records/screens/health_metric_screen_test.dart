@@ -4,10 +4,13 @@ import 'package:endurain/features/health_records/screens/bowel_movements_screen.
 import 'package:endurain/features/health_records/screens/health_metric_screen.dart';
 import 'package:endurain/features/health_records/screens/health_night_screen.dart';
 import 'package:endurain/features/health_records/widgets/health_chart.dart';
+import 'package:endurain/features/health_records/widgets/health_day_sheet.dart';
+import 'package:endurain/features/health_records/widgets/health_target_sheet.dart';
 import 'package:endurain/features/health_records/widgets/sleep_stage_chart.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/device_locale.dart';
@@ -36,8 +39,7 @@ void main() {
         title: 'Test',
         home: HealthMetricScreen(
           metric: metric,
-          records: server.records,
-          sources: server.sources,
+          repositories: server.repositories,
           now: now,
         ),
       ),
@@ -260,16 +262,89 @@ void main() {
     await tester.pumpWidget(
       AdaptiveApp(
         title: 'Test',
-        home: BowelMovementsScreen(
-          records: server.records,
-          sources: server.sources,
-          now: now,
-        ),
+        home: BowelMovementsScreen(repositories: server.repositories, now: now),
       ),
     );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text(l10n.healthEntries), 200);
 
     expect(find.text('Bristol type 4 · Light brown'), findsOne);
+  });
+
+  testWidgets('a day opens what every source says of it', (tester) async {
+    serveSteps();
+    await open(tester, HealthMetric.steps);
+    await tester.tap(find.text(l10n.healthYesterday));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HealthDaySheet), findsOne);
+  });
+
+  testWidgets('an entry logged here shows at once', (tester) async {
+    server.answers['POST /health/steps'] = (_) {
+      serveSteps();
+      return <String, Object?>{};
+    };
+    await open(tester, HealthMetric.steps);
+    expect(find.text(l10n.healthNoRecords), findsOne);
+
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(AdaptiveTextFormField), '6238');
+    await tester.tap(find.text(l10n.save));
+    await tester.pumpAndSettle();
+
+    expect(find.text('6,238'), findsOne);
+  });
+
+  testWidgets('the flag sets the target', (tester) async {
+    await open(tester, HealthMetric.weight);
+    await tester.tap(find.byIcon(Icons.flag_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HealthTargetSheet), findsOne);
+  });
+
+  testWidgets('what only a device measures is not logged', (tester) async {
+    await open(tester, HealthMetric.overnightHrv);
+
+    expect(find.byIcon(Icons.add), findsNothing);
+    expect(find.byIcon(Icons.flag_outlined), findsNothing);
+  });
+
+  testWidgets('a night deleted from its sources closes its page', (
+    tester,
+  ) async {
+    final days = pageJson([
+      dayJson('2026-12-29', [nightJson()]),
+    ]);
+    server.answers['GET /health/sleep/chart'] = chartJson({
+      '2026-12-29': 21060,
+    });
+    server.answers['GET /health/sleep/days'] = days;
+    server.answers['GET /health/sleep/night-1'] = nightJson();
+    server.answers['DELETE /health/sleep/night-1'] = (_) {
+      server.answers.remove('GET /health/sleep/night-1');
+      server.answers['GET /health/sleep/days'] = pageJson([]);
+      return http.Response('', 204);
+    };
+    await open(tester, HealthMetric.sleep);
+    await tester.tap(find.text(l10n.healthToday));
+    await tester.pumpAndSettle();
+    expect(find.byType(HealthNightScreen), findsOne);
+
+    final source = find.text('Endurain Mobile');
+    await tester.ensureVisible(source);
+    await tester.tap(source);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.healthDelete));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HealthDaySheet), findsNothing);
+    expect(find.byType(HealthNightScreen), findsNothing);
+    expect(find.byType(HealthMetricScreen), findsOne);
+    expect(tester.takeException(), isNull);
   });
 }

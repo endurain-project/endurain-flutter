@@ -10,6 +10,8 @@ class HealthNightController extends SafeNotifier {
 
   final Future<SleepRecord> Function(String id) _readNight;
 
+  static const int _notFound = 404;
+
   SleepRecord _night;
   AppException? _error;
   bool _isLoading = false;
@@ -19,6 +21,9 @@ class HealthNightController extends SafeNotifier {
   /// Why the night could not be read whole.
   AppException? get error => _error;
   bool get isLoading => _isLoading;
+
+  /// Whether the night has been deleted.
+  bool get isGone => _error?.statusCode == _notFound;
 
   /// Reads the night whole. Never throws: a failure is told by [error].
   Future<void> load() async {

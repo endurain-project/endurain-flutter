@@ -3,6 +3,7 @@ import 'package:endurain/core/utils/health_value_formatter.dart';
 import 'package:endurain/features/health_records/models/health_record.dart';
 import 'package:endurain/features/health_records/widgets/health_card.dart';
 import 'package:endurain/features/health_records/widgets/health_value_text.dart';
+import 'package:endurain/features/health_records/widgets/hrv_status_label.dart';
 import 'package:endurain/l10n/app_localizations.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:endurain/shared/state/health_value_formatter_scope.dart';
@@ -87,13 +88,7 @@ class HealthNightMeasurements extends StatelessWidget {
         (
           label: l10n.healthHrvRmssd,
           value: values.heartRateVariability(hrv),
-          caption: switch (night.hrvStatus) {
-            HrvStatus.balanced => l10n.healthHrvBalanced,
-            HrvStatus.unbalanced => l10n.healthHrvUnbalanced,
-            HrvStatus.low => l10n.healthHrvLow,
-            HrvStatus.poor => l10n.healthHrvPoor,
-            null => null,
-          },
+          caption: night.hrvStatus?.localizedLabel(l10n),
         ),
       if (night.hrvSdnnMs case final hrv?)
         (

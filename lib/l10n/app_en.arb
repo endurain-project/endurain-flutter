@@ -199,6 +199,22 @@
   "@errorHealthRecordsSaveFailed": {
     "description": "Error when a change to the user's health records on the server was refused - Used in: error_localizations.dart"
   },
+  "errorHealthEntryChanged": "This was changed somewhere else in the meantime. Check it and save again.",
+  "@errorHealthEntryChanged": {
+    "description": "Error when another device changed an entry, a target or the order of the sources first - Used in: error_localizations.dart"
+  },
+  "errorHealthEntryExists": "You already have an entry of your own for this day. Save again to change it.",
+  "@errorHealthEntryExists": {
+    "description": "Error when the user adds a second entry of their own to a day - Used in: error_localizations.dart"
+  },
+  "errorHealthEntryInvalid": "The server did not accept these values. Check them and try again.",
+  "@errorHealthEntryInvalid": {
+    "description": "Error when the server refuses the values of a health entry - Used in: error_localizations.dart"
+  },
+  "errorHealthFastOverlaps": "This fast overlaps another one, or another fast is still in progress.",
+  "@errorHealthFastOverlaps": {
+    "description": "Error when a fast cannot be saved because of another one - Used in: error_localizations.dart"
+  },
   "errorHealthSaveFailed": "Could not save the workout to health",
   "@errorHealthSaveFailed": {
     "description": "Health save error - Used in: error_localizations.dart"
@@ -2088,7 +2104,7 @@
   },
   "healthMetricRestingHeartRate": "Resting heart rate",
   "@healthMetricRestingHeartRate": {
-    "description": "Name of the resting heart rate metric - Used in: health_metric_label.dart, health_night_measurements.dart"
+    "description": "Name of the resting heart rate metric - Used in: health_metric_label.dart, health_night_measurements.dart, sleep_sheet.dart"
   },
   "healthMetricOvernightHrv": "Overnight HRV",
   "@healthMetricOvernightHrv": {
@@ -2100,11 +2116,11 @@
   },
   "healthMetricWeight": "Weight",
   "@healthMetricWeight": {
-    "description": "Name of the body weight metric - Used in: health_metric_label.dart"
+    "description": "Name of the body weight metric - Used in: health_metric_label.dart, health_values_sheet.dart"
   },
   "healthMetricSteps": "Steps",
   "@healthMetricSteps": {
-    "description": "Name of the steps metric - Used in: health_metric_label.dart"
+    "description": "Name of the steps metric - Used in: health_metric_label.dart, health_values_sheet.dart"
   },
   "healthMetricWater": "Water",
   "@healthMetricWater": {
@@ -2286,7 +2302,7 @@
   },
   "healthBodyFat": "Body fat",
   "@healthBodyFat": {
-    "description": "Share of the body that is fat - Used in: health_metric_stats.dart"
+    "description": "Share of the body that is fat - Used in: health_day_sheet.dart, health_metric_stats.dart, health_values_sheet.dart"
   },
   "healthDays": "Days",
   "@healthDays": {
@@ -2306,7 +2322,7 @@
   },
   "healthMoreSources": "{count, plural, one {{count} more source} other {{count} more sources}}",
   "@healthMoreSources": {
-    "description": "Other sources with a value for the same day, after the name of the one used - Used in: health_metric_screen.dart",
+    "description": "Other sources with a value for the same day, after the name of the one used - Used in: health_metric_screen.dart, health_night_screen.dart",
     "placeholders": {
       "count": {
         "type": "int"
@@ -2382,7 +2398,7 @@
   },
   "healthNoRecords": "No records in this period",
   "@healthNoRecords": {
-    "description": "A metric without data in the chosen range - Used in: health_metric_view.dart"
+    "description": "A metric without data in the chosen range - Used in: health_day_sheet.dart, health_metric_view.dart, health_sources_screen.dart"
   },
   "healthGuestTitle": "Your health data, in one place",
   "@healthGuestTitle": {
@@ -2676,6 +2692,398 @@
   "healthStoolWhite": "White",
   "@healthStoolWhite": {
     "description": "Color of a bowel movement - Used in: bowel_movement_label.dart"
+  },
+  "healthWaterOwnNow": "{value} so far",
+  "@healthWaterOwnNow": {
+    "description": "The water of the day before what is being added, when the user entered it - Used in: water_sheet.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthAddComposition": "Add body composition",
+  "@healthAddComposition": {
+    "description": "Shows more fields when logging weight: body fat, body water, muscle and bone mass - Used in: health_values_sheet.dart"
+  },
+  "healthAddStages": "Add sleep stages",
+  "@healthAddStages": {
+    "description": "Shows more fields when logging sleep: deep, light and REM sleep, and time awake - Used in: sleep_sheet.dart"
+  },
+  "healthEnterTotal": "Enter a total",
+  "@healthEnterTotal": {
+    "description": "Opens a field to type all the water of a day, instead of adding to it - Used in: water_sheet.dart"
+  },
+  "healthFieldUnit": "{label} ({unit})",
+  "@healthFieldUnit": {
+    "description": "Label of a number field: what it is and its unit, such as \"Weight (kg)\" - Used in: health_input.dart",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "healthTimeInFuture": "This is in the future.",
+  "@healthTimeInFuture": {
+    "description": "Error below a time that has not come yet - Used in: sleep_sheet.dart"
+  },
+  "healthWaterTotal": "Total for the day",
+  "@healthWaterTotal": {
+    "description": "Label of the field with all the water of a day - Used in: water_sheet.dart"
+  },
+  "healthFastLength": "Length",
+  "@healthFastLength": {
+    "description": "Label of how long a fast is to last - Used in: fast_sheet.dart, health_target_sheet.dart"
+  },
+  "healthOrderUnsavedTitle": "Discard the new order?",
+  "@healthOrderUnsavedTitle": {
+    "description": "Title of the question when leaving the order of the sources without saving it - Used in: health_sources_screen.dart"
+  },
+  "healthOrderUnsavedMessage": "You have not saved it yet.",
+  "@healthOrderUnsavedMessage": {
+    "description": "Text of the question when leaving the order of the sources without saving it - Used in: health_sources_screen.dart"
+  },
+  "healthLogTitle": "What do you want to log?",
+  "@healthLogTitle": {
+    "description": "Title of the list of what can be logged - Used in: health_sheets.dart"
+  },
+  "healthLogEntry": "Log an entry",
+  "@healthLogEntry": {
+    "description": "Button that opens the list of what can be logged; also read by screen readers for the plus sign - Used in: health_records_screen.dart"
+  },
+  "healthLogMetric": "Log: {metric}",
+  "@healthLogMetric": {
+    "description": "What the plus sign on a card does, for screen readers, and the title of the sheet; metric is the name of the metric, such as Weight - Used in: health_day_sheet.dart, health_metric_actions.dart, health_overview_cards.dart",
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "healthEditEntry": "Edit entry",
+  "@healthEditEntry": {
+    "description": "Title of the sheet that changes an entry, and what the pencil does, for screen readers - Used in: health_day_sheet.dart"
+  },
+  "healthDeleteEntry": "Delete entry",
+  "@healthDeleteEntry": {
+    "description": "Button that deletes an entry of the user, and what the bin does, for screen readers - Used in: health_day_sheet.dart, health_form_sheet.dart"
+  },
+  "healthDeleteTitle": "Delete this entry?",
+  "@healthDeleteTitle": {
+    "description": "Title of the question before deleting - Used in: health_day_sheet.dart, health_form_sheet.dart"
+  },
+  "healthDeleteMessage": "It is deleted from your server. This cannot be undone.",
+  "@healthDeleteMessage": {
+    "description": "Text of the question before deleting an entry - Used in: health_day_sheet.dart, health_form_sheet.dart"
+  },
+  "healthDeleteImportedMessage": "It is deleted from your server, not from {source}. This cannot be undone.",
+  "@healthDeleteImportedMessage": {
+    "description": "Text of the question before deleting a value that an app or service recorded; source is its name - Used in: health_day_sheet.dart",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthDelete": "Delete",
+  "@healthDelete": {
+    "description": "Button that confirms deleting - Used in: health_day_sheet.dart, health_form_sheet.dart"
+  },
+  "healthDay": "Day",
+  "@healthDay": {
+    "description": "Label of the day an entry is for - Used in: health_day_form.dart"
+  },
+  "healthWokeUpOn": "Woke up on",
+  "@healthWokeUpOn": {
+    "description": "Label of the day a night ended on, when logging sleep - Used in: sleep_sheet.dart"
+  },
+  "healthEmptyMessage": "Log your first entry, or import what your phone already has.",
+  "@healthEmptyMessage": {
+    "description": "Below the message that there is no health data yet - Used in: health_records_screen.dart"
+  },
+  "healthSaveValue": "Save {value}",
+  "@healthSaveValue": {
+    "description": "Button that saves the shown amount, such as \"Save 1,500 ml\" - Used in: water_sheet.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthFieldRequired": "Enter a value.",
+  "@healthFieldRequired": {
+    "description": "Error below an empty field - Used in: health_form_fields.dart, sleep_sheet.dart"
+  },
+  "healthFieldRange": "Enter a value from {lowest} to {highest}.",
+  "@healthFieldRange": {
+    "description": "Error below a field whose value is out of range - Used in: health_form_fields.dart",
+    "placeholders": {
+      "lowest": {
+        "type": "String"
+      },
+      "highest": {
+        "type": "String"
+      }
+    }
+  },
+  "healthOwnEntryNote": "This will be saved as your own entry. Endurain then uses it instead of {source}, unless you put {source} first in the order of your sources.",
+  "@healthOwnEntryNote": {
+    "description": "Below the form when another source already has a value for the day; source is its name - Used in: health_day_form.dart",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthWaterNow": "{value} so far, from {source}",
+  "@healthWaterNow": {
+    "description": "The water of the day before what is being added; source is an app or a service - Used in: water_sheet.dart",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthAddAmount": "+{amount}",
+  "@healthAddAmount": {
+    "description": "Button that adds an amount of water; the unit is shown elsewhere - Used in: water_sheet.dart",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "healthBodyWater": "Body water",
+  "@healthBodyWater": {
+    "description": "Share of the body that is water - Used in: health_day_sheet.dart, health_values_sheet.dart"
+  },
+  "healthMuscleMass": "Muscle mass",
+  "@healthMuscleMass": {
+    "description": "Mass of the muscles of the body - Used in: health_day_sheet.dart, health_values_sheet.dart"
+  },
+  "healthBoneMass": "Bone mass",
+  "@healthBoneMass": {
+    "description": "Mass of the bones of the body - Used in: health_day_sheet.dart, health_values_sheet.dart"
+  },
+  "healthFellAsleep": "Fell asleep",
+  "@healthFellAsleep": {
+    "description": "Label of the time a night began - Used in: sleep_sheet.dart"
+  },
+  "healthWokeUp": "Woke up",
+  "@healthWokeUp": {
+    "description": "Label of the time a night ended - Used in: sleep_sheet.dart"
+  },
+  "healthTimeAsleep": "Time asleep",
+  "@healthTimeAsleep": {
+    "description": "Label of how long the user slept - Used in: sleep_sheet.dart"
+  },
+  "healthHours": "Hours",
+  "@healthHours": {
+    "description": "Label of the hours of a duration - Used in: health_form_fields.dart"
+  },
+  "healthMinutes": "Minutes",
+  "@healthMinutes": {
+    "description": "Label of the minutes of a duration - Used in: health_form_fields.dart"
+  },
+  "healthSleepTooLong": "This is longer than the night.",
+  "@healthSleepTooLong": {
+    "description": "Error when the time asleep is longer than from falling asleep to waking up - Used in: sleep_sheet.dart"
+  },
+  "healthStagesTooLong": "Deep, light and REM sleep add up to more than the time asleep.",
+  "@healthStagesTooLong": {
+    "description": "Error below the time asleep - Used in: sleep_sheet.dart"
+  },
+  "healthNotSet": "Not set",
+  "@healthNotSet": {
+    "description": "In place of a value the user has not chosen - Used in: bowel_movement_sheet.dart, health_form_fields.dart"
+  },
+  "healthDateTime": "Date and time",
+  "@healthDateTime": {
+    "description": "Label of when something happened - Used in: bowel_movement_sheet.dart"
+  },
+  "healthStoolType": "Bristol stool type",
+  "@healthStoolType": {
+    "description": "Label of the type of a bowel movement on the Bristol scale, 1 to 7 - Used in: bowel_movement_sheet.dart"
+  },
+  "healthBristol1": "1. Separate hard lumps",
+  "@healthBristol1": {
+    "description": "Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart"
+  },
+  "healthBristol2": "2. Lumpy sausage",
+  "@healthBristol2": {
+    "description": "Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart"
+  },
+  "healthBristol3": "3. Sausage with cracks",
+  "@healthBristol3": {
+    "description": "Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart"
+  },
+  "healthBristol4": "4. Smooth, soft sausage",
+  "@healthBristol4": {
+    "description": "Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart"
+  },
+  "healthBristol5": "5. Soft blobs with clear edges",
+  "@healthBristol5": {
+    "description": "Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart"
+  },
+  "healthBristol6": "6. Mushy, with ragged edges",
+  "@healthBristol6": {
+    "description": "Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart"
+  },
+  "healthBristol7": "7. Liquid",
+  "@healthBristol7": {
+    "description": "Type on the Bristol stool scale; keep the number - Used in: bowel_movement_label.dart"
+  },
+  "healthStoolColor": "Color",
+  "@healthStoolColor": {
+    "description": "Label of the color of a bowel movement - Used in: bowel_movement_sheet.dart"
+  },
+  "healthNotes": "Notes",
+  "@healthNotes": {
+    "description": "Label of free text - Used in: health_form_fields.dart"
+  },
+  "healthStartFast": "Start a fast",
+  "@healthStartFast": {
+    "description": "Button that starts a fast, and the title of its sheet - Used in: fast_sheet.dart, fasting_screen.dart"
+  },
+  "healthEditFast": "Edit fast",
+  "@healthEditFast": {
+    "description": "Title of the sheet that changes a fast - Used in: fast_sheet.dart, fasting_active_card.dart"
+  },
+  "healthFastType": "Type of fast",
+  "@healthFastType": {
+    "description": "Label of the fasting protocol, such as 16:8 - Used in: fast_sheet.dart"
+  },
+  "healthFastStart": "Start",
+  "@healthFastStart": {
+    "description": "Label of when a fast began - Used in: fast_sheet.dart"
+  },
+  "healthFastEnd": "End",
+  "@healthFastEnd": {
+    "description": "Label of when a fast ended - Used in: fast_sheet.dart"
+  },
+  "healthFastResult": "Result",
+  "@healthFastResult": {
+    "description": "Label of how a fast went: completed, broken or cancelled - Used in: fast_sheet.dart"
+  },
+  "healthFastEndBeforeStart": "The end must be after the start.",
+  "@healthFastEndBeforeStart": {
+    "description": "Error when a fast ends before it began - Used in: fast_sheet.dart"
+  },
+  "healthCompleteFast": "Complete fast",
+  "@healthCompleteFast": {
+    "description": "Button that ends a fast that has reached its target - Used in: fasting_active_card.dart"
+  },
+  "healthBreakFast": "End early",
+  "@healthBreakFast": {
+    "description": "Button that ends a fast before its target; it is saved as broken - Used in: fasting_active_card.dart, fasting_screen.dart"
+  },
+  "healthBreakFastTitle": "End this fast early?",
+  "@healthBreakFastTitle": {
+    "description": "Title of the question before ending a fast early - Used in: fasting_screen.dart"
+  },
+  "healthBreakFastMessage": "It ends now and is saved as broken.",
+  "@healthBreakFastMessage": {
+    "description": "Text of the question before ending a fast early - Used in: fasting_screen.dart"
+  },
+  "healthCancelFast": "Cancel fast",
+  "@healthCancelFast": {
+    "description": "Button that ends a fast that is not to count - Used in: fasting_active_card.dart, fasting_screen.dart"
+  },
+  "healthCancelFastTitle": "Cancel this fast?",
+  "@healthCancelFastTitle": {
+    "description": "Title of the question before cancelling a fast - Used in: fasting_screen.dart"
+  },
+  "healthCancelFastMessage": "It ends now and is saved as cancelled.",
+  "@healthCancelFastMessage": {
+    "description": "Text of the question before cancelling a fast - Used in: fasting_screen.dart"
+  },
+  "healthKeepFasting": "Keep fasting",
+  "@healthKeepFasting": {
+    "description": "Button that closes the question and lets the fast go on - Used in: fasting_screen.dart"
+  },
+  "healthSetTarget": "Set target",
+  "@healthSetTarget": {
+    "description": "What the flag in the title bar does, for screen readers - Used in: health_metric_actions.dart"
+  },
+  "healthTargetTitle": "Target: {metric}",
+  "@healthTargetTitle": {
+    "description": "Title of the sheet that sets a target; metric is the name of the metric, such as Weight - Used in: health_target_sheet.dart",
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "healthTargetPerDay": "Per day",
+  "@healthTargetPerDay": {
+    "description": "Label of the field with a daily target - Used in: health_target_sheet.dart"
+  },
+  "healthTargetHint": "Leave empty for no target.",
+  "@healthTargetHint": {
+    "description": "Below the field of a target - Used in: health_target_sheet.dart"
+  },
+  "healthUsed": "Used",
+  "@healthUsed": {
+    "description": "Mark of the value Endurain uses for the day, when several sources have one; keep it short - Used in: health_day_sheet.dart"
+  },
+  "healthDaySourcesNote": "Endurain uses the first source in your order that has a value.",
+  "@healthDaySourcesNote": {
+    "description": "Below the values of one day from several sources - Used in: health_day_sheet.dart"
+  },
+  "healthChangeOrder": "Change the order of sources",
+  "@healthChangeOrder": {
+    "description": "Button that opens the order of the sources - Used in: health_day_sheet.dart"
+  },
+  "healthSources": "Sources",
+  "@healthSources": {
+    "description": "Title of the page with the sources of health data, and the entry that opens it - Used in: health_night_screen.dart, health_records_screen.dart, health_sources_screen.dart"
+  },
+  "healthSourcesSubtitle": "Where your data comes from, and what is used first",
+  "@healthSourcesSubtitle": {
+    "description": "Below the entry that opens the sources - Used in: health_records_screen.dart"
+  },
+  "healthSourcesOrderNote": "When a day has several values, the first source here that has one is used. This applies to past days too.",
+  "@healthSourcesOrderNote": {
+    "description": "Above the order of the sources - Used in: health_sources_screen.dart"
+  },
+  "healthSaveOrder": "Save order",
+  "@healthSaveOrder": {
+    "description": "Button that saves the order of the sources - Used in: health_sources_screen.dart"
+  },
+  "healthOrderSaved": "Order saved.",
+  "@healthOrderSaved": {
+    "description": "Short message after saving the order of the sources - Used in: health_sources_screen.dart"
+  },
+  "healthYourSources": "Your sources",
+  "@healthYourSources": {
+    "description": "Heading of the list of all sources - Used in: health_sources_screen.dart"
+  },
+  "healthSourceSince": "Since {date}",
+  "@healthSourceSince": {
+    "description": "When a source was first seen - Used in: health_sources_screen.dart",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "healthRenameSource": "Rename source",
+  "@healthRenameSource": {
+    "description": "Title of the sheet with the name of a source, and what the pencil does, for screen readers - Used in: health_source_name_sheet.dart, health_sources_screen.dart"
+  },
+  "healthSourceName": "Name",
+  "@healthSourceName": {
+    "description": "Label of the name of a source - Used in: health_source_name_sheet.dart"
+  },
+  "healthSourceNameHint": "Leave empty to use the app's own name.",
+  "@healthSourceNameHint": {
+    "description": "Below the field with the name of a source - Used in: health_source_name_sheet.dart"
   },
   "@sectionSensors": "=== SENSORS (features/sensors/) ===",
   "sensorsTitle": "Sensors",

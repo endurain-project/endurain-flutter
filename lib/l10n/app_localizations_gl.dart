@@ -176,6 +176,22 @@ class AppLocalizationsGl extends AppLocalizations {
       'Non se puido gardar o cambio. Téntao de novo.';
 
   @override
+  String get errorHealthEntryChanged =>
+      'Isto cambiouse noutro lugar entrementres. Revísao e garda de novo.';
+
+  @override
+  String get errorHealthEntryExists =>
+      'Xa tes un rexistro teu para este día. Garda de novo para cambialo.';
+
+  @override
+  String get errorHealthEntryInvalid =>
+      'O servidor non aceptou estes valores. Revísaos e téntao de novo.';
+
+  @override
+  String get errorHealthFastOverlaps =>
+      'Este xaxún solápase con outro, ou hai outro xaxún aínda en progreso.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Non se puido gardar o adestramento en saúde';
 
@@ -2046,6 +2062,283 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get healthStoolWhite => 'Branco';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return '$value ata agora';
+  }
+
+  @override
+  String get healthAddComposition => 'Engadir composición corporal';
+
+  @override
+  String get healthAddStages => 'Engadir fases do sono';
+
+  @override
+  String get healthEnterTotal => 'Introducir un total';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label ($unit)';
+  }
+
+  @override
+  String get healthTimeInFuture => 'Isto está no futuro.';
+
+  @override
+  String get healthWaterTotal => 'Total do día';
+
+  @override
+  String get healthFastLength => 'Duración';
+
+  @override
+  String get healthOrderUnsavedTitle => 'Descartar a nova orde?';
+
+  @override
+  String get healthOrderUnsavedMessage => 'Aínda non a gardaches.';
+
+  @override
+  String get healthLogTitle => 'Que queres rexistrar?';
+
+  @override
+  String get healthLogEntry => 'Engadir rexistro';
+
+  @override
+  String healthLogMetric(String metric) {
+    return 'Rexistrar: $metric';
+  }
+
+  @override
+  String get healthEditEntry => 'Editar rexistro';
+
+  @override
+  String get healthDeleteEntry => 'Eliminar rexistro';
+
+  @override
+  String get healthDeleteTitle => 'Eliminar este rexistro?';
+
+  @override
+  String get healthDeleteMessage =>
+      'Eliminarase do teu servidor. Esta acción non se pode desfacer.';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return 'Eliminarase do teu servidor, pero non da fonte $source. Esta acción non se pode desfacer.';
+  }
+
+  @override
+  String get healthDelete => 'Eliminar';
+
+  @override
+  String get healthDay => 'Día';
+
+  @override
+  String get healthWokeUpOn => 'Día do espertar';
+
+  @override
+  String get healthEmptyMessage =>
+      'Engade o teu primeiro rexistro ou importa o que o teu teléfono xa ten.';
+
+  @override
+  String healthSaveValue(String value) {
+    return 'Gardar $value';
+  }
+
+  @override
+  String get healthFieldRequired => 'Introduce un valor.';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return 'Introduce un valor de $lowest a $highest.';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return 'Gárdase como un rexistro teu. Endurain úsao entón en lugar da fonte $source, a non ser que poñas $source en primeiro lugar na orde das túas fontes.';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return '$value ata agora, fonte: $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => 'Auga corporal';
+
+  @override
+  String get healthMuscleMass => 'Masa muscular';
+
+  @override
+  String get healthBoneMass => 'Masa ósea';
+
+  @override
+  String get healthFellAsleep => 'Adormecemento';
+
+  @override
+  String get healthWokeUp => 'Espertar';
+
+  @override
+  String get healthTimeAsleep => 'Tempo durmindo';
+
+  @override
+  String get healthHours => 'Horas';
+
+  @override
+  String get healthMinutes => 'Minutos';
+
+  @override
+  String get healthSleepTooLong => 'Isto é máis longo que a noite.';
+
+  @override
+  String get healthStagesTooLong =>
+      'O sono profundo, lixeiro e REM suman máis que o tempo durmindo.';
+
+  @override
+  String get healthNotSet => 'Sen definir';
+
+  @override
+  String get healthDateTime => 'Data e hora';
+
+  @override
+  String get healthStoolType => 'Tipo de feces de Bristol';
+
+  @override
+  String get healthBristol1 => '1. Anacos duros separados';
+
+  @override
+  String get healthBristol2 => '2. Forma de salchicha con grumos';
+
+  @override
+  String get healthBristol3 => '3. Forma de salchicha con fendas';
+
+  @override
+  String get healthBristol4 => '4. Forma de salchicha, lisa e branda';
+
+  @override
+  String get healthBristol5 => '5. Anacos brandos con bordos definidos';
+
+  @override
+  String get healthBristol6 => '6. Pastosas, con bordos irregulares';
+
+  @override
+  String get healthBristol7 => '7. Líquidas';
+
+  @override
+  String get healthStoolColor => 'Cor';
+
+  @override
+  String get healthNotes => 'Notas';
+
+  @override
+  String get healthStartFast => 'Iniciar un xaxún';
+
+  @override
+  String get healthEditFast => 'Editar xaxún';
+
+  @override
+  String get healthFastType => 'Tipo de xaxún';
+
+  @override
+  String get healthFastStart => 'Inicio';
+
+  @override
+  String get healthFastEnd => 'Fin';
+
+  @override
+  String get healthFastResult => 'Resultado';
+
+  @override
+  String get healthFastEndBeforeStart =>
+      'A fin ten que ser posterior ao inicio.';
+
+  @override
+  String get healthCompleteFast => 'Completar xaxún';
+
+  @override
+  String get healthBreakFast => 'Rematar antes';
+
+  @override
+  String get healthBreakFastTitle => 'Rematar este xaxún antes de tempo?';
+
+  @override
+  String get healthBreakFastMessage => 'Remata agora e gárdase como roto.';
+
+  @override
+  String get healthCancelFast => 'Cancelar xaxún';
+
+  @override
+  String get healthCancelFastTitle => 'Cancelar este xaxún?';
+
+  @override
+  String get healthCancelFastMessage =>
+      'Remata agora e gárdase como cancelado.';
+
+  @override
+  String get healthKeepFasting => 'Seguir en xaxún';
+
+  @override
+  String get healthSetTarget => 'Establecer obxectivo';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return 'Obxectivo: $metric';
+  }
+
+  @override
+  String get healthTargetPerDay => 'Por día';
+
+  @override
+  String get healthTargetHint => 'Deixa baleiro para non ter obxectivo.';
+
+  @override
+  String get healthUsed => 'Usado';
+
+  @override
+  String get healthDaySourcesNote =>
+      'Endurain usa a primeira fonte da túa orde que teña un valor.';
+
+  @override
+  String get healthChangeOrder => 'Cambiar a orde das fontes';
+
+  @override
+  String get healthSources => 'Fontes';
+
+  @override
+  String get healthSourcesSubtitle =>
+      'De onde veñen os teus datos e que se usa primeiro';
+
+  @override
+  String get healthSourcesOrderNote =>
+      'Cando un día ten varios valores, úsase a primeira fonte desta lista que teña un. Isto tamén se aplica aos días pasados.';
+
+  @override
+  String get healthSaveOrder => 'Gardar orde';
+
+  @override
+  String get healthOrderSaved => 'Orde gardada.';
+
+  @override
+  String get healthYourSources => 'As túas fontes';
+
+  @override
+  String healthSourceSince(String date) {
+    return 'Desde $date';
+  }
+
+  @override
+  String get healthRenameSource => 'Cambiar o nome da fonte';
+
+  @override
+  String get healthSourceName => 'Nome';
+
+  @override
+  String get healthSourceNameHint =>
+      'Déixao baleiro para usar o nome da propia aplicación.';
 
   @override
   String get sensorsTitle => 'Sensores';

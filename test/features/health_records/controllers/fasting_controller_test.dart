@@ -24,7 +24,7 @@ void main() {
       server.answers['GET /health/targets'] = targetsJson({
         'fasting_seconds': 57600,
       });
-      final controller = FastingController(repository: server.records);
+      final controller = FastingController(repositories: server.repositories);
 
       await controller.load();
 
@@ -42,7 +42,7 @@ void main() {
 
     test('keeps what it has when a refresh fails', () async {
       server.answers['GET /health/fasting/active'] = fastJson();
-      final controller = FastingController(repository: server.records);
+      final controller = FastingController(repositories: server.repositories);
       await controller.load();
       server.failingWith = 500;
       await controller.load();

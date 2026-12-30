@@ -75,8 +75,7 @@ void main() {
     final health = tester.widget<HealthRecordsScreen>(
       find.byType(HealthRecordsScreen),
     );
-    expect(health.records, same(services.healthRecords.records));
-    expect(health.sources, same(services.healthRecords.sources));
+    expect(health.repositories, same(services.healthRecords.repositories));
     expect(health.unsupportedServerVersion, isNull);
     health.onSignIn!();
     expect(signIns, 1);

@@ -174,6 +174,22 @@ class AppLocalizationsLv extends AppLocalizations {
       'Neizdevās saglabāt izmaiņas. Mēģiniet vēlreiz.';
 
   @override
+  String get errorHealthEntryChanged =>
+      'Pa šo laiku tas ir mainīts citur. Pārbaudiet un saglabājiet vēlreiz.';
+
+  @override
+  String get errorHealthEntryExists =>
+      'Šai dienai jums jau ir savs ieraksts. Saglabājiet vēlreiz, lai to mainītu.';
+
+  @override
+  String get errorHealthEntryInvalid =>
+      'Serveris nepieņēma šīs vērtības. Pārbaudiet tās un mēģiniet vēlreiz.';
+
+  @override
+  String get errorHealthFastOverlaps =>
+      'Šī badošanās pārklājas ar citu, vai arī cita badošanās vēl turpinās.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Neizdevās saglabāt treniņu veselības datos';
 
@@ -2038,6 +2054,283 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get healthStoolWhite => 'Balts';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return 'Pagaidām $value';
+  }
+
+  @override
+  String get healthAddComposition => 'Pievienot ķermeņa uzbūvi';
+
+  @override
+  String get healthAddStages => 'Pievienot miega stadijas';
+
+  @override
+  String get healthEnterTotal => 'Ievadīt kopējo daudzumu';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label ($unit)';
+  }
+
+  @override
+  String get healthTimeInFuture => 'Šis laiks vēl nav pienācis.';
+
+  @override
+  String get healthWaterTotal => 'Kopā dienā';
+
+  @override
+  String get healthFastLength => 'Ilgums';
+
+  @override
+  String get healthOrderUnsavedTitle => 'Vai atmest jauno secību?';
+
+  @override
+  String get healthOrderUnsavedMessage => 'Tā vēl nav saglabāta.';
+
+  @override
+  String get healthLogTitle => 'Ko vēlaties reģistrēt?';
+
+  @override
+  String get healthLogEntry => 'Pievienot ierakstu';
+
+  @override
+  String healthLogMetric(String metric) {
+    return 'Reģistrēt: $metric';
+  }
+
+  @override
+  String get healthEditEntry => 'Rediģēt ierakstu';
+
+  @override
+  String get healthDeleteEntry => 'Dzēst ierakstu';
+
+  @override
+  String get healthDeleteTitle => 'Vai dzēst šo ierakstu?';
+
+  @override
+  String get healthDeleteMessage =>
+      'Ieraksts tiks dzēsts no jūsu servera. Šo darbību nevar atsaukt.';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return 'Ieraksts tiks dzēsts no jūsu servera, bet ne no avota „$source“. Šo darbību nevar atsaukt.';
+  }
+
+  @override
+  String get healthDelete => 'Dzēst';
+
+  @override
+  String get healthDay => 'Diena';
+
+  @override
+  String get healthWokeUpOn => 'Pamošanās diena';
+
+  @override
+  String get healthEmptyMessage =>
+      'Pievienojiet pirmo ierakstu vai importējiet to, kas jau ir jūsu tālrunī.';
+
+  @override
+  String healthSaveValue(String value) {
+    return 'Saglabāt: $value';
+  }
+
+  @override
+  String get healthFieldRequired => 'Ievadiet vērtību.';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return 'Ievadiet vērtību no $lowest līdz $highest.';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return 'Tiks saglabāts kā jūsu ieraksts. Tad Endurain to izmantos avota „$source“ vietā, ja vien avotu secībā nepārvietosiet avotu „$source“ uz pirmo vietu.';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return 'Pagaidām $value, avots: $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => 'Ķermeņa ūdens';
+
+  @override
+  String get healthMuscleMass => 'Muskuļu masa';
+
+  @override
+  String get healthBoneMass => 'Kaulu masa';
+
+  @override
+  String get healthFellAsleep => 'Aizmigšana';
+
+  @override
+  String get healthWokeUp => 'Pamošanās';
+
+  @override
+  String get healthTimeAsleep => 'Miega ilgums';
+
+  @override
+  String get healthHours => 'Stundas';
+
+  @override
+  String get healthMinutes => 'Minūtes';
+
+  @override
+  String get healthSleepTooLong => 'Tas ir ilgāk nekā nakts.';
+
+  @override
+  String get healthStagesTooLong =>
+      'Dziļais, vieglais un REM miegs kopā pārsniedz miega ilgumu.';
+
+  @override
+  String get healthNotSet => 'Nav iestatīts';
+
+  @override
+  String get healthDateTime => 'Datums un laiks';
+
+  @override
+  String get healthStoolType => 'Bristoles izkārnījumu tips';
+
+  @override
+  String get healthBristol1 => '1. Atsevišķi cieti gabaliņi';
+
+  @override
+  String get healthBristol2 => '2. Desveida, ar kunkuļiem';
+
+  @override
+  String get healthBristol3 => '3. Desveida, ar plaisām';
+
+  @override
+  String get healthBristol4 => '4. Desveida, gludi un mīksti';
+
+  @override
+  String get healthBristol5 => '5. Mīksti gabaliņi ar skaidrām malām';
+
+  @override
+  String get healthBristol6 => '6. Putraini, ar nelīdzenām malām';
+
+  @override
+  String get healthBristol7 => '7. Šķidri';
+
+  @override
+  String get healthStoolColor => 'Krāsa';
+
+  @override
+  String get healthNotes => 'Piezīmes';
+
+  @override
+  String get healthStartFast => 'Sākt badošanos';
+
+  @override
+  String get healthEditFast => 'Rediģēt badošanos';
+
+  @override
+  String get healthFastType => 'Badošanās veids';
+
+  @override
+  String get healthFastStart => 'Sākums';
+
+  @override
+  String get healthFastEnd => 'Beigas';
+
+  @override
+  String get healthFastResult => 'Rezultāts';
+
+  @override
+  String get healthFastEndBeforeStart => 'Beigām jābūt pēc sākuma.';
+
+  @override
+  String get healthCompleteFast => 'Pabeigt badošanos';
+
+  @override
+  String get healthBreakFast => 'Beigt agrāk';
+
+  @override
+  String get healthBreakFastTitle => 'Vai beigt šo badošanos agrāk?';
+
+  @override
+  String get healthBreakFastMessage =>
+      'Tā beigsies tagad un tiks saglabāta kā pārtraukta.';
+
+  @override
+  String get healthCancelFast => 'Atcelt badošanos';
+
+  @override
+  String get healthCancelFastTitle => 'Vai atcelt šo badošanos?';
+
+  @override
+  String get healthCancelFastMessage =>
+      'Tā beigsies tagad un tiks saglabāta kā atcelta.';
+
+  @override
+  String get healthKeepFasting => 'Turpināt badoties';
+
+  @override
+  String get healthSetTarget => 'Iestatīt mērķi';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return 'Mērķis: $metric';
+  }
+
+  @override
+  String get healthTargetPerDay => 'Dienā';
+
+  @override
+  String get healthTargetHint => 'Atstājiet tukšu, ja mērķi nevēlaties.';
+
+  @override
+  String get healthUsed => 'Izmantota';
+
+  @override
+  String get healthDaySourcesNote =>
+      'Endurain izmanto pirmo avotu jūsu secībā, kuram ir vērtība.';
+
+  @override
+  String get healthChangeOrder => 'Mainīt avotu secību';
+
+  @override
+  String get healthSources => 'Avoti';
+
+  @override
+  String get healthSourcesSubtitle =>
+      'No kurienes nāk jūsu dati un kas tiek izmantots vispirms';
+
+  @override
+  String get healthSourcesOrderNote =>
+      'Ja dienai ir vairākas vērtības, tiek izmantots pirmais avots šajā sarakstā, kuram ir vērtība. Tas attiecas arī uz iepriekšējām dienām.';
+
+  @override
+  String get healthSaveOrder => 'Saglabāt secību';
+
+  @override
+  String get healthOrderSaved => 'Secība saglabāta.';
+
+  @override
+  String get healthYourSources => 'Jūsu avoti';
+
+  @override
+  String healthSourceSince(String date) {
+    return 'Kopš: $date';
+  }
+
+  @override
+  String get healthRenameSource => 'Pārdēvēt avotu';
+
+  @override
+  String get healthSourceName => 'Nosaukums';
+
+  @override
+  String get healthSourceNameHint =>
+      'Atstājiet tukšu, lai izmantotu pašas lietotnes nosaukumu.';
 
   @override
   String get sensorsTitle => 'Sensori';

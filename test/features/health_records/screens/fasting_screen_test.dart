@@ -5,6 +5,7 @@ import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/signed_in_api_client.dart';
 import '../fake_health_server.dart';
 import '../health_records_json.dart';
 
@@ -26,7 +27,7 @@ void main() {
     await tester.pumpWidget(
       AdaptiveApp(
         title: 'Test',
-        home: FastingScreen(records: server.records, now: () => now),
+        home: FastingScreen(repositories: server.repositories, now: () => now),
       ),
     );
     await tester.pumpAndSettle();
@@ -93,5 +94,98 @@ void main() {
     await tester.tap(find.text(l10n.tryAgain));
     await tester.pumpAndSettle();
     expect(find.text(l10n.healthFastsEmpty), findsOne);
+  });
+
+  group('ending a fast', () {
+    setUp(() {
+      PlatformUtils.debugIsApplePlatformOverride = false;
+      server.answers['GET /health/fasting/active'] = fastJson(
+        start: '2026-12-29T04:00:00Z',
+      );
+      server.answers['POST /health/fasting/fast-1/complete'] = (_) {
+        server.answers['GET /health/fasting/active'] = null;
+        return <String, Object?>{};
+      };
+    });
+
+    final l10n = AppLocalizationsEn();
+
+    testWidgets('before its target asks first', (tester) async {
+      await open(tester);
+      expect(find.text(l10n.healthCompleteFast), findsNothing);
+      await tester.tap(find.text(l10n.healthBreakFast));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.healthKeepFasting));
+      await tester.pumpAndSettle();
+      expect(server.writes, isEmpty);
+
+      await tester.tap(find.text(l10n.healthBreakFast));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.healthBreakFast).last);
+      await tester.pumpAndSettle();
+
+      expect(server.writes, ['POST /health/fasting/fast-1/complete']);
+      // The page reads again what it shows.
+      expect(find.text(l10n.healthStartFast), findsOne);
+    });
+
+    testWidgets('that reached its target completes it at once', (tester) async {
+      now = DateTime.utc(2026, 12, 29, 21);
+      await open(tester);
+      await tester.tap(find.text(l10n.healthCompleteFast));
+      await tester.pumpAndSettle();
+
+      final request = server.requests.lastWhere(
+        (request) => request.method == 'POST',
+      );
+      expect(request.body, contains('"status":"completed"'));
+    });
+
+    testWidgets('that is not to count cancels it', (tester) async {
+      await open(tester);
+      await tester.tap(find.text(l10n.healthCancelFast));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.healthCancelFast).last);
+      await tester.pumpAndSettle();
+
+      final request = server.requests.lastWhere(
+        (request) => request.method == 'POST',
+      );
+      expect(request.body, contains('"status":"cancelled"'));
+    });
+
+    testWidgets('that ended elsewhere says so and reads it again', (
+      tester,
+    ) async {
+      await open(tester);
+      server.answers['POST /health/fasting/fast-1/complete'] = jsonResponse(
+        conflictJson(),
+        status: 409,
+      );
+      server.answers['GET /health/fasting/active'] = null;
+      await tester.tap(find.text(l10n.healthCancelFast));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.healthCancelFast).last);
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.errorHealthEntryChanged), findsOne);
+      expect(find.text(l10n.healthStartFast), findsOne);
+    });
+  });
+
+  testWidgets('a fast without a target of its own takes the usual one', (
+    tester,
+  ) async {
+    PlatformUtils.debugIsApplePlatformOverride = false;
+    server.answers['GET /health/targets'] = targetsJson({
+      'fasting_seconds': 36000,
+    });
+    server.answers['GET /health/fasting/active'] = fastJson(
+      start: '2026-12-29T04:00:00Z',
+      values: {'target_duration_seconds': null},
+    );
+    await open(tester);
+
+    expect(find.text(AppLocalizationsEn().healthCompleteFast), findsOne);
   });
 }

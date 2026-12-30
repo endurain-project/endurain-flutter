@@ -1,7 +1,10 @@
 import 'package:endurain/app/app_infrastructure.dart';
 import 'package:endurain/app/modules/auth_module.dart';
 import 'package:endurain/features/health_records/controllers/health_overview_controller.dart';
+import 'package:endurain/features/health_records/repositories/health_log_repository.dart';
+import 'package:endurain/features/health_records/repositories/health_records_changes.dart';
 import 'package:endurain/features/health_records/repositories/health_records_repository.dart';
+import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/repositories/health_sources_repository.dart';
 import 'package:endurain/features/health_records/services/health_overview_service.dart';
 import 'package:flutter/foundation.dart';
@@ -21,20 +24,31 @@ class HealthRecordsModule {
   /// Fires when another account may be signed in.
   final Listenable _connectionChanges;
 
-  late final HealthRecordsRepository records = HealthRecordsRepository(
-    apiClient: _auth.apiClient,
-    endpoints: _infra.endpoints,
-  );
+  final HealthRecordsChanges _changes = HealthRecordsChanges();
 
-  late final HealthSourcesRepository sources = HealthSourcesRepository(
-    apiClient: _auth.apiClient,
-    endpoints: _infra.endpoints,
+  late final HealthRepositories repositories = HealthRepositories(
+    records: HealthRecordsRepository(
+      apiClient: _auth.apiClient,
+      endpoints: _infra.endpoints,
+    ),
+    sources: HealthSourcesRepository(
+      apiClient: _auth.apiClient,
+      changes: _changes,
+      endpoints: _infra.endpoints,
+    ),
+    log: HealthLogRepository(
+      apiClient: _auth.apiClient,
+      changes: _changes,
+      endpoints: _infra.endpoints,
+    ),
+    changes: _changes,
   );
 
   /// Builds the tab's controller, which the tab owns.
   HealthOverviewController createOverviewController() =>
       HealthOverviewController(
-        loadOverview: HealthOverviewService(repository: records).load,
+        loadOverview: HealthOverviewService(repository: repositories.records)
+            .load,
         connectionChanges: _connectionChanges,
       );
 }

@@ -157,8 +157,8 @@ void main() {
     expect(day.day, CalendarDay(2026, 12, 29));
     expect((day.used as StepsRecord).steps, 7531);
     expect(day.used.isOwnEntry, isFalse);
-    expect(day.ownEntry!.id, 'b');
-    expect(day.ownEntry!.version, 4);
+    expect(day.records.last.isOwnEntry, isTrue);
+    expect(day.records.last.version, 4);
   });
 
   test(
@@ -365,5 +365,49 @@ void main() {
           .days(HealthMetric.steps),
       throwsCode(AppErrorCode.unexpectedResponseFormat),
     );
+  });
+
+  test('day reads the records of one day', () async {
+    final repository = await answering(
+      pageJson([
+        dayJson('2026-12-28', [
+          recordJson({'steps': 4683}, day: '2026-12-28'),
+        ]),
+      ]),
+    );
+
+    final day = await repository.day(
+      HealthMetric.steps,
+      CalendarDay(2026, 12, 28),
+    );
+
+    expect(requests.single.path, '/api/v1/health/steps/days');
+    expect(requests.single.queryParameters, {
+      'start_date': '2026-12-28',
+      'end_date': '2026-12-28',
+      'page_number': '1',
+      'num_records': '1',
+    });
+    expect((day!.used as StepsRecord).steps, 4683);
+  });
+
+  test('day is null when no source has it', () async {
+    final repository = await answering(pageJson([]));
+
+    expect(
+      await repository.day(HealthMetric.weight, CalendarDay(2026, 12, 28)),
+      isNull,
+    );
+  });
+
+  test('fast and bowelMovement read one by its id', () async {
+    final fasts = await answering(fastJson());
+    expect((await fasts.fast('fast-1')).type, FastingType.sixteenEight);
+    expect(requested(), '/health/fasting/fast-1');
+
+    requests.clear();
+    final movements = await answering(bowelMovementJson());
+    expect((await movements.bowelMovement('poop-1')).bristolType, 4);
+    expect(requested(), '/health/poop/poop-1');
   });
 }

@@ -1,4 +1,5 @@
 import 'package:endurain/core/utils/json_parsing.dart';
+import 'package:endurain/features/health_records/models/health_entry.dart';
 
 /// How a fast went, or that it still runs.
 enum FastingStatus {
@@ -79,7 +80,7 @@ class FastingSummary {
 }
 
 /// One fast, as the user logged it.
-class FastingSession extends FastingSummary {
+class FastingSession extends FastingSummary implements HealthEntry {
   const FastingSession({
     required this.id,
     required this.version,
@@ -107,9 +108,9 @@ class FastingSession extends FastingSummary {
     );
   }
 
+  @override
   final String id;
-
-  /// The version an edit is checked against.
+  @override
   final int version;
   final FastingType? type;
   final int? targetSeconds;

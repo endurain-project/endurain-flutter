@@ -1,8 +1,9 @@
 import 'package:endurain/core/models/calendar_day.dart';
 import 'package:endurain/core/utils/json_parsing.dart';
+import 'package:endurain/features/health_records/models/health_entry.dart';
 
 /// What one data source says of one day: its weight, steps, water or night.
-sealed class HealthRecord {
+sealed class HealthRecord implements HealthEntry {
   const HealthRecord({
     required this.id,
     required this.version,
@@ -21,9 +22,9 @@ sealed class HealthRecord {
 
   static const String _manualSource = 'manual';
 
+  @override
   final String id;
-
-  /// The version an edit is checked against.
+  @override
   final int version;
   final CalendarDay day;
 
@@ -95,9 +96,6 @@ class HealthDay<T extends HealthRecord> {
 
   /// The record that gives the day its value.
   T get used => records.first;
-
-  /// The one the user entered, or `null`.
-  T? get ownEntry => records.where((record) => record.isOwnEntry).firstOrNull;
 }
 
 /// How a night's heart rate variability compares with the usual, as its

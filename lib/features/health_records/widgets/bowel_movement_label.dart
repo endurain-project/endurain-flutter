@@ -27,3 +27,17 @@ extension BowelMovementLabel on BowelMovement {
     return details.isEmpty ? null : details.join(' \u00b7 ');
   }
 }
+
+/// What a stool of the Bristol [type] looks like, with its number; `null` for
+/// a type that is not on the scale.
+String? bristolTypeDescription(AppLocalizations l10n, int type) =>
+    switch (type) {
+      1 => l10n.healthBristol1,
+      2 => l10n.healthBristol2,
+      3 => l10n.healthBristol3,
+      4 => l10n.healthBristol4,
+      5 => l10n.healthBristol5,
+      6 => l10n.healthBristol6,
+      7 => l10n.healthBristol7,
+      _ => null,
+    };

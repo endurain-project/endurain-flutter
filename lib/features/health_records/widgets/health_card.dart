@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/features/health_records/widgets/health_value_text.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
@@ -16,9 +17,14 @@ class HealthCard extends StatelessWidget {
     this.context,
     this.contextBeside = false,
     this.selected = false,
+    this.onAdd,
+    this.addLabel,
   });
 
   static const double _iconSize = 18;
+
+  /// How far the add button reaches into the content.
+  static const double _addButtonInset = 32;
 
   /// Shown for a value there is none of.
   static const String _none = '\u2013';
@@ -42,11 +48,18 @@ class HealthCard extends StatelessWidget {
   /// Whether the metric is the one shown beside the tab.
   final bool selected;
 
+  /// Logs an entry of the metric, with a button in the corner.
+  final VoidCallback? onAdd;
+
+  /// What the button does, for screen readers.
+  final String? addLabel;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final graphic = this.context;
     final caption = this.caption;
+    final onAdd = this.onAdd;
     final head = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -60,6 +73,9 @@ class HealthCard extends StatelessWidget {
             ),
             const SizedBox(width: UIConstants.paddingCompact),
             Expanded(child: Text(title, style: theme.textTheme.bodyMedium)),
+            // The button lies over the card, so that it is one of its own.
+            if (onAdd != null && !contextBeside)
+              const SizedBox(width: _addButtonInset),
           ],
         ),
         const SizedBox(height: UIConstants.paddingSmall),
@@ -68,11 +84,17 @@ class HealthCard extends StatelessWidget {
           Text(caption, style: theme.textTheme.bodySmall),
       ],
     );
-    return AdaptiveCard(
+    final card = AdaptiveCard(
       onTap: onTap,
       selected: selected,
       child: Padding(
-        padding: const EdgeInsets.all(UIConstants.paddingMedium),
+        padding: EdgeInsets.fromLTRB(
+          UIConstants.paddingMedium,
+          UIConstants.paddingMedium,
+          UIConstants.paddingMedium +
+              (onAdd != null && contextBeside ? _addButtonInset : 0),
+          UIConstants.paddingMedium,
+        ),
         child: contextBeside
             ? Row(
                 children: [
@@ -98,6 +120,23 @@ class HealthCard extends StatelessWidget {
                 ],
               ),
       ),
+    );
+    if (onAdd == null) return card;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        card,
+        PositionedDirectional(
+          top: 0,
+          end: 0,
+          child: AdaptiveBarButton(
+            label: addLabel ?? title,
+            materialIcon: Icons.add,
+            cupertinoIcon: CupertinoIcons.add,
+            onPressed: onAdd,
+          ),
+        ),
+      ],
     );
   }
 }

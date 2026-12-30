@@ -175,6 +175,22 @@ class AppLocalizationsDa extends AppLocalizations {
       'Din ændring kunne ikke gemmes. Prøv igen.';
 
   @override
+  String get errorHealthEntryChanged =>
+      'Dette er i mellemtiden blevet ændret et andet sted. Tjek det, og gem igen.';
+
+  @override
+  String get errorHealthEntryExists =>
+      'Du har allerede din egen post for denne dag. Gem igen for at ændre den.';
+
+  @override
+  String get errorHealthEntryInvalid =>
+      'Serveren accepterede ikke disse værdier. Tjek dem, og prøv igen.';
+
+  @override
+  String get errorHealthFastOverlaps =>
+      'Denne faste overlapper en anden, eller en anden faste er stadig i gang.';
+
+  @override
   String get errorHealthSaveFailed => 'Træningen kunne ikke gemmes i sundhed';
 
   @override
@@ -2024,6 +2040,283 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get healthStoolWhite => 'Hvid';
+
+  @override
+  String healthWaterOwnNow(String value) {
+    return '$value indtil nu';
+  }
+
+  @override
+  String get healthAddComposition => 'Tilføj kropssammensætning';
+
+  @override
+  String get healthAddStages => 'Tilføj søvnstadier';
+
+  @override
+  String get healthEnterTotal => 'Indtast en total';
+
+  @override
+  String healthFieldUnit(String label, String unit) {
+    return '$label ($unit)';
+  }
+
+  @override
+  String get healthTimeInFuture => 'Det er i fremtiden.';
+
+  @override
+  String get healthWaterTotal => 'I alt for dagen';
+
+  @override
+  String get healthFastLength => 'Varighed';
+
+  @override
+  String get healthOrderUnsavedTitle => 'Kassér den nye rækkefølge?';
+
+  @override
+  String get healthOrderUnsavedMessage => 'Du har ikke gemt den endnu.';
+
+  @override
+  String get healthLogTitle => 'Hvad vil du registrere?';
+
+  @override
+  String get healthLogEntry => 'Tilføj en post';
+
+  @override
+  String healthLogMetric(String metric) {
+    return 'Registrer: $metric';
+  }
+
+  @override
+  String get healthEditEntry => 'Rediger post';
+
+  @override
+  String get healthDeleteEntry => 'Slet post';
+
+  @override
+  String get healthDeleteTitle => 'Slet denne post?';
+
+  @override
+  String get healthDeleteMessage =>
+      'Den slettes fra din server. Dette kan ikke fortrydes.';
+
+  @override
+  String healthDeleteImportedMessage(String source) {
+    return 'Den slettes fra din server, ikke fra $source. Dette kan ikke fortrydes.';
+  }
+
+  @override
+  String get healthDelete => 'Slet';
+
+  @override
+  String get healthDay => 'Dag';
+
+  @override
+  String get healthWokeUpOn => 'Vågnede den';
+
+  @override
+  String get healthEmptyMessage =>
+      'Tilføj din første post, eller importér det, din telefon allerede har.';
+
+  @override
+  String healthSaveValue(String value) {
+    return 'Gem $value';
+  }
+
+  @override
+  String get healthFieldRequired => 'Indtast en værdi.';
+
+  @override
+  String healthFieldRange(String lowest, String highest) {
+    return 'Indtast en værdi fra $lowest til $highest.';
+  }
+
+  @override
+  String healthOwnEntryNote(String source) {
+    return 'Gemmes som din egen post. Endurain bruger den så i stedet for $source, medmindre du sætter $source først i rækkefølgen af dine kilder.';
+  }
+
+  @override
+  String healthWaterNow(String value, String source) {
+    return '$value indtil nu, fra $source';
+  }
+
+  @override
+  String healthAddAmount(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get healthBodyWater => 'Kropsvand';
+
+  @override
+  String get healthMuscleMass => 'Muskelmasse';
+
+  @override
+  String get healthBoneMass => 'Knoglemasse';
+
+  @override
+  String get healthFellAsleep => 'Faldt i søvn';
+
+  @override
+  String get healthWokeUp => 'Vågnede';
+
+  @override
+  String get healthTimeAsleep => 'Søvntid';
+
+  @override
+  String get healthHours => 'Timer';
+
+  @override
+  String get healthMinutes => 'Minutter';
+
+  @override
+  String get healthSleepTooLong => 'Det er længere end natten.';
+
+  @override
+  String get healthStagesTooLong =>
+      'Dyb søvn, let søvn og REM-søvn er tilsammen mere end søvntiden.';
+
+  @override
+  String get healthNotSet => 'Ikke angivet';
+
+  @override
+  String get healthDateTime => 'Dato og klokkeslæt';
+
+  @override
+  String get healthStoolType => 'Bristol-afføringstype';
+
+  @override
+  String get healthBristol1 => '1. Separate hårde klumper';
+
+  @override
+  String get healthBristol2 => '2. Pølseformet og knoldet';
+
+  @override
+  String get healthBristol3 => '3. Pølseformet med revner';
+
+  @override
+  String get healthBristol4 => '4. Pølseformet, glat og blød';
+
+  @override
+  String get healthBristol5 => '5. Bløde klumper med tydelige kanter';
+
+  @override
+  String get healthBristol6 => '6. Grødet, med flossede kanter';
+
+  @override
+  String get healthBristol7 => '7. Flydende';
+
+  @override
+  String get healthStoolColor => 'Farve';
+
+  @override
+  String get healthNotes => 'Noter';
+
+  @override
+  String get healthStartFast => 'Start en faste';
+
+  @override
+  String get healthEditFast => 'Rediger faste';
+
+  @override
+  String get healthFastType => 'Fastetype';
+
+  @override
+  String get healthFastStart => 'Start';
+
+  @override
+  String get healthFastEnd => 'Slut';
+
+  @override
+  String get healthFastResult => 'Resultat';
+
+  @override
+  String get healthFastEndBeforeStart =>
+      'Sluttidspunktet skal ligge efter starttidspunktet.';
+
+  @override
+  String get healthCompleteFast => 'Fuldfør fasten';
+
+  @override
+  String get healthBreakFast => 'Afslut før tid';
+
+  @override
+  String get healthBreakFastTitle => 'Afslut denne faste før tid?';
+
+  @override
+  String get healthBreakFastMessage => 'Den slutter nu og gemmes som brudt.';
+
+  @override
+  String get healthCancelFast => 'Annuller fasten';
+
+  @override
+  String get healthCancelFastTitle => 'Annuller denne faste?';
+
+  @override
+  String get healthCancelFastMessage =>
+      'Den slutter nu og gemmes som annulleret.';
+
+  @override
+  String get healthKeepFasting => 'Fortsæt fasten';
+
+  @override
+  String get healthSetTarget => 'Angiv mål';
+
+  @override
+  String healthTargetTitle(String metric) {
+    return 'Mål: $metric';
+  }
+
+  @override
+  String get healthTargetPerDay => 'Pr. dag';
+
+  @override
+  String get healthTargetHint => 'Lad feltet være tomt for intet mål.';
+
+  @override
+  String get healthUsed => 'Bruges';
+
+  @override
+  String get healthDaySourcesNote =>
+      'Endurain bruger den første kilde i din rækkefølge, der har en værdi.';
+
+  @override
+  String get healthChangeOrder => 'Skift kildernes rækkefølge';
+
+  @override
+  String get healthSources => 'Kilder';
+
+  @override
+  String get healthSourcesSubtitle =>
+      'Hvor dine data kommer fra, og hvad der bruges først';
+
+  @override
+  String get healthSourcesOrderNote =>
+      'Når en dag har flere værdier, bruges den første kilde her, der har en. Det gælder også tidligere dage.';
+
+  @override
+  String get healthSaveOrder => 'Gem rækkefølgen';
+
+  @override
+  String get healthOrderSaved => 'Rækkefølgen er gemt.';
+
+  @override
+  String get healthYourSources => 'Dine kilder';
+
+  @override
+  String healthSourceSince(String date) {
+    return 'Siden $date';
+  }
+
+  @override
+  String get healthRenameSource => 'Omdøb kilde';
+
+  @override
+  String get healthSourceName => 'Navn';
+
+  @override
+  String get healthSourceNameHint =>
+      'Lad feltet være tomt for at bruge appens eget navn.';
 
   @override
   String get sensorsTitle => 'Sensorer';

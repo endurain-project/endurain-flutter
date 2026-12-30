@@ -72,6 +72,10 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
       details == null
           ? l10n.errorFetchServerSettingsFailed
           : l10n.errorFetchServerSettingsFailedWithDetails(details),
+    AppErrorCode.healthEntryChanged => l10n.errorHealthEntryChanged,
+    AppErrorCode.healthEntryExists => l10n.errorHealthEntryExists,
+    AppErrorCode.healthEntryInvalid => l10n.errorHealthEntryInvalid,
+    AppErrorCode.healthFastOverlaps => l10n.errorHealthFastOverlaps,
     AppErrorCode.healthGpxBuildFailed => l10n.errorHealthGpxBuildFailed,
     AppErrorCode.healthImportFailed =>
       details == null
