@@ -23,6 +23,9 @@ abstract interface class HealthMetricStore {
     required int limit,
   });
 
+  /// Whether any entry of [profileId] has an error.
+  Future<bool> hasRefused(String profileId);
+
   /// Stores [entries], each in place of what is known of the same record.
   Future<void> save(String profileId, List<HealthMetricEntry> entries);
 

@@ -21,6 +21,7 @@ class HealthConnectAccessTest {
     private var grantedFails = false
     private var launchFails = false
     private var hasSkinTemperature = true
+    private var featuresFail = false
     private val launches = mutableListOf<Set<String>>()
 
     private val channel = HealthConnectAccessChannel(
@@ -33,7 +34,10 @@ class HealthConnectAccessTest {
             if (launchFails) throw SecurityException("Health Connect missing")
             launches.add(it)
         },
-        hasSkinTemperature = { hasSkinTemperature },
+        hasSkinTemperature = {
+            if (featuresFail) throw IllegalStateException("binder died")
+            hasSkinTemperature
+        },
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
         ioDispatcher = Dispatchers.Unconfined,
     )
@@ -89,6 +93,18 @@ class HealthConnectAccessTest {
         call("requestDailyPermissions")
 
         assertEquals(listOf(HealthConnectAccess.DAILY_READ.toSet() - skinTemperature), launches)
+    }
+
+    @Test
+    fun theDailyRequestAndStatusFailWhenTheFeaturesCannotBeRead() {
+        featuresFail = true
+        assertEquals("UNAVAILABLE", call("dailyPermissionStatus").errorCode)
+        assertEquals("UNAVAILABLE", call("requestDailyPermissions").errorCode)
+        assertTrue(launches.isEmpty())
+
+        featuresFail = false
+        call("requestDailyPermissions")
+        assertEquals(1, launches.size)
     }
 
     @Test

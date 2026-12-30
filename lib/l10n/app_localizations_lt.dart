@@ -2777,7 +2777,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Pasirinkite, ką Endurain gali skaityti iš „$store“ ir siųsti į jūsų serverį. Niekas nebus išsiųsta, kol neperžiūrėsite.';
+    return 'Pasirinkite, ką Endurain gali skaityti iš „$store“ ir siųsti į jūsų serverį. Niekas nebus išsiųsta, kol nepradėsite importavimo arba neįjungsite automatinio importavimo.';
   }
 
   @override
@@ -2788,11 +2788,15 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Miego fazės, ramybės pulsas, HRV, kraujo deguonis, kvėpavimas ir odos temperatūra naktį';
+      'Miego fazės, pulsas, ramybės pulsas, HRV, kraujo deguonis, kvėpavimas ir odos temperatūra naktį';
 
   @override
   String get healthDataWeightDescription =>
       'Su kūno riebalais, kai jie išmatuoti';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Su kūno riebalais ir kūno vandeniu, kai jie išmatuoti';
 
   @override
   String get healthDataHowFarBack => 'Kiek laiko atgal';

@@ -109,13 +109,13 @@ class HealthConnectAccessChannel(
             result.unavailable("Health Connect is not available")
             return
         }
-        val permissions = requested()
-        pendingRequest = PendingRequest(permissions, result)
         try {
+            val permissions = requested()
+            pendingRequest = PendingRequest(permissions, result)
             launchRequest(permissions.toSet())
         } catch (error: RuntimeException) {
-            // The activity is gone, or Health Connect refused the request
-            // intent (missing or not signed as expected).
+            // The activity is gone, or Health Connect could not be reached or
+            // refused the request intent (missing or not signed as expected).
             pendingRequest = null
             result.unavailable(error.message)
         }
@@ -127,8 +127,13 @@ class HealthConnectAccessChannel(
             return
         }
         scope.launch {
-            val granted = try {
-                withContext(ioDispatcher) { grantedPermissions() }
+            val status = try {
+                withContext(ioDispatcher) {
+                    mapOf(
+                        HealthConnectAccess.KEY_REQUESTED to requested(),
+                        HealthConnectAccess.KEY_GRANTED to grantedPermissions().toList(),
+                    )
+                }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -137,12 +142,7 @@ class HealthConnectAccessChannel(
                 result.unavailable(error.message)
                 return@launch
             }
-            result.success(
-                mapOf(
-                    HealthConnectAccess.KEY_REQUESTED to requested(),
-                    HealthConnectAccess.KEY_GRANTED to granted.toList(),
-                ),
-            )
+            result.success(status)
         }
     }
 

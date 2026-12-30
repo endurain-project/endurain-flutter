@@ -2767,7 +2767,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Vælg, hvad Endurain må læse fra $store og sende til din server. Intet sendes, før du har gennemgået det.';
+    return 'Vælg, hvad Endurain må læse fra $store og sende til din server. Intet sendes, før du starter en import eller slår automatisk import til.';
   }
 
   @override
@@ -2778,10 +2778,14 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Søvnstadier, hvilepuls, HRV, blodets iltindhold, respiration og hudtemperatur om natten';
+      'Søvnstadier, puls, hvilepuls, HRV, blodets iltindhold, respiration og hudtemperatur om natten';
 
   @override
   String get healthDataWeightDescription => 'Med kropsfedt, når det er målt';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Med kropsfedt og kropsvand, når det er målt';
 
   @override
   String get healthDataHowFarBack => 'Hvor langt tilbage';

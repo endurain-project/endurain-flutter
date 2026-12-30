@@ -96,6 +96,20 @@ void main() {
     expect(entries.first.error, isNull);
   });
 
+  test('knows whether the server refused anything', () async {
+    await store.save(profile, [entry(1)]);
+    expect(await store.hasRefused(profile), isFalse);
+
+    await store.save(profile, [
+      entry(2, error: AppErrorCode.healthDataRefused),
+    ]);
+    expect(await store.hasRefused(profile), isTrue);
+    expect(await store.hasRefused('another'), isFalse);
+
+    await store.save(profile, [entry(2)]);
+    expect(await store.hasRefused(profile), isFalse);
+  });
+
   test('lists the newest days first, page by page', () async {
     await store.save(profile, [
       for (final day in [3, 1, 2]) entry(day),

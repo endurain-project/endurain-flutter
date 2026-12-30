@@ -1,3 +1,4 @@
+import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/health/controllers/daily_health_data_controller.dart';
 import 'package:endurain/features/health/models/health_metric_kind.dart';
 import 'package:endurain/features/health/widgets/health_data_label.dart';
@@ -25,7 +26,11 @@ class HealthDataKindSwitches extends StatelessWidget {
               HealthMetricKind.steps ||
               HealthMetricKind.water => l10n.healthDataTotalPerDay,
               HealthMetricKind.sleep => l10n.healthDataSleepDescription,
-              HealthMetricKind.weight => l10n.healthDataWeightDescription,
+              HealthMetricKind.weight =>
+                // Apple Health has no body water.
+                PlatformUtils.isApplePlatform
+                    ? l10n.healthDataWeightDescription
+                    : l10n.healthDataWeightDescriptionAndroid,
             },
             leading: kind.icon,
             value: controller.kinds.contains(kind),

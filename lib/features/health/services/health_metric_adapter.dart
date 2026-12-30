@@ -31,15 +31,16 @@ abstract interface class HealthMetricAdapter {
   /// request.
   Future<void> requestAccess();
 
-  /// The first day the platform lets the app read in full, with the evening
-  /// before it for the night; `null` when nothing limits it.
-  Future<CalendarDay?> firstReadableDay();
+  /// The first day of each kind the platform lets the app read in full, with
+  /// the evening before it for the night. Without a kind nothing limits.
+  Future<Map<HealthMetricKind, CalendarDay>> firstReadableDays();
 
   /// The day the oldest data of [kinds] starts, or `null` without any.
   Future<CalendarDay?> firstDayWithData(Set<HealthMetricKind> kinds);
 
   /// The data of [kinds] for the days from [first] to [last], without what
-  /// Endurain itself wrote.
+  /// Endurain itself wrote. [first] is no earlier than the readable days of
+  /// each of them.
   ///
   /// Sleep reaches one day further on both sides, so a night is never cut at
   /// midnight.
@@ -68,7 +69,8 @@ class UnsupportedHealthMetricAdapter implements HealthMetricAdapter {
   Future<void> requestAccess() async {}
 
   @override
-  Future<CalendarDay?> firstReadableDay() async => null;
+  Future<Map<HealthMetricKind, CalendarDay>> firstReadableDays() async =>
+      const {};
 
   @override
   Future<CalendarDay?> firstDayWithData(Set<HealthMetricKind> kinds) async =>

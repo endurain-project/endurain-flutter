@@ -192,6 +192,34 @@ void main() {
       expect(controller.preview?.records, hasLength(1));
     });
 
+    test('is not what another choice found', () async {
+      service.available = [steps(0)];
+      await controller.load();
+      service.previewError = const AppException(AppErrorCode.healthReadFailed);
+
+      await controller.setRange(HealthMetricRange.lastYear);
+
+      expect(controller.preview, isNull);
+      expect(controller.previewError?.code, AppErrorCode.healthReadFailed);
+    });
+
+    test('tells apart that earlier days could not be read', () async {
+      await settings.setRange(profile.id, HealthMetricRange.last90Days);
+      service.available = [steps(0), steps(40)];
+      await controller.load();
+      service.previewError = const AppException(AppErrorCode.healthReadFailed);
+
+      await controller.loadMoreAvailable();
+      expect(controller.moreError?.code, AppErrorCode.healthReadFailed);
+      expect(controller.previewError, isNull);
+      expect(controller.preview?.records, hasLength(1));
+
+      service.previewError = null;
+      await controller.loadMoreAvailable();
+      expect(controller.moreError, isNull);
+      expect(controller.preview?.records, hasLength(2));
+    });
+
     test('is nothing with everything switched off', () async {
       await controller.load();
       for (final kind in allKinds) {
@@ -217,6 +245,20 @@ void main() {
       await controller.loadMoreImported();
       expect(controller.imported, hasLength(100));
       expect(controller.hasMoreImported, isFalse);
+    });
+
+    test('knows of refused values beyond the page', () async {
+      store.known = entries(100);
+      await controller.load();
+      expect(controller.hasRefused, isFalse);
+
+      store.known.last = HealthMetricEntry.of(
+        steps(99),
+        updatedAt: DateTime.now(),
+        error: AppErrorCode.healthDataRefused,
+      );
+      await controller.loadImported();
+      expect(controller.hasRefused, isTrue);
     });
 
     test('tells a failure', () async {
@@ -364,5 +406,18 @@ void main() {
     await controller.setAutoImport(false);
     expect(controller.autoImport, isTrue);
     expect(controller.actionError?.code, AppErrorCode.notAuthenticated);
+  });
+
+  test('the switch shows what was kept when a later step fails', () async {
+    autoSync
+      ..dailyDataEnabled = true
+      ..savesBeforeError = true
+      ..setDailyDataError = StateError('gone');
+    await controller.load();
+
+    await controller.setAutoImport(false);
+
+    expect(controller.autoImport, isFalse);
+    expect(controller.actionError, isNotNull);
   });
 }

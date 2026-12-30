@@ -2756,7 +2756,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Endurain\'in $store kaynağından neleri okuyup sunucunuza gönderebileceğini seçin. Siz incelemeden hiçbir şey gönderilmez.';
+    return 'Endurain\'in $store kaynağından neleri okuyup sunucunuza gönderebileceğini seçin. Siz içe aktarmayı başlatana veya otomatik içe aktarmayı açana kadar hiçbir şey gönderilmez.';
   }
 
   @override
@@ -2767,10 +2767,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Gece boyunca uyku evreleri, dinlenme kalp atış hızı, HRV, kan oksijeni, solunum ve cilt sıcaklığı';
+      'Gece boyunca uyku evreleri, kalp atış hızı, dinlenme kalp atış hızı, HRV, kan oksijeni, solunum ve cilt sıcaklığı';
 
   @override
   String get healthDataWeightDescription => 'Ölçüldüyse vücut yağıyla birlikte';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Ölçüldüyse vücut yağı ve vücut suyuyla birlikte';
 
   @override
   String get healthDataHowFarBack => 'Ne kadar geriye gidilsin';

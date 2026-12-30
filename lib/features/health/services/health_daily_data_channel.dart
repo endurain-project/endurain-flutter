@@ -24,9 +24,9 @@ class HealthDailyDataChannelContract {
   /// Replies when the oldest data of [keyKinds] starts, or null.
   static const String earliestSampleStart = 'earliestSampleStart';
 
-  /// Replies when the history the user lets the app read starts, or null when
-  /// nothing limits it. iOS only.
-  static const String readableHistoryStart = 'readableHistoryStart';
+  /// Replies when the history the user lets the app read starts, by kind,
+  /// without those nothing limits. iOS only.
+  static const String readableHistoryStarts = 'readableHistoryStarts';
 
   static const String keyStartDay = 'startDay';
   static const String keyEndDay = 'endDay';
@@ -116,24 +116,33 @@ class HealthDailyDataChannel {
   }
 
   /// When the oldest data of [kinds] starts, or `null` without any.
-  Future<DateTime?> earliestSampleStart(Set<HealthMetricKind> kinds) =>
-      _instant(HealthDailyDataChannelContract.earliestSampleStart, {
+  Future<DateTime?> earliestSampleStart(Set<HealthMetricKind> kinds) async {
+    final milliseconds = await _invoke<int>(
+      HealthDailyDataChannelContract.earliestSampleStart,
+      {
         HealthDailyDataChannelContract.keyKinds: [
           for (final kind in kinds) kind.name,
         ],
-      });
-
-  /// When the history the user lets the app read starts, or `null` when
-  /// nothing limits it. iOS only.
-  Future<DateTime?> readableHistoryStart() =>
-      _instant(HealthDailyDataChannelContract.readableHistoryStart);
-
-  Future<DateTime?> _instant(String method, [Object? arguments]) async {
-    final milliseconds = await _invoke<int>(method, arguments);
-    return milliseconds == null
-        ? null
-        : DateTime.fromMillisecondsSinceEpoch(milliseconds, isUtc: true);
+      },
+    );
+    return milliseconds == null ? null : _instant(milliseconds);
   }
+
+  /// When the history of each kind the user lets the app read starts, without
+  /// those nothing limits. iOS only.
+  Future<Map<HealthMetricKind, DateTime>> readableHistoryStarts() async {
+    final reply = await _invoke<Map<Object?, Object?>>(
+      HealthDailyDataChannelContract.readableHistoryStarts,
+    );
+    return {
+      for (final kind in HealthMetricKind.values)
+        if (reply?[kind.name] case final int milliseconds)
+          kind: _instant(milliseconds),
+    };
+  }
+
+  static DateTime _instant(int milliseconds) =>
+      DateTime.fromMillisecondsSinceEpoch(milliseconds, isUtc: true);
 
   Future<T?> _invoke<T>(String method, [Object? arguments]) async {
     try {

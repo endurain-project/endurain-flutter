@@ -2619,7 +2619,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return '选择 Endurain 可以从 $store 读取并发送到你的服务器的内容。在你查看之前，不会发送任何内容。';
+    return '选择 Endurain 可以从 $store 读取并发送到你的服务器的内容。在你开始导入或开启自动导入之前，不会发送任何内容。';
   }
 
   @override
@@ -2629,10 +2629,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthDataSleepAndRecovery => '睡眠与恢复';
 
   @override
-  String get healthDataSleepDescription => '整晚的睡眠阶段、静息心率、HRV、血氧、呼吸和皮肤温度';
+  String get healthDataSleepDescription => '整晚的睡眠阶段、心率、静息心率、HRV、血氧、呼吸和皮肤温度';
 
   @override
   String get healthDataWeightDescription => '包括体脂率（如有测量）';
+
+  @override
+  String get healthDataWeightDescriptionAndroid => '包括体脂率和体水分率（如有测量）';
 
   @override
   String get healthDataHowFarBack => '追溯范围';
@@ -5439,7 +5442,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String healthDataSetupIntro(String store) {
-    return '選擇 Endurain 可以從 $store 讀取並傳送到你伺服器的內容。在你檢視之前，不會傳送任何內容。';
+    return '選擇 Endurain 可以從 $store 讀取並傳送到你伺服器的內容。在你開始匯入或開啟自動匯入之前，不會傳送任何內容。';
   }
 
   @override
@@ -5449,10 +5452,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get healthDataSleepAndRecovery => '睡眠與恢復';
 
   @override
-  String get healthDataSleepDescription => '整晚的睡眠階段、靜止心率、HRV、血氧、呼吸和皮膚溫度';
+  String get healthDataSleepDescription => '整晚的睡眠階段、心率、靜止心率、HRV、血氧、呼吸和皮膚溫度';
 
   @override
   String get healthDataWeightDescription => '包含體脂肪（如有測量）';
+
+  @override
+  String get healthDataWeightDescriptionAndroid => '包含體脂肪和體水分（如有測量）';
 
   @override
   String get healthDataHowFarBack => '回溯範圍';

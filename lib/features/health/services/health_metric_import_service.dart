@@ -7,12 +7,12 @@ import 'package:endurain/core/models/calendar_day.dart';
 import 'package:endurain/core/utils/process_lock.dart';
 import 'package:endurain/core/utils/serial_task_queue.dart';
 import 'package:endurain/features/health/models/health_metric_entry.dart';
+import 'package:endurain/features/health/models/health_metric_import_run.dart';
 import 'package:endurain/features/health/models/health_metric_import_status.dart';
 import 'package:endurain/features/health/models/health_metric_kind.dart';
 import 'package:endurain/features/health/models/health_metric_range.dart';
 import 'package:endurain/features/health/models/health_metric_record.dart';
 import 'package:endurain/features/health/models/health_metric_span.dart';
-import 'package:endurain/features/health/models/health_metric_sync_state.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/repositories/health_metric_repository.dart';
 import 'package:endurain/features/health/repositories/health_metric_settings_repository.dart';
@@ -74,6 +74,9 @@ class HealthMetricImportService {
   final VoidCallback? _onServerChanged;
   final DateTime Function() _now;
   final SerialTaskQueue _queue = SerialTaskQueue();
+
+  /// Keeps a slow read of [status] from replacing that of a later account.
+  final SerialTaskQueue _refreshes = SerialTaskQueue();
   final ValueNotifier<HealthMetricImportStatus> _status = ValueNotifier(
     const HealthMetricImportStatus(),
   );
@@ -82,7 +85,7 @@ class HealthMetricImportService {
   String? _statusProfileId;
 
   /// The import running now, or `null`.
-  _Import? _running;
+  HealthMetricImportRun? _running;
 
   /// The import of the active profile, for the screens that show it.
   ValueListenable<HealthMetricImportStatus> get status => _status;
@@ -94,18 +97,18 @@ class HealthMetricImportService {
 
   /// Reads [status] anew. Called when the account may have changed: an import
   /// running for another one is stopped. Never throws.
-  Future<void> refreshStatus() async {
+  Future<void> refreshStatus() => _refreshes.run(() async {
     try {
       await _refreshStatus();
     } catch (error) {
       _status.value = _status.value.copyWith(error: () => _failure(error));
     }
-  }
+  });
 
   Future<void> _refreshStatus() async {
     final profile = await _activeConnectionProfile();
     if (_running case final running? when running.profile.id != profile?.id) {
-      running.isCancelled = true;
+      running.cancellation.cancel();
     }
     if (profile == null || !_healthSyncEnabled) {
       _statusProfileId = null;
@@ -182,7 +185,7 @@ class HealthMetricImportService {
     if (_running != null) return;
     await _run((import) async {
       final profile = import.profile;
-      final days = await _serverDays(profile);
+      final days = await _serverDays(profile, import.cancellation);
       final span = await _span(
         await _settings.range(profile.id),
         import.kinds,
@@ -197,6 +200,9 @@ class HealthMetricImportService {
       var walk = (await _repository.syncState(profile.id)).walk;
       if (walk != null && !walk.kinds.containsAll(import.kinds)) walk = null;
       var last = span.last;
+      // Days with something left to send are not skipped by a later import, so
+      // nothing before them is remembered either.
+      var isWhole = true;
       while (!last.isBefore(span.first) && !import.isCancelled) {
         if (walk != null &&
             !last.isAfter(walk.last) &&
@@ -205,9 +211,14 @@ class HealthMetricImportService {
           continue;
         }
         final first = healthMetricWindowStart(last, span.first);
-        await _importWindow(import, days: () async => days, first, last);
+        isWhole &= await _importWindow(
+          import,
+          days: () async => days,
+          first,
+          last,
+        );
         if (import.isCancelled) break;
-        if (!first.isAfter(recent)) {
+        if (isWhole && !first.isAfter(recent)) {
           final reachesWalk =
               walk != null && !first.isAfter(walk.last.addDays(1));
           walk = (
@@ -217,7 +228,7 @@ class HealthMetricImportService {
             last: recent,
             kinds: import.kinds,
           );
-          await _saveWalk(profile, walk);
+          await _repository.setWalk(profile.id, walk);
         }
         last = first.addDays(-1);
         _progress(import, (
@@ -226,12 +237,12 @@ class HealthMetricImportService {
         ));
       }
       // The next import of the whole range reads all of it again.
-      if (!import.isCancelled) await _saveWalk(profile, null);
+      if (!import.isCancelled) await _repository.setWalk(profile.id, null);
     });
   }
 
-  /// Stops the import the user started, after the request being sent.
-  void cancelImport() => _running?.isCancelled = true;
+  /// Stops the running import, after the request being sent.
+  void cancelImport() => _running?.cancellation.cancel();
 
   /// Imports the last days when automatic import is on for the active profile.
   ///
@@ -257,20 +268,14 @@ class HealthMetricImportService {
     if (_running != null) return true;
     if (_statusProfileId != profile.id) await refreshStatus();
     return _run((import) async {
-      final last = _today;
-      var first = last.addDays(1 - _recentDays);
-      final readableFrom = await _adapter.firstReadableDay();
-      if (readableFrom != null && readableFrom.isAfter(first)) {
-        first = readableFrom;
-      }
       _progress(import, (done: 0, total: _recentDays));
       await _importWindow(
         import,
-        days: () => _serverDays(import.profile),
-        first,
-        last,
+        days: () => _serverDays(import.profile, import.cancellation),
+        _today.addDays(1 - _recentDays),
+        _today,
       );
-    });
+    }, checked: profile);
   }
 
   /// Sends the refused record [key] again, as the phone has it now. One the
@@ -279,31 +284,35 @@ class HealthMetricImportService {
   /// Never throws; [status] tells how it went.
   Future<void> retry(HealthMetricKey key) async {
     if (_running != null) return;
-    await _run((import) async {
-      _progress(import, (done: 0, total: 1));
-      final records = await _reader.read(
-        first: key.day,
-        last: key.day,
-        kinds: {key.kind},
-      );
-      final record = records.where((record) => record.key == key).firstOrNull;
-      if (record == null) {
-        await _repository.delete(import.profile.id, key);
-        return;
-      }
-      await _send(import, [record]);
-    });
+    await _run(
+      (import) => _lock.run(() async {
+        _progress(import, (done: 0, total: 1));
+        final records = await _reader.read(
+          first: key.day,
+          last: key.day,
+          kinds: {key.kind},
+        );
+        final record = records.where((record) => record.key == key).firstOrNull;
+        if (record == null) {
+          await _repository.delete(import.profile.id, key);
+          return;
+        }
+        await _send(import, [record]);
+      }),
+    );
   }
 
   /// Forgets what was imported and chosen on this phone, for every profile.
   ///
-  /// Called after sign-out. Stops a running import and waits for it, so it
-  /// cannot store anything after the delete.
+  /// Called after sign-out. Stops a running import and waits for it, also for
+  /// one in the background, so it cannot store anything after the delete.
   Future<void> deleteLocalData() {
     cancelImport();
     return _queue.run(() async {
-      await _repository.deleteAll();
-      await _settings.clearAll();
+      await _lock.run(() async {
+        await _repository.deleteAll();
+        await _settings.clearAll();
+      });
       await refreshStatus();
     });
   }
@@ -312,13 +321,23 @@ class HealthMetricImportService {
 
   /// Runs [action] as the import, and brings [status] up to date with how it
   /// ended. Returns whether nothing failed.
-  Future<bool> _run(Future<void> Function(_Import import) action) {
+  ///
+  /// Does nothing when another account than [checked], for which the import
+  /// was found to apply, has signed in meanwhile.
+  Future<bool> _run(
+    Future<void> Function(HealthMetricImportRun import) action, {
+    ConnectionProfile? checked,
+  }) {
     return _queue.run(() async {
       final ConnectionProfile profile;
-      final _Import import;
+      final HealthMetricImportRun import;
       try {
         profile = await _requireProfile();
-        import = _Import(profile, await _settings.kinds(profile.id));
+        if (checked != null && checked.id != profile.id) return true;
+        import = HealthMetricImportRun(
+          profile,
+          await _settings.kinds(profile.id),
+        );
       } catch (error) {
         _status.value = _status.value.copyWith(error: () => _failure(error));
         return false;
@@ -326,13 +345,9 @@ class HealthMetricImportService {
       _running = import;
       try {
         await action(import);
-        if (!import.isCancelled) {
-          final state = await _repository.syncState(profile.id);
-          await _repository.setSyncState(profile.id, (
-            lastImportAt: import.finishedAt = _now().toUtc(),
-            walk: state.walk,
-          ));
-        }
+        if (!import.isCancelled) await _saveFinished(import);
+      } on HealthMetricImportCancelled {
+        // Stopped while it waited for the server.
       } catch (error) {
         import.error = _failure(error);
       } finally {
@@ -343,21 +358,15 @@ class HealthMetricImportService {
     });
   }
 
-  static AppException _failure(Object error) => error is AppException
-      ? error
-      : AppException(AppErrorCode.healthDataImportFailed, cause: error);
+  static AppException _failure(Object error) =>
+      AppException.from(error, fallback: AppErrorCode.healthDataImportFailed);
 
-  void _finish(_Import import) {
+  void _finish(HealthMetricImportRun import) {
     _diagnostics.recordBreadcrumbSync(
       import.error == null
           ? DiagnosticsEvents.healthDailyImportFinished
           : DiagnosticsEvents.healthDailyImportFailed,
-      details: {
-        'sent': import.sent,
-        'refused': import.refused,
-        'cancelled': import.isCancelled,
-        if (import.error case final error?) ...diagnosticErrorDetails(error),
-      },
+      details: import.diagnosticDetails,
     );
     if (import.changedServer) _onServerChanged?.call();
     if (_statusProfileId != import.profile.id) return;
@@ -368,7 +377,10 @@ class HealthMetricImportService {
     );
   }
 
-  void _progress(_Import import, HealthMetricImportProgress progress) {
+  void _progress(
+    HealthMetricImportRun import,
+    HealthMetricImportProgress progress,
+  ) {
     if (_statusProfileId != import.profile.id) return;
     _status.value = _status.value.copyWith(
       progress: () => progress,
@@ -377,9 +389,10 @@ class HealthMetricImportService {
   }
 
   /// Imports what is new or changed from [first] to [last]. [days] is asked
-  /// only when there is something to send.
-  Future<void> _importWindow(
-    _Import import,
+  /// only when there is something to send. Returns whether the server took the
+  /// data of every app.
+  Future<bool> _importWindow(
+    HealthMetricImportRun import,
     CalendarDay first,
     CalendarDay last, {
     required Future<HealthMetricServerDays> Function() days,
@@ -390,35 +403,47 @@ class HealthMetricImportService {
       first: first,
       last: last,
     );
-    if (records.isEmpty) return;
+    if (records.isEmpty) return true;
     final allowed = await days();
     final byApp = <String, List<HealthMetricRecord>>{};
     for (final record in records) {
-      // A day the server has not reached is sent once it has.
-      if (record.day.isBefore(allowed.first) ||
-          (allowed.today != null && record.day.isAfter(allowed.today!))) {
-        continue;
-      }
+      if (!allowed.takes(record.day)) continue;
       byApp.putIfAbsent(record.originApp, () => []).add(record);
     }
+    var isWhole = true;
     for (final batch in byApp.values) {
-      if (import.isCancelled) return;
       try {
         await _send(import, batch);
       } on AppException catch (error) {
         // Only this app is one too many; those the server knows still go.
         if (error.code != AppErrorCode.healthDataSourceLimit) rethrow;
         import.error = error;
+        isWhole = false;
       }
     }
+    return isWhole;
   });
 
-  Future<void> _send(_Import import, List<HealthMetricRecord> records) async {
-    final result = await _sender.send(
-      records,
-      profile: import.profile,
-      today: _today,
-    );
+  Future<void> _send(
+    HealthMetricImportRun import,
+    List<HealthMetricRecord> records,
+  ) => _sender.send(
+    records,
+    profile: import.profile,
+    today: _today,
+    cancellation: import.cancellation,
+    onResult: (result) => _remember(import, result),
+  );
+
+  Future<void> _remember(
+    HealthMetricImportRun import,
+    HealthMetricSendResult result,
+  ) async {
+    // First, as it holds also when the phone cannot store the rest.
+    import
+      ..sent += result.taken.length
+      ..refused += result.refused.length
+      ..changedServer |= result.changed;
     final at = _now();
     await _repository.save(import.profile.id, [
       for (final record in result.taken)
@@ -430,16 +455,14 @@ class HealthMetricImportService {
           error: AppErrorCode.healthDataRefused,
         ),
     ]);
-    import
-      ..sent += result.taken.length
-      ..refused += result.refused.length
-      ..changedServer = import.changedServer || result.changed;
   }
 
   // ── Days ────────────────────────────────────────────────────────────────
 
-  Future<HealthMetricServerDays> _serverDays(ConnectionProfile profile) =>
-      _sender.days(profile, today: _today);
+  Future<HealthMetricServerDays> _serverDays(
+    ConnectionProfile profile, [
+    HealthMetricCancellation? cancellation,
+  ]) => _sender.days(profile, today: _today, cancellation: cancellation);
 
   Future<HealthMetricSpan> _span(
     HealthMetricRange range,
@@ -453,16 +476,14 @@ class HealthMetricImportService {
     today: _today,
   );
 
-  Future<void> _saveWalk(
-    ConnectionProfile profile,
-    HealthMetricWalk? walk,
-  ) async {
-    final state = await _repository.syncState(profile.id);
-    await _repository.setSyncState(profile.id, (
-      lastImportAt: state.lastImportAt,
-      walk: walk,
-    ));
-  }
+  Future<void> _saveFinished(HealthMetricImportRun import) =>
+      _lock.run(() async {
+        final id = import.profile.id;
+        // The app may have deleted everything while this ran in the background.
+        if (!await _settings.isSetUp(id)) return;
+        final at = import.finishedAt = _now().toUtc();
+        await _repository.setLastImportAt(id, at);
+      });
 
   /// Whether the user went through [setUp]. The iOS keychain, which remembers
   /// it, outlives the app, but HealthKit asks anew once it is installed again.
@@ -475,18 +496,4 @@ class HealthMetricImportService {
   Future<ConnectionProfile> _requireProfile() async =>
       await _activeConnectionProfile() ??
       (throw const AppException(AppErrorCode.notAuthenticated));
-}
-
-/// An import in progress, for the profile it started with.
-class _Import {
-  _Import(this.profile, this.kinds);
-
-  final ConnectionProfile profile;
-  final Set<HealthMetricKind> kinds;
-  bool isCancelled = false;
-  int sent = 0;
-  int refused = 0;
-  bool changedServer = false;
-  DateTime? finishedAt;
-  AppException? error;
 }

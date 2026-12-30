@@ -28,6 +28,12 @@ class FakeHealthImportServer {
   /// The answer to every import of an app, by its id.
   final Map<String, http.Response> answersByApp = {};
 
+  /// The answers given instead to the import with that number, from 0.
+  final Map<int, http.Response> answerAt = {};
+
+  /// Runs before an import that was taken is answered.
+  Future<void> Function()? afterImport;
+
   /// The bodies of the imports asked for.
   final imports = <Map<String, dynamic>>[];
 
@@ -58,6 +64,7 @@ class FakeHealthImportServer {
     if (!path.endsWith('/health/import')) return http.Response('', 404);
     final body = jsonDecode(request.body) as Map<String, dynamic>;
     imports.add(body);
+    if (answerAt[imports.length - 1] case final answer?) return answer;
     if (nextAnswers.isNotEmpty) return nextAnswers.removeAt(0);
     final app = body['origin_app'] as String;
     if (answersByApp[app] case final answer?) return answer;
@@ -87,6 +94,7 @@ class FakeHealthImportServer {
       'unchanged': items.length - changed.length,
     };
     records.addAll(items);
+    await afterImport?.call();
     return jsonResponse({'steps': counts});
   }
 }

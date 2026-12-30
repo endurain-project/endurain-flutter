@@ -3553,7 +3553,7 @@
   "@healthDataSettingsSubtitle": {
     "description": "Subtitle of the entry in Settings - Used in: health_data_import_tile.dart, settings_screen.dart"
   },
-  "healthDataSetupIntro": "Escolha o que o Endurain pode ler do {store} e enviar para o seu servidor. Nada é enviado antes de o rever.",
+  "healthDataSetupIntro": "Escolha o que o Endurain pode ler do {store} e enviar para o seu servidor. Nada é enviado até iniciar uma importação ou ativar a importação automática.",
   "@healthDataSetupIntro": {
     "description": "Text above the choices the first time; store is Apple Health or Health Connect - Used in: health_data_setup_view.dart",
     "placeholders": {
@@ -3571,13 +3571,17 @@
   "@healthDataSleepAndRecovery": {
     "description": "Switch for importing nights and what was measured during them - Used in: health_data_kind_switches.dart"
   },
-  "healthDataSleepDescription": "Fases, frequência cardíaca em repouso, VFC, oxigénio no sangue, respiração e temperatura da pele durante a noite",
+  "healthDataSleepDescription": "Fases, frequência cardíaca, frequência cardíaca em repouso, VFC, oxigénio no sangue, respiração e temperatura da pele durante a noite",
   "@healthDataSleepDescription": {
     "description": "What is imported of a night - Used in: health_data_kind_switches.dart"
   },
   "healthDataWeightDescription": "Com a gordura corporal, quando medida",
   "@healthDataWeightDescription": {
     "description": "What is imported of weight - Used in: health_data_kind_switches.dart"
+  },
+  "healthDataWeightDescriptionAndroid": "Com a gordura e a água corporais, quando medidas",
+  "@healthDataWeightDescriptionAndroid": {
+    "description": "What is imported of weight on Android, where Health Connect also has body water - Used in: health_data_kind_switches.dart"
   },
   "healthDataHowFarBack": "Até quando recuar",
   "@healthDataHowFarBack": {

@@ -2780,7 +2780,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Виберіть, що Endurain може читати з $store і надсилати на ваш сервер. Нічого не надсилається, доки ви це не переглянете.';
+    return 'Виберіть, що Endurain може читати з $store і надсилати на ваш сервер. Нічого не надсилається, доки ви не почнете імпорт або не ввімкнете автоматичний імпорт.';
   }
 
   @override
@@ -2791,11 +2791,15 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Стадії, пульс у спокої, HRV, кисень у крові, дихання та температура шкіри за ніч';
+      'Стадії, пульс, пульс у спокої, HRV, кисень у крові, дихання та температура шкіри за ніч';
 
   @override
   String get healthDataWeightDescription =>
       'Разом із жировою масою, якщо її виміряно';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Разом із жировою масою та водою в організмі, якщо їх виміряно';
 
   @override
   String get healthDataHowFarBack => 'За який період';

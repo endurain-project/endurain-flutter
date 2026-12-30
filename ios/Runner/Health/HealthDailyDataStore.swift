@@ -32,7 +32,7 @@ protocol HealthDailyDataStore: Sendable {
 
     /// Where the history the user lets Endurain read begins, per type that has
     /// a limit (iOS 27 limited history access).
-    func readableHistoryStarts() async throws -> [Date]
+    func readableHistoryStarts() async throws -> [HKObjectType: Date]
 }
 
 /// `HealthDailyDataStore` over HealthKit.
@@ -117,12 +117,11 @@ struct HealthKitDailyDataStore: HealthDailyDataStore {
         ).result(for: healthStore).first?.startDate
     }
 
-    func readableHistoryStarts() async throws -> [Date] {
-        guard #available(iOS 27.0, *) else { return [] }
-        let limits = try await healthStore.earliestAuthorizedSampleDate(
+    func readableHistoryStarts() async throws -> [HKObjectType: Date] {
+        guard #available(iOS 27.0, *) else { return [:] }
+        return try await healthStore.earliestAuthorizedSampleDate(
             for: HealthAccessTypes.dailyRead
         )
-        return Array(limits.values)
     }
 }
 

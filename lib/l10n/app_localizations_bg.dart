@@ -2793,7 +2793,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Изберете какво Endurain може да чете от $store и да изпраща към вашия сървър. Нищо не се изпраща, преди да го прегледате.';
+    return 'Изберете какво Endurain може да чете от $store и да изпраща към вашия сървър. Нищо не се изпраща, докато не започнете импортиране или не включите автоматичното импортиране.';
   }
 
   @override
@@ -2804,11 +2804,15 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Фази, пулс в покой, HRV, кислород в кръвта, дишане и кожна температура през нощта';
+      'Фази, пулс, пулс в покой, HRV, кислород в кръвта, дишане и кожна температура през нощта';
 
   @override
   String get healthDataWeightDescription =>
       'С телесните мазнини, когато са измерени';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'С телесните мазнини и телесната вода, когато са измерени';
 
   @override
   String get healthDataHowFarBack => 'Колко назад във времето';

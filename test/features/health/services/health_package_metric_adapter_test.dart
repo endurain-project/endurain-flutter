@@ -36,7 +36,7 @@ void main() {
     daily = {
       'stepTotals': () => {'$today': 6238},
       'heartRates': () => [null],
-      'readableHistoryStart': () => null,
+      'readableHistoryStarts': () => const <String, int>{},
       'earliestSampleStart': () => null,
     };
     messenger.setMockMethodCallHandler(
@@ -150,23 +150,22 @@ void main() {
 
   group('the first readable day', () {
     test('has none when nothing limits it', () async {
-      expect(await adapter(TargetPlatform.iOS).firstReadableDay(), isNull);
-      expect(await adapter(TargetPlatform.android).firstReadableDay(), isNull);
+      expect(await adapter(TargetPlatform.iOS).firstReadableDays(), isEmpty);
+      expect(
+        await adapter(TargetPlatform.android).firstReadableDays(),
+        isEmpty,
+      );
     });
 
-    test('begins with a whole night after the readable history', () async {
-      daily['readableHistoryStart'] = () =>
-          DateTime(2026, 12, 10, 9).millisecondsSinceEpoch;
-      expect(
-        await adapter(TargetPlatform.iOS).firstReadableDay(),
-        CalendarDay(2026, 12, 11),
-      );
-      daily['readableHistoryStart'] = () =>
-          DateTime(2026, 12, 10, 21).millisecondsSinceEpoch;
-      expect(
-        await adapter(TargetPlatform.iOS).firstReadableDay(),
-        CalendarDay(2026, 12, 12),
-      );
+    test('begins with a whole night after the history of its kind', () async {
+      daily['readableHistoryStarts'] = () => {
+        'steps': DateTime(2026, 12, 10, 9).millisecondsSinceEpoch,
+        'sleep': DateTime(2026, 12, 10, 21).millisecondsSinceEpoch,
+      };
+      expect(await adapter(TargetPlatform.iOS).firstReadableDays(), {
+        HealthMetricKind.steps: CalendarDay(2026, 12, 11),
+        HealthMetricKind.sleep: CalendarDay(2026, 12, 12),
+      });
     });
 
     test('is in the last 30 days without access to older data', () async {
@@ -175,8 +174,11 @@ void main() {
           TargetPlatform.android,
           historyAccess: false,
           at: DateTime(2026, 12, 29, 9),
-        ).firstReadableDay(),
-        CalendarDay(2026, 11, 30),
+        ).firstReadableDays(),
+        {
+          for (final kind in HealthMetricKind.values)
+            kind: CalendarDay(2026, 11, 30),
+        },
       );
     });
   });
@@ -432,7 +434,7 @@ void main() {
     await unsupported.requestAccess();
 
     expect((await unsupported.access()).readable, isEmpty);
-    expect(await unsupported.firstReadableDay(), isNull);
+    expect(await unsupported.firstReadableDays(), isEmpty);
     expect(await unsupported.firstDayWithData({}), isNull);
     expect(
       await const HealthMetricReader(

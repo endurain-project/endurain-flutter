@@ -23,7 +23,10 @@ class HealthDataStatusTile extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final preview = controller.preview;
     final isUpToDate =
-        preview != null && preview.isComplete && preview.records.isEmpty;
+        preview != null &&
+        preview.isComplete &&
+        preview.records.isEmpty &&
+        !controller.hasRefused;
     return AdaptiveListSection(
       children: [
         if (error != null)

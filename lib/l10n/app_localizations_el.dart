@@ -2817,7 +2817,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Επιλέξτε τι μπορεί να διαβάζει το Endurain από το $store και να στέλνει στον διακομιστή σας. Τίποτα δεν αποστέλλεται πριν το ελέγξετε.';
+    return 'Επιλέξτε τι μπορεί να διαβάζει το Endurain από το $store και να στέλνει στον διακομιστή σας. Τίποτα δεν αποστέλλεται μέχρι να ξεκινήσετε μια εισαγωγή ή να ενεργοποιήσετε την αυτόματη εισαγωγή.';
   }
 
   @override
@@ -2828,11 +2828,15 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Στάδια, παλμός ηρεμίας, HRV, οξυγόνο αίματος, αναπνοή και θερμοκρασία δέρματος κατά τη νύχτα';
+      'Στάδια, καρδιακός παλμός, παλμός ηρεμίας, HRV, οξυγόνο αίματος, αναπνοή και θερμοκρασία δέρματος κατά τη νύχτα';
 
   @override
   String get healthDataWeightDescription =>
       'Με το σωματικό λίπος, όταν έχει μετρηθεί';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Με το σωματικό λίπος και το σωματικό νερό, όταν έχουν μετρηθεί';
 
   @override
   String get healthDataHowFarBack => 'Πόσο πίσω';

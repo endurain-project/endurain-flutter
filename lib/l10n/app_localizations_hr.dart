@@ -2801,7 +2801,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Odaberite što Endurain smije čitati iz aplikacije $store i slati na vaš poslužitelj. Ništa se ne šalje prije nego što to pregledate.';
+    return 'Odaberite što Endurain smije čitati iz aplikacije $store i slati na vaš poslužitelj. Ništa se ne šalje dok ne pokrenete uvoz ili ne uključite automatski uvoz.';
   }
 
   @override
@@ -2812,11 +2812,15 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Faze, puls u mirovanju, HRV, kisik u krvi, disanje i temperatura kože tijekom noći';
+      'Faze, puls, puls u mirovanju, HRV, kisik u krvi, disanje i temperatura kože tijekom noći';
 
   @override
   String get healthDataWeightDescription =>
       'S tjelesnom masti, ako je izmjerena';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'S tjelesnom masti i tjelesnom vodom, ako su izmjerene';
 
   @override
   String get healthDataHowFarBack => 'Koliko unatrag';

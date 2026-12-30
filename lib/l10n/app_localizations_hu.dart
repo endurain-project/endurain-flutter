@@ -2788,7 +2788,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Válassza ki, mit olvashat az Endurain innen: $store, és mit küldhet el a kiszolgálójára. Semmi sem kerül elküldésre, amíg át nem nézte.';
+    return 'Válassza ki, mit olvashat az Endurain innen: $store, és mit küldhet el a kiszolgálójára. Semmi sem kerül elküldésre, amíg el nem indít egy importálást, vagy be nem kapcsolja az automatikus importálást.';
   }
 
   @override
@@ -2799,10 +2799,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Fázisok, nyugalmi pulzus, HRV, véroxigén, légzés és bőrhőmérséklet az éjszaka során';
+      'Fázisok, pulzusszám, nyugalmi pulzus, HRV, véroxigén, légzés és bőrhőmérséklet az éjszaka során';
 
   @override
   String get healthDataWeightDescription => 'Testzsírral együtt, ha van mérés';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Testzsírral és testvízzel együtt, ha van mérés';
 
   @override
   String get healthDataHowFarBack => 'Meddig visszamenőleg';

@@ -119,9 +119,26 @@ class HealthPackageMetricAdapter implements HealthMetricAdapter {
   // ── Reading ─────────────────────────────────────────────────────────────
 
   @override
-  Future<CalendarDay?> firstReadableDay() async {
-    final since = await _readableSince();
-    if (since == null) return null;
+  Future<Map<HealthMetricKind, CalendarDay>> firstReadableDays() async {
+    try {
+      if (!_isAndroid) {
+        final starts = await _dailyData.readableHistoryStarts();
+        return starts.map((kind, since) => MapEntry(kind, _dayAfter(since)));
+      }
+      final since = await _healthConnectSince();
+      return {
+        if (since != null)
+          for (final kind in HealthMetricKind.values) kind: _dayAfter(since),
+      };
+    } on AppException {
+      rethrow;
+    } catch (error) {
+      throw healthReadFailed(error);
+    }
+  }
+
+  /// The first day read in full when everything before [since] is missing.
+  static CalendarDay _dayAfter(DateTime since) {
     final day = CalendarDay.ofLocal(since);
     final evening = DateTime(
       day.year,
@@ -132,21 +149,13 @@ class HealthPackageMetricAdapter implements HealthMetricAdapter {
     return day.addDays(since.isAfter(evening) ? 2 : 1);
   }
 
-  /// When the data the app may read begins, or `null` when nothing limits it.
-  Future<DateTime?> _readableSince() async {
-    try {
-      if (!_isAndroid) return await _dailyData.readableHistoryStart();
-      if (await _hasHistoryAccess()) return null;
-      // Health Connect may refuse a whole read that starts any earlier.
-      return _now()
-          .subtract(healthConnectHistoryWindow)
-          .add(healthHistoryCutoffSafetyMargin);
-    } on AppException {
-      rethrow;
-    } catch (error) {
-      throw healthReadFailed(error);
-    }
-  }
+  /// From when on Health Connect lets the app read, or `null` when nothing
+  /// limits it.
+  Future<DateTime?> _healthConnectSince() async => await _hasHistoryAccess()
+      ? null
+      : _now()
+            .subtract(healthConnectHistoryWindow)
+            .add(healthHistoryCutoffSafetyMargin);
 
   @override
   Future<CalendarDay?> firstDayWithData(Set<HealthMetricKind> kinds) async {
@@ -164,17 +173,18 @@ class HealthPackageMetricAdapter implements HealthMetricAdapter {
     required CalendarDay last,
     required Set<HealthMetricKind> kinds,
   }) async {
-    final since = await _readableSince();
     final end = last.addDays(1).localStart;
     // A night belongs to the day it ends, so it can begin the day before, and
     // one that goes on past the last day must not look as if it ended there.
     final eveningBefore = first.addDays(-1).localStart;
-    final nightsStart = since != null && eveningBefore.isBefore(since)
-        ? since
-        : eveningBefore;
     final nightsEnd = last.addDays(2).localStart;
     final hasSleep = kinds.contains(HealthMetricKind.sleep);
     try {
+      // Health Connect may refuse a whole read that starts any earlier.
+      final since = _isAndroid ? await _healthConnectSince() : null;
+      final nightsStart = since != null && eveningBefore.isBefore(since)
+          ? since
+          : eveningBefore;
       await _setup.ensureConfigured();
       final sleep = hasSleep
           ? await _read(

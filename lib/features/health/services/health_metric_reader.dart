@@ -12,12 +12,35 @@ class HealthMetricReader {
   final HealthMetricAdapter _adapter;
 
   /// The records of [kinds] for the days from [first] to [last], newest day
-  /// first. Throws like [HealthMetricAdapter.read].
+  /// first, without the days of a kind the app may not read in full. Throws
+  /// like [HealthMetricAdapter.read].
   Future<List<HealthMetricRecord>> read({
     required CalendarDay first,
     required CalendarDay last,
     required Set<HealthMetricKind> kinds,
   }) async {
+    final readable = await _adapter.firstReadableDays();
+    final kindsByStart = <CalendarDay, Set<HealthMetricKind>>{};
+    for (final kind in kinds) {
+      final limit = readable[kind];
+      final start = limit != null && limit.isAfter(first) ? limit : first;
+      if (start.isAfter(last)) continue;
+      kindsByStart.putIfAbsent(start, () => {}).add(kind);
+    }
+    return [
+      for (final MapEntry(key: start, value: kinds) in kindsByStart.entries)
+        ...await _read(start, last, kinds),
+    ]..sort((a, b) {
+      final byDay = b.day.compareTo(a.day);
+      return byDay != 0 ? byDay : a.kind.index.compareTo(b.kind.index);
+    });
+  }
+
+  Future<List<HealthMetricRecord>> _read(
+    CalendarDay first,
+    CalendarDay last,
+    Set<HealthMetricKind> kinds,
+  ) async {
     final samples = await _adapter.read(first: first, last: last, kinds: kinds);
     final nights = [
       for (final night in longestNights(samples.sleep))
@@ -35,9 +58,6 @@ class HealthMetricReader {
         ),
       ...mapper.weights(samples.measurements),
       ...mapper.water(samples.measurements),
-    ]..sort((a, b) {
-      final byDay = b.day.compareTo(a.day);
-      return byDay != 0 ? byDay : a.kind.index.compareTo(b.kind.index);
-    });
+    ];
   }
 }

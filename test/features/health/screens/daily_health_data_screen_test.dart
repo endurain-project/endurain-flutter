@@ -190,6 +190,20 @@ void main() {
       expect(find.text(l10n.healthSyncViewAvailable), findsOneWidget);
     }, variant: both);
 
+    testWidgets('names body water only where it is read', (tester) async {
+      service.set(isSetUp: false);
+      await pumpScreen(tester);
+      final isAndroid = defaultTargetPlatform == TargetPlatform.android;
+      expect(
+        find.text(l10n.healthDataWeightDescriptionAndroid),
+        isAndroid ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.text(l10n.healthDataWeightDescription),
+        isAndroid ? findsNothing : findsOneWidget,
+      );
+    }, variant: both);
+
     testWidgets('needs something to import', (tester) async {
       service.set(isSetUp: false);
       await settings.setKinds('profile-1', {});
@@ -339,6 +353,20 @@ void main() {
       expect(find.text(l10n.healthDataImport), findsNothing);
     }, variant: both);
 
+    testWidgets('is not up to date while a value is refused', (tester) async {
+      service.set(lastImportAt: DateTime.now());
+      store.known = [
+        HealthMetricEntry.of(
+          record(HealthMetricKind.steps, 0, 10),
+          updatedAt: DateTime.now(),
+          error: AppErrorCode.healthDataRefused,
+        ),
+      ];
+      await pumpScreen(tester);
+      expect(find.text(l10n.healthDataUpToDate), findsNothing);
+      expect(find.textContaining('Last import'), findsOneWidget);
+    }, variant: both);
+
     testWidgets('no data on iOS says access may be off, not that it is', (
       tester,
     ) async {
@@ -391,6 +419,38 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('counts readings of the weight, and days of the rest', (
+      tester,
+    ) async {
+      service.available = [
+        record(HealthMetricKind.weight, 0, 70, app: 'com.example.one'),
+        record(HealthMetricKind.weight, 0, 71, app: 'com.example.two'),
+        record(HealthMetricKind.steps, 0, 10, app: 'com.example.one'),
+        record(HealthMetricKind.steps, 0, 20, app: 'com.example.two'),
+      ];
+      await pumpScreen(tester);
+      expect(find.text(l10n.healthDataCountWeights(2)), findsOneWidget);
+      expect(find.text(l10n.healthDataCountStepDays(1)), findsOneWidget);
+    });
+
+    testWidgets('says why earlier days are not listed', (tester) async {
+      await settings.setRange('profile-1', HealthMetricRange.last90Days);
+      service.available = [
+        record(HealthMetricKind.steps, 0, 1111),
+        record(HealthMetricKind.steps, 45, 2222),
+      ];
+      await pumpScreen(tester);
+      service.previewError = const AppException(AppErrorCode.healthReadFailed);
+      await tapText(tester, l10n.activityHistoryLoadMore);
+      expect(find.text(l10n.errorHealthReadFailed), findsOneWidget);
+      expect(find.text('1,111 steps'), findsOneWidget);
+
+      service.previewError = null;
+      await tapText(tester, l10n.activityHistoryLoadMore);
+      expect(find.text(l10n.errorHealthReadFailed), findsNothing);
+      expect(find.text('2,222 steps'), findsOneWidget);
+    }, variant: both);
 
     testWidgets('a failed read can be tried again', (tester) async {
       service.previewError = const AppException(AppErrorCode.healthReadFailed);

@@ -2802,7 +2802,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Wähle aus, was Endurain aus $store lesen und an deinen Server senden darf. Nichts wird gesendet, bevor du es geprüft hast.';
+    return 'Wähle aus, was Endurain aus $store lesen und an deinen Server senden darf. Nichts wird gesendet, bis du einen Import startest oder den automatischen Import einschaltest.';
   }
 
   @override
@@ -2813,10 +2813,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Schlafphasen, Ruheherzfrequenz, HRV, Blutsauerstoff, Atmung und Hauttemperatur der Nacht';
+      'Schlafphasen, Herzfrequenz, Ruheherzfrequenz, HRV, Blutsauerstoff, Atmung und Hauttemperatur der Nacht';
 
   @override
   String get healthDataWeightDescription => 'Mit Körperfett, falls gemessen';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Mit Körperfett und Körperwasser, falls gemessen';
 
   @override
   String get healthDataHowFarBack => 'Wie weit zurück';

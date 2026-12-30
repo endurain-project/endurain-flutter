@@ -18,9 +18,10 @@ void main() {
   Future<HealthMetricSpan> plan(
     HealthMetricRange range, {
     CalendarDay? serverFirst,
+    Set<HealthMetricKind> kinds = const {HealthMetricKind.steps},
   }) => planHealthMetricSpan(
     range: range,
-    kinds: {HealthMetricKind.steps},
+    kinds: kinds,
     adapter: phone,
     server: (first: serverFirst ?? allHistory, today: null),
     today: today,
@@ -49,7 +50,7 @@ void main() {
   });
 
   test('of two limits, the one that cuts off more is told', () async {
-    phone.readableFrom = today.addDays(-29);
+    phone.readableFrom[HealthMetricKind.steps] = today.addDays(-29);
     final readable = await plan(
       HealthMetricRange.lastYear,
       serverFirst: today.addDays(-60),
@@ -66,10 +67,27 @@ void main() {
   });
 
   test('a first night cut off is not told as a limit', () async {
-    phone.readableFrom = today.addDays(-28);
+    phone.readableFrom[HealthMetricKind.steps] = today.addDays(-28);
     final span = await plan(HealthMetricRange.last30Days);
     expect(span.first, today.addDays(-28));
     expect(span.limit, HealthMetricLimit.none);
+  });
+
+  test('goes back as far as the kind that goes back furthest', () async {
+    phone.steps = {today.addDays(-700): 1};
+    phone.readableFrom[HealthMetricKind.sleep] = today.addDays(-10);
+
+    expect(await plan(HealthMetricRange.all), (
+      first: today.addDays(-700),
+      last: today,
+      limit: HealthMetricLimit.none,
+    ));
+    const both = {HealthMetricKind.steps, HealthMetricKind.sleep};
+    expect(await plan(HealthMetricRange.all, kinds: both), (
+      first: today.addDays(-700),
+      last: today,
+      limit: HealthMetricLimit.readableHistory,
+    ));
   });
 
   test('a window holds 31 days and stays within the span', () {

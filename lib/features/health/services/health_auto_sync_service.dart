@@ -123,17 +123,34 @@ class HealthAutoSyncService {
       if (profile == null) {
         throw const AppException(AppErrorCode.notAuthenticated);
       }
-      final inBackground = enabled
-          ? await _adapter.requestBackgroundReadAccess()
-          : await _adapter.hasBackgroundReadAccess();
+      final canSchedule =
+          enabled && await _adapter.requestBackgroundReadAccess();
       await save(profile.id, enabled);
+      final workouts = await _settings.isAutoSyncEnabled(profile.id);
+      final dailyData = await _dailySettings.isAutoImportEnabled(profile.id);
+      final isAllowed =
+          canSchedule || !enabled && await _isLeftOn(workouts || dailyData);
       await _schedule(
-        workouts: inBackground && await _settings.isAutoSyncEnabled(profile.id),
-        dailyData:
-            inBackground &&
-            await _dailySettings.isAutoImportEnabled(profile.id),
+        workouts: workouts && isAllowed,
+        dailyData: dailyData && isAllowed,
       );
     });
+  }
+
+  /// Whether the background trigger stays for the import that is still on after
+  /// the other was turned off. That one is off whatever comes of this, so
+  /// access that cannot be read only stops the trigger until the next pass.
+  Future<bool> _isLeftOn(bool isOtherOn) async {
+    if (!isOtherOn) return false;
+    try {
+      return await _adapter.hasBackgroundReadAccess();
+    } catch (error) {
+      _diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.healthBackgroundScheduleFailed,
+        details: diagnosticErrorDetails(error),
+      );
+      return false;
+    }
   }
 
   /// Forgets what health sync stored on this device, for every profile: the

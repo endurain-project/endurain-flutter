@@ -2812,7 +2812,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Trieu què pot llegir l\'Endurain de $store i enviar al vostre servidor. No s\'envia res abans que ho reviseu.';
+    return 'Trieu què pot llegir l\'Endurain de $store i enviar al vostre servidor. No s\'envia res fins que inicieu una importació o activeu la importació automàtica.';
   }
 
   @override
@@ -2823,11 +2823,15 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Fases, FC en repòs, HRV, oxigen en sang, respiració i temperatura de la pell durant la nit';
+      'Fases, freqüència cardíaca, FC en repòs, HRV, oxigen en sang, respiració i temperatura de la pell durant la nit';
 
   @override
   String get healthDataWeightDescription =>
       'Amb el greix corporal, quan se n\'ha mesurat';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Amb el greix i l\'aigua corporals, quan se n\'han mesurat';
 
   @override
   String get healthDataHowFarBack => 'Fins on enrere';

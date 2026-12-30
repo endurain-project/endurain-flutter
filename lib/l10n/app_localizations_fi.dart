@@ -2783,7 +2783,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Valitse, mitä Endurain saa lukea sovelluksesta $store ja lähettää palvelimellesi. Mitään ei lähetetä ennen kuin olet tarkistanut sen.';
+    return 'Valitse, mitä Endurain saa lukea sovelluksesta $store ja lähettää palvelimellesi. Mitään ei lähetetä ennen kuin aloitat tuonnin tai otat automaattisen tuonnin käyttöön.';
   }
 
   @override
@@ -2794,11 +2794,15 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Univaiheet, leposyke, HRV, veren happi, hengitys ja ihon lämpötila yön ajalta';
+      'Univaiheet, syke, leposyke, HRV, veren happi, hengitys ja ihon lämpötila yön ajalta';
 
   @override
   String get healthDataWeightDescription =>
       'Mukana kehon rasva, jos se on mitattu';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Mukana kehon rasva ja kehon vesi, jos ne on mitattu';
 
   @override
   String get healthDataHowFarBack => 'Kuinka kaukaa';

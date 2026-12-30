@@ -4805,7 +4805,7 @@ abstract class AppLocalizations {
   /// Text above the choices the first time; store is Apple Health or Health Connect - Used in: health_data_setup_view.dart
   ///
   /// In en, this message translates to:
-  /// **'Choose what Endurain may read from {store} and send to your server. Nothing is sent before you review it.'**
+  /// **'Choose what Endurain may read from {store} and send to your server. Nothing is sent until you start an import or turn on automatic import.'**
   String healthDataSetupIntro(String store);
 
   /// What is imported of steps and of water - Used in: health_data_kind_switches.dart
@@ -4823,7 +4823,7 @@ abstract class AppLocalizations {
   /// What is imported of a night - Used in: health_data_kind_switches.dart
   ///
   /// In en, this message translates to:
-  /// **'Stages, resting heart rate, HRV, blood oxygen, breathing and skin temperature of the night'**
+  /// **'Stages, heart rate, resting heart rate, HRV, blood oxygen, breathing and skin temperature of the night'**
   String get healthDataSleepDescription;
 
   /// What is imported of weight - Used in: health_data_kind_switches.dart
@@ -4831,6 +4831,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'With body fat, when measured'**
   String get healthDataWeightDescription;
+
+  /// What is imported of weight on Android, where Health Connect also has body water - Used in: health_data_kind_switches.dart
+  ///
+  /// In en, this message translates to:
+  /// **'With body fat and body water, when measured'**
+  String get healthDataWeightDescriptionAndroid;
 
   /// Choice of the days to import - Used in: health_data_range_tile.dart
   ///

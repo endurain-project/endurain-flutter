@@ -2803,7 +2803,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Wybierz, co Endurain może odczytywać z $store i wysyłać na Twój serwer. Nic nie zostanie wysłane, zanim tego nie przejrzysz.';
+    return 'Wybierz, co Endurain może odczytywać z $store i wysyłać na Twój serwer. Nic nie zostanie wysłane, dopóki nie rozpoczniesz importu lub nie włączysz automatycznego importu.';
   }
 
   @override
@@ -2814,11 +2814,15 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Fazy, tętno spoczynkowe, HRV, natlenienie krwi, oddech i temperatura skóry w nocy';
+      'Fazy, tętno, tętno spoczynkowe, HRV, natlenienie krwi, oddech i temperatura skóry w nocy';
 
   @override
   String get healthDataWeightDescription =>
       'Wraz z tkanką tłuszczową, jeśli ją zmierzono';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Wraz z tkanką tłuszczową i wodą w organizmie, jeśli je zmierzono';
 
   @override
   String get healthDataHowFarBack => 'Jak daleko wstecz';

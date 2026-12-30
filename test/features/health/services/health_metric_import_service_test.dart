@@ -49,7 +49,9 @@ void main() {
   late ConnectionProfile profile;
   late ConnectionProfile? activeProfile;
   late HealthSdkStatus sdkStatus;
+  late Future<HealthSdkStatus> Function()? readSdkStatus;
   late List<Duration> waits;
+  late Future<void> Function(Duration duration) wait;
   late int serverChanges;
   late DateTime now;
 
@@ -61,11 +63,11 @@ void main() {
       sender: HealthMetricSender(
         apiClient: client,
         endpoints: ApiEndpoints.defaults,
-        wait: (duration) async => waits.add(duration),
+        wait: (duration) => wait(duration),
       ),
       repository: repository,
       settings: settings,
-      sdkStatus: () async => sdkStatus,
+      sdkStatus: () => readSdkStatus?.call() ?? Future.value(sdkStatus),
       activeConnectionProfile: () async => activeProfile,
       diagnostics: RecordingDiagnostics(),
       healthSyncEnabled: enabled,
@@ -93,7 +95,9 @@ void main() {
       storage: storage,
     );
     sdkStatus = HealthSdkStatus.available;
+    readSdkStatus = null;
     waits = [];
+    wait = (duration) async => waits.add(duration);
     serverChanges = 0;
     now = DateTime(2026, 12, 29, 9, 36);
     service = await makeService();
@@ -399,7 +403,7 @@ void main() {
     );
 
     test('is what the phone lets the app read', () async {
-      phone.readableFrom = today.addDays(-28);
+      phone.readableFrom[HealthMetricKind.steps] = today.addDays(-28);
 
       expect(await span(HealthMetricRange.all), (
         first: today.addDays(-28),
@@ -472,6 +476,85 @@ void main() {
         AppErrorCode.healthDataSourceLimit,
       );
       expect((await ledger()).single.key.originApp, 'com.example.other');
+    });
+
+    test('of an app keeps its days for the next import', () async {
+      for (var ago = 0; ago < 90; ago++) {
+        phone.addWeight(today.addDays(-ago), 70);
+      }
+      await settings.setRange(profile.id, HealthMetricRange.last90Days);
+      server.answersByApp['com.example.scale'] = FakeHealthImportServer.problem(
+        409,
+        'urn:endurain:error:health-data-source-limit',
+      );
+      phone.beforeRead = () async {
+        if (phone.reads.length == 3) service.cancelImport();
+      };
+      await service.importRange();
+      server.answersByApp.clear();
+      phone
+        ..beforeRead = null
+        ..reads.clear();
+
+      await service.importRange();
+
+      expect(phone.reads, hasLength(3));
+      expect(await ledger(), hasLength(90));
+    });
+
+    test('after a part was taken remembers that part', () async {
+      addSteps(30);
+      server
+        ..isInvalid = ((record) => record['date'] == '$today')
+        // Refused as a whole, then the older days taken, then no more.
+        ..answerAt[2] = http.Response('', 500);
+
+      await service.importRange();
+
+      expect(await ledger(), hasLength(29));
+      expect(serverChanges, 1);
+      expect(
+        service.status.value.error?.code,
+        AppErrorCode.healthDataImportFailed,
+      );
+    });
+
+    test(
+      'of the phone to remember still tells that the server changed',
+      () async {
+        addSteps(1);
+        server.afterImport = () async {
+          final db = await database.open();
+          await db.execute('DROP TABLE $healthMetricDaysTable');
+        };
+
+        await service.importRange();
+
+        expect(service.status.value.error, isNotNull);
+        expect(serverChanges, 1);
+      },
+    );
+
+    test('is not waited for once the import was stopped', () async {
+      addSteps(30);
+      server.nextAnswers.add(
+        FakeHealthImportServer.problem(429, 'about:blank', retryAfter: 60),
+      );
+      final waiting = Completer<void>();
+      wait = (_) {
+        waiting.complete();
+        return Completer<void>().future;
+      };
+      final running = service.importRange();
+      await waiting.future;
+
+      service.cancelImport();
+      await running;
+
+      expect(server.imports, hasLength(1));
+      expect(service.status.value.isRunning, isFalse);
+      expect(service.status.value.error, isNull);
+      expect(service.status.value.lastImportAt, isNull);
     });
 
     test('waits as long as the server asks', () async {
@@ -589,13 +672,36 @@ void main() {
       expect(await service.importRecent(), isFalse);
     });
 
-    test('does not begin before the readable days', () async {
+    test('begins with the readable days of each kind', () async {
       await turnOn();
-      phone.readableFrom = today.addDays(-2);
+      addSteps(7);
+      phone
+        ..addWeight(today.addDays(-6), 70)
+        ..addWeight(today, 71)
+        ..readableFrom[HealthMetricKind.weight] = today.addDays(-2)
+        ..readableFrom[HealthMetricKind.sleep] = today.addDays(1);
 
       await service.importRecent();
 
-      expect(phone.reads.single.first, today.addDays(-2));
+      expect(phone.reads, [
+        (first: today.addDays(-6), last: today),
+        (first: today.addDays(-2), last: today),
+      ]);
+      final sent = (await ledger()).map((entry) => entry.kind).toList();
+      expect(sent.where((kind) => kind == HealthMetricKind.steps).length, 7);
+      expect(sent.where((kind) => kind == HealthMetricKind.weight).length, 1);
+    });
+
+    test('is not made for an account that signed in meanwhile', () async {
+      await turnOn();
+      addSteps(1);
+      // Between the look at the settings and the import itself.
+      phone.beforeAccess = () => activeProfile = otherProfile;
+
+      expect(await service.importRecent(), isTrue);
+
+      expect(phone.reads, isEmpty);
+      expect(server.imports, isEmpty);
     });
 
     test('is off when it does not apply', () async {
@@ -653,6 +759,24 @@ void main() {
       expect(service.status.value.isSupported, isFalse);
     });
 
+    test('is that of the account signed in last', () async {
+      final asked = Completer<void>();
+      final answer = Completer<HealthSdkStatus>();
+      readSdkStatus = () {
+        asked.complete();
+        return answer.future;
+      };
+      final first = service.refreshStatus();
+      await asked.future;
+      readSdkStatus = null;
+      activeProfile = otherProfile;
+      final second = service.refreshStatus();
+      answer.complete(HealthSdkStatus.available);
+      await Future.wait([first, second]);
+
+      expect(service.status.value.isSetUp, isFalse);
+    });
+
     test('is not set up while iOS has yet to ask for access', () async {
       // The app was installed again; its keychain still remembers the setup.
       phone.accessNow = (readable: null, needsRequest: true);
@@ -686,22 +810,57 @@ void main() {
     });
   });
 
-  test(
-    'deleting the local data waits for the import and forgets all',
-    () async {
+  group('deleting the local data', () {
+    test('waits for the import and forgets all', () async {
       addSteps(1);
       await settings.setAutoImportEnabled(profile.id, true);
-      await service.importRange();
+      final reading = Completer<void>();
+      final canGoOn = Completer<void>();
+      phone.beforeRead = () {
+        reading.complete();
+        return canGoOn.future;
+      };
+      final running = service.importRange();
+      await reading.future;
 
-      await service.deleteLocalData();
+      var isDeleted = false;
+      final deleting = service.deleteLocalData().then((_) => isDeleted = true);
+      await pumpEventQueue();
+      expect(isDeleted, isFalse);
+      canGoOn.complete();
+      await running;
+      await deleting;
 
       expect(await ledger(), isEmpty);
       expect((await repository.syncState(profile.id)).lastImportAt, isNull);
       expect(await settings.isSetUp(profile.id), isFalse);
       expect(await settings.isAutoImportEnabled(profile.id), isFalse);
       expect(service.status.value.isSetUp, isFalse);
-    },
-  );
+    });
+
+    test('waits for an import in the background too', () async {
+      addSteps(1);
+      await settings.setAutoImportEnabled(profile.id, true);
+      final background = await makeService();
+      final reading = Completer<void>();
+      final canGoOn = Completer<void>();
+      phone.beforeRead = () {
+        reading.complete();
+        return canGoOn.future;
+      };
+      final running = background.importRecent();
+      await reading.future;
+
+      final deleting = service.deleteLocalData();
+      await pumpEventQueue();
+      canGoOn.complete();
+      await running;
+      await deleting;
+
+      expect(await ledger(), isEmpty);
+      expect((await repository.syncState(profile.id)).lastImportAt, isNull);
+    });
+  });
 
   test('an old server is not sent anything', () async {
     addSteps(1);

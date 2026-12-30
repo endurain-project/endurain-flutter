@@ -8,6 +8,9 @@ class FakeHealthAutoSyncService implements HealthAutoSyncService {
   /// Thrown by [setDailyDataEnabled] when set.
   Object? setDailyDataError;
 
+  /// Whether the choice is kept before [setDailyDataError] is thrown.
+  bool savesBeforeError = false;
+
   @override
   Future<bool> isEnabled() async => enabled;
 
@@ -20,6 +23,7 @@ class FakeHealthAutoSyncService implements HealthAutoSyncService {
   @override
   Future<void> setDailyDataEnabled(bool enabled) async {
     if (setDailyDataError case final error?) {
+      if (savesBeforeError) dailyDataEnabled = enabled;
       Error.throwWithStackTrace(error, StackTrace.current);
     }
     dailyDataEnabled = enabled;

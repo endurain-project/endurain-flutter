@@ -3,6 +3,7 @@ import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/auth_session.dart';
 import 'package:endurain/core/models/calendar_day.dart';
 import 'package:endurain/core/network/api_client.dart';
+import 'package:endurain/features/health/models/health_metric_import_run.dart';
 import 'package:endurain/features/health/models/health_metric_kind.dart';
 import 'package:endurain/features/health/models/health_metric_record.dart';
 
@@ -10,13 +11,18 @@ import 'package:endurain/features/health/models/health_metric_record.dart';
 /// account's own time zone, or `null` when the server does not tell it.
 typedef HealthMetricServerDays = ({CalendarDay first, CalendarDay? today});
 
-/// What became of the records of one [HealthMetricSender.send]: those the
-/// server has now, those it does not accept, and those whose day has not
-/// begun there. `changed` tells whether anything on the server is new.
+extension HealthMetricServerDaysRange on HealthMetricServerDays {
+  /// Whether the server takes [day] now. One it has not reached is sent once
+  /// it has.
+  bool takes(CalendarDay day) =>
+      !day.isBefore(first) && !(today != null && day.isAfter(today!));
+}
+
+/// What the server said to one request: the records it has now, or the one it
+/// does not accept. `changed` tells whether anything there is new.
 typedef HealthMetricSendResult = ({
   List<HealthMetricRecord> taken,
   List<HealthMetricRecord> refused,
-  List<HealthMetricRecord> early,
   bool changed,
 });
 
@@ -57,14 +63,25 @@ class HealthMetricSender {
   final Future<void> Function()? _ensureServerSupported;
   final Future<void> Function(Duration duration) _wait;
 
-  /// The days [profile] may import. [today] is the day on this phone.
+  /// The days [profile] may import. [today] is the day on this phone. Stopped
+  /// like [send].
   Future<HealthMetricServerDays> days(
     ConnectionProfile profile, {
     required CalendarDay today,
+    HealthMetricCancellation? cancellation,
   }) async {
     await _ensureServerSupported?.call();
-    final limits = await _get(_endpoints.profileLimitsEndpoint, profile);
-    final stats = await _get(_endpoints.healthDailyStatsEndpoint, profile);
+    Future<Map<String, dynamic>> get(String endpoint) => _waitingForServer(
+      () => _apiClient.getJsonObject(
+        endpoint,
+        failureCode: AppErrorCode.healthDataImportFailed,
+        expectedOrigin: profile.origin,
+        expectedProfileId: profile.id,
+      ),
+      cancellation,
+    );
+    final limits = await get(_endpoints.profileLimitsEndpoint);
+    final stats = await get(_endpoints.healthDailyStatsEndpoint);
     final serverToday = CalendarDay.tryParse(stats['date']);
     if (limits['bulk_import_allowed'] == true) {
       return (first: _firstDay, today: serverToday);
@@ -90,18 +107,25 @@ class HealthMetricSender {
   /// first: they are refused while the account's time zone is still in
   /// yesterday, and taken later.
   ///
+  /// [onResult] is told every answer before the next request, so what the
+  /// server took is known also when a later request fails. Once
+  /// [cancellation] says so nothing more is sent, and a wait for the server
+  /// ends with [HealthMetricImportCancelled].
+  ///
   /// Throws [AppException] when the server can take none of them now, with
   /// [AppErrorCode.healthDataAppIdentityRequired] when it wants to know the
   /// app and [AppErrorCode.healthDataSourceLimit] when it takes no more apps.
-  /// What it took before stays there; sending it again changes nothing.
-  Future<HealthMetricSendResult> send(
+  Future<void> send(
     List<HealthMetricRecord> records, {
     required ConnectionProfile profile,
     required CalendarDay today,
+    required HealthMetricCancellation cancellation,
+    required Future<void> Function(HealthMetricSendResult result) onResult,
   }) async {
+    if (cancellation.isCancelled) return;
     final bool changed;
     try {
-      changed = await _post(records, profile);
+      changed = await _post(records, profile, cancellation);
     } on AppException catch (error) {
       final isRefused =
           error.code == AppErrorCode.healthDataImportFailed &&
@@ -110,29 +134,24 @@ class HealthMetricSender {
       if (records.length == 1) {
         final isEarly =
             error.statusCode == 400 && !records.single.day.isBefore(today);
-        return (
-          taken: const <HealthMetricRecord>[],
-          refused: isEarly ? const <HealthMetricRecord>[] : records,
-          early: isEarly ? records : const <HealthMetricRecord>[],
-          changed: false,
-        );
+        if (!isEarly) {
+          await onResult((taken: const [], refused: records, changed: false));
+        }
+        return;
       }
       final (first, second) = _split(records, today);
-      final a = await send(first, profile: profile, today: today);
-      final b = await send(second, profile: profile, today: today);
-      return (
-        taken: [...a.taken, ...b.taken],
-        refused: [...a.refused, ...b.refused],
-        early: [...a.early, ...b.early],
-        changed: a.changed || b.changed,
-      );
+      for (final half in [first, second]) {
+        await send(
+          half,
+          profile: profile,
+          today: today,
+          cancellation: cancellation,
+          onResult: onResult,
+        );
+      }
+      return;
     }
-    return (
-      taken: records,
-      refused: const <HealthMetricRecord>[],
-      early: const <HealthMetricRecord>[],
-      changed: changed,
-    );
+    await onResult((taken: records, refused: const [], changed: changed));
   }
 
   static (List<HealthMetricRecord>, List<HealthMetricRecord>) _split(
@@ -160,6 +179,7 @@ class HealthMetricSender {
   Future<bool> _post(
     List<HealthMetricRecord> records,
     ConnectionProfile profile,
+    HealthMetricCancellation cancellation,
   ) async {
     final body = {
       'origin_app': records.first.originApp,
@@ -179,27 +199,19 @@ class HealthMetricSender {
         expectedOrigin: profile.origin,
         expectedProfileId: profile.id,
       ),
+      cancellation,
     );
     return counts.values.whereType<Map<String, dynamic>>().any(
       (kind) => kind['created'] != 0 || kind['updated'] != 0,
     );
   }
 
-  Future<Map<String, dynamic>> _get(
-    String endpoint,
-    ConnectionProfile profile,
-  ) => _waitingForServer(
-    () => _apiClient.getJsonObject(
-      endpoint,
-      failureCode: AppErrorCode.healthDataImportFailed,
-      expectedOrigin: profile.origin,
-      expectedProfileId: profile.id,
-    ),
-  );
-
   /// Runs [request], again after the time the server asks to wait. A long wait
   /// is left to a later import.
-  Future<T> _waitingForServer<T>(Future<T> Function() request) async {
+  Future<T> _waitingForServer<T>(
+    Future<T> Function() request,
+    HealthMetricCancellation? cancellation,
+  ) async {
     for (var waits = 0; ; waits++) {
       try {
         return await request();
@@ -211,7 +223,8 @@ class HealthMetricSender {
             waits == _maxWaits) {
           throw _named(error);
         }
-        await _wait(wait);
+        final waited = _wait(wait);
+        await (cancellation?.during(waited) ?? waited);
       }
     }
   }

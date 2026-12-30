@@ -11,13 +11,18 @@ class FakeHealthMetricAdapter implements HealthMetricAdapter {
   List<HealthSleepSample> sleep = [];
 
   HealthMetricAccess accessNow = (readable: null, needsRequest: false);
-  CalendarDay? readableFrom;
+
+  /// The first readable day of each kind that has a limit.
+  Map<HealthMetricKind, CalendarDay> readableFrom = {};
 
   /// Thrown by [read] when set.
   Object? readError;
 
   /// Awaited by every [read] before it answers.
   Future<void> Function()? beforeRead;
+
+  /// Runs when [access] is asked for.
+  void Function()? beforeAccess;
 
   int accessRequests = 0;
   final reads = <({CalendarDay first, CalendarDay last})>[];
@@ -45,13 +50,17 @@ class FakeHealthMetricAdapter implements HealthMetricAdapter {
       (app: 'com.apple.health', name: 'Apple Health');
 
   @override
-  Future<HealthMetricAccess> access() async => accessNow;
+  Future<HealthMetricAccess> access() async {
+    beforeAccess?.call();
+    return accessNow;
+  }
 
   @override
   Future<void> requestAccess() async => accessRequests++;
 
   @override
-  Future<CalendarDay?> firstReadableDay() async => readableFrom;
+  Future<Map<HealthMetricKind, CalendarDay>> firstReadableDays() async =>
+      readableFrom;
 
   @override
   Future<CalendarDay?> firstDayWithData(Set<HealthMetricKind> kinds) async {

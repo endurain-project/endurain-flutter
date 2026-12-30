@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
+import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/calendar_day.dart';
 import 'package:endurain/core/utils/date_time_formatting.dart';
 import 'package:endurain/core/utils/dialog_utils.dart';
@@ -65,9 +66,11 @@ class HealthDataAvailableView extends StatelessWidget {
                   _buildAccessNotice(context, l10n),
                 if (preview != null)
                   ?_buildLimitNotice(context, l10n, preview.span),
+                if (controller.previewError case final error?)
+                  _buildPreviewError(l10n, error),
                 if (records.isNotEmpty)
                   HealthDataCounts(kinds: controller.kinds, records: records)
-                else
+                else if (controller.previewError == null)
                   _buildNoRecords(context, l10n),
               ],
             ),
@@ -179,14 +182,11 @@ class HealthDataAvailableView extends StatelessWidget {
     onPressed: onOpenHealthConnect,
   );
 
-  /// What stands in place of the days when none is listed: that they are
-  /// being read, why they could not be, or that there are none.
-  Widget _buildNoRecords(BuildContext context, AppLocalizations l10n) {
-    if (controller.previewError case final error?) {
-      return Column(
+  Widget _buildPreviewError(AppLocalizations l10n, AppException error) =>
+      Column(
+        spacing: UIConstants.paddingStandard,
         children: [
           HealthSyncInlineError(error: error),
-          const SizedBox(height: UIConstants.paddingStandard),
           AdaptiveButton(
             label: l10n.activityHistoryRefresh,
             variant: AdaptiveButtonVariant.secondary,
@@ -194,7 +194,10 @@ class HealthDataAvailableView extends StatelessWidget {
           ),
         ],
       );
-    }
+
+  /// What stands in place of the days when none is listed: that they are
+  /// being read, or that there are none.
+  Widget _buildNoRecords(BuildContext context, AppLocalizations l10n) {
     if (controller.isLoadingPreview) {
       return const Padding(
         padding: EdgeInsets.all(UIConstants.paddingXLarge),
@@ -230,17 +233,24 @@ class HealthDataAvailableView extends StatelessWidget {
     HealthMetricPreview preview,
   ) => Padding(
     padding: const EdgeInsets.only(top: UIConstants.paddingStandard),
-    child: _Notice(
-      text: l10n.healthDataReadSoFar(
-        formatLocalDate(context, preview.first.localStart),
-      ),
-      action: AdaptiveButton(
-        label: l10n.activityHistoryLoadMore,
-        variant: AdaptiveButtonVariant.secondary,
-        onPressed: controller.isLoadingPreview
-            ? null
-            : controller.loadMoreAvailable,
-      ),
+    child: Column(
+      spacing: UIConstants.paddingStandard,
+      children: [
+        if (controller.moreError case final error?)
+          HealthSyncInlineError(error: error),
+        _Notice(
+          text: l10n.healthDataReadSoFar(
+            formatLocalDate(context, preview.first.localStart),
+          ),
+          action: AdaptiveButton(
+            label: l10n.activityHistoryLoadMore,
+            variant: AdaptiveButtonVariant.secondary,
+            onPressed: controller.isLoadingPreview
+                ? null
+                : controller.loadMoreAvailable,
+          ),
+        ),
+      ],
     ),
   );
 }

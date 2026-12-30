@@ -50,6 +50,19 @@ class SqfliteHealthMetricStore implements HealthMetricStore {
   }
 
   @override
+  Future<bool> hasRefused(String profileId) async {
+    final db = await _database.open();
+    final rows = await db.query(
+      healthMetricDaysTable,
+      columns: ['day'],
+      where: 'profile_id = ? AND error_code IS NOT NULL',
+      whereArgs: [profileId],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
+  @override
   Future<void> save(String profileId, List<HealthMetricEntry> entries) async {
     final db = await _database.open();
     final batch = db.batch();

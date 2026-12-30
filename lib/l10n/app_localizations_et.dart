@@ -2776,7 +2776,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Valige, mida Endurain tohib rakendusest $store lugeda ja teie serverisse saata. Midagi ei saadeta enne, kui olete selle üle vaadanud.';
+    return 'Valige, mida Endurain tohib rakendusest $store lugeda ja teie serverisse saata. Midagi ei saadeta enne, kui alustate importimist või lülitate automaatse importimise sisse.';
   }
 
   @override
@@ -2787,11 +2787,15 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Unefaasid, puhkeoleku pulss, HRV, vere hapnikusisaldus, hingamine ja nahatemperatuur öö jooksul';
+      'Unefaasid, pulss, puhkeoleku pulss, HRV, vere hapnikusisaldus, hingamine ja nahatemperatuur öö jooksul';
 
   @override
   String get healthDataWeightDescription =>
       'Koos keharasvaga, kui see on mõõdetud';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Koos keharasva ja keha veega, kui need on mõõdetud';
 
   @override
   String get healthDataHowFarBack => 'Kui kaugele tagasi';

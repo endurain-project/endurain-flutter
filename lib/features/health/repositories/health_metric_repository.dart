@@ -39,6 +39,10 @@ class HealthMetricRepository {
     required int limit,
   }) => _run(() => _store.list(profileId, offset: offset, limit: limit));
 
+  /// Whether the server refused a record that has not changed since.
+  Future<bool> hasRefused(String profileId) =>
+      _run(() => _store.hasRefused(profileId));
+
   Future<void> save(String profileId, List<HealthMetricEntry> entries) =>
       _run(() => _store.save(profileId, entries));
 
@@ -48,8 +52,22 @@ class HealthMetricRepository {
   Future<HealthMetricSyncState> syncState(String profileId) =>
       _run(() => _store.syncState(profileId));
 
-  Future<void> setSyncState(String profileId, HealthMetricSyncState state) =>
-      _run(() => _store.setSyncState(profileId, state));
+  /// Remembers when an import of [profileId] last finished.
+  Future<void> setLastImportAt(String profileId, DateTime at) => _run(() async {
+    final state = await _store.syncState(profileId);
+    await _store.setSyncState(profileId, (lastImportAt: at, walk: state.walk));
+  });
+
+  /// Remembers the days an unfinished import of [profileId] went through, or
+  /// forgets them.
+  Future<void> setWalk(String profileId, HealthMetricWalk? walk) =>
+      _run(() async {
+        final state = await _store.syncState(profileId);
+        await _store.setSyncState(profileId, (
+          lastImportAt: state.lastImportAt,
+          walk: walk,
+        ));
+      });
 
   Future<void> deleteAll() => _run(_store.deleteAll);
 

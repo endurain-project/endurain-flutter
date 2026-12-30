@@ -57,11 +57,14 @@ class HealthDataCounts extends StatelessWidget {
     );
   }
 
-  /// Two apps can have the same day, which counts once.
-  int _count(HealthMetricKind kind) => {
-    for (final record in records)
-      if (record.kind == kind) record.day,
-  }.length;
+  /// Two apps can have the same day, which counts once, but as two readings of
+  /// the weight.
+  int _count(HealthMetricKind kind) {
+    final ofKind = records.where((record) => record.kind == kind);
+    return kind == HealthMetricKind.weight
+        ? ofKind.length
+        : ofKind.map((record) => record.day).toSet().length;
+  }
 
   static String _label(
     AppLocalizations l10n,

@@ -1,11 +1,11 @@
 {
-  "description": "The method channel that reads what the health plugin cannot give for the import of daily health data: the step total of every local day in one query, the heart rate of a night by app, and where the stored data begins. Days are yyyy-mm-dd in the phone's time zone, both ends included, and times are milliseconds since the Unix epoch. readableHistoryStart is implemented on iOS only. Read by: Dart test/features/health/services/health_daily_data_channel_test.dart; Kotlin HealthDailyDataChannelTest (android/app); Swift HealthDailyDataChannelTests (RunnerTests).",
+  "description": "The method channel that reads what the health plugin cannot give for the import of daily health data: the step total of every local day in one query, the heart rate of a night by app, and where the stored data begins. Days are yyyy-mm-dd in the phone's time zone, both ends included, and times are milliseconds since the Unix epoch. readableHistoryStarts is implemented on iOS only. Read by: Dart test/features/health/services/health_daily_data_channel_test.dart; Kotlin HealthDailyDataChannelTest (android/app); Swift HealthDailyDataChannelTests (RunnerTests).",
   "channel": "endurain/health_daily_data",
   "methods": {
     "stepTotals": "stepTotals",
     "heartRates": "heartRates",
     "earliestSampleStart": "earliestSampleStart",
-    "readableHistoryStart": "readableHistoryStart"
+    "readableHistoryStarts": "readableHistoryStarts"
   },
   "keys": {
     "startDay": "startDay",

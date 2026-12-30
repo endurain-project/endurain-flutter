@@ -2781,7 +2781,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Izvēlieties, ko Endurain drīkst lasīt no $store un sūtīt uz jūsu serveri. Pirms pārskatīšanas nekas netiek nosūtīts.';
+    return 'Izvēlieties, ko Endurain drīkst lasīt no $store un sūtīt uz jūsu serveri. Nekas netiek nosūtīts, kamēr nesākat importēšanu vai neieslēdzat automātisko importēšanu.';
   }
 
   @override
@@ -2792,11 +2792,15 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Miega stadijas, miera pulss, HRV, asins skābeklis, elpošana un ādas temperatūra naktī';
+      'Miega stadijas, pulss, miera pulss, HRV, asins skābeklis, elpošana un ādas temperatūra naktī';
 
   @override
   String get healthDataWeightDescription =>
       'Kopā ar ķermeņa taukiem, ja tie izmērīti';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Kopā ar ķermeņa taukiem un ķermeņa ūdeni, ja tie izmērīti';
 
   @override
   String get healthDataHowFarBack => 'Cik tālu pagātnē';

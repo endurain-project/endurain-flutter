@@ -774,6 +774,28 @@ void main() {
       expect(background.scheduledDailyData, [true, true]);
     });
 
+    test('is off although the access of the other cannot be read', () async {
+      await enable();
+      await service.setDailyDataEnabled(true);
+      adapter.backgroundReadAccessError = StateError('gone');
+
+      await service.setDailyDataEnabled(false);
+
+      expect(await service.isDailyDataEnabled(), isFalse);
+      expect(await service.isEnabled(), isTrue);
+      expect(background.scheduledDailyData.last, isFalse);
+    });
+
+    test('is switched off without a look at the access', () async {
+      await service.setDailyDataEnabled(true);
+      adapter.backgroundReadAccessError = StateError('gone');
+
+      await service.setDailyDataEnabled(false);
+
+      expect(background.scheduledDailyData, [true, false]);
+      expect(diagnostics.events, isEmpty);
+    });
+
     test('is imported with the workouts switched off', () async {
       dailyImport.result = true;
 

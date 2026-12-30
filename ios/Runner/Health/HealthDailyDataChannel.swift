@@ -15,9 +15,9 @@ import HealthKit
 ///   one value, and has no statistics by source.
 /// - `earliestSampleStart` replies when the oldest data of the kinds asked for
 ///   starts, or null.
-/// - `readableHistoryStart` replies the epoch milliseconds before which the
-///   user lets Endurain read none of its daily health data, or null when
-///   nothing limits it.
+/// - `readableHistoryStarts` replies, by kind, the epoch milliseconds before
+///   which the user lets Endurain read none of its data, without the kinds
+///   nothing limits.
 ///
 /// It reads under the permissions of `HealthAccessTypes.dailyRead`.
 @MainActor
@@ -26,7 +26,7 @@ final class HealthDailyDataChannel {
     static let stepTotalsMethod = "stepTotals"
     static let heartRatesMethod = "heartRates"
     static let earliestSampleStartMethod = "earliestSampleStart"
-    static let readableHistoryStartMethod = "readableHistoryStart"
+    static let readableHistoryStartsMethod = "readableHistoryStarts"
     static let startDayKey = "startDay"
     static let endDayKey = "endDay"
     static let nightsKey = "nights"
@@ -114,11 +114,12 @@ final class HealthDailyDataChannel {
                     guard let start = try await store.earliestSampleStart(of: type) else { continue }
                     earliest = min(earliest ?? start, start)
                 }
-                return Self.milliseconds(earliest)
+                return earliest.map(Self.milliseconds) ?? NSNull()
             }
-        case Self.readableHistoryStartMethod:
+        case Self.readableHistoryStartsMethod:
             reply(result) {
-                Self.milliseconds(try await store.readableHistoryStarts().max())
+                let starts = try await store.readableHistoryStarts()
+                return Self.sampleTypes.compactMapValues { starts[$0].map(Self.milliseconds) }
             }
         default:
             result(FlutterMethodNotImplemented)
@@ -158,9 +159,8 @@ final class HealthDailyDataChannel {
 
     /// `date` as Dart reads it: an integer, since the codec turns a `Double`
     /// into a Dart `double`, which is no `int`.
-    private static func milliseconds(_ date: Date?) -> Any {
-        guard let date else { return NSNull() }
-        return Int64((date.timeIntervalSince1970 * 1000).rounded())
+    private static func milliseconds(_ date: Date) -> Int64 {
+        Int64((date.timeIntervalSince1970 * 1000).rounded())
     }
 
     private static var invalidArgument: FlutterError {

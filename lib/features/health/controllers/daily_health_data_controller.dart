@@ -140,7 +140,14 @@ class DailyHealthDataController extends SafeNotifier {
   bool get isLoadingPreview => _isLoadingPreview;
 
   AppException? _previewError;
+
+  /// Why the newest days could not be read. Those listed before stay.
   AppException? get previewError => _previewError;
+
+  AppException? _moreError;
+
+  /// Why the days before those listed could not be read.
+  AppException? get moreError => _moreError;
 
   List<HealthMetricEntry> _imported = const [];
 
@@ -149,6 +156,11 @@ class DailyHealthDataController extends SafeNotifier {
 
   bool _hasMoreImported = false;
   bool get hasMoreImported => _hasMoreImported;
+
+  bool _hasRefused = false;
+
+  /// Whether the server refused a value that has not changed since.
+  bool get hasRefused => _hasRefused;
 
   bool _isLoadingImported = false;
   bool get isLoadingImported => _isLoadingImported;
@@ -207,6 +219,7 @@ class DailyHealthDataController extends SafeNotifier {
     final kinds = _kinds;
     _isLoadingPreview = true;
     _previewError = null;
+    _moreError = null;
     notify();
     HealthMetricPreview? preview;
     AppException? failure;
@@ -223,10 +236,15 @@ class DailyHealthDataController extends SafeNotifier {
     } catch (error) {
       failure = _failure(error, DiagnosticsEvents.healthLoadStatusFailed);
     }
-    if (request != _previewRequest) return;
+    if (isDisposed || request != _previewRequest) return;
     _isLoadingPreview = false;
-    _previewError = failure;
-    if (failure == null) _preview = preview;
+    if (failure == null) {
+      _preview = preview;
+    } else if (previous == null) {
+      _previewError = failure;
+    } else {
+      _moreError = failure;
+    }
     notify();
   }
 
@@ -246,16 +264,19 @@ class DailyHealthDataController extends SafeNotifier {
     _importedError = null;
     notify();
     List<HealthMetricEntry>? entries;
+    var hasRefused = false;
     AppException? failure;
     try {
+      hasRefused = await _repository.hasRefused(profile.id);
       entries = await _repository.list(profile.id, offset: 0, limit: limit + 1);
     } catch (error) {
       failure = _failure(error, DiagnosticsEvents.healthLoadStatusFailed);
     }
-    if (request != _importedRequest) return;
+    if (isDisposed || request != _importedRequest) return;
     _isLoadingImported = false;
     _importedError = failure;
     if (entries != null) {
+      _hasRefused = hasRefused;
       _imported = entries.take(limit).toList();
       _hasMoreImported = entries.length > limit;
     }
@@ -309,12 +330,19 @@ class DailyHealthDataController extends SafeNotifier {
       () => action(profile),
       event: DiagnosticsEvents.healthAutoSyncSettingFailed,
     );
-    if (isSaved && status.isSetUp) await loadAvailable();
+    if (!isSaved) return;
+    // What another choice found says nothing about this one.
+    _preview = null;
+    if (status.isSetUp) await loadAvailable();
   }
 
   Future<void> setAutoImport(bool enabled) => _act(() async {
-    await _autoSync.setDailyDataEnabled(enabled);
-    _autoImport = enabled;
+    try {
+      await _autoSync.setDailyDataEnabled(enabled);
+    } finally {
+      // The choice may be kept although a later step failed.
+      _autoImport = await _autoSync.isDailyDataEnabled();
+    }
   }, event: DiagnosticsEvents.healthAutoSyncSettingFailed);
 
   /// Asks for access to daily health data, for the first time or again.

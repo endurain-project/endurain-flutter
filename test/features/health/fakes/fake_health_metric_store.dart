@@ -39,6 +39,12 @@ class FakeHealthMetricStore implements HealthMetricStore {
   }
 
   @override
+  Future<bool> hasRefused(String profileId) async {
+    _maybeThrow();
+    return known.any((entry) => entry.error != null);
+  }
+
+  @override
   Future<void> save(String profileId, List<HealthMetricEntry> entries) async =>
       known = [...entries, ...known];
 

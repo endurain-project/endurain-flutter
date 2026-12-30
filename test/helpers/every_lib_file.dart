@@ -264,6 +264,7 @@ export 'package:endurain/features/health/models/health_history_limit.dart';
 export 'package:endurain/features/health/models/health_import_range.dart';
 export 'package:endurain/features/health/models/health_imported_workout.dart';
 export 'package:endurain/features/health/models/health_metric_entry.dart';
+export 'package:endurain/features/health/models/health_metric_import_run.dart';
 export 'package:endurain/features/health/models/health_metric_import_status.dart';
 export 'package:endurain/features/health/models/health_metric_kind.dart';
 export 'package:endurain/features/health/models/health_metric_range.dart';

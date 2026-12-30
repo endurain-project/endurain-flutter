@@ -2819,7 +2819,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Alegeți ce poate citi Endurain din $store și trimite la serverul dvs. Nimic nu se trimite înainte să verificați.';
+    return 'Alegeți ce poate citi Endurain din $store și trimite la serverul dvs. Nimic nu se trimite până când nu porniți un import sau nu activați importul automat.';
   }
 
   @override
@@ -2830,11 +2830,15 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Faze, puls în repaus, HRV, oxigen în sânge, respirație și temperatura pielii din timpul nopții';
+      'Faze, ritm cardiac, puls în repaus, HRV, oxigen în sânge, respirație și temperatura pielii din timpul nopții';
 
   @override
   String get healthDataWeightDescription =>
       'Cu grăsimea corporală, când este măsurată';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Cu grăsimea corporală și apa corporală, când sunt măsurate';
 
   @override
   String get healthDataHowFarBack => 'Cât de departe în urmă';

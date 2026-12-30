@@ -39,8 +39,8 @@ void main() {
       'stepTotals': HealthDailyDataChannelContract.stepTotals,
       'heartRates': HealthDailyDataChannelContract.heartRates,
       'earliestSampleStart': HealthDailyDataChannelContract.earliestSampleStart,
-      'readableHistoryStart':
-          HealthDailyDataChannelContract.readableHistoryStart,
+      'readableHistoryStarts':
+          HealthDailyDataChannelContract.readableHistoryStarts,
     });
     expect(fixture['keys'], {
       'startDay': HealthDailyDataChannelContract.keyStartDay,
@@ -116,7 +116,7 @@ void main() {
     expect(calls, isEmpty);
   });
 
-  test('reads where the data and the readable history begin', () async {
+  test('reads where the data begins', () async {
     final start = DateTime.utc(2024, 2, 1);
     reply(() => start.millisecondsSinceEpoch);
 
@@ -127,13 +127,26 @@ void main() {
       }),
       start,
     );
-    expect(await dailyData.readableHistoryStart(), start);
     expect(calls.first.arguments, {
       'kinds': ['steps', 'sleep'],
     });
 
     reply(() => null);
-    expect(await dailyData.readableHistoryStart(), isNull);
+    expect(
+      await dailyData.earliestSampleStart({HealthMetricKind.steps}),
+      isNull,
+    );
+  });
+
+  test('reads where the readable history of each kind begins', () async {
+    final start = DateTime.utc(2024, 2, 1);
+    reply(() => {'sleep': start.millisecondsSinceEpoch});
+    expect(await dailyData.readableHistoryStarts(), {
+      HealthMetricKind.sleep: start,
+    });
+
+    reply(() => const <String, int>{});
+    expect(await dailyData.readableHistoryStarts(), isEmpty);
   });
 
   test('fails like the health plugin', () async {

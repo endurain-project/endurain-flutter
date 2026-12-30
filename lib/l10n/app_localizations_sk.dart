@@ -2804,7 +2804,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String healthDataSetupIntro(String store) {
-    return 'Vyberte, čo môže Endurain čítať z $store a odosielať na váš server. Nič sa neodošle, kým to neskontrolujete.';
+    return 'Vyberte, čo môže Endurain čítať z $store a odosielať na váš server. Nič sa neodošle, kým nespustíte import alebo nezapnete automatický import.';
   }
 
   @override
@@ -2815,11 +2815,15 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get healthDataSleepDescription =>
-      'Fázy, pokojová tepová frekvencia, HRV, okysličenie krvi, dýchanie a teplota pokožky počas noci';
+      'Fázy, tepová frekvencia, pokojová tepová frekvencia, HRV, okysličenie krvi, dýchanie a teplota pokožky počas noci';
 
   @override
   String get healthDataWeightDescription =>
       'Spolu s telesným tukom, ak bol zmeraný';
+
+  @override
+  String get healthDataWeightDescriptionAndroid =>
+      'Spolu s telesným tukom a vodou v tele, ak boli zmerané';
 
   @override
   String get healthDataHowFarBack => 'Ako ďaleko dozadu';

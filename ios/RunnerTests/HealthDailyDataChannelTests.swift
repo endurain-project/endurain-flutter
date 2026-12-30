@@ -47,7 +47,7 @@ final class HealthDailyDataChannelTests: XCTestCase {
         HealthDailyDataChannel.stepTotalsMethod,
         HealthDailyDataChannel.heartRatesMethod,
         HealthDailyDataChannel.earliestSampleStartMethod,
-        HealthDailyDataChannel.readableHistoryStartMethod,
+        HealthDailyDataChannel.readableHistoryStartsMethod,
       ])
     XCTAssertEqual(
       Set(keys.values),
@@ -107,13 +107,21 @@ final class HealthDailyDataChannelTests: XCTestCase {
     XCTAssertTrue(none is NSNull)
   }
 
-  func testTheReadableHistoryStartsAtTheLatestLimit() async {
-    let unlimited = await call("readableHistoryStart", [:])
-    store.historyStarts = [Date(timeIntervalSince1970: 1), Date(timeIntervalSince1970: 2)]
-    let limited = await call("readableHistoryStart", [:])
+  func testTheReadableHistoryOfEachKindStartsAtItsOwnLimit() async throws {
+    let unlimited = await call("readableHistoryStarts", [:])
+    store.historyStarts = [
+      HKQuantityType(.stepCount): Date(timeIntervalSince1970: 1),
+      HKCategoryType(.sleepAnalysis): Date(timeIntervalSince1970: 2),
+      // What is read along with a kind limits none.
+      HKQuantityType(.restingHeartRate): Date(timeIntervalSince1970: 3),
+    ]
+    let limited = await call("readableHistoryStarts", [:])
 
-    XCTAssertTrue(unlimited is NSNull)
-    assertMilliseconds(limited, 2000)
+    XCTAssertEqual((unlimited as? [String: Any])?.count, 0)
+    let starts = try XCTUnwrap(limited as? [String: Any])
+    XCTAssertEqual(Set(starts.keys), ["steps", "sleep"])
+    assertMilliseconds(starts["steps"], 1000)
+    assertMilliseconds(starts["sleep"], 2000)
   }
 
   func testMalformedArgumentsAreRefused() async {
@@ -157,7 +165,7 @@ private final class FakeDailyDataStore: HealthDailyDataStore, @unchecked Sendabl
   var stepsAsked: (start: Date, end: Date)?
   var heartRates: [String: HealthNightHeartRate] = [:]
   var earliest: [HKSampleType: Date] = [:]
-  var historyStarts: [Date] = []
+  var historyStarts: [HKObjectType: Date] = [:]
   var failure: Error?
 
   func stepTotals(from start: Date, through end: Date) async throws -> [Date: Int] {
@@ -172,5 +180,5 @@ private final class FakeDailyDataStore: HealthDailyDataStore, @unchecked Sendabl
 
   func earliestSampleStart(of type: HKSampleType) async throws -> Date? { earliest[type] }
 
-  func readableHistoryStarts() async throws -> [Date] { historyStarts }
+  func readableHistoryStarts() async throws -> [HKObjectType: Date] { historyStarts }
 }
