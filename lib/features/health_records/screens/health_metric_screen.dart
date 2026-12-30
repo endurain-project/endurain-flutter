@@ -13,12 +13,12 @@ import 'package:endurain/features/health_records/widgets/health_metric_actions.d
 import 'package:endurain/features/health_records/widgets/health_metric_format.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_label.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_view.dart';
+import 'package:endurain/features/health_records/widgets/health_page.dart';
 import 'package:endurain/features/health_records/widgets/health_screen_frame.dart';
 import 'package:endurain/features/health_records/widgets/health_sheets.dart';
 import 'package:endurain/features/health_records/widgets/health_source_label.dart';
 import 'package:endurain/features/health_records/widgets/reload_when_shown.dart';
 import 'package:endurain/l10n/app_localizations.dart';
-import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:endurain/shared/state/health_value_formatter_scope.dart';
 import 'package:endurain/shared/state/owned_controllers.dart';
 import 'package:flutter/widgets.dart';
@@ -99,16 +99,17 @@ class _HealthMetricScreenState extends State<HealthMetricScreen>
 
   void _openNight(SleepRecord night, {required int otherSources}) {
     unawaited(
-      adaptivePush<void>(
+      pushHealthPage(
         context,
+        widget.repositories,
         (context) => HealthNightScreen(
           repositories: widget.repositories,
           source: _controller.source(night.sourceId),
-          otherSources: otherSources,
           now: widget.now,
           createController: () => HealthNightController(
             night: night,
-            readNight: widget.repositories.records.night,
+            otherSources: otherSources,
+            repository: widget.repositories.records,
           ),
         ),
       ),

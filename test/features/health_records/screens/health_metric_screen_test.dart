@@ -6,6 +6,7 @@ import 'package:endurain/features/health_records/screens/health_night_screen.dar
 import 'package:endurain/features/health_records/widgets/health_chart.dart';
 import 'package:endurain/features/health_records/widgets/health_day_sheet.dart';
 import 'package:endurain/features/health_records/widgets/health_target_sheet.dart';
+import 'package:endurain/features/health_records/widgets/sleep_sheet.dart';
 import 'package:endurain/features/health_records/widgets/sleep_stage_chart.dart';
 import 'package:endurain/l10n/app_localizations_en.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
@@ -149,10 +150,8 @@ void main() {
     expect(find.text(l10n.healthWeeklyAverages), findsOne);
     expect(find.text(l10n.healthBestWeek), findsOne);
     expect(find.text(l10n.healthDaysOnTarget), findsNothing);
-    expect(
-      find.text(l10n.healthAveragePerDay('Jan 1, 2024 – Dec 29')),
-      findsOne,
-    );
+    // The weeks count alike, whatever days they have.
+    expect(find.text(l10n.healthAverageOver('Jan 1, 2024 – Dec 29')), findsOne);
   });
 
   testWidgets('weight: the latest value, the change and the body', (
@@ -343,6 +342,47 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(HealthDaySheet), findsNothing);
+    expect(find.byType(HealthNightScreen), findsNothing);
+    expect(find.byType(HealthMetricScreen), findsOne);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('what is left of the day of a deleted night can be seen to '
+      'before its page closes', (tester) async {
+    server.answers['GET /health/sleep/chart'] = chartJson({
+      '2026-12-29': 21060,
+    });
+    server.answers['GET /health/sleep/days'] = pageJson([
+      dayJson('2026-12-29', [nightJson(), nightJson(id: 'night-2')]),
+    ]);
+    server.answers['GET /health/sleep/night-1'] = nightJson();
+    server.answers['DELETE /health/sleep/night-1'] = (_) {
+      server.answers.remove('GET /health/sleep/night-1');
+      server.answers['GET /health/sleep/days'] = pageJson([
+        dayJson('2026-12-29', [nightJson(id: 'night-2')]),
+      ]);
+      return http.Response('', 204);
+    };
+    await open(tester, HealthMetric.sleep);
+    await tester.tap(find.text(l10n.healthToday));
+    await tester.pumpAndSettle();
+    final source = find.text('Endurain Mobile');
+    await tester.ensureVisible(source);
+    await tester.tap(source);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.delete_outline).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.healthDelete));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HealthDaySheet), findsOne);
+    await tester.tap(find.text(l10n.healthLogMetric(l10n.healthMetricSleep)));
+    await tester.pumpAndSettle();
+    expect(find.byType(SleepSheet), findsOne);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SleepSheet), findsNothing);
     expect(find.byType(HealthNightScreen), findsNothing);
     expect(find.byType(HealthMetricScreen), findsOne);
     expect(tester.takeException(), isNull);

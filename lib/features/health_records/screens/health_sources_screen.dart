@@ -11,6 +11,7 @@ import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/widgets/health_load_state.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_label.dart';
+import 'package:endurain/features/health_records/widgets/health_page.dart';
 import 'package:endurain/features/health_records/widgets/health_source_label.dart';
 import 'package:endurain/features/health_records/widgets/health_source_name_sheet.dart';
 import 'package:endurain/features/health_records/widgets/health_source_order_list.dart';
@@ -31,8 +32,9 @@ class HealthSourcesScreen extends StatefulWidget {
     BuildContext context,
     HealthRepositories repositories, {
     HealthMetric metric = HealthMetric.steps,
-  }) => adaptivePush<void>(
+  }) => pushHealthPage(
     context,
+    repositories,
     (_) => HealthSourcesScreen(
       createController: () => HealthSourcesController(
         repository: repositories.sources,
@@ -135,8 +137,9 @@ class _HealthSourcesScreenState extends State<HealthSourcesScreen>
     if (sources.isEmpty) {
       return [AdaptiveEmptyStateText(message: l10n.healthNoRecords)];
     }
+    final isOrderRead = _controller.ordered.isNotEmpty;
     return [
-      if (_controller.error != null) const HealthRefreshNotice(),
+      if (_controller.error != null && isOrderRead) const HealthRefreshNotice(),
       Text(
         l10n.healthSourcesOrderNote,
         style: Theme.of(context).textTheme.bodyMedium,
@@ -151,13 +154,16 @@ class _HealthSourcesScreenState extends State<HealthSourcesScreen>
         onChanged: _setMetric,
       ),
       gap,
-      if (_controller.ordered.isEmpty && _controller.error == null)
-        const HealthLoadState(error: null, onRetry: null)
+      if (isOrderRead)
+        AbsorbPointer(
+          absorbing: _isSaving,
+          child: HealthSourceOrderList(
+            sources: _controller.ordered,
+            onMove: _controller.move,
+          ),
+        )
       else
-        HealthSourceOrderList(
-          sources: _controller.ordered,
-          onMove: _controller.move,
-        ),
+        HealthLoadState(error: _controller.error, onRetry: _controller.load),
       gap,
       AdaptiveButton(
         label: l10n.healthSaveOrder,

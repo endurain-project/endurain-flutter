@@ -56,7 +56,7 @@ void main() {
     expect([for (final r in controller.records) r.id], ['own', 'imported']);
     expect((controller.ownEntry! as StepsRecord).steps, 9000);
     expect(controller.source('source-phone')!.appId, 'com.endurain.endurain');
-    expect(controller.firstDay, CalendarDay(2026, 11, 30));
+    expect(controller.firstDay, CalendarDay(2026, 11, 29));
   });
 
   test('an account that sees everything has no first day', () async {

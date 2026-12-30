@@ -3,6 +3,7 @@ import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/health_records/controllers/health_overview_controller.dart';
 import 'package:endurain/features/health_records/screens/fasting_screen.dart';
 import 'package:endurain/features/health_records/screens/health_metric_screen.dart';
+import 'package:endurain/features/health_records/screens/health_night_screen.dart';
 import 'package:endurain/features/health_records/screens/health_records_screen.dart';
 import 'package:endurain/features/health_records/screens/health_sources_screen.dart';
 import 'package:endurain/features/health_records/services/health_overview_service.dart';
@@ -219,10 +220,12 @@ void main() {
       'fasting': fastJson(start: start.toIso8601String()),
       'targets': targetsJson({'fasting_seconds': 57600}),
     });
-    server.answers['GET /health/fasting/active'] = fastJson(
-      start: start.toIso8601String(),
-      values: {'target_duration_seconds': 72000},
-    );
+    server.answers['GET /health/fasting'] = pageJson([
+      fastJson(
+        start: start.toIso8601String(),
+        values: {'target_duration_seconds': 72000},
+      ),
+    ]);
     await tester.pumpWidget(screen());
     await tester.pumpAndSettle();
 
@@ -234,6 +237,54 @@ void main() {
     await tester.tap(card(l10n.healthMetricFasting));
     await tester.pumpAndSettle();
     expect(find.byType(FastingScreen), findsOne);
+  });
+
+  testWidgets('the last fast is told, and leads to the fasts, for someone who '
+      'only fasts', (tester) async {
+    server.answers['GET /health/fasting'] = pageJson([
+      fastJson(
+        start: '2026-12-29T10:00:00Z',
+        status: 'completed',
+        duration: 57600,
+      ),
+    ]);
+    await tester.pumpWidget(screen());
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.healthEmptyTitle), findsNothing);
+    expect(inCard(l10n.healthMetricFasting, find.text('16 h')), findsOne);
+    expect(
+      inCard(
+        l10n.healthMetricFasting,
+        find.text('${l10n.healthLastFast} \u00b7 ${l10n.healthToday}'),
+      ),
+      findsOne,
+    );
+  });
+
+  testWidgets('the pages of an account close when it signs out', (
+    tester,
+  ) async {
+    useTallPhone(tester);
+    serveADay();
+    server.answers['GET /health/sleep/days'] = pageJson([
+      dayJson('2026-12-29', [nightJson()]),
+    ]);
+    server.answers['GET /health/sleep/night-1'] = nightJson();
+    await tester.pumpWidget(screen());
+    await tester.pumpAndSettle();
+    await tester.tap(card(l10n.healthMetricSleep));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Endurain Mobile'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HealthNightScreen), findsOne);
+
+    server.accountChanges.notifyListeners();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HealthNightScreen, skipOffstage: false), findsNothing);
+    expect(find.byType(HealthMetricScreen, skipOffstage: false), findsNothing);
+    expect(card(l10n.healthMetricSleep), findsOne);
   });
 
   testWidgets('two panes show a metric beside the cards', (tester) async {

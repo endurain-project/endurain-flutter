@@ -124,6 +124,30 @@ void main() {
     expect(controller.hasUnsavedOrder, isTrue);
   });
 
+  test('a source renamed elsewhere keeps an order that is not saved', () async {
+    server.answers['PATCH /health/data-sources/phone'] = jsonResponse({
+      'detail': 'stale',
+    }, status: 412);
+    final controller = create();
+    await controller.load();
+    controller.move(2, 0);
+    server.answers['GET /health/data-sources'] = pageJson([
+      sourceJson(id: 'phone', values: {'name': 'Theirs'}),
+      sourceJson(id: 'manual', kind: 'manual'),
+      sourceJson(id: 'garmin', kind: 'provider'),
+      sourceJson(id: 'new'),
+    ]);
+
+    await expectLater(
+      controller.rename('phone', 'Mine'),
+      throwsA(isA<AppException>()),
+    );
+
+    expect(order(controller), ['phone', 'manual', 'garmin', 'new']);
+    expect(controller.ordered.first.name, 'Theirs');
+    expect(controller.hasUnsavedOrder, isTrue);
+  });
+
   test('an empty name gives the own one back', () async {
     server.answers['PATCH /health/data-sources/phone'] = <String, Object?>{};
     final controller = create();

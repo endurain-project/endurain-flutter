@@ -145,6 +145,18 @@ void main() {
     expect(controller.isLoading, isFalse);
   });
 
+  test('the days the server shows come before today', () async {
+    // A week is today and the six days before it.
+    server.answers['GET /profile/limits'] = {'health_detail_days': 6};
+    final controller = create();
+    await controller.load();
+    expect(controller.limitedToDays, isNull);
+
+    server.answers['GET /profile/limits'] = {'health_detail_days': 5};
+    await controller.load();
+    expect(controller.limitedToDays, 5);
+  });
+
   test('tells when the server shows fewer days than asked', () async {
     server.answers['GET /profile/limits'] = {'health_detail_days': 30};
     final controller = create();

@@ -85,4 +85,34 @@ void main() {
     expect(metric.editable(155.2055), '155.21');
     expect(formatter(MeasurementSystem.metric, 'pt').editable(70.4), '70,4');
   });
+
+  test('a typed number is read with either decimal separator', () {
+    final german = formatter(MeasurementSystem.metric, 'de');
+    final french = formatter(MeasurementSystem.metric, 'fr');
+    for (final (values, typed, number) in [
+      (metric, ' 70.4 ', 70.4),
+      (metric, '70,4', 70.4),
+      (metric, '0,125', 0.125),
+      (metric, '70.125', 70.125),
+      (metric, '1250', 1250),
+      (metric, '5.', 5),
+      (metric, '.5', 0.5),
+      // Between thousands.
+      (metric, '1,250', 1250),
+      (metric, '1,250.5', 1250.5),
+      (metric, '1.250,5', 1250.5),
+      (metric, '1,250,000', 1250000),
+      (german, '1.250', 1250),
+      (german, '1,250', 1.25),
+      // Neither a thousands separator nor the decimal one there.
+      (french, '1.250', null),
+      (metric, '1,25,0', null),
+      (metric, '12,5.5', null),
+      (metric, '1.2.3', null),
+      (metric, ',', null),
+      (metric, '', null),
+    ]) {
+      expect(values.parse(typed), number, reason: typed);
+    }
+  });
 }

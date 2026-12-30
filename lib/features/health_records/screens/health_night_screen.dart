@@ -5,6 +5,7 @@ import 'package:endurain/features/health_records/controllers/health_night_contro
 import 'package:endurain/features/health_records/models/health_data_source.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/models/health_record.dart';
+import 'package:endurain/features/health_records/models/night_clock.dart';
 import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/screens/health_sources_screen.dart';
 import 'package:endurain/features/health_records/widgets/health_load_state.dart';
@@ -31,7 +32,6 @@ class HealthNightScreen extends StatefulWidget {
     required this.createController,
     required this.repositories,
     this.source,
-    this.otherSources = 0,
     this.now = DateTime.now,
   });
 
@@ -40,9 +40,6 @@ class HealthNightScreen extends StatefulWidget {
 
   /// Where the night comes from, or `null` when that is not known.
   final HealthDataSource? source;
-
-  /// How many other sources have a record of the night.
-  final int otherSources;
   final DateTime Function() now;
 
   @override
@@ -52,6 +49,7 @@ class HealthNightScreen extends StatefulWidget {
 class _HealthNightScreenState extends State<HealthNightScreen>
     with OwnedControllers, ReloadWhenShown {
   late final HealthNightController _controller;
+  bool _showsSources = false;
 
   @override
   void initState() {
@@ -65,21 +63,35 @@ class _HealthNightScreenState extends State<HealthNightScreen>
   @override
   Future<void> reload() async {
     await _controller.load();
-    if (_controller.isGone && mounted) Navigator.pop(context);
+    _leaveWhenGone();
+  }
+
+  /// Closes the page of a night that was deleted, but not from under the sheet
+  /// it was deleted on, where there may be more of the day to see to.
+  void _leaveWhenGone() {
+    if (!mounted || !_controller.isGone || _showsSources) return;
+    final route = ModalRoute.of(context)!;
+    route.isCurrent
+        ? Navigator.pop(context)
+        : Navigator.removeRoute(context, route);
   }
 
   /// Shows the records of the night, where it can be changed and deleted.
-  Future<void> _openSources() =>
-      HealthSheets(widget.repositories, now: widget.now).showDay(
+  Future<void> _openSources() async {
+    _showsSources = true;
+    await HealthSheets(widget.repositories, now: widget.now).showDay(
+      context,
+      HealthMetric.sleep,
+      _controller.night.day,
+      onOrderSources: () => HealthSourcesScreen.open(
         context,
-        HealthMetric.sleep,
-        _controller.night.day,
-        onOrderSources: () => HealthSourcesScreen.open(
-          context,
-          widget.repositories,
-          metric: HealthMetric.sleep,
-        ),
-      );
+        widget.repositories,
+        metric: HealthMetric.sleep,
+      ),
+    );
+    _showsSources = false;
+    _leaveWhenGone();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +115,8 @@ class _HealthNightScreenState extends State<HealthNightScreen>
   List<Widget> _content(BuildContext context, SleepRecord night) {
     final l10n = AppLocalizations.of(context)!;
     final source = widget.source;
+    final clock = NightClock.of(night);
+    final time = DateFormat.jm(l10n.localeName);
     const gap = SizedBox(height: UIConstants.paddingMedium);
     return [
       if (_controller.error != null) const HealthRefreshNotice(),
@@ -117,7 +131,7 @@ class _HealthNightScreenState extends State<HealthNightScreen>
                 const SizedBox(height: UIConstants.paddingStandard),
                 SleepStageChart(
                   stages: night.stages,
-                  clock: (instant) => _clock(l10n, night, instant),
+                  clock: (instant) => time.format(clock.at(instant)),
                 ),
               ] else if (night.hasStages && _controller.isLoading)
                 const Center(child: AdaptiveLoadingIndicator()),
@@ -138,8 +152,8 @@ class _HealthNightScreenState extends State<HealthNightScreen>
         children: [
           AdaptiveListTile(
             title: source?.localizedLabel(l10n) ?? l10n.healthSources,
-            subtitle: widget.otherSources > 0
-                ? l10n.healthMoreSources(widget.otherSources)
+            subtitle: _controller.otherSources > 0
+                ? l10n.healthMoreSources(_controller.otherSources)
                 : null,
             onTap: _openSources,
           ),
@@ -185,16 +199,5 @@ class _HealthNightScreenState extends State<HealthNightScreen>
         ],
       ),
     );
-  }
-
-  static String _clock(
-    AppLocalizations l10n,
-    SleepRecord night,
-    DateTime instant,
-  ) {
-    final offset = night.clockOffset;
-    return DateFormat.jm(
-      l10n.localeName,
-    ).format(offset == null ? instant.toLocal() : instant.toUtc().add(offset));
   }
 }

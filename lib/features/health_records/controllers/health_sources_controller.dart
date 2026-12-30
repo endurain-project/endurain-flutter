@@ -57,7 +57,8 @@ class HealthSourcesController extends SafeNotifier {
     await load();
   }
 
-  /// Reads everything again. Never throws: a failure is told by [error].
+  /// Reads everything again. An order that is not saved stays unless the
+  /// server has another one by now. Never throws: a failure is told by [error].
   Future<void> load() async {
     final generation = ++_generation;
     _error = null;
@@ -71,10 +72,16 @@ class HealthSourcesController extends SafeNotifier {
         _repository.order(_metric).then((read) => order = read),
       ]);
       if (generation != _generation) return;
+      final previous = _order;
       _sources = sources;
       _order = order;
-      _ordered = order.applyTo(sources);
-      _hasUnsavedOrder = false;
+      _hasUnsavedOrder &= order.version == previous?.version;
+      _ordered = _hasUnsavedOrder
+          ? HealthSourceOrder(
+              version: order.version,
+              sourceIds: [for (final source in _ordered) source.id],
+            ).applyTo(sources)
+          : order.applyTo(sources);
     } catch (caught) {
       error = AppException.from(
         caught,
@@ -104,6 +111,7 @@ class HealthSourcesController extends SafeNotifier {
     await _reloadingWhenChanged(
       () => _repository.saveOrder(_metric, order, _ordered),
     );
+    _hasUnsavedOrder = false;
     await load();
   }
 

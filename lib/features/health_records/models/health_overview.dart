@@ -12,7 +12,7 @@ class HealthOverview {
     required this.trends,
     required this.recoveryMetrics,
     required this.isEmpty,
-    this.activeFast,
+    this.latestFast,
   });
 
   final HealthDashboard dashboard;
@@ -29,6 +29,7 @@ class HealthOverview {
   /// Whether the user has no health data at all.
   final bool isEmpty;
 
-  /// The fast in progress, with the target the user started it with.
-  final FastingSession? activeFast;
+  /// The fast in progress, or else the one before it. A [FastingSession],
+  /// which has a target of its own, unless the fasts could not be read.
+  final FastingSummary? latestFast;
 }

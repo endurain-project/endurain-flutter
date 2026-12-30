@@ -40,13 +40,19 @@ class _WaterSheetState extends State<WaterSheet> with OwnedControllers {
     HealthQuantity.volume,
     context.healthValues,
   );
+
+  /// What was added with the buttons, before the total was typed over.
   double _added = 0;
   bool _isTyping = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = registerController(null, widget.createController);
+    _controller = registerController(
+      null,
+      widget.createController,
+      onChanged: _fillIn,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) => _controller.load());
   }
 
@@ -62,22 +68,30 @@ class _WaterSheetState extends State<WaterSheet> with OwnedControllers {
     _ => 0,
   };
 
-  double get _total => _isTyping ? _typed.number ?? 0 : _before + _added;
+  bool get _hasTyped => _isTyping && _typed.isChanged;
+
+  double get _total => _hasTyped ? _typed.number ?? 0 : _before + _added;
 
   void _add(double milliliters) => setState(() {
-    if (_isTyping) {
+    if (_hasTyped) {
       _typed.fill(_total + milliliters);
     } else {
       _added += milliliters;
+      _fillIn();
     }
   });
 
-  void _startTyping() {
-    final total = _total;
-    setState(() {
-      _isTyping = true;
-      if (total > 0) _typed.fill(total);
-    });
+  void _startTyping() => setState(() {
+    _isTyping = true;
+    _fillIn();
+  });
+
+  /// Puts the total in the field. What the user typed there stays, also when
+  /// it is for another day than the one they started with.
+  void _fillIn() {
+    if (!_isTyping || !_controller.isLoaded) return;
+    final total = _before + _added;
+    _typed.update(total > 0 ? total : null);
   }
 
   Map<String, Object?> _values() => {'amount_ml': _total};

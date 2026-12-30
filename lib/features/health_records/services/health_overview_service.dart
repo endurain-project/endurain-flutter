@@ -1,6 +1,5 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/calendar_day.dart';
-import 'package:endurain/features/health_records/models/fasting_session.dart';
 import 'package:endurain/features/health_records/models/health_chart_series.dart';
 import 'package:endurain/features/health_records/models/health_dashboard.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
@@ -35,7 +34,7 @@ class HealthOverviewService {
     final today = dashboard.day ?? CalendarDay.ofLocal(_now());
     final targets = dashboard.targets;
 
-    final (trendList, activeFast) = await (
+    final (trendList, fasts) = await (
       Future.wait([
         for (final metric in _recovery) _trend(metric, HealthRange.week, today),
         // Few people weigh themselves every day.
@@ -46,9 +45,7 @@ class HealthOverviewService {
         if (targets?.waterMl == null)
           _trend(HealthMetric.water, HealthRange.week, today),
       ]),
-      dashboard.fasting?.isInProgress ?? false
-          ? _orNull(_repository.activeFast)
-          : Future<FastingSession?>.value(),
+      _orNull(() => _repository.fasts(pageSize: 1)),
     ).wait;
     final trends = {for (final (metric, series) in trendList) metric: ?series};
 
@@ -57,12 +54,12 @@ class HealthOverviewService {
       dashboard: dashboard,
       today: today,
       trends: trends,
-      activeFast: activeFast,
+      latestFast: fasts?.items.firstOrNull ?? dashboard.fasting,
       recoveryMetrics: [
         for (final metric in _recovery)
           if (history.contains(metric)) metric,
       ],
-      isEmpty: dashboard.isEmpty && history.isEmpty,
+      isEmpty: dashboard.isEmpty && history.isEmpty && fasts?.total == 0,
     );
   }
 

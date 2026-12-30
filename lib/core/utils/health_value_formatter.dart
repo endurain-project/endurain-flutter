@@ -132,6 +132,39 @@ class HealthValueFormatter {
             ..maximumFractionDigits = 2)
           .format(value);
 
+  /// The number in [typed], or `null` when it is none or can be read in two
+  /// ways. Both `.` and `,` work as the decimal separator, since the keyboard
+  /// has the phone's, which may not be the app's. Between thousands they are
+  /// read as the language does: `1,250` is a thousand and more in English.
+  double? parse(String typed) {
+    final text = typed.trim();
+    final last = text.lastIndexOf(_separator);
+    if (last < 0) return double.tryParse(text);
+    final mark = text[last];
+    final head = text.substring(0, last);
+    final tail = text.substring(last + 1);
+    if (!head.contains(_separator)) {
+      final symbols = NumberFormat.decimalPattern(_l10n.localeName).symbols;
+      if (mark == symbols.DECIMAL_SEP || !_thousands.hasMatch(text)) {
+        return double.tryParse(tail.isEmpty ? head : '$head.$tail');
+      }
+      return mark == symbols.GROUP_SEP ? double.tryParse('$head$tail') : null;
+    }
+    // With more than one, those before the last can only be for thousands.
+    if (_thousands.hasMatch(text)) {
+      return double.tryParse(text.replaceAll(mark, ''));
+    }
+    if (head.contains(mark) || !_thousands.hasMatch(head)) return null;
+    return double.tryParse('${head.replaceAll(_separator, '')}.$tail');
+  }
+
+  static final RegExp _separator = RegExp('[.,]');
+
+  /// Digits in groups of three with the same mark between them.
+  static final RegExp _thousands = RegExp(
+    r'^[1-9]\d{0,2}([.,])\d{3}(\1\d{3})*$',
+  );
+
   /// [format]s [value] with a plus or a minus, and with neither when it shows
   /// as zero.
   static String _signed(double value, String Function(double) format) {

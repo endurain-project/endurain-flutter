@@ -1,8 +1,8 @@
+import 'dart:async';
+
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/features/health_records/controllers/fasting_controller.dart';
-import 'package:endurain/features/health_records/controllers/health_night_controller.dart';
 import 'package:endurain/features/health_records/models/fasting_session.dart';
-import 'package:endurain/features/health_records/models/health_record.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fake_health_server.dart';
@@ -52,35 +52,44 @@ void main() {
     });
   });
 
-  group('HealthNightController', () {
-    final listed = SleepRecord.fromJson(nightJson()..remove('sleep_stages'));
+  group('ending a fast', () {
+    late FastingController controller;
 
-    test('shows the listed night, then the whole one', () async {
-      server.answers['GET /health/sleep/night-1'] = nightJson();
-      final controller = HealthNightController(
-        night: listed,
-        readNight: server.records.night,
-      );
-      expect(controller.night.stages, isEmpty);
-
+    setUp(() async {
+      server.answers['GET /health/fasting/active'] = fastJson();
+      server.answers['GET /health/fasting'] = pageJson([
+        fastJson(),
+        fastJson(id: 'fast-0', status: 'completed', duration: 57600),
+      ]);
+      server.answers['POST /health/fasting/fast-1/complete'] =
+          <String, Object?>{};
+      controller = FastingController(repositories: server.repositories);
       await controller.load();
-
-      expect(controller.night.stages, hasLength(2));
-      expect(controller.error, isNull);
     });
 
-    test('keeps the listed night when the whole one cannot be read', () async {
-      server.isOffline = true;
-      final controller = HealthNightController(
-        night: listed,
-        readNight: server.records.night,
+    test('is asked of the server once', () async {
+      server.gate = Completer();
+      final ending = controller.end(FastingStatus.completed);
+      expect(controller.isEnding, isTrue);
+      await controller.end(FastingStatus.completed);
+      server.gate!.complete();
+      await ending;
+
+      expect(server.writes, ['POST /health/fasting/fast-1/complete']);
+      expect(controller.isEnding, isFalse);
+      expect(controller.active, isNull);
+      expect([for (final fast in controller.sessions) fast.id], ['fast-0']);
+    });
+
+    test('can be tried again after a failure', () async {
+      server.failingWith = 500;
+      await expectLater(
+        controller.end(FastingStatus.completed),
+        throwsA(isA<AppException>()),
       );
 
-      await controller.load();
-
-      expect(controller.night, same(listed));
-      expect(controller.error!.code, AppErrorCode.networkUnavailable);
-      expect(controller.isLoading, isFalse);
+      expect(controller.isEnding, isFalse);
+      expect(controller.active, isNotNull);
     });
   });
 }

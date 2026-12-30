@@ -381,6 +381,70 @@ void main() {
     expect(lastWrite(), {'date': '2026-12-29', 'amount_ml': 1230.0});
   });
 
+  testWidgets('a total of water not typed over is that of the day', (
+    tester,
+  ) async {
+    server.answers['GET /health/water/days'] = (http.Request request) {
+      final day = request.url.queryParameters['start_date']!;
+      return pageJson([
+        dayJson(day, [
+          recordJson({'amount_ml': day == '2026-12-29' ? 1250.0 : 700.0}),
+        ]),
+      ]);
+    };
+    await log(tester, HealthMetric.water);
+    await tap(tester, l10n.healthEnterTotal);
+    expect(find.text('1250'), findsOne);
+
+    await tap(tester, l10n.healthToday);
+    await tap(tester, '28');
+    await tap(tester, l10n.ok);
+    expect(find.text('700'), findsOne);
+
+    await tap(tester, '+250');
+    await tap(tester, l10n.healthSaveValue('950 ml'));
+    expect(lastWrite(), {'date': '2026-12-28', 'amount_ml': 950.0});
+  });
+
+  testWidgets('a total of water in ounces is saved only once changed', (
+    tester,
+  ) async {
+    useDeviceLocale(const Locale('en', 'US'));
+    serveDay('water', [
+      own({'amount_ml': 1250.0}),
+    ]);
+    await log(tester, HealthMetric.water);
+    await tap(tester, l10n.healthEnterTotal);
+    AdaptiveButton save() => tester.widget(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is AdaptiveButton &&
+            widget.label == l10n.healthSaveValue('42.3 fl oz'),
+      ),
+    );
+    expect(save().onPressed, isNull);
+
+    await tester.enterText(
+      field(l10n.healthFieldUnit(l10n.healthWaterTotal, 'fl oz')),
+      '42.3',
+    );
+    await tester.pumpAndSettle();
+    expect(save().onPressed, isNotNull);
+  });
+
+  testWidgets('thousands may be typed with a separator', (tester) async {
+    await log(tester, HealthMetric.water);
+    await tap(tester, l10n.healthEnterTotal);
+    await tester.enterText(
+      field(l10n.healthFieldUnit(l10n.healthWaterTotal, 'ml')),
+      '1,250',
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, l10n.healthSaveValue('1,250 ml'));
+
+    expect(lastWrite(), {'date': '2026-12-29', 'amount_ml': 1250.0});
+  });
+
   testWidgets('an entry made elsewhere keeps what was typed', (tester) async {
     server.answers['POST /health/steps'] = jsonResponse(
       conflictJson(),
@@ -453,6 +517,43 @@ void main() {
     expect(server.writes, isEmpty);
   });
 
+  testWidgets('a night the clock changed in is as long as it was', (
+    tester,
+  ) async {
+    // Sydney, where that night's clock went from two to three.
+    serveDay('sleep', [
+      nightJson(
+        id: 'own',
+        source: 'manual',
+        values: {
+          'sleep_start_time_gmt': '2026-10-03T13:00:00Z',
+          'sleep_end_time_gmt': '2026-10-03T20:00:00Z',
+          'sleep_start_time_local': '2026-10-03T23:00:00',
+          'sleep_end_time_local': '2026-10-04T07:00:00',
+          'total_sleep_seconds': 7 * 3600,
+          'deep_sleep_seconds': null,
+          'light_sleep_seconds': null,
+          'rem_sleep_seconds': null,
+          'awake_sleep_seconds': null,
+        },
+      ),
+    ]);
+    await show(
+      tester,
+      (context, sheets) => sheets.log(
+        context,
+        HealthMetric.sleep,
+        day: CalendarDay(2026, 10, 4),
+      ),
+    );
+    await tester.enterText(
+      durationField(l10n.healthTimeAsleep, l10n.healthMinutes),
+      '30',
+    );
+    await tap(tester, l10n.save);
+    expect(find.text(l10n.healthSleepTooLong), findsOne);
+  });
+
   testWidgets('a fast that ended keeps its order of times', (tester) async {
     server.answers['PATCH /health/fasting/fast-1'] = <String, Object?>{};
     final fast = FastingSession.fromJson(
@@ -480,6 +581,27 @@ void main() {
       'target_duration_seconds': 45000,
       'status': 'broken',
     });
+  });
+
+  testWidgets('a cancelled fast that is to count needs its end', (
+    tester,
+  ) async {
+    server.answers['PATCH /health/fasting/fast-1'] = <String, Object?>{};
+    final fast = FastingSession.fromJson(
+      fastJson(start: '2026-12-27T20:00:00Z', status: 'cancelled'),
+    );
+    await show(tester, (context, sheets) => sheets.editFast(context, fast));
+    await tester.enterText(field(l10n.healthNotes), 'ill');
+    await tap(tester, l10n.healthFastResult);
+    await tap(tester, l10n.healthFastStatusCompleted);
+    await tap(tester, l10n.save);
+    expect(find.text(l10n.healthFieldRequired), findsOne);
+    expect(server.writes, isEmpty);
+
+    await tap(tester, l10n.healthFastResult);
+    await tap(tester, l10n.healthFastStatusCancelled);
+    await tap(tester, l10n.save);
+    expect(lastWrite(), {'notes': 'ill'});
   });
 
   testWidgets('a bowel movement loses its type again', (tester) async {

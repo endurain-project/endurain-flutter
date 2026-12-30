@@ -28,9 +28,14 @@ class FastingActiveCard extends StatelessWidget {
   final int? usualTargetSeconds;
   final VoidCallback onEdit;
 
-  /// Ends the fast with a result.
-  final ValueChanged<FastingStatus> onEnd;
+  /// Ends the fast with a result; `null` while that is on its way.
+  final ValueChanged<FastingStatus>? onEnd;
   final DateTime Function() now;
+
+  VoidCallback? _ending(FastingStatus status) => switch (onEnd) {
+    final onEnd? => () => onEnd(status),
+    null => null,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -110,19 +115,19 @@ class FastingActiveCard extends StatelessWidget {
                   AdaptiveButton(
                     label: l10n.healthCompleteFast,
                     expand: true,
-                    onPressed: () => onEnd(FastingStatus.completed),
+                    onPressed: _ending(FastingStatus.completed),
                   )
                 else
                   AdaptiveButton(
                     label: l10n.healthBreakFast,
                     expand: true,
-                    onPressed: () => onEnd(FastingStatus.broken),
+                    onPressed: _ending(FastingStatus.broken),
                   ),
                 AdaptiveButton(
                   label: l10n.healthCancelFast,
                   variant: AdaptiveButtonVariant.secondary,
                   expand: true,
-                  onPressed: () => onEnd(FastingStatus.cancelled),
+                  onPressed: _ending(FastingStatus.cancelled),
                 ),
               ],
             );

@@ -1,5 +1,6 @@
 import 'package:endurain/features/health_records/controllers/health_day_controller.dart';
 import 'package:endurain/features/health_records/models/health_record.dart';
+import 'package:endurain/features/health_records/models/night_clock.dart';
 import 'package:endurain/features/health_records/widgets/health_day_form.dart';
 import 'package:endurain/features/health_records/widgets/health_form_fields.dart';
 import 'package:endurain/features/health_records/widgets/health_input.dart';
@@ -135,26 +136,23 @@ class _SleepSheetState extends State<SleepSheet> with OwnedControllers {
     return sameDay.isBefore(end) ? sameDay : _clock(start, days: -1);
   }
 
-  /// The instant [clock] showed where the person slept: as far from UTC as the
-  /// entry says, or else the phone.
-  DateTime _instant(DateTime clock) => switch (_own?.clockOffset) {
-    final offset? => clock.subtract(offset),
-    null => DateTime(
-      clock.year,
-      clock.month,
-      clock.day,
-      clock.hour,
-      clock.minute,
-    ).toUtc(),
+  DateTime? get _startInstant => switch (_startClock) {
+    final start? => NightClock.of(_own).startInstant(start),
+    null => null,
+  };
+
+  DateTime? get _endInstant => switch (_endClock) {
+    final end? => NightClock.of(_own).endInstant(end),
+    null => null,
   };
 
   /// From falling asleep to waking up, in seconds.
   int? get _span {
-    final start = _startClock;
-    final end = _endClock;
+    final start = _startInstant;
+    final end = _endInstant;
     return start == null || end == null
         ? null
-        : _instant(end).difference(_instant(start)).inSeconds;
+        : end.difference(start).inSeconds;
   }
 
   int? get _spanAsleep {
@@ -182,8 +180,8 @@ class _SleepSheetState extends State<SleepSheet> with OwnedControllers {
     if (_start.isChanged || _end.isChanged) ...{
       _start.name: _start.value,
       _end.name: _end.value,
-      'sleep_start_time_gmt': _instant(_startClock!).toIso8601String(),
-      'sleep_end_time_gmt': _instant(_endClock!).toIso8601String(),
+      'sleep_start_time_gmt': _startInstant!.toIso8601String(),
+      'sleep_end_time_gmt': _endInstant!.toIso8601String(),
     },
     ...changedHealthValues(_measured),
   };
@@ -213,8 +211,8 @@ class _SleepSheetState extends State<SleepSheet> with OwnedControllers {
           _own != null && _start.picked == null && _end.picked == null;
       return isOptional ? null : l10n.healthFieldRequired;
     }
-    final end = _endClock;
-    return time == _end && end != null && _instant(end).isAfter(widget.now())
+    final end = _endInstant;
+    return time == _end && end != null && end.isAfter(widget.now())
         ? l10n.healthTimeInFuture
         : null;
   }

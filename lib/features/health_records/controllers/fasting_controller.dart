@@ -20,6 +20,7 @@ class FastingController extends SafeNotifier {
   AppException? _error;
   bool _isLoading = false;
   bool _isLoadingMore = false;
+  bool _isEnding = false;
 
   /// Counts the loads, so only the latest one says what is shown.
   int _generation = 0;
@@ -38,6 +39,9 @@ class FastingController extends SafeNotifier {
   bool get hasMore => _nextPage != null;
   bool get isLoading => _isLoading;
   bool get isLoadingMore => _isLoadingMore;
+
+  /// Whether the fast in progress is being ended.
+  bool get isEnding => _isEnding;
 
   /// Why the last load failed. What was read before it is still there.
   AppException? get error => _error;
@@ -83,12 +87,23 @@ class FastingController extends SafeNotifier {
   /// since.
   Future<void> end(FastingStatus status) async {
     final active = _active;
-    if (active == null) return;
+    if (active == null || _isEnding) return;
+    _isEnding = true;
+    notify();
     try {
       await _repositories.log.endFast(active, status, endedAt: _now());
+      // What it became is read again after every change.
+      _active = null;
+      _sessions = [
+        for (final session in _sessions)
+          if (session.id != active.id) session,
+      ];
     } on AppException catch (error) {
       if (error.code == AppErrorCode.healthEntryChanged) await load();
       rethrow;
+    } finally {
+      _isEnding = false;
+      notify();
     }
   }
 

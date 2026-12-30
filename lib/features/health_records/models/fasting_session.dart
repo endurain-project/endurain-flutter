@@ -41,7 +41,8 @@ enum FastingType {
       values.where((type) => type.wireName == value).firstOrNull;
 }
 
-/// What the dashboard says of the fast in progress, or of the latest one.
+/// How long a fast lasts, which is what the dashboard says of the one in
+/// progress.
 class FastingSummary {
   const FastingSummary({
     required this.startedAt,

@@ -75,12 +75,14 @@ class HealthMetricController<T> extends SafeNotifier {
   /// The source with [id], or `null` when it is not known.
   HealthDataSource? source(String id) => _sourcesById[id];
 
-  /// How many days back the server shows, when that cuts the range short;
-  /// otherwise `null`.
+  /// How many days before today the server shows, when that cuts the range
+  /// short; otherwise `null`.
   int? get limitedToDays {
     final served = _detailDays;
     final asked = _range.days;
-    return served != null && (asked == null || asked > served) ? served : null;
+    return served != null && (asked == null || asked > served + 1)
+        ? served
+        : null;
   }
 
   /// Shows [range] instead.

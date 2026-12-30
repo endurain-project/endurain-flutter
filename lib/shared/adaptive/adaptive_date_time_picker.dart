@@ -42,8 +42,8 @@ Future<DateTime?> showAdaptiveDatePicker({
 }
 
 /// Asks for a day and a time from [first] to [last], to the minute. A time
-/// outside of them becomes the nearest one inside. Resolves to `null` when
-/// dismissed.
+/// outside of them becomes the nearest one inside. Resolves to [initial], with
+/// its seconds, when its minute is picked, and to `null` when dismissed.
 Future<DateTime?> showAdaptiveDateTimePicker({
   required BuildContext context,
   required String title,
@@ -83,11 +83,11 @@ Future<DateTime?> showAdaptiveDateTimePicker({
     confirmLabel: confirmLabel,
   );
   if (time == null) return null;
-  return _within(
-    DateTime(day.year, day.month, day.day, time.hour, time.minute),
-    first,
-    last,
-  );
+  final picked = DateTime(day.year, day.month, day.day, time.hour, time.minute);
+  final sinceMinute = initial.difference(picked);
+  final isInitial =
+      !sinceMinute.isNegative && sinceMinute < const Duration(minutes: 1);
+  return _within(isInitial ? initial : picked, first, last);
 }
 
 /// Asks for a time of day. Resolves to `null` when dismissed.

@@ -1,7 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
+import 'package:endurain/core/models/calendar_day.dart';
 import 'package:endurain/core/utils/health_day_labels.dart';
 import 'package:endurain/core/utils/health_value_formatter.dart';
+import 'package:endurain/features/health_records/models/fasting_session.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/models/health_overview.dart';
 import 'package:endurain/features/health_records/models/health_range.dart';
@@ -91,7 +93,7 @@ class HealthOverviewCards extends StatelessWidget {
               HealthMetric.water,
               overview.dashboard.waterMl,
             ),
-            _fastingCard(l10n, values),
+            _fastingCard(context, l10n, values),
             _bowelMovementsCard(l10n, values),
           ],
         ),
@@ -220,8 +222,12 @@ class HealthOverviewCards extends StatelessWidget {
     );
   }
 
-  Widget _fastingCard(AppLocalizations l10n, HealthValueFormatter values) {
-    final fast = overview.dashboard.fasting;
+  Widget _fastingCard(
+    BuildContext context,
+    AppLocalizations l10n,
+    HealthValueFormatter values,
+  ) {
+    final fast = overview.latestFast;
     if (fast == null) {
       return _card(
         l10n,
@@ -235,11 +241,17 @@ class HealthOverviewCards extends StatelessWidget {
         l10n,
         HealthMetric.fasting,
         value: values.duration(fast.secondsAt(fast.startedAt)),
-        caption: l10n.healthLastFast,
+        caption: [
+          l10n.healthLastFast,
+          HealthDayLabels.of(
+            context,
+            overview.today,
+          ).day(CalendarDay.ofLocal(fast.startedAt)),
+        ].join(' \u00b7 '),
       );
     }
     final target =
-        overview.activeFast?.targetSeconds ??
+        (fast is FastingSession ? fast.targetSeconds : null) ??
         overview.dashboard.targets?.fastingSeconds;
     return RunningClock(
       isRunning: true,

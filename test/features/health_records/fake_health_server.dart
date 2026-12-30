@@ -7,6 +7,7 @@ import 'package:endurain/features/health_records/repositories/health_records_cha
 import 'package:endurain/features/health_records/repositories/health_records_repository.dart';
 import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/repositories/health_sources_repository.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../../helpers/signed_in_api_client.dart';
@@ -35,7 +36,11 @@ class FakeHealthServer {
     sources: HealthSourcesRepository(apiClient: api, changes: _changes),
     log: HealthLogRepository(apiClient: api, changes: _changes),
     changes: _changes,
+    accountChanges: accountChanges,
   );
+
+  /// Notified when another account signs in.
+  final ChangeNotifier accountChanges = ChangeNotifier();
 
   final HealthRecordsChanges _changes = HealthRecordsChanges();
 

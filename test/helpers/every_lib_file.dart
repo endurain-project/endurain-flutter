@@ -374,6 +374,7 @@ export 'package:endurain/features/health_records/models/health_range.dart';
 export 'package:endurain/features/health_records/models/health_record.dart';
 export 'package:endurain/features/health_records/models/health_source_order.dart';
 export 'package:endurain/features/health_records/models/health_targets.dart';
+export 'package:endurain/features/health_records/models/night_clock.dart';
 export 'package:endurain/features/health_records/repositories/health_log_repository.dart';
 export 'package:endurain/features/health_records/repositories/health_metric_endpoint.dart';
 export 'package:endurain/features/health_records/repositories/health_records_changes.dart';
@@ -414,6 +415,7 @@ export 'package:endurain/features/health_records/widgets/health_metric_stats.dar
 export 'package:endurain/features/health_records/widgets/health_metric_view.dart';
 export 'package:endurain/features/health_records/widgets/health_night_measurements.dart';
 export 'package:endurain/features/health_records/widgets/health_overview_cards.dart';
+export 'package:endurain/features/health_records/widgets/health_page.dart';
 export 'package:endurain/features/health_records/widgets/health_progress_bar.dart';
 export 'package:endurain/features/health_records/widgets/health_range_picker.dart';
 export 'package:endurain/features/health_records/widgets/health_screen_frame.dart';

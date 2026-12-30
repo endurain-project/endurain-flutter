@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:endurain/core/utils/platform_utils.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/screens/health_sources_screen.dart';
@@ -154,6 +156,37 @@ void main() {
     await open(tester);
 
     expect(find.text(l10n.healthNoRecords), findsOne);
+  });
+
+  testWidgets('an order that cannot be read can be tried again', (
+    tester,
+  ) async {
+    await open(tester);
+    server.isOffline = true;
+    await tester.tap(find.text(l10n.healthMetricSleep));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.healthLoadFailedTitle), findsOne);
+
+    server.isOffline = false;
+    await tester.tap(find.text(l10n.tryAgain));
+    await tester.pumpAndSettle();
+    expect(find.text('3. Oura'), findsOne);
+  });
+
+  testWidgets('the order stays put while it is saved', (tester) async {
+    server.answers['PUT /health/data-sources/priorities/water'] =
+        <String, Object?>{};
+    await open(tester);
+    await drag(tester);
+    final gate = server.gate = Completer<void>();
+    await tester.tap(find.text(l10n.healthSaveOrder));
+    await tester.pump();
+
+    await drag(tester);
+    expect(find.text('1. Oura'), findsOne);
+
+    gate.complete();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('reads again after a failure', (tester) async {

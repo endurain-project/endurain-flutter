@@ -70,7 +70,7 @@ class HealthDashboard {
   final double? waterMl;
   final int? bowelMovements;
 
-  /// The fast in progress, or else the latest one.
+  /// The fast in progress.
   final FastingSummary? fasting;
   final HealthTargets? targets;
 

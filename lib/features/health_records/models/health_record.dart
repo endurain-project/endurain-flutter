@@ -242,21 +242,4 @@ class SleepRecord extends HealthRecord {
   /// Oldest first; empty in the lists.
   final List<SleepStage> stages;
   final bool hasStages;
-
-  /// Every zone's offset is a multiple of this.
-  static const int _offsetStepMinutes = 15;
-
-  /// What to add to an instant to get the clock where the person slept, which
-  /// may be another time zone than the phone's; `null` when the night does not
-  /// say.
-  Duration? get clockOffset {
-    final localStart = this.localStart;
-    // The first stage may start a little after the sleep does.
-    final start = startedAt ?? stages.firstOrNull?.start;
-    if (localStart == null || start == null) return null;
-    final minutes = localStart.difference(start).inMinutes;
-    return Duration(
-      minutes: (minutes / _offsetStepMinutes).round() * _offsetStepMinutes,
-    );
-  }
 }

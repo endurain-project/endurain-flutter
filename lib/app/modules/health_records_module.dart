@@ -46,6 +46,7 @@ class HealthRecordsModule {
       endpoints: _infra.endpoints,
     ),
     changes: _changes,
+    accountChanges: _connectionChanges,
   );
 
   /// Builds the tab's controller, which the tab owns.

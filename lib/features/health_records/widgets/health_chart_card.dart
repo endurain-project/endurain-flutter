@@ -71,7 +71,8 @@ class _HealthChartCardState extends State<HealthChartCard> {
       // Where a weight is now says more than its average.
       HealthMetric.weight => (l10n.healthLatest(_dayOf(latest)), latest.value),
       _ => (
-        format.isDailyTotal
+        // The average of weeks or months is not quite that of their days.
+        format.isDailyTotal && series.bucket == HealthChartBucket.day
             ? l10n.healthAveragePerDay(period)
             : l10n.healthAverageOver(period),
         series.average!,

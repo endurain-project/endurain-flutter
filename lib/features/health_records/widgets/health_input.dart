@@ -65,9 +65,7 @@ class HealthNumberInput extends HealthInput {
 
   /// What was typed in the server's unit, or `null` when it is no number.
   double? get number {
-    // Either separator will do: the keyboard has the phone's, which may not
-    // be the app's.
-    final typed = double.tryParse(controller.text.trim().replaceAll(',', '.'));
+    final typed = _values.parse(controller.text);
     return switch (quantity) {
       _ when typed == null => null,
       HealthQuantity.mass => _values.kilograms(typed),

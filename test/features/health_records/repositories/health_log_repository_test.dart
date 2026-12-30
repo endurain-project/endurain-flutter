@@ -69,6 +69,24 @@ void main() {
     expect(keys[4], isNot(keys[0]));
   });
 
+  test('what was deleted since can be logged again', () async {
+    final values = {'date': '2026-12-29', 'steps': 10};
+    server.answers['POST /health/steps'] = <String, Object?>{};
+    server.answers['DELETE /health/steps/a%2Fb'] = http.Response('', 204);
+
+    // The server has it, but its answer got lost.
+    server.failingWith = 502;
+    await expectLater(
+      log.create(HealthMetric.steps, values),
+      throwsA(isA<AppException>()),
+    );
+    server.failingWith = null;
+    await log.delete(HealthMetric.steps, steps);
+    await log.create(HealthMetric.steps, values);
+
+    expect(key(server.requests.last), isNot(key(server.requests.first)));
+  });
+
   test('a request the server refused gets a new key', () async {
     server.answers['POST /health/steps'] = jsonResponse({
       'detail': 'no',

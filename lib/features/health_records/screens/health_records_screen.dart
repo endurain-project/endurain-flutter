@@ -14,6 +14,7 @@ import 'package:endurain/features/health_records/screens/health_sources_screen.d
 import 'package:endurain/features/health_records/widgets/health_load_state.dart';
 import 'package:endurain/features/health_records/widgets/health_message.dart';
 import 'package:endurain/features/health_records/widgets/health_overview_cards.dart';
+import 'package:endurain/features/health_records/widgets/health_page.dart';
 import 'package:endurain/features/health_records/widgets/health_sheets.dart';
 import 'package:endurain/features/health_records/widgets/reload_when_shown.dart';
 import 'package:endurain/l10n/app_localizations.dart';
@@ -295,7 +296,11 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen>
               selected: selected,
               onOpen: selected == null
                   ? (metric) => unawaited(
-                      adaptivePush<void>(context, (_) => _metricScreen(metric)),
+                      pushHealthPage(
+                        context,
+                        widget.repositories,
+                        (_) => _metricScreen(metric),
+                      ),
                     )
                   : (metric) => setState(() => _selected = metric),
               onLog: (metric) => _sheets.log(context, metric),

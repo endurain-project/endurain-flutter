@@ -116,6 +116,31 @@ void main() {
     expect(results, [last]);
   });
 
+  testWidgets('material keeps the seconds of what was not changed', (
+    tester,
+  ) async {
+    final initial = DateTime(2026, 12, 28, 9, 30, 12);
+    final results = await show(
+      tester,
+      (context) => showAdaptiveDateTimePicker(
+        context: context,
+        title: 'When',
+        initial: initial,
+        first: first,
+        last: last,
+        cancelLabel: 'No',
+        confirmLabel: 'Yes',
+      ),
+      isApple: false,
+    );
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text('Yes'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(results, [initial]);
+  });
+
   testWidgets('cupertino has the day and the time on one sheet', (
     tester,
   ) async {

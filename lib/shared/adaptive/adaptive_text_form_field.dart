@@ -70,12 +70,15 @@ class AdaptiveTextFormField extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: UIConstants.paddingSmall),
-            child: Text(
-              label.toUpperCase(),
-              style: colorScheme.textTheme.textStyle.copyWith(
-                color: labelColor,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+            // The field says it, as its name.
+            child: ExcludeSemantics(
+              child: Text(
+                label.toUpperCase(),
+                style: colorScheme.textTheme.textStyle.copyWith(
+                  color: labelColor,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -86,25 +89,28 @@ class AdaptiveTextFormField extends StatelessWidget {
                 color: fieldColor,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: CupertinoTextFormFieldRow(
-                controller: controller,
-                placeholder: placeholder,
-                keyboardType: keyboardType,
-                textInputAction: textInputAction,
-                validator: validator,
-                onFieldSubmitted: onFieldSubmitted,
-                obscureText: obscureText,
-                autofillHints: autofillHints,
-                autocorrect: autocorrect,
-                enableSuggestions: enableSuggestions,
-                autofocus: autofocus,
-                inputFormatters: inputFormatters,
-                maxLines: maxLines,
-                onChanged: onChanged,
-                prefix: prefixIcon,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: UIConstants.paddingStandard,
-                  vertical: UIConstants.paddingMedium,
+              child: Semantics(
+                label: label,
+                child: CupertinoTextFormFieldRow(
+                  controller: controller,
+                  placeholder: placeholder,
+                  keyboardType: keyboardType,
+                  textInputAction: textInputAction,
+                  validator: validator,
+                  onFieldSubmitted: onFieldSubmitted,
+                  obscureText: obscureText,
+                  autofillHints: autofillHints,
+                  autocorrect: autocorrect,
+                  enableSuggestions: enableSuggestions,
+                  autofocus: autofocus,
+                  inputFormatters: inputFormatters,
+                  maxLines: maxLines,
+                  onChanged: onChanged,
+                  prefix: prefixIcon,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: UIConstants.paddingStandard,
+                    vertical: UIConstants.paddingMedium,
+                  ),
                 ),
               ),
             ),

@@ -165,6 +165,10 @@ class _FastSheetState extends State<FastSheet> with OwnedControllers {
   String? _checkEnd(AppLocalizations l10n) {
     final start = _start.picked;
     final end = _end.picked;
+    final counts =
+        _status.picked == FastingStatus.completed ||
+        _status.picked == FastingStatus.broken;
+    if (end == null && counts) return l10n.healthFieldRequired;
     return start != null && end != null && !end.isAfter(start)
         ? l10n.healthFastEndBeforeStart
         : null;

@@ -18,6 +18,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The app now requires Endurain server v2027.1 or newer. Signing in to an older server tells you to update it. If you are already signed in to one, a message says so, your recordings stay on the phone, and they upload once the server is updated. A server older than v0.22 must first be updated to v0.22, and finish the upgrade of its data, before it can go to v2027.1.
 
+### Fixed
+
+- On the iPhone, VoiceOver now says the name of a text field, such as "Server URL", when you select it. It only read what was typed or the example text.
+
 ## [v0.15.2+33] - 2026-12-29
 
 ### Added

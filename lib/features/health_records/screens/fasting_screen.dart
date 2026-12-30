@@ -127,7 +127,9 @@ class _FastingScreenState extends State<FastingScreen>
                 now: widget.now,
                 usualTargetSeconds: _controller.targets?.fastingSeconds,
                 onEdit: () => _sheets.editFast(context, active),
-                onEnd: (status) => _end(l10n, status),
+                onEnd: _controller.isEnding
+                    ? null
+                    : (status) => _end(l10n, status),
               ),
       ),
       gap,

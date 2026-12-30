@@ -1,5 +1,6 @@
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/models/calendar_day.dart';
+import 'package:endurain/features/health_records/models/fasting_session.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/services/health_overview_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -122,17 +123,46 @@ void main() {
     expect((await service.load()).isEmpty, isFalse);
   });
 
-  test('reads the fast in progress for its own target', () async {
-    server.answers['GET /health/stats/daily'] = dashboardJson({
-      'fasting': fastJson(),
-    });
-    server.answers['GET /health/fasting/active'] = fastJson(
-      values: {'target_duration_seconds': 72000},
-    );
+  test('has the latest fast, though today says nothing of one that ended, and '
+      'is not empty with only that', () async {
+    server.answers['GET /health/fasting'] = pageJson([
+      fastJson(status: 'completed', duration: 57600),
+    ], total: 9);
 
     final overview = await service.load();
 
-    expect(overview.activeFast!.targetSeconds, 72000);
+    expect(
+      server.log,
+      contains(
+        'GET /health/fasting?interval=all_time&page_number=1&num_records=1',
+      ),
+    );
+    expect(overview.latestFast!.durationSeconds, 57600);
+    expect(overview.isEmpty, isFalse);
+  });
+
+  test('has the target of the fast in progress', () async {
+    server.answers['GET /health/fasting'] = pageJson([
+      fastJson(values: {'target_duration_seconds': 72000}),
+    ]);
+
+    final overview = await service.load();
+
+    expect(
+      overview.latestFast,
+      isA<FastingSession>().having((f) => f.targetSeconds, 'target', 72000),
+    );
+  });
+
+  test('keeps to what today says of a fast when the fasts fail', () async {
+    server.answers['GET /health/stats/daily'] = dashboardJson({
+      'fasting': fastJson(),
+    });
+    server.answers['GET /health/fasting'] = jsonResponse({}, status: 500);
+
+    final overview = await service.load();
+
+    expect(overview.latestFast!.isInProgress, isTrue);
   });
 
   test('a trend that fails is left out and hides nothing', () async {

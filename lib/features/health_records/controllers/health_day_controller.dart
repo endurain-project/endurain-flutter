@@ -38,7 +38,7 @@ class HealthDayController extends SafeNotifier {
 
   /// The first day the server shows, or `null` when it shows them all.
   CalendarDay? get firstDay => switch (_detailDays) {
-    final days? => today.addDays(1 - days),
+    final days? => today.addDays(-days),
     null => null,
   };
 

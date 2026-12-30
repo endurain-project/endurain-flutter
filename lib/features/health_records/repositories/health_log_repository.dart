@@ -82,14 +82,22 @@ class HealthLogRepository {
     ),
   );
 
-  Future<void> delete(HealthMetric metric, HealthEntry entry) => _writing(
-    metric,
-    () => _apiClient.delete(
-      _entryEndpoint(metric, entry),
-      ifMatch: healthEntityTag(entry.version),
-      failureCode: _failure,
-    ),
-  );
+  Future<void> delete(HealthMetric metric, HealthEntry entry) async {
+    await _writing(
+      metric,
+      () => _apiClient.delete(
+        _entryEndpoint(metric, entry),
+        ifMatch: healthEntityTag(entry.version),
+        failureCode: _failure,
+      ),
+    );
+    // It may be what was sent without an answer. The same logged again is then
+    // a new entry, which the server would not make for a key it has seen.
+    _unansweredKeys.removeWhere(
+      (request, _) =>
+          request.startsWith('${metric.recordsEndpoint(_endpoints)} '),
+    );
+  }
 
   /// Ends the fast in progress at [endedAt].
   Future<void> endFast(
