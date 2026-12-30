@@ -156,9 +156,11 @@ final class HealthDailyDataChannel {
         )
     }
 
+    /// `date` as Dart reads it: an integer, since the codec turns a `Double`
+    /// into a Dart `double`, which is no `int`.
     private static func milliseconds(_ date: Date?) -> Any {
         guard let date else { return NSNull() }
-        return (date.timeIntervalSince1970 * 1000).rounded()
+        return Int64((date.timeIntervalSince1970 * 1000).rounded())
     }
 
     private static var invalidArgument: FlutterError {

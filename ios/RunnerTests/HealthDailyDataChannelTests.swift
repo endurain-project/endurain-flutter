@@ -21,6 +21,16 @@ final class HealthDailyDataChannelTests: XCTestCase {
     }
   }
 
+  /// Dart reads an `int`, which Flutter's codec makes only of an integer. A
+  /// cast to `Int64` would not tell: it takes a `Double` of a whole number too.
+  private func assertMilliseconds(
+    _ reply: Any?, _ expected: Int64, file: StaticString = #filePath, line: UInt = #line
+  ) {
+    let encoded = FlutterStandardMessageCodec.sharedInstance().encode(reply)
+    let sent = FlutterStandardMessageCodec.sharedInstance().encode(NSNumber(value: expected))
+    XCTAssertEqual(encoded, sent, "\(String(describing: reply))", file: file, line: line)
+  }
+
   func testTheContractMatchesTheSharedFixture() throws {
     let url = URL(fileURLWithPath: #filePath)
       .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -92,8 +102,8 @@ final class HealthDailyDataChannelTests: XCTestCase {
     let both = await call("earliestSampleStart", ["kinds": ["steps", "weight"]])
     let none = await call("earliestSampleStart", ["kinds": ["water"]])
 
-    XCTAssertEqual(steps as? Double, 5000)
-    XCTAssertEqual(both as? Double, 3000)
+    assertMilliseconds(steps, 5000)
+    assertMilliseconds(both, 3000)
     XCTAssertTrue(none is NSNull)
   }
 
@@ -103,7 +113,7 @@ final class HealthDailyDataChannelTests: XCTestCase {
     let limited = await call("readableHistoryStart", [:])
 
     XCTAssertTrue(unlimited is NSNull)
-    XCTAssertEqual(limited as? Double, 2000)
+    assertMilliseconds(limited, 2000)
   }
 
   func testMalformedArgumentsAreRefused() async {
