@@ -18,8 +18,8 @@
 
     <!-- Health Connect permissions. Only the data types Health sync imports
          and recordings save (Play's Health Connect minimum-scope policy).
-         The app's one access request (HealthConnectAccess) asks for the read
-         and write permissions below except READ_EXERCISE_ROUTES, which Health
+         The workout access request (HealthConnectAccess) asks for these read
+         and the write permissions below except READ_EXERCISE_ROUTES, which Health
          Connect grants only in its own settings or route-request screen.
          - READ_EXERCISE: imported workout sessions.
          - READ_EXERCISE_ROUTES: the GPS route of an imported workout.
@@ -29,6 +29,21 @@
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
     <uses-permission android:name="android.permission.health.READ_EXERCISE_ROUTES" />
+    <!-- The import of daily health data: steps, sleep, weight with body fat and
+         body water, water, and the vital signs of a night. Asked for in a
+         request of their own (HealthConnectAccess.DAILY_READ), together with
+         READ_HEART_RATE, only when the user sets that import up. -->
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_BODY_FAT" />
+    <uses-permission android:name="android.permission.health.READ_BODY_WATER_MASS" />
+    <uses-permission android:name="android.permission.health.READ_HYDRATION" />
+    <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE_VARIABILITY" />
+    <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION" />
+    <uses-permission android:name="android.permission.health.READ_RESPIRATORY_RATE" />
+    <uses-permission android:name="android.permission.health.READ_SKIN_TEMPERATURE" />
     <!-- Reads older than Health Connect's standard 30-day window; a separate
          opt-in, asked for through the `health` plugin, not in the access
          request. -->

@@ -810,7 +810,7 @@
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
   },
-  "unitsSubtitle": "Enote za razdaljo, hitrost in višino",
+  "unitsSubtitle": "Enote za razdaljo, hitrost, višino in težo",
   "@unitsSubtitle": {
     "description": "Units settings entry subtitle - Used in: settings_screen.dart"
   },
@@ -818,11 +818,11 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "Metrične (km)",
+  "unitsMetric": "Metrične (km, kg)",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Imperialne (mi)",
+  "unitsImperial": "Imperialne (mi, lb)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
@@ -960,5 +960,56 @@
   "audioAnnouncementsNoPace": "Ni tempa",
   "audioAnnouncementsPacePerKilometer": "{value} na kilometer",
   "audioAnnouncementsPacePerMile": "{value} na miljo",
-  "audioAnnouncementsSpokenLap": "Krog {lap}. Čas {duration}. Razdalja {distance}. {lapMetric}."
+  "audioAnnouncementsSpokenLap": "Krog {lap}. Čas {duration}. Razdalja {distance}. {lapMetric}.",
+  "errorHealthDataAppIdentityRequired": "Za uvoz zdravstvenih podatkov se znova prijavite.",
+  "errorHealthDataImportFailed": "Zdravstvenih podatkov ni bilo mogoče uvoziti. Poskusite znova.",
+  "errorHealthDataRefused": "Strežnik te vrednosti ni sprejel.",
+  "errorHealthDataSourceLimit": "V vašem računu so že zdravstveni podatki iz toliko aplikacij, kot jih strežnik največ sprejme. Podatkov iz nove aplikacije ni mogoče uvoziti.",
+  "healthDataTitle": "Dnevni zdravstveni podatki",
+  "healthDataSettingsSubtitle": "Uvozite korake, spanje, težo in vodo",
+  "healthDataSetupIntro": "Izberite, kaj sme Endurain brati iz {store} in poslati na vaš strežnik. Nič se ne pošlje, preden tega ne pregledate.",
+  "healthDataTotalPerDay": "Skupaj na dan",
+  "healthDataSleepAndRecovery": "Spanje in regeneracija",
+  "healthDataSleepDescription": "Faze, srčni utrip v mirovanju, HRV, kisik v krvi, dihanje in temperatura kože ponoči",
+  "healthDataWeightDescription": "S telesno maščobo, če je izmerjena",
+  "healthDataHowFarBack": "Kako daleč nazaj",
+  "healthDataRange90Days": "Zadnjih 90 dni",
+  "healthDataSentTo": "Podatki se pošljejo na {server}. Endurain tukaj nikoli ne spreminja vaših podatkov v {store}.",
+  "healthDataContinue": "Nadaljuj",
+  "healthDataAutoSubtitle": "Ko se aplikacija odpre in, če je dovoljeno, v ozadju",
+  "healthDataWhatToImport": "Kaj uvoziti",
+  "healthDataNothingSelected": "Nič ni izbrano",
+  "healthDataCountStepDays": "{count, plural, one {Dan s koraki} two {Dneva s koraki} few {Dnevi s koraki} other {Dni s koraki}}",
+  "healthDataCountNights": "{count, plural, one {Noč spanja} two {Noči spanja} few {Noči spanja} other {Noči spanja}}",
+  "healthDataCountWeights": "{count, plural, one {Meritev teže} two {Meritvi teže} few {Meritve teže} other {Meritev teže}}",
+  "healthDataCountWaterDays": "{count, plural, one {Dan z vnosom vode} two {Dneva z vnosom vode} few {Dnevi z vnosom vode} other {Dni z vnosom vode}}",
+  "healthDataNotImported": "Še neuvoženo",
+  "healthDataStepsValue": "{steps, plural, one {{formatted} korak} two {{formatted} koraka} few {{formatted} koraki} other {{formatted} korakov}}",
+  "healthDataSleepValue": "{duration} spanja",
+  "healthDataWaterValue": "{volume} vode",
+  "healthDataImport": "Uvozi",
+  "healthDataImportFrom": "Uvozi iz {store}",
+  "healthDataImportDays": "{count, plural, one {Uvozi {count} dan} two {Uvozi {count} dneva} few {Uvozi {count} dni} other {Uvozi {count} dni}}",
+  "healthDataImporting": "Uvažanje, dnevi: {done} od {total}",
+  "healthDataStop": "Ustavi",
+  "healthDataStopping": "Ustavljanje…",
+  "healthDataUpToDate": "Vse je uvoženo",
+  "healthDataLastImport": "Zadnji uvoz: {dateTime}",
+  "healthDataNotFinished": "Zadnji uvoz se ni dokončal",
+  "healthDataNoneFound": "V teh dneh ni bilo najdenih zdravstvenih podatkov.",
+  "healthDataAccessMayBeOffIos": "Dostop za Endurain je morda izklopljen. iOS aplikacijam ne pove, kdaj je izklopljen.",
+  "healthDataHowToChangeIos": "Odprite aplikacijo Zdravje, tapnite svojo profilno sliko, nato Aplikacije in storitve ter izberite Endurain. Vklopite podatke, ki jih želite uvoziti.",
+  "healthDataNotAllowed": "Brez dovoljenja v Health Connect: {kinds}",
+  "healthDataHistoryLimitAndroid": "Health Connect deli starejše dni samo, če dovolite »Dostop do preteklih podatkov«.",
+  "healthDataHistoryLimitIos": "Starejši dnevi niso prikazani, ker sme Endurain brati samo vašo nedavno zgodovino v aplikaciji Zdravje. Če jih želite uvoziti, odprite aplikacijo Zdravje, tapnite svojo profilno sliko, nato Aplikacije in storitve, izberite Endurain in mu dovolite branje celotne zgodovine.",
+  "healthDataServerLimit": "Vaš strežnik sprejema zdravstvene podatke od {date} naprej.",
+  "healthDataReadSoFar": "Prikazani so dnevi od {date}. Uvoz zajame celotno obdobje.",
+  "healthDataImportedEmpty": "Uvoženega še ni nič.",
+  "healthDataInstallDescription": "Za uvoz zdravstvenih podatkov je potreben Health Connect. Za nadaljevanje ga namestite ali posodobite.",
+  "healthDataSignInTitle": "Za uvoz se znova prijavite",
+  "healthDataSignInMessage": "Vaš strežnik mora vedeti, katera aplikacija pošilja te podatke. Prijavili ste se, preden mu je Endurain to začel sporočati.",
+  "healthDataSignInKeepsData": "Vaši posnetki in nastavitve ostanejo v tem telefonu.",
+  "healthDataSignInButton": "Znova se prijavite",
+  "healthDataFromTo": "Od {from} do {to}",
+  "healthDataSkinTemperatureChange": "Sprememba temperature kože"
 }

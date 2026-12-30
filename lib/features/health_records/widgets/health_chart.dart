@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/models/calendar_day.dart';
 import 'package:endurain/core/theme/brand_colors.dart';
+import 'package:endurain/core/utils/health_day_labels.dart';
 import 'package:endurain/features/health_records/models/health_chart_series.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/widgets/health_chart_data.dart';
 import 'package:endurain/features/health_records/widgets/health_chart_painter.dart';
 import 'package:endurain/features/health_records/widgets/health_chart_scale.dart';
-import 'package:endurain/features/health_records/widgets/health_day_label.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_format.dart';
 import 'package:material_ui/material_ui.dart';
 

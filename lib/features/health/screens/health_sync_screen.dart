@@ -8,6 +8,7 @@ import 'package:endurain/features/health/controllers/health_sync_controller.dart
 import 'package:endurain/features/health/models/health_authorization_status.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/models/health_sync_state.dart';
+import 'package:endurain/features/health/widgets/health_message_body.dart';
 import 'package:endurain/features/health/widgets/health_sync_available_view.dart';
 import 'package:endurain/features/health/widgets/health_sync_imported_view.dart';
 import 'package:endurain/l10n/app_localizations.dart';
@@ -115,26 +116,14 @@ class _HealthSyncScreenState extends State<HealthSyncScreen>
     AppLocalizations l10n,
     Object error,
   ) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(UIConstants.paddingStandard),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              localizedErrorMessage(error, l10n),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: UIConstants.paddingStandard),
-            AdaptiveButton(
-              label: l10n.activityHistoryRefresh,
-              onPressed: _controller.loadStatus,
-              icon: const AdaptiveIcon(
-                materialIcon: Icons.refresh,
-                cupertinoIcon: CupertinoIcons.refresh,
-              ),
-            ),
-          ],
+    return HealthMessageBody(
+      messages: [localizedErrorMessage(error, l10n)],
+      action: AdaptiveButton(
+        label: l10n.activityHistoryRefresh,
+        onPressed: _controller.loadStatus,
+        icon: const AdaptiveIcon(
+          materialIcon: Icons.refresh,
+          cupertinoIcon: CupertinoIcons.refresh,
         ),
       ),
     );
@@ -142,39 +131,20 @@ class _HealthSyncScreenState extends State<HealthSyncScreen>
 
   // ── SDK unavailable ───────────────────────────────────────────────────────
 
-  Widget _buildUnsupportedBody(AppLocalizations l10n) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(UIConstants.paddingStandard),
-        child: Text(l10n.healthSyncUnsupported, textAlign: TextAlign.center),
-      ),
-    );
-  }
+  Widget _buildUnsupportedBody(AppLocalizations l10n) =>
+      HealthMessageBody(messages: [l10n.healthSyncUnsupported]);
 
   Widget _buildInstallBody(BuildContext context, AppLocalizations l10n) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(UIConstants.paddingStandard),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const AdaptiveIcon(
-              materialIcon: Icons.monitor_heart_outlined,
-              cupertinoIcon: CupertinoIcons.heart,
-              size: 48,
-            ),
-            const SizedBox(height: UIConstants.paddingStandard),
-            Text(
-              l10n.healthSyncInstallProviderDescription,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: UIConstants.paddingStandard),
-            AdaptiveButton(
-              label: l10n.healthSyncInstallProvider,
-              onPressed: () => _controller.installHealthConnect(),
-            ),
-          ],
-        ),
+    return HealthMessageBody(
+      icon: const AdaptiveIcon(
+        materialIcon: Icons.monitor_heart_outlined,
+        cupertinoIcon: CupertinoIcons.heart,
+        size: 48,
+      ),
+      messages: [l10n.healthSyncInstallProviderDescription],
+      action: AdaptiveButton(
+        label: l10n.healthSyncInstallProvider,
+        onPressed: () => _controller.installHealthConnect(),
       ),
     );
   }

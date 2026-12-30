@@ -810,7 +810,7 @@
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
   },
-  "unitsSubtitle": "Attāluma, ātruma un augstuma mērvienības",
+  "unitsSubtitle": "Attāluma, ātruma, augstuma un svara mērvienības",
   "@unitsSubtitle": {
     "description": "Units settings entry subtitle - Used in: settings_screen.dart"
   },
@@ -818,11 +818,11 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "Metriskā (km)",
+  "unitsMetric": "Metriskā (km, kg)",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Imperiālā (mi)",
+  "unitsImperial": "Imperiālā (mi, lb)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
@@ -960,5 +960,56 @@
   "audioAnnouncementsNoPace": "Nav tempa",
   "audioAnnouncementsPacePerKilometer": "{value} uz kilometru",
   "audioAnnouncementsPacePerMile": "{value} uz jūdzi",
-  "audioAnnouncementsSpokenLap": "Aplis {lap}. Laiks {duration}. Attālums {distance}. {lapMetric}."
+  "audioAnnouncementsSpokenLap": "Aplis {lap}. Laiks {duration}. Attālums {distance}. {lapMetric}.",
+  "errorHealthDataAppIdentityRequired": "Piesakieties vēlreiz, lai importētu savus veselības datus.",
+  "errorHealthDataImportFailed": "Nevarēja importēt jūsu veselības datus. Mēģiniet vēlreiz.",
+  "errorHealthDataRefused": "Serveris nepieņēma šo vērtību.",
+  "errorHealthDataSourceLimit": "Jūsu kontā jau ir veselības dati no tik daudzām lietotnēm, cik serveris pieņem. Datus no jaunas lietotnes nevar importēt.",
+  "healthDataTitle": "Ikdienas veselības dati",
+  "healthDataSettingsSubtitle": "Importējiet soļus, miegu, svaru un ūdeni",
+  "healthDataSetupIntro": "Izvēlieties, ko Endurain drīkst lasīt no {store} un sūtīt uz jūsu serveri. Pirms pārskatīšanas nekas netiek nosūtīts.",
+  "healthDataTotalPerDay": "Kopā dienā",
+  "healthDataSleepAndRecovery": "Miegs un atjaunošanās",
+  "healthDataSleepDescription": "Miega stadijas, miera pulss, HRV, asins skābeklis, elpošana un ādas temperatūra naktī",
+  "healthDataWeightDescription": "Kopā ar ķermeņa taukiem, ja tie izmērīti",
+  "healthDataHowFarBack": "Cik tālu pagātnē",
+  "healthDataRange90Days": "Pēdējās 90 dienas",
+  "healthDataSentTo": "Tiek sūtīts uz {server}. Endurain šeit nekad nemaina jūsu {store} datus.",
+  "healthDataContinue": "Turpināt",
+  "healthDataAutoSubtitle": "Atverot lietotni un, ja atļauts, fonā",
+  "healthDataWhatToImport": "Ko importēt",
+  "healthDataNothingSelected": "Nekas nav atlasīts",
+  "healthDataCountStepDays": "{count, plural, zero {Dienu ar soļiem} one {Diena ar soļiem} other {Dienas ar soļiem}}",
+  "healthDataCountNights": "{count, plural, zero {Miega nakšu} one {Miega nakts} other {Miega naktis}}",
+  "healthDataCountWeights": "{count, plural, zero {Svara mērījumu} one {Svara mērījums} other {Svara mērījumi}}",
+  "healthDataCountWaterDays": "{count, plural, zero {Dienu ar ūdeni} one {Diena ar ūdeni} other {Dienas ar ūdeni}}",
+  "healthDataNotImported": "Vēl nav importēts",
+  "healthDataStepsValue": "{steps, plural, zero {{formatted} soļu} one {{formatted} solis} other {{formatted} soļi}}",
+  "healthDataSleepValue": "Miegs: {duration}",
+  "healthDataWaterValue": "Ūdens: {volume}",
+  "healthDataImport": "Importēt",
+  "healthDataImportFrom": "Importēt no {store}",
+  "healthDataImportDays": "{count, plural, zero {Importēt {count} dienu} one {Importēt {count} dienu} other {Importēt {count} dienas}}",
+  "healthDataImporting": "Importē dienas: {done} no {total}",
+  "healthDataStop": "Apturēt",
+  "healthDataStopping": "Notiek apturēšana…",
+  "healthDataUpToDate": "Viss ir aktuāls",
+  "healthDataLastImport": "Pēdējā importēšana: {dateTime}",
+  "healthDataNotFinished": "Pēdējā importēšana netika pabeigta",
+  "healthDataNoneFound": "Šajās dienās veselības dati netika atrasti.",
+  "healthDataAccessMayBeOffIos": "Iespējams, Endurain piekļuve ir izslēgta. iOS lietotnēm to nepaziņo.",
+  "healthDataHowToChangeIos": "Atveriet lietotni Veselība, pieskarieties savam profila attēlam, pēc tam vienumam Lietotnes un pakalpojumi, un atlasiet Endurain. Ieslēdziet datus, kurus vēlaties importēt.",
+  "healthDataNotAllowed": "Nav atļauts lietotnē Health Connect: {kinds}",
+  "healthDataHistoryLimitAndroid": "Health Connect kopīgo vecākas dienas tikai tad, ja atļaujat “Piekļuve iepriekšējiem datiem”.",
+  "healthDataHistoryLimitIos": "Vecākas dienas netiek rādītas, jo Endurain drīkst lasīt tikai jūsu neseno Veselības vēsturi. Lai tās importētu, atveriet lietotni Veselība, pieskarieties savam profila attēlam, pēc tam vienumam Lietotnes un pakalpojumi, atlasiet Endurain un ļaujiet tai lasīt visu jūsu vēsturi.",
+  "healthDataServerLimit": "Jūsu serveris pieņem veselības datus, sākot no {date}.",
+  "healthDataReadSoFar": "Dienas kopš {date}. Importēšana aptver visu periodu.",
+  "healthDataImportedEmpty": "Vēl nekas nav importēts.",
+  "healthDataInstallDescription": "Lai importētu veselības datus, ir nepieciešams Health Connect. Instalējiet vai atjauniniet to, lai turpinātu.",
+  "healthDataSignInTitle": "Piesakieties vēlreiz, lai importētu",
+  "healthDataSignInMessage": "Jūsu serverim jāzina, kura lietotne sūta šos datus. Jūs pierakstījāties, pirms Endurain sāka to norādīt.",
+  "healthDataSignInKeepsData": "Jūsu ieraksti un iestatījumi paliek šajā tālrunī.",
+  "healthDataSignInButton": "Pieteikties vēlreiz",
+  "healthDataFromTo": "No {from} līdz {to}",
+  "healthDataSkinTemperatureChange": "Ādas temperatūras izmaiņas"
 }

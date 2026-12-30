@@ -97,7 +97,7 @@
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Endurain connects to Bluetooth heart rate monitors and other sensors to record your live data during activities.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Endurain reads your workouts and their routes to import them, your heart rate during recordings without saving it twice, and distance and energy burned to show them live on Apple Watch.</string>
+	<string>Endurain reads your workouts and their routes to import them, your heart rate during recordings without saving it twice, and distance and energy burned to show them live on Apple Watch. If you import daily health data, it also reads your steps, sleep, weight, body fat and water, and the vital signs of your nights, to send them to your Endurain server.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Endurain saves the workouts you record to Health, with their route, distance, heart rate and energy burned. During a recording it also starts a temporary workout session to receive live heart rate, which is not saved.</string>
 	<key>NSLocalNetworkUsageDescription</key>

@@ -810,7 +810,7 @@
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
   },
-  "unitsSubtitle": "Mesafe, hız ve yükseklik birimleri",
+  "unitsSubtitle": "Mesafe, hız, yükseklik ve ağırlık birimleri",
   "@unitsSubtitle": {
     "description": "Units settings entry subtitle - Used in: settings_screen.dart"
   },
@@ -818,11 +818,11 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "Metrik (km)",
+  "unitsMetric": "Metrik (km, kg)",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "İngiliz (mi)",
+  "unitsImperial": "İngiliz (mi, lb)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
@@ -960,5 +960,56 @@
   "audioAnnouncementsNoPace": "Tempo yok",
   "audioAnnouncementsPacePerKilometer": "kilometre başına {value}",
   "audioAnnouncementsPacePerMile": "mil başına {value}",
-  "audioAnnouncementsSpokenLap": "Tur {lap}. Süre {duration}. Mesafe {distance}. {lapMetric}."
+  "audioAnnouncementsSpokenLap": "Tur {lap}. Süre {duration}. Mesafe {distance}. {lapMetric}.",
+  "errorHealthDataAppIdentityRequired": "Sağlık verilerinizi içe aktarmak için yeniden oturum açın.",
+  "errorHealthDataImportFailed": "Sağlık verileriniz içe aktarılamadı. Lütfen yeniden deneyin.",
+  "errorHealthDataRefused": "Sunucu bu değeri kabul etmedi.",
+  "errorHealthDataSourceLimit": "Hesabınızda zaten sunucunun kabul ettiği en fazla sayıda uygulamadan sağlık verisi var. Yeni bir uygulamanın verileri içe aktarılamaz.",
+  "healthDataTitle": "Günlük sağlık verileri",
+  "healthDataSettingsSubtitle": "Adım, uyku, kilo ve su verilerini içe aktarın",
+  "healthDataSetupIntro": "Endurain'in {store} kaynağından neleri okuyup sunucunuza gönderebileceğini seçin. Siz incelemeden hiçbir şey gönderilmez.",
+  "healthDataTotalPerDay": "Günlük toplam",
+  "healthDataSleepAndRecovery": "Uyku ve toparlanma",
+  "healthDataSleepDescription": "Gece boyunca uyku evreleri, dinlenme kalp atış hızı, HRV, kan oksijeni, solunum ve cilt sıcaklığı",
+  "healthDataWeightDescription": "Ölçüldüyse vücut yağıyla birlikte",
+  "healthDataHowFarBack": "Ne kadar geriye gidilsin",
+  "healthDataRange90Days": "Son 90 gün",
+  "healthDataSentTo": "{server} sunucusuna gönderilir. Endurain burada {store} verilerinizi asla değiştirmez.",
+  "healthDataContinue": "Devam",
+  "healthDataAutoSubtitle": "Uygulama açıldığında ve izin veriliyorsa arka planda",
+  "healthDataWhatToImport": "İçe aktarılacaklar",
+  "healthDataNothingSelected": "Hiçbir şey seçilmedi",
+  "healthDataCountStepDays": "{count, plural, one {Adım verisi olan gün} other {Adım verisi olan gün}}",
+  "healthDataCountNights": "{count, plural, one {Uyku gecesi} other {Uyku gecesi}}",
+  "healthDataCountWeights": "{count, plural, one {Kilo ölçümü} other {Kilo ölçümü}}",
+  "healthDataCountWaterDays": "{count, plural, one {Su verisi olan gün} other {Su verisi olan gün}}",
+  "healthDataNotImported": "Henüz içe aktarılmayanlar",
+  "healthDataStepsValue": "{steps, plural, one {{formatted} adım} other {{formatted} adım}}",
+  "healthDataSleepValue": "{duration} uyku",
+  "healthDataWaterValue": "{volume} su",
+  "healthDataImport": "İçe aktar",
+  "healthDataImportFrom": "{store} kaynağından içe aktar",
+  "healthDataImportDays": "{count, plural, one {{count} günü içe aktar} other {{count} günü içe aktar}}",
+  "healthDataImporting": "İçe aktarılıyor: {done}/{total} gün",
+  "healthDataStop": "Durdur",
+  "healthDataStopping": "Durduruluyor…",
+  "healthDataUpToDate": "Güncel",
+  "healthDataLastImport": "Son içe aktarma: {dateTime}",
+  "healthDataNotFinished": "Son içe aktarma tamamlanmadı",
+  "healthDataNoneFound": "Bu günlerde sağlık verisi bulunamadı.",
+  "healthDataAccessMayBeOffIos": "Endurain'in erişimi kapalı olabilir. iOS, erişim kapalı olduğunda bunu uygulamalara bildirmez.",
+  "healthDataHowToChangeIos": "Sağlık uygulamasını açın, profil resminize, ardından Uygulamalar ve Hizmetler'e dokunun ve Endurain'i seçin. İçe aktarmak istediğiniz verileri açın.",
+  "healthDataNotAllowed": "Health Connect'te izin verilmedi: {kinds}",
+  "healthDataHistoryLimitAndroid": "Health Connect daha eski günleri yalnızca \"Geçmiş verilere erişim\" izni verirseniz paylaşır.",
+  "healthDataHistoryLimitIos": "Endurain yalnızca Sağlık'taki yakın geçmişinizi okuyabildiği için eski günler gösterilmiyor. Bunları içe aktarmak için Sağlık uygulamasını açın, profil resminize, ardından Uygulamalar ve Hizmetler'e dokunun, Endurain'i seçin ve tüm geçmişinizi okumasına izin verin.",
+  "healthDataServerLimit": "Sunucunuz {date} tarihinden itibaren olan sağlık verilerini kabul ediyor.",
+  "healthDataReadSoFar": "{date} tarihinden itibaren olan günler. İçe aktarma tüm dönemi kapsar.",
+  "healthDataImportedEmpty": "Henüz hiçbir şey içe aktarılmadı.",
+  "healthDataInstallDescription": "Sağlık verilerini içe aktarmak için Health Connect gereklidir. Devam etmek için yükleyin veya güncelleyin.",
+  "healthDataSignInTitle": "İçe aktarmak için yeniden oturum açın",
+  "healthDataSignInMessage": "Sunucunuzun bu verileri hangi uygulamanın gönderdiğini bilmesi gerekiyor. Oturumu, Endurain bunu bildirmeye başlamadan önce açmıştınız.",
+  "healthDataSignInKeepsData": "Kayıtlarınız ve ayarlarınız bu telefonda kalır.",
+  "healthDataSignInButton": "Yeniden oturum aç",
+  "healthDataFromTo": "{from} – {to}",
+  "healthDataSkinTemperatureChange": "Cilt sıcaklığı değişimi"
 }

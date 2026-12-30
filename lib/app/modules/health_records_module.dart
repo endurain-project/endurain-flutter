@@ -26,6 +26,10 @@ class HealthRecordsModule {
 
   final HealthRecordsChanges _changes = HealthRecordsChanges();
 
+  /// Makes the health screens in view read their values again, after an
+  /// import changed them.
+  void announceChanges() => _changes.announce();
+
   late final HealthRepositories repositories = HealthRepositories(
     records: HealthRecordsRepository(
       apiClient: _auth.apiClient,

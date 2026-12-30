@@ -15,6 +15,11 @@ class HealthConnectAccessChannelContract {
   /// Replies the permission status without asking.
   static const String permissionStatus = 'permissionStatus';
 
+  /// Like [requestPermissions] and [permissionStatus], for the second request:
+  /// the permissions the import of daily health data reads with.
+  static const String requestDailyPermissions = 'requestDailyPermissions';
+  static const String dailyPermissionStatus = 'dailyPermissionStatus';
+
   /// The permissions this device's request includes.
   static const String keyRequested = 'requested';
 
@@ -34,32 +39,46 @@ typedef HealthConnectPermissions = ({
   Set<String> granted,
 });
 
-/// The app's Health Connect access request, made natively so one screen asks
-/// for everything at once. `requested` never holds `READ_EXERCISE_ROUTES`:
-/// Health Connect allows it only in its own settings or per route.
+/// A Health Connect access request of the app, made natively so one screen asks
+/// for everything at once.
+///
+/// The default one is for workouts, whose `requested` never holds
+/// `READ_EXERCISE_ROUTES`: Health Connect allows it only in its own settings or
+/// per route. [HealthConnectAccessChannel.daily] is for daily health data.
 class HealthConnectAccessChannel {
   const HealthConnectAccessChannel({
     MethodChannel channel = const MethodChannel(
       HealthConnectAccessChannelContract.channelName,
     ),
-  }) : _channel = channel;
+  }) : _channel = channel,
+       _requestMethod = HealthConnectAccessChannelContract.requestPermissions,
+       _statusMethod = HealthConnectAccessChannelContract.permissionStatus;
+
+  const HealthConnectAccessChannel.daily({
+    MethodChannel channel = const MethodChannel(
+      HealthConnectAccessChannelContract.channelName,
+    ),
+  }) : _channel = channel,
+       _requestMethod =
+           HealthConnectAccessChannelContract.requestDailyPermissions,
+       _statusMethod = HealthConnectAccessChannelContract.dailyPermissionStatus;
 
   final MethodChannel _channel;
+  final String _requestMethod;
+  final String _statusMethod;
 
   /// Throws [AppException] with [AppErrorCode.healthUnavailable] when Health
   /// Connect is not available.
-  Future<HealthConnectPermissions> status() =>
-      _call(HealthConnectAccessChannelContract.permissionStatus);
+  Future<HealthConnectPermissions> status() => _call(_statusMethod);
 
   /// Shows Health Connect's permission screen for what is not granted yet;
   /// Health Connect shows nothing after the user declined twice. While the
-  /// screen is already showing for another caller, replies [status]: that
-  /// request asks for the same set.
+  /// screen is already showing for another caller, replies [status].
   ///
   /// Throws like [status].
   Future<HealthConnectPermissions> request() async {
     try {
-      return await _call(HealthConnectAccessChannelContract.requestPermissions);
+      return await _call(_requestMethod);
     } on AppException catch (e) {
       final cause = e.cause;
       if (cause is PlatformException &&

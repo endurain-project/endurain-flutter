@@ -1,6 +1,6 @@
 import 'package:endurain/core/models/calendar_day.dart';
+import 'package:endurain/core/utils/health_day_labels.dart';
 import 'package:endurain/features/health_records/controllers/health_day_controller.dart';
-import 'package:endurain/features/health_records/widgets/health_day_label.dart';
 import 'package:endurain/features/health_records/widgets/health_form_fields.dart';
 import 'package:endurain/features/health_records/widgets/health_form_sheet.dart';
 import 'package:endurain/features/health_records/widgets/health_load_state.dart';

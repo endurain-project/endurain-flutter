@@ -810,7 +810,7 @@
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
   },
-  "unitsSubtitle": "Eenheden voor afstand, snelheid en hoogte",
+  "unitsSubtitle": "Eenheden voor afstand, snelheid, hoogte en gewicht",
   "@unitsSubtitle": {
     "description": "Units settings entry subtitle - Used in: settings_screen.dart"
   },
@@ -818,11 +818,11 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "Metrisch (km)",
+  "unitsMetric": "Metrisch (km, kg)",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Imperiaal (mi)",
+  "unitsImperial": "Imperiaal (mi, lb)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
@@ -960,5 +960,56 @@
   "audioAnnouncementsNoPace": "Geen tempo",
   "audioAnnouncementsPacePerKilometer": "{value} per kilometer",
   "audioAnnouncementsPacePerMile": "{value} per mijl",
-  "audioAnnouncementsSpokenLap": "Ronde {lap}. Tijd {duration}. Afstand {distance}. {lapMetric}."
+  "audioAnnouncementsSpokenLap": "Ronde {lap}. Tijd {duration}. Afstand {distance}. {lapMetric}.",
+  "errorHealthDataAppIdentityRequired": "Meld je opnieuw aan om je gezondheidsgegevens te importeren.",
+  "errorHealthDataImportFailed": "Je gezondheidsgegevens konden niet worden geïmporteerd. Probeer het opnieuw.",
+  "errorHealthDataRefused": "De server heeft deze waarde niet geaccepteerd.",
+  "errorHealthDataSourceLimit": "Je account heeft al gezondheidsgegevens van het maximale aantal apps dat de server accepteert. Gegevens van een nieuwe app kunnen niet worden geïmporteerd.",
+  "healthDataTitle": "Dagelijkse gezondheidsgegevens",
+  "healthDataSettingsSubtitle": "Stappen, slaap, gewicht en water importeren",
+  "healthDataSetupIntro": "Kies wat Endurain uit {store} mag lezen en naar je server mag sturen. Er wordt niets verzonden voordat je het hebt bekeken.",
+  "healthDataTotalPerDay": "Totaal per dag",
+  "healthDataSleepAndRecovery": "Slaap en herstel",
+  "healthDataSleepDescription": "Fasen, rusthartslag, HRV, bloedzuurstof, ademhaling en huidtemperatuur van de nacht",
+  "healthDataWeightDescription": "Met lichaamsvet, indien gemeten",
+  "healthDataHowFarBack": "Hoe ver terug",
+  "healthDataRange90Days": "Laatste 90 dagen",
+  "healthDataSentTo": "Verzonden naar {server}. Endurain wijzigt hier nooit je gegevens in {store}.",
+  "healthDataContinue": "Doorgaan",
+  "healthDataAutoSubtitle": "Bij het openen van de app en, indien toegestaan, op de achtergrond",
+  "healthDataWhatToImport": "Wat je importeert",
+  "healthDataNothingSelected": "Niets geselecteerd",
+  "healthDataCountStepDays": "{count, plural, one {Dag met stappen} other {Dagen met stappen}}",
+  "healthDataCountNights": "{count, plural, one {Nacht slaap} other {Nachten slaap}}",
+  "healthDataCountWeights": "{count, plural, one {Gewichtsmeting} other {Gewichtsmetingen}}",
+  "healthDataCountWaterDays": "{count, plural, one {Dag met water} other {Dagen met water}}",
+  "healthDataNotImported": "Nog niet geïmporteerd",
+  "healthDataStepsValue": "{steps, plural, one {{formatted} stap} other {{formatted} stappen}}",
+  "healthDataSleepValue": "{duration} slaap",
+  "healthDataWaterValue": "{volume} water",
+  "healthDataImport": "Importeren",
+  "healthDataImportFrom": "Importeren uit {store}",
+  "healthDataImportDays": "{count, plural, one {{count} dag importeren} other {{count} dagen importeren}}",
+  "healthDataImporting": "Importeren: {done} van {total} dagen",
+  "healthDataStop": "Stoppen",
+  "healthDataStopping": "Bezig met stoppen…",
+  "healthDataUpToDate": "Bijgewerkt",
+  "healthDataLastImport": "Laatste import: {dateTime}",
+  "healthDataNotFinished": "De laatste import is niet voltooid",
+  "healthDataNoneFound": "Geen gezondheidsgegevens gevonden in deze dagen.",
+  "healthDataAccessMayBeOffIos": "De toegang van Endurain staat mogelijk uit. iOS laat apps niet weten wanneer dat zo is.",
+  "healthDataHowToChangeIos": "Open de Gezondheid-app, tik op je profielfoto, dan op Apps en services, en selecteer Endurain. Zet de gegevens aan die je wilt importeren.",
+  "healthDataNotAllowed": "Niet toegestaan in Health Connect: {kinds}",
+  "healthDataHistoryLimitAndroid": "Health Connect deelt oudere dagen alleen als je 'Toegang tot eerdere gegevens' toestaat.",
+  "healthDataHistoryLimitIos": "Oudere dagen worden niet getoond omdat Endurain alleen je recente Gezondheid-geschiedenis mag lezen. Om ze te importeren, open je de Gezondheid-app, tik je op je profielfoto, dan op Apps en services, selecteer je Endurain en laat je het je hele geschiedenis lezen.",
+  "healthDataServerLimit": "Je server accepteert gezondheidsgegevens vanaf {date}.",
+  "healthDataReadSoFar": "Dagen sinds {date}. Importeren omvat de hele periode.",
+  "healthDataImportedEmpty": "Nog niets geïmporteerd.",
+  "healthDataInstallDescription": "Voor het importeren van gezondheidsgegevens is Health Connect nodig. Installeer het of werk het bij om door te gaan.",
+  "healthDataSignInTitle": "Meld je opnieuw aan om te importeren",
+  "healthDataSignInMessage": "Je server moet weten welke app deze gegevens verzendt. Je hebt je aangemeld voordat Endurain dit doorgaf.",
+  "healthDataSignInKeepsData": "Je opnames en instellingen blijven op deze telefoon.",
+  "healthDataSignInButton": "Opnieuw aanmelden",
+  "healthDataFromTo": "{from} tot {to}",
+  "healthDataSkinTemperatureChange": "Verandering van huidtemperatuur"
 }

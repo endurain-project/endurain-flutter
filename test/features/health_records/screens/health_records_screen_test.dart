@@ -35,6 +35,8 @@ void main() {
     bool isGuest = false,
     ServerVersion? unsupported,
     VoidCallback? onSignIn,
+    Widget? importTile,
+    AdaptiveButton? importButton,
   }) => AdaptiveApp(
     title: 'Test',
     home: HealthRecordsScreen(
@@ -49,6 +51,8 @@ void main() {
       isGuest: isGuest,
       onSignIn: onSignIn,
       unsupportedServerVersion: unsupported,
+      importTile: importTile,
+      importButton: importButton,
     ),
   );
 
@@ -297,6 +301,33 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.healthEmptyTitle), findsOne);
+  });
+
+  testWidgets('without any data it offers the import first', (tester) async {
+    await tester.pumpWidget(
+      screen(
+        importTile: const Text('import tile'),
+        importButton: AdaptiveButton(label: 'import button', onPressed: () {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.text('import button')).dy,
+      lessThan(tester.getTopLeft(find.text(l10n.healthLogEntry)).dy),
+    );
+    expect(find.text('import tile'), findsNothing);
+  });
+
+  testWidgets('the import comes before the values', (tester) async {
+    serveADay();
+    await tester.pumpWidget(screen(importTile: const Text('import tile')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.text('import tile')).dy,
+      lessThan(tester.getTopLeft(find.text(l10n.healthMetricSleep)).dy),
+    );
   });
 
   testWidgets('offline: says why, and tries again', (tester) async {

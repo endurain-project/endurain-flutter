@@ -2597,16 +2597,17 @@ class AppLocalizationsEl extends AppLocalizations {
   String get unitsTitle => 'Μονάδες';
 
   @override
-  String get unitsSubtitle => 'Μονάδες απόστασης, ταχύτητας και υψομέτρου';
+  String get unitsSubtitle =>
+      'Μονάδες απόστασης, ταχύτητας, υψομέτρου και βάρους';
 
   @override
   String get unitsSystemDefault => 'Σύμφωνα με την περιοχή συσκευής';
 
   @override
-  String get unitsMetric => 'Μετρικές (χλμ)';
+  String get unitsMetric => 'Μετρικές (χλμ, kg)';
 
   @override
-  String get unitsImperial => 'Αυτοκρατορικές (μί)';
+  String get unitsImperial => 'Αυτοκρατορικές (μί, lb)';
 
   @override
   String get errorInsecureRedirectRejected =>
@@ -2790,4 +2791,244 @@ class AppLocalizationsEl extends AppLocalizations {
   ) {
     return 'Γύρος $lap. Χρόνος $duration. Απόσταση $distance. $lapMetric.';
   }
+
+  @override
+  String get errorHealthDataAppIdentityRequired =>
+      'Συνδεθείτε ξανά για να εισαγάγετε τα δεδομένα υγείας σας.';
+
+  @override
+  String get errorHealthDataImportFailed =>
+      'Δεν ήταν δυνατή η εισαγωγή των δεδομένων υγείας σας. Δοκιμάστε ξανά.';
+
+  @override
+  String get errorHealthDataRefused =>
+      'Ο διακομιστής δεν δέχτηκε αυτήν την τιμή.';
+
+  @override
+  String get errorHealthDataSourceLimit =>
+      'Ο λογαριασμός σας έχει ήδη δεδομένα υγείας από τόσες εφαρμογές όσες δέχεται το πολύ ο διακομιστής. Δεν είναι δυνατή η εισαγωγή δεδομένων από νέα εφαρμογή.';
+
+  @override
+  String get healthDataTitle => 'Ημερήσια δεδομένα υγείας';
+
+  @override
+  String get healthDataSettingsSubtitle =>
+      'Εισαγωγή βημάτων, ύπνου, βάρους και νερού';
+
+  @override
+  String healthDataSetupIntro(String store) {
+    return 'Επιλέξτε τι μπορεί να διαβάζει το Endurain από το $store και να στέλνει στον διακομιστή σας. Τίποτα δεν αποστέλλεται πριν το ελέγξετε.';
+  }
+
+  @override
+  String get healthDataTotalPerDay => 'Σύνολο ανά ημέρα';
+
+  @override
+  String get healthDataSleepAndRecovery => 'Ύπνος και αποκατάσταση';
+
+  @override
+  String get healthDataSleepDescription =>
+      'Στάδια, παλμός ηρεμίας, HRV, οξυγόνο αίματος, αναπνοή και θερμοκρασία δέρματος κατά τη νύχτα';
+
+  @override
+  String get healthDataWeightDescription =>
+      'Με το σωματικό λίπος, όταν έχει μετρηθεί';
+
+  @override
+  String get healthDataHowFarBack => 'Πόσο πίσω';
+
+  @override
+  String get healthDataRange90Days => 'Τελευταίες 90 ημέρες';
+
+  @override
+  String healthDataSentTo(String server, String store) {
+    return 'Αποστέλλονται στο $server. Εδώ το Endurain δεν αλλάζει ποτέ τα δεδομένα σας στο $store.';
+  }
+
+  @override
+  String get healthDataContinue => 'Συνέχεια';
+
+  @override
+  String get healthDataAutoSubtitle =>
+      'Όταν ανοίγει η εφαρμογή και, αν επιτρέπεται, στο παρασκήνιο';
+
+  @override
+  String get healthDataWhatToImport => 'Τι θα εισαχθεί';
+
+  @override
+  String get healthDataNothingSelected => 'Δεν έχει επιλεγεί τίποτα';
+
+  @override
+  String healthDataCountStepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ημέρες με βήματα',
+      one: 'Ημέρα με βήματα',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Νύχτες ύπνου',
+      one: 'Νύχτα ύπνου',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Μετρήσεις βάρους',
+      one: 'Μέτρηση βάρους',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWaterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ημέρες με νερό',
+      one: 'Ημέρα με νερό',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDataNotImported => 'Δεν έχουν εισαχθεί ακόμη';
+
+  @override
+  String healthDataStepsValue(int steps, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$formatted βήματα',
+      one: '$formatted βήμα',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataSleepValue(String duration) {
+    return '$duration ύπνου';
+  }
+
+  @override
+  String healthDataWaterValue(String volume) {
+    return '$volume νερό';
+  }
+
+  @override
+  String get healthDataImport => 'Εισαγωγή';
+
+  @override
+  String healthDataImportFrom(String store) {
+    return 'Εισαγωγή από $store';
+  }
+
+  @override
+  String healthDataImportDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Εισαγωγή $count ημερών',
+      one: 'Εισαγωγή $count ημέρας',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataImporting(int done, int total) {
+    return 'Εισαγωγή: $done από $total ημέρες';
+  }
+
+  @override
+  String get healthDataStop => 'Διακοπή';
+
+  @override
+  String get healthDataStopping => 'Γίνεται διακοπή…';
+
+  @override
+  String get healthDataUpToDate => 'Ενημερωμένα';
+
+  @override
+  String healthDataLastImport(String dateTime) {
+    return 'Τελευταία εισαγωγή: $dateTime';
+  }
+
+  @override
+  String get healthDataNotFinished => 'Η τελευταία εισαγωγή δεν ολοκληρώθηκε';
+
+  @override
+  String get healthDataNoneFound =>
+      'Δεν βρέθηκαν δεδομένα υγείας για αυτές τις ημέρες.';
+
+  @override
+  String get healthDataAccessMayBeOffIos =>
+      'Η πρόσβαση του Endurain μπορεί να είναι απενεργοποιημένη. Το iOS δεν ενημερώνει τις εφαρμογές όταν συμβαίνει αυτό.';
+
+  @override
+  String get healthDataHowToChangeIos =>
+      'Ανοίξτε την εφαρμογή Υγεία, πατήστε τη φωτογραφία του προφίλ σας, έπειτα Εφαρμογές και Υπηρεσίες και επιλέξτε Endurain. Ενεργοποιήστε τα δεδομένα που θέλετε να εισαγάγετε.';
+
+  @override
+  String healthDataNotAllowed(String kinds) {
+    return 'Δεν επιτρέπονται στο Health Connect: $kinds';
+  }
+
+  @override
+  String get healthDataHistoryLimitAndroid =>
+      'Το Health Connect κοινοποιεί παλαιότερες ημέρες μόνο αν επιτρέψετε την «Πρόσβαση σε προηγούμενα δεδομένα».';
+
+  @override
+  String get healthDataHistoryLimitIos =>
+      'Οι παλαιότερες ημέρες δεν εμφανίζονται, επειδή το Endurain μπορεί να διαβάζει μόνο το πρόσφατο ιστορικό σας στην Υγεία. Για να τις εισαγάγετε, ανοίξτε την εφαρμογή Υγεία, πατήστε τη φωτογραφία του προφίλ σας, έπειτα Εφαρμογές και Υπηρεσίες, επιλέξτε Endurain και επιτρέψτε του να διαβάζει όλο το ιστορικό σας.';
+
+  @override
+  String healthDataServerLimit(String date) {
+    return 'Ο διακομιστής σας δέχεται δεδομένα υγείας από $date και μετά.';
+  }
+
+  @override
+  String healthDataReadSoFar(String date) {
+    return 'Ημέρες από $date. Η εισαγωγή καλύπτει ολόκληρη την περίοδο.';
+  }
+
+  @override
+  String get healthDataImportedEmpty => 'Δεν έχει εισαχθεί τίποτα ακόμη.';
+
+  @override
+  String get healthDataInstallDescription =>
+      'Για την εισαγωγή δεδομένων υγείας απαιτείται το Health Connect. Εγκαταστήστε ή ενημερώστε το για να συνεχίσετε.';
+
+  @override
+  String get healthDataSignInTitle => 'Συνδεθείτε ξανά για εισαγωγή';
+
+  @override
+  String get healthDataSignInMessage =>
+      'Ο διακομιστής σας πρέπει να γνωρίζει ποια εφαρμογή στέλνει αυτά τα δεδομένα. Συνδεθήκατε προτού το Endurain αρχίσει να του το δηλώνει.';
+
+  @override
+  String get healthDataSignInKeepsData =>
+      'Οι καταγραφές και οι ρυθμίσεις σας παραμένουν σε αυτό το τηλέφωνο.';
+
+  @override
+  String get healthDataSignInButton => 'Νέα σύνδεση';
+
+  @override
+  String healthDataFromTo(String from, String to) {
+    return '$from έως $to';
+  }
+
+  @override
+  String get healthDataSkinTemperatureChange =>
+      'Μεταβολή θερμοκρασίας δέρματος';
 }

@@ -2958,13 +2958,13 @@ abstract class AppLocalizations {
   /// **'Daily habits'**
   String get healthGroupHabits;
 
-  /// Name of the sleep metric - Used in: health_metric_label.dart
+  /// Name of the sleep metric - Used in: health_data_label.dart, health_metric_label.dart
   ///
   /// In en, this message translates to:
   /// **'Sleep'**
   String get healthMetricSleep;
 
-  /// Name of the resting heart rate metric - Used in: health_metric_label.dart, health_night_measurements.dart, sleep_sheet.dart
+  /// Name of the resting heart rate metric - Used in: health_data_day_screen.dart, health_metric_label.dart, health_night_measurements.dart, sleep_sheet.dart
   ///
   /// In en, this message translates to:
   /// **'Resting heart rate'**
@@ -2976,25 +2976,25 @@ abstract class AppLocalizations {
   /// **'Overnight HRV'**
   String get healthMetricOvernightHrv;
 
-  /// Name of the skin temperature measured during sleep - Used in: health_night_measurements.dart, health_overview_cards.dart
+  /// Name of the skin temperature measured during sleep - Used in: health_data_day_screen.dart, health_night_measurements.dart, health_overview_cards.dart
   ///
   /// In en, this message translates to:
   /// **'Skin temperature'**
   String get healthMetricSkinTemperature;
 
-  /// Name of the body weight metric - Used in: health_metric_label.dart, health_values_sheet.dart
+  /// Name of the body weight metric - Used in: health_data_label.dart, health_metric_label.dart, health_values_sheet.dart
   ///
   /// In en, this message translates to:
   /// **'Weight'**
   String get healthMetricWeight;
 
-  /// Name of the steps metric - Used in: health_metric_label.dart, health_values_sheet.dart
+  /// Name of the steps metric - Used in: health_data_label.dart, health_metric_label.dart, health_values_sheet.dart
   ///
   /// In en, this message translates to:
   /// **'Steps'**
   String get healthMetricSteps;
 
-  /// Name of the water intake metric - Used in: health_metric_label.dart
+  /// Name of the water intake metric - Used in: health_data_label.dart, health_metric_label.dart
   ///
   /// In en, this message translates to:
   /// **'Water'**
@@ -3060,13 +3060,13 @@ abstract class AppLocalizations {
   /// **'BMI {value}'**
   String healthBmiValue(String value);
 
-  /// The current day, in place of its date - Used in: health_day_label.dart
+  /// The current day, in place of its date - Used in: health_day_labels.dart
   ///
   /// In en, this message translates to:
   /// **'Today'**
   String get healthToday;
 
-  /// The day before, in place of its date - Used in: health_day_label.dart
+  /// The day before, in place of its date - Used in: health_day_labels.dart
   ///
   /// In en, this message translates to:
   /// **'Yesterday'**
@@ -3192,7 +3192,7 @@ abstract class AppLocalizations {
   /// **'Change'**
   String get healthWeightChange;
 
-  /// Share of the body that is fat - Used in: health_day_sheet.dart, health_metric_stats.dart, health_values_sheet.dart
+  /// Share of the body that is fat - Used in: health_data_day_screen.dart, health_day_sheet.dart, health_metric_stats.dart, health_values_sheet.dart
   ///
   /// In en, this message translates to:
   /// **'Body fat'**
@@ -3354,25 +3354,25 @@ abstract class AppLocalizations {
   /// **'Score {score}, worked out by Endurain'**
   String healthSleepScoreByEndurain(String score);
 
-  /// Stage of a night; keep it short, it labels a row of the chart - Used in: sleep_stage_label.dart
+  /// Stage of a night; keep it short, it labels a row of the chart - Used in: health_data_day_screen.dart, sleep_stage_label.dart
   ///
   /// In en, this message translates to:
   /// **'Awake'**
   String get healthStageAwake;
 
-  /// Stage of a night; keep it short, it labels a row of the chart - Used in: sleep_stage_label.dart
+  /// Stage of a night; keep it short, it labels a row of the chart - Used in: health_data_day_screen.dart, sleep_stage_label.dart
   ///
   /// In en, this message translates to:
   /// **'REM'**
   String get healthStageRem;
 
-  /// Light sleep, a stage of a night; keep it short, it labels a row of the chart - Used in: sleep_stage_label.dart
+  /// Light sleep, a stage of a night; keep it short, it labels a row of the chart - Used in: health_data_day_screen.dart, sleep_stage_label.dart
   ///
   /// In en, this message translates to:
   /// **'Light'**
   String get healthStageLight;
 
-  /// Deep sleep, a stage of a night; keep it short, it labels a row of the chart - Used in: sleep_stage_label.dart
+  /// Deep sleep, a stage of a night; keep it short, it labels a row of the chart - Used in: health_data_day_screen.dart, sleep_stage_label.dart
   ///
   /// In en, this message translates to:
   /// **'Deep'**
@@ -3396,31 +3396,31 @@ abstract class AppLocalizations {
   /// **'During the night'**
   String get healthDuringTheNight;
 
-  /// Average heart rate of a night - Used in: app_screens.dart, health_night_measurements.dart
+  /// Average heart rate of a night - Used in: app_screens.dart, health_data_day_screen.dart, health_night_measurements.dart
   ///
   /// In en, this message translates to:
   /// **'Heart rate'**
   String get healthHeartRate;
 
-  /// Average blood oxygen of a night - Used in: health_night_measurements.dart
+  /// Average blood oxygen of a night - Used in: health_data_day_screen.dart, health_night_measurements.dart
   ///
   /// In en, this message translates to:
   /// **'Blood oxygen'**
   String get healthBloodOxygen;
 
-  /// Average breathing rate of a night - Used in: health_night_measurements.dart
+  /// Average breathing rate of a night - Used in: health_data_day_screen.dart, health_night_measurements.dart
   ///
   /// In en, this message translates to:
   /// **'Breathing'**
   String get healthBreathing;
 
-  /// Heart rate variability of a night, measured as rMSSD - Used in: health_night_measurements.dart
+  /// Heart rate variability of a night, measured as rMSSD - Used in: health_data_day_screen.dart, health_night_measurements.dart
   ///
   /// In en, this message translates to:
   /// **'HRV (rMSSD)'**
   String get healthHrvRmssd;
 
-  /// Heart rate variability of a night, measured as SDNN - Used in: health_night_measurements.dart
+  /// Heart rate variability of a night, measured as SDNN - Used in: health_data_day_screen.dart, health_night_measurements.dart
   ///
   /// In en, this message translates to:
   /// **'HRV (SDNN)'**
@@ -3438,25 +3438,25 @@ abstract class AppLocalizations {
   /// **'Lowest {value}'**
   String healthLowestValue(String value);
 
-  /// Heart rate variability status - Used in: health_night_measurements.dart
+  /// Heart rate variability status - Used in: hrv_status_label.dart
   ///
   /// In en, this message translates to:
   /// **'Balanced'**
   String get healthHrvBalanced;
 
-  /// Heart rate variability status - Used in: health_night_measurements.dart
+  /// Heart rate variability status - Used in: hrv_status_label.dart
   ///
   /// In en, this message translates to:
   /// **'Unbalanced'**
   String get healthHrvUnbalanced;
 
-  /// Heart rate variability status - Used in: health_night_measurements.dart
+  /// Heart rate variability status - Used in: hrv_status_label.dart
   ///
   /// In en, this message translates to:
   /// **'Low'**
   String get healthHrvLow;
 
-  /// Heart rate variability status - Used in: health_night_measurements.dart
+  /// Heart rate variability status - Used in: hrv_status_label.dart
   ///
   /// In en, this message translates to:
   /// **'Poor'**
@@ -3792,7 +3792,7 @@ abstract class AppLocalizations {
   /// **'+{amount}'**
   String healthAddAmount(String amount);
 
-  /// Share of the body that is water - Used in: health_day_sheet.dart, health_values_sheet.dart
+  /// Share of the body that is water - Used in: health_data_day_screen.dart, health_day_sheet.dart, health_values_sheet.dart
   ///
   /// In en, this message translates to:
   /// **'Body water'**
@@ -4467,7 +4467,7 @@ abstract class AppLocalizations {
   /// Units settings entry subtitle - Used in: settings_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Distance, speed, and elevation units'**
+  /// **'Distance, speed, elevation, and weight units'**
   String get unitsSubtitle;
 
   /// Follow-device-region units option - Used in: units_settings_screen.dart
@@ -4479,13 +4479,13 @@ abstract class AppLocalizations {
   /// Metric units option - Used in: units_settings_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Metric (km)'**
+  /// **'Metric (km, kg)'**
   String get unitsMetric;
 
   /// Imperial units option - Used in: units_settings_screen.dart
   ///
   /// In en, this message translates to:
-  /// **'Imperial (mi)'**
+  /// **'Imperial (mi, lb)'**
   String get unitsImperial;
 
   /// Shown when a server redirect would downgrade HTTPS to HTTP - Used in: error_localizations.dart
@@ -4765,6 +4765,312 @@ abstract class AppLocalizations {
     String distance,
     String lapMetric,
   );
+
+  /// Error when the server wants to know which app sends health data and the session does not say - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to import your health data.'**
+  String get errorHealthDataAppIdentityRequired;
+
+  /// Error when daily health data could not be sent - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t import your health data. Please try again.'**
+  String get errorHealthDataImportFailed;
+
+  /// Error of one day's value the server refused - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept this value.'**
+  String get errorHealthDataRefused;
+
+  /// Error when the account has the most sources of health data the server allows - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Your account already has health data from as many apps as the server takes. Data from a new app can\'t be imported.'**
+  String get errorHealthDataSourceLimit;
+
+  /// Title of the screen that imports steps, sleep, weight and water, and of its entry in Settings - Used in: daily_health_data_screen.dart, settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Daily health data'**
+  String get healthDataTitle;
+
+  /// Subtitle of the entry in Settings - Used in: health_data_import_tile.dart, settings_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Import steps, sleep, weight and water'**
+  String get healthDataSettingsSubtitle;
+
+  /// Text above the choices the first time; store is Apple Health or Health Connect - Used in: health_data_setup_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what Endurain may read from {store} and send to your server. Nothing is sent before you review it.'**
+  String healthDataSetupIntro(String store);
+
+  /// What is imported of steps and of water - Used in: health_data_kind_switches.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Total per day'**
+  String get healthDataTotalPerDay;
+
+  /// Switch for importing nights and what was measured during them - Used in: health_data_kind_switches.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep and recovery'**
+  String get healthDataSleepAndRecovery;
+
+  /// What is imported of a night - Used in: health_data_kind_switches.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Stages, resting heart rate, HRV, blood oxygen, breathing and skin temperature of the night'**
+  String get healthDataSleepDescription;
+
+  /// What is imported of weight - Used in: health_data_kind_switches.dart
+  ///
+  /// In en, this message translates to:
+  /// **'With body fat, when measured'**
+  String get healthDataWeightDescription;
+
+  /// Choice of the days to import - Used in: health_data_range_tile.dart
+  ///
+  /// In en, this message translates to:
+  /// **'How far back'**
+  String get healthDataHowFarBack;
+
+  /// Range option - Used in: health_data_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Last 90 days'**
+  String get healthDataRange90Days;
+
+  /// Text below the choices the first time; server is the address of the user's server - Used in: health_data_kinds_screen.dart, health_data_setup_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {server}. Endurain never changes your {store} data here.'**
+  String healthDataSentTo(String server, String store);
+
+  /// Button that asks for access to the health data - Used in: health_data_setup_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get healthDataContinue;
+
+  /// Subtitle of the switch for automatic import - Used in: health_data_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'When the app opens and, if allowed, in the background'**
+  String get healthDataAutoSubtitle;
+
+  /// Entry that opens the switches for steps, sleep, weight and water, and the title of their screen - Used in: health_data_available_view.dart, health_data_kinds_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'What to import'**
+  String get healthDataWhatToImport;
+
+  /// Subtitle when every kind of data is switched off - Used in: health_data_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing selected'**
+  String get healthDataNothingSelected;
+
+  /// Label below the number of days with steps that can be imported; the number is shown above it - Used in: health_data_counts.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Day of steps} other {Days of steps}}'**
+  String healthDataCountStepDays(int count);
+
+  /// Label below the number of nights that can be imported - Used in: health_data_counts.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Night of sleep} other {Nights of sleep}}'**
+  String healthDataCountNights(int count);
+
+  /// Label below the number of weights that can be imported - Used in: health_data_counts.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Weight reading} other {Weight readings}}'**
+  String healthDataCountWeights(int count);
+
+  /// Label below the number of days with water that can be imported - Used in: health_data_counts.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Day of water} other {Days of water}}'**
+  String healthDataCountWaterDays(int count);
+
+  /// Header of the days that can be imported - Used in: health_data_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Not imported yet'**
+  String get healthDataNotImported;
+
+  /// Steps of a day in a line with its other values - Used in: health_data_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{steps, plural, one {{formatted} step} other {{formatted} steps}}'**
+  String healthDataStepsValue(int steps, String formatted);
+
+  /// Sleep of a night in a line with the other values of the day - Used in: health_data_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} sleep'**
+  String healthDataSleepValue(String duration);
+
+  /// Water of a day in a line with its other values - Used in: health_data_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{volume} water'**
+  String healthDataWaterValue(String volume);
+
+  /// Button that imports the chosen days - Used in: health_data_import_bar.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get healthDataImport;
+
+  /// Button of the empty Health tab; store is Apple Health or Health Connect - Used in: app_screens.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Import from {store}'**
+  String healthDataImportFrom(String store);
+
+  /// Button that imports the days listed - Used in: health_data_import_bar.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Import {count} day} other {Import {count} days}}'**
+  String healthDataImportDays(int count);
+
+  /// How far a running import is - Used in: health_data_import_bar.dart, health_data_import_tile.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Importing: {done} of {total} days'**
+  String healthDataImporting(int done, int total);
+
+  /// Button that stops a running import - Used in: health_data_import_bar.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get healthDataStop;
+
+  /// Label of the stop button until the import ends - Used in: health_data_import_bar.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping…'**
+  String get healthDataStopping;
+
+  /// Shown when everything on the phone was imported - Used in: health_data_status_tile.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get healthDataUpToDate;
+
+  /// When the last import finished - Used in: health_data_import_tile.dart, health_data_status_tile.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Last import: {dateTime}'**
+  String healthDataLastImport(String dateTime);
+
+  /// Title above the reason the last import stopped - Used in: health_data_status_tile.dart
+  ///
+  /// In en, this message translates to:
+  /// **'The last import did not finish'**
+  String get healthDataNotFinished;
+
+  /// Shown when the phone returned nothing for the chosen days - Used in: health_data_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'No health data found in these days.'**
+  String get healthDataNoneFound;
+
+  /// Below the message that no data was found, on iPhone - Used in: health_data_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Endurain\'s access may be off. iOS doesn\'t tell apps when it is.'**
+  String get healthDataAccessMayBeOffIos;
+
+  /// Steps for changing the access to daily health data on iPhone - Used in: health_data_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Health app, tap your profile picture, then Apps and Services, and select Endurain. Turn on the data you want to import.'**
+  String get healthDataHowToChangeIos;
+
+  /// The kinds of data that are switched on but that Endurain may not read, on Android - Used in: health_data_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed in Health Connect: {kinds}'**
+  String healthDataNotAllowed(String kinds);
+
+  /// Why the days end about 30 days ago, on Android - Used in: health_data_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect only shares older days if you allow \"Access past data\".'**
+  String get healthDataHistoryLimitAndroid;
+
+  /// Why older days are missing, on iPhone - Used in: health_data_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Older days aren\'t shown because Endurain may read only your recent Health history. To import them, open the Health app, tap your profile picture, then Apps and Services, select Endurain and let it read all your history.'**
+  String get healthDataHistoryLimitIos;
+
+  /// Why older days are missing when the server limits them - Used in: health_data_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Your server takes health data from {date} on.'**
+  String healthDataServerLimit(String date);
+
+  /// Tells that only the newest days of a long range are listed - Used in: health_data_available_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Days since {date}. Import covers the whole range.'**
+  String healthDataReadSoFar(String date);
+
+  /// Shown on the Imported tab before the first import - Used in: health_data_imported_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing imported yet.'**
+  String get healthDataImportedEmpty;
+
+  /// Shown when Health Connect is missing or too old - Used in: daily_health_data_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Importing health data needs Health Connect. Install or update it to continue.'**
+  String get healthDataInstallDescription;
+
+  /// Title shown when the server wants to know the app and the session does not say - Used in: daily_health_data_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to import'**
+  String get healthDataSignInTitle;
+
+  /// Why signing in again is needed - Used in: daily_health_data_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Your server needs to know which app sends this data. You signed in before Endurain told it.'**
+  String get healthDataSignInMessage;
+
+  /// Reassurance above the button that signs out and opens the sign-in screen - Used in: daily_health_data_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Your recordings and settings stay on this phone.'**
+  String get healthDataSignInKeepsData;
+
+  /// Button that signs out and opens the sign-in screen - Used in: daily_health_data_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get healthDataSignInButton;
+
+  /// When a night began and ended, or the lowest and highest heart rate during it - Used in: health_data_day_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String healthDataFromTo(String from, String to);
+
+  /// Label of the difference from the usual skin temperature - Used in: health_data_day_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Skin temperature change'**
+  String get healthDataSkinTemperatureChange;
 }
 
 class _AppLocalizationsDelegate

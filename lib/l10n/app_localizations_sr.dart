@@ -2583,16 +2583,16 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get unitsSubtitle =>
-      'Јединице за раздаљину, брзину и надморску висину';
+      'Јединице за раздаљину, брзину, надморску висину и тежину';
 
   @override
   String get unitsSystemDefault => 'Према региону уређаја';
 
   @override
-  String get unitsMetric => 'Метричке (км)';
+  String get unitsMetric => 'Метричке (км, kg)';
 
   @override
-  String get unitsImperial => 'Империјалне (ми)';
+  String get unitsImperial => 'Империјалне (ми, lb)';
 
   @override
   String get errorInsecureRedirectRejected =>
@@ -2772,4 +2772,247 @@ class AppLocalizationsSr extends AppLocalizations {
   ) {
     return 'Круг $lap. Време $duration. Раздаљина $distance. $lapMetric.';
   }
+
+  @override
+  String get errorHealthDataAppIdentityRequired =>
+      'Пријавите се поново да бисте увезли своје здравствене податке.';
+
+  @override
+  String get errorHealthDataImportFailed =>
+      'Није могуће увести ваше здравствене податке. Покушајте поново.';
+
+  @override
+  String get errorHealthDataRefused => 'Сервер није прихватио ову вредност.';
+
+  @override
+  String get errorHealthDataSourceLimit =>
+      'Ваш налог већ има здравствене податке из онолико апликација колико сервер највише прихвата. Подаци из нове апликације не могу се увести.';
+
+  @override
+  String get healthDataTitle => 'Дневни здравствени подаци';
+
+  @override
+  String get healthDataSettingsSubtitle => 'Увезите кораке, сан, тежину и воду';
+
+  @override
+  String healthDataSetupIntro(String store) {
+    return 'Изаберите шта Endurain сме да чита из $store и шаље на ваш сервер. Ништа се не шаље пре него што то прегледате.';
+  }
+
+  @override
+  String get healthDataTotalPerDay => 'Укупно по дану';
+
+  @override
+  String get healthDataSleepAndRecovery => 'Сан и опоравак';
+
+  @override
+  String get healthDataSleepDescription =>
+      'Фазе, пулс у мировању, HRV, кисеоник у крви, дисање и температура коже током ноћи';
+
+  @override
+  String get healthDataWeightDescription =>
+      'Са телесним мастима, ако су измерене';
+
+  @override
+  String get healthDataHowFarBack => 'Колико уназад';
+
+  @override
+  String get healthDataRange90Days => 'Последњих 90 дана';
+
+  @override
+  String healthDataSentTo(String server, String store) {
+    return 'Подаци се шаљу на $server. Endurain овде никада не мења ваше податке у $store.';
+  }
+
+  @override
+  String get healthDataContinue => 'Настави';
+
+  @override
+  String get healthDataAutoSubtitle =>
+      'Када се апликација отвори и, ако је дозвољено, у позадини';
+
+  @override
+  String get healthDataWhatToImport => 'Шта увести';
+
+  @override
+  String get healthDataNothingSelected => 'Ништа није изабрано';
+
+  @override
+  String healthDataCountStepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Дана са корацима',
+      few: 'Дана са корацима',
+      one: 'Дан са корацима',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ноћи сна',
+      few: 'Ноћи сна',
+      one: 'Ноћ сна',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Мерења тежине',
+      few: 'Мерења тежине',
+      one: 'Мерење тежине',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWaterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Дана са уносом воде',
+      few: 'Дана са уносом воде',
+      one: 'Дан са уносом воде',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDataNotImported => 'Још није увезено';
+
+  @override
+  String healthDataStepsValue(int steps, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$formatted корака',
+      few: '$formatted корака',
+      one: '$formatted корак',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataSleepValue(String duration) {
+    return '$duration сна';
+  }
+
+  @override
+  String healthDataWaterValue(String volume) {
+    return '$volume воде';
+  }
+
+  @override
+  String get healthDataImport => 'Увези';
+
+  @override
+  String healthDataImportFrom(String store) {
+    return 'Увези из $store';
+  }
+
+  @override
+  String healthDataImportDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Увези $count дана',
+      few: 'Увези $count дана',
+      one: 'Увези $count дан',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataImporting(int done, int total) {
+    return 'Увоз, дани: $done од $total';
+  }
+
+  @override
+  String get healthDataStop => 'Заустави';
+
+  @override
+  String get healthDataStopping => 'Заустављање…';
+
+  @override
+  String get healthDataUpToDate => 'Све је увезено';
+
+  @override
+  String healthDataLastImport(String dateTime) {
+    return 'Последњи увоз: $dateTime';
+  }
+
+  @override
+  String get healthDataNotFinished => 'Последњи увоз није довршен';
+
+  @override
+  String get healthDataNoneFound =>
+      'Нису пронађени здравствени подаци за ове дане.';
+
+  @override
+  String get healthDataAccessMayBeOffIos =>
+      'Приступ за Endurain је можда искључен. iOS не говори апликацијама када је искључен.';
+
+  @override
+  String get healthDataHowToChangeIos =>
+      'Отворите апликацију Здравље, додирните своју слику профила, затим Апликације и услуге и изаберите Endurain. Укључите податке које желите да увезете.';
+
+  @override
+  String healthDataNotAllowed(String kinds) {
+    return 'Није дозвољено у Health Connect-у: $kinds';
+  }
+
+  @override
+  String get healthDataHistoryLimitAndroid =>
+      'Health Connect дели старије дане само ако дозволите „Приступ претходним подацима”.';
+
+  @override
+  String get healthDataHistoryLimitIos =>
+      'Старији дани се не приказују јер Endurain сме да чита само вашу недавну историју у апликацији Здравље. Да бисте их увезли, отворите апликацију Здравље, додирните своју слику профила, затим Апликације и услуге, изаберите Endurain и дозволите му да чита целу историју.';
+
+  @override
+  String healthDataServerLimit(String date) {
+    return 'Ваш сервер прима здравствене податке од $date надаље.';
+  }
+
+  @override
+  String healthDataReadSoFar(String date) {
+    return 'Приказани су дани од $date. Увоз обухвата цео период.';
+  }
+
+  @override
+  String get healthDataImportedEmpty => 'Још ништа није увезено.';
+
+  @override
+  String get healthDataInstallDescription =>
+      'За увоз здравствених података неопходан је Health Connect. Инсталирајте га или ажурирајте да бисте наставили.';
+
+  @override
+  String get healthDataSignInTitle => 'Пријавите се поново да бисте увезли';
+
+  @override
+  String get healthDataSignInMessage =>
+      'Ваш сервер мора да зна која апликација шаље ове податке. Пријавили сте се пре него што је Endurain почео то да му јавља.';
+
+  @override
+  String get healthDataSignInKeepsData =>
+      'Ваши снимци и подешавања остају на овом телефону.';
+
+  @override
+  String get healthDataSignInButton => 'Пријавите се поново';
+
+  @override
+  String healthDataFromTo(String from, String to) {
+    return 'Од $from до $to';
+  }
+
+  @override
+  String get healthDataSkinTemperatureChange => 'Промена температуре коже';
 }

@@ -21,6 +21,7 @@ class SettingsDestinations {
     required this.sensors,
     required this.health,
     required this.healthSync,
+    required this.dailyHealthData,
     required this.activityHistory,
     required this.deviceAccess,
     required this.diagnostics,
@@ -41,6 +42,9 @@ class SettingsDestinations {
 
   /// The Health workout import, listed for signed-in users only.
   final WidgetBuilder healthSync;
+
+  /// The import of daily health data, listed for signed-in users only.
+  final WidgetBuilder dailyHealthData;
   final WidgetBuilder activityHistory;
   final WidgetBuilder deviceAccess;
   final WidgetBuilder diagnostics;

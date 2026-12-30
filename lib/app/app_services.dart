@@ -20,8 +20,9 @@ import 'package:flutter/foundation.dart';
 ///
 /// [AppServices] wires the shared [AppInfrastructure] and the per-feature
 /// modules ([AuthModule], [SensorsModule], [ActivityModule], [HealthModule],
-/// [HealthRecordsModule], [WatchModule]) once, in dependency order, and exposes the modules themselves (`infra`,
-/// `auth`, `activity`, ...) rather than a flat list of their services. Only
+/// [HealthRecordsModule], [WatchModule]) once, in dependency order, and exposes
+/// the modules themselves (`infra`, `auth`, `activity`, ...) rather than a flat
+/// list of their services. Only
 /// code under `lib/app` and `main` holds an [AppServices]: it builds each
 /// screen from the pieces that screen needs (see `AppScreens`), and feature
 /// code never sees it.
@@ -36,6 +37,8 @@ import 'package:flutter/foundation.dart';
 ///   cleanup is injected here (see [createLocalActivityHistoryController]).
 /// - watch → health: Health Sync skips workouts a companion-watch session
 ///   already covers, through a lazy closure over [WatchModule.ledger].
+/// - health → health records: the Health tab reads its values again after an
+///   import changed them, through a lazy closure over [HealthRecordsModule].
 /// - auth → activity: the uploads held while the server was too old start
 ///   once it is updated, through a lazy closure over the upload queue.
 class AppServices {
@@ -79,6 +82,8 @@ class AppServices {
     // Lazy: the watch module is only built when Health Sync first asks.
     isRecordedElsewhere: (sourceId) =>
         _watch.ledger.containsHealthWorkout(sourceId),
+    // Lazy: only the Health tab needs that module.
+    onDailyDataImported: () => _healthRecords.announceChanges(),
   );
   late final HealthRecordsModule _healthRecords = HealthRecordsModule(
     infra: _infra,
@@ -108,6 +113,8 @@ class AppServices {
   /// scoped to the connected server are re-read.
   void notifyConnectionChanged() {
     _connectionChanges.emit();
+    // What was imported, and an import still running, belong to an account.
+    unawaited(_health.dailyImport.refreshStatus());
     // The stored tile URL is scoped to the connection origin.
     tileServerUrlChanges.notifyChanged();
   }

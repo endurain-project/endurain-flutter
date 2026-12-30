@@ -2565,16 +2565,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get unitsTitle => 'Одиниці виміру';
 
   @override
-  String get unitsSubtitle => 'Одиниці відстані, швидкості та висоти';
+  String get unitsSubtitle => 'Одиниці відстані, швидкості, висоти та ваги';
 
   @override
   String get unitsSystemDefault => 'За регіоном пристрою';
 
   @override
-  String get unitsMetric => 'Метричні (км)';
+  String get unitsMetric => 'Метричні (км, кг)';
 
   @override
-  String get unitsImperial => 'Імперські (ми)';
+  String get unitsImperial => 'Імперські (ми, фнт)';
 
   @override
   String get errorInsecureRedirectRejected =>
@@ -2756,4 +2756,252 @@ class AppLocalizationsUk extends AppLocalizations {
   ) {
     return 'Коло $lap. Час $duration. Відстань $distance. $lapMetric.';
   }
+
+  @override
+  String get errorHealthDataAppIdentityRequired =>
+      'Увійдіть знову, щоб імпортувати свої дані про здоров’я.';
+
+  @override
+  String get errorHealthDataImportFailed =>
+      'Не вдалося імпортувати ваші дані про здоров’я. Спробуйте знову.';
+
+  @override
+  String get errorHealthDataRefused => 'Сервер не прийняв це значення.';
+
+  @override
+  String get errorHealthDataSourceLimit =>
+      'У вашому обліковому записі вже є дані про здоров’я з максимальної кількості програм, яку приймає сервер. Дані з нової програми не можна імпортувати.';
+
+  @override
+  String get healthDataTitle => 'Щоденні дані про здоров’я';
+
+  @override
+  String get healthDataSettingsSubtitle => 'Імпорт кроків, сну, ваги та води';
+
+  @override
+  String healthDataSetupIntro(String store) {
+    return 'Виберіть, що Endurain може читати з $store і надсилати на ваш сервер. Нічого не надсилається, доки ви це не переглянете.';
+  }
+
+  @override
+  String get healthDataTotalPerDay => 'Усього за день';
+
+  @override
+  String get healthDataSleepAndRecovery => 'Сон і відновлення';
+
+  @override
+  String get healthDataSleepDescription =>
+      'Стадії, пульс у спокої, HRV, кисень у крові, дихання та температура шкіри за ніч';
+
+  @override
+  String get healthDataWeightDescription =>
+      'Разом із жировою масою, якщо її виміряно';
+
+  @override
+  String get healthDataHowFarBack => 'За який період';
+
+  @override
+  String get healthDataRange90Days => 'Останні 90 днів';
+
+  @override
+  String healthDataSentTo(String server, String store) {
+    return 'Дані надсилаються на $server. Endurain тут ніколи не змінює ваші дані в $store.';
+  }
+
+  @override
+  String get healthDataContinue => 'Продовжити';
+
+  @override
+  String get healthDataAutoSubtitle =>
+      'Під час відкриття застосунку та, якщо дозволено, у фоновому режимі';
+
+  @override
+  String get healthDataWhatToImport => 'Що імпортувати';
+
+  @override
+  String get healthDataNothingSelected => 'Нічого не вибрано';
+
+  @override
+  String healthDataCountStepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Дня з кроками',
+      many: 'Днів із кроками',
+      few: 'Дні з кроками',
+      one: 'День із кроками',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ночі сну',
+      many: 'Ночей сну',
+      few: 'Ночі сну',
+      one: 'Ніч сну',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Вимірювання ваги',
+      many: 'Вимірювань ваги',
+      few: 'Вимірювання ваги',
+      one: 'Вимірювання ваги',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWaterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Дня з водою',
+      many: 'Днів із водою',
+      few: 'Дні з водою',
+      one: 'День із водою',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDataNotImported => 'Ще не імпортовані';
+
+  @override
+  String healthDataStepsValue(int steps, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$formatted кроку',
+      many: '$formatted кроків',
+      few: '$formatted кроки',
+      one: '$formatted крок',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataSleepValue(String duration) {
+    return '$duration сну';
+  }
+
+  @override
+  String healthDataWaterValue(String volume) {
+    return '$volume води';
+  }
+
+  @override
+  String get healthDataImport => 'Імпортувати';
+
+  @override
+  String healthDataImportFrom(String store) {
+    return 'Імпортувати з $store';
+  }
+
+  @override
+  String healthDataImportDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Імпортувати $count дня',
+      many: 'Імпортувати $count днів',
+      few: 'Імпортувати $count дні',
+      one: 'Імпортувати $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataImporting(int done, int total) {
+    return 'Імпорт, днів: $done з $total';
+  }
+
+  @override
+  String get healthDataStop => 'Зупинити';
+
+  @override
+  String get healthDataStopping => 'Зупинення…';
+
+  @override
+  String get healthDataUpToDate => 'Усе імпортовано';
+
+  @override
+  String healthDataLastImport(String dateTime) {
+    return 'Останній імпорт: $dateTime';
+  }
+
+  @override
+  String get healthDataNotFinished => 'Останній імпорт не завершився';
+
+  @override
+  String get healthDataNoneFound => 'За ці дні не знайдено даних про здоров’я.';
+
+  @override
+  String get healthDataAccessMayBeOffIos =>
+      'Можливо, доступ для Endurain вимкнено. iOS не повідомляє програмам, коли це так.';
+
+  @override
+  String get healthDataHowToChangeIos =>
+      'Відкрийте програму «Здоровʼя», торкніться свого зображення профілю, потім «Програми та служби» й виберіть Endurain. Увімкніть дані, які хочете імпортувати.';
+
+  @override
+  String healthDataNotAllowed(String kinds) {
+    return 'Не дозволено в Health Connect: $kinds';
+  }
+
+  @override
+  String get healthDataHistoryLimitAndroid =>
+      'Health Connect ділиться старішими днями, лише якщо дозволити «Доступ до попередніх даних».';
+
+  @override
+  String get healthDataHistoryLimitIos =>
+      'Старіші дні не показано, бо Endurain може читати лише вашу нещодавню історію в «Здоровʼї». Щоб імпортувати їх, відкрийте програму «Здоровʼя», торкніться свого зображення профілю, потім «Програми та служби», виберіть Endurain і дозвольте йому читати всю вашу історію.';
+
+  @override
+  String healthDataServerLimit(String date) {
+    return 'Ваш сервер приймає дані про здоров’я, починаючи з $date.';
+  }
+
+  @override
+  String healthDataReadSoFar(String date) {
+    return 'Дні, починаючи з $date. Імпорт охоплює весь період.';
+  }
+
+  @override
+  String get healthDataImportedEmpty => 'Ще нічого не імпортовано.';
+
+  @override
+  String get healthDataInstallDescription =>
+      'Для імпорту даних про здоров’я потрібен Health Connect. Встановіть або оновіть його, щоб продовжити.';
+
+  @override
+  String get healthDataSignInTitle => 'Увійдіть знову, щоб імпортувати';
+
+  @override
+  String get healthDataSignInMessage =>
+      'Вашому серверу потрібно знати, яка програма надсилає ці дані. Ви увійшли ще до того, як Endurain почав це повідомляти.';
+
+  @override
+  String get healthDataSignInKeepsData =>
+      'Ваші записи та налаштування залишаться на цьому телефоні.';
+
+  @override
+  String get healthDataSignInButton => 'Увійти знову';
+
+  @override
+  String healthDataFromTo(String from, String to) {
+    return 'Від $from до $to';
+  }
+
+  @override
+  String get healthDataSkinTemperatureChange => 'Зміна температури шкіри';
 }

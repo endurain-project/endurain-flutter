@@ -81,6 +81,7 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.activityTypeRowing));
     await tester.pumpAndSettle();
 

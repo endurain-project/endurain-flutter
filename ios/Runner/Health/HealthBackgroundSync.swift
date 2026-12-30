@@ -7,6 +7,26 @@ import Foundation
 import HealthKit
 import UIKit
 
+/// Which automatic imports the background trigger runs for.
+struct HealthBackgroundImports: Equatable, Sendable {
+    var workouts: Bool
+    var dailyData: Bool
+
+    /// The types whose changes wake the app. For daily data only sleep and
+    /// body mass: steps change all day long, so they go along with a run
+    /// something else started.
+    var types: Set<HKSampleType> {
+        var types: Set<HKSampleType> = []
+        if workouts {
+            types.formUnion([HKObjectType.workoutType(), HKSeriesType.workoutRoute()])
+        }
+        if dailyData {
+            types.formUnion([HKCategoryType(.sleepAnalysis), HKQuantityType(.bodyMass)])
+        }
+        return types
+    }
+}
+
 /// Groups the HealthKit deliveries and recheck tasks into background sync
 /// runs. Every request's completion handler gets the outcome of a run that
 /// started after it: a request during a run waits for one follow-up run,
@@ -73,10 +93,11 @@ struct BackgroundRefreshRecheckScheduler: HealthRecheckScheduling {
     }
 }
 
-/// Imports new workouts when HealthKit saves them, without the app being
-/// opened. An `HKObserverQuery` with background delivery watches workouts and
-/// workout routes (a route is often saved after its workout), so HealthKit
-/// wakes the app for each change. A workout held back for a late route is
+/// Imports new workouts and daily health data when HealthKit saves them,
+/// without the app being opened. An `HKObserverQuery` with background delivery
+/// watches workouts and workout routes (a route is often saved after its
+/// workout), and sleep and body mass, for the imports that are on
+/// ([HealthBackgroundImports]), so HealthKit wakes the app for each change. A workout held back for a late route is
 /// read again by the recheck task once its hold ends, when no change wakes
 /// the app before then.
 ///
@@ -92,18 +113,16 @@ struct BackgroundRefreshRecheckScheduler: HealthRecheckScheduling {
 /// handler is registered too.
 @MainActor
 final class HealthBackgroundSync {
+    /// Whether the workout import is scheduled.
     static let scheduledKey = "endurain.health_background_sync.scheduled"
+    static let dailyDataScheduledKey = "endurain.health_background_sync.daily_data_scheduled"
     private static let entrypoint = "healthBackgroundSyncMain"
     nonisolated private static let log = AppLogger.make(category: "HealthBackgroundSync")
-
-    private static var types: [HKSampleType] {
-        [HKObjectType.workoutType(), HKSeriesType.workoutRoute()]
-    }
 
     private let healthStore: HKHealthStore
     private let defaults: UserDefaults
     private let recheck: HealthRecheckScheduling
-    private var observers: [HKObserverQuery] = []
+    private var observers: [HKSampleType: HKObserverQuery] = [:]
     private var runs = HealthBackgroundRuns()
 
     /// Tells a run's replies apart from those of an earlier run that already
@@ -145,36 +164,44 @@ final class HealthBackgroundSync {
 
     /// Sets the observer queries up again when background import is on.
     func startIfScheduled() {
-        if defaults.bool(forKey: Self.scheduledKey) {
-            startObservers()
-        }
+        observe(scheduledImports.types)
     }
 
-    /// Turns background delivery of new workouts on or off. Idempotent.
+    /// The imports background delivery is on for.
+    var scheduledImports: HealthBackgroundImports {
+        HealthBackgroundImports(
+            workouts: defaults.bool(forKey: Self.scheduledKey),
+            dailyData: defaults.bool(forKey: Self.dailyDataScheduledKey)
+        )
+    }
+
+    /// Turns background delivery on for `imports` and off for the others.
+    /// Idempotent.
     ///
     /// Each type is turned on or off even when another one fails, so a type
-    /// HealthKit refuses does not keep the other from waking the app; the
-    /// first failure is thrown afterwards. Turning it off also cancels a
-    /// pending recheck.
-    func setScheduled(_ scheduled: Bool) async throws {
+    /// HealthKit refuses does not keep the others from waking the app; the
+    /// first failure is thrown afterwards. Turning the workout import off also
+    /// cancels a pending recheck.
+    func setScheduled(_ imports: HealthBackgroundImports) async throws {
         guard HKHealthStore.isHealthDataAvailable() else { return }
-        let wasScheduled = defaults.bool(forKey: Self.scheduledKey)
-        defaults.set(scheduled, forKey: Self.scheduledKey)
-        if scheduled {
-            startObservers()
-        } else {
-            stopObservers()
+        let previous = scheduledImports.types
+        defaults.set(imports.workouts, forKey: Self.scheduledKey)
+        defaults.set(imports.dailyData, forKey: Self.dailyDataScheduledKey)
+        observe(imports.types)
+        if !imports.workouts {
             recheck.cancel()
-            guard wasScheduled else { return }
         }
         var firstError: Error?
-        for type in Self.types {
+        for type in imports.types {
             do {
-                if scheduled {
-                    try await healthStore.enableBackgroundDelivery(for: type, frequency: .immediate)
-                } else {
-                    try await healthStore.disableBackgroundDelivery(for: type)
-                }
+                try await healthStore.enableBackgroundDelivery(for: type, frequency: .immediate)
+            } catch {
+                firstError = firstError ?? error
+            }
+        }
+        for type in previous.subtracting(imports.types) {
+            do {
+                try await healthStore.disableBackgroundDelivery(for: type)
             } catch {
                 firstError = firstError ?? error
             }
@@ -186,7 +213,7 @@ final class HealthBackgroundSync {
 
     /// Asks iOS to run one sync after `date`, when the first workout the last
     /// pass held back stops being held. Replaces a pending recheck; nothing
-    /// while background import is off.
+    /// while background import of workouts is off.
     func scheduleRecheck(at date: Date) throws {
         guard defaults.bool(forKey: Self.scheduledKey) else { return }
         try recheck.submit(at: date)
@@ -222,9 +249,13 @@ final class HealthBackgroundSync {
         }
     }
 
-    private func startObservers() {
-        guard observers.isEmpty else { return }
-        observers = Self.types.map { type in
+    /// Runs an observer query for exactly `types`, keeping those already up.
+    private func observe(_ types: Set<HKSampleType>) {
+        for (type, query) in observers where !types.contains(type) {
+            healthStore.stop(query)
+            observers[type] = nil
+        }
+        for type in types where observers[type] == nil {
             let query = HKObserverQuery(sampleType: type, predicate: nil) { [weak self] _, completionHandler, error in
                 // HealthKit calls this on its own background queue.
                 let completion = ObserverCompletion(completionHandler)
@@ -242,13 +273,8 @@ final class HealthBackgroundSync {
                 }
             }
             healthStore.execute(query)
-            return query
+            observers[type] = query
         }
-    }
-
-    private func stopObservers() {
-        observers.forEach(healthStore.stop)
-        observers = []
     }
 
     private func deliver(_ completion: @escaping @MainActor (Bool) -> Void) {
@@ -297,8 +323,8 @@ final class HealthBackgroundSync {
         }
         GeneratedPluginRegistrant.register(with: engine)
         let syncChannel = HealthBackgroundSyncChannel(
-            setScheduled: { [weak self] scheduled in
-                try await self?.setScheduled(scheduled)
+            setScheduled: { [weak self] imports in
+                try await self?.setScheduled(imports)
             },
             scheduleRecheck: { [weak self] date in
                 try self?.scheduleRecheck(at: date)
@@ -314,7 +340,9 @@ final class HealthBackgroundSync {
         heartRateChannel.register(with: engine.binaryMessenger)
         let changesChannel = HealthWorkoutChangesChannel(healthStore: healthStore)
         changesChannel.register(with: engine.binaryMessenger)
-        headless = (engine, [syncChannel, heartRateChannel, changesChannel])
+        let dailyDataChannel = HealthDailyDataChannel(healthStore: healthStore)
+        dailyDataChannel.register(with: engine.binaryMessenger)
+        headless = (engine, [syncChannel, heartRateChannel, changesChannel, dailyDataChannel])
     }
 
     private func finishRun(id: Int, succeeded: Bool) {

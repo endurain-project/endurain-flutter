@@ -810,7 +810,7 @@
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
   },
-  "unitsSubtitle": "Μονάδες απόστασης, ταχύτητας και υψομέτρου",
+  "unitsSubtitle": "Μονάδες απόστασης, ταχύτητας, υψομέτρου και βάρους",
   "@unitsSubtitle": {
     "description": "Units settings entry subtitle - Used in: settings_screen.dart"
   },
@@ -818,11 +818,11 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "Μετρικές (χλμ)",
+  "unitsMetric": "Μετρικές (χλμ, kg)",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Αυτοκρατορικές (μί)",
+  "unitsImperial": "Αυτοκρατορικές (μί, lb)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
@@ -960,5 +960,56 @@
   "audioAnnouncementsNoPace": "Χωρίς ρυθμό",
   "audioAnnouncementsPacePerKilometer": "{value} ανά χιλιόμετρο",
   "audioAnnouncementsPacePerMile": "{value} ανά μίλι",
-  "audioAnnouncementsSpokenLap": "Γύρος {lap}. Χρόνος {duration}. Απόσταση {distance}. {lapMetric}."
+  "audioAnnouncementsSpokenLap": "Γύρος {lap}. Χρόνος {duration}. Απόσταση {distance}. {lapMetric}.",
+  "errorHealthDataAppIdentityRequired": "Συνδεθείτε ξανά για να εισαγάγετε τα δεδομένα υγείας σας.",
+  "errorHealthDataImportFailed": "Δεν ήταν δυνατή η εισαγωγή των δεδομένων υγείας σας. Δοκιμάστε ξανά.",
+  "errorHealthDataRefused": "Ο διακομιστής δεν δέχτηκε αυτήν την τιμή.",
+  "errorHealthDataSourceLimit": "Ο λογαριασμός σας έχει ήδη δεδομένα υγείας από τόσες εφαρμογές όσες δέχεται το πολύ ο διακομιστής. Δεν είναι δυνατή η εισαγωγή δεδομένων από νέα εφαρμογή.",
+  "healthDataTitle": "Ημερήσια δεδομένα υγείας",
+  "healthDataSettingsSubtitle": "Εισαγωγή βημάτων, ύπνου, βάρους και νερού",
+  "healthDataSetupIntro": "Επιλέξτε τι μπορεί να διαβάζει το Endurain από το {store} και να στέλνει στον διακομιστή σας. Τίποτα δεν αποστέλλεται πριν το ελέγξετε.",
+  "healthDataTotalPerDay": "Σύνολο ανά ημέρα",
+  "healthDataSleepAndRecovery": "Ύπνος και αποκατάσταση",
+  "healthDataSleepDescription": "Στάδια, παλμός ηρεμίας, HRV, οξυγόνο αίματος, αναπνοή και θερμοκρασία δέρματος κατά τη νύχτα",
+  "healthDataWeightDescription": "Με το σωματικό λίπος, όταν έχει μετρηθεί",
+  "healthDataHowFarBack": "Πόσο πίσω",
+  "healthDataRange90Days": "Τελευταίες 90 ημέρες",
+  "healthDataSentTo": "Αποστέλλονται στο {server}. Εδώ το Endurain δεν αλλάζει ποτέ τα δεδομένα σας στο {store}.",
+  "healthDataContinue": "Συνέχεια",
+  "healthDataAutoSubtitle": "Όταν ανοίγει η εφαρμογή και, αν επιτρέπεται, στο παρασκήνιο",
+  "healthDataWhatToImport": "Τι θα εισαχθεί",
+  "healthDataNothingSelected": "Δεν έχει επιλεγεί τίποτα",
+  "healthDataCountStepDays": "{count, plural, one {Ημέρα με βήματα} other {Ημέρες με βήματα}}",
+  "healthDataCountNights": "{count, plural, one {Νύχτα ύπνου} other {Νύχτες ύπνου}}",
+  "healthDataCountWeights": "{count, plural, one {Μέτρηση βάρους} other {Μετρήσεις βάρους}}",
+  "healthDataCountWaterDays": "{count, plural, one {Ημέρα με νερό} other {Ημέρες με νερό}}",
+  "healthDataNotImported": "Δεν έχουν εισαχθεί ακόμη",
+  "healthDataStepsValue": "{steps, plural, one {{formatted} βήμα} other {{formatted} βήματα}}",
+  "healthDataSleepValue": "{duration} ύπνου",
+  "healthDataWaterValue": "{volume} νερό",
+  "healthDataImport": "Εισαγωγή",
+  "healthDataImportFrom": "Εισαγωγή από {store}",
+  "healthDataImportDays": "{count, plural, one {Εισαγωγή {count} ημέρας} other {Εισαγωγή {count} ημερών}}",
+  "healthDataImporting": "Εισαγωγή: {done} από {total} ημέρες",
+  "healthDataStop": "Διακοπή",
+  "healthDataStopping": "Γίνεται διακοπή…",
+  "healthDataUpToDate": "Ενημερωμένα",
+  "healthDataLastImport": "Τελευταία εισαγωγή: {dateTime}",
+  "healthDataNotFinished": "Η τελευταία εισαγωγή δεν ολοκληρώθηκε",
+  "healthDataNoneFound": "Δεν βρέθηκαν δεδομένα υγείας για αυτές τις ημέρες.",
+  "healthDataAccessMayBeOffIos": "Η πρόσβαση του Endurain μπορεί να είναι απενεργοποιημένη. Το iOS δεν ενημερώνει τις εφαρμογές όταν συμβαίνει αυτό.",
+  "healthDataHowToChangeIos": "Ανοίξτε την εφαρμογή Υγεία, πατήστε τη φωτογραφία του προφίλ σας, έπειτα Εφαρμογές και Υπηρεσίες και επιλέξτε Endurain. Ενεργοποιήστε τα δεδομένα που θέλετε να εισαγάγετε.",
+  "healthDataNotAllowed": "Δεν επιτρέπονται στο Health Connect: {kinds}",
+  "healthDataHistoryLimitAndroid": "Το Health Connect κοινοποιεί παλαιότερες ημέρες μόνο αν επιτρέψετε την «Πρόσβαση σε προηγούμενα δεδομένα».",
+  "healthDataHistoryLimitIos": "Οι παλαιότερες ημέρες δεν εμφανίζονται, επειδή το Endurain μπορεί να διαβάζει μόνο το πρόσφατο ιστορικό σας στην Υγεία. Για να τις εισαγάγετε, ανοίξτε την εφαρμογή Υγεία, πατήστε τη φωτογραφία του προφίλ σας, έπειτα Εφαρμογές και Υπηρεσίες, επιλέξτε Endurain και επιτρέψτε του να διαβάζει όλο το ιστορικό σας.",
+  "healthDataServerLimit": "Ο διακομιστής σας δέχεται δεδομένα υγείας από {date} και μετά.",
+  "healthDataReadSoFar": "Ημέρες από {date}. Η εισαγωγή καλύπτει ολόκληρη την περίοδο.",
+  "healthDataImportedEmpty": "Δεν έχει εισαχθεί τίποτα ακόμη.",
+  "healthDataInstallDescription": "Για την εισαγωγή δεδομένων υγείας απαιτείται το Health Connect. Εγκαταστήστε ή ενημερώστε το για να συνεχίσετε.",
+  "healthDataSignInTitle": "Συνδεθείτε ξανά για εισαγωγή",
+  "healthDataSignInMessage": "Ο διακομιστής σας πρέπει να γνωρίζει ποια εφαρμογή στέλνει αυτά τα δεδομένα. Συνδεθήκατε προτού το Endurain αρχίσει να του το δηλώνει.",
+  "healthDataSignInKeepsData": "Οι καταγραφές και οι ρυθμίσεις σας παραμένουν σε αυτό το τηλέφωνο.",
+  "healthDataSignInButton": "Νέα σύνδεση",
+  "healthDataFromTo": "{from} έως {to}",
+  "healthDataSkinTemperatureChange": "Μεταβολή θερμοκρασίας δέρματος"
 }

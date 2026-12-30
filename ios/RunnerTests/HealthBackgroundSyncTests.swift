@@ -137,9 +137,59 @@ final class HealthBackgroundSyncTests: XCTestCase {
   }
 
   func testTurningBackgroundImportOffCancelsThePendingRecheck() async throws {
-    try await sync.setScheduled(false)
+    try await sync.setScheduled(HealthBackgroundImports(workouts: false, dailyData: false))
 
     XCTAssertEqual(scheduler.cancelled, 1)
+  }
+
+  func testOnlyTheImportsThatAreOnWakeTheApp() {
+    let workouts: Set<HKSampleType> = [HKObjectType.workoutType(), HKSeriesType.workoutRoute()]
+    let daily: Set<HKSampleType> = [HKCategoryType(.sleepAnalysis), HKQuantityType(.bodyMass)]
+
+    XCTAssertEqual(HealthBackgroundImports(workouts: true, dailyData: false).types, workouts)
+    XCTAssertEqual(HealthBackgroundImports(workouts: false, dailyData: true).types, daily)
+    XCTAssertEqual(
+      HealthBackgroundImports(workouts: true, dailyData: true).types, workouts.union(daily))
+    XCTAssertEqual(HealthBackgroundImports(workouts: false, dailyData: false).types, [])
+  }
+
+  /// The choice is kept for the next launch, where the observers are set up
+  /// again; one stored before daily data could be imported is for workouts.
+  func testTheScheduledImportsAreKept() {
+    XCTAssertEqual(sync.scheduledImports, HealthBackgroundImports(workouts: false, dailyData: false))
+
+    defaults.set(true, forKey: HealthBackgroundSync.scheduledKey)
+    XCTAssertEqual(sync.scheduledImports, HealthBackgroundImports(workouts: true, dailyData: false))
+
+    defaults.set(true, forKey: HealthBackgroundSync.dailyDataScheduledKey)
+    XCTAssertEqual(sync.scheduledImports, HealthBackgroundImports(workouts: true, dailyData: true))
+  }
+
+  func testTheChannelNeedsBothImports() {
+    var imports: [HealthBackgroundImports] = []
+    var replies: [Any?] = []
+    let received = expectation(description: "scheduled")
+    let channel = HealthBackgroundSyncChannel(
+      setScheduled: {
+        imports.append($0)
+        received.fulfill()
+      },
+      scheduleRecheck: { _ in },
+      onListen: { _ in },
+      onFinished: { _ in }
+    )
+
+    channel.handle(
+      FlutterMethodCall(methodName: "setScheduled", arguments: ["workouts": true])
+    ) { replies.append($0) }
+    channel.handle(
+      FlutterMethodCall(
+        methodName: "setScheduled", arguments: ["workouts": false, "dailyData": true])
+    ) { _ in }
+
+    wait(for: [received], timeout: 2)
+    XCTAssertEqual((replies.first as? FlutterError)?.code, "invalid_arguments")
+    XCTAssertEqual(imports, [HealthBackgroundImports(workouts: false, dailyData: true)])
   }
 
   func testTheChannelPassesTheRecheckTimeOn() {

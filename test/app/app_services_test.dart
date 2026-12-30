@@ -60,6 +60,16 @@ void main() {
       expect(connectionChanges, 1);
     });
 
+    test('changes to the health data reach the health screens', () {
+      final healthRecords = AppServices().healthRecords;
+      var changes = 0;
+      healthRecords.repositories.changes.addListener(() => changes++);
+
+      healthRecords.announceChanges();
+
+      expect(changes, 1);
+    });
+
     test('activity.recordingController is an app-lifetime singleton', () {
       final services = AppServices();
 

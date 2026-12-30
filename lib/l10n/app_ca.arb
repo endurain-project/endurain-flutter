@@ -810,7 +810,7 @@
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
   },
-  "unitsSubtitle": "Unitats de distància, velocitat i altitud",
+  "unitsSubtitle": "Unitats de distància, velocitat, altitud i pes",
   "@unitsSubtitle": {
     "description": "Units settings entry subtitle - Used in: settings_screen.dart"
   },
@@ -818,11 +818,11 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "Mètric (km)",
+  "unitsMetric": "Mètric (km, kg)",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Imperial (mi)",
+  "unitsImperial": "Imperial (mi, lb)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
@@ -960,5 +960,56 @@
   "audioAnnouncementsNoPace": "Sense ritme",
   "audioAnnouncementsPacePerKilometer": "{value} per quilòmetre",
   "audioAnnouncementsPacePerMile": "{value} per milla",
-  "audioAnnouncementsSpokenLap": "Volta {lap}. Temps {duration}. Distància {distance}. {lapMetric}."
+  "audioAnnouncementsSpokenLap": "Volta {lap}. Temps {duration}. Distància {distance}. {lapMetric}.",
+  "errorHealthDataAppIdentityRequired": "Torneu a iniciar la sessió per importar les vostres dades de salut.",
+  "errorHealthDataImportFailed": "No s'han pogut importar les vostres dades de salut. Torneu-ho a provar.",
+  "errorHealthDataRefused": "El servidor no ha acceptat aquest valor.",
+  "errorHealthDataSourceLimit": "El vostre compte ja té dades de salut del nombre màxim d'aplicacions que admet el servidor. No es poden importar dades d'una aplicació nova.",
+  "healthDataTitle": "Dades de salut diàries",
+  "healthDataSettingsSubtitle": "Importa passos, son, pes i aigua",
+  "healthDataSetupIntro": "Trieu què pot llegir l'Endurain de {store} i enviar al vostre servidor. No s'envia res abans que ho reviseu.",
+  "healthDataTotalPerDay": "Total per dia",
+  "healthDataSleepAndRecovery": "Son i recuperació",
+  "healthDataSleepDescription": "Fases, FC en repòs, HRV, oxigen en sang, respiració i temperatura de la pell durant la nit",
+  "healthDataWeightDescription": "Amb el greix corporal, quan se n'ha mesurat",
+  "healthDataHowFarBack": "Fins on enrere",
+  "healthDataRange90Days": "Últims 90 dies",
+  "healthDataSentTo": "Les dades s'envien a {server}. Aquí l'Endurain no modifica mai les vostres dades de {store}.",
+  "healthDataContinue": "Continua",
+  "healthDataAutoSubtitle": "En obrir l'aplicació i, si es permet, en segon pla",
+  "healthDataWhatToImport": "Què cal importar",
+  "healthDataNothingSelected": "No hi ha res seleccionat",
+  "healthDataCountStepDays": "{count, plural, one {Dia amb passos} many {Dies amb passos} other {Dies amb passos}}",
+  "healthDataCountNights": "{count, plural, one {Nit de son} many {Nits de son} other {Nits de son}}",
+  "healthDataCountWeights": "{count, plural, one {Registre de pes} many {Registres de pes} other {Registres de pes}}",
+  "healthDataCountWaterDays": "{count, plural, one {Dia amb aigua} many {Dies amb aigua} other {Dies amb aigua}}",
+  "healthDataNotImported": "Encara no importats",
+  "healthDataStepsValue": "{steps, plural, one {{formatted} pas} many {{formatted} passos} other {{formatted} passos}}",
+  "healthDataSleepValue": "{duration} de son",
+  "healthDataWaterValue": "{volume} d'aigua",
+  "healthDataImport": "Importa",
+  "healthDataImportFrom": "Importa de {store}",
+  "healthDataImportDays": "{count, plural, one {Importa {count} dia} many {Importa {count} dies} other {Importa {count} dies}}",
+  "healthDataImporting": "Important: {done} de {total} dies",
+  "healthDataStop": "Atura",
+  "healthDataStopping": "S'està aturant…",
+  "healthDataUpToDate": "Al dia",
+  "healthDataLastImport": "Darrera importació: {dateTime}",
+  "healthDataNotFinished": "La darrera importació no s'ha acabat",
+  "healthDataNoneFound": "No s'han trobat dades de salut en aquests dies.",
+  "healthDataAccessMayBeOffIos": "És possible que l'accés de l'Endurain estigui desactivat. L'iOS no ho indica a les aplicacions.",
+  "healthDataHowToChangeIos": "Obriu l'aplicació Salut, toqueu la vostra foto de perfil, després Aplicacions i serveis, i seleccioneu Endurain. Activeu les dades que vulgueu importar.",
+  "healthDataNotAllowed": "Sense permís a Health Connect: {kinds}",
+  "healthDataHistoryLimitAndroid": "Health Connect només comparteix dies més antics si permeteu «Accés a dades anteriors».",
+  "healthDataHistoryLimitIos": "Els dies més antics no es mostren perquè l'Endurain només pot llegir el vostre historial recent de Salut. Per importar-los, obriu l'aplicació Salut, toqueu la vostra foto de perfil, després Aplicacions i serveis, seleccioneu Endurain i permeteu-li llegir tot l'historial.",
+  "healthDataServerLimit": "El vostre servidor admet dades de salut a partir del {date}.",
+  "healthDataReadSoFar": "Dies des del {date}. La importació abasta tot el període.",
+  "healthDataImportedEmpty": "Encara no s'ha importat res.",
+  "healthDataInstallDescription": "Per importar dades de salut cal Health Connect. Instal·leu-lo o actualitzeu-lo per continuar.",
+  "healthDataSignInTitle": "Torneu a iniciar la sessió per importar",
+  "healthDataSignInMessage": "El vostre servidor necessita saber quina aplicació envia aquestes dades. Vau iniciar la sessió abans que l'Endurain li ho indiqués.",
+  "healthDataSignInKeepsData": "Els vostres enregistraments i la configuració es mantenen en aquest telèfon.",
+  "healthDataSignInButton": "Torna a iniciar la sessió",
+  "healthDataFromTo": "{from} a {to}",
+  "healthDataSkinTemperatureChange": "Variació de la temperatura de la pell"
 }

@@ -810,7 +810,7 @@
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
   },
-  "unitsSubtitle": "Jednotky vzdálenosti, rychlosti a převýšení",
+  "unitsSubtitle": "Jednotky vzdálenosti, rychlosti, převýšení a hmotnosti",
   "@unitsSubtitle": {
     "description": "Units settings entry subtitle - Used in: settings_screen.dart"
   },
@@ -818,11 +818,11 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "Metrické (km)",
+  "unitsMetric": "Metrické (km, kg)",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Imperiální (mi)",
+  "unitsImperial": "Imperiální (mi, lb)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
@@ -960,5 +960,56 @@
   "audioAnnouncementsNoPace": "Bez tempa",
   "audioAnnouncementsPacePerKilometer": "{value} na kilometr",
   "audioAnnouncementsPacePerMile": "{value} na míli",
-  "audioAnnouncementsSpokenLap": "Okruh {lap}. Čas {duration}. Vzdálenost {distance}. {lapMetric}."
+  "audioAnnouncementsSpokenLap": "Okruh {lap}. Čas {duration}. Vzdálenost {distance}. {lapMetric}.",
+  "errorHealthDataAppIdentityRequired": "Chcete-li importovat svá zdravotní data, přihlaste se znovu.",
+  "errorHealthDataImportFailed": "Vaše zdravotní data se nepodařilo importovat. Zkuste to znovu.",
+  "errorHealthDataRefused": "Server tuto hodnotu nepřijal.",
+  "errorHealthDataSourceLimit": "Váš účet už má zdravotní data z tolika aplikací, kolik server nanejvýš přijímá. Data z nové aplikace nelze importovat.",
+  "healthDataTitle": "Denní zdravotní data",
+  "healthDataSettingsSubtitle": "Import kroků, spánku, hmotnosti a vody",
+  "healthDataSetupIntro": "Vyberte, co smí Endurain číst z {store} a odesílat na váš server. Nic se neodešle, dokud to nezkontrolujete.",
+  "healthDataTotalPerDay": "Celkem za den",
+  "healthDataSleepAndRecovery": "Spánek a regenerace",
+  "healthDataSleepDescription": "Fáze, klidová tepová frekvence, HRV, okysličení krve, dýchání a teplota kůže během noci",
+  "healthDataWeightDescription": "Včetně tělesného tuku, pokud byl změřen",
+  "healthDataHowFarBack": "Jak daleko zpět",
+  "healthDataRange90Days": "Posledních 90 dní",
+  "healthDataSentTo": "Odesílá se na {server}. Endurain tady vaše data v {store} nikdy nemění.",
+  "healthDataContinue": "Pokračovat",
+  "healthDataAutoSubtitle": "Při otevření aplikace a, pokud je to povoleno, na pozadí",
+  "healthDataWhatToImport": "Co importovat",
+  "healthDataNothingSelected": "Nic není vybráno",
+  "healthDataCountStepDays": "{count, plural, one {Den s kroky} few {Dny s kroky} many {Dne s kroky} other {Dní s kroky}}",
+  "healthDataCountNights": "{count, plural, one {Noc spánku} few {Noci spánku} many {Noci spánku} other {Nocí spánku}}",
+  "healthDataCountWeights": "{count, plural, one {Záznam hmotnosti} few {Záznamy hmotnosti} many {Záznamu hmotnosti} other {Záznamů hmotnosti}}",
+  "healthDataCountWaterDays": "{count, plural, one {Den s vodou} few {Dny s vodou} many {Dne s vodou} other {Dní s vodou}}",
+  "healthDataNotImported": "Zatím neimportováno",
+  "healthDataStepsValue": "{steps, plural, one {{formatted} krok} few {{formatted} kroky} many {{formatted} kroku} other {{formatted} kroků}}",
+  "healthDataSleepValue": "{duration} spánku",
+  "healthDataWaterValue": "{volume} vody",
+  "healthDataImport": "Importovat",
+  "healthDataImportFrom": "Importovat z {store}",
+  "healthDataImportDays": "{count, plural, one {Importovat {count} den} few {Importovat {count} dny} many {Importovat {count} dne} other {Importovat {count} dní}}",
+  "healthDataImporting": "Importované dny: {done} z {total}",
+  "healthDataStop": "Zastavit",
+  "healthDataStopping": "Zastavování…",
+  "healthDataUpToDate": "Aktuální",
+  "healthDataLastImport": "Poslední import: {dateTime}",
+  "healthDataNotFinished": "Poslední import se nedokončil",
+  "healthDataNoneFound": "Pro tyto dny nebyla nalezena žádná zdravotní data.",
+  "healthDataAccessMayBeOffIos": "Přístup aplikace Endurain může být vypnutý. iOS to aplikacím nesděluje.",
+  "healthDataHowToChangeIos": "Otevřete aplikaci Zdraví, klepněte na svůj profilový obrázek, poté na Aplikace a služby a vyberte Endurain. Zapněte data, která chcete importovat.",
+  "healthDataNotAllowed": "Nepovoleno v Health Connect: {kinds}",
+  "healthDataHistoryLimitAndroid": "Health Connect sdílí starší dny, jen pokud povolíte „Přístup k minulým datům“.",
+  "healthDataHistoryLimitIos": "Starší dny se nezobrazují, protože Endurain smí číst jen vaši nedávnou historii ve Zdraví. Chcete-li je importovat, otevřete aplikaci Zdraví, klepněte na svůj profilový obrázek, poté na Aplikace a služby, vyberte Endurain a povolte mu číst celou historii.",
+  "healthDataServerLimit": "Váš server přijímá zdravotní data od {date}.",
+  "healthDataReadSoFar": "Dny od {date}. Import zahrne celé období.",
+  "healthDataImportedEmpty": "Zatím nebylo nic importováno.",
+  "healthDataInstallDescription": "K importu zdravotních dat je potřeba Health Connect. Chcete-li pokračovat, nainstalujte jej nebo aktualizujte.",
+  "healthDataSignInTitle": "Pro import se přihlaste znovu",
+  "healthDataSignInMessage": "Váš server potřebuje vědět, která aplikace tato data posílá. Přihlásili jste se dříve, než mu to Endurain začal sdělovat.",
+  "healthDataSignInKeepsData": "Vaše záznamy a nastavení zůstanou v tomto telefonu.",
+  "healthDataSignInButton": "Přihlásit se znovu",
+  "healthDataFromTo": "{from} až {to}",
+  "healthDataSkinTemperatureChange": "Změna teploty kůže"
 }

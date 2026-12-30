@@ -38,6 +38,13 @@ void main() {
       addTearDown(first.dispose);
       addTearDown(second.dispose);
       expect(identical(first, second), isFalse);
+
+      final firstDaily = health.createDailyDataController();
+      final secondDaily = health.createDailyDataController();
+      addTearDown(firstDaily.dispose);
+      addTearDown(secondDaily.dispose);
+      expect(identical(firstDaily, secondDaily), isFalse);
+      expect(identical(health.dailyImport, health.dailyImport), isTrue);
     });
 
     test('uses the health package on Android and iOS', () {

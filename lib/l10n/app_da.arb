@@ -810,7 +810,7 @@
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
   },
-  "unitsSubtitle": "Enheder for distance, hastighed og højde",
+  "unitsSubtitle": "Enheder for distance, hastighed, højde og vægt",
   "@unitsSubtitle": {
     "description": "Units settings entry subtitle - Used in: settings_screen.dart"
   },
@@ -818,11 +818,11 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "Metrisk (km)",
+  "unitsMetric": "Metrisk (km, kg)",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Imperialt (mi)",
+  "unitsImperial": "Imperialt (mi, lb)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
@@ -960,5 +960,56 @@
   "audioAnnouncementsNoPace": "Intet tempo",
   "audioAnnouncementsPacePerKilometer": "{value} per kilometer",
   "audioAnnouncementsPacePerMile": "{value} per mile",
-  "audioAnnouncementsSpokenLap": "Omgang {lap}. Tid {duration}. Distance {distance}. {lapMetric}."
+  "audioAnnouncementsSpokenLap": "Omgang {lap}. Tid {duration}. Distance {distance}. {lapMetric}.",
+  "errorHealthDataAppIdentityRequired": "Log ind igen for at importere dine sundhedsdata.",
+  "errorHealthDataImportFailed": "Dine sundhedsdata kunne ikke importeres. Prøv igen.",
+  "errorHealthDataRefused": "Serveren accepterede ikke denne værdi.",
+  "errorHealthDataSourceLimit": "Din konto har allerede sundhedsdata fra så mange apps, som serveren tillader. Data fra en ny app kan ikke importeres.",
+  "healthDataTitle": "Daglige sundhedsdata",
+  "healthDataSettingsSubtitle": "Importer skridt, søvn, vægt og vand",
+  "healthDataSetupIntro": "Vælg, hvad Endurain må læse fra {store} og sende til din server. Intet sendes, før du har gennemgået det.",
+  "healthDataTotalPerDay": "I alt pr. dag",
+  "healthDataSleepAndRecovery": "Søvn og restitution",
+  "healthDataSleepDescription": "Søvnstadier, hvilepuls, HRV, blodets iltindhold, respiration og hudtemperatur om natten",
+  "healthDataWeightDescription": "Med kropsfedt, når det er målt",
+  "healthDataHowFarBack": "Hvor langt tilbage",
+  "healthDataRange90Days": "Seneste 90 dage",
+  "healthDataSentTo": "Sendes til {server}. Endurain ændrer aldrig dine data i {store} her.",
+  "healthDataContinue": "Fortsæt",
+  "healthDataAutoSubtitle": "Når appen åbnes og, hvis det er tilladt, i baggrunden",
+  "healthDataWhatToImport": "Hvad der skal importeres",
+  "healthDataNothingSelected": "Intet valgt",
+  "healthDataCountStepDays": "{count, plural, one {Dag med skridt} other {Dage med skridt}}",
+  "healthDataCountNights": "{count, plural, one {Nat med søvn} other {Nætter med søvn}}",
+  "healthDataCountWeights": "{count, plural, one {Vægtmåling} other {Vægtmålinger}}",
+  "healthDataCountWaterDays": "{count, plural, one {Dag med vand} other {Dage med vand}}",
+  "healthDataNotImported": "Endnu ikke importeret",
+  "healthDataStepsValue": "{steps, plural, one {{formatted} skridt} other {{formatted} skridt}}",
+  "healthDataSleepValue": "{duration} søvn",
+  "healthDataWaterValue": "{volume} vand",
+  "healthDataImport": "Importer",
+  "healthDataImportFrom": "Importer fra {store}",
+  "healthDataImportDays": "{count, plural, one {Importer {count} dag} other {Importer {count} dage}}",
+  "healthDataImporting": "Importerer: {done} af {total} dage",
+  "healthDataStop": "Stop",
+  "healthDataStopping": "Stopper…",
+  "healthDataUpToDate": "Opdateret",
+  "healthDataLastImport": "Seneste import: {dateTime}",
+  "healthDataNotFinished": "Den seneste import blev ikke færdig",
+  "healthDataNoneFound": "Der blev ikke fundet sundhedsdata for disse dage.",
+  "healthDataAccessMayBeOffIos": "Endurains adgang er måske slået fra. iOS fortæller ikke apps, når den er det.",
+  "healthDataHowToChangeIos": "Åbn appen Sundhed, tryk på dit profilbillede, derefter på Apps og tjenester, og vælg Endurain. Slå de data til, du vil importere.",
+  "healthDataNotAllowed": "Ikke tilladt i Health Connect: {kinds}",
+  "healthDataHistoryLimitAndroid": "Health Connect deler kun ældre dage, hvis du tillader \"Adgang til tidligere data\".",
+  "healthDataHistoryLimitIos": "Ældre dage vises ikke, fordi Endurain kun må læse din seneste historik i Sundhed. For at importere dem skal du åbne appen Sundhed, trykke på dit profilbillede, derefter på Apps og tjenester, vælge Endurain og lade den læse hele din historik.",
+  "healthDataServerLimit": "Din server modtager sundhedsdata fra {date} og frem.",
+  "healthDataReadSoFar": "Dage siden {date}. Importen omfatter hele perioden.",
+  "healthDataImportedEmpty": "Intet er importeret endnu.",
+  "healthDataInstallDescription": "Import af sundhedsdata kræver Health Connect. Installer eller opdater det for at fortsætte.",
+  "healthDataSignInTitle": "Log ind igen for at importere",
+  "healthDataSignInMessage": "Din server skal vide, hvilken app der sender disse data. Du loggede ind, før Endurain oplyste det.",
+  "healthDataSignInKeepsData": "Dine optagelser og indstillinger bliver på denne telefon.",
+  "healthDataSignInButton": "Log ind igen",
+  "healthDataFromTo": "{from} til {to}",
+  "healthDataSkinTemperatureChange": "Ændring i hudtemperatur"
 }

@@ -1,10 +1,10 @@
 import 'package:endurain/core/models/calendar_day.dart';
+import 'package:endurain/core/utils/health_day_labels.dart';
 import 'package:endurain/features/health_records/controllers/health_metric_controller.dart';
 import 'package:endurain/features/health_records/models/bowel_movement.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/widgets/bowel_movement_label.dart';
-import 'package:endurain/features/health_records/widgets/health_day_label.dart';
 import 'package:endurain/features/health_records/widgets/health_day_tile.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_actions.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_view.dart';

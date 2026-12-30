@@ -100,6 +100,9 @@ class ApiEndpoints {
   /// the order they are used in.
   String get healthDataSourcesEndpoint => '$_base/health/data-sources';
 
+  /// Takes the daily health data other apps recorded.
+  String get healthImportEndpoint => '$_base/health/import';
+
   /// What the administrator limits for this account, such as how far back
   /// health details are shown.
   String get profileLimitsEndpoint => '$_base/profile/limits';

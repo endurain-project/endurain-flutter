@@ -810,7 +810,7 @@
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
   },
-  "unitsSubtitle": "Vahemaa, kiiruse ja kõrguse ühikud",
+  "unitsSubtitle": "Vahemaa, kiiruse, kõrguse ja kaalu ühikud",
   "@unitsSubtitle": {
     "description": "Units settings entry subtitle - Used in: settings_screen.dart"
   },
@@ -818,11 +818,11 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "Meetermõõdustik (km)",
+  "unitsMetric": "Meetermõõdustik (km, kg)",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Imperiaalne (mi)",
+  "unitsImperial": "Imperiaalne (mi, lb)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
@@ -960,5 +960,56 @@
   "audioAnnouncementsNoPace": "Tempo puudub",
   "audioAnnouncementsPacePerKilometer": "{value} kilomeetri kohta",
   "audioAnnouncementsPacePerMile": "{value} miili kohta",
-  "audioAnnouncementsSpokenLap": "Ring {lap}. Aeg {duration}. Vahemaa {distance}. {lapMetric}."
+  "audioAnnouncementsSpokenLap": "Ring {lap}. Aeg {duration}. Vahemaa {distance}. {lapMetric}.",
+  "errorHealthDataAppIdentityRequired": "Terviseandmete importimiseks logige uuesti sisse.",
+  "errorHealthDataImportFailed": "Teie terviseandmeid ei õnnestunud importida. Proovige uuesti.",
+  "errorHealthDataRefused": "Server ei võtnud seda väärtust vastu.",
+  "errorHealthDataSourceLimit": "Teie kontol on terviseandmeid juba nii paljudest rakendustest, kui server lubab. Uue rakenduse andmeid ei saa importida.",
+  "healthDataTitle": "Igapäevased terviseandmed",
+  "healthDataSettingsSubtitle": "Sammude, une, kaalu ja vee importimine",
+  "healthDataSetupIntro": "Valige, mida Endurain tohib rakendusest {store} lugeda ja teie serverisse saata. Midagi ei saadeta enne, kui olete selle üle vaadanud.",
+  "healthDataTotalPerDay": "Päeva koguhulk",
+  "healthDataSleepAndRecovery": "Uni ja taastumine",
+  "healthDataSleepDescription": "Unefaasid, puhkeoleku pulss, HRV, vere hapnikusisaldus, hingamine ja nahatemperatuur öö jooksul",
+  "healthDataWeightDescription": "Koos keharasvaga, kui see on mõõdetud",
+  "healthDataHowFarBack": "Kui kaugele tagasi",
+  "healthDataRange90Days": "Viimased 90 päeva",
+  "healthDataSentTo": "Saadetakse serverisse {server}. Endurain ei muuda siin kunagi rakenduse {store} andmeid.",
+  "healthDataContinue": "Jätka",
+  "healthDataAutoSubtitle": "Rakenduse avamisel ja, kui see on lubatud, taustal",
+  "healthDataWhatToImport": "Mida importida",
+  "healthDataNothingSelected": "Midagi pole valitud",
+  "healthDataCountStepDays": "{count, plural, one {Sammudega päev} other {Sammudega päeva}}",
+  "healthDataCountNights": "{count, plural, one {Uneöö} other {Uneööd}}",
+  "healthDataCountWeights": "{count, plural, one {Kaalumine} other {Kaalumist}}",
+  "healthDataCountWaterDays": "{count, plural, one {Veetarbimisega päev} other {Veetarbimisega päeva}}",
+  "healthDataNotImported": "Veel importimata",
+  "healthDataStepsValue": "{steps, plural, one {{formatted} samm} other {{formatted} sammu}}",
+  "healthDataSleepValue": "{duration} und",
+  "healthDataWaterValue": "{volume} vett",
+  "healthDataImport": "Impordi",
+  "healthDataImportFrom": "Impordi rakendusest {store}",
+  "healthDataImportDays": "{count, plural, one {Impordi {count} päev} other {Impordi {count} päeva}}",
+  "healthDataImporting": "Importimine: {done}/{total} päeva",
+  "healthDataStop": "Lõpeta",
+  "healthDataStopping": "Lõpetamine…",
+  "healthDataUpToDate": "Ajakohane",
+  "healthDataLastImport": "Viimane importimine: {dateTime}",
+  "healthDataNotFinished": "Viimane importimine jäi lõpetamata",
+  "healthDataNoneFound": "Nendest päevadest terviseandmeid ei leitud.",
+  "healthDataAccessMayBeOffIos": "Endurain'i juurdepääs võib olla välja lülitatud. iOS ei anna rakendustele sellest teada.",
+  "healthDataHowToChangeIos": "Avage rakendus Health, puudutage oma profiilipilti, seejärel valikut Rakendused ja teenused ning valige Endurain. Lülitage sisse andmed, mida soovite importida.",
+  "healthDataNotAllowed": "Health Connectis pole lubatud: {kinds}",
+  "healthDataHistoryLimitAndroid": "Health Connect jagab vanemaid päevi ainult siis, kui lubate valiku „Juurdepääs varasematele andmetele“.",
+  "healthDataHistoryLimitIos": "Vanemaid päevi ei kuvata, sest Endurain tohib lugeda ainult teie hiljutist Health-i ajalugu. Nende importimiseks avage rakendus Health, puudutage oma profiilipilti, seejärel valikut Rakendused ja teenused, valige Endurain ja lubage tal lugeda kogu teie ajalugu.",
+  "healthDataServerLimit": "Teie server võtab terviseandmeid vastu alates kuupäevast {date}.",
+  "healthDataReadSoFar": "Päevad alates kuupäevast {date}. Import hõlmab kogu vahemikku.",
+  "healthDataImportedEmpty": "Veel pole midagi imporditud.",
+  "healthDataInstallDescription": "Terviseandmete importimiseks on vaja Health Connecti. Jätkamiseks installige või uuendage see.",
+  "healthDataSignInTitle": "Importimiseks logige uuesti sisse",
+  "healthDataSignInMessage": "Teie server peab teadma, milline rakendus neid andmeid saadab. Logisite sisse enne, kui Endurain hakkas seda serverile teatama.",
+  "healthDataSignInKeepsData": "Teie salvestised ja seaded jäävad sellesse telefoni.",
+  "healthDataSignInButton": "Logi uuesti sisse",
+  "healthDataFromTo": "{from} – {to}",
+  "healthDataSkinTemperatureChange": "Nahatemperatuuri muutus"
 }

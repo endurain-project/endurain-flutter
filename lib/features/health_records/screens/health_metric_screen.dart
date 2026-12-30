@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:endurain/core/utils/health_day_labels.dart';
 import 'package:endurain/features/health_records/controllers/health_metric_controller.dart';
 import 'package:endurain/features/health_records/controllers/health_night_controller.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
@@ -7,7 +8,6 @@ import 'package:endurain/features/health_records/models/health_record.dart';
 import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/screens/health_night_screen.dart';
 import 'package:endurain/features/health_records/screens/health_sources_screen.dart';
-import 'package:endurain/features/health_records/widgets/health_day_label.dart';
 import 'package:endurain/features/health_records/widgets/health_day_tile.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_actions.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_format.dart';

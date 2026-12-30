@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:endurain/app/app_services.dart';
 import 'package:endurain/features/activity/controllers/auto_pause_settings_controller.dart';
 import 'package:endurain/features/activity/controllers/health_heart_rate_settings_controller.dart';
@@ -23,8 +25,10 @@ import 'package:endurain/features/auth/screens/login_screen.dart';
 import 'package:endurain/features/auth/services/auth_coordinator.dart';
 import 'package:endurain/features/auth/services/sign_up_service.dart';
 import 'package:endurain/features/auth/widgets/server_banner.dart';
+import 'package:endurain/features/health/screens/daily_health_data_screen.dart';
 import 'package:endurain/features/health/screens/health_access_screen.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
+import 'package:endurain/features/health/widgets/health_data_import_tile.dart';
 import 'package:endurain/features/health_records/screens/health_records_screen.dart';
 import 'package:endurain/features/map/controllers/tile_server_settings_controller.dart';
 import 'package:endurain/features/map/screens/map_screen.dart';
@@ -41,6 +45,8 @@ import 'package:endurain/features/settings/screens/server_settings_screen.dart';
 import 'package:endurain/features/settings/screens/settings_destinations.dart';
 import 'package:endurain/features/settings/screens/settings_screen.dart';
 import 'package:endurain/features/settings/screens/units_settings_screen.dart';
+import 'package:endurain/l10n/app_localizations.dart';
+import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:flutter/widgets.dart';
 
 /// Builds every screen the app shows, handing each only the dependencies it
@@ -51,9 +57,13 @@ import 'package:flutter/widgets.dart';
 /// feature never reaches into the whole service graph. Wiring a new
 /// dependency into a screen means editing it here, not the screen.
 class AppScreens {
-  const AppScreens(this._services);
+  const AppScreens(this._services, {required this._signInAgain});
 
   final AppServices _services;
+
+  /// Ends the session, keeps the data on this phone, and opens the login
+  /// screen.
+  final Future<void> Function() _signInAgain;
 
   /// The map tab, with the recording overlay laid over it.
   Widget map(BuildContext context) {
@@ -116,15 +126,36 @@ class AppScreens {
   }) {
     final healthRecords = _services.healthRecords;
     final compatibility = _services.auth.serverCompatibility;
+    final dailyImport = _services.health.dailyImport;
+    void openImport() =>
+        unawaited(adaptivePush<void>(context, dailyHealthData));
     return ListenableBuilder(
-      listenable: compatibility,
-      builder: (context, _) => HealthRecordsScreen(
-        createController: healthRecords.createOverviewController,
-        repositories: healthRecords.repositories,
-        isGuest: isGuest,
-        onSignIn: onSignIn,
-        unsupportedServerVersion: compatibility.unsupportedVersion,
-      ),
+      listenable: Listenable.merge([compatibility, dailyImport.status]),
+      builder: (context, _) {
+        final status = dailyImport.status.value;
+        return HealthRecordsScreen(
+          createController: healthRecords.createOverviewController,
+          repositories: healthRecords.repositories,
+          isGuest: isGuest,
+          onSignIn: onSignIn,
+          unsupportedServerVersion: compatibility.unsupportedVersion,
+          importTile: status.isSupported
+              ? HealthDataImportTile(
+                  status: status,
+                  storeName: dailyImport.storeName,
+                  onOpen: openImport,
+                )
+              : null,
+          importButton: status.isSupported
+              ? AdaptiveButton(
+                  label: AppLocalizations.of(context)!
+                      .healthDataImportFrom(dailyImport.storeName),
+                  onPressed: openImport,
+                  expand: true,
+                )
+              : null,
+        );
+      },
     );
   }
 
@@ -210,6 +241,13 @@ class AppScreens {
       SensorBluetoothState.unknown => BluetoothAccessState.notDetermined,
     };
   }
+
+  /// The import of steps, sleep, weight and water. It sends them to a server,
+  /// so it is not offered to guests.
+  Widget dailyHealthData(BuildContext context) => DailyHealthDataScreen(
+    createController: _services.health.createDailyDataController,
+    onSignInAgain: _signInAgain,
+  );
 
   SettingsDestinations _settingsDestinations(
     VoidCallback? onLogout, {
@@ -311,6 +349,7 @@ class AppScreens {
       ),
       health: healthAccess,
       healthSync: healthSync,
+      dailyHealthData: dailyHealthData,
       activityHistory: activityHistory,
       deviceAccess: (context) => DeviceAccessScreen(
         locationService: infra.location,

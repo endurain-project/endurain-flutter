@@ -32,6 +32,8 @@ class HealthRecordsScreen extends StatefulWidget {
     required this.isGuest,
     this.onSignIn,
     this.unsupportedServerVersion,
+    this.importTile,
+    this.importButton,
   });
 
   final HealthOverviewController Function() createController;
@@ -48,6 +50,13 @@ class HealthRecordsScreen extends StatefulWidget {
   /// The server's version while it is older than this app supports, otherwise
   /// `null`.
   final ServerVersion? unsupportedServerVersion;
+
+  /// Leads to the import from the phone's health store and tells how it
+  /// stands. Null where there is none.
+  final Widget? importTile;
+
+  /// Offers the same import while there is no health data yet.
+  final AdaptiveButton? importButton;
 
   @override
   State<HealthRecordsScreen> createState() => _HealthRecordsScreenState();
@@ -200,9 +209,13 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen>
             title: l10n.healthEmptyTitle,
             message: l10n.healthEmptyMessage,
             actions: [
+              ?widget.importButton,
               AdaptiveButton(
                 label: l10n.healthLogEntry,
                 expand: true,
+                variant: widget.importButton == null
+                    ? AdaptiveButtonVariant.primary
+                    : AdaptiveButtonVariant.secondary,
                 onPressed: () => _sheets.logAny(context),
               ),
             ],
@@ -270,6 +283,13 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (_controller.error != null) const HealthRefreshNotice(),
+            if (widget.importTile case final importTile?)
+              Padding(
+                padding: const EdgeInsets.only(
+                  top: UIConstants.paddingStandard,
+                ),
+                child: importTile,
+              ),
             HealthOverviewCards(
               overview: overview,
               selected: selected,

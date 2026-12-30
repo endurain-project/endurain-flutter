@@ -9,7 +9,8 @@
     <string name="activity_recording_alert_channel_name">Alerty nagrywania</string>
     <string name="activity_recording_alert_channel_description">Wyświetlane, gdy nagrywanie zatrzyma się, gdy Endurain działa w tle.</string>
     <string name="health_rationale_title">Dane dotyczące zdrowia w Endurain</string>
-    <string name="health_rationale_usage">Endurain odczytuje treningi, trasy, tętno i dystans wyłącznie w celu importu aktywności: wybranych oraz, przy włączonym automatycznym imporcie, nowych w tle.</string>
+    <string name="health_rationale_usage">Endurain odczytuje treningi, trasy, tętno i dystans w celu importu aktywności: wybranych oraz, przy włączonym automatycznym imporcie, nowych w tle.</string>
+    <string name="health_rationale_daily">Jeśli skonfigurujesz import codziennych danych o zdrowiu, Endurain odczytuje też kroki, sen, masę ciała, tkankę tłuszczową, wodę w organizmie i ilość wypitej wody, a dla każdej nocy tętno, tętno spoczynkowe, zmienność rytmu serca, natlenienie krwi, częstość oddechów i temperaturę skóry. Wybrane przez Ciebie dane są wysyłane tylko na serwer Endurain, z którym się łączysz.</string>
     <string name="health_rationale_write">Endurain zapisuje też nagrane treningi wraz z trasą, dystansem i tętnem w Health Connect. Możesz to wyłączyć w ustawieniach aplikacji.</string>
     <string name="health_rationale_storage">Dane wybranych tras są przechowywane na tym urządzeniu i przesyłane tylko na serwer Endurain, z którym się łączysz.</string>
     <string name="health_rationale_privacy_policy">Polityka prywatności</string>

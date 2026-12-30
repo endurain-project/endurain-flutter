@@ -2559,16 +2559,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get unitsTitle => 'Enheter';
 
   @override
-  String get unitsSubtitle => 'Enheter för distans, hastighet och höjd';
+  String get unitsSubtitle => 'Enheter för distans, hastighet, höjd och vikt';
 
   @override
   String get unitsSystemDefault => 'Följ enhetens region';
 
   @override
-  String get unitsMetric => 'Metriskt (km)';
+  String get unitsMetric => 'Metriskt (km, kg)';
 
   @override
-  String get unitsImperial => 'Imperiellt (mi)';
+  String get unitsImperial => 'Imperiellt (mi, lb)';
 
   @override
   String get errorInsecureRedirectRejected =>
@@ -2750,4 +2750,241 @@ class AppLocalizationsSv extends AppLocalizations {
   ) {
     return 'Varv $lap. Tid $duration. Distans $distance. $lapMetric.';
   }
+
+  @override
+  String get errorHealthDataAppIdentityRequired =>
+      'Logga in igen för att importera dina hälsodata.';
+
+  @override
+  String get errorHealthDataImportFailed =>
+      'Det gick inte att importera dina hälsodata. Försök igen.';
+
+  @override
+  String get errorHealthDataRefused => 'Servern godtog inte det här värdet.';
+
+  @override
+  String get errorHealthDataSourceLimit =>
+      'Ditt konto har redan hälsodata från så många appar som servern tar emot. Data från en ny app kan inte importeras.';
+
+  @override
+  String get healthDataTitle => 'Dagliga hälsodata';
+
+  @override
+  String get healthDataSettingsSubtitle =>
+      'Importera steg, sömn, vikt och vatten';
+
+  @override
+  String healthDataSetupIntro(String store) {
+    return 'Välj vad Endurain får läsa från $store och skicka till din server. Inget skickas innan du har granskat det.';
+  }
+
+  @override
+  String get healthDataTotalPerDay => 'Totalt per dag';
+
+  @override
+  String get healthDataSleepAndRecovery => 'Sömn och återhämtning';
+
+  @override
+  String get healthDataSleepDescription =>
+      'Faser, vilopuls, HRV, blodsyre, andning och hudtemperatur under natten';
+
+  @override
+  String get healthDataWeightDescription => 'Med kroppsfett, när det har mätts';
+
+  @override
+  String get healthDataHowFarBack => 'Hur långt tillbaka';
+
+  @override
+  String get healthDataRange90Days => 'Senaste 90 dagarna';
+
+  @override
+  String healthDataSentTo(String server, String store) {
+    return 'Skickas till $server. Endurain ändrar aldrig dina data i $store här.';
+  }
+
+  @override
+  String get healthDataContinue => 'Fortsätt';
+
+  @override
+  String get healthDataAutoSubtitle =>
+      'När appen öppnas och, om det är tillåtet, i bakgrunden';
+
+  @override
+  String get healthDataWhatToImport => 'Vad som ska importeras';
+
+  @override
+  String get healthDataNothingSelected => 'Inget valt';
+
+  @override
+  String healthDataCountStepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dagar med steg',
+      one: 'Dag med steg',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nätter med sömn',
+      one: 'Natt med sömn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Viktmätningar',
+      one: 'Viktmätning',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWaterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dagar med vatten',
+      one: 'Dag med vatten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDataNotImported => 'Inte importerade än';
+
+  @override
+  String healthDataStepsValue(int steps, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$formatted steg',
+      one: '$formatted steg',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataSleepValue(String duration) {
+    return '$duration sömn';
+  }
+
+  @override
+  String healthDataWaterValue(String volume) {
+    return '$volume vatten';
+  }
+
+  @override
+  String get healthDataImport => 'Importera';
+
+  @override
+  String healthDataImportFrom(String store) {
+    return 'Importera från $store';
+  }
+
+  @override
+  String healthDataImportDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importera $count dagar',
+      one: 'Importera $count dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataImporting(int done, int total) {
+    return 'Importerar: $done av $total dagar';
+  }
+
+  @override
+  String get healthDataStop => 'Stoppa';
+
+  @override
+  String get healthDataStopping => 'Stoppar…';
+
+  @override
+  String get healthDataUpToDate => 'Allt är importerat';
+
+  @override
+  String healthDataLastImport(String dateTime) {
+    return 'Senaste import: $dateTime';
+  }
+
+  @override
+  String get healthDataNotFinished => 'Den senaste importen slutfördes inte';
+
+  @override
+  String get healthDataNoneFound =>
+      'Inga hälsodata hittades för de här dagarna.';
+
+  @override
+  String get healthDataAccessMayBeOffIos =>
+      'Endurains åtkomst kan vara avstängd. iOS berättar inte för appar när den är det.';
+
+  @override
+  String get healthDataHowToChangeIos =>
+      'Öppna appen Hälsa, tryck på din profilbild, sedan på Appar och tjänster, och välj Endurain. Slå på de data du vill importera.';
+
+  @override
+  String healthDataNotAllowed(String kinds) {
+    return 'Inte tillåtet i Health Connect: $kinds';
+  }
+
+  @override
+  String get healthDataHistoryLimitAndroid =>
+      'Health Connect delar bara äldre dagar om du tillåter ”Åtkomst till tidigare data”.';
+
+  @override
+  String get healthDataHistoryLimitIos =>
+      'Äldre dagar visas inte eftersom Endurain bara får läsa din senaste historik i Hälsa. Om du vill importera dem öppnar du appen Hälsa, trycker på din profilbild, sedan på Appar och tjänster, väljer Endurain och låter den läsa hela din historik.';
+
+  @override
+  String healthDataServerLimit(String date) {
+    return 'Din server tar emot hälsodata från och med $date.';
+  }
+
+  @override
+  String healthDataReadSoFar(String date) {
+    return 'Dagar från och med $date. Importen omfattar hela perioden.';
+  }
+
+  @override
+  String get healthDataImportedEmpty => 'Inget har importerats än.';
+
+  @override
+  String get healthDataInstallDescription =>
+      'Health Connect krävs för att importera hälsodata. Installera eller uppdatera den för att fortsätta.';
+
+  @override
+  String get healthDataSignInTitle => 'Logga in igen för att importera';
+
+  @override
+  String get healthDataSignInMessage =>
+      'Din server behöver veta vilken app som skickar dessa data. Du loggade in innan Endurain började tala om det.';
+
+  @override
+  String get healthDataSignInKeepsData =>
+      'Dina inspelningar och inställningar finns kvar på den här telefonen.';
+
+  @override
+  String get healthDataSignInButton => 'Logga in igen';
+
+  @override
+  String healthDataFromTo(String from, String to) {
+    return '$from till $to';
+  }
+
+  @override
+  String get healthDataSkinTemperatureChange => 'Förändring i hudtemperatur';
 }

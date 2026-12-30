@@ -28,13 +28,13 @@ void main() {
   const adapter = MethodChannelHealthBackgroundSyncAdapter();
 
   test('schedules and cancels the native trigger', () async {
-    await adapter.setScheduled(true);
-    await adapter.setScheduled(false);
+    await adapter.setScheduled(workouts: true, dailyData: false);
+    await adapter.setScheduled(workouts: false, dailyData: true);
 
     expect(calls.map((call) => call.method), ['setScheduled', 'setScheduled']);
     expect(calls.map((call) => call.arguments), [
-      {'scheduled': true},
-      {'scheduled': false},
+      {'workouts': true, 'dailyData': false},
+      {'workouts': false, 'dailyData': true},
     ]);
   });
 

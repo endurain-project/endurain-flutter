@@ -1,11 +1,11 @@
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/models/calendar_day.dart';
 import 'package:endurain/core/theme/brand_colors.dart';
+import 'package:endurain/core/utils/health_day_labels.dart';
 import 'package:endurain/features/health_records/models/health_chart_series.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/widgets/health_chart.dart';
 import 'package:endurain/features/health_records/widgets/health_chart_painter.dart';
-import 'package:endurain/features/health_records/widgets/health_day_label.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_format.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_label.dart';
 import 'package:endurain/features/health_records/widgets/health_value_text.dart';

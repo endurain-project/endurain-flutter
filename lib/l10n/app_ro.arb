@@ -810,7 +810,7 @@
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
   },
-  "unitsSubtitle": "Unități de distanță, viteză și altitudine",
+  "unitsSubtitle": "Unități de distanță, viteză, altitudine și greutate",
   "@unitsSubtitle": {
     "description": "Units settings entry subtitle - Used in: settings_screen.dart"
   },
@@ -818,11 +818,11 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "Metric (km)",
+  "unitsMetric": "Metric (km, kg)",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Imperial (mi)",
+  "unitsImperial": "Imperial (mi, lb)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
@@ -960,5 +960,56 @@
   "audioAnnouncementsNoPace": "Fără ritm",
   "audioAnnouncementsPacePerKilometer": "{value} pe kilometru",
   "audioAnnouncementsPacePerMile": "{value} pe milă",
-  "audioAnnouncementsSpokenLap": "Tura {lap}. Timp {duration}. Distanță {distance}. {lapMetric}."
+  "audioAnnouncementsSpokenLap": "Tura {lap}. Timp {duration}. Distanță {distance}. {lapMetric}.",
+  "errorHealthDataAppIdentityRequired": "Autentificați-vă din nou pentru a importa datele de sănătate.",
+  "errorHealthDataImportFailed": "Datele de sănătate nu au putut fi importate. Încercați din nou.",
+  "errorHealthDataRefused": "Serverul nu a acceptat această valoare.",
+  "errorHealthDataSourceLimit": "Contul dvs. are deja date de sănătate din numărul maxim de aplicații acceptat de server. Datele dintr-o aplicație nouă nu pot fi importate.",
+  "healthDataTitle": "Date de sănătate zilnice",
+  "healthDataSettingsSubtitle": "Importați pașii, somnul, greutatea și apa",
+  "healthDataSetupIntro": "Alegeți ce poate citi Endurain din {store} și trimite la serverul dvs. Nimic nu se trimite înainte să verificați.",
+  "healthDataTotalPerDay": "Total pe zi",
+  "healthDataSleepAndRecovery": "Somn și recuperare",
+  "healthDataSleepDescription": "Faze, puls în repaus, HRV, oxigen în sânge, respirație și temperatura pielii din timpul nopții",
+  "healthDataWeightDescription": "Cu grăsimea corporală, când este măsurată",
+  "healthDataHowFarBack": "Cât de departe în urmă",
+  "healthDataRange90Days": "Ultimele 90 de zile",
+  "healthDataSentTo": "Se trimit la {server}. Endurain nu modifică niciodată aici datele dvs. din {store}.",
+  "healthDataContinue": "Continuă",
+  "healthDataAutoSubtitle": "La deschiderea aplicației și, dacă este permis, în fundal",
+  "healthDataWhatToImport": "Ce se importă",
+  "healthDataNothingSelected": "Nimic selectat",
+  "healthDataCountStepDays": "{count, plural, one {Zi cu pași} few {Zile cu pași} other {De zile cu pași}}",
+  "healthDataCountNights": "{count, plural, one {Noapte de somn} few {Nopți de somn} other {De nopți de somn}}",
+  "healthDataCountWeights": "{count, plural, one {Înregistrare a greutății} few {Înregistrări ale greutății} other {De înregistrări ale greutății}}",
+  "healthDataCountWaterDays": "{count, plural, one {Zi cu apă} few {Zile cu apă} other {De zile cu apă}}",
+  "healthDataNotImported": "Încă neimportate",
+  "healthDataStepsValue": "{steps, plural, one {{formatted} pas} few {{formatted} pași} other {{formatted} de pași}}",
+  "healthDataSleepValue": "Somn: {duration}",
+  "healthDataWaterValue": "Apă: {volume}",
+  "healthDataImport": "Importă",
+  "healthDataImportFrom": "Importă din {store}",
+  "healthDataImportDays": "{count, plural, one {Importă {count} zi} few {Importă {count} zile} other {Importă {count} de zile}}",
+  "healthDataImporting": "Se importă zilele: {done} din {total}",
+  "healthDataStop": "Oprește",
+  "healthDataStopping": "Se oprește…",
+  "healthDataUpToDate": "La zi",
+  "healthDataLastImport": "Ultimul import: {dateTime}",
+  "healthDataNotFinished": "Ultimul import nu s-a finalizat",
+  "healthDataNoneFound": "Nu s-au găsit date de sănătate în aceste zile.",
+  "healthDataAccessMayBeOffIos": "Este posibil ca accesul Endurain să fie dezactivat. iOS nu anunță aplicațiile când se întâmplă asta.",
+  "healthDataHowToChangeIos": "Deschideți aplicația Sănătate, atingeți fotografia de profil, apoi Aplicații și servicii și selectați Endurain. Activați datele pe care doriți să le importați.",
+  "healthDataNotAllowed": "Nepermis în Health Connect: {kinds}",
+  "healthDataHistoryLimitAndroid": "Health Connect partajează zilele mai vechi numai dacă permiteți „Acces la datele anterioare”.",
+  "healthDataHistoryLimitIos": "Zilele mai vechi nu sunt afișate deoarece Endurain poate citi doar istoricul recent din Sănătate. Pentru a le importa, deschideți aplicația Sănătate, atingeți fotografia de profil, apoi Aplicații și servicii, selectați Endurain și permiteți-i să citească tot istoricul.",
+  "healthDataServerLimit": "Serverul dvs. acceptă date de sănătate începând cu {date}.",
+  "healthDataReadSoFar": "Zile începând cu {date}. Importul acoperă întreaga perioadă.",
+  "healthDataImportedEmpty": "Încă nu s-a importat nimic.",
+  "healthDataInstallDescription": "Health Connect este necesar pentru a importa date de sănătate. Instalați-l sau actualizați-l pentru a continua.",
+  "healthDataSignInTitle": "Autentificați-vă din nou pentru a importa",
+  "healthDataSignInMessage": "Serverul dvs. trebuie să știe ce aplicație trimite aceste date. V-ați autentificat înainte ca Endurain să îi comunice acest lucru.",
+  "healthDataSignInKeepsData": "Înregistrările și setările dvs. rămân pe acest telefon.",
+  "healthDataSignInButton": "Autentificare din nou",
+  "healthDataFromTo": "De la {from} la {to}",
+  "healthDataSkinTemperatureChange": "Variația temperaturii pielii"
 }

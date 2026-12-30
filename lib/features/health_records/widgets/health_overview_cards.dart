@@ -1,11 +1,11 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
+import 'package:endurain/core/utils/health_day_labels.dart';
 import 'package:endurain/core/utils/health_value_formatter.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/models/health_overview.dart';
 import 'package:endurain/features/health_records/models/health_range.dart';
 import 'package:endurain/features/health_records/widgets/health_card.dart';
-import 'package:endurain/features/health_records/widgets/health_day_label.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_format.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_label.dart';
 import 'package:endurain/features/health_records/widgets/health_progress_bar.dart';

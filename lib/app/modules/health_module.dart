@@ -2,18 +2,30 @@ import 'package:endurain/app/app_infrastructure.dart';
 import 'package:endurain/app/modules/activity_module.dart';
 import 'package:endurain/app/modules/auth_module.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
+import 'package:endurain/core/utils/sqlite_database_handle.dart';
+import 'package:endurain/features/health/controllers/daily_health_data_controller.dart';
 import 'package:endurain/features/health/controllers/health_access_controller.dart';
 import 'package:endurain/features/health/controllers/health_sync_controller.dart';
+import 'package:endurain/features/health/repositories/health_import_database.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
+import 'package:endurain/features/health/repositories/health_metric_repository.dart';
+import 'package:endurain/features/health/repositories/health_metric_settings_repository.dart';
 import 'package:endurain/features/health/repositories/health_save_settings_repository.dart';
 import 'package:endurain/features/health/repositories/health_sync_settings_repository.dart';
+import 'package:endurain/features/health/repositories/sqflite_health_import_store.dart';
+import 'package:endurain/features/health/repositories/sqflite_health_metric_store.dart';
 import 'package:endurain/features/health/repositories/sqflite_health_save_store.dart';
 import 'package:endurain/features/health/services/health_access_adapter.dart';
 import 'package:endurain/features/health/services/health_access_service.dart';
 import 'package:endurain/features/health/services/health_auto_sync_service.dart';
 import 'package:endurain/features/health/services/health_background_sync_adapter.dart';
 import 'package:endurain/features/health/services/health_connect_app_name_channel.dart';
+import 'package:endurain/features/health/services/health_metric_adapter.dart';
+import 'package:endurain/features/health/services/health_metric_import_service.dart';
+import 'package:endurain/features/health/services/health_metric_reader.dart';
+import 'package:endurain/features/health/services/health_metric_sender.dart';
 import 'package:endurain/features/health/services/health_package_access_adapter.dart';
+import 'package:endurain/features/health/services/health_package_metric_adapter.dart';
 import 'package:endurain/features/health/services/health_package_platform_adapter.dart';
 import 'package:endurain/features/health/services/health_package_workout_save_adapter.dart';
 import 'package:endurain/features/health/services/health_platform_adapter.dart';
@@ -41,15 +53,20 @@ class HealthModule {
     required AuthModule auth,
     required ActivityModule activity,
     Future<bool> Function(String sourceId)? isRecordedElsewhere,
+    VoidCallback? onDailyDataImported,
   }) : _infra = infra,
        _auth = auth,
        _activity = activity,
-       _isRecordedElsewhere = isRecordedElsewhere;
+       _isRecordedElsewhere = isRecordedElsewhere,
+       _onDailyDataImported = onDailyDataImported;
 
   final AppInfrastructure _infra;
   final AuthModule _auth;
   final ActivityModule _activity;
   final Future<bool> Function(String sourceId)? _isRecordedElsewhere;
+
+  /// Called when an import changed the daily health data on the server.
+  final VoidCallback? _onDailyDataImported;
 
   late final HealthSyncSettingsRepository syncSettings =
       HealthSyncSettingsRepository(
@@ -57,7 +74,12 @@ class HealthModule {
         storage: _infra.secureStorage,
       );
 
-  late final HealthImportRepository importRepository = HealthImportRepository();
+  /// What was imported, of workouts and of daily health data.
+  late final SqliteDatabaseHandle _importDatabase = healthImportDatabase();
+
+  late final HealthImportRepository importRepository = HealthImportRepository(
+    store: SqfliteHealthImportStore(database: _importDatabase),
+  );
 
   late final HealthPlatformAdapter _platformAdapter = createPlatformAdapter();
 
@@ -85,11 +107,53 @@ class HealthModule {
     background: _backgroundSync,
     settings: syncSettings,
     importRepository: importRepository,
+    dailyImport: dailyImport,
+    dailySettings: _dailySettings,
     uploadQueue: _activity.uploadQueue,
     diagnostics: _infra.diagnostics,
     healthSyncEnabled: _infra.config.healthSyncEnabled,
     activeConnectionProfile: _auth.session.getConnectionProfile,
   );
+
+  late final HealthMetricSettingsRepository _dailySettings =
+      HealthMetricSettingsRepository(
+        preferences: _infra.preferences,
+        storage: _infra.secureStorage,
+      );
+
+  late final HealthMetricRepository _dailyRepository = HealthMetricRepository(
+    store: SqfliteHealthMetricStore(database: _importDatabase),
+  );
+
+  /// The import of steps, sleep, weight and water. Lives as long as the app;
+  /// its `status` is what the Health tab and the import screen show.
+  late final HealthMetricImportService dailyImport = HealthMetricImportService(
+    adapter: _metricAdapter,
+    reader: HealthMetricReader(adapter: _metricAdapter),
+    sender: HealthMetricSender(
+      apiClient: _auth.apiClient,
+      endpoints: _infra.endpoints,
+      ensureServerSupported: _auth.serverCompatibility.ensureSupported,
+    ),
+    repository: _dailyRepository,
+    settings: _dailySettings,
+    sdkStatus: _platformAdapter.getSdkStatus,
+    activeConnectionProfile: _auth.session.getConnectionProfile,
+    diagnostics: _infra.diagnostics,
+    healthSyncEnabled: _infra.config.healthSyncEnabled,
+    onServerChanged: _onDailyDataImported,
+  );
+
+  late final HealthMetricAdapter _metricAdapter = isMobilePlatform
+      ? HealthPackageMetricAdapter(
+          hasHistoryAccess: _platformAdapter.hasHistoryAccess,
+          // Apple Health gives the name of an app itself.
+          androidAppName: defaultTargetPlatform == TargetPlatform.iOS
+              ? null
+              : const HealthConnectAppNameChannel().nameOf,
+          diagnostics: _infra.diagnostics,
+        )
+      : const UnsupportedHealthMetricAdapter();
 
   /// Makes this (the app's) engine run the background syncs the platform
   /// starts while the app is running, instead of a headless engine.
@@ -166,6 +230,22 @@ class HealthModule {
       autoSync: autoSyncService,
       diagnostics: _infra.diagnostics,
       uploadCompletedSignal: _activity.uploadQueue.onDrainCompleted,
+    );
+  }
+
+  /// Creates a route-owned controller of the screen that imports daily health
+  /// data. The import itself is [dailyImport], which outlives the screen.
+  DailyHealthDataController createDailyDataController() {
+    return DailyHealthDataController(
+      service: dailyImport,
+      settings: _dailySettings,
+      repository: _dailyRepository,
+      adapter: _metricAdapter,
+      access: accessService,
+      autoSync: autoSyncService,
+      sdkStatus: _platformAdapter.getSdkStatus,
+      activeConnectionProfile: _auth.session.getConnectionProfile,
+      diagnostics: _infra.diagnostics,
     );
   }
 

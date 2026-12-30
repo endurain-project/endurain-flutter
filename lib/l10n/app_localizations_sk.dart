@@ -2588,16 +2588,17 @@ class AppLocalizationsSk extends AppLocalizations {
   String get unitsTitle => 'Jednotky';
 
   @override
-  String get unitsSubtitle => 'Jednotky vzdialenosti, rýchlosti a prevýšenia';
+  String get unitsSubtitle =>
+      'Jednotky vzdialenosti, rýchlosti, prevýšenia a hmotnosti';
 
   @override
   String get unitsSystemDefault => 'Podľa regiónu zariadenia';
 
   @override
-  String get unitsMetric => 'Metrické (km)';
+  String get unitsMetric => 'Metrické (km, kg)';
 
   @override
-  String get unitsImperial => 'Imperiálne (mi)';
+  String get unitsImperial => 'Imperiálne (mi, lb)';
 
   @override
   String get errorInsecureRedirectRejected =>
@@ -2778,4 +2779,255 @@ class AppLocalizationsSk extends AppLocalizations {
   ) {
     return 'Okruh $lap. Čas $duration. Vzdialenosť $distance. $lapMetric.';
   }
+
+  @override
+  String get errorHealthDataAppIdentityRequired =>
+      'Ak chcete importovať svoje zdravotné údaje, prihláste sa znova.';
+
+  @override
+  String get errorHealthDataImportFailed =>
+      'Vaše zdravotné údaje sa nepodarilo importovať. Skúste to znova.';
+
+  @override
+  String get errorHealthDataRefused => 'Server túto hodnotu neprijal.';
+
+  @override
+  String get errorHealthDataSourceLimit =>
+      'Váš účet už obsahuje zdravotné údaje z maximálneho počtu aplikácií, ktorý server prijíma. Údaje z novej aplikácie nemožno importovať.';
+
+  @override
+  String get healthDataTitle => 'Denné zdravotné údaje';
+
+  @override
+  String get healthDataSettingsSubtitle =>
+      'Importujte kroky, spánok, hmotnosť a vodu';
+
+  @override
+  String healthDataSetupIntro(String store) {
+    return 'Vyberte, čo môže Endurain čítať z $store a odosielať na váš server. Nič sa neodošle, kým to neskontrolujete.';
+  }
+
+  @override
+  String get healthDataTotalPerDay => 'Spolu za deň';
+
+  @override
+  String get healthDataSleepAndRecovery => 'Spánok a regenerácia';
+
+  @override
+  String get healthDataSleepDescription =>
+      'Fázy, pokojová tepová frekvencia, HRV, okysličenie krvi, dýchanie a teplota pokožky počas noci';
+
+  @override
+  String get healthDataWeightDescription =>
+      'Spolu s telesným tukom, ak bol zmeraný';
+
+  @override
+  String get healthDataHowFarBack => 'Ako ďaleko dozadu';
+
+  @override
+  String get healthDataRange90Days => 'Posledných 90 dní';
+
+  @override
+  String healthDataSentTo(String server, String store) {
+    return 'Odosiela sa na $server. Endurain tu nikdy nemení vaše údaje v $store.';
+  }
+
+  @override
+  String get healthDataContinue => 'Pokračovať';
+
+  @override
+  String get healthDataAutoSubtitle =>
+      'Pri otvorení aplikácie a, ak je to povolené, na pozadí';
+
+  @override
+  String get healthDataWhatToImport => 'Čo importovať';
+
+  @override
+  String get healthDataNothingSelected => 'Nič nie je vybraté';
+
+  @override
+  String healthDataCountStepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dní s krokmi',
+      many: 'Dňa s krokmi',
+      few: 'Dni s krokmi',
+      one: 'Deň s krokmi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nocí spánku',
+      many: 'Noci spánku',
+      few: 'Noci spánku',
+      one: 'Noc spánku',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Záznamov hmotnosti',
+      many: 'Záznamu hmotnosti',
+      few: 'Záznamy hmotnosti',
+      one: 'Záznam hmotnosti',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWaterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dní s vodou',
+      many: 'Dňa s vodou',
+      few: 'Dni s vodou',
+      one: 'Deň s vodou',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDataNotImported => 'Zatiaľ neimportované';
+
+  @override
+  String healthDataStepsValue(int steps, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$formatted krokov',
+      many: '$formatted kroku',
+      few: '$formatted kroky',
+      one: '$formatted krok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataSleepValue(String duration) {
+    return 'Spánok: $duration';
+  }
+
+  @override
+  String healthDataWaterValue(String volume) {
+    return 'Voda: $volume';
+  }
+
+  @override
+  String get healthDataImport => 'Importovať';
+
+  @override
+  String healthDataImportFrom(String store) {
+    return 'Importovať z $store';
+  }
+
+  @override
+  String healthDataImportDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importovať $count dní',
+      many: 'Importovať $count dňa',
+      few: 'Importovať $count dni',
+      one: 'Importovať $count deň',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataImporting(int done, int total) {
+    return 'Importujú sa dni: $done z $total';
+  }
+
+  @override
+  String get healthDataStop => 'Zastaviť';
+
+  @override
+  String get healthDataStopping => 'Zastavuje sa…';
+
+  @override
+  String get healthDataUpToDate => 'Aktuálne';
+
+  @override
+  String healthDataLastImport(String dateTime) {
+    return 'Posledný import: $dateTime';
+  }
+
+  @override
+  String get healthDataNotFinished => 'Posledný import sa nedokončil';
+
+  @override
+  String get healthDataNoneFound =>
+      'Za tieto dni sa nenašli žiadne zdravotné údaje.';
+
+  @override
+  String get healthDataAccessMayBeOffIos =>
+      'Prístup pre Endurain môže byť vypnutý. iOS to aplikáciám neoznamuje.';
+
+  @override
+  String get healthDataHowToChangeIos =>
+      'Otvorte aplikáciu Zdravie, klepnite na svoj profilový obrázok, potom na položku Aplikácie a služby a vyberte Endurain. Zapnite údaje, ktoré chcete importovať.';
+
+  @override
+  String healthDataNotAllowed(String kinds) {
+    return 'Nepovolené v Health Connect: $kinds';
+  }
+
+  @override
+  String get healthDataHistoryLimitAndroid =>
+      'Health Connect zdieľa staršie dni, iba ak povolíte „Prístup k minulým údajom“.';
+
+  @override
+  String get healthDataHistoryLimitIos =>
+      'Staršie dni sa nezobrazujú, pretože Endurain smie čítať len vašu nedávnu históriu v aplikácii Zdravie. Ak ich chcete importovať, otvorte aplikáciu Zdravie, klepnite na svoj profilový obrázok, potom na položku Aplikácie a služby, vyberte Endurain a povoľte mu čítať celú históriu.';
+
+  @override
+  String healthDataServerLimit(String date) {
+    return 'Váš server prijíma zdravotné údaje od $date.';
+  }
+
+  @override
+  String healthDataReadSoFar(String date) {
+    return 'Dni od $date. Import zahŕňa celé obdobie.';
+  }
+
+  @override
+  String get healthDataImportedEmpty => 'Zatiaľ nebolo nič importované.';
+
+  @override
+  String get healthDataInstallDescription =>
+      'Na import zdravotných údajov sa vyžaduje Health Connect. Ak chcete pokračovať, nainštalujte ho alebo ho aktualizujte.';
+
+  @override
+  String get healthDataSignInTitle =>
+      'Ak chcete importovať, prihláste sa znova';
+
+  @override
+  String get healthDataSignInMessage =>
+      'Váš server potrebuje vedieť, ktorá aplikácia tieto údaje odosiela. Prihlásili ste sa skôr, ako mu to Endurain začal oznamovať.';
+
+  @override
+  String get healthDataSignInKeepsData =>
+      'Vaše záznamy a nastavenia zostanú v tomto telefóne.';
+
+  @override
+  String get healthDataSignInButton => 'Prihlásiť sa znova';
+
+  @override
+  String healthDataFromTo(String from, String to) {
+    return 'Od $from do $to';
+  }
+
+  @override
+  String get healthDataSkinTemperatureChange => 'Zmena teploty pokožky';
 }

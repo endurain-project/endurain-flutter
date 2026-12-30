@@ -2543,16 +2543,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unitsTitle => 'Birimler';
 
   @override
-  String get unitsSubtitle => 'Mesafe, hız ve yükseklik birimleri';
+  String get unitsSubtitle => 'Mesafe, hız, yükseklik ve ağırlık birimleri';
 
   @override
   String get unitsSystemDefault => 'Cihaz bölgesini takip et';
 
   @override
-  String get unitsMetric => 'Metrik (km)';
+  String get unitsMetric => 'Metrik (km, kg)';
 
   @override
-  String get unitsImperial => 'İngiliz (mi)';
+  String get unitsImperial => 'İngiliz (mi, lb)';
 
   @override
   String get errorInsecureRedirectRejected =>
@@ -2731,4 +2731,240 @@ class AppLocalizationsTr extends AppLocalizations {
   ) {
     return 'Tur $lap. Süre $duration. Mesafe $distance. $lapMetric.';
   }
+
+  @override
+  String get errorHealthDataAppIdentityRequired =>
+      'Sağlık verilerinizi içe aktarmak için yeniden oturum açın.';
+
+  @override
+  String get errorHealthDataImportFailed =>
+      'Sağlık verileriniz içe aktarılamadı. Lütfen yeniden deneyin.';
+
+  @override
+  String get errorHealthDataRefused => 'Sunucu bu değeri kabul etmedi.';
+
+  @override
+  String get errorHealthDataSourceLimit =>
+      'Hesabınızda zaten sunucunun kabul ettiği en fazla sayıda uygulamadan sağlık verisi var. Yeni bir uygulamanın verileri içe aktarılamaz.';
+
+  @override
+  String get healthDataTitle => 'Günlük sağlık verileri';
+
+  @override
+  String get healthDataSettingsSubtitle =>
+      'Adım, uyku, kilo ve su verilerini içe aktarın';
+
+  @override
+  String healthDataSetupIntro(String store) {
+    return 'Endurain\'in $store kaynağından neleri okuyup sunucunuza gönderebileceğini seçin. Siz incelemeden hiçbir şey gönderilmez.';
+  }
+
+  @override
+  String get healthDataTotalPerDay => 'Günlük toplam';
+
+  @override
+  String get healthDataSleepAndRecovery => 'Uyku ve toparlanma';
+
+  @override
+  String get healthDataSleepDescription =>
+      'Gece boyunca uyku evreleri, dinlenme kalp atış hızı, HRV, kan oksijeni, solunum ve cilt sıcaklığı';
+
+  @override
+  String get healthDataWeightDescription => 'Ölçüldüyse vücut yağıyla birlikte';
+
+  @override
+  String get healthDataHowFarBack => 'Ne kadar geriye gidilsin';
+
+  @override
+  String get healthDataRange90Days => 'Son 90 gün';
+
+  @override
+  String healthDataSentTo(String server, String store) {
+    return '$server sunucusuna gönderilir. Endurain burada $store verilerinizi asla değiştirmez.';
+  }
+
+  @override
+  String get healthDataContinue => 'Devam';
+
+  @override
+  String get healthDataAutoSubtitle =>
+      'Uygulama açıldığında ve izin veriliyorsa arka planda';
+
+  @override
+  String get healthDataWhatToImport => 'İçe aktarılacaklar';
+
+  @override
+  String get healthDataNothingSelected => 'Hiçbir şey seçilmedi';
+
+  @override
+  String healthDataCountStepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adım verisi olan gün',
+      one: 'Adım verisi olan gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uyku gecesi',
+      one: 'Uyku gecesi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kilo ölçümü',
+      one: 'Kilo ölçümü',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWaterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Su verisi olan gün',
+      one: 'Su verisi olan gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDataNotImported => 'Henüz içe aktarılmayanlar';
+
+  @override
+  String healthDataStepsValue(int steps, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$formatted adım',
+      one: '$formatted adım',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataSleepValue(String duration) {
+    return '$duration uyku';
+  }
+
+  @override
+  String healthDataWaterValue(String volume) {
+    return '$volume su';
+  }
+
+  @override
+  String get healthDataImport => 'İçe aktar';
+
+  @override
+  String healthDataImportFrom(String store) {
+    return '$store kaynağından içe aktar';
+  }
+
+  @override
+  String healthDataImportDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count günü içe aktar',
+      one: '$count günü içe aktar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataImporting(int done, int total) {
+    return 'İçe aktarılıyor: $done/$total gün';
+  }
+
+  @override
+  String get healthDataStop => 'Durdur';
+
+  @override
+  String get healthDataStopping => 'Durduruluyor…';
+
+  @override
+  String get healthDataUpToDate => 'Güncel';
+
+  @override
+  String healthDataLastImport(String dateTime) {
+    return 'Son içe aktarma: $dateTime';
+  }
+
+  @override
+  String get healthDataNotFinished => 'Son içe aktarma tamamlanmadı';
+
+  @override
+  String get healthDataNoneFound => 'Bu günlerde sağlık verisi bulunamadı.';
+
+  @override
+  String get healthDataAccessMayBeOffIos =>
+      'Endurain\'in erişimi kapalı olabilir. iOS, erişim kapalı olduğunda bunu uygulamalara bildirmez.';
+
+  @override
+  String get healthDataHowToChangeIos =>
+      'Sağlık uygulamasını açın, profil resminize, ardından Uygulamalar ve Hizmetler\'e dokunun ve Endurain\'i seçin. İçe aktarmak istediğiniz verileri açın.';
+
+  @override
+  String healthDataNotAllowed(String kinds) {
+    return 'Health Connect\'te izin verilmedi: $kinds';
+  }
+
+  @override
+  String get healthDataHistoryLimitAndroid =>
+      'Health Connect daha eski günleri yalnızca \"Geçmiş verilere erişim\" izni verirseniz paylaşır.';
+
+  @override
+  String get healthDataHistoryLimitIos =>
+      'Endurain yalnızca Sağlık\'taki yakın geçmişinizi okuyabildiği için eski günler gösterilmiyor. Bunları içe aktarmak için Sağlık uygulamasını açın, profil resminize, ardından Uygulamalar ve Hizmetler\'e dokunun, Endurain\'i seçin ve tüm geçmişinizi okumasına izin verin.';
+
+  @override
+  String healthDataServerLimit(String date) {
+    return 'Sunucunuz $date tarihinden itibaren olan sağlık verilerini kabul ediyor.';
+  }
+
+  @override
+  String healthDataReadSoFar(String date) {
+    return '$date tarihinden itibaren olan günler. İçe aktarma tüm dönemi kapsar.';
+  }
+
+  @override
+  String get healthDataImportedEmpty => 'Henüz hiçbir şey içe aktarılmadı.';
+
+  @override
+  String get healthDataInstallDescription =>
+      'Sağlık verilerini içe aktarmak için Health Connect gereklidir. Devam etmek için yükleyin veya güncelleyin.';
+
+  @override
+  String get healthDataSignInTitle => 'İçe aktarmak için yeniden oturum açın';
+
+  @override
+  String get healthDataSignInMessage =>
+      'Sunucunuzun bu verileri hangi uygulamanın gönderdiğini bilmesi gerekiyor. Oturumu, Endurain bunu bildirmeye başlamadan önce açmıştınız.';
+
+  @override
+  String get healthDataSignInKeepsData =>
+      'Kayıtlarınız ve ayarlarınız bu telefonda kalır.';
+
+  @override
+  String get healthDataSignInButton => 'Yeniden oturum aç';
+
+  @override
+  String healthDataFromTo(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get healthDataSkinTemperatureChange => 'Cilt sıcaklığı değişimi';
 }

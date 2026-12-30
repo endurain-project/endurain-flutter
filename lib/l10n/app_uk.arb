@@ -810,7 +810,7 @@
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
   },
-  "unitsSubtitle": "Одиниці відстані, швидкості та висоти",
+  "unitsSubtitle": "Одиниці відстані, швидкості, висоти та ваги",
   "@unitsSubtitle": {
     "description": "Units settings entry subtitle - Used in: settings_screen.dart"
   },
@@ -818,11 +818,11 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "Метричні (км)",
+  "unitsMetric": "Метричні (км, кг)",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Імперські (ми)",
+  "unitsImperial": "Імперські (ми, фнт)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
@@ -960,5 +960,56 @@
   "audioAnnouncementsNoPace": "Немає темпу",
   "audioAnnouncementsPacePerKilometer": "{value} на кілометр",
   "audioAnnouncementsPacePerMile": "{value} на милю",
-  "audioAnnouncementsSpokenLap": "Коло {lap}. Час {duration}. Відстань {distance}. {lapMetric}."
+  "audioAnnouncementsSpokenLap": "Коло {lap}. Час {duration}. Відстань {distance}. {lapMetric}.",
+  "errorHealthDataAppIdentityRequired": "Увійдіть знову, щоб імпортувати свої дані про здоров’я.",
+  "errorHealthDataImportFailed": "Не вдалося імпортувати ваші дані про здоров’я. Спробуйте знову.",
+  "errorHealthDataRefused": "Сервер не прийняв це значення.",
+  "errorHealthDataSourceLimit": "У вашому обліковому записі вже є дані про здоров’я з максимальної кількості програм, яку приймає сервер. Дані з нової програми не можна імпортувати.",
+  "healthDataTitle": "Щоденні дані про здоров’я",
+  "healthDataSettingsSubtitle": "Імпорт кроків, сну, ваги та води",
+  "healthDataSetupIntro": "Виберіть, що Endurain може читати з {store} і надсилати на ваш сервер. Нічого не надсилається, доки ви це не переглянете.",
+  "healthDataTotalPerDay": "Усього за день",
+  "healthDataSleepAndRecovery": "Сон і відновлення",
+  "healthDataSleepDescription": "Стадії, пульс у спокої, HRV, кисень у крові, дихання та температура шкіри за ніч",
+  "healthDataWeightDescription": "Разом із жировою масою, якщо її виміряно",
+  "healthDataHowFarBack": "За який період",
+  "healthDataRange90Days": "Останні 90 днів",
+  "healthDataSentTo": "Дані надсилаються на {server}. Endurain тут ніколи не змінює ваші дані в {store}.",
+  "healthDataContinue": "Продовжити",
+  "healthDataAutoSubtitle": "Під час відкриття застосунку та, якщо дозволено, у фоновому режимі",
+  "healthDataWhatToImport": "Що імпортувати",
+  "healthDataNothingSelected": "Нічого не вибрано",
+  "healthDataCountStepDays": "{count, plural, one {День із кроками} few {Дні з кроками} many {Днів із кроками} other {Дня з кроками}}",
+  "healthDataCountNights": "{count, plural, one {Ніч сну} few {Ночі сну} many {Ночей сну} other {Ночі сну}}",
+  "healthDataCountWeights": "{count, plural, one {Вимірювання ваги} few {Вимірювання ваги} many {Вимірювань ваги} other {Вимірювання ваги}}",
+  "healthDataCountWaterDays": "{count, plural, one {День із водою} few {Дні з водою} many {Днів із водою} other {Дня з водою}}",
+  "healthDataNotImported": "Ще не імпортовані",
+  "healthDataStepsValue": "{steps, plural, one {{formatted} крок} few {{formatted} кроки} many {{formatted} кроків} other {{formatted} кроку}}",
+  "healthDataSleepValue": "{duration} сну",
+  "healthDataWaterValue": "{volume} води",
+  "healthDataImport": "Імпортувати",
+  "healthDataImportFrom": "Імпортувати з {store}",
+  "healthDataImportDays": "{count, plural, one {Імпортувати {count} день} few {Імпортувати {count} дні} many {Імпортувати {count} днів} other {Імпортувати {count} дня}}",
+  "healthDataImporting": "Імпорт, днів: {done} з {total}",
+  "healthDataStop": "Зупинити",
+  "healthDataStopping": "Зупинення…",
+  "healthDataUpToDate": "Усе імпортовано",
+  "healthDataLastImport": "Останній імпорт: {dateTime}",
+  "healthDataNotFinished": "Останній імпорт не завершився",
+  "healthDataNoneFound": "За ці дні не знайдено даних про здоров’я.",
+  "healthDataAccessMayBeOffIos": "Можливо, доступ для Endurain вимкнено. iOS не повідомляє програмам, коли це так.",
+  "healthDataHowToChangeIos": "Відкрийте програму «Здоровʼя», торкніться свого зображення профілю, потім «Програми та служби» й виберіть Endurain. Увімкніть дані, які хочете імпортувати.",
+  "healthDataNotAllowed": "Не дозволено в Health Connect: {kinds}",
+  "healthDataHistoryLimitAndroid": "Health Connect ділиться старішими днями, лише якщо дозволити «Доступ до попередніх даних».",
+  "healthDataHistoryLimitIos": "Старіші дні не показано, бо Endurain може читати лише вашу нещодавню історію в «Здоровʼї». Щоб імпортувати їх, відкрийте програму «Здоровʼя», торкніться свого зображення профілю, потім «Програми та служби», виберіть Endurain і дозвольте йому читати всю вашу історію.",
+  "healthDataServerLimit": "Ваш сервер приймає дані про здоров’я, починаючи з {date}.",
+  "healthDataReadSoFar": "Дні, починаючи з {date}. Імпорт охоплює весь період.",
+  "healthDataImportedEmpty": "Ще нічого не імпортовано.",
+  "healthDataInstallDescription": "Для імпорту даних про здоров’я потрібен Health Connect. Встановіть або оновіть його, щоб продовжити.",
+  "healthDataSignInTitle": "Увійдіть знову, щоб імпортувати",
+  "healthDataSignInMessage": "Вашому серверу потрібно знати, яка програма надсилає ці дані. Ви увійшли ще до того, як Endurain почав це повідомляти.",
+  "healthDataSignInKeepsData": "Ваші записи та налаштування залишаться на цьому телефоні.",
+  "healthDataSignInButton": "Увійти знову",
+  "healthDataFromTo": "Від {from} до {to}",
+  "healthDataSkinTemperatureChange": "Зміна температури шкіри"
 }

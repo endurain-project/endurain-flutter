@@ -810,7 +810,7 @@
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
   },
-  "unitsSubtitle": "距離、速度與海拔單位",
+  "unitsSubtitle": "距離、速度、海拔與體重單位",
   "@unitsSubtitle": {
     "description": "Units settings entry subtitle - Used in: settings_screen.dart"
   },
@@ -818,11 +818,11 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "公制（公里）",
+  "unitsMetric": "公制（公里、公斤）",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "英制（英里）",
+  "unitsImperial": "英制（英里、磅）",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
@@ -960,5 +960,56 @@
   "audioAnnouncementsNoPace": "無配速",
   "audioAnnouncementsPacePerKilometer": "每公里{value}",
   "audioAnnouncementsPacePerMile": "每英里{value}",
-  "audioAnnouncementsSpokenLap": "第{lap}圈。時間{duration}。距離{distance}。{lapMetric}。"
+  "audioAnnouncementsSpokenLap": "第{lap}圈。時間{duration}。距離{distance}。{lapMetric}。",
+  "errorHealthDataAppIdentityRequired": "請重新登入以匯入你的健康資料。",
+  "errorHealthDataImportFailed": "無法匯入你的健康資料。請重試。",
+  "errorHealthDataRefused": "伺服器未接受此數值。",
+  "errorHealthDataSourceLimit": "向你的帳號提供健康資料的應用程式數量已達伺服器上限。無法匯入來自新應用程式的資料。",
+  "healthDataTitle": "每日健康資料",
+  "healthDataSettingsSubtitle": "匯入步數、睡眠、體重和飲水資料",
+  "healthDataSetupIntro": "選擇 Endurain 可以從 {store} 讀取並傳送到你伺服器的內容。在你檢視之前，不會傳送任何內容。",
+  "healthDataTotalPerDay": "每日總量",
+  "healthDataSleepAndRecovery": "睡眠與恢復",
+  "healthDataSleepDescription": "整晚的睡眠階段、靜止心率、HRV、血氧、呼吸和皮膚溫度",
+  "healthDataWeightDescription": "包含體脂肪（如有測量）",
+  "healthDataHowFarBack": "回溯範圍",
+  "healthDataRange90Days": "最近90天",
+  "healthDataSentTo": "傳送至 {server}。Endurain 在此絕不會更改你的 {store} 資料。",
+  "healthDataContinue": "繼續",
+  "healthDataAutoSubtitle": "開啟應用程式時匯入，若獲允許也會在背景匯入",
+  "healthDataWhatToImport": "匯入內容",
+  "healthDataNothingSelected": "未選擇任何內容",
+  "healthDataCountStepDays": "{count, plural, other {天有步數記錄}}",
+  "healthDataCountNights": "{count, plural, other {晚睡眠記錄}}",
+  "healthDataCountWeights": "{count, plural, other {筆體重記錄}}",
+  "healthDataCountWaterDays": "{count, plural, other {天有飲水記錄}}",
+  "healthDataNotImported": "尚未匯入",
+  "healthDataStepsValue": "{steps, plural, other {{formatted} 步}}",
+  "healthDataSleepValue": "睡眠 {duration}",
+  "healthDataWaterValue": "飲水 {volume}",
+  "healthDataImport": "匯入",
+  "healthDataImportFrom": "從 {store} 匯入",
+  "healthDataImportDays": "{count, plural, other {匯入 {count} 天}}",
+  "healthDataImporting": "正在匯入：{done}/{total} 天",
+  "healthDataStop": "停止",
+  "healthDataStopping": "正在停止…",
+  "healthDataUpToDate": "已是最新",
+  "healthDataLastImport": "上次匯入：{dateTime}",
+  "healthDataNotFinished": "上次匯入未完成",
+  "healthDataNoneFound": "這些日期中找不到健康資料。",
+  "healthDataAccessMayBeOffIos": "Endurain 的存取權限可能已關閉。權限關閉時，iOS 不會告知 App。",
+  "healthDataHowToChangeIos": "開啟「健康」App，點一下你的個人資料照片，然後點一下「App 和服務」，並選擇 Endurain。開啟你想匯入的資料。",
+  "healthDataNotAllowed": "在 Health Connect 中未允許：{kinds}",
+  "healthDataHistoryLimitAndroid": "只有當你允許「存取過往資料」時，Health Connect 才會分享更早日期的資料。",
+  "healthDataHistoryLimitIos": "未顯示較早的日期，因為 Endurain 只能讀取你在「健康」中的近期歷史記錄。若要匯入，請開啟「健康」App，點一下你的個人資料照片，然後點一下「App 和服務」，選擇 Endurain 並允許它讀取你的全部歷史記錄。",
+  "healthDataServerLimit": "你的伺服器接收 {date} 起的健康資料。",
+  "healthDataReadSoFar": "顯示 {date} 起的日期。匯入涵蓋整個範圍。",
+  "healthDataImportedEmpty": "尚未匯入任何內容。",
+  "healthDataInstallDescription": "匯入健康資料需要 Health Connect。請安裝或更新後繼續。",
+  "healthDataSignInTitle": "重新登入後匯入",
+  "healthDataSignInMessage": "你的伺服器需要知道是哪個應用程式在傳送這些資料。你登入時，Endurain 尚未向伺服器提供此資訊。",
+  "healthDataSignInKeepsData": "你的記錄和設定會保留在這支手機上。",
+  "healthDataSignInButton": "重新登入",
+  "healthDataFromTo": "{from} 至 {to}",
+  "healthDataSkinTemperatureChange": "皮膚溫度變化"
 }

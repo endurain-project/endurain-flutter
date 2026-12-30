@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:endurain/app/app_services.dart';
 import 'package:endurain/app/navigation/app_router.dart';
+import 'package:endurain/app/navigation/app_routes.dart';
 import 'package:endurain/app/navigation/app_screens.dart';
 import 'package:endurain/core/auth/auth_service.dart';
 import 'package:endurain/core/diagnostics/diagnostics_scope.dart';
@@ -58,7 +59,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     // listener/setState is needed here (see `app_router.dart`).
     _router = buildAppRouter(
       session: _sessionController,
-      screens: AppScreens(_services),
+      screens: AppScreens(_services, signInAgain: _signInAgain),
       onLoginSuccess: _onLoginSuccess,
       onLogout: _onLogout,
       diagnostics: _services.infra.diagnostics,
@@ -175,6 +176,20 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     // Local-first: signing out drops back to the map in guest mode rather than
     // gating the app behind the login screen.
     _sessionController.continueAsGuest();
+  }
+
+  /// Lets a signed-in user sign in anew, for a server that wants a session of
+  /// its own kind. Like signing out, it keeps the data on this phone: the
+  /// same account has the same profile when it returns.
+  ///
+  /// Throws `AppException` when the session cannot be removed; the user then
+  /// stays signed in.
+  Future<void> _signInAgain() async {
+    // The server not answering only leaves the old session to expire there.
+    await _services.auth.service.logout();
+    if (!mounted) return;
+    _sessionController.continueAsGuest();
+    unawaited(_router.push(AppRoutes.login));
   }
 
   @override

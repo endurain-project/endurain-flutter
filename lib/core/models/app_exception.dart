@@ -29,6 +29,22 @@ enum AppErrorCode {
   fetchProvidersFailed,
   fetchServerSettingsFailed,
 
+  /// The server takes imported health data only from a session that names its
+  /// app, and this one was signed in without. Lasts until the user signs in
+  /// again.
+  healthDataAppIdentityRequired,
+
+  /// The daily health data could not be sent.
+  healthDataImportFailed,
+
+  /// The server does not accept a day's value; sending it again gives the same
+  /// answer.
+  healthDataRefused,
+
+  /// The account already holds health data of the most apps the server takes,
+  /// so it refuses that of another one.
+  healthDataSourceLimit,
+
   /// Another device changed the health entry, the targets or the order of the
   /// sources since the user opened them.
   healthEntryChanged,

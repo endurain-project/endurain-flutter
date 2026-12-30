@@ -810,7 +810,7 @@
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
   },
-  "unitsSubtitle": "Единици за разстояние, скорост и надморска височина",
+  "unitsSubtitle": "Единици за разстояние, скорост, надморска височина и тегло",
   "@unitsSubtitle": {
     "description": "Units settings entry subtitle - Used in: settings_screen.dart"
   },
@@ -818,11 +818,11 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "Метрични (км)",
+  "unitsMetric": "Метрични (км, кг)",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Имперски (ми)",
+  "unitsImperial": "Имперски (ми, фунта)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
@@ -960,5 +960,56 @@
   "audioAnnouncementsNoPace": "Няма темпо",
   "audioAnnouncementsPacePerKilometer": "{value} на километър",
   "audioAnnouncementsPacePerMile": "{value} на миля",
-  "audioAnnouncementsSpokenLap": "Обиколка {lap}. Време {duration}. Разстояние {distance}. {lapMetric}."
+  "audioAnnouncementsSpokenLap": "Обиколка {lap}. Време {duration}. Разстояние {distance}. {lapMetric}.",
+  "errorHealthDataAppIdentityRequired": "Влезте отново, за да импортирате здравните си данни.",
+  "errorHealthDataImportFailed": "Здравните ви данни не можаха да бъдат импортирани. Опитайте отново.",
+  "errorHealthDataRefused": "Сървърът не прие тази стойност.",
+  "errorHealthDataSourceLimit": "Профилът ви вече съдържа здравни данни от максималния брой приложения, който сървърът приема. Не могат да се импортират данни от ново приложение.",
+  "healthDataTitle": "Дневни здравни данни",
+  "healthDataSettingsSubtitle": "Импортиране на стъпки, сън, тегло и вода",
+  "healthDataSetupIntro": "Изберете какво Endurain може да чете от {store} и да изпраща към вашия сървър. Нищо не се изпраща, преди да го прегледате.",
+  "healthDataTotalPerDay": "Общо за деня",
+  "healthDataSleepAndRecovery": "Сън и възстановяване",
+  "healthDataSleepDescription": "Фази, пулс в покой, HRV, кислород в кръвта, дишане и кожна температура през нощта",
+  "healthDataWeightDescription": "С телесните мазнини, когато са измерени",
+  "healthDataHowFarBack": "Колко назад във времето",
+  "healthDataRange90Days": "Последните 90 дни",
+  "healthDataSentTo": "Изпращат се до {server}. Тук Endurain никога не променя данните ви в {store}.",
+  "healthDataContinue": "Продължаване",
+  "healthDataAutoSubtitle": "При отваряне на приложението и, ако е разрешено, във фонов режим",
+  "healthDataWhatToImport": "Какво да се импортира",
+  "healthDataNothingSelected": "Нищо не е избрано",
+  "healthDataCountStepDays": "{count, plural, one {Ден със стъпки} other {Дни със стъпки}}",
+  "healthDataCountNights": "{count, plural, one {Нощ със сън} other {Нощи със сън}}",
+  "healthDataCountWeights": "{count, plural, one {Измерване на тегло} other {Измервания на тегло}}",
+  "healthDataCountWaterDays": "{count, plural, one {Ден с вода} other {Дни с вода}}",
+  "healthDataNotImported": "Все още не са импортирани",
+  "healthDataStepsValue": "{steps, plural, one {{formatted} стъпка} other {{formatted} стъпки}}",
+  "healthDataSleepValue": "{duration} сън",
+  "healthDataWaterValue": "{volume} вода",
+  "healthDataImport": "Импортиране",
+  "healthDataImportFrom": "Импортиране от {store}",
+  "healthDataImportDays": "{count, plural, one {Импортиране на {count} ден} other {Импортиране на {count} дни}}",
+  "healthDataImporting": "Импортиране: {done} от {total} дни",
+  "healthDataStop": "Спиране",
+  "healthDataStopping": "Спира се…",
+  "healthDataUpToDate": "Всичко е актуално",
+  "healthDataLastImport": "Последно импортиране: {dateTime}",
+  "healthDataNotFinished": "Последното импортиране не завърши",
+  "healthDataNoneFound": "За тези дни не са намерени здравни данни.",
+  "healthDataAccessMayBeOffIos": "Достъпът на Endurain може да е изключен. iOS не уведомява приложенията, когато е така.",
+  "healthDataHowToChangeIos": "Отворете приложението Здраве, докоснете профилната си снимка, след това Приложения и услуги и изберете Endurain. Включете данните, които искате да импортирате.",
+  "healthDataNotAllowed": "Без разрешение в Health Connect: {kinds}",
+  "healthDataHistoryLimitAndroid": "Health Connect споделя по-стари дни само ако разрешите „Достъп до минали данни“.",
+  "healthDataHistoryLimitIos": "По-старите дни не се показват, защото Endurain може да чете само скорошната ви история в Здраве. За да ги импортирате, отворете приложението Здраве, докоснете профилната си снимка, след това Приложения и услуги, изберете Endurain и му позволете да чете цялата ви история.",
+  "healthDataServerLimit": "Вашият сървър приема здравни данни от {date} нататък.",
+  "healthDataReadSoFar": "Дни от {date} насам. Импортирането обхваща целия период.",
+  "healthDataImportedEmpty": "Все още нищо не е импортирано.",
+  "healthDataInstallDescription": "За импортирането на здравни данни е необходим Health Connect. Инсталирайте го или го обновете, за да продължите.",
+  "healthDataSignInTitle": "Влезте отново, за да импортирате",
+  "healthDataSignInMessage": "Вашият сървър трябва да знае кое приложение изпраща тези данни. Влезли сте, преди Endurain да му го съобщава.",
+  "healthDataSignInKeepsData": "Вашите записи и настройки остават на този телефон.",
+  "healthDataSignInButton": "Повторно влизане",
+  "healthDataFromTo": "{from} до {to}",
+  "healthDataSkinTemperatureChange": "Промяна в кожната температура"
 }

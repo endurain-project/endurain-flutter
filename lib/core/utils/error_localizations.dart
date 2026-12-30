@@ -72,6 +72,11 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
       details == null
           ? l10n.errorFetchServerSettingsFailed
           : l10n.errorFetchServerSettingsFailedWithDetails(details),
+    AppErrorCode.healthDataAppIdentityRequired =>
+      l10n.errorHealthDataAppIdentityRequired,
+    AppErrorCode.healthDataImportFailed => l10n.errorHealthDataImportFailed,
+    AppErrorCode.healthDataRefused => l10n.errorHealthDataRefused,
+    AppErrorCode.healthDataSourceLimit => l10n.errorHealthDataSourceLimit,
     AppErrorCode.healthEntryChanged => l10n.errorHealthEntryChanged,
     AppErrorCode.healthEntryExists => l10n.errorHealthEntryExists,
     AppErrorCode.healthEntryInvalid => l10n.errorHealthEntryInvalid,

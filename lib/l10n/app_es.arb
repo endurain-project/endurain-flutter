@@ -810,7 +810,7 @@
   "@unitsTitle": {
     "description": "Units settings entry title - Used in: settings_screen.dart"
   },
-  "unitsSubtitle": "Unidades de distancia, velocidad y altitud",
+  "unitsSubtitle": "Unidades de distancia, velocidad, altitud y peso",
   "@unitsSubtitle": {
     "description": "Units settings entry subtitle - Used in: settings_screen.dart"
   },
@@ -818,11 +818,11 @@
   "@unitsSystemDefault": {
     "description": "Follow-device-region units option - Used in: units_settings_screen.dart"
   },
-  "unitsMetric": "Métrico (km)",
+  "unitsMetric": "Métrico (km, kg)",
   "@unitsMetric": {
     "description": "Metric units option - Used in: units_settings_screen.dart"
   },
-  "unitsImperial": "Imperial (mi)",
+  "unitsImperial": "Imperial (mi, lb)",
   "@unitsImperial": {
     "description": "Imperial units option - Used in: units_settings_screen.dart"
   },
@@ -960,5 +960,56 @@
   "audioAnnouncementsNoPace": "Sin ritmo",
   "audioAnnouncementsPacePerKilometer": "{value} por kilómetro",
   "audioAnnouncementsPacePerMile": "{value} por milla",
-  "audioAnnouncementsSpokenLap": "Vuelta {lap}. Tiempo {duration}. Distancia {distance}. {lapMetric}."
+  "audioAnnouncementsSpokenLap": "Vuelta {lap}. Tiempo {duration}. Distancia {distance}. {lapMetric}.",
+  "errorHealthDataAppIdentityRequired": "Vuelve a iniciar sesión para importar tus datos de salud.",
+  "errorHealthDataImportFailed": "No se pudieron importar tus datos de salud. Inténtalo de nuevo.",
+  "errorHealthDataRefused": "El servidor no ha aceptado este valor.",
+  "errorHealthDataSourceLimit": "Tu cuenta ya tiene datos de salud del número máximo de aplicaciones que admite el servidor. No se pueden importar datos de una aplicación nueva.",
+  "healthDataTitle": "Datos de salud diarios",
+  "healthDataSettingsSubtitle": "Importa pasos, sueño, peso y agua",
+  "healthDataSetupIntro": "Elige qué puede leer Endurain de {store} y enviar a tu servidor. No se envía nada antes de que lo revises.",
+  "healthDataTotalPerDay": "Total por día",
+  "healthDataSleepAndRecovery": "Sueño y recuperación",
+  "healthDataSleepDescription": "Fases, frecuencia cardíaca en reposo, HRV, oxígeno en sangre, respiración y temperatura de la piel durante la noche",
+  "healthDataWeightDescription": "Con la grasa corporal, cuando se ha medido",
+  "healthDataHowFarBack": "Cuánto tiempo atrás",
+  "healthDataRange90Days": "Últimos 90 días",
+  "healthDataSentTo": "Se envían a {server}. Aquí Endurain nunca modifica tus datos de {store}.",
+  "healthDataContinue": "Continuar",
+  "healthDataAutoSubtitle": "Al abrir la aplicación y, si se permite, en segundo plano",
+  "healthDataWhatToImport": "Qué importar",
+  "healthDataNothingSelected": "Nada seleccionado",
+  "healthDataCountStepDays": "{count, plural, one {Día con pasos} many {Días con pasos} other {Días con pasos}}",
+  "healthDataCountNights": "{count, plural, one {Noche de sueño} many {Noches de sueño} other {Noches de sueño}}",
+  "healthDataCountWeights": "{count, plural, one {Registro de peso} many {Registros de peso} other {Registros de peso}}",
+  "healthDataCountWaterDays": "{count, plural, one {Día con agua} many {Días con agua} other {Días con agua}}",
+  "healthDataNotImported": "Aún sin importar",
+  "healthDataStepsValue": "{steps, plural, one {{formatted} paso} many {{formatted} pasos} other {{formatted} pasos}}",
+  "healthDataSleepValue": "{duration} de sueño",
+  "healthDataWaterValue": "{volume} de agua",
+  "healthDataImport": "Importar",
+  "healthDataImportFrom": "Importar de {store}",
+  "healthDataImportDays": "{count, plural, one {Importar {count} día} many {Importar {count} días} other {Importar {count} días}}",
+  "healthDataImporting": "Importando: {done} de {total} días",
+  "healthDataStop": "Detener",
+  "healthDataStopping": "Deteniendo…",
+  "healthDataUpToDate": "Al día",
+  "healthDataLastImport": "Última importación: {dateTime}",
+  "healthDataNotFinished": "La última importación no terminó",
+  "healthDataNoneFound": "No se encontraron datos de salud en estos días.",
+  "healthDataAccessMayBeOffIos": "Puede que el acceso de Endurain esté desactivado. iOS no avisa a las aplicaciones cuando lo está.",
+  "healthDataHowToChangeIos": "Abre la aplicación Salud, toca tu foto de perfil, luego Aplicaciones y servicios, y selecciona Endurain. Activa los datos que quieras importar.",
+  "healthDataNotAllowed": "Sin permiso en Health Connect: {kinds}",
+  "healthDataHistoryLimitAndroid": "Health Connect solo comparte días más antiguos si permites «Acceso a datos anteriores».",
+  "healthDataHistoryLimitIos": "Los días más antiguos no se muestran porque Endurain solo puede leer tu historial reciente de Salud. Para importarlos, abre la aplicación Salud, toca tu foto de perfil, luego Aplicaciones y servicios, selecciona Endurain y permítele leer todo tu historial.",
+  "healthDataServerLimit": "Tu servidor admite datos de salud a partir del {date}.",
+  "healthDataReadSoFar": "Días desde el {date}. La importación abarca todo el periodo.",
+  "healthDataImportedEmpty": "Aún no se ha importado nada.",
+  "healthDataInstallDescription": "Para importar datos de salud se necesita Health Connect. Instálalo o actualízalo para continuar.",
+  "healthDataSignInTitle": "Vuelve a iniciar sesión para importar",
+  "healthDataSignInMessage": "Tu servidor necesita saber qué aplicación envía estos datos. Iniciaste sesión antes de que Endurain se lo indicara.",
+  "healthDataSignInKeepsData": "Tus grabaciones y tu configuración se quedan en este teléfono.",
+  "healthDataSignInButton": "Volver a iniciar sesión",
+  "healthDataFromTo": "{from} a {to}",
+  "healthDataSkinTemperatureChange": "Variación de la temperatura de la piel"
 }

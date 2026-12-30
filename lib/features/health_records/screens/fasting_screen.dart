@@ -1,13 +1,13 @@
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/models/calendar_day.dart';
 import 'package:endurain/core/utils/dialog_utils.dart';
+import 'package:endurain/core/utils/health_day_labels.dart';
 import 'package:endurain/features/health_records/controllers/fasting_controller.dart';
 import 'package:endurain/features/health_records/models/fasting_session.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/widgets/fasting_active_card.dart';
 import 'package:endurain/features/health_records/widgets/fasting_label.dart';
-import 'package:endurain/features/health_records/widgets/health_day_label.dart';
 import 'package:endurain/features/health_records/widgets/health_day_tile.dart';
 import 'package:endurain/features/health_records/widgets/health_load_state.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_actions.dart';

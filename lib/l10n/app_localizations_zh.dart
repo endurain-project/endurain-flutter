@@ -2417,16 +2417,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unitsTitle => '单位';
 
   @override
-  String get unitsSubtitle => '距离、速度和海拔单位';
+  String get unitsSubtitle => '距离、速度、海拔和体重单位';
 
   @override
   String get unitsSystemDefault => '跟随设备区域';
 
   @override
-  String get unitsMetric => '公制（公里）';
+  String get unitsMetric => '公制（公里、公斤）';
 
   @override
-  String get unitsImperial => '英制（英里）';
+  String get unitsImperial => '英制（英里、磅）';
 
   @override
   String get errorInsecureRedirectRejected =>
@@ -2597,6 +2597,230 @@ class AppLocalizationsZh extends AppLocalizations {
   ) {
     return '第$lap圈。时间$duration。距离$distance。$lapMetric。';
   }
+
+  @override
+  String get errorHealthDataAppIdentityRequired => '请重新登录以导入你的健康数据。';
+
+  @override
+  String get errorHealthDataImportFailed => '无法导入你的健康数据。请重试。';
+
+  @override
+  String get errorHealthDataRefused => '服务器未接受此数值。';
+
+  @override
+  String get errorHealthDataSourceLimit =>
+      '向你的账户提供健康数据的应用数量已达到服务器上限。无法导入来自新应用的数据。';
+
+  @override
+  String get healthDataTitle => '每日健康数据';
+
+  @override
+  String get healthDataSettingsSubtitle => '导入步数、睡眠、体重和饮水数据';
+
+  @override
+  String healthDataSetupIntro(String store) {
+    return '选择 Endurain 可以从 $store 读取并发送到你的服务器的内容。在你查看之前，不会发送任何内容。';
+  }
+
+  @override
+  String get healthDataTotalPerDay => '每日总量';
+
+  @override
+  String get healthDataSleepAndRecovery => '睡眠与恢复';
+
+  @override
+  String get healthDataSleepDescription => '整晚的睡眠阶段、静息心率、HRV、血氧、呼吸和皮肤温度';
+
+  @override
+  String get healthDataWeightDescription => '包括体脂率（如有测量）';
+
+  @override
+  String get healthDataHowFarBack => '追溯范围';
+
+  @override
+  String get healthDataRange90Days => '最近90天';
+
+  @override
+  String healthDataSentTo(String server, String store) {
+    return '发送至 $server。Endurain 在此绝不会更改你的 $store 数据。';
+  }
+
+  @override
+  String get healthDataContinue => '继续';
+
+  @override
+  String get healthDataAutoSubtitle => '打开应用时导入，若获允许也会在后台导入';
+
+  @override
+  String get healthDataWhatToImport => '导入内容';
+
+  @override
+  String get healthDataNothingSelected => '未选择任何内容';
+
+  @override
+  String healthDataCountStepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '天有步数记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '晚睡眠记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '条体重记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWaterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '天有饮水记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDataNotImported => '尚未导入';
+
+  @override
+  String healthDataStepsValue(int steps, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$formatted 步',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataSleepValue(String duration) {
+    return '睡眠 $duration';
+  }
+
+  @override
+  String healthDataWaterValue(String volume) {
+    return '饮水 $volume';
+  }
+
+  @override
+  String get healthDataImport => '导入';
+
+  @override
+  String healthDataImportFrom(String store) {
+    return '从 $store 导入';
+  }
+
+  @override
+  String healthDataImportDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '导入 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataImporting(int done, int total) {
+    return '正在导入：$done/$total 天';
+  }
+
+  @override
+  String get healthDataStop => '停止';
+
+  @override
+  String get healthDataStopping => '正在停止…';
+
+  @override
+  String get healthDataUpToDate => '已是最新';
+
+  @override
+  String healthDataLastImport(String dateTime) {
+    return '上次导入：$dateTime';
+  }
+
+  @override
+  String get healthDataNotFinished => '上次导入未完成';
+
+  @override
+  String get healthDataNoneFound => '这些日期中未找到健康数据。';
+
+  @override
+  String get healthDataAccessMayBeOffIos =>
+      'Endurain 的访问权限可能已关闭。权限关闭时，iOS 不会告知 App。';
+
+  @override
+  String get healthDataHowToChangeIos =>
+      '打开“健康”App，轻点你的个人资料图片，然后轻点“App 和服务”，并选择 Endurain。打开你想导入的数据。';
+
+  @override
+  String healthDataNotAllowed(String kinds) {
+    return '在 Health Connect 中未允许：$kinds';
+  }
+
+  @override
+  String get healthDataHistoryLimitAndroid =>
+      '只有当你允许“访问过往数据”时，Health Connect 才会分享更早日期的数据。';
+
+  @override
+  String get healthDataHistoryLimitIos =>
+      '未显示较早的日期，因为 Endurain 只能读取你在“健康”中的近期历史记录。要导入它们，请打开“健康”App，轻点你的个人资料图片，然后轻点“App 和服务”，选择 Endurain 并允许它读取你的全部历史记录。';
+
+  @override
+  String healthDataServerLimit(String date) {
+    return '你的服务器接收 $date 起的健康数据。';
+  }
+
+  @override
+  String healthDataReadSoFar(String date) {
+    return '显示 $date 起的日期。导入涵盖整个范围。';
+  }
+
+  @override
+  String get healthDataImportedEmpty => '尚未导入任何内容。';
+
+  @override
+  String get healthDataInstallDescription =>
+      '导入健康数据需要 Health Connect。请安装或更新后继续。';
+
+  @override
+  String get healthDataSignInTitle => '重新登录后导入';
+
+  @override
+  String get healthDataSignInMessage =>
+      '你的服务器需要知道是哪个应用在发送这些数据。你登录时，Endurain 尚未向服务器提供此信息。';
+
+  @override
+  String get healthDataSignInKeepsData => '你的记录和设置会保留在这部手机上。';
+
+  @override
+  String get healthDataSignInButton => '重新登录';
+
+  @override
+  String healthDataFromTo(String from, String to) {
+    return '$from 至 $to';
+  }
+
+  @override
+  String get healthDataSkinTemperatureChange => '皮肤温度变化';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5013,16 +5237,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get unitsTitle => '單位';
 
   @override
-  String get unitsSubtitle => '距離、速度與海拔單位';
+  String get unitsSubtitle => '距離、速度、海拔與體重單位';
 
   @override
   String get unitsSystemDefault => '依裝置地區設定';
 
   @override
-  String get unitsMetric => '公制（公里）';
+  String get unitsMetric => '公制（公里、公斤）';
 
   @override
-  String get unitsImperial => '英制（英里）';
+  String get unitsImperial => '英制（英里、磅）';
 
   @override
   String get errorInsecureRedirectRejected =>
@@ -5193,4 +5417,228 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   ) {
     return '第$lap圈。時間$duration。距離$distance。$lapMetric。';
   }
+
+  @override
+  String get errorHealthDataAppIdentityRequired => '請重新登入以匯入你的健康資料。';
+
+  @override
+  String get errorHealthDataImportFailed => '無法匯入你的健康資料。請重試。';
+
+  @override
+  String get errorHealthDataRefused => '伺服器未接受此數值。';
+
+  @override
+  String get errorHealthDataSourceLimit =>
+      '向你的帳號提供健康資料的應用程式數量已達伺服器上限。無法匯入來自新應用程式的資料。';
+
+  @override
+  String get healthDataTitle => '每日健康資料';
+
+  @override
+  String get healthDataSettingsSubtitle => '匯入步數、睡眠、體重和飲水資料';
+
+  @override
+  String healthDataSetupIntro(String store) {
+    return '選擇 Endurain 可以從 $store 讀取並傳送到你伺服器的內容。在你檢視之前，不會傳送任何內容。';
+  }
+
+  @override
+  String get healthDataTotalPerDay => '每日總量';
+
+  @override
+  String get healthDataSleepAndRecovery => '睡眠與恢復';
+
+  @override
+  String get healthDataSleepDescription => '整晚的睡眠階段、靜止心率、HRV、血氧、呼吸和皮膚溫度';
+
+  @override
+  String get healthDataWeightDescription => '包含體脂肪（如有測量）';
+
+  @override
+  String get healthDataHowFarBack => '回溯範圍';
+
+  @override
+  String get healthDataRange90Days => '最近90天';
+
+  @override
+  String healthDataSentTo(String server, String store) {
+    return '傳送至 $server。Endurain 在此絕不會更改你的 $store 資料。';
+  }
+
+  @override
+  String get healthDataContinue => '繼續';
+
+  @override
+  String get healthDataAutoSubtitle => '開啟應用程式時匯入，若獲允許也會在背景匯入';
+
+  @override
+  String get healthDataWhatToImport => '匯入內容';
+
+  @override
+  String get healthDataNothingSelected => '未選擇任何內容';
+
+  @override
+  String healthDataCountStepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '天有步數記錄',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '晚睡眠記錄',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '筆體重記錄',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWaterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '天有飲水記錄',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDataNotImported => '尚未匯入';
+
+  @override
+  String healthDataStepsValue(int steps, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$formatted 步',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataSleepValue(String duration) {
+    return '睡眠 $duration';
+  }
+
+  @override
+  String healthDataWaterValue(String volume) {
+    return '飲水 $volume';
+  }
+
+  @override
+  String get healthDataImport => '匯入';
+
+  @override
+  String healthDataImportFrom(String store) {
+    return '從 $store 匯入';
+  }
+
+  @override
+  String healthDataImportDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '匯入 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataImporting(int done, int total) {
+    return '正在匯入：$done/$total 天';
+  }
+
+  @override
+  String get healthDataStop => '停止';
+
+  @override
+  String get healthDataStopping => '正在停止…';
+
+  @override
+  String get healthDataUpToDate => '已是最新';
+
+  @override
+  String healthDataLastImport(String dateTime) {
+    return '上次匯入：$dateTime';
+  }
+
+  @override
+  String get healthDataNotFinished => '上次匯入未完成';
+
+  @override
+  String get healthDataNoneFound => '這些日期中找不到健康資料。';
+
+  @override
+  String get healthDataAccessMayBeOffIos =>
+      'Endurain 的存取權限可能已關閉。權限關閉時，iOS 不會告知 App。';
+
+  @override
+  String get healthDataHowToChangeIos =>
+      '開啟「健康」App，點一下你的個人資料照片，然後點一下「App 和服務」，並選擇 Endurain。開啟你想匯入的資料。';
+
+  @override
+  String healthDataNotAllowed(String kinds) {
+    return '在 Health Connect 中未允許：$kinds';
+  }
+
+  @override
+  String get healthDataHistoryLimitAndroid =>
+      '只有當你允許「存取過往資料」時，Health Connect 才會分享更早日期的資料。';
+
+  @override
+  String get healthDataHistoryLimitIos =>
+      '未顯示較早的日期，因為 Endurain 只能讀取你在「健康」中的近期歷史記錄。若要匯入，請開啟「健康」App，點一下你的個人資料照片，然後點一下「App 和服務」，選擇 Endurain 並允許它讀取你的全部歷史記錄。';
+
+  @override
+  String healthDataServerLimit(String date) {
+    return '你的伺服器接收 $date 起的健康資料。';
+  }
+
+  @override
+  String healthDataReadSoFar(String date) {
+    return '顯示 $date 起的日期。匯入涵蓋整個範圍。';
+  }
+
+  @override
+  String get healthDataImportedEmpty => '尚未匯入任何內容。';
+
+  @override
+  String get healthDataInstallDescription =>
+      '匯入健康資料需要 Health Connect。請安裝或更新後繼續。';
+
+  @override
+  String get healthDataSignInTitle => '重新登入後匯入';
+
+  @override
+  String get healthDataSignInMessage =>
+      '你的伺服器需要知道是哪個應用程式在傳送這些資料。你登入時，Endurain 尚未向伺服器提供此資訊。';
+
+  @override
+  String get healthDataSignInKeepsData => '你的記錄和設定會保留在這支手機上。';
+
+  @override
+  String get healthDataSignInButton => '重新登入';
+
+  @override
+  String healthDataFromTo(String from, String to) {
+    return '$from 至 $to';
+  }
+
+  @override
+  String get healthDataSkinTemperatureChange => '皮膚溫度變化';
 }

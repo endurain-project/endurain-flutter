@@ -10,8 +10,8 @@ class HealthBackgroundSyncChannelContract {
 
   static const String channelName = 'endurain/health_background_sync';
 
-  /// Dart → native: turns the background trigger on or off
-  /// ([argScheduled]).
+  /// Dart → native: sets what the background trigger runs for
+  /// ([argWorkouts], [argDailyData]); it is off when neither is set.
   static const String setScheduled = 'setScheduled';
 
   /// Dart → native, iOS only: run one background sync once [argAt] has
@@ -33,7 +33,8 @@ class HealthBackgroundSyncChannelContract {
   /// finished ([argSucceeded]), so the engine can be destroyed.
   static const String reportFinished = 'reportFinished';
 
-  static const String argScheduled = 'scheduled';
+  static const String argWorkouts = 'workouts';
+  static const String argDailyData = 'dailyData';
   static const String argSucceeded = 'succeeded';
 
   /// Milliseconds since the Unix epoch.
@@ -46,10 +47,11 @@ class HealthBackgroundSyncChannelContract {
 
 /// The native trigger that runs automatic health import while the app is not
 /// in the foreground: periodic WorkManager work on Android, HealthKit
-/// background delivery of new workouts on iOS.
+/// background delivery of new workouts, sleep and weight on iOS.
 abstract interface class HealthBackgroundSyncAdapter {
-  /// Turns the background trigger on or off. Idempotent.
-  Future<void> setScheduled(bool scheduled);
+  /// Has the platform run background syncs for new [workouts] and new
+  /// [dailyData]; the trigger is off when neither is set. Idempotent.
+  Future<void> setScheduled({required bool workouts, required bool dailyData});
 
   /// Asks the platform to run one background sync once [at] has passed, for
   /// the workouts the last pass held back. Replaces an earlier request.
@@ -77,10 +79,13 @@ class MethodChannelHealthBackgroundSyncAdapter
   final MethodChannel _channel;
 
   @override
-  Future<void> setScheduled(bool scheduled) {
+  Future<void> setScheduled({required bool workouts, required bool dailyData}) {
     return _channel.invokeMethod<void>(
       HealthBackgroundSyncChannelContract.setScheduled,
-      {HealthBackgroundSyncChannelContract.argScheduled: scheduled},
+      {
+        HealthBackgroundSyncChannelContract.argWorkouts: workouts,
+        HealthBackgroundSyncChannelContract.argDailyData: dailyData,
+      },
     );
   }
 
@@ -121,7 +126,10 @@ class UnsupportedHealthBackgroundSyncAdapter
   const UnsupportedHealthBackgroundSyncAdapter();
 
   @override
-  Future<void> setScheduled(bool scheduled) async {}
+  Future<void> setScheduled({
+    required bool workouts,
+    required bool dailyData,
+  }) async {}
 
   @override
   Future<void> scheduleRecheck(DateTime at) async {}

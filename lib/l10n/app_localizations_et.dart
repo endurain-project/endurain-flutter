@@ -2562,16 +2562,16 @@ class AppLocalizationsEt extends AppLocalizations {
   String get unitsTitle => 'Ühikud';
 
   @override
-  String get unitsSubtitle => 'Vahemaa, kiiruse ja kõrguse ühikud';
+  String get unitsSubtitle => 'Vahemaa, kiiruse, kõrguse ja kaalu ühikud';
 
   @override
   String get unitsSystemDefault => 'Järgi seadme piirkonda';
 
   @override
-  String get unitsMetric => 'Meetermõõdustik (km)';
+  String get unitsMetric => 'Meetermõõdustik (km, kg)';
 
   @override
-  String get unitsImperial => 'Imperiaalne (mi)';
+  String get unitsImperial => 'Imperiaalne (mi, lb)';
 
   @override
   String get errorInsecureRedirectRejected =>
@@ -2751,4 +2751,242 @@ class AppLocalizationsEt extends AppLocalizations {
   ) {
     return 'Ring $lap. Aeg $duration. Vahemaa $distance. $lapMetric.';
   }
+
+  @override
+  String get errorHealthDataAppIdentityRequired =>
+      'Terviseandmete importimiseks logige uuesti sisse.';
+
+  @override
+  String get errorHealthDataImportFailed =>
+      'Teie terviseandmeid ei õnnestunud importida. Proovige uuesti.';
+
+  @override
+  String get errorHealthDataRefused => 'Server ei võtnud seda väärtust vastu.';
+
+  @override
+  String get errorHealthDataSourceLimit =>
+      'Teie kontol on terviseandmeid juba nii paljudest rakendustest, kui server lubab. Uue rakenduse andmeid ei saa importida.';
+
+  @override
+  String get healthDataTitle => 'Igapäevased terviseandmed';
+
+  @override
+  String get healthDataSettingsSubtitle =>
+      'Sammude, une, kaalu ja vee importimine';
+
+  @override
+  String healthDataSetupIntro(String store) {
+    return 'Valige, mida Endurain tohib rakendusest $store lugeda ja teie serverisse saata. Midagi ei saadeta enne, kui olete selle üle vaadanud.';
+  }
+
+  @override
+  String get healthDataTotalPerDay => 'Päeva koguhulk';
+
+  @override
+  String get healthDataSleepAndRecovery => 'Uni ja taastumine';
+
+  @override
+  String get healthDataSleepDescription =>
+      'Unefaasid, puhkeoleku pulss, HRV, vere hapnikusisaldus, hingamine ja nahatemperatuur öö jooksul';
+
+  @override
+  String get healthDataWeightDescription =>
+      'Koos keharasvaga, kui see on mõõdetud';
+
+  @override
+  String get healthDataHowFarBack => 'Kui kaugele tagasi';
+
+  @override
+  String get healthDataRange90Days => 'Viimased 90 päeva';
+
+  @override
+  String healthDataSentTo(String server, String store) {
+    return 'Saadetakse serverisse $server. Endurain ei muuda siin kunagi rakenduse $store andmeid.';
+  }
+
+  @override
+  String get healthDataContinue => 'Jätka';
+
+  @override
+  String get healthDataAutoSubtitle =>
+      'Rakenduse avamisel ja, kui see on lubatud, taustal';
+
+  @override
+  String get healthDataWhatToImport => 'Mida importida';
+
+  @override
+  String get healthDataNothingSelected => 'Midagi pole valitud';
+
+  @override
+  String healthDataCountStepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sammudega päeva',
+      one: 'Sammudega päev',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uneööd',
+      one: 'Uneöö',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kaalumist',
+      one: 'Kaalumine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWaterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Veetarbimisega päeva',
+      one: 'Veetarbimisega päev',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDataNotImported => 'Veel importimata';
+
+  @override
+  String healthDataStepsValue(int steps, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$formatted sammu',
+      one: '$formatted samm',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataSleepValue(String duration) {
+    return '$duration und';
+  }
+
+  @override
+  String healthDataWaterValue(String volume) {
+    return '$volume vett';
+  }
+
+  @override
+  String get healthDataImport => 'Impordi';
+
+  @override
+  String healthDataImportFrom(String store) {
+    return 'Impordi rakendusest $store';
+  }
+
+  @override
+  String healthDataImportDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Impordi $count päeva',
+      one: 'Impordi $count päev',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataImporting(int done, int total) {
+    return 'Importimine: $done/$total päeva';
+  }
+
+  @override
+  String get healthDataStop => 'Lõpeta';
+
+  @override
+  String get healthDataStopping => 'Lõpetamine…';
+
+  @override
+  String get healthDataUpToDate => 'Ajakohane';
+
+  @override
+  String healthDataLastImport(String dateTime) {
+    return 'Viimane importimine: $dateTime';
+  }
+
+  @override
+  String get healthDataNotFinished => 'Viimane importimine jäi lõpetamata';
+
+  @override
+  String get healthDataNoneFound =>
+      'Nendest päevadest terviseandmeid ei leitud.';
+
+  @override
+  String get healthDataAccessMayBeOffIos =>
+      'Endurain\'i juurdepääs võib olla välja lülitatud. iOS ei anna rakendustele sellest teada.';
+
+  @override
+  String get healthDataHowToChangeIos =>
+      'Avage rakendus Health, puudutage oma profiilipilti, seejärel valikut Rakendused ja teenused ning valige Endurain. Lülitage sisse andmed, mida soovite importida.';
+
+  @override
+  String healthDataNotAllowed(String kinds) {
+    return 'Health Connectis pole lubatud: $kinds';
+  }
+
+  @override
+  String get healthDataHistoryLimitAndroid =>
+      'Health Connect jagab vanemaid päevi ainult siis, kui lubate valiku „Juurdepääs varasematele andmetele“.';
+
+  @override
+  String get healthDataHistoryLimitIos =>
+      'Vanemaid päevi ei kuvata, sest Endurain tohib lugeda ainult teie hiljutist Health-i ajalugu. Nende importimiseks avage rakendus Health, puudutage oma profiilipilti, seejärel valikut Rakendused ja teenused, valige Endurain ja lubage tal lugeda kogu teie ajalugu.';
+
+  @override
+  String healthDataServerLimit(String date) {
+    return 'Teie server võtab terviseandmeid vastu alates kuupäevast $date.';
+  }
+
+  @override
+  String healthDataReadSoFar(String date) {
+    return 'Päevad alates kuupäevast $date. Import hõlmab kogu vahemikku.';
+  }
+
+  @override
+  String get healthDataImportedEmpty => 'Veel pole midagi imporditud.';
+
+  @override
+  String get healthDataInstallDescription =>
+      'Terviseandmete importimiseks on vaja Health Connecti. Jätkamiseks installige või uuendage see.';
+
+  @override
+  String get healthDataSignInTitle => 'Importimiseks logige uuesti sisse';
+
+  @override
+  String get healthDataSignInMessage =>
+      'Teie server peab teadma, milline rakendus neid andmeid saadab. Logisite sisse enne, kui Endurain hakkas seda serverile teatama.';
+
+  @override
+  String get healthDataSignInKeepsData =>
+      'Teie salvestised ja seaded jäävad sellesse telefoni.';
+
+  @override
+  String get healthDataSignInButton => 'Logi uuesti sisse';
+
+  @override
+  String healthDataFromTo(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get healthDataSkinTemperatureChange => 'Nahatemperatuuri muutus';
 }

@@ -15,17 +15,20 @@ class HealthChannels(
 ) {
     private val access = HealthConnectAccessChannel(context, launchAccessRequest)
     private val workoutSave = HealthWorkoutSaveChannel(context)
+    private val dailyData = HealthDailyDataChannel(context)
     private val appName = HealthConnectAppNameChannel(context.packageManager)
 
     fun register(messenger: BinaryMessenger) {
         access.register(messenger)
         workoutSave.register(messenger)
+        dailyData.register(messenger)
         appName.register(messenger)
     }
 
     fun unregister() {
         access.unregister()
         workoutSave.unregister()
+        dailyData.unregister()
         appName.unregister()
     }
 

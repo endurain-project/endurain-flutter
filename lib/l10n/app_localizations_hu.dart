@@ -2570,16 +2570,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get unitsTitle => 'Mértékegységek';
 
   @override
-  String get unitsSubtitle => 'Távolság, sebesség és szintemelkedés egységei';
+  String get unitsSubtitle =>
+      'Távolság, sebesség, szintemelkedés és testsúly egységei';
 
   @override
   String get unitsSystemDefault => 'Az eszköz régiója szerint';
 
   @override
-  String get unitsMetric => 'Metrikus (km)';
+  String get unitsMetric => 'Metrikus (km, kg)';
 
   @override
-  String get unitsImperial => 'Angolszász (mi)';
+  String get unitsImperial => 'Angolszász (mi, lb)';
 
   @override
   String get errorInsecureRedirectRejected =>
@@ -2761,4 +2762,243 @@ class AppLocalizationsHu extends AppLocalizations {
   ) {
     return '$lap. kör. Idő $duration. Távolság $distance. $lapMetric.';
   }
+
+  @override
+  String get errorHealthDataAppIdentityRequired =>
+      'Az egészségadatai importálásához jelentkezzen be újra.';
+
+  @override
+  String get errorHealthDataImportFailed =>
+      'Az egészségadatait nem sikerült importálni. Próbálja újra.';
+
+  @override
+  String get errorHealthDataRefused =>
+      'A kiszolgáló nem fogadta el ezt az értéket.';
+
+  @override
+  String get errorHealthDataSourceLimit =>
+      'A fiókjában már annyi alkalmazásból vannak egészségadatok, amennyit a kiszolgáló legfeljebb elfogad. Új alkalmazás adatai nem importálhatók.';
+
+  @override
+  String get healthDataTitle => 'Napi egészségadatok';
+
+  @override
+  String get healthDataSettingsSubtitle =>
+      'Lépések, alvás, testsúly és víz importálása';
+
+  @override
+  String healthDataSetupIntro(String store) {
+    return 'Válassza ki, mit olvashat az Endurain innen: $store, és mit küldhet el a kiszolgálójára. Semmi sem kerül elküldésre, amíg át nem nézte.';
+  }
+
+  @override
+  String get healthDataTotalPerDay => 'Napi összesen';
+
+  @override
+  String get healthDataSleepAndRecovery => 'Alvás és regeneráció';
+
+  @override
+  String get healthDataSleepDescription =>
+      'Fázisok, nyugalmi pulzus, HRV, véroxigén, légzés és bőrhőmérséklet az éjszaka során';
+
+  @override
+  String get healthDataWeightDescription => 'Testzsírral együtt, ha van mérés';
+
+  @override
+  String get healthDataHowFarBack => 'Meddig visszamenőleg';
+
+  @override
+  String get healthDataRange90Days => 'Utolsó 90 nap';
+
+  @override
+  String healthDataSentTo(String server, String store) {
+    return 'Az adatok ide kerülnek: $server. Az Endurain itt soha nem módosítja a(z) $store adatait.';
+  }
+
+  @override
+  String get healthDataContinue => 'Tovább';
+
+  @override
+  String get healthDataAutoSubtitle =>
+      'Az alkalmazás megnyitásakor és, ha engedélyezett, a háttérben';
+
+  @override
+  String get healthDataWhatToImport => 'Importálandó adatok';
+
+  @override
+  String get healthDataNothingSelected => 'Nincs semmi kijelölve';
+
+  @override
+  String healthDataCountStepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nap lépésadattal',
+      one: 'Nap lépésadattal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Éjszaka alvásadattal',
+      one: 'Éjszaka alvásadattal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Testsúlymérés',
+      one: 'Testsúlymérés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWaterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nap vízadattal',
+      one: 'Nap vízadattal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDataNotImported => 'Még nincs importálva';
+
+  @override
+  String healthDataStepsValue(int steps, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$formatted lépés',
+      one: '$formatted lépés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataSleepValue(String duration) {
+    return '$duration alvás';
+  }
+
+  @override
+  String healthDataWaterValue(String volume) {
+    return '$volume víz';
+  }
+
+  @override
+  String get healthDataImport => 'Importálás';
+
+  @override
+  String healthDataImportFrom(String store) {
+    return 'Importálás innen: $store';
+  }
+
+  @override
+  String healthDataImportDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nap importálása',
+      one: '$count nap importálása',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataImporting(int done, int total) {
+    return 'Importálás: $done/$total nap';
+  }
+
+  @override
+  String get healthDataStop => 'Leállítás';
+
+  @override
+  String get healthDataStopping => 'Leállítás folyamatban…';
+
+  @override
+  String get healthDataUpToDate => 'Naprakész';
+
+  @override
+  String healthDataLastImport(String dateTime) {
+    return 'Legutóbbi importálás: $dateTime';
+  }
+
+  @override
+  String get healthDataNotFinished =>
+      'A legutóbbi importálás nem fejeződött be';
+
+  @override
+  String get healthDataNoneFound =>
+      'Ezekre a napokra nem található egészségadat.';
+
+  @override
+  String get healthDataAccessMayBeOffIos =>
+      'Lehet, hogy az Endurain hozzáférése ki van kapcsolva. Az iOS ezt nem árulja el az alkalmazásoknak.';
+
+  @override
+  String get healthDataHowToChangeIos =>
+      'Nyissa meg az Egészség alkalmazást, koppintson a profilképére, majd az Alkalmazások és szolgáltatások elemre, és válassza az Enduraint. Kapcsolja be az importálni kívánt adatokat.';
+
+  @override
+  String healthDataNotAllowed(String kinds) {
+    return 'Nincs engedélyezve a Health Connectben: $kinds';
+  }
+
+  @override
+  String get healthDataHistoryLimitAndroid =>
+      'A Health Connect csak akkor osztja meg a régebbi napokat, ha engedélyezi a „Hozzáférés a korábbi adatokhoz” lehetőséget.';
+
+  @override
+  String get healthDataHistoryLimitIos =>
+      'A régebbi napok nem jelennek meg, mert az Endurain csak a legutóbbi Egészség-előzményeit olvashatja. Az importálásukhoz nyissa meg az Egészség alkalmazást, koppintson a profilképére, majd az Alkalmazások és szolgáltatások elemre, válassza az Enduraint, és engedélyezze számára a teljes előzmények olvasását.';
+
+  @override
+  String healthDataServerLimit(String date) {
+    return 'A kiszolgálója $date napjától fogad egészségadatokat.';
+  }
+
+  @override
+  String healthDataReadSoFar(String date) {
+    return 'Napok $date óta. Az importálás a teljes időszakra kiterjed.';
+  }
+
+  @override
+  String get healthDataImportedEmpty => 'Még semmi sincs importálva.';
+
+  @override
+  String get healthDataInstallDescription =>
+      'Az egészségadatok importálásához a Health Connect szükséges. A folytatáshoz telepítse vagy frissítse.';
+
+  @override
+  String get healthDataSignInTitle => 'Az importáláshoz jelentkezzen be újra';
+
+  @override
+  String get healthDataSignInMessage =>
+      'A kiszolgálójának tudnia kell, melyik alkalmazás küldi ezeket az adatokat. Ön még azelőtt jelentkezett be, hogy az Endurain ezt közölte volna vele.';
+
+  @override
+  String get healthDataSignInKeepsData =>
+      'A felvételei és a beállításai ezen a telefonon maradnak.';
+
+  @override
+  String get healthDataSignInButton => 'Bejelentkezés újra';
+
+  @override
+  String healthDataFromTo(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get healthDataSkinTemperatureChange => 'Bőrhőmérséklet-változás';
 }

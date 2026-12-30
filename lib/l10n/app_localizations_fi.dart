@@ -2567,16 +2567,16 @@ class AppLocalizationsFi extends AppLocalizations {
   String get unitsTitle => 'Yksiköt';
 
   @override
-  String get unitsSubtitle => 'Matkan, nopeuden ja korkeuden yksiköt';
+  String get unitsSubtitle => 'Matkan, nopeuden, korkeuden ja painon yksiköt';
 
   @override
   String get unitsSystemDefault => 'Seuraa laitteen aluetta';
 
   @override
-  String get unitsMetric => 'Metrinen (km)';
+  String get unitsMetric => 'Metrinen (km, kg)';
 
   @override
-  String get unitsImperial => 'Brittiläinen (mi)';
+  String get unitsImperial => 'Brittiläinen (mi, lb)';
 
   @override
   String get errorInsecureRedirectRejected =>
@@ -2759,4 +2759,241 @@ class AppLocalizationsFi extends AppLocalizations {
   ) {
     return 'Kierros $lap. Aika $duration. Matka $distance. $lapMetric.';
   }
+
+  @override
+  String get errorHealthDataAppIdentityRequired =>
+      'Kirjaudu uudelleen sisään tuodaksesi terveystietosi.';
+
+  @override
+  String get errorHealthDataImportFailed =>
+      'Terveystietojasi ei voitu tuoda. Yritä uudelleen.';
+
+  @override
+  String get errorHealthDataRefused => 'Palvelin ei hyväksynyt tätä arvoa.';
+
+  @override
+  String get errorHealthDataSourceLimit =>
+      'Tililläsi on jo terveystietoja niin monesta sovelluksesta kuin palvelin sallii. Uuden sovelluksen tietoja ei voi tuoda.';
+
+  @override
+  String get healthDataTitle => 'Päivittäiset terveystiedot';
+
+  @override
+  String get healthDataSettingsSubtitle => 'Tuo askeleet, uni, paino ja vesi';
+
+  @override
+  String healthDataSetupIntro(String store) {
+    return 'Valitse, mitä Endurain saa lukea sovelluksesta $store ja lähettää palvelimellesi. Mitään ei lähetetä ennen kuin olet tarkistanut sen.';
+  }
+
+  @override
+  String get healthDataTotalPerDay => 'Päivän kokonaismäärä';
+
+  @override
+  String get healthDataSleepAndRecovery => 'Uni ja palautuminen';
+
+  @override
+  String get healthDataSleepDescription =>
+      'Univaiheet, leposyke, HRV, veren happi, hengitys ja ihon lämpötila yön ajalta';
+
+  @override
+  String get healthDataWeightDescription =>
+      'Mukana kehon rasva, jos se on mitattu';
+
+  @override
+  String get healthDataHowFarBack => 'Kuinka kaukaa';
+
+  @override
+  String get healthDataRange90Days => 'Viimeiset 90 päivää';
+
+  @override
+  String healthDataSentTo(String server, String store) {
+    return 'Lähetetään palvelimelle $server. Endurain ei tässä koskaan muuta sovelluksen $store tietoja.';
+  }
+
+  @override
+  String get healthDataContinue => 'Jatka';
+
+  @override
+  String get healthDataAutoSubtitle =>
+      'Kun sovellus avautuu ja, jos se on sallittu, taustalla';
+
+  @override
+  String get healthDataWhatToImport => 'Mitä tuodaan';
+
+  @override
+  String get healthDataNothingSelected => 'Mitään ei ole valittu';
+
+  @override
+  String healthDataCountStepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Askelpäivää',
+      one: 'Askelpäivä',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uniyötä',
+      one: 'Uniyö',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Painomittausta',
+      one: 'Painomittaus',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWaterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vedenjuontipäivää',
+      one: 'Vedenjuontipäivä',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDataNotImported => 'Ei vielä tuotu';
+
+  @override
+  String healthDataStepsValue(int steps, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$formatted askelta',
+      one: '$formatted askel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataSleepValue(String duration) {
+    return '$duration unta';
+  }
+
+  @override
+  String healthDataWaterValue(String volume) {
+    return '$volume vettä';
+  }
+
+  @override
+  String get healthDataImport => 'Tuo';
+
+  @override
+  String healthDataImportFrom(String store) {
+    return 'Tuo sovelluksesta $store';
+  }
+
+  @override
+  String healthDataImportDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tuo $count päivää',
+      one: 'Tuo $count päivä',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataImporting(int done, int total) {
+    return 'Tuodaan: $done/$total päivää';
+  }
+
+  @override
+  String get healthDataStop => 'Lopeta';
+
+  @override
+  String get healthDataStopping => 'Lopetetaan…';
+
+  @override
+  String get healthDataUpToDate => 'Ajan tasalla';
+
+  @override
+  String healthDataLastImport(String dateTime) {
+    return 'Viimeisin tuonti: $dateTime';
+  }
+
+  @override
+  String get healthDataNotFinished => 'Viimeisin tuonti jäi kesken';
+
+  @override
+  String get healthDataNoneFound =>
+      'Näiltä päiviltä ei löytynyt terveystietoja.';
+
+  @override
+  String get healthDataAccessMayBeOffIos =>
+      'Endurainin käyttöoikeus voi olla pois päältä. iOS ei kerro sitä sovelluksille.';
+
+  @override
+  String get healthDataHowToChangeIos =>
+      'Avaa Terveys-sovellus, napauta profiilikuvaasi, sitten Sovellukset ja palvelut, ja valitse Endurain. Laita päälle tiedot, jotka haluat tuoda.';
+
+  @override
+  String healthDataNotAllowed(String kinds) {
+    return 'Ei sallittu Health Connectissa: $kinds';
+  }
+
+  @override
+  String get healthDataHistoryLimitAndroid =>
+      'Health Connect jakaa vanhemmat päivät vain, jos sallit kohdan ”Aiempien tietojen käyttö”.';
+
+  @override
+  String get healthDataHistoryLimitIos =>
+      'Vanhempia päiviä ei näytetä, koska Endurain saa lukea vain viimeaikaista Terveys-historiaasi. Tuodaksesi ne avaa Terveys-sovellus, napauta profiilikuvaasi, sitten Sovellukset ja palvelut, valitse Endurain ja salli sen lukea koko historiasi.';
+
+  @override
+  String healthDataServerLimit(String date) {
+    return 'Palvelimesi ottaa vastaan terveystietoja päivämäärästä $date alkaen.';
+  }
+
+  @override
+  String healthDataReadSoFar(String date) {
+    return 'Päivät päivämäärästä $date alkaen. Tuonti kattaa koko aikavälin.';
+  }
+
+  @override
+  String get healthDataImportedEmpty => 'Mitään ei ole vielä tuotu.';
+
+  @override
+  String get healthDataInstallDescription =>
+      'Health Connect tarvitaan terveystietojen tuomiseen. Asenna tai päivitä se jatkaaksesi.';
+
+  @override
+  String get healthDataSignInTitle => 'Kirjaudu uudelleen tuodaksesi tietoja';
+
+  @override
+  String get healthDataSignInMessage =>
+      'Palvelimesi täytyy tietää, mikä sovellus lähettää nämä tiedot. Kirjauduit sisään ennen kuin Endurain alkoi ilmoittaa sen.';
+
+  @override
+  String get healthDataSignInKeepsData =>
+      'Tallenteesi ja asetuksesi säilyvät tässä puhelimessa.';
+
+  @override
+  String get healthDataSignInButton => 'Kirjaudu sisään uudelleen';
+
+  @override
+  String healthDataFromTo(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get healthDataSkinTemperatureChange => 'Ihon lämpötilan muutos';
 }

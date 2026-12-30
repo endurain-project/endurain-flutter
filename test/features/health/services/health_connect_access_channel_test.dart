@@ -27,6 +27,10 @@ void main() {
       'name': HealthConnectAccessChannelContract.channelName,
       'methodRequest': HealthConnectAccessChannelContract.requestPermissions,
       'methodStatus': HealthConnectAccessChannelContract.permissionStatus,
+      'methodDailyRequest':
+          HealthConnectAccessChannelContract.requestDailyPermissions,
+      'methodDailyStatus':
+          HealthConnectAccessChannelContract.dailyPermissionStatus,
       'keyRequested': HealthConnectAccessChannelContract.keyRequested,
       'keyGranted': HealthConnectAccessChannelContract.keyGranted,
       'errorUnavailable': HealthConnectAccessChannelContract.errorUnavailable,
@@ -53,6 +57,20 @@ void main() {
     expect(status.requested, {'a', 'b'});
     expect(status.granted, {'a'});
     expect(request.granted, {'a'});
+  });
+
+  test('the request for daily health data has methods of its own', () async {
+    final calls = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      return {'requested': <String>[], 'granted': <String>[]};
+    });
+    const access = HealthConnectAccessChannel.daily();
+
+    await access.status();
+    await access.request();
+
+    expect(calls, ['dailyPermissionStatus', 'requestDailyPermissions']);
   });
 
   test('an unavailable Health Connect is reported as unavailable', () async {

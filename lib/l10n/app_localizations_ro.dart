@@ -2600,16 +2600,17 @@ class AppLocalizationsRo extends AppLocalizations {
   String get unitsTitle => 'Unități';
 
   @override
-  String get unitsSubtitle => 'Unități de distanță, viteză și altitudine';
+  String get unitsSubtitle =>
+      'Unități de distanță, viteză, altitudine și greutate';
 
   @override
   String get unitsSystemDefault => 'Urmează regiunea dispozitivului';
 
   @override
-  String get unitsMetric => 'Metric (km)';
+  String get unitsMetric => 'Metric (km, kg)';
 
   @override
-  String get unitsImperial => 'Imperial (mi)';
+  String get unitsImperial => 'Imperial (mi, lb)';
 
   @override
   String get errorInsecureRedirectRejected =>
@@ -2792,4 +2793,250 @@ class AppLocalizationsRo extends AppLocalizations {
   ) {
     return 'Tura $lap. Timp $duration. Distanță $distance. $lapMetric.';
   }
+
+  @override
+  String get errorHealthDataAppIdentityRequired =>
+      'Autentificați-vă din nou pentru a importa datele de sănătate.';
+
+  @override
+  String get errorHealthDataImportFailed =>
+      'Datele de sănătate nu au putut fi importate. Încercați din nou.';
+
+  @override
+  String get errorHealthDataRefused =>
+      'Serverul nu a acceptat această valoare.';
+
+  @override
+  String get errorHealthDataSourceLimit =>
+      'Contul dvs. are deja date de sănătate din numărul maxim de aplicații acceptat de server. Datele dintr-o aplicație nouă nu pot fi importate.';
+
+  @override
+  String get healthDataTitle => 'Date de sănătate zilnice';
+
+  @override
+  String get healthDataSettingsSubtitle =>
+      'Importați pașii, somnul, greutatea și apa';
+
+  @override
+  String healthDataSetupIntro(String store) {
+    return 'Alegeți ce poate citi Endurain din $store și trimite la serverul dvs. Nimic nu se trimite înainte să verificați.';
+  }
+
+  @override
+  String get healthDataTotalPerDay => 'Total pe zi';
+
+  @override
+  String get healthDataSleepAndRecovery => 'Somn și recuperare';
+
+  @override
+  String get healthDataSleepDescription =>
+      'Faze, puls în repaus, HRV, oxigen în sânge, respirație și temperatura pielii din timpul nopții';
+
+  @override
+  String get healthDataWeightDescription =>
+      'Cu grăsimea corporală, când este măsurată';
+
+  @override
+  String get healthDataHowFarBack => 'Cât de departe în urmă';
+
+  @override
+  String get healthDataRange90Days => 'Ultimele 90 de zile';
+
+  @override
+  String healthDataSentTo(String server, String store) {
+    return 'Se trimit la $server. Endurain nu modifică niciodată aici datele dvs. din $store.';
+  }
+
+  @override
+  String get healthDataContinue => 'Continuă';
+
+  @override
+  String get healthDataAutoSubtitle =>
+      'La deschiderea aplicației și, dacă este permis, în fundal';
+
+  @override
+  String get healthDataWhatToImport => 'Ce se importă';
+
+  @override
+  String get healthDataNothingSelected => 'Nimic selectat';
+
+  @override
+  String healthDataCountStepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'De zile cu pași',
+      few: 'Zile cu pași',
+      one: 'Zi cu pași',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'De nopți de somn',
+      few: 'Nopți de somn',
+      one: 'Noapte de somn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'De înregistrări ale greutății',
+      few: 'Înregistrări ale greutății',
+      one: 'Înregistrare a greutății',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataCountWaterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'De zile cu apă',
+      few: 'Zile cu apă',
+      one: 'Zi cu apă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDataNotImported => 'Încă neimportate';
+
+  @override
+  String healthDataStepsValue(int steps, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$formatted de pași',
+      few: '$formatted pași',
+      one: '$formatted pas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataSleepValue(String duration) {
+    return 'Somn: $duration';
+  }
+
+  @override
+  String healthDataWaterValue(String volume) {
+    return 'Apă: $volume';
+  }
+
+  @override
+  String get healthDataImport => 'Importă';
+
+  @override
+  String healthDataImportFrom(String store) {
+    return 'Importă din $store';
+  }
+
+  @override
+  String healthDataImportDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importă $count de zile',
+      few: 'Importă $count zile',
+      one: 'Importă $count zi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthDataImporting(int done, int total) {
+    return 'Se importă zilele: $done din $total';
+  }
+
+  @override
+  String get healthDataStop => 'Oprește';
+
+  @override
+  String get healthDataStopping => 'Se oprește…';
+
+  @override
+  String get healthDataUpToDate => 'La zi';
+
+  @override
+  String healthDataLastImport(String dateTime) {
+    return 'Ultimul import: $dateTime';
+  }
+
+  @override
+  String get healthDataNotFinished => 'Ultimul import nu s-a finalizat';
+
+  @override
+  String get healthDataNoneFound =>
+      'Nu s-au găsit date de sănătate în aceste zile.';
+
+  @override
+  String get healthDataAccessMayBeOffIos =>
+      'Este posibil ca accesul Endurain să fie dezactivat. iOS nu anunță aplicațiile când se întâmplă asta.';
+
+  @override
+  String get healthDataHowToChangeIos =>
+      'Deschideți aplicația Sănătate, atingeți fotografia de profil, apoi Aplicații și servicii și selectați Endurain. Activați datele pe care doriți să le importați.';
+
+  @override
+  String healthDataNotAllowed(String kinds) {
+    return 'Nepermis în Health Connect: $kinds';
+  }
+
+  @override
+  String get healthDataHistoryLimitAndroid =>
+      'Health Connect partajează zilele mai vechi numai dacă permiteți „Acces la datele anterioare”.';
+
+  @override
+  String get healthDataHistoryLimitIos =>
+      'Zilele mai vechi nu sunt afișate deoarece Endurain poate citi doar istoricul recent din Sănătate. Pentru a le importa, deschideți aplicația Sănătate, atingeți fotografia de profil, apoi Aplicații și servicii, selectați Endurain și permiteți-i să citească tot istoricul.';
+
+  @override
+  String healthDataServerLimit(String date) {
+    return 'Serverul dvs. acceptă date de sănătate începând cu $date.';
+  }
+
+  @override
+  String healthDataReadSoFar(String date) {
+    return 'Zile începând cu $date. Importul acoperă întreaga perioadă.';
+  }
+
+  @override
+  String get healthDataImportedEmpty => 'Încă nu s-a importat nimic.';
+
+  @override
+  String get healthDataInstallDescription =>
+      'Health Connect este necesar pentru a importa date de sănătate. Instalați-l sau actualizați-l pentru a continua.';
+
+  @override
+  String get healthDataSignInTitle =>
+      'Autentificați-vă din nou pentru a importa';
+
+  @override
+  String get healthDataSignInMessage =>
+      'Serverul dvs. trebuie să știe ce aplicație trimite aceste date. V-ați autentificat înainte ca Endurain să îi comunice acest lucru.';
+
+  @override
+  String get healthDataSignInKeepsData =>
+      'Înregistrările și setările dvs. rămân pe acest telefon.';
+
+  @override
+  String get healthDataSignInButton => 'Autentificare din nou';
+
+  @override
+  String healthDataFromTo(String from, String to) {
+    return 'De la $from la $to';
+  }
+
+  @override
+  String get healthDataSkinTemperatureChange => 'Variația temperaturii pielii';
 }

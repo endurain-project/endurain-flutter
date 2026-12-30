@@ -1,3 +1,4 @@
+import 'package:endurain/features/health/repositories/health_import_database.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
 import 'package:endurain/features/health/repositories/sqflite_health_import_store.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,8 +10,10 @@ void main() {
 
   HealthImportRepository makeRepo() => HealthImportRepository(
     store: SqfliteHealthImportStore(
-      databaseFactory: databaseFactoryFfi,
-      databasePath: inMemoryDatabasePath,
+      database: healthImportDatabase(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: inMemoryDatabasePath,
+      ),
     ),
   );
 

@@ -8,8 +8,10 @@ import 'package:endurain/features/activity/services/activity_upload_queue.dart';
 import 'package:endurain/features/health/models/health_authorization_status.dart';
 import 'package:endurain/features/health/models/health_import_range.dart';
 import 'package:endurain/features/health/repositories/health_import_repository.dart';
+import 'package:endurain/features/health/repositories/health_metric_settings_repository.dart';
 import 'package:endurain/features/health/repositories/health_sync_settings_repository.dart';
 import 'package:endurain/features/health/services/health_background_sync_adapter.dart';
+import 'package:endurain/features/health/services/health_metric_import_service.dart';
 import 'package:endurain/features/health/services/health_platform_adapter.dart';
 import 'package:endurain/features/health/services/health_sync_service.dart';
 
@@ -20,11 +22,27 @@ import 'package:endurain/features/health/services/health_sync_service.dart';
 /// the last-sync time alone would skip late arrivals.
 const Duration _incrementalOverlap = Duration(hours: 48);
 
-/// Imports new health workouts without the user asking: when the app returns
-/// to the foreground and, where the platform allows, in the background
-/// (WorkManager on Android, HealthKit background delivery on iOS).
+/// What one pass over workouts and daily health data did. A part has no result
+/// when it threw, or does not apply: switched off, signed out, or not allowed
+/// to read. One that threw did apply.
+typedef _Passes = ({
+  ({int imported, int failed, DateTime? heldUntil})? workouts,
+  bool? dailyData,
+  bool workoutsApply,
+  bool dailyDataApplies,
+  Object? error,
+  StackTrace? stackTrace,
+});
+
+/// Imports new health workouts and daily health data without the user asking:
+/// when the app returns to the foreground and, where the platform allows, in
+/// the background (WorkManager on Android, HealthKit background delivery on
+/// iOS).
 ///
-/// One per-profile setting turns both on. Each pass reads only the workouts
+/// Each has a per-profile setting of its own; a pass does what is on, and one
+/// failing does not keep the other from running. Daily health data is imported
+/// by [HealthMetricImportService.importRecent]. The rest of this service is
+/// about workouts: each pass reads only the workouts
 /// added or changed since the previous pass, through the platform's changes
 /// token. Without a usable token (the first pass, or one Health Connect
 /// expired) it reads the window since the last sync, with an overlap, and
@@ -41,6 +59,8 @@ class HealthAutoSyncService {
     required this._background,
     required this._settings,
     required this._importRepository,
+    required this._dailyImport,
+    required this._dailySettings,
     required this._uploadQueue,
     required this._diagnostics,
     required this._healthSyncEnabled,
@@ -53,6 +73,8 @@ class HealthAutoSyncService {
   final HealthBackgroundSyncAdapter _background;
   final HealthSyncSettingsRepository _settings;
   final HealthImportRepository _importRepository;
+  final HealthMetricImportService _dailyImport;
+  final HealthMetricSettingsRepository _dailySettings;
   final ActivityUploadQueue _uploadQueue;
   final DiagnosticsRecorder _diagnostics;
   final bool _healthSyncEnabled;
@@ -69,37 +91,64 @@ class HealthAutoSyncService {
     return _settings.isAutoSyncEnabled(profile.id);
   }
 
-  /// Turns automatic import on or off for the active profile.
+  /// Whether the active profile has automatic import of daily health data
+  /// turned on.
+  Future<bool> isDailyDataEnabled() async {
+    final profile = await _activeConnectionProfile();
+    if (profile == null) return false;
+    return _dailySettings.isAutoImportEnabled(profile.id);
+  }
+
+  /// Turns automatic import of workouts on or off for the active profile.
   ///
   /// Turning it on asks for the Health Connect background permission where
   /// it is needed; the background trigger is only scheduled when it is held.
   /// Without it, workouts still import when the app returns to the
   /// foreground.
-  Future<void> setEnabled(bool enabled) {
+  Future<void> setEnabled(bool enabled) async {
+    await _setEnabled(enabled, _settings.setAutoSyncEnabled);
+    if (!enabled) _cancelRecheck();
+  }
+
+  /// Like [setEnabled], for daily health data.
+  Future<void> setDailyDataEnabled(bool enabled) =>
+      _setEnabled(enabled, _dailySettings.setAutoImportEnabled);
+
+  Future<void> _setEnabled(
+    bool enabled,
+    Future<void> Function(String profileId, bool enabled) save,
+  ) {
     return _queue.run(() async {
       final profile = await _activeConnectionProfile();
       if (profile == null) {
         throw const AppException(AppErrorCode.notAuthenticated);
       }
-      final inBackground =
-          enabled && await _adapter.requestBackgroundReadAccess();
-      await _settings.setAutoSyncEnabled(profile.id, enabled);
-      await _schedule(inBackground);
-      if (!enabled) _cancelRecheck();
+      final inBackground = enabled
+          ? await _adapter.requestBackgroundReadAccess()
+          : await _adapter.hasBackgroundReadAccess();
+      await save(profile.id, enabled);
+      await _schedule(
+        workouts: inBackground && await _settings.isAutoSyncEnabled(profile.id),
+        dailyData:
+            inBackground &&
+            await _dailySettings.isAutoImportEnabled(profile.id),
+      );
     });
   }
 
   /// Forgets what health sync stored on this device, for every profile: the
-  /// imported-workout records, and the auto-sync, connected and changes-token
-  /// settings. Also cancels the background trigger.
+  /// imported-workout records, the auto-sync, connected and changes-token
+  /// settings, and everything about daily health data. Also cancels the
+  /// background trigger.
   ///
   /// Called after sign-out. Runs behind any automatic pass in progress, so a
   /// pass cannot store an import after the delete.
   Future<void> deleteLocalData() {
     return _queue.run(() async {
       await _importRepository.deleteAll();
-      await _schedule(false);
+      await _schedule(workouts: false, dailyData: false);
       _cancelRecheck();
+      await _dailyImport.deleteLocalData();
       // Last, so storage that cannot be read does not keep the imports.
       await _settings.clearAll();
     });
@@ -110,19 +159,31 @@ class HealthAutoSyncService {
   /// the setting, the health authorization and the background permission,
   /// which may all have changed meanwhile.
   ///
-  /// Returns `null` when automatic import is off, nobody is signed in, or
-  /// health access is not granted.
+  /// Returns what happened to workouts, or `null` when their automatic import
+  /// is off, nobody is signed in, or health access is not granted. Throws what
+  /// failed, after both parts of the pass had their turn.
   Future<({int imported, int failed})?> syncOnResume() {
     if (!_healthSyncEnabled) return Future.value(null);
     return _queue.run(() async {
-      final result = await _pass();
+      final passes = await _runPasses();
       final inBackground =
-          result != null && await _adapter.hasBackgroundReadAccess();
-      await _schedule(inBackground);
-      await _recheckAt(result?.heldUntil, inBackground: inBackground);
-      return result == null
+          (passes.workoutsApply || passes.dailyDataApplies) &&
+          await _adapter.hasBackgroundReadAccess();
+      await _schedule(
+        workouts: passes.workoutsApply && inBackground,
+        dailyData: passes.dailyDataApplies && inBackground,
+      );
+      final workouts = passes.workouts;
+      await _recheckAt(
+        workouts?.heldUntil,
+        inBackground: workouts != null && inBackground,
+      );
+      if (passes.error case final error?) {
+        Error.throwWithStackTrace(error, passes.stackTrace!);
+      }
+      return workouts == null
           ? null
-          : (imported: result.imported, failed: result.failed);
+          : (imported: workouts.imported, failed: workouts.failed);
     });
   }
 
@@ -136,18 +197,28 @@ class HealthAutoSyncService {
   /// that the run is over.
   Future<bool> syncInBackground() async {
     try {
-      final result = await _queue.run(() async {
-        final result =
-            _healthSyncEnabled && await _adapter.hasBackgroundReadAccess()
-            ? await _pass()
-            : null;
-        if (result == null) await _schedule(false);
-        await _recheckAt(result?.heldUntil, inBackground: result != null);
-        return result;
+      final passes = await _queue.run(() async {
+        if (!_healthSyncEnabled || !await _adapter.hasBackgroundReadAccess()) {
+          await _schedule(workouts: false, dailyData: false);
+          await _recheckAt(null, inBackground: false);
+          return null;
+        }
+        final passes = await _runPasses();
+        if (!passes.workoutsApply && !passes.dailyDataApplies) {
+          await _schedule(workouts: false, dailyData: false);
+        }
+        await _recheckAt(
+          passes.workouts?.heldUntil,
+          inBackground: passes.workouts != null,
+        );
+        return passes;
       });
-      if (result == null) return true;
-      if (result.imported > 0) await _uploadQueue.drain();
-      return result.failed == 0;
+      if (passes == null) return true;
+      if ((passes.workouts?.imported ?? 0) > 0) await _uploadQueue.drain();
+      if (passes.error case final error?) {
+        Error.throwWithStackTrace(error, passes.stackTrace!);
+      }
+      return (passes.workouts?.failed ?? 0) == 0 && (passes.dailyData ?? true);
     } catch (error) {
       _diagnostics.recordBreadcrumbSync(
         DiagnosticsEvents.healthBackgroundSyncFailed,
@@ -155,6 +226,33 @@ class HealthAutoSyncService {
       );
       return false;
     }
+  }
+
+  /// Runs the pass over workouts, then the one over daily health data.
+  Future<_Passes> _runPasses() async {
+    ({int imported, int failed, DateTime? heldUntil})? workouts;
+    bool? dailyData;
+    (Object, StackTrace)? workoutsError;
+    (Object, StackTrace)? dailyDataError;
+    try {
+      workouts = await _pass();
+    } catch (error, stackTrace) {
+      workoutsError = (error, stackTrace);
+    }
+    try {
+      dailyData = await _dailyImport.importRecent();
+    } catch (error, stackTrace) {
+      dailyDataError = (error, stackTrace);
+    }
+    final first = workoutsError ?? dailyDataError;
+    return (
+      workouts: workouts,
+      dailyData: dailyData,
+      workoutsApply: workouts != null || workoutsError != null,
+      dailyDataApplies: dailyData != null || dailyDataError != null,
+      error: first?.$1,
+      stackTrace: first?.$2,
+    );
   }
 
   Future<({int imported, int failed, DateTime? heldUntil})?> _pass() async {
@@ -273,17 +371,24 @@ class HealthAutoSyncService {
     _cancelRecheck();
   }
 
-  /// Schedules or cancels the background trigger. A failure (for example a
+  /// Sets what the background trigger runs for. A failure (for example a
   /// build without the HealthKit background delivery entitlement) is
-  /// recorded and does not fail the caller: workouts still import when the
+  /// recorded and does not fail the caller: the import still runs when the
   /// app returns to the foreground.
-  Future<void> _schedule(bool scheduled) async {
+  Future<void> _schedule({
+    required bool workouts,
+    required bool dailyData,
+  }) async {
     try {
-      await _background.setScheduled(scheduled);
+      await _background.setScheduled(workouts: workouts, dailyData: dailyData);
     } catch (error) {
       _diagnostics.recordBreadcrumbSync(
         DiagnosticsEvents.healthBackgroundScheduleFailed,
-        details: {'scheduled': scheduled, ...diagnosticErrorDetails(error)},
+        details: {
+          'workouts': workouts,
+          'daily_data': dailyData,
+          ...diagnosticErrorDetails(error),
+        },
       );
     }
   }

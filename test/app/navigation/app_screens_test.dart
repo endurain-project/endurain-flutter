@@ -8,6 +8,7 @@ import 'package:endurain/features/activity/screens/start_countdown_settings_scre
 import 'package:endurain/features/activity/widgets/activity_recording_overlay.dart';
 import 'package:endurain/features/activity/widgets/health_heart_rate_setting.dart';
 import 'package:endurain/features/auth/screens/login_screen.dart';
+import 'package:endurain/features/health/screens/daily_health_data_screen.dart';
 import 'package:endurain/features/health/screens/health_access_screen.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
 import 'package:endurain/features/health_records/screens/health_records_screen.dart';
@@ -41,7 +42,7 @@ void main() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
     services = AppServices();
-    screens = AppScreens(services);
+    screens = AppScreens(services, signInAgain: () async {});
   });
 
   Future<BuildContext> contextOf(WidgetTester tester) async {
@@ -194,6 +195,24 @@ void main() {
     final deviceHealthController = deviceAccess.createHealthController!();
     addTearDown(deviceHealthController.dispose);
     expect(deviceAccess.healthAccess(context), isA<HealthAccessScreen>());
+  });
+
+  testWidgets('the import of daily health data can sign in again', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    var signIns = 0;
+    screens = AppScreens(services, signInAgain: () async => signIns++);
+
+    final settings =
+        screens.settings(context, isGuest: false) as SettingsScreen;
+    final import =
+        settings.destinations.dailyHealthData(context) as DailyHealthDataScreen;
+    final controller = import.createController!();
+    addTearDown(controller.dispose);
+    await import.onSignInAgain();
+
+    expect(signIns, 1);
   });
 
   testWidgets('a guest has a Health screen without the import', (tester) async {
