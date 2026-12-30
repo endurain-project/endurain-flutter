@@ -118,6 +118,13 @@ void main() {
     );
     await log.create(HealthMetric.steps, day);
     expect(key(server.requests.last), dayKey);
+    server.failingWith = 502;
+    await expectLater(
+      log.create(HealthMetric.bowelMovements, movement),
+      throwsA(isA<AppException>()),
+    );
+    expect(key(server.requests.last), movementKey);
+    server.failingWith = null;
 
     await log.delete(HealthMetric.bowelMovements, at('2026-12-29T07:37:00Z'));
     await log.create(HealthMetric.bowelMovements, movement);

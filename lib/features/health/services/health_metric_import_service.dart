@@ -13,6 +13,7 @@ import 'package:endurain/features/health/models/health_metric_kind.dart';
 import 'package:endurain/features/health/models/health_metric_range.dart';
 import 'package:endurain/features/health/models/health_metric_record.dart';
 import 'package:endurain/features/health/models/health_metric_span.dart';
+import 'package:endurain/features/health/models/health_metric_sync_state.dart';
 import 'package:endurain/features/health/models/health_sdk_status.dart';
 import 'package:endurain/features/health/repositories/health_metric_repository.dart';
 import 'package:endurain/features/health/repositories/health_metric_settings_repository.dart';
@@ -200,8 +201,10 @@ class HealthMetricImportService {
       var walk = (await _repository.syncState(profile.id)).walk;
       if (walk != null && !walk.kinds.containsAll(import.kinds)) walk = null;
       var last = span.last;
-      // Days with something left to send are not skipped by a later import, so
-      // nothing before them is remembered either.
+      // Days with something left to send, or that a kind could not be read on,
+      // are not skipped by a later import, so nothing before them is remembered
+      // either.
+      final readableFrom = await _reader.firstDayOfAll(import.kinds);
       var isWhole = true;
       while (!last.isBefore(span.first) && !import.isCancelled) {
         if (walk != null &&
@@ -218,16 +221,9 @@ class HealthMetricImportService {
           last,
         );
         if (import.isCancelled) break;
+        isWhole &= readableFrom == null || !first.isBefore(readableFrom);
         if (isWhole && !first.isAfter(recent)) {
-          final reachesWalk =
-              walk != null && !first.isAfter(walk.last.addDays(1));
-          walk = (
-            first: reachesWalk && walk.first.isBefore(first)
-                ? walk.first
-                : first,
-            last: recent,
-            kinds: import.kinds,
-          );
+          walk = walk.through(first, recent, import.kinds);
           await _repository.setWalk(profile.id, walk);
         }
         last = first.addDays(-1);

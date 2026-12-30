@@ -223,6 +223,30 @@ void main() {
       expect((await ledger()), hasLength(90));
     });
 
+    test('reads again what of a kind could not be read before', () async {
+      addSteps(90);
+      phone
+        ..addWeight(today.addDays(-45), 70)
+        ..readableFrom[HealthMetricKind.weight] = today.addDays(-10);
+      await settings.setRange(profile.id, HealthMetricRange.last90Days);
+      phone.beforeRead = () async {
+        if (phone.reads.last.last.isBefore(today.addDays(-40))) {
+          service.cancelImport();
+        }
+      };
+      await service.importRange();
+      phone
+        ..beforeRead = null
+        ..readableFrom.clear();
+
+      await service.importRange();
+
+      expect(
+        (await ledger()).map((entry) => entry.kind),
+        contains(HealthMetricKind.weight),
+      );
+    });
+
     test('skips the days an interrupted import went through', () async {
       addSteps(90);
       await settings.setRange(profile.id, HealthMetricRange.last90Days);

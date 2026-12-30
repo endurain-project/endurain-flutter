@@ -261,6 +261,23 @@ void main() {
       expect(controller.hasRefused, isTrue);
     });
 
+    test('knows of refused values although the page cannot be read', () async {
+      store
+        ..known = [
+          HealthMetricEntry.of(
+            steps(0),
+            updatedAt: DateTime.now(),
+            error: AppErrorCode.healthDataRefused,
+          ),
+        ]
+        ..listError = StateError('disk');
+
+      await controller.load();
+
+      expect(controller.importedError, isNotNull);
+      expect(controller.hasRefused, isTrue);
+    });
+
     test('tells a failure', () async {
       store.error = StateError('disk');
       await controller.load();

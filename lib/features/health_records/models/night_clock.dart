@@ -1,4 +1,5 @@
 import 'package:endurain/features/health_records/models/health_record.dart';
+import 'package:flutter/foundation.dart';
 
 /// The clock on the wall where a night was slept, which may be another time
 /// zone than the phone's, and may have been changed during the night.
@@ -71,8 +72,24 @@ class NightClock {
       clock.subtract(end).isAfter(middle)
           ? clock.subtract(end)
           : clock.subtract(start),
-    _ => _phoneInstant(clock),
+    _ => lastShowing(
+      _phoneInstant(clock),
+      (instant) => instant.toLocal().timeZoneOffset,
+    ),
   };
+
+  /// The last instant at which a clock, [offsetAt] ahead of UTC, shows what it
+  /// shows at [instant]. Once it is put back it shows some times again.
+  @visibleForTesting
+  static DateTime lastShowing(
+    DateTime instant,
+    Duration Function(DateTime instant) offsetAt,
+  ) {
+    // No clock is put back by more than this.
+    final later = offsetAt(instant.add(const Duration(hours: 3)));
+    final again = instant.add(offsetAt(instant) - later);
+    return again.isAfter(instant) && offsetAt(again) == later ? again : instant;
+  }
 
   static DateTime _phoneInstant(DateTime clock) => DateTime(
     clock.year,

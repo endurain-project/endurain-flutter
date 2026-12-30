@@ -430,8 +430,14 @@ void main() {
         record(HealthMetricKind.steps, 0, 20, app: 'com.example.two'),
       ];
       await pumpScreen(tester);
-      expect(find.text(l10n.healthDataCountWeights(2)), findsOneWidget);
-      expect(find.text(l10n.healthDataCountStepDays(1)), findsOneWidget);
+      Finder counted(String label, String count) => find.descendant(
+        of: find
+            .ancestor(of: find.text(label), matching: find.byType(Column))
+            .first,
+        matching: find.text(count),
+      );
+      expect(counted(l10n.healthDataCountWeights(2), '2'), findsOneWidget);
+      expect(counted(l10n.healthDataCountStepDays(1), '1'), findsOneWidget);
     });
 
     testWidgets('says why earlier days are not listed', (tester) async {

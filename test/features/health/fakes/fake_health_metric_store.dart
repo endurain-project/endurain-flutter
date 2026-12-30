@@ -12,6 +12,9 @@ class FakeHealthMetricStore implements HealthMetricStore {
   /// Thrown by every read when set.
   Object? error;
 
+  /// Thrown by [list] only, when set.
+  Object? listError;
+
   void _maybeThrow() {
     if (error case final error?) {
       Error.throwWithStackTrace(error, StackTrace.current);
@@ -35,6 +38,9 @@ class FakeHealthMetricStore implements HealthMetricStore {
     required int limit,
   }) async {
     _maybeThrow();
+    if (listError case final error?) {
+      Error.throwWithStackTrace(error, StackTrace.current);
+    }
     return known.skip(offset).take(limit).toList();
   }
 

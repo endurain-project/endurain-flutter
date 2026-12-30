@@ -264,7 +264,7 @@ class DailyHealthDataController extends SafeNotifier {
     _importedError = null;
     notify();
     List<HealthMetricEntry>? entries;
-    var hasRefused = false;
+    bool? hasRefused;
     AppException? failure;
     try {
       hasRefused = await _repository.hasRefused(profile.id);
@@ -275,8 +275,8 @@ class DailyHealthDataController extends SafeNotifier {
     if (isDisposed || request != _importedRequest) return;
     _isLoadingImported = false;
     _importedError = failure;
+    _hasRefused = hasRefused ?? _hasRefused;
     if (entries != null) {
-      _hasRefused = hasRefused;
       _imported = entries.take(limit).toList();
       _hasMoreImported = entries.length > limit;
     }

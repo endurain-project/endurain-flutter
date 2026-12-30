@@ -11,6 +11,18 @@ class HealthMetricReader {
 
   final HealthMetricAdapter _adapter;
 
+  /// The first day the app may read every one of [kinds] on, or `null` when
+  /// nothing limits it.
+  Future<CalendarDay?> firstDayOfAll(Set<HealthMetricKind> kinds) async {
+    final readable = await _adapter.firstReadableDays();
+    CalendarDay? first;
+    for (final kind in kinds) {
+      final day = readable[kind];
+      if (day != null && (first == null || day.isAfter(first))) first = day;
+    }
+    return first;
+  }
+
   /// The records of [kinds] for the days from [first] to [last], newest day
   /// first, without the days of a kind the app may not read in full. Throws
   /// like [HealthMetricAdapter.read].

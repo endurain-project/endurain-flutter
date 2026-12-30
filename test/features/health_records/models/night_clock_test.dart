@@ -57,6 +57,62 @@ void main() {
     );
   });
 
+  test('ends a night at the last instant the clock shows a time', () {
+    // Lisbon, from one hour ahead to none at one o'clock UTC.
+    Duration lisbon(DateTime instant) =>
+        instant.isBefore(DateTime.utc(2026, 10, 25, 1))
+        ? const Duration(hours: 1)
+        : Duration.zero;
+    // Lord Howe Island, put back by half an hour.
+    Duration lordHowe(DateTime instant) =>
+        instant.isBefore(DateTime.utc(2026, 4, 4, 15))
+        ? const Duration(hours: 11)
+        : const Duration(hours: 10, minutes: 30);
+
+    for (final (offsetAt, instant, last) in [
+      // Shown twice: 1:30 and 1:45.
+      (
+        lisbon,
+        DateTime.utc(2026, 10, 25, 0, 30),
+        DateTime.utc(2026, 10, 25, 1, 30),
+      ),
+      (
+        lordHowe,
+        DateTime.utc(2026, 4, 4, 14, 45),
+        DateTime.utc(2026, 4, 4, 15, 15),
+      ),
+      // Shown once: before, after and at the end of the repeated hour.
+      for (final once in [
+        DateTime.utc(2026, 10, 24, 23, 59),
+        DateTime.utc(2026, 10, 25, 1, 30),
+        DateTime.utc(2026, 10, 25, 2),
+      ])
+        (lisbon, once, once),
+    ]) {
+      expect(NightClock.lastShowing(instant, offsetAt), last);
+    }
+  });
+
+  test('tells apart the times the phone shows twice, where it does', () {
+    for (
+      var end = DateTime.utc(2026);
+      end.year == 2026;
+      end = end.add(const Duration(minutes: 15))
+    ) {
+      final clock = end.toLocal();
+      final shown = DateTime.utc(
+        clock.year,
+        clock.month,
+        clock.day,
+        clock.hour,
+        clock.minute,
+      );
+      final phone = NightClock.of(null);
+      expect(phone.startInstant(shown).isAfter(end), isFalse);
+      expect(phone.endInstant(shown).isBefore(end), isFalse);
+    }
+  });
+
   test('is the phone\'s without a night, or one that does not say', () {
     final untold = night({
       'sleep_start_time_local': null,
