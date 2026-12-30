@@ -48,6 +48,27 @@ void main() {
     });
   }
 
+  for (final isApple in [false, true]) {
+    testWidgets('labels that do not fit get smaller together, '
+        '${isApple ? 'cupertino' : 'material'}', (tester) async {
+      PlatformUtils.debugIsApplePlatformOverride = isApple;
+      tester.view.physicalSize = const Size(400, 600);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      const labels = ['7 days', '30 days', '90 days', 'Year', 'All'];
+      await tester.pumpWidget(control(labels));
+
+      final heights = [
+        for (final label in labels) tester.getRect(find.text(label)).height,
+      ]..sort();
+      // The selected one may be bold, so a little wider.
+      expect(heights.last, lessThan(heights.first * 1.15));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('material marks the selected one of two with a check', (
     tester,
   ) async {

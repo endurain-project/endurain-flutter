@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// A choice of one out of a few short labels, side by side.
 ///
-/// A label never wraps: one that is too long for its share of the row gets
-/// smaller instead.
+/// A label never wraps: when one is too long for its share of the row, all of
+/// them get smaller.
 class AdaptiveSegmentedControl<T extends Object> extends StatelessWidget {
   const AdaptiveSegmentedControl({
     super.key,
@@ -31,10 +31,10 @@ class AdaptiveSegmentedControl<T extends Object> extends StatelessWidget {
         child: CupertinoSlidingSegmentedControl<T>(
           groupValue: selected,
           children: {
-            for (final entry in labels.entries)
-              entry.key: Padding(
+            for (final (index, value) in labels.keys.indexed)
+              value: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: _label(entry.value, TextStyle(color: labelColor)),
+                child: _label(index, TextStyle(color: labelColor)),
               ),
           },
           onValueChanged: (value) {
@@ -55,16 +55,25 @@ class AdaptiveSegmentedControl<T extends Object> extends StatelessWidget {
               ),
             ),
       segments: [
-        for (final entry in labels.entries)
-          ButtonSegment<T>(value: entry.key, label: _label(entry.value)),
+        for (final (index, value) in labels.keys.indexed)
+          ButtonSegment<T>(value: value, label: _label(index)),
       ],
       selected: {selected},
       onSelectionChanged: (selection) => onChanged(selection.single),
     );
   }
 
-  static Widget _label(String text, [TextStyle? style]) => FittedBox(
+  /// The label at [index]. It takes the room of the longest one, so that they
+  /// all shrink alike.
+  Widget _label(int index, [TextStyle? style]) => FittedBox(
     fit: BoxFit.scaleDown,
-    child: Text(text, style: style, maxLines: 1),
+    child: IndexedStack(
+      index: index,
+      alignment: Alignment.center,
+      children: [
+        for (final label in labels.values)
+          Text(label, style: style, maxLines: 1),
+      ],
+    ),
   );
 }

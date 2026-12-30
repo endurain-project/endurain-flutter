@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - On the iPhone, VoiceOver now says the name of a text field, such as "Server URL", when you select it. It only read what was typed or the example text.
+- On the iPhone in dark mode, the messages of the Health import, such as the one shown when Apple Health cannot be read, are no longer black on black.
 
 ## [v0.15.2+33] - 2026-12-29
 

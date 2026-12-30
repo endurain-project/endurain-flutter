@@ -114,6 +114,10 @@ class HealthDataAvailableView extends StatelessWidget {
         AdaptiveSwitchListTile(
           title: l10n.healthSyncAutoSyncTitle,
           subtitle: l10n.healthDataAutoSubtitle,
+          leading: const AdaptiveIcon(
+            materialIcon: Icons.sync,
+            cupertinoIcon: CupertinoIcons.arrow_2_circlepath,
+          ),
           value: controller.autoImport,
           onChanged: controller.isBusy ? null : controller.setAutoImport,
         ),
