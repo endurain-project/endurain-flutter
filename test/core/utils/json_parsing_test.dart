@@ -1,3 +1,4 @@
+import 'package:endurain/core/models/calendar_day.dart';
 import 'package:endurain/core/utils/json_parsing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -69,5 +70,41 @@ void main() {
       expect(jsonDateTime(null), isNull);
       expect(jsonDateTime(12345), isNull);
     });
+  });
+
+  group('required values', () {
+    final invalid = isA<FormatException>().having(
+      (error) => error.message,
+      'message',
+      'Invalid required field: value',
+    );
+
+    test('are returned when they are valid', () {
+      expect(jsonRequiredInt(7, 'value'), 7);
+      expect(jsonRequiredDouble(7, 'value'), 7.0);
+      expect(jsonRequiredDay('2026-12-29', 'value'), CalendarDay(2026, 12, 29));
+      expect(jsonObjects([<String, dynamic>{}], 'value'), hasLength(1));
+    });
+
+    test('name the field when they are missing or of another type', () {
+      for (final value in [null, 'soon', <Object?>[]]) {
+        expect(() => jsonRequiredInt(value, 'value'), throwsA(invalid));
+        expect(() => jsonRequiredDouble(value, 'value'), throwsA(invalid));
+        expect(() => jsonRequiredDay(value, 'value'), throwsA(invalid));
+      }
+      for (final value in [
+        null,
+        'soon',
+        [1],
+      ]) {
+        expect(() => jsonObjects(value, 'value'), throwsA(invalid));
+      }
+    });
+  });
+
+  test('jsonObject returns only JSON objects', () {
+    expect(jsonObject({'a': 1}), {'a': 1});
+    expect(jsonObject([1]), isNull);
+    expect(jsonObject(null), isNull);
   });
 }

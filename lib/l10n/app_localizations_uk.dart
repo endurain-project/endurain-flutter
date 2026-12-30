@@ -168,6 +168,14 @@ class AppLocalizationsUk extends AppLocalizations {
       'Не вдалося прочитати дані про стан здоров\'я';
 
   @override
+  String get errorHealthRecordsLoadFailed =>
+      'Не вдалося завантажити ваші дані про здоров’я. Спробуйте ще раз.';
+
+  @override
+  String get errorHealthRecordsSaveFailed =>
+      'Не вдалося зберегти зміну. Спробуйте ще раз.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Не вдалося зберегти тренування в даних про здоров\'я';
 
@@ -1594,6 +1602,440 @@ class AppLocalizationsUk extends AppLocalizations {
   String get healthSyncRestore => 'Відновити';
 
   @override
+  String get healthTab => 'Здоров’я';
+
+  @override
+  String get healthGroupRecovery => 'Відновлення';
+
+  @override
+  String get healthGroupBody => 'Тіло';
+
+  @override
+  String get healthGroupHabits => 'Щоденні звички';
+
+  @override
+  String get healthMetricSleep => 'Сон';
+
+  @override
+  String get healthMetricRestingHeartRate => 'Пульс у спокої';
+
+  @override
+  String get healthMetricOvernightHrv => 'Нічний HRV';
+
+  @override
+  String get healthMetricSkinTemperature => 'Температура шкіри';
+
+  @override
+  String get healthMetricWeight => 'Вага';
+
+  @override
+  String get healthMetricSteps => 'Кроки';
+
+  @override
+  String get healthMetricWater => 'Споживання води';
+
+  @override
+  String get healthMetricFasting => 'Голодування';
+
+  @override
+  String get healthMetricBowelMovements => 'Випорожнення';
+
+  @override
+  String get healthFromBaseline => 'Відносно вашої норми';
+
+  @override
+  String get healthNoDataToday => 'Сьогодні немає даних';
+
+  @override
+  String get healthNoDataYet => 'Ще немає даних';
+
+  @override
+  String healthTarget(String value) {
+    return 'Ціль: $value';
+  }
+
+  @override
+  String get healthNoTarget => 'Немає цілі';
+
+  @override
+  String healthShareOfTarget(String percent, String target) {
+    return '$percent від $target';
+  }
+
+  @override
+  String get healthBmi => 'ІМТ';
+
+  @override
+  String healthBmiValue(String value) {
+    return 'ІМТ $value';
+  }
+
+  @override
+  String get healthToday => 'Сьогодні';
+
+  @override
+  String get healthYesterday => 'Вчора';
+
+  @override
+  String healthCountToday(String count) {
+    return 'Сьогодні: $count';
+  }
+
+  @override
+  String get healthLastFast => 'Останнє голодування';
+
+  @override
+  String get healthNotFasting => 'Без голодування';
+
+  @override
+  String get healthRangeWeek => '7 днів';
+
+  @override
+  String get healthRangeMonth => '30 днів';
+
+  @override
+  String get healthRangeQuarter => '90 днів';
+
+  @override
+  String get healthRangeYear => 'Рік';
+
+  @override
+  String get healthRangeAll => 'Усе';
+
+  @override
+  String healthAveragePerDay(String period) {
+    return 'Середнє за день, $period';
+  }
+
+  @override
+  String healthAverageOver(String period) {
+    return 'Середнє, $period';
+  }
+
+  @override
+  String healthLatest(String day) {
+    return 'Останнє, $day';
+  }
+
+  @override
+  String get healthBestDay => 'Найкращий день';
+
+  @override
+  String get healthBestWeek => 'Найкращий тиждень';
+
+  @override
+  String get healthBestMonth => 'Найкращий місяць';
+
+  @override
+  String get healthLongestNight => 'Найдовша ніч';
+
+  @override
+  String get healthLowest => 'Мінімум';
+
+  @override
+  String get healthHighest => 'Максимум';
+
+  @override
+  String get healthDaysOnTarget => 'Дні з досягнутою ціллю';
+
+  @override
+  String healthDaysOnTargetValue(String count, String total) {
+    return '$count з $total';
+  }
+
+  @override
+  String get healthWeightChange => 'Зміна';
+
+  @override
+  String get healthBodyFat => 'Жирова маса';
+
+  @override
+  String get healthDays => 'Дні';
+
+  @override
+  String get healthNights => 'Ночі';
+
+  @override
+  String get healthEntries => 'Записи';
+
+  @override
+  String get healthFasts => 'Голодування';
+
+  @override
+  String healthMoreSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count додаткового джерела',
+      many: '$count додаткових джерел',
+      few: '$count додаткові джерела',
+      one: '$count додаткове джерело',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSourceManual => 'Введено в Endurain';
+
+  @override
+  String healthSourceVia(String origin, String app) {
+    return '$origin через $app';
+  }
+
+  @override
+  String get healthSourceUnnamed => 'Джерело без назви';
+
+  @override
+  String get healthWeeklyAverages => 'Кожна точка показує середній день тижня.';
+
+  @override
+  String get healthMonthlyAverages =>
+      'Кожна точка показує середній день місяця.';
+
+  @override
+  String healthLimitedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ваш сервер показує дані про здоров’я за останні $count дня.',
+      many: 'Ваш сервер показує дані про здоров’я за останні $count днів.',
+      few: 'Ваш сервер показує дані про здоров’я за останні $count дні.',
+      one: 'Ваш сервер показує дані про здоров’я за останній $count день.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthChartSummary(
+    String metric,
+    String period,
+    String average,
+    String lowest,
+    String highest,
+  ) {
+    return '$metric, $period. Середнє $average, мінімум $lowest, максимум $highest.';
+  }
+
+  @override
+  String healthTrendSummary(String metric) {
+    return '$metric, нещодавня тенденція';
+  }
+
+  @override
+  String get healthNoRecords => 'Немає записів за цей період';
+
+  @override
+  String get healthGuestTitle => 'Ваші дані про здоров’я в одному місці';
+
+  @override
+  String get healthGuestMessage =>
+      'Увійдіть на сервер Endurain, щоб бачити свій сон, вагу, кроки тощо.';
+
+  @override
+  String get healthServerTooOldTitle => 'Оновіть свій сервер';
+
+  @override
+  String healthServerTooOldMessage(String version) {
+    return 'Ваші дані про здоров’я з’являться тут після оновлення сервера. На ньому працює Endurain $version.';
+  }
+
+  @override
+  String get healthEmptyTitle => 'Ще немає даних про здоров’я';
+
+  @override
+  String get healthLoadFailedTitle =>
+      'Не вдалося завантажити дані про здоров’я';
+
+  @override
+  String get healthRefreshFailed =>
+      'Не вдалося оновити. Показано раніше отримані значення.';
+
+  @override
+  String healthAsleepBetween(String start, String end) {
+    return 'Сон з $start до $end';
+  }
+
+  @override
+  String get healthAsleep => 'Сон';
+
+  @override
+  String healthSleepScore(String score) {
+    return 'Оцінка: $score';
+  }
+
+  @override
+  String healthSleepScoreByEndurain(String score) {
+    return 'Оцінка: $score, розрахована Endurain';
+  }
+
+  @override
+  String get healthStageAwake => 'Неспання';
+
+  @override
+  String get healthStageRem => 'REM';
+
+  @override
+  String get healthStageLight => 'Поверхневий';
+
+  @override
+  String get healthStageDeep => 'Глибокий';
+
+  @override
+  String healthAwakeTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count раза',
+      many: '$count разів',
+      few: '$count рази',
+      one: '$count раз',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthStageChart(String start, String end) {
+    return 'Стадії сну з $start до $end';
+  }
+
+  @override
+  String get healthDuringTheNight => 'Упродовж ночі';
+
+  @override
+  String get healthHeartRate => 'Пульс';
+
+  @override
+  String get healthBloodOxygen => 'Кисень у крові';
+
+  @override
+  String get healthBreathing => 'Дихання';
+
+  @override
+  String get healthHrvRmssd => 'HRV (rMSSD)';
+
+  @override
+  String get healthHrvSdnn => 'HRV (SDNN)';
+
+  @override
+  String healthLowToHigh(String low, String high) {
+    return 'від $low до $high';
+  }
+
+  @override
+  String healthLowestValue(String value) {
+    return 'Мінімум: $value';
+  }
+
+  @override
+  String get healthHrvBalanced => 'Збалансований';
+
+  @override
+  String get healthHrvUnbalanced => 'Незбалансований';
+
+  @override
+  String get healthHrvLow => 'Низький';
+
+  @override
+  String get healthHrvPoor => 'Поганий';
+
+  @override
+  String get healthFastInProgress => 'Голодування триває';
+
+  @override
+  String healthFastStarted(String time) {
+    return 'Початок: $time';
+  }
+
+  @override
+  String healthFastReachesTarget(String time) {
+    return 'Ціль буде досягнута: $time';
+  }
+
+  @override
+  String get healthFastTargetReached => 'Ціль досягнута';
+
+  @override
+  String get healthFastTotal => 'Усього голодувань';
+
+  @override
+  String get healthFastStreak => 'Поточна серія';
+
+  @override
+  String get healthFastLongestStreak => 'Найдовша серія';
+
+  @override
+  String get healthFastAverage => 'Середня тривалість';
+
+  @override
+  String get healthFastTime => 'Загальний час';
+
+  @override
+  String get healthFastCompletion => 'Частка завершень';
+
+  @override
+  String healthDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня',
+      many: '$count днів',
+      few: '$count дні',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthFastOneMealADay => 'Один прийом їжі на день';
+
+  @override
+  String get healthFastCustom => 'Власне';
+
+  @override
+  String get healthFastStatusInProgress => 'Триває';
+
+  @override
+  String get healthFastStatusCompleted => 'Завершено';
+
+  @override
+  String get healthFastStatusBroken => 'Перервано';
+
+  @override
+  String get healthFastStatusCancelled => 'Скасовано';
+
+  @override
+  String get healthFastsEmpty => 'Ще немає голодувань';
+
+  @override
+  String healthBristolType(String type) {
+    return 'Тип $type за Бристольською шкалою';
+  }
+
+  @override
+  String get healthStoolBrown => 'Коричневий';
+
+  @override
+  String get healthStoolDarkBrown => 'Темно-коричневий';
+
+  @override
+  String get healthStoolLightBrown => 'Світло-коричневий';
+
+  @override
+  String get healthStoolYellow => 'Жовтий';
+
+  @override
+  String get healthStoolGreen => 'Зелений';
+
+  @override
+  String get healthStoolBlack => 'Чорний';
+
+  @override
+  String get healthStoolRed => 'Червоний';
+
+  @override
+  String get healthStoolWhite => 'Білий';
+
+  @override
   String get sensorsTitle => 'Датчики';
 
   @override
@@ -1788,6 +2230,26 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String unitFluidOunce(String value) {
     return '$value fl oz';
+  }
+
+  @override
+  String unitMilliseconds(String value) {
+    return '$value мс';
+  }
+
+  @override
+  String unitDegreeCelsius(String value) {
+    return '$value °C';
+  }
+
+  @override
+  String unitDegreeFahrenheit(String value) {
+    return '$value °F';
+  }
+
+  @override
+  String unitPerMinute(String value) {
+    return '$value/хв';
   }
 
   @override

@@ -44,4 +44,23 @@ void main() {
     expect(german.weight(70.4), '70,4 kg');
     expect(german.duration(26880), '7 Std. 28 Min.');
   });
+
+  test('a change carries its sign, unless it shows as zero', () {
+    expect(metric.weightChange(-1.7), '\u22121.7 kg');
+    expect(imperial.weightChange(1), '+2.2 lb');
+    expect(metric.weightChange(-0.04), '0.0 kg');
+    expect(metric.temperatureDifference(0.2), '+0.2 °C');
+    expect(imperial.temperatureDifference(-0.5), '\u22120.9 °F');
+  });
+
+  test('what is measured in the night', () {
+    expect(metric.heartRate(51.6), '52 bpm');
+    expect(metric.heartRateVariability(63.9), '64 ms');
+    expect(metric.breathing(14.12), '14.1/min');
+    expect(metric.temperature(36.4), '36.4 °C');
+    expect(imperial.temperature(36.4), '97.5 °F');
+    expect(metric.percent(78.4), '78%');
+    expect(metric.percent(96.2, decimals: 1), '96.2%');
+    expect(metric.percent(96, decimals: 1), '96%');
+  });
 }

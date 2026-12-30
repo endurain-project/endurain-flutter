@@ -396,6 +396,18 @@ abstract class AppLocalizations {
   /// **'Could not read health data'**
   String get errorHealthReadFailed;
 
+  /// Error when the user's health records on the server could not be read - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your health data. Please try again.'**
+  String get errorHealthRecordsLoadFailed;
+
+  /// Error when a change to the user's health records on the server was refused - Used in: error_localizations.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your change. Please try again.'**
+  String get errorHealthRecordsSaveFailed;
+
   /// Health save error - Used in: error_localizations.dart
   ///
   /// In en, this message translates to:
@@ -2898,6 +2910,696 @@ abstract class AppLocalizations {
   /// **'Restore'**
   String get healthSyncRestore;
 
+  /// Name of the Health tab and its title - Used in: app_bottom_nav.dart, health_records_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get healthTab;
+
+  /// Heading of the sleep, heart rate and HRV cards - Used in: health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery'**
+  String get healthGroupRecovery;
+
+  /// Heading of the weight card - Used in: health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Body'**
+  String get healthGroupBody;
+
+  /// Heading of the steps, water, fasting and bowel movement cards - Used in: health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Daily habits'**
+  String get healthGroupHabits;
+
+  /// Name of the sleep metric - Used in: health_metric_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get healthMetricSleep;
+
+  /// Name of the resting heart rate metric - Used in: health_metric_label.dart, health_night_measurements.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Resting heart rate'**
+  String get healthMetricRestingHeartRate;
+
+  /// Name of the overnight heart rate variability metric - Used in: health_metric_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Overnight HRV'**
+  String get healthMetricOvernightHrv;
+
+  /// Name of the skin temperature measured during sleep - Used in: health_night_measurements.dart, health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Skin temperature'**
+  String get healthMetricSkinTemperature;
+
+  /// Name of the body weight metric - Used in: health_metric_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get healthMetricWeight;
+
+  /// Name of the steps metric - Used in: health_metric_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get healthMetricSteps;
+
+  /// Name of the water intake metric - Used in: health_metric_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get healthMetricWater;
+
+  /// Name of the fasting metric - Used in: fasting_screen.dart, health_metric_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting'**
+  String get healthMetricFasting;
+
+  /// Name of the bowel movements metric - Used in: bowel_movements_screen.dart, health_metric_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Bowel movements'**
+  String get healthMetricBowelMovements;
+
+  /// Under a skin temperature given as the difference from what is usual for the person - Used in: health_night_measurements.dart, health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'From your baseline'**
+  String get healthFromBaseline;
+
+  /// On the card of a metric without a value today - Used in: health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'No data today'**
+  String get healthNoDataToday;
+
+  /// On the card of a metric that never had a value - Used in: health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet'**
+  String get healthNoDataYet;
+
+  /// The user's target for a metric; value has its unit - Used in: health_chart_card.dart, health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Target {value}'**
+  String healthTarget(String value);
+
+  /// On the card of a metric the user set no target for - Used in: health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'No target'**
+  String get healthNoTarget;
+
+  /// How much of the target is reached, such as "78% of 8,000" - Used in: fasting_active_card.dart, health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of {target}'**
+  String healthShareOfTarget(String percent, String target);
+
+  /// Body mass index, the label above or below its value - Used in: health_metric_stats.dart
+  ///
+  /// In en, this message translates to:
+  /// **'BMI'**
+  String get healthBmi;
+
+  /// Body mass index with its value - Used in: health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'BMI {value}'**
+  String healthBmiValue(String value);
+
+  /// The current day, in place of its date - Used in: health_day_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get healthToday;
+
+  /// The day before, in place of its date - Used in: health_day_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get healthYesterday;
+
+  /// How many bowel movements were logged today - Used in: health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{count} today'**
+  String healthCountToday(String count);
+
+  /// Under the length of the latest fast that ended - Used in: health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Last fast'**
+  String get healthLastFast;
+
+  /// On the fasting card of a user who never fasted - Used in: health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Not fasting'**
+  String get healthNotFasting;
+
+  /// Range of a chart; keep it short, five share a row - Used in: health_range_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get healthRangeWeek;
+
+  /// Range of a chart; keep it short, five share a row - Used in: health_range_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get healthRangeMonth;
+
+  /// Range of a chart; keep it short, five share a row - Used in: health_range_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'90 days'**
+  String get healthRangeQuarter;
+
+  /// Range of a chart, the last 365 days; keep it short, five share a row - Used in: health_range_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get healthRangeYear;
+
+  /// Range of a chart, everything there is; keep it short, five share a row - Used in: health_range_picker.dart
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get healthRangeAll;
+
+  /// Above the average of a daily total, such as steps; period is a range of dates - Used in: health_chart_card.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Average per day, {period}'**
+  String healthAveragePerDay(String period);
+
+  /// Above the average of a measurement, such as resting heart rate; period is a range of dates - Used in: health_chart_card.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Average, {period}'**
+  String healthAverageOver(String period);
+
+  /// Above the latest weight; day is a date, today or yesterday - Used in: health_chart_card.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Latest, {day}'**
+  String healthLatest(String day);
+
+  /// The highest daily value of the range - Used in: health_metric_stats.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Best day'**
+  String get healthBestDay;
+
+  /// The highest weekly average of the range - Used in: health_metric_stats.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Best week'**
+  String get healthBestWeek;
+
+  /// The highest monthly average of the range - Used in: health_metric_stats.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Best month'**
+  String get healthBestMonth;
+
+  /// The longest sleep of the range - Used in: health_metric_stats.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Longest night'**
+  String get healthLongestNight;
+
+  /// The lowest value of the range - Used in: health_metric_stats.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest'**
+  String get healthLowest;
+
+  /// The highest value of the range - Used in: health_metric_stats.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get healthHighest;
+
+  /// Label of how many days reached the target - Used in: health_metric_stats.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Days on target'**
+  String get healthDaysOnTarget;
+
+  /// How many of the days with data reached the target - Used in: health_metric_stats.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total}'**
+  String healthDaysOnTargetValue(String count, String total);
+
+  /// Difference between the first and the latest weight of the range - Used in: health_metric_stats.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get healthWeightChange;
+
+  /// Share of the body that is fat - Used in: health_metric_stats.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat'**
+  String get healthBodyFat;
+
+  /// Heading of the list of days with a value - Used in: health_metric_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get healthDays;
+
+  /// Heading of the list of nights - Used in: health_metric_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Nights'**
+  String get healthNights;
+
+  /// Heading of the list of bowel movements - Used in: bowel_movements_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get healthEntries;
+
+  /// Heading of the list of fasts - Used in: fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Fasts'**
+  String get healthFasts;
+
+  /// Other sources with a value for the same day, after the name of the one used - Used in: health_metric_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} more source} other {{count} more sources}}'**
+  String healthMoreSources(int count);
+
+  /// Source of the values the user typed in - Used in: health_source_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Entered in Endurain'**
+  String get healthSourceManual;
+
+  /// Data one app recorded and another one sent, such as "Oura via Gadgetbridge" - Used in: health_source_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{origin} via {app}'**
+  String healthSourceVia(String origin, String app);
+
+  /// A data source nothing is known about - Used in: health_source_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed source'**
+  String get healthSourceUnnamed;
+
+  /// Under a long chart, which shows weeks instead of days - Used in: health_chart_card.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Each point is the average day of a week.'**
+  String get healthWeeklyAverages;
+
+  /// Under a very long chart, which shows months instead of days - Used in: health_chart_card.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Each point is the average day of a month.'**
+  String get healthMonthlyAverages;
+
+  /// When the server's administrator limits how far back health data is shown - Used in: health_metric_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Your server shows the last {count} day of health data.} other {Your server shows the last {count} days of health data.}}'**
+  String healthLimitedDays(int count);
+
+  /// What a screen reader says of a chart - Used in: health_chart_card.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{metric}, {period}. Average {average}, lowest {lowest}, highest {highest}.'**
+  String healthChartSummary(
+    String metric,
+    String period,
+    String average,
+    String lowest,
+    String highest,
+  );
+
+  /// What a screen reader says of the small line on a card - Used in: health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{metric}, recent trend'**
+  String healthTrendSummary(String metric);
+
+  /// A metric without data in the chosen range - Used in: health_metric_view.dart
+  ///
+  /// In en, this message translates to:
+  /// **'No records in this period'**
+  String get healthNoRecords;
+
+  /// Title of the Health tab before signing in - Used in: health_records_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Your health data, in one place'**
+  String get healthGuestTitle;
+
+  /// Text of the Health tab before signing in - Used in: health_records_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to an Endurain server to see your sleep, weight, steps and more.'**
+  String get healthGuestMessage;
+
+  /// Title of the Health tab while the server is too old - Used in: health_records_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Update your server'**
+  String get healthServerTooOldTitle;
+
+  /// Text of the Health tab while the server is too old - Used in: health_records_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Your health data shows here once your server is updated. It runs Endurain {version}.'**
+  String healthServerTooOldMessage(String version);
+
+  /// Title of the Health tab of a user without any data - Used in: health_records_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'No health data yet'**
+  String get healthEmptyTitle;
+
+  /// Title of a health screen that has nothing to show because reading it failed; the reason follows - Used in: health_load_state.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your health data'**
+  String get healthLoadFailedTitle;
+
+  /// Above health values that are still shown after refreshing them failed - Used in: health_load_state.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh. These values are from earlier.'**
+  String get healthRefreshFailed;
+
+  /// Above how long the person slept; start and end are clock times - Used in: health_night_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Asleep, {start} to {end}'**
+  String healthAsleepBetween(String start, String end);
+
+  /// Above how long the person slept, when the times are not known - Used in: health_night_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Asleep'**
+  String get healthAsleep;
+
+  /// The sleep score its source gave, 0 to 100 - Used in: health_night_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Score {score}'**
+  String healthSleepScore(String score);
+
+  /// The sleep score Endurain worked out, 0 to 100 - Used in: health_night_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Score {score}, worked out by Endurain'**
+  String healthSleepScoreByEndurain(String score);
+
+  /// Stage of a night; keep it short, it labels a row of the chart - Used in: sleep_stage_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Awake'**
+  String get healthStageAwake;
+
+  /// Stage of a night; keep it short, it labels a row of the chart - Used in: sleep_stage_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'REM'**
+  String get healthStageRem;
+
+  /// Light sleep, a stage of a night; keep it short, it labels a row of the chart - Used in: sleep_stage_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get healthStageLight;
+
+  /// Deep sleep, a stage of a night; keep it short, it labels a row of the chart - Used in: sleep_stage_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Deep'**
+  String get healthStageDeep;
+
+  /// How often the person woke up in a night - Used in: sleep_stage_table.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} time} other {{count} times}}'**
+  String healthAwakeTimes(int count);
+
+  /// What a screen reader says of the chart of a night; a table follows it - Used in: sleep_stage_chart.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep stages, {start} to {end}'**
+  String healthStageChart(String start, String end);
+
+  /// Heading of the measurements of a night - Used in: health_night_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'During the night'**
+  String get healthDuringTheNight;
+
+  /// Average heart rate of a night - Used in: app_screens.dart, health_night_measurements.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate'**
+  String get healthHeartRate;
+
+  /// Average blood oxygen of a night - Used in: health_night_measurements.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Blood oxygen'**
+  String get healthBloodOxygen;
+
+  /// Average breathing rate of a night - Used in: health_night_measurements.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing'**
+  String get healthBreathing;
+
+  /// Heart rate variability of a night, measured as rMSSD - Used in: health_night_measurements.dart
+  ///
+  /// In en, this message translates to:
+  /// **'HRV (rMSSD)'**
+  String get healthHrvRmssd;
+
+  /// Heart rate variability of a night, measured as SDNN - Used in: health_night_measurements.dart
+  ///
+  /// In en, this message translates to:
+  /// **'HRV (SDNN)'**
+  String get healthHrvSdnn;
+
+  /// The lowest and the highest value of a night - Used in: health_night_measurements.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{low} to {high}'**
+  String healthLowToHigh(String low, String high);
+
+  /// The lowest value of a night - Used in: health_night_measurements.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest {value}'**
+  String healthLowestValue(String value);
+
+  /// Heart rate variability status - Used in: health_night_measurements.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get healthHrvBalanced;
+
+  /// Heart rate variability status - Used in: health_night_measurements.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Unbalanced'**
+  String get healthHrvUnbalanced;
+
+  /// Heart rate variability status - Used in: health_night_measurements.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get healthHrvLow;
+
+  /// Heart rate variability status - Used in: health_night_measurements.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get healthHrvPoor;
+
+  /// Title of the running fast - Used in: fasting_active_card.dart, health_overview_cards.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Fast in progress'**
+  String get healthFastInProgress;
+
+  /// When the running fast started - Used in: fasting_active_card.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Started {time}'**
+  String healthFastStarted(String time);
+
+  /// When the running fast will reach its target - Used in: fasting_active_card.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Reaches your target {time}'**
+  String healthFastReachesTarget(String time);
+
+  /// The running fast has reached its target - Used in: fasting_active_card.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Target reached'**
+  String get healthFastTargetReached;
+
+  /// Label of how many fasts there are - Used in: fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Fasts'**
+  String get healthFastTotal;
+
+  /// Label of the days in a row with a completed fast, up to now - Used in: fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get healthFastStreak;
+
+  /// Label of the most days in a row with a completed fast - Used in: fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Longest streak'**
+  String get healthFastLongestStreak;
+
+  /// Label of the average length of a fast - Used in: fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Average length'**
+  String get healthFastAverage;
+
+  /// Label of the length of all fasts together - Used in: fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Total time'**
+  String get healthFastTime;
+
+  /// Label of the share of fasts that were completed, in percent - Used in: fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get healthFastCompletion;
+
+  /// A number of days - Used in: fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} day} other {{count} days}}'**
+  String healthDayCount(int count);
+
+  /// A fasting protocol, also called OMAD - Used in: fasting_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'One meal a day'**
+  String get healthFastOneMealADay;
+
+  /// A fast whose length the user chose - Used in: fasting_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get healthFastCustom;
+
+  /// Status of a fast - Used in: fasting_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get healthFastStatusInProgress;
+
+  /// Status of a fast - Used in: fasting_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get healthFastStatusCompleted;
+
+  /// Status of a fast that ended before its target - Used in: fasting_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Broken'**
+  String get healthFastStatusBroken;
+
+  /// Status of a fast - Used in: fasting_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get healthFastStatusCancelled;
+
+  /// The list of fasts is empty - Used in: fasting_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'No fasts yet'**
+  String get healthFastsEmpty;
+
+  /// Type 1 to 7 on the Bristol stool scale - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Bristol type {type}'**
+  String healthBristolType(String type);
+
+  /// Color of a bowel movement - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Brown'**
+  String get healthStoolBrown;
+
+  /// Color of a bowel movement - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Dark brown'**
+  String get healthStoolDarkBrown;
+
+  /// Color of a bowel movement - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Light brown'**
+  String get healthStoolLightBrown;
+
+  /// Color of a bowel movement - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get healthStoolYellow;
+
+  /// Color of a bowel movement - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get healthStoolGreen;
+
+  /// Color of a bowel movement - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get healthStoolBlack;
+
+  /// Color of a bowel movement - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get healthStoolRed;
+
+  /// Color of a bowel movement - Used in: bowel_movement_label.dart
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get healthStoolWhite;
+
   /// Sensors screen title and settings tile - Used in: sensor_settings_screen.dart, settings_screen.dart
   ///
   /// In en, this message translates to:
@@ -3197,6 +3899,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{value} fl oz'**
   String unitFluidOunce(String value);
+
+  /// Milliseconds, for heart rate variability - Used in: health_value_formatter.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{value} ms'**
+  String unitMilliseconds(String value);
+
+  /// Degrees Celsius - Used in: health_value_formatter.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{value} °C'**
+  String unitDegreeCelsius(String value);
+
+  /// Degrees Fahrenheit - Used in: health_value_formatter.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{value} °F'**
+  String unitDegreeFahrenheit(String value);
+
+  /// Times per minute, for the breathing rate - Used in: health_value_formatter.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{value}/min'**
+  String unitPerMinute(String value);
 
   /// Duration in hours and minutes - Used in: health_value_formatter.dart
   ///

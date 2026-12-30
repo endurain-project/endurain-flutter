@@ -5,6 +5,7 @@ import 'package:endurain/app/local_data_deletion.dart';
 import 'package:endurain/app/modules/activity_module.dart';
 import 'package:endurain/app/modules/auth_module.dart';
 import 'package:endurain/app/modules/health_module.dart';
+import 'package:endurain/app/modules/health_records_module.dart';
 import 'package:endurain/app/modules/sensors_module.dart';
 import 'package:endurain/app/modules/watch_module.dart';
 import 'package:endurain/core/config/app_config.dart';
@@ -19,8 +20,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// [AppServices] wires the shared [AppInfrastructure] and the per-feature
 /// modules ([AuthModule], [SensorsModule], [ActivityModule], [HealthModule],
-/// [WatchModule])
-/// once, in dependency order, and exposes the modules themselves (`infra`,
+/// [HealthRecordsModule], [WatchModule]) once, in dependency order, and exposes the modules themselves (`infra`,
 /// `auth`, `activity`, ...) rather than a flat list of their services. Only
 /// code under `lib/app` and `main` holds an [AppServices]: it builds each
 /// screen from the pieces that screen needs (see `AppScreens`), and feature
@@ -80,6 +80,11 @@ class AppServices {
     isRecordedElsewhere: (sourceId) =>
         _watch.ledger.containsHealthWorkout(sourceId),
   );
+  late final HealthRecordsModule _healthRecords = HealthRecordsModule(
+    infra: _infra,
+    auth: _auth,
+    connectionChanges: _connectionChanges,
+  );
   late final WatchModule _watch = WatchModule(
     infra: _infra,
     activity: _activity,
@@ -117,6 +122,7 @@ class AppServices {
   SensorsModule get sensors => _sensors;
   ActivityModule get activity => _activity;
   HealthModule get health => _health;
+  HealthRecordsModule get healthRecords => _healthRecords;
   WatchModule get watch => _watch;
 
   // ── Cross-module builders ──────────────────────────────────────────────────

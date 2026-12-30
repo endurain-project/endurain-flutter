@@ -143,6 +143,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorHealthReadFailed => '无法读取健康数据';
 
   @override
+  String get errorHealthRecordsLoadFailed => '无法加载你的健康数据，请重试。';
+
+  @override
+  String get errorHealthRecordsSaveFailed => '无法保存你的更改，请重试。';
+
+  @override
   String get errorHealthSaveFailed => '无法将体能训练保存到健康';
 
   @override
@@ -1487,6 +1493,424 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthSyncRestore => '恢复';
 
   @override
+  String get healthTab => '健康';
+
+  @override
+  String get healthGroupRecovery => '恢复';
+
+  @override
+  String get healthGroupBody => '身体';
+
+  @override
+  String get healthGroupHabits => '日常习惯';
+
+  @override
+  String get healthMetricSleep => '睡眠';
+
+  @override
+  String get healthMetricRestingHeartRate => '静息心率';
+
+  @override
+  String get healthMetricOvernightHrv => '夜间 HRV';
+
+  @override
+  String get healthMetricSkinTemperature => '皮肤温度';
+
+  @override
+  String get healthMetricWeight => '体重';
+
+  @override
+  String get healthMetricSteps => '步数';
+
+  @override
+  String get healthMetricWater => '饮水量';
+
+  @override
+  String get healthMetricFasting => '断食';
+
+  @override
+  String get healthMetricBowelMovements => '排便';
+
+  @override
+  String get healthFromBaseline => '相对于你的基线值';
+
+  @override
+  String get healthNoDataToday => '今天暂无数据';
+
+  @override
+  String get healthNoDataYet => '暂无数据';
+
+  @override
+  String healthTarget(String value) {
+    return '目标：$value';
+  }
+
+  @override
+  String get healthNoTarget => '未设置目标';
+
+  @override
+  String healthShareOfTarget(String percent, String target) {
+    return '$target 的 $percent';
+  }
+
+  @override
+  String get healthBmi => 'BMI';
+
+  @override
+  String healthBmiValue(String value) {
+    return 'BMI $value';
+  }
+
+  @override
+  String get healthToday => '今天';
+
+  @override
+  String get healthYesterday => '昨天';
+
+  @override
+  String healthCountToday(String count) {
+    return '今天 $count 次';
+  }
+
+  @override
+  String get healthLastFast => '上次断食';
+
+  @override
+  String get healthNotFasting => '未在断食';
+
+  @override
+  String get healthRangeWeek => '7天';
+
+  @override
+  String get healthRangeMonth => '30天';
+
+  @override
+  String get healthRangeQuarter => '90天';
+
+  @override
+  String get healthRangeYear => '一年';
+
+  @override
+  String get healthRangeAll => '全部';
+
+  @override
+  String healthAveragePerDay(String period) {
+    return '日均值，$period';
+  }
+
+  @override
+  String healthAverageOver(String period) {
+    return '平均值，$period';
+  }
+
+  @override
+  String healthLatest(String day) {
+    return '最新，$day';
+  }
+
+  @override
+  String get healthBestDay => '最佳日';
+
+  @override
+  String get healthBestWeek => '最佳周';
+
+  @override
+  String get healthBestMonth => '最佳月份';
+
+  @override
+  String get healthLongestNight => '最长一晚';
+
+  @override
+  String get healthLowest => '最低';
+
+  @override
+  String get healthHighest => '最高';
+
+  @override
+  String get healthDaysOnTarget => '达标天数';
+
+  @override
+  String healthDaysOnTargetValue(String count, String total) {
+    return '$count/$total';
+  }
+
+  @override
+  String get healthWeightChange => '变化';
+
+  @override
+  String get healthBodyFat => '体脂率';
+
+  @override
+  String get healthDays => '每日记录';
+
+  @override
+  String get healthNights => '每晚记录';
+
+  @override
+  String get healthEntries => '记录';
+
+  @override
+  String get healthFasts => '断食记录';
+
+  @override
+  String healthMoreSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个其他来源',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSourceManual => '在 Endurain 中录入';
+
+  @override
+  String healthSourceVia(String origin, String app) {
+    return '$origin（经由 $app）';
+  }
+
+  @override
+  String get healthSourceUnnamed => '未命名来源';
+
+  @override
+  String get healthWeeklyAverages => '每个点代表一周的日均值。';
+
+  @override
+  String get healthMonthlyAverages => '每个点代表一个月的日均值。';
+
+  @override
+  String healthLimitedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你的服务器显示最近 $count 天的健康数据。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthChartSummary(
+    String metric,
+    String period,
+    String average,
+    String lowest,
+    String highest,
+  ) {
+    return '$metric，$period。平均 $average，最低 $lowest，最高 $highest。';
+  }
+
+  @override
+  String healthTrendSummary(String metric) {
+    return '$metric，近期趋势';
+  }
+
+  @override
+  String get healthNoRecords => '此时间段内没有记录';
+
+  @override
+  String get healthGuestTitle => '你的健康数据，尽在一处';
+
+  @override
+  String get healthGuestMessage => '登录 Endurain 服务器，即可查看你的睡眠、体重、步数等。';
+
+  @override
+  String get healthServerTooOldTitle => '请更新你的服务器';
+
+  @override
+  String healthServerTooOldMessage(String version) {
+    return '服务器更新后，你的健康数据将显示在这里。服务器当前运行的是 Endurain $version。';
+  }
+
+  @override
+  String get healthEmptyTitle => '暂无健康数据';
+
+  @override
+  String get healthLoadFailedTitle => '无法加载你的健康数据';
+
+  @override
+  String get healthRefreshFailed => '刷新失败。当前显示的是之前的数值。';
+
+  @override
+  String healthAsleepBetween(String start, String end) {
+    return '睡眠时段：$start 至 $end';
+  }
+
+  @override
+  String get healthAsleep => '睡眠';
+
+  @override
+  String healthSleepScore(String score) {
+    return '评分：$score';
+  }
+
+  @override
+  String healthSleepScoreByEndurain(String score) {
+    return '评分：$score（由 Endurain 计算）';
+  }
+
+  @override
+  String get healthStageAwake => '清醒';
+
+  @override
+  String get healthStageRem => '快速眼动';
+
+  @override
+  String get healthStageLight => '浅睡';
+
+  @override
+  String get healthStageDeep => '深睡';
+
+  @override
+  String healthAwakeTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthStageChart(String start, String end) {
+    return '睡眠阶段，$start 至 $end';
+  }
+
+  @override
+  String get healthDuringTheNight => '夜间数据';
+
+  @override
+  String get healthHeartRate => '心率';
+
+  @override
+  String get healthBloodOxygen => '血氧';
+
+  @override
+  String get healthBreathing => '呼吸';
+
+  @override
+  String get healthHrvRmssd => 'HRV（rMSSD）';
+
+  @override
+  String get healthHrvSdnn => 'HRV（SDNN）';
+
+  @override
+  String healthLowToHigh(String low, String high) {
+    return '$low 至 $high';
+  }
+
+  @override
+  String healthLowestValue(String value) {
+    return '最低 $value';
+  }
+
+  @override
+  String get healthHrvBalanced => '均衡';
+
+  @override
+  String get healthHrvUnbalanced => '失衡';
+
+  @override
+  String get healthHrvLow => '偏低';
+
+  @override
+  String get healthHrvPoor => '较差';
+
+  @override
+  String get healthFastInProgress => '断食进行中';
+
+  @override
+  String healthFastStarted(String time) {
+    return '开始时间：$time';
+  }
+
+  @override
+  String healthFastReachesTarget(String time) {
+    return '预计达标时间：$time';
+  }
+
+  @override
+  String get healthFastTargetReached => '已达到目标';
+
+  @override
+  String get healthFastTotal => '总断食次数';
+
+  @override
+  String get healthFastStreak => '当前连续';
+
+  @override
+  String get healthFastLongestStreak => '最长连续';
+
+  @override
+  String get healthFastAverage => '平均时长';
+
+  @override
+  String get healthFastTime => '总时长';
+
+  @override
+  String get healthFastCompletion => '完成率';
+
+  @override
+  String healthDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthFastOneMealADay => '每日一餐';
+
+  @override
+  String get healthFastCustom => '自定义';
+
+  @override
+  String get healthFastStatusInProgress => '进行中';
+
+  @override
+  String get healthFastStatusCompleted => '已完成';
+
+  @override
+  String get healthFastStatusBroken => '已中断';
+
+  @override
+  String get healthFastStatusCancelled => '已取消';
+
+  @override
+  String get healthFastsEmpty => '暂无断食记录';
+
+  @override
+  String healthBristolType(String type) {
+    return 'Bristol $type 型';
+  }
+
+  @override
+  String get healthStoolBrown => '棕色';
+
+  @override
+  String get healthStoolDarkBrown => '深棕色';
+
+  @override
+  String get healthStoolLightBrown => '浅棕色';
+
+  @override
+  String get healthStoolYellow => '黄色';
+
+  @override
+  String get healthStoolGreen => '绿色';
+
+  @override
+  String get healthStoolBlack => '黑色';
+
+  @override
+  String get healthStoolRed => '红色';
+
+  @override
+  String get healthStoolWhite => '白色';
+
+  @override
   String get sensorsTitle => '传感器';
 
   @override
@@ -1672,6 +2096,26 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String unitFluidOunce(String value) {
     return '$value 液量盎司';
+  }
+
+  @override
+  String unitMilliseconds(String value) {
+    return '$value 毫秒';
+  }
+
+  @override
+  String unitDegreeCelsius(String value) {
+    return '$value °C';
+  }
+
+  @override
+  String unitDegreeFahrenheit(String value) {
+    return '$value °F';
+  }
+
+  @override
+  String unitPerMinute(String value) {
+    return '$value/分钟';
   }
 
   @override
@@ -2011,6 +2455,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get errorHealthReadFailed => '無法讀取健康資料';
+
+  @override
+  String get errorHealthRecordsLoadFailed => '無法載入你的健康資料，請重試。';
+
+  @override
+  String get errorHealthRecordsSaveFailed => '無法儲存你的變更，請重試。';
 
   @override
   String get errorHealthSaveFailed => '無法將體能訓練儲存到健康';
@@ -3359,6 +3809,424 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get healthSyncRestore => '還原';
 
   @override
+  String get healthTab => '健康';
+
+  @override
+  String get healthGroupRecovery => '恢復';
+
+  @override
+  String get healthGroupBody => '身體';
+
+  @override
+  String get healthGroupHabits => '日常習慣';
+
+  @override
+  String get healthMetricSleep => '睡眠';
+
+  @override
+  String get healthMetricRestingHeartRate => '靜止心率';
+
+  @override
+  String get healthMetricOvernightHrv => '夜間 HRV';
+
+  @override
+  String get healthMetricSkinTemperature => '皮膚溫度';
+
+  @override
+  String get healthMetricWeight => '體重';
+
+  @override
+  String get healthMetricSteps => '步數';
+
+  @override
+  String get healthMetricWater => '飲水量';
+
+  @override
+  String get healthMetricFasting => '斷食';
+
+  @override
+  String get healthMetricBowelMovements => '排便';
+
+  @override
+  String get healthFromBaseline => '相對於你的基準值';
+
+  @override
+  String get healthNoDataToday => '今天尚無資料';
+
+  @override
+  String get healthNoDataYet => '尚無資料';
+
+  @override
+  String healthTarget(String value) {
+    return '目標：$value';
+  }
+
+  @override
+  String get healthNoTarget => '未設定目標';
+
+  @override
+  String healthShareOfTarget(String percent, String target) {
+    return '$target 的 $percent';
+  }
+
+  @override
+  String get healthBmi => 'BMI';
+
+  @override
+  String healthBmiValue(String value) {
+    return 'BMI $value';
+  }
+
+  @override
+  String get healthToday => '今天';
+
+  @override
+  String get healthYesterday => '昨天';
+
+  @override
+  String healthCountToday(String count) {
+    return '今天 $count 次';
+  }
+
+  @override
+  String get healthLastFast => '上次斷食';
+
+  @override
+  String get healthNotFasting => '未在斷食';
+
+  @override
+  String get healthRangeWeek => '7天';
+
+  @override
+  String get healthRangeMonth => '30天';
+
+  @override
+  String get healthRangeQuarter => '90天';
+
+  @override
+  String get healthRangeYear => '一年';
+
+  @override
+  String get healthRangeAll => '全部';
+
+  @override
+  String healthAveragePerDay(String period) {
+    return '每日平均，$period';
+  }
+
+  @override
+  String healthAverageOver(String period) {
+    return '平均值，$period';
+  }
+
+  @override
+  String healthLatest(String day) {
+    return '最新，$day';
+  }
+
+  @override
+  String get healthBestDay => '最佳日';
+
+  @override
+  String get healthBestWeek => '最佳週';
+
+  @override
+  String get healthBestMonth => '最佳月份';
+
+  @override
+  String get healthLongestNight => '最長一晚';
+
+  @override
+  String get healthLowest => '最低';
+
+  @override
+  String get healthHighest => '最高';
+
+  @override
+  String get healthDaysOnTarget => '達標天數';
+
+  @override
+  String healthDaysOnTargetValue(String count, String total) {
+    return '$count/$total';
+  }
+
+  @override
+  String get healthWeightChange => '變化';
+
+  @override
+  String get healthBodyFat => '體脂肪';
+
+  @override
+  String get healthDays => '每日記錄';
+
+  @override
+  String get healthNights => '每晚記錄';
+
+  @override
+  String get healthEntries => '記錄';
+
+  @override
+  String get healthFasts => '斷食記錄';
+
+  @override
+  String healthMoreSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個其他來源',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSourceManual => '在 Endurain 中輸入';
+
+  @override
+  String healthSourceVia(String origin, String app) {
+    return '$origin（透過 $app）';
+  }
+
+  @override
+  String get healthSourceUnnamed => '未命名來源';
+
+  @override
+  String get healthWeeklyAverages => '每個點代表一週的每日平均值。';
+
+  @override
+  String get healthMonthlyAverages => '每個點代表一個月的每日平均值。';
+
+  @override
+  String healthLimitedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你的伺服器顯示最近 $count 天的健康資料。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthChartSummary(
+    String metric,
+    String period,
+    String average,
+    String lowest,
+    String highest,
+  ) {
+    return '$metric，$period。平均 $average，最低 $lowest，最高 $highest。';
+  }
+
+  @override
+  String healthTrendSummary(String metric) {
+    return '$metric，近期趨勢';
+  }
+
+  @override
+  String get healthNoRecords => '此期間沒有記錄';
+
+  @override
+  String get healthGuestTitle => '你的健康資料，集中一處';
+
+  @override
+  String get healthGuestMessage => '登入 Endurain 伺服器，即可查看你的睡眠、體重、步數等。';
+
+  @override
+  String get healthServerTooOldTitle => '請更新你的伺服器';
+
+  @override
+  String healthServerTooOldMessage(String version) {
+    return '伺服器更新後，你的健康資料會顯示在這裡。伺服器目前執行的是 Endurain $version。';
+  }
+
+  @override
+  String get healthEmptyTitle => '尚無健康資料';
+
+  @override
+  String get healthLoadFailedTitle => '無法載入你的健康資料';
+
+  @override
+  String get healthRefreshFailed => '無法重新整理。目前顯示的是先前的數值。';
+
+  @override
+  String healthAsleepBetween(String start, String end) {
+    return '睡眠時段：$start 至 $end';
+  }
+
+  @override
+  String get healthAsleep => '睡眠';
+
+  @override
+  String healthSleepScore(String score) {
+    return '分數：$score';
+  }
+
+  @override
+  String healthSleepScoreByEndurain(String score) {
+    return '分數：$score（由 Endurain 計算）';
+  }
+
+  @override
+  String get healthStageAwake => '清醒';
+
+  @override
+  String get healthStageRem => 'REM';
+
+  @override
+  String get healthStageLight => '淺層';
+
+  @override
+  String get healthStageDeep => '深層';
+
+  @override
+  String healthAwakeTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthStageChart(String start, String end) {
+    return '睡眠階段，$start 至 $end';
+  }
+
+  @override
+  String get healthDuringTheNight => '夜間資料';
+
+  @override
+  String get healthHeartRate => '心率';
+
+  @override
+  String get healthBloodOxygen => '血氧';
+
+  @override
+  String get healthBreathing => '呼吸';
+
+  @override
+  String get healthHrvRmssd => 'HRV（rMSSD）';
+
+  @override
+  String get healthHrvSdnn => 'HRV（SDNN）';
+
+  @override
+  String healthLowToHigh(String low, String high) {
+    return '$low 至 $high';
+  }
+
+  @override
+  String healthLowestValue(String value) {
+    return '最低 $value';
+  }
+
+  @override
+  String get healthHrvBalanced => '平衡';
+
+  @override
+  String get healthHrvUnbalanced => '不平衡';
+
+  @override
+  String get healthHrvLow => '偏低';
+
+  @override
+  String get healthHrvPoor => '差';
+
+  @override
+  String get healthFastInProgress => '斷食進行中';
+
+  @override
+  String healthFastStarted(String time) {
+    return '開始時間：$time';
+  }
+
+  @override
+  String healthFastReachesTarget(String time) {
+    return '預計達標時間：$time';
+  }
+
+  @override
+  String get healthFastTargetReached => '已達成目標';
+
+  @override
+  String get healthFastTotal => '總斷食次數';
+
+  @override
+  String get healthFastStreak => '目前連續天數';
+
+  @override
+  String get healthFastLongestStreak => '最長連續天數';
+
+  @override
+  String get healthFastAverage => '平均時長';
+
+  @override
+  String get healthFastTime => '總時長';
+
+  @override
+  String get healthFastCompletion => '完成率';
+
+  @override
+  String healthDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthFastOneMealADay => '每日一餐';
+
+  @override
+  String get healthFastCustom => '自訂';
+
+  @override
+  String get healthFastStatusInProgress => '進行中';
+
+  @override
+  String get healthFastStatusCompleted => '已完成';
+
+  @override
+  String get healthFastStatusBroken => '已中斷';
+
+  @override
+  String get healthFastStatusCancelled => '已取消';
+
+  @override
+  String get healthFastsEmpty => '尚無斷食記錄';
+
+  @override
+  String healthBristolType(String type) {
+    return '布里斯托 $type 型';
+  }
+
+  @override
+  String get healthStoolBrown => '棕色';
+
+  @override
+  String get healthStoolDarkBrown => '深棕色';
+
+  @override
+  String get healthStoolLightBrown => '淺棕色';
+
+  @override
+  String get healthStoolYellow => '黃色';
+
+  @override
+  String get healthStoolGreen => '綠色';
+
+  @override
+  String get healthStoolBlack => '黑色';
+
+  @override
+  String get healthStoolRed => '紅色';
+
+  @override
+  String get healthStoolWhite => '白色';
+
+  @override
   String get sensorsTitle => '感測器';
 
   @override
@@ -3544,6 +4412,26 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String unitFluidOunce(String value) {
     return '$value 液量盎司';
+  }
+
+  @override
+  String unitMilliseconds(String value) {
+    return '$value 毫秒';
+  }
+
+  @override
+  String unitDegreeCelsius(String value) {
+    return '$value °C';
+  }
+
+  @override
+  String unitDegreeFahrenheit(String value) {
+    return '$value °F';
+  }
+
+  @override
+  String unitPerMinute(String value) {
+    return '$value/分鐘';
   }
 
   @override

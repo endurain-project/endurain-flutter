@@ -25,6 +25,7 @@ import 'package:endurain/features/auth/services/sign_up_service.dart';
 import 'package:endurain/features/auth/widgets/server_banner.dart';
 import 'package:endurain/features/health/screens/health_access_screen.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
+import 'package:endurain/features/health_records/screens/health_records_screen.dart';
 import 'package:endurain/features/map/controllers/tile_server_settings_controller.dart';
 import 'package:endurain/features/map/screens/map_screen.dart';
 import 'package:endurain/features/map/screens/tile_server_settings_screen.dart';
@@ -104,6 +105,27 @@ class AppScreens {
       compatibility: _services.auth.serverCompatibility,
       onSignIn: onSignIn,
       child: child,
+    );
+  }
+
+  /// The health tab. [onSignIn] is what a guest's sign-in button does.
+  Widget healthRecords(
+    BuildContext context, {
+    required bool isGuest,
+    VoidCallback? onSignIn,
+  }) {
+    final healthRecords = _services.healthRecords;
+    final compatibility = _services.auth.serverCompatibility;
+    return ListenableBuilder(
+      listenable: compatibility,
+      builder: (context, _) => HealthRecordsScreen(
+        createController: healthRecords.createOverviewController,
+        records: healthRecords.records,
+        sources: healthRecords.sources,
+        isGuest: isGuest,
+        onSignIn: onSignIn,
+        unsupportedServerVersion: compatibility.unsupportedVersion,
+      ),
     );
   }
 

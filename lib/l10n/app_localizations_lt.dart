@@ -166,6 +166,14 @@ class AppLocalizationsLt extends AppLocalizations {
   String get errorHealthReadFailed => 'Nepavyko perskaityti sveikatos duomenų';
 
   @override
+  String get errorHealthRecordsLoadFailed =>
+      'Nepavyko įkelti jūsų sveikatos duomenų. Bandykite dar kartą.';
+
+  @override
+  String get errorHealthRecordsSaveFailed =>
+      'Nepavyko išsaugoti pakeitimo. Bandykite dar kartą.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Nepavyko išsaugoti treniruotės sveikatos duomenyse';
 
@@ -1593,6 +1601,440 @@ class AppLocalizationsLt extends AppLocalizations {
   String get healthSyncRestore => 'Atkurti';
 
   @override
+  String get healthTab => 'Sveikata';
+
+  @override
+  String get healthGroupRecovery => 'Atsigavimas';
+
+  @override
+  String get healthGroupBody => 'Kūnas';
+
+  @override
+  String get healthGroupHabits => 'Kasdieniai įpročiai';
+
+  @override
+  String get healthMetricSleep => 'Miegas';
+
+  @override
+  String get healthMetricRestingHeartRate => 'Ramybės pulsas';
+
+  @override
+  String get healthMetricOvernightHrv => 'Nakties HRV';
+
+  @override
+  String get healthMetricSkinTemperature => 'Odos temperatūra';
+
+  @override
+  String get healthMetricWeight => 'Svoris';
+
+  @override
+  String get healthMetricSteps => 'Žingsniai';
+
+  @override
+  String get healthMetricWater => 'Vanduo';
+
+  @override
+  String get healthMetricFasting => 'Badavimas';
+
+  @override
+  String get healthMetricBowelMovements => 'Tuštinimasis';
+
+  @override
+  String get healthFromBaseline => 'Nuo įprastos jūsų reikšmės';
+
+  @override
+  String get healthNoDataToday => 'Šiandien duomenų nėra';
+
+  @override
+  String get healthNoDataYet => 'Duomenų dar nėra';
+
+  @override
+  String healthTarget(String value) {
+    return 'Tikslas: $value';
+  }
+
+  @override
+  String get healthNoTarget => 'Tikslo nėra';
+
+  @override
+  String healthShareOfTarget(String percent, String target) {
+    return '$percent iš $target';
+  }
+
+  @override
+  String get healthBmi => 'BMI';
+
+  @override
+  String healthBmiValue(String value) {
+    return 'BMI $value';
+  }
+
+  @override
+  String get healthToday => 'Šiandien';
+
+  @override
+  String get healthYesterday => 'Vakar';
+
+  @override
+  String healthCountToday(String count) {
+    return 'Šiandien: $count';
+  }
+
+  @override
+  String get healthLastFast => 'Paskutinis badavimas';
+
+  @override
+  String get healthNotFasting => 'Nebadaujama';
+
+  @override
+  String get healthRangeWeek => '7 d.';
+
+  @override
+  String get healthRangeMonth => '30 d.';
+
+  @override
+  String get healthRangeQuarter => '90 d.';
+
+  @override
+  String get healthRangeYear => 'Metai';
+
+  @override
+  String get healthRangeAll => 'Viskas';
+
+  @override
+  String healthAveragePerDay(String period) {
+    return 'Dienos vidurkis, $period';
+  }
+
+  @override
+  String healthAverageOver(String period) {
+    return 'Vidurkis, $period';
+  }
+
+  @override
+  String healthLatest(String day) {
+    return 'Naujausias, $day';
+  }
+
+  @override
+  String get healthBestDay => 'Geriausia diena';
+
+  @override
+  String get healthBestWeek => 'Geriausia savaitė';
+
+  @override
+  String get healthBestMonth => 'Geriausias mėnuo';
+
+  @override
+  String get healthLongestNight => 'Ilgiausia naktis';
+
+  @override
+  String get healthLowest => 'Mažiausia';
+
+  @override
+  String get healthHighest => 'Didžiausia';
+
+  @override
+  String get healthDaysOnTarget => 'Dienos, kai pasiektas tikslas';
+
+  @override
+  String healthDaysOnTargetValue(String count, String total) {
+    return '$count iš $total';
+  }
+
+  @override
+  String get healthWeightChange => 'Pokytis';
+
+  @override
+  String get healthBodyFat => 'Kūno riebalai';
+
+  @override
+  String get healthDays => 'Dienos';
+
+  @override
+  String get healthNights => 'Naktys';
+
+  @override
+  String get healthEntries => 'Įrašai';
+
+  @override
+  String get healthFasts => 'Badavimai';
+
+  @override
+  String healthMoreSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count papildomų šaltinių',
+      many: '$count papildomo šaltinio',
+      few: '$count papildomi šaltiniai',
+      one: '$count papildomas šaltinis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSourceManual => 'Įvesta „Endurain“';
+
+  @override
+  String healthSourceVia(String origin, String app) {
+    return '$origin per $app';
+  }
+
+  @override
+  String get healthSourceUnnamed => 'Šaltinis be pavadinimo';
+
+  @override
+  String get healthWeeklyAverages =>
+      'Kiekvienas taškas yra vidutinė savaitės diena.';
+
+  @override
+  String get healthMonthlyAverages =>
+      'Kiekvienas taškas yra vidutinė mėnesio diena.';
+
+  @override
+  String healthLimitedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Jūsų serveris rodo paskutinių $count dienų sveikatos duomenis.',
+      many: 'Jūsų serveris rodo paskutinės $count dienos sveikatos duomenis.',
+      few: 'Jūsų serveris rodo paskutinių $count dienų sveikatos duomenis.',
+      one: 'Jūsų serveris rodo paskutinės $count dienos sveikatos duomenis.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthChartSummary(
+    String metric,
+    String period,
+    String average,
+    String lowest,
+    String highest,
+  ) {
+    return '$metric, $period. Vidurkis $average, mažiausia reikšmė $lowest, didžiausia $highest.';
+  }
+
+  @override
+  String healthTrendSummary(String metric) {
+    return '$metric, naujausia tendencija';
+  }
+
+  @override
+  String get healthNoRecords => 'Šiuo laikotarpiu įrašų nėra';
+
+  @override
+  String get healthGuestTitle => 'Jūsų sveikatos duomenys vienoje vietoje';
+
+  @override
+  String get healthGuestMessage =>
+      'Prisijunkite prie „Endurain“ serverio, kad matytumėte savo miegą, svorį, žingsnius ir dar daugiau.';
+
+  @override
+  String get healthServerTooOldTitle => 'Atnaujinkite serverį';
+
+  @override
+  String healthServerTooOldMessage(String version) {
+    return 'Jūsų sveikatos duomenys bus rodomi čia, kai serveris bus atnaujintas. Jame veikia „Endurain“ $version.';
+  }
+
+  @override
+  String get healthEmptyTitle => 'Sveikatos duomenų dar nėra';
+
+  @override
+  String get healthLoadFailedTitle => 'Nepavyko įkelti jūsų sveikatos duomenų';
+
+  @override
+  String get healthRefreshFailed =>
+      'Nepavyko atnaujinti. Šios reikšmės yra ankstesnės.';
+
+  @override
+  String healthAsleepBetween(String start, String end) {
+    return 'Miegota nuo $start iki $end';
+  }
+
+  @override
+  String get healthAsleep => 'Miegota';
+
+  @override
+  String healthSleepScore(String score) {
+    return 'Įvertis: $score';
+  }
+
+  @override
+  String healthSleepScoreByEndurain(String score) {
+    return 'Įvertis: $score, apskaičiavo „Endurain“';
+  }
+
+  @override
+  String get healthStageAwake => 'Budrumas';
+
+  @override
+  String get healthStageRem => 'REM';
+
+  @override
+  String get healthStageLight => 'Lengvas';
+
+  @override
+  String get healthStageDeep => 'Gilus';
+
+  @override
+  String healthAwakeTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kartų',
+      many: '$count karto',
+      few: '$count kartai',
+      one: '$count kartas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthStageChart(String start, String end) {
+    return 'Miego fazės nuo $start iki $end';
+  }
+
+  @override
+  String get healthDuringTheNight => 'Nakties metu';
+
+  @override
+  String get healthHeartRate => 'Pulsas';
+
+  @override
+  String get healthBloodOxygen => 'Kraujo deguonis';
+
+  @override
+  String get healthBreathing => 'Kvėpavimas';
+
+  @override
+  String get healthHrvRmssd => 'HRV (rMSSD)';
+
+  @override
+  String get healthHrvSdnn => 'HRV (SDNN)';
+
+  @override
+  String healthLowToHigh(String low, String high) {
+    return 'Nuo $low iki $high';
+  }
+
+  @override
+  String healthLowestValue(String value) {
+    return 'Mažiausia reikšmė: $value';
+  }
+
+  @override
+  String get healthHrvBalanced => 'Subalansuotas';
+
+  @override
+  String get healthHrvUnbalanced => 'Nesubalansuotas';
+
+  @override
+  String get healthHrvLow => 'Žemas';
+
+  @override
+  String get healthHrvPoor => 'Prastas';
+
+  @override
+  String get healthFastInProgress => 'Vyksta badavimas';
+
+  @override
+  String healthFastStarted(String time) {
+    return 'Pradėta: $time';
+  }
+
+  @override
+  String healthFastReachesTarget(String time) {
+    return 'Tikslą pasieksite: $time';
+  }
+
+  @override
+  String get healthFastTargetReached => 'Tikslas pasiektas';
+
+  @override
+  String get healthFastTotal => 'Badavimai';
+
+  @override
+  String get healthFastStreak => 'Dabartinė serija';
+
+  @override
+  String get healthFastLongestStreak => 'Ilgiausia serija';
+
+  @override
+  String get healthFastAverage => 'Vidutinė trukmė';
+
+  @override
+  String get healthFastTime => 'Bendra trukmė';
+
+  @override
+  String get healthFastCompletion => 'Užbaigta';
+
+  @override
+  String healthDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dienų',
+      many: '$count dienos',
+      few: '$count dienos',
+      one: '$count diena',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthFastOneMealADay => 'Vienas valgis per dieną';
+
+  @override
+  String get healthFastCustom => 'Pasirinktinis';
+
+  @override
+  String get healthFastStatusInProgress => 'Vyksta';
+
+  @override
+  String get healthFastStatusCompleted => 'Užbaigta';
+
+  @override
+  String get healthFastStatusBroken => 'Nutraukta';
+
+  @override
+  String get healthFastStatusCancelled => 'Atšaukta';
+
+  @override
+  String get healthFastsEmpty => 'Badavimų dar nėra';
+
+  @override
+  String healthBristolType(String type) {
+    return 'Bristolio $type tipas';
+  }
+
+  @override
+  String get healthStoolBrown => 'Ruda';
+
+  @override
+  String get healthStoolDarkBrown => 'Tamsiai ruda';
+
+  @override
+  String get healthStoolLightBrown => 'Šviesiai ruda';
+
+  @override
+  String get healthStoolYellow => 'Geltona';
+
+  @override
+  String get healthStoolGreen => 'Žalia';
+
+  @override
+  String get healthStoolBlack => 'Juoda';
+
+  @override
+  String get healthStoolRed => 'Raudona';
+
+  @override
+  String get healthStoolWhite => 'Balta';
+
+  @override
   String get sensorsTitle => 'Jutikliai';
 
   @override
@@ -1787,6 +2229,26 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String unitFluidOunce(String value) {
     return '$value fl oz';
+  }
+
+  @override
+  String unitMilliseconds(String value) {
+    return '$value ms';
+  }
+
+  @override
+  String unitDegreeCelsius(String value) {
+    return '$value °C';
+  }
+
+  @override
+  String unitDegreeFahrenheit(String value) {
+    return '$value °F';
+  }
+
+  @override
+  String unitPerMinute(String value) {
+    return '$value/min';
   }
 
   @override

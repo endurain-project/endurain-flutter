@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A new Health tab, between Record and Settings, shows the health data of your Endurain server: sleep, resting heart rate, heart rate variability, weight, steps, water, fasting and bowel movements. Each has a chart of the last 7, 30 or 90 days, the last year or everything, with your target, and a list of its days with the app each value came from. A night opens with its sleep stages and what was measured during it. On a tablet or an unfolded phone the metric opens beside the overview. Weight, water and temperatures follow the units chosen in Settings.
+
 ### Changed
 
 - The app now requires Endurain server v2027.1 or newer. Signing in to an older server tells you to update it. If you are already signed in to one, a message says so, your recordings stay on the phone, and they upload once the server is updated. A server older than v0.22 must first be updated to v0.22, and finish the upgrade of its data, before it can go to v2027.1.

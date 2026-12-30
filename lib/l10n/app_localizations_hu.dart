@@ -170,6 +170,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem sikerült beolvasni az egészségügyi adatokat';
 
   @override
+  String get errorHealthRecordsLoadFailed =>
+      'Az egészségadatait nem sikerült betölteni. Próbálja újra.';
+
+  @override
+  String get errorHealthRecordsSaveFailed =>
+      'A módosítást nem sikerült menteni. Próbálja újra.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Az edzést nem sikerült menteni az egészségadatokba';
 
@@ -1608,6 +1616,432 @@ class AppLocalizationsHu extends AppLocalizations {
   String get healthSyncRestore => 'Visszaállítás';
 
   @override
+  String get healthTab => 'Egészség';
+
+  @override
+  String get healthGroupRecovery => 'Regeneráció';
+
+  @override
+  String get healthGroupBody => 'Test';
+
+  @override
+  String get healthGroupHabits => 'Napi szokások';
+
+  @override
+  String get healthMetricSleep => 'Alvás';
+
+  @override
+  String get healthMetricRestingHeartRate => 'Nyugalmi pulzus';
+
+  @override
+  String get healthMetricOvernightHrv => 'Éjszakai HRV';
+
+  @override
+  String get healthMetricSkinTemperature => 'Bőrhőmérséklet';
+
+  @override
+  String get healthMetricWeight => 'Testsúly';
+
+  @override
+  String get healthMetricSteps => 'Lépések';
+
+  @override
+  String get healthMetricWater => 'Víz';
+
+  @override
+  String get healthMetricFasting => 'Böjt';
+
+  @override
+  String get healthMetricBowelMovements => 'Székletürítés';
+
+  @override
+  String get healthFromBaseline => 'A szokásos értékéhez képest';
+
+  @override
+  String get healthNoDataToday => 'Ma nincs adat';
+
+  @override
+  String get healthNoDataYet => 'Még nincs adat';
+
+  @override
+  String healthTarget(String value) {
+    return 'Cél: $value';
+  }
+
+  @override
+  String get healthNoTarget => 'Nincs cél';
+
+  @override
+  String healthShareOfTarget(String percent, String target) {
+    return '$percent (cél: $target)';
+  }
+
+  @override
+  String get healthBmi => 'BMI';
+
+  @override
+  String healthBmiValue(String value) {
+    return 'BMI $value';
+  }
+
+  @override
+  String get healthToday => 'Ma';
+
+  @override
+  String get healthYesterday => 'Tegnap';
+
+  @override
+  String healthCountToday(String count) {
+    return 'Ma: $count';
+  }
+
+  @override
+  String get healthLastFast => 'Legutóbbi böjt';
+
+  @override
+  String get healthNotFasting => 'Nincs böjt';
+
+  @override
+  String get healthRangeWeek => '7 nap';
+
+  @override
+  String get healthRangeMonth => '30 nap';
+
+  @override
+  String get healthRangeQuarter => '90 nap';
+
+  @override
+  String get healthRangeYear => 'Év';
+
+  @override
+  String get healthRangeAll => 'Mind';
+
+  @override
+  String healthAveragePerDay(String period) {
+    return 'Napi átlag, $period';
+  }
+
+  @override
+  String healthAverageOver(String period) {
+    return 'Átlag, $period';
+  }
+
+  @override
+  String healthLatest(String day) {
+    return 'Legutóbbi, $day';
+  }
+
+  @override
+  String get healthBestDay => 'Legjobb nap';
+
+  @override
+  String get healthBestWeek => 'Legjobb hét';
+
+  @override
+  String get healthBestMonth => 'Legjobb hónap';
+
+  @override
+  String get healthLongestNight => 'Leghosszabb éjszaka';
+
+  @override
+  String get healthLowest => 'Legalacsonyabb';
+
+  @override
+  String get healthHighest => 'Legmagasabb';
+
+  @override
+  String get healthDaysOnTarget => 'Célt elérő napok';
+
+  @override
+  String healthDaysOnTargetValue(String count, String total) {
+    return '$count / $total';
+  }
+
+  @override
+  String get healthWeightChange => 'Változás';
+
+  @override
+  String get healthBodyFat => 'Testzsír';
+
+  @override
+  String get healthDays => 'Napok';
+
+  @override
+  String get healthNights => 'Éjszakák';
+
+  @override
+  String get healthEntries => 'Bejegyzések';
+
+  @override
+  String get healthFasts => 'Böjtök';
+
+  @override
+  String healthMoreSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count további forrás',
+      one: '$count további forrás',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSourceManual => 'Az Endurainben megadva';
+
+  @override
+  String healthSourceVia(String origin, String app) {
+    return '$origin, $app alkalmazáson keresztül';
+  }
+
+  @override
+  String get healthSourceUnnamed => 'Névtelen forrás';
+
+  @override
+  String get healthWeeklyAverages => 'Minden pont egy hét átlagos napja.';
+
+  @override
+  String get healthMonthlyAverages => 'Minden pont egy hónap átlagos napja.';
+
+  @override
+  String healthLimitedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'A kiszolgálója az utolsó $count nap egészségadatait jeleníti meg.',
+      one: 'A kiszolgálója az utolsó $count nap egészségadatait jeleníti meg.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthChartSummary(
+    String metric,
+    String period,
+    String average,
+    String lowest,
+    String highest,
+  ) {
+    return '$metric, $period. Átlag: $average, legalacsonyabb: $lowest, legmagasabb: $highest.';
+  }
+
+  @override
+  String healthTrendSummary(String metric) {
+    return '$metric, legutóbbi tendencia';
+  }
+
+  @override
+  String get healthNoRecords => 'Nincs bejegyzés ebben az időszakban';
+
+  @override
+  String get healthGuestTitle => 'Az egészségadatai egy helyen';
+
+  @override
+  String get healthGuestMessage =>
+      'Jelentkezzen be egy Endurain-kiszolgálóra, hogy lássa az alvását, a testsúlyát, a lépéseit és még sok mást.';
+
+  @override
+  String get healthServerTooOldTitle => 'Frissítse a kiszolgálóját';
+
+  @override
+  String healthServerTooOldMessage(String version) {
+    return 'Az egészségadatai itt jelennek meg, amint a kiszolgálója frissült. Jelenleg Endurain $version fut rajta.';
+  }
+
+  @override
+  String get healthEmptyTitle => 'Még nincsenek egészségadatok';
+
+  @override
+  String get healthLoadFailedTitle =>
+      'Az egészségadatait nem sikerült betölteni';
+
+  @override
+  String get healthRefreshFailed =>
+      'A frissítés nem sikerült. Ezek korábbi értékek.';
+
+  @override
+  String healthAsleepBetween(String start, String end) {
+    return 'Alvás: $start–$end';
+  }
+
+  @override
+  String get healthAsleep => 'Alvás';
+
+  @override
+  String healthSleepScore(String score) {
+    return 'Pontszám: $score';
+  }
+
+  @override
+  String healthSleepScoreByEndurain(String score) {
+    return 'Pontszám: $score, az Endurain számítása';
+  }
+
+  @override
+  String get healthStageAwake => 'Ébren';
+
+  @override
+  String get healthStageRem => 'REM';
+
+  @override
+  String get healthStageLight => 'Könnyű';
+
+  @override
+  String get healthStageDeep => 'Mély';
+
+  @override
+  String healthAwakeTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alkalom',
+      one: '$count alkalom',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthStageChart(String start, String end) {
+    return 'Alvási fázisok, $start–$end';
+  }
+
+  @override
+  String get healthDuringTheNight => 'Az éjszaka folyamán';
+
+  @override
+  String get healthHeartRate => 'Pulzusszám';
+
+  @override
+  String get healthBloodOxygen => 'Véroxigén';
+
+  @override
+  String get healthBreathing => 'Légzés';
+
+  @override
+  String get healthHrvRmssd => 'HRV (rMSSD)';
+
+  @override
+  String get healthHrvSdnn => 'HRV (SDNN)';
+
+  @override
+  String healthLowToHigh(String low, String high) {
+    return '$low – $high';
+  }
+
+  @override
+  String healthLowestValue(String value) {
+    return 'Legalacsonyabb: $value';
+  }
+
+  @override
+  String get healthHrvBalanced => 'Kiegyensúlyozott';
+
+  @override
+  String get healthHrvUnbalanced => 'Kiegyensúlyozatlan';
+
+  @override
+  String get healthHrvLow => 'Alacsony';
+
+  @override
+  String get healthHrvPoor => 'Gyenge';
+
+  @override
+  String get healthFastInProgress => 'Folyamatban lévő böjt';
+
+  @override
+  String healthFastStarted(String time) {
+    return 'Kezdete: $time';
+  }
+
+  @override
+  String healthFastReachesTarget(String time) {
+    return 'A célt eléri: $time';
+  }
+
+  @override
+  String get healthFastTargetReached => 'Cél elérve';
+
+  @override
+  String get healthFastTotal => 'Böjtök';
+
+  @override
+  String get healthFastStreak => 'Jelenlegi sorozat';
+
+  @override
+  String get healthFastLongestStreak => 'Leghosszabb sorozat';
+
+  @override
+  String get healthFastAverage => 'Átlagos időtartam';
+
+  @override
+  String get healthFastTime => 'Teljes idő';
+
+  @override
+  String get healthFastCompletion => 'Befejezett';
+
+  @override
+  String healthDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nap',
+      one: '$count nap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthFastOneMealADay => 'Napi egy étkezés';
+
+  @override
+  String get healthFastCustom => 'Egyéni';
+
+  @override
+  String get healthFastStatusInProgress => 'Folyamatban';
+
+  @override
+  String get healthFastStatusCompleted => 'Befejezve';
+
+  @override
+  String get healthFastStatusBroken => 'Megszakítva';
+
+  @override
+  String get healthFastStatusCancelled => 'Törölve';
+
+  @override
+  String get healthFastsEmpty => 'Még nincsenek böjtök';
+
+  @override
+  String healthBristolType(String type) {
+    return 'Bristol-típus: $type';
+  }
+
+  @override
+  String get healthStoolBrown => 'Barna';
+
+  @override
+  String get healthStoolDarkBrown => 'Sötétbarna';
+
+  @override
+  String get healthStoolLightBrown => 'Világosbarna';
+
+  @override
+  String get healthStoolYellow => 'Sárga';
+
+  @override
+  String get healthStoolGreen => 'Zöld';
+
+  @override
+  String get healthStoolBlack => 'Fekete';
+
+  @override
+  String get healthStoolRed => 'Piros';
+
+  @override
+  String get healthStoolWhite => 'Fehér';
+
+  @override
   String get sensorsTitle => 'Érzékelők';
 
   @override
@@ -1802,6 +2236,26 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String unitFluidOunce(String value) {
     return '$value fl oz';
+  }
+
+  @override
+  String unitMilliseconds(String value) {
+    return '$value ms';
+  }
+
+  @override
+  String unitDegreeCelsius(String value) {
+    return '$value °C';
+  }
+
+  @override
+  String unitDegreeFahrenheit(String value) {
+    return '$value °F';
+  }
+
+  @override
+  String unitPerMinute(String value) {
+    return '$value/min';
   }
 
   @override

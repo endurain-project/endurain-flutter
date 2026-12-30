@@ -83,6 +83,42 @@ void main() {
     });
   }
 
+  for (final isApple in [false, true]) {
+    testWidgets('AdaptiveBottomNavigation builds a tab when it is first '
+        'opened and keeps it, ${isApple ? 'cupertino' : 'material'}', (
+      tester,
+    ) async {
+      PlatformUtils.debugIsApplePlatformOverride = isApple;
+      final created = <String>[];
+      final disposed = <String>[];
+      AdaptiveTab tab(String label) => AdaptiveTab(
+        routeName: '/$label',
+        label: label,
+        materialIcon: Icons.map,
+        cupertinoIcon: Icons.map,
+        builder: (_) => _LifecycleProbe(
+          onCreate: () => created.add(label),
+          onDispose: () => disposed.add(label),
+        ),
+      );
+
+      await tester.pumpWidget(
+        AdaptiveApp(
+          title: 'Test',
+          home: AdaptiveBottomNavigation(tabs: [tab('Map'), tab('Settings')]),
+        ),
+      );
+      expect(created, ['Map']);
+
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Map'));
+      await tester.pumpAndSettle();
+      expect(created, ['Map', 'Settings']);
+      expect(disposed, isEmpty);
+    });
+  }
+
   // Guards session-dependent tab content (e.g. Settings' guest/signed-in
   // state): a CupertinoTabView's root route keeps the builder it was created
   // with, so new parent state must still reach the visible tab on rebuild.
@@ -128,4 +164,31 @@ void main() {
     expect(find.text('Guest'), findsNothing);
     expect(find.text('Signed in'), findsOneWidget);
   });
+}
+
+class _LifecycleProbe extends StatefulWidget {
+  const _LifecycleProbe({required this.onCreate, required this.onDispose});
+
+  final VoidCallback onCreate;
+  final VoidCallback onDispose;
+
+  @override
+  State<_LifecycleProbe> createState() => _LifecycleProbeState();
+}
+
+class _LifecycleProbeState extends State<_LifecycleProbe> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onCreate();
+  }
+
+  @override
+  void dispose() {
+    widget.onDispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
 }

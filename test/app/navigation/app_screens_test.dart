@@ -10,6 +10,7 @@ import 'package:endurain/features/activity/widgets/health_heart_rate_setting.dar
 import 'package:endurain/features/auth/screens/login_screen.dart';
 import 'package:endurain/features/health/screens/health_access_screen.dart';
 import 'package:endurain/features/health/screens/health_sync_screen.dart';
+import 'package:endurain/features/health_records/screens/health_records_screen.dart';
 import 'package:endurain/features/map/screens/map_screen.dart';
 import 'package:endurain/features/map/screens/tile_server_settings_screen.dart';
 import 'package:endurain/features/sensors/screens/sensor_settings_screen.dart';
@@ -24,6 +25,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+import '../../helpers/widget_test_app.dart';
 
 /// [AppScreens] is the composition point between the service graph and the
 /// screens. These tests build every screen (without pumping it) so a broken
@@ -53,6 +56,31 @@ void main() {
     );
     return captured;
   }
+
+  testWidgets('the health tab wires its controller and the metric pages', (
+    tester,
+  ) async {
+    var signIns = 0;
+    await tester.pumpWidget(
+      TestMaterialApp(
+        child: Builder(
+          builder: (context) => screens.healthRecords(
+            context,
+            isGuest: true,
+            onSignIn: () => signIns++,
+          ),
+        ),
+      ),
+    );
+    final health = tester.widget<HealthRecordsScreen>(
+      find.byType(HealthRecordsScreen),
+    );
+    expect(health.records, same(services.healthRecords.records));
+    expect(health.sources, same(services.healthRecords.sources));
+    expect(health.unsupportedServerVersion, isNull);
+    health.onSignIn!();
+    expect(signIns, 1);
+  });
 
   testWidgets('the map tab wires the recording overlay and its history', (
     tester,

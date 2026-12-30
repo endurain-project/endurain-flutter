@@ -171,6 +171,14 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν ήταν δυνατή η ανάγνωση των δεδομένων υγείας';
 
   @override
+  String get errorHealthRecordsLoadFailed =>
+      'Δεν ήταν δυνατή η φόρτωση των δεδομένων υγείας σας. Δοκιμάστε ξανά.';
+
+  @override
+  String get errorHealthRecordsSaveFailed =>
+      'Δεν ήταν δυνατή η αποθήκευση της αλλαγής σας. Δοκιμάστε ξανά.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Δεν ήταν δυνατή η αποθήκευση της προπόνησης στα δεδομένα υγείας';
 
@@ -1629,6 +1637,435 @@ class AppLocalizationsEl extends AppLocalizations {
   String get healthSyncRestore => 'Επαναφορά';
 
   @override
+  String get healthTab => 'Υγεία';
+
+  @override
+  String get healthGroupRecovery => 'Αποκατάσταση';
+
+  @override
+  String get healthGroupBody => 'Σώμα';
+
+  @override
+  String get healthGroupHabits => 'Καθημερινές συνήθειες';
+
+  @override
+  String get healthMetricSleep => 'Ύπνος';
+
+  @override
+  String get healthMetricRestingHeartRate => 'Παλμός ηρεμίας';
+
+  @override
+  String get healthMetricOvernightHrv => 'Νυχτερινό HRV';
+
+  @override
+  String get healthMetricSkinTemperature => 'Θερμοκρασία δέρματος';
+
+  @override
+  String get healthMetricWeight => 'Βάρος';
+
+  @override
+  String get healthMetricSteps => 'Βήματα';
+
+  @override
+  String get healthMetricWater => 'Νερό';
+
+  @override
+  String get healthMetricFasting => 'Νηστεία';
+
+  @override
+  String get healthMetricBowelMovements => 'Κενώσεις';
+
+  @override
+  String get healthFromBaseline => 'Σε σχέση με τη συνήθη τιμή σας';
+
+  @override
+  String get healthNoDataToday => 'Χωρίς δεδομένα σήμερα';
+
+  @override
+  String get healthNoDataYet => 'Δεν υπάρχουν ακόμη δεδομένα';
+
+  @override
+  String healthTarget(String value) {
+    return 'Στόχος: $value';
+  }
+
+  @override
+  String get healthNoTarget => 'Χωρίς στόχο';
+
+  @override
+  String healthShareOfTarget(String percent, String target) {
+    return '$percent από $target';
+  }
+
+  @override
+  String get healthBmi => 'BMI';
+
+  @override
+  String healthBmiValue(String value) {
+    return 'BMI $value';
+  }
+
+  @override
+  String get healthToday => 'Σήμερα';
+
+  @override
+  String get healthYesterday => 'Χθες';
+
+  @override
+  String healthCountToday(String count) {
+    return 'Σήμερα: $count';
+  }
+
+  @override
+  String get healthLastFast => 'Τελευταία νηστεία';
+
+  @override
+  String get healthNotFasting => 'Χωρίς νηστεία';
+
+  @override
+  String get healthRangeWeek => '7 ημ.';
+
+  @override
+  String get healthRangeMonth => '30 ημ.';
+
+  @override
+  String get healthRangeQuarter => '90 ημ.';
+
+  @override
+  String get healthRangeYear => 'Έτος';
+
+  @override
+  String get healthRangeAll => 'Όλα';
+
+  @override
+  String healthAveragePerDay(String period) {
+    return 'Μέσος όρος ανά ημέρα, $period';
+  }
+
+  @override
+  String healthAverageOver(String period) {
+    return 'Μέσος όρος, $period';
+  }
+
+  @override
+  String healthLatest(String day) {
+    return 'Τελευταία τιμή, $day';
+  }
+
+  @override
+  String get healthBestDay => 'Καλύτερη ημέρα';
+
+  @override
+  String get healthBestWeek => 'Καλύτερη εβδομάδα';
+
+  @override
+  String get healthBestMonth => 'Καλύτερος μήνας';
+
+  @override
+  String get healthLongestNight => 'Μεγαλύτερη νύχτα';
+
+  @override
+  String get healthLowest => 'Ελάχιστο';
+
+  @override
+  String get healthHighest => 'Μέγιστο';
+
+  @override
+  String get healthDaysOnTarget => 'Ημέρες εντός στόχου';
+
+  @override
+  String healthDaysOnTargetValue(String count, String total) {
+    return '$count από $total';
+  }
+
+  @override
+  String get healthWeightChange => 'Μεταβολή';
+
+  @override
+  String get healthBodyFat => 'Σωματικό λίπος';
+
+  @override
+  String get healthDays => 'Ημέρες';
+
+  @override
+  String get healthNights => 'Νύχτες';
+
+  @override
+  String get healthEntries => 'Καταχωρίσεις';
+
+  @override
+  String get healthFasts => 'Νηστείες';
+
+  @override
+  String healthMoreSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ακόμη πηγές',
+      one: '$count ακόμη πηγή',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSourceManual => 'Καταχωρίστηκε στο Endurain';
+
+  @override
+  String healthSourceVia(String origin, String app) {
+    return '$origin μέσω $app';
+  }
+
+  @override
+  String get healthSourceUnnamed => 'Πηγή χωρίς όνομα';
+
+  @override
+  String get healthWeeklyAverages =>
+      'Κάθε σημείο είναι η μέση ημέρα μιας εβδομάδας.';
+
+  @override
+  String get healthMonthlyAverages =>
+      'Κάθε σημείο είναι η μέση ημέρα ενός μήνα.';
+
+  @override
+  String healthLimitedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Ο διακομιστής σας εμφανίζει τα δεδομένα υγείας των τελευταίων $count ημερών.',
+      one:
+          'Ο διακομιστής σας εμφανίζει τα δεδομένα υγείας της τελευταίας $count ημέρας.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthChartSummary(
+    String metric,
+    String period,
+    String average,
+    String lowest,
+    String highest,
+  ) {
+    return '$metric, $period. Μέσος όρος $average, ελάχιστο $lowest, μέγιστο $highest.';
+  }
+
+  @override
+  String healthTrendSummary(String metric) {
+    return '$metric, πρόσφατη τάση';
+  }
+
+  @override
+  String get healthNoRecords => 'Δεν υπάρχουν καταγραφές σε αυτήν την περίοδο';
+
+  @override
+  String get healthGuestTitle => 'Τα δεδομένα υγείας σας, σε ένα μέρος';
+
+  @override
+  String get healthGuestMessage =>
+      'Συνδεθείτε σε έναν διακομιστή Endurain για να δείτε τον ύπνο, το βάρος, τα βήματά σας και άλλα.';
+
+  @override
+  String get healthServerTooOldTitle => 'Ενημερώστε τον διακομιστή σας';
+
+  @override
+  String healthServerTooOldMessage(String version) {
+    return 'Τα δεδομένα υγείας σας θα εμφανιστούν εδώ μόλις ενημερωθεί ο διακομιστής σας. Εκτελεί Endurain $version.';
+  }
+
+  @override
+  String get healthEmptyTitle => 'Δεν υπάρχουν ακόμη δεδομένα υγείας';
+
+  @override
+  String get healthLoadFailedTitle =>
+      'Δεν ήταν δυνατή η φόρτωση των δεδομένων υγείας σας';
+
+  @override
+  String get healthRefreshFailed =>
+      'Δεν ήταν δυνατή η ανανέωση. Αυτές οι τιμές είναι παλαιότερες.';
+
+  @override
+  String healthAsleepBetween(String start, String end) {
+    return 'Ύπνος, $start–$end';
+  }
+
+  @override
+  String get healthAsleep => 'Ύπνος';
+
+  @override
+  String healthSleepScore(String score) {
+    return 'Βαθμολογία: $score';
+  }
+
+  @override
+  String healthSleepScoreByEndurain(String score) {
+    return 'Βαθμολογία: $score, υπολογισμένη από το Endurain';
+  }
+
+  @override
+  String get healthStageAwake => 'Ξύπνιος';
+
+  @override
+  String get healthStageRem => 'REM';
+
+  @override
+  String get healthStageLight => 'Ελαφρύς';
+
+  @override
+  String get healthStageDeep => 'Βαθύς';
+
+  @override
+  String healthAwakeTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count φορές',
+      one: '$count φορά',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthStageChart(String start, String end) {
+    return 'Στάδια ύπνου, από $start έως $end';
+  }
+
+  @override
+  String get healthDuringTheNight => 'Κατά τη διάρκεια της νύχτας';
+
+  @override
+  String get healthHeartRate => 'Καρδιακός παλμός';
+
+  @override
+  String get healthBloodOxygen => 'Οξυγόνο αίματος';
+
+  @override
+  String get healthBreathing => 'Αναπνοή';
+
+  @override
+  String get healthHrvRmssd => 'HRV (rMSSD)';
+
+  @override
+  String get healthHrvSdnn => 'HRV (SDNN)';
+
+  @override
+  String healthLowToHigh(String low, String high) {
+    return '$low έως $high';
+  }
+
+  @override
+  String healthLowestValue(String value) {
+    return 'Ελάχιστο: $value';
+  }
+
+  @override
+  String get healthHrvBalanced => 'Ισορροπημένο';
+
+  @override
+  String get healthHrvUnbalanced => 'Μη ισορροπημένο';
+
+  @override
+  String get healthHrvLow => 'Χαμηλό';
+
+  @override
+  String get healthHrvPoor => 'Κακό';
+
+  @override
+  String get healthFastInProgress => 'Νηστεία σε εξέλιξη';
+
+  @override
+  String healthFastStarted(String time) {
+    return 'Έναρξη: $time';
+  }
+
+  @override
+  String healthFastReachesTarget(String time) {
+    return 'Φτάνετε τον στόχο σας: $time';
+  }
+
+  @override
+  String get healthFastTargetReached => 'Ο στόχος επιτεύχθηκε';
+
+  @override
+  String get healthFastTotal => 'Νηστείες';
+
+  @override
+  String get healthFastStreak => 'Τρέχον σερί';
+
+  @override
+  String get healthFastLongestStreak => 'Μεγαλύτερο σερί';
+
+  @override
+  String get healthFastAverage => 'Μέση διάρκεια';
+
+  @override
+  String get healthFastTime => 'Συνολικός χρόνος';
+
+  @override
+  String get healthFastCompletion => 'Ολοκληρωμένες';
+
+  @override
+  String healthDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ημέρες',
+      one: '$count ημέρα',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthFastOneMealADay => 'Ένα γεύμα την ημέρα';
+
+  @override
+  String get healthFastCustom => 'Προσαρμοσμένη';
+
+  @override
+  String get healthFastStatusInProgress => 'Σε εξέλιξη';
+
+  @override
+  String get healthFastStatusCompleted => 'Ολοκληρώθηκε';
+
+  @override
+  String get healthFastStatusBroken => 'Διακόπηκε';
+
+  @override
+  String get healthFastStatusCancelled => 'Ακυρώθηκε';
+
+  @override
+  String get healthFastsEmpty => 'Δεν υπάρχουν ακόμη νηστείες';
+
+  @override
+  String healthBristolType(String type) {
+    return 'Τύπος Bristol $type';
+  }
+
+  @override
+  String get healthStoolBrown => 'Καφέ';
+
+  @override
+  String get healthStoolDarkBrown => 'Σκούρο καφέ';
+
+  @override
+  String get healthStoolLightBrown => 'Ανοιχτό καφέ';
+
+  @override
+  String get healthStoolYellow => 'Κίτρινο';
+
+  @override
+  String get healthStoolGreen => 'Πράσινο';
+
+  @override
+  String get healthStoolBlack => 'Μαύρο';
+
+  @override
+  String get healthStoolRed => 'Κόκκινο';
+
+  @override
+  String get healthStoolWhite => 'Λευκό';
+
+  @override
   String get sensorsTitle => 'Αισθητήρες';
 
   @override
@@ -1824,6 +2261,26 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String unitFluidOunce(String value) {
     return '$value fl oz';
+  }
+
+  @override
+  String unitMilliseconds(String value) {
+    return '$value ms';
+  }
+
+  @override
+  String unitDegreeCelsius(String value) {
+    return '$value °C';
+  }
+
+  @override
+  String unitDegreeFahrenheit(String value) {
+    return '$value °F';
+  }
+
+  @override
+  String unitPerMinute(String value) {
+    return '$value/λ.';
   }
 
   @override

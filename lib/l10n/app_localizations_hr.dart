@@ -168,6 +168,14 @@ class AppLocalizationsHr extends AppLocalizations {
       'Nije moguće pročitati zdravstvene podatke';
 
   @override
+  String get errorHealthRecordsLoadFailed =>
+      'Vaše zdravstvene podatke nije moguće učitati. Pokušajte ponovno.';
+
+  @override
+  String get errorHealthRecordsSaveFailed =>
+      'Promjenu nije moguće spremiti. Pokušajte ponovno.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Trening nije moguće spremiti u zdravstvene podatke';
 
@@ -1618,6 +1626,440 @@ class AppLocalizationsHr extends AppLocalizations {
   String get healthSyncRestore => 'Vrati';
 
   @override
+  String get healthTab => 'Zdravlje';
+
+  @override
+  String get healthGroupRecovery => 'Oporavak';
+
+  @override
+  String get healthGroupBody => 'Tijelo';
+
+  @override
+  String get healthGroupHabits => 'Dnevne navike';
+
+  @override
+  String get healthMetricSleep => 'San';
+
+  @override
+  String get healthMetricRestingHeartRate => 'Puls u mirovanju';
+
+  @override
+  String get healthMetricOvernightHrv => 'Noćni HRV';
+
+  @override
+  String get healthMetricSkinTemperature => 'Temperatura kože';
+
+  @override
+  String get healthMetricWeight => 'Težina';
+
+  @override
+  String get healthMetricSteps => 'Koraci';
+
+  @override
+  String get healthMetricWater => 'Voda';
+
+  @override
+  String get healthMetricFasting => 'Post';
+
+  @override
+  String get healthMetricBowelMovements => 'Pražnjenje crijeva';
+
+  @override
+  String get healthFromBaseline => 'U odnosu na vašu uobičajenu vrijednost';
+
+  @override
+  String get healthNoDataToday => 'Danas nema podataka';
+
+  @override
+  String get healthNoDataYet => 'Još nema podataka';
+
+  @override
+  String healthTarget(String value) {
+    return 'Cilj: $value';
+  }
+
+  @override
+  String get healthNoTarget => 'Nema cilja';
+
+  @override
+  String healthShareOfTarget(String percent, String target) {
+    return '$percent od $target';
+  }
+
+  @override
+  String get healthBmi => 'BMI';
+
+  @override
+  String healthBmiValue(String value) {
+    return 'BMI $value';
+  }
+
+  @override
+  String get healthToday => 'Danas';
+
+  @override
+  String get healthYesterday => 'Jučer';
+
+  @override
+  String healthCountToday(String count) {
+    return 'Danas: $count';
+  }
+
+  @override
+  String get healthLastFast => 'Posljednji post';
+
+  @override
+  String get healthNotFasting => 'Bez posta';
+
+  @override
+  String get healthRangeWeek => '7 dana';
+
+  @override
+  String get healthRangeMonth => '30 dana';
+
+  @override
+  String get healthRangeQuarter => '90 dana';
+
+  @override
+  String get healthRangeYear => 'Godina';
+
+  @override
+  String get healthRangeAll => 'Sve';
+
+  @override
+  String healthAveragePerDay(String period) {
+    return 'Dnevni prosjek, $period';
+  }
+
+  @override
+  String healthAverageOver(String period) {
+    return 'Prosjek, $period';
+  }
+
+  @override
+  String healthLatest(String day) {
+    return 'Najnovije, $day';
+  }
+
+  @override
+  String get healthBestDay => 'Najbolji dan';
+
+  @override
+  String get healthBestWeek => 'Najbolji tjedan';
+
+  @override
+  String get healthBestMonth => 'Najbolji mjesec';
+
+  @override
+  String get healthLongestNight => 'Najdulja noć';
+
+  @override
+  String get healthLowest => 'Najniže';
+
+  @override
+  String get healthHighest => 'Najviše';
+
+  @override
+  String get healthDaysOnTarget => 'Dani s ostvarenim ciljem';
+
+  @override
+  String healthDaysOnTargetValue(String count, String total) {
+    return '$count od $total';
+  }
+
+  @override
+  String get healthWeightChange => 'Promjena';
+
+  @override
+  String get healthBodyFat => 'Tjelesna mast';
+
+  @override
+  String get healthDays => 'Dani';
+
+  @override
+  String get healthNights => 'Noći';
+
+  @override
+  String get healthEntries => 'Unosi';
+
+  @override
+  String get healthFasts => 'Postovi';
+
+  @override
+  String healthMoreSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dodatnih izvora',
+      few: '$count dodatna izvora',
+      one: '$count dodatni izvor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSourceManual => 'Uneseno u Endurain';
+
+  @override
+  String healthSourceVia(String origin, String app) {
+    return '$origin putem aplikacije $app';
+  }
+
+  @override
+  String get healthSourceUnnamed => 'Izvor bez naziva';
+
+  @override
+  String get healthWeeklyAverages =>
+      'Svaka točka prosječan je dan jednog tjedna.';
+
+  @override
+  String get healthMonthlyAverages =>
+      'Svaka točka prosječan je dan jednog mjeseca.';
+
+  @override
+  String healthLimitedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Vaš poslužitelj prikazuje zdravstvene podatke za posljednjih $count dana.',
+      few:
+          'Vaš poslužitelj prikazuje zdravstvene podatke za posljednja $count dana.',
+      one:
+          'Vaš poslužitelj prikazuje zdravstvene podatke za posljednji $count dan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthChartSummary(
+    String metric,
+    String period,
+    String average,
+    String lowest,
+    String highest,
+  ) {
+    return '$metric, $period. Prosjek $average, najniže $lowest, najviše $highest.';
+  }
+
+  @override
+  String healthTrendSummary(String metric) {
+    return '$metric, nedavni trend';
+  }
+
+  @override
+  String get healthNoRecords => 'Nema zapisa u ovom razdoblju';
+
+  @override
+  String get healthGuestTitle => 'Vaši zdravstveni podaci na jednom mjestu';
+
+  @override
+  String get healthGuestMessage =>
+      'Prijavite se na Endurain poslužitelj da biste vidjeli svoj san, težinu, korake i još mnogo toga.';
+
+  @override
+  String get healthServerTooOldTitle => 'Ažurirajte svoj poslužitelj';
+
+  @override
+  String healthServerTooOldMessage(String version) {
+    return 'Vaši zdravstveni podaci prikazat će se ovdje kada poslužitelj bude ažuriran. Na njemu je Endurain $version.';
+  }
+
+  @override
+  String get healthEmptyTitle => 'Još nema zdravstvenih podataka';
+
+  @override
+  String get healthLoadFailedTitle =>
+      'Vaše zdravstvene podatke nije moguće učitati';
+
+  @override
+  String get healthRefreshFailed =>
+      'Osvježavanje nije uspjelo. Ove su vrijednosti od ranije.';
+
+  @override
+  String healthAsleepBetween(String start, String end) {
+    return 'Spavanje, od $start do $end';
+  }
+
+  @override
+  String get healthAsleep => 'Spavanje';
+
+  @override
+  String healthSleepScore(String score) {
+    return 'Ocjena: $score';
+  }
+
+  @override
+  String healthSleepScoreByEndurain(String score) {
+    return 'Ocjena: $score, izračunao Endurain';
+  }
+
+  @override
+  String get healthStageAwake => 'Budnost';
+
+  @override
+  String get healthStageRem => 'REM';
+
+  @override
+  String get healthStageLight => 'Lagani';
+
+  @override
+  String get healthStageDeep => 'Duboki';
+
+  @override
+  String healthAwakeTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count puta',
+      few: '$count puta',
+      one: '$count put',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthStageChart(String start, String end) {
+    return 'Faze sna, od $start do $end';
+  }
+
+  @override
+  String get healthDuringTheNight => 'Tijekom noći';
+
+  @override
+  String get healthHeartRate => 'Puls';
+
+  @override
+  String get healthBloodOxygen => 'Kisik u krvi';
+
+  @override
+  String get healthBreathing => 'Disanje';
+
+  @override
+  String get healthHrvRmssd => 'HRV (rMSSD)';
+
+  @override
+  String get healthHrvSdnn => 'HRV (SDNN)';
+
+  @override
+  String healthLowToHigh(String low, String high) {
+    return '$low – $high';
+  }
+
+  @override
+  String healthLowestValue(String value) {
+    return 'Najniže: $value';
+  }
+
+  @override
+  String get healthHrvBalanced => 'Uravnoteženo';
+
+  @override
+  String get healthHrvUnbalanced => 'Neuravnoteženo';
+
+  @override
+  String get healthHrvLow => 'Nisko';
+
+  @override
+  String get healthHrvPoor => 'Loše';
+
+  @override
+  String get healthFastInProgress => 'Post u tijeku';
+
+  @override
+  String healthFastStarted(String time) {
+    return 'Početak: $time';
+  }
+
+  @override
+  String healthFastReachesTarget(String time) {
+    return 'Cilj dosežete: $time';
+  }
+
+  @override
+  String get healthFastTargetReached => 'Cilj dosegnut';
+
+  @override
+  String get healthFastTotal => 'Postovi';
+
+  @override
+  String get healthFastStreak => 'Trenutni niz';
+
+  @override
+  String get healthFastLongestStreak => 'Najduži niz';
+
+  @override
+  String get healthFastAverage => 'Prosječno trajanje';
+
+  @override
+  String get healthFastTime => 'Ukupno vrijeme';
+
+  @override
+  String get healthFastCompletion => 'Dovršeni';
+
+  @override
+  String healthDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dana',
+      few: '$count dana',
+      one: '$count dan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthFastOneMealADay => 'Jedan obrok dnevno';
+
+  @override
+  String get healthFastCustom => 'Prilagođeno';
+
+  @override
+  String get healthFastStatusInProgress => 'U tijeku';
+
+  @override
+  String get healthFastStatusCompleted => 'Dovršeno';
+
+  @override
+  String get healthFastStatusBroken => 'Prekinuto';
+
+  @override
+  String get healthFastStatusCancelled => 'Otkazano';
+
+  @override
+  String get healthFastsEmpty => 'Još nema postova';
+
+  @override
+  String healthBristolType(String type) {
+    return 'Bristolski tip $type';
+  }
+
+  @override
+  String get healthStoolBrown => 'Smeđa';
+
+  @override
+  String get healthStoolDarkBrown => 'Tamnosmeđa';
+
+  @override
+  String get healthStoolLightBrown => 'Svijetlosmeđa';
+
+  @override
+  String get healthStoolYellow => 'Žuta';
+
+  @override
+  String get healthStoolGreen => 'Zelena';
+
+  @override
+  String get healthStoolBlack => 'Crna';
+
+  @override
+  String get healthStoolRed => 'Crvena';
+
+  @override
+  String get healthStoolWhite => 'Bijela';
+
+  @override
   String get sensorsTitle => 'Senzori';
 
   @override
@@ -1811,6 +2253,26 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String unitFluidOunce(String value) {
     return '$value fl oz';
+  }
+
+  @override
+  String unitMilliseconds(String value) {
+    return '$value ms';
+  }
+
+  @override
+  String unitDegreeCelsius(String value) {
+    return '$value °C';
+  }
+
+  @override
+  String unitDegreeFahrenheit(String value) {
+    return '$value °F';
+  }
+
+  @override
+  String unitPerMinute(String value) {
+    return '$value/min';
   }
 
   @override

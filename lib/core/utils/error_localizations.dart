@@ -79,6 +79,8 @@ String _localizedAppException(AppException error, AppLocalizations l10n) {
           : l10n.errorHealthImportFailedWithDetails(details),
     AppErrorCode.healthPermissionDenied => l10n.errorHealthPermissionDenied,
     AppErrorCode.healthReadFailed => l10n.errorHealthReadFailed,
+    AppErrorCode.healthRecordsLoadFailed => l10n.errorHealthRecordsLoadFailed,
+    AppErrorCode.healthRecordsSaveFailed => l10n.errorHealthRecordsSaveFailed,
     AppErrorCode.healthSaveFailed => l10n.errorHealthSaveFailed,
     AppErrorCode.healthUnavailable => l10n.errorHealthUnavailable,
     AppErrorCode.insecureRedirectRejected => l10n.errorInsecureRedirectRejected,

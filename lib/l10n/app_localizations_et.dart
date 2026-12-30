@@ -167,6 +167,14 @@ class AppLocalizationsEt extends AppLocalizations {
   String get errorHealthReadFailed => 'Terviseandmeid ei õnnestunud lugeda';
 
   @override
+  String get errorHealthRecordsLoadFailed =>
+      'Teie terviseandmeid ei õnnestunud laadida. Proovige uuesti.';
+
+  @override
+  String get errorHealthRecordsSaveFailed =>
+      'Muudatust ei õnnestunud salvestada. Proovige uuesti.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Treeningut ei õnnestunud terviseandmetesse salvestada';
 
@@ -1602,6 +1610,431 @@ class AppLocalizationsEt extends AppLocalizations {
   String get healthSyncRestore => 'Taasta';
 
   @override
+  String get healthTab => 'Tervis';
+
+  @override
+  String get healthGroupRecovery => 'Taastumine';
+
+  @override
+  String get healthGroupBody => 'Keha';
+
+  @override
+  String get healthGroupHabits => 'Igapäevased harjumused';
+
+  @override
+  String get healthMetricSleep => 'Uni';
+
+  @override
+  String get healthMetricRestingHeartRate => 'Puhkeoleku pulss';
+
+  @override
+  String get healthMetricOvernightHrv => 'Öine HRV';
+
+  @override
+  String get healthMetricSkinTemperature => 'Nahatemperatuur';
+
+  @override
+  String get healthMetricWeight => 'Kaal';
+
+  @override
+  String get healthMetricSteps => 'Sammud';
+
+  @override
+  String get healthMetricWater => 'Vesi';
+
+  @override
+  String get healthMetricFasting => 'Paastumine';
+
+  @override
+  String get healthMetricBowelMovements => 'Soolekäigud';
+
+  @override
+  String get healthFromBaseline => 'Võrreldes teie tavapärasega';
+
+  @override
+  String get healthNoDataToday => 'Täna andmed puuduvad';
+
+  @override
+  String get healthNoDataYet => 'Andmeid veel pole';
+
+  @override
+  String healthTarget(String value) {
+    return 'Eesmärk: $value';
+  }
+
+  @override
+  String get healthNoTarget => 'Eesmärk puudub';
+
+  @override
+  String healthShareOfTarget(String percent, String target) {
+    return '$percent eesmärgist $target';
+  }
+
+  @override
+  String get healthBmi => 'BMI';
+
+  @override
+  String healthBmiValue(String value) {
+    return 'BMI $value';
+  }
+
+  @override
+  String get healthToday => 'Täna';
+
+  @override
+  String get healthYesterday => 'Eile';
+
+  @override
+  String healthCountToday(String count) {
+    return 'Täna: $count';
+  }
+
+  @override
+  String get healthLastFast => 'Viimane paast';
+
+  @override
+  String get healthNotFasting => 'Ei paastu';
+
+  @override
+  String get healthRangeWeek => '7 p';
+
+  @override
+  String get healthRangeMonth => '30 p';
+
+  @override
+  String get healthRangeQuarter => '90 p';
+
+  @override
+  String get healthRangeYear => 'Aasta';
+
+  @override
+  String get healthRangeAll => 'Kõik';
+
+  @override
+  String healthAveragePerDay(String period) {
+    return 'Keskmine päevas, $period';
+  }
+
+  @override
+  String healthAverageOver(String period) {
+    return 'Keskmine, $period';
+  }
+
+  @override
+  String healthLatest(String day) {
+    return 'Viimane, $day';
+  }
+
+  @override
+  String get healthBestDay => 'Parim päev';
+
+  @override
+  String get healthBestWeek => 'Parim nädal';
+
+  @override
+  String get healthBestMonth => 'Parim kuu';
+
+  @override
+  String get healthLongestNight => 'Pikim öö';
+
+  @override
+  String get healthLowest => 'Madalaim';
+
+  @override
+  String get healthHighest => 'Kõrgeim';
+
+  @override
+  String get healthDaysOnTarget => 'Eesmärgile jõutud päevad';
+
+  @override
+  String healthDaysOnTargetValue(String count, String total) {
+    return '$count / $total';
+  }
+
+  @override
+  String get healthWeightChange => 'Muutus';
+
+  @override
+  String get healthBodyFat => 'Keharasv';
+
+  @override
+  String get healthDays => 'Päevad';
+
+  @override
+  String get healthNights => 'Ööd';
+
+  @override
+  String get healthEntries => 'Kirjed';
+
+  @override
+  String get healthFasts => 'Paastud';
+
+  @override
+  String healthMoreSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lisaallikat',
+      one: '$count lisaallikas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSourceManual => 'Sisestatud Endurainis';
+
+  @override
+  String healthSourceVia(String origin, String app) {
+    return '$origin rakenduse $app kaudu';
+  }
+
+  @override
+  String get healthSourceUnnamed => 'Nimeta allikas';
+
+  @override
+  String get healthWeeklyAverages => 'Iga punkt on ühe nädala keskmine päev.';
+
+  @override
+  String get healthMonthlyAverages => 'Iga punkt on ühe kuu keskmine päev.';
+
+  @override
+  String healthLimitedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Teie server näitab viimase $count päeva terviseandmeid.',
+      one: 'Teie server näitab viimase $count päeva terviseandmeid.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthChartSummary(
+    String metric,
+    String period,
+    String average,
+    String lowest,
+    String highest,
+  ) {
+    return '$metric, $period. Keskmine $average, madalaim $lowest, kõrgeim $highest.';
+  }
+
+  @override
+  String healthTrendSummary(String metric) {
+    return '$metric, hiljutine suundumus';
+  }
+
+  @override
+  String get healthNoRecords => 'Selles ajavahemikus kirjed puuduvad';
+
+  @override
+  String get healthGuestTitle => 'Teie terviseandmed ühes kohas';
+
+  @override
+  String get healthGuestMessage =>
+      'Logige sisse Endurain\'i serverisse, et näha oma und, kaalu, samme ja muud.';
+
+  @override
+  String get healthServerTooOldTitle => 'Uuendage oma serverit';
+
+  @override
+  String healthServerTooOldMessage(String version) {
+    return 'Teie terviseandmed kuvatakse siin pärast serveri uuendamist. Praegu töötab serveris Endurain $version.';
+  }
+
+  @override
+  String get healthEmptyTitle => 'Terviseandmeid veel pole';
+
+  @override
+  String get healthLoadFailedTitle =>
+      'Teie terviseandmeid ei õnnestunud laadida';
+
+  @override
+  String get healthRefreshFailed =>
+      'Värskendamine ebaõnnestus. Need väärtused on varasemad.';
+
+  @override
+  String healthAsleepBetween(String start, String end) {
+    return 'Unes, $start–$end';
+  }
+
+  @override
+  String get healthAsleep => 'Unes';
+
+  @override
+  String healthSleepScore(String score) {
+    return 'Skoor: $score';
+  }
+
+  @override
+  String healthSleepScoreByEndurain(String score) {
+    return 'Skoor: $score, arvutanud Endurain';
+  }
+
+  @override
+  String get healthStageAwake => 'Ärkvel';
+
+  @override
+  String get healthStageRem => 'REM';
+
+  @override
+  String get healthStageLight => 'Kerge';
+
+  @override
+  String get healthStageDeep => 'Sügav';
+
+  @override
+  String healthAwakeTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count korda',
+      one: '$count kord',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthStageChart(String start, String end) {
+    return 'Unefaasid, $start–$end';
+  }
+
+  @override
+  String get healthDuringTheNight => 'Öö jooksul';
+
+  @override
+  String get healthHeartRate => 'Pulss';
+
+  @override
+  String get healthBloodOxygen => 'Vere hapnikusisaldus';
+
+  @override
+  String get healthBreathing => 'Hingamine';
+
+  @override
+  String get healthHrvRmssd => 'HRV (rMSSD)';
+
+  @override
+  String get healthHrvSdnn => 'HRV (SDNN)';
+
+  @override
+  String healthLowToHigh(String low, String high) {
+    return '$low – $high';
+  }
+
+  @override
+  String healthLowestValue(String value) {
+    return 'Madalaim: $value';
+  }
+
+  @override
+  String get healthHrvBalanced => 'Tasakaalus';
+
+  @override
+  String get healthHrvUnbalanced => 'Tasakaalust väljas';
+
+  @override
+  String get healthHrvLow => 'Madal';
+
+  @override
+  String get healthHrvPoor => 'Kehv';
+
+  @override
+  String get healthFastInProgress => 'Paast käib';
+
+  @override
+  String healthFastStarted(String time) {
+    return 'Alustatud: $time';
+  }
+
+  @override
+  String healthFastReachesTarget(String time) {
+    return 'Eesmärgini jõuate: $time';
+  }
+
+  @override
+  String get healthFastTargetReached => 'Eesmärk saavutatud';
+
+  @override
+  String get healthFastTotal => 'Paastud';
+
+  @override
+  String get healthFastStreak => 'Praegune seeria';
+
+  @override
+  String get healthFastLongestStreak => 'Pikim seeria';
+
+  @override
+  String get healthFastAverage => 'Keskmine kestus';
+
+  @override
+  String get healthFastTime => 'Koguaeg';
+
+  @override
+  String get healthFastCompletion => 'Lõpetatud';
+
+  @override
+  String healthDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count päeva',
+      one: '$count päev',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthFastOneMealADay => 'Üks toidukord päevas';
+
+  @override
+  String get healthFastCustom => 'Kohandatud';
+
+  @override
+  String get healthFastStatusInProgress => 'Käib';
+
+  @override
+  String get healthFastStatusCompleted => 'Lõpetatud';
+
+  @override
+  String get healthFastStatusBroken => 'Katkestatud';
+
+  @override
+  String get healthFastStatusCancelled => 'Tühistatud';
+
+  @override
+  String get healthFastsEmpty => 'Veel pole ühtegi paastu';
+
+  @override
+  String healthBristolType(String type) {
+    return 'Bristoli tüüp $type';
+  }
+
+  @override
+  String get healthStoolBrown => 'Pruun';
+
+  @override
+  String get healthStoolDarkBrown => 'Tumepruun';
+
+  @override
+  String get healthStoolLightBrown => 'Helepruun';
+
+  @override
+  String get healthStoolYellow => 'Kollane';
+
+  @override
+  String get healthStoolGreen => 'Roheline';
+
+  @override
+  String get healthStoolBlack => 'Must';
+
+  @override
+  String get healthStoolRed => 'Punane';
+
+  @override
+  String get healthStoolWhite => 'Valge';
+
+  @override
   String get sensorsTitle => 'Andurid';
 
   @override
@@ -1795,6 +2228,26 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String unitFluidOunce(String value) {
     return '$value fl oz';
+  }
+
+  @override
+  String unitMilliseconds(String value) {
+    return '$value ms';
+  }
+
+  @override
+  String unitDegreeCelsius(String value) {
+    return '$value °C';
+  }
+
+  @override
+  String unitDegreeFahrenheit(String value) {
+    return '$value °F';
+  }
+
+  @override
+  String unitPerMinute(String value) {
+    return '$value/min';
   }
 
   @override

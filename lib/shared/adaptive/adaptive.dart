@@ -4,8 +4,10 @@
 // them through the corresponding native widget family.
 export 'adaptive_app.dart';
 export 'adaptive_back_button.dart';
+export 'adaptive_bar_button.dart';
 export 'adaptive_bottom_navigation.dart';
 export 'adaptive_button.dart';
+export 'adaptive_card.dart';
 export 'adaptive_checkbox_list_tile.dart';
 export 'adaptive_choice_picker.dart';
 export 'adaptive_date_range_picker.dart';

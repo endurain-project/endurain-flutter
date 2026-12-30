@@ -32,6 +32,12 @@ enum AppErrorCode {
   healthImportFailed,
   healthPermissionDenied,
   healthReadFailed,
+
+  /// The health records on the server could not be read.
+  healthRecordsLoadFailed,
+
+  /// A change to the health records on the server was refused.
+  healthRecordsSaveFailed,
   healthSaveFailed,
 
   /// The health platform is missing or unsupported (for example Health

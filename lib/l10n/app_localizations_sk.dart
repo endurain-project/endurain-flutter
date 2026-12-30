@@ -167,6 +167,14 @@ class AppLocalizationsSk extends AppLocalizations {
   String get errorHealthReadFailed => 'Nepodarilo sa prečítať zdravotné údaje';
 
   @override
+  String get errorHealthRecordsLoadFailed =>
+      'Vaše zdravotné údaje sa nepodarilo načítať. Skúste to znova.';
+
+  @override
+  String get errorHealthRecordsSaveFailed =>
+      'Zmenu sa nepodarilo uložiť. Skúste to znova.';
+
+  @override
   String get errorHealthSaveFailed =>
       'Tréning sa nepodarilo uložiť do zdravotných údajov';
 
@@ -1616,6 +1624,441 @@ class AppLocalizationsSk extends AppLocalizations {
   String get healthSyncRestore => 'Obnoviť';
 
   @override
+  String get healthTab => 'Zdravie';
+
+  @override
+  String get healthGroupRecovery => 'Regenerácia';
+
+  @override
+  String get healthGroupBody => 'Telo';
+
+  @override
+  String get healthGroupHabits => 'Denné návyky';
+
+  @override
+  String get healthMetricSleep => 'Spánok';
+
+  @override
+  String get healthMetricRestingHeartRate => 'Pokojová tepová frekvencia';
+
+  @override
+  String get healthMetricOvernightHrv => 'Nočná HRV';
+
+  @override
+  String get healthMetricSkinTemperature => 'Teplota pokožky';
+
+  @override
+  String get healthMetricWeight => 'Hmotnosť';
+
+  @override
+  String get healthMetricSteps => 'Kroky';
+
+  @override
+  String get healthMetricWater => 'Voda';
+
+  @override
+  String get healthMetricFasting => 'Pôst';
+
+  @override
+  String get healthMetricBowelMovements => 'Stolica';
+
+  @override
+  String get healthFromBaseline => 'Od vašej bežnej hodnoty';
+
+  @override
+  String get healthNoDataToday => 'Dnes žiadne údaje';
+
+  @override
+  String get healthNoDataYet => 'Zatiaľ žiadne údaje';
+
+  @override
+  String healthTarget(String value) {
+    return 'Cieľ: $value';
+  }
+
+  @override
+  String get healthNoTarget => 'Bez cieľa';
+
+  @override
+  String healthShareOfTarget(String percent, String target) {
+    return '$percent z $target';
+  }
+
+  @override
+  String get healthBmi => 'BMI';
+
+  @override
+  String healthBmiValue(String value) {
+    return 'BMI $value';
+  }
+
+  @override
+  String get healthToday => 'Dnes';
+
+  @override
+  String get healthYesterday => 'Včera';
+
+  @override
+  String healthCountToday(String count) {
+    return 'Dnes: $count';
+  }
+
+  @override
+  String get healthLastFast => 'Posledný pôst';
+
+  @override
+  String get healthNotFasting => 'Bez pôstu';
+
+  @override
+  String get healthRangeWeek => '7 dní';
+
+  @override
+  String get healthRangeMonth => '30 dní';
+
+  @override
+  String get healthRangeQuarter => '90 dní';
+
+  @override
+  String get healthRangeYear => 'Rok';
+
+  @override
+  String get healthRangeAll => 'Všetko';
+
+  @override
+  String healthAveragePerDay(String period) {
+    return 'Priemer za deň, $period';
+  }
+
+  @override
+  String healthAverageOver(String period) {
+    return 'Priemer, $period';
+  }
+
+  @override
+  String healthLatest(String day) {
+    return 'Najnovšia, $day';
+  }
+
+  @override
+  String get healthBestDay => 'Najlepší deň';
+
+  @override
+  String get healthBestWeek => 'Najlepší týždeň';
+
+  @override
+  String get healthBestMonth => 'Najlepší mesiac';
+
+  @override
+  String get healthLongestNight => 'Najdlhšia noc';
+
+  @override
+  String get healthLowest => 'Najnižšia';
+
+  @override
+  String get healthHighest => 'Najvyššia';
+
+  @override
+  String get healthDaysOnTarget => 'Dni so splneným cieľom';
+
+  @override
+  String healthDaysOnTargetValue(String count, String total) {
+    return '$count z $total';
+  }
+
+  @override
+  String get healthWeightChange => 'Zmena';
+
+  @override
+  String get healthBodyFat => 'Telesný tuk';
+
+  @override
+  String get healthDays => 'Dni';
+
+  @override
+  String get healthNights => 'Noci';
+
+  @override
+  String get healthEntries => 'Záznamy';
+
+  @override
+  String get healthFasts => 'Pôsty';
+
+  @override
+  String healthMoreSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ďalších zdrojov',
+      many: '$count ďalšieho zdroja',
+      few: '$count ďalšie zdroje',
+      one: '$count ďalší zdroj',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSourceManual => 'Zadané v Endurain';
+
+  @override
+  String healthSourceVia(String origin, String app) {
+    return '$origin cez $app';
+  }
+
+  @override
+  String get healthSourceUnnamed => 'Nepomenovaný zdroj';
+
+  @override
+  String get healthWeeklyAverages =>
+      'Každý bod je priemerný deň jedného týždňa.';
+
+  @override
+  String get healthMonthlyAverages =>
+      'Každý bod je priemerný deň jedného mesiaca.';
+
+  @override
+  String healthLimitedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Váš server zobrazuje zdravotné údaje za posledných $count dní.',
+      many: 'Váš server zobrazuje zdravotné údaje za posledného $count dňa.',
+      few: 'Váš server zobrazuje zdravotné údaje za posledné $count dni.',
+      one: 'Váš server zobrazuje zdravotné údaje za posledný $count deň.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthChartSummary(
+    String metric,
+    String period,
+    String average,
+    String lowest,
+    String highest,
+  ) {
+    return '$metric, $period. Priemer $average, najnižšia hodnota $lowest, najvyššia $highest.';
+  }
+
+  @override
+  String healthTrendSummary(String metric) {
+    return '$metric, nedávny trend';
+  }
+
+  @override
+  String get healthNoRecords => 'V tomto období nie sú žiadne záznamy';
+
+  @override
+  String get healthGuestTitle => 'Vaše zdravotné údaje na jednom mieste';
+
+  @override
+  String get healthGuestMessage =>
+      'Prihláste sa na server Endurain a uvidíte svoj spánok, hmotnosť, kroky a ďalšie údaje.';
+
+  @override
+  String get healthServerTooOldTitle => 'Aktualizujte svoj server';
+
+  @override
+  String healthServerTooOldMessage(String version) {
+    return 'Vaše zdravotné údaje sa tu zobrazia po aktualizácii servera. Server používa Endurain $version.';
+  }
+
+  @override
+  String get healthEmptyTitle => 'Zatiaľ žiadne zdravotné údaje';
+
+  @override
+  String get healthLoadFailedTitle =>
+      'Vaše zdravotné údaje sa nepodarilo načítať';
+
+  @override
+  String get healthRefreshFailed =>
+      'Obnovenie zlyhalo. Tieto hodnoty sú staršie.';
+
+  @override
+  String healthAsleepBetween(String start, String end) {
+    return 'Spánok od $start do $end';
+  }
+
+  @override
+  String get healthAsleep => 'Spánok';
+
+  @override
+  String healthSleepScore(String score) {
+    return 'Skóre: $score';
+  }
+
+  @override
+  String healthSleepScoreByEndurain(String score) {
+    return 'Skóre: $score, vypočítal Endurain';
+  }
+
+  @override
+  String get healthStageAwake => 'Bdenie';
+
+  @override
+  String get healthStageRem => 'REM';
+
+  @override
+  String get healthStageLight => 'Ľahký';
+
+  @override
+  String get healthStageDeep => 'Hlboký';
+
+  @override
+  String healthAwakeTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ráz',
+      many: '$count razu',
+      few: '$count razy',
+      one: '$count raz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthStageChart(String start, String end) {
+    return 'Fázy spánku od $start do $end';
+  }
+
+  @override
+  String get healthDuringTheNight => 'Počas noci';
+
+  @override
+  String get healthHeartRate => 'Tepová frekvencia';
+
+  @override
+  String get healthBloodOxygen => 'Okysličenie krvi';
+
+  @override
+  String get healthBreathing => 'Dýchanie';
+
+  @override
+  String get healthHrvRmssd => 'HRV (rMSSD)';
+
+  @override
+  String get healthHrvSdnn => 'HRV (SDNN)';
+
+  @override
+  String healthLowToHigh(String low, String high) {
+    return '$low až $high';
+  }
+
+  @override
+  String healthLowestValue(String value) {
+    return 'Najnižšia hodnota: $value';
+  }
+
+  @override
+  String get healthHrvBalanced => 'Vyvážené';
+
+  @override
+  String get healthHrvUnbalanced => 'Nevyvážené';
+
+  @override
+  String get healthHrvLow => 'Nízke';
+
+  @override
+  String get healthHrvPoor => 'Slabé';
+
+  @override
+  String get healthFastInProgress => 'Prebieha pôst';
+
+  @override
+  String healthFastStarted(String time) {
+    return 'Začiatok: $time';
+  }
+
+  @override
+  String healthFastReachesTarget(String time) {
+    return 'Cieľ dosiahnete: $time';
+  }
+
+  @override
+  String get healthFastTargetReached => 'Cieľ dosiahnutý';
+
+  @override
+  String get healthFastTotal => 'Pôsty';
+
+  @override
+  String get healthFastStreak => 'Aktuálna séria';
+
+  @override
+  String get healthFastLongestStreak => 'Najdlhšia séria';
+
+  @override
+  String get healthFastAverage => 'Priemerné trvanie';
+
+  @override
+  String get healthFastTime => 'Celkový čas';
+
+  @override
+  String get healthFastCompletion => 'Dokončené';
+
+  @override
+  String healthDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dní',
+      many: '$count dňa',
+      few: '$count dni',
+      one: '$count deň',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthFastOneMealADay => 'Jedno jedlo denne';
+
+  @override
+  String get healthFastCustom => 'Vlastné';
+
+  @override
+  String get healthFastStatusInProgress => 'Prebieha';
+
+  @override
+  String get healthFastStatusCompleted => 'Dokončené';
+
+  @override
+  String get healthFastStatusBroken => 'Prerušené';
+
+  @override
+  String get healthFastStatusCancelled => 'Zrušené';
+
+  @override
+  String get healthFastsEmpty => 'Zatiaľ žiadne pôsty';
+
+  @override
+  String healthBristolType(String type) {
+    return 'Bristolský typ $type';
+  }
+
+  @override
+  String get healthStoolBrown => 'Hnedá';
+
+  @override
+  String get healthStoolDarkBrown => 'Tmavohnedá';
+
+  @override
+  String get healthStoolLightBrown => 'Svetlohnedá';
+
+  @override
+  String get healthStoolYellow => 'Žltá';
+
+  @override
+  String get healthStoolGreen => 'Zelená';
+
+  @override
+  String get healthStoolBlack => 'Čierna';
+
+  @override
+  String get healthStoolRed => 'Červená';
+
+  @override
+  String get healthStoolWhite => 'Biela';
+
+  @override
   String get sensorsTitle => 'Senzory';
 
   @override
@@ -1811,6 +2254,26 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String unitFluidOunce(String value) {
     return '$value fl oz';
+  }
+
+  @override
+  String unitMilliseconds(String value) {
+    return '$value ms';
+  }
+
+  @override
+  String unitDegreeCelsius(String value) {
+    return '$value °C';
+  }
+
+  @override
+  String unitDegreeFahrenheit(String value) {
+    return '$value °F';
+  }
+
+  @override
+  String unitPerMinute(String value) {
+    return '$value/min';
   }
 
   @override

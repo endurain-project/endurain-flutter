@@ -15,6 +15,7 @@ const _allowedImports = <String, Map<String, Set<String>>>{
   'auth': {},
   'sensors': {},
   'activity': {},
+  'health_records': {},
   // An imported workout becomes a local activity.
   'health': {
     'activity': {
