@@ -86,18 +86,23 @@ void main() {
   });
 
   test('a day left behind does not show up late', () async {
-    server.answers['GET /health/steps/days'] = (http.Request request) =>
-        request.url.queryParameters['start_date'] == '2026-12-29'
-        ? pageJson([
-            dayJson('2026-12-29', [own()]),
-          ])
-        : pageJson([]);
+    final asked = Completer<void>();
+    final answer = Completer<void>();
+    server.answers['GET /health/steps/days'] = (http.Request request) async {
+      if (request.url.queryParameters['start_date'] != '2026-12-29') {
+        return pageJson([]);
+      }
+      asked.complete();
+      await answer.future;
+      return pageJson([
+        dayJson('2026-12-29', [own()]),
+      ]);
+    };
     final controller = create();
-    final gate = server.gate = Completer<void>();
     final first = controller.load();
-    server.gate = null;
+    await asked.future;
     await controller.setDay(CalendarDay(2026, 12, 20));
-    gate.complete();
+    answer.complete();
     await first;
 
     expect(controller.day, CalendarDay(2026, 12, 20));
@@ -176,6 +181,26 @@ void main() {
 
     expect(server.writes, ['DELETE /health/steps/imported']);
     expect(controller.records.single.id, 'own');
+  });
+
+  test('a sheet closed during a delete reads nothing any more', () async {
+    answerWith([own()]);
+    final controller = create();
+    await controller.load();
+    final asked = Completer<void>();
+    final answer = Completer<void>();
+    server.answers['DELETE /health/steps/own'] = (_) async {
+      asked.complete();
+      await answer.future;
+      return http.Response('', 204);
+    };
+    final deleting = controller.delete(controller.ownEntry!);
+    await asked.future;
+    controller.dispose();
+    answer.complete();
+    await deleting;
+
+    expect(server.log.last, 'DELETE /health/steps/own');
   });
 
   test('a refused delete says so and keeps the records', () async {

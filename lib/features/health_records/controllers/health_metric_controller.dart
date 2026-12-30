@@ -98,6 +98,7 @@ class HealthMetricController<T> extends SafeNotifier {
 
   /// Reads everything again. Never throws: a failure is told by [error].
   Future<void> load() async {
+    if (isDisposed) return;
     final generation = ++_generation;
     _isLoading = true;
     _isLoadingMore = false;
@@ -117,7 +118,7 @@ class HealthMetricController<T> extends SafeNotifier {
         _sources.sources().then((read) => sources = read),
         _repository.detailDays().then((read) => detailDays = read),
       ]);
-      if (generation != _generation) return;
+      if (isDisposed || generation != _generation) return;
       _series = series;
       _targets = targets;
       _entries = page.items;
@@ -130,7 +131,7 @@ class HealthMetricController<T> extends SafeNotifier {
         fallback: AppErrorCode.healthRecordsLoadFailed,
       );
     }
-    if (generation != _generation) return;
+    if (isDisposed || generation != _generation) return;
     _error = error;
     _isLoading = false;
     notify();
@@ -145,11 +146,11 @@ class HealthMetricController<T> extends SafeNotifier {
     notify();
     try {
       final result = await _readPage(from: firstDay, page: page);
-      if (generation != _generation) return;
+      if (isDisposed || generation != _generation) return;
       _entries = [..._entries, ...result.items];
       _nextPage = result.next;
     } finally {
-      if (generation == _generation) {
+      if (!isDisposed && generation == _generation) {
         _isLoadingMore = false;
         notify();
       }

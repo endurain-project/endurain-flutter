@@ -127,13 +127,17 @@ class _SleepSheetState extends State<SleepSheet> with OwnedControllers {
     null => null,
   };
 
-  /// The last such time before the end, which may be the evening before.
+  /// The last such time before the end, which may be the evening before. The
+  /// clock may have been put back in between, so the instants decide.
   DateTime? get _startClock {
     final start = _start.picked;
     final end = _endClock;
     if (start == null || end == null) return null;
     final sameDay = _clock(start);
-    return sameDay.isBefore(end) ? sameDay : _clock(start, days: -1);
+    final clock = NightClock.of(_own);
+    return clock.startInstant(sameDay).isBefore(clock.endInstant(end))
+        ? sameDay
+        : _clock(start, days: -1);
   }
 
   DateTime? get _startInstant => switch (_startClock) {
@@ -152,6 +156,16 @@ class _SleepSheetState extends State<SleepSheet> with OwnedControllers {
     final end = _endInstant;
     return start == null || end == null
         ? null
+        : end.difference(start).inSeconds;
+  }
+
+  /// The span as the server will have it, which keeps the seconds of times that
+  /// do not change.
+  int? get _savedSpan {
+    final start = _own?.startedAt;
+    final end = _own?.endedAt;
+    return start == null || end == null || _start.isChanged || _end.isChanged
+        ? _span
         : end.difference(start).inSeconds;
   }
 
@@ -217,14 +231,15 @@ class _SleepSheetState extends State<SleepSheet> with OwnedControllers {
         : null;
   }
 
-  String? _checkAsleep(AppLocalizations l10n, int seconds) {
-    final span = _span;
+  String? _checkAsleep(AppLocalizations l10n) {
+    final seconds = _asleep.savedSeconds ?? 0;
+    final span = _savedSpan;
     if (span != null && seconds > span + _toleranceSeconds) {
       return l10n.healthSleepTooLong;
     }
     final stages = [
       for (final MapEntry(key: stage, value: input) in _stages.entries)
-        if (stage != SleepStageType.awake) input.value ?? 0,
+        if (stage != SleepStageType.awake) input.savedSeconds ?? 0,
     ].fold(0, (sum, stage) => sum + stage);
     return stages > seconds + _toleranceSeconds
         ? l10n.healthStagesTooLong
@@ -253,7 +268,7 @@ class _SleepSheetState extends State<SleepSheet> with OwnedControllers {
             label: l10n.healthTimeAsleep,
             longest: _longest,
             isRequired: true,
-            check: (seconds) => _checkAsleep(l10n, seconds),
+            check: () => _checkAsleep(l10n),
           ),
           HealthNumberField(
             input: _restingHeartRate,

@@ -148,6 +148,7 @@ class _SleepStagePainter extends CustomPainter {
         rowHeight * SleepStageType.values.length + UIConstants.paddingSmall;
     var free = left;
     for (final (index, time) in times.indexed) {
+      if (time.width > width) continue;
       final at = (left + width * index / timeLabels - time.width / 2)
           .clamp(left, size.width - time.width)
           .toDouble();

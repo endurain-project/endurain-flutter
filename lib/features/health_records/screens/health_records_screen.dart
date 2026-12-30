@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/models/server_version.dart';
+import 'package:endurain/features/health_records/controllers/health_controllers.dart';
 import 'package:endurain/features/health_records/controllers/health_overview_controller.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/models/health_overview.dart';
-import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/screens/bowel_movements_screen.dart';
 import 'package:endurain/features/health_records/screens/fasting_screen.dart';
 import 'package:endurain/features/health_records/screens/health_metric_screen.dart';
@@ -28,8 +28,7 @@ import 'package:material_ui/material_ui.dart';
 class HealthRecordsScreen extends StatefulWidget {
   const HealthRecordsScreen({
     super.key,
-    required this.createController,
-    required this.repositories,
+    required this.controllers,
     required this.isGuest,
     this.onSignIn,
     this.unsupportedServerVersion,
@@ -37,10 +36,8 @@ class HealthRecordsScreen extends StatefulWidget {
     this.importButton,
   });
 
-  final HealthOverviewController Function() createController;
-
-  /// What the pages and sheets read from and write to.
-  final HealthRepositories repositories;
+  /// Builds the controllers of the tab and of the pages and sheets it opens.
+  final HealthControllers controllers;
 
   /// Whether no server is signed in.
   final bool isGuest;
@@ -66,7 +63,7 @@ class HealthRecordsScreen extends StatefulWidget {
 class _HealthRecordsScreenState extends State<HealthRecordsScreen>
     with OwnedControllers, ReloadWhenShown {
   late final HealthOverviewController _controller;
-  late final HealthSheets _sheets = HealthSheets(widget.repositories);
+  late final HealthSheets _sheets = HealthSheets(widget.controllers);
 
   /// The metric shown beside the cards when there is room for both. Null
   /// shows the first card's.
@@ -84,7 +81,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen>
     super.initState();
     _controller = registerController(
       null,
-      widget.createController,
+      widget.controllers.overview,
       onChanged: _loadIfForgotten,
     );
   }
@@ -100,7 +97,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen>
   }
 
   @override
-  Listenable get changes => widget.repositories.changes;
+  Listenable get changes => widget.controllers.changes;
 
   @override
   Future<void> reload() async {
@@ -123,18 +120,18 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen>
       switch (metric) {
         HealthMetric.fasting => FastingScreen(
           key: ValueKey(metric),
-          repositories: widget.repositories,
+          controllers: widget.controllers,
           embedded: embedded,
         ),
         HealthMetric.bowelMovements => BowelMovementsScreen(
           key: ValueKey(metric),
-          repositories: widget.repositories,
+          controllers: widget.controllers,
           embedded: embedded,
         ),
         _ => HealthMetricScreen(
           key: ValueKey(metric),
           metric: metric,
-          repositories: widget.repositories,
+          controllers: widget.controllers,
           embedded: embedded,
         ),
       };
@@ -298,7 +295,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen>
                   ? (metric) => unawaited(
                       pushHealthPage(
                         context,
-                        widget.repositories,
+                        widget.controllers,
                         (_) => _metricScreen(metric),
                       ),
                     )
@@ -312,7 +309,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen>
                   title: AppLocalizations.of(context)!.healthSources,
                   subtitle: AppLocalizations.of(context)!.healthSourcesSubtitle,
                   onTap: () =>
-                      HealthSourcesScreen.open(context, widget.repositories),
+                      HealthSourcesScreen.open(context, widget.controllers),
                 ),
               ],
             ),

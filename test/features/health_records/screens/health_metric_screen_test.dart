@@ -22,14 +22,15 @@ void main() {
   final l10n = AppLocalizationsEn();
   late FakeHealthServer server;
 
+  DateTime now() => DateTime(2026, 12, 29, 9, 41);
+
   setUp(() async {
     PlatformUtils.debugIsApplePlatformOverride = false;
     useDeviceLocale(metricDeviceLocale);
     server = await FakeHealthServer.start();
+    server.now = now;
   });
   tearDown(PlatformUtils.debugResetOverrides);
-
-  DateTime now() => DateTime(2026, 12, 29, 9, 41);
 
   Future<void> open(WidgetTester tester, HealthMetric metric) async {
     tester.view.physicalSize = const Size(400, 1600);
@@ -40,7 +41,7 @@ void main() {
         title: 'Test',
         home: HealthMetricScreen(
           metric: metric,
-          repositories: server.repositories,
+          controllers: server.controllers,
           now: now,
         ),
       ),
@@ -163,7 +164,11 @@ void main() {
     });
     server.answers['GET /health/weight/days'] = pageJson([
       dayJson('2026-12-28', [
-        recordJson({'weight_kg': 70.4, 'bmi': 22.47, 'body_fat_percent': 17.8}),
+        recordJson({
+          'weight_kg': 70.4,
+          'bmi': 22.47,
+          'body_fat_percent': 17.8,
+        }, day: '2026-12-28'),
       ]),
     ]);
     await open(tester, HealthMetric.weight);
@@ -173,6 +178,35 @@ void main() {
     expect(find.text('\u22121.7 kg'), findsOne);
     expect(find.text('22.5'), findsOne);
     expect(find.text('17.8%'), findsOne);
+  });
+
+  group('weight over weeks', () {
+    setUp(
+      () => server.answers['GET /health/weight/chart'] = chartJson({
+        '2026-12-14': 72.1,
+        '2026-12-21': 71.3,
+      }, bucket: 'week'),
+    );
+
+    testWidgets('still names the latest one', (tester) async {
+      server.answers['GET /health/weight/days'] = pageJson([
+        dayJson('2026-12-28', [
+          recordJson({'weight_kg': 70.4}, day: '2026-12-28'),
+        ]),
+      ]);
+      await open(tester, HealthMetric.weight);
+
+      expect(find.text(l10n.healthLatest('Yesterday')), findsOne);
+      // Below the chart too, in its day.
+      expect(find.text('70.4 kg'), findsNWidgets(2));
+    });
+
+    testWidgets('is their average without a record', (tester) async {
+      await open(tester, HealthMetric.weight);
+
+      expect(find.text('71.7 kg'), findsOne);
+      expect(find.textContaining('Latest'), findsNothing);
+    });
   });
 
   testWidgets('a range without data says so and keeps the other ranges', (
@@ -261,7 +295,7 @@ void main() {
     await tester.pumpWidget(
       AdaptiveApp(
         title: 'Test',
-        home: BowelMovementsScreen(repositories: server.repositories, now: now),
+        home: BowelMovementsScreen(controllers: server.controllers, now: now),
       ),
     );
     await tester.pumpAndSettle();

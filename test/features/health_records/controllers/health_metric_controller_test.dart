@@ -7,6 +7,7 @@ import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/models/health_range.dart';
 import 'package:endurain/features/health_records/models/health_record.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 
 import '../fake_health_server.dart';
 import '../health_records_json.dart';
@@ -118,14 +119,20 @@ void main() {
     ], next: 2);
     final controller = create();
     await controller.load();
-    final gate = server.gate = Completer<void>();
+    final asked = Completer<void>();
+    final answer = Completer<void>();
+    server.answers['GET /health/steps/days'] = (http.Request request) async {
+      if (request.url.queryParameters['page_number'] == '2') {
+        asked.complete();
+        await answer.future;
+      }
+      return pageJson([stepsDay('2026-12-28', 1)]);
+    };
     final more = controller.loadMore();
-    final change = controller.setRange(HealthRange.month);
-    server.answers['GET /health/steps/days'] = pageJson([
-      stepsDay('2026-12-28', 1),
-    ]);
-    gate.complete();
-    await Future.wait([more, change]);
+    await asked.future;
+    await controller.setRange(HealthRange.month);
+    answer.complete();
+    await more;
 
     expect(controller.entries, hasLength(1));
     expect(controller.isLoadingMore, isFalse);

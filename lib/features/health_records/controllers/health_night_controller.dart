@@ -40,6 +40,7 @@ class HealthNightController extends SafeNotifier {
 
   /// Reads the night whole. Never throws: a failure is told by [error].
   Future<void> load() async {
+    if (isDisposed) return;
     final generation = ++_generation;
     _isLoading = true;
     _error = null;
@@ -54,7 +55,7 @@ class HealthNightController extends SafeNotifier {
             .day(HealthMetric.sleep, _night.day)
             .then((read) => day = read),
       ]);
-      if (generation != _generation) return;
+      if (isDisposed || generation != _generation) return;
       _night = night;
       _otherSources = (day?.records ?? const [])
           .where((record) => record.id != night.id)
@@ -65,7 +66,7 @@ class HealthNightController extends SafeNotifier {
         fallback: AppErrorCode.healthRecordsLoadFailed,
       );
     }
-    if (generation != _generation) return;
+    if (isDisposed || generation != _generation) return;
     _error = error;
     _isLoading = false;
     notify();

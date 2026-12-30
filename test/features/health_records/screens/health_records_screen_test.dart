@@ -1,12 +1,10 @@
 import 'package:endurain/core/models/server_version.dart';
 import 'package:endurain/core/utils/platform_utils.dart';
-import 'package:endurain/features/health_records/controllers/health_overview_controller.dart';
 import 'package:endurain/features/health_records/screens/fasting_screen.dart';
 import 'package:endurain/features/health_records/screens/health_metric_screen.dart';
 import 'package:endurain/features/health_records/screens/health_night_screen.dart';
 import 'package:endurain/features/health_records/screens/health_records_screen.dart';
 import 'package:endurain/features/health_records/screens/health_sources_screen.dart';
-import 'package:endurain/features/health_records/services/health_overview_service.dart';
 import 'package:endurain/features/health_records/widgets/health_card.dart';
 import 'package:endurain/features/health_records/widgets/health_progress_bar.dart';
 import 'package:endurain/features/health_records/widgets/health_sparkline.dart';
@@ -22,13 +20,12 @@ import '../health_records_json.dart';
 void main() {
   final l10n = AppLocalizationsEn();
   late FakeHealthServer server;
-  late ValueNotifier<int> connection;
 
   setUp(() async {
     PlatformUtils.debugIsApplePlatformOverride = false;
     useDeviceLocale(metricDeviceLocale);
     server = await FakeHealthServer.start();
-    connection = ValueNotifier(0);
+    server.now = () => DateTime(2026, 12, 29, 9, 41);
   });
   tearDown(PlatformUtils.debugResetOverrides);
 
@@ -41,14 +38,7 @@ void main() {
   }) => AdaptiveApp(
     title: 'Test',
     home: HealthRecordsScreen(
-      createController: () => HealthOverviewController(
-        loadOverview: HealthOverviewService(
-          repository: server.records,
-          now: () => DateTime(2026, 12, 29, 9, 41),
-        ).load,
-        connectionChanges: connection,
-      ),
-      repositories: server.repositories,
+      controllers: server.controllers,
       isGuest: isGuest,
       onSignIn: onSignIn,
       unsupportedServerVersion: unsupported,
@@ -243,7 +233,7 @@ void main() {
       'only fasts', (tester) async {
     server.answers['GET /health/fasting'] = pageJson([
       fastJson(
-        start: '2026-12-29T10:00:00Z',
+        start: DateTime(2026, 12, 29, 1).toUtc().toIso8601String(),
         status: 'completed',
         duration: 57600,
       ),
@@ -422,7 +412,7 @@ void main() {
       'steps': {'steps': 12},
     });
 
-    connection.value++;
+    server.accountChanges.notifyListeners();
     await tester.pumpAndSettle();
 
     expect(find.text('6,238'), findsNothing);

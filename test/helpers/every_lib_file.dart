@@ -15,6 +15,7 @@ export 'package:endurain/app/local_data_deletion.dart';
 export 'package:endurain/app/modules/activity_module.dart';
 export 'package:endurain/app/modules/auth_module.dart';
 export 'package:endurain/app/modules/health_module.dart';
+export 'package:endurain/app/modules/health_records_controllers.dart';
 export 'package:endurain/app/modules/health_records_module.dart';
 export 'package:endurain/app/modules/sensors_module.dart';
 export 'package:endurain/app/modules/watch_module.dart';
@@ -355,6 +356,7 @@ export 'package:endurain/features/health/widgets/health_sync_imported_view.dart'
 export 'package:endurain/features/health/widgets/health_sync_inline_error.dart';
 export 'package:endurain/features/health/widgets/health_workout_row.dart';
 export 'package:endurain/features/health_records/controllers/fasting_controller.dart';
+export 'package:endurain/features/health_records/controllers/health_controllers.dart';
 export 'package:endurain/features/health_records/controllers/health_day_controller.dart';
 export 'package:endurain/features/health_records/controllers/health_entry_controller.dart';
 export 'package:endurain/features/health_records/controllers/health_metric_controller.dart';

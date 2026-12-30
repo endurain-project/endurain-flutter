@@ -112,14 +112,12 @@ class HealthDurationInput extends HealthInput {
 
   final TextEditingController hours = TextEditingController();
   final TextEditingController minutes = TextEditingController();
-  int? _storedMinutes;
+  int? _storedSeconds;
 
   /// Takes over what the server has. What the user typed stays.
   void update(int? storedSeconds) {
     final keepsTyped = isChanged;
-    _storedMinutes = storedSeconds == null
-        ? null
-        : (storedSeconds / Duration.secondsPerMinute).round();
+    _storedSeconds = storedSeconds;
     if (!keepsTyped) _show(_storedMinutes);
   }
 
@@ -139,8 +137,16 @@ class HealthDurationInput extends HealthInput {
     return (hours ?? 0) * Duration.minutesPerHour + (minutes ?? 0);
   }
 
+  int? get _storedMinutes => switch (_storedSeconds) {
+    final seconds? => (seconds / Duration.secondsPerMinute).round(),
+    null => null,
+  };
+
   @override
   bool get isChanged => _minutes != _storedMinutes;
+
+  /// The length in seconds the server will have once the changes are saved.
+  int? get savedSeconds => isChanged ? value : _storedSeconds;
 
   /// The length in seconds.
   @override

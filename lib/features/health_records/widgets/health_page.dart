@@ -1,4 +1,4 @@
-import 'package:endurain/features/health_records/repositories/health_repositories.dart';
+import 'package:endurain/features/health_records/controllers/health_controllers.dart';
 import 'package:endurain/shared/adaptive/adaptive.dart';
 import 'package:flutter/widgets.dart';
 
@@ -6,12 +6,12 @@ import 'package:flutter/widgets.dart';
 /// when that may be another one, also while its tab is not in view.
 Future<void> pushHealthPage(
   BuildContext context,
-  HealthRepositories repositories,
+  HealthControllers controllers,
   WidgetBuilder builder,
 ) => adaptivePush<void>(
   context,
   (_) => _AccountPage(
-    accountChanges: repositories.accountChanges,
+    accountChanges: controllers.accountChanges,
     child: Builder(builder: builder),
   ),
 );

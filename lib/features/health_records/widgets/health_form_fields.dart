@@ -91,7 +91,7 @@ class HealthDurationField extends StatelessWidget {
   final VoidCallback? onChanged;
 
   /// Says what is wrong with the length in the light of the other fields.
-  final String? Function(int seconds)? check;
+  final String? Function()? check;
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +149,7 @@ class HealthDurationField extends StatelessWidget {
         values.duration(longest.inSeconds),
       );
     }
-    return check?.call(seconds);
+    return check?.call();
   }
 }
 

@@ -49,7 +49,7 @@ void main() {
               label: 'open',
               onPressed: () => HealthSourcesScreen.open(
                 context,
-                server.repositories,
+                server.controllers,
                 metric: HealthMetric.water,
               ),
             ),

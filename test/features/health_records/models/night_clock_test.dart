@@ -8,16 +8,16 @@ void main() {
   SleepRecord night(Map<String, dynamic> values) =>
       SleepRecord.fromJson(nightJson(values: values));
 
+  // A phone in the zone of the night tells the same clock in its own time.
+  String wall(DateTime clock) => clock.toIso8601String().substring(0, 16);
+
   test('is the clock where the night was slept', () {
     // Nine hours ahead, and no phone runs these tests at 08:59:40.
     final clock = NightClock.of(
       night({'sleep_start_time_gmt': '2026-12-28T23:32:20Z'}),
     );
 
-    expect(
-      clock.at(DateTime.utc(2026, 12, 29, 1)),
-      DateTime.utc(2026, 12, 29, 10),
-    );
+    expect(wall(clock.at(DateTime.utc(2026, 12, 29, 1))), '2026-12-29T10:00');
     expect(
       clock.startInstant(DateTime.utc(2026, 12, 29, 8, 32)),
       DateTime.utc(2026, 12, 28, 23, 32),
@@ -35,14 +35,8 @@ void main() {
       }),
     );
 
-    expect(
-      clock.at(DateTime.utc(2026, 10, 3, 13)),
-      DateTime.utc(2026, 10, 3, 23),
-    );
-    expect(
-      clock.at(DateTime.utc(2026, 10, 3, 20)),
-      DateTime.utc(2026, 10, 4, 7),
-    );
+    expect(wall(clock.at(DateTime.utc(2026, 10, 3, 13))), '2026-10-03T23:00');
+    expect(wall(clock.at(DateTime.utc(2026, 10, 3, 20))), '2026-10-04T07:00');
     expect(
       clock.startInstant(DateTime.utc(2026, 10, 3, 22, 30)),
       DateTime.utc(2026, 10, 3, 12, 30),
@@ -50,6 +44,16 @@ void main() {
     expect(
       clock.endInstant(DateTime.utc(2026, 10, 4, 6)),
       DateTime.utc(2026, 10, 3, 19),
+    );
+    // Both before the clock changed.
+    expect(
+      clock.endInstant(DateTime.utc(2026, 10, 4, 1)),
+      DateTime.utc(2026, 10, 3, 15),
+    );
+    // And both after it.
+    expect(
+      clock.startInstant(DateTime.utc(2026, 10, 4, 5)),
+      DateTime.utc(2026, 10, 3, 18),
     );
   });
 

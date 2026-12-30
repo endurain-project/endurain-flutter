@@ -134,8 +134,7 @@ class AppScreens {
       builder: (context, _) {
         final status = dailyImport.status.value;
         return HealthRecordsScreen(
-          createController: healthRecords.createOverviewController,
-          repositories: healthRecords.repositories,
+          controllers: healthRecords.controllers,
           isGuest: isGuest,
           onSignIn: onSignIn,
           unsupportedServerVersion: compatibility.unsupportedVersion,

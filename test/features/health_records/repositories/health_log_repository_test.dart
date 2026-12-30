@@ -1,4 +1,5 @@
 import 'package:endurain/core/models/app_exception.dart';
+import 'package:endurain/features/health_records/models/bowel_movement.dart';
 import 'package:endurain/features/health_records/models/fasting_session.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/models/health_record.dart';
@@ -85,6 +86,42 @@ void main() {
     await log.create(HealthMetric.steps, values);
 
     expect(key(server.requests.last), isNot(key(server.requests.first)));
+  });
+
+  test('deleting another entry leaves the key of what was sent', () async {
+    server.answers['POST /health/poop'] = <String, Object?>{};
+    server.answers['POST /health/steps'] = <String, Object?>{};
+    const movement = {'date_time': '2026-12-29T07:37:00.250Z'};
+    const day = {'date': '2026-12-29', 'steps': 10};
+    server.failingWith = 502;
+    for (final (metric, values) in [
+      (HealthMetric.bowelMovements, movement),
+      (HealthMetric.steps, day),
+    ]) {
+      await expectLater(
+        log.create(metric, values),
+        throwsA(isA<AppException>()),
+      );
+    }
+    server.failingWith = null;
+    final [movementKey, dayKey] = server.requests.map(key).toList();
+    server.answers['DELETE /health/poop/poop-1'] = http.Response('', 204);
+    server.answers['DELETE /health/steps/record-1'] = http.Response('', 204);
+
+    BowelMovement at(String time) =>
+        BowelMovement.fromJson(bowelMovementJson(at: time));
+    await log.delete(HealthMetric.bowelMovements, at('2026-12-28T07:37:00Z'));
+    // What another source says of the day.
+    await log.delete(
+      HealthMetric.steps,
+      StepsRecord.fromJson(recordJson({'steps': 10})),
+    );
+    await log.create(HealthMetric.steps, day);
+    expect(key(server.requests.last), dayKey);
+
+    await log.delete(HealthMetric.bowelMovements, at('2026-12-29T07:37:00Z'));
+    await log.create(HealthMetric.bowelMovements, movement);
+    expect(key(server.requests.last), isNot(movementKey));
   });
 
   test('a request the server refused gets a new key', () async {

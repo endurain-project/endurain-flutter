@@ -35,6 +35,7 @@ class HealthOverviewController extends SafeNotifier {
 
   /// Reads everything again. Never throws: a failure is told by [error].
   Future<void> load() async {
+    if (isDisposed) return;
     final generation = ++_generation;
     _isLoading = true;
     notify();
@@ -48,7 +49,7 @@ class HealthOverviewController extends SafeNotifier {
         fallback: AppErrorCode.healthRecordsLoadFailed,
       );
     }
-    if (generation != _generation) return;
+    if (isDisposed || generation != _generation) return;
     _overview = overview ?? _overview;
     _error = error;
     _isLoading = false;

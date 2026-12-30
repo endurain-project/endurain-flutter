@@ -55,8 +55,10 @@ class HealthEntryController<T extends HealthEntry> extends SafeNotifier {
       await write();
     } on AppException catch (error) {
       if (error.code != AppErrorCode.healthEntryChanged) rethrow;
+      if (isDisposed) rethrow;
       try {
-        _entry = await _read(entry.id);
+        final read = await _read(entry.id);
+        if (!isDisposed) _entry = read;
         notify();
       } on AppException {
         // It is gone, or cannot be read. The refusal says what matters.

@@ -1,11 +1,10 @@
 import 'dart:async';
 
 import 'package:endurain/core/utils/health_day_labels.dart';
+import 'package:endurain/features/health_records/controllers/health_controllers.dart';
 import 'package:endurain/features/health_records/controllers/health_metric_controller.dart';
-import 'package:endurain/features/health_records/controllers/health_night_controller.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/models/health_record.dart';
-import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/screens/health_night_screen.dart';
 import 'package:endurain/features/health_records/screens/health_sources_screen.dart';
 import 'package:endurain/features/health_records/widgets/health_day_tile.dart';
@@ -28,13 +27,13 @@ class HealthMetricScreen extends StatefulWidget {
   const HealthMetricScreen({
     super.key,
     required this.metric,
-    required this.repositories,
+    required this.controllers,
     this.embedded = false,
     this.now = DateTime.now,
   });
 
   final HealthMetric metric;
-  final HealthRepositories repositories;
+  final HealthControllers controllers;
 
   /// Whether the screen is shown beside the Health tab.
   final bool embedded;
@@ -48,7 +47,7 @@ class _HealthMetricScreenState extends State<HealthMetricScreen>
     with OwnedControllers, ReloadWhenShown {
   late final HealthMetricController<HealthDay<HealthRecord>> _controller;
   late final HealthSheets _sheets = HealthSheets(
-    widget.repositories,
+    widget.controllers,
     now: widget.now,
   );
 
@@ -57,22 +56,12 @@ class _HealthMetricScreenState extends State<HealthMetricScreen>
     super.initState();
     _controller = registerController(
       null,
-      () => HealthMetricController(
-        metric: widget.metric,
-        repository: widget.repositories.records,
-        sources: widget.repositories.sources,
-        readPage: ({from, page = 1}) => widget.repositories.records.days(
-          widget.metric,
-          from: from,
-          page: page,
-        ),
-        now: widget.now,
-      ),
+      () => widget.controllers.metric(widget.metric),
     );
   }
 
   @override
-  Listenable get changes => widget.repositories.changes;
+  Listenable get changes => widget.controllers.changes;
 
   @override
   Future<void> reload() => _controller.load();
@@ -90,7 +79,7 @@ class _HealthMetricScreenState extends State<HealthMetricScreen>
         day.day,
         onOrderSources: () => HealthSourcesScreen.open(
           context,
-          widget.repositories,
+          widget.controllers,
           metric: widget.metric,
         ),
       ),
@@ -101,16 +90,13 @@ class _HealthMetricScreenState extends State<HealthMetricScreen>
     unawaited(
       pushHealthPage(
         context,
-        widget.repositories,
+        widget.controllers,
         (context) => HealthNightScreen(
-          repositories: widget.repositories,
+          controllers: widget.controllers,
           source: _controller.source(night.sourceId),
           now: widget.now,
-          createController: () => HealthNightController(
-            night: night,
-            otherSources: otherSources,
-            repository: widget.repositories.records,
-          ),
+          createController: () =>
+              widget.controllers.night(night, otherSources: otherSources),
         ),
       ),
     );

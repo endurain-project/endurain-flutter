@@ -5,10 +5,10 @@ import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/models/app_exception.dart';
 import 'package:endurain/core/utils/date_time_formatting.dart';
 import 'package:endurain/core/utils/dialog_utils.dart';
+import 'package:endurain/features/health_records/controllers/health_controllers.dart';
 import 'package:endurain/features/health_records/controllers/health_sources_controller.dart';
 import 'package:endurain/features/health_records/models/health_data_source.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
-import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/widgets/health_load_state.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_label.dart';
 import 'package:endurain/features/health_records/widgets/health_page.dart';
@@ -30,16 +30,13 @@ class HealthSourcesScreen extends StatefulWidget {
   /// Opens the page with the order of [metric], for one that has an order.
   static Future<void> open(
     BuildContext context,
-    HealthRepositories repositories, {
+    HealthControllers controllers, {
     HealthMetric metric = HealthMetric.steps,
   }) => pushHealthPage(
     context,
-    repositories,
+    controllers,
     (_) => HealthSourcesScreen(
-      createController: () => HealthSourcesController(
-        repository: repositories.sources,
-        metric: metric,
-      ),
+      createController: () => controllers.sources(metric),
     ),
   );
 

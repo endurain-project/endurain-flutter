@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:endurain/app/modules/health_records_controllers.dart';
 import 'package:endurain/core/network/api_client.dart';
+import 'package:endurain/features/health_records/controllers/health_controllers.dart';
 import 'package:endurain/features/health_records/repositories/health_log_repository.dart';
 import 'package:endurain/features/health_records/repositories/health_records_changes.dart';
 import 'package:endurain/features/health_records/repositories/health_records_repository.dart';
@@ -30,25 +32,35 @@ class FakeHealthServer {
       HealthRecordsRepository(apiClient: api);
   HealthSourcesRepository get sources => repositories.sources;
 
-  /// Everything the screens take. One of it is kept, as the app does.
+  /// What the clocks of [controllers] read.
+  DateTime Function() now = DateTime.now;
+
+  /// Everything the screens take, wired as the app does.
+  late final HealthControllers controllers = HealthRecordsControllers(
+    repositories: repositories,
+    changes: changes,
+    accountChanges: accountChanges,
+    now: () => now(),
+  );
+
   late final HealthRepositories repositories = HealthRepositories(
     records: records,
-    sources: HealthSourcesRepository(apiClient: api, changes: _changes),
-    log: HealthLogRepository(apiClient: api, changes: _changes),
-    changes: _changes,
-    accountChanges: accountChanges,
+    sources: HealthSourcesRepository(apiClient: api, changes: changes),
+    log: HealthLogRepository(apiClient: api, changes: changes),
   );
 
   /// Notified when another account signs in.
   final ChangeNotifier accountChanges = ChangeNotifier();
 
-  final HealthRecordsChanges _changes = HealthRecordsChanges();
+  /// Notified when a health record was changed.
+  final HealthRecordsChanges changes = HealthRecordsChanges();
 
   /// Every request, oldest first.
   final List<http.Request> requests = [];
 
   /// The answer of `METHOD /path`, below `/api/v1`, without the query. A
-  /// function gets the request, for an answer that depends on it.
+  /// function gets the request, for an answer that depends on it or that has
+  /// to wait.
   final Map<String, Object?> answers = {
     'GET /health/stats/daily': dashboardJson(),
     'GET /health/targets': targetsJson(),
@@ -120,7 +132,7 @@ class FakeHealthServer {
     final answer = answers[key];
     if (answer is http.Response) return answer;
     if (answer is Object? Function(http.Request)) {
-      final made = answer(request);
+      final made = await Future.value(answer(request));
       return made is http.Response ? made : jsonResponse(made);
     }
     return jsonResponse(answer);

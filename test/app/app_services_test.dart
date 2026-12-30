@@ -63,7 +63,7 @@ void main() {
     test('changes to the health data reach the health screens', () {
       final healthRecords = AppServices().healthRecords;
       var changes = 0;
-      healthRecords.repositories.changes.addListener(() => changes++);
+      healthRecords.controllers.changes.addListener(() => changes++);
 
       healthRecords.announceChanges();
 

@@ -69,9 +69,12 @@ void main() {
 
     test('is asked of the server once', () async {
       server.gate = Completer();
-      final ending = controller.end(FastingStatus.completed);
+      final ending = controller.end(
+        controller.active!,
+        FastingStatus.completed,
+      );
       expect(controller.isEnding, isTrue);
-      await controller.end(FastingStatus.completed);
+      await controller.end(controller.active!, FastingStatus.completed);
       server.gate!.complete();
       await ending;
 
@@ -81,10 +84,21 @@ void main() {
       expect([for (final fast in controller.sessions) fast.id], ['fast-0']);
     });
 
+    test('leaves one that began meanwhile', () async {
+      final asked = controller.active!;
+      server.answers['GET /health/fasting/active'] = fastJson(id: 'fast-2');
+      await controller.load();
+
+      await controller.end(asked, FastingStatus.broken);
+
+      expect(server.writes, ['POST /health/fasting/fast-1/complete']);
+      expect(controller.active!.id, 'fast-2');
+    });
+
     test('can be tried again after a failure', () async {
       server.failingWith = 500;
       await expectLater(
-        controller.end(FastingStatus.completed),
+        controller.end(controller.active!, FastingStatus.completed),
         throwsA(isA<AppException>()),
       );
 

@@ -69,6 +69,7 @@ class HealthDayController extends SafeNotifier {
 
   /// Reads the day. Never throws: a failure is told by [error].
   Future<void> load() async {
+    if (isDisposed) return;
     final generation = ++_generation;
     _error = null;
     notify();
@@ -82,7 +83,7 @@ class HealthDayController extends SafeNotifier {
         _repositories.sources.sources().then((read) => sources = read),
         _repositories.records.detailDays().then((days) => detailDays = days),
       ]);
-      if (generation != _generation) return;
+      if (isDisposed || generation != _generation) return;
       _records = read?.records ?? const [];
       _sourcesById = {for (final source in sources) source.id: source};
       _detailDays = detailDays;
@@ -93,7 +94,7 @@ class HealthDayController extends SafeNotifier {
         fallback: AppErrorCode.healthRecordsLoadFailed,
       );
     }
-    if (generation != _generation) return;
+    if (isDisposed || generation != _generation) return;
     _error = error;
     notify();
   }

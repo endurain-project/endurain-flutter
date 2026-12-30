@@ -1,12 +1,12 @@
 import 'package:endurain/core/constants/ui_constants.dart';
 import 'package:endurain/core/models/calendar_day.dart';
 import 'package:endurain/core/utils/health_day_labels.dart';
+import 'package:endurain/features/health_records/controllers/health_controllers.dart';
 import 'package:endurain/features/health_records/controllers/health_night_controller.dart';
 import 'package:endurain/features/health_records/models/health_data_source.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
 import 'package:endurain/features/health_records/models/health_record.dart';
 import 'package:endurain/features/health_records/models/night_clock.dart';
-import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/screens/health_sources_screen.dart';
 import 'package:endurain/features/health_records/widgets/health_load_state.dart';
 import 'package:endurain/features/health_records/widgets/health_night_measurements.dart';
@@ -30,13 +30,13 @@ class HealthNightScreen extends StatefulWidget {
   const HealthNightScreen({
     super.key,
     required this.createController,
-    required this.repositories,
+    required this.controllers,
     this.source,
     this.now = DateTime.now,
   });
 
   final HealthNightController Function() createController;
-  final HealthRepositories repositories;
+  final HealthControllers controllers;
 
   /// Where the night comes from, or `null` when that is not known.
   final HealthDataSource? source;
@@ -58,7 +58,7 @@ class _HealthNightScreenState extends State<HealthNightScreen>
   }
 
   @override
-  Listenable get changes => widget.repositories.changes;
+  Listenable get changes => widget.controllers.changes;
 
   @override
   Future<void> reload() async {
@@ -79,13 +79,13 @@ class _HealthNightScreenState extends State<HealthNightScreen>
   /// Shows the records of the night, where it can be changed and deleted.
   Future<void> _openSources() async {
     _showsSources = true;
-    await HealthSheets(widget.repositories, now: widget.now).showDay(
+    await HealthSheets(widget.controllers, now: widget.now).showDay(
       context,
       HealthMetric.sleep,
       _controller.night.day,
       onOrderSources: () => HealthSourcesScreen.open(
         context,
-        widget.repositories,
+        widget.controllers,
         metric: HealthMetric.sleep,
       ),
     );

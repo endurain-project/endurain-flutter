@@ -48,6 +48,7 @@ class FastingController extends SafeNotifier {
 
   /// Reads everything again. Never throws: a failure is told by [error].
   Future<void> load() async {
+    if (isDisposed) return;
     final generation = ++_generation;
     _isLoading = true;
     _isLoadingMore = false;
@@ -64,7 +65,7 @@ class FastingController extends SafeNotifier {
         _repositories.records.targets().then((read) => targets = read),
         _repositories.records.fasts().then((read) => page = read),
       ]);
-      if (generation != _generation) return;
+      if (isDisposed || generation != _generation) return;
       _active = active;
       _stats = stats;
       _targets = targets;
@@ -76,27 +77,27 @@ class FastingController extends SafeNotifier {
         fallback: AppErrorCode.healthRecordsLoadFailed,
       );
     }
-    if (generation != _generation) return;
+    if (isDisposed || generation != _generation) return;
     _error = error;
     _isLoading = false;
     notify();
   }
 
-  /// Ends the fast in progress now, with [status]. Throws when the server
-  /// refuses it, after reading everything again when the fast was changed
-  /// since.
-  Future<void> end(FastingStatus status) async {
-    final active = _active;
-    if (active == null || _isEnding) return;
+  /// Ends [fast], which was in progress, now and with [status]. Throws when the
+  /// server refuses it, after reading everything again when the fast was
+  /// changed since.
+  Future<void> end(FastingSession fast, FastingStatus status) async {
+    if (_isEnding) return;
     _isEnding = true;
     notify();
     try {
-      await _repositories.log.endFast(active, status, endedAt: _now());
+      await _repositories.log.endFast(fast, status, endedAt: _now());
       // What it became is read again after every change.
-      _active = null;
+      if (isDisposed) return;
+      if (_active?.id == fast.id) _active = null;
       _sessions = [
         for (final session in _sessions)
-          if (session.id != active.id) session,
+          if (session.id != fast.id) session,
       ];
     } on AppException catch (error) {
       if (error.code == AppErrorCode.healthEntryChanged) await load();
@@ -116,11 +117,11 @@ class FastingController extends SafeNotifier {
     notify();
     try {
       final result = await _repositories.records.fasts(page: page);
-      if (generation != _generation) return;
+      if (isDisposed || generation != _generation) return;
       _sessions = [..._sessions, ...result.items];
       _nextPage = result.next;
     } finally {
-      if (generation == _generation) {
+      if (!isDisposed && generation == _generation) {
         _isLoadingMore = false;
         notify();
       }

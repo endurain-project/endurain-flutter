@@ -17,6 +17,7 @@ void main() {
   setUp(() async {
     server = await FakeHealthServer.start();
     now = DateTime.utc(2026, 12, 29, 17, 20);
+    server.now = () => now;
   });
   tearDown(PlatformUtils.debugResetOverrides);
 
@@ -27,7 +28,7 @@ void main() {
     await tester.pumpWidget(
       AdaptiveApp(
         title: 'Test',
-        home: FastingScreen(repositories: server.repositories, now: () => now),
+        home: FastingScreen(controllers: server.controllers, now: () => now),
       ),
     );
     await tester.pumpAndSettle();
@@ -152,6 +153,29 @@ void main() {
         (request) => request.method == 'POST',
       );
       expect(request.body, contains('"status":"cancelled"'));
+    });
+
+    testWidgets('ends the one that was asked about', (tester) async {
+      await open(tester);
+      await tester.tap(find.text(l10n.healthBreakFast));
+      await tester.pumpAndSettle();
+      // Meanwhile it ended elsewhere, and another one began.
+      server.answers['GET /health/fasting/active'] = fastJson(
+        id: 'fast-2',
+        start: '2026-12-29T16:00:00Z',
+      );
+      server.answers['POST /health/fasting/fast-1/complete'] = jsonResponse(
+        conflictJson(),
+        status: 409,
+      );
+      server.changes.announce();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(l10n.healthBreakFast).last);
+      await tester.pumpAndSettle();
+
+      expect(server.writes, ['POST /health/fasting/fast-1/complete']);
+      expect(find.text(l10n.errorHealthEntryChanged), findsOne);
     });
 
     testWidgets('that ended elsewhere says so and reads it again', (

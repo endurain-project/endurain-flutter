@@ -54,19 +54,31 @@ class NightClock {
     _ => instant.toLocal(),
   };
 
-  /// When the clock showed [clock] as the night started.
-  DateTime startInstant(DateTime clock) => _instant(clock, _start);
+  /// When the clock showed [clock] as the night started. Of a time it showed
+  /// twice, the first.
+  DateTime startInstant(DateTime clock) => switch ((_start, _end, _middle)) {
+    (final start?, final end?, final middle?) =>
+      clock.subtract(start).isAfter(middle)
+          ? clock.subtract(end)
+          : clock.subtract(start),
+    _ => _phoneInstant(clock),
+  };
 
-  /// When the clock showed [clock] as the night ended.
-  DateTime endInstant(DateTime clock) => _instant(clock, _end);
+  /// When the clock showed [clock] as the night ended. Of a time it showed
+  /// twice, the second.
+  DateTime endInstant(DateTime clock) => switch ((_start, _end, _middle)) {
+    (final start?, final end?, final middle?) =>
+      clock.subtract(end).isAfter(middle)
+          ? clock.subtract(end)
+          : clock.subtract(start),
+    _ => _phoneInstant(clock),
+  };
 
-  static DateTime _instant(DateTime clock, Duration? offset) => offset == null
-      ? DateTime(
-          clock.year,
-          clock.month,
-          clock.day,
-          clock.hour,
-          clock.minute,
-        ).toUtc()
-      : clock.subtract(offset);
+  static DateTime _phoneInstant(DateTime clock) => DateTime(
+    clock.year,
+    clock.month,
+    clock.day,
+    clock.hour,
+    clock.minute,
+  ).toUtc();
 }

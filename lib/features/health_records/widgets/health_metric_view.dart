@@ -110,6 +110,7 @@ class HealthMetricView<T> extends StatelessWidget {
             format: format,
             days: days,
             target: target,
+            latest: latest,
           ),
           if (stats.isNotEmpty) ...[gap, HealthStatsCard(stats: stats)],
         ],

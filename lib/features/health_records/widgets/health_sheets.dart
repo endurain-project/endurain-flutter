@@ -1,11 +1,9 @@
 import 'package:endurain/core/models/calendar_day.dart';
+import 'package:endurain/features/health_records/controllers/health_controllers.dart';
 import 'package:endurain/features/health_records/controllers/health_day_controller.dart';
-import 'package:endurain/features/health_records/controllers/health_entry_controller.dart';
-import 'package:endurain/features/health_records/controllers/health_target_controller.dart';
 import 'package:endurain/features/health_records/models/bowel_movement.dart';
 import 'package:endurain/features/health_records/models/fasting_session.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
-import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/widgets/bowel_movement_sheet.dart';
 import 'package:endurain/features/health_records/widgets/fast_sheet.dart';
 import 'package:endurain/features/health_records/widgets/health_day_sheet.dart';
@@ -32,11 +30,11 @@ const List<HealthMetric> loggableHealthMetrics = [
 /// Opens the sheets of the health screens.
 ///
 /// None of them reports back: what it changes is announced by
-/// [HealthRepositories.changes].
+/// [HealthControllers.changes].
 class HealthSheets {
-  const HealthSheets(this.repositories, {this.now = DateTime.now});
+  const HealthSheets(this.controllers, {this.now = DateTime.now});
 
-  final HealthRepositories repositories;
+  final HealthControllers controllers;
   final DateTime Function() now;
 
   /// Asks what to log, then logs it.
@@ -61,7 +59,7 @@ class HealthSheets {
     HealthMetric metric, {
     CalendarDay? day,
   }) {
-    HealthDayController dayController() => _dayController(metric, day);
+    HealthDayController dayController() => controllers.day(metric, day: day);
     return showAdaptiveSheet<void>(
       context: context,
       builder: (_) => switch (metric) {
@@ -98,8 +96,7 @@ class HealthSheets {
         context: context,
         builder: (_) => HealthTargetSheet(
           metric: metric,
-          createController: () =>
-              HealthTargetController(repositories: repositories),
+          createController: controllers.target,
         ),
       );
 
@@ -113,8 +110,9 @@ class HealthSheets {
   }) async {
     final action = await showAdaptiveSheet<HealthDayAction>(
       context: context,
-      builder: (_) =>
-          HealthDaySheet(createController: () => _dayController(metric, day)),
+      builder: (_) => HealthDaySheet(
+        createController: () => controllers.day(metric, day: day),
+      ),
     );
     if (!context.mounted) return;
     switch (action) {
@@ -127,31 +125,11 @@ class HealthSheets {
     }
   }
 
-  HealthDayController _dayController(HealthMetric metric, CalendarDay? day) =>
-      HealthDayController(
-        metric: metric,
-        repositories: repositories,
-        day: day,
-        now: now,
-      );
-
-  Widget _fastSheet(FastingSession? fast) => FastSheet(
-    now: now,
-    createController: () => HealthEntryController(
-      metric: HealthMetric.fasting,
-      log: repositories.log,
-      entry: fast,
-      read: repositories.records.fast,
-    ),
-  );
+  Widget _fastSheet(FastingSession? fast) =>
+      FastSheet(now: now, createController: () => controllers.fast(fast));
 
   Widget _bowelMovementSheet(BowelMovement? entry) => BowelMovementSheet(
     now: now,
-    createController: () => HealthEntryController(
-      metric: HealthMetric.bowelMovements,
-      log: repositories.log,
-      entry: entry,
-      read: repositories.records.bowelMovement,
-    ),
+    createController: () => controllers.bowelMovement(entry),
   );
 }

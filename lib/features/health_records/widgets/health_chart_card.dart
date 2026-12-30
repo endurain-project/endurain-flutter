@@ -4,6 +4,7 @@ import 'package:endurain/core/theme/brand_colors.dart';
 import 'package:endurain/core/utils/health_day_labels.dart';
 import 'package:endurain/features/health_records/models/health_chart_series.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
+import 'package:endurain/features/health_records/models/health_record.dart';
 import 'package:endurain/features/health_records/widgets/health_chart.dart';
 import 'package:endurain/features/health_records/widgets/health_chart_painter.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_format.dart';
@@ -23,6 +24,7 @@ class HealthChartCard extends StatefulWidget {
     required this.format,
     required this.days,
     this.target,
+    this.latest,
   });
 
   /// Has at least one point.
@@ -33,6 +35,9 @@ class HealthChartCard extends StatefulWidget {
   final HealthMetricFormat format;
   final HealthDayLabels days;
   final double? target;
+
+  /// The latest record of the range, as far as it is known.
+  final HealthRecord? latest;
 
   @override
   State<HealthChartCard> createState() => _HealthChartCardState();
@@ -56,6 +61,18 @@ class _HealthChartCardState extends State<HealthChartCard> {
     HealthChartBucket.month => widget.days.month(point.day),
   };
 
+  /// The latest value of the range. A point that stands for a week or a month
+  /// has none of a day.
+  HealthChartPoint? get _latest {
+    final HealthChartCard(:latest, :format, :series) = widget;
+    if (latest != null) {
+      if (format.of(latest) case final value?) {
+        return HealthChartPoint(day: latest.day, value: value);
+      }
+    }
+    return series.bucket == HealthChartBucket.day ? series.points.last : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -65,11 +82,14 @@ class _HealthChartCardState extends State<HealthChartCard> {
     final first = widget.first ?? series.points.first.day;
     final period = days.period(first, today);
     final selected = _selected;
-    final latest = series.points.last;
+    final latest = _latest;
     final (headline, value) = switch (format.metric) {
       _ when selected != null => (_dayOf(selected), selected.value),
       // Where a weight is now says more than its average.
-      HealthMetric.weight => (l10n.healthLatest(_dayOf(latest)), latest.value),
+      HealthMetric.weight when latest != null => (
+        l10n.healthLatest(days.day(latest.day)),
+        latest.value,
+      ),
       _ => (
         // The average of weeks or months is not quite that of their days.
         format.isDailyTotal && series.bucket == HealthChartBucket.day

@@ -60,6 +60,7 @@ class HealthSourcesController extends SafeNotifier {
   /// Reads everything again. An order that is not saved stays unless the
   /// server has another one by now. Never throws: a failure is told by [error].
   Future<void> load() async {
+    if (isDisposed) return;
     final generation = ++_generation;
     _error = null;
     notify();
@@ -71,7 +72,7 @@ class HealthSourcesController extends SafeNotifier {
         _repository.sources().then((read) => sources = read),
         _repository.order(_metric).then((read) => order = read),
       ]);
-      if (generation != _generation) return;
+      if (isDisposed || generation != _generation) return;
       final previous = _order;
       _sources = sources;
       _order = order;
@@ -88,7 +89,7 @@ class HealthSourcesController extends SafeNotifier {
         fallback: AppErrorCode.healthRecordsLoadFailed,
       );
     }
-    if (generation != _generation) return;
+    if (isDisposed || generation != _generation) return;
     _error = error;
     notify();
   }
@@ -111,6 +112,7 @@ class HealthSourcesController extends SafeNotifier {
     await _reloadingWhenChanged(
       () => _repository.saveOrder(_metric, order, _ordered),
     );
+    if (isDisposed) return;
     _hasUnsavedOrder = false;
     await load();
   }
@@ -124,13 +126,16 @@ class HealthSourcesController extends SafeNotifier {
     await _reloadingWhenChanged(
       () => _repository.rename(source, trimmed.isEmpty ? null : trimmed),
     );
+    if (isDisposed) return;
     try {
       final sources = await _repository.sources();
+      if (isDisposed) return;
       final byId = {for (final source in sources) source.id: source};
       _sources = sources;
       // An order the user has not saved yet stays.
       _ordered = [for (final source in _ordered) ?byId[source.id]];
     } on AppException catch (error) {
+      if (isDisposed) return;
       _error = error;
     }
     notify();

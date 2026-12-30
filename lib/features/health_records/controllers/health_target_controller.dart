@@ -20,16 +20,22 @@ class HealthTargetController extends SafeNotifier {
 
   /// Reads the targets. Never throws: a failure is told by [error].
   Future<void> load() async {
+    if (isDisposed) return;
     _error = null;
     notify();
+    HealthTargets? targets;
+    AppException? error;
     try {
-      _targets = await _repositories.records.targets();
+      targets = await _repositories.records.targets();
     } catch (caught) {
-      _error = AppException.from(
+      error = AppException.from(
         caught,
         fallback: AppErrorCode.healthRecordsLoadFailed,
       );
     }
+    if (isDisposed) return;
+    _targets = targets ?? _targets;
+    _error = error;
     notify();
   }
 

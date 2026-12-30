@@ -1,9 +1,9 @@
 import 'package:endurain/core/models/calendar_day.dart';
 import 'package:endurain/core/utils/health_day_labels.dart';
+import 'package:endurain/features/health_records/controllers/health_controllers.dart';
 import 'package:endurain/features/health_records/controllers/health_metric_controller.dart';
 import 'package:endurain/features/health_records/models/bowel_movement.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
-import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/widgets/bowel_movement_label.dart';
 import 'package:endurain/features/health_records/widgets/health_day_tile.dart';
 import 'package:endurain/features/health_records/widgets/health_metric_actions.dart';
@@ -20,12 +20,12 @@ import 'package:intl/intl.dart';
 class BowelMovementsScreen extends StatefulWidget {
   const BowelMovementsScreen({
     super.key,
-    required this.repositories,
+    required this.controllers,
     this.embedded = false,
     this.now = DateTime.now,
   });
 
-  final HealthRepositories repositories;
+  final HealthControllers controllers;
 
   /// Whether the screen is shown beside the Health tab.
   final bool embedded;
@@ -39,28 +39,18 @@ class _BowelMovementsScreenState extends State<BowelMovementsScreen>
     with OwnedControllers, ReloadWhenShown {
   late final HealthMetricController<BowelMovement> _controller;
   late final HealthSheets _sheets = HealthSheets(
-    widget.repositories,
+    widget.controllers,
     now: widget.now,
   );
 
   @override
   void initState() {
     super.initState();
-    _controller = registerController(
-      null,
-      () => HealthMetricController(
-        metric: HealthMetric.bowelMovements,
-        repository: widget.repositories.records,
-        sources: widget.repositories.sources,
-        readPage: ({from, page = 1}) =>
-            widget.repositories.records.bowelMovements(from: from, page: page),
-        now: widget.now,
-      ),
-    );
+    _controller = registerController(null, widget.controllers.bowelMovements);
   }
 
   @override
-  Listenable get changes => widget.repositories.changes;
+  Listenable get changes => widget.controllers.changes;
 
   @override
   Future<void> reload() => _controller.load();

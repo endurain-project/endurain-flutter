@@ -3,9 +3,9 @@ import 'package:endurain/core/models/calendar_day.dart';
 import 'package:endurain/core/utils/dialog_utils.dart';
 import 'package:endurain/core/utils/health_day_labels.dart';
 import 'package:endurain/features/health_records/controllers/fasting_controller.dart';
+import 'package:endurain/features/health_records/controllers/health_controllers.dart';
 import 'package:endurain/features/health_records/models/fasting_session.dart';
 import 'package:endurain/features/health_records/models/health_metric.dart';
-import 'package:endurain/features/health_records/repositories/health_repositories.dart';
 import 'package:endurain/features/health_records/widgets/fasting_active_card.dart';
 import 'package:endurain/features/health_records/widgets/fasting_label.dart';
 import 'package:endurain/features/health_records/widgets/health_day_tile.dart';
@@ -28,12 +28,12 @@ import 'package:material_ui/material_ui.dart';
 class FastingScreen extends StatefulWidget {
   const FastingScreen({
     super.key,
-    required this.repositories,
+    required this.controllers,
     this.embedded = false,
     this.now = DateTime.now,
   });
 
-  final HealthRepositories repositories;
+  final HealthControllers controllers;
 
   /// Whether the screen is shown beside the Health tab.
   final bool embedded;
@@ -47,22 +47,18 @@ class _FastingScreenState extends State<FastingScreen>
     with OwnedControllers, ReloadWhenShown {
   late final FastingController _controller;
   late final HealthSheets _sheets = HealthSheets(
-    widget.repositories,
+    widget.controllers,
     now: widget.now,
   );
 
   @override
   void initState() {
     super.initState();
-    _controller = registerController(
-      null,
-      () =>
-          FastingController(repositories: widget.repositories, now: widget.now),
-    );
+    _controller = registerController(null, widget.controllers.fasting);
   }
 
   @override
-  Listenable get changes => widget.repositories.changes;
+  Listenable get changes => widget.controllers.changes;
 
   @override
   Future<void> reload() => _controller.load();
@@ -129,7 +125,7 @@ class _FastingScreenState extends State<FastingScreen>
                 onEdit: () => _sheets.editFast(context, active),
                 onEnd: _controller.isEnding
                     ? null
-                    : (status) => _end(l10n, status),
+                    : (status) => _end(l10n, active, status),
               ),
       ),
       gap,
@@ -160,8 +156,12 @@ class _FastingScreenState extends State<FastingScreen>
     ];
   }
 
-  /// Ends the fast in progress; asks first unless it is complete.
-  Future<void> _end(AppLocalizations l10n, FastingStatus status) async {
+  /// Ends [fast], the one in progress; asks first unless it is complete.
+  Future<void> _end(
+    AppLocalizations l10n,
+    FastingSession fast,
+    FastingStatus status,
+  ) async {
     final (title, message, confirm) = switch (status) {
       FastingStatus.broken => (
         l10n.healthBreakFastTitle,
@@ -186,7 +186,10 @@ class _FastingScreenState extends State<FastingScreen>
       );
       if (confirmed != true || !mounted) return;
     }
-    await DialogUtils.showErrorOnFailure(context, _controller.end(status));
+    await DialogUtils.showErrorOnFailure(
+      context,
+      _controller.end(fast, status),
+    );
   }
 
   List<HealthStat> _stats(AppLocalizations l10n, FastingStats stats) {

@@ -23,10 +23,13 @@ void main() {
   late FakeHealthServer server;
   late int orderOpened;
 
+  DateTime now() => DateTime(2026, 12, 29, 9, 41);
+
   setUp(() async {
     PlatformUtils.debugIsApplePlatformOverride = false;
     useDeviceLocale(metricDeviceLocale);
     server = await FakeHealthServer.start();
+    server.now = now;
     orderOpened = 0;
     for (final list in ['steps', 'weight', 'water', 'sleep', 'poop']) {
       server.answers['POST /health/$list'] = <String, Object?>{};
@@ -41,8 +44,6 @@ void main() {
     ]);
   });
   tearDown(PlatformUtils.debugResetOverrides);
-
-  DateTime now() => DateTime(2026, 12, 29, 9, 41);
 
   Future<void> show(
     WidgetTester tester,
@@ -59,7 +60,7 @@ void main() {
             child: AdaptiveButton(
               label: 'open',
               onPressed: () =>
-                  open(context, HealthSheets(server.repositories, now: now)),
+                  open(context, HealthSheets(server.controllers, now: now)),
             ),
           ),
         ),
@@ -552,6 +553,83 @@ void main() {
     );
     await tap(tester, l10n.save);
     expect(find.text(l10n.healthSleepTooLong), findsOne);
+  });
+
+  testWidgets('a night can be changed although its lengths are rounded', (
+    tester,
+  ) async {
+    server.answers['PATCH /health/sleep/own'] = <String, Object?>{};
+    serveDay('sleep', [
+      nightJson(
+        id: 'own',
+        source: 'manual',
+        values: {
+          // So far ahead that it is over wherever this test runs.
+          'sleep_start_time_gmt': '2026-12-28T06:50:00Z',
+          'sleep_end_time_gmt': '2026-12-28T15:00:00Z',
+          'sleep_start_time_local': '2026-12-28T20:50:00',
+          'sleep_end_time_local': '2026-12-29T05:00:00',
+          // Half a minute each, which adds up to more than the server takes.
+          'total_sleep_seconds': 28820,
+          'deep_sleep_seconds': 7230,
+          'light_sleep_seconds': 14430,
+          'rem_sleep_seconds': 7170,
+          'awake_sleep_seconds': 0,
+        },
+      ),
+    ]);
+    await log(tester, HealthMetric.sleep);
+    await tester.enterText(
+      field(l10n.healthFieldUnit(l10n.healthMetricRestingHeartRate, 'bpm')),
+      '51',
+    );
+    await tap(tester, l10n.save);
+
+    expect(lastWrite(), {'resting_heart_rate': 51});
+  });
+
+  testWidgets('a night the clock was put back in follows its times', (
+    tester,
+  ) async {
+    server.answers['PATCH /health/sleep/own'] = <String, Object?>{};
+    // From 2:00 to 1:30, as on Lord Howe Island but on a night when no phone's
+    // own clock is, so that it showed an earlier time at the end.
+    serveDay('sleep', [
+      nightJson(
+        id: 'own',
+        source: 'manual',
+        values: {
+          'sleep_start_time_gmt': '2026-06-09T14:50:00Z',
+          'sleep_end_time_gmt': '2026-06-09T15:10:00Z',
+          'sleep_start_time_local': '2026-06-10T01:50:00',
+          'sleep_end_time_local': '2026-06-10T01:40:00',
+          'total_sleep_seconds': 20 * 60,
+          'deep_sleep_seconds': null,
+          'light_sleep_seconds': null,
+          'rem_sleep_seconds': null,
+          'awake_sleep_seconds': null,
+        },
+      ),
+    ]);
+    await show(
+      tester,
+      (context, sheets) => sheets.log(
+        context,
+        HealthMetric.sleep,
+        day: CalendarDay(2026, 6, 10),
+      ),
+    );
+    await tap(tester, l10n.healthAddStages);
+    await tester.enterText(
+      durationField(l10n.healthStageAwake, l10n.healthMinutes),
+      '5',
+    );
+    await tap(tester, l10n.save);
+
+    expect(lastWrite(), {
+      'total_sleep_seconds': 15 * 60,
+      'awake_sleep_seconds': 5 * 60,
+    });
   });
 
   testWidgets('a fast that ended keeps its order of times', (tester) async {
