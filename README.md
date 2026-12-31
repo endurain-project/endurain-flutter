@@ -503,19 +503,24 @@ The native text follows the device language (or, on Android 13+ and iOS, the per
 For a local release build:
 
 ```bash
-flutter build ios --release
+BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ios --release
 ```
 
 For TestFlight or App Store Connect, install an Apple Distribution certificate
 for the configured development team, then build the signed IPA:
 
 ```bash
-flutter build ipa --release
+BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ipa --release
 
 # Or with ENDURAIN_CRASH_REPORTING_DSN configuration
-flutter build ipa --release \
+BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ipa --release \
   --dart-define=ENDURAIN_CRASH_REPORTING_DSN='https://<key>@diagnostics.endurain.com/<project>'
 ```
+
+`BYPASS_PERMISSION_LOCATION_ALWAYS=1` makes `geolocator` leave out its request for
+Always location. Endurain only asks for When In Use, and without the flag App
+Store Connect warns about a missing `NSLocationAlwaysAndWhenInUseUsageDescription`
+(ITMS-90683). Run `flutter clean` first if the last build was made without it.
 
 Upload `build/ios/ipa/Endurain.ipa` with Transporter or Xcode Organizer. Before
 each upload, increment the Flutter build number in `pubspec.yaml`; App Store

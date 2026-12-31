@@ -104,8 +104,9 @@
 	<string>Endurain uses your local network to connect to a server on it, such as your Endurain server at home.</string>
 	<!-- Only When In Use is requested: the recorder's background activity
 	     session keeps a recording going in the background and with the
-	     screen locked. Declaring the Always key would make geolocator ask
-	     for Always. -->
+	     screen locked. The Always key is left out because the app never
+	     asks for Always; release builds set BYPASS_PERMISSION_LOCATION_ALWAYS
+	     so that geolocator does not reference it either (see README.md). -->
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app uses location to show your position on the map and record activities, including while the app is in the background.</string>
 	<!-- A recording in progress shows its elapsed time, distance and pace or
